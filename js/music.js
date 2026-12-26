@@ -1,0 +1,80 @@
+// Notes, chords and pieces as numbers. Nothing here touches the page.
+
+// pieces
+// Token: note[~held beats][+note...][:beats]. A held note (left-hand whole note under a tune) lasts longer than the event. bar = beats in a bar, q = beats in a quarter note, pick = pickup beats, h = harmony per bar.
+export const SEMI = {C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11};
+export const LET = 'CDEFGAB';
+export const NN = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+export const note = s => {
+  const [, l, a, o] = s.match(/^([A-G])([#bx]*)(-?\d)$/);
+  let m = SEMI[l] + 12 * (+o + 1);
+  for (const c of a) m += c === '#' ? 1 : c === 'x' ? 2 : -1;
+  return {m, step: +o * 7 + LET.indexOf(l), acc: a, s: l + a, id: s};
+};
+export const parse = (txt, def) =>
+  txt
+    .trim()
+    .split(/\s+/)
+    .map(t => {
+      const [n, d] = t.split(':');
+      return {
+        n: n.split('+').map(x => {
+          const [a, l] = x.split('~'),
+            o = note(a);
+          if (l) o.len = +l;
+          return o;
+        }),
+        d: d ? +d : def,
+      };
+    });
+
+// the highest note of a chord: the one that is named and listened for
+export const top = e => e.n[e.n.length - 1];
+export const keyNote = (st, k) => {
+  const l = LET[st % 7],
+    i = 'FCGDAEB'.indexOf(l);
+  return note(l + (k > 0 && i < k ? '#' : k < 0 && 6 - i < -k ? 'b' : '') + Math.floor(st / 7));
+};
+export function layout(s) {
+  let p = -s.pick;
+  for (const e of s.ev) {
+    e.p = p;
+    p += e.d;
+  }
+}
+
+// how a tune is played: who leads, how fast, which hands, which bars
+// Only real tunes have these choices. Scales, drills and reading always wait for you.
+export const song = p => !!p.ev && !p.loop && !p.read && p.kind !== 'Drill';
+export const left = (p, n) =>
+  n.l ?? n.lh ?? ((p.low ?? (p.low = p.ev.some(e => e.n.some(n => n.step < 25)))) && n.step < 28);
+export const duo = p =>
+  p.duo ?? (p.duo = song(p) && [true, false].every(h => p.ev.some(e => e.n.some(n => left(p, n) === h))));
+export const barNo = (p, x) => Math.floor(x / p.bar + 1e-6);
+export const mine = (p, n, hand) => hand === 'b' || left(p, n) === (hand === 'l');
+export const pc = ch => SEMI[ch[0]] + (ch[1] === '#' ? 1 : ch[1] === 'b' ? -1 : 0);
+
+// Hands stay on the piano: when the piece keeps to the middle of the keyboard, a key at the bottom (C2 or lower)
+// means "again" and a key at the top (C6 or higher) means "next".
+export const reach = p =>
+  p.reach ||
+  (p.reach = [Math.min(...p.ev.flatMap(e => e.n.map(n => n.m))), Math.max(...p.ev.flatMap(e => e.n.map(n => n.m)))]);
+
+// A long note is a dotted quarter or more. It is cut short when the key comes up, or the next note comes, before about half its length.
+export const isLong = (p, e) => !p.read && e.d / p.q >= 1.5;
+
+// How the hand reaches event i of a scale: the thumb passes 'under' going up, a finger crosses 'over' the thumb going down.
+export function pass(ev, i) {
+  const a = ev[i - 1],
+    b = ev[i];
+  if (!a || !a.f || !b.f || top(a).m === top(b).m) return '';
+  const up = top(b).m > top(a).m,
+    fwd = b.lh ? !up : up; // fwd: the direction in which this hand's finger numbers rise
+  return fwd && b.f === 1 && a.f > 1 ? 'under' : !fwd && a.f === 1 && b.f > 1 ? 'over' : '';
+}
+export const SHARPS = [3, 0, 4, 1, 5, 2, 6];
+export const FLATS = [6, 2, 5, 1, 4, 0, 3];
+
+// where each sharp or flat sits on the treble staff
+export const KS_UP = [38, 35, 39, 36, 33, 37, 34];
+export const KS_DN = [34, 37, 33, 36, 32, 35, 31];

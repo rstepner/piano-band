@@ -1,0 +1,174 @@
+// The pause panel and the controls while you play.
+
+import {$, cur, flow, g, md, paused, seq, setCur, setPaused, setSeq, src, store} from '../state.js';
+import {duo} from '../music.js';
+import {ctx} from '../sound.js';
+import {piece} from '../content/pieces.js';
+import {FLIP, HAND} from '../draw/art.js';
+import {draw, el, evs, move} from '../draw/sheet.js';
+import {say, show} from '../draw/stage.js';
+import {closeMic} from '../piano/input.js';
+import {how, okey, pm, slipBars, tempo} from '../play/modes.js';
+import {advance, end, frame, gapT, keepSlips, play, raf, setGapT, setRaf} from '../play/run.js';
+import {countIn, hear, hearEnd} from '../play/lead.js';
+import {finish} from '../play/finish.js';
+import {seqShow} from '../play/sets.js';
+import {path} from './home.js';
+import {buttons, idle} from './cards.js';
+
+export function stop() {
+  if (g && g.p.loop && g.laps.length && ctx) {
+    finish();
+    return closeMic();
+  } // laps already played still count
+  const s = seq;
+  setSeq(null);
+  clearTimeout(gapT);
+  setGapT(0);
+  end();
+  closeMic();
+  if (s) {
+    setCur(piece());
+    draw(cur);
+  }
+  flow.pending = flow.redo;
+  flow.redo = '';
+  buttons();
+  show(3);
+  evs().forEach(e => e.setAttribute('class', 'ev'));
+  move(0);
+  idle();
+}
+$('stop').onclick = stop;
+
+// A tap while playing pauses: the clock stops, keys are ignored, and the controls drop in from the top.
+export function pause(on) {
+  if (on && !g && gapT && !flow.busy) return play().then(() => pause(true)); // between two tunes of a set: go to the next one and stop there
+  if (on === paused || (on && (!g || flow.busy))) return;
+  setPaused(on);
+  $('pause').hidden = !on;
+  if (on) {
+    cancelAnimationFrame(raf);
+    if (ctx) ctx.suspend().catch(() => {});
+    $('pn').textContent = $('hint').textContent;
+    $('pin').textContent = $('ear').textContent.split(' · ')[0];
+    $('psk').hidden = !!g.solo || !!g.lead;
+    keepSlips();
+    panel();
+  } else {
+    if (ctx) ctx.resume().catch(() => {});
+    if (!g) return;
+    if (g.o.song && g.key !== okey(g.p)) {
+      end();
+      return play();
+    } // another hand, other bars or another leader: from the top
+    if (g.o.song) g.tp = 60 / (how(g.p).bpm * g.p.q);
+    if (g.lead) countIn(Math.min(g.i, g.ev.length - 1)); // your hands were on the screen: count in again from this bar
+    setRaf(requestAnimationFrame(frame));
+  }
+}
+$('phr').innerHTML = `<svg viewBox="0 0 24 24">${HAND}</svg>`;
+$('phl').innerHTML = `<svg viewBox="0 0 24 24">${FLIP}</svg>`;
+$('phb').innerHTML = `<svg viewBox="0 0 48 24">${FLIP}<g transform="translate(24 0)">${HAND}</g></svg>`;
+
+// the choices for a tune, as they stand. They take effect when the music goes on.
+export function panel() {
+  const p = g.p,
+    o = how(p),
+    on = !!o.song,
+    shut = !!seq,
+    set = (id, lit, off) => {
+      $(id).setAttribute('aria-pressed', !!lit);
+      $(id).disabled = shut || !!off;
+    },
+    b0 = p.bpm / p.q;
+  $('pm').hidden = $('phe').hidden = !on;
+  if (!on) return;
+  $('phe').disabled = shut;
+  set('pl1', o.lead, src === 'mic');
+  set('pl0', !o.lead);
+  $('psp').style.visibility = o.lead ? '' : 'hidden';
+  $('pb').textContent = o.bpm;
+  $('pb0').disabled = shut || o.bpm - 4 < 40;
+  $('pb1').disabled = shut || o.bpm + 4 > b0 + 16;
+  $('phd').hidden = !duo(p);
+  set('phl', o.hand === 'l');
+  set('phb', o.hand === 'b');
+  set('phr', o.hand === 'r');
+  set('pw', !o.slip);
+  set('psl', o.slip, !slipBars(p, o.hand).length);
+}
+export const tap = (id, f) =>
+  ($(id).onclick = () => {
+    if (!g || seq) return;
+    f(pm(g.p));
+    store();
+    panel();
+  });
+tap('pl1', m => delete m.me);
+tap('pl0', m => (m.me = 1));
+tap('pb0', m => (m.bpm = tempo(g.p) - 4));
+tap('pb1', m => (m.bpm = tempo(g.p) + 4));
+tap('phl', () => (md.hand = 'l'));
+tap('phb', () => (md.hand = 'b'));
+tap('phr', () => (md.hand = 'r'));
+tap('pw', () => (md.slip = false));
+tap('psl', () => (md.slip = true));
+$('phe').onclick = hear;
+$('stage').onclick = $('lane').onclick = $('pz').onclick = () => (g && g.hear ? hearEnd() : pause(true));
+$('pause').onclick = e => {
+  if (e.target.id === 'pause') pause(false);
+};
+$('pgo').onclick = () => pause(false);
+
+// leave: what was played still counts, a dream or gig left early changes nothing, and you land on the road
+$('pst').onclick = () => {
+  pause(false);
+  stop();
+  $('res').hidden = true;
+  path();
+};
+$('pn').onclick = () => {
+  $('hint').onclick();
+  $('pn').textContent = $('hintt').textContent;
+};
+$('psk').onclick = () => {
+  pause(false);
+  if (!g || g.solo) return;
+  el(g.i).setAttribute('class', 'ev skip');
+  g.skips++;
+  g.bad.add(g.i);
+  g.flow = 0;
+  say('Skipped', '');
+  advance(g.i + 1, ctx.currentTime);
+};
+$('pre').onclick = () => {
+  const s = seq;
+  end(!!s);
+  evs().forEach(e => e.setAttribute('class', 'ev'));
+  move(0);
+  if (s) {
+    setSeq(s);
+    s.k = 0;
+    s.res = [];
+    s.in = [];
+    s.joined = '';
+    seqShow(true);
+  } else play();
+};
+
+// A call, Siri or a locked screen pauses the sound on a phone. Any tap wakes it.
+export const wake = () => {
+  if (!paused && ctx && ctx.state !== 'running' && ctx.state !== 'closed')
+    ctx
+      .resume()
+      .then(() => {
+        if (g) {
+          g.last = ctx.currentTime;
+          if (g.hear) return;
+          say('Carry on', '');
+          if (g.lead) countIn(Math.min(g.i, g.ev.length - 1));
+        }
+      })
+      .catch(() => {});
+};

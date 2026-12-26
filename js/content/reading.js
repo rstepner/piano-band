@@ -1,0 +1,141 @@
+// Reading practice: random notes, and four fresh bars in one hand position.
+
+import {save} from '../state.js';
+import {LET, keyNote, layout, note} from '../music.js';
+
+// a level's reading line: in the level's hand position, or an easier one while reading is still catching up (save.rp, set by the dream)
+export const rl = i => ({t: 'Reading line', gen: () => line(POS[Math.min(i, save.rp ?? 9)])});
+
+// reading practice: random notes, with the ones you read slowly coming up more
+export const READ = [
+  ['r-treble', 'Treble staff', 28, 40],
+  ['r-bass', 'Bass staff', 16, 28],
+  ['r-both', 'Both staves', 16, 40],
+].map(([id, t, lo, hi]) => ({id, t, lo, hi, read: true}));
+
+// lowC: middle C belongs to the left hand, so it is drawn just over the bass staff
+export function drill(r) {
+  const ev = [];
+  let last = -1;
+  for (let i = 0; i < 24; i++) {
+    const opts = [];
+    for (let st = r.lo; st <= r.hi; st++)
+      if (st !== last && (last < 0 || r.id === 'r-both' || Math.abs(st - last) <= 5)) {
+        const n = note(LET[st % 7] + Math.floor(st / 7));
+        opts.push([n, Math.min(8, save.read[n.id] || 2.5) ** 1.5]);
+      }
+    let x = Math.random() * opts.reduce((a, o) => a + o[1], 0),
+      n = opts[0][0];
+    for (const [o, w] of opts) {
+      n = o;
+      if ((x -= w) < 0) break;
+    }
+    last = n.step;
+    ev.push({n: [n], d: 1});
+  }
+  const p = {
+    id: r.id,
+    t: r.t,
+    read: true,
+    lowC: r.id === 'r-bass',
+    bar: 4,
+    q: 1,
+    pick: 0,
+    bpm: 50,
+    h: 'C Am F G C G'.split(' '),
+    ev,
+  };
+  layout(p);
+  return p;
+}
+
+// reading lines: four fresh bars inside one hand position, moving by step and skip. Each is read once, so the score is a first try.
+// a position: name, staff step under the right thumb, staff step under the left little finger, key signature, chords, where the first finger sits on the page
+export const POS = [
+  [
+    'C position',
+    28,
+    21,
+    0,
+    'C C G C',
+    'Thumb on middle C, the short line under the staff.',
+    'Little finger on C, the second space of the bass staff.',
+  ],
+  [
+    'G position',
+    32,
+    18,
+    1,
+    'G G D G',
+    'Thumb on G, the second line, where the treble sign curls.',
+    'Little finger on low G, the bottom line of the bass staff.',
+  ],
+  [
+    'F position',
+    31,
+    17,
+    -1,
+    'F F C F',
+    'Thumb on F, the first space. Finger 4 is B flat.',
+    'Little finger on low F, just under the bass staff. Finger 2 is B flat.',
+  ],
+  [
+    'D position',
+    29,
+    22,
+    2,
+    'D D A D',
+    'Thumb on D, just under the staff. Finger 3 is F sharp.',
+    'Little finger on D, the middle line of the bass staff. Finger 3 is F sharp.',
+  ],
+];
+export function line(pos, lh) {
+  const [name, r, l, k, h, tr, tl] = pos,
+    base = lh ? l : r,
+    ev = [],
+    keys = {};
+  let d = lh ? 4 : 0,
+    dir = lh ? -1 : 1; // start on the thumb
+  for (let i = 0; i < 5; i++) keys[keyNote(base + i, k).m] = lh ? 5 - i : i + 1;
+  for (let i = 0; i < 15; i++) {
+    if (i === 14)
+      d = lh && d > 2 ? 4 : 0; // end on the key note, or the left thumb when that is nearer
+    else if (i) {
+      let o = [-2, -1, 1, 2].filter(x => d + x >= 0 && d + x <= 4 && (i < 13 || [1, 2, lh ? 3 : 9].includes(d + x)));
+      const w = o.map(x => (Math.abs(x) === 1 ? 2 : 1) * (x * dir > 0 ? 2 : 1));
+      let x = Math.random() * w.reduce((a, b) => a + b),
+        j = 0;
+      while ((x -= w[j]) >= 0) j++;
+      dir = Math.sign(o[j]);
+      d += o[j];
+    }
+    const e = {n: [keyNote(base + d, k)], d: i === 14 ? 2 : 1};
+    if (lh) e.lh = true;
+    ev.push(e);
+  }
+  const p = {
+    id: 'line',
+    t: 'Read it once, slowly',
+    read: true,
+    line: true,
+    pi: POS.indexOf(pos),
+    k,
+    bar: 4,
+    q: 1,
+    pick: 0,
+    bpm: 60,
+    h: h.split(' '),
+    ev,
+    hand: {keys, text: `${lh ? 'Left' : 'Right'} hand, ${name}. ${lh ? tl : tr}`},
+  };
+  layout(p);
+  return p;
+}
+export const LINES = POS.flatMap((pos, i) =>
+  [false, true].map(lh => ({
+    id: `ln${i}${lh ? 'l' : 'r'}`,
+    t: `${pos[0]}, ${lh ? 'left' : 'right'} hand`,
+    gen: () => line(pos, lh),
+  })),
+);
+export const reader = () => READ.find(r => r.id === save.piece);

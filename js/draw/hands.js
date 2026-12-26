@@ -1,0 +1,78 @@
+// Which finger, which key: hand positions before a run and hints during it.
+
+import {g} from '../state.js';
+import {pass, top} from '../music.js';
+import {page} from './sheet.js';
+import {say, showKeys} from './stage.js';
+
+// say where a note sits without giving its name away, as a whole phrase: "on line 2 of ...", "just below ..."
+export function where(st) {
+  if (st === 28) return 'on one short line, just under the treble staff or just over the bass staff';
+  if (st < 28 && page && !page.grand)
+    return st === 27
+      ? 'hanging under one short line below the staff'
+      : st === 26
+        ? 'on the second short line below the staff'
+        : 'hanging under the second short line below the staff';
+  const tr = st > 28,
+    b = tr ? 30 : 18,
+    k = st - b,
+    name = tr ? 'treble' : 'bass';
+  if (k < 0) return `${k === -1 ? 'just' : 'on a short line'} below the ${name} staff`;
+  if (k > 8) return `${k === 9 ? 'just' : 'on a short line'} above the ${name} staff`;
+  return `${k % 2 ? 'in space' : 'on line'} ${(k >> 1) + 1} of the ${name} staff, counting up`;
+}
+
+// fingering
+export const FING = ['', 'thumb', 'index finger', 'middle finger', 'ring finger', 'little finger'];
+
+// Before a scale starts: where the hand sits, on the keyboard picture and in words.
+export function handStart(p) {
+  const ev = p.ev;
+  let j = 1;
+  while (j < ev.length && !pass(ev, j) && top(ev[j]).m > top(ev[j - 1]).m) j++;
+  const first = ev.slice(0, j),
+    lab = {};
+  first.forEach(e => (lab[e.n[0].m] = e.f));
+  showKeys([ev[0].n[0].m], lab);
+  const cap = FING[ev[0].f][0].toUpperCase() + FING[ev[0].f].slice(1);
+  say(
+    p.t.split(',')[0],
+    `${ev[0].lh ? 'Left' : 'Right'} hand. ${cap} on ${ev[0].n[0].s}${
+      first.length > 1
+        ? ', then fingers ' +
+          first
+            .slice(1)
+            .map(e => e.f)
+            .join(' ')
+        : ''
+    }.${pass(ev, j) ? ' A circled number means the hand moves.' : ''}`,
+  );
+}
+
+// What to show when a run starts: the hand position a lesson piece names, or the start of a scale.
+export function startHand(p) {
+  if (p.hand) {
+    showKeys(
+      p.ev[0].n.map(n => n.m),
+      p.hand.keys,
+    );
+    say(p.t.split(',')[0], p.hand.text);
+  } else if (p.allF && p.ev[0].f) handStart(p);
+}
+
+// While playing: say what the hand does next when it has to move.
+export function coach(i) {
+  const how = pass(g.ev, i);
+  if (!how) {
+    if (g.coached) say(g.sec ? '' : g.p.t.split(',')[0], '');
+    g.coached = false;
+    return;
+  } // the move is done: take its tip down
+  const e = g.ev[i],
+    nm = e.n[0].s;
+  g.coached = true;
+  if (g.sec) say(how === 'under' ? 'Thumb under' : `Finger ${e.f} over`);
+  else if (how === 'under') say('Thumb under', `Pass your thumb under to ${nm}.`);
+  else say(`Finger ${e.f} over`, `Cross your ${FING[e.f]} over the thumb to ${nm}.`);
+}
