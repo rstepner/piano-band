@@ -320,6 +320,22 @@ export const SCENARIOS = {
       await t.adv(300, 'ended by a top key');
     },
   },
+  // a lap finishes the step. Again, left before the end of a lap: Next still goes on to the next step
+  'lap-again': {
+    store: J(FULL),
+    async run(t) {
+      await t.tap(SEL.level('L5'));
+      await t.tap(SEL.step(0));
+      await t.tap('play');
+      await t.play('scale1', {beat: 700, max: 17});
+      await t.press(84);
+      await t.adv(300, 'one lap');
+      await t.press(36);
+      await t.play('scale1', {beat: 700, max: 3});
+      await t.press(84);
+      await t.adv(300, 'no lap');
+    },
+  },
   'surprise-scale': {
     store: J(FULL),
     size: WIDE,
@@ -437,7 +453,7 @@ export const SCENARIOS = {
       await t.tap('music');
       await t.tap('left');
       await t.tap('resume');
-      await t.play('L3b', {ledBeat: 857, every: 3});
+      await t.play('L3b', {ledBeat: 857, every: 3, dur: [4], slips: {4: 'short'}}); // it holds whole notes, whatever the tune does
       await t.adv(300, 'left hand done');
       await t.tap('play');
       await t.adv(2500);
@@ -488,6 +504,42 @@ export const SCENARIOS = {
       await t.play('drill', {ledBeat: 650, max: 3});
       await t.tap('pauseBtn');
       await t.tap('leave');
+    },
+  },
+  // most of the tune slowly, the end at full speed: the result is for the slow part
+  'speed-change': {
+    store: J(FULL),
+    async run(t) {
+      await choose(t, 'L2b');
+      await t.tap('play');
+      await t.play('L2b', {ledBeat: 667, max: 2});
+      await t.tap('music');
+      for (let i = 0; i < 5; i++) await t.tap('slower');
+      await t.tap('resume');
+      await t.play('L2b', {ledBeat: 857, max: 23, every: 30});
+      await t.tap('music');
+      for (let i = 0; i < 5; i++) await t.tap('faster');
+      await t.tap('resume');
+      await t.play('L2b', {ledBeat: 667, every: 30});
+      await t.adv(300, 'after');
+    },
+  },
+  // the same note wrong in a bar that is played twice, then a stretch to practise with a slip in a bar that was right before
+  'slip-once': {
+    store: J(FULL),
+    async run(t) {
+      await choose(t, 'L1b');
+      await t.tap('play');
+      await t.play('L1b', {ledBeat: 750, max: 4, slips: {2: 'wrong'}});
+      await t.tap('music');
+      await t.tap('resume');
+      await t.play('L1b', {
+        ledBeat: 750,
+        beat: 940,
+        every: 30,
+        slips: {2: 'wrong', 13: 'miss', 14: 'miss', 15: 'miss', 17: 'wrong'},
+      });
+      await t.adv(300, 'after');
     },
   },
   'song-minuet-whole': {

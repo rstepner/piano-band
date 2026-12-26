@@ -213,7 +213,7 @@ play L1b end  (50.55 s)
   said   80 beats a minute / 99% steady, 3 slips. Long notes held: 4 of 4. Best clean speed: 80.
   res    [Beats a minute: 80] · [Steady: 99%] · [Slips: 3] · [Long notes held: 4/4]
   setup  [Play]
-  saved  mode.L1b = {"slips":[1,2]}
+  saved  mode.L1b = {"slips":[2]}
   saved  mode removed
   sound  bass 0.6: 50.51 C2
   sound  drum 0.8: 50.51
@@ -257,7 +257,7 @@ tap slips  (55.11 s)
 
 tap resume  (55.11 s)
   screen music, playing, band leads, your turn, keyboard, band 3
-  run    note 5
+  run    note 9
   said   Ode to Joy / Right hand in C position: thumb on middle C, one finger per key.
   event  sound resume
   event  screen may sleep
@@ -278,57 +278,59 @@ play L1b 3  (59.93 s)
   sound  guitar 0.2: 59.16 C2+G2+C3+E3, 59.91 C2+G2+C3+E3
   sound  snare 0.3: 59.16
 
-play L1b 6  (62.17 s)
-  run    note -, 6 hit
-  sound  hat 0.08: 60.28, 61.03, 61.78
-  sound  guitar 0.2: 60.66 C2+G2+C3+E3, 62.16 C2+G2+C3+E3
-  sound  hat 0.14: 60.66, 61.41, 62.16
-  sound  snare 0.3: 60.66, 62.16
-  sound  bass 0.6: 61.41 C2
-  sound  drum 0.8: 61.41
+play L1b 6  (64.75 s)
+  run    note -, 1 hit
+  sound  hat 0.08: 60.28
+  sound  guitar 0.2: 60.66 C2+G2+C3+E3
+  sound  hat 0.14: 60.66, 64.73
+  sound  snare 0.3: 60.66
+  sound  click 0.25: 61.73, 62.48, 63.23, 63.98
+  sound  stick 0.5: 61.73, 62.48, 63.23, 63.98
+  sound  bass 0.6: 64.73 C2
+  sound  drum 0.8: 64.73
 
-play L1b 9  (63.69 s)
-  run    note 5
-  sound  hat 0.08: 62.53, 63.28
-  sound  bass 0.6: 62.91 C2
-  sound  drum 0.8: 62.91
-  sound  guitar 0.2: 62.91 C2+G2+C3+E3, 63.66 C2+G2+C3+E3
-  sound  hat 0.14: 62.91, 63.66
-  sound  snare 0.3: 63.66
+play L1b 9  (66.99 s)
+  run    note -, 4 hit
+  sound  hat 0.08: 65.1, 65.85, 66.6
+  sound  guitar 0.2: 65.48 C2+G2+C3+E3, 66.23 C2+G2+C3+E3, 66.98 C2+G2+C3+E3
+  sound  hat 0.14: 65.48, 66.23, 66.98
+  sound  snare 0.3: 65.48, 66.98
+  sound  bass 0.6: 66.23 C2
+  sound  drum 0.8: 66.23
 
-play L1b 12  (69.25 s)
-  run    note -, 3 hit
-  sound  click 0.25: 64.73, 65.48, 66.23, 66.98
-  sound  stick 0.5: 64.73, 65.48, 66.23, 66.98
-  sound  bass 0.6: 67.73 C2, 69.23 C2
-  sound  drum 0.8: 67.73, 69.23
-  sound  hat 0.14: 67.73, 68.48, 69.23
-  sound  hat 0.08: 68.11, 68.86
-  sound  guitar 0.2: 68.48 C2+G2+C3+E3, 69.23 C2+G2+C3+E3
-  sound  snare 0.3: 68.48
+play L1b 12  (71.81 s)
+  run    note -, 2 hit
+  sound  click 0.25: 68.05, 68.8, 69.55, 70.3
+  sound  stick 0.5: 68.05, 68.8, 69.55, 70.3
+  sound  bass 0.6: 71.05 C2
+  sound  drum 0.8: 71.05
+  sound  hat 0.14: 71.05, 71.8
+  sound  hat 0.08: 71.42
+  sound  guitar 0.2: 71.8 C2+G2+C3+E3
+  sound  snare 0.3: 71.8
 
-play L1b end  (70.75 s)
-  run    note -, 5 hit
-  sound  hat 0.08: 69.61, 70.36
-  sound  guitar 0.2: 69.98 C2+G2+C3+E3
-  sound  hat 0.14: 69.98, 70.73
-  sound  snare 0.3: 69.98
-  sound  bass 0.6: 70.73 C2
-  sound  drum 0.8: 70.73
-  event  played G4 F4 E4 D4 C4 C4 D4 E4 G4 G4 F4 E4 D4 C4
+play L1b end  (73.31 s)
+  run    note -, 4 hit
+  sound  hat 0.08: 72.17, 72.92
+  sound  bass 0.6: 72.55 C2
+  sound  drum 0.8: 72.55
+  sound  guitar 0.2: 72.55 C2+G2+C3+E3, 73.3 C2+G2+C3+E3
+  sound  hat 0.14: 72.55, 73.3
+  sound  snare 0.3: 73.3
+  event  played C4 C4 D4 E4 C4 C4 C4 D4 E4 C4 C4 C4 D4 E4
 
-tap music  (70.75 s)
+tap music  (73.31 s)
   screen music, playing, paused, band leads, band 3
   event  sound suspend
 
-tap whole  (70.75 s)
+tap whole  (73.31 s)
   pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 80 · [Faster] · [Whole tune chosen] · [My slips] · [Names after] · MIDI: Test Piano
 
-tap youLead  (70.75 s)
+tap youLead  (73.31 s)
   pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads] · [You lead chosen] · [Whole tune chosen] · [My slips] · [Names after] · MIDI: Test Piano
-  saved  mode.L1b = {"me":1,"slips":[1,2]}
+  saved  mode.L1b = {"me":1,"slips":[2]}
 
-tap resume  (70.75 s)
+tap resume  (73.31 s)
   screen music, playing, your turn, keyboard, band 0
   run    note 1
   said   Ode to Joy / Right hand in C position: thumb on middle C, one finger per key.
@@ -338,28 +340,28 @@ tap resume  (70.75 s)
   event  sound resume
   event  screen kept awake
 
-play L1b 8  (76.35 s)
+play L1b 8  (78.91 s)
   screen music, playing, band 1
   run    note 9, 8 hit
   said   Drums are in! / They play as loud as you do.
-  sound  hat 0.08: 74.6, 75.29, 75.99, 76.69
-  sound  hat 0.14: 74.95, 75.65, 76.35, 77.04
-  sound  snare 0.3: 74.95, 76.35
-  sound  drum 0.8: 75.65, 77.04
+  sound  hat 0.08: 77.16, 77.85, 78.55, 79.25
+  sound  hat 0.14: 77.51, 78.21, 78.91, 79.6
+  sound  snare 0.3: 77.51, 78.91
+  sound  drum 0.8: 78.21, 79.6
 
-play L1b end  (77.05 s)
+play L1b end  (79.61 s)
   run    note 10, 9 hit
-  sound  hat 0.08: 77.39
-  sound  hat 0.14: 77.74
-  sound  snare 0.3: 77.74
+  sound  hat 0.08: 79.95
+  sound  hat 0.14: 80.3
+  sound  snare 0.3: 80.3
   event  played E4 E4 F4 G4 G4 F4 E4 D4 C4
 
-tap music  (77.05 s)
+tap music  (79.61 s)
   screen music, playing, paused, band 1
   pause  [Resume] · [Start over] · [Skip this note] · [Hear it] · [Leave, back to the road] · [The band leads] · [You lead chosen] · [Whole tune chosen] · [My slips] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
-tap leave  (77.05 s)
+tap leave  (79.61 s)
   screen home, band 3
   said   Ode to Joy
   event  sound resume

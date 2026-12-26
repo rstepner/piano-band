@@ -73,19 +73,31 @@ play L3b 3  (16.06 s)
   sound  guitar 0.2: 10.05 C2+G2+C3+E3, 10.9 C2+G2+C3+E3, 11.76 C2+G2+C3+E3, 13.47 C2+G2+C3+E3, 14.33 C2+G2+C3+E3, 15.19 C2+G2+C3+E3
   sound  snare 0.3: 10.05, 11.76, 13.47, 15.19
 
+play L3b 5  (23.12 s)
+  run    note -, 5 hit, 1 cut
+  said   Hold the long notes
+  sound  hat 0.08: 16.47, 17.33, 18.19, 19.05, 19.9, 20.76, 21.62, 22.47
+  sound  guitar 0.2: 16.9 C2+G2+C3+E3, 17.76 C2+G2+C3+E3, 18.62 C2+G2+C3+E3, 20.33 G2+D3+G3+B3, 21.19 G2+D3+G3+B3, 22.05 G2+D3+G3+B3
+  sound  hat 0.14: 16.9, 17.76, 18.62, 19.47, 20.33, 21.19, 22.05, 22.9
+  sound  overtone 0.05: 16.9, 17.76, 18.62, 19.47, 20.76, 21.19, 22.9
+  sound  piano 0.17: 16.9 C4, 17.76 D4, 18.62 E4, 19.47 E4, 20.76 D4, 21.19 D4, 22.9 E4
+  sound  snare 0.3: 16.9, 18.62, 20.33, 22.05
+  sound  bass 0.6: 17.76 C2, 19.47 G2, 21.19 G2, 22.9 C2
+  sound  drum 0.8: 17.76, 19.47, 21.19, 22.9
+
 play L3b 6  (26.34 s)
-  run    note -, 6 hit
-  sound  hat 0.08: 16.47, 17.33, 18.19, 19.05, 19.9, 20.76, 21.62, 22.47, 23.33, 24.19, 25.05, 25.9
-  sound  guitar 0.2: 16.9 C2+G2+C3+E3, 17.76 C2+G2+C3+E3, 18.62 C2+G2+C3+E3, 20.33 G2+D3+G3+B3, 21.19 G2+D3+G3+B3, 22.05 G2+D3+G3+B3, 23.76 C2+G2+C3+E3, 24.62 C2+G2+C3+E3, 25.47 C2+G2+C3+E3
-  sound  hat 0.14: 16.9, 17.76, 18.62, 19.47, 20.33, 21.19, 22.05, 22.9, 23.76, 24.62, 25.47, 26.33
-  sound  overtone 0.05: 16.9, 17.76, 18.62, 19.47, 20.76, 21.19, 22.9, 23.76, 24.62, 25.47, 26.33
-  sound  piano 0.17: 16.9 C4, 17.76 D4, 18.62 E4, 19.47 E4, 20.76 D4, 21.19 D4, 22.9 E4, 23.76 E4, 24.62 F4, 25.47 G4, 26.33 G4
-  sound  snare 0.3: 16.9, 18.62, 20.33, 22.05, 23.76, 25.47
-  sound  bass 0.6: 17.76 C2, 19.47 G2, 21.19 G2, 22.9 C2, 24.62 C2, 26.33 C2
-  sound  drum 0.8: 17.76, 19.47, 21.19, 22.9, 24.62, 26.33
+  run    note -, 6 hit, 1 cut
+  sound  hat 0.08: 23.33, 24.19, 25.05, 25.9
+  sound  guitar 0.2: 23.76 C2+G2+C3+E3, 24.62 C2+G2+C3+E3, 25.47 C2+G2+C3+E3
+  sound  hat 0.14: 23.76, 24.62, 25.47, 26.33
+  sound  overtone 0.05: 23.76, 24.62, 25.47, 26.33
+  sound  piano 0.17: 23.76 E4, 24.62 F4, 25.47 G4, 26.33 G4
+  sound  snare 0.3: 23.76, 25.47
+  sound  bass 0.6: 24.62 C2, 26.33 C2
+  sound  drum 0.8: 24.62, 26.33
 
 play L3b 9  (34.92 s)
-  run    note -, 9 hit
+  run    note -, 9 hit, 1 cut
   sound  hat 0.08: 26.76, 27.62, 28.47, 29.33, 30.19, 31.05, 31.9, 32.76, 33.62, 34.47
   sound  guitar 0.2: 27.19 C2+G2+C3+E3, 28.05 C2+G2+C3+E3, 28.9 C2+G2+C3+E3, 30.62 C2+G2+C3+E3, 31.47 C2+G2+C3+E3, 32.33 C2+G2+C3+E3, 34.05 C2+G2+C3+E3, 34.9 C2+G2+C3+E3
   sound  hat 0.14: 27.19, 28.05, 28.9, 29.76, 30.62, 31.47, 32.33, 33.19, 34.05, 34.9
@@ -97,8 +109,8 @@ play L3b 9  (34.92 s)
 
 play L3b end  (34.94 s)
   screen result, band 3
-  said   70 beats a minute / 100% steady, 0 slips. Long notes held: 3 of 3.
-  res    [Beats a minute: 70] · [Steady: 100%] · [Slips: 0] · [Long notes held: 3/3]
+  said   70 beats a minute / 100% steady, 0 slips. Long notes held: 8 of 9.
+  res    [Beats a minute: 70] · [Steady: 100%] · [Slips: 0] · [Long notes held: 8/9]
   setup  [Play]
   saved  mode.L3b = {"slips":[]}
   sound  crash 0.24: 34.94

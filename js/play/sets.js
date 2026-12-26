@@ -23,12 +23,14 @@ export function seqShow(go) {
   say(...(it.say || [short(cur)]));
   if (dreaming()) seats();
   clearTimeout(gapT);
+  const s = seq,
+    k = s.k;
   setGapT(
     go
       ? setTimeout(
           () => {
             setGapT(0);
-            if (seq && !g && !flow.busy) play();
+            if (seq === s && s.k === k) play();
           },
           seq.aud ? 1100 : 1800,
         )

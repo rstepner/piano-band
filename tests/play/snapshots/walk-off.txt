@@ -55,7 +55,7 @@ play scale1 13  (19.20 s)
 play scale1 16  (20.60 s)
   screen music, playing, band 0
   run    note 2, 1 hit, laps missed now
-  said   Lap 2 / 1 slip last lap. Keep going. A top key or Stop ends it.
+  said   Lap 2 / 1 slip last lap. Keep going. A top key ends it, or pause and leave.
 
 play scale1 21  (22.35 s)
   screen music, playing, band 1

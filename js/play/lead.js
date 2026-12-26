@@ -178,7 +178,7 @@ export function key(m, ts) {
     setLastName(top(e).s);
     el(b).setAttribute('class', 'ev hit');
     hideKeys();
-    if (g.at[b - 1]) g.r.push({q: Math.max(0.03, t - g.at[b - 1]) / (e.p - g.ev[b - 1].p), p: e.p});
+    if (g.at[b - 1]) g.r.push({q: Math.max(0.03, t - g.at[b - 1]) / (e.p - g.ev[b - 1].p), p: e.p, per: g.per});
     return;
   }
   if (known) return;
@@ -186,12 +186,12 @@ export function key(m, ts) {
   slip(near, 'wrong');
 }
 
-// Count a slip on event k. A note counts once, however it went wrong. Three notes within two bars: go and practise. A gig is one take.
+// Count a slip on event k. A note counts once in a run, however often it went wrong. Three notes within two bars: go and practise. A gig is one take.
 function slip(k, how) {
-  g.bad.add(k);
   if (g.err.includes(k)) return false;
   g.err.push(k);
-  g[how]++;
+  if (!g.bad.has(k)) g[how]++;
+  g.bad.add(k);
   const a = g.err.slice(-3).sort((x, y) => x - y);
   if (seq || a.length < 3 || g.ev[a[2]].p - g.ev[a[0]].p >= 2 * g.p.bar) return false;
   const p = g.p,
@@ -203,7 +203,7 @@ function slip(k, how) {
   while (hi + 1 < g.ev.length && bar(hi + 1) === bar(a[2])) hi++;
   g.lead = false;
   document.body.classList.remove('led');
-  g.sec = {a: lo, b: hi, w: g.wrong, s: g.skips};
+  g.sec = {a: lo, b: hi, w: g.wrong, s: g.skips, bad: new Set(g.bad)};
   g.tint = barsOf(lo, hi);
   g.per = g.tp * 1.25;
   secGo('Slow it down');
@@ -226,6 +226,7 @@ export function secEnd() {
   g.wrong = s.w;
   g.skips = s.s;
   if (!clean) return secGo('Once more');
+  g.bad = s.bad;
   const e = g.ev[s.b];
   g.sec = null;
   g.tint = g.o.slip ? barsOf(0, g.ev.length - 1) : null;

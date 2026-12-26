@@ -119,8 +119,8 @@ function turnout() {
     N = ps.reduce((a, p) => a + p.ev.length, 0),
     longs = ps.reduce((a, p) => a + p.ev.filter(e => isLong(p, e)).length, 0);
   const n = g.ev.length,
-    med = g.o.lead ? g.tp : [...g.r].sort((a, b) => a.q - b.q)[g.r.length >> 1]?.q || 1,
-    dev = Math.sqrt(g.r.reduce((a, r) => a + Math.log(r.q / med) ** 2, 0) / (g.r.length || 1));
+    med = [...g.r].sort((a, b) => a.q - b.q)[g.r.length >> 1]?.q || 1,
+    dev = Math.sqrt(g.r.reduce((a, r) => a + Math.log(r.q / (r.per || med)) ** 2, 0) / (g.r.length || 1));
   const steady = Math.max(
     0,
     Math.round((100 - (100 * dev * g.i) / n) * (g.o.lead ? 1 - (g.st || []).filter(x => x === 2).length / n : 1)),
