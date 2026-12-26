@@ -12,8 +12,10 @@ opened  (0.00 s)
   saved  mode = {}
   saved  names = "after"
   saved  ob = 1
+  saved  open = 2
   saved  pd = {}
   saved  piece = "L7"
+  saved  star = {}
 
 reloaded  (0.00 s)
   said   G major and F sharp

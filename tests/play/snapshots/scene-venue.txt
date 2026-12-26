@@ -4,7 +4,9 @@ opened  (0.00 s)
   screen home, band 3
   music  C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4
   said   Left hand, then both hands
+  saved  open = 1
   saved  piece = "L4"
+  saved  star = {}
 
 tap #card [data-stop="gig0"]  (0.00 s)
 
@@ -40,13 +42,15 @@ play L1b end  (25.84 s)
 play L2b end  (50.62 s)
   screen result, band 1
   said   12 of 12 stayed to the end / Right first time 100%, steady 98%, long notes held 100%.
-  res    [Stayed to the end: 12/12] · [Right first time: 100%] · [Steady: 98%] · [Long notes held: 100%]
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star]
   setup  [Again] · [Next]
   saved  best.L2b = 90
   saved  fin.L2b = 1
   saved  gig.0 = 12
   saved  mode.L2b = {"slips":[]}
+  saved  star.gig0 = 3
   saved  gig removed
+  saved  star removed
   sound  click 0.25: 27.92, 28.59, 29.25, 29.92
   sound  stick 0.5: 27.92, 28.59, 29.25, 29.92
   sound  drum 0.8: 30.59, 31.92, 33.25, 34.59, 35.92, 37.25, 38.59, 39.92, 41.25, 42.59, 43.92, 45.25, 46.59, 47.92, 49.25, 50.59

@@ -267,7 +267,7 @@ play L4b 36  (50.17 s)
 play L4b end  (50.19 s)
   screen result, band 3
   said   70 beats a minute / 98% steady, 3 slips. Long notes held: 5 of 5.
-  res    [Beats a minute: 70] · [Steady: 98%] · [Slips: 3] · [Long notes held: 5/5]
+  res    [Right first time: no star] · [Steady: star] · [Long notes held: star]
   setup  [Play]
   saved  fin.L4b = 1
   saved  mode.L4b = {"slips":[1,2]}

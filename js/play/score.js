@@ -35,10 +35,24 @@ export function numbers(run) {
   };
 }
 
+// The same for a piece in laps: all its whole laps, as one long tune.
+export function lapNumbers(run) {
+  const L = run.laps.length,
+    r = run.r.slice(0, run.lapR);
+  return {
+    p: run.p,
+    N: run.ev.length * L,
+    bad: run.lapMiss,
+    steady: steadiness({...run, r, i: run.ev.length}),
+    longs: longNotes(run.p, run.ev) * L,
+    cuts: [...run.cut].filter(k => parseInt(k) < L).length,
+  };
+}
+
 // the numbers of a tune still to come, as if all of it goes well
 const perfect = p => ({N: p.ev.length, bad: 0, steady: 100, longs: longNotes(p, p.ev), cuts: 0});
 
-// The score of a gig, from the numbers of its tunes: notes right first time, steady time, long notes held.
+// The score of a gig, or of one tune, from the numbers of its tunes: notes right first time, steady time, long notes held.
 // share: how much of the crowd stays to the end.
 export function gigScore(tunes) {
   const sum = k => tunes.reduce((a, t) => a + t[k], 0);
@@ -48,6 +62,10 @@ export function gigScore(tunes) {
   const held = longs ? 1 - Math.min(1, sum('cuts') / longs) : 1;
   return {first, steady, held, share: 0.55 * first + 0.3 * steady + 0.15 * held};
 }
+
+// One star for each of the three, in the same order. A tune without long notes gives you that star, once half of the notes are right.
+export const stars = ({first, steady, held}) => [first >= 0.85, steady >= 0.75, held >= 0.75 && first >= 0.5];
+export const count = won => won.filter(Boolean).length;
 
 // The same score while a gig is played, as if every note still to come goes well. At the last note the two are equal.
 export const gigSoFar = (set, run) =>

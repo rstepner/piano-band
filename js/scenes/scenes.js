@@ -5,6 +5,7 @@ import {$, calm, save, store} from '../state.js';
 import {VENUE} from '../content/venues.js';
 import {BAND} from '../draw/people.js';
 import {band} from '../draw/stage.js';
+import {gigPassed} from '../play/progress.js';
 import {playScene} from './player.js';
 import {upright} from './set.js';
 import {wake} from './wake.js';
@@ -78,14 +79,14 @@ export const joined = (i, place) =>
 // home stands at venue v, by itself or by a tap on the road
 export const standAt = v => (stood = v);
 // Home is about to go to venue v. gig: the venue whose gig was played just now, or -1.
-// The band arrives there when the gig of the venue before it is done.
+// The band arrives there when the gig of the venue before it is passed.
 export function travel(v, gig) {
   if (on) return; // the dream put you there, not the road
-  if (gig === STUDIO) {
+  if (gig === STUDIO && gigPassed(STUDIO)) {
     const {name, ids} = VENUE[STUDIO];
     put('deal', name, tall => deal(tall, {place: STUDIO, lessons: ids.length, band: crew(), name: save.band || ''}));
   }
   const moved = v > (stood ?? v) && !save.seen?.['venue' + v];
-  if (v && save.gig[v - 1] && (moved || gig === v - 1))
+  if (v && gigPassed(v - 1) && (moved || gig === v - 1))
     put('venue' + v, VENUE[v].name, tall => venue(tall, {to: v, band: crew()}));
 }

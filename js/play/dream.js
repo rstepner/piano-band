@@ -5,9 +5,11 @@ import {ctx} from '../sound.js';
 import {POS, line} from '../content/reading.js';
 import {LESSONS, nick} from '../content/lessons.js';
 import {byId} from '../content/pieces.js';
+import {venueOf} from '../content/venues.js';
 import {wakeUp} from '../scenes/scenes.js';
 import {say} from '../draw/stage.js';
 import {hold, play} from './run.js';
+import {openTo} from './progress.js';
 import {seqShow} from './sets.js';
 import {path} from '../screens/home.js';
 import {pick} from '../screens/cards.js';
@@ -63,6 +65,7 @@ export function woke(s) {
     i = LESSONS.findIndex(l => l.id === lvl),
     l = LESSONS[i];
   save.rp = won(3);
+  openTo(venueOf(lvl));
   save.aud = {play: lvl, rp: save.rp};
   save.piece = $('piece').value = lvl;
   store();

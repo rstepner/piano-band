@@ -50,7 +50,7 @@ the solo is over  (37.50 s)
 after  (37.92 s)
   screen result, band 3
   said   84 beats a minute / 100% steady, 0 slips. Long notes held: 1 of 1.
-  res    [Beats a minute: 84] · [Steady: 100%] · [Slips: 0] · [Long notes held: 1/1]
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star]
   setup  [Play]
   saved  fin.L23c = 1
   saved  mode.L23c = {"slips":[]}
@@ -121,7 +121,6 @@ the solo is over  (72.81 s)
 after  (73.21 s)
   screen result, band 3
   said   81 beats a minute / 100% steady, 0 slips. Long notes held: 1 of 1. That is your speed to beat.
-  res    [Beats a minute: 81] · [Steady: 100%] · [Slips: 0] · [Long notes held: 1/1]
   saved  best.L23c = 81
   sound  crash 0.24: 72.82
   event  screen may sleep

@@ -11,8 +11,10 @@ opened  (0.00 s)
   saved  gig = {}
   saved  hist = {}
   saved  mode = {}
+  saved  open = 0
   saved  pd = {}
   saved  piece = "L1"
+  saved  star = {}
 
 choose piece L1b  (0.00 s)
   screen music, band 3
@@ -93,7 +95,7 @@ someone new  (33.32 s)
 
 tap sceneNext  (33.32 s)
   screen result, band 1
-  res    [Beats a minute: 80] · [Steady: 98%] · [Slips: 0] · [Long notes held: 4/4]
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star]
   setup  [Play]
 
 choose piece chC  (33.32 s)
@@ -148,7 +150,6 @@ a key skips the scene  (62.09 s)
 
 key 60  (62.19 s)
   screen result, band 1
-  res    [Laps: 2] · [Clean laps: 2/2] · [Beats a minute: 74]
 
 choose piece C1  (62.29 s)
   screen music, band 1
@@ -192,7 +193,6 @@ play scale1 end  (69.39 s)
 key 96  (69.49 s)
   screen result, band 2
   said   1 lap / Best clean lap: 75 beats a minute. That is your speed to beat.
-  res    [Laps: 1] · [Clean laps: 1/1] · [Beats a minute: 75]
   saved  best.C1 = 75
   saved  hist.scale = [["2026-01-15",75]]
   saved  hist removed

@@ -11,7 +11,9 @@ opened  (0.00 s)
   saved  gig = {}
   saved  hist = {}
   saved  mode = {}
+  saved  open = 0
   saved  pd = {}
+  saved  star = {}
 
 tap more  (0.00 s)
   screen steps, band 3
@@ -35,14 +37,16 @@ play L1a 8  (7.70 s)
 play L1a end  (14.70 s)
   screen result, band 0
   said   60 beats a minute / 100% steady, 0 slips. Long notes held: 1 of 1. That is your speed to beat. Next: Reading line.
-  res    [Beats a minute: 60] · [Steady: 100%] · [Slips: 0] · [Long notes held: 1/1]
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star]
   setup  [Again] · [Next]
   saved  best.L1a = 60
   saved  fin.L1a = 1
   saved  pd.L1 = {"0":1}
+  saved  star.L1.0 = 3
   saved  best removed
   saved  fin removed
   saved  pd removed
+  saved  star removed
   sound  crash 0.24: 14.7
   event  screen may sleep
   event  played C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 F4 D4 C4
@@ -63,7 +67,6 @@ play line 8  (21.70 s)
 play line end  (28.00 s)
   screen result, band 0
   said   100% right first time / 15 of 15 notes, at 0.9 seconds a note. Next: Ode to Joy.
-  res    [Right first time: 100%] · [Seconds a note: 0.9] · [Slips: 0]
   saved  best.line = 67
   saved  hist.line = [["2026-01-15",100]]
   saved  pd.L1 = {"0":1,"1":1}
@@ -72,6 +75,7 @@ play line end  (28.00 s)
   saved  read.E4 = 0.9
   saved  read.F4 = 0.9
   saved  read.G4 = 0.9
+  saved  star.L1.1 = 3
   saved  hist removed
   saved  read removed
   sound  crash 0.24: 28
@@ -117,6 +121,7 @@ play L1b end  (53.82 s)
   saved  mode.L1b = {"slips":[]}
   saved  pd.L1 = {"0":1,"1":1,"2":1}
   saved  seen.join0 = 1
+  saved  star.L1.2 = 3
   saved  done removed
   saved  flag removed
   saved  mode removed
@@ -135,7 +140,6 @@ the last picture  (55.82 s)
 
 tap sceneNext  (55.82 s)
   screen result, band 1
-  res    [Beats a minute: 80] · [Steady: 98%] · [Slips: 0] · [Long notes held: 4/4]
 
 tap homeBtn  (55.82 s)
   screen home, band 1
