@@ -106,8 +106,9 @@ export const bass = (m, t, len) =>
 export function guitar(ch, t) {
   if (src === 'mic') return shot(noise, t, 0.22, {type: 'bandpass', f: 3200, q: 2, len: 0.07});
   const r = 48 + ((pc(ch) + 12) % 12),
-    mi = ch.endsWith('m');
-  [r, r + 7, r + 12, r + (mi ? 15 : 16)].forEach((m, i) =>
+    mi = /m(?!aj)/.test(ch),
+    seventh = ch.endsWith('maj7') ? 11 : ch.endsWith('7') ? 10 : 12;
+  [r, r + 7, r + seventh, r + (mi ? 15 : 16)].forEach((m, i) =>
     real()
       ? rec.guitar(out, m, t + i * 0.012)
       : shot(pluckBuf(m), t + i * 0.012, 0.2, {type: 'lowpass', f: 3000, len: 0.7}),

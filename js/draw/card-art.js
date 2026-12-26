@@ -45,7 +45,7 @@ export function thing(l) {
     ]);
   const K = l.card.keys,
     all = l.parts.filter(p => p.ev).flatMap(p => p.ev),
-    k = (l.parts.find(p => p.k) || {}).k || 0,
+    k = l.card.k ?? (l.parts.find(p => p.k) || {}).k ?? 0,
     h = 7,
     cols =
       l.id === 'L6'

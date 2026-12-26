@@ -1,7 +1,7 @@
 // The band leads: the clock, practice stretches after a few slips, and Hear it.
 
 import {$, g, seq, setG, setPaused, src} from '../state.js';
-import {barNo, top} from '../music.js';
+import {barNo, octaveOff, top} from '../music.js';
 import {click, ctx, pno} from '../sound.js';
 import {el, evs, mark, move, page, pg, pinks} from '../draw/sheet.js';
 import {band, dance, hideKeys, say, show} from '../draw/stage.js';
@@ -83,10 +83,10 @@ export function clock() {
       T = g.t0 + x * g.per;
     if (T < now - 0.12) continue;
     if (x < g.from - 1e-6 || x < 0) {
-      if (x % 1 === 0 && !g.hear) click(Math.max(now, T), x % g.p.bar === 0, 0.5);
+      if (x % 1 === 0 && !g.hear) click(Math.max(now, T), x % (g.p.big || g.p.bar) === 0, 0.5);
     } else if (x <= end + 1e-6) {
       slot(x, Math.max(now, T));
-      if (!g.n && !g.hear && x % 1 === 0) click(Math.max(now, T), x % g.p.bar === 0, 0.2);
+      if (!g.n && !g.hear && x % 1 === 0) click(Math.max(now, T), x % (g.p.big || g.p.bar) === 0, 0.2);
     }
   }
   for (; g.gi < g.gh.length && g.gh[g.gi].p < soon; g.gi++) {
@@ -155,8 +155,7 @@ export function key(m, ts) {
     h = t - lat(),
     w = slack();
   if (h < g.t0 + g.from * g.per - w) return; // finding the keys during the count-in
-  const tp = top(g.ev[g.i]);
-  if (shift === null && (m - tp.m) % 12 === 0) setShift(m - tp.m);
+  if (shift === null) setShift(octaveOff(g.ev[g.i], m) ?? null);
   const x = m - (shift || 0),
     has = i => g.ev[i].n.some(n => n.m === x),
     off = i => Math.abs(h - dueAt(i));

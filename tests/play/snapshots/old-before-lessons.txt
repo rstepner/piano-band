@@ -5,15 +5,6 @@ opened  (0.00 s)
   music  C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 F4 D4 C4
   said   C position, right hand
   ob     Your piano · [Connect your piano] · [Skip]
-
-tap obSkip  (0.00 s)
-  ob     <> · [Next] · [Skip]
-  event  sound engine made {"latencyHint":"interactive"}
-  event  sound resume
-
-tap obSkip  (0.00 s)
-  ob     [Play the piano] · [Skip]
-  saved  band = "The Night Owls"
   saved  done = {}
   saved  fin = {}
   saved  flag = {}
@@ -23,6 +14,15 @@ tap obSkip  (0.00 s)
   saved  pd = {}
   saved  piece = "L1"
   saved  v2 = 1
+
+tap obSkip  (0.00 s)
+  ob     <> · [Next] · [Skip]
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+
+tap obSkip  (0.00 s)
+  ob     [Play the piano] · [Skip]
+  saved  band = "The Night Owls"
   event  sound resume
   event  midi asked
 
@@ -62,6 +62,8 @@ tap music  (3.60 s)
 
 tap leave  (3.60 s)
   screen home, band 3
+  music  C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 F4 D4 C4
   said   Minuet in G
+  saved  piece = "L1"
   event  sound resume
   event  screen may sleep

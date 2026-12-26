@@ -11,11 +11,12 @@ const arp = s =>
       return h + ' ' + h;
     })
     .join(' ');
-const elise = 'E5 D#5 E5 B4 D5 C5 A2+A4 E3 A3 C4 E4 A4 E2+B4 E3 G#3 ';
-const king = 'B3 C#4 D4 E4 F#4 D4 F#4:1 F4 C#4 F4:1 E4 C4 E4:1 B3 C#4 D4 E4 F#4 D4 F#4 B4 A4 F#4 D4 F#4 A4:2 ';
+const elise = 'E5 D#5 E5 B4 D5 C5 A2+A4~1 E3 A3 C4 E4 A4 E2+B4~1 E3 G#3 ';
+const king = 'B3 C#4 D4 E4 F#4 D4 F#4:1 E#4 C#4 E#4:1 E4 C4 E4:1 B3 C#4 D4 E4 F#4 D4 F#4 B4 A4 F#4 D4 F#4 A4:2 ';
 const up8 = s => s.replace(/([A-G]#?)(\d)/g, (_, l, o) => l + (+o + 1));
 const rag = 'E4 C5:.5 E4 C5:.5 E4 ';
 const rag2 = rag + 'C5:1.5 C5 D5 D#5 E5 C5 D5 E5:.5 B4 D5:.5 ';
+const rag3 = 'E5 C5 D5 E5:.5 C5 D5 C5 ';
 export const SONGS = [
   {
     id: 'elise',
@@ -26,7 +27,7 @@ export const SONGS = [
     def: 0.5,
     bpm: 120,
     h: 'Am Am E Am Am Am E Am',
-    x: 'E5 D#5 ' + elise + 'E4 G#4 B4 A2+C5 E3 A3 E4 E5 D#5 ' + elise + 'E4 C5 B4 A2+A4 E3 A3:2',
+    x: 'E5 D#5 ' + elise + 'E4 G#4 B4 A2+C5~1 E3 A3 E4 E5 D#5 ' + elise + 'E4 C5 B4 A2+A4~2 E3 A3~.5:2',
   },
   {
     id: 'prelude',
@@ -64,7 +65,7 @@ export const SONGS = [
     pick: 0.5,
     def: 0.25,
     bpm: 66,
-    h: 'C F G C C C D G C F G C',
+    h: 'C F G C C F D G C F G C C F G C',
     x:
       'D4 D#4 ' +
       rag2 +
@@ -72,7 +73,10 @@ export const SONGS = [
       rag +
       'C5:1.75 A4 G4 F#4 A4 C5 E5:.5 D5 C5 A4 D5:1.5 D4 D#4 ' +
       rag2 +
-      'C5:2',
+      'C5:1.5 C5 D5 ' +
+      rag3 +
+      rag3 +
+      'E5 C5 D5 E5:.5 B4 D5:.5 C5:2',
   },
   {
     id: 'king',

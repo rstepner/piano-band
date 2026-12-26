@@ -1,0 +1,93 @@
+song-satie
+
+opened  (0.00 s)
+  screen home, band 3
+  music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
+  said   Counting the beats
+
+choose piece L21b  (0.00 s)
+  screen music, band 3
+  music  G2 B3+D4+F#4 D2 A3+C#4+F#4 G2 B3+D4+F#4 D2 A3+C#4+F#4 G2 B3+D4+F#4+F#5 A5 D2+G5 A3+C#4+F#4+F#5 C#5 G2+B4 B3+D4+F#4+C#5 D5 D2+A4 A3+C#4+F#4 G2+F#4 B3+D4 D2 A3+C#4 G2 B3+D4 D2 A3+C#4
+  said   Gymnopédie No. 1
+  setup  <Gymnopédie No. 1 (Satie)> · [Play]
+  saved  piece = "L21b"
+
+tap play  (0.00 s)
+  screen music, playing, band leads, your turn, keyboard, band 3
+  run    note 1
+  said   Gymnopédie No. 1 (Satie) / Slow and soft. The left hand starts. The right hand joins in bar 5.
+  keys   5 · 5 · middle C · 3 · 1
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+  event  sound resume
+  event  screen kept awake
+
+play L21b 7  (11.43 s)
+  screen music, playing, band leads, band 3
+  run    note -, 7 hit
+  said   -
+  sound  click 0.25: 0.3, 1.21, 2.12
+  sound  stick 0.5: 0.3, 1.21, 2.12
+  sound  bass 0.6: 3.03 G2, 5.75 D2, 8.48 G2, 11.21 D2
+  sound  drum 0.8: 3.03, 5.75, 8.48, 11.21
+  sound  hat 0.14: 3.03, 3.94, 4.85, 5.75, 6.66, 7.57, 8.48, 9.39, 10.3, 11.21
+  sound  hat 0.08: 3.48, 4.39, 5.3, 6.21, 7.12, 8.03, 8.94, 9.85, 10.75
+  sound  guitar 0.2: 3.94 G2+D3+F#3+B3, 4.85 G2+D3+F#3+B3, 6.66 D2+A2+C#3+F#3, 7.57 D2+A2+C#3+F#3, 9.39 G2+D3+F#3+B3, 10.3 G2+D3+F#3+B3
+  sound  snare 0.3: 3.94, 4.85, 6.66, 7.57, 9.39, 10.3
+
+play L21b 8  (12.16 s)
+  run    note -, 8 hit
+  sound  hat 0.08: 11.66
+  sound  guitar 0.2: 12.12 D2+A2+C#3+F#3
+  sound  hat 0.14: 12.12
+  sound  snare 0.3: 12.12
+
+play L21b 14 wrong  (19.46 s)
+  run    note 15, 14 hit, 1 help
+  sound  hat 0.08: 12.57, 13.48, 14.39, 15.3, 16.21, 17.12, 18.03, 18.94
+  sound  guitar 0.2: 13.03 D2+A2+C#3+F#3, 14.85 G2+D3+F#3+B3, 15.75 G2+D3+F#3+B3, 17.57 D2+A2+C#3+F#3, 18.48 D2+A2+C#3+F#3
+  sound  hat 0.14: 13.03, 13.94, 14.85, 15.75, 16.66, 17.57, 18.48, 19.39
+  sound  snare 0.3: 13.03, 14.85, 15.75, 17.57, 18.48
+  sound  bass 0.6: 13.94 G2, 16.66 D2, 19.39 G2
+  sound  drum 0.8: 13.94, 16.66, 19.39
+
+play L21b 15  (19.48 s)
+  run    note -, 15 hit
+
+play L21b 16  (20.34 s)
+  run    note -, 16 hit
+  sound  hat 0.08: 19.85
+  sound  guitar 0.2: 20.3 G2+D3+F#3+B3
+  sound  hat 0.14: 20.3
+  sound  snare 0.3: 20.3
+
+play L21b 24  (30.31 s)
+  run    note -, 24 hit
+  sound  hat 0.08: 20.75, 21.66, 22.57, 23.48, 24.39, 25.3, 26.21, 27.12, 28.03, 28.94, 29.85
+  sound  guitar 0.2: 21.21 G2+D3+F#3+B3, 23.03 D2+A2+C#3+F#3, 23.94 D2+A2+C#3+F#3, 25.75 G2+D3+F#3+B3, 26.66 G2+D3+F#3+B3, 28.48 D2+A2+C#3+F#3, 29.39 D2+A2+C#3+F#3
+  sound  hat 0.14: 21.21, 22.12, 23.03, 23.94, 24.85, 25.75, 26.66, 27.57, 28.48, 29.39, 30.3
+  sound  snare 0.3: 21.21, 23.03, 23.94, 25.75, 26.66, 28.48, 29.39
+  sound  bass 0.6: 22.12 D2, 24.85 G2, 27.57 D2, 30.3 G2
+  sound  drum 0.8: 22.12, 24.85, 27.57, 30.3
+
+play L21b end  (33.99 s)
+  screen result, band 3
+  said   66 beats a minute / 97% steady, 1 slip. Long notes held: 9 of 9. That is your speed to beat.
+  res    [Beats a minute: 66] · [Steady: 97%] · [Slips: 1] · [Long notes held: 9/9]
+  setup  [Play]
+  saved  best.L21b = 66
+  saved  fin.L21b = 1
+  saved  mode.L21b = {"slips":[6]}
+  saved  mode removed
+  sound  hat 0.08: 30.75, 31.66, 32.57, 33.48
+  sound  guitar 0.2: 31.21 G2+D3+F#3+B3, 32.12 G2+D3+F#3+B3, 33.94 D2+A2+C#3+F#3
+  sound  hat 0.14: 31.21, 32.12, 33.03, 33.94
+  sound  snare 0.3: 31.21, 32.12, 33.94
+  sound  bass 0.6: 33.03 D2
+  sound  drum 0.8: 33.03
+  sound  crash 0.24: 33.98
+  event  screen may sleep
+  event  played G2 B3+D4+F#4 D2 A3+C#4+F#4 G2 B3+D4+F#4 D2 A3+C#4+F#4 G2 B3+D4+F#4+F#5 A5 D2+G5 A3+C#4+F#4+F#5 C#5 G2+B4 B3+D4+F#4+C#5 D5 D2+A4 A3+C#4+F#4 G2+F#4 B3+D4 D2 A3+C#4 G2 B3+D4 D2 A3+C#4
+
+result  (34.29 s)

@@ -2,22 +2,20 @@ lesson-done
 
 opened  (0.00 s)
   screen home, band 3
-  music  C4 C4 C4 D4 D4 D4 E4 D4 C4 E4 G4 G4 E4 F4 G4 F4 E4 D4 C4
+  music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
   said   Counting the beats
-  card   <The Tests> · [Drummer] · [Bass player] · [Guitarist] · Garage · [Level 1, C position, done] · [Level 2, Beats] · [Level 3, Both hands] · [Garage gig, best crowd 7 of 12] · Open mic · [Level 4, C scale] · [Level 5, Scale, two hands] · [Level 6, Chords] · [Open mic gig] · Local bar tour · [Level 7, G major] · [Level 8, F major] · [Level 9, A minor] · [Level 10, Broken chords] · [Level 11, D major] · [Level 12, B minor] · [Level 13, Fast runs] · [Local bar tour gig] · Record deal · World tour
+  card   <The Tests> · [Garage] · [level 1, C position, done] · [Play level 2, Beats] · [Steps of Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off]
 
-tap #card [data-lv="L1"]  (0.00 s)
-  screen level, band 3
-  card   1 · C position · [C position] · [Steps and skips] · [Reading line] · [Ode to Joy]
-
-tap #card [data-st="2"]  (0.00 s)
-  screen music, band 3
+tap #card [data-stop="L1"]  (0.00 s)
   music  E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4
-  said   Ode to Joy
-  setup  <✓ 1. C position, right hand> · [Play]
+  card   <The Tests> · [Garage] · [Play level 1, C position, done] · [Steps of C position] · [level 2, Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off]
   saved  piece = "L1"
 
-tap play  (0.00 s)
+tap more  (0.00 s)
+  screen steps, band 3
+  steps  [C position, done] · [Steps and skips, done] · [Reading line, done] · [Ode to Joy, done]
+
+tap #steps [data-step="2"]  (0.00 s)
   screen music, playing, band leads, your turn, keyboard, band 3
   run    note 1
   said   Ode to Joy / Right hand in C position: thumb on middle C, one finger per key.
@@ -64,71 +62,92 @@ tap play  (26.12 s)
 
 tap homeBtn  (26.12 s)
   screen home, band 3
+  music  C4 D4 E4 G4 F4 D4 E4 F4 E4 C4 D4 F4 G4 E4 C4
+  card   <The Tests> · [Garage] · [level 1, C position, done] · [Play level 2, Beats] · [Steps of Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off]
 
 key 96  (26.22 s)
-  screen lesson card, band 3
-
-choose piece L13  (26.22 s)
-  music  C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 D4 F4 E4 G4 F4 D4 C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 C4
-  said   Eighth-note runs
-  card   Runs of eighth notes · Two joined notes share one beat.
-  saved  piece = "L13"
-
-tap homeBtn  (26.22 s)
-  screen home, band 3
-
-tap #card [data-lv="L13"]  (26.22 s)
-  screen level, band 3
-  card   13 · Fast runs · [Runs of eighth notes] · [Five-finger runs] · [The Entertainer]
-
-tap #card [data-st="1"]  (26.22 s)
-  screen music, band 3
-  music  D4 D#4 E4 C5 E4 C5 E4 C5 C5 D5 D#5 E5 C5 D5 E5 B4 D5 C5 D4 D#4 E4 C5 E4 C5 E4 C5 A4 G4 F#4 A4 C5 E5 D5 C5 A4 D5 D4 D#4 E4 C5 E4 C5 E4 C5 C5 D5 D#5 E5 C5 D5 E5 B4 D5 C5
-  said   The Entertainer
-  setup  <13. Eighth-note runs> · [Play]
-
-tap play  (26.22 s)
-  screen music, playing, band leads, your turn, band 3
+  screen music, playing, your turn, keyboard, band 0
   run    note 1
+  said   Read it once / Right hand, C position. Thumb on middle C, the short line under the staff.
   event  sound resume
   event  sound resume
   event  screen kept awake
 
-play drill 40  (44.94 s)
-  screen music, playing, band leads, band 3
-  run    note -, 40 hit, 3 cut
-  said   Hold the long notes
-  sound  click 0.25: 26.52, 27.43, 28.34, 29.25
-  sound  stick 0.5: 26.52, 27.43, 28.34, 29.25
-  sound  bass 0.6: 30.16 C2, 31.97 F2, 33.79 G2, 35.61 C2, 37.43 C2, 39.25 C2, 41.07 D2, 42.88 G2, 44.7 C2
-  sound  drum 0.8: 30.16, 31.97, 33.79, 35.61, 37.43, 39.25, 41.07, 42.88, 44.7
-  sound  hat 0.14: 30.16, 31.07, 31.97, 32.88, 33.79, 34.7, 35.61, 36.52, 37.43, 38.34, 39.25, 40.16, 41.07, 41.97, 42.88, 43.79, 44.7
-  sound  hat 0.08: 30.61, 31.52, 32.43, 33.34, 34.25, 35.16, 36.07, 36.97, 37.88, 38.79, 39.7, 40.61, 41.52, 42.43, 43.34, 44.25
-  sound  guitar 0.2: 31.07 C2+G2+C3+E3, 32.88 F2+C3+F3+A3, 34.7 G2+D3+G3+B3, 36.52 C2+G2+C3+E3, 38.34 C2+G2+C3+E3, 40.16 C2+G2+C3+E3, 41.97 D2+A2+D3+F#3, 43.79 G2+D3+G3+B3
-  sound  snare 0.3: 31.07, 32.88, 34.7, 36.52, 38.34, 40.16, 41.97, 43.79
+tap pauseBtn  (26.22 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  event  sound suspend
 
-play drill end  (50.18 s)
-  screen result, band 3
-  said   66 beats a minute / 96% steady, 0 slips. Long notes held: 2 of 6. That is your speed to beat. Lesson done. That is the whole path so far.
-  res    [Beats a minute: 66] · [Steady: 96%] · [Slips: 0] · [Long notes held: 2/6]
-  saved  best.rag = 66
-  saved  done.L13 = 1
-  saved  fin.rag = 1
-  saved  mode.rag = {"slips":[]}
-  saved  pd.L13 = {"1":1}
-  sound  hat 0.08: 45.16, 46.07, 46.97, 47.88, 48.79, 49.7
-  sound  guitar 0.2: 45.61 C2+G2+C3+E3, 47.43 F2+C3+F3+A3, 49.25 G2+D3+G3+B3
-  sound  hat 0.14: 45.61, 46.52, 47.43, 48.34, 49.25, 50.16
-  sound  snare 0.3: 45.61, 47.43, 49.25
-  sound  bass 0.6: 46.52 F2, 48.34 G2, 50.16 C2
-  sound  drum 0.8: 46.52, 48.34, 50.16
-  sound  crash 0.24: 50.18
+tap leave  (26.22 s)
+  screen home, band 3
+  music  C4 D4 F4 D4 C4 E4 F4 E4 D4 C4 E4 G4 F4 E4 C4
+  said   Read it once
+  event  sound resume
   event  screen may sleep
-  event  played D4 D#4 E4 C5 E4 C5 E4 C5 C5 D5 D#5 E5 C5 D5 E5 B4 D5 C5 D4 D#4 E4 C5 E4 C5 E4 C5 A4 G4 F#4 A4 C5 E5 D5 C5 A4 D5 D4 D#4 E4 C5 E4 C5 E4 C5 C5 D5 D#5 E5 C5 D5 E5 B4 D5 C5
 
-last lesson done  (50.48 s)
+tap #card [data-stop="L22"]  (26.22 s)
+  music  C3 E3+G3+C4 G2 E3+G3+C4 G2 F3+G3+B3 G2 F3+G3+B3 C3 E3+G3+C4 G2 E3+G3+C4 C3 E3+G3+C4
+  card   <The Tests> · [Garage] · [level 1, C position, done] · [level 2, Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [Play level 22, Ragtime] · [Steps of Ragtime] · [World tour send-off]
+  saved  piece = "L22"
 
-tap play  (50.48 s)
+tap more  (26.22 s)
+  screen steps, band 3
+  steps  [Ragtime left hand] · [Low note] · [Between the beats] · [The Entertainer]
+
+tap #steps [data-step="2"]  (26.22 s)
+  screen music, playing, band leads, your turn, keyboard, band 3
+  music  D4 D#4 C3+E4 C5 E3+G3+C4 E4 G2+C5 G3+A#3+C4+E4 C5 F2 A3+C4 E2 C5 G3+C4+D5 D#5 G2+E5 C5 E3+G3+C4+D5 E5 G2 B4 F3+G3+B3+D5 C3+C5 E3+G3+C4 E3+G3+C4 G3+B3+D4 D#4 C3+E4 C5 E3+G3+C4 E4 G2+C5 G3+A#3+C4+E4 C5 F2 A3+C4 E2 D#2+A4 G4 D2+F#4 A4 F#3+A3+C4+C5 E5 D3 D5 F#3+A3+C4+C5 A4 G3+B3+D5 G2 A2 B2+D4 D#4 C3+E4 C5 E3+G3+C4 E4 G2+C5 G3+A#3+C4+E4 C5 F2 A3+C4 E2 C5 G3+C4+D5 D#5 G2+E5 C5 E3+G3+C4+D5 E5 G2 B4 F3+G3+B3+D5 C3+C5 E3+G3+C4 G3+C4+E4 C5 D5 C3+E5 C5 G3+C4+E4+D5 E5 A#2 C5 G3+C4+E4+D5 C5 A2+E5 C5 A3+C4+F4+D5 E5 G#2 C5 G#3+C4+F4+D5 C5 G2+E5 C5 G3+C4+E4+D5 E5 G2 B4 G3+B3+D5 C3+G3+C4+C5 G2 C2
+  said   The Entertainer (Joplin) / Right hand starts on D. Left little finger goes to low C.
+  keys   5 · 4 · 2 · 1 · middle C
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+play drill 40  (42.54 s)
+  screen music, playing, band leads, band 3
+  run    note -, 40 hit
+  said   -
+  sound  click 0.25: 26.52, 27.52, 28.52, 29.52
+  sound  stick 0.5: 26.52, 27.52, 28.52, 29.52
+  sound  bass 0.6: 30.52 C2, 32.52 F2, 34.52 G2, 36.52 C2, 38.52 C2, 40.52 F2, 42.52 D2
+  sound  drum 0.8: 30.52, 32.52, 34.52, 36.52, 38.52, 40.52, 42.52
+  sound  hat 0.14: 30.52, 31.52, 32.52, 33.52, 34.52, 35.52, 36.52, 37.52, 38.52, 39.52, 40.52, 41.52, 42.52
+  sound  hat 0.08: 31.02, 32.02, 33.02, 34.02, 35.02, 36.02, 37.02, 38.02, 39.02, 40.02, 41.02, 42.02
+  sound  guitar 0.2: 31.52 C2+G2+C3+E3, 33.52 F2+C3+F3+A3, 35.52 G2+D3+F3+B3, 37.52 C2+G2+C3+E3, 39.52 C2+G2+C3+E3, 41.52 F2+C3+F3+A3
+  sound  snare 0.3: 31.52, 33.52, 35.52, 37.52, 39.52, 41.52
+
+play drill 80  (55.07 s)
+  run    note -, 80 hit
+  sound  hat 0.08: 43.02, 44.02, 45.02, 46.02, 47.02, 48.02, 49.02, 50.02, 51.02, 52.02, 53.02, 54.02, 55.02
+  sound  guitar 0.2: 43.52 D2+A2+C3+F#3, 45.52 G2+D3+G3+B3, 47.52 C2+G2+C3+E3, 49.52 F2+C3+F3+A3, 51.52 G2+D3+F3+B3, 53.52 C2+G2+C3+E3
+  sound  hat 0.14: 43.52, 44.52, 45.52, 46.52, 47.52, 48.52, 49.52, 50.52, 51.52, 52.52, 53.52, 54.52
+  sound  snare 0.3: 43.52, 45.52, 47.52, 49.52, 51.52, 53.52
+  sound  bass 0.6: 44.52 G2, 46.52 C2, 48.52 F2, 50.52 G2, 52.52 C2, 54.52 C2
+  sound  drum 0.8: 44.52, 46.52, 48.52, 50.52, 52.52, 54.52
+
+play drill end  (61.54 s)
+  screen result, band 3
+  said   60 beats a minute / 95% steady, 0 slips. That is your speed to beat. Lesson done. That is the whole path so far.
+  res    [Beats a minute: 60] · [Steady: 95%] · [Slips: 0]
+  saved  best.L22b = 60
+  saved  done.L22 = 1
+  saved  fin.L22b = 1
+  saved  mode.L22b = {"slips":[]}
+  saved  pd.L22 = {"2":1}
+  sound  guitar 0.2: 55.52 C2+G2+C3+E3, 57.52 F2+C3+F3+A3, 59.52 G2+D3+F3+B3, 61.52 C2+G2+C3+E3
+  sound  hat 0.14: 55.52, 56.52, 57.52, 58.52, 59.52, 60.52, 61.52
+  sound  snare 0.3: 55.52, 57.52, 59.52, 61.52
+  sound  hat 0.08: 56.02, 57.02, 58.02, 59.02, 60.02, 61.02
+  sound  bass 0.6: 56.52 F2, 58.52 G2, 60.52 C2
+  sound  drum 0.8: 56.52, 58.52, 60.52
+  sound  crash 0.24: 61.54
+  event  screen may sleep
+  event  played D4 D#4 C3+E4 C5 E3+G3+C4 E4 G2+C5 G3+A#3+C4+E4 C5 F2 A3+C4 E2 C5 G3+C4+D5 D#5 G2+E5 C5 E3+G3+C4+D5 E5 G2 B4 F3+G3+B3+D5 C3+C5 E3+G3+C4 E3+G3+C4 G3+B3+D4 D#4 C3+E4 C5 E3+G3+C4 E4 G2+C5 G3+A#3+C4+E4 C5 F2 A3+C4 E2 D#2+A4 G4 D2+F#4 A4 F#3+A3+C4+C5 E5 D3 D5 F#3+A3+C4+C5 A4 G3+B3+D5 G2 A2 B2+D4 D#4 C3+E4 C5 E3+G3+C4 E4 G2+C5 G3+A#3+C4+E4 C5 F2 A3+C4 E2 C5 G3+C4+D5 D#5 G2+E5 C5 E3+G3+C4+D5 E5 G2 B4 F3+G3+B3+D5 C3+C5 E3+G3+C4 G3+C4+E4 C5 D5 C3+E5 C5 G3+C4+E4+D5 E5 A#2 C5 G3+C4+E4+D5 C5 A2+E5 C5 A3+C4+F4+D5 E5 G#2 C5 G#3+C4+F4+D5 C5 G2+E5 C5 G3+C4+E4+D5 E5 G2 B4 G3+B3+D5 C3+G3+C4+C5 G2 C2
+
+last lesson done  (61.84 s)
+
+tap play  (61.84 s)
   screen lesson card, band 3
-  music  C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 D4 F4 E4 G4 F4 D4 C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 C4
-  said   Eighth-note runs
+  music  C3 E3+G3+C4 G2 E3+G3+C4 G2 F3+G3+B3 G2 F3+G3+B3 C3 E3+G3+C4 G2 E3+G3+C4 C3 E3+G3+C4
+  said   Ragtime
+  card   Ragtime left hand · Low note, chord, low note, chord. · 5 · 4 · 2 · 1 · middle C · 𝄢 · 5 · 4 · 2 · 1
