@@ -1,10 +1,11 @@
 // One run of a piece: it starts, your keys are judged, the band follows you, it ends.
 
 import {$, cur, dreaming, flow, g, paused, save, seq, setCur, setG, setPaused, sleep, src, store} from '../state.js';
-import {NN, barNo, isLong, lasts, octaveOff, reach, top} from '../music.js';
-import {audio, bass, crash, ctx, guitar, hat, kick, orch, root, rouse, snare, vol} from '../sound.js';
+import {NN, barNo, isLong, lasts, octaveOff, reach, song, top} from '../music.js';
+import {audio, bass, crash, ctx, guitar, hat, hum, kick, orch, root, rouse, snare, vol} from '../sound.js';
 import {piece} from '../content/pieces.js';
-import {draw, el, evs, holdBar, mark, oops, page} from '../draw/sheet.js';
+import {SINGER} from '../draw/people.js';
+import {bare, draw, el, evs, holdBar, mark, oops, page} from '../draw/sheet.js';
 import {WHO, band, dance, hideKeys, say, scene, setStage, show, showKeys, strike} from '../draw/stage.js';
 import {coach, startHand, where} from '../draw/hands.js';
 import {connect} from '../piano/input.js';
@@ -12,9 +13,11 @@ import {aim, hearMic, roomNoise} from '../piano/mic.js';
 import {how, lineup, okey, pm} from './modes.js';
 import {barsOf, clock, countIn, key, round, secEnd, startOf} from './lead.js';
 import {deaf, loose, other, span, turns} from './feel.js';
-import {finish, notDone, soloEnd, soloTick} from './finish.js';
-import {dream} from './dream.js';
-import {between, freshPiece, lapEnd} from './rehearsal.js';
+import {EARLY, finish, lap, notDone, soloEnd, soloTick} from './finish.js';
+import {levelFor} from './keys.js';
+import {fill, players, rich} from './ladder.js';
+import {dream, onward} from './dream.js';
+import {between, freshPiece} from './rehearsal.js';
 import {again, buttons, card, met, next} from '../screens/cards.js';
 import {restart} from '../screens/pause.js';
 import {obK} from '../screens/first-run.js';
@@ -66,9 +69,10 @@ export function onOff(m) {
 
 // a key goes down: m the key, ts when, v how hard
 export function onMidi(m, ts, v) {
-  if (!g && met()) return; // a new member is on: any key moves on
+  if (!g && (met() || onward())) return; // a scene is on, or the orchestra plays: any key moves on
   if (paused || g?.hear) return;
   if (src !== 'midi' && src !== 'ble') return;
+  if (g?.copy) return g.copy.key(m); // hear it, copy it, read it (copy.js)
   if (obK >= 0) {
     if (obK === 2 && !flow.busy) dream(); // the hall is waiting: any key starts it
     return;
@@ -76,8 +80,8 @@ export function onMidi(m, ts, v) {
   if (g) loudness(v);
   if (isFar(m)) return farKey(m);
   if (!g) return;
-  if (g.lead) return key(m, ts);
   if (g.solo && soloKey(m)) return;
+  if (g.lead) return key(m, ts);
   if (loose(m, ctx.currentTime)) return;
   judge(m, ts);
 }
@@ -111,7 +115,7 @@ function soloKey(m) {
   const x = m - (shift || 0),
     s = g.solo,
     now = ctx.currentTime;
-  if ((now - s.t0) / g.per >= 15 && g.ev[0].n[0].m === x) {
+  if ((now - s.t0) / g.per >= s.bars * 4 - (g.lead ? EARLY : 1) && g.ev[0].n[0].m === x) {
     soloEnd(now); // the scale started a touch early: take it
     return false;
   }
@@ -223,7 +227,7 @@ export async function play() {
   clearTimeout(gapT);
   gapT = 0;
   menu(false);
-  card(null);
+  card();
   flow.pending = '';
   buttons();
   let ready = false;
@@ -239,16 +243,20 @@ export async function play() {
   if (ready) begin();
 }
 
-// the sound, the piano, the notes and a quiet room. false: something is missing, and the player knows what
-async function getReady() {
+// the sound and the piano. false: one is missing, and the player knows which
+export async function wired() {
   rouse();
   if (!(await connect())) return false;
   audio();
   await Promise.race([ctx.resume().catch(() => {}), sleep(900)]);
-  if (ctx.state !== 'running') {
-    say('Sound is asleep', 'Press Play once more to wake it up.');
-    return false;
-  }
+  if (ctx.state === 'running') return true;
+  say('Sound is asleep', 'Press Play once more to wake it up.');
+  return false;
+}
+
+// the sound, the piano, the notes and a quiet room. false: something is missing, and the player knows what
+export async function getReady() {
+  if (!(await wired())) return false;
   // a surprise scale and a reading line are new every time
   if (!seq && (save.piece === '?' || cur.read) && flow.played) {
     setCur(freshPiece() || piece());
@@ -267,7 +275,7 @@ async function getReady() {
 
 // Everything there is to know about a run. Other files read and change it as g.
 function newRun(p, o) {
-  const beat = 60 / (o.song ? o.bpm * p.q : p.bpm);
+  const beat = 60 / (o.bpm ? o.bpm * p.q : p.bpm);
   return {
     p, // the piece
     o, // how it is played, see how()
@@ -295,11 +303,17 @@ function newRun(p, o) {
     cut: new Set(), // long notes cut short, as lap:event
     r: [], // how long the notes took: q seconds a beat, at beat p
 
-    laps: [], // laps done: clean or not, and how fast
+    laps: [], // laps done: clean or not (a scale: steady too), and how fast
     lapR: 0, // where this lap starts in r
     lapMiss: 0, // slips before this lap
     solo: null, // your solo, while it lasts
     soloed: false, // you had it
+    level: o.scale ? levelFor(p) : 0, // of its key, see keys.js
+    rung: 0, // a scale: how far the groove is up its ladder, see ladder.js
+    ragged: 0, // ragged laps in a row
+    slowed: false, // the band took a step back
+    hard: [], // the notes that were hard in the lap before
+    drilled: new Set(), // the notes that had their practice in this run
     turn: '', // the bar of a call or of a solo in the tune, while it lasts, see feel.js
     lit: false, // the keys for that solo are shown
     hits: 0, // keys struck in it
@@ -311,6 +325,7 @@ function newRun(p, o) {
     c0: 0, // the beat the count-in starts on
     from: 0, // the beat the music starts on after the count-in
     i0: 0, // the event it starts on
+    round: false, // the laps go on: no count-in before beat 0
     count: null, // the number being counted
     msg: '', // what is said during the count
     nx: 0, // the next half beat to sound
@@ -321,7 +336,7 @@ function newRun(p, o) {
     at: [], // when each event was played
     have: {}, // keys of each chord that are down already
     err: [], // slips since the last count-in
-    sec: null, // the stretch being practised: events a to b
+    sec: null, // the stretch being practised: events a to b, see stretch() in lead.js
     tint: null, // the bars in colour: the stretch, or the slips
   };
 }
@@ -335,7 +350,7 @@ function begin() {
   if (o.slip) g.tint = barsOf(0, g.ev.length - 1);
   vol.gain.setTargetAtTime(0.8, ctx.currentTime, 0.05);
   awake();
-  shift = p.read ? readShift : null;
+  shift = p.read && !o.lead ? readShift : null; // the drummer does not wait while you find the octave
   got.clear();
   lastName = '';
   hold(true);
@@ -361,6 +376,7 @@ function begin() {
 
 // Event k was played at time t. The microphone may have missed the notes before it.
 export function hit(k, t) {
+  if (g.copy) return g.copy.heard(k);
   const e = g.ev[k],
     before = g.ev[g.i - 1],
     inOrder = k === g.i;
@@ -376,11 +392,11 @@ export function hit(k, t) {
       dt = Math.max(0.03, t - g.last),
       q = dt / (beats * g.per); // 1: as fast as you were playing
     if (inOrder && g.r.length > 2 && isLong(g.p, before) && q < 0.6) cut(g.i - 1); // the next note came before the long one was over
-    if (inOrder && !g.sec) g.r.push({q: dt / beats, p: e.p});
+    if (inOrder) (g.sec || g).r.push({q: dt / beats, p: e.p});
     if (inOrder && g.p.read && !dreaming()) remember(e.n[0].id, dt);
     follow(dt / beats, q);
     // A note counts toward the band when it is roughly in time. In reading practice it only has to come before the hint.
-    if (inOrder && !dreaming() && (g.p.read ? !g.stall : q > 0.5 && q < 2)) earn();
+    if (inOrder && !dreaming() && !bare(g.p) && (g.p.read ? !g.stall : q > 0.5 && q < 2)) earn();
   }
   backing(e, t);
   ghosts(e.p, e.p + e.sp, t);
@@ -407,11 +423,11 @@ function follow(beat, q) {
 // The drummer joins after 4 notes in time, the others after 6 more each.
 function earn() {
   g.flow++;
-  if (g.flow < (g.n ? 6 : 4) || g.n >= band()) return;
+  if (g.flow < (g.n ? 6 : 4) || g.n >= players()) return;
   g.flow = 0;
   say(
     `${WHO[g.n]} ${g.n ? 'is' : 'are'} in!`,
-    g.n === 2 ? 'Full band. Keep it steady.' : !g.n && g.vel ? 'They play as loud as you do.' : '',
+    g.n > 1 && g.n === band() - 1 ? 'Full band. Keep it steady.' : !g.n && g.vel ? 'They play as loud as you do.' : '',
   );
   g.n++;
   show(g.n);
@@ -429,7 +445,7 @@ export function advance(i, t) {
   $('prog').style.width = (i / g.ev.length) * 100 + '%';
   if (g.sec && i > g.sec.b) return secEnd();
   if (i >= g.ev.length && g.o.slip) return round();
-  if (i >= g.ev.length) return g.p.loop && !seq ? lapEnd() : finish();
+  if (i >= g.ev.length) return g.p.loop && !seq ? lap() : finish();
   mark();
   coach(i);
   if (src === 'mic') aim(i);
@@ -456,6 +472,8 @@ export function slot(x, T, free) {
     on = b % 1 === 0,
     beat = p.big ? b % p.big === 0 : on, // where you would tap your foot. big: the beats go in groups of so many
     strong = b === 0 || (p.bar === 4 && b === 2);
+  const last = g.ev.at(-1),
+    rest = last.p + last.d - x; // beats to the end
   if (g.bm) x = g.bm[Math.min(g.bm.length - 1, barNo(p, x))] * p.bar + b;
   const ch = p.h[Math.max(0, Math.min(p.h.length - 1, Math.floor((free ? x % (p.h.length * hb) : x) / hb)))];
   if (dreaming()) {
@@ -466,9 +484,15 @@ export function slot(x, T, free) {
     if (strong) kick(T);
     else if (beat) snare(T);
     hat(T, on ? 0.14 : 0.08);
+    if (!free) fill(x, T);
+    if (rich(b, ch, T)) return;
   }
   if (g.n > 1 && (p.big ? beat : strong)) bass(root(ch), T, g.per * (p.big || p.bar === 3 ? 2 : 1.6));
   if (g.n > 2 && on && b % (p.big || p.bar) !== 0) guitar(ch, T);
+  // The singer hums one long note on each chord of a tune, and leaves a bar alone in which somebody has a turn.
+  const bar = barNo(p, x),
+    turn = p.calls?.includes(bar) || p.jam?.bars.includes(bar);
+  if (g.n > SINGER && song(p) && !g.sec && !turn && x % hb === 0) hum(ch, T, Math.min(hb, rest) * g.per);
 }
 
 // You lead: the other hand's notes from beat a up to beat b, with beat a at time t.
@@ -502,8 +526,8 @@ export function frame() {
   turns();
   if (src === 'mic' && !g.hear && !deaf()) hearMic();
   if (!g) return;
-  if (g.lead) clock();
-  else if (g.solo) soloTick();
+  if (g.solo) soloTick();
+  else if (g.lead) clock();
   else waitForYou();
   if (g && !paused) raf = requestAnimationFrame(frame);
 }

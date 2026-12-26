@@ -1,9 +1,8 @@
 // Plays a scenario in headless Chromium and returns what came out at each checkpoint.
 import fs from 'node:fs';
 import os from 'node:os';
-import path from 'node:path';
 import {chromium} from 'playwright';
-import {BEATS, INSTRUMENTS, KEY, PAGE, SEE, SEL, UNPITCHED} from './selectors.js';
+import {BEATS, KEY, PAGE, SEL} from './selectors.js';
 import {SCENARIOS} from './scenarios.js';
 
 const ROBOT = fs.readFileSync(new URL('page.js', import.meta.url), 'utf8');
@@ -13,6 +12,15 @@ const beats = s =>
     return Array(+n).fill(+b);
   });
 const sel = k => (typeof SEL[k] === 'string' ? SEL[k] : k);
+// The scenarios with these names, or all. 'copy*' stands for every name that begins with copy.
+export const named = only => {
+  const names = Object.keys(SCENARIOS).filter(
+    n => !only.length || only.some(o => (o.endsWith('*') ? n.startsWith(o.slice(0, -1)) : n === o)),
+  );
+  if (names.length) return names;
+  console.error(`No such scenario. There are: ${Object.keys(SCENARIOS).join(', ')}`);
+  process.exit(2);
+};
 export const errorsOf = r => [
   ...(r.error ? [r.error] : []),
   ...r.checks.flatMap(c =>
@@ -42,7 +50,7 @@ export async function eachJob(jobs, work) {
   );
 }
 
-// full: the whole page, the CSS and the pictures, for npm run compare. Otherwise the short form, for the snapshots.
+// full: at each checkpoint also the whole page, the sounds and the pictures, for npm run compare. Otherwise only what went wrong.
 export async function record(browser, name, {url, full = false}) {
   const sc = SCENARIOS[name],
     res = {checks: [], shots: {}, missing: []};
@@ -68,9 +76,6 @@ export async function record(browser, name, {url, full = false}) {
       seed: 12345,
       midi: true,
       page: PAGE,
-      see: SEE,
-      instruments: INSTRUMENTS,
-      unpitched: UNPITCHED,
       sel: {music: SEL.music, skip: SEL.skip},
       full,
       ...sc.cfg,

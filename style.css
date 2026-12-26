@@ -107,7 +107,7 @@ header button {
   opacity: 0;
   transition: opacity 0.5s;
 }
-#stage[data-n='3'] #rays {
+#stage:is([data-n='3'], [data-n='4']) #rays {
   opacity: 1;
 }
 .p {
@@ -459,7 +459,8 @@ body.run #pz {
   left: 0;
   top: 0;
 }
-#score text {
+#score text,
+#copy .page text {
   font-family: Figtree, system-ui, sans-serif;
   font-weight: 800;
   fill: #35102e;
@@ -834,6 +835,10 @@ body.run #keys {
   height: 100%;
   width: 0;
 }
+#stage #keys > div {
+  flex: 1;
+  height: 100%;
+}
 #stage #keys .hd {
   flex: 0 0 22px;
   color: var(--butter);
@@ -856,6 +861,31 @@ body.run #keys {
     bottom: -3.4px;
     height: calc(100% - 98.6px);
   }
+}
+/* reading lines and drills: no band, so no stage. Two lines of music and the pause button, nothing else. */
+body.bare #stage {
+  height: 0;
+  overflow: visible;
+}
+body.bare :is(#stage > svg, #prog) {
+  display: none;
+}
+body.run.bare #pz {
+  background: var(--plum);
+}
+body.run.bare #pz i {
+  background: var(--ivory);
+}
+/* the keyboard picture, after three wrong tries: stage.js finds it a place clear of the note you are on */
+body.run.bare #keys {
+  position: fixed;
+  z-index: 4;
+  left: var(--x);
+  right: auto;
+  top: var(--y);
+  bottom: auto;
+  width: min(330px, calc(100% - 16px));
+  height: 98px;
 }
 /* laps: one dot for each time round, full when it was clean */
 #laps {
@@ -972,6 +1002,9 @@ body.run .bar.sec.here {
   fill: #ffd05a;
   fill-opacity: 0.34;
 }
+.ev.out {
+  opacity: 0.2;
+}
 .ev.slip {
   color: #d61f5c;
 }
@@ -1079,7 +1112,7 @@ body.run .bar.sec.here {
   }
 }
 /* redesign B: around the playing */
-/* home, lesson card, result: each fills the page. body.full and body[data-at] are set in ui(). Play, Again and the road button are the same three buttons everywhere. */
+/* home, your keys, result: each fills the page. body.full and body[data-at] are set in ui(). Play, Again and the road button are the same three buttons everywhere. */
 .ic {
   display: block;
   width: 24px;
@@ -1538,70 +1571,273 @@ body.full:not([data-at='res']) #again {
   }
 }
 
-/* the new thing: a picture, its name, a few words */
-body[data-at='card'] #card {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0;
-  padding: 10px 24px 88px;
-}
-body[data-at='card'] #card > div:first-child {
-  flex: none;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 16px;
-  min-height: 46px;
-  padding: 0 56px; /* room for the two buttons in the corners */
-}
-body[data-at='card'] #card h2 {
-  font-size: 28px;
-  margin: 0;
-}
-body[data-at='card'] #card p {
-  font-size: 17px;
-  font-weight: 700;
-}
-body[data-at='card'] #ckeys {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  gap: 28px;
-  align-items: center;
-  justify-content: center;
-}
-body[data-at='card'] #ckeys svg {
-  flex: 1 1 0;
-  min-width: 0;
-  height: 100%;
-  max-height: 190px;
-}
-body[data-at='card'] #ckeys svg:not(.note):not(.wide) {
-  height: auto;
-  border-radius: 12px;
-}
-#ckeys svg.note,
-#ckeys svg.wide {
-  background: none;
-  border-radius: 0;
+/* hear it, copy it, read it: three signs, the picture of the step, and what you have played so far under it */
+#copy {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  grid-template: minmax(0, 1fr) 84px / 92px minmax(0, 1fr);
+  gap: 8px 14px;
+  padding: 12px 16px 8px 12px;
+  background: var(--c);
   color: var(--plum);
 }
-#ckeys .note text {
-  fill: currentColor;
-  font-family: Figtree, system-ui, sans-serif;
-  font-weight: 800;
+#copy > button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--butter);
 }
-#ckeys .note .m {
-  font-family: 'Noto Music', 'Apple Symbols', serif;
-  font-weight: 400;
+#copy > [data-c='home'] {
+  left: 16px;
+  top: 6px;
 }
-body[data-at='card'] #setup {
-  justify-content: flex-end;
-  padding-right: 24px;
+#copy > [data-c='next'] {
+  right: 18px;
+  bottom: 14px;
+  width: 64px;
+  height: 64px;
 }
-/* the result */
+#copy > [data-c='next'] .ic {
+  width: 30px;
+  height: 30px;
+}
+.signs {
+  grid-row: 1 / 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding-top: 46px;
+}
+.signs > * {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ivory) 45%, var(--c));
+  color: var(--plum);
+}
+#copy[data-step='ear'] [data-c='ear'],
+#copy[data-step='hand'] [data-c='hand'],
+#copy[data-step='page'] [data-c='page'] {
+  width: 84px;
+  height: 84px;
+  background: var(--butter);
+}
+.signs .ic {
+  width: 58%;
+  height: 58%;
+}
+.pic,
+.low {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+}
+.pic > * {
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  border-radius: 18px;
+}
+.pic > .hand,
+#fingers > div {
+  max-width: calc(1.75 * var(--tall, 200px));
+  background: var(--plum);
+}
+.page {
+  background: var(--ivory);
+}
+.page svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.keys {
+  display: grid;
+  place-items: center;
+  background: var(--plum);
+}
+.keys svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 12px 16px 6px;
+}
+.low .keys {
+  width: min(340px, 100%);
+  height: 84px;
+  border-radius: 12px;
+}
+.low .keys svg {
+  padding: 5px 10px 0;
+}
+.low {
+  padding: 0 76px;
+}
+/* a bar is as wide as its note is long: --b times the shortest one */
+.pills {
+  --u: min(62px, (100cqw - 8px * 5) / var(--all));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+.low {
+  container-type: inline-size;
+}
+.pills span {
+  display: grid;
+  gap: 4px;
+  width: calc(var(--b) * var(--u));
+}
+.pills i {
+  height: 26px;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--ivory) 45%, var(--c));
+}
+.pills span:has(i + i) i {
+  height: 16px;
+}
+.pills .on i {
+  background: var(--ivory);
+}
+.pills .ok i {
+  background: var(--butter);
+}
+.pills .on {
+  transform: scale(1.12);
+}
+#copy .ev.now:not(.no) {
+  color: #12857b;
+}
+#copy .ev.now.help {
+  color: #d61f5c;
+}
+@media (min-height: 481px) {
+  #copy {
+    grid-template: minmax(0, 460px) 150px / 150px minmax(0, 1fr);
+    align-content: center;
+    padding: 24px 32px 24px 16px;
+  }
+  #copy > [data-c='home'] {
+    top: 16px;
+  }
+  .pic > * {
+    max-width: 900px;
+  }
+  .signs > * {
+    width: 72px;
+    height: 72px;
+  }
+  #copy[data-step='ear'] [data-c='ear'],
+  #copy[data-step='hand'] [data-c='hand'],
+  #copy[data-step='page'] [data-c='page'] {
+    width: 112px;
+    height: 112px;
+  }
+  .pic > .hand,
+  #fingers > div {
+    --tall: 460px;
+  }
+  .low .keys {
+    width: min(520px, 100%);
+    height: 130px;
+  }
+  .pills {
+    --u: min(96px, (100cqw - 8px * 5) / var(--all));
+  }
+  .pills i {
+    height: 34px;
+    border-radius: 17px;
+  }
+}
+@media (max-width: 560px) {
+  #copy {
+    grid-template: 96px minmax(0, 1fr) 130px 76px / minmax(0, 1fr);
+    gap: 14px;
+    padding: 12px 14px;
+  }
+  .signs {
+    grid-row: 1;
+    flex-direction: row;
+    padding: 0 0 0 40px;
+  }
+  .signs > * {
+    width: 52px;
+    height: 52px;
+  }
+  #copy[data-step='ear'] [data-c='ear'],
+  #copy[data-step='hand'] [data-c='hand'],
+  #copy[data-step='page'] [data-c='page'] {
+    width: 84px;
+    height: 84px;
+  }
+  .low {
+    padding: 0;
+  }
+  .pic > * {
+    max-height: 320px;
+  }
+  .pic > .keys {
+    height: 200px;
+  }
+  .pic > .page {
+    height: 240px;
+  }
+}
+/* the hand again, over the pause panel */
+#fingers {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: #1d0719cc;
+  cursor: pointer;
+}
+#fingers > div {
+  overflow: hidden;
+  width: 100%;
+  height: min(100%, 460px);
+  --tall: min(460px, 100vh - 32px);
+  border-radius: 18px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #copy[data-step='hand'] [data-c='hand'],
+  #copy[data-step='ear'] [data-c='ear'] {
+    animation: beat 0.8s infinite alternate ease-in-out;
+  }
+  #copy.no .low {
+    animation: no 0.3s;
+  }
+  #copy .ev.now:not(.no) {
+    animation: yours 0.7s infinite alternate;
+    color: var(--plum);
+  }
+  .pills span {
+    transition: transform 0.12s;
+  }
+}
+/* the result. --star: how wide a star is, --gap: between two */
 #res {
+  --star: clamp(76px, min(24vw, 25vh), 190px);
+  --gap: clamp(10px, 3vw, 32px);
   position: fixed;
   inset: 0;
   z-index: 3;
@@ -1627,10 +1863,10 @@ body[data-at='card'] #setup {
 .won {
   display: flex;
   justify-content: center;
-  gap: clamp(10px, 3vw, 32px);
+  gap: var(--gap);
 }
 .won .star {
-  width: clamp(76px, min(24vw, 25vh), 190px);
+  width: var(--star);
   overflow: visible;
 }
 .won .star:not(.won) > path {
@@ -1639,6 +1875,65 @@ body[data-at='card'] #setup {
 }
 .won .star:not(.won) > g {
   opacity: 0.75;
+}
+/* who comes next, right beside the stars: a shadow, and a dot for each thing that brings them */
+.nm {
+  position: absolute;
+  left: calc(50% + 1.5 * var(--star) + var(--gap) + 14px);
+  top: 14px;
+  width: min(var(--star) + 24px, 140px);
+  padding: 6px 8px 8px;
+  border-radius: 14px;
+  background: var(--ivory);
+  --sil: var(--plum);
+}
+.nm > svg {
+  display: block;
+  width: 60%;
+  margin: 0 auto 5px;
+}
+.nm > div {
+  display: flex;
+  justify-content: center;
+  gap: 5%;
+}
+.nm i {
+  flex: 0 0 30%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #35102ea0;
+  box-shadow: inset 0 0 0 2px #35102e59;
+}
+.nm i.ok {
+  color: var(--plum);
+  background: var(--butter);
+  box-shadow: inset 0 0 0 2px var(--plum);
+}
+.nm .ic {
+  width: 62%;
+  height: 62%;
+}
+/* less room there: further down, clear of the gear */
+@media (max-width: 1100px) and (max-aspect-ratio: 8/5),
+  (max-width: 900px) and (max-aspect-ratio: 19/10),
+  (max-width: 620px) {
+  .nm {
+    left: auto;
+    right: 10px;
+    top: 54px;
+  }
+}
+/* none at all: under the stars */
+@media (max-width: 1100px) and (max-aspect-ratio: 5/4), (max-width: 760px) and (max-aspect-ratio: 3/2) {
+  #res:has(.nm) {
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+  .nm {
+    position: static;
+    justify-self: center;
+  }
 }
 .hed {
   fill: color-mix(in srgb, var(--plum) 60%, var(--c));
@@ -1671,18 +1966,18 @@ body[data-at='card'] #setup {
   background: none;
   color: var(--ivory);
 }
-.signs {
+.today {
   display: flex;
   justify-content: center;
   align-items: center;
   gap: calc(var(--z) * 0.34);
 }
-.signs span {
+.today span {
   position: relative;
   display: grid;
   justify-items: center;
 }
-.signs i {
+.today i {
   display: grid;
   place-items: center;
   width: var(--z);
@@ -1691,24 +1986,24 @@ body[data-at='card'] #setup {
   background: color-mix(in srgb, var(--plum) 40%, var(--c));
   color: color-mix(in srgb, var(--ivory) 65%, var(--c));
 }
-.signs .step i {
+.today .step i {
   width: calc(var(--z) * 1.3);
   height: calc(var(--z) * 1.3);
 }
-.signs .ic {
+.today .ic {
   width: 52%;
   height: 52%;
 }
-.signs .now i {
+.today .now i {
   background: var(--ivory);
   color: var(--plum);
 }
-.signs .done i {
+.today .done i {
   background: var(--butter);
   color: var(--plum);
 }
 /* the road from sign to sign */
-.signs span + span::before {
+.today span + span::before {
   content: '';
   position: absolute;
   z-index: -1;
@@ -1718,18 +2013,18 @@ body[data-at='card'] #setup {
   height: 10px;
   background: color-mix(in srgb, var(--plum) 40%, var(--c));
 }
-.signs .done + span::before {
+.today .done + span::before {
   background: var(--butter);
 }
-.signs b {
+.today b {
   position: absolute;
   top: calc(100% - var(--z) * 0.22);
   display: flex;
 }
-.signs .star {
+.today .star {
   width: calc(var(--z) * 0.52);
 }
-.signs .star:not(.won) > path {
+.today .star:not(.won) > path {
   fill: color-mix(in srgb, var(--plum) 40%, var(--c));
 }
 @media (max-aspect-ratio: 6/5) {
@@ -1822,26 +2117,6 @@ body[data-at='card'] #setup {
   display: none;
 }
 @media (max-width: 560px) {
-  body[data-at='card'] #ckeys {
-    flex-direction: column;
-    gap: 18px;
-  }
-  body[data-at='card'] #ckeys svg {
-    flex: 0 1 auto;
-    width: 100%;
-    height: auto;
-    max-height: none;
-  }
-  body[data-at='card'] #card {
-    padding: 56px 20px 100px;
-  }
-  body[data-at='card'] #card > div:first-child {
-    padding: 0;
-  }
-  body[data-at='card'] #setup {
-    justify-content: center;
-    padding: 0;
-  }
   #res {
     gap: 16px;
     padding-top: 60px;
@@ -1861,10 +2136,10 @@ body[data-at='card'] #setup {
   .new .big {
     animation: beat 0.8s infinite alternate ease-in-out;
   }
-  .signs .fresh i {
+  .today .fresh i {
     animation: pop 0.35s backwards cubic-bezier(0.3, 1.6, 0.5, 1);
   }
-  .signs .now i {
+  .today .now i {
     animation: beat 0.55s 0.5s infinite alternate ease-in-out;
   }
   .won .won {
@@ -1876,11 +2151,24 @@ body[data-at='card'] #setup {
   .won .won:nth-child(3) {
     animation-delay: 0.5s;
   }
+  .nm .pop {
+    animation: fill 0.5s 0.9s backwards;
+  }
 }
 @keyframes pop {
   from {
     transform: scale(0.4);
     opacity: 0;
+  }
+}
+@keyframes fill {
+  from {
+    color: #35102ea0;
+    background: none;
+    box-shadow: inset 0 0 0 2px #35102e59;
+  }
+  50% {
+    transform: scale(1.5);
   }
 }
 @keyframes beat {
@@ -1999,9 +2287,30 @@ body.run #stage.dream > svg {
     height: 104px;
   }
 }
+/* the end of the dream: the audience comes up in front, and claps. The scene of waking up goes on from this picture. */
+.obh:has(.crowd)::before {
+  display: none;
+}
+.crowd {
+  opacity: 0;
+  transform: translateY(40px);
+  transition:
+    opacity 0.3s,
+    transform 0.3s;
+}
+.crowd.on {
+  opacity: 1;
+  transform: none;
+}
 @media (prefers-reduced-motion: no-preference) {
   .gr.in {
     animation: up 0.6s;
+  }
+  .crowd.on .w-hand1 {
+    animation: clap 0.23s infinite alternate;
+  }
+  .crowd.on .w-hand-1 {
+    animation: clap 0.23s infinite alternate-reverse;
   }
   .obh .ring {
     animation: ring 1.2s infinite;
@@ -2013,6 +2322,14 @@ body.run #stage.dream > svg {
 @media (prefers-reduced-motion: reduce) {
   .gr {
     transition: none;
+  }
+}
+@keyframes clap {
+  from {
+    transform: rotate(16deg);
+  }
+  to {
+    transform: rotate(-4deg);
   }
 }
 @keyframes up {

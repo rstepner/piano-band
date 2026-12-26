@@ -4,7 +4,11 @@ import {save} from '../state.js';
 import {LET, keyNote, layout, note} from '../music.js';
 
 // a level's reading line: in the level's hand position, or an easier one while reading is still catching up (save.rp, set by the dream)
-export const rl = i => ({t: 'Reading line', kind: 'Read', gen: () => line(POS[Math.min(i, save.rp ?? 9)])});
+export const rl = (i, lh) => ({
+  t: 'Reading line',
+  kind: 'Read',
+  gen: () => line(POS[Math.min(i, save.rp ?? 9)], lh, stepNow()),
+});
 
 // reading practice: random notes, with the ones you read slowly coming up more
 export const READ = [
@@ -49,7 +53,46 @@ export function drill(r) {
   return p;
 }
 
-// reading lines: four fresh bars inside one hand position, moving by step and skip. Each is read once, so the score is a first try.
+// The steps a reading line climbs. Each new rhythm comes on one key first, then with moving notes.
+// tap: one key. bars: the rhythms that are new at this step, one bar each, in beats. The ones of the steps before come back too.
+// Then the notes get harder. pass: the other hand takes over halfway. move: the hand leaves its five keys halfway.
+// both: the left hand holds a note under each bar. long: eight bars.
+export const STEPS = [
+  {tap: true, bars: ['1 1 2', '2 1 1', '2 2', '1 2 1', '1 1 1 1']},
+  {bars: []},
+  {tap: true, bars: ['.5 .5 1 1 1', '1 .5 .5 1 1', '1 1 .5 .5 1', '.5 .5 1 2', '3 1']},
+  {bars: []},
+  {tap: true, bars: ['1.5 .5 1 1', '1.5 .5 2', '1 1 1.5 .5', '2 1.5 .5']},
+  {bars: []},
+  {bars: [], pass: true},
+  {bars: [], move: true},
+  {bars: [], both: true},
+  {bars: [], both: true, long: true},
+];
+// save.rs: [the step, good lines in a row, or poor ones when below 0]. It starts where the dream or earlier lines put your reading.
+const climb = () => save.rs || [Math.min(save.rp || 0, 3), 0];
+const stepNow = () => climb()[0];
+// Two good lines in a row go up a step, two poor ones go down. Returns 1 or -1 when the step changed.
+export function climbed(good, poor) {
+  const [step, run] = climb(),
+    now = good ? Math.max(run, 0) + 1 : poor ? Math.min(run, 0) - 1 : 0,
+    to = Math.max(0, Math.min(STEPS.length - 1, step + (Math.abs(now) > 1 ? Math.sign(now) : 0)));
+  save.rs = [to, Math.abs(now) > 1 ? 0 : now];
+  return to - step;
+}
+const any = a => a[Math.floor(Math.random() * a.length)];
+// four bars for a step, as the beats of each note: a new rhythm in the second and the third, and a long last note
+function rhythm(step) {
+  const known = STEPS.slice(0, step + 1).filter(s => s.bars.length),
+    old = known.flatMap(s => s.bars),
+    fresh = step < 6 ? known.at(-1).bars : old,
+    two = any(fresh),
+    three = any(fresh.filter(b => b !== two));
+  return [any(old), two, three, any(['1 1 2', '2 2'])].join(' ').split(' ').map(Number);
+}
+
+// reading lines: fresh bars that move by step and skip, four of them, inside one hand position until the last steps. Each is read once, so the score is a first try.
+// Without a step, as in the dream: quarter notes, and you lead. With one the drummer leads, see how() in play/modes.js.
 // a position: name, staff step under the right thumb, staff step under the left little finger, key signature, chords, where the first finger sits on the page
 export const POS = [
   [
@@ -89,19 +132,39 @@ export const POS = [
     'Little finger on D, the middle line of the bass staff. Finger 3 is F sharp.',
   ],
 ];
-export function line(pos, lh) {
+const keysOf = (base, k, lh) =>
+  Object.fromEntries([0, 1, 2, 3, 4].map(i => [keyNote(base + i, k).m, lh ? 5 - i : i + 1]));
+export function line(pos, lh, step) {
   const [name, r, l, k, h, tr, tl] = pos,
-    base = lh ? l : r,
-    ev = [],
-    keys = {};
+    led = step !== undefined,
+    {tap, pass, move, both, long} = STEPS[step] || {},
+    beats = led ? [...rhythm(step), ...(long ? rhythm(step) : [])] : [...Array(14).fill(1), 2],
+    last = beats.length - 1,
+    chords = tap ? Array(4).fill(h.split(' ')[0]) : h.split(' ').concat(long ? h.split(' ') : []),
+    ev = [];
+  if (both) lh = false; // the right hand has the tune
   let d = lh ? 4 : 0,
-    dir = lh ? -1 : 1; // start on the thumb
-  for (let i = 0; i < 5; i++) keys[keyNote(base + i, k).m] = lh ? 5 - i : i + 1;
-  for (let i = 0; i < 15; i++) {
-    if (i === 14)
-      d = lh && d > 2 ? 4 : 0; // end on the key note, or the left thumb when that is nearer
+    dir = lh ? -1 : 1, // start on the thumb
+    low = 0, // the hand is over the keys low to low + 4, counted from the key note
+    at = 0;
+  for (let i = 0; i <= last; i++) {
+    const half = at === 8 && (pass || move), // the third bar begins
+      five = both && !(at % 4) && chords[at / 4] !== chords[0]; // the bar on chord 5
+    if (half && pass) lh = !lh;
+    if (half && move) low = 3;
+    if (tap)
+      d = lh ? 4 : 0; // the thumb, all the way
+    else if (i === last)
+      d = move ? 7 : lh && d > 2 ? 4 : 0; // end on the key note, or the left thumb when that is nearer
+    else if (half && move)
+      d = Math.max(low, d + 1); // up into the new place
+    else if (five)
+      d = d > 2 ? 4 : 1; // a note of that chord
     else if (i) {
-      let o = [-2, -1, 1, 2].filter(x => d + x >= 0 && d + x <= 4 && (i < 13 || [1, 2, lh ? 3 : 9].includes(d + x)));
+      let o = [-2, -1, 1, 2].filter(
+        x => d + x >= low && d + x <= low + 4 && (i < last - 1 || (move ? [5, 6] : [1, 2, lh ? 3 : 9]).includes(d + x)),
+      );
+      if (!o.length) o = [1]; // up at the top there is nowhere else to come from
       const w = o.map(x => (Math.abs(x) === 1 ? 2 : 1) * (x * dir > 0 ? 2 : 1));
       let x = Math.random() * w.reduce((a, b) => a + b),
         j = 0;
@@ -109,24 +172,43 @@ export function line(pos, lh) {
       dir = Math.sign(o[j]);
       d += o[j];
     }
-    const e = {n: [keyNote(base + d, k)], d: i === 14 ? 2 : 1};
+    const base = lh ? l : r,
+      n = keyNote(base + d, k),
+      e = {n: [n], d: beats[i]};
+    n.lh = !!lh;
     if (lh) e.lh = true;
+    // its finger where print has it: on the first note, and where a hand starts or moves
+    if (!i || half) {
+      e.f = lh ? 5 - (d - low) : d - low + 1;
+      e.pf = true;
+    }
+    // under each bar the left hand holds the root of its chord, with the little finger or the thumb
+    if (both && !(at % 4)) e.n.unshift({...keyNote(l + (five ? 4 : 0), k), lh: true, len: 4});
+    at += beats[i];
     ev.push(e);
   }
+  const two = pass || both,
+    base = lh ? l : r,
+    side = left => `${left ? 'Left' : 'Right'} hand, ${name}. ${left ? tl : tr}`;
   const p = {
     id: 'line',
-    t: 'Read it once, slowly',
+    t: tap ? 'Read the rhythm' : led ? 'Read it in time' : 'Read it once, slowly',
     read: true,
     line: true,
+    led,
+    tap,
     pi: POS.indexOf(pos),
     k,
     bar: 4,
     q: 1,
     pick: 0,
     bpm: 60,
-    h: h.split(' '),
+    h: chords,
     ev,
-    hand: {keys, text: `${lh ? 'Left' : 'Right'} hand, ${name}. ${lh ? tl : tr}`},
+    hand: {
+      keys: tap ? {[ev[0].n[0].m]: 1} : two ? {...keysOf(l, k, true), ...keysOf(r, k)} : keysOf(base, k, lh),
+      text: two ? `${side(false)} ${side(true)}` : side(lh),
+    },
   };
   layout(p);
   return p;
@@ -135,7 +217,7 @@ export const LINES = POS.flatMap((pos, i) =>
   [false, true].map(lh => ({
     id: `ln${i}${lh ? 'l' : 'r'}`,
     t: `${pos[0]}, ${lh ? 'left' : 'right'} hand`,
-    gen: () => line(pos, lh),
+    gen: () => line(pos, lh, stepNow()),
   })),
 );
 export const reader = () => READ.find(r => r.id === save.piece);

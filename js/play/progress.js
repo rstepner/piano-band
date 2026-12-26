@@ -2,7 +2,9 @@
 
 import {save, store, today} from '../state.js';
 import {LESSONS} from '../content/lessons.js';
+import {SC, SC1} from '../content/scales.js';
 import {VENUE, venueOf} from '../content/venues.js';
+import {MEMBERS} from '../draw/people.js';
 
 // The most stars of one run. id: a step of a lesson, as 'L1.2', or the gig of a venue, as 'gig0'.
 export const starsOf = id => save.star[id] || 0;
@@ -39,3 +41,22 @@ if (!save.star) {
     save.star['gig' + v] = PASS;
   }
 }
+
+// What brings the members of the band. The drummer and the bass player come after one run each, which finish.js looks at. The others come bit by bit:
+// the guitarist after a clean lap of a scale in so many keys, the singer after a reading line read well in so many hand positions.
+const PROOF = {
+  scales: () => SC1.filter((sc, i) => save.best[sc.id] || save.best[SC[i].id]).length,
+  lines: () => Object.keys(save.lines || {}).length,
+};
+// how many of the dots of member i are filled
+export function dotsOf(i) {
+  const {flag, dots} = MEMBERS[i];
+  return save.flag[flag] ? dots : Math.min(dots, PROOF[flag]?.() ?? 0);
+}
+// can member i join by now, as far as the road goes?
+export const near = i => isOpen(MEMBERS[i].from ?? 0);
+
+// a reading line went well in this hand position, by its place in POS. save.lines keeps them, also when the dream sets save.rp anew.
+export const readWell = pos => ((save.lines ||= {})[pos] = 1);
+// Progress from before they were kept: a line read well moved save.rp up by one, from where the dream had set it.
+if (!save.lines) for (let i = save.aud?.rp ?? 0; i < save.rp; i++) readWell(i);

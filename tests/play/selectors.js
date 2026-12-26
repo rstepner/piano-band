@@ -1,4 +1,4 @@
-// Everything the test knows about the page. When the game's markup changes on purpose, change it here and run npm test -- --update.
+// Everything the test knows about the page. When the game's markup changes on purpose, change it here.
 export const KEY = 'band-game-2';
 export const SEL = {
   play: '#play',
@@ -16,11 +16,11 @@ export const SEL = {
   obNameField: '#obn',
   obName: '#ob [data-ob=name]',
   obDream: '#ob [data-ob=aud]',
+  orchestra: '#ob [data-ob=on]', // it plays, and a tap goes on
   scene: '#scene',
   sceneNext: '#scene .next',
-  warm: '#warm .signs',
+  warm: '#warm .today',
   warmSkip: '#warm .next',
-  warmHome: '#warm [data-w=home]',
   note: '#note',
   music: '#lane',
   pauseBtn: '#pz',
@@ -29,7 +29,6 @@ export const SEL = {
   skip: '#psk',
   hear: '#phe',
   leave: '#pst',
-  skipPart: '#pnx',
   bandLeads: '#pl1',
   youLead: '#pl0',
   slower: '#pb0',
@@ -39,9 +38,13 @@ export const SEL = {
   right: '#phr',
   whole: '#pw',
   slips: '#psl',
+  hand: '#pfi',
+  handShown: '#fingers',
   pauseNames: '#pn',
+  copyEar: '#copy [data-c=ear]',
+  copyNext: '#copy [data-c=next]',
+  copyHome: '#copy [data-c=home]',
   card: '#card',
-  cardWords: '#cbig',
   stop: id => `#card [data-stop="${id}"]`, // a lesson, or gig0 for the first gig
   big: '#card .big',
   more: '#card [data-more]',
@@ -59,12 +62,12 @@ export const PAGE = {
   solo: '#lane.solo',
   listening: '#stage.call', // the band's own bars
   line: '.sys',
-  event: '.ev',
-  now: '.ev.now',
+  event: '#score .ev',
+  now: '#score .ev.now',
   done: ['hit', 'skip'],
   index: 'i', // index: data-i
   name: 'text.name',
-  head: 'ellipse:not(.tied)', // a tied head is not struck again
+  head: '#score ellipse:not(.tied)', // a tied head is not struck again
   low: '.low', // on the lower staff
   bar: '.bar',
   sign: '[data-g]', // clefs, sharps, flats and all other signs. data-g: which one, as in js/draw/glyphs.js
@@ -74,83 +77,10 @@ export const PAGE = {
 export const BEATS = {
   L1a: '1*14 2',
   L1b: '1*12 1.5 .5 2 1*12 1.5 .5 2',
-  L2a: '1 1 2 1 1 2 1.5 .5 2 4 2 2 1.5 .5 2 1 1 2 4',
   L2b: '1 1 2 1 1 2 1 1 1.5 .5 4 1 1 1.5 .5 1 1 1 .5 .5 1 1 1 1 2 2',
   L3b: '1*12 1.5 .5 2 1*12 1.5 .5 2',
-  L4b: '1 .75 .25 1.5 .5 1 1 1.5 .5 1.5 .5 1.5 .5 2',
-  L6b: '.5 .5 1 1 1.5 .5 1 1 1.5 .5 1 1 1 1 3 .5 .5 1 1 1.5 .5 1 1 1.5 .5 1 1 1 1 3',
-  L20b: '1*4 .25*4 1 .25*4 1 .25*4 1 .25*4 1 .5*4 1*2 .5*4 1*2 .25*4 1 .25*4 1 .25*4 1 .25*4 1 .5*4 1*2 .5*4 1*2',
-  L21b: '1 2 1 2 1 2 1 2 1*10 2 1 2 1 2 1 2 1 2',
-  L22b: '.25*6 .5 .25*2 .5*2 .25*10 .5*4 .25*6 .5 .25*2 .5*3 .25*10 .5*3 .25*6 .5 .25*2 .5*2 .25*10 .5*4 .25*24 .5*3 1',
   scale1: '.5*14 1',
   chords: '4',
   line: '1*14 2',
   drill: '1',
 };
-
-// What a snapshot shows. over: the screens that hide everything else, topmost first. parts: the words in each part of the page.
-export const SEE = {
-  at: {home: 'home', card: 'lesson card', res: 'result', keys: 'stats'},
-  over: ['scene', 'ob', 'steps', 'warm'],
-  stage: '#stage',
-  said: '#say',
-  laps: '#laps',
-  crowd: '#crowd',
-  there: 'i:not(.gone)',
-  sheet: '#score',
-  flags: {
-    playing: 'body.run',
-    paused: '#pause',
-    'band leads': 'body.led #stage',
-    'count-in': '#stage.count',
-    'practice stretch': '#stage.dark',
-    'sound asleep': '#stage.nap',
-    dream: '#stage.dream',
-    solo: '#lane.solo',
-    'the band plays': '#stage.call',
-    'your solo': '#stage.jam',
-    'your turn': '#lane.yours',
-    menu: '#menu',
-    keyboard: '#keys',
-  },
-  notes: ['hit', 'skip', 'cut', 'slip', 'help'],
-  parts: {
-    note: '#note',
-    scene: '#scene',
-    warm: '#warm',
-    ob: '#ob',
-    steps: '#steps',
-    menu: '#menu',
-    pause: '#pause',
-    res: '#res',
-    card: '#card',
-    setup: '#setup',
-    keys: '#keys',
-  },
-};
-// Wave, filter and cutoff of each sound, and what a player calls it.
-export const INSTRUMENTS = {
-  'sine 8000 falling': 'drum',
-  'noise highpass 2500': 'snare',
-  'noise highpass 7500': 'hat',
-  'noise highpass 4500': 'crash',
-  'noise bandpass 3400': 'stick',
-  'noise bandpass 2300': 'stick',
-  'triangle 8000': 'click',
-  'string 3000': 'guitar',
-  'noise bandpass 1200': 'clap',
-  'noise bandpass 1600': 'clap',
-  'noise bandpass 2000': 'clap',
-  'noise bandpass 3200': 'scratch',
-  'noise bandpass 5200': 'breath',
-  'triangle 500': 'bass',
-  'sine 200': 'bass',
-  'triangle 2400': 'piano',
-  'sine 2400': 'piano',
-  'sine 8000': 'overtone',
-  'sawtooth 1300': 'strings',
-  'triangle 700': 'low strings',
-  'triangle 2600': 'woodwind',
-  'sawtooth 1000': 'brass',
-};
-export const UNPITCHED = ['drum', 'snare', 'hat', 'crash', 'clap', 'stick', 'click', 'scratch', 'breath', 'overtone'];

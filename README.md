@@ -8,20 +8,21 @@ Play it at https://rstepner.github.io/piano-band/
 
 Plain JavaScript modules, one stylesheet and one page. There is no build step: GitHub Pages serves the `main` branch as it is, so a merge to `main` is live a minute or two later.
 
-| Where                          | What                                                                                                                               |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `index.html`                   | the page: header, stage, music, panels                                                                                             |
-| `style.css`                    | all styles                                                                                                                         |
-| `js/main.js`                   | the start of the game                                                                                                              |
-| `js/state.js`                  | saved progress, and what is going on now                                                                                           |
-| `js/music.js`                  | notes as numbers                                                                                                                   |
-| `js/sound.js`, `js/samples.js` | the sound engine, and the recordings it plays from `sounds/`                                                                       |
-| `js/content/`                  | lessons, songs, scales, reading lines, venues: data, no game code                                                                  |
-| `js/piano/`                    | hearing the piano: MIDI, Bluetooth, microphone                                                                                     |
-| `js/play/`                     | one run of a piece: judging, the band leading, laps, gigs, the dream, the daily rehearsal, stars (`score.js`) and which venues are open (`progress.js`) |
-| `js/draw/`                     | sheet music, stage, hands, icons and pictures                                                                                      |
-| `js/screens/`                  | home, lesson card, results, first run, menu, pause                                                                                 |
-| `js/scenes/`                   | the short animated scenes: waking up, a new member, a new venue, the record deal. `scenes.js` tells when each one plays            |
+| Where                          | What                                                                                                                                                                                                                                                |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `index.html`                   | the page: header, stage, music, panels                                                                                                                                                                                                              |
+| `style.css`                    | all styles                                                                                                                                                                                                                                          |
+| `js/main.js`                   | the start of the game                                                                                                                                                                                                                               |
+| `js/state.js`                  | saved progress, and what is going on now                                                                                                                                                                                                            |
+| `js/music.js`                  | notes as numbers                                                                                                                                                                                                                                    |
+| `js/sound.js`, `js/samples.js` | the sound engine, and the recordings it plays from `sounds/`                                                                                                                                                                                        |
+| `js/content/`                  | lessons, songs, scales, reading lines, venues: data, no game code                                                                                                                                                                                   |
+| `js/piano/`                    | hearing the piano: MIDI, Bluetooth, microphone                                                                                                                                                                                                      |
+| `js/play/`                     | one run of a piece: judging, the band leading, laps, gigs, the dream, the daily rehearsal (`rehearsal.js`), the ladder of a scale (`ladder.js`), keys that grow over days (`keys.js`), stars (`score.js`) and which venues are open (`progress.js`) |
+| `js/play/copy.js`              | how a new lesson starts: hear a bit, copy it by ear, then read it                                                                                                                                                                                   |
+| `js/draw/`                     | sheet music, stage, hands, icons and pictures                                                                                                                                                                                                       |
+| `js/screens/`                  | home, results, first run, menu, pause                                                                                                                                                                                                               |
+| `js/scenes/`                   | the short animated scenes: waking up, a new member, a new venue, the record deal. `scenes.js` tells when each one plays                                                                                                                             |
 
 `content`, `music` and `state` know nothing about the screen or the piano. The files in `piano`, `play`, `draw`, `screens` and `scenes` call each other, so their top level may only define things and attach handlers.
 
@@ -30,17 +31,21 @@ Plain JavaScript modules, one stylesheet and one page. There is no build step: G
 ## Common changes
 
 - **A lesson:** each stretch of the road has its own file, like `js/content/studio.js`. Add the lesson at the end of the last one, with its short name for the road (`nick`), and put its id in a venue in `js/content/venues.js`. `js/content/tune.js` tells how to write a tune.
+- **How a new lesson starts:** the game plays a short bit, you find it by ear, then you read the same notes (`js/play/copy.js`). `js/content/hear.js` picks the bit from the lesson's first piece. `hear: {part, from, n}` in the lesson picks another: which step, its first event, how many events. The hand is shown when the bit has a fingering no lesson before began with.
 - **A stretch:** a new file in `js/content/`, added at the end of `LESSONS`.
 - **A song:** add it to `js/content/songs.js`.
+- **How hard the reading lines get:** `STEPS` in `js/content/reading.js`, one entry for each step. Add at the end: the step a player is on is saved by its place.
 - **Swing, bars where the band plays and you answer, solos:** `swing`, `calls` and `jam` of a tune (`js/content/tune.js`). Their rules in the game are in `js/play/feel.js`.
 - **A venue:** add it at the end of `VENUE`, with its picture in `PLACE` (`js/draw/art.js`) and its stage colours in `style.css` (`#stage[data-place]`, by its number in `VENUE`). The scene of arriving there needs nothing more.
-- **How the music is printed:** `js/draw/engrave.js` turns a tune into a page and knows nothing about the game. `js/draw/sheet.js` puts that page on the screen and marks it while you play.
+- **Who is in the band:** `MEMBERS` in `js/draw/people.js`, one entry each: name, saved flag, sign, dots, drawing, place. What brings them is in `js/play/progress.js` (`dotsOf`) and `proved()` in `js/play/finish.js`; the dots on the result count the same thing. Add at the end.
+- **The dream:** its parts, which one comes next, and where each result puts you are in `js/play/placing.js`, with the first tune of each place. `js/play/theme.js` plays the orchestra's theme.
+- **How the music is printed:** `js/draw/engrave.js` turns a tune into a page and knows nothing about the game. `js/draw/sheet.js` puts that page on the screen and marks it while you play. Reading lines and drills have no band, so there the music has the whole screen (`bare`).
 
 Progress is saved in the browser under `band-game-2`, by place in these lists. Add at the end, never in between, or players' progress moves to the wrong lesson.
 
 ## The recordings
 
-`sounds/` holds real drums, a double bass and a strumstick (a small three-string guitar), about 0.2 MB, and an orchestra, about 0.7 MB. The band loads at the first tap, the orchestra when a dream starts. Until then, if they fail to load, and always in microphone mode, `js/sound.js` makes the sounds itself.
+`sounds/` holds real drums, a double bass and a strumstick (a small three-string guitar), about 0.2 MB, and an orchestra, about 0.7 MB. The band loads at the first tap, the orchestra when the opening of the dream is on the screen. Until then, if they fail to load, and always in microphone mode, `js/sound.js` makes the sounds itself.
 
 All were trimmed and levelled. The band is free of copyright claims (CC0):
 
@@ -55,13 +60,15 @@ The orchestra needs this credit to stay here: strings, flute, brass and timpani 
 ```
 npm ci                          once
 npm start                       play it on this computer
-npm test                        check the lessons, then play the game through (about 15 seconds)
-npm test -- --update            accept the changes, then read them in git diff
+npm test                        check the lessons, then play the game through (under 15 seconds)
+npm test -- gig 'copy*'         play only these scenarios
 npm run compare -- origin/main  for a change that should change nothing: compares every screen and sound
 npm run format                  tidy the code
 ```
 
 The page must be served, so opening `index.html` as a file does not work. The tests run on every pull request.
+
+Keep the tests few. `tests/content.test.js` checks every lesson, tune and venue by itself, so a new one needs no test. `tests/play/scenarios.js` plays the game through, one scenario for each thing a player would miss at once, and each says itself what must be so. A new feature gets one at most, and only when no other passes through it. Nothing is recorded in files: to see that a change changes nothing, use `npm run compare`.
 
 ## Credits
 

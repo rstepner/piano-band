@@ -1,11 +1,11 @@
 // The daily rehearsal: the first press of the big button each day plays about five minutes, one part after another.
-// 1 a scale you know, two laps. 2 the step you pressed for. 3 a fresh reading line. 4 a tune you finished before.
+// 1 a scale you know, three laps. 2 the step you pressed for. 3 a fresh reading line. 4 a tune you finished before.
 // Each part is a run like any other, and counts like any other. Only its result gives way to the row of signs.
 
 import {$, cur, flow, g, save, store, today} from '../state.js';
 import {LESSONS} from '../content/lessons.js';
 import {ALL, byId, kind, piece, short} from '../content/pieces.js';
-import {POS, line} from '../content/reading.js';
+import {POS, rl} from '../content/reading.js';
 import {VENUE, venueOf} from '../content/venues.js';
 import {KIC, ic, starPic, tableau} from '../draw/art.js';
 import {band} from '../draw/stage.js';
@@ -13,14 +13,14 @@ import {connect} from '../piano/input.js';
 import {STARS, card, meet} from '../screens/cards.js';
 import {frac, path, start, toDo} from '../screens/home.js';
 import {rouse} from '../sound.js';
-import {finish, lap, notDone} from './finish.js';
-import {dueKey} from './keys.js';
+import {finish, notDone} from './finish.js';
+import {dueKey, levelFor} from './keys.js';
 import {earn, lastDay, longestAgo} from './progress.js';
 import {end, gapT, play, setGapT} from './run.js';
 import {count} from './score.js';
 import {putUp} from './sets.js';
 
-const LAPS = 2, // of the scale
+const LAPS = 3, // of the scale: when all are steady, its key grows
   STEPS = 3, // done before the first rehearsal
   SHOWN = 2200; // ms that the signs stay
 
@@ -30,7 +30,7 @@ let now = null;
 
 document.body.insertAdjacentHTML(
   'beforeend',
-  `<section id="warm" hidden><button data-w="home" aria-label="Home">${ic('home')}</button><div class="signs" role="status"></div><div class="rp"></div><button class="next" data-w="skip" aria-label="Skip this part">${ic('next')}</button></section>`,
+  `<section id="warm" hidden><button data-w="home" aria-label="Home">${ic('home')}</button><div class="today" role="status"></div><div class="rp"></div><button class="next" data-w="skip" aria-label="Skip this part">${ic('next')}</button></section>`,
 );
 const box = $('warm');
 
@@ -42,7 +42,7 @@ function plan(l) {
     tunes = ALL.filter(p => kind(p) === 'Tune' && save.fin[p.id]),
     tune = longestAgo(tunes.filter(p => p !== step)),
     steps = LESSONS.reduce((n, x) => n + frac(x) * x.parts.length, 0);
-  if (save.rehearsed === today() || !scale || !tunes.length || steps < STEPS) return [];
+  if (save.rehearsed === today() || !levelFor(scale) || !tunes.length || steps < STEPS) return [];
   if ([scale, ...tunes].every(p => lastDay(p.id) === today())) return [];
   const own = (sign, name, make, more) => ({
     sign,
@@ -54,7 +54,7 @@ function plan(l) {
     },
     ...more,
   });
-  const fresh = () => line(POS[Math.min(save.rp ?? 0, POS.length - 1)]);
+  const fresh = rl(POS.length - 1).gen; // as far as your reading has come
   return [
     own('scales', short(scale), () => scale, {laps: LAPS}),
     {sign: k < 0 ? 'idea' : KIC[kind(step)], name: k < 0 ? l.card.big : short(step), step: true, go: () => start(l, k)},
@@ -79,7 +79,7 @@ async function begin() {
   } finally {
     flow.busy = false;
   }
-  card(null);
+  card();
   if (!now.ready) return; // the message about the piano is up, and Play tries again
   save.rehearsed = today();
   store();
@@ -94,7 +94,7 @@ export const freshPiece = () => now?.parts[now.k]?.fresh?.();
 function signs() {
   const {parts, k, place} = now;
   box.style.setProperty('--c', VENUE[place].hue);
-  box.querySelector('.signs').innerHTML = parts
+  box.querySelector('.today').innerHTML = parts
     .map(({sign, name, step, done, won}, i) => {
       const state = done ? 'done' : i === k ? 'now' : '',
         stars = won ? STARS.map(([icon], j) => starPic(icon, '', won[j])).join('') : '';
@@ -145,16 +145,8 @@ $('pnx').onclick = () => {
 };
 
 // ---------- a part comes to its end ----------
-// The scale is over after its laps: no solo, and nobody new for so short a time.
-export function lapEnd() {
-  const last = now?.parts[now.k].laps === g.laps.length + 1;
-  if (last) {
-    g.soloed = true;
-    g.n = band();
-  }
-  lap();
-  if (last && g) finish();
-}
+// how many laps of a scale one run has: the warm-up is over sooner
+export const mostLaps = () => now?.parts[now.k]?.laps ?? 6;
 
 // The part was played. True when it was not the step of the lesson: then it is only that piece that gets its stars.
 export function counted(won) {
