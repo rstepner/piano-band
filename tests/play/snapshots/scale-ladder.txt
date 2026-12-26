@@ -1,0 +1,621 @@
+scale-ladder
+
+opened  (0.00 s)
+  screen home, band 3
+  music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
+  said   Counting the beats
+
+choose piece C1  (0.00 s)
+  screen music, band 3
+  music  C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4
+  said   C major / ♩ 80
+  setup  <C major> · [Play]
+  saved  piece = "C1"
+
+tap play  (0.00 s)
+  screen music, playing, band leads, your turn, keyboard, band 1
+  run    note 1, laps now
+  said   C major / Right hand. Thumb on C, then fingers 2 3. A circled number means the hand moves.
+  keys   1 · middle C · 2 · 3
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+  event  sound resume
+  event  screen kept awake
+
+play scale1 5  (5.46 s)
+  screen music, playing, band leads, band 1
+  run    note -, 5 hit, laps now
+  said   -
+  sound  click 0.25: 0.3, 1.16, 2.01, 2.87
+  sound  stick 0.5: 0.3, 1.16, 2.01, 2.87
+  sound  drum 0.8: 3.73, 5.44
+  sound  hat 0.14: 3.73, 4.59, 5.44
+  sound  hat 0.08: 4.16, 5.01
+  sound  snare 0.3: 4.59
+
+play scale1 10  (7.60 s)
+  run    note -, 10 hit, laps now
+  sound  hat 0.08: 5.87, 6.73, 7.59
+  sound  hat 0.14: 6.3, 7.16
+  sound  snare 0.3: 6.3
+  sound  drum 0.8: 7.16
+
+play scale1 15  (9.74 s)
+  run    note -, 15 hit, laps now
+  sound  hat 0.14: 8.01, 8.87, 9.73
+  sound  snare 0.3: 8.01, 9.73
+  sound  hat 0.08: 8.44, 9.3
+  sound  drum 0.8: 8.87
+
+play scale1 20  (12.30 s)
+  screen music, playing, band leads, band 2
+  run    note -, 5 hit, laps ok now
+  said   Lap 2 / Steady lap at 70. Bass joined. Keep going. A top key ends it, or pause and leave.
+  sound  hat 0.08: 10.16, 11.01, 11.87
+  sound  bass 0.6: 10.59 C2, 12.3 G2
+  sound  crash 0.24: 10.59
+  sound  drum 0.8: 10.59, 12.3
+  sound  hat 0.14: 10.59, 11.44, 12.3
+  sound  snare 0.3: 11.44
+
+play scale1 25  (14.46 s)
+  run    note -, 10 hit, laps ok now
+  sound  hat 0.08: 12.73, 13.59, 14.44
+  sound  hat 0.14: 13.16, 14.01
+  sound  snare 0.3: 13.16
+  sound  bass 0.6: 14.01 G2
+  sound  drum 0.8: 14.01
+
+play scale1 30  (16.60 s)
+  run    note -, 15 hit, laps ok now
+  sound  hat 0.14: 14.87, 15.73, 16.59
+  sound  snare 0.3: 14.87, 16.59
+  sound  hat 0.08: 15.3, 16.16
+  sound  bass 0.6: 15.73 C2
+  sound  drum 0.8: 15.73
+
+play scale1 35  (19.16 s)
+  screen music, playing, band leads, band 3
+  run    note -, 5 hit, laps ok ok now
+  said   Lap 3 / Steady lap at 70. Guitar joined. Keep going. A top key ends it, or pause and leave.
+  sound  hat 0.08: 17.01, 17.87, 18.73
+  sound  bass 0.6: 17.44 C2, 19.16 G2
+  sound  crash 0.24: 17.44
+  sound  drum 0.8: 17.44, 19.16
+  sound  hat 0.14: 17.44, 18.3, 19.16
+  sound  guitar 0.2: 18.3 C2+G2+C3+E3, 19.16 G2+D3+G3+B3
+  sound  snare 0.3: 18.3
+
+play scale1 40  (21.30 s)
+  run    note -, 10 hit, laps ok ok now
+  sound  hat 0.08: 19.59, 20.44, 21.3
+  sound  guitar 0.2: 20.01 G2+D3+G3+B3
+  sound  hat 0.14: 20.01, 20.87
+  sound  snare 0.3: 20.01
+  sound  bass 0.6: 20.87 G2
+  sound  drum 0.8: 20.87
+
+play scale1 45  (23.46 s)
+  run    note -, 15 hit, laps ok ok now
+  sound  guitar 0.2: 21.73 G2+D3+G3+B3, 22.59 C2+G2+C3+E3, 23.44 C2+G2+C3+E3
+  sound  hat 0.14: 21.73, 22.59, 23.44
+  sound  snare 0.3: 21.73, 23.44
+  sound  hat 0.08: 22.16, 23.01
+  sound  bass 0.6: 22.59 C2
+  sound  drum 0.8: 22.59
+
+play scale1 50  (26.02 s)
+  run    note -, 5 hit, laps ok ok ok now
+  said   Lap 4 / Steady lap at 70. Keep going. A top key ends it, or pause and leave.
+  sound  hat 0.08: 23.87, 24.73, 25.59
+  sound  snare 0.3: 23.87, 24.09, 25.16
+  sound  bass 0.6: 24.3 C2, 26.01 G2
+  sound  crash 0.24: 24.3
+  sound  drum 0.8: 24.3, 26.01
+  sound  hat 0.14: 24.3, 25.16, 26.01
+  sound  guitar 0.2: 25.16 C2+G2+C3+E3, 26.01 G2+D3+G3+B3
+
+play scale1 55  (28.16 s)
+  run    note -, 10 hit, laps ok ok ok now
+  sound  hat 0.08: 26.44, 27.3, 28.16
+  sound  guitar 0.2: 26.87 G2+D3+G3+B3
+  sound  hat 0.14: 26.87, 27.73
+  sound  snare 0.3: 26.87
+  sound  bass 0.6: 27.73 G2
+  sound  drum 0.8: 27.73
+
+play scale1 60  (30.30 s)
+  run    note -, 15 hit, laps ok ok ok now
+  sound  guitar 0.2: 28.59 G2+D3+G3+B3, 29.44 C2+G2+C3+E3, 30.3 C2+G2+C3+E3
+  sound  hat 0.14: 28.59, 29.44, 30.3
+  sound  snare 0.3: 28.59, 29.87, 30.3, 30.51
+  sound  hat 0.08: 29.01, 29.87
+  sound  bass 0.6: 29.44 C2
+  sound  drum 0.8: 29.44
+
+play scale1 solo  (30.34 s)
+  screen music, playing, band leads, solo, keyboard, band 3
+  run    note -, laps ok ok ok ok now
+  said   Your solo / Four bars. Play any notes of this scale, in any order. Then the scale comes back.
+  keys   • · middle C · • · • · • · • · • · • · • · • · • · • · • · • · •
+  sound  crash 0.24: 31.16
+
+play scale1 after solo  (44.56 s)
+  screen music, playing, band leads, band 3
+  said   Lap 5 / 39 notes in your solo. Now the scale again.
+  sound  bass 0.6: 31.16 C2, 32.87 G2, 34.59 G2, 36.3 C2, 38.01 C2, 39.73 G2, 41.44 G2, 43.16 C2
+  sound  drum 0.8: 31.16, 32.87, 34.59, 36.3, 38.01, 39.73, 41.44, 43.16
+  sound  hat 0.14: 31.16, 32.01, 32.87, 33.73, 34.59, 35.44, 36.3, 37.16, 38.01, 38.87, 39.73, 40.59, 41.44, 42.3, 43.16, 44.01
+  sound  hat 0.08: 31.59, 32.44, 33.3, 34.16, 35.01, 35.87, 36.73, 37.59, 38.44, 39.3, 40.16, 41.01, 41.87, 42.73, 43.59, 44.44
+  sound  guitar 0.2: 32.01 C2+G2+C3+E3, 32.87 G2+D3+G3+B3, 33.73 G2+D3+G3+B3, 35.44 G2+D3+G3+B3, 36.3 C2+G2+C3+E3, 37.16 C2+G2+C3+E3, 38.87 C2+G2+C3+E3, 39.73 G2+D3+G3+B3, 40.59 G2+D3+G3+B3, 42.3 G2+D3+G3+B3, 43.16 C2+G2+C3+E3, 44.01 C2+G2+C3+E3
+  sound  snare 0.3: 32.01, 33.73, 35.44, 37.16, 38.87, 40.59, 42.3, 44.01
+
+play scale1 65  (46.60 s)
+  run    note -, 5 hit, laps ok ok ok ok now
+  sound  bass 0.6: 44.87 C2, 46.59 G2
+  sound  crash 0.24: 44.87
+  sound  drum 0.8: 44.87, 46.59
+  sound  hat 0.14: 44.87, 45.73, 46.59
+  sound  hat 0.08: 45.3, 46.16
+  sound  guitar 0.2: 45.73 C2+G2+C3+E3, 46.59 G2+D3+G3+B3
+  sound  snare 0.3: 45.73
+
+play scale1 70  (48.74 s)
+  run    note -, 10 hit, laps ok ok ok ok now
+  sound  hat 0.08: 47.01, 47.87, 48.73
+  sound  guitar 0.2: 47.44 G2+D3+G3+B3
+  sound  hat 0.14: 47.44, 48.3
+  sound  snare 0.3: 47.44
+  sound  bass 0.6: 48.3 G2
+  sound  drum 0.8: 48.3
+
+play scale1 75  (50.88 s)
+  run    note -, 15 hit, laps ok ok ok ok now
+  sound  guitar 0.2: 49.16 G2+D3+G3+B3, 50.01 C2+G2+C3+E3, 50.87 C2+G2+C3+E3
+  sound  hat 0.14: 49.16, 50.01, 50.87
+  sound  snare 0.3: 49.16, 50.44, 50.87, 51.09
+  sound  hat 0.08: 49.59, 50.44
+  sound  bass 0.6: 50.01 C2
+  sound  drum 0.8: 50.01
+
+play scale1 80  (53.46 s)
+  run    note -, 5 hit, laps ok ok ok ok ok now
+  said   Lap 6 / Steady lap at 70. Keep going. A top key ends it, or pause and leave.
+  sound  hat 0.08: 51.3, 52.16, 53.01
+  sound  snare 0.3: 51.3, 51.51, 52.59
+  sound  bass 0.6: 51.73 C2, 53.44 G2
+  sound  crash 0.24: 51.73
+  sound  drum 0.8: 51.73, 53.44
+  sound  hat 0.14: 51.73, 52.59, 53.44
+  sound  guitar 0.2: 52.59 C2+G2+C3+E3, 53.44 G2+D3+G3+B3
+
+play scale1 85  (55.60 s)
+  run    note -, 10 hit, laps ok ok ok ok ok now
+  sound  hat 0.08: 53.87, 54.73, 55.59
+  sound  guitar 0.2: 54.3 G2+D3+G3+B3
+  sound  hat 0.14: 54.3, 55.16
+  sound  snare 0.3: 54.3
+  sound  bass 0.6: 55.16 G2
+  sound  drum 0.8: 55.16
+
+play scale1 90  (57.74 s)
+  run    note -, 15 hit, laps ok ok ok ok ok now
+  sound  guitar 0.2: 56.01 G2+D3+G3+B3, 56.87 C2+G2+C3+E3, 57.73 C2+G2+C3+E3
+  sound  hat 0.14: 56.01, 56.87, 57.73
+  sound  snare 0.3: 56.01, 57.3, 57.73, 57.94
+  sound  hat 0.08: 56.44, 57.3
+  sound  bass 0.6: 56.87 C2
+  sound  drum 0.8: 56.87
+
+play scale1 end  (57.76 s)
+  screen result, band 3
+  said   6 laps / Best steady lap: 70 beats a minute. Your best: 80. The band starts a little faster next time. Last time: 70.
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star]
+  setup  [Play]
+  saved  hist.scale = [["2026-01-12",70],["2026-01-15",70]]
+  saved  mode.C1 = {"bpm":74}
+  saved  mode removed
+  sound  crash 0.24: 57.76
+  event  screen may sleep
+  event  played C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4 C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4 C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4 C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4 C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4 C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4
+
+six steady laps  (58.06 s)
+
+tap play  (58.06 s)
+  screen music, playing, band leads, your turn, keyboard, band 1
+  run    note 1, laps now
+  said   C major / Right hand. Thumb on C, then fingers 2 3. A circled number means the hand moves.
+  keys   1 · middle C · 2 · 3
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+play scale1 5  (63.24 s)
+  screen music, playing, band leads, band 1
+  run    note -, 5 hit, laps now
+  said   -
+  sound  click 0.25: 58.36, 59.17, 59.98, 60.79
+  sound  stick 0.5: 58.36, 59.17, 59.98, 60.79
+  sound  drum 0.8: 61.6, 63.22
+  sound  hat 0.14: 61.6, 62.41, 63.22
+  sound  hat 0.08: 62.01, 62.82
+  sound  snare 0.3: 62.41
+
+play scale1 10  (65.26 s)
+  run    note -, 10 hit, laps now
+  sound  hat 0.08: 63.63, 64.44, 65.25
+  sound  hat 0.14: 64.04, 64.85
+  sound  snare 0.3: 64.04
+  sound  drum 0.8: 64.85
+
+play scale1 15  (67.28 s)
+  run    note -, 15 hit, laps now
+  sound  hat 0.14: 65.66, 66.47, 67.28
+  sound  snare 0.3: 65.66, 67.28
+  sound  hat 0.08: 66.06, 66.87
+  sound  drum 0.8: 66.47
+
+play scale1 20  (69.72 s)
+  screen music, playing, band leads, band 2
+  run    note -, 5 hit, laps ok now
+  said   Lap 2 / Steady lap at 74. Bass joined. Keep going. A top key ends it, or pause and leave.
+  sound  hat 0.08: 67.68, 68.5, 69.31
+  sound  bass 0.6: 68.09 C2, 69.71 G2
+  sound  crash 0.24: 68.09
+  sound  drum 0.8: 68.09, 69.71
+  sound  hat 0.14: 68.09, 68.9, 69.71
+  sound  snare 0.3: 68.9
+
+play scale1 25  (71.74 s)
+  run    note -, 9 hit, 1 skip, laps ok now
+  sound  hat 0.08: 70.12, 70.93, 71.74
+  sound  hat 0.14: 70.52, 71.33
+  sound  snare 0.3: 70.52
+  sound  bass 0.6: 71.33 G2
+  sound  drum 0.8: 71.33
+
+play scale1 30  (73.78 s)
+  run    note -, 14 hit, 1 skip, laps ok now
+  sound  hat 0.14: 72.14, 72.95, 73.77
+  sound  snare 0.3: 72.14, 73.77
+  sound  hat 0.08: 72.55, 73.36
+  sound  bass 0.6: 72.95 C2
+  sound  drum 0.8: 72.95
+
+play scale1 35  (76.20 s)
+  screen music, playing, band leads, band 1
+  run    note -, 5 hit, laps ok missed now
+  said   Lap 3 / 1 slip last lap. Bass stopped. Keep going. A top key ends it, or pause and leave.
+  sound  hat 0.08: 74.17, 74.98, 75.79
+  sound  drum 0.8: 74.58, 76.2
+  sound  hat 0.14: 74.58, 75.39, 76.2
+  sound  snare 0.3: 75.39
+
+play scale1 40  (78.24 s)
+  run    note -, 10 hit, laps ok missed now
+  sound  hat 0.08: 76.6, 77.41, 78.22
+  sound  hat 0.14: 77.01, 77.82
+  sound  snare 0.3: 77.01
+  sound  drum 0.8: 77.82
+
+play scale1 45  (80.26 s)
+  run    note -, 15 hit, laps ok missed now
+  sound  hat 0.14: 78.63, 79.44, 80.25
+  sound  snare 0.3: 78.63, 80.25
+  sound  hat 0.08: 79.04, 79.85
+  sound  drum 0.8: 79.44
+
+play scale1 47  (81.62 s)
+  screen music, playing, band leads, band 2
+  run    note -, 2 hit, laps ok missed ok now
+  said   Lap 4 / Steady lap at 74. Bass joined. Keep going. A top key ends it, or pause and leave.
+  sound  hat 0.08: 80.66, 81.47
+  sound  bass 0.6: 81.06 C2
+  sound  crash 0.24: 81.06
+  sound  drum 0.8: 81.06
+  sound  hat 0.14: 81.06
+
+play scale1 49  (82.42 s)
+  run    note -, 4 hit, laps ok missed ok now
+  sound  hat 0.14: 81.87
+  sound  snare 0.3: 81.87
+  sound  hat 0.08: 82.28
+
+play scale1 50  (82.70 s)
+  run    note -, 5 hit, laps ok missed ok now
+  sound  bass 0.6: 82.68 G2
+  sound  drum 0.8: 82.68
+  sound  hat 0.14: 82.68
+
+play scale1 51  (83.24 s)
+  run    note -, 6 hit, laps ok missed ok now
+  sound  hat 0.08: 83.09
+
+play scale1 53  (84.06 s)
+  run    note -, 8 hit, laps ok missed ok now
+  sound  hat 0.14: 83.5
+  sound  snare 0.3: 83.5
+  sound  hat 0.08: 83.9
+
+play scale1 55  (84.86 s)
+  run    note -, 10 hit, laps ok missed ok now
+  sound  bass 0.6: 84.31 G2
+  sound  drum 0.8: 84.31
+  sound  hat 0.14: 84.31
+  sound  hat 0.08: 84.71
+
+play scale1 57  (85.68 s)
+  run    note -, 12 hit, laps ok missed ok now
+  sound  hat 0.14: 85.12
+  sound  snare 0.3: 85.12
+  sound  hat 0.08: 85.52
+
+play scale1 59  (86.48 s)
+  run    note -, 14 hit, laps ok missed ok now
+  sound  bass 0.6: 85.93 C2
+  sound  drum 0.8: 85.93
+  sound  hat 0.14: 85.93
+  sound  hat 0.08: 86.33
+
+play scale1 60  (86.74 s)
+  run    note -, 15 hit, laps ok missed ok now
+  sound  hat 0.14: 86.74
+  sound  snare 0.3: 86.74
+
+play scale1 62  (88.10 s)
+  screen music, playing, band leads, band 1
+  run    note -, 2 hit, laps ok missed ok missed now
+  said   Lap 5 / Not steady yet. Bass stopped. Keep going. A top key ends it, or pause and leave.
+  sound  hat 0.08: 87.14, 87.95
+  sound  drum 0.8: 87.55
+  sound  hat 0.14: 87.55
+
+play scale1 64  (88.92 s)
+  run    note -, 4 hit, laps ok missed ok missed now
+  sound  hat 0.14: 88.36
+  sound  snare 0.3: 88.36
+  sound  hat 0.08: 88.77
+
+play scale1 65  (89.18 s)
+  run    note -, 5 hit, laps ok missed ok missed now
+  sound  drum 0.8: 89.17
+  sound  hat 0.14: 89.17
+
+play scale1 66  (89.72 s)
+  run    note -, 6 hit, laps ok missed ok missed now
+  sound  hat 0.08: 89.58
+
+play scale1 68  (90.54 s)
+  run    note -, 8 hit, laps ok missed ok missed now
+  sound  hat 0.14: 89.98
+  sound  snare 0.3: 89.98
+  sound  hat 0.08: 90.39
+
+play scale1 70  (91.34 s)
+  run    note -, 10 hit, laps ok missed ok missed now
+  sound  drum 0.8: 90.79
+  sound  hat 0.14: 90.79
+  sound  hat 0.08: 91.2
+
+play scale1 72  (92.16 s)
+  run    note -, 12 hit, laps ok missed ok missed now
+  sound  hat 0.14: 91.6
+  sound  snare 0.3: 91.6
+  sound  hat 0.08: 92.01
+
+play scale1 74  (92.96 s)
+  run    note -, 14 hit, laps ok missed ok missed now
+  sound  drum 0.8: 92.41
+  sound  hat 0.14: 92.41
+  sound  hat 0.08: 92.82
+
+play scale1 75  (93.24 s)
+  run    note -, 15 hit, laps ok missed ok missed now
+  sound  hat 0.14: 93.22
+  sound  snare 0.3: 93.22
+
+play scale1 80  (95.76 s)
+  run    note -, 5 hit, laps ok missed ok missed missed now
+  said   Lap 6 / Not steady yet. The band slows down a little. Keep going. A top key ends it, or pause and leave.
+  saved  mode.C1 = {"bpm":70}
+  sound  hat 0.08: 93.61, 94.46, 95.32
+  sound  drum 0.8: 94.04, 95.75
+  sound  hat 0.14: 94.04, 94.89, 95.75
+  sound  snare 0.3: 94.89
+
+play scale1 85  (97.90 s)
+  run    note -, 10 hit, laps ok missed ok missed missed now
+  sound  hat 0.08: 96.18, 97.04, 97.89
+  sound  hat 0.14: 96.61, 97.46
+  sound  snare 0.3: 96.61
+  sound  drum 0.8: 97.46
+
+play scale1 90  (100.04 s)
+  run    note -, 15 hit, laps ok missed ok missed missed now
+  sound  hat 0.14: 98.32, 99.18, 100.04
+  sound  snare 0.3: 98.32, 100.04
+  sound  hat 0.08: 98.75, 99.61
+  sound  drum 0.8: 99.18
+
+play scale1 end  (100.04 s)
+  event  played C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4 C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4 C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4 C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4 C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4 C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4
+
+slower  (100.34 s)
+  screen result, band 1
+  said   6 laps / Best steady lap: 74 beats a minute. Your best: 80. Last time: 70.
+  saved  hist.scale = [["2026-01-12",70],["2026-01-15",74]]
+  sound  crash 0.24: 100.06
+  event  screen may sleep
+
+tap play  (100.34 s)
+  screen music, playing, band leads, your turn, keyboard, band 1
+  run    note 1, laps now
+  said   C major / Right hand. Thumb on C, then fingers 2 3. A circled number means the hand moves.
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+play scale1 10  (108.02 s)
+  screen music, playing, practice stretch, band 1
+  run    note 4, 3 hit, 3 slip, laps now
+  said   Thumb under
+  sound  click 0.25: 100.64, 101.5, 102.35, 103.21
+  sound  stick 0.5: 100.64, 101.5, 102.35, 103.21
+  sound  drum 0.8: 104.07, 105.78, 107.02
+  sound  hat 0.14: 104.07, 104.93, 105.78, 106.64, 107.02, 108.03
+  sound  hat 0.08: 104.5, 105.35, 106.21, 107.07, 107.55, 108.52
+  sound  snare 0.3: 104.93, 106.64, 108.03
+
+play scale1 15  (110.52 s)
+  screen music, playing, band leads, practice stretch, band 1
+  run    note 1, laps now
+  said   Again, with the band
+  sound  drum 0.8: 109.02, 111.01
+  sound  hat 0.14: 109.02, 110.01, 111.01
+  sound  hat 0.08: 109.51, 110.51
+  sound  snare 0.3: 110.01
+
+play scale1 20  (116.04 s)
+  screen music, playing, band leads, band 1
+  run    note -, 4 hit, laps now
+  said   -
+  sound  click 0.25: 111.32, 112.18, 113.03, 113.89
+  sound  stick 0.5: 111.32, 112.18, 113.03, 113.89
+  sound  drum 0.8: 114.75
+  sound  hat 0.14: 114.75, 115.61
+  sound  hat 0.08: 115.18, 116.03
+  sound  snare 0.3: 115.61
+
+play scale1 25  (118.18 s)
+  run    note -, 9 hit, laps now
+  sound  drum 0.8: 116.46, 118.18
+  sound  hat 0.14: 116.46, 117.32, 118.18
+  sound  hat 0.08: 116.89, 117.75
+  sound  snare 0.3: 117.32
+
+play scale1 30  (120.34 s)
+  run    note -, 14 hit, laps now
+  sound  hat 0.08: 118.61, 119.46, 120.32
+  sound  hat 0.14: 119.03, 119.89
+  sound  snare 0.3: 119.03
+  sound  drum 0.8: 119.89
+
+play scale1 35  (122.90 s)
+  run    note -, 4 hit, laps missed now
+  said   Lap 2 / 3 slips last lap. Keep going. A top key ends it, or pause and leave.
+  sound  hat 0.14: 120.75, 121.61, 122.46
+  sound  snare 0.3: 120.75, 122.46
+  sound  hat 0.08: 121.18, 122.03, 122.89
+  sound  drum 0.8: 121.61
+
+play scale1 40  (125.04 s)
+  run    note -, 9 hit, laps missed now
+  sound  drum 0.8: 123.32, 125.03
+  sound  hat 0.14: 123.32, 124.18, 125.03
+  sound  hat 0.08: 123.75, 124.61
+  sound  snare 0.3: 124.18
+
+play scale1 end  (125.04 s)
+  event  played C4 D4 E4 F4 G4 A4 B4 C4 D4 E4 F4 G4 A4 B4 C5 C4 C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4 C4 D4 E4 F4 G4 A4 B4 C5 B4
+
+tap music  (125.04 s)
+  screen music, playing, paused, band leads, band 1
+  pause  [Resume] · [Start over] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 70 · [Faster] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap faster  (125.04 s)
+  pause  [Resume] · [Start over] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 74 · [Faster] · [Names after] · MIDI: Test Piano
+  saved  mode.C1 = {"bpm":74}
+
+tap resume  (125.04 s)
+  screen music, playing, band leads, band 1
+  run    note 9, 8 hit, laps missed now
+  event  sound resume
+
+play scale1 8  (131.84 s)
+  screen music, playing, band leads, band 2
+  run    note -, 1 hit, laps missed ok now
+  said   Lap 3 / Steady lap at 74. Bass joined. Keep going. A top key ends it, or pause and leave.
+  sound  click 0.25: 125.34, 126.15, 126.96, 127.77
+  sound  stick 0.5: 125.34, 126.15, 126.96, 127.77
+  sound  drum 0.8: 128.58, 130.2, 131.83
+  sound  hat 0.14: 128.58, 129.39, 130.2, 131.02, 131.83
+  sound  hat 0.08: 128.99, 129.8, 130.61, 131.42
+  sound  snare 0.3: 129.39, 131.02
+  sound  bass 0.6: 131.83 C2
+  sound  crash 0.24: 131.83
+
+play scale1 16  (135.08 s)
+  run    note -, 9 hit, laps missed ok now
+  sound  hat 0.08: 132.23, 133.04, 133.85, 134.66
+  sound  hat 0.14: 132.64, 133.45, 134.26, 135.07
+  sound  snare 0.3: 132.64, 134.26
+  sound  bass 0.6: 133.45 G2, 135.07 G2
+  sound  drum 0.8: 133.45, 135.07
+
+play scale1 end  (136.70 s)
+  run    note -, 13 hit, laps missed ok now
+  sound  hat 0.08: 135.48, 136.29
+  sound  hat 0.14: 135.88, 136.69
+  sound  snare 0.3: 135.88
+  sound  bass 0.6: 136.69 C2
+  sound  drum 0.8: 136.69
+  event  played B4 A4 G4 F4 E4 D4 C4 C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4
+
+tap music  (136.70 s)
+  screen music, playing, paused, band leads, band 2
+  event  sound suspend
+
+tap youLead  (136.70 s)
+  pause  [Resume] · [Start over] · [Leave, back to the road] · [The band leads] · [You lead chosen] · [Names after] · MIDI: Test Piano
+  saved  mode.C1 = {"bpm":74,"me":1}
+
+tap resume  (136.70 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1, laps now
+  said   C major / Right hand. Thumb on C, then fingers 2 3. A circled number means the hand moves.
+  event  sound resume
+  event  screen may sleep
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+play scale1 8  (140.20 s)
+  screen music, playing, band 1
+  run    note 9, 8 hit, laps now
+  said   Drums are in! / They play as loud as you do.
+  sound  hat 0.08: 139.39, 140.19
+  sound  hat 0.14: 139.79, 140.59
+  sound  snare 0.3: 139.79
+  sound  drum 0.8: 140.59
+
+play scale1 16  (143.80 s)
+  screen music, playing, band 2
+  run    note 2, 1 hit, laps ok now
+  said   Lap 2 / Steady lap at 75. Bass joined. Keep going. A top key ends it, or pause and leave.
+  sound  hat 0.08: 140.99, 141.79, 142.59, 144.19
+  sound  hat 0.14: 141.39, 142.19, 142.99, 143.8
+  sound  snare 0.3: 141.39, 142.99
+  sound  drum 0.8: 142.19, 143.8
+  sound  crash 0.24: 143
+  sound  bass 0.6: 143.8 C2
+
+play scale1 end  (145.40 s)
+  run    note 6, 5 hit, laps ok now
+  said   C major
+  sound  hat 0.14: 144.59, 145.39
+  sound  snare 0.3: 144.59
+  sound  hat 0.08: 144.99, 145.79
+  sound  bass 0.6: 145.39 G2
+  sound  drum 0.8: 145.39
+  event  played C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4 C4 D4 E4 F4 G4
+
+key 96  (145.50 s)
+  screen result, band 2
+  said   1 lap / Best steady lap: 75 beats a minute. Your best: 80. Last time: 70.
+  saved  hist.scale = [["2026-01-12",70],["2026-01-15",75]]
+  sound  crash 0.24: 145.4
+  event  screen may sleep
+
+your own speed  (145.80 s)

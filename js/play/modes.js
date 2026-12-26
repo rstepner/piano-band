@@ -5,12 +5,16 @@ import {barNo, duo, mine, song, top} from '../music.js';
 
 // in quarter notes a minute, like the best speeds
 export const pm = p => (save.mode[p.id] = save.mode[p.id] || {});
-export const tempo = p => (save.mode[p.id] || {}).bpm || p.bpm / p.q;
+// A scale you know from before starts a little under your best speed, so that the first laps can be steady ones.
+const start = p => Math.max(p.bpm / p.q, scale(p) ? Math.round(0.8 * (save.best[p.id] || 0)) : 0);
+export const tempo = p => (save.mode[p.id] || {}).bpm || start(p);
+export const scale = p => p.kind === 'Scale' && !!p.loop;
 export function how(p) {
-  if (!song(p) || dreaming()) return {hand: 'b'};
+  if (dreaming() || !(song(p) || scale(p))) return {hand: 'b'};
   // The mic cannot hear a wrong key, and the band at full speed would drown the right ones: with the mic, you lead.
   const lead = src !== 'mic',
     m = save.mode[p.id] || {};
+  if (scale(p)) return {scale: true, lead: lead && (!!seq || !m.me), hand: 'b', bpm: tempo(p)};
   if (seq) return {song: true, lead, hand: 'b', bpm: p.bpm / p.q};
   const o = {song: true, lead: lead && !m.me, hand: duo(p) ? md.hand : 'b', bpm: tempo(p)};
   if (md.slip && slipBars(p, o.hand).length) o.slip = true;

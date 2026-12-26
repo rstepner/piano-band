@@ -133,7 +133,7 @@ choose piece C1  (53.89 s)
   saved  piece = "C1"
 
 tap play  (53.89 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, band leads, your turn, keyboard, band 1
   run    note 1, laps now
   said   C major / Right hand. Thumb on C, then fingers 2 3. A circled number means the hand moves.
   keys   1 · middle C · 2 · 3
@@ -141,49 +141,51 @@ tap play  (53.89 s)
   event  sound resume
   event  screen kept awake
 
-play scale1 8  (57.39 s)
-  screen music, playing, band 1
-  run    note 9, 8 hit, laps now
-  said   Drums are in! / They play as loud as you do.
-  sound  hat 0.08: 56.59, 57.38
-  sound  hat 0.14: 56.98, 57.78
-  sound  snare 0.3: 56.98
-  sound  drum 0.8: 57.78
+play scale1 8  (60.63 s)
+  screen music, playing, band leads, band 1
+  run    note -, 8 hit, laps now
+  said   -
+  sound  click 0.25: 54.19, 55.05, 55.9, 56.76
+  sound  stick 0.5: 54.19, 55.05, 55.9, 56.76
+  sound  drum 0.8: 57.62, 59.33
+  sound  hat 0.14: 57.62, 58.48, 59.33, 60.19
+  sound  hat 0.08: 58.05, 58.9, 59.76, 60.62
+  sound  snare 0.3: 58.48, 60.19
 
-play scale1 16  (60.99 s)
-  screen music, playing, band 2
-  run    note 2, 1 hit, laps ok now
-  said   Lap 2 / Clean lap at 75. Keep going. A top key ends it, or pause and leave.
-  sound  hat 0.08: 58.18, 58.98, 59.78, 61.38
-  sound  hat 0.14: 58.58, 59.38, 60.18, 60.99
-  sound  snare 0.3: 58.58, 60.18
-  sound  crash 0.24: 58.59
-  sound  bass 0.6: 59.38 C2, 60.99 C2
-  sound  drum 0.8: 59.38, 60.99
+play scale1 16  (64.49 s)
+  screen music, playing, band leads, band 2
+  run    note -, 1 hit, laps ok now
+  said   Lap 2 / Steady lap at 70. Bass joined. Keep going. A top key ends it, or pause and leave.
+  sound  drum 0.8: 61.05, 62.76, 64.48
+  sound  hat 0.14: 61.05, 61.9, 62.76, 63.62, 64.48
+  sound  hat 0.08: 61.48, 62.33, 63.19, 64.05
+  sound  snare 0.3: 61.9, 63.62
+  sound  bass 0.6: 64.48 C2
+  sound  crash 0.24: 64.48
 
-play scale1 end  (60.99 s)
+play scale1 end  (64.49 s)
   event  played C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4 C4
 
-key 96  (61.09 s)
+key 96  (64.59 s)
   screen result, band 2
-  said   1 lap / Best clean lap: 75 beats a minute. That is your speed to beat.
-  saved  best.C1 = 75
-  saved  hist.scale = [["2026-01-15",75]]
+  said   1 lap / Best steady lap: 70 beats a minute. That is your speed to beat.
+  saved  best.C1 = 70
+  saved  hist.scale = [["2026-01-15",70]]
   saved  hist removed
-  sound  crash 0.24: 60.99
+  sound  crash 0.24: 64.49
   event  screen may sleep
 
-C1  (62.09 s)
+C1  (65.59 s)
 
-choose piece F1  (62.09 s)
+choose piece F1  (65.59 s)
   screen music, band 2
   music  F4 G4 A4 A#4 C5 D5 E5 F5 E5 D5 C5 A#4 A4 G4 F4
   said   F major
   setup  <F major> · [Play]
   saved  piece = "F1"
 
-tap play  (62.09 s)
-  screen music, playing, your turn, keyboard, band 0
+tap play  (65.59 s)
+  screen music, playing, band leads, your turn, keyboard, band 1
   run    note 1, laps now
   said   F major / Right hand. Thumb on F, then fingers 2 3 4. A circled number means the hand moves.
   keys   middle C · 1 · 2 · 3 · 4
@@ -191,47 +193,49 @@ tap play  (62.09 s)
   event  sound resume
   event  screen kept awake
 
-play scale1 8  (65.59 s)
-  screen music, playing, band 1
-  run    note 9, 8 hit, laps now
-  said   F major
-  sound  hat 0.08: 64.79, 65.58
-  sound  hat 0.14: 65.18, 65.98
-  sound  snare 0.3: 65.18
-  sound  drum 0.8: 65.98
+play scale1 8  (72.33 s)
+  screen music, playing, band leads, band 1
+  run    note -, 8 hit, laps now
+  said   -
+  sound  click 0.25: 65.89, 66.75, 67.6, 68.46
+  sound  stick 0.5: 65.89, 66.75, 67.6, 68.46
+  sound  drum 0.8: 69.32, 71.03
+  sound  hat 0.14: 69.32, 70.18, 71.03, 71.89
+  sound  hat 0.08: 69.75, 70.6, 71.46, 72.32
+  sound  snare 0.3: 70.18, 71.89
 
-play scale1 16  (69.19 s)
-  screen music, playing, band 2
-  run    note 2, 1 hit, laps ok now
-  said   Lap 2 / Clean lap at 75. Keep going. A top key ends it, or pause and leave.
-  sound  hat 0.08: 66.38, 67.18, 67.98, 69.58
-  sound  hat 0.14: 66.78, 67.58, 68.38, 69.19
-  sound  snare 0.3: 66.78, 68.38
-  sound  crash 0.24: 66.79
-  sound  bass 0.6: 67.58 F2, 69.19 F2
-  sound  drum 0.8: 67.58, 69.19
+play scale1 16  (76.19 s)
+  screen music, playing, band leads, band 2
+  run    note -, 1 hit, laps ok now
+  said   Lap 2 / Steady lap at 70. Bass joined. Keep going. A top key ends it, or pause and leave.
+  sound  drum 0.8: 72.75, 74.46, 76.18
+  sound  hat 0.14: 72.75, 73.6, 74.46, 75.32, 76.18
+  sound  hat 0.08: 73.18, 74.03, 74.89, 75.75
+  sound  snare 0.3: 73.6, 75.32
+  sound  bass 0.6: 76.18 F2
+  sound  crash 0.24: 76.18
 
-play scale1 end  (69.19 s)
+play scale1 end  (76.19 s)
   event  played F4 G4 A4 A#4 C5 D5 E5 F5 E5 D5 C5 A#4 A4 G4 F4 F4
 
-key 96  (69.29 s)
+key 96  (76.29 s)
   screen result, band 2
-  said   1 lap / Best clean lap: 75 beats a minute. That is your speed to beat.
-  saved  best.F1 = 75
-  sound  crash 0.24: 69.19
+  said   1 lap / Best steady lap: 70 beats a minute. That is your speed to beat.
+  saved  best.F1 = 70
+  sound  crash 0.24: 76.19
   event  screen may sleep
 
-F1  (70.29 s)
+F1  (77.29 s)
 
-choose piece G1  (70.29 s)
+choose piece G1  (77.29 s)
   screen music, band 2
   music  G3 A3 B3 C4 D4 E4 F#4 G4 F#4 E4 D4 C4 B3 A3 G3
   said   G major
   setup  <G major> · [Play]
   saved  piece = "G1"
 
-tap play  (70.29 s)
-  screen music, playing, your turn, keyboard, band 0
+tap play  (77.29 s)
+  screen music, playing, band leads, your turn, keyboard, band 1
   run    note 1, laps now
   said   G major / Right hand. Thumb on G, then fingers 2 3. A circled number means the hand moves.
   keys   1 · 2 · 3 · middle C
@@ -239,39 +243,41 @@ tap play  (70.29 s)
   event  sound resume
   event  screen kept awake
 
-play scale1 8  (73.79 s)
-  screen music, playing, band 1
-  run    note 9, 8 hit, laps now
-  said   Drums are in! / They play as loud as you do.
-  sound  hat 0.08: 72.99, 73.78
-  sound  hat 0.14: 73.38, 74.18
-  sound  snare 0.3: 73.38
-  sound  drum 0.8: 74.18
+play scale1 8  (84.03 s)
+  screen music, playing, band leads, band 1
+  run    note -, 8 hit, laps now
+  said   -
+  sound  click 0.25: 77.59, 78.45, 79.3, 80.16
+  sound  stick 0.5: 77.59, 78.45, 79.3, 80.16
+  sound  drum 0.8: 81.02, 82.73
+  sound  hat 0.14: 81.02, 81.88, 82.73, 83.59
+  sound  hat 0.08: 81.45, 82.3, 83.16, 84.02
+  sound  snare 0.3: 81.88, 83.59
 
-play scale1 16  (77.39 s)
-  screen music, playing, band 2
-  run    note 2, 1 hit, laps ok now
-  said   Lap 2 / Clean lap at 75. Keep going. A top key ends it, or pause and leave.
-  sound  hat 0.08: 74.58, 75.38, 76.18, 77.78
-  sound  hat 0.14: 74.98, 75.78, 76.58, 77.39
-  sound  snare 0.3: 74.98, 76.58
-  sound  crash 0.24: 74.99
-  sound  bass 0.6: 75.78 G2, 77.39 G2
-  sound  drum 0.8: 75.78, 77.39
+play scale1 16  (87.89 s)
+  screen music, playing, band leads, band 2
+  run    note -, 1 hit, laps ok now
+  said   Lap 2 / Steady lap at 70. Bass joined. Keep going. A top key ends it, or pause and leave.
+  sound  drum 0.8: 84.45, 86.16, 87.88
+  sound  hat 0.14: 84.45, 85.3, 86.16, 87.02, 87.88
+  sound  hat 0.08: 84.88, 85.73, 86.59, 87.45
+  sound  snare 0.3: 85.3, 87.02
+  sound  bass 0.6: 87.88 G2
+  sound  crash 0.24: 87.88
 
-play scale1 end  (77.39 s)
+play scale1 end  (87.89 s)
   event  played G3 A3 B3 C4 D4 E4 F#4 G4 F#4 E4 D4 C4 B3 A3 G3 G3
 
-key 96  (77.49 s)
+key 96  (87.99 s)
   screen join, band 2
-  said   1 lap / Best clean lap: 75 beats a minute. That is your speed to beat. The guitarist joins your band for good: you played scales cleanly in several keys.
+  said   1 lap / Best steady lap: 70 beats a minute. That is your speed to beat. The guitarist joins your band for good: you played scales cleanly in several keys.
   join   Guitarist · [Next]
-  saved  best.G1 = 75
+  saved  best.G1 = 70
   saved  flag.scales = 1
-  sound  crash 0.24: 77.39
+  sound  crash 0.24: 87.89
   event  screen may sleep
 
-G1  (78.49 s)
+G1  (88.99 s)
 
-tap join  (78.49 s)
+tap join  (88.99 s)
   screen result, band 2

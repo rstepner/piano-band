@@ -465,7 +465,7 @@ export const SCENARIOS = {
     },
   },
   'names-off': {
-    store: J({...FULL, names: 'off'}),
+    store: J({...FULL, names: 'off', mode: {C1: {me: 1}}}),
     async run(t) {
       await choose(t, 'C1');
       await t.tap('play');
@@ -476,7 +476,7 @@ export const SCENARIOS = {
   },
   // ---------- the stage ----------
   'you-on-stage': {
-    store: J(NEW),
+    store: J({...NEW, mode: {C1: {me: 1}}}),
     async run(t) {
       await choose(t, 'C1');
       await t.tap('play');
@@ -503,7 +503,7 @@ export const SCENARIOS = {
     },
   },
   'you-on-stage-calm': {
-    store: J(FULL),
+    store: J({...FULL, mode: {C1: {me: 1}}}),
     calm: true,
     async run(t) {
       await choose(t, 'C1');
@@ -551,8 +551,51 @@ export const SCENARIOS = {
     },
   },
   // ---------- scales and chords ----------
-  'scale-solo': {
+  // the drummer sets the speed. Steady laps: the bass, the guitar, a fill, your solo, and a faster band next time.
+  // Then ragged ones: a note missed, uneven steps, and the band thins out and slows down. Three slips in a lap: you practise that spot.
+  'scale-ladder': {
+    store: J(FULL),
+    async run(t) {
+      const uneven = n => Object.fromEntries(Array.from({length: 7}, (_, i) => [n + 2 * i + 1, 'late:140']));
+      await choose(t, 'C1');
+      await t.tap('play');
+      await t.play('scale1', {ledBeat: 857, every: 5});
+      await t.adv(300, 'six steady laps');
+      await t.tap('play');
+      await t.play('scale1', {ledBeat: 810, every: 5, max: 90, slips: {20: 'miss', ...uneven(45), ...uneven(60)}});
+      await t.adv(300, 'slower');
+      await t.tap('play');
+      await t.play('scale1', {ledBeat: 857, beat: 1000, every: 5, max: 40, slips: {4: 'miss', 5: 'miss', 6: 'miss'}});
+      await t.tap('music');
+      await t.tap('faster');
+      await t.tap('resume');
+      await t.play('scale1', {ledBeat: 810, max: 20});
+      await t.tap('music');
+      await t.tap('youLead');
+      await t.tap('resume');
+      await t.play('scale1', {beat: 800, max: 20});
+      await t.press(96);
+      await t.adv(300, 'your own speed');
+    },
+  },
+  // a pause in the solo: it goes on where it was, and the scale comes back on the beat
+  'solo-paused': {
     store: J(SEASONED),
+    async run(t) {
+      await choose(t, 'G1');
+      await t.tap('play');
+      await t.play('scale1', {ledBeat: 857, max: 30});
+      await t.adv(3000, 'solo');
+      await t.tap('music');
+      await t.adv(1000);
+      await t.tap('resume');
+      await t.play('scale1', {ledBeat: 857, max: 16});
+      await t.press(96);
+      await t.adv(300, 'three laps');
+    },
+  },
+  'scale-solo': {
+    store: J({...SEASONED, mode: {C1: {me: 1}}}),
     async run(t) {
       await choose(t, 'C1');
       await t.tap('play');
@@ -570,11 +613,11 @@ export const SCENARIOS = {
     store: J(FULL),
     async run(t) {
       await playStep(t, 'L5', 0);
-      await t.play('scale1', {beat: 700, max: 17});
+      await t.play('scale1', {ledBeat: 1000, max: 17});
       await t.press(84);
       await t.adv(300, 'one lap');
       await t.press(36);
-      await t.play('scale1', {beat: 700, max: 3});
+      await t.play('scale1', {ledBeat: 1000, max: 3});
       await t.press(84);
       await t.adv(300, 'no lap');
     },
@@ -585,7 +628,7 @@ export const SCENARIOS = {
     async run(t) {
       await choose(t, '?');
       await t.tap('play');
-      await t.play('scale1', {beat: 800, max: 30});
+      await t.play('scale1', {ledBeat: 857, max: 30});
       await t.tap('music');
       await t.tap('leave');
     },
@@ -850,7 +893,7 @@ export const SCENARIOS = {
   },
   // ---------- keys and laps ----------
   'walk-off': {
-    store: J(FULL),
+    store: J({...FULL, mode: {A1: {me: 1}, 'F#1': {me: 1}}}),
     cfg: {noWake: true},
     async run(t) {
       await choose(t, 'A1');
@@ -1046,7 +1089,7 @@ export const SCENARIOS = {
       for (const k of ['C1', 'F1', 'G1']) {
         await choose(t, k);
         await t.tap('play');
-        await t.play('scale1', {beat: 800, max: 16});
+        await t.play('scale1', {ledBeat: 857, max: 16});
         await t.press(96);
         await t.adv(1000, k);
       }
@@ -1331,7 +1374,7 @@ export const SCENARIOS = {
     async run(t) {
       await choose(t, 'C1');
       await t.tap('play');
-      await t.play('scale1', {beat: 700, max: 20});
+      await t.play('scale1', {ledBeat: 857, max: 20});
       await t.plug(false);
     },
   },
@@ -1404,7 +1447,7 @@ export const SCENARIOS = {
       for (let d = 0; d < 2; d++) {
         await choose(t, 'C1');
         await t.tap('play');
-        await t.play('scale1', {beat: 800 - d * 80, max: 16});
+        await t.play('scale1', {ledBeat: 857, max: 16 + d * 30});
         await t.press(84);
         await t.adv(300, 'day ' + d);
         await t.tap('gear');

@@ -311,7 +311,7 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="0"]  (0.00 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, band leads, your turn, keyboard, band 1
   run    note 1, laps now
   said   C major / Right hand. Thumb on C, then fingers 2 3. A circled number means the hand moves.
   keys   1 · middle C · 2 · 3
@@ -320,8 +320,8 @@ tap #steps [data-step="0"]  (0.00 s)
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, keyboard, band 0
-  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  screen music, playing, paused, band leads, your turn, keyboard, band 1
+  pause  [Resume] · [Start over] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 70 · [Faster] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -344,6 +344,7 @@ tap #steps [data-step="1"]  (0.00 s)
 
 tap pauseBtn  (0.00 s)
   screen music, playing, paused, your turn, keyboard, band 0
+  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -399,7 +400,7 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="0"]  (0.00 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, band leads, your turn, keyboard, band 1
   run    note 1, laps now
   said   C major scale in the left hand / Left hand. Little finger on C, then fingers 4 3 2 1. A circled number means the hand moves.
   keys   5 · 4 · 3 · 2 · 1 · middle C
@@ -408,8 +409,8 @@ tap #steps [data-step="0"]  (0.00 s)
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, keyboard, band 0
-  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  screen music, playing, paused, band leads, your turn, keyboard, band 1
+  pause  [Resume] · [Start over] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 60 · [Faster] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -432,6 +433,7 @@ tap #steps [data-step="1"]  (0.00 s)
 
 tap pauseBtn  (0.00 s)
   screen music, playing, paused, your turn, keyboard, band 0
+  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -528,7 +530,7 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="0"]  (0.00 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, band leads, your turn, keyboard, band 1
   run    note 1, laps now
   said   G major / Right hand. Thumb on G, then fingers 2 3. A circled number means the hand moves.
   keys   1 · 2 · 3 · middle C
@@ -537,8 +539,8 @@ tap #steps [data-step="0"]  (0.00 s)
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, keyboard, band 0
-  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  screen music, playing, paused, band leads, your turn, keyboard, band 1
+  pause  [Resume] · [Start over] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 70 · [Faster] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -561,6 +563,7 @@ tap #steps [data-step="1"]  (0.00 s)
 
 tap pauseBtn  (0.00 s)
   screen music, playing, paused, your turn, keyboard, band 0
+  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -639,7 +642,7 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="0"]  (0.00 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, band leads, your turn, keyboard, band 1
   run    note 1, laps now
   said   F major / Right hand. Thumb on F, then fingers 2 3 4. A circled number means the hand moves.
   keys   middle C · 1 · 2 · 3 · 4
@@ -648,8 +651,8 @@ tap #steps [data-step="0"]  (0.00 s)
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, keyboard, band 0
-  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  screen music, playing, paused, band leads, your turn, keyboard, band 1
+  pause  [Resume] · [Start over] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 70 · [Faster] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -672,6 +675,7 @@ tap #steps [data-step="1"]  (0.00 s)
 
 tap pauseBtn  (0.00 s)
   screen music, playing, paused, your turn, keyboard, band 0
+  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -750,7 +754,7 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="0"]  (0.00 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, band leads, your turn, keyboard, band 1
   run    note 1, laps now
   said   A natural minor scale / Right hand. Thumb on A, then fingers 2 3. A circled number means the hand moves.
   keys   1 · 2 · 3 · middle C
@@ -759,8 +763,8 @@ tap #steps [data-step="0"]  (0.00 s)
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, keyboard, band 0
-  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  screen music, playing, paused, band leads, your turn, keyboard, band 1
+  pause  [Resume] · [Start over] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 60 · [Faster] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -773,7 +777,7 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="1"]  (0.00 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, band leads, your turn, keyboard, band 1
   music  A3 B3 C4 D4 E4 F4 G#4 A4 G#4 F4 E4 D4 C4 B3 A3
   said   A harmonic minor / Right hand. Thumb on A, then fingers 2 3. A circled number means the hand moves.
   event  sound resume
@@ -781,7 +785,8 @@ tap #steps [data-step="1"]  (0.00 s)
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, keyboard, band 0
+  screen music, playing, paused, band leads, your turn, keyboard, band 1
+  pause  [Resume] · [Start over] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 70 · [Faster] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -805,6 +810,7 @@ tap #steps [data-step="2"]  (0.00 s)
 
 tap pauseBtn  (0.00 s)
   screen music, playing, paused, your turn, keyboard, band 0
+  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -921,7 +927,7 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="0"]  (0.00 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, band leads, your turn, keyboard, band 1
   run    note 1, laps now
   said   D major / Right hand. Thumb on D, then fingers 2 3. A circled number means the hand moves.
   keys   middle C · 1 · 2 · 3
@@ -930,8 +936,8 @@ tap #steps [data-step="0"]  (0.00 s)
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, keyboard, band 0
-  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  screen music, playing, paused, band leads, your turn, keyboard, band 1
+  pause  [Resume] · [Start over] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 70 · [Faster] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -954,6 +960,7 @@ tap #steps [data-step="1"]  (0.00 s)
 
 tap pauseBtn  (0.00 s)
   screen music, playing, paused, your turn, keyboard, band 0
+  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -1032,7 +1039,7 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="0"]  (0.00 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, band leads, your turn, keyboard, band 1
   run    note 1, laps now
   said   B natural minor scale / Right hand. Thumb on B, then fingers 2 3. A circled number means the hand moves.
   keys   1 · middle C · 3 · 2
@@ -1041,8 +1048,8 @@ tap #steps [data-step="0"]  (0.00 s)
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, keyboard, band 0
-  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  screen music, playing, paused, band leads, your turn, keyboard, band 1
+  pause  [Resume] · [Start over] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 60 · [Faster] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -1055,7 +1062,7 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="1"]  (0.00 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, band leads, your turn, keyboard, band 1
   music  B3 C#4 D4 E4 F#4 G4 A#4 B4 A#4 G4 F#4 E4 D4 C#4 B3
   said   B harmonic minor / Right hand. Thumb on B, then fingers 2 3. A circled number means the hand moves.
   event  sound resume
@@ -1063,7 +1070,8 @@ tap #steps [data-step="1"]  (0.00 s)
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, keyboard, band 0
+  screen music, playing, paused, band leads, your turn, keyboard, band 1
+  pause  [Resume] · [Start over] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 70 · [Faster] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -1087,6 +1095,7 @@ tap #steps [data-step="2"]  (0.00 s)
 
 tap pauseBtn  (0.00 s)
   screen music, playing, paused, your turn, keyboard, band 0
+  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -1294,7 +1303,7 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="0"]  (0.00 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, band leads, your turn, keyboard, band 1
   run    note 1, laps now
   said   C major / Right hand. Thumb on C, then fingers 2 3. A circled number means the hand moves.
   keys   1 · middle C · 2 · 3
@@ -1303,8 +1312,8 @@ tap #steps [data-step="0"]  (0.00 s)
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, keyboard, band 0
-  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  screen music, playing, paused, band leads, your turn, keyboard, band 1
+  pause  [Resume] · [Start over] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 70 · [Faster] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -1317,7 +1326,7 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="1"]  (0.00 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, band leads, your turn, keyboard, band 1
   music  G3 A3 B3 C4 D4 E4 F#4 G4 A4 B4 C5 D5 E5 F#5 G5 F#5 E5 D5 C5 B4 A4 G4 F#4 E4 D4 C4 B3 A3 G3
   said   G major / Right hand. Thumb on G, then fingers 2 3. A circled number means the hand moves.
   keys   1 · 2 · 3 · middle C
@@ -1326,7 +1335,7 @@ tap #steps [data-step="1"]  (0.00 s)
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, keyboard, band 0
+  screen music, playing, paused, band leads, your turn, keyboard, band 1
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -1340,7 +1349,7 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="2"]  (0.00 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, band leads, your turn, keyboard, band 1
   music  D4 E4 F#4 G4 A4 B4 C#5 D5 E5 F#5 G5 A5 B5 C#6 D6 C#6 B5 A5 G5 F#5 E5 D5 C#5 B4 A4 G4 F#4 E4 D4
   said   D major / Right hand. Thumb on D, then fingers 2 3. A circled number means the hand moves.
   keys   middle C · 1 · 2 · 3
@@ -1349,7 +1358,7 @@ tap #steps [data-step="2"]  (0.00 s)
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, keyboard, band 0
+  screen music, playing, paused, band leads, your turn, keyboard, band 1
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -1363,7 +1372,7 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="3"]  (0.00 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, band leads, your turn, keyboard, band 1
   music  F4 G4 A4 A#4 C5 D5 E5 F5 G5 A5 A#5 C6 D6 E6 F6 E6 D6 C6 A#5 A5 G5 F5 E5 D5 C5 A#4 A4 G4 F4
   said   F major / Right hand. Thumb on F, then fingers 2 3 4. A circled number means the hand moves.
   keys   middle C · 1 · 2 · 3 · 4
@@ -1372,7 +1381,7 @@ tap #steps [data-step="3"]  (0.00 s)
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, keyboard, band 0
+  screen music, playing, paused, band leads, your turn, keyboard, band 1
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -1386,7 +1395,7 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="4"]  (0.00 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, band leads, your turn, keyboard, band 1
   music  D2 E2 F#2 G2 A2 B2 C#3 D3 E3 F#3 G3 A3 B3 C#4 D4 C#4 B3 A3 G3 F#3 E3 D3 C#3 B2 A2 G2 F#2 E2 D2
   said   D major scale / Left hand. Little finger on D, then fingers 4 3 2 1. A circled number means the hand moves.
   keys   5 · 4 · 2 · 1 · middle C · 3
@@ -1395,7 +1404,8 @@ tap #steps [data-step="4"]  (0.00 s)
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, keyboard, band 0
+  screen music, playing, paused, band leads, your turn, keyboard, band 1
+  pause  [Resume] · [Start over] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 60 · [Faster] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -2120,7 +2130,7 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="0"]  (0.00 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, band leads, your turn, keyboard, band 1
   run    note 1, laps now
   said   C blues scale / Right hand. Thumb on middle C, then the thumb goes under to G.
   keys   1 · middle C · 3 · 1 · 3 · 2 · 4 · 2
@@ -2129,8 +2139,8 @@ tap #steps [data-step="0"]  (0.00 s)
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, keyboard, band 0
-  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  screen music, playing, paused, band leads, your turn, keyboard, band 1
+  pause  [Resume] · [Start over] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 60 · [Faster] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)

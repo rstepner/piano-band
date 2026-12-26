@@ -97,8 +97,8 @@ export function scene() {
   const st = $('stage'),
     now = ctx.currentTime,
     pos = g.lead ? (now - g.t0) / g.per : 0,
-    count = !!g.lead && !g.hear && pos < g.from,
     solo = !!g.solo,
+    count = !!g.lead && !g.hear && !solo && pos < g.from,
     ln = $('lane').classList,
     was = ln.contains('solo');
   st.classList.toggle('dark', !!g.sec);

@@ -10,7 +10,6 @@ opened  (0.00 s)
   saved  flag = {}
   saved  gig = {}
   saved  hist = {}
-  saved  mode = {}
   saved  open = 0
   saved  pd = {}
   saved  star = {}
@@ -42,7 +41,7 @@ key 60  (1.64 s)
 
 tap pauseBtn  (2.08 s)
   screen music, playing, paused, band 0
-  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [The band leads] · [You lead chosen] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap skip  (2.08 s)
