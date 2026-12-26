@@ -2,7 +2,7 @@
 
 import {$, calm, cur, flow, g, save, store} from '../state.js';
 import {LESSONS, lesson, nick} from '../content/lessons.js';
-import {CIRCLE, KEYTUNE, REL, byId, kind, short} from '../content/pieces.js';
+import {CIRCLE, KEYTUNE, REL, kind, short} from '../content/pieces.js';
 import {HALL, VENUE, venueOf} from '../content/venues.js';
 import {KIC, SAND, esc, ic, placePic, starPic, tableau, tall} from '../draw/art.js';
 import {hallBand, hallSign} from '../draw/hall.js';
