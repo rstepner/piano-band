@@ -7,7 +7,7 @@ import {VENUE, venueOf} from '../content/venues.js';
 import {KIC, SAND, esc, ic, placePic, starPic, tableau, tall} from '../draw/art.js';
 import {hallSign} from '../draw/hall.js';
 import {MEMBERS} from '../draw/people.js';
-import {draw, evs, move, pg} from '../draw/sheet.js';
+import {draw, redraw} from '../draw/sheet.js';
 import {band} from '../draw/stage.js';
 import {nums} from '../play/finish.js';
 import {play} from '../play/run.js';
@@ -384,10 +384,7 @@ $('card').onclick = e => {
 
 // the page is laid out for the screen's width, so lay it out again when that changes, and keep what was played
 export const relay = () => {
-  const was = evs().map(e => e.getAttribute('class'));
-  draw(cur);
-  evs().forEach((e, i) => e.setAttribute('class', was[i]));
-  move(g ? pg(g.lead ? Math.max(0, g.v) : g.i) : 0);
+  redraw();
   if (homeOn) view === 'keys' ? home() : show();
 };
 let rz = 0;

@@ -14,6 +14,8 @@ import {backing, clearPage, end, farKeys, keepSlips} from './run.js';
 import {dotsOf, near, playedToday, readWell} from './progress.js';
 import {grow} from './keys.js';
 import {mostLaps} from './rehearsal.js';
+import {change, learnt} from './change.js';
+import {swung} from './feel.js';
 import {climb, faster, length, players, soloBars} from './ladder.js';
 import {drill, goRound} from './lead.js';
 import {even, gigScore, hard, lapNumbers, numbers, stars, usual} from './score.js';
@@ -50,11 +52,13 @@ export function lap() {
     bpm = Math.round(60 / ((g.lead ? g.per : usual(g.r.slice(g.lapR))) * g.p.q)),
     clean = !slips && (!g.o.scale || even(g)),
     spot = weakSpot(clean);
+  if (clean) learnt();
   g.laps.push({clean, bpm});
   g.lapR = g.r.length;
   g.lapMiss = g.wrong + g.skips;
   if (g.laps.length >= mostLaps()) return finish();
   const then = g.o.scale ? climb(clean, spot) : '';
+  const fresh = g.o.scale && change(then === 'solo');
   if (spot >= 0) return drill(spot);
   if (then === 'solo' && g.p.solo && !g.soloed && src !== 'mic') return solo();
   let news = clean
@@ -64,7 +68,7 @@ export function lap() {
       : 'Not steady yet.';
   if (then === 'slower') news += ' The band slows down a little.';
   news += clean ? lapJoin() : lapLeave();
-  fromTop();
+  fromTop(fresh ? g.p.bar : 0);
   if (!g.lead) mark();
   if (src === 'mic') aim(0, true);
   const stop = farKeys() && src !== 'mic' ? 'A top key ends it, or pause and leave.' : 'To end it, pause and leave.';
@@ -74,7 +78,7 @@ export function lap() {
 // Not with the microphone: it can't tell late from not heard.
 function weakSpot(steady) {
   const old = g.hard;
-  g.hard = hard(g);
+  g.hard = g.p.change ? [] : hard(g);
   if (g.o.scale && !steady && src !== 'mic') return g.hard.find(i => old.includes(i) && !g.drilled.has(i));
 }
 
@@ -94,11 +98,11 @@ function lapLeave() {
   return ` ${WHO[g.n]} stopped.`;
 }
 
-// back to the first note, with no marks on the page
-function fromTop() {
+// back to the first note, with no marks on the page. wait: beats for the band alone
+function fromTop(wait) {
   clearPage();
   g.bad.clear();
-  if (g.lead) goRound();
+  if (g.lead) goRound(wait);
   g.i = 0;
   g.grid = -99;
   $('prog').style.width = 0;
@@ -114,6 +118,8 @@ function solo() {
   if (g.lead) {
     g.t0 += bars * 4 * g.per;
     g.nx = 0;
+    g.from = 0;
+    g.c0 = -4;
   }
   g.solo = {t0, bars, next: 0, hits: 0, pcs: new Set(g.ev.map(e => e.n[0].m % 12))};
   g.soloed = true;
@@ -130,7 +136,7 @@ export function soloTick() {
     end = s.bars * 4,
     beat = (now - s.t0) / g.per;
   while (s.next < end && s.t0 + s.next * g.per < now + 0.15) {
-    backing({p: s.next, d: 0.5}, s.t0 + s.next * g.per, true);
+    backing({p: s.next, d: 0.5}, s.t0 + swung(g.p, s.next) * g.per, true);
     s.next += 0.5;
   }
   dance(Math.max(0, beat), g.n);

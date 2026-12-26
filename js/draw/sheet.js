@@ -183,7 +183,7 @@ export function draw(p) {
 // draw the page again, and keep what was played
 export function redraw() {
   const was = evs().map(e => e.getAttribute('class'));
-  draw(cur);
+  draw(g?.p || cur);
   evs().forEach((e, i) => e.setAttribute('class', was[i]));
   move(g ? pg(g.lead ? Math.max(0, g.v) : g.i) : 0);
 }

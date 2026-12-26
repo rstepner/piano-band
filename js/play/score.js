@@ -3,6 +3,7 @@
 import {isLong} from '../music.js';
 
 // A run keeps a list r of its steps from one note to the next. q: seconds for each beat. per: the band's speed at that moment, when it led. gap: seconds from the first key of the note to the last.
+// held: how much of the step the note before was held, 1 at most. v: how hard this note was struck.
 // Your own speed is the step in the middle of the list, so a few slow ones do not change it.
 export const usual = r => [...r].sort((a, b) => a.q - b.q)[r.length >> 1]?.q || 1;
 
@@ -16,11 +17,44 @@ function spread(r) {
 
 // Is this lap of a scale steady? A step may be off by 15 percent, or by 50 milliseconds when you play fast, as a wireless piano is not exact.
 // With both hands, one may come up to 80 milliseconds after the other.
-export function even({r, lapR, ev}) {
-  const lap = r.slice(lapR),
-    gaps = lap.map(a => a.gap || 0).sort((a, b) => a - b);
-  return gaps[gaps.length >> 1] <= 0.08 && spread(lap) <= Math.max(0.15, 0.05 / (usual(lap) * ev[0].sp));
+// Long and short: only the beats have to be even, how long and how short is up to you.
+export function even({p, r, lapR, ev}) {
+  const lap = p?.swing ? beats(r.slice(lapR)) : r.slice(lapR);
+  return (
+    middle(r.slice(lapR).map(a => a.gap || 0)) <= 0.08 &&
+    spread(lap) <= Math.max(0.15, 0.05 / (usual(lap) * (p?.swing ? 1 : ev[0].sp)))
+  );
 }
+const middle = list => [...list].sort((a, b) => a - b)[list.length >> 1] ?? 0;
+const mean = list => list.reduce((a, b) => a + b, 0) / (list.length || 1);
+// Two steps of a swung scale, long and short, make a beat. q counts for the share of a beat that the step has in print and sound: 2/3 and 1/3.
+const beats = lap =>
+  lap.flatMap((a, i) => {
+    const b = lap[i + 1];
+    return a.p % 1 && b?.p === a.p + 0.5 ? [{...a, q: (2 * a.q + b.q) / 3, long: 2 * a.q, brief: b.q}] : [];
+  });
+
+// Was the change in this lap of a scale played (change.js)? With wide limits, as a wireless piano is not exact.
+export const played = {
+  short: ({r, lapR}) => middle(r.slice(lapR).map(a => a.held)) <= 0.6,
+  // a fifth louder around the top than at both ends
+  swell({r, lapR, ev}) {
+    const end = ev.at(-1).p,
+      loud = f =>
+        mean(
+          r
+            .slice(lapR)
+            .filter(a => f(Math.abs(a.p / end - 0.5) * 2))
+            .map(a => a.v),
+        ); // f: how far from the top, 0 to 1
+    return loud(x => x < 0.35) >= 1.2 * loud(x => x > 0.7);
+  },
+  swing({r, lapR}) {
+    const b = beats(r.slice(lapR)),
+      ratio = mean(b.map(a => a.long)) / mean(b.map(a => a.brief));
+    return ratio >= 1.3 && ratio <= 4;
+  },
+};
 
 // The notes of this lap that were hard, the hardest first: those that went wrong, and those that came late.
 // Late: the step to it took a quarter longer than your steps do, or 80 milliseconds when you play fast.

@@ -142,8 +142,15 @@ export function scene() {
   if (count) {
     st.style.setProperty('--up', (calm ? 72 : 72 - 14 * Math.abs(Math.sin(Math.PI * pos))) + 'deg');
     dots(Math.ceil(g.from - g.c0 - 1e-6), Math.max(0, Math.floor(pos - g.c0) + 1));
-  } else if (solo) dots(g.solo.bars, Math.max(0, Math.floor((now - g.solo.t0) / g.per / 4) + 1), true);
-  else dots(0);
+  } else if (solo) {
+    // the bars of your solo, and in the last one its beats: the page is back, so you can read ahead
+    const {bars, t0} = g.solo,
+      beat = Math.max(0, (now - t0) / g.per),
+      last = beat >= (bars - 1) * 4;
+    ln.toggle('ahead', last);
+    if (last) dots(4, Math.floor(beat % 4) + 1);
+    else dots(bars, Math.floor(beat / 4) + 1, true);
+  } else dots(0);
   if (solo && !was) {
     const lab = {};
     for (let m = 60; m < 84; m++) if (g.solo.pcs.has(m % 12)) lab[m] = '•';

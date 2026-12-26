@@ -15,6 +15,7 @@ import {barsOf, clock, countIn, key, round, secEnd, startOf} from './lead.js';
 import {deaf, loose, other, span, turns} from './feel.js';
 import {EARLY, finish, lap, notDone, soloEnd, soloTick} from './finish.js';
 import {LEVELS, levelFor} from './keys.js';
+import {feel} from './change.js';
 import {fill, full, players, rich} from './ladder.js';
 import {dream, onward} from './dream.js';
 import {between, freshPiece} from './rehearsal.js';
@@ -62,6 +63,7 @@ export function onOff(m) {
   if (paused || !g || !g.hold || g.hold.m !== m) return;
   const h = g.hold;
   g.hold = null;
+  g.held = ctx.currentTime - h.t;
   if ((!g.lead && h.k !== g.i - 1) || h.lap !== g.laps.length || g.solo || g.r.length < 3) return;
   const e = g.ev[h.k];
   if (isLong(g.p, e) && ctx.currentTime - h.t < lasts(e) * g.per * 0.55) cut(h.k);
@@ -88,8 +90,16 @@ export function onMidi(m, ts, v) {
 
 // the band plays as loud as you do: its volume follows how hard the last few keys were struck
 function loudness(v) {
+  g.v = v;
   g.vel = g.vel ? g.vel * 0.7 + v * 0.3 : v;
   vol.gain.setTargetAtTime(Math.max(0.3, Math.min(1, 0.25 + g.vel / 110)), ctx.currentTime, 0.25);
+}
+
+// how the step to this note was played, after dt seconds: see score.js
+export function touch(dt) {
+  const held = Math.min(1, g.held / dt);
+  g.held = Infinity;
+  return {held, v: g.v};
 }
 
 function isFar(m) {
@@ -288,7 +298,9 @@ function newRun(p, o) {
     i: 0, // the event to play next
     last: 0, // when the last note was played
     hold: null, // the note held now, to see if a long one is let go too early
-    vel: 0, // how hard the last few keys were struck
+    held: Infinity, // seconds the last note was held, once it is let go
+    v: 0, // how hard the last key was struck
+    vel: 0, // and the last few
 
     n: 0, // how many of the band play
     flow: 0, // notes in time since somebody joined: enough of them and the next one joins
@@ -327,6 +339,7 @@ function newRun(p, o) {
     from: 0, // the beat the music starts on after the count-in
     i0: 0, // the event it starts on
     round: false, // the laps go on: no count-in before beat 0
+    wait: 0, // beats the band plays alone before this lap
     count: null, // the number being counted
     msg: '', // what is said during the count
     nx: 0, // the next half beat to sound
@@ -393,7 +406,7 @@ export function hit(k, t) {
       dt = Math.max(0.03, t - g.last),
       q = dt / (beats * g.per); // 1: as fast as you were playing
     if (inOrder && g.r.length > 2 && isLong(g.p, before) && q < 0.6) cut(g.i - 1); // the next note came before the long one was over
-    if (inOrder) (g.sec || g).r.push({q: dt / beats, p: e.p, gap: got.size ? t - got.from : 0});
+    if (inOrder) (g.sec || g).r.push({q: dt / beats, p: e.p, gap: got.size ? t - got.from : 0, ...touch(dt)});
     if (inOrder && g.p.read && !dreaming()) remember(e.n[0].id, dt);
     follow(dt / beats, q);
     // A note counts toward the band when it is roughly in time. In reading practice it only has to come before the hint.
@@ -482,10 +495,11 @@ export function slot(x, T, free) {
     return;
   }
   if (g.n > 0) {
+    if (!free) fill(x, T);
+    if (feel(x, ch, T)) return;
     if (strong) kick(T);
     else if (beat) snare(T);
     hat(T, on ? 0.14 : 0.08);
-    if (!free) fill(x, T);
     if (rich(x, ch, T)) return;
   }
   if (g.n > 1 && (p.big ? beat : strong)) bass(root(ch), T, g.per * (p.big || p.bar === 3 ? 2 : 1.6));
@@ -556,9 +570,11 @@ function waitForYou() {
 
 // on: a set goes on, so the screen stays as it is while you play
 export function end(on) {
+  const changed = g && g.p !== cur;
   cancelAnimationFrame(raf);
   keepSlips();
   setG(null);
+  if (changed) draw(cur); // without the change of the last lap
   hold(!!on);
   document.body.classList.remove('led');
   if (paused) {

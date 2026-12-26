@@ -16,6 +16,7 @@ const {SETS} = await import('../js/samples.js');
 const {sheet} = await import('../js/draw/engrave.js');
 const {bit} = await import('../js/content/hear.js');
 const {BEATS} = await import('./play/selectors.js');
+const {even, played} = await import('../js/play/score.js');
 const {dueKey, grow, levelOf} = await import('../js/play/keys.js');
 
 const TIED = ['rag', 'L20b', 'L21b', 'L22b', 'L31b', 'L32b']; // tunes with notes that are meant to run over a bar line
@@ -341,6 +342,35 @@ test('a dream has 4 to 8 parts, none twice, of all four kinds, and a harder one 
     assert.equal(new Set(ids(res)).size, res.length, said);
     assert.equal(new Set(res.map(r => r.sec)).size, 4, said);
   }
+});
+test('a lap knows short notes, a swell and a swing from an even one', () => {
+  const {ev} = byId('C1'),
+    // q is 1 for a step that is as long as the page says. On a swung page two even eighths come out as 0.75 and 1.5.
+    straight = p => (p % 1 ? 0.75 : 1.5),
+    lap = f => ({
+      p: {swing: true},
+      ev,
+      lapR: 0,
+      r: ev.slice(1).map(({p}) => ({p, q: straight(p), held: 0.95, v: 60, ...f(p)})),
+    }),
+    is = f => Object.keys(played).filter(k => played[k](lap(f)));
+  assert.deepEqual(
+    is(() => ({})),
+    [],
+  );
+  assert.deepEqual(
+    is(() => ({held: 0.4})),
+    ['short'],
+  );
+  assert.deepEqual(
+    is(p => ({v: 80 - 8 * Math.abs(p - 3.5)})),
+    ['swell'],
+  );
+  assert.deepEqual(
+    is(() => ({q: 1})),
+    ['swing'],
+  );
+  assert.ok(even(lap(() => ({}))), 'even eighths are steady too, only not the change');
 });
 test('without both easy tunes the dream is the one it always was', () => {
   for (const res of dreams().filter(res => won(res, 0) < 2))
