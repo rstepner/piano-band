@@ -52,6 +52,7 @@ tap gear  (3.05 s)
 tap menuSongs  (3.05 s)
   screen music, band 3
   music  C4 E4 G4 F4 G4 F4 E4 F4 E4 G4 E4 D4 F4 E4 C4
+  said   Read it once
 
 plugged in  (3.10 s)
 
