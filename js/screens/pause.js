@@ -8,6 +8,7 @@ import {FLIP, HAND} from '../draw/art.js';
 import {draw, el, move} from '../draw/sheet.js';
 import {say, show} from '../draw/stage.js';
 import {closeMic} from '../piano/input.js';
+import {micLevel} from '../piano/mic.js';
 import {how, okey, pm, slipBars, tempo} from '../play/modes.js';
 import {advance, clearPage, end, frame, gapT, keepSlips, play, raf, setGapT, setRaf, wentWrong} from '../play/run.js';
 import {countIn, hear, hearEnd} from '../play/lead.js';
@@ -48,7 +49,7 @@ export function pause(on) {
     cancelAnimationFrame(raf);
     if (ctx) ctx.suspend().catch(() => {});
     $('pn').textContent = $('hint').textContent;
-    $('pin').textContent = $('ear').textContent.split(' · ')[0];
+    $('pin').textContent = src === 'mic' ? micLevel() : $('ear').textContent.split(' · ')[0];
     $('psk').hidden = !!g.solo || !!g.lead;
     keepSlips();
     panel();

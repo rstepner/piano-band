@@ -1,4 +1,6 @@
-// The band leads: the clock, practice stretches after a few slips, and Hear it.
+// The band leads: the tune goes by at its speed and you keep up. Also practice stretches after a few slips, and Hear it.
+// g.t0 is when beat 0 falls, on the sound engine's clock, so a pause stops it. g.st: 1 played, 2 missed. g.err: slips since the last count-in.
+// A few slips close together: the band stops, you go back a bar and play that stretch at your own speed (g.sec). Once it is clean, in time again.
 
 import {$, g, seq, setG, setPaused, src} from '../state.js';
 import {barNo, octaveOff, top} from '../music.js';
@@ -7,7 +9,7 @@ import {el, evs, mark, move, page, pg, pinks} from '../draw/sheet.js';
 import {band, dance, hideKeys, say, show} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
 import {how, lineup} from './modes.js';
-import {clearPage, frame, got, raf, setLastName, setRaf, setShift, shift, slot, upTo} from './run.js';
+import {clearPage, frame, got, raf, setLastName, setRaf, setShift, shift, slot, struckAt, upTo} from './run.js';
 import {finish} from './finish.js';
 import {pause} from '../screens/pause.js';
 
@@ -44,6 +46,9 @@ function rewind(k) {
   $('prog').style.width = (k / g.ev.length) * 100 + '%';
 }
 
+// how long to wait after the last note before the sticks come in
+const breath = e => Math.min(2, 0.3 + e.d * g.per);
+
 // One bar of sticks (two when a bar is only two beats), then the band and you from the start of the bar that event k is in.
 export function countIn(k, msg = '', wait = 0.3) {
   const P = startOf(k),
@@ -72,57 +77,77 @@ function roll(P, c0, wait) {
   document.body.classList.add('led');
   clockMark((ctx.currentTime - g.t0) / g.per);
 }
+// once a frame while the band leads
 export function clock() {
   const now = ctx.currentTime,
     pos = (now - g.t0) / g.per,
-    soon = pos + 0.15 / g.per,
-    end = g.ev[g.ev.length - 1].p;
-  for (; g.nx < soon; g.nx += 0.5) {
-    // sound, a moment ahead
-    const x = g.nx,
-      T = g.t0 + x * g.per;
-    if (T < now - 0.12) continue;
-    if (x < g.from - 1e-6 || x < 0) {
-      if (x % 1 === 0 && !g.hear) click(Math.max(now, T), x % (g.p.big || g.p.bar) === 0, 0.5);
-    } else if (x <= end + 1e-6) {
-      slot(x, Math.max(now, T));
-      if (!g.n && !g.hear && x % 1 === 0) click(Math.max(now, T), x % (g.p.big || g.p.bar) === 0, 0.2);
-    }
+    soon = pos + 0.15 / g.per; // sound is asked for a moment ahead
+  leadBeats(now, soon);
+  leadNotes(now, soon);
+  dance(pos, g.n);
+  if (!g.hear) countAloud(pos);
+  clockMark(pos);
+  if (g.hear) {
+    const e = g.ev.at(-1);
+    if (now > g.t0 + (e.p + e.d) * g.per) hearEnd();
+    return;
   }
+  if (dropLate(now)) return;
+  if (g.i < g.ev.length) return;
+  if (g.o.slip) round();
+  else finish();
+}
+
+// the sticks of the count-in, then the band, every half beat up to beat soon
+function leadBeats(now, soon) {
+  const end = g.ev.at(-1).p;
+  for (; g.nx < soon; g.nx += 0.5) {
+    const x = g.nx,
+      T = g.t0 + x * g.per,
+      at = Math.max(now, T),
+      stick = x % 1 === 0 && !g.hear,
+      counting = x < g.from - 1e-6 || x < 0;
+    if (T < now - 0.12 || (!counting && x > end + 1e-6)) continue;
+    if (!counting) slot(x, at);
+    if (stick && (counting || !g.n)) click(at, x % (g.p.big || g.p.bar) === 0, counting ? 0.5 : 0.2);
+  }
+}
+
+// the notes the band plays for you
+function leadNotes(now, soon) {
   for (; g.gi < g.gh.length && g.gh[g.gi].p < soon; g.gi++) {
     const h = g.gh[g.gi],
       T = g.t0 + h.p * g.per;
     if (T > now - 0.12) pno(h.m, Math.max(now, T), h.d * g.per, g.hear ? 0.3 : 0.17);
   }
-  dance(pos, g.n);
-  if (!g.hear && g.count !== null) {
-    // the count is the only thing to read
-    const c = pos < g.from ? Math.max(0, Math.floor(pos - g.c0) + 1) : null;
-    if (c !== g.count) {
-      g.count = c;
-      if (c === null) say('');
-      else say(c, g.msg);
-    }
-  }
-  clockMark(pos);
-  if (g.hear) {
-    if (now > g.t0 + (end + g.ev[g.ev.length - 1].d) * g.per) hearEnd();
-    return;
-  }
+}
+
+// the count is the only thing to read
+function countAloud(pos) {
+  if (g.count === null) return;
+  const c = pos < g.from ? Math.max(0, Math.floor(pos - g.c0) + 1) : null;
+  if (c === g.count) return;
+  g.count = c;
+  if (c === null) say('');
+  else say(c, g.msg);
+}
+
+// Go past the notes that were played and those that are too late now. True when that began a stretch to practise.
+function dropLate(now) {
   while (g.i < g.ev.length && (g.st[g.i] || now - lat() > dueAt(g.i) + slack())) {
     if (!g.st[g.i]) {
       g.st[g.i] = 2;
       el(g.i).setAttribute('class', 'ev skip');
-      if (slip(g.i, 'skips')) return;
+      if (slip(g.i, 'skips')) return true;
     }
     g.i++;
     hideKeys();
     $('prog').style.width = (g.i / g.ev.length) * 100 + '%';
   }
-  if (g.i >= g.ev.length) g.o.slip ? round() : finish();
+  return false;
 }
 
-// the note and the bar the clock is on. One line on the page: turn to the next line as soon as the last note of this one is played, so you can read ahead.
+// mark the note the clock is on, and show its line
 function clockMark(pos) {
   let c = Math.max(g.i0 || 0, g.c);
   while (c + 1 < g.ev.length && g.ev[c + 1].p <= pos + 1e-6) c++;
@@ -135,78 +160,100 @@ function clockMark(pos) {
     g.c = c;
     el(c).classList.add('now');
   }
+  const v = turnsAt(c, pos) ? c + 1 : c;
+  if (v === g.v) return;
+  g.v = v;
+  move(pg(v));
+}
+
+// One line on the page: turn to the next line as soon as the last note of this one is played, so you can read ahead.
+function turnsAt(c, pos) {
   const e = g.ev[c],
-    L = page.lineOf,
-    v =
-      page.K === 1 && g.ev[c + 1] && L[pg(c + 1)] !== L[pg(c)] && ((g.st && g.st[c] === 1) || pos > e.p + e.d / 2)
-        ? c + 1
-        : c;
-  if (v !== g.v) {
-    g.v = v;
-    move(pg(v));
-  }
+    L = page.lineOf;
+  if (page.K !== 1 || !g.ev[c + 1] || L[pg(c + 1)] === L[pg(c)]) return false;
+  return (g.st && g.st[c] === 1) || pos > e.p + e.d / 2;
 }
 
 // what you hear is a little behind the clock, more so on a wireless speaker
 const lat = () => Math.min(0.25, ctx.outputLatency || 0);
+
+// key m was pressed at time ts of the page
 export function key(m, ts) {
-  const lag = (performance.now() - ts) / 1000,
-    t = ctx.currentTime - (lag > 0 && lag < 0.1 ? lag : 0),
-    h = t - lat(),
-    w = slack();
-  if (h < g.t0 + g.from * g.per - w) return; // finding the keys during the count-in
+  const t = struckAt(ts),
+    heard = t - lat();
+  if (heard < g.t0 + g.from * g.per - slack()) return; // finding the keys during the count-in
   if (shift === null) setShift(octaveOff(g.ev[g.i], m) ?? null);
   const x = m - (shift || 0),
-    has = i => g.ev[i].n.some(n => n.m === x),
-    off = i => Math.abs(h - dueAt(i));
-  let b = -1,
-    near = g.i,
-    known = false;
-  for (let i = Math.max(0, g.i - 16); i < g.ev.length && dueAt(i) < h + g.per + w; i++) {
-    if (off(i) < off(near)) near = i;
-    if (has(i) && off(i) <= g.per + w) known = true; // a note near here, but too early or late: it is counted once, as the note you missed
-    if (!g.st[i] && off(i) <= w && has(i) && !g.have[i]?.has(x) && (b < 0 || off(i) < off(b))) b = i;
-  }
-  if (b >= 0) {
-    (g.have[b] = g.have[b] || new Set()).add(x);
-    if (!g.ev[b].n.every(n => g.have[b].has(n.m))) return;
-    const e = g.ev[b];
-    g.st[b] = 1;
-    g.at[b] = t;
-    g.hold = {k: b, lap: g.laps.length, t, m};
-    setLastName(top(e).s);
-    el(b).setAttribute('class', 'ev hit');
-    hideKeys();
-    if (g.at[b - 1]) g.r.push({q: Math.max(0.03, t - g.at[b - 1]) / (e.p - g.ev[b - 1].p), p: e.p, per: g.per});
-    return;
-  }
+    {match, near, known} = around(x, heard);
+  if (match >= 0) return played(match, x, m, t);
   if (known) return;
   if (!g.st[near]) el(near).classList.add('help');
   slip(near, 'wrong');
 }
 
-// Count a slip on event k. A note counts once in a run, however often it went wrong. Three notes within two bars: go and practise. A gig is one take.
-function slip(k, how) {
+// The events near time t, for a key that plays note x. match: the closest one that still waits for x, or -1. near: the closest of all.
+// known: x is a note near here, but too early or too late. It is counted once, as the note you missed.
+function around(x, t) {
+  const w = slack(),
+    off = i => Math.abs(t - dueAt(i));
+  let match = -1,
+    near = g.i,
+    known = false;
+  for (let i = Math.max(0, g.i - 16); i < g.ev.length && dueAt(i) < t + g.per + w; i++) {
+    if (off(i) < off(near)) near = i;
+    if (!g.ev[i].n.some(n => n.m === x)) continue;
+    if (off(i) <= g.per + w) known = true;
+    if (g.st[i] || off(i) > w || g.have[i]?.has(x)) continue;
+    if (match < 0 || off(i) < off(match)) match = i;
+  }
+  return {match, near, known};
+}
+
+// note x of event k was played in time, with key m at time t. A chord counts once all of it is there.
+function played(k, x, m, t) {
+  const e = g.ev[k],
+    have = (g.have[k] = g.have[k] || new Set());
+  have.add(x);
+  if (!e.n.every(n => have.has(n.m))) return;
+  g.st[k] = 1;
+  g.at[k] = t;
+  g.hold = {k, lap: g.laps.length, t, m};
+  setLastName(top(e).s);
+  el(k).setAttribute('class', 'ev hit');
+  hideKeys();
+  if (!g.at[k - 1]) return;
+  const beats = e.p - g.ev[k - 1].p;
+  g.r.push({q: Math.max(0.03, t - g.at[k - 1]) / beats, p: e.p, per: g.per});
+}
+
+// Count a slip on event k in g.wrong or g.skips. A note counts once in a run, however often it went wrong.
+// True when it began a stretch to practise: three notes within two bars. A gig is one take.
+function slip(k, tally) {
   if (g.err.includes(k)) return false;
   g.err.push(k);
-  if (!g.bad.has(k)) g[how]++;
+  if (!g.bad.has(k)) g[tally]++;
   g.bad.add(k);
-  const a = g.err.slice(-3).sort((x, y) => x - y);
-  if (seq || a.length < 3 || g.ev[a[2]].p - g.ev[a[0]].p >= 2 * g.p.bar) return false;
+  if (seq || g.err.length < 3) return false;
+  const [a, , b] = g.err.slice(-3).sort((x, y) => x - y);
+  if (g.ev[b].p - g.ev[a].p >= 2 * g.p.bar) return false;
+  practise(a, b);
+  return true;
+}
+
+// The band stops. You play from the bar before event a to the end of the bar of event b, at your own speed.
+function practise(a, b) {
   const p = g.p,
     bar = i => barNo(p, g.ev[i].p),
-    from = bar(a[0]) - (p.bar < 3 ? 2 : 1);
-  let lo = a[0],
-    hi = a[2];
-  while (lo && bar(lo - 1) >= from) lo--;
-  while (hi + 1 < g.ev.length && bar(hi + 1) === bar(a[2])) hi++;
+    from = bar(a) - (p.bar < 3 ? 2 : 1),
+    to = bar(b);
+  while (a && bar(a - 1) >= from) a--;
+  while (b + 1 < g.ev.length && bar(b + 1) === to) b++;
   g.lead = false;
   document.body.classList.remove('led');
-  g.sec = {a: lo, b: hi, w: g.wrong, s: g.skips, bad: new Set(g.bad)};
-  g.tint = barsOf(lo, hi);
+  g.sec = {a, b, w: g.wrong, s: g.skips, bad: new Set(g.bad)}; // bad: the pink notes, its own copy, so that nothing in here is held against you
+  g.tint = barsOf(a, b);
   g.per = g.tp * 1.25;
   secGo('Slow it down');
-  return true;
 }
 function secGo(msg) {
   rewind(g.sec.a);
@@ -228,15 +275,12 @@ export function secEnd() {
   const e = g.ev[s.b];
   g.sec = null;
   g.tint = g.o.slip ? barsOf(0, g.ev.length - 1) : null;
-  countIn(s.a, band() ? 'Again, with the band' : 'Again, in time', Math.min(2, 0.3 + e.d * g.per));
+  countIn(s.a, band() ? 'Again, with the band' : 'Again, in time', breath(e));
 }
 
 // the slips go round and round until you stop
 export function round() {
-  if (g.lead) {
-    const e = g.ev[g.ev.length - 1];
-    return countIn(0, '', Math.min(2, 0.3 + e.d * g.per));
-  }
+  if (g.lead) return countIn(0, '', breath(g.ev.at(-1)));
   rewind(0);
   mark();
   upTo(0);
