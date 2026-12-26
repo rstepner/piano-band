@@ -97,6 +97,11 @@ export function pass(ev, i) {
     fwd = b.lh ? !up : up; // fwd: the direction in which this hand's finger numbers rise
   return fwd && b.f === 1 && a.f > 1 ? 'under' : !fwd && a.f === 1 && b.f > 1 ? 'over' : '';
 }
+// The part of event e that is for one hand, with its own finger. In a scale for both hands the left hand has the first note and the finger lf.
+export function inHand(e, lh) {
+  if (e.lf) return lh ? {n: [e.n[0]], f: e.lf, lh} : {n: [e.n[1]], f: e.f};
+  return !!e.lh === lh ? e : null;
+}
 export const SHARPS = [3, 0, 4, 1, 5, 2, 6];
 export const FLATS = [6, 2, 5, 1, 4, 0, 3];
 

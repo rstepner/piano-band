@@ -184,7 +184,7 @@ function finishLaps() {
     tip += old ? ` New best, up from ${old}.` : ' That is your speed to beat.';
   } else if (old) tip += ` Your best: ${old}.`;
   if (g.o.scale && faster()) tip += ' The band starts a little faster next time.';
-  if (best && (SC1.includes(p) || SC.includes(p))) tip += skill('scale', best);
+  if (best && p.side === 'r') tip += skill('scale', best);
   tip += proved(best && kind(p) === 'Chords' ? 'chords' : '');
   curtain();
   say(count(N, 'lap'), tip);
