@@ -2,13 +2,13 @@
 
 import {$, cur, dreaming, flow, g, paused, save, seq, setCur, setG, setPaused, sleep, src, store} from '../state.js';
 import {NN, barNo, isLong, reach, top} from '../music.js';
-import {audio, bass, crash, ctx, guitar, hat, kick, orch, pno, root, snare, vol} from '../sound.js';
+import {audio, bass, crash, ctx, guitar, hat, kick, orch, pno, root, rouse, snare, vol} from '../sound.js';
 import {piece} from '../content/pieces.js';
-import {draw, el, evs, holdBar, mark, oops, page, pg} from '../draw/sheet.js';
+import {draw, el, evs, holdBar, mark, oops, page} from '../draw/sheet.js';
 import {WHO, band, base, bobs, dance, hideKeys, say, scene, setStage, show, showKeys, strike} from '../draw/stage.js';
 import {coach, startHand, where} from '../draw/hands.js';
-import {an, chip, connect, micLabel, roomNoise} from '../piano/input.js';
-import {aim, hearMic, meter, setFloor, setLoud} from '../piano/mic.js';
+import {connect} from '../piano/input.js';
+import {aim, hearMic, roomNoise} from '../piano/mic.js';
 import {how, lineup, okey, pm} from './modes.js';
 import {barsOf, clock, countIn, key, round, secEnd, startOf} from './lead.js';
 import {finish, lap, soloEnd, soloTick} from './finish.js';
@@ -22,11 +22,12 @@ export let lastName = '';
 export const setLastName = x => {
   lastName = x;
 };
+// how far the keyboard is set from the music, in keys. null: not known yet
 export let shift = null;
 export const setShift = x => {
   shift = x;
 };
-// How far the keyboard is set from the music, in keys, as key m says when event e is due. null: this key does not tell.
+// the shift that key m shows when event e is due, or null when this key does not tell
 export const octaveOf = (m, e) => {
   if (e.n.some(n => n.m === m)) return 0;
   const d = m - top(e).m;
@@ -37,8 +38,12 @@ let readShift = 0;
 export const forgetOctave = () => {
   readShift = 0;
 };
+// the notes of a chord that are down already
 export let got = new Set();
 export const farKeys = () => cur && reach(cur)[0] > 38 && reach(cur)[1] < 82;
+export const clearPage = () => evs().forEach(e => e.setAttribute('class', 'ev'));
+
+// a long note let go, or left, too early
 function cut(i) {
   const key = g.laps.length + ':' + i;
   if (g.cut.has(key)) return;
@@ -61,99 +66,132 @@ export function onOff(m) {
   const e = g.ev[h.k];
   if (isLong(g.p, e) && ctx.currentTime - h.t < e.d * g.per * 0.55) cut(h.k);
 }
+
+// a key goes down: m the key, ts when, v how hard
 export function onMidi(m, ts, v) {
   if (!g && met()) return; // a new member is on: any key moves on
-  if (paused || (g && g.hear)) return;
+  if (paused || g?.hear) return;
   if (src !== 'midi' && src !== 'ble') return;
   if (obK >= 0) {
     if (obK === 2 && !flow.busy) dream(); // the hall is waiting: any key starts it
     return;
   }
-  // the band plays as loud as you do: its volume follows how hard the last few keys were struck
-  if (v && g && vol) {
-    g.vel = g.vel ? g.vel * 0.7 + v * 0.3 : v;
-    vol.gain.setTargetAtTime(Math.max(0.3, Math.min(1, 0.25 + g.vel / 110)), ctx.currentTime, 0.25);
-  }
-  let far = farKeys() && (m <= 36 || m >= 84);
-  // not a far key when it is a note of the piece in the octave the player is using
-  if (far && g) {
-    const [lo, hi] = reach(cur);
-    far = shift === null ? (m - top(g.ev[g.i]).m) % 12 !== 0 : m < lo + shift || m > hi + shift;
-  }
-  if (far) {
-    const low = m <= 36;
-    if (!g && !gapT) return low ? again() : next();
-    if (low) restart();
-    else if (g?.p.loop && !seq) finish();
-    return;
-  }
+  if (g) loudness(v);
+  if (isFar(m)) return farKey(m);
   if (!g) return;
   if (g.lead) return key(m, ts);
-  if (g.solo) {
-    const x = m - (shift || 0),
-      s = g.solo;
-    if ((ctx.currentTime - s.t0) / g.per >= 15 && g.ev[0].n[0].m === x)
-      soloEnd(ctx.currentTime); // the scale started a touch early: take it
-    else {
-      if (s.pcs.has(((x % 12) + 12) % 12)) s.hits++;
-      return;
-    }
+  if (g.solo && soloKey(m)) return;
+  judge(m, ts);
+}
+
+// the band plays as loud as you do: its volume follows how hard the last few keys were struck
+function loudness(v) {
+  g.vel = g.vel ? g.vel * 0.7 + v * 0.3 : v;
+  vol.gain.setTargetAtTime(Math.max(0.3, Math.min(1, 0.25 + g.vel / 110)), ctx.currentTime, 0.25);
+}
+
+function isFar(m) {
+  if (!farKeys() || (m > 36 && m < 84)) return false;
+  if (!g) return true;
+  // not a far key when it is a note of the piece in the octave the player is using
+  if (shift === null) return (m - top(g.ev[g.i]).m) % 12 !== 0;
+  const [lo, hi] = reach(cur);
+  return m < lo + shift || m > hi + shift;
+}
+function farKey(m) {
+  const low = m <= 36;
+  if (!g && !gapT) return low ? again() : next();
+  if (low) return restart();
+  if (g?.p.loop && !seq) finish(); // a set is not cut short by a stray key
+}
+
+const pitch = x => ((x % 12) + 12) % 12;
+
+// your solo: any note of the scale counts. false: this key is not part of it any more
+function soloKey(m) {
+  const x = m - (shift || 0),
+    s = g.solo,
+    now = ctx.currentTime;
+  if ((now - s.t0) / g.per >= 15 && g.ev[0].n[0].m === x) {
+    soloEnd(now); // the scale started a touch early: take it
+    return false;
   }
-  const e = g.ev[g.i],
-    want = e.n.map(n => n.m);
-  let w = top(e);
+  if (s.pcs.has(pitch(x))) s.hits++;
+  return true;
+}
+
+// you lead: is this the key the music waits for?
+function judge(m, ts) {
+  const e = g.ev[g.i];
   // Keyboard set to another octave: follow it. Not in reading practice, where the octave is part of the answer.
   if (shift === null && !g.p.read) shift = octaveOf(m, e);
-  const x = m - (shift || 0);
-  if (want.includes(x)) {
-    got.add(x);
-    if (!want.every(n => got.has(n))) return;
-    const lag = (performance.now() - ts) / 1000,
-      t = ctx.currentTime - (lag > 0 && lag < 0.1 ? lag : 0);
-    g.hold = {k: g.i, lap: g.laps.length, t, m};
-    return hit(g.i, t);
-  }
-  const pv = g.ev[g.i - 1];
-  if (pv && pv.n.some(n => n.m === x)) return;
-  {
-    const left = e.n.filter(n => !got.has(n.m));
-    w = left.find(n => (n.m - x) % 12 === 0) || left[left.length - 1];
-  } // in a chord: the note still missing
-  const fin = w === top(e) && e.f;
-  const d = x - w.m,
-    oct = d % 12 === 0,
-    n = Math.abs(d) / 12;
+  const x = m - (shift || 0),
+    is = n => n.m === x;
+  if (e.n.some(is)) return rightKey(e, m, x, ts);
+  if (g.ev[g.i - 1]?.n.some(is)) return; // the note before, struck again
+  wrongKey(e, m, x, ts);
+}
+
+// when a key was struck, on the clock of the sound engine: the message took a moment to get here
+export function struckAt(ts) {
+  const lag = (performance.now() - ts) / 1000;
+  return ctx.currentTime - (lag > 0 && lag < 0.1 ? lag : 0);
+}
+function rightKey(e, m, x, ts) {
+  got.add(x);
+  if (!e.n.every(n => got.has(n.m))) return;
+  const t = struckAt(ts);
+  g.hold = {k: g.i, lap: g.laps.length, t, m};
+  hit(g.i, t);
+}
+function wrongKey(e, m, x, ts) {
+  const left = e.n.filter(n => !got.has(n.m)),
+    need = left.find(n => (n.m - x) % 12 === 0) || left[left.length - 1], // in a chord: the note still missing
+    d = x - need.m,
+    octaves = d % 12 ? 0 : d;
   // The same octave miss twice on the very first note of a reading drill: the keyboard is set an octave off, so follow it.
-  if (oct && g.p.read && !g.i && !g.skips && d === g.off) {
-    readShift = shift = (shift || 0) + d;
-    return onMidi(m, ts);
+  if (octaves && g.p.read && !g.i && !g.skips && octaves === g.off) {
+    readShift = shift = (shift || 0) + octaves;
+    return judge(m, ts);
   }
-  g.off = oct ? d : 0;
+  g.off = octaves;
   if (!g.miss) g.wrong++; // a note counts once, however often it goes wrong
+  g.miss++;
   wentWrong(g.i);
-  g.flow = Math.max(0, g.flow - 2);
-  g.miss++; // one slip costs two notes of progress toward the band, not all of it
-  oops(oct ? d : 0);
-  if (oct && g.miss < 3)
+  g.flow = Math.max(0, g.flow - 2); // one slip costs two notes of progress toward the band, not all of it
+  oops(octaves);
+  hint(e, need, x, octaves);
+}
+
+// more help with every miss on the same note: where it sits, its name, the key
+function hint(e, need, x, octaves) {
+  if (octaves && g.miss < 3) {
+    const n = Math.abs(octaves) / 12;
     return say(
       'Right note, wrong octave',
-      `Play it ${n > 1 ? n + ' octaves' : 'one octave'} ${d < 0 ? 'higher' : 'lower'}.`,
+      `Play it ${n > 1 ? n + ' octaves' : 'one octave'} ${octaves < 0 ? 'higher' : 'lower'}.`,
     );
-  const not = oct ? 'Right note, wrong octave' : `Not ${NN[((x % 12) + 12) % 12]}`;
-  if (g.sec) {
-    el(g.i).classList.add('help');
-    if (g.miss > 1) showKeys(want, fin ? {[w.m]: fin} : {});
-    return say(not);
   }
-  if (g.miss > 2) {
-    el(g.i).classList.add('help');
-    showKeys(want, fin ? {[w.m]: fin} : {});
-    say(not, `You need ${w.s}, the pink key${fin ? ', with finger ' + fin : ''}.`);
-  } else if (save.names === 'on' || g.miss > 1) {
-    el(g.i).classList.add('help');
-    say(not, `You need ${w.s}.`);
-  } else say(not, `Look again. It is ${where(w.step)}.`);
+  const not = octaves ? 'Right note, wrong octave' : `Not ${NN[pitch(x)]}`,
+    finger = need === top(e) && e.f,
+    named = g.sec || g.miss > 1 || save.names === 'on';
+  if (named) el(g.i).classList.add('help');
+  if (g.miss > (g.sec ? 1 : 2))
+    showKeys(
+      e.n.map(n => n.m),
+      finger ? {[need.m]: finger} : {},
+    );
+  if (g.sec) return say(not);
+  if (g.miss > 2) return say(not, `You need ${need.s}, the pink key${finger ? ', with finger ' + finger : ''}.`);
+  say(not, named ? `You need ${need.s}.` : `Look again. It is ${where(need.step)}.`);
 }
+
+// what goes wrong while you practise a hard spot is not held against you
+export const wentWrong = i => {
+  if (!g.sec) g.bad.add(i);
+};
+
+// the frame that comes next, to call it off
 export let raf = 0;
 export const setRaf = x => {
   raf = x;
@@ -189,136 +227,190 @@ export async function play() {
   card(null);
   flow.pending = '';
   buttons();
-  let ok = false;
+  let ready = false;
   try {
-    if (src !== 'mic') {
-      audio();
-      ctx.resume().catch(() => {});
-    }
-    if (!(await connect())) return;
-    audio();
-    await Promise.race([ctx.resume().catch(() => {}), sleep(900)]);
-    if (ctx.state !== 'running') return say('Sound is asleep', 'Press Play once more to wake it up.');
-    if (!seq && (save.piece === '?' || cur.read) && flow.played) {
-      setCur(piece());
-      draw(cur);
-    }
-    flow.played = true;
-    if (src === 'mic') {
-      say('One moment of quiet', 'Checking the room.');
-      await sleep(500);
-      setFloor(await roomNoise());
-    }
-    if (!src) return say('Lost the piano', 'Press Play to try again.'); // the input went away while we were starting
-    ok = true;
+    ready = await getReady();
   } finally {
     flow.busy = false;
-    if (!ok) hold(false);
-  } // the message is for the screen between runs
-  const p = cur,
-    o = how(p),
-    L = o.song ? lineup(p, o) : {ev: p.ev};
-  if (page.hd !== o.hand) draw(p);
-  evs().forEach(e => e.setAttribute('class', 'ev'));
-  $('prog').style.width = 0;
-  setG({
-    p,
-    o,
-    key: okey(p),
-    ...L,
-    i: 0,
-    n: 0,
-    flow: 0,
-    wrong: 0,
-    skips: 0,
-    miss: 0,
-    per: 60 / p.bpm,
-    last: 0,
-    grid: -99,
-    r: [],
-    stall: false,
-    laps: [],
-    lapR: 0,
-    lapMiss: 0,
-    bad: new Set(),
-    cut: new Set(),
-  });
-  if (o.song) {
-    g.tp = 60 / (o.bpm * p.q);
-    g.per = g.tp;
-    if (o.slip) g.tint = barsOf(0, g.ev.length - 1);
+    if (!ready) hold(false); // the message is for the screen between runs
   }
-  if (vol) vol.gain.setTargetAtTime(0.8, ctx.currentTime, 0.05);
+  if (ready) begin();
+}
+
+// the sound, the piano, the notes and a quiet room. false: something is missing, and the player knows what
+async function getReady() {
+  rouse();
+  if (!(await connect())) return false;
+  audio();
+  await Promise.race([ctx.resume().catch(() => {}), sleep(900)]);
+  if (ctx.state !== 'running') {
+    say('Sound is asleep', 'Press Play once more to wake it up.');
+    return false;
+  }
+  // a surprise scale and a reading line are new every time
+  if (!seq && (save.piece === '?' || cur.read) && flow.played) {
+    setCur(piece());
+    draw(cur);
+  }
+  flow.played = true;
+  if (src === 'mic') {
+    say('One moment of quiet', 'Checking the room.');
+    await sleep(500);
+    await roomNoise();
+  }
+  if (src) return true;
+  say('Lost the piano', 'Press Play to try again.'); // the input went away while we were starting
+  return false;
+}
+
+// Everything there is to know about a run. Other files read and change it as g.
+function newRun(p, o) {
+  const beat = 60 / (o.song ? o.bpm * p.q : p.bpm);
+  return {
+    p, // the piece
+    o, // how it is played, see how()
+    key: okey(p), // the choices it began with: after other choices it starts again
+    ...lineup(p, o), // ev: the events in order. gh: the notes the band plays for you. p0: the first beat. bm: where the bars of the slips came from
+    tp: beat, // seconds a beat, as chosen
+    per: beat, // seconds a beat, as it goes: follows you when you lead
+
+    i: 0, // the event to play next
+    last: 0, // when the last note was played
+    hold: null, // the note held now, to see if a long one is let go too early
+    vel: 0, // how hard the last few keys were struck
+
+    n: 0, // how many of the band play
+    flow: 0, // notes in time since somebody joined: enough of them and the next one joins
+    grid: -99, // the last half beat the band played, so that none is played twice
+
+    miss: 0, // wrong keys on this note
+    off: 0, // the last one was this many keys off, when it was the right note in another octave
+    stall: false, // you have been looking for this note for a while
+    coached: false, // a tip about the hand is up
+    wrong: 0, // notes that got a wrong key
+    skips: 0, // notes skipped or missed
+    bad: new Set(), // events that went wrong in any way
+    cut: new Set(), // long notes cut short, as lap:event
+    r: [], // how long the notes took: q seconds a beat, at beat p
+
+    laps: [], // laps done: clean or not, and how fast
+    lapR: 0, // where this lap starts in r
+    lapMiss: 0, // slips before this lap
+    solo: null, // your solo, while it lasts
+    soloed: false, // you had it
+
+    // the band leads, see lead.js
+    lead: false, // the clock runs, and does not wait for you
+    hear: false, // Hear it: the band plays the whole tune
+    t0: 0, // when beat 0 falls
+    c0: 0, // the beat the count-in starts on
+    from: 0, // the beat the music starts on after the count-in
+    i0: 0, // the event it starts on
+    count: null, // the number being counted
+    msg: '', // what is said during the count
+    nx: 0, // the next half beat to sound
+    gi: 0, // the next note of gh to sound
+    c: -1, // the event the clock is on
+    v: -1, // the event the page shows
+    st: [], // each event: 1 played, 2 missed
+    at: [], // when each event was played
+    have: {}, // keys of each chord that are down already
+    err: [], // slips since the last count-in
+    sec: null, // the stretch being practised: events a to b
+    tint: null, // the bars in colour: the stretch, or the slips
+  };
+}
+function begin() {
+  const p = cur,
+    o = how(p);
+  if (page.hd !== o.hand) draw(p);
+  clearPage();
+  $('prog').style.width = 0;
+  setG(newRun(p, o));
+  if (o.slip) g.tint = barsOf(0, g.ev.length - 1);
+  vol.gain.setTargetAtTime(0.8, ctx.currentTime, 0.05);
   awake();
   shift = p.read ? readShift : null;
   got.clear();
   lastName = '';
-  setLoud(0);
   hold(true);
   show(0);
   mark();
   setStage(p);
   if (o.lead) {
     startHand(p);
-    const keep = !$('keys').hidden;
+    const keys = $('keys').hidden;
     countIn(0);
-    $('keys').hidden = !keep;
-    raf = requestAnimationFrame(frame);
-    return;
+    $('keys').hidden = keys; // the count-in clears them, but now is when you need them
+  } else {
+    say(
+      p.t.split(',')[0].split(' (')[0],
+      'Start when you like.' + (navigator.wakeLock ? '' : ' If the screen dims, set Auto-Lock to Never.'),
+    );
+    startHand(p);
+    upTo(0);
+    if (src === 'mic') aim(0);
   }
-  say(
-    p.t.split(',')[0].split(' (')[0],
-    'Start when you like.' + (navigator.wakeLock ? '' : ' If the screen dims, set Auto-Lock to Never.'),
-  );
-  startHand(p);
-  if (o.song) upTo(0);
-  if (src === 'mic') aim(0);
   raf = requestAnimationFrame(frame);
 }
+
+// Event k was played at time t. The microphone may have missed the notes before it.
 export function hit(k, t) {
-  const E = evs();
+  const e = g.ev[k],
+    before = g.ev[g.i - 1],
+    inOrder = k === g.i;
   for (let j = g.i; j < k; j++) {
-    E[pg(j)].setAttribute('class', 'ev skip');
+    el(j).setAttribute('class', 'ev skip');
     g.skips++;
     wentWrong(j);
   }
-  const e = g.ev[k],
-    pv = g.ev[g.i - 1];
-  E[pg(k)].setAttribute('class', 'ev hit');
+  el(k).setAttribute('class', 'ev hit');
   lastName = top(e).s;
-  if (pv && g.i > (g.sec ? g.sec.a : 0)) {
-    const beats = e.p - pv.p,
+  if (before && g.i > (g.sec ? g.sec.a : 0)) {
+    const beats = e.p - before.p,
       dt = Math.max(0.03, t - g.last),
-      q = dt / (beats * g.per);
-    if (k === g.i && g.r.length > 2 && isLong(g.p, pv) && q < 0.6) cut(g.i - 1); // the next note came before the long one was over
-    if (k === g.i && !g.sec) g.r.push({q: dt / beats, p: e.p});
-    if (g.p.read && k === g.i && dt < 20 && !dreaming()) {
-      const id = e.n[0].id,
-        v = Math.min(8, dt + g.miss * 2);
-      save.read[id] = save.read[id] ? save.read[id] * 0.6 + v * 0.4 : v;
-    }
-    const rd = g.p.read;
-    if (q > (rd ? 0.3 : 0.45) && q < (rd ? 3 : 2.2))
-      g.per = Math.max(
-        0.12,
-        Math.min(rd ? 3 : 1.8, g.per * (g.r.length < 4 ? 0.4 : 0.7) + (dt / beats) * (g.r.length < 4 ? 0.6 : 0.3)),
-      );
+      q = dt / (beats * g.per); // 1: as fast as you were playing
+    if (inOrder && g.r.length > 2 && isLong(g.p, before) && q < 0.6) cut(g.i - 1); // the next note came before the long one was over
+    if (inOrder && !g.sec) g.r.push({q: dt / beats, p: e.p});
+    if (inOrder && g.p.read && !dreaming()) remember(e.n[0].id, dt);
+    follow(dt / beats, q);
     // A note counts toward the band when it is roughly in time. In reading practice it only has to come before the hint.
-    // The drummer joins after 4 such notes, the others after 6 more each.
-    if (!dreaming() && k === g.i && (rd ? !g.stall : q > 0.5 && q < 2) && ++g.flow >= (g.n ? 6 : 4) && g.n < band()) {
-      g.flow = 0;
-      say(
-        `${WHO[g.n]} ${g.n ? 'is' : 'are'} in!`,
-        g.n === 2 ? 'Full band. Keep it steady.' : !g.n && g.vel ? 'They play as loud as you do.' : '',
-      );
-      g.n++;
-      show(g.n);
-      if (g.n > 1) crash(ctx.currentTime);
-    }
+    if (inOrder && !dreaming() && (g.p.read ? !g.stall : q > 0.5 && q < 2)) earn();
   }
   backing(e, t);
-  if (g.gh) ghosts(e.p, e.p + e.sp, t);
+  ghosts(e.p, e.p + e.sp, t);
   advance(k + 1, t);
+}
+
+// how long you take to read this note: the slow ones come up more often
+function remember(id, dt) {
+  if (dt >= 20) return;
+  const v = Math.min(8, dt + g.miss * 2),
+    old = save.read[id];
+  save.read[id] = old ? old * 0.6 + v * 0.4 : v;
+}
+
+// The band takes your speed: beat seconds a beat, q times the old one. A pause to think is not a speed.
+function follow(beat, q) {
+  const read = g.p.read,
+    [lo, hi, slowest] = read ? [0.3, 3, 3] : [0.45, 2.2, 1.8];
+  if (q <= lo || q >= hi) return;
+  const [old, fresh] = g.r.length < 4 ? [0.4, 0.6] : [0.7, 0.3];
+  g.per = Math.max(0.12, Math.min(slowest, g.per * old + beat * fresh));
+}
+
+// The drummer joins after 4 notes in time, the others after 6 more each.
+function earn() {
+  g.flow++;
+  if (g.flow < (g.n ? 6 : 4) || g.n >= band()) return;
+  g.flow = 0;
+  say(
+    `${WHO[g.n]} ${g.n ? 'is' : 'are'} in!`,
+    g.n === 2 ? 'Full band. Keep it steady.' : !g.n && g.vel ? 'They play as loud as you do.' : '',
+  );
+  g.n++;
+  show(g.n);
+  if (g.n > 1) crash(ctx.currentTime);
 }
 
 // move on to event i, after a hit or a skip
@@ -341,19 +433,13 @@ export function advance(i, t) {
 // The band plays up to your next note at your speed, then waits for you.
 // free: the band runs on its own clock (a solo), so the beats go past the last note and the chords go round again
 export function backing(e, t, free) {
-  const c = ctx.currentTime,
-    lastEv = g.ev[g.ev.length - 1].p;
-  for (
-    let x = Math.ceil(e.p * 2 - 1e-6) / 2;
-    x <= (free ? e.p + e.d - 0.01 : Math.min(e.p + (e.sp ?? e.d), lastEv)) + 1e-6;
-    x += 0.5
-  ) {
+  const now = ctx.currentTime,
+    until = free ? e.p + e.d - 0.01 : Math.min(e.p + e.sp, g.ev[g.ev.length - 1].p);
+  for (let x = Math.ceil(e.p * 2 - 1e-6) / 2; x <= until + 1e-6; x += 0.5) {
     if (x <= g.grid || x < 0) continue;
-    if (x === e.p && g.grid > -99 && e.p > 0 && g.n === 0 && !dreaming()) continue;
-    const at = t + (x - e.p) * g.per;
     g.grid = x;
-    if (at < c - 0.12) continue;
-    slot(x, Math.max(c, at), free);
+    const at = t + (x - e.p) * g.per;
+    if (at >= now - 0.12) slot(x, Math.max(now, at), free);
   }
 }
 
@@ -362,7 +448,8 @@ export function slot(x, T, free) {
   const p = g.p,
     hb = p.hb || p.bar,
     b = ((x % p.bar) + p.bar) % p.bar,
-    on = b % 1 === 0;
+    on = b % 1 === 0,
+    strong = b === 0 || (p.bar === 4 && b === 2);
   if (g.bm) x = g.bm[Math.min(g.bm.length - 1, barNo(p, x))] * p.bar + b;
   const ch = p.h[Math.max(0, Math.min(p.h.length - 1, Math.floor((free ? x % (p.h.length * hb) : x) / hb)))];
   if (dreaming()) {
@@ -370,11 +457,11 @@ export function slot(x, T, free) {
     return;
   }
   if (g.n > 0) {
-    if (b === 0 || (p.bar === 4 && b === 2)) kick(T);
+    if (strong) kick(T);
     else if (on) snare(T);
     hat(T, on ? 0.14 : 0.08);
   }
-  if (g.n > 1 && (b === 0 || (p.bar === 4 && b === 2))) bass(root(ch), T, g.per * (p.bar === 3 ? 2 : 1.6));
+  if (g.n > 1 && strong) bass(root(ch), T, g.per * (p.bar === 3 ? 2 : 1.6));
   if (g.n > 2 && on && b !== 0) guitar(ch, T);
 }
 
@@ -397,55 +484,43 @@ export function upTo(k) {
   }
 }
 
-// what goes wrong while you practise a hard spot is not held against you
-export const wentWrong = i => {
-  if (!g.sec) g.bad.add(i);
-};
-
 // the bars that went wrong are kept for next time, from runs of the whole tune only
 export function keepSlips(all) {
   if (!g || !g.o.song || g.hear || g.o.slip || !(all || g.bad.size)) return;
   pm(g.p).slips = [...new Set([...g.bad].map(i => barNo(g.p, g.ev[i].p)))].sort((a, b) => a - b);
   store();
 }
+// once a frame, as long as the run lasts
 export function frame() {
   if (!g) return;
   scene();
-  if (src === 'mic' && an && !g.hear) {
-    hearMic();
-    if (!g) return;
-    meter();
-  }
-  if (g.lead) {
-    clock();
-    if (g && !paused) raf = requestAnimationFrame(frame);
-    return;
-  }
-  if (g.solo) {
-    soloTick();
-    raf = requestAnimationFrame(frame);
-    return;
-  }
+  if (src === 'mic' && !g.hear) hearMic();
+  if (!g) return;
+  if (g.lead) clock();
+  else if (g.solo) soloTick();
+  else waitForYou();
+  if (g && !paused) raf = requestAnimationFrame(frame);
+}
+
+// You lead: the band dances up to your next note. When it takes long you get its name, and one of the band walks off.
+function waitForYou() {
   const e = g.ev[g.i - 1];
-  if (e) {
-    const over = ctx.currentTime - g.last;
-    dance(e.p + Math.min(e.d, over / g.per), g.n);
-    if (!g.stall && over > (e.sp ?? e.d) * g.per * 2.5 + 1.5) {
-      g.stall = true;
-      wentWrong(g.i);
-      g.flow = 0;
-      if (save.names !== 'off') el(g.i).classList.add('help');
-      const w = save.names === 'off' ? where(top(g.ev[g.i]).step) : g.ev[g.i].n.map(n => n.s).join(' and ');
-      if (g.sec)
-        say(w); // nobody walks off while you practise a hard spot
-      else if (g.n) {
-        g.n--;
-        show(g.n);
-        say(`${WHO[g.n]} walked off`, `Next note: ${w}. Stuck? Tap the music to pause, then skip it.`);
-      } else say(`Next: ${w}`, 'Stuck? Tap the music to pause, then skip the note.');
-    }
-  }
-  raf = requestAnimationFrame(frame);
+  if (!e) return;
+  const over = ctx.currentTime - g.last;
+  dance(e.p + Math.min(e.d, over / g.per), g.n);
+  if (g.stall || over <= e.sp * g.per * 2.5 + 1.5) return;
+  g.stall = true;
+  wentWrong(g.i);
+  g.flow = 0;
+  const due = g.ev[g.i],
+    noNames = save.names === 'off',
+    w = noNames ? where(top(due).step) : due.n.map(n => n.s).join(' and ');
+  if (!noNames) el(g.i).classList.add('help');
+  if (g.sec) return say(w); // nobody walks off while you practise a hard spot
+  if (!g.n) return say(`Next: ${w}`, 'Stuck? Tap the music to pause, then skip the note.');
+  g.n--;
+  show(g.n);
+  say(`${WHO[g.n]} walked off`, `Next note: ${w}. Stuck? Tap the music to pause, then skip it.`);
 }
 
 // on: a set goes on, so the screen stays as it is while you play
@@ -465,8 +540,6 @@ export function end(on) {
   $('score')
     .querySelectorAll('.bar')
     .forEach(b => b.classList.remove('here', 'sec'));
-  if (src === 'mic') chip(micLabel());
-  $('stop').hidden = true;
   bobs.forEach((b, i) => b.setAttribute('transform', base[i]));
   strike(on);
 }
