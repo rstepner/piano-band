@@ -1,17 +1,10 @@
 // The menu behind the gear.
 
 import {$, flow, g, save, store} from '../state.js';
-import {rouse} from '../sound.js';
 import {offSet} from '../play/sets.js';
 import {home} from './home.js';
 import {card} from './cards.js';
-import {ob} from './first-run.js';
 
-$('au').onclick = () => {
-  if (g || flow.busy) return;
-  rouse();
-  ob(2);
-};
 export const names = () => {
   $('hintt').textContent = 'Names ' + save.names;
   $('lane').dataset.names = save.names;

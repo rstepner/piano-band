@@ -1,11 +1,11 @@
 // One run of a piece: it starts, your keys are judged, the band follows you, it ends.
 
 import {$, cur, dreaming, flow, g, paused, save, seq, setCur, setG, setPaused, sleep, src, store} from '../state.js';
-import {NN, barNo, isLong, reach, top} from '../music.js';
+import {NN, barNo, isLong, lasts, octaveOff, reach, top} from '../music.js';
 import {audio, bass, crash, ctx, guitar, hat, kick, orch, pno, root, snare, vol} from '../sound.js';
 import {piece} from '../content/pieces.js';
 import {draw, el, evs, holdBar, mark, oops, page, pg} from '../draw/sheet.js';
-import {WHO, band, base, bobs, dance, hideKeys, say, scene, setStage, show, showKeys, strike} from '../draw/stage.js';
+import {WHO, band, dance, hideKeys, say, scene, setStage, show, showKeys, strike} from '../draw/stage.js';
 import {coach, startHand, where} from '../draw/hands.js';
 import {an, chip, connect, micLabel, roomNoise} from '../piano/input.js';
 import {aim, hearMic, meter, setFloor, setLoud} from '../piano/mic.js';
@@ -22,15 +22,10 @@ export let lastName = '';
 export const setLastName = x => {
   lastName = x;
 };
+// how far the keyboard is set from the music, in keys. null: not known yet
 export let shift = null;
 export const setShift = x => {
   shift = x;
-};
-// How far the keyboard is set from the music, in keys, as key m says when event e is due. null: this key does not tell.
-export const octaveOf = (m, e) => {
-  if (e.n.some(n => n.m === m)) return 0;
-  const d = m - top(e).m;
-  return d % 12 ? null : d;
 };
 // the shift found in reading practice is kept from run to run, for as long as this piano is connected
 let readShift = 0;
@@ -61,7 +56,7 @@ export function onOff(m) {
   g.hold = null;
   if ((!g.lead && h.k !== g.i - 1) || h.lap !== g.laps.length || g.solo || g.r.length < 3) return;
   const e = g.ev[h.k];
-  if (isLong(g.p, e) && ctx.currentTime - h.t < e.d * g.per * 0.55) cut(h.k);
+  if (isLong(g.p, e) && ctx.currentTime - h.t < lasts(e) * g.per * 0.55) cut(h.k);
 }
 export function onMidi(m, ts, v) {
   if (!g && met()) return; // a new member is on: any key moves on
@@ -105,7 +100,7 @@ export function onMidi(m, ts, v) {
     want = e.n.map(n => n.m);
   let w = top(e);
   // Keyboard set to another octave: follow it. Not in reading practice, where the octave is part of the answer.
-  if (shift === null && !g.p.read) shift = octaveOf(m, e);
+  if (shift === null && !g.p.read) shift = octaveOff(e, m) ?? null;
   const x = m - (shift || 0);
   if (want.includes(x)) {
     got.add(x);
@@ -376,11 +371,12 @@ export function slot(x, T, free) {
   }
   if (g.n > 0) {
     if (b === 0 || (p.bar === 4 && b === 2)) kick(T);
-    else if (on) snare(T);
+    else if (p.big ? b % p.big === 0 : on) snare(T);
     hat(T, on ? 0.14 : 0.08);
   }
-  if (g.n > 1 && (b === 0 || (p.bar === 4 && b === 2))) bass(root(ch), T, g.per * (p.bar === 3 ? 2 : 1.6));
-  if (g.n > 2 && on && b !== 0) guitar(ch, T);
+  if (g.n > 1 && (p.big ? b % p.big === 0 : b === 0 || (p.bar === 4 && b === 2)))
+    bass(root(ch), T, g.per * (p.big || p.bar === 3 ? 2 : 1.6));
+  if (g.n > 2 && on && b % (p.big || p.bar) !== 0) guitar(ch, T);
 }
 
 // You lead: the other hand's notes from beat a up to beat b, with beat a at time t.
@@ -471,7 +467,6 @@ export function end(on) {
     .querySelectorAll('.bar')
     .forEach(b => b.classList.remove('here'));
   if (src === 'mic') chip(micLabel());
-  $('stop').hidden = true;
-  bobs.forEach((b, i) => b.setAttribute('transform', base[i]));
+
   strike(on);
 }

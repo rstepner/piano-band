@@ -8,7 +8,6 @@ import {FLIP, HAND} from '../draw/art.js';
 import {draw, el, move} from '../draw/sheet.js';
 import {say, show} from '../draw/stage.js';
 import {closeMic} from '../piano/input.js';
-import {micLevel} from '../piano/mic.js';
 import {how, okey, pm, slipBars, tempo} from '../play/modes.js';
 import {advance, clearPage, end, frame, gapT, keepSlips, play, raf, setGapT, setRaf, wentWrong} from '../play/run.js';
 import {countIn, hear, hearEnd} from '../play/lead.js';
@@ -49,7 +48,7 @@ export function pause(on) {
     cancelAnimationFrame(raf);
     if (ctx) ctx.suspend().catch(() => {});
     $('pn').textContent = $('hint').textContent;
-    $('pin').textContent = src === 'mic' ? micLevel() : $('ear').textContent.split(' · ')[0];
+    $('pin').textContent = $('ear').textContent.split(' · ')[0];
     $('psk').hidden = !!g.solo || !!g.lead;
     keepSlips();
     panel();
@@ -165,12 +164,12 @@ $('pre').onclick = restart;
 
 // A call, Siri or a locked screen pauses the sound on a phone. Any tap wakes it, and does nothing else.
 let waking = false,
-  tried = false;
+  sleptAt = -1;
 export async function wake(tap) {
   const asleep = !paused && !!ctx && ctx.state !== 'running' && ctx.state !== 'closed';
-  waking = asleep && !!tap && !tried; // when the sound stays asleep, the next tap can still pause and leave
-  tried = asleep && (tried || waking);
+  waking = asleep && !!tap && ctx.currentTime !== sleptAt; // only the first tap: if the sound stays asleep, the next one can still pause and leave
   if (!asleep) return;
+  if (waking) sleptAt = ctx.currentTime;
   try {
     await ctx.resume();
   } catch (e) {

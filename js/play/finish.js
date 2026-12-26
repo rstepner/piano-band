@@ -43,7 +43,7 @@ export function lap() {
     show(g.n);
     if (g.n > 1) crash(ctx.currentTime);
   }
-  evs().forEach(e => e.setAttribute('class', 'ev'));
+  clearPage();
   g.i = 0;
   g.grid = -99;
   $('prog').style.width = 0;
@@ -69,7 +69,7 @@ function solo() {
     show(g.n);
   }
   crash(ctx.currentTime);
-  evs().forEach(e => e.setAttribute('class', 'ev'));
+  clearPage();
   $('prog').style.width = 0;
   say('Your solo', 'Four bars. Play any notes of this scale, in any order. Then the scale comes back.');
 }

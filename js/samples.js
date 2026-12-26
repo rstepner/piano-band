@@ -1,0 +1,75 @@
+// Recordings of a real band (drums, a double bass, a strumstick) and of an orchestra. Until a set is all here, or if it can't be had, sound.js makes its sounds itself.
+
+// A number in a name is the note that was recorded; the notes between are that one played a little faster or slower.
+// Halfway between two, the one listed first is used.
+const BASS = [41, 38, 34, 45];
+const GUITAR = [50, 55, 59, 62, 64, 67, 71, 74];
+const STRINGS = [46, 48, 51, 54, 57, 60, 63, 66, 69, 72, 76, 79];
+const FLUTE = [60, 63, 66, 69, 72, 75, 78, 81];
+const BRASS = [48, 51, 54, 57, 60, 63, 66, 69];
+const TIMPANI = [36, 41, 45];
+const files = (name, notes) => notes.map(m => `${name}-${m}`);
+export const SETS = {
+  band: ['kick', 'snare', 'hat', 'crash', ...files('bass', BASS), ...files('guitar', GUITAR)],
+  orchestra: [
+    ...files('strings', STRINGS),
+    ...files('flute', FLUTE),
+    ...files('brass', BRASS),
+    ...files('timpani', TIMPANI),
+  ],
+};
+const sounds = {}; // name -> sound
+const loading = {};
+const done = {};
+export const ready = set => !!done[set];
+export function load(ctx, set) {
+  loading[set] ??= Promise.all(
+    SETS[set].map(async f => {
+      const r = await fetch(new URL(`../sounds/${f}.mp3`, import.meta.url));
+      if (!r.ok) throw new Error(`${f}: ${r.status}`);
+      sounds[f] = await ctx.decodeAudioData(await r.arrayBuffer());
+    }),
+  )
+    .then(() => {
+      done[set] = true;
+    })
+    .catch(() => {
+      loading[set] = null; // try again the next time the sound starts
+    });
+}
+
+// len: how long it is held; without it, it rings out. rise: how long it takes to swell. fade: how long it takes to die away.
+function play(out, name, t, v, {rate = 1, len = 0, rise = 0, fade = 0.09} = {}) {
+  const c = out.context,
+    s = c.createBufferSource(),
+    g = c.createGain();
+  s.buffer = sounds[name];
+  s.playbackRate.value = rate;
+  g.gain.setValueAtTime(rise ? 0 : v, t);
+  if (rise) g.gain.linearRampToValueAtTime(v, t + rise);
+  s.connect(g).connect(out);
+  s.start(t);
+  if (!len) return;
+  g.gain.setValueAtTime(v, t + len);
+  g.gain.linearRampToValueAtTime(0, t + len + fade);
+  s.stop(t + len + fade);
+}
+const tuned = (out, name, notes, m, t, v, how) => {
+  const n = notes.reduce((a, b) => (Math.abs(b - m) < Math.abs(a - m) ? b : a));
+  play(out, `${name}-${n}`, t, v, {rate: 2 ** ((m - n) / 12), ...how});
+};
+
+// The levels put each recording as loud as the made sound it stands in for.
+export const kick = (out, t) => play(out, 'kick', t, 0.71);
+export const snare = (out, t) => play(out, 'snare', t, 0.26);
+export const hat = (out, t, v) => play(out, 'hat', t, v * 1.64);
+export const crash = (out, t) => play(out, 'crash', t, 0.38);
+export const bass = (out, m, t, len) => tuned(out, 'bass', BASS, m, t, 1.58, {len: len * 0.92});
+export const guitar = (out, m, t) => tuned(out, 'guitar', GUITAR, m, t, 0.245, {len: 0.63});
+
+// The orchestra, with the balance of the clip Rob chose, not that of the made one.
+const held = len => ({len: Math.max(0.06, len * 0.93), rise: 0.05, fade: 0.24});
+export const strings = (out, m, t, len, v) => tuned(out, 'strings', STRINGS, m, t, v, held(len));
+export const flute = (out, m, t, len) => tuned(out, 'flute', FLUTE, m, t, 0.41, held(len));
+export const brass = (out, m, t, len) => tuned(out, 'brass', BRASS, m, t, 0.37, held(len));
+export const timpani = (out, m, t, v) => tuned(out, 'timpani', TIMPANI, m, t, v);

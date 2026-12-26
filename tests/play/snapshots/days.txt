@@ -2,7 +2,7 @@ days
 
 opened  (0.00 s)
   screen home, band 3
-  music  C4 C4 C4 D4 D4 D4 E4 D4 C4 E4 G4 G4 E4 F4 G4 F4 E4 D4 C4
+  music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
   said   Counting the beats
 
 choose piece C1  (0.00 s)
@@ -56,12 +56,11 @@ day 0  (7.50 s)
 
 tap gear  (7.50 s)
   screen result, menu, band 1
-  menu   [Piano input] · [Stats] · [Songbook] · [Names after] · [Dream]
+  menu   [Piano input] · [Stats] · [Songbook] · [Names after]
 
 tap menuStats  (7.50 s)
   screen stats, band 1
-  res    [Laps: 1] · [Clean laps: 1/1] · [Beats a minute: 75]
-  card   2.4 · Reading speed · seconds a note, lower is better, better than 3.1 at the start · 75 · Scale speed · beats a minute, cleanest lap, better than 70 at the start · – · First-try reading · Play a reading line. · C · G · D · A · E · B · F♯ · D♭ · A♭ · E♭ · B♭ · F · Am · Em · Bm · F♯m · C♯m · G♯m · E♭m · B♭m · Fm · Cm · Gm · Dm
+  card   2.4 · Reading speed · seconds a note, lower is better, better than 3.1 at the start · 75 · Scale speed · beats a minute, cleanest lap, better than 70 at the start · – · First-try reading · Play a reading line. · [Find my level] · C · G · D · A · E · B · F♯ · D♭ · A♭ · E♭ · B♭ · F · Am · Em · Bm · F♯m · C♯m · G♯m · E♭m · B♭m · Fm · Cm · Gm · Dm
   setup  -
 
 tomorrow  (7.55 s)
@@ -69,10 +68,12 @@ tomorrow  (7.55 s)
 reloaded  (0.00 s)
   screen home, band 3
   said   -
+  saved  piece = "L4"
 
 choose piece C1  (0.00 s)
   screen music, band 3
   said   C major / ♩ 80
+  saved  piece = "C1"
 
 tap play  (0.00 s)
   screen music, playing, your turn, keyboard, band 0
@@ -120,11 +121,11 @@ tap gear  (6.86 s)
 
 tap menuStats  (6.86 s)
   screen stats, band 1
-  res    [Laps: 1] · [Clean laps: 1/1] · [Beats a minute: 83]
-  card   2.4 · Reading speed · seconds a note, lower is better, better than 3.1 at the start · 83 · Scale speed · beats a minute, cleanest lap, better than 70 at the start · – · First-try reading · Play a reading line. · C · G · D · A · E · B · F♯ · D♭ · A♭ · E♭ · B♭ · F · Am · Em · Bm · F♯m · C♯m · G♯m · E♭m · B♭m · Fm · Cm · Gm · Dm
+  card   2.4 · Reading speed · seconds a note, lower is better, better than 3.1 at the start · 83 · Scale speed · beats a minute, cleanest lap, better than 70 at the start · – · First-try reading · Play a reading line. · [Find my level] · C · G · D · A · E · B · F♯ · D♭ · A♭ · E♭ · B♭ · F · Am · Em · Bm · F♯m · C♯m · G♯m · E♭m · B♭m · Fm · Cm · Gm · Dm
 
 tomorrow  (6.91 s)
 
 reloaded  (0.00 s)
   screen home, band 3
   said   -
+  saved  piece = "L4"

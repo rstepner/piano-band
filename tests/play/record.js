@@ -50,7 +50,7 @@ export async function record(browser, name, {url, full = false}) {
     viewport: sc.size || {width: 808, height: 336},
     locale: 'en-US',
     timezoneId: 'UTC',
-    reducedMotion: 'no-preference',
+    reducedMotion: sc.calm ? 'reduce' : 'no-preference',
     serviceWorkers: 'block',
   });
   try {

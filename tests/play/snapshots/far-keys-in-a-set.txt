@@ -2,18 +2,15 @@ far-keys-in-a-set
 
 opened  (0.00 s)
   screen home, band 3
-  music  C4 C4 C4 D4 D4 D4 E4 D4 C4 E4 G4 G4 E4 F4 G4 F4 E4 D4 C4
+  music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
   said   Counting the beats
 
-tap #card [data-gig="0"]  (0.00 s)
-  screen music, band 3
-  music  E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4
-  said   The Tests at the garage / Ode to Joy + Jingle Bells
-  setup  <2. Counting the beats> · [Play]
+tap #card [data-stop="gig0"]  (0.00 s)
 
-tap play  (0.00 s)
+tap big  (0.00 s)
   screen music, playing, band leads, your turn, keyboard, band 1
   run    note 1, crowd 12/12
+  music  E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4
   said   Ode to Joy / Right hand in C position: thumb on middle C, one finger per key.
   keys   1 · middle C · 2 · 3 · 4 · 5
   event  sound engine made {"latencyHint":"interactive"}
@@ -59,16 +56,21 @@ tap music  (7.50 s)
 
 tap leave  (7.50 s)
   screen home, band 3
-  music  C4 C4 C4 D4 D4 D4 E4 D4 C4 E4 G4 G4 E4 F4 G4 F4 E4 D4 C4
-  said   Long and short notes
+  music  C4 D4 E4 D4 C4 E4 F4 G4 F4 E4 G4 F4 D4 E4 C4
+  said   Read it once
   event  sound resume
   event  screen may sleep
 
 tap gear  (7.50 s)
   screen home, menu, band 3
-  menu   [Piano input] · [Stats] · [Songbook] · [Names after] · [Dream]
+  menu   [Piano input] · [Stats] · [Songbook] · [Names after]
 
-tap menuDream  (7.50 s)
+tap menuStats  (7.50 s)
+  screen stats, band 3
+  card   2.4 · Reading speed · seconds a note, lower is better, better than 3.1 at the start · 70 · Scale speed · beats a minute, cleanest lap · – · First-try reading · Play a reading line. · [Find my level] · C · G · D · A · E · B · F♯ · D♭ · A♭ · E♭ · B♭ · F · Am · Em · Bm · F♯m · C♯m · G♯m · E♭m · B♭m · Fm · Cm · Gm · Dm
+  setup  -
+
+tap findLevel  (7.50 s)
   screen ob, band 3
   ob     [Play the piano] · [Skip]
   event  sound resume

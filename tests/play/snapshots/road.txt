@@ -1,0 +1,2100 @@
+road
+
+opened  (0.00 s)
+  screen home, band 3
+  music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
+  said   C position, right hand
+  card   <The Tests> · [Garage] · [level 1, C position, done] · [Play level 2, Beats] · [Steps of Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off]
+  saved  piece = "L2"
+
+tap #card [data-stop="L1"]  (0.00 s)
+  music  E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4
+  card   <The Tests> · [Garage] · [Play level 1, C position, done] · [Steps of C position] · [level 2, Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off]
+  saved  piece = "L1"
+
+tap more  (0.00 s)
+  screen steps, band 3
+  steps  [C position, done] · [Steps and skips, done] · [Reading line, done] · [Ode to Joy, done]
+
+tap #steps [data-step="-1"]  (0.00 s)
+  screen lesson card, band 3
+  music  C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 F4 D4 C4
+  card   C position · One finger for each key. · 1 · middle C · 2 · 3 · 4 · 5 · 𝄞 · 1 · 2 · 3 · 4 · 5
+  setup  [Play]
+
+tap homeBtn  (0.00 s)
+  screen home, band 3
+  music  C4 E4 F4 E4 D4 C4 E4 G4 F4 G4 F4 E4 D4 E4 C4
+  card   <The Tests> · [Garage] · [level 1, C position, done] · [Play level 2, Beats] · [Steps of Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off]
+  saved  piece = "L2"
+
+tap #card [data-stop="L1"]  (0.00 s)
+  music  E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4
+  card   <The Tests> · [Garage] · [Play level 1, C position, done] · [Steps of C position] · [level 2, Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off]
+  saved  piece = "L1"
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="0"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1
+  music  C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 F4 D4 C4
+  said   Steps and skips / Right hand in C position: thumb on middle C, one finger per key.
+  keys   1 · middle C · 2 · 3 · 4 · 5
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  C4 D4 C4 E4 D4 C4 D4 F4 E4 D4 C4 E4 F4 E4 C4
+  said   Steps and skips
+  card   <The Tests> · [Garage] · [level 1, C position, done] · [Play level 2, Beats] · [Steps of Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off]
+  saved  piece = "L2"
+  event  sound resume
+  event  screen may sleep
+
+tap #card [data-stop="L1"]  (0.00 s)
+  music  E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4
+  card   <The Tests> · [Garage] · [Play level 1, C position, done] · [Steps of C position] · [level 2, Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off]
+  saved  piece = "L1"
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="1"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  music  C4 D4 C4 E4 F4 E4 C4 D4 C4 D4 E4 D4 C4 D4 C4
+  said   Read it once / Right hand, C position. Thumb on middle C, the short line under the staff.
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  C4 D4 C4 D4 F4 E4 C4 D4 C4 D4 C4 D4 C4 D4 C4
+  said   Read it once
+  card   <The Tests> · [Garage] · [level 1, C position, done] · [Play level 2, Beats] · [Steps of Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off]
+  saved  piece = "L2"
+  event  sound resume
+  event  screen may sleep
+
+tap #card [data-stop="L1"]  (0.00 s)
+  music  E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4
+  card   <The Tests> · [Garage] · [Play level 1, C position, done] · [Steps of C position] · [level 2, Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off]
+  saved  piece = "L1"
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="2"]  (0.00 s)
+  screen music, playing, band leads, your turn, keyboard, band 1
+  said   Ode to Joy / Right hand in C position: thumb on middle C, one finger per key.
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, band leads, your turn, keyboard, band 1
+  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 80 · [Faster] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  C4 D4 E4 D4 C4 D4 C4 D4 F4 G4 F4 E4 C4 D4 C4
+  said   Ode to Joy
+  card   <The Tests> · [Garage] · [level 1, C position, done] · [Play level 2, Beats] · [Steps of Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off]
+  saved  piece = "L2"
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+  steps  [Count the beats, done] · [Long and short notes, done] · [Reading line] · [Jingle Bells]
+
+tap #steps [data-step="-1"]  (0.00 s)
+  screen lesson card, band 3
+  music  C4 C4 C4 D4 D4 D4 E4 D4 C4 E4 G4 G4 E4 F4 G4 F4 E4 D4 C4
+  said   Counting the beats
+  card   Count the beats · Hold each note for all its beats.
+
+tap homeBtn  (0.00 s)
+  screen home, band 3
+  music  C4 D4 E4 G4 F4 D4 C4 D4 F4 E4 F4 G4 E4 D4 C4
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="0"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  music  C4 C4 C4 D4 D4 D4 E4 D4 C4 E4 G4 G4 E4 F4 G4 F4 E4 D4 C4
+  said   Long and short notes / Right hand in C position: thumb on middle C, one finger per key.
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  C4 E4 G4 F4 E4 D4 E4 F4 D4 C4 E4 F4 G4 E4 C4
+  said   Long and short notes
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="1"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  music  C4 D4 E4 F4 G4 F4 E4 F4 E4 D4 C4 D4 C4 E4 C4
+  said   Read it once / Right hand, C position. Thumb on middle C, the short line under the staff.
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  C4 D4 F4 E4 D4 C4 E4 G4 F4 E4 D4 C4 D4 E4 C4
+  said   Read it once
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="2"]  (0.00 s)
+  screen music, playing, band leads, your turn, keyboard, band 1
+  music  E4 E4 E4 E4 E4 E4 E4 G4 C4 D4 E4 F4 F4 F4 F4 F4 E4 E4 E4 E4 E4 D4 D4 E4 D4 G4
+  said   Jingle Bells / Right hand in C position: thumb on middle C, one finger per key.
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, band leads, your turn, keyboard, band 1
+  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 90 · [Faster] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  C4 E4 F4 G4 F4 G4 F4 E4 F4 D4 C4 E4 D4 E4 C4
+  said   Jingle Bells
+  event  sound resume
+  event  screen may sleep
+
+tap #card [data-stop="L3"]  (0.00 s)
+  music  C3 D3 E3 F3 G3 F3 E3 D3 C3 E3 G3 E3 F3 D3 C3
+  card   <The Tests> · [Garage] · [level 1, C position, done] · [level 2, Beats] · [Play level 3, Both hands] · [Steps of Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off]
+  saved  piece = "L3"
+
+tap more  (0.00 s)
+  screen steps, band 3
+  steps  [Left hand C position] · [Left hand steps and skips] · [Reading line] · [Ode to Joy]
+
+tap #steps [data-step="-1"]  (0.00 s)
+  screen lesson card, band 3
+  said   Left hand, then both hands
+  card   Left hand C position · Little finger on low C. · 5 · 4 · 3 · 2 · 1 · middle C · 𝄢 · 5 · 4 · 3 · 2 · 1
+
+tap homeBtn  (0.00 s)
+  screen home, band 3
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="0"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  said   Left hand steps and skips / Left hand in C position: little finger on C, thumb on G.
+  keys   5 · 4 · 3 · 2 · 1 · middle C
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  said   Left hand steps and skips
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="1"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  music  G3 F3 E3 F3 G3 F3 E3 C3 E3 D3 E3 F3 G3 E3 C3
+  said   Read it once / Left hand, C position. Little finger on C, the second space of the bass staff.
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  C3 D3 E3 F3 G3 F3 E3 D3 C3 E3 G3 E3 F3 D3 C3
+  said   Read it once
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="2"]  (0.00 s)
+  screen music, playing, band leads, your turn, keyboard, band 1
+  music  C3+E4 E4 F4 G4 C3+G4 F4 E4 D4 C3+C4 C4 D4 E4 G3+E4 D4 D4 C3+E4 E4 F4 G4 C3+G4 F4 E4 D4 C3+C4 C4 D4 E4 G3+D4 C4 C3+C4
+  said   Ode to Joy / Both hands in C position. The left hand holds its note for the whole bar.
+  keys   5 · 4 · 3 · 2 · 1 · 1 · middle C · 2 · 3 · 4 · 5
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, band leads, your turn, keyboard, band 1
+  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 70 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  C3 D3 E3 F3 G3 F3 E3 D3 C3 E3 G3 E3 F3 D3 C3
+  said   Ode to Joy
+  event  sound resume
+  event  screen may sleep
+
+tap #card [data-stop="gig0"]  (0.00 s)
+  card   <The Tests> · [Garage] · [level 1, C position, done] · [level 2, Beats] · [level 3, Both hands] · [Play Garage gig, best crowd 7 of 12] · Garage gig · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off]
+
+tap #card [data-stop="L4"]  (0.00 s)
+  music  C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4
+  card   <The Tests> · [Garage] · [level 1, C position, done] · [level 2, Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [Play level 4, C scale] · [Steps of C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off]
+  saved  piece = "L4"
+
+tap more  (0.00 s)
+  screen steps, band 3
+  steps  [C major scale] · [C major] · [Chords in C major] · [Joy to the World]
+
+tap #steps [data-step="-1"]  (0.00 s)
+  screen lesson card, band 3
+  said   C major scale
+  card   C major scale · After finger 3, the thumb goes under. · 1 · middle C · 2 · 3 · 1 · 2 · 3 · 4 · 5 · 𝄞 · 1 · 2 · 3 · 1 · 2 · 3 · 4 · 5
+
+tap homeBtn  (0.00 s)
+  screen home, band 3
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="0"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1, laps now
+  said   C major / Right hand. Thumb on C, then fingers 2 3. A circled number means the hand moves.
+  keys   1 · middle C · 2 · 3
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  said   C major
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="1"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  music  C3+E3+G3 C3+F3+A3 B2+D3+G3 C3+E3+G3
+  said   Chords in C major / Left hand. Chord 1, chord 4, chord 5, then chord 1 again. Keep the hand close.
+  keys   5 · 3 · 1 · middle C
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4
+  said   Chords in C major
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="2"]  (0.00 s)
+  screen music, playing, band leads, your turn, keyboard, band 1
+  run    note 1
+  music  C5 B4 A4 G4 F4 E4 D4 C4 G4 A4 A4 B4 B4 C5
+  said   Joy to the World / Right hand. Finger 5 on the high C, then come down the whole scale.
+  keys   middle C · 1 · 2 · 3 · 4 · 5
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, band leads, your turn, keyboard, band 1
+  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 70 · [Faster] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4
+  said   Joy to the World
+  event  sound resume
+  event  screen may sleep
+
+tap #card [data-stop="L5"]  (0.00 s)
+  music  C3 D3 E3 F3 G3 A3 B3 C4 B3 A3 G3 F3 E3 D3 C3
+  card   <The Tests> · [Garage] · [level 1, C position, done] · [level 2, Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [Play level 5, Scale, two hands] · [Steps of Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off]
+  saved  piece = "L5"
+
+tap more  (0.00 s)
+  screen steps, band 3
+  steps  [Scale, left hand] · [C major scale in the left hand] · [C major with the hands moving apart]
+
+tap #steps [data-step="-1"]  (0.00 s)
+  screen lesson card, band 3
+  said   The scale in both hands
+  card   Scale, left hand · After the thumb, finger 3 goes over. · 5 · 4 · 3 · 2 · 1 · 3 · 2 · 1 · middle C · 𝄢 · 5 · 4 · 3 · 2 · 1 · 3 · 2 · 1
+
+tap homeBtn  (0.00 s)
+  screen home, band 3
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="0"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1, laps now
+  said   C major scale in the left hand / Left hand. Little finger on C, then fingers 4 3 2 1. A circled number means the hand moves.
+  keys   5 · 4 · 3 · 2 · 1 · middle C
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  said   C major scale in the left hand
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="1"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  music  C4 B3+D4 A3+E4 G3+F4 F3+G4 E3+A4 D3+B4 C3+C5 D3+B4 E3+A4 F3+G4 G3+F4 A3+E4 B3+D4 C4
+  said   C major with the hands moving apart / Both thumbs on middle C. The hands move apart, then come back.
+  keys   1 · middle C
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  C3 D3 E3 F3 G3 A3 B3 C4 B3 A3 G3 F3 E3 D3 C3
+  said   C major with the hands moving apart
+  event  sound resume
+  event  screen may sleep
+
+tap #card [data-stop="L6"]  (0.00 s)
+  music  C3+E3+G3 C3+F3+A3 B2+D3+G3 C3+E3+G3
+  card   <The Tests> · [Garage] · [level 1, C position, done] · [level 2, Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [Play level 6, Chords] · [Steps of Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off]
+  saved  piece = "L6"
+
+tap more  (0.00 s)
+  screen steps, band 3
+  steps  [Chords C, F and G] · [Chord changes] · [Oh! Susanna]
+
+tap #steps [data-step="-1"]  (0.00 s)
+  screen lesson card, band 3
+  said   Chords C, F and G
+  card   Chords C, F and G · Three notes at once. · 5 · 3 · 1 · middle C · 𝄢
+
+tap homeBtn  (0.00 s)
+  screen home, band 3
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="0"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  said   Chord changes / Left hand: C E G, then C F A, then B D G, then back to C E G.
+  keys   5 · 3 · 1 · middle C
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  said   Chord changes
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="1"]  (0.00 s)
+  screen music, playing, band leads, your turn, keyboard, band 1
+  run    note 1
+  music  C4 D4 C3+E3+G3+E4 G4 G4 A4 C3+E3+G3+G4 E4 C4 D4 C3+E3+G3+E4 E4 D4 C4 B2+D3+G3+D4 C4 D4 C3+E3+G3+E4 G4 G4 A4 C3+E3+G3+G4 E4 C4 D4 C3+E3+G3+E4 E4 B2+D3+G3+D4 D4 C3+E3+G3+C4
+  said   Oh! Susanna / The left hand plays each chord on beat 1 and holds it. Right thumb starts on middle C.
+  keys   5 · 3 · 1 · 1 · middle C · 2 · 3 · 4 · 5
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, band leads, your turn, keyboard, band 1
+  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 80 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  C3+E3+G3 C3+F3+A3 B2+D3+G3 C3+E3+G3
+  said   Oh! Susanna
+  event  sound resume
+  event  screen may sleep
+
+tap #card [data-stop="gig1"]  (0.00 s)
+  card   <The Tests> · [Garage] · [level 1, C position, done] · [level 2, Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Play Open mic gig] · Open mic gig · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off]
+
+tap #card [data-stop="L7"]  (0.00 s)
+  music  G3 A3 B3 C4 D4 E4 F#4 G4 F#4 E4 D4 C4 B3 A3 G3
+  card   <The Tests> · [Garage] · [level 1, C position, done] · [level 2, Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [Play level 7, G major] · [Steps of G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off]
+  saved  piece = "L7"
+
+tap more  (0.00 s)
+  screen steps, band 3
+  steps  [G major] · [G major] · [Chords in G major] · [Reading line] · [Minuet in G]
+
+tap #steps [data-step="-1"]  (0.00 s)
+  screen lesson card, band 3
+  said   G major and F sharp
+  card   G major · Every F is sharp. · 1 · 2 · 3 · 1 · middle C · 2 · 3 · 5 · 4 · 𝄞 · ♯ · 1 · 2 · 3 · 1 · 2 · 3 · 4 · 5
+
+tap homeBtn  (0.00 s)
+  screen home, band 3
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="0"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1, laps now
+  said   G major / Right hand. Thumb on G, then fingers 2 3. A circled number means the hand moves.
+  keys   1 · 2 · 3 · middle C
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  said   G major
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="1"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  music  G2+B2+D3 G2+C3+E3 F#2+A2+D3 G2+B2+D3
+  said   Chords in G major / Left hand. Chord 1, chord 4, chord 5, then chord 1 again. Keep the hand close.
+  keys   5 · 3 · 1 · middle C
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  G3 A3 B3 C4 D4 E4 F#4 G4 F#4 E4 D4 C4 B3 A3 G3
+  said   Chords in G major
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="2"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1
+  music  G4 A4 C5 D5 C5 B4 A4 G4 A4 B4 A4 G4 A4 B4 G4
+  said   Read it once / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
+  keys   middle C · 1 · 2 · 3 · 4 · 5
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  G3 A3 B3 C4 D4 E4 F#4 G4 F#4 E4 D4 C4 B3 A3 G3
+  said   Read it once
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="3"]  (0.00 s)
+  screen music, playing, band leads, your turn, keyboard, band 1
+  music  D5 G4 A4 B4 C5 D5 G4 G4 E5 C5 D5 E5 F#5 G5 G4 G4 C5 D5 C5 B4 A4 B4 C5 B4 A4 G4 F#4 G4 A4 B4 G4 A4
+  said   Minuet in G / Right hand. Finger 5 on the high D, thumb ready on the G below.
+  keys   middle C · 1 · 5
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, band leads, your turn, keyboard, band 1
+  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 90 · [Faster] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  G3 A3 B3 C4 D4 E4 F#4 G4 F#4 E4 D4 C4 B3 A3 G3
+  said   Minuet in G
+  event  sound resume
+  event  screen may sleep
+
+tap #card [data-stop="L8"]  (0.00 s)
+  music  F4 G4 A4 A#4 C5 D5 E5 F5 E5 D5 C5 A#4 A4 G4 F4
+  card   <The Tests> · [Garage] · [level 1, C position, done] · [level 2, Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [Play level 8, F major] · [Steps of F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off]
+  saved  piece = "L8"
+
+tap more  (0.00 s)
+  screen steps, band 3
+  steps  [F major] · [F major] · [Chords in F major] · [Reading line] · [Frère Jacques]
+
+tap #steps [data-step="-1"]  (0.00 s)
+  screen lesson card, band 3
+  said   F major and B flat
+  card   F major · Every B is flat. · middle C · 1 · 2 · 3 · 1 · 2 · 3 · 4 · 4 · 𝄞 · ♭ · 1 · 2 · 3 · 4 · 1 · 2 · 3 · 4
+
+tap homeBtn  (0.00 s)
+  screen home, band 3
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="0"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1, laps now
+  said   F major / Right hand. Thumb on F, then fingers 2 3 4. A circled number means the hand moves.
+  keys   middle C · 1 · 2 · 3 · 4
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  said   F major
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="1"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  music  F2+A2+C3 F2+A#2+D3 E2+G2+C3 F2+A2+C3
+  said   Chords in F major / Left hand. Chord 1, chord 4, chord 5, then chord 1 again. Keep the hand close.
+  keys   5 · 3 · 1 · middle C
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  F4 G4 A4 A#4 C5 D5 E5 F5 E5 D5 C5 A#4 A4 G4 F4
+  said   Chords in F major
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="2"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1
+  music  G4 A4 G4 A4 B4 D5 C5 B4 A4 B4 A4 G4 A4 B4 G4
+  said   Read it once / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
+  keys   middle C · 1 · 2 · 3 · 4 · 5
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  F4 G4 A4 A#4 C5 D5 E5 F5 E5 D5 C5 A#4 A4 G4 F4
+  said   Read it once
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="3"]  (0.00 s)
+  screen music, playing, band leads, your turn, keyboard, band 1
+  music  F4 G4 A4 F4 F4 G4 A4 F4 A4 A#4 C5 A4 A#4 C5 C5 D5 C5 A#4 A4 F4 C5 D5 C5 A#4 A4 F4 F4 C4 F4 F4 C4 F4
+  said   Frère Jacques / Right hand in F position: thumb on F, finger 4 on B flat.
+  keys   middle C · 1 · 2 · 3 · 5 · 4
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, band leads, your turn, keyboard, band 1
+  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 90 · [Faster] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  F4 G4 A4 A#4 C5 D5 E5 F5 E5 D5 C5 A#4 A4 G4 F4
+  said   Frère Jacques
+  event  sound resume
+  event  screen may sleep
+
+tap #card [data-stop="L9"]  (0.00 s)
+  music  A3 B3 C4 D4 E4 F4 G4 A4 G4 F4 E4 D4 C4 B3 A3
+  card   <The Tests> · [Garage] · [level 1, C position, done] · [level 2, Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [Play level 9, A minor] · [Steps of A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off]
+  saved  piece = "L9"
+
+tap more  (0.00 s)
+  screen steps, band 3
+  steps  [A minor] · [A natural minor scale] · [A harmonic minor] · [Chords in A harmonic minor] · [Für Elise]
+
+tap #steps [data-step="-1"]  (0.00 s)
+  screen lesson card, band 3
+  said   A minor
+  card   A minor · The white keys of C, starting on A. · 1 · 2 · 3 · middle C · 1 · 2 · 3 · 4 · 5 · 𝄞 · 1 · 2 · 3 · 1 · 2 · 3 · 4 · 5
+
+tap homeBtn  (0.00 s)
+  screen home, band 3
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="0"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1, laps now
+  said   A natural minor scale / Right hand. Thumb on A, then fingers 2 3. A circled number means the hand moves.
+  keys   1 · 2 · 3 · middle C
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  said   A natural minor scale
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="1"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  music  A3 B3 C4 D4 E4 F4 G#4 A4 G#4 F4 E4 D4 C4 B3 A3
+  said   A harmonic minor / Right hand. Thumb on A, then fingers 2 3. A circled number means the hand moves.
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  A3 B3 C4 D4 E4 F4 G4 A4 G4 F4 E4 D4 C4 B3 A3
+  said   A harmonic minor
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="2"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  music  A2+C3+E3 A2+D3+F3 G#2+B2+E3 A2+C3+E3
+  said   Chords in A harmonic minor / Left hand. Chord 1, chord 4, chord 5, then chord 1 again. Keep the hand close.
+  keys   5 · 3 · 1 · middle C
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  A3 B3 C4 D4 E4 F4 G4 A4 G4 F4 E4 D4 C4 B3 A3
+  said   Chords in A harmonic minor
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="3"]  (0.00 s)
+  screen music, playing, band leads, your turn, band 1
+  run    note 1
+  music  E5 D#5 E5 D#5 E5 B4 D5 C5 A2+A4 E3 A3 C4 E4 A4 E2+B4 E3 G#3 E4 G#4 B4 A2+C5 E3 A3 E4 E5 D#5 E5 D#5 E5 B4 D5 C5 A2+A4 E3 A3 C4 E4 A4 E2+B4 E3 G#3 E4 C5 B4 A2+A4 E3 A3
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, band leads, your turn, band 1
+  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 60 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  A3 B3 C4 D4 E4 F4 G4 A4 G4 F4 E4 D4 C4 B3 A3
+  said   Für Elise
+  event  sound resume
+  event  screen may sleep
+
+tap #card [data-stop="L10"]  (0.00 s)
+  music  C4 E4 G4 E4 C4 E4 G4 E4 C4 F4 A4 F4 C4 F4 A4 F4 B3 D4 G4 D4 B3 D4 G4 D4 C4 E4 G4 E4 C4
+  card   <The Tests> · [Garage] · [level 1, C position, done] · [level 2, Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [Play level 10, Broken chords] · [Steps of Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off]
+  saved  piece = "L10"
+
+tap more  (0.00 s)
+  screen steps, band 3
+  steps  [Broken chords] · [Broken chords in the right hand] · [Prelude in C]
+
+tap #steps [data-step="-1"]  (0.00 s)
+  screen lesson card, band 3
+  said   Broken chords
+  card   Broken chords · A chord, one note at a time. · 1 · middle C · 3 · 5 · 𝄞 · 1 · 3 · 5
+
+tap homeBtn  (0.00 s)
+  screen home, band 3
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="0"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1, laps now
+  said   Broken chords in the right hand / Right hand. Thumb on middle C, finger 3 on E, finger 5 on G.
+  keys   1 · middle C · 3 · 5
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  said   Broken chords in the right hand
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="1"]  (0.00 s)
+  screen music, playing, band leads, your turn, band 1
+  run    note 1
+  music  C4 E4 G4 C5 E5 G4 C5 E5 C4 E4 G4 C5 E5 G4 C5 E5 C4 D4 A4 D5 F5 A4 D5 F5 C4 D4 A4 D5 F5 A4 D5 F5 B3 D4 G4 D5 F5 G4 D5 F5 B3 D4 G4 D5 F5 G4 D5 F5 C4 E4 G4 C5 E5 G4 C5 E5 C4 E4 G4 C5 E5 G4 C5 E5 C4 E4 A4 E5 A5 A4 E5 A5 C4 E4 A4 E5 A5 A4 E5 A5 C4 D4 F#4 A4 D5 F#4 A4 D5 C4 D4 F#4 A4 D5 F#4 A4 D5 B3 D4 G4 D5 G5 G4 D5 G5 B3 D4 G4 D5 G5 G4 D5 G5 B3 C4 E4 G4 C5 E4 G4 C5 B3 C4 E4 G4 C5 E4 G4 C5 A3 C4 E4 G4 C5 E4 G4 C5 A3 C4 E4 G4 C5 E4 G4 C5 D3 A3 D4 F#4 C5 D4 F#4 C5 D3 A3 D4 F#4 C5 D4 F#4 C5 G3 B3 D4 G4 B4 D4 G4 B4 G3 B3 D4 G4 B4 D4 G4 B4 C3+C4
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, band leads, your turn, band 1
+  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 56 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  C4 E4 G4 E4 C4 E4 G4 E4 C4 F4 A4 F4 C4 F4 A4 F4 B3 D4 G4 D4 B3 D4 G4 D4 C4 E4 G4 E4 C4
+  said   Prelude in C
+  event  sound resume
+  event  screen may sleep
+
+tap #card [data-stop="L11"]  (0.00 s)
+  music  D4 E4 F#4 G4 A4 B4 C#5 D5 C#5 B4 A4 G4 F#4 E4 D4
+  card   <The Tests> · [Garage] · [level 1, C position, done] · [level 2, Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [Play level 11, D major] · [Steps of D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off]
+  saved  piece = "L11"
+
+tap more  (0.00 s)
+  screen steps, band 3
+  steps  [D major] · [D major] · [Chords in D major] · [Reading line] · [Ode to Joy in D]
+
+tap #steps [data-step="-1"]  (0.00 s)
+  screen lesson card, band 3
+  said   D major: two sharps
+  card   D major · Every F and C is sharp. · middle C · 1 · 2 · 1 · 2 · 3 · 5 · 3 · 4 · 𝄞 · ♯ · ♯ · 1 · 2 · 3 · 1 · 2 · 3 · 4 · 5
+
+tap homeBtn  (0.00 s)
+  screen home, band 3
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="0"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1, laps now
+  said   D major / Right hand. Thumb on D, then fingers 2 3. A circled number means the hand moves.
+  keys   middle C · 1 · 2 · 3
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  said   D major
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="1"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  music  D3+F#3+A3 D3+G3+B3 C#3+E3+A3 D3+F#3+A3
+  said   Chords in D major / Left hand. Chord 1, chord 4, chord 5, then chord 1 again. Keep the hand close.
+  keys   5 · 1 · middle C · 3
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  D4 E4 F#4 G4 A4 B4 C#5 D5 C#5 B4 A4 G4 F#4 E4 D4
+  said   Chords in D major
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="2"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1
+  music  G4 A4 G4 B4 G4 B4 D5 C5 D5 C5 B4 A4 B4 A4 G4
+  said   Read it once / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
+  keys   middle C · 1 · 2 · 3 · 4 · 5
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  D4 E4 F#4 G4 A4 B4 C#5 D5 C#5 B4 A4 G4 F#4 E4 D4
+  said   Read it once
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="3"]  (0.00 s)
+  screen music, playing, band leads, your turn, keyboard, band 1
+  music  F#4 F#4 G4 A4 A4 G4 F#4 E4 D4 D4 E4 F#4 F#4 E4 E4 F#4 F#4 G4 A4 A4 G4 F#4 E4 D4 D4 E4 F#4 E4 D4 D4
+  said   Ode to Joy in D / Right hand in D position: thumb on D, finger 3 on F sharp.
+  keys   middle C · 1 · 2 · 4 · 5 · 3
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, band leads, your turn, keyboard, band 1
+  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 80 · [Faster] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  D4 E4 F#4 G4 A4 B4 C#5 D5 C#5 B4 A4 G4 F#4 E4 D4
+  said   Ode to Joy in D
+  event  sound resume
+  event  screen may sleep
+
+tap #card [data-stop="L12"]  (0.00 s)
+  music  B3 C#4 D4 E4 F#4 G4 A4 B4 A4 G4 F#4 E4 D4 C#4 B3
+  card   <The Tests> · [Garage] · [level 1, C position, done] · [level 2, Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [Play level 12, B minor] · [Steps of B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off]
+  saved  piece = "L12"
+
+tap more  (0.00 s)
+  screen steps, band 3
+  steps  [B minor] · [B natural minor scale] · [B harmonic minor] · [Chords in B harmonic minor] · [Mountain King]
+
+tap #steps [data-step="-1"]  (0.00 s)
+  screen lesson card, band 3
+  said   B minor
+  card   B minor · Every F and C is sharp, starting on B. · 1 · middle C · 3 · 1 · 3 · 4 · 5 · 2 · 2 · 𝄞 · ♯ · ♯ · 1 · 2 · 3 · 1 · 2 · 3 · 4 · 5
+
+tap homeBtn  (0.00 s)
+  screen home, band 3
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="0"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1, laps now
+  said   B natural minor scale / Right hand. Thumb on B, then fingers 2 3. A circled number means the hand moves.
+  keys   1 · middle C · 3 · 2
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  said   B natural minor scale
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="1"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  music  B3 C#4 D4 E4 F#4 G4 A#4 B4 A#4 G4 F#4 E4 D4 C#4 B3
+  said   B harmonic minor / Right hand. Thumb on B, then fingers 2 3. A circled number means the hand moves.
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  B3 C#4 D4 E4 F#4 G4 A4 B4 A4 G4 F#4 E4 D4 C#4 B3
+  said   B harmonic minor
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="2"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  music  B2+D3+F#3 B2+E3+G3 A#2+C#3+F#3 B2+D3+F#3
+  said   Chords in B harmonic minor / Left hand. Chord 1, chord 4, chord 5, then chord 1 again. Keep the hand close.
+  keys   5 · 3 · middle C · 1
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  B3 C#4 D4 E4 F#4 G4 A4 B4 A4 G4 F#4 E4 D4 C#4 B3
+  said   Chords in B harmonic minor
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="3"]  (0.00 s)
+  screen music, playing, band leads, your turn, band 1
+  run    note 1
+  music  B3 C#4 D4 E4 F#4 D4 F#4 F4 C#4 F4 E4 C4 E4 B3 C#4 D4 E4 F#4 D4 F#4 B4 A4 F#4 D4 F#4 A4 B4 C#5 D5 E5 F#5 D5 F#5 F5 C#5 F5 E5 C5 E5 B4 C#5 D5 E5 F#5 D5 F#5 B5 A5 F#5 D5 F#5 A5
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, band leads, your turn, band 1
+  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 100 · [Faster] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  B3 C#4 D4 E4 F#4 G4 A4 B4 A4 G4 F#4 E4 D4 C#4 B3
+  said   Mountain King
+  event  sound resume
+  event  screen may sleep
+
+tap #card [data-stop="L13"]  (0.00 s)
+  music  C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 D4 F4 E4 G4 F4 D4 C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 C4
+  card   <The Tests> · [Garage] · [level 1, C position, done] · [level 2, Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [Play level 13, Fast runs] · [Steps of Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off]
+  saved  piece = "L13"
+
+tap more  (0.00 s)
+  screen steps, band 3
+  steps  [Runs of eighth notes] · [Five-finger runs] · [The Entertainer]
+
+tap #steps [data-step="-1"]  (0.00 s)
+  screen lesson card, band 3
+  said   Eighth-note runs
+  card   Runs of eighth notes · Two joined notes share one beat.
+
+tap homeBtn  (0.00 s)
+  screen home, band 3
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="0"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1, laps now
+  said   Five-finger runs / Right hand in C position: thumb on middle C, one finger per key.
+  keys   1 · middle C · 2 · 3 · 4 · 5
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  said   Five-finger runs
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="1"]  (0.00 s)
+  screen music, playing, band leads, your turn, band 1
+  run    note 1
+  music  D4 D#4 E4 C5 E4 C5 E4 C5 C5 D5 D#5 E5 C5 D5 E5 B4 D5 C5 D4 D#4 E4 C5 E4 C5 E4 C5 A4 G4 F#4 A4 C5 E5 D5 C5 A4 D5 D4 D#4 E4 C5 E4 C5 E4 C5 C5 D5 D#5 E5 C5 D5 E5 B4 D5 C5 C5 D5 E5 C5 D5 E5 C5 D5 C5 E5 C5 D5 E5 C5 D5 C5 E5 C5 D5 E5 B4 D5 C5
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, band leads, your turn, band 1
+  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 66 · [Faster] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 D4 F4 E4 G4 F4 D4 C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 C4
+  said   The Entertainer
+  event  sound resume
+  event  screen may sleep
+
+tap #card [data-stop="gig2"]  (0.00 s)
+  card   <The Tests> · [Garage] · [level 1, C position, done] · [level 2, Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Play Local bar tour gig] · Local bar tour gig · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off]
+
+tap #card [data-stop="L14"]  (0.00 s)
+  music  C3 G3 E3 G3 C3 G3 E3 G3 C3 A3 F3 A3 C3 A3 F3 A3 B2 G3 D3 G3 B2 G3 D3 G3 C3 G3 E3 G3 C3
+  card   <The Tests> · [Garage] · [level 1, C position, done] · [level 2, Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [Play level 14, Rocking chord] · [Steps of Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off]
+  saved  piece = "L14"
+
+tap more  (0.00 s)
+  screen steps, band 3
+  steps  [Rocking chord] · [Rock the chord in the left hand] · [Reading line] · [Sonata in C]
+
+tap #steps [data-step="-1"]  (0.00 s)
+  screen lesson card, band 3
+  said   Rocking left hand
+  card   Rocking chord · Low, high, middle, high. · 5 · 3 · 1 · middle C · 𝄢 · 5 · 3 · 1
+
+tap homeBtn  (0.00 s)
+  screen home, band 3
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="0"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1, laps now
+  said   Rock the chord in the left hand / Left hand. Little finger on C, finger 3 on E, thumb on G.
+  keys   5 · 3 · 1 · middle C
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  said   Rock the chord in the left hand
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="1"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1
+  music  C4 D4 E4 G4 E4 F4 E4 G4 E4 C4 E4 F4 G4 E4 C4
+  said   Read it once / Right hand, C position. Thumb on middle C, the short line under the staff.
+  keys   1 · middle C · 2 · 3 · 4 · 5
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  C3 G3 E3 G3 C3 G3 E3 G3 C3 A3 F3 A3 C3 A3 F3 A3 B2 G3 D3 G3 B2 G3 D3 G3 C3 G3 E3 G3 C3
+  said   Read it once
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="2"]  (0.00 s)
+  screen music, playing, band leads, your turn, keyboard, band 1
+  music  C4+C5 G4 E4 G4 C4+E5 G4 E4+G5 G4 D4+B4 G4 F4 G4+C5 D5 C4+C5 G4 E4 G4 C4+A5 A4 F4 A4 C4+G5 G4 E4+C6 G4 B3+G5 G4 D4+F5 G4+E5 F5 C4+E5 G4 E4 G4
+  said   Sonata in C / Left little finger on middle C. Right thumb on the next C up.
+  keys   5 · middle C · 3 · 1 · 1 · 3 · 5
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, band leads, your turn, keyboard, band 1
+  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 80 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  C3 G3 E3 G3 C3 G3 E3 G3 C3 A3 F3 A3 C3 A3 F3 A3 B2 G3 D3 G3 B2 G3 D3 G3 C3 G3 E3 G3 C3
+  said   Sonata in C
+  event  sound resume
+  event  screen may sleep
+
+tap #card [data-stop="L15"]  (0.00 s)
+  music  C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5 A5 B5 C6 B5 A5 G5 F5 E5 D5 C5 B4 A4 G4 F4 E4 D4 C4
+  card   <The Tests> · [Garage] · [level 1, C position, done] · [level 2, Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [Play level 15, Long runs] · [Steps of Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off]
+  saved  piece = "L15"
+
+tap more  (0.00 s)
+  screen steps, band 3
+  steps  [Two octaves] · [C major] · [G major] · [D major] · [F major] · [D major scale] · [Sonata runs] · [Sonata in C]
+
+tap #steps [data-step="-1"]  (0.00 s)
+  screen lesson card, band 3
+  said   Long runs
+  card   Two octaves · The thumb goes under three times. · 1 · middle C · 2 · 3 · 1 · 2 · 3 · 4 · 1 · 2 · 3 · 1 · 2 · 3 · 4 · 5 · 𝄞 · 1 · 2 · 3 · 1 · 2 · 3 · 4 · 1 · 2 · 3 · 1 · 2 · 3 · 4 · 5
+
+tap homeBtn  (0.00 s)
+  screen home, band 3
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="0"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1, laps now
+  said   C major / Right hand. Thumb on C, then fingers 2 3. A circled number means the hand moves.
+  keys   1 · middle C · 2 · 3
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  said   C major
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="1"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  music  G3 A3 B3 C4 D4 E4 F#4 G4 A4 B4 C5 D5 E5 F#5 G5 F#5 E5 D5 C5 B4 A4 G4 F#4 E4 D4 C4 B3 A3 G3
+  said   G major / Right hand. Thumb on G, then fingers 2 3. A circled number means the hand moves.
+  keys   1 · 2 · 3 · middle C
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5 A5 B5 C6 B5 A5 G5 F5 E5 D5 C5 B4 A4 G4 F4 E4 D4 C4
+  said   G major
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="2"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  music  D4 E4 F#4 G4 A4 B4 C#5 D5 E5 F#5 G5 A5 B5 C#6 D6 C#6 B5 A5 G5 F#5 E5 D5 C#5 B4 A4 G4 F#4 E4 D4
+  said   D major / Right hand. Thumb on D, then fingers 2 3. A circled number means the hand moves.
+  keys   middle C · 1 · 2 · 3
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5 A5 B5 C6 B5 A5 G5 F5 E5 D5 C5 B4 A4 G4 F4 E4 D4 C4
+  said   D major
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="3"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  music  F4 G4 A4 A#4 C5 D5 E5 F5 G5 A5 A#5 C6 D6 E6 F6 E6 D6 C6 A#5 A5 G5 F5 E5 D5 C5 A#4 A4 G4 F4
+  said   F major / Right hand. Thumb on F, then fingers 2 3 4. A circled number means the hand moves.
+  keys   middle C · 1 · 2 · 3 · 4
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5 A5 B5 C6 B5 A5 G5 F5 E5 D5 C5 B4 A4 G4 F4 E4 D4 C4
+  said   F major
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="4"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  music  D2 E2 F#2 G2 A2 B2 C#3 D3 E3 F#3 G3 A3 B3 C#4 D4 C#4 B3 A3 G3 F#3 E3 D3 C#3 B2 A2 G2 F#2 E2 D2
+  said   D major scale / Left hand. Little finger on D, then fingers 4 3 2 1. A circled number means the hand moves.
+  keys   5 · 4 · 2 · 1 · middle C · 3
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5 A5 B5 C6 B5 A5 G5 F5 E5 D5 C5 B4 A4 G4 F4 E4 D4 C4
+  said   D major scale
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="5"]  (0.00 s)
+  screen music, playing, band leads, your turn, keyboard, band 1
+  run    note 1
+  music  F4+A4 B4 C5 D5 E5 F5 G5 A5 G5 F5 E5 F3+C4+D5 C5 B4 A4 E3+C4+G4 A4 B4 C5 D5 E5 F5 G5 F5 E5 D5 E3+C4+C5 B4 A4 G4 D3+C4+F4 G4 A4 B4 C5 D5 E5 F5 E5 D5 C5 D3+B3+B4 A4 G4 F4 C3+C4+E4 F4 G4 A4 B4 C5 D5 E5 D5 C5 B4 C3+E3+A4 G4 F4 E4 F3+A3+D4 E4 F4 G4 A4 B4 C#5 D5 A4 B4 C#5 D5 E5 F5 G5 F3+A5 B5 C6 B5 A5 G5 G3+F5 E5 A3+F5 G5 A5 G5 F5 E5 F#3+D5 C5 G2+B4 B2 D3+G5 G3 G2+E5 C3 E3+C5 G3 G2+D5 B2 D3+G5 G3 G2+E5 C3 E3+C5 G3 G2+D5 G3+B4+D5+G5 G2+G4
+  said   Sonata runs (Mozart) / Right thumb on A. After finger 3 the thumb goes under to D.
+  keys   middle C · 1 · 2 · 3 · 1
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, band leads, your turn, keyboard, band 1
+  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 60 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5 A5 B5 C6 B5 A5 G5 F5 E5 D5 C5 B4 A4 G4 F4 E4 D4 C4
+  said   Sonata runs
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="6"]  (0.00 s)
+  screen music, playing, band leads, your turn, keyboard, band 1
+  music  C4+C5 G4 E4 G4 C4+E5 G4 E4+G5 G4 D4+B4 G4 F4 G4+C5 D5 C4+C5 G4 E4 G4 C4+A5 A4 F4 A4 C4+G5 G4 E4+C6 G4 B3+G5 G4 D4+F5 G4+E5 F5 C4+E5 G4 E4 G4 F4+A4 B4 C5 D5 E5 F5 G5 A5 G5 F5 E5 F3+C4+D5 C5 B4 A4 E3+C4+G4 A4 B4 C5 D5 E5 F5 G5 F5 E5 D5 E3+C4+C5 B4 A4 G4 D3+C4+F4 G4 A4 B4 C5 D5 E5 F5 E5 D5 C5 D3+B3+B4 A4 G4 F4 C3+C4+E4 F4 G4 A4 B4 C5 D5 E5 D5 C5 B4 C3+E3+A4 G4 F4 E4 F3+A3+D4 E4 F4 G4 A4 B4 C#5 D5 A4 B4 C#5 D5 E5 F5 G5 F3+A5 B5 C6 B5 A5 G5 G3+F5 E5 A3+F5 G5 A5 G5 F5 E5 F#3+D5 C5 G2+B4 B2 D3+G5 G3 G2+E5 C3 E3+C5 G3 G2+D5 B2 D3+G5 G3 G2+E5 C3 E3+C5 G3 G2+D5 G3+B4+D5+G5 G2+G4
+  said   Sonata in C / Left little finger on middle C. Right thumb on the next C up.
+  keys   5 · middle C · 3 · 1 · 1 · 3 · 5
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, band leads, your turn, keyboard, band 1
+  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 66 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5 A5 B5 C6 B5 A5 G5 F5 E5 D5 C5 B4 A4 G4 F4 E4 D4 C4
+  said   Sonata in C
+  event  sound resume
+  event  screen may sleep
+
+tap #card [data-stop="L16"]  (0.00 s)
+  music  D4+F#4+A4 F#4+A4+D5 A4+D5+F#5 F#4+A4+D5 D4+F#4+A4 F#4+A4+D5 A4+D5+F#5
+  card   <The Tests> · [Garage] · [level 1, C position, done] · [level 2, Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [Play level 16, Chord shapes] · [Steps of Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off]
+  saved  piece = "L16"
+
+tap more  (0.00 s)
+  screen steps, band 3
+  steps  [Three shapes of D] · [Three shapes of D] · [The chords of the Canon] · [Reading line] · [Canon in D]
+
+tap #steps [data-step="-1"]  (0.00 s)
+  screen lesson card, band 3
+  said   One chord, three shapes
+  card   Three shapes of D · Same three notes, new order. · middle C · 1 · 5 · 3 · 𝄞 · ♯ · ♯ · 1 · 3 · 5
+
+tap homeBtn  (0.00 s)
+  screen home, band 3
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="0"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1, laps now
+  said   Three shapes of D / Right hand. Thumb on D, finger 3 on F sharp, little finger on A.
+  keys   middle C · 1 · 5 · 3
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  said   Three shapes of D
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="1"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  music  D3+F#4+A4+D5 A2+E4+A4+C#5 B2+D4+F#4+B4 F#2+C#4+F#4+A4 G2+B3+D4+G4 D2+A3+D4+F#4 G2+B3+D4+G4 A2+C#4+E4+A4
+  said   The chords of the Canon / Right hand: F sharp, A and D. Then move to the nearest shape each time.
+  keys   middle C · 2 · 5 · 1
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  D4+F#4+A4 F#4+A4+D5 A4+D5+F#5 F#4+A4+D5 D4+F#4+A4 F#4+A4+D5 A4+D5+F#5
+  said   The chords of the Canon
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="2"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1
+  music  G4 B4 C5 B4 A4 B4 C5 D5 C5 A4 G4 B4 C5 B4 G4
+  said   Read it once / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
+  keys   middle C · 1 · 2 · 3 · 4 · 5
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  D4+F#4+A4 F#4+A4+D5 A4+D5+F#5 F#4+A4+D5 D4+F#4+A4 F#4+A4+D5 A4+D5+F#5
+  said   Read it once
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="3"]  (0.00 s)
+  screen music, playing, band leads, your turn, keyboard, band 1
+  music  D3+D5 A2+C#5 B2+B4 F#2+A4 G2+G4 D2+F#4 G2+G4 A2+B4 D3+F#4 A2+A3 B2+D4 F#2+F#4 G2+B4 D2+D5 G2+B4 A2+C#5 D3+F#5 A2+E5 B2+D5 F#2+C#5 G2+B4 D2+A4 G2+B4 A2+C#5 C#5 D3+D5 C#5 D5 D4 A2+C#4 A4 E4 F#4 B2+D4 D5 C#5 B4 F#2+C#5 F#4 A4 B4 G2+G4 F#4 E4 G4 D2+F#4 E4 D4 C#5 G2+B4 A4 G4 F#4 A2+E4 G4 F#4 E4 D3+D4
+  said   Canon in D (Pachelbel) / Right hand comes down from D, little finger first.
+  keys   middle C · 1 · 2 · 3 · 5 · 4
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, band leads, your turn, keyboard, band 1
+  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 76 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  D4+F#4+A4 F#4+A4+D5 A4+D5+F#5 F#4+A4+D5 D4+F#4+A4 F#4+A4+D5 A4+D5+F#5
+  said   Canon in D
+  event  sound resume
+  event  screen may sleep
+
+tap #card [data-stop="L17"]  (0.00 s)
+  music  E4 F#4 G4 A4 G4 F#4 G4 A4 B4 B4 A4 G4 E4 G4 F#4 A4 G4 F#4 E4 E4
+  card   <The Tests> · [Garage] · [level 1, C position, done] · [level 2, Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [Play level 17, Six eight] · [Steps of Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off]
+  saved  piece = "L17"
+
+tap more  (0.00 s)
+  screen steps, band 3
+  steps  [Two big beats] · [Two big beats in a bar] · [Reading line] · [Greensleeves]
+
+tap #steps [data-step="-1"]  (0.00 s)
+  screen lesson card, band 3
+  said   Six eight time
+  card   Two big beats · ONE two three, FOUR five six. · middle C · 1 · 3 · 4 · 5 · 2 · 𝄞 · ♯ · 1 · 2 · 3 · 4 · 5
+
+tap homeBtn  (0.00 s)
+  screen home, band 3
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="0"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1, laps now
+  said   Two big beats in a bar / Right hand. Thumb on E, one finger for each key. Every F is sharp.
+  keys   middle C · 1 · 3 · 4 · 5 · 2
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  said   Two big beats in a bar
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="1"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1
+  music  G4 A4 B4 C5 D5 B4 A4 G4 B4 D5 B4 D5 C5 B4 G4
+  said   Read it once / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
+  keys   middle C · 1 · 2 · 3 · 4 · 5
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  E4 F#4 G4 A4 G4 F#4 G4 A4 B4 B4 A4 G4 E4 G4 F#4 A4 G4 F#4 E4 E4
+  said   Read it once
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="2"]  (0.00 s)
+  screen music, playing, band leads, your turn, keyboard, band 1
+  music  E3+E4 E3+G4 F#3+A4 G3+B4 C5 G3+B4 D3+A4 D3+F#4 D3+D4 E4 D#3+F#4 E3+G4 E3+E4 C3+E4 D#4 C3+E4 B2+F#4 B2+B3 E3+E4 E3+G4 F#3+A4 G3+B4 C5 G3+B4 D3+A4 D3 D3+F#4 D3+D4 E4 F#3+F#4 E3+G4 F#4 A2+E4 B2+D#4 C#4 B2+D#4 E3+E4 E3+E4
+  said   Greensleeves / Right thumb on E. The left hand starts on the E below.
+  keys   middle C · 1 · 3 · 4 · 5 · 2
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, band leads, your turn, keyboard, band 1
+  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 60 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  E4 F#4 G4 A4 G4 F#4 G4 A4 B4 B4 A4 G4 E4 G4 F#4 A4 G4 F#4 E4 E4
+  said   Greensleeves
+  event  sound resume
+  event  screen may sleep
+
+tap #card [data-stop="L18"]  (0.00 s)
+  music  C3+E3+G3 C3 G3 E3 G3 C3+E3+A3 C3 A3 E3 A3 C3+F3+A3 C3 A3 F3 A3 B2+D3+G3 B2 G3 D3 G3
+  card   <The Tests> · [Garage] · [level 1, C position, done] · [level 2, Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [Play level 18, Chord names] · [Steps of Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off]
+  saved  piece = "L18"
+
+tap more  (0.00 s)
+  screen steps, band 3
+  steps  [Chords by name] · [Four chords by name] · [Oh! Susanna]
+
+tap #steps [data-step="-1"]  (0.00 s)
+  screen lesson card, band 3
+  said   Play from chord names
+  card   Chords by name · C, F, G and A minor. The letter tells you the chord. · 5 · 3 · 1 · middle C · 𝄢 · 5 · 3 · 1
+
+tap homeBtn  (0.00 s)
+  screen home, band 3
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="0"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1, laps now
+  said   Four chords by name / Left hand. Play the chord, then rock it.
+  keys   5 · 3 · 1 · middle C
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  said   Four chords by name
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="1"]  (0.00 s)
+  screen music, playing, band leads, your turn, keyboard, band 1
+  run    note 1
+  music  C4 D4 C3+E3+G3+E4 G4 G4 A4 C3+E3+G3+G4 E4 C4 D4 C3+E3+G3+E4 E4 D4 C4 B2+D3+G3+D4 C4 D4 C3+E3+G3+E4 G4 G4 A4 C3+E3+G3+G4 E4 C4 D4 C3+E3+G3+E4 E4 B2+D3+G3+D4 D4 C3+E3+G3+C4
+  said   Oh! Susanna / Read the chord names. Your left hand can hold the chord or rock it.
+  keys   5 · 3 · 1 · 1 · middle C · 2 · 3 · 4 · 5
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, band leads, your turn, keyboard, band 1
+  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 84 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  C3+E3+G3 C3 G3 E3 G3 C3+E3+A3 C3 A3 E3 A3 C3+F3+A3 C3 A3 F3 A3 B2+D3+G3 B2 G3 D3 G3
+  said   Oh! Susanna
+  event  sound resume
+  event  screen may sleep
+
+tap #card [data-stop="L19"]  (0.00 s)
+  music  F4 G4 A4 A#4 C5 A#4 A4 G4 F4 A4 C5 A4 F4
+  card   <The Tests> · [Garage] · [level 1, C position, done] · [level 2, Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [Play level 19, Loud and soft] · [Steps of Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off]
+  saved  piece = "L19"
+
+tap more  (0.00 s)
+  screen steps, band 3
+  steps  [Loud and soft] · [Grow and fade] · [Reading line] · [Lullaby]
+
+tap #steps [data-step="-1"]  (0.00 s)
+  screen lesson card, band 3
+  said   Loud and soft
+  card   Loud and soft · p is soft. f is loud. One arc is one breath. · middle C · 1 · 2 · 3 · 5 · 4 · 𝄞 · ♭ · 1 · 2 · 3 · 4 · 5
+
+tap homeBtn  (0.00 s)
+  screen home, band 3
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="0"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1, laps now
+  said   Grow and fade / Right hand in F position. Start soft, grow, then fade.
+  keys   middle C · 1 · 2 · 3 · 5 · 4
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  said   Grow and fade
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="1"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1
+  music  G4 A4 B4 G4 B4 D5 C5 B4 A4 B4 D5 C5 B4 A4 G4
+  said   Read it once / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
+  keys   middle C · 1 · 2 · 3 · 4 · 5
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  F4 G4 A4 A#4 C5 A#4 A4 G4 F4 A4 C5 A4 F4
+  said   Read it once
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="2"]  (0.00 s)
+  screen music, playing, band leads, your turn, keyboard, band 1
+  music  C3+A4 A4 F2+C5 A3 A4 C3+A4 F2+C5 A3 C3+A4 C5 F2+F5 C4+E5 C3 D5 F2+D5 G3+C5 C3+G4 A4 F2+A#4 G3+G4 C3+G4 A4 F2+A#4 G3 C3+G4 A#4 F2+E5 D5 C4+C5 C3+E5 F2+F5 C4 F3+F4 F4 F2+F5 A#3 A#2+D5 A#4 F2+C5 A3 C3+A4 F4 F2+A#4 G3+C5 C3+D5 F2+C5 A3 C3+F4 F4 F2+F5 A#3 A#2+D5 A#4 F2+C5 A3 C3+A4 F4 F2+A#4 C4+A4 C3+G4 F2+F4 C3+F3+A3
+  said   Lullaby (Brahms) / Right thumb on A. The left hand jumps from low F up to A.
+  keys   middle C · 1 · 2 · 5
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, band leads, your turn, keyboard, band 1
+  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 72 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  F4 G4 A4 A#4 C5 A#4 A4 G4 F4 A4 C5 A4 F4
+  said   Lullaby
+  event  sound resume
+  event  screen may sleep
+
+tap #card [data-stop="gig3"]  (0.00 s)
+  card   <The Tests> · [Garage] · [level 1, C position, done] · [level 2, Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Play Record deal] · Record deal · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off]
+
+tap #card [data-stop="L20"]  (0.00 s)
+  music  A4 B4 C5 B4 A4 A4 B4 C5 D5 E5 E5 D5 C5 B4 A4 B4 C5 B4 A4
+  card   <The Tests> · [Garage] · [level 1, C position, done] · [level 2, Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [Play level 20, Faster runs] · [Steps of Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off]
+  saved  piece = "L20"
+
+tap more  (0.00 s)
+  screen steps, band 3
+  steps  [Fast runs] · [Four notes on a beat] · [Reading line] · [Arabesque]
+
+tap #steps [data-step="-1"]  (0.00 s)
+  screen lesson card, band 3
+  said   Fast runs
+  card   Fast runs · Four quick notes share one beat. · middle C · 1 · 2 · 3 · 4 · 5 · 𝄞 · 1 · 2 · 3 · 4 · 5
+
+tap homeBtn  (0.00 s)
+  screen home, band 3
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="0"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1, laps now
+  said   Four notes on a beat / Right hand. Thumb on A, one finger per key.
+  keys   middle C · 1 · 2 · 3 · 4 · 5
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  said   Four notes on a beat
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="1"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1
+  music  C4 E4 G4 F4 E4 D4 E4 F4 G4 F4 E4 D4 C4 E4 C4
+  said   Read it once / Right hand, C position. Thumb on middle C, the short line under the staff.
+  keys   1 · middle C · 2 · 3 · 4 · 5
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  A4 B4 C5 B4 A4 A4 B4 C5 D5 E5 E5 D5 C5 B4 A4 B4 C5 B4 A4
+  said   Read it once
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="2"]  (0.00 s)
+  screen music, playing, band leads, your turn, keyboard, band 1
+  music  A3+C4+E4 A3+C4+E4 A3+C4+E4 A3+C4+E4 A3+C4+E4+A4 B4 C5 B4 A3+C4+E4+A4 A3+C4+E4+A4 B4 C5 D5 A3+C4+E4+E5 A3+D4+F4+D5 E5 F5 G5 A3+D4+F4+A5 A3+C4+E4+A5 B5 C6 D6 A3+C4+E4+E6 G3+C4+E4 E5 G3+C4+E4+E5 F5 G3+B3+F4+D5 G3+B3+F4+D5 G3+B3+F4 G5 G3+B3+F4+D5 E5 C4+E4+C5 E4+E5 A3+C4+E4+A4 B4 C5 B4 A3+C4+E4+A4 A3+C4+E4+A4 B4 C5 D5 A3+C4+E4+E5 A3+D4+F4+D5 E5 F5 G5 A3+D4+F4+A5 A3+C4+E4+A5 B5 C6 D6 A3+C4+E4+E6 G3+C4+E4 E5 G3+C4+E4+E5 F5 G3+B3+F4+D5 G3+B3+F4+D5 G3+B3+F4 G5 G3+B3+F4+D5 E5 C4+E4+C5 C6
+  said   Arabesque (Burgmüller) / Both hands start on A. The left hand plays soft chords.
+  keys   5 · 3 · middle C · 1 · 1 · 2 · 3 · 4 · 5
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, band leads, your turn, keyboard, band 1
+  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 72 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  A4 B4 C5 B4 A4 A4 B4 C5 D5 E5 E5 D5 C5 B4 A4 B4 C5 B4 A4
+  said   Arabesque
+  event  sound resume
+  event  screen may sleep
+
+tap #card [data-stop="L21"]  (0.00 s)
+  music  G3+B3+D4 G3+B3+D4+F#4 D3+F#3+A3 D3+F#3+A3+C#4
+  card   <The Tests> · [Garage] · [level 1, C position, done] · [level 2, Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [Play level 21, Seventh chords] · [Steps of Seventh chords] · [level 22, Ragtime] · [World tour send-off]
+  saved  piece = "L21"
+
+tap more  (0.00 s)
+  screen steps, band 3
+  steps  [Seventh chords] · [Add one more note] · [Jump to the chord] · [Reading line] · [Gymnopédie No. 1]
+
+tap #steps [data-step="-1"]  (0.00 s)
+  screen lesson card, band 3
+  said   Seventh chords
+  card   Seventh chords · Low note first, then jump to the chord. · 5 · 5 · middle C · 3 · 1 · 𝄢 · ♯ · ♯ · 5 · 5 · 3 · 1
+
+tap homeBtn  (0.00 s)
+  screen home, band 3
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="0"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1, laps now
+  said   Add one more note / Left hand. Play three notes, then add one more on top.
+  keys   5 · 3 · middle C · 2 · 1
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  said   Add one more note
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="1"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  music  G2 B3+D4+F#4 D2 A3+C#4+F#4 G2 B3+D4+F#4 D2 A3+C#4+F#4
+  said   Jump to the chord / Left hand. Low G, then jump up to the chord.
+  keys   5 · 5 · middle C · 3 · 1
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  G3+B3+D4 G3+B3+D4+F#4 D3+F#3+A3 D3+F#3+A3+C#4
+  said   Jump to the chord
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="2"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1
+  music  G4 A4 G4 B4 C5 B4 C5 B4 C5 D5 B4 C5 D5 B4 G4
+  said   Read it once / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
+  keys   middle C · 1 · 2 · 3 · 4 · 5
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  G3+B3+D4 G3+B3+D4+F#4 D3+F#3+A3 D3+F#3+A3+C#4
+  said   Read it once
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="3"]  (0.00 s)
+  screen music, playing, band leads, your turn, keyboard, band 1
+  music  G2 B3+D4+F#4 D2 A3+C#4+F#4 G2 B3+D4+F#4 D2 A3+C#4+F#4 G2 B3+D4+F#4+F#5 A5 D2+G5 A3+C#4+F#4+F#5 C#5 G2+B4 B3+D4+F#4+C#5 D5 D2+A4 A3+C#4+F#4 G2+F#4 B3+D4 D2 A3+C#4 G2 B3+D4 D2 A3+C#4
+  said   Gymnopédie No. 1 (Satie) / Slow and soft. The left hand starts. The right hand joins in bar 5.
+  keys   5 · 5 · middle C · 3 · 1
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, band leads, your turn, keyboard, band 1
+  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 66 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  G3+B3+D4 G3+B3+D4+F#4 D3+F#3+A3 D3+F#3+A3+C#4
+  said   Gymnopédie No. 1
+  event  sound resume
+  event  screen may sleep
+
+tap #card [data-stop="L22"]  (0.00 s)
+  music  C3 E3+G3+C4 G2 E3+G3+C4 G2 F3+G3+B3 G2 F3+G3+B3 C3 E3+G3+C4 G2 E3+G3+C4 C3 E3+G3+C4
+  card   <The Tests> · [Garage] · [level 1, C position, done] · [level 2, Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [Play level 22, Ragtime] · [Steps of Ragtime] · [World tour send-off]
+  saved  piece = "L22"
+
+tap more  (0.00 s)
+  screen steps, band 3
+  steps  [Ragtime left hand] · [Low note] · [Between the beats] · [The Entertainer]
+
+tap #steps [data-step="-1"]  (0.00 s)
+  screen lesson card, band 3
+  said   Ragtime
+  card   Ragtime left hand · Low note, chord, low note, chord. · 5 · 4 · 2 · 1 · middle C · 𝄢 · 5 · 4 · 2 · 1
+
+tap homeBtn  (0.00 s)
+  screen home, band 3
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="0"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1, laps now
+  said   Low note / Left hand. Finger 5 on the low note, then jump up to the chord.
+  keys   5 · 4 · 2 · 1 · middle C
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  said   Low note
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="1"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  music  C3+G4 C5 E3+G3+C4 G4 G2+G4 C5 E3+G3+C4 G4 C3+G4 C5 E3+G3+C4 G4 C3+C5
+  said   Between the beats / The left hand keeps the beat. The right hand plays in between.
+  keys   5 · middle C · 1 · 4
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  C3 E3+G3+C4 G2 E3+G3+C4 G2 F3+G3+B3 G2 F3+G3+B3 C3 E3+G3+C4 G2 E3+G3+C4 C3 E3+G3+C4
+  said   Between the beats
+  event  sound resume
+  event  screen may sleep
+
+tap more  (0.00 s)
+  screen steps, band 3
+
+tap #steps [data-step="2"]  (0.00 s)
+  screen music, playing, band leads, your turn, keyboard, band 1
+  run    note 1
+  music  D4 D#4 C3+E4 C5 E3+G3+C4 E4 G2+C5 G3+A#3+C4+E4 C5 F2 A3+C4 E2 C5 G3+C4+D5 D#5 G2+E5 C5 E3+G3+C4+D5 E5 G2 B4 F3+G3+B3+D5 C3+C5 E3+G3+C4 E3+G3+C4 G3+B3+D4 D#4 C3+E4 C5 E3+G3+C4 E4 G2+C5 G3+A#3+C4+E4 C5 F2 A3+C4 E2 D#2+A4 G4 D2+F#4 A4 F#3+A3+C4+C5 E5 D3 D5 F#3+A3+C4+C5 A4 G3+B3+D5 G2 A2 B2+D4 D#4 C3+E4 C5 E3+G3+C4 E4 G2+C5 G3+A#3+C4+E4 C5 F2 A3+C4 E2 C5 G3+C4+D5 D#5 G2+E5 C5 E3+G3+C4+D5 E5 G2 B4 F3+G3+B3+D5 C3+C5 E3+G3+C4 G3+C4+E4 C5 D5 C3+E5 C5 G3+C4+E4+D5 E5 A#2 C5 G3+C4+E4+D5 C5 A2+E5 C5 A3+C4+F4+D5 E5 G#2 C5 G#3+C4+F4+D5 C5 G2+E5 C5 G3+C4+E4+D5 E5 G2 B4 G3+B3+D5 C3+G3+C4+C5 G2 C2
+  said   The Entertainer (Joplin) / Right hand starts on D. Left little finger goes to low C.
+  keys   5 · 4 · 2 · 1 · middle C
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, band leads, your turn, keyboard, band 1
+  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 60 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  C3 E3+G3+C4 G2 E3+G3+C4 G2 F3+G3+B3 G2 F3+G3+B3 C3 E3+G3+C4 G2 E3+G3+C4 C3 E3+G3+C4
+  said   The Entertainer
+  event  sound resume
+  event  screen may sleep
+
+tap #card [data-stop="gig4"]  (0.00 s)
+  card   <The Tests> · [Garage] · [level 1, C position, done] · [level 2, Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [Play World tour send-off] · World tour send-off

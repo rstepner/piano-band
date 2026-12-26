@@ -14,7 +14,8 @@ Plain JavaScript modules, one stylesheet and one page. There is no build step: G
 | `style.css` | all styles |
 | `js/main.js` | the start of the game |
 | `js/state.js` | saved progress, and what is going on now |
-| `js/music.js`, `js/sound.js` | notes as numbers, and the sound engine |
+| `js/music.js` | notes as numbers |
+| `js/sound.js`, `js/samples.js` | the sound engine, and the recordings it plays from `sounds/` |
 | `js/content/` | lessons, songs, scales, reading lines, venues: data, no game code |
 | `js/piano/` | hearing the piano: MIDI, Bluetooth, microphone |
 | `js/play/` | one run of a piece: judging, the band leading, laps, gigs, the dream |
@@ -27,11 +28,25 @@ Plain JavaScript modules, one stylesheet and one page. There is no build step: G
 
 ## Common changes
 
-- **A lesson:** add it at the end of `LESSONS` in `js/content/lessons.js`, with a short name in `NICK`, and put its id in a venue in `js/content/venues.js`.
+- **A lesson:** each stretch of the road has its own file, like `js/content/studio.js`. Add the lesson at the end of the last one, with a short name in `NICK` in `js/content/lessons.js`, and put its id in a venue in `js/content/venues.js`. `js/content/tune.js` tells how to write a tune.
+- **A stretch:** a new file in `js/content/`, added at the end of `LESSONS`.
 - **A song:** add it to `js/content/songs.js`.
-- **A venue:** add it at the end of `VENUE`, with its colour in `HUE`.
+- **A venue:** add it at the end of `VENUE`, with its colour in `HUE`, its picture in `PLACE` (`js/draw/art.js`) and its stage colours in `style.css` (`#stage[data-place]`, by its number in `VENUE`). A name after its gig tunes is shown under the gig, in place of "(venue) gig".
+- **How the music is printed:** `js/draw/engrave.js` turns a tune into a page and knows nothing about the game. `js/draw/sheet.js` puts that page on the screen and marks it while you play.
 
 Progress is saved in the browser under `band-game-2`, by place in these lists. Add at the end, never in between, or players' progress moves to the wrong lesson.
+
+## The recordings
+
+`sounds/` holds real drums, a double bass and a strumstick (a small three-string guitar), about 0.2 MB, and an orchestra, about 0.7 MB. The band loads at the first tap, the orchestra when a dream starts. Until then, if they fail to load, and always in microphone mode, `js/sound.js` makes the sounds itself.
+
+All were trimmed and levelled. The band is free of copyright claims (CC0):
+
+- drums: [Sonic Pi samples](https://github.com/sonic-pi-net/sonic-pi/blob/dev/etc/samples/README.md), recorded by menegass
+- strumstick: [Versilian Community Sample Library](https://github.com/sgossner/VCSL)
+- double bass: [Otto Rubner double bass](https://github.com/sfzinstruments/dsmolken.double-bass), played by D. Smolken
+
+The orchestra needs this credit to stay here: strings, flute, brass and timpani are from the FluidR3 soundfont by Frank Wen, as rendered in [MIDI.js Soundfonts](https://github.com/gleitz/midi-js-soundfonts), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
 
 ## Work on it
 
@@ -45,3 +60,8 @@ npm run format                  tidy the code
 ```
 
 The page must be served, so opening `index.html` as a file does not work. The tests run on every pull request.
+
+## Credits
+
+- The tunes are old enough to be free for all. Many were checked against, or taken from, the [Mutopia Project](https://github.com/MutopiaProject/MutopiaProject). Each tune names its file in `src`. Pachelbel's Canon in D is from a file under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), here shortened and with a new left hand.
+- Clefs, rests and other music signs are outlines from the Bravura font, SIL Open Font License 1.1.

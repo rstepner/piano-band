@@ -5,15 +5,6 @@ opened  (0.00 s)
   music  C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 F4 D4 C4
   said   C position, right hand
   ob     Your piano · [Connect your piano] · [Skip]
-
-tap obSkip  (0.00 s)
-  ob     <> · [Next] · [Skip]
-  event  sound engine made {"latencyHint":"interactive"}
-  event  sound resume
-
-tap obSkip  (0.00 s)
-  ob     [Play the piano] · [Skip]
-  saved  band = "The Night Owls"
   saved  best = {}
   saved  done = {}
   saved  fin = {}
@@ -26,6 +17,15 @@ tap obSkip  (0.00 s)
   saved  piece = "L1"
   saved  read = {}
   saved  v2 = 1
+
+tap obSkip  (0.00 s)
+  ob     <> · [Next] · [Skip]
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+
+tap obSkip  (0.00 s)
+  ob     [Play the piano] · [Skip]
+  saved  band = "The Night Owls"
   event  sound resume
   event  midi asked
 
@@ -36,11 +36,7 @@ tap obSkip  (0.00 s)
 
 reloaded  (0.00 s)
 
-tap #card [data-lv="L1"]  (0.00 s)
-  screen level, band 3
-  card   1 · C position · [C position] · [Steps and skips] · [Reading line] · [Ode to Joy]
-
-tap #card [data-st="-1"]  (0.00 s)
+tap big  (0.00 s)
   screen lesson card, band 3
   card   C position · One finger for each key. · 1 · middle C · 2 · 3 · 4 · 5 · 𝄞 · 1 · 2 · 3 · 4 · 5
   setup  [Play]
