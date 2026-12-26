@@ -2,7 +2,7 @@ bluetooth
 
 opened  (0.00 s)
   screen home, band 3
-  music  C4 C4 C4 D4 D4 D4 E4 D4 C4 E4 G4 G4 E4 F4 G4 F4 E4 D4 C4
+  music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
   said   Counting the beats
 
 choose piece C1  (0.00 s)
@@ -52,13 +52,15 @@ tap music  (2.60 s)
 
 tap leave  (2.60 s)
   screen home, band 3
+  music  C4 D4 E4 D4 C4 E4 F4 E4 D4 E4 G4 F4 D4 E4 C4
   said   C major
+  saved  piece = "L2"
   event  sound resume
   event  screen may sleep
 
 tap gear  (2.60 s)
   screen home, menu, band 3
-  menu   [Piano input] · [Stats] · [Songbook] · [Names after] · [Dream]
+  menu   [Piano input] · [Stats] · [Songbook] · [Names after]
 
 tap menuEar  (2.60 s)
 
@@ -69,7 +71,9 @@ tap gear  (2.60 s)
 
 choose piece C1  (2.60 s)
   screen music, band 3
+  music  C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4
   said   C major / ♩ 80
+  saved  piece = "C1"
 
 tap play  (2.60 s)
   screen music, playing, your turn, keyboard, band 0
@@ -86,7 +90,7 @@ bleDrop  (2.65 s)
 
 tap gear  (2.65 s)
   screen music, menu, band 3
-  menu   [Piano input] · [Stats] · [Songbook] · [Names after] · [Dream]
+  menu   [Piano input] · [Stats] · [Songbook] · [Names after]
 
 tap menuEar  (2.65 s)
   event  bluetooth asked

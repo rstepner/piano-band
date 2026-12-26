@@ -10,7 +10,7 @@ export const SEL = {
   menuStats: '#stats',
   menuSongs: '#sb',
   menuNames: '#hint',
-  menuDream: '#au',
+  findLevel: '#card [data-find]',
   obPiano: '#ob [data-ob=piano]',
   obSkip: '#ob [data-ob=skip]',
   obNameField: '#obn',
@@ -38,10 +38,11 @@ export const SEL = {
   pauseNames: '#pn',
   card: '#card',
   cardWords: '#cbig',
-  level: id => `#card [data-lv="${id}"]`,
-  step: k => `#card [data-st="${k}"]`,
-  back: '#card [data-back]',
-  gig: v => `#card [data-gig="${v}"]`,
+  stop: id => `#card [data-stop="${id}"]`, // a lesson, or gig0 for the first gig
+  big: '#card .big',
+  more: '#card [data-more]',
+  steps: '#steps',
+  step: k => `#steps [data-step="${k}"]`,
   key: k => `#card [data-k="${k}"]`,
   homeName: '#bn',
   join: '#join',
@@ -60,7 +61,10 @@ export const PAGE = {
   done: ['hit', 'skip'],
   index: 'i', // index: data-i
   name: 'text.name',
-  head: 'ellipse',
+  head: 'ellipse:not(.tied)', // a tied head is not struck again
+  low: '.low', // on the lower staff
+  bar: '.bar',
+  sign: '[data-g]', // clefs, sharps, flats and all other signs. data-g: which one, as in js/draw/glyphs.js
   faint: '[opacity]',
 };
 // Beats of each printed event, for the tunes the test plays. Written "beats*count". One number means they are all alike.
@@ -72,6 +76,9 @@ export const BEATS = {
   L3b: '1*12 1.5 .5 2 1*12 1.5 .5 2',
   L4b: '1 .75 .25 1.5 .5 1 1 1.5 .5 1.5 .5 1.5 .5 2',
   L6b: '.5 .5 1 1 1.5 .5 1 1 1.5 .5 1 1 1 1 3 .5 .5 1 1 1.5 .5 1 1 1.5 .5 1 1 1 1 3',
+  L20b: '1*4 .25*4 1 .25*4 1 .25*4 1 .25*4 1 .5*4 1*2 .5*4 1*2 .25*4 1 .25*4 1 .25*4 1 .25*4 1 .5*4 1*2 .5*4 1*2',
+  L21b: '1 2 1 2 1 2 1 2 1*10 2 1 2 1 2 1 2 1 2',
+  L22b: '.25*6 .5 .25*2 .5*2 .25*10 .5*4 .25*6 .5 .25*2 .5*3 .25*10 .5*3 .25*6 .5 .25*2 .5*2 .25*10 .5*4 .25*24 .5*3 1',
   scale1: '.5*14 1',
   chords: '4',
   line: '1*14 2',
@@ -80,8 +87,8 @@ export const BEATS = {
 
 // What a snapshot shows. over: the screens that hide everything else, topmost first. parts: the words in each part of the page.
 export const SEE = {
-  at: {home: 'home', level: 'level', card: 'lesson card', res: 'result', keys: 'stats'},
-  over: ['wk', 'join', 'ob'],
+  at: {home: 'home', card: 'lesson card', res: 'result', keys: 'stats'},
+  over: ['wk', 'join', 'ob', 'steps'],
   stage: '#stage',
   said: '#say',
   laps: '#laps',
@@ -107,6 +114,7 @@ export const SEE = {
     wk: '#wk',
     join: '#join',
     ob: '#ob',
+    steps: '#steps',
     menu: '#menu',
     pause: '#pause',
     res: '#res',

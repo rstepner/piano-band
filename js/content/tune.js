@@ -1,0 +1,70 @@
+// tune(): a piece written as text becomes the events the game plays.
+//
+// x            both hands in one line, as parse() in music.js reads it
+// left, right  or each hand alone, when they move at different times. r is a rest.
+//              ^ before a left-hand chord: it is printed on the upper staff.
+// def          beats of a note that names none. q: beats in a quarter note. big: beats in one big beat (3 in 6/8).
+// f            one finger digit per event, 0 for none. rf: the same, one per note or chord of the right hand.
+// pos          the staff step under finger 1 (right hand) or finger 5 (left hand) of a five-finger position
+// h            the band's chords, one per bar, or one per hb beats
+// What the page prints from sym, dyn, phr, pedal, lclef, swing and keyAt is told in draw/engrave.js.
+//
+// Kept with the music, for later: copy, how many bars to hear and copy by ear before the notes show (a pickup comes on top).
+// src, the printed source: a file of the Mutopia Project (github.com/MutopiaProject/MutopiaProject) and the bars used.
+// Trills, grace notes, staccato dots and accents are left out everywhere.
+
+import {parse, top} from '../music.js';
+
+export function tune(o) {
+  o.q = o.q || 1;
+  o.pick = o.pick || 0;
+  o.ev = o.x ? parse(o.x, o.def || 1) : join(o);
+  if (o.rf) {
+    const digits = [...o.rf.replace(/\s/g, '')];
+    o.f = o.ev.map(e => (e.n.some(n => !n.lh && !n.l) ? digits.shift() : 0)).join('');
+  }
+  const fs = (o.f || '').replace(/\s/g, '');
+  o.ev.forEach((e, i) => {
+    const d = top(e).step - o.pos;
+    if (o.lh) {
+      e.lh = true;
+      e.n.forEach(n => (n.lh ??= true));
+    }
+    e.f = fs ? +fs[i] || undefined : o.pos != null && d >= 0 && d < 5 ? (o.lh ? 5 - d : d + 1) : undefined;
+  });
+  return o;
+}
+
+// One hand: its notes and chords, each with the beat it starts on. Beats are kept to 48 parts, so that thirds and quarters add up exactly.
+function hand(txt, def, lh) {
+  let p = 0;
+  return (txt || '')
+    .split(/\s+/)
+    .filter(Boolean)
+    .map(t => {
+      const up = t[0] === '^',
+        [e] = parse(up ? t.slice(1) : t, def);
+      e.p = p;
+      e.end = p = Math.round((p + e.d) * 48) / 48;
+      for (const n of e.n) {
+        n.len ??= e.d;
+        n.lh = lh && !up; // the staff it is printed on
+        if (up) n.l = true; // and the hand that plays it
+      }
+      return e;
+    });
+}
+
+// Two hands as one list of events. The left hand comes first in each, so the last note is always the tune.
+// A note that is longer or shorter than its event keeps its own length, n.len.
+function join(o) {
+  const all = [...hand(o.left, o.def || 1, true), ...hand(o.right, o.def || 1, false)],
+    end = Math.max(...all.map(e => e.end)),
+    starts = [...new Set(all.filter(e => e.n.length).map(e => e.p))].sort((a, b) => a - b);
+  return starts.map((p, i) => {
+    const d = (starts[i + 1] ?? end) - p,
+      n = all.filter(e => e.p === p).flatMap(e => e.n);
+    for (const x of n) if (Math.abs(x.len - d) < 1e-6) delete x.len;
+    return {n, d};
+  });
+}

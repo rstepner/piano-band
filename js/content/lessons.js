@@ -1,27 +1,14 @@
-// The lessons, in order. To add one: append it to LESSONS and NICK, and put its id in a venue (venues.js).
+// The lessons, in order: the first 13 here, then a file for each stretch of the road.
+// To add one: append it to its stretch and to NICK, and put its id in a venue (venues.js).
 // Progress is saved by place, so add at the end and never in between.
 
 import {save} from '../state.js';
-import {parse, top} from '../music.js';
 import {POS, line, rl} from './reading.js';
+import {REHEARSALS} from './rehearsals.js';
+import {STUDIO} from './studio.js';
+import {tune} from './tune.js';
 
-// lessons: one new thing, a short drill, then a tune that uses it
-// f: one finger digit per event. pos: the staff step under finger 1 (right hand) or finger 5 (left hand) of a five-finger position.
-function tune(o) {
-  o.q = 1;
-  o.pick = o.pick || 0;
-  o.ev = parse(o.x, o.def || 1);
-  const fs = (o.f || '').replace(/\s/g, '');
-  o.ev.forEach((e, i) => {
-    const d = top(e).step - o.pos;
-    if (o.lh) {
-      e.lh = true;
-      e.n.forEach(n => (n.lh = true));
-    }
-    e.f = fs ? +fs[i] : o.pos != null && d >= 0 && d < 5 ? (o.lh ? 5 - d : d + 1) : undefined;
-  });
-  return o;
-}
+// one new thing each: a card, a short drill, then a tune that uses it
 const CPOS = {60: 1, 62: 2, 64: 3, 65: 4, 67: 5};
 const CPOSL = {48: 5, 50: 4, 52: 3, 53: 2, 55: 1};
 const CCH = {48: 5, 52: 3, 55: 1};
@@ -385,6 +372,8 @@ export const LESSONS = [
       'rag',
     ],
   },
+  ...STUDIO,
+  ...REHEARSALS,
 ];
 export const lesson = () => LESSONS.find(l => l.id === save.piece);
 export const NICK = [
@@ -401,5 +390,14 @@ export const NICK = [
   'D major',
   'B minor',
   'Fast runs',
+  'Rocking chord',
+  'Long runs',
+  'Chord shapes',
+  'Six eight',
+  'Chord names',
+  'Loud and soft',
+  'Faster runs',
+  'Seventh chords',
+  'Ragtime',
 ];
 export const nick = l => NICK[LESSONS.indexOf(l)];

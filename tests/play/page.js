@@ -646,7 +646,9 @@ function startRobot(cfg) {
   let sheetKey = '',
     sheet = '';
   function music() {
-    const key = document.querySelector(cfg.see.sheet).textContent;
+    const key = [...document.querySelectorAll(P.head)]
+      .map(e => e.getAttribute('cx') + ' ' + e.getAttribute('cy'))
+      .join();
     if (key === sheetKey) return sheet;
     sheetKey = key;
     const is = [...new Set([...document.querySelectorAll(P.event)].map(e => +e.dataset[P.index]))].sort(
@@ -726,7 +728,7 @@ function startRobot(cfg) {
 
   // ---------- hands ----------
   const $1 = s => document.querySelector(s);
-  async function tap(sel, {n = 0, force} = {}) {
+  async function tap(sel, {n = 0, force, hold} = {}) {
     const el = document.querySelectorAll(sel)[n];
     if (!el) throw new Error('no such thing on the page: ' + sel);
     const pt = (el.tagName === 'g' && el.querySelector('text')) || el;
@@ -749,6 +751,7 @@ function startRobot(cfg) {
     const o = {bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, button: 0};
     const to = force ? el : at;
     to.dispatchEvent(new PointerEvent('pointerdown', o));
+    if (hold) await advance(hold);
     to.dispatchEvent(new PointerEvent('pointerup', o));
     to.dispatchEvent(new MouseEvent('click', o));
     await settle();
@@ -763,50 +766,58 @@ function startRobot(cfg) {
     await settle();
   }
 
-  // ---------- reading the notes from the page, as a player does: height on the staff, name, key signature ----------
+  // ---------- reading the notes from the page, as a player does: height on the staff, clef, key signature, sharps and flats, name ----------
   const P = cfg.page,
     LET = 'CDEFGAB',
-    SEMI = [0, 2, 4, 5, 7, 9, 11];
-  const sign = t =>
-    (t.match(/[♯#]/g) || []).length + (t.match(/x/g) || []).length * 2 - (t.match(/[♭b]/g) || []).length;
+    SEMI = [0, 2, 4, 5, 7, 9, 11],
+    ALTER = {s: 1, b: -1, n: 0, x: 2};
+  const nameSign = t => (t.match(/♯/g) || []).length + (t.match(/x/g) || []).length * 2 - (t.match(/♭/g) || []).length;
+  // the signs of one line of music: what they are, where they stand, and on which staff
+  const signsOf = root =>
+    [...root.querySelectorAll(P.sign)].map(e => {
+      const [x, y, h] = e
+        .getAttribute('transform')
+        .match(/-?[\d.]+/g)
+        .map(Number);
+      return {g: e.dataset.g, x, y, h, low: e.matches(P.low), own: e.parentNode === root};
+    });
   function read(i) {
-    const gs = [...document.querySelectorAll(`${P.event}[data-${P.index}="${i}"]`)],
-      gr = gs.find(e => e.querySelector(P.head));
-    if (!gr) throw new Error('no note heads for event ' + i);
-    const sys = gr.closest(P.line),
-      ys = [...sys.children]
-        .filter(e => e.tagName === 'path')
-        .map(e => /^M6 (-?[\d.]+)H/.exec(e.getAttribute('d')))
-        .filter(Boolean)
-        .map(m => +m[1]),
-      h = (ys[0] - ys[4]) / 8,
-      grand = ys.length >= 10;
-    const ks = [...sys.children].filter(e => e.tagName === 'text' && /^[♯♭]$/.test(e.textContent)),
-      k = (ks.length / (grand ? 2 : 1)) * (ks[0] && ks[0].textContent === '♭' ? -1 : 1);
-    const keyed = l => {
-      const j = 'FCGDAEB'.indexOf(l);
-      return k > 0 && j < k ? 1 : k < 0 && 6 - j < -k ? -1 : 0;
-    };
-    const heads = [...gr.querySelectorAll(P.head)]
+    const parts = [...document.querySelectorAll(`${P.event}[data-${P.index}="${i}"]`)],
+      ev = parts.find(e => e.querySelector(P.head));
+    if (!ev) throw new Error('no note heads for event ' + i);
+    const sys = ev.closest(P.line),
+      signs = signsOf(sys),
+      clefs = signs.filter(s => s.g === 'treble' || s.g === 'bass'),
+      {h, x: left, y: top} = clefs[0], // the upper staff begins with a treble clef
+      lower = clefs.filter(c => c.y > top + 6 * h).sort((a, b) => a.x - b.x),
+      key = signs.filter(s => s.own && 'sb'.includes(s.g));
+    const k = (key.length / (lower.length ? 2 : 1)) * (key[0]?.g === 'b' ? -1 : 1),
+      keyed = l => {
+        const j = 'FCGDAEB'.indexOf(l);
+        return k > 0 && j < k ? 1 : k < 0 && 6 - j < -k ? -1 : 0;
+      };
+    const barAt = [...sys.querySelectorAll(P.bar)].map(b => +b.getAttribute('x')); // where each bar begins
+    const heads = [...ev.querySelectorAll(P.head)]
       .filter(e => !e.closest(P.faint))
       .map(e => {
-        const cy = +e.getAttribute('cy'),
-          d = (ys[0] - cy) / h,
-          st = Math.round(grand && d < -4.5 ? 18 + (ys[5] - cy) / h : 30 + d);
-        const acc = [...e.parentNode.querySelectorAll('text:not(.name)')].find(
-          t => /^[♯♭♮]+$/.test(t.textContent) && Math.abs(+t.getAttribute('y') - 5.5 - cy) < 0.6,
-        );
-        return {st, a: acc ? sign(acc.textContent) : null};
+        const x = +e.getAttribute('cx'),
+          y = +e.getAttribute('cy'),
+          low = e.matches(P.low),
+          clef = low ? lower.filter(c => c.x < x || c.x === left).at(-1) : clefs[0],
+          st = Math.round((clef.g === 'treble' ? 32 : 24) + (clef.y - y) / h), // the treble clef sits on G4, the bass clef on F3
+          bar = Math.max(...barAt.filter(b => b < x)),
+          said = signs
+            .filter(s => s.g in ALTER && !s.own && s.low === low && s.x > bar && s.x < x && Math.abs(s.y - y) < h / 2)
+            .sort((a, b) => a.x - b.x)
+            .at(-1);
+        return {st, y, a: said ? ALTER[said.g] : keyed(LET[st % 7])};
       })
       .sort((a, b) => a.st - b.st);
     if (!heads.length) return [];
-    const nm = (gr.querySelector(P.name) || {}).textContent,
-      top = heads[heads.length - 1];
-    if (nm) {
-      if (nm[0] !== LET[top.st % 7]) throw new Error(`event ${i}: named ${nm} but drawn on ${LET[top.st % 7]}`);
-      top.a = sign(nm.slice(1));
-    }
-    return heads.map(x => SEMI[x.st % 7] + 12 * (Math.floor(x.st / 7) + 1) + (x.a ?? keyed(LET[x.st % 7])));
+    const name = ev.querySelector(P.name)?.textContent;
+    if (name && !heads.some(x => name[0] === LET[x.st % 7] && nameSign(name.slice(1)) === x.a))
+      throw new Error(`event ${i}: named ${name} but drawn as ${heads.map(x => LET[x.st % 7] + x.a).join(' ')}`);
+    return heads.map(x => SEMI[x.st % 7] + 12 * (Math.floor(x.st / 7) + 1) + x.a);
   }
   const has = s => !!$1(s),
     is = () => {
@@ -988,6 +999,10 @@ function startRobot(cfg) {
     },
     enter: async s => {
       $1(s).dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true}));
+      await settle();
+    },
+    rightClick: async s => {
+      $1(s).dispatchEvent(new MouseEvent('contextmenu', {bubbles: true, cancelable: true, button: 2}));
       await settle();
     },
     tomorrow: () => {
