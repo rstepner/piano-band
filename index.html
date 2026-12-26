@@ -45,7 +45,8 @@ header button{background:var(--plum);color:var(--ivory);font-size:15px}
 #setup select{background:var(--plum2);color:var(--ivory);flex:1.6}
 #play{background:var(--butter);flex:1}
 #card{position:absolute;inset:0;z-index:3;display:grid;grid-template-columns:1.2fr 1fr;gap:18px;align-items:center;padding:10px 18px;background:var(--ivory);color:var(--plum);cursor:pointer;-webkit-user-select:text;user-select:text}
-#ckeys .sk{display:grid;grid-template-columns:3.2em 1fr 84px;gap:8px;align-items:center;padding:4px 0;font-weight:700;font-size:14px;line-height:1.2}#ckeys .sk+.sk{border-top:1px solid #35102e33}#ckeys .sk b{font:400 22px/1 "Bowlby One",Impact,sans-serif;text-align:right}#ckeys .sk svg{background:none;border-radius:0;color:#c8324f}#ckeys .sk small{display:block;font-weight:600;font-size:11.5px;opacity:.8}#menu button+button{margin-top:6px}
+#ckeys .sk{display:grid;grid-template-columns:3.2em 1fr 84px;gap:8px;align-items:center;padding:4px 0;font-weight:700;font-size:14px;line-height:1.2}#ckeys .sk+.sk{border-top:1px solid #35102e33}#ckeys .sk b{font:400 22px/1 "Bowlby One",Impact,sans-serif;text-align:right}#ckeys svg.circle{background:none;max-height:none;width:auto;margin:auto}@media(max-width:560px){#card[data-home] p{display:none}#card[data-home]{gap:2px}}#ckeys svg.circle g{cursor:pointer}
+#ckeys .sk svg{background:none;border-radius:0;color:#c8324f}#ckeys .sk small{display:block;font-weight:600;font-size:11.5px;opacity:.8}#menu button+button{margin-top:6px}
 #card h2{font:400 22px/1.1 "Bowlby One",Impact,sans-serif;margin:0 0 6px}
 #card p{margin:0;font-weight:600;font-size:15px;line-height:1.35}
 #ckeys svg{display:block;width:100%;max-height:150px;background:var(--plum);border-radius:10px}
@@ -70,7 +71,7 @@ header button{background:var(--plum);color:var(--ivory);font-size:15px}
 </style></head><body>
 <div id="app">
 <header><h1>Pull in the band</h1><button id="hint">Names after</button><button id="gear" aria-label="Piano input" aria-expanded="false">⚙</button><button id="stop" hidden>Stop</button></header>
-<div id="menu" hidden><button id="ear">Press Play to find your piano</button><button id="stats">Your three numbers</button></div>
+<div id="menu" hidden><button id="ear">Press Play to find your piano</button><button id="stats">Your three numbers</button><button id="map">Your keys</button></div>
 <section id="stage" data-n="3" aria-label="The stage">
 <svg viewBox="0 0 390 266" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
   <g id="rays" fill="#ff7b52"></g>
@@ -229,18 +230,36 @@ const LESSONS=[
    x:'D5:1 G4 A4 B4 C5 D5:1 G4:1 G4:1 E5:1 C5 D5 E5 F#5 G5:1 G4:1 G4:1 C5:1 D5 C5 B4 A4 B4:1 C5 B4 A4 G4 F#4:1 G4 A4 B4 G4 A4:3'})]},
  {id:'L8',t:'8. F major and B flat',card:{big:'F major',keys:{65:1,67:2,69:3,70:4,72:1,74:2,76:3,77:4},text:'Start the pattern on F and B becomes B flat, the black key to the left of B. The flat sign at the start of each line means every B is flat. The fingers change: 1 2 3 4, then the thumb passes under to C, and the top F takes finger 4.'},parts:[
   'F1',{t:'Reading line',gen:()=>line(POS[2])},
-  tune({id:'L8b',t:'Auld Lang Syne',k:-1,bar:4,pick:1,bpm:80,f:'1 2224 3234 1124 55 5442 3234 2111 2',hand:{keys:{60:1,65:2,67:3,69:4,72:5},text:'Right hand, spread wide: thumb on middle C, finger 2 on F, finger 5 on the high C.'},h:'F C F Bb F C Bb F',
-   x:'C4 F4:1.5 F4:.5 F4 A4 G4:1.5 F4:.5 G4 A4 F4:1.5 F4:.5 A4 C5 D5:3 D5 C5:1.5 A4:.5 A4 F4 G4:1.5 F4:.5 G4 A4 F4:1.5 D4:.5 D4 C4 F4:3'})]},
+  tune({id:'L8c',t:'Frère Jacques',k:-1,bar:4,bpm:90,f:'1231 1231 345 345 454321 454321 212 212',hand:{keys:{65:1,67:2,69:3,70:4,72:5},text:'Right hand in F position: thumb on F, finger 4 on B flat.'},h:'F F F F F F F F',
+   x:'F4 G4 A4 F4 F4 G4 A4 F4 A4 Bb4 C5:2 A4 Bb4 C5:2 C5:.5 D5:.5 C5:.5 Bb4:.5 A4 F4 C5:.5 D5:.5 C5:.5 Bb4:.5 A4 F4 F4 C4 F4:2 F4 C4 F4:2'})]},
  {id:'L9',t:'9. A minor',card:{big:'A minor',keys:{57:1,59:2,60:3,62:1,64:2,65:3,67:4,69:5},text:'A minor uses the same white keys as C major but starts on A, so it sounds darker. It is the relative minor of C: no sharps or flats at the start of the line. The harmonic kind raises G to G sharp on the way to the top A. Für Elise is in this key.'},parts:[
   tune({id:'L9a',t:'A natural minor scale',bar:4,bpm:60,def:.5,allF:true,loop:true,f:'12312345 4321321',h:'Am Am',x:'A3 B3 C4 D4 E4 F4 G4 A4 G4 F4 E4 D4 C4 B3 A3:1'}),
   'Am1','elise']},
  {id:'L10',t:'10. Broken chords',card:{big:'Broken chords',keys:{60:1,64:3,67:5},text:'A broken chord plays the notes of a chord one at a time. On the page it makes a shape: three lines in a row, or three spaces. Read the shape and the hand already knows it. Bach built a whole prelude from broken chords.'},parts:[
   tune({id:'L10a',t:'Broken chords in the right hand',bar:4,bpm:70,def:.5,allF:true,loop:true,f:'13531353 13531353 12521252 13531',hand:{keys:{60:1,64:3,67:5},text:'Right hand. Thumb on middle C, finger 3 on E, finger 5 on G.'},h:'C F G C',
    x:'C4 E4 G4 E4 C4 E4 G4 E4 C4 F4 A4 F4 C4 F4 A4 F4 B3 D4 G4 D4 B3 D4 G4 D4 C4 E4 G4 E4 C4:2'}),
-  'prelude']}
+  'prelude']},
+ {id:'L11',t:'11. D major: two sharps',card:{big:'D major',keys:{62:1,64:2,66:3,67:1,69:2,71:3,73:4,74:5},text:'Each step round the circle of keys adds one sharp. G major had F sharp. D major keeps it and adds C sharp, so two sharp signs sit at the start of each line. The fingers are the same as in C major.'},parts:[
+  'D1',{t:'Reading line',gen:()=>line(POS[3])},
+  tune({id:'L11b',t:'Ode to Joy in D',k:2,bar:4,bpm:80,pos:29,hand:{keys:{62:1,64:2,66:3,67:4,69:5},text:'Right hand in D position: thumb on D, finger 3 on F sharp.'},h:'D D D A D D D D',
+   x:'F#4 F#4 G4 A4 A4 G4 F#4 E4 D4 D4 E4 F#4 F#4:1.5 E4:.5 E4:2 F#4 F#4 G4 A4 A4 G4 F#4 E4 D4 D4 E4 F#4 E4:1.5 D4:.5 D4:2'})]},
+ {id:'L12',t:'12. B minor',card:{big:'B minor',keys:{59:1,61:2,62:3,64:1,66:2,67:3,69:4,71:5},text:'B minor is the relative minor of D major: the same two sharps, starting on B. The harmonic kind raises A to A sharp near the top. Mountain King creeps up this scale.'},parts:[
+  tune({id:'L12a',t:'B natural minor scale',k:2,bar:4,bpm:60,def:.5,allF:true,loop:true,f:'12312345 4321321',h:'Bm Bm',x:'B3 C#4 D4 E4 F#4 G4 A4 B4 A4 G4 F#4 E4 D4 C#4 B3:1'}),
+  'Bm1','king']},
+ {id:'L13',t:'13. Eighth-note runs',card:{big:'Runs of eighth notes',keys:CPOS,text:'Notes joined by a beam are eighth notes: two to a beat. Read a run as one shape going up or down, not note by note, and let the fingers follow it. A curved line joining two of the same note is a tie: play the first and hold through the second.'},parts:[
+  tune({id:'L13a',t:'Five-finger runs',bar:4,bpm:70,def:.5,pos:28,allF:true,loop:true,hand:RH,h:'C G C C',x:'C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 D4 F4 E4 G4 F4 D4 C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 C4:2'}),
+  'rag']}
 ];
 const TUNES=LESSONS.flatMap(l=>l.parts).filter(p=>p.id);
-const ALL=[...SONGS,...SC1,...SC,...TUNES];
+// Left-hand chords 1, 4 and 5 of a key in close shapes, as in lesson 6: only one or two fingers move at each change.
+function chords(sc,key,minor){
+  const up=sc.ev.slice(0,7).map(e=>e.n[0]),sh=Math.floor((51-up[0].m)/12),at=(d,x=0)=>{const n=note(up[d].s+(Math.floor(up[d].step/7)+sh+x));n.lh=true;return n};
+  const m=minor?'m':'',I=[at(0),at(2),at(4)],ev=[I,[at(0),at(3),at(5)],[at(6,-1),at(1),at(4)],I].map(n=>({n,d:4,lh:true}));
+  return{id:'ch'+key+m,t:'Chords in '+sc.t,k:sc.k,loop:true,bar:4,q:1,pick:0,bpm:60,h:[key+m,up[3].s+m,up[4].s,key+m].join(' '),ev,
+    hand:{keys:{[I[0].m]:5,[I[1].m]:3,[I[2].m]:1},text:'Left hand. Chord 1, chord 4, chord 5, then chord 1 again. Keep the hand close.'}};
+}
+const CH=SC1.map((sc,i)=>chords(sc,Object.keys(i<12?MAJ:MIN)[i%12],i>=12));
+const ALL=[...SONGS,...SC1,...SC,...TUNES,...CH];
 // ---------- reading practice: random notes, with the ones you read slowly coming up more ----------
 const READ=[['r-treble','Treble staff',28,40],['r-bass','Bass staff',16,28],['r-both','Both staves',16,40]].map(([id,t,lo,hi])=>({id,t,lo,hi,read:true}));
 // lowC: middle C belongs to the left hand, so it is drawn just over the bass staff
@@ -259,7 +278,8 @@ function drill(r){
 const POS=[
  ['C position',28,21,0,'C C G C','Thumb on middle C, the short line under the staff.','Little finger on C, the second space of the bass staff.'],
  ['G position',32,18,1,'G G D G','Thumb on G, the second line, where the treble sign curls.','Little finger on low G, the bottom line of the bass staff.'],
- ['F position',31,17,-1,'F F C F','Thumb on F, the first space. Finger 4 is B flat.','Little finger on low F, just under the bass staff. Finger 2 is B flat.']];
+ ['F position',31,17,-1,'F F C F','Thumb on F, the first space. Finger 4 is B flat.','Little finger on low F, just under the bass staff. Finger 2 is B flat.'],
+ ['D position',29,22,2,'D D A D','Thumb on D, just under the staff. Finger 3 is F sharp.','Little finger on D, the middle line of the bass staff. Finger 3 is F sharp.']];
 const keyNote=(st,k)=>{const l=LET[st%7],i='FCGDAEB'.indexOf(l);return note(l+(k>0&&i<k?'#':k<0&&6-i<-k?'b':'')+Math.floor(st/7))};
 function line(pos,lh){
   const[name,r,l,k,h,tr,tl]=pos,base=lh?l:r,ev=[],keys={};let d=lh?4:0,dir=lh?-1:1; // start on the thumb
@@ -294,7 +314,7 @@ for(const l of LESSONS)l.parts=l.parts.map(p=>typeof p==='string'?ALL.find(s=>s.
 let save={piece:'r-treble',names:'after',best:{},read:{}};
 try{Object.assign(save,JSON.parse(localStorage.getItem('band-game-2')||'{}'))}catch(e){}
 if(!['on','after','off'].includes(save.names))save.names='after';
-save.done=save.done||{};if(!save.v2){save.v2=1;save.piece='L1'} // first visit to the version with lessons: open on lesson 1
+save.done=save.done||{};save.fin=save.fin||{};if(!save.v2){save.v2=1;save.piece='L1'} // first visit to the version with lessons: open on lesson 1
 const store=()=>{try{localStorage.setItem('band-game-2',JSON.stringify(save))}catch(e){}};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
@@ -618,7 +638,17 @@ function draw(p){
   const inKey=li=>ks>0&&SHARPS.slice(0,ks).includes(li)?'#':ks<0&&FLATS.slice(0,-ks).includes(li)?'b':'';
   // 1. bars, then lines of bars
   const bars=[];let cb=null;
-  p.ev.forEach((e,i)=>{const b=Math.floor(e.p/p.bar+1e-6);if(!cb||cb.b!==b){cb={b,ev:[],w:14};bars.push(cb)}cb.ev.push(i);cb.w+=wide(e)});
+  // A note that runs over a bar line is printed as two or more notes joined by a tie: one event, several pieces.
+  const VAL=[4,3,2,1.75,1.5,1,.75,.5,.25];
+  const pieces=e=>{
+    if(e.p+e.d<=(Math.floor(e.p/p.bar+1e-6)+1)*p.bar+1e-6)return[e];
+    const out=[];let at=e.p,left=e.d;
+    while(left>1e-6){const room=(Math.floor(at/p.bar+1e-6)+1)*p.bar-at,m=Math.min(left,room),d=(VAL.find(v=>v*p.q<=m+1e-6)||m/p.q)*p.q;out.push({...e,p:at,d});at+=d;left-=d}
+    return out;
+  };
+  p.ev.forEach((e,i)=>{let pv=null;pieces(e).forEach((pe,j)=>{
+    const b=Math.floor(pe.p/p.bar+1e-6);if(!cb||cb.b!==b){cb={b,ev:[],w:14};bars.push(cb)}
+    const it={i,e:pe,tie:j>0};if(pv)pv.nextBar=cb;pv=it;cb.ev.push(it);cb.w+=wide(pe)})});
   // 2. one line or two on the page, and the size of a staff step (h). Two lines only when they stay readable.
   const total=bars.reduce((a,b)=>a+b.w,0),h2=(LH/2-8-rows)/span,K=total>W-110&&h2>=5.2?2:1,h=K===2?Math.min(7,h2):Math.min(W<500?6.5:8.5,(LH-10-rows)/span);
   const clefW=h*5.6,pre=first=>18+clefW+Math.abs(ks)*9+(first?h*3.6+8:4),lines=[[]];let sum=0;
@@ -632,7 +662,7 @@ function draw(p){
   // beam groups: eighths in 4/4 go in fours, a 3/8 bar is one group, everything else groups by the beat
   const busy=new Set(p.ev.filter(e=>len(e)<.5).map(e=>Math.floor(e.p/2+1e-6)));
   const grp=e=>p.q===2?'b'+Math.floor(e.p/p.bar+1e-6):p.bar===4&&!busy.has(Math.floor(e.p/2+1e-6))?'h'+Math.floor(e.p/2+1e-6):'q'+Math.floor(e.p/p.q+1e-6);
-  const lineOf=[],barOf=[];let nb=0,html='';
+  const lineOf=[],barOf=[],tied=[];let nb=0,html='';
   lines.forEach((row,L)=>{
     const x0=pre(L===0),nat=row.reduce((a,b)=>a+b.w,0),k=Math.min(1.7,(W-x0-14)/nat),xEnd=x0+nat*k,last=L===lines.length-1;
     let s='',marks='',tint='',x=x0;
@@ -647,10 +677,14 @@ function draw(p){
     const items=[[],[]]; // per staff: the stems on this line, for beaming
     for(const b of row){
       const bx=x;x+=Math.max(10,10*k);let alt={};
-      for(const i of b.ev){
-        const e=p.ev[i],L1=len(e);let g='';lineOf[i]=L;barOf[i]=nb;
+      for(const it of b.ev){
+        const i=it.i,e=it.e,L1=len(e),tp0=tied[i];let g='';if(!it.tie){lineOf[i]=L;barOf[i]=nb}
+        const arc=(x1,x2,n,Y)=>{const d=n.step<34?1:-1;return`<path d="M${x1} ${Y+d*h*1.3}Q${(x1+x2)/2} ${Y+d*h*3.4} ${x2} ${Y+d*h*1.3}" fill="none" stroke="currentColor" stroke-width="1.8"/>`};
+        tied[i]={x,L};
         e.n.forEach(n=>{
           const lw=low(n),Y=y(n.step,lw),nl=(n.len??e.d)/p.q;
+          if(it.tie)g+=tp0.L===L?arc(tp0.x+h*1.5,x-h*1.5,n,Y):arc(x-h*4.5,x-h*1.5,n,Y); // the tie from the piece before
+          if(it.nextBar&&!row.includes(it.nextBar))g+=arc(x+h*1.5,x+h*4.5,n,Y); // the tie carries on to the next line
           // short lines for notes off the staff
           const led=(s,l)=>`<path d="M${x-h*2.2} ${y(s,l)}h${h*4.4}" stroke="currentColor" stroke-width="1.8"/>`; // wider than the note head, as dark as the note
           if(!grand)for(let q=28;q>=n.step;q-=2)g+=led(q);
@@ -671,8 +705,8 @@ function draw(p){
           held.forEach(n=>{const t=stemOf([n],n.len/p.q);if(t.L1<4)g+=stem(t,t.up?t.top-h*6:t.bot+h*6)});
           if(ns.length&&L1<4){const t=stemOf(ns,L1);if(L1<1)items[side].push(t);else g+=stem(t,t.up?t.top-h*6:t.bot+h*6)}
         }
-        g+=`<text class="name" x="${x}" y="${SH-(rows>18?24:8)}" text-anchor="middle" font-size="14">${sign(top(e).s).replace('♮','')}</text>`;
-        if(e.pf)g+=`<text x="${x}" y="${SH-8}" text-anchor="middle" font-size="13">${e.f}</text>`+(pass(p.ev,i)?`<circle cx="${x}" cy="${SH-12.5}" r="8.5" fill="none" stroke="#d61f5c" stroke-width="1.8"/>`:''); // circled: the hand moves here
+        if(!it.tie)g+=`<text class="name" x="${x}" y="${SH-(rows>18?24:8)}" text-anchor="middle" font-size="14">${sign(top(e).s).replace('♮','')}</text>`;
+        if(e.pf&&!it.tie)g+=`<text x="${x}" y="${SH-8}" text-anchor="middle" font-size="13">${e.f}</text>`+(pass(p.ev,i)?`<circle cx="${x}" cy="${SH-12.5}" r="8.5" fill="none" stroke="#d61f5c" stroke-width="1.8"/>`:''); // circled: the hand moves here
         marks+=`<g class="ev" data-i="${i}">${g}</g>`;x+=wide(e)*k;
       }
       x+=4*k;nb++;
@@ -856,7 +890,7 @@ function finish(){
     tip=miss<=2&&src!=='mic'?skill('read',+med.toFixed(1)):'';
     say(`${med.toFixed(1)} seconds a note`,`${miss} slip${miss===1?'':'s'}.${tip}`+(ids.length?` Slowest to read: ${ids.join(', ')}. They will come up more next time.`:''));return done();
   }
-  crash(ctx.currentTime);end();show(n);say(`${bpm} beats a minute`,`${steady}% steady, ${miss} slip${miss===1?'':'s'}.${held} ${tip}`);done();
+  save.fin[p.id]=1;store();crash(ctx.currentTime);end();show(n);say(`${bpm} beats a minute`,`${steady}% steady, ${miss} slip${miss===1?'':'s'}.${held} ${tip}`);done();
 }
 function end(){cancelAnimationFrame(raf);g=null;drowse();hideKeys();$('score').querySelectorAll('.bar.here').forEach(b=>b.classList.remove('here'));if(src==='mic')chip(micLabel());$('setup').hidden=false;$('stop').hidden=true;bobs.forEach((b,i)=>b.setAttribute('transform',base[i]))}
 
@@ -870,7 +904,7 @@ function skill(k,v){
   store();const pv=h[h.length-2];return pv?` Last time: ${pv[1]}.`:'';
 }
 function progress(){
-  menu(false);$('card').hidden=false;$('cbig').textContent='Your three numbers';
+  menu(false);homeOn=false;delete $('card').dataset.home;$('card').hidden=false;$('cbig').textContent='Your three numbers';
   $('ctext').textContent='Each keeps one entry a day, your best. They move when your playing and reading get better, not when you finish a lesson. Tap to close.';
   $('ckeys').innerHTML=Object.entries(SKILL).map(([k,[t,unit,up,how]])=>{
     const h=save.hist[k]||[],v=h.map(x=>x[1]),lo=Math.min(...v),hi=Math.max(...v),a=v[0],b=v[v.length-1];
@@ -880,16 +914,44 @@ function progress(){
 }
 // ---------- controls ----------
 const opt=(v,t)=>`<option value="${v}">${t}</option>`,grp=(l,a)=>`<optgroup label="${l}">${a.map(s=>opt(s.id,s.t)).join('')}</optgroup>`;
-$('piece').innerHTML=grp('Lessons',LESSONS)+grp('Read the notes',READ)+grp('Reading lines, four fresh bars',LINES)+grp('Pieces',SONGS)+`<optgroup label="Scale game">${opt('?','Surprise scale')}</optgroup>`+grp('Major scales, one octave',SC1.slice(0,12))+grp('Harmonic minor scales, one octave',SC1.slice(12))+grp('Major scales, two octaves',SC.slice(0,12))+grp('Harmonic minor scales, two octaves',SC.slice(12));
+$('piece').innerHTML=grp('Lessons',LESSONS)+grp('Read the notes',READ)+grp('Reading lines, four fresh bars',LINES)+grp('Pieces',SONGS)+`<optgroup label="Scale game">${opt('?','Surprise scale')}</optgroup>`+grp('Tunes from the lessons',TUNES.filter(t=>!t.loop&&/[bc]$/.test(t.id)))+grp('Chords, left hand',CH)+grp('Major scales, one octave',SC1.slice(0,12))+grp('Harmonic minor scales, one octave',SC1.slice(12))+grp('Major scales, two octaves',SC.slice(0,12))+grp('Harmonic minor scales, two octaves',SC.slice(12));
 $('piece').value=save.piece;if(!$('piece').value)$('piece').value=save.piece='L1';
 const ticks=()=>[...$('piece').options].forEach(o=>{const l=LESSONS.find(x=>x.id===o.value);if(l)o.textContent=(save.done[l.id]?'✓ ':'')+l.t});
 const buttons=()=>{$('play').textContent=pending?'Next':'Play';$('again').hidden=!pending};
 // The lesson card covers the music until Play (or a tap): the new thing in words and on the keyboard picture.
 function card(l){
-  $('card').hidden=!l;if(!l)return;
+  homeOn=false;delete $('card').dataset.home;$('card').hidden=!l;if(!l)return;
   $('cbig').textContent=l.card.big;$('ctext').textContent=l.card.text;$('ckeys').innerHTML=keysSvg([],l.card.keys);
 }
-$('card').onclick=e=>{e.stopPropagation();card(null)};
+// ---------- home: the circle of fifths. A key fills in three steps: its scale, its three chords, its tune. ----------
+const CIRCLE=['C','G','D','A','E','B','F#','Db','Ab','Eb','Bb','F'],REL=['Am','Em','Bm','F#m','C#m','G#m','Ebm','Bbm','Fm','Cm','Gm','Dm'];
+const KEYTUNE={C:['L6b','L1b','L2b','L3b','L4b'],G:['L7b','minuet'],F:['L8c'],D:['L11b'],Am:['elise'],Bm:['king']};
+// what is done in a key, in the order it is learned, each with the piece that does it
+const steps=k=>{
+  const t=KEYTUNE[k],o=[[save.best[k+'1']||save.best[k],k+'1'],[save.best['ch'+k]||(k==='C'&&save.best.L6a),'ch'+k]];
+  if(t)o.push([t.some(id=>save.fin[id]||save.best[id]),t[0]]);return o;
+};
+let homeOn=false;
+function home(){
+  menu(false);homeOn=true;$('card').hidden=false;$('card').dataset.home=1;$('cbig').textContent='Your keys';
+  const all=[...CIRCLE,...REL],begun=all.filter(k=>steps(k).some(x=>x[0])).length,nx=LESSONS.find(l=>!save.done[l.id]);
+  $('ctext').textContent=`Each key fills in as you learn its scale, its three chords and its tune. Major keys are outside, their minor partners inside. ${begun} of 24 begun. Tap a key to work on it${nx&&lesson()?', or press Play for lesson '+lesson().t.split('.')[0]:''}.`;
+  const pt=(r,a)=>`${(r*Math.cos(a)).toFixed(1)} ${(r*Math.sin(a)).toFixed(1)}`,sec=(r0,r1,a0,a1)=>`M${pt(r0,a0)}L${pt(r1,a0)}A${r1} ${r1} 0 0 1 ${pt(r1,a1)}L${pt(r0,a1)}A${r0} ${r0} 0 0 0 ${pt(r0,a0)}z`;
+  const ring=(keys,r0,r1,fs)=>keys.map((k,i)=>{
+    const st=steps(k),mid=(i*30-90)*Math.PI/180,w=30/st.length,a=j=>((i*30-105)+j*w)*Math.PI/180;
+    return`<g data-k="${k}">`+st.map((x,j)=>`<path d="${sec(r0,r1,a(j),a(j+1))}" fill="${x[0]?'#ffd05a':'#eadbd0'}"/>`).join('')+
+      `<path d="${sec(r0,r1,a(0),a(st.length))}" fill="none" stroke="#fff6ea" stroke-width="2"/><text x="${((r0+r1)/2*Math.cos(mid)).toFixed(1)}" y="${((r0+r1)/2*Math.sin(mid)+fs*.36).toFixed(1)}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="#35102e">${k.replace('#','♯').replace(/(?<=^[A-G])b/,'♭')}</text></g>`}).join('');
+  const tall=innerWidth<=560;if(tall)$('cbig').textContent='Your keys: tap one';
+  $('ckeys').innerHTML=`<svg class="circle" height="${Math.max(120,$('lane').clientHeight-22-(tall?30:0))}" viewBox="-100 -100 200 200">${ring(CIRCLE,62,99,13)+ring(REL,27,60,8.5)}</svg>`;
+}
+// a tap on a key opens the first thing not yet done in it
+function go(k){const st=steps(k);choose((st.find(x=>!x[0])||st[0])[1])}
+$('card').onclick=e=>{
+  e.stopPropagation();const k=homeOn&&e.target.closest('[data-k]');
+  if(k)return go(k.dataset.k);
+  if(homeOn){const l=lesson();return card(l&&!part?l:null)}
+  card(null);
+};
 const pick=()=>{played=false;pending=redo='';cur=piece();draw(cur);$('prog').style.width=0;buttons();const l=lesson();card(l&&!part?l:null)};
 const intro=()=>{const l=lesson();say(l.t.replace(/^\d+\. /,''),`${l.parts.length} parts: ${l.parts.map(p=>p.t.split(',')[0]).join(', then ')}. Read the card, then press Play.`)};
 // After a finished run in a lesson: offer the next part, or tick the lesson off and offer the next one.
@@ -902,6 +964,7 @@ function done(){
 // The Play button, or a key at the top of the keyboard.
 function next(){
   if(g||busy)return;
+  if(homeOn){const l=lesson();if(l&&!part&&!pending)return card(l);card(null)}
   if(pending==='part'){part++;pick();return play()}
   if(pending==='first'){part=0;pick();return intro()}
   if(pending==='lesson'){save.piece=$('piece').value=LESSONS[LESSONS.indexOf(lesson())+1].id;store();part=0;pick();return intro()}
@@ -909,12 +972,13 @@ function next(){
 }
 // The Again button, or a key at the bottom of the keyboard.
 function again(){if(g||busy)return;redo=pending;play()}
-$('piece').onchange=e=>{save.piece=e.target.value;store();part=0;pick();if(lesson())return intro();const b=save.best[save.piece];say(save.piece==='?'?'A surprise scale':cur.t.split(' (')[0],cur.line?'Four fresh bars in one hand position. Read them once, slowly enough to be right first time.':cur.read?'24 notes to read. Names show after you play them.':(cur.allF?'The numbers are fingers: 1 is the thumb. A circle means the hand moves. ':'')+(b?`Best clean speed: ${b} beats a minute.`:'Press Play, then start when you like.'))};
+function choose(id){save.piece=$('piece').value=id;store();part=0;pick();if(lesson())return intro();const b=save.best[save.piece];say(save.piece==='?'?'A surprise scale':cur.t.split(' (')[0],cur.line?'Four fresh bars in one hand position. Read them once, slowly enough to be right first time.':cur.read?'24 notes to read. Names show after you play them.':(cur.allF?'The numbers are fingers: 1 is the thumb. A circle means the hand moves. ':'')+(b?`Best clean speed: ${b} beats a minute.`:'Press Play, then start when you like.'))}
+$('piece').onchange=e=>choose(e.target.value);
 const names=()=>{$('hint').textContent='Names '+save.names;$('lane').dataset.names=save.names};
 $('hint').onclick=()=>{save.names={on:'after',after:'off',off:'on'}[save.names];store();names()};
 $('play').onclick=next;$('again').onclick=again;
 const menu=open=>{$('menu').hidden=!open;$('gear').setAttribute('aria-expanded',open)};
-$('gear').onclick=()=>menu($('menu').hidden);$('stats').onclick=()=>{if(!g)progress()};
+$('gear').onclick=()=>menu($('menu').hidden);$('stats').onclick=()=>{if(!g)progress()};$('map').onclick=()=>{if(!g)home()};
 function stop(){if(g&&g.p.loop&&g.laps.length&&ctx){finish();return closeMic()} // laps already played still count
   end();closeMic();pending=redo;redo='';buttons();show(3);evs().forEach(e=>e.setAttribute('class','ev'));move(0);say('You set the speed','The notes wait for you. Play steadily and the band joins in. Stall and they walk off.')}
 $('stop').onclick=stop;
@@ -927,9 +991,9 @@ document.addEventListener('visibilitychange',()=>{
   if(g){awake();wake()}
 });
 // the page is laid out for the screen's width, so lay it out again when that changes, and keep what was played
-const relay=()=>{const was=evs().map(e=>e.getAttribute('class'));draw(cur);evs().forEach((e,i)=>e.setAttribute('class',was[i]));move(g?g.i:0)};
+const relay=()=>{const was=evs().map(e=>e.getAttribute('class'));draw(cur);evs().forEach((e,i)=>e.setAttribute('class',was[i]));move(g?g.i:0);if(homeOn)home()};
 let rz=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(relay,120)});
-ticks();names();pick();if(lesson())intro();
+ticks();names();pick();if(lesson())intro();home();
 }
 
 </script></body></html>
