@@ -4,7 +4,8 @@ import {$, calm, cur, flow, g, save, store} from '../state.js';
 import {LESSONS, lesson, nick} from '../content/lessons.js';
 import {CIRCLE, KEYTUNE, REL, kind, short} from '../content/pieces.js';
 import {VENUE, venueOf} from '../content/venues.js';
-import {KIC, PLACE, SAND, esc, ic, starPic, tableau, tall} from '../draw/art.js';
+import {KIC, SAND, esc, ic, placePic, starPic, tableau, tall} from '../draw/art.js';
+import {hallSign} from '../draw/hall.js';
 import {draw, evs, move, pg} from '../draw/sheet.js';
 import {band} from '../draw/stage.js';
 import {nums} from '../play/finish.js';
@@ -14,6 +15,7 @@ import {gig} from '../play/sets.js';
 import {card, choose, intro, meet, next, pick, ui} from './cards.js';
 import {NIGHT, ob} from './first-run.js';
 import {menu} from './menu.js';
+import {standAt, travel} from '../scenes/scenes.js';
 import {rouse} from '../sound.js';
 
 // what is done in a key, in the order it is learned, each with the piece that does it
@@ -80,6 +82,7 @@ $('ckeys').addEventListener('change', e => {
 
 export let at = ''; // the big stop: the id of a lesson, or 'gig0' for the gig of the first venue
 const lessonOf = id => LESSONS.find(l => l.id === id);
+const placeOf = id => (id.startsWith('gig') ? +id.slice(3) : venueOf(id)); // the venue of a stop
 const stepDone = (l, k) => !!(save.pd[l.id] && save.pd[l.id][k]);
 // how much of a lesson is done, 0 to 1. Progress saved before there were steps only says that the whole lesson is done.
 const frac = l =>
@@ -121,7 +124,7 @@ function start(l, k) {
 
 // a tap on a stop. The big one plays at once: the browser lets sound and MIDI start only inside the tap.
 export function tapStop(id) {
-  const shut = !isOpen(id.startsWith('gig') ? +id.slice(3) : venueOf(id));
+  const shut = !isOpen(placeOf(id));
   if (shut) id = 'gig' + lastOpen(); // it opens with this one
   const l = lessonOf(id);
   if (id === at && !shut) {
@@ -180,8 +183,11 @@ function road() {
       ls.some(reached),
       c,
       pos =>
-        `<svg class="venue${shut ? ' shut' : ''}" viewBox="-50 -50 100 100" role="img" aria-label="${name}${closed}" ${pos}>${PLACE[v] ? PLACE[v](c) : `<circle r="42" fill="${c}"/>`}</svg>` +
-        (shut ? `<i class="lock" ${pos}>${ic('lock')}</i>` : ''),
+        `<svg class="venue${shut ? ' shut' : ''}" viewBox="-50 -50 100 100" role="img" aria-label="${name}${closed}" ${pos}>${placePic(
+          v,
+          ls.map(l => frac(l) >= 1),
+          gigPassed(v),
+        )}</svg>` + (shut ? `<i class="lock" ${pos}>${ic('lock')}</i>` : ''),
     );
     for (const l of ls) {
       const f = frac(l),
@@ -198,7 +204,15 @@ function road() {
       stop(id, n / 3, gigName + won(n) + closed, gigName, starPic('tune', '', n >= PASS), n, shut),
     );
   });
-  return `<div class="road" style="--s:${s};width:${x + 16}px"><svg class="line" width="${x}" height="1" aria-hidden="true" style="stroke-width:${12 * s}">${lines}</svg>${stops}</div>`;
+  // the concert hall of the dream, at the far end. It stands at the right edge of the screen until you get there.
+  put(
+    104,
+    false,
+    SAND,
+    pos =>
+      `<div class="goal" ${pos}><svg viewBox="-50 -50 100 100" role="img" aria-label="Concert hall">${hallSign()}</svg></div>`,
+  );
+  return `<div class="road" style="--s:${s};width:${x}px"><svg class="line" width="${x}" height="1" aria-hidden="true" style="stroke-width:${12 * s}">${lines}</svg>${stops}</div>`;
 }
 
 // draw home as it stands. was: another stop was picked with the road here, so only the road and the colour change, and the road glides to it.
@@ -213,7 +227,9 @@ function show(was) {
   if (!glide || !box.querySelector('.row'))
     box.innerHTML = `<div class="home"><div class="hs">${tableau(band())}</div><input id="bn" maxlength="24" autocomplete="off" aria-label="Band name" placeholder="Band name" value="${esc(save.band || '')}"><div class="row"></div></div>`;
   const row = box.querySelector('.row');
-  box.firstChild.style.setProperty('--c', VENUE[at.startsWith('gig') ? at.slice(3) : venueOf(at)].hue);
+  const v = placeOf(at);
+  standAt(v);
+  box.firstChild.style.setProperty('--c', VENUE[v].hue);
   box.firstChild.classList.toggle('new', !LESSONS.some(frac)); // nothing done yet: the play sign beats
   row.innerHTML = road();
   ui(); // the page takes its new shape now, or the row could not be scrolled yet
@@ -287,12 +303,14 @@ export let view = '';
 export function path() {
   menu(false);
   $('res').hidden = true;
+  const played = flow.pending === 'gig' ? flow.lastGig : -1; // load() forgets it
   at = nextStop();
   const l = lessonOf(at);
   if (l) load(l, toDo(l));
   else pick(); // out of a gig: back to the piece you were at
-  show();
   meet();
+  travel(placeOf(at), played);
+  show();
 }
 
 // a tap on a key opens the first thing not yet done in it

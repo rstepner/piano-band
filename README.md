@@ -21,8 +21,9 @@ Plain JavaScript modules, one stylesheet and one page. There is no build step: G
 | `js/play/`                     | one run of a piece: judging, the band leading, laps, gigs, the dream, stars (`score.js`) and which venues are open (`progress.js`) |
 | `js/draw/`                     | sheet music, stage, hands, icons and pictures                                                                                      |
 | `js/screens/`                  | home, lesson card, results, first run, menu, pause                                                                                 |
+| `js/scenes/`                   | the short animated scenes: waking up, a new member, a new venue, the record deal. `scenes.js` tells when each one plays            |
 
-`content`, `music` and `state` know nothing about the screen or the piano. The files in `piano`, `play`, `draw` and `screens` call each other, so their top level may only define things and attach handlers.
+`content`, `music` and `state` know nothing about the screen or the piano. The files in `piano`, `play`, `draw`, `screens` and `scenes` call each other, so their top level may only define things and attach handlers.
 
 `g` in `js/state.js` is the run being played, or `null` between runs.
 
@@ -32,7 +33,7 @@ Plain JavaScript modules, one stylesheet and one page. There is no build step: G
 - **A stretch:** a new file in `js/content/`, added at the end of `LESSONS`.
 - **A song:** add it to `js/content/songs.js`.
 - **Swing, bars where the band plays and you answer, solos:** `swing`, `calls` and `jam` of a tune (`js/content/tune.js`). Their rules in the game are in `js/play/feel.js`.
-- **A venue:** add it at the end of `VENUE`, with its picture in `PLACE` (`js/draw/art.js`) and its stage colours in `style.css` (`#stage[data-place]`, by its number in `VENUE`).
+- **A venue:** add it at the end of `VENUE`, with its picture in `PLACE` (`js/draw/art.js`) and its stage colours in `style.css` (`#stage[data-place]`, by its number in `VENUE`). The scene of arriving there needs nothing more.
 - **How the music is printed:** `js/draw/engrave.js` turns a tune into a page and knows nothing about the game. `js/draw/sheet.js` puts that page on the screen and marks it while you play.
 
 Progress is saved in the browser under `band-game-2`, by place in these lists. Add at the end, never in between, or players' progress moves to the wrong lesson.

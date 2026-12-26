@@ -4,8 +4,8 @@ import {$, calm, dreaming, g, paused, save, seq} from '../state.js';
 import {left} from '../music.js';
 import {ctx} from '../sound.js';
 import {VENUE, venueOf} from '../content/venues.js';
-import {FLIP, FLOOR, HAND, SUN, amps, esc, keysSvg, tall} from './art.js';
-import {sway} from './hall.js';
+import {FLIP, FLOOR, HAND, RAYS, SUN, amps, esc, keysSvg, tall} from './art.js';
+import {poster, sway} from './hall.js';
 import {BACK_TO_FRONT, BAND, YOU, lineUp, pianist, put} from './people.js';
 import {dots, draw, evs, fence, mark, page, pg, roomy, setFlat} from './sheet.js';
 import {gigSoFar} from '../play/score.js';
@@ -20,15 +20,10 @@ export const hideKeys = () => {
   if (!$('stage').classList.contains('jam')) $('keys').hidden = true; // the keys for your solo stay
 };
 
-// the stage, from the back to the front: rays, sun, floor, amps, your lamp, the band, you
-const ray = i => {
-  const a = -0.18 - (i * Math.PI) / 12,
-    p = x => `${195 + 900 * Math.cos(x)} ${178 + 900 * Math.sin(x)}`;
-  return `<path d="M195 178L${p(a)}L${p(a + 0.13)}z"/>`;
-};
+// the stage, from the back to the front: rays, poster, sun, floor, amps, your lamp, the band, you
 const svg = $('stage').querySelector('svg');
 svg.innerHTML =
-  `<g id="rays">${[...Array(12)].map((_, i) => ray(i)).join('')}</g>${SUN}${FLOOR}<path class="edge" d="M-3000 252h6400v6h-6400z" fill="#7a2c5e"/><g id="amps"></g>` +
+  `<g id="rays">${RAYS}</g><g id="poster"></g>${SUN}${FLOOR}<path class="edge" d="M-3000 252h6400v6h-6400z" fill="#7a2c5e"/><g id="amps"></g>` +
   '<g id="lamp" fill="#ffd05a"><path d="M-22-900H22L92 254H-92z"/><ellipse cy="254" rx="92" ry="11.500"/></g>' +
   BACK_TO_FRONT.map(i => `<g class="p on" id="p${i}">${BAND[i].art}</g>`).join('') +
   `<g id="you">${YOU}</g>`;
@@ -48,6 +43,9 @@ function arrange() {
   $('p1').style.translate = `${-apart}px`;
   $('p2').style.translate = `${apart}px`;
   $('amps').innerHTML = amps(apart);
+  // the poster hangs where nobody stands before it
+  const [x, y, size] = !tall() ? [-92, 98, 0.8] : [band() < 2 ? 345 : 397, 92, 0.6];
+  put($('poster'), 'transform', `translate(${x} ${y}) scale(${size})`);
 }
 matchMedia('(min-height: 481px)').onchange = arrange;
 // the light is on member i, or on you
@@ -63,7 +61,11 @@ export function spot(i) {
 // While you play there are no messages: say() is only read out by a screen reader, and everything here is said by a picture.
 // The place decides the colours of the stage: each venue has its own in style.css, by its number in VENUE. A gig is at its venue, a lesson at the venue that holds it.
 // The dream has the colours of its hall, whatever the place.
-export const place = i => ($('stage').dataset.place = i);
+// The poster of the hall hangs in the garage alone.
+export function place(i) {
+  $('stage').dataset.place = i;
+  $('poster').innerHTML = i ? '' : poster();
+}
 export function setStage(p) {
   place(seq?.v ?? venueOf(save.piece));
   setFlat(null);
