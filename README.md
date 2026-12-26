@@ -30,7 +30,7 @@ Plain JavaScript modules, one stylesheet and one page. There is no build step: G
 - **A lesson:** each stretch of the road has its own file, like `js/content/studio.js`. Add the lesson at the end of the last one, with a short name in `NICK` in `js/content/lessons.js`, and put its id in a venue in `js/content/venues.js`. `js/content/tune.js` tells how to write a tune.
 - **A stretch:** a new file in `js/content/`, added at the end of `LESSONS`.
 - **A song:** add it to `js/content/songs.js`.
-- **A venue:** add it at the end of `VENUE`, with its colour in `HUE` and its stage colours in `style.css` (`#stage[data-place]`, by its number in `VENUE`).
+- **A venue:** add it at the end of `VENUE`, with its colour in `HUE`, its picture in `PLACE` (`js/draw/art.js`) and its stage colours in `style.css` (`#stage[data-place]`, by its number in `VENUE`). A name after its gig tunes is shown under the gig, in place of "(venue) gig".
 - **How the music is printed:** `js/draw/engrave.js` turns a tune into a page and knows nothing about the game. `js/draw/sheet.js` puts that page on the screen and marks it while you play.
 
 Progress is saved in the browser under `band-game-2`, by place in these lists. Add at the end, never in between, or players' progress moves to the wrong lesson.

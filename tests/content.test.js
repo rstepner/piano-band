@@ -8,7 +8,7 @@ globalThis.matchMedia = () => ({matches: false});
 const {ALL, KEYTUNE, byId} = await import('../js/content/pieces.js');
 const {LESSONS, NICK} = await import('../js/content/lessons.js');
 const {LINES, READ, drill} = await import('../js/content/reading.js');
-const {HUE, LOOK, VENUE} = await import('../js/content/venues.js');
+const {HUE, VENUE} = await import('../js/content/venues.js');
 const {left} = await import('../js/music.js');
 const {sheet} = await import('../js/draw/engrave.js');
 const {BEATS} = await import('./play/selectors.js');
@@ -43,7 +43,7 @@ test('every lesson is in exactly one venue, in order', () =>
   ));
 test('every venue has a colour, a stage, room for a crowd and a gig of real tunes', () =>
   VENUE.forEach(([name, , , room, gig], i) => {
-    assert.ok(HUE[i] && LOOK[i] >= 0 && room > 0, name);
+    assert.ok(HUE[i] && room > 0, name);
     assert.ok(gig.length, name);
     for (const id of gig) assert.ok(byId(id) && !byId(id).loop, `${name}: no tune ${id}`);
   }));

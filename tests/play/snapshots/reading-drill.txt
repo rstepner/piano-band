@@ -2,12 +2,12 @@ reading-drill
 
 opened  (0.00 s)
   screen home, band 3
-  music  C4 C4 C4 D4 D4 D4 E4 D4 C4 E4 G4 G4 E4 F4 G4 F4 E4 D4 C4
+  music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
   said   Counting the beats
 
 choose piece r-both  (0.00 s)
   screen music, band 3
-  music  A5 C3 A3 D5 A3 D3 F2 B4 A5 C5 G3 G5 E5 A5 E4 A2 A3 C3 C5 E5 E4 C5 B4 E4
+  music  A5 E4 A2 A3 C3 C5 E5 E4 C5 B4 E4 G3 F2 D3 G2 C5 G2 E3 F2 F4 G5 D3 G2 E2
   said   Both staves
   setup  <Both staves> · [Play]
   saved  piece = "r-both"
@@ -25,7 +25,7 @@ tap play  (0.00 s)
 play drill 6 wrong  (8.56 s)
   screen music, playing, band 1
   run    note 7, 6 hit
-  said   Not F# / Look again. It is just below the bass staff.
+  said   Not F / Look again. It is in space 4 of the treble staff, counting up.
   sound  hat 0.08: 6.54, 7.84
   sound  hat 0.14: 7.19, 8.49
   sound  snare 0.3: 7.19
@@ -45,6 +45,7 @@ play drill 8  (10.10 s)
 
 play drill 9 octave  (12.76 s)
   run    note 10, 9 hit
+  said   Right note, wrong octave / Play it one octave lower.
   sound  hat 0.08: 12.07
   sound  hat 0.14: 12.74
   sound  snare 0.3: 12.74
@@ -64,22 +65,23 @@ play drill 16  (20.80 s)
 
 play drill 24  (31.20 s)
   screen result, band 1
-  said   1.3 seconds a note / 1 slip. Last time: 2.4. Slowest to read: F2, C5, A5. They will come up more next time.
-  res    [Seconds a note: 1.3] · [Slips: 1]
+  said   1.3 seconds a note / 2 slips. Last time: 2.4. Slowest to read: E5, B4, G2. They will come up more next time.
+  res    [Seconds a note: 1.3] · [Slips: 2]
   setup  [Play]
-  saved  best.r-both = 46
   saved  hist.read = [["2026-01-10",3.1],["2026-01-12",2.4],["2026-01-15",1.3]]
   saved  read.A2 = 1.3
   saved  read.A3 = 1.3
-  saved  read.A5 = 1.3
-  saved  read.B4 = 1.3
+  saved  read.B4 = 3.6
   saved  read.C3 = 1.3
-  saved  read.C5 = 1.408
+  saved  read.C5 = 1.3
   saved  read.D3 = 1.3
-  saved  read.D5 = 1.3
+  saved  read.E2 = 1.3
+  saved  read.E3 = 1.3
   saved  read.E4 = 1.3
-  saved  read.E5 = 1.3
-  saved  read.F2 = 3.6
+  saved  read.E5 = 3.6
+  saved  read.F2 = 1.3
+  saved  read.F4 = 1.3
+  saved  read.G2 = 2.315
   saved  read.G3 = 1.3
   saved  read.G5 = 1.3
   sound  hat 0.08: 22.75, 24.05, 25.35, 26.65, 27.95, 29.24, 30.54
@@ -90,12 +92,12 @@ play drill 24  (31.20 s)
   event  screen may sleep
 
 play drill end  (31.20 s)
-  event  played A5 C3 A3 D5 A3 D3 F2 B4 A5 C5 G3 G5 E5 A5 E4 A2 A3 C3 C5 E5 E4 C5 B4 E4
+  event  played A5 E4 A2 A3 C3 C5 E5 E4 C5 B4 E4 G3 F2 D3 G2 C5 G2 E3 F2 F4 G5 D3 G2 E2
 
 tap play  (31.20 s)
   screen music, playing, your turn, band 0
   run    note 1
-  music  D3 F2 F5 D4 D3 G4 E2 B3 B4 A5 G2 A2 F2 B4 E2 D3 B4 F2 G2 A3 G2 F2 E3 B2
+  music  D4 G2 A5 B4 C4 D5 F2 A4 E5 A5 E3 C3 B2 E5 G2 D4 E5 B2 C3 E4 F3 A2 C4 B3
   said   Both staves / Start when you like.
   event  sound resume
   event  sound resume
@@ -108,7 +110,7 @@ play drill end  (35.50 s)
   sound  hat 0.08: 35.95
   sound  hat 0.14: 36.41
   sound  snare 0.3: 36.41
-  event  played D3 F2 F5 D4 D3
+  event  played D4 G2 A5 B4 C4
 
 tap music  (35.50 s)
   screen music, playing, paused, band 1
@@ -117,20 +119,22 @@ tap music  (35.50 s)
 
 tap leave  (35.50 s)
   screen home, band 3
+  music  C4 D4 E4 F4 G4 E4 D4 E4 F4 E4 D4 C4 E4 D4 C4
   said   Both staves
+  saved  piece = "L2"
+  saved  read.A5 = 0.9
+  saved  read.B4 = 2.52
+  saved  read.C4 = 1.02
+  saved  read.G2 = 1.749
   event  sound resume
   event  screen may sleep
 
 choose piece r-treble  (35.50 s)
   screen music, band 3
-  music  F4 G4 F4 A4 E4 F4 B4 G4 F4 A4 F4 C5 F5 D5 A5 G5 D5 G4 F4 C5 A5 D5 F5 A4
+  music  D5 G5 F5 D5 A4 G4 E5 G5 D5 F5 A4 E4 D4 F4 D4 B4 A4 F5 E5 D5 G4 A4 G4 E5
   said   Treble staff
   setup  <Treble staff> · [Play]
   saved  piece = "r-treble"
-  saved  read.D3 = 1.14
-  saved  read.D4 = 0.9
-  saved  read.F2 = 2.52
-  saved  read.F5 = 0.9
 
 tap play  (35.50 s)
   screen music, playing, your turn, band 0
@@ -165,30 +169,31 @@ play drill 16  (49.90 s)
 
 play drill end  (56.20 s)
   screen result, band 1
-  said   0.9 seconds a note / 1 slip. Last time: 2.4. Slowest to read: E4, G5, B4. They will come up more next time.
+  said   0.9 seconds a note / 1 slip. Last time: 2.4. Slowest to read: B4, E5, F4. They will come up more next time.
   res    [Seconds a note: 0.9] · [Slips: 1]
   saved  best.r-treble = 67
   saved  hist.read = [["2026-01-10",3.1],["2026-01-12",2.4],["2026-01-15",0.9]]
   saved  read.A4 = 0.9
-  saved  read.A5 = 1.044
-  saved  read.B4 = 1.14
-  saved  read.C5 = 1.083
-  saved  read.D5 = 0.986
+  saved  read.B4 = 1.872
+  saved  read.D4 = 0.9
+  saved  read.D5 = 0.9
   saved  read.E4 = 1.14
-  saved  read.F4 = 0.9
-  saved  read.G4 = 0.864
-  saved  read.G5 = 1.14
+  saved  read.E5 = 1.483
+  saved  read.F4 = 1.14
+  saved  read.F5 = 0.9
+  saved  read.G4 = 0.9
+  saved  read.G5 = 1.02
   sound  hat 0.08: 51.24, 52.14, 53.04, 53.94, 54.84, 55.74
   sound  drum 0.8: 51.69, 53.49, 55.29
   sound  hat 0.14: 51.69, 52.59, 53.49, 54.39, 55.29, 56.19
   sound  snare 0.3: 52.59, 54.39, 56.19
   sound  crash 0.24: 56.2
   event  screen may sleep
-  event  played G3 F3 A3 E3 F3 B3 G3 F3 A3 F3 C4 F4 D4 A4 G4 D4 G3 F3 C4 A4 D4 F4 A3
+  event  played G4 F4 D4 A3 G3 E4 G4 D4 F4 A3 E3 D3 F3 D3 B3 A3 F4 E4 D4 G3 A3 G3 E4
 
 choose piece r-bass  (56.20 s)
   screen music, band 1
-  music  G2 F2 G2 A2 E2 G2 E2 G2 A2 F2 G2 E3 B3 F3 C3 G2 F2 D3 G2 E3 G2 E2 B2 D3
+  music  B2 A2 G2 B2 F2 G2 E2 A2 B2 F2 B2 F3 B3 F3 B2 A2 B2 G3 E3 C4 F3 B2 F3 A3
   said   Bass staff
   setup  <Bass staff> · [Play]
   saved  piece = "r-bass"
@@ -226,19 +231,20 @@ play drill 24  (98.30 s)
 
 play drill end  (100.10 s)
   screen result, band 1
-  said   1.8 seconds a note / 1 slip. Last time: 2.4. Slowest to read: F2, G2, E3. They will come up more next time.
+  said   1.8 seconds a note / 1 slip. Last time: 2.4. Slowest to read: B2, F3, B3. They will come up more next time.
   res    [Seconds a note: 1.8] · [Slips: 1]
   saved  best.r-bass = 33
-  saved  read.A2 = 1.62
+  saved  read.A2 = 1.692
+  saved  read.A3 = 1.5
   saved  read.B2 = 1.8
   saved  read.B3 = 1.8
-  saved  read.C3 = 1.5
-  saved  read.D3 = 1.562
-  saved  read.E2 = 1.8
-  saved  read.E3 = 1.8
-  saved  read.F2 = 1.956
+  saved  read.C4 = 1.332
+  saved  read.E2 = 1.5
+  saved  read.E3 = 1.5
+  saved  read.F2 = 1.62
   saved  read.F3 = 1.8
-  saved  read.G2 = 1.918
+  saved  read.G2 = 1.782
+  saved  read.G3 = 1.5
   sound  crash 0.24: 100.1
   event  screen may sleep
-  event  played G2 G2 F2 G2 A2 E2 G2 E2 G2 A2 F2 G2 E3 B3 F3 C3 G2 F2 D3 G2 E3 G2 E2 B2 D3
+  event  played B2 B2 A2 G2 B2 F2 G2 E2 A2 B2 F2 B2 F3 B3 F3 B2 A2 B2 G3 E3 C4 F3 B2 F3 A3

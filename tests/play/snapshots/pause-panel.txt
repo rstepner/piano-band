@@ -2,7 +2,7 @@ pause-panel
 
 opened  (0.00 s)
   screen home, band 3
-  music  C4 C4 C4 D4 D4 D4 E4 D4 C4 E4 G4 G4 E4 F4 G4 F4 E4 D4 C4
+  music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
   said   Counting the beats
 
 choose piece minuet  (0.00 s)
@@ -201,6 +201,8 @@ tap pauseBtn  (62.08 s)
 
 tap leave  (62.08 s)
   screen home, band 3
+  music  C4 E4 F4 D4 C4 D4 E4 C4 E4 C4 D4 E4 D4 E4 C4
   said   Minuet in G
+  saved  piece = "L2"
   event  sound resume
   event  screen may sleep

@@ -31,6 +31,17 @@ const SEASONED = {
 };
 const FULL = {...SEASONED, flag: {beat: 1, chords: 1, scales: 1}};
 const choose = (t, id) => t.set('piece', id);
+// on the road: make a stop the big one if it is not, and play it, or one step of it
+const bigStop = async (t, id) => (await t.all(SEL.big, 'stop'))[0] === id || (await t.tap(SEL.stop(id)));
+const playStop = async (t, id) => {
+  await bigStop(t, id);
+  await t.tap('big');
+};
+const playStep = async (t, id, k) => {
+  await bigStop(t, id);
+  await t.tap('more');
+  await t.tap(SEL.step(k));
+};
 
 const OFF = Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map(n => [n, 'wrong'])); // some are lost where the key above is the note before
 const dream = async t => {
@@ -106,8 +117,7 @@ export const SCENARIOS = {
     async run(t) {
       for (let i = 0; i < 3; i++) await t.tap('obSkip');
       await t.reload();
-      await t.tap(SEL.level('L1'));
-      await t.tap(SEL.step(-1));
+      await t.tap('big');
       await t.tap('play');
       await t.adv(500);
       await t.tap('music');
@@ -193,13 +203,15 @@ export const SCENARIOS = {
     size: UP,
     async run(t) {
       await t.fill('homeName', 'New name');
-      await t.tap(SEL.level('L4'));
-      await t.tap(SEL.step(-1));
+      await t.tap(SEL.stop('L4'));
+      await t.tap('big');
       await t.tap('play');
       await t.tap('pauseBtn');
       await t.tap('leave');
-      await t.tap(SEL.level('L2'));
-      await t.tap(SEL.step(2));
+      await t.tap(SEL.stop('L2'));
+      await t.tap('big');
+      await t.tap('pauseBtn');
+      await t.tap('leave');
       await t.tap('gear');
       await t.tap('menuStats');
       await t.tap(SEL.key('G'));
@@ -227,18 +239,19 @@ export const SCENARIOS = {
       await t.tap('menuStats');
     },
   },
-  // every level and every step of it, whatever the lessons are
-  levels: {
+  // every stop of the road, and every step of the lessons, whatever they are
+  road: {
     road: true,
-    store: J(FULL),
+    store: J({...SEASONED, piece: 'L1'}),
     async run(t) {
-      for (const id of await t.all('[data-lv]', 'lv')) {
-        await t.tap(SEL.level(id));
-        const steps = await t.all('[data-st]', 'st');
-        for (const k of steps) {
-          await t.tap(SEL.step(k));
-          await t.tap('homeBtn');
-          if (k !== steps.at(-1)) await t.tap(SEL.level(id));
+      for (const id of await t.all('[data-stop]', 'stop')) {
+        await bigStop(t, id);
+        if (id.startsWith('gig')) continue;
+        await t.tap('more');
+        for (const k of await t.all('[data-step]', 'step')) {
+          await (k === '-1' ? t.tap(SEL.step(k)) : playStep(t, id, k));
+          if (k !== '-1') await t.tap('pauseBtn');
+          await t.tap(k === '-1' ? 'homeBtn' : 'leave');
         }
       }
     },
@@ -264,9 +277,7 @@ export const SCENARIOS = {
   'lesson1-right': {
     store: J(NEW),
     async run(t) {
-      await t.tap(SEL.level('L1'));
-      await t.tap(SEL.step(0));
-      await t.tap('play');
+      await playStep(t, 'L1', 0);
       await t.play('L1a', {beat: 1000});
       await t.tap('play');
       await t.play('line', {beat: 900});
@@ -281,9 +292,7 @@ export const SCENARIOS = {
     store: J(NEW),
     size: UP,
     async run(t) {
-      await t.tap(SEL.level('L1'));
-      await t.tap(SEL.step(0));
-      await t.tap('play');
+      await playStep(t, 'L1', 0);
       await t.play('L1a', {
         beat: 1000,
         slips: {1: 'wrong', 3: 'octave', 5: 'wrong3', 7: 'octave3', 9: 'stall', 11: 'skip', 13: 'late'},
@@ -655,23 +664,58 @@ export const SCENARIOS = {
     road: true,
     store: J(FULL),
     async run(t) {
-      const last = (await t.all('[data-lv]', 'lv')).at(-1);
-      await t.tap(SEL.level('L1'));
-      await t.tap(SEL.step(2));
-      await t.tap('play');
+      const last = (await t.all('[data-stop]', 'stop')).findLast(id => id.startsWith('L'));
+      await playStep(t, 'L1', 2);
       await t.play('L1b', {ledBeat: 750, every: 30});
       await t.adv(300, 'done');
       await t.tap('play');
       await t.tap('homeBtn');
-      await t.press(96);
-      await choose(t, last);
-      await t.tap('homeBtn');
-      await t.tap(SEL.level(last));
-      await t.tap(SEL.step((await t.all('[data-st]', 'st')).at(-1)));
-      await t.tap('play');
+      await t.press(96); // a high key plays what the big button would
+      await t.tap('pauseBtn');
+      await t.tap('leave');
+      await bigStop(t, last);
+      await t.tap('more');
+      await t.tap(SEL.step((await t.all('[data-step]', 'step')).at(-1)));
       await t.play('drill', {ledBeat: 900, every: 40});
       await t.adv(300, 'last lesson done');
       await t.tap('play');
+    },
+  },
+  // the last step of a lesson, then home: the next lesson not done yet is the big one, even with a step left out
+  'home-moves-on': {
+    road: true,
+    store: J({...FULL, piece: 'L2', done: {L1: 1, L3: 1}, pd: {L1: {0: 1, 1: 1, 2: 1}, L2: {0: 1}}}),
+    async run(t) {
+      await playStep(t, 'L2', 2);
+      await t.play('L2b', {ledBeat: 667, every: 40});
+      await t.adv(300, 'done');
+      await t.tap('homeBtn');
+      await t.press(96);
+      await t.tap('homeBtn');
+      await t.reload();
+    },
+  },
+  // a long press on the big button opens its steps and plays nothing, and so does the dots' button. Two taps play a gig.
+  'home-steps': {
+    road: true,
+    store: J(SEASONED),
+    async run(t) {
+      await t.tap('big', {hold: 700});
+      await t.adv(2000, 'still open');
+      await t.tap('steps', {force: true}); // beside the sheet
+      await t.tap('big', {hold: 300});
+      await t.adv(500);
+      await t.tap('pauseBtn');
+      await t.tap('leave');
+      await t.call('rightClick', SEL.big);
+      await t.tap(SEL.step(0));
+      await t.tap('pauseBtn');
+      await t.tap('leave');
+      await t.tap(SEL.stop('gig1'));
+      await t.resize(390, 720);
+      await t.tap('big');
+      await t.tap('pauseBtn');
+      await t.tap('leave');
     },
   },
   'where-hints': {
@@ -691,8 +735,7 @@ export const SCENARIOS = {
     store: J(SEASONED),
     size: UP,
     async run(t) {
-      await t.tap(SEL.gig(0));
-      await t.tap('play');
+      await playStop(t, 'gig0');
       await t.play('L1b', {ledBeat: 750, slips: {4: 'miss', 5: 'miss', 6: 'miss', 12: 'short'}});
       await t.adv(2000, 'second tune');
       await t.play('L2b', {ledBeat: 667});
@@ -710,8 +753,7 @@ export const SCENARIOS = {
   'gig-tour': {
     store: J(FULL),
     async run(t) {
-      await t.tap(SEL.gig(2));
-      await t.tap('play');
+      await playStop(t, 'gig2');
       await t.play('drill', {
         ledBeat: 667,
         slips: {3: 'wrong', 7: 'wrong', 11: 'octave', 15: 'wrong', 19: 'wrong', 23: 'wrong', 27: 'wrong', 30: 'wrong'},
@@ -787,9 +829,7 @@ export const SCENARIOS = {
     store: J({v2: 1, piece: 'L3', names: 'after', done: {L1: 1, L2: 1}, best: {L1b: 70}, read: {}}),
     async run(t) {
       for (let i = 0; i < 3; i++) await t.tap('obSkip');
-      await t.tap(SEL.level('L1'));
-      await t.tap(SEL.step(0));
-      await t.tap('play');
+      await playStep(t, 'L1', 0);
       await t.play('L1a', {});
       await t.tap('homeBtn');
     },
@@ -854,9 +894,7 @@ export const SCENARIOS = {
     store: J(NEW),
     cfg: {midi: false},
     async run(t) {
-      await t.tap(SEL.level('L1'));
-      await t.tap(SEL.step(0));
-      await t.tap('play');
+      await playStep(t, 'L1', 0);
       await t.adv(500, 'nothing found');
       await t.tap('note');
       await t.tap('play');
@@ -885,8 +923,7 @@ export const SCENARIOS = {
     store: J(FULL),
     cfg: {midi: false, mic: true},
     async run(t) {
-      await t.tap(SEL.gig(0));
-      await t.tap('play');
+      await playStop(t, 'gig0');
       await t.adv(1600);
       await t.play('L1b', {beat: 800, slips: {6: 'jump'}});
       await t.adv(3600, 'second tune');
@@ -1009,12 +1046,13 @@ for (const [n, size] of [
     size,
     async run(t) {
       await t.shot('home');
-      await t.tap(SEL.level('L4'), {force: n === '1440x900'}); // at 1440x900 the road has no height, so it cannot be tapped
-      await t.shot('level');
-      await t.tap(SEL.step(-1), {force: n === '1440x900'});
+      await t.tap(SEL.stop('L4'));
+      await t.shot('another stop');
+      await t.tap('more');
+      await t.shot('steps');
+      await t.tap(SEL.step(-1));
       await t.shot('lesson card');
       await t.tap('play');
-      await t.shot('ready');
       await t.tap('music');
       await t.tap('leave');
       await t.tap('gear');
@@ -1060,9 +1098,7 @@ for (const [n, size] of [
     store: J(FULL),
     size,
     async run(t) {
-      await t.tap(SEL.gig(0), {force: n === '1440x900'});
-      await t.shot('gig ready');
-      await t.tap('play');
+      await playStop(t, 'gig0');
       await t.play('L1b', {ledBeat: 750, max: 8, slips: {3: 'miss', 5: 'miss'}});
       await t.shot('gig');
       await t.play('L1b', {ledBeat: 750});

@@ -2,7 +2,7 @@ days
 
 opened  (0.00 s)
   screen home, band 3
-  music  C4 C4 C4 D4 D4 D4 E4 D4 C4 E4 G4 G4 E4 F4 G4 F4 E4 D4 C4
+  music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
   said   Counting the beats
 
 choose piece C1  (0.00 s)
@@ -69,10 +69,12 @@ tomorrow  (7.55 s)
 reloaded  (0.00 s)
   screen home, band 3
   said   -
+  saved  piece = "L4"
 
 choose piece C1  (0.00 s)
   screen music, band 3
   said   C major / ♩ 80
+  saved  piece = "C1"
 
 tap play  (0.00 s)
   screen music, playing, your turn, keyboard, band 0
@@ -128,3 +130,4 @@ tomorrow  (6.91 s)
 reloaded  (0.00 s)
   screen home, band 3
   said   -
+  saved  piece = "L4"
