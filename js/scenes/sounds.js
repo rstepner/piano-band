@@ -1,13 +1,16 @@
 // What the scenes sound like, all with the game's own instruments. Every sound takes the time to start at.
 // None lasts much longer than a second, and longer ones are cued in pieces, so a skipped scene is quiet at once.
 
-import {bass, clap, click, crash, guitar, hat, kick, orch, pno, root, snare, voice} from '../sound.js';
+import {bass, clap, click, crash, guitar, hat, kick, orch, pno, root, snare, violins, voice} from '../sound.js';
 import {pc} from '../music.js';
 
 const some = (n, f) => Array.from({length: n}, (_, k) => f(k));
 
 // half a second of a hall that claps, loud enough to follow a whole orchestra
 export const claps = t => some(18, k => clap(t + Math.random() / 2, 0.2, [1200, 1600, 2000][k % 3]));
+// the whole orchestra on one chord, sec seconds long, and one note of the violins over it
+export const full = (ch, sec) => t => some(4, k => orch(k, ch, t, sec / 2, 0));
+export const violin = (m, sec) => t => violins(m, t, sec);
 export const hum = t => orch(1, 'C', t, 0.7, 0);
 export const switchOn = t => click(t, true, 0.3);
 export const tap = t => click(t, false, 0.4);

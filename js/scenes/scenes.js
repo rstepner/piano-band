@@ -2,7 +2,7 @@
 // A scene plays in full the first time and is remembered in save.seen. After that only its last beat plays.
 
 import {$, calm, save, store} from '../state.js';
-import {VENUE} from '../content/venues.js';
+import {HALL, VENUE} from '../content/venues.js';
 import {MEMBERS} from '../draw/people.js';
 import {band} from '../draw/stage.js';
 import {gigPassed} from '../play/progress.js';
@@ -12,6 +12,7 @@ import {wake} from './wake.js';
 import {join} from './join.js';
 import {venue} from './venue.js';
 import {deal} from './deal.js';
+import {end} from './end.js';
 
 const STUDIO = 3; // its place in VENUE
 
@@ -75,6 +76,9 @@ export const wakeUp = label => put('wake', label, tall => wake(tall, {band: crew
 // member i is in. place: the stage of the tune that brought them
 export const joined = (i, place) =>
   put('join' + i, `${MEMBERS[i].name} joins the band`, tall => join(tall, {joins: i, place}));
+
+// the finale is played
+export const theEnd = () => put('end', VENUE[HALL].name, tall => end(tall, {band: crew(), name: save.band || ''}));
 
 // home stands at venue v, by itself or by a tap on the road
 export const standAt = v => (stood = v);

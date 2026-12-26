@@ -6,7 +6,7 @@ import {CH, SC, SC1} from '../content/scales.js';
 import {LINES, READ} from '../content/reading.js';
 import {LESSONS, lesson} from '../content/lessons.js';
 import {TUNES, piece, short} from '../content/pieces.js';
-import {VENUE, venueOf} from '../content/venues.js';
+import {HALL, VENUE, venueOf} from '../content/venues.js';
 import {ic, starPic, tableau, who} from '../draw/art.js';
 import {MEMBERS, SINGER} from '../draw/people.js';
 import {band, fit, say} from '../draw/stage.js';
@@ -14,7 +14,8 @@ import {begin} from '../play/copy.js';
 import {play} from '../play/run.js';
 import {between, counted, goOn, offRehearsal, partOver} from '../play/rehearsal.js';
 import {joins} from '../play/finish.js';
-import {PASS, dotsOf, earn, isOpen, near} from '../play/progress.js';
+import {PASS, dotsOf, earn, gigPassed, isOpen, near} from '../play/progress.js';
+import {finale} from '../play/finale.js';
 import {count} from '../play/score.js';
 import {gig, putUp} from '../play/sets.js';
 import {joined} from '../scenes/scenes.js';
@@ -174,6 +175,10 @@ export function done(won) {
 export function next() {
   if (g || flow.busy) return;
   if (between()) return goOn();
+  if (flow.pending === 'gig' && flow.lastGig === HALL && gigPassed(HALL)) {
+    finale(); // the last concert went well
+    return play();
+  }
   if (flow.pending === 'gig' || flow.pending === 'road') return path();
   if (homeOn) {
     if (view === 'path') return tapStop(at);

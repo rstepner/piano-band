@@ -2,6 +2,7 @@
 
 import {flow, save} from '../state.js';
 import {layout, pass, top} from '../music.js';
+import {FINALE} from './finale.js';
 import {SONGS} from './songs.js';
 import {CH, SC, SC1, SCB, SCL} from './scales.js';
 import {turn} from '../play/keys.js';
@@ -9,7 +10,7 @@ import {LINES, drill, reader} from './reading.js';
 import {LESSONS, lesson} from './lessons.js';
 
 export const TUNES = LESSONS.flatMap(l => l.parts).filter(p => p.id);
-export const ALL = [...SONGS, ...SC1, ...SC, ...SCL, ...SCB, ...TUNES, ...CH];
+export const ALL = [...SONGS, ...SC1, ...SC, ...SCL, ...SCB, ...TUNES, ...CH, FINALE];
 for (const s of ALL) {
   s.h = s.h.split(' ');
   layout(s);
