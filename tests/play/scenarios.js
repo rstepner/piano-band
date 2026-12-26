@@ -31,7 +31,7 @@ const SEASONED = {
     line: [],
   },
 };
-const FULL = {...SEASONED, flag: {beat: 1, chords: 1, scales: 1}};
+const FULL = {...SEASONED, flag: {beat: 1, chords: 1, scales: 1}, star: {gig0: 2}, open: VENUE.length - 1};
 const choose = (t, id) => t.set('piece', id);
 // on the road: make a stop the big one if it is not, and play it, or one step of it
 const bigStop = async (t, id) => (await t.all(SEL.big, 'stop'))[0] === id || (await t.tap(SEL.stop(id)));
@@ -100,8 +100,19 @@ const changes = async t => {
 };
 
 // ---------- the world tour: every new tune from the first note to the last, in both lead modes, and nothing may go wrong ----------
-const resultOf = (t, what) =>
-  t.evalIn(k => document.querySelector(`#res [aria-label^="${k}: "]`)?.getAttribute('aria-label').split(': ')[1], what);
+// what the game says about the run that just ended, in numbers. A line and a tune say it in different words.
+const resultOf = t =>
+  t.evalIn(() => {
+    const said = ['big', 'small'].map(id => document.getElementById(id).textContent).join(' '),
+      n = re => +(said.match(re)?.[1] ?? NaN);
+    return {
+      slips: n(/(\d+) slips?/),
+      laps: n(/^(\d+) laps/),
+      steady: n(/(\d+)% steady/),
+      first: n(/(\d+)% right first time/),
+      stars: document.querySelectorAll('#res [aria-label$=": star"]').length,
+    };
+  });
 // one run of a piece, as printed. me: you lead. o: more for the robot, as in page.js
 const run = async (t, id, me, o = {}) => {
   const p = byId(id),
@@ -119,15 +130,9 @@ const playsThrough = async (t, l, k, me) => {
     await t.tap('resume');
   }
   await run(t, id, me);
-  const [slips, laps, steady] = [
-    await resultOf(t, 'Slips'),
-    await resultOf(t, 'Clean laps'),
-    await resultOf(t, 'Steady'),
-  ];
-  if (p.loop ? laps !== '6/6' : slips !== '0' || parseInt(steady) < 90)
-    throw new Error(
-      `${id}, ${me ? 'you lead' : 'the band leads'}: slips ${slips}, clean laps ${laps}, steady ${steady}`,
-    );
+  const r = await resultOf(t),
+    right = p.line ? r.first === 100 : p.loop ? r.laps === 6 : p.read ? r.slips === 0 : r.slips === 0 && r.steady >= 90;
+  if (!right || r.stars < 3) throw new Error(`${id}, ${me ? 'you lead' : 'the band leads'}: ${J(r)}`);
 };
 const tour = v => ({
   quiet: true,
@@ -146,8 +151,7 @@ const tour = v => ({
       await run(t, id);
       await t.adv(1700, id);
     }
-    const crowd = await resultOf(t, 'Stayed to the end');
-    if (+crowd.split('/')[0] < 0.95 * VENUE[v].cap) throw new Error(`the crowd of a clean gig: ${crowd}`);
+    must('three stars for a clean gig', (await resultOf(t)).stars === 3);
   },
 });
 
@@ -160,8 +164,9 @@ export const SCENARIOS = {
         dur = lengths(byId('L24b')),
         steady = async o => {
           await run(t, 'L24b', false, o);
-          must('no slips', (await resultOf(t, 'Slips')) === '0');
-          return parseInt(await resultOf(t, 'Steady'));
+          const r = await resultOf(t);
+          must('no slips', r.slips === 0);
+          return r.steady;
         };
       await choose(t, 'L24b');
       await t.tap('play');
@@ -205,7 +210,7 @@ export const SCENARIOS = {
           await t.play('drill', {...o, max: [4, 5, 5, 6][i]});
         }
         await t.adv(300, 'after');
-        must('no slips', (await resultOf(t, 'Slips')) === '0');
+        must('no slips', (await resultOf(t)).slips === 0);
       }
     },
   },
@@ -241,7 +246,7 @@ export const SCENARIOS = {
         await t.cp('the solo is over');
         await t.evalIn(() => Promise.all([robot.press(48), robot.press(60)]));
         await t.adv(300, 'after');
-        must('no slips', (await resultOf(t, 'Slips')) === '0');
+        must('no slips', (await resultOf(t)).slips === 0);
       }
     },
   },
@@ -397,7 +402,7 @@ export const SCENARIOS = {
   // every stop of the road, and every step of the lessons, whatever they are
   road: {
     road: true,
-    store: J({...SEASONED, piece: 'L1'}),
+    store: J({...SEASONED, piece: 'L1', star: {}, open: VENUE.length - 1}),
     async run(t) {
       for (const id of await t.all('[data-stop]', 'stop')) {
         await bigStop(t, id);
@@ -952,6 +957,37 @@ export const SCENARIOS = {
       await t.adv(2500, 'from the top');
       await t.tap('music');
       await t.tap('leave');
+    },
+  },
+  // two stars at a gig open the next venue. Under two it stays closed, and home opens at the gig again.
+  'gig-opens-venue': {
+    road: true,
+    store: J({...FULL, piece: 'L3', gig: {}, star: {}, open: 0, done: {L1: 1, L2: 1}, pd: {L3: {0: 1, 1: 1}}}),
+    async run(t) {
+      const badly = Object.fromEntries(Array.from({length: 60}, (_, i) => [i, i % 2 ? 'miss' : 'short']));
+      const both = async slips => {
+        await t.play('L1b', {ledBeat: 750, slips});
+        await t.adv(2000, 'second tune');
+        await t.play('L2b', {ledBeat: 667, slips});
+        await t.adv(300, 'result');
+      };
+      await t.tap('big'); // the last lesson of the garage
+      await t.play('L3b', {ledBeat: 857});
+      await t.adv(300, 'lesson done');
+      await t.shot('lesson result');
+      await t.tap('play'); // the next lesson is closed, so this goes home, to the gig
+      await t.shot('home, closed');
+      await t.tap(SEL.stop('L5')); // closed: the gig stays the big one
+      await t.tap('big');
+      await both(badly);
+      await t.shot('not passed');
+      await t.tap('play');
+      await t.tap('big');
+      await both();
+      await t.shot('passed');
+      await t.tap('play');
+      await t.shot('home, open');
+      await t.reload();
     },
   },
   // wrong keys in both tunes, kept in time: right first time falls well under steady, so the weights of the crowd show

@@ -13,9 +13,11 @@ opened  (0.00 s)
   saved  hist = {}
   saved  mode = {}
   saved  names = "after"
+  saved  open = 0
   saved  pd = {}
   saved  piece = "L1"
   saved  read = {}
+  saved  star = {}
   saved  v2 = 1
 
 tap obPiano  (0.00 s)

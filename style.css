@@ -1187,6 +1187,17 @@ body[data-at='res'] #again {
   background-color: var(--ivory);
   background-image: var(--re);
 }
+/* under two stars Again is the big gold one */
+body[data-at='res'] .retry #again:not([hidden]) {
+  width: 68px;
+  height: 68px;
+  background-color: var(--butter);
+}
+body[data-at='res'] .retry #again:not([hidden]) + #play {
+  width: 56px;
+  height: 56px;
+  background-color: var(--ivory);
+}
 body[data-at='res'] #again[hidden] + #play {
   background-image: var(--re);
 } /* nothing comes next: the one button plays it again */
@@ -1315,6 +1326,13 @@ body.full:not([data-at='res']) #again {
   color: #fff;
   box-shadow: 0 0 0 calc(3.5px * var(--s)) var(--ivory);
 }
+.stop.gold > i {
+  background: #ffd05a;
+  color: var(--plum);
+}
+.stop.shine > :is(i, .star) {
+  filter: drop-shadow(0 0 calc(5px * var(--s)) #ffb800);
+}
 #ckeys .stop > i .ic {
   width: 66%;
   height: auto;
@@ -1327,6 +1345,26 @@ body.full:not([data-at='res']) #again {
 }
 .star:not(.won) > path {
   fill: #fff;
+}
+/* a venue that is not open yet */
+.shut {
+  opacity: 0.45;
+}
+#ckeys .road .lock {
+  left: var(--x);
+  top: var(--y);
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: calc(30px * var(--s));
+  height: calc(30px * var(--s));
+  border-radius: 50%;
+  background: var(--plum);
+  color: var(--ivory);
+}
+#ckeys .road .lock .ic {
+  width: 60%;
+  height: auto;
 }
 .star .l {
   fill: none;
@@ -1540,10 +1578,9 @@ body[data-at='card'] #setup {
   inset: 0;
   z-index: 3;
   display: grid;
-  grid-template: minmax(0, 1fr) / 1fr minmax(0, 1.5fr) 1fr;
-  align-items: center;
-  gap: 14px;
-  padding: 44px 18px 92px;
+  grid-template: auto minmax(0, 1fr) / 1fr;
+  gap: 6px;
+  padding: 14px 18px 92px;
   color: var(--plum);
   background:
     linear-gradient(#0000 calc(100% - 92px), var(--plum) 0),
@@ -1558,46 +1595,22 @@ body[data-at='card'] #setup {
 .rp .scn {
   overflow: visible;
 }
-.rs {
-  position: relative;
+/* the three stars: gold with its sign, or a dark hole with the sign of what to work on */
+.won {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
   justify-content: center;
+  gap: clamp(10px, 3vw, 32px);
 }
-.rc {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 5px;
-  min-width: 88px;
-  height: 88px;
-  padding: 0 10px;
-  border-radius: 18px;
-  background: var(--ivory);
+.won .star {
+  width: clamp(76px, min(24vw, 25vh), 190px);
+  overflow: visible;
 }
-.rc b {
-  font:
-    400 25px/1 'Bowlby One',
-    Impact,
-    sans-serif;
-  white-space: nowrap;
+.won .star:not(.won) > path {
+  fill: #35102e55;
+  stroke: #35102e88;
 }
-.rc .ic {
-  width: 28px;
-  height: 28px;
-}
-.rc .best {
-  position: absolute;
-  right: -9px;
-  top: -11px;
-  width: 34px;
-  height: 34px;
-  fill: var(--butter);
-  stroke: var(--plum);
-  stroke-width: 9;
-  stroke-linejoin: round;
+.won .star:not(.won) > g {
+  opacity: 0.75;
 }
 .hed {
   fill: color-mix(in srgb, var(--plum) 60%, var(--c));
@@ -1709,7 +1722,6 @@ body[data-at='card'] #setup {
     padding: 0;
   }
   #res {
-    grid-template: minmax(0, 1fr) auto auto/1fr;
     gap: 16px;
     padding-top: 60px;
     padding-bottom: 116px;
@@ -1719,17 +1731,6 @@ body[data-at='card'] #setup {
   }
   :is(body[data-at='keys'], body[data-at='num']) #card {
     padding: 56px 20px 90px;
-  }
-  .rs {
-    gap: 16px;
-    flex-wrap: nowrap;
-  }
-  .rc {
-    min-width: 128px;
-    height: 104px;
-  }
-  .rc b {
-    font-size: 29px;
   }
   #join .scn {
     flex: 1;
@@ -1749,14 +1750,14 @@ body[data-at='card'] #setup {
   .new .big {
     animation: beat 0.8s infinite alternate ease-in-out;
   }
-  .rc {
-    animation: pop 0.35s backwards cubic-bezier(0.3, 1.6, 0.5, 1);
+  .won .won {
+    animation: pop 0.35s 0.1s backwards cubic-bezier(0.3, 1.6, 0.5, 1);
   }
-  .rs .rc + .rc {
-    animation-delay: 0.08s;
+  .won .won:nth-child(2) {
+    animation-delay: 0.3s;
   }
-  .rs:last-child .rc {
-    animation-delay: 0.16s;
+  .won .won:nth-child(3) {
+    animation-delay: 0.5s;
   }
   #join .scn .who:not(.off) {
     animation: rise 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);

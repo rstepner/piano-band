@@ -112,7 +112,7 @@ tap resume  (29.66 s)
 play L2b end  (36.66 s)
   screen result, band 3
   said   70 beats a minute / 99% steady, 0 slips. Long notes held: 7 of 7. That is your speed to beat.
-  res    [Beats a minute: 70] · [Steady: 99%] · [Slips: 0] · [Long notes held: 7/7]
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star]
   setup  [Play]
   saved  best.L2b = 70
   saved  fin.L2b = 1

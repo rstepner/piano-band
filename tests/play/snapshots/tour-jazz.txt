@@ -27,10 +27,11 @@ tap #steps [data-step="0"]  (0.00 s)
 L23a you lead  (47.00 s)
   screen result, band 3
   said   6 laps / Best clean lap: 60 beats a minute. That is your speed to beat. Next: Call and answer.
-  res    [Laps: 6] · [Clean laps: 6/6] · [Beats a minute: 60]
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star]
   setup  [Again] · [Next]
   saved  best.L23a = 60
   saved  pd.L23 = {"0":1}
+  saved  star.L23.0 = 3
   event  screen may sleep
   event  played C4 D#4 F4 F#4 G4 A#4 C5 A#4 G4 F#4 F4 D#4 C4 C4 D#4 F4 F#4 G4 A#4 C5 A#4 G4 F#4 F4 D#4 C4 C4 D#4 F4 F#4 G4 A#4 C5 A#4 G4 F#4 F4 D#4 C4 C4 D#4 F4 F#4 G4 A#4 C5 A#4 G4 F#4 F4 D#4 C4 C4 D#4 F4 F#4 G4 A#4 C5 A#4 G4 F#4 F4 D#4 C4 C4 D#4 F4 F#4 G4 A#4 C5 A#4 G4 F#4 F4 D#4 C4
 
@@ -53,11 +54,11 @@ tap #steps [data-step="1"]  (47.00 s)
 L23b the band leads  (77.62 s)
   screen result, band 3
   said   70 beats a minute / 98% steady, 0 slips. Long notes held: 2 of 2. That is your speed to beat. Next: Your blues solo.
-  res    [Beats a minute: 70] · [Steady: 98%] · [Slips: 0] · [Long notes held: 2/2]
   saved  best.L23b = 70
   saved  fin.L23b = 1
   saved  mode.L23b = {"slips":[]}
   saved  pd.L23 = {"0":1,"1":1}
+  saved  star.L23.1 = 3
   saved  mode removed
   event  screen may sleep
   event  played C4 D#4 F4 C4 G4 F#4 F4 D#4 C4 F4 F#4 G4 A#4 G4 C5 A#4 G4 F4 D#4 C4
@@ -98,7 +99,6 @@ tap resume  (77.62 s)
 L23b you lead  (105.06 s)
   screen result, band 3
   said   70 beats a minute / 100% steady, 0 slips. Long notes held: 2 of 2. Best clean speed: 70. Next: Your blues solo.
-  res    [Beats a minute: 70] · [Steady: 100%] · [Slips: 0] · [Long notes held: 2/2]
   event  screen may sleep
   event  played C4 D#4 F4 C4 G4 F#4 F4 D#4 C4 F4 F#4 G4 A#4 G4 C5 A#4 G4 F4 D#4 C4
 
@@ -121,12 +121,12 @@ tap #steps [data-step="2"]  (105.06 s)
 L23c the band leads  (142.84 s)
   screen result, band 3
   said   84 beats a minute / 100% steady, 0 slips. Long notes held: 1 of 1. That is your speed to beat. Lesson done. Next: Swing.
-  res    [Beats a minute: 84] · [Steady: 100%] · [Slips: 0] · [Long notes held: 1/1]
   saved  best.L23c = 84
   saved  done.L23 = 1
   saved  fin.L23c = 1
   saved  mode.L23c = {"slips":[]}
   saved  pd.L23 = {"0":1,"1":1,"2":1}
+  saved  star.L23.2 = 3
   event  screen may sleep
   event  played C3 C3 C3 C3 F2 F2 C3 C3 G2 F2 C3 C3 C3+C4
 
@@ -196,9 +196,9 @@ tap #steps [data-step="0"]  (178.15 s)
 L24a you lead  (265.70 s)
   screen result, band 3
   said   6 laps / Best clean lap: 68 beats a minute. That is your speed to beat. Next: Reading line.
-  res    [Laps: 6] · [Clean laps: 6/6] · [Beats a minute: 68]
   saved  best.L24a = 68
   saved  pd.L24 = {"0":1}
+  saved  star.L24.0 = 3
   event  screen may sleep
   event  played C3+G3 C3+G3 C3+A3 C3+A3 C3+G3 C3+G3 C3+A3 C3+A3 F2+C3 F2+C3 F2+D3 F2+D3 F2+C3 F2+C3 F2+D3 F2+D3 C3+G3 C3+G3 C3+A3 C3+A3 C3+G3 C3+G3 C3+A3 C3+A3 G2+D3 G2+D3 G2+E3 G2+E3 G2+D3 G2+D3 G2+E3 G2+E3 C3+G3 C3+G3 C3+A3 C3+A3 C3+G3 C3+G3 C3+A3 C3+A3 F2+C3 F2+C3 F2+D3 F2+D3 F2+C3 F2+C3 F2+D3 F2+D3 C3+G3 C3+G3 C3+A3 C3+A3 C3+G3 C3+G3 C3+A3 C3+A3 G2+D3 G2+D3 G2+E3 G2+E3 G2+D3 G2+D3 G2+E3 G2+E3 C3+G3 C3+G3 C3+A3 C3+A3 C3+G3 C3+G3 C3+A3 C3+A3 F2+C3 F2+C3 F2+D3 F2+D3 F2+C3 F2+C3 F2+D3 F2+D3 C3+G3 C3+G3 C3+A3 C3+A3 C3+G3 C3+G3 C3+A3 C3+A3 G2+D3 G2+D3 G2+E3 G2+E3 G2+D3 G2+D3 G2+E3 G2+E3 C3+G3 C3+G3 C3+A3 C3+A3 C3+G3 C3+G3 C3+A3 C3+A3 F2+C3 F2+C3 F2+D3 F2+D3 F2+C3 F2+C3 F2+D3 F2+D3 C3+G3 C3+G3 C3+A3 C3+A3 C3+G3 C3+G3 C3+A3 C3+A3 G2+D3 G2+D3 G2+E3 G2+E3 G2+D3 G2+D3 G2+E3 G2+E3 C3+G3 C3+G3 C3+A3 C3+A3 C3+G3 C3+G3 C3+A3 C3+A3 F2+C3 F2+C3 F2+D3 F2+D3 F2+C3 F2+C3 F2+D3 F2+D3 C3+G3 C3+G3 C3+A3 C3+A3 C3+G3 C3+G3 C3+A3 C3+A3 G2+D3 G2+D3 G2+E3 G2+E3 G2+D3 G2+D3 G2+E3 G2+E3 C3+G3 C3+G3 C3+A3 C3+A3 C3+G3 C3+G3 C3+A3 C3+A3 F2+C3 F2+C3 F2+D3 F2+D3 F2+C3 F2+C3 F2+D3 F2+D3 C3+G3 C3+G3 C3+A3 C3+A3 C3+G3 C3+G3 C3+A3 C3+A3 G2+D3 G2+D3 G2+E3 G2+E3 G2+D3 G2+D3 G2+E3 G2+E3
 
@@ -223,12 +223,12 @@ tap #steps [data-step="2"]  (265.70 s)
 L24b the band leads  (302.04 s)
   screen result, band 3
   said   84 beats a minute / 96% steady, 0 slips. Long notes held: 1 of 1. That is your speed to beat. Lesson done. Next: Two-note chords.
-  res    [Beats a minute: 84] · [Steady: 96%] · [Slips: 0] · [Long notes held: 1/1]
   saved  best.L24b = 84
   saved  done.L24 = 1
   saved  fin.L24b = 1
   saved  mode.L24b = {"slips":[]}
   saved  pd.L24 = {"0":1,"2":1}
+  saved  star.L24.2 = 3
   event  screen may sleep
   event  played C3+G3+C4 C3+G3+D#4 C3+A3+F4 C3+A3+F#4 C3+G3+G4 C3+G3 C3+A3 C3+A3 C3+G3+A#4 C3+G3+G4 C3+A3+F4 C3+A3+D#4 C3+G3+C4 C3+G3 C3+A3 C3+A3 C3+G3+C4 C3+G3+D#4 C3+A3+F4 C3+A3+F#4 C3+G3+G4 C3+G3 C3+A3 C3+A3 C3+G3+G4 C3+G3+A#4 C3+A3+C5 C3+A3 C3+G3 C3+G3 C3+A3 C3+A3 F2+C3+C4 F2+C3+D#4 F2+D3+F4 F2+D3+F#4 F2+C3+F4 F2+C3 F2+D3 F2+D3 F2+C3+A#4 F2+C3+G4 F2+D3+F4 F2+D3+D#4 F2+C3+C4 F2+C3 F2+D3 F2+D3 C3+G3+C4 C3+G3+D#4 C3+A3+F4 C3+A3+F#4 C3+G3+G4 C3+G3 C3+A3 C3+A3 C3+G3+A#4 C3+G3+G4 C3+A3+F4 C3+A3+D#4 C3+G3+C4 C3+G3 C3+A3 C3+A3 G2+D3+G4 G2+D3 G2+E3+G4 G2+E3+A#4 G2+D3+G4 G2+D3 G2+E3 G2+E3 F2+C3+F4 F2+C3 F2+D3+F4 F2+D3+D#4 F2+C3+C4 F2+C3 F2+D3 F2+D3 C3+G3+C4 C3+G3+D#4 C3+A3+F4 C3+A3+F#4 C3+G3+G4 C3+G3+A#4 C3+A3+C5 C3+A3 C3+G3+A#4 C3+G3+G4 C3+A3+C4 C3+A3 C3+G3
 
@@ -273,7 +273,6 @@ tap resume  (302.04 s)
 L24b you lead  (338.32 s)
   screen result, band 3
   said   77 beats a minute / 97% steady, 0 slips. Long notes held: 1 of 1. Best clean speed: 84. Lesson done. Next: Two-note chords.
-  res    [Beats a minute: 77] · [Steady: 97%] · [Slips: 0] · [Long notes held: 1/1]
   event  screen may sleep
   event  played C3+G3+C4 C3+G3+D#4 C3+A3+F4 C3+A3+F#4 C3+G3+G4 C3+G3 C3+A3 C3+A3 C3+G3+A#4 C3+G3+G4 C3+A3+F4 C3+A3+D#4 C3+G3+C4 C3+G3 C3+A3 C3+A3 C3+G3+C4 C3+G3+D#4 C3+A3+F4 C3+A3+F#4 C3+G3+G4 C3+G3 C3+A3 C3+A3 C3+G3+G4 C3+G3+A#4 C3+A3+C5 C3+A3 C3+G3 C3+G3 C3+A3 C3+A3 F2+C3+C4 F2+C3+D#4 F2+D3+F4 F2+D3+F#4 F2+C3+F4 F2+C3 F2+D3 F2+D3 F2+C3+A#4 F2+C3+G4 F2+D3+F4 F2+D3+D#4 F2+C3+C4 F2+C3 F2+D3 F2+D3 C3+G3+C4 C3+G3+D#4 C3+A3+F4 C3+A3+F#4 C3+G3+G4 C3+G3 C3+A3 C3+A3 C3+G3+A#4 C3+G3+G4 C3+A3+F4 C3+A3+D#4 C3+G3+C4 C3+G3 C3+A3 C3+A3 G2+D3+G4 G2+D3 G2+E3+G4 G2+E3+A#4 G2+D3+G4 G2+D3 G2+E3 G2+E3 F2+C3+F4 F2+C3 F2+D3+F4 F2+D3+D#4 F2+C3+C4 F2+C3 F2+D3 F2+D3 C3+G3+C4 C3+G3+D#4 C3+A3+F4 C3+A3+F#4 C3+G3+G4 C3+G3+A#4 C3+A3+C5 C3+A3 C3+G3+A#4 C3+G3+G4 C3+A3+C4 C3+A3 C3+G3
 
@@ -298,9 +297,9 @@ tap #steps [data-step="0"]  (338.32 s)
 L25a you lead  (420.85 s)
   screen result, band 3
   said   6 laps / Best clean lap: 69 beats a minute. That is your speed to beat. Next: Reading line.
-  res    [Laps: 6] · [Clean laps: 6/6] · [Beats a minute: 69]
   saved  best.L25a = 69
   saved  pd.L25 = {"0":1}
+  saved  star.L25.0 = 3
   event  screen may sleep
   event  played F2+D#3 F2+D#3 A#2+G#3 A#2+G#3 F2+D#3 F2+D#3 C3+A#3 C3+A#3 F2+D#3 F2+D#3 A#2+G#3 A#2+G#3 F2+D#3 F2+D#3 C3+A#3 C3+A#3 F2+D#3 F2+D#3 A#2+G#3 A#2+G#3 F2+D#3 F2+D#3 C3+A#3 C3+A#3 F2+D#3 F2+D#3 A#2+G#3 A#2+G#3 F2+D#3 F2+D#3 C3+A#3 C3+A#3 F2+D#3 F2+D#3 A#2+G#3 A#2+G#3 F2+D#3 F2+D#3 C3+A#3 C3+A#3 F2+D#3 F2+D#3 A#2+G#3 A#2+G#3 F2+D#3 F2+D#3 C3+A#3 C3+A#3
 
@@ -325,12 +324,12 @@ tap #steps [data-step="2"]  (420.85 s)
 L25b the band leads  (484.00 s)
   screen result, band 3
   said   96 beats a minute / 97% steady, 0 slips. Long notes held: 11 of 11. That is your speed to beat. Lesson done. Next: The four-chord loop.
-  res    [Beats a minute: 96] · [Steady: 97%] · [Slips: 0] · [Long notes held: 11/11]
   saved  best.L25b = 96
   saved  done.L25 = 1
   saved  fin.L25b = 1
   saved  mode.L25b = {"slips":[]}
   saved  pd.L25 = {"0":1,"2":1}
+  saved  star.L25.2 = 3
   event  screen may sleep
   event  played F2+D#3+F4 G#4 A#4 C5 F2+D#3+A#4 G#4 F4 F2+D#3+F4 G#4 A#4 C5 D#5 F2+D#3+C5 A#4 F4 A#2+G#3+F4 G#4 A#4 G#4 A#2+G#3+A#4 G#4 F4 F2+D#3+F4 G#4 A#4 C5 F2+D#3+A#4 G#4 F4 C3+A#3+C5 C5 D#5 C5 A#2+G#3+A#4 A#4 C5 G#4 F2+D#3+F4 G#4 A#4 C5 D#5 C5 F2+D#3+A#4 G#4 F4 F2+D#3 F2+D#3 F2+D#3 F2+D#3 C3+A#3 A#2+G#3 F2+D#3 F2+D#3 F2+D#3+F4
 
@@ -375,7 +374,6 @@ tap resume  (484.00 s)
 L25b you lead  (545.65 s)
   screen result, band 3
   said   95 beats a minute / 99% steady, 0 slips. Long notes held: 11 of 11. Best clean speed: 96. Lesson done. Next: The four-chord loop.
-  res    [Beats a minute: 95] · [Steady: 99%] · [Slips: 0] · [Long notes held: 11/11]
   event  screen may sleep
   event  played F2+D#3+F4 G#4 A#4 C5 F2+D#3+A#4 G#4 F4 F2+D#3+F4 G#4 A#4 C5 D#5 F2+D#3+C5 A#4 F4 A#2+G#3+F4 G#4 A#4 G#4 A#2+G#3+A#4 G#4 F4 F2+D#3+F4 G#4 A#4 C5 F2+D#3+A#4 G#4 F4 C3+A#3+C5 C5 D#5 C5 A#2+G#3+A#4 A#4 C5 G#4 F2+D#3+F4 G#4 A#4 C5 D#5 C5 F2+D#3+A#4 G#4 F4 F2+D#3 F2+D#3 F2+D#3 F2+D#3 C3+A#3 A#2+G#3 F2+D#3 F2+D#3 F2+D#3+F4
 
@@ -418,7 +416,7 @@ L22b  (37.34 s)
 L25b  (101.97 s)
   screen result, band 3
   said   1482 of 1500 stayed to the end / Right first time 100%, steady 96%, long notes held 100%.
-  res    [Stayed to the end: 1482/1500] · [Right first time: 100%] · [Steady: 96%] · [Long notes held: 100%]
   saved  gig.5 = 1482
+  saved  star.gig5 = 3
   event  screen may sleep
   event  played F2+D#3+F4 G#4 A#4 C5 F2+D#3+A#4 G#4 F4 F2+D#3+F4 G#4 A#4 C5 D#5 F2+D#3+C5 A#4 F4 A#2+G#3+F4 G#4 A#4 G#4 A#2+G#3+A#4 G#4 F4 F2+D#3+F4 G#4 A#4 C5 F2+D#3+A#4 G#4 F4 C3+A#3+C5 C5 D#5 C5 A#2+G#3+A#4 A#4 C5 G#4 F2+D#3+F4 G#4 A#4 C5 D#5 C5 F2+D#3+A#4 G#4 F4 F2+D#3 F2+D#3 F2+D#3 F2+D#3 C3+A#3 A#2+G#3 F2+D#3 F2+D#3 F2+D#3+F4

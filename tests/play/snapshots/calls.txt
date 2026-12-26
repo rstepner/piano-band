@@ -164,7 +164,7 @@ play drill end  (30.30 s)
 after  (30.60 s)
   screen result, band 3
   said   70 beats a minute / 98% steady, 0 slips. Long notes held: 2 of 2. That is your speed to beat.
-  res    [Beats a minute: 70] · [Steady: 98%] · [Slips: 0] · [Long notes held: 2/2]
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star]
   setup  [Play]
   saved  best.L23b = 70
   saved  fin.L23b = 1
@@ -303,7 +303,6 @@ play drill 4  (56.83 s)
 play drill end  (57.69 s)
   screen result, band 3
   said   70 beats a minute / 100% steady, 0 slips. Long notes held: 2 of 2. Best clean speed: 70.
-  res    [Beats a minute: 70] · [Steady: 100%] · [Slips: 0] · [Long notes held: 2/2]
   sound  crash 0.24: 57.69
   sound  guitar 0.2: 57.69 C2+G2+A#2+E3
   sound  hat 0.14: 57.69

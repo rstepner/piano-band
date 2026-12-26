@@ -4,6 +4,8 @@ opened  (0.00 s)
   screen home, band 3
   music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
   said   Counting the beats
+  saved  open = 1
+  saved  star.gig0 = 2
 
 choose piece chC  (0.00 s)
   screen music, band 3
@@ -108,7 +110,7 @@ play chords end  (84.52 s)
 
 tap joinNext  (84.52 s)
   screen result, band 1
-  res    [Laps: 6] · [Clean laps: 5/6] · [Beats a minute: 66]
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star]
   setup  [Play]
 
 choose piece chF#m  (84.52 s)
@@ -149,7 +151,6 @@ play chords end  (93.74 s)
 key 84  (93.84 s)
   screen result, band 1
   said   1 lap / Best clean lap: 85 beats a minute. That is your speed to beat.
-  res    [Laps: 1] · [Clean laps: 1/1] · [Beats a minute: 85]
   saved  best.chF#m = 85
   sound  crash 0.24: 93.74
   event  screen may sleep

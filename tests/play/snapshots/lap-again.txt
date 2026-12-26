@@ -54,10 +54,11 @@ play scale1 end  (6.65 s)
 key 84  (6.75 s)
   screen result, band 3
   said   1 lap / Best clean lap: 86 beats a minute. That is your speed to beat. Next: C major with the hands moving apart.
-  res    [Laps: 1] · [Clean laps: 1/1] · [Beats a minute: 86]
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star]
   setup  [Again] · [Next]
   saved  best.L5a = 86
   saved  pd.L5 = {"0":1}
+  saved  star.L5.0 = 3
   sound  crash 0.24: 6.65
   event  screen may sleep
 
@@ -79,7 +80,7 @@ play scale1 end  (8.55 s)
 key 84  (8.65 s)
   screen result, band 0
   said   0 laps / No full lap yet. Your best: 86.
-  res    [Laps: 0] · [Clean laps: 0/0]
+  res    [Right first time: no star] · [Steady: no star] · [Long notes held: no star]
   sound  crash 0.24: 8.55
   event  screen may sleep
 
