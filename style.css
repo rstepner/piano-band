@@ -611,7 +611,7 @@ body.run #pz {
 }
 /* redesign A: play screen */
 /* the place you play in: stage, rays, sun, sun lower half, floor, a member not in yet / practice: stage, sun, silhouettes.
-   Each venue has its own colours: data-place is its number in VENUE, --st is its colour in HUE. */
+   Each venue has its own colours: data-place is its number in VENUE, --st is its hue there. */
 #stage,
 #stage[data-place='0'] {
   --st: #f0613f;

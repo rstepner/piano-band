@@ -1,20 +1,36 @@
 // The places on the road, each with its lessons and its gig. Crowds are saved by place, so add at the end.
 
-// a set: pieces played one after another without a button press. A gig is two tunes; the dream is a longer set.
-// a venue: its name, a line about it, its lessons, how many people fit in, the tunes of its gig, and what that gig is called when it is a special one
+// a venue: its name, its lessons (ids), how many people fit in (cap), the tunes of its gig, and its colour on the road and on the stage (hue).
+// Its stage colours are in style.css (data-place), its picture in PLACE (draw/art.js). gigName: what its gig is called when that is not "(name) gig".
 export const VENUE = [
-  ['Garage', 'You alone, then a drummer', ['L1', 'L2', 'L3'], 12, ['L1b', 'L2b']],
-  ['Open mic', 'Your first real crowd', ['L4', 'L5', 'L6'], 60, ['L4b', 'L6b']],
-  ['Local bar tour', 'One bar for each key', ['L7', 'L8', 'L9', 'L10', 'L11', 'L12', 'L13'], 200, ['L7b', 'L8c']],
-  // a recording: only a few people, behind the glass
-  ['Studio', 'Get ready to record', ['L14', 'L15', 'L16', 'L17', 'L18', 'L19'], 8, ['L15c', 'L16b'], 'Record deal'],
-  ['Rehearsals', 'Get ready for the world', ['L20', 'L21', 'L22'], 1000, ['L20b', 'L22b'], 'World tour send-off'],
+  {name: 'Garage', ids: ['L1', 'L2', 'L3'], cap: 12, gig: ['L1b', 'L2b'], hue: '#f0613f'},
+  {name: 'Open mic', ids: ['L4', 'L5', 'L6'], cap: 60, gig: ['L4b', 'L6b'], hue: '#1f8f86'},
+  {
+    name: 'Local bar tour',
+    ids: ['L7', 'L8', 'L9', 'L10', 'L11', 'L12', 'L13'],
+    cap: 200,
+    gig: ['L7b', 'L8c'],
+    hue: '#27409a',
+  },
+  {
+    name: 'Studio',
+    ids: ['L14', 'L15', 'L16', 'L17', 'L18', 'L19'],
+    cap: 8, // a recording: only a few people, behind the glass
+    gig: ['L15c', 'L16b'],
+    hue: '#4a5063',
+    gigName: 'Record deal',
+  },
+  {
+    name: 'Rehearsals',
+    ids: ['L20', 'L21', 'L22'],
+    cap: 1000,
+    gig: ['L20b', 'L22b'],
+    hue: '#4aa3df',
+    gigName: 'World tour send-off',
+  },
 ];
-
-// each venue has its colour, here and on the road. Its stage has the same one, in style.css (data-place).
-export const HUE = ['#f0613f', '#1f8f86', '#27409a', '#4a5063', '#4aa3df'];
 export const venueOf = id =>
   Math.max(
     0,
-    VENUE.findIndex(v => v[2].includes(id)),
+    VENUE.findIndex(v => v.ids.includes(id)),
   );

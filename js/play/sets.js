@@ -59,8 +59,8 @@ export function seqNext(st, n) {
   s.aud ? woke(s) : gigEnd(s);
 }
 export function gig(v) {
-  const [name, , , , ids] = VENUE[v],
-    ps = ids.map(byId);
+  const {name, gig} = VENUE[v],
+    ps = gig.map(byId);
   setSeq({
     v,
     k: 0,
@@ -80,7 +80,7 @@ export function gig(v) {
 
 // The crowd is the score of one run: notes right first time, steady time, long notes held. More tries do not add to it.
 function gigEnd(s) {
-  const [name, , , cap] = VENUE[s.v],
+  const {name, cap} = VENUE[s.v],
     sum = k => s.res.reduce((a, r) => a + r[k], 0),
     first = 1 - sum('bad') / sum('N'),
     steady = sum('steady') / s.res.length / 100,

@@ -8,7 +8,7 @@ globalThis.matchMedia = () => ({matches: false});
 const {ALL, KEYTUNE, byId} = await import('../js/content/pieces.js');
 const {LESSONS} = await import('../js/content/lessons.js');
 const {LINES, READ, drill} = await import('../js/content/reading.js');
-const {HUE, VENUE} = await import('../js/content/venues.js');
+const {VENUE} = await import('../js/content/venues.js');
 const {left} = await import('../js/music.js');
 const {sheet} = await import('../js/draw/engrave.js');
 const {BEATS} = await import('./play/selectors.js');
@@ -37,12 +37,12 @@ test('lessons are numbered in order', () =>
   LESSONS.forEach((l, i) => assert.ok(l.id === `L${i + 1}` && l.t.startsWith(`${i + 1}. `), `${l.id}: ${l.t}`)));
 test('every lesson is in exactly one venue, in order', () =>
   assert.deepEqual(
-    VENUE.flatMap(v => v[2]),
+    VENUE.flatMap(v => v.ids),
     LESSONS.map(l => l.id),
   ));
 test('every venue has a colour, a stage, room for a crowd and a gig of real tunes', () =>
-  VENUE.forEach(([name, , , room, gig], i) => {
-    assert.ok(HUE[i] && room > 0, name);
+  VENUE.forEach(({name, cap, gig, hue}) => {
+    assert.ok(hue && cap > 0, name);
     assert.ok(gig.length, name);
     for (const id of gig) assert.ok(byId(id) && !byId(id).loop, `${name}: no tune ${id}`);
   }));
@@ -171,10 +171,10 @@ every('fingers are 1 to 5, one for each note', [...ALL, ...lines], p => {
   const all = [...p.ev.map(e => e.f), ...Object.values(p.hand?.keys || {})].filter(f => f !== undefined);
   return [...out, ...all.filter(f => ![1, 2, 3, 4, 5].includes(f)).map(f => `finger ${f}`)];
 });
-test('every venue has its stage colours in style.css, on the colour it has in HUE', () => {
+test('every venue has its stage colours in style.css, on its own colour', () => {
   const css = fs.readFileSync(new URL('../style.css', import.meta.url), 'utf8');
   VENUE.forEach((v, i) => {
     const rule = css.match(new RegExp(`#stage\\[data-place='${i}'\\] \\{[^}]*--st: (#\\w+)`));
-    assert.equal(rule?.[1], HUE[i], v[0]);
+    assert.equal(rule?.[1], v.hue, v.name);
   });
 });

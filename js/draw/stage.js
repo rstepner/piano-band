@@ -61,7 +61,7 @@ export function setStage(p) {
     draw(p);
     mark();
   }
-  const K = seq && !seq.aud ? Math.min(24, VENUE[seq.v][3]) : 0;
+  const K = seq && !seq.aud ? Math.min(24, VENUE[seq.v].cap) : 0;
   $('crowd').innerHTML = '<i><b></b></i>'.repeat(K);
   $('crowd').hidden = !K;
   scene();
