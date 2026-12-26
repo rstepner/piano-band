@@ -27,7 +27,7 @@ const grp = (l, a) => `<optgroup label="${l}">${a.map(s => opt(s.id, s.t)).join(
 $('piece').innerHTML =
   grp('Lessons', LESSONS) +
   grp('Read the notes', READ) +
-  grp('Reading lines, four fresh bars', LINES) +
+  grp('Reading lines, fresh each time', LINES) +
   grp('Pieces', SONGS) +
   `<optgroup label="Scale game">${opt('?', 'Surprise scale')}</optgroup>` +
   grp(
