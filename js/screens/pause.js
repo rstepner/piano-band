@@ -38,7 +38,6 @@ export function stop() {
   move(0);
   idle();
 }
-$('stop').onclick = stop;
 
 // A tap while playing pauses: the clock stops, keys are ignored, and the controls drop in from the top.
 export function pause(on) {
@@ -114,7 +113,14 @@ tap('phr', () => (md.hand = 'r'));
 tap('pw', () => (md.slip = false));
 tap('psl', () => (md.slip = true));
 $('phe').onclick = hear;
-$('stage').onclick = $('lane').onclick = $('pz').onclick = () => (g && g.hear ? hearEnd() : pause(true));
+$('stage').onclick =
+  $('lane').onclick =
+  $('pz').onclick =
+    () => {
+      if (waking) waking = false;
+      else if (g?.hear) hearEnd();
+      else pause(true);
+    };
 $('pause').onclick = e => {
   if (e.target.id === 'pause') pause(false);
 };
@@ -122,7 +128,6 @@ $('pgo').onclick = () => pause(false);
 
 // leave: what was played still counts, a dream or gig left early changes nothing, and you land on the road
 $('pst').onclick = () => {
-  pause(false);
   stop();
   $('res').hidden = true;
   path();
@@ -158,18 +163,19 @@ export function restart() {
 }
 $('pre').onclick = restart;
 
-// A call, Siri or a locked screen pauses the sound on a phone. Any tap wakes it.
-export const wake = () => {
-  if (!paused && ctx && ctx.state !== 'running' && ctx.state !== 'closed')
-    ctx
-      .resume()
-      .then(() => {
-        if (g) {
-          g.last = ctx.currentTime;
-          if (g.hear) return;
-          say('Carry on', '');
-          if (g.lead) countIn(Math.min(g.i, g.ev.length - 1));
-        }
-      })
-      .catch(() => {});
-};
+// A call, Siri or a locked screen pauses the sound on a phone. Any tap wakes it, and does nothing else.
+let waking = false;
+export async function wake() {
+  waking = !paused && !!ctx && ctx.state !== 'running' && ctx.state !== 'closed';
+  if (!waking) return;
+  try {
+    await ctx.resume();
+  } catch (e) {
+    return;
+  }
+  if (!g) return;
+  g.last = ctx.currentTime;
+  if (g.hear) return;
+  say('Carry on', '');
+  if (g.lead) countIn(Math.min(g.i, g.ev.length - 1));
+}

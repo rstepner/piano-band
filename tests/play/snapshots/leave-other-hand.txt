@@ -1,0 +1,56 @@
+leave-other-hand
+
+opened  (0.00 s)
+  screen home, band 3
+  music  C4 C4 C4 D4 D4 D4 E4 D4 C4 E4 G4 G4 E4 F4 G4 F4 E4 D4 C4
+  said   Counting the beats
+
+choose piece L3b  (0.00 s)
+  screen music, band 3
+  music  C3+E4 E4 F4 G4 C3+G4 F4 E4 D4 C3+C4 C4 D4 E4 G3+E4 D4 D4 C3+E4 E4 F4 G4 C3+G4 F4 E4 D4 C3+C4 C4 D4 E4 G3+D4 C4 C3+C4
+  said   Ode to Joy
+  setup  <Ode to Joy, both hands> · [Play]
+  saved  piece = "L3b"
+
+tap play  (0.00 s)
+  screen music, playing, band leads, your turn, keyboard, band 3
+  run    note 1
+  said   Ode to Joy / Both hands in C position. The left hand holds its note for the whole bar.
+  keys   5 · 4 · 3 · 2 · 1 · 1 · middle C · 2 · 3 · 4 · 5
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+  event  sound resume
+  event  screen kept awake
+
+play L3b end  (6.30 s)
+  screen music, playing, band leads, band 3
+  run    note -, 4 hit
+  said   -
+  sound  click 0.25: 0.3, 1.16, 2.01, 2.87
+  sound  stick 0.5: 0.3, 1.16, 2.01, 2.87
+  sound  bass 0.6: 3.73 C2, 5.44 C2
+  sound  drum 0.8: 3.73, 5.44
+  sound  hat 0.14: 3.73, 4.59, 5.44, 6.3
+  sound  hat 0.08: 4.16, 5.01, 5.87
+  sound  guitar 0.2: 4.59 C2+G2+C3+E3, 5.44 C2+G2+C3+E3, 6.3 C2+G2+C3+E3
+  sound  snare 0.3: 4.59, 6.3
+  event  played C3+E4 E4 F4 G4
+
+tap music  (6.30 s)
+  screen music, playing, paused, band leads, band 3
+  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 70 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap left  (6.30 s)
+  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 70 · [Faster] · [Left hand chosen] · [Both hands] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  saved  mode.L3b = {}
+  saved  mode removed
+
+tap leave  (6.30 s)
+  screen home, band 3
+  said   Ode to Joy
+  event  sound resume
+  event  screen may sleep
+
+still on the road  (7.80 s)

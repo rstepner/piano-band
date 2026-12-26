@@ -785,6 +785,57 @@ export const SCENARIOS = {
       await t.plug(false);
     },
   },
+  // ---------- leaving ----------
+  'leave-other-hand': {
+    store: J(FULL),
+    async run(t) {
+      await choose(t, 'L3b');
+      await t.tap('play');
+      await t.play('L3b', {ledBeat: 857, max: 4});
+      await t.tap('music');
+      await t.tap('left');
+      await t.tap('leave');
+      await t.adv(1500, 'still on the road');
+    },
+  },
+  'leave-with-a-new-member': {
+    store: J(SEASONED),
+    async run(t) {
+      await choose(t, 'chC');
+      await t.tap('play');
+      await t.play('chords', {beat: 900, max: 6});
+      await t.tap('music');
+      await t.tap('leave');
+      await t.adv(500, 'the bass player');
+      await t.tap('joinNext');
+    },
+  },
+  'gig-then-menu': {
+    store: J(FULL),
+    async run(t) {
+      await t.tap(SEL.gig(0));
+      await t.tap('gear');
+      await t.tap('menuStats');
+      await t.tap('homeBtn');
+      await t.tap(SEL.gig(0));
+      await t.tap('gear');
+      await t.tap('menuSongs');
+      await t.tap('play');
+      await t.adv(500, 'the picked piece, not the gig');
+    },
+  },
+  'again-no-piano': {
+    store: J(FULL),
+    async run(t) {
+      await t.tap(SEL.level('L1'));
+      await t.tap(SEL.step(0));
+      await t.tap('play');
+      await t.play('L1a', {beat: 1000});
+      await t.plug(false);
+      await t.tap('again');
+      await t.adv(1500, 'Next is still there');
+    },
+  },
   'sound-sleeps': {
     store: J(FULL),
     async run(t) {
@@ -798,6 +849,7 @@ export const SCENARIOS = {
       await t.adv(300, 'asleep mid-run');
       await t.tap('music');
       await t.adv(400, 'awake');
+      await t.tap('music');
       await t.call('hide', true);
       await t.call('hide', false);
       await t.tap('resume');

@@ -1,0 +1,50 @@
+gig-then-menu
+
+opened  (0.00 s)
+  screen home, band 3
+  music  C4 C4 C4 D4 D4 D4 E4 D4 C4 E4 G4 G4 E4 F4 G4 F4 E4 D4 C4
+  said   Counting the beats
+
+tap #card [data-gig="0"]  (0.00 s)
+  screen music, band 3
+  music  E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4
+  said   The Tests at the garage / Ode to Joy + Jingle Bells
+  setup  <2. Counting the beats> · [Play]
+
+tap gear  (0.00 s)
+  screen music, menu, band 3
+  menu   [Piano input] · [Stats] · [Songbook] · [Names after] · [Dream]
+
+tap menuStats  (0.00 s)
+  screen stats, band 3
+  music  C4 C4 C4 D4 D4 D4 E4 D4 C4 E4 G4 G4 E4 F4 G4 F4 E4 D4 C4
+  card   2.4 · Reading speed · seconds a note, lower is better, better than 3.1 at the start · 70 · Scale speed · beats a minute, cleanest lap · – · First-try reading · Play a reading line. · C · G · D · A · E · B · F♯ · D♭ · A♭ · E♭ · B♭ · F · Am · Em · Bm · F♯m · C♯m · G♯m · E♭m · B♭m · Fm · Cm · Gm · Dm
+  setup  -
+
+tap homeBtn  (0.00 s)
+  screen home, band 3
+
+tap #card [data-gig="0"]  (0.00 s)
+  screen music, band 3
+  music  E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4
+
+tap gear  (0.00 s)
+  screen music, menu, band 3
+
+tap menuSongs  (0.00 s)
+  screen music, band 3
+  music  C4 C4 C4 D4 D4 D4 E4 D4 C4 E4 G4 G4 E4 F4 G4 F4 E4 D4 C4
+  said   Long and short notes
+
+tap play  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1
+  said   Long and short notes / Right hand in C position: thumb on middle C, one finger per key.
+  keys   1 · middle C · 2 · 3 · 4 · 5
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+  event  sound resume
+  event  screen kept awake
+
+the picked piece, not the gig  (0.50 s)

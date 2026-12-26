@@ -91,21 +91,13 @@ export function result(chips, crowd, v = venueOf(save.piece)) {
     set(chips.slice(0, half)) +
     `<div class="rp">${tableau(band(), {up: true, extra: heads})}</div>` +
     set(chips.slice(half));
-  said.takeRecords();
   $('res').hidden = false;
   ui();
   meet();
 }
 
-// anything new to say belongs on the stage, so it takes the result down
-const said = new MutationObserver(() => {
-  $('res').hidden = true;
-  ui();
-});
-said.observe($('big'), {childList: true});
 let metAt = 0;
 export function meet() {
-  $('join').hidden = true;
   if (!joins.length) return;
   const a = joins.splice(0);
   const name = a.map(i => INST[i]).join(' + ');
@@ -160,9 +152,7 @@ export function ui() {
         : 'level'
       : h
         ? 'keys'
-        : $('ckeys').querySelector('.sk')
-          ? 'num'
-          : 'card'
+        : 'card'
     : $('res').hidden
       ? ''
       : 'res';

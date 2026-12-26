@@ -11,7 +11,7 @@ import {connect} from '../piano/input.js';
 import {aim, hearMic, roomNoise} from '../piano/mic.js';
 import {how, lineup, okey, pm} from './modes.js';
 import {barsOf, clock, countIn, key, round, secEnd, startOf} from './lead.js';
-import {finish, lap, soloEnd, soloTick} from './finish.js';
+import {finish, lap, notDone, soloEnd, soloTick} from './finish.js';
 import {dream} from './dream.js';
 import {again, buttons, card, met, next} from '../screens/cards.js';
 import {restart} from '../screens/pause.js';
@@ -232,7 +232,10 @@ export async function play() {
     ready = await getReady();
   } finally {
     flow.busy = false;
-    if (!ready) hold(false); // the message is for the screen between runs
+    if (!ready) {
+      hold(false); // the message is for the screen between runs
+      notDone();
+    }
   }
   if (ready) begin();
 }
@@ -539,7 +542,7 @@ export function end(on) {
   hideKeys();
   $('score')
     .querySelectorAll('.bar')
-    .forEach(b => b.classList.remove('here', 'sec'));
+    .forEach(b => b.classList.remove('here'));
   bobs.forEach((b, i) => b.setAttribute('transform', base[i]));
   strike(on);
 }
