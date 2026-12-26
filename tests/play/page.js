@@ -394,10 +394,18 @@ function startRobot(cfg) {
       t = now / 1000;
     for (const v of voices) {
       if (v.t + 3 < t) continue;
-      const w = (2 * Math.PI * v.f) / sr;
-      for (let i = Math.max(0, n - Math.round((t - v.t) * sr)); i < n; i++) {
-        const u = t - v.t - (n - 1 - i) / sr;
-        a[i] += 0.2 * Math.exp(-u * 2) * Math.sin(w * (u * sr));
+      // a tone that dies away: each sample is the one before it, turned a little further and a little softer (x, y), which is quicker than a sine each
+      const w = (2 * Math.PI * v.f) / sr,
+        first = Math.max(0, n - Math.round((t - v.t) * sr)),
+        u = t - v.t - (n - 1 - first) / sr,
+        fade = Math.exp(-2 / sr),
+        c = Math.cos(w) * fade,
+        s = Math.sin(w) * fade;
+      let x = 0.2 * Math.exp(-u * 2) * Math.cos(w * u * sr),
+        y = 0.2 * Math.exp(-u * 2) * Math.sin(w * u * sr);
+      for (let i = first; i < n; i++) {
+        a[i] += y;
+        [x, y] = [x * c - y * s, x * s + y * c];
       }
     }
   }
