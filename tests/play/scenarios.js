@@ -234,6 +234,49 @@ export const SCENARIOS = {
       must('and harder reading', (await saved(t)).rp === 2);
     },
   },
+  // placed at lesson 14, with the drummer: the garage goes on with one good lap for each thing the others need
+  garage: {
+    store: J({
+      ...NEW,
+      piece: 'L14',
+      first: 'L7b',
+      aud: {play: 'L14', rp: 2},
+      rp: 2,
+      open: 2,
+      star: {},
+      flag: {beat: 1},
+    }),
+    async run(t) {
+      const laps = async (id, o) => {
+        must('home is at the garage', (await bigNow(t)) === 'first');
+        await t.tap('big');
+        await run(t, id, o);
+        await t.adv(300, id);
+        must(`the result of ${id}`, (await screen(t)) === 'res');
+      };
+      const dots = () => t.evalIn(() => document.querySelectorAll('#res .nm .ok').length);
+      await laps('chG');
+      must('the bass player joins', (await saved(t)).flag.chords === 1);
+      await skipScene(t);
+      await t.tap('play');
+      await laps('G1', {slips: Object.fromEntries(Array.from({length: 400}, (_, i) => [i, i % 9 ? '' : 'late:250']))});
+      must('no dot without a steady lap', (await dots()) === 0);
+      await t.tap('play');
+      must('one try, and it leads to lesson 14', (await bigNow(t)) === 'L14');
+      await t.reload();
+      await laps('G1');
+      must('a dot for the first key', (await dots()) === 1);
+      await t.tap('play');
+      await laps('D1');
+      must('a dot for the second key', (await dots()) === 2);
+      await t.tap('play');
+      await laps('F1');
+      must('the guitarist joins', (await saved(t)).flag.scales === 1);
+      await skipScene(t);
+      await t.tap('play');
+      must('then lesson 14', (await bigNow(t)) === 'L14' && !(await shown(t, SEL.stop('first'))));
+    },
+  },
   // nothing goes well: four parts, and the hall claps as for everyone
   'dream-badly': {
     store: J({...NEW, piece: 'L4'}),

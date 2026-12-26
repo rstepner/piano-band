@@ -19,7 +19,7 @@ import {count} from '../play/score.js';
 import {gig, putUp} from '../play/sets.js';
 import {joined} from '../scenes/scenes.js';
 export {met} from '../scenes/scenes.js';
-import {FIRST, at, homeOn, path, tapStop, setHomeOn, view} from './home.js';
+import {FIRST, at, garageNext, homeOn, path, tapStop, setHomeOn, view} from './home.js';
 
 export const idle = () => say(short(cur));
 
@@ -164,6 +164,8 @@ export function done(won) {
       ? ' Lesson done. That is the whole path so far.'
       : ` Lesson done. Next: ${isOpen(venueOf(nx.id)) ? nx.t.replace(/^\d+\. /, '') : 'the gig'}.`;
   }
+  // a new member came, and another one can come soon: that first, and then the lesson goes on
+  if (joins.length && garageNext()) flow.pending = 'road';
   buttons();
   fit();
 }

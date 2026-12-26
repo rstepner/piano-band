@@ -14,6 +14,7 @@ import {backing, clearPage, end, farKeys, keepSlips} from './run.js';
 import {dotsOf, near, playedToday, readWell} from './progress.js';
 import {grow} from './keys.js';
 import {mostLaps} from './rehearsal.js';
+import {lapsOver} from './garage.js';
 import {climb, faster, length, players, soloBars} from './ladder.js';
 import {drill, goRound} from './lead.js';
 import {even, gigScore, hard, lapNumbers, numbers, stars, usual} from './score.js';
@@ -53,7 +54,7 @@ export function lap() {
   g.laps.push({clean, bpm});
   g.lapR = g.r.length;
   g.lapMiss = g.wrong + g.skips;
-  if (g.laps.length >= mostLaps()) return finish();
+  if (g.laps.length >= mostLaps() || lapsOver(g.laps)) return finish();
   const then = g.o.scale ? climb(clean, spot) : '';
   if (spot >= 0) return drill(spot);
   if (then === 'solo' && g.p.solo && !g.soloed && src !== 'mic') return solo();
