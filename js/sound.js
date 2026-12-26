@@ -9,10 +9,10 @@ export let ctx;
 export const setCtx = x => {
   ctx = x;
 };
-export let out;
+let out;
 export let vol;
-export let noise;
-export let buf = {};
+let noise;
+let buf = {};
 
 // a phone lets sound start only from a tap, so every tap that leads to music does this
 export const rouse = () => {
@@ -41,7 +41,7 @@ export function audio() {
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
 }
 export const hz = m => 440 * 2 ** ((m - 69) / 12);
-export function pluckBuf(m) {
+function pluckBuf(m) {
   if (buf[m]) return buf[m];
   const sr = ctx.sampleRate,
     b = ctx.createBuffer(1, (sr * 1.4) | 0, sr),
@@ -58,7 +58,7 @@ export function pluckBuf(m) {
   }
   return (buf[m] = b);
 }
-export function shot(b, t, vol, {type, f, q = 0.7, len}) {
+function shot(b, t, vol, {type, f, q = 0.7, len}) {
   const s = ctx.createBufferSource(),
     g = ctx.createGain(),
     flt = ctx.createBiquadFilter();
@@ -72,7 +72,7 @@ export function shot(b, t, vol, {type, f, q = 0.7, len}) {
   s.start(t);
   s.stop(t + len + 0.02);
 }
-export function tone(type, f0, f1, t, len, vol, cut) {
+function tone(type, f0, f1, t, len, vol, cut) {
   const o = ctx.createOscillator(),
     g = ctx.createGain(),
     f = ctx.createBiquadFilter();
@@ -124,7 +124,7 @@ export const root = ch => {
 };
 
 // The orchestra of the dream, quiet under your piano. pad: a note that swells and dies. orch: what group k plays on beat b (strings, low strings, woodwind, brass with timpani).
-export function pad(type, m, t, len, v, cut) {
+function pad(type, m, t, len, v, cut) {
   const o = ctx.createOscillator(),
     g = ctx.createGain(),
     f = ctx.createBiquadFilter();

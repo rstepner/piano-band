@@ -24,6 +24,7 @@ save.pd = save.pd || {};
 save.flag = save.flag || {};
 save.gig = save.gig || {};
 save.mode = save.mode || {};
+save.hist = save.hist || {};
 
 // first visit to the version with lessons: open on lesson 1
 if (!save.v2) {
@@ -62,4 +63,3 @@ export const setSeq = x => {
   seq = x;
 };
 export const dreaming = () => !!seq && !!seq.aud;
-save.hist = save.hist || {};

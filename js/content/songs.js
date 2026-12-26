@@ -2,7 +2,7 @@
 
 import {parse} from '../music.js';
 
-export const arp = s =>
+const arp = s =>
   s
     .split('|')
     .map(b => {
@@ -11,11 +11,11 @@ export const arp = s =>
       return h + ' ' + h;
     })
     .join(' ');
-export const elise = 'E5 D#5 E5 B4 D5 C5 A2+A4 E3 A3 C4 E4 A4 E2+B4 E3 G#3 ';
-export const king = 'B3 C#4 D4 E4 F#4 D4 F#4:1 F4 C#4 F4:1 E4 C4 E4:1 B3 C#4 D4 E4 F#4 D4 F#4 B4 A4 F#4 D4 F#4 A4:2 ';
-export const up8 = s => s.replace(/([A-G]#?)(\d)/g, (_, l, o) => l + (+o + 1));
-export const rag = 'E4 C5:.5 E4 C5:.5 E4 ';
-export const rag2 = rag + 'C5:1.5 C5 D5 D#5 E5 C5 D5 E5:.5 B4 D5:.5 ';
+const elise = 'E5 D#5 E5 B4 D5 C5 A2+A4 E3 A3 C4 E4 A4 E2+B4 E3 G#3 ';
+const king = 'B3 C#4 D4 E4 F#4 D4 F#4:1 F4 C#4 F4:1 E4 C4 E4:1 B3 C#4 D4 E4 F#4 D4 F#4 B4 A4 F#4 D4 F#4 A4:2 ';
+const up8 = s => s.replace(/([A-G]#?)(\d)/g, (_, l, o) => l + (+o + 1));
+const rag = 'E4 C5:.5 E4 C5:.5 E4 ';
+const rag2 = rag + 'C5:1.5 C5 D5 D#5 E5 C5 D5 E5:.5 B4 D5:.5 ';
 export const SONGS = [
   {
     id: 'elise',

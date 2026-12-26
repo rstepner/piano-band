@@ -5,7 +5,7 @@ import {FLATS, KS_DN, KS_UP, SHARPS, mine, pass, top} from '../music.js';
 import {how} from '../play/modes.js';
 
 // Upright, a tune gets a tall page with two lines on it while you play. flat: a piece that turned out to need one line only.
-export let flat = null;
+let flat = null;
 export const setFlat = x => {
   flat = x;
 };
@@ -80,12 +80,12 @@ export function fence() {
 export const pinks = () => {
   for (let i = g.sec.a; i <= g.sec.b; i++) if (g.bad.has(i)) el(i).classList.add('slip');
 };
-export const heads = i => {
+const heads = i => {
   const o = [];
   el(i)?.els.forEach(e => o.push(...e.querySelectorAll('ellipse')));
   return o.map(e => [+e.getAttribute('cx'), +e.getAttribute('cy'), +e.getAttribute('rx'), e.closest('.ev')]);
 };
-export const pen = (to, cls, d) => {
+const pen = (to, cls, d) => {
   const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
   p.setAttribute('class', cls);
   p.setAttribute('d', d);
@@ -124,7 +124,7 @@ export function oops(d) {
 // The piece is laid out in lines of up to four bars, like print. Notes never move: your eyes do.
 // When two lines fit, both show, and the one you are not on swaps to the line after it ahead of time.
 // letter indexes (C=0) in key signature order
-export const INK = '#35102e';
+const INK = '#35102e';
 export let page = null;
 export function draw(p) {
   const lane = $('lane'),
@@ -433,7 +433,7 @@ export const evs = () => {
 // event i of the run, on the page
 export const pg = i => g.ev[i]?.k ?? i;
 export const el = i => evs()[pg(i)];
-export class Ev {
+class Ev {
   els = [];
   setAttribute(k, v) {
     this.els.forEach(e => e.setAttribute(k, v));

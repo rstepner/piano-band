@@ -36,18 +36,18 @@ export function keysSvg(want, lab = {}) {
   return `<svg viewBox="-4 -4 ${i * W + 8} ${H + 18}">${white + black}</svg>`;
 }
 
-// redesign B: around the playing
+// the band, as a picture
 // Home, the lesson card, the result and a new member each fill the page. body[data-at] says which one is up,
 // and the CSS moves the same Play and Again buttons to where that screen wants them.
 export const INST = ['Drummer', 'Bass player', 'Guitarist'];
-export const ART = [0, 1, 2].map(i => $('p' + i).innerHTML);
+const ART = [0, 1, 2].map(i => $('p' + i).innerHTML);
 
 // a member as on the stage, without the ids: lit or a shadow, and the drummer can throw the arms up
 export const who = (i, on, up) =>
   `<g class="who${on ? '' : ' off'}">${ART[i].replace(/ id="arm([LR])"/g, (_, s) => (up ? ` transform="rotate(${s === 'L' ? 72 : -72} ${s === 'L' ? 172 : 218} 156)"` : '')).replace(/ id="[^"]*"/g, '')}</g>`;
 export const face = (i, on) =>
   `<svg class="face1${on ? ' on' : ''}" viewBox="${[167, 46, 288][i]} ${[86, 72, 74][i]} 56 56" role="img" aria-label="${INST[i]}${on ? '' : ', not yet'}">${who(i, on)}</svg>`;
-export const AMP =
+const AMP =
   '<rect x="4" y="196" width="44" height="58" rx="5" fill="#7a2c5e"/><circle cx="26" cy="230" r="15" fill="#4d1b43"/><circle cx="26" cy="230" r="6" fill="#7a2c5e"/><rect x="10" y="202" width="32" height="7" rx="3" fill="#ffb84a"/>';
 export const SUN =
   '<path d="M124 254A104 104 0 1 1 266 254z" fill="#ffd05a"/><path d="M91 178H299A104 104 0 0 1 266 254H124A104 104 0 0 1 91 178z" fill="#ffb84a"/>';
@@ -61,7 +61,7 @@ export const tableau = (n, {up, ghosts, extra = '', box = '0 62 390 192'} = {}) 
   `<svg class="scn" viewBox="${box}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${SUN}<g transform="translate(-60 0)">${AMP}</g><g transform="translate(398 0)">${AMP}</g>${[1, 2, 0].map(i => (i < n || ghosts ? who(i, i < n, up) : '')).join('')}${n || ghosts ? '' : YOU}${extra}</svg>`;
 
 // icons, 24 by 24. Class l: a line, not a filled shape.
-export const IC = {
+const IC = {
   bpm: '<path class="l" d="M8.500 3h7L19 21H5zM6.300 15.500h11.400M12 15.500L17.500 6"/>',
   even: '<path class="l" d="M3 7v10M9 7v10M15 7v10M21 7v10"/>',
   no: '<path class="l" d="M5.500 5.500l13 13M18.500 5.500l-13 13"/>',

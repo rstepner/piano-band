@@ -8,9 +8,9 @@ import {hit, lastName} from '../play/run.js';
 
 // hearing one expected note
 // Low notes are followed by their second harmonic, which phone mics hear far better.
-export const win = {};
-export const heardHz = m => hz(m) * (m < 55 ? 2 : 1);
-export const winLen = m => Math.min(8192, Math.round((2.2 * ctx.sampleRate) / (heardHz(m) * 0.0595)));
+const win = {};
+const heardHz = m => hz(m) * (m < 55 ? 2 : 1);
+const winLen = m => Math.min(8192, Math.round((2.2 * ctx.sampleRate) / (heardHz(m) * 0.0595)));
 export function amp(m) {
   const f = heardHz(m),
     sr = ctx.sampleRate,
@@ -33,18 +33,18 @@ export function amp(m) {
   }
   return Math.hypot(re, im);
 }
-export const near = m => [m - 1, m, m + 1];
-export let cand = [];
-export let loud = 0;
+const near = m => [m - 1, m, m + 1];
+let cand = [];
+let loud = 0;
 export const setLoud = x => {
   loud = x;
 };
-export let floor = 1e-4;
+let floor = 1e-4;
 export const setFloor = x => {
   floor = x;
 };
-export const settle = m => winLen(m) / ctx.sampleRate + 0.02;
-export const HAR = new Set([0, 12, 19, 24, 28, 31, 36, 7, -12]);
+const settle = m => winLen(m) / ctx.sampleRate + 0.02;
+const HAR = new Set([0, 12, 19, 24, 28, 31, 36, 7, -12]);
 export function aim(k, wrap) {
   const t = ctx.currentTime,
     N = g.ev.length,
@@ -89,7 +89,7 @@ export function hearMic() {
   // you moved on and one note was not heard: follow you instead of getting stuck
   if (ahead && t - ahead.at > 0.11) hit(ahead.k, ahead.at - 0.05);
 }
-export let meterAt = 0;
+let meterAt = 0;
 export function meter() {
   if (performance.now() - meterAt < 120) return;
   meterAt = performance.now();

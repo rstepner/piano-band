@@ -4,11 +4,11 @@ import {KS_DN, KS_UP} from '../music.js';
 import {keysSvg} from './art.js';
 
 // the new thing of a lesson, as a picture
-export const head = (x, y, h, open) =>
+const head = (x, y, h, open) =>
   `<ellipse cx="${x}" cy="${y}" rx="${h * 1.3}" ry="${h * 0.95}" transform="rotate(-20 ${x} ${y})" fill="${open ? 'none' : 'currentColor'}" stroke="currentColor" stroke-width="2.4"/>`;
 
 // Notes over the beats they last. list: [beats, what to draw]
-export function beats(list) {
+function beats(list) {
   const B = 50,
     most = innerWidth <= 560 ? 240 : 999;
   let x = 6,
@@ -27,8 +27,8 @@ export function beats(list) {
   }
   return `<svg class="wide" viewBox="0 6 ${wd - 12} ${118 + y}">${s}</svg>`;
 }
-export const stick = (x, y = 74) => `<path d="M${x + 11} ${y - 3}V20" stroke="currentColor" stroke-width="3"/>`;
-export const nt = (x, open) => head(x, 74, 9, open) + stick(x);
+const stick = (x, y = 74) => `<path d="M${x + 11} ${y - 3}V20" stroke="currentColor" stroke-width="3"/>`;
+const nt = (x, open) => head(x, 74, 9, open) + stick(x);
 export function thing(l) {
   if (l.id === 'L2')
     return beats([

@@ -14,7 +14,7 @@ import {NIGHT} from './first-run.js';
 import {menu} from './menu.js';
 
 // what is done in a key, in the order it is learned, each with the piece that does it
-export const steps = k => {
+const steps = k => {
   const t = KEYTUNE[k],
     o = [
       [save.best[k + '1'] || save.best[k], k + '1'],
@@ -72,7 +72,7 @@ $('ckeys').addEventListener('change', e => {
 });
 
 // all the stops of the home road, in order
-export function stops(cur) {
+function stops(cur) {
   let x = 0;
   const put = (cls, w, attr, on, col, pic, label, more = '', r = 44) => {
     const t = road(x, w, on ? col : SAND);
@@ -137,7 +137,7 @@ export function stops(cur) {
 }
 
 // the steps of one level, on a road of their own
-export function levelRoad(l) {
+function levelRoad(l) {
   let x = 0;
   const c = HUE[venueOf(l.id)];
   const dot = (k, ok, icon, label, big) => {
@@ -158,7 +158,7 @@ export function levelRoad(l) {
 }
 
 // what home shows above the road: the band in the colour of the place you are at. On its side the page has no room for it: there the band stands on your stop.
-export const homeTop = l =>
+const homeTop = l =>
   tall()
     ? `<div class="hs" style="--c:${HUE[l ? venueOf(l.id) : 0]}">${tableau(band(), {ghosts: true, box: '-20 60 430 194'})}</div>`
     : '';
@@ -168,8 +168,8 @@ document
 $('hm').onclick = () => {
   if (!g && !flow.busy) path();
 };
-export const stepDone = (l, k) => !!(save.pd[l.id] && save.pd[l.id][k]);
-export const frac = l =>
+const stepDone = (l, k) => !!(save.pd[l.id] && save.pd[l.id][k]);
+const frac = l =>
   save.done[l.id] && !save.pd[l.id] ? 1 : l.parts.filter((_, k) => stepDone(l, k)).length / l.parts.length;
 export let view = '';
 export function path(open) {
@@ -198,7 +198,7 @@ export function path(open) {
 }
 
 // a step of a level: the card with the new thing, or one of its parts
-export function step(l, k) {
+function step(l, k) {
   save.piece = $('piece').value = l.id;
   store();
   flow.part = Math.max(0, k);
@@ -210,7 +210,7 @@ export function step(l, k) {
 }
 
 // a tap on a key opens the first thing not yet done in it
-export function go(k) {
+function go(k) {
   const st = steps(k);
   choose((st.find(x => !x[0]) || st[0])[1]);
 }
@@ -243,7 +243,7 @@ export const relay = () => {
   move(g ? pg(g.lead ? Math.max(0, g.v) : g.i) : 0);
   if (homeOn) view === 'keys' ? home() : path(view.startsWith('L:') ? view.slice(2) : '');
 };
-export let rz = 0;
+let rz = 0;
 addEventListener('resize', () => {
   clearTimeout(rz);
   rz = setTimeout(relay, 120);

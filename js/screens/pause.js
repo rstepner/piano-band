@@ -72,7 +72,7 @@ $('phl').innerHTML = `<svg viewBox="0 0 24 24">${FLIP}</svg>`;
 $('phb').innerHTML = `<svg viewBox="0 0 48 24">${FLIP}<g transform="translate(24 0)">${HAND}</g></svg>`;
 
 // the choices for a tune, as they stand. They take effect when the music goes on.
-export function panel() {
+function panel() {
   const p = g.p,
     o = how(p),
     on = !!o.song,
@@ -98,7 +98,7 @@ export function panel() {
   set('pw', !o.slip);
   set('psl', o.slip, !slipBars(p, o.hand).length);
 }
-export const tap = (id, f) =>
+const tap = (id, f) =>
   ($(id).onclick = () => {
     if (!g || seq) return;
     f(pm(g.p));

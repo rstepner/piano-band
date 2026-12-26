@@ -24,10 +24,10 @@ export function where(st) {
 }
 
 // fingering
-export const FING = ['', 'thumb', 'index finger', 'middle finger', 'ring finger', 'little finger'];
+const FING = ['', 'thumb', 'index finger', 'middle finger', 'ring finger', 'little finger'];
 
 // Before a scale starts: where the hand sits, on the keyboard picture and in words.
-export function handStart(p) {
+function handStart(p) {
   const ev = p.ev;
   let j = 1;
   while (j < ev.length && !pass(ev, j) && top(ev[j]).m > top(ev[j - 1]).m) j++;

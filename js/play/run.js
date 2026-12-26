@@ -25,10 +25,10 @@ export let shift = null;
 export const setShift = x => {
   shift = x;
 };
-export let readShift = 0;
+let readShift = 0;
 export let got = new Set();
 export const farKeys = () => cur && reach(cur)[0] > 38 && reach(cur)[1] < 82;
-export function cut(i) {
+function cut(i) {
   const key = g.laps.length + ':' + i;
   if (g.cut.has(key)) return;
   g.cut.add(key);
@@ -148,7 +148,7 @@ export let raf = 0;
 export const setRaf = x => {
   raf = x;
 };
-export let wl = null;
+let wl = null;
 
 // keep the phone awake while you play: your hands are on the piano, not the screen
 export const awake = async () => {
@@ -156,7 +156,7 @@ export const awake = async () => {
     wl = await navigator.wakeLock?.request('screen');
   } catch (e) {}
 };
-export const drowse = () => {
+const drowse = () => {
   wl?.release().catch(() => {});
   wl = null;
 };
@@ -369,7 +369,7 @@ export function slot(x, T, free) {
 }
 
 // You lead: the other hand's notes from beat a up to beat b, with beat a at time t.
-export function ghosts(a, b, t) {
+function ghosts(a, b, t) {
   const c = ctx.currentTime;
   for (const h of g.gh)
     if (h.p > a - 1e-6 && h.p < b - 1e-6) pno(h.m, Math.max(c, t + (h.p - a) * g.per), h.d * g.per, 0.17);

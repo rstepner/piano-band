@@ -4,7 +4,7 @@ import {$, seq} from '../state.js';
 import {row} from './stage.js';
 
 // where each player sits (x, y, group), in two rows round the piano, and what each group holds
-export const SEAT = [
+const SEAT = [
   [216, 211, 0],
   [236, 175, 0],
   [267, 144, 0],
@@ -25,13 +25,13 @@ export const SEAT = [
   [516, 180, 3],
   [541, 214, 3],
 ];
-export const TOOL = [
+const TOOL = [
   '<path d="M-13 16L15 4"/>',
   '<path d="M11-9L5 25M-8 19L17 13"/>',
   '<path d="M1 5L11 25" stroke-width="4"/>',
   '<path d="M2 6H14"/><path class="f" d="M13 6l7-5v10z"/>',
 ];
-export const DRAPE =
+const DRAPE =
   '<path d="M-2000-1200H112V-400Q104 150 60 300H-2000z" fill="#a02c3f"/><path d="M84-1200V-400Q78 150 40 300M40-1200V-400Q36 150 8 300M-10-1200V-400Q-12 150-30 300" stroke="#6f1a29" stroke-width="4" fill="none"/>';
 
 // the hall, 808 by 336, everything round x=404. ins: the groups that play

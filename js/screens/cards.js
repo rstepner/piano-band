@@ -20,8 +20,8 @@ import {homeOn, path, setHomeOn, view} from './home.js';
 export const idle = () => say(short(cur));
 
 // controls
-export const opt = (v, t) => `<option value="${v}">${t}</option>`;
-export const grp = (l, a) => `<optgroup label="${l}">${a.map(s => opt(s.id, s.t)).join('')}</optgroup>`;
+const opt = (v, t) => `<option value="${v}">${t}</option>`;
+const grp = (l, a) => `<optgroup label="${l}">${a.map(s => opt(s.id, s.t)).join('')}</optgroup>`;
 $('piece').innerHTML =
   grp('Lessons', LESSONS) +
   grp('Read the notes', READ) +
@@ -66,7 +66,7 @@ document.body.insertAdjacentHTML(
   'beforeend',
   '<section id="res" hidden aria-label="Result"></section><section id="join" hidden role="dialog"></section><section id="wk" hidden role="dialog"></section>',
 );
-export const chipOf = ([icon, val, label, star]) =>
+const chipOf = ([icon, val, label, star]) =>
   `<div class="rc" role="img" aria-label="${label}: ${val}">${ic(icon)}<b>${val}</b>${star ? '<svg class="best" viewBox="-52 -52 104 104"><path d="M0-48L13-15 48-12 21 11 30 46 0 27-30 46-21 11-48-12-13-15z"/></svg>' : ''}</div>`;
 export const slipChip = n => [n ? 'no' : 'ok', n, 'Slips'];
 
@@ -99,12 +99,12 @@ export function result(chips, crowd, v = venueOf(save.piece)) {
 }
 
 // anything new to say belongs on the stage, so it takes the result down
-export const said = new MutationObserver(() => {
+const said = new MutationObserver(() => {
   $('res').hidden = true;
   ui();
 });
 said.observe($('big'), {childList: true});
-export let metAt = 0;
+let metAt = 0;
 export function meet() {
   $('join').hidden = true;
   if (!joins.length) return;

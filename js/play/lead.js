@@ -11,17 +11,17 @@ import {frame, got, raf, setLastName, setRaf, setShift, shift, slot, upTo} from 
 import {finish} from './finish.js';
 import {pause} from '../screens/pause.js';
 
-export const dueAt = i => g.t0 + g.ev[i].p * g.per;
+const dueAt = i => g.t0 + g.ev[i].p * g.per;
 
 // how early or late a note may be, in seconds
-export const slack = () => Math.max(0.16, Math.min(0.4, 0.4 * g.per));
+const slack = () => Math.max(0.16, Math.min(0.4, 0.4 * g.per));
 export const barsOf = (a, b) => new Set(g.ev.slice(a, b + 1).map(e => page.barOf[e.k]));
 
 // the beat where the bar of event k starts, but not before the tune does
 export const startOf = k => (k ? Math.max(g.p0, barNo(g.p, g.ev[k].p) * g.p.bar) : g.p0);
 
 // forget everything from event k on, to play it again
-export function rewind(k) {
+function rewind(k) {
   const x = g.ev[k].p,
     E = evs();
   for (let i = k; i < g.ev.length; i++) {
@@ -59,7 +59,7 @@ export function countIn(k, msg = '', wait = 0.3) {
   g.n = band();
   show(g.n);
 }
-export function roll(P, c0, wait) {
+function roll(P, c0, wait) {
   g.lead = true;
   g.per = g.tp;
   g.t0 = ctx.currentTime + wait - c0 * g.per;
@@ -123,7 +123,7 @@ export function clock() {
 }
 
 // the note and the bar the clock is on. One line on the page: turn to the next line as soon as the last note of this one is played, so you can read ahead.
-export function clockMark(pos) {
+function clockMark(pos) {
   let c = Math.max(g.i0 || 0, g.c);
   while (c + 1 < g.ev.length && g.ev[c + 1].p <= pos + 1e-6) c++;
   if (c !== g.c) {
@@ -148,7 +148,7 @@ export function clockMark(pos) {
 }
 
 // what you hear is a little behind the clock, more so on a wireless speaker
-export const lat = () => Math.min(0.25, ctx.outputLatency || 0);
+const lat = () => Math.min(0.25, ctx.outputLatency || 0);
 export function key(m, ts) {
   const lag = (performance.now() - ts) / 1000,
     t = ctx.currentTime - (lag > 0 && lag < 0.1 ? lag : 0),
@@ -187,7 +187,7 @@ export function key(m, ts) {
 }
 
 // Count a slip on event k. A note counts once, however it went wrong. Three notes within two bars: go and practise. A gig is one take.
-export function slip(k, how) {
+function slip(k, how) {
   g.bad.add(k);
   if (g.err.includes(k)) return false;
   g.err.push(k);
@@ -209,7 +209,7 @@ export function slip(k, how) {
   secGo('Slow it down');
   return true;
 }
-export function secGo(msg) {
+function secGo(msg) {
   rewind(g.sec.a);
   pinks();
   g.n = band();

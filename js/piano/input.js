@@ -8,14 +8,14 @@ import {gapT, onMidi, onOff} from '../play/run.js';
 import {card} from '../screens/cards.js';
 import {stop} from '../screens/pause.js';
 
-export let midi;
-export let stream;
+let midi;
+let stream;
 export let an;
 export let td;
 export let wantMic = false;
-export let bleDev = null;
-export let bleNo = false;
-export const canKeys = !!(navigator.requestMIDIAccess || navigator.bluetooth);
+let bleDev = null;
+let bleNo = false;
+const canKeys = !!(navigator.requestMIDIAccess || navigator.bluetooth);
 
 // The chip lives in the menu behind the gear. The gear itself says so when the game is on the mic.
 export const chip = t => {
@@ -24,34 +24,34 @@ export const chip = t => {
   $('gear').textContent = src === 'mic' ? '⚙ Mic' : '⚙';
 };
 export const micLabel = () => 'Mic on' + (canKeys ? ' · tap for keyboard' : '');
-export const bleLabel = () => 'Bluetooth: ' + (bleDev.name || 'keyboard') + ' · tap for mic';
+const bleLabel = () => 'Bluetooth: ' + (bleDev.name || 'keyboard') + ' · tap for mic';
 
 // iPhone: 'playback' keeps the band audible with the ring switch on silent
-export const session = t => {
+const session = t => {
   try {
     if (navigator.audioSession) navigator.audioSession.type = t;
   } catch (e) {}
 };
 
 // iPhones list a "Network Session" port that is never a piano
-export const midiIn = () =>
+const midiIn = () =>
   midi
     ? [...midi.inputs.values()].filter(i => i.state !== 'disconnected' && !/network session/i.test(i.name || ''))
     : [];
-export const noteOnMsg = e => {
+const noteOnMsg = e => {
   const [a, m, v] = e.data,
     k = a & 240;
   if (k === 144 && v > 0) onMidi(m, e.timeStamp, v);
   else if (k === 128 || k === 144) onOff(m);
 };
-export function lost(what) {
+function lost(what) {
   setSrc('');
   chip('');
   if (g || gapT) stop();
   card(null);
   say(what + ' lost', 'Connect it again, then press Play.');
 }
-export function hook() {
+function hook() {
   const list = midiIn();
   list.forEach(i => (i.onmidimessage = noteOnMsg));
   if (src === 'ble' || wantMic) return;
@@ -67,9 +67,9 @@ export function hook() {
 }
 
 // Bluetooth MIDI packet: a header byte, then [time byte, status byte, data...] groups; the status may be left out when it repeats.
-export const BLE = '03b80e5a-ede8-4b33-a751-6ce34ec4c700';
-export const BLE_IO = '7772e5db-3868-4112-a1a9-f2669d106bf3';
-export function bleNotes(d) {
+const BLE = '03b80e5a-ede8-4b33-a751-6ce34ec4c700';
+const BLE_IO = '7772e5db-3868-4112-a1a9-f2669d106bf3';
+function bleNotes(d) {
   const on = [];
   let st = 0,
     i = 1;
@@ -90,7 +90,7 @@ export function bleNotes(d) {
   }
   return on;
 }
-export async function bluetooth() {
+async function bluetooth() {
   try {
     const dev = await navigator.bluetooth.requestDevice({filters: [{services: [BLE]}]});
     const io = await (await (await dev.gatt.connect()).getPrimaryService(BLE)).getCharacteristic(BLE_IO);

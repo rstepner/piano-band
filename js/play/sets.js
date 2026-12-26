@@ -79,7 +79,7 @@ export function gig(v) {
 }
 
 // The crowd is the score of one run: notes right first time, steady time, long notes held. More tries do not add to it.
-export function gigEnd(s) {
+function gigEnd(s) {
   const [name, , , cap] = VENUE[s.v],
     sum = k => s.res.reduce((a, r) => a + r[k], 0),
     first = 1 - sum('bad') / sum('N'),

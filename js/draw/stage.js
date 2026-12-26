@@ -29,11 +29,11 @@ export const WHO = ['Drums', 'Bass', 'Guitar'];
 export const bobs = [...document.querySelectorAll('.bob')];
 export const base = bobs.map(b => b.getAttribute('transform') || '');
 
-// redesign A: the play screen
+// the play screen
 // While you play there are no messages: say() is only read out by a screen reader, and everything here is said by a picture.
 // The place decides the colours of the stage: 0 garage, 1 open mic, 2 local bar tour, 3 studio, 4 classical, 5 pop. A gig is at its venue, a lesson at the venue that holds it.
 export const place = i => ($('stage').dataset.place = i);
-export const placeOf = () =>
+const placeOf = () =>
   seq
     ? seq.aud
       ? 4
@@ -112,7 +112,7 @@ export const row = L => {
 };
 
 // The share of the crowd still there, from the numbers gigEnd() scores with, as if every note still to come goes well. At the last note it is the score.
-export function turnout() {
+function turnout() {
   const s = seq,
     ps = s.items.map((it, i) => (i === s.k ? cur : it.p)),
     sum = k => s.res.reduce((a, r) => a + r[k], 0),
@@ -133,7 +133,7 @@ export function turnout() {
 }
 
 // which hand the keyboard picture is for
-export const handPic = () => {
+const handPic = () => {
   if (!g) return '';
   const ns = (g.miss ? [g.ev[g.i]] : g.ev).flatMap(e => e.n),
     pic = x => `<svg class="hd" viewBox="0 0 24 24">${x}</svg>`;
@@ -159,7 +159,7 @@ export function show(n) {
   $('stage').dataset.n = n;
   WHO.forEach((_, i) => $('p' + i).classList.toggle('on', i < n));
 }
-export let noteT = 0;
+let noteT = 0;
 export function tell(a, b = '') {
   say(a, b);
   const n = $('note');

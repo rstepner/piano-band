@@ -13,7 +13,7 @@ import {seqNext} from './sets.js';
 import {buttons, done, result, slipChip} from '../screens/cards.js';
 
 // note what a finished run proved, and say so when it brings a new member
-export function proved(what) {
+function proved(what) {
   const was = band();
   if (what) save.flag[what] = 1;
   if (SC1.filter((sc, i) => save.best[sc.id] || save.best[SC[i].id]).length >= 3) save.flag.scales = 1;
@@ -59,7 +59,7 @@ export function lap() {
 }
 
 // After two clean laps of a scale: four bars where any note of the scale counts, with the whole band keeping the beat.
-export function solo() {
+function solo() {
   g.solo = {t0: g.last + g.ev[g.ev.length - 1].d * g.per, next: 0, hits: 0, pcs: new Set(g.ev.map(e => e.n[0].m % 12))};
   g.soloed = true;
   g.grid = -99;
@@ -96,7 +96,7 @@ export function soloEnd(t) {
   mark();
   say(`Lap ${g.laps.length + 1}`, `${n} note${n === 1 ? '' : 's'} in your solo. Now the scale again.`);
 }
-export function finishLaps() {
+function finishLaps() {
   const p = g.p,
     N = g.laps.length,
     clean = g.laps.filter(l => l.clean),
@@ -237,14 +237,14 @@ export function finish() {
 }
 
 // three skill numbers, one entry a day each: reading speed on random notes, cleanest scale speed, first-try reading
-export const SKILL = {
+const SKILL = {
   read: ['Reading speed', 'seconds a note, lower is better', -1, 'Play a Read the notes drill with 2 slips or fewer.'],
   scale: ['Scale speed', 'beats a minute, cleanest lap', 1, 'Play a clean lap of any scale.'],
   line: ['First-try reading', '% of notes right first time', 1, 'Play a reading line.'],
 };
 
 // keep the day's best, and say what the entry before today was
-export function skill(k, v) {
+function skill(k, v) {
   const h = (save.hist[k] = save.hist[k] || []),
     day = new Date().toLocaleDateString('en-CA'),
     last = h[h.length - 1];

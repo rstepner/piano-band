@@ -2,8 +2,8 @@
 
 import {LET, SEMI, note} from '../music.js';
 
-export const F1 = '1231234';
-export const MAJ = {
+const F1 = '1231234';
+const MAJ = {
   C: F1,
   G: F1,
   D: F1,
@@ -17,7 +17,7 @@ export const MAJ = {
   Bb: '4123123',
   F: '1234123',
 };
-export const MIN = {
+const MIN = {
   A: F1,
   E: F1,
   B: F1,
@@ -33,12 +33,12 @@ export const MIN = {
 };
 
 // sharps (+) or flats (-) in the key signature
-export const KSMAJ = {C: 0, G: 1, D: 2, A: 3, E: 4, B: 5, 'F#': 6, Db: -5, Ab: -4, Eb: -3, Bb: -2, F: -1};
-export const KSMIN = {A: 0, E: 1, B: 2, 'F#': 3, 'C#': 4, 'G#': 5, Eb: -6, Bb: -5, F: -4, C: -3, G: -2, D: -1};
-export const END = {1231234: 5, 2341231: 2, 2312341: 2, 3412312: 3, 3123412: 3, 4123123: 4, 1234123: 4};
+const KSMAJ = {C: 0, G: 1, D: 2, A: 3, E: 4, B: 5, 'F#': 6, Db: -5, Ab: -4, Eb: -3, Bb: -2, F: -1};
+const KSMIN = {A: 0, E: 1, B: 2, 'F#': 3, 'C#': 4, 'G#': 5, Eb: -6, Bb: -5, F: -4, C: -3, G: -2, D: -1};
+const END = {1231234: 5, 2341231: 2, 2312341: 2, 3412312: 3, 3123412: 3, 4123123: 4, 1234123: 4};
 
 // Right-hand scale, up and back down, over one or two octaves. Each note carries its finger number.
-export function scale(key, minor, octs = 1) {
+function scale(key, minor, octs = 1) {
   const f = (minor ? MIN : MAJ)[key],
     iv = minor ? [0, 2, 3, 5, 7, 8, 11] : [0, 2, 4, 5, 7, 9, 11],
     li = LET.indexOf(key[0]);
@@ -87,17 +87,14 @@ export function scale(key, minor, octs = 1) {
     ev: seq.map((n, i) => ({n: [n], d: i === seq.length - 1 ? octs : 0.5, f: n.f})),
   };
 }
-export const both = o => [
-  ...Object.keys(MAJ).map(k => scale(k, false, o)),
-  ...Object.keys(MIN).map(k => scale(k, true, o)),
-];
+const both = o => [...Object.keys(MAJ).map(k => scale(k, false, o)), ...Object.keys(MIN).map(k => scale(k, true, o))];
 
 // two-octave ids are the bare key, as before, so saved best speeds still load
 export const SC1 = both(1);
 export const SC = both(2);
 
 // Left-hand chords 1, 4 and 5 of a key in close shapes, as in lesson 6: only one or two fingers move at each change.
-export function chords(sc, key, minor) {
+function chords(sc, key, minor) {
   const up = sc.ev.slice(0, 7).map(e => e.n[0]),
     sh = Math.floor((51 - up[0].m) / 12),
     at = (d, x = 0) => {

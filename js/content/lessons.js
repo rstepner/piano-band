@@ -7,7 +7,7 @@ import {POS, line, rl} from './reading.js';
 
 // lessons: one new thing, a short drill, then a tune that uses it
 // f: one finger digit per event. pos: the staff step under finger 1 (right hand) or finger 5 (left hand) of a five-finger position.
-export function tune(o) {
+function tune(o) {
   o.q = 1;
   o.pick = o.pick || 0;
   o.ev = parse(o.x, o.def || 1);
@@ -22,12 +22,12 @@ export function tune(o) {
   });
   return o;
 }
-export const CPOS = {60: 1, 62: 2, 64: 3, 65: 4, 67: 5};
-export const CPOSL = {48: 5, 50: 4, 52: 3, 53: 2, 55: 1};
-export const CCH = {48: 5, 52: 3, 55: 1};
-export const RH = {keys: CPOS, text: 'Right hand in C position: thumb on middle C, one finger per key.'};
-export const ode = (a, b) => `${a}E4 E4 F4 G4 ${a}G4 F4 E4 D4 ${a}C4 C4 D4 E4 ${b}`;
-export const sus = 'C3~4+E3~4+G3~4+';
+const CPOS = {60: 1, 62: 2, 64: 3, 65: 4, 67: 5};
+const CPOSL = {48: 5, 50: 4, 52: 3, 53: 2, 55: 1};
+const CCH = {48: 5, 52: 3, 55: 1};
+const RH = {keys: CPOS, text: 'Right hand in C position: thumb on middle C, one finger per key.'};
+const ode = (a, b) => `${a}E4 E4 F4 G4 ${a}G4 F4 E4 D4 ${a}C4 C4 D4 E4 ${b}`;
+const sus = 'C3~4+E3~4+G3~4+';
 export const LESSONS = [
   {
     id: 'L1',
