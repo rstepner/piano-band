@@ -40,9 +40,10 @@ Progress is saved in the browser under `band-game-2`, by place in these lists. A
 
 `sounds/` holds real drums, a double bass and a strumstick (a small three-string guitar), about 0.2 MB. They load at the first tap. Until then, if they fail to load, and always in microphone mode, `js/sound.js` makes the sounds itself.
 
-All are free of copyright claims (CC0), taken from [smpldsnds](https://github.com/smpldsnds), then trimmed and levelled:
+All are free of copyright claims (CC0), and were trimmed and levelled:
 
-- drums and strumstick: [Versilian Community Sample Library](https://github.com/sgossner/VCSL)
+- drums: [Sonic Pi samples](https://github.com/sonic-pi-net/sonic-pi/blob/dev/etc/samples/README.md), recorded by menegass
+- strumstick: [Versilian Community Sample Library](https://github.com/sgossner/VCSL)
 - double bass: [Otto Rubner double bass](https://github.com/sfzinstruments/dsmolken.double-bass), played by D. Smolken
 
 ## Work on it
