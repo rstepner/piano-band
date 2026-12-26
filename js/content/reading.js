@@ -113,6 +113,8 @@ export function line(pos, lh) {
     if (lh) e.lh = true;
     ev.push(e);
   }
+  ev[0].f = keys[ev[0].n[0].m]; // its first finger, as print has it
+  ev[0].pf = true;
   const p = {
     id: 'line',
     t: 'Read it once, slowly',

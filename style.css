@@ -821,6 +821,31 @@ body.run #keys {
     height: calc(100% - 98.6px);
   }
 }
+/* reading lines and drills: no band, so no stage. Two lines of music and the pause button, nothing else. */
+body.bare #stage {
+  height: 0;
+  overflow: visible;
+}
+body.bare :is(#stage > svg, #prog) {
+  display: none;
+}
+body.run.bare #pz {
+  background: var(--plum);
+}
+body.run.bare #pz i {
+  background: var(--ivory);
+}
+/* the keyboard picture, after three wrong tries: stage.js finds it a place clear of the note you are on */
+body.run.bare #keys {
+  position: fixed;
+  z-index: 4;
+  left: var(--x);
+  right: auto;
+  top: var(--y);
+  bottom: auto;
+  width: min(330px, calc(100% - 16px));
+  height: 98px;
+}
 /* laps: one dot for each time round, full when it was clean */
 #laps {
   position: absolute;

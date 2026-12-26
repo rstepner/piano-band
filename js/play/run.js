@@ -4,7 +4,7 @@ import {$, cur, dreaming, flow, g, paused, save, seq, setCur, setG, setPaused, s
 import {NN, barNo, isLong, lasts, octaveOff, reach, top} from '../music.js';
 import {audio, bass, crash, ctx, guitar, hat, kick, orch, pno, root, snare, vol} from '../sound.js';
 import {piece} from '../content/pieces.js';
-import {draw, el, evs, holdBar, mark, oops, page, pg} from '../draw/sheet.js';
+import {bare, draw, el, evs, holdBar, mark, oops, page, pg} from '../draw/sheet.js';
 import {WHO, band, base, bobs, dance, hideKeys, say, scene, setStage, show, showKeys, strike} from '../draw/stage.js';
 import {coach, startHand, where} from '../draw/hands.js';
 import {an, chip, connect, micLabel, roomNoise} from '../piano/input.js';
@@ -295,7 +295,14 @@ export function hit(k, t) {
       );
     // A note counts toward the band when it is roughly in time. In reading practice it only has to come before the hint.
     // The drummer joins after 4 such notes, the others after 6 more each.
-    if (!dreaming() && k === g.i && (rd ? !g.stall : q > 0.5 && q < 2) && ++g.flow >= (g.n ? 6 : 4) && g.n < band()) {
+    if (
+      !dreaming() &&
+      k === g.i &&
+      (rd ? !g.stall : q > 0.5 && q < 2) &&
+      ++g.flow >= (g.n ? 6 : 4) &&
+      g.n < band() &&
+      !bare(g.p)
+    ) {
       g.flow = 0;
       say(
         `${WHO[g.n]} ${g.n ? 'is' : 'are'} in!`,
