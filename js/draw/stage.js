@@ -3,10 +3,11 @@
 import {$, calm, cur, dreaming, g, paused, save, seq} from '../state.js';
 import {isLong, left} from '../music.js';
 import {ctx} from '../sound.js';
-import {VENUE} from '../content/venues.js';
-import {FLIP, HAND, esc, keysSvg} from './art.js';
+import {VENUE, venueOf} from '../content/venues.js';
+import {FLIP, FLOOR, HAND, SUN, amps, esc, keysSvg, tall} from './art.js';
 import {sway} from './hall.js';
-import {dots, draw, fence, mark, page, roomy, setFlat} from './sheet.js';
+import {BACK_TO_FRONT, BAND, YOU, lineUp, pianist, put} from './people.js';
+import {dots, draw, evs, fence, mark, page, pg, roomy, setFlat} from './sheet.js';
 import {relay} from '../screens/home.js';
 
 export function showKeys(want, lab) {
@@ -17,33 +18,44 @@ export const hideKeys = () => {
   $('keys').hidden = true;
 };
 
-// stage
-$('rays').innerHTML = [...Array(12)]
-  .map((_, i) => {
-    const a = -0.18 - (i * Math.PI) / 12,
-      p = x => `${195 + 900 * Math.cos(x)} ${178 + 900 * Math.sin(x)}`;
-    return `<path d="M195 178L${p(a)}L${p(a + 0.13)}z"/>`;
-  })
-  .join('');
+// the stage, from the back to the front: rays, sun, floor, amps, your lamp, the band, you
+const ray = i => {
+  const a = -0.18 - (i * Math.PI) / 12,
+    p = x => `${195 + 900 * Math.cos(x)} ${178 + 900 * Math.sin(x)}`;
+  return `<path d="M195 178L${p(a)}L${p(a + 0.13)}z"/>`;
+};
+const svg = $('stage').querySelector('svg');
+svg.innerHTML =
+  `<g id="rays">${[...Array(12)].map((_, i) => ray(i)).join('')}</g>${SUN}${FLOOR}<path class="edge" d="M-3000 252h6400v6h-6400z" fill="#7a2c5e"/><g id="amps"></g>` +
+  '<g id="lamp" fill="#ffd05a"><path d="M-22-900H22L92 254H-92z"/><ellipse cy="254" rx="92" ry="11.500"/></g>' +
+  BACK_TO_FRONT.map(i => `<g class="p on" id="p${i}">${BAND[i].art}</g>`).join('') +
+  `<g id="you">${YOU}</g>`;
 export const WHO = ['Drums', 'Bass', 'Guitar'];
-export const bobs = [...document.querySelectorAll('.bob')];
-export const base = bobs.map(b => b.getAttribute('transform') || '');
+export const bobs = WHO.map((_, i) => $('p' + i).querySelector('.b-body'));
+export const base = bobs.map(() => '');
+const armL = $('p0').querySelector('.b-armL'),
+  armR = $('p0').querySelector('.b-armR'),
+  me = pianist($('you'));
+
+// Everybody to their places. On the low strip of a phone on its side you sit beside the band, on any other stage before it.
+// Your place is the front left from the first lesson on, also while the drums are still empty.
+function arrange() {
+  const {box, you, apart} = lineUp(Math.max(1, band()), !tall());
+  put(svg, 'viewBox', box.join(' '));
+  for (const id of ['you', 'lamp']) put($(id), 'transform', `translate(${you.join(' ')})`);
+  $('p1').style.translate = `${-apart}px`;
+  $('p2').style.translate = `${apart}px`;
+  $('amps').innerHTML = amps(apart);
+}
+matchMedia('(min-height: 481px)').onchange = arrange;
 
 // the play screen
 // While you play there are no messages: say() is only read out by a screen reader, and everything here is said by a picture.
-// The place decides the colours of the stage: 0 garage, 1 open mic, 2 local bar tour, 3 studio, 4 classical, 5 pop. A gig is at its venue, a lesson at the venue that holds it.
+// The place decides the colours of the stage: each venue has its own in style.css, by its number in VENUE. A gig is at its venue, a lesson at the venue that holds it.
+// The dream has the colours of its hall, whatever the place.
 export const place = i => ($('stage').dataset.place = i);
-const placeOf = () =>
-  seq
-    ? seq.aud
-      ? 4
-      : seq.v
-    : Math.max(
-        0,
-        VENUE.findIndex(v => v[2].includes(save.piece)),
-      );
 export function setStage(p) {
-  place(placeOf());
+  place(seq?.v ?? venueOf(save.piece));
   setFlat(null);
   if (roomy(p)) {
     draw(p);
@@ -59,6 +71,7 @@ export function setStage(p) {
 export function strike(on) {
   $('stage').classList.remove('dark', 'lit', 'count', 'nap');
   $('lane').classList.remove('yours', 'solo');
+  me.rest();
   dots(0);
   fence();
   if (on) return;
@@ -98,6 +111,7 @@ export function scene() {
         ? g.laps.map(l => `<i${l.clean ? ' class="ok"' : ''}></i>`).join('') + '<i class="now"></i>'
         : '',
     );
+  if (!calm && !dreaming()) hands();
   if (!$('crowd').hidden) {
     const all = [...$('crowd').children],
       K = all.length,
@@ -105,9 +119,32 @@ export function scene() {
     all.forEach((p, i) => p.classList.toggle('gone', (i * 7) % K >= n));
   }
 }
+
+// Your hands on the stage go down with each right key. The run says how far it is: every step on is a note you played or one that was skipped.
+let was = {};
+function hands() {
+  const now = {g, i: g.i, lead: g.lead, hits: g.solo ? g.solo.hits : 0};
+  if (was.g === g) {
+    if (now.i > was.i) evs()[pg(now.i - 1)].classList.contains('hit') && press(now.i - 1);
+    else if (now.i < was.i && !was.lead)
+      press(was.i); // the last note of a lap or of a stretch to practise: it goes round again
+    else if (now.hits > was.hits) me.strike('R', ((now.hits * 3) % 8) / 7); // a solo: any note of the scale
+  }
+  was = now;
+  me.move();
+}
+function press(i) {
+  for (const side of ['L', 'R']) {
+    const own = e => e.n.filter(n => left(g.p, n) === (side === 'L')).map(n => n.m),
+      note = own(g.ev[i]).at(-1),
+      all = g.ev.flatMap(own),
+      low = Math.min(...all);
+    if (note) me.strike(side, (note - low) / (Math.max(...all) - low || 1));
+  }
+}
 export const row = L => {
   const l = $('laps');
-  l.hidden = !L;
+  if (l.hidden === !!L) l.hidden = !L;
   if (l.dataset.l !== L) l.innerHTML = l.dataset.l = L;
 };
 
@@ -154,7 +191,10 @@ export const band = () => {
   const f = save.flag;
   return f.beat ? (f.chords ? (f.scales ? 3 : 2) : 1) : 0;
 };
-export const crew = () => WHO.forEach((_, i) => $('p' + i).classList.toggle('no', i >= band()));
+export const crew = () => {
+  WHO.forEach((_, i) => $('p' + i).classList.toggle('no', i >= band()));
+  arrange();
+};
 export function show(n) {
   $('stage').dataset.n = n;
   WHO.forEach((_, i) => $('p' + i).classList.toggle('on', i < n));
@@ -186,7 +226,8 @@ export function dance(pos, n) {
   if (calm) return;
   if (dreaming()) return sway(pos);
   const s = Math.sin(Math.PI * (((pos % 1) + 1) % 1));
-  bobs.forEach((b, i) => b.setAttribute('transform', `${base[i]} translate(0 ${i < n ? -5 * s * (i ? 1 : 0.5) : 0})`));
-  $('armL').setAttribute('transform', `rotate(${n ? 16 * s : 0} 172 156)`);
-  $('armR').setAttribute('transform', `rotate(${n ? -16 * s : 0} 218 156)`);
+  bobs.forEach((b, i) => put(b, 'transform', `translate(0 ${i < n ? (-5 * s * (i ? 1 : 0.5)).toFixed(2) : 0})`));
+  put(armL, 'transform', `rotate(${n ? (16 * s).toFixed(1) : 0} 172 156)`);
+  put(armR, 'transform', `rotate(${n ? (-16 * s).toFixed(1) : 0} 218 156)`);
+  me.dance(s);
 }

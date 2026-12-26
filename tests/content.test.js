@@ -1,6 +1,7 @@
 // Checks on the lessons, tunes and places themselves. No browser: the content files only need two things a browser has.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 
 globalThis.localStorage = {getItem: () => null, setItem() {}};
 globalThis.matchMedia = () => ({matches: false});
@@ -89,4 +90,11 @@ every('fingers are 1 to 5, one for each note', [...ALL, ...lines], p => {
       : [];
   const all = [...p.ev.map(e => e.f), ...Object.values(p.hand?.keys || {})].filter(f => f !== undefined);
   return [...out, ...all.filter(f => ![1, 2, 3, 4, 5].includes(f)).map(f => `finger ${f}`)];
+});
+test('every venue has its stage colours in style.css, on the colour it has in HUE', () => {
+  const css = fs.readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  VENUE.forEach((v, i) => {
+    const rule = css.match(new RegExp(`#stage\\[data-place='${i}'\\] \\{[^}]*--st: (#\\w+)`));
+    assert.equal(rule?.[1], HUE[i], v[0]);
+  });
 });

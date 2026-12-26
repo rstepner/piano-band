@@ -1,5 +1,5 @@
 // What the tests play. Each scenario starts from a fresh browser and stands alone. t is the helper made in record.js.
-// store: the saved data to start with. size: the window (808 by 336 if left out). cfg: what the fake phone has.
+// store: the saved data to start with. size: the window (808 by 336 if left out). calm: the phone asks for no motion. cfg: what the fake phone has.
 // road: write the stops of the road in the snapshot. full: only for npm run compare.
 import {SEL} from './selectors.js';
 const J = o => JSON.stringify(o),
@@ -47,6 +47,43 @@ const dream = async t => {
     await t.play(k, {beat});
     await t.adv(1300, 'on');
   }
+};
+
+// ---------- you and the band on the stage: these stop the scenario when something is not as it should be ----------
+const must = (what, ok) => {
+  if (!ok) throw new Error('on the stage: ' + what);
+};
+const handsDown = t => t.evalIn(() => document.querySelectorAll('#you [class^=b-key]:not([visibility=hidden])').length);
+// everybody who joined, and you, wholly on the stage and clear of the pause button and the keyboard picture; the others not shown
+const allInSight = async (t, joined) => {
+  const out = await t.evalIn(() => {
+    const box = s => document.querySelector(s).getBoundingClientRect(),
+      st = box('#stage'),
+      over = [box('#pz'), box('#keys')].filter(b => b.width);
+    return ['you', 'p0', 'p1', 'p2'].map(id => {
+      const b = box('#' + id);
+      if (!b.width) return 'away';
+      const inside = b.left >= st.left && b.right <= st.right && b.top >= st.top - 1 && b.bottom <= st.bottom + 6;
+      return inside && !over.some(o => o.left < b.right && o.right > b.left && o.top < b.bottom && o.bottom > b.top);
+    });
+  });
+  must(
+    `in sight ${out}, joined ${joined}`,
+    out.every((x, i) => (i <= joined ? x === true : x === 'away')),
+  );
+};
+// how often the page is changed while nothing happens for a second
+const changes = async t => {
+  await t.evalIn(() => {
+    window.__seen = 0;
+    window.__watch = new MutationObserver(l => (window.__seen += l.length));
+    window.__watch.observe(document.body, {subtree: true, childList: true, attributes: true});
+  });
+  await t.adv(1000);
+  return t.evalIn(() => {
+    window.__watch.disconnect();
+    return window.__seen;
+  });
 };
 
 export const SCENARIOS = {
@@ -266,6 +303,45 @@ export const SCENARIOS = {
       await t.play('scale1', {max: 9, slips: {2: 'wrong3', 5: 'stall'}});
       await t.press(84);
       await t.adv(500, 'ended by a top key');
+    },
+  },
+  // ---------- the stage ----------
+  'you-on-stage': {
+    store: J(NEW),
+    async run(t) {
+      await choose(t, 'C1');
+      await t.tap('play');
+      await allInSight(t, 0);
+      must('nothing changes while the game waits for you', (await changes(t)) === 0);
+      await t.press(62);
+      await t.adv(40);
+      must('a wrong key moves no hand', (await handsDown(t)) === 0);
+      await t.adv(400);
+      await t.press(60);
+      await t.adv(40);
+      must('a right key brings one hand down', (await handsDown(t)) === 1);
+      await t.adv(400);
+      must('and it comes up again', (await handsDown(t)) === 0);
+      await t.tap('pauseBtn');
+      await t.tap('skip');
+      await t.adv(40);
+      must('a skipped note moves no hand', (await handsDown(t)) === 0);
+      await t.tap('music');
+      await t.tap('leave');
+      await choose(t, 'ln0r');
+      await t.tap('play');
+      must('nor while a reading line waits', (await changes(t)) === 0);
+    },
+  },
+  'you-on-stage-calm': {
+    store: J(FULL),
+    calm: true,
+    async run(t) {
+      await choose(t, 'C1');
+      await t.tap('play');
+      await t.press(60);
+      await t.adv(40);
+      must('no hand moves when the phone asks for no motion', (await handsDown(t)) === 0);
     },
   },
   // ---------- reading ----------
@@ -838,6 +914,25 @@ export const SCENARIOS = {
     },
   },
 };
+// Nobody, one, two and three who joined, with the keyboard picture up, on every shape of screen.
+[{}, {beat: 1}, {beat: 1, chords: 1}, {beat: 1, chords: 1, scales: 1}].forEach((flag, joined) => {
+  SCENARIOS['line-up-' + joined] = {
+    store: J({...NEW, flag}),
+    async run(t) {
+      await choose(t, 'C1');
+      await t.tap('play');
+      await allInSight(t, joined);
+      for (const size of [
+        [390, 720],
+        [667, 331],
+        [1325, 1214],
+      ]) {
+        await t.resize(...size);
+        await allInSight(t, joined);
+      }
+    },
+  };
+});
 // Every piece in the picker, drawn once in each window.
 for (const [n, size] of [
   ['390x720', UP],

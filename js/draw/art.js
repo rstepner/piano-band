@@ -1,6 +1,6 @@
 // Pictures as strings: icons, players, places, the keyboard.
 
-import {$} from '../state.js';
+import {BACK_TO_FRONT, BAND, YOU as PIANIST, lineUp} from './people.js';
 
 // keyboard picture: where a note is after three wrong tries, and where the hand starts a scale
 // want: keys to colour pink. lab: finger numbers to print on keys, by MIDI note.
@@ -39,26 +39,41 @@ export function keysSvg(want, lab = {}) {
 // the band, as a picture
 // Home, the lesson card, the result and a new member each fill the page. body[data-at] says which one is up,
 // and the CSS moves the same Play and Again buttons to where that screen wants them.
-export const INST = ['Drummer', 'Bass player', 'Guitarist'];
-const ART = [0, 1, 2].map(i => $('p' + i).innerHTML);
+export const INST = BAND.map(p => p.name);
 
-// a member as on the stage, without the ids: lit or a shadow, and the drummer can throw the arms up
+// a member as on the stage: lit or a shadow, and the drummer can throw the arms up
 export const who = (i, on, up) =>
-  `<g class="who${on ? '' : ' off'}">${ART[i].replace(/ id="arm([LR])"/g, (_, s) => (up ? ` transform="rotate(${s === 'L' ? 72 : -72} ${s === 'L' ? 172 : 218} 156)"` : '')).replace(/ id="[^"]*"/g, '')}</g>`;
+  `<g class="who${on ? '' : ' off'}">${up ? BAND[i].art.replace(/class="b-arm([LR])"/g, (_, s) => (s === 'L' ? 'transform="rotate(72 172 156)"' : 'transform="rotate(-72 218 156)"')) : BAND[i].art}</g>`;
 export const face = (i, on) =>
-  `<svg class="face1${on ? ' on' : ''}" viewBox="${[167, 46, 288][i]} ${[86, 72, 74][i]} 56 56" role="img" aria-label="${INST[i]}${on ? '' : ', not yet'}">${who(i, on)}</svg>`;
+  `<svg class="face1${on ? ' on' : ''}" viewBox="${BAND[i].head.join(' ')} 56 56" role="img" aria-label="${INST[i]}${on ? '' : ', not yet'}">${who(i, on)}</svg>`;
+const you = (x, y) => `<g transform="translate(${x} ${y})">${PIANIST}</g>`;
+export const YOU = you(195, 0); // where the drummer stands: the middle of a picture
+
 const AMP =
   '<rect x="4" y="196" width="44" height="58" rx="5" fill="#7a2c5e"/><circle cx="26" cy="230" r="15" fill="#4d1b43"/><circle cx="26" cy="230" r="6" fill="#7a2c5e"/><rect x="10" y="202" width="32" height="7" rx="3" fill="#ffb84a"/>';
+export const amps = apart =>
+  [-1.4 * apart, 338 + 1.4 * apart].map(x => `<g transform="translate(${x} 0)">${AMP}</g>`).join('');
 export const SUN =
-  '<path d="M124 254A104 104 0 1 1 266 254z" fill="#ffd05a"/><path d="M91 178H299A104 104 0 0 1 266 254H124A104 104 0 0 1 91 178z" fill="#ffb84a"/>';
+  '<path class="sun" d="M124 254A104 104 0 1 1 266 254z" fill="#ffd05a"/><path class="sun2" d="M91 178H299A104 104 0 0 1 266 254H124A104 104 0 0 1 91 178z" fill="#ffb84a"/>';
+export const FLOOR = '<path class="floor" d="M-3000 252h6400v900h-6400z" fill="#35102e"/>';
 
-// just you, before the first member: a keyboard on its stand
-export const YOU =
-  '<path d="M150 206l90 48M240 206l-90 48" stroke="#4d1b43" stroke-width="7" stroke-linecap="round"/><rect x="118" y="182" width="154" height="26" rx="5" fill="#35102e"/><path d="M124 194h142v11h-142z" fill="#fff6ea"/><path d="M138 194v11M152 194v11M166 194v11M180 194v11M194 194v11M208 194v11M222 194v11M236 194v11M250 194v11" stroke="#35102e" stroke-width="2"/>';
-
-// the band on its sun. ghosts: also show who is still to come
-export const tableau = (n, {up, ghosts, extra = '', box = '0 62 390 192'} = {}) =>
-  `<svg class="scn" viewBox="${box}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${SUN}<g transform="translate(-60 0)">${AMP}</g><g transform="translate(398 0)">${AMP}</g>${[1, 2, 0].map(i => (i < n || ghosts ? who(i, i < n, up) : '')).join('')}${n || ghosts ? '' : YOU}${extra}</svg>`;
+// You and the band on the sun. ghosts: also show who is still to come. box: room to keep in sight, x y width height; it grows when somebody would fall outside it.
+// In a box much wider than high you sit beside the band, in any other before it. extra stands along the front edge, drawn for a floor at y 254.
+export const tableau = (n, {up, ghosts, extra = '', box} = {}) => {
+  const [x, y, w, h] = box ? box.split(' ').map(Number) : [195, 254, 0, 1],
+    line = lineUp(ghosts ? BAND.length : n, w > 2.5 * h),
+    [X, Y, W, H] = line.box,
+    left = Math.min(x, X),
+    top = Math.min(y, Y),
+    bottom = Math.max(y + h, Y + H);
+  const stand = i => `<g transform="translate(${[0, -line.apart, line.apart][i]} 0)">${who(i, i < n, up)}</g>`;
+  return (
+    `<svg class="scn" viewBox="${left} ${top} ${Math.max(x + w, X + W) - left} ${bottom - top}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${SUN}${FLOOR}${amps(line.apart)}` +
+    `${BACK_TO_FRONT.filter(i => i < n || ghosts)
+      .map(stand)
+      .join('')}${you(...line.you)}<g transform="translate(0 ${bottom - 254})">${extra}</g></svg>`
+  );
+};
 
 // icons, 24 by 24. Class l: a line, not a filled shape.
 const IC = {
