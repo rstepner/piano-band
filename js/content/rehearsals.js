@@ -130,7 +130,7 @@ export const REHEARSALS = [
     t: '22. Ragtime',
     nick: 'Ragtime',
     hear: {n: 4}, // low, chord, low, chord
-    card: {big: 'Ragtime left hand', keys: {48: 5, 52: 4, 55: 2, 60: 1}},
+    card: {big: 'Ragtime left hand', keys: {48: 5, 52: 5, 55: 3, 60: 1}},
     parts: [
       tune({
         id: 'L22a',
@@ -144,7 +144,7 @@ export const REHEARSALS = [
         loop: true,
         f: '5151 5151 5151 51',
         hand: {
-          keys: {48: 5, 52: 4, 55: 2, 60: 1},
+          keys: {48: 5, 52: 5, 55: 3, 60: 1},
           text: 'Left hand. Finger 5 on the low note, then jump up to the chord.',
         },
         h: 'C G7 C C',
@@ -175,7 +175,7 @@ export const REHEARSALS = [
         def: 0.25,
         dyn: [[-0.5, 'p']],
         src: 'ftp/JoplinS/entertainer/entertainer.ly, bars 5 to 19 and 21, with the pickup from bar 4',
-        hand: {keys: {48: 5, 52: 4, 55: 2, 60: 1}, text: 'Right hand starts on D. Left little finger goes to low C.'},
+        hand: {keys: {48: 5, 52: 5, 55: 3, 60: 1}, text: 'Right hand starts on D. Left little finger goes to low C.'},
         h: 'C F G7 C C F D7 G C F G7 C C F G7 C',
         left:
           (
