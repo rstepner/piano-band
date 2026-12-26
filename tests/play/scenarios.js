@@ -83,6 +83,24 @@ const allInSight = async (t, joined) => {
     out.every((x, i) => (i <= joined ? x === true : x === 'away')),
   );
 };
+const shown = (t, s) => t.evalIn(s => !!document.querySelector(s)?.checkVisibility(), s);
+// a tap ends a scene on its last picture, and then nothing moves or sounds any more. Its next button closes it.
+const skipScene = async t => {
+  await t.tap('scene');
+  must('a next button', await shown(t, SEL.sceneNext));
+  must(
+    'nothing moves after a skip',
+    (await t.evalIn(() => document.getAnimations().filter(a => a.effect.target.closest('#scene')).length)) === 0,
+  );
+  must('nothing changes after a skip', (await changes(t)) === 0);
+  await t.cp('the last picture');
+  await t.tap('sceneNext');
+};
+// the lessons up to number n, all done
+const doneTo = n => ({
+  done: Object.fromEntries(Array.from({length: n}, (_, i) => ['L' + (i + 1), 1])),
+  pd: {},
+});
 // how often the page is changed while nothing happens for a second
 const changes = async t => {
   await t.evalIn(() => {
@@ -132,9 +150,10 @@ export const SCENARIOS = {
       await t.press(60);
       await t.adv(300, 'a key starts it');
       await dream(t);
-      await t.adv(500, 'waking');
-      await t.adv(2500, 'awake');
-      await t.tap('wakeNext');
+      await t.adv(4000, 'waking');
+      must('no next button while the scene moves', !(await shown(t, SEL.sceneNext)));
+      await t.adv(4500, 'awake');
+      await t.tap('sceneNext');
       await t.adv(300, 'the road');
     },
   },
@@ -158,7 +177,9 @@ export const SCENARIOS = {
         await t.play(k, o);
         await t.adv(1300, 'on');
       }
-      await t.adv(3000, 'awake');
+      await t.adv(1000, 'waking');
+      await t.press(60);
+      await t.adv(1000, 'a key skips the scene');
       await t.press(60);
       await t.adv(100, 'a key moves on');
     },
@@ -174,8 +195,8 @@ export const SCENARIOS = {
         await t.play(k, {slips: k === 'chords' ? {0: 'wrong', 1: 'wrong'} : OFF});
         await t.adv(1300, 'on');
       }
-      await t.adv(3000, 'awake');
-      await t.tap('wake');
+      await t.adv(500, 'waking');
+      await skipScene(t);
       await t.reload();
     },
   },
@@ -288,7 +309,7 @@ export const SCENARIOS = {
       await t.tap('play');
       await t.play('L1b', {beat: 750, vel: 110});
       await t.adv(1000, 'after');
-      await t.tap('joinNext');
+      await skipScene(t);
       await t.tap('homeBtn');
     },
   },
@@ -426,7 +447,7 @@ export const SCENARIOS = {
       await choose(t, 'chC');
       await t.tap('play');
       await t.play('chords', {beat: 900, every: 3, slips: {5: 'wrong', 9: 'short'}});
-      await t.tap('joinNext');
+      await skipScene(t);
       await choose(t, 'chF#m');
       await t.tap('play');
       await t.play('chords', {beat: 700, max: 4, every: 1});
@@ -694,6 +715,7 @@ export const SCENARIOS = {
       await t.play('L2b', {ledBeat: 667, every: 40});
       await t.adv(300, 'done');
       await t.tap('homeBtn');
+      await skipScene(t); // the gig there is done, so the band arrives at the next venue
       await t.press(96);
       await t.tap('homeBtn');
       await t.reload();
@@ -771,6 +793,65 @@ export const SCENARIOS = {
       await t.tap('play');
     },
   },
+  // the gig is done and so are the lessons: the band arrives at the next venue. Later only the last beat plays.
+  'scene-venue': {
+    store: J({...SEASONED, ...doneTo(3), piece: 'L3', gig: {}}),
+    async run(t) {
+      const gig = async () => {
+        await playStop(t, 'gig0');
+        await t.play('L1b', {ledBeat: 750, every: 40});
+        await t.adv(2000);
+        await t.play('L2b', {ledBeat: 667, every: 40});
+        await t.adv(300, 'result');
+        await t.tap('play');
+      };
+      await gig();
+      await t.adv(3000, 'on the road');
+      must('the hall is at the end of the road', await shown(t, '#scene .v-hall'));
+      await t.adv(4100, 'there');
+      await t.tap('sceneNext');
+      must('home stands at the new venue', (await t.all(SEL.big, 'stop'))[0] === 'L4');
+      await gig();
+      await t.adv(1600, 'the last beat alone');
+      await t.tap('sceneNext');
+    },
+  },
+  // the studio's gig brings the record deal, then the next place. Keys do what taps do.
+  'scene-deal': {
+    store: J({...FULL, ...doneTo(19), piece: 'L19', gig: {0: 7, 1: 50, 2: 150}}),
+    size: UP,
+    async run(t) {
+      await playStop(t, 'gig3');
+      await t.play('drill', {ledBeat: 500, every: 200});
+      await t.adv(2000);
+      await t.play('drill', {ledBeat: 500, every: 200});
+      await t.adv(300, 'result');
+      await t.tap('play');
+      await t.adv(8100, 'signed');
+      await t.press(60);
+      await t.adv(1000, 'off to the next place');
+      await t.press(60);
+      await t.adv(1000, 'a key skips the scene');
+      await t.resize(808, 336);
+      must('a turned phone keeps the last picture', await shown(t, SEL.sceneNext));
+      await t.press(60);
+      await t.adv(100, 'home');
+      must('home stands at the new venue', (await t.all(SEL.big, 'stop'))[0] === 'L20');
+    },
+  },
+  // lessons first and the gig before the last of them: the band moves on when home does. A phone that asks for no motion gets the last picture.
+  'scene-calm': {
+    store: J({...SEASONED, ...doneTo(2), piece: 'L3', gig: {0: 9}}),
+    calm: true,
+    async run(t) {
+      await playStep(t, 'L3', 2);
+      await t.play('L3b', {ledBeat: 857, every: 40});
+      await t.tap('homeBtn');
+      must('the last picture at once', await shown(t, SEL.sceneNext));
+      await t.tap('sceneNext');
+      await t.reload();
+    },
+  },
   // both hands from a score with rests, ties and notes held across the staves
   'song-satie': {
     store: J(FULL),
@@ -797,13 +878,15 @@ export const SCENARIOS = {
       await choose(t, 'L1b');
       await t.tap('play');
       await t.play('L1b', {ledBeat: 750});
-      await t.adv(200, 'someone new');
-      await t.tap('joinNext');
+      await t.adv(7500, 'someone new');
+      await t.tap('sceneNext');
       await choose(t, 'chC');
       await t.tap('play');
       await t.play('chords', {beat: 800, max: 9});
       await t.press(84);
       await t.adv(1000, 'a second one');
+      await t.press(60);
+      await t.adv(1000, 'a key skips the scene');
       await t.press(60);
       await t.adv(100);
       for (const k of ['C1', 'F1', 'G1']) {
@@ -813,7 +896,7 @@ export const SCENARIOS = {
         await t.press(96);
         await t.adv(1000, k);
       }
-      await t.tap('join');
+      await skipScene(t);
     },
   },
   // ---------- saved data ----------

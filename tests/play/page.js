@@ -535,7 +535,9 @@ function startRobot(cfg) {
 
   const anim = Element.prototype.animate;
   Element.prototype.animate = function (k, o) {
-    log('animate ' + (this.id || this.getAttribute('class')) + ' ' + num(JSON.stringify([k, o])));
+    // a scene is many small moves: the snapshots have its sounds and where it leads, npm run compare has the moves too
+    if (cfg.full || !this.closest('#scene'))
+      log('animate ' + (this.id || this.getAttribute('class')) + ' ' + num(JSON.stringify([k, o])));
     return anim.call(this, k, o);
   };
 
@@ -742,7 +744,15 @@ function startRobot(cfg) {
       x = b.x + b.width / 2;
       y = b.y + b.height / 2;
     }
-    const at = document.elementFromPoint(x, y);
+    let at = document.elementFromPoint(x, y);
+    if (!force && !(at && el.contains(at)) && pt.closest('.row')) {
+      // behind the hall sign: a player moves the road
+      pt.scrollIntoView({block: 'nearest', inline: 'center'});
+      b = pt.getBoundingClientRect();
+      x = b.x + b.width / 2;
+      y = b.y + b.height / 2;
+      at = document.elementFromPoint(x, y);
+    }
     if (!force && !(at && el.contains(at)))
       throw new Error(
         `covered: ${sel} by ${at ? at.tagName + '#' + at.id + '.' + (at.className.baseVal ?? at.className) : 'nothing'}`,

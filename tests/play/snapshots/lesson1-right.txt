@@ -107,15 +107,16 @@ play L1b 24  (49.30 s)
   sound  stick 0.2: 44.05, 44.8, 45.55, 46.3, 47.05, 47.8, 48.55, 49.3
 
 play L1b end  (53.82 s)
-  screen join, band 1
+  screen scene, band 1
   said   80 beats a minute / 98% steady, 0 slips. Long notes held: 4 of 4. That is your speed to beat. The drummer joins your band for good: you held the beat through a whole tune. Lesson done. Next: Counting the beats.
-  join   Drummer · [Next]
+  scene  Drummer
   saved  best.L1b = 80
   saved  done.L1 = 1
   saved  fin.L1b = 1
   saved  flag.beat = 1
   saved  mode.L1b = {"slips":[]}
   saved  pd.L1 = {"0":1,"1":1,"2":1}
+  saved  seen.join0 = 1
   saved  done removed
   saved  flag removed
   saved  mode removed
@@ -127,11 +128,16 @@ play L1b end  (53.82 s)
 
 after  (54.82 s)
 
-tap joinNext  (54.82 s)
+tap scene  (54.82 s)
+  scene  Drummer · [Next]
+
+the last picture  (55.82 s)
+
+tap sceneNext  (55.82 s)
   screen result, band 1
   res    [Beats a minute: 80] · [Steady: 98%] · [Slips: 0] · [Long notes held: 4/4]
 
-tap homeBtn  (54.82 s)
+tap homeBtn  (55.82 s)
   screen home, band 1
   music  C4 C4 C4 D4 D4 D4 E4 D4 C4 E4 G4 G4 E4 F4 G4 F4 E4 D4 C4
   saved  piece = "L2"
