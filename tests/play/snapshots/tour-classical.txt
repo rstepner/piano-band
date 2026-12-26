@@ -342,6 +342,8 @@ tap homeBtn  (618.71 s)
 reloaded  (0.00 s)
   said   Triplets
 
+tap #card [data-stop="gig7"]  (0.00 s)
+
 tap big  (0.00 s)
   screen music, playing, band leads, your turn, keyboard, band 3
   run    note 1, crowd 24/24
@@ -369,7 +371,6 @@ L32b  (96.60 s)
   screen result, band 3
   said   2478 of 2500 stayed to the end / Right first time 100%, steady 97%, long notes held 100%.
   saved  gig.7 = 2478
-  saved  open = 8
   saved  star.gig7 = 3
   event  screen may sleep
   event  played B3 B4 G3+B3+E4+B4 G3+B3+E4 G3+B3+E4 G3+B3+E4 G3+B3+E4 G3+B3+E4 G3+B3+E4+C5 G3+B3+E4 F#3+A3+E4+B4 F#3+A3+E4 F#3+A3+E4 F#3+A3+E4 F#3+A3+D#4 F#3+A3+D#4 F#3+A3+D#4+C5 F#3+A3+D#4 F3+A3+D#4+B4 F3+A3+D#4 F3+A3+D#4 F3+A3+D#4 F3+A3+D4 F3+A3+D4 F3+G#3+D4+C5 F3+G#3+D4 E3+G#3+D4+B4 E3+G#3+D4 E3+G#3+D4 E3+G#3+D4 E3+G3+D4 E3+G3+D4 E3+G3+C#4+A#4 E3+G3+C#4 E3+G3+C4+A4 E3+G3+C4 E3+G3+C4 E3+G3+C4 E3+F#3+C4 E3+F#3+C4 E3+F#3+C4+B4 E3+F#3+C4 E3+F#3+C4+A4 E3+F#3+C4 E3+F#3+C4 E3+F#3+C4 D#3+F#3+C4 D#3+F#3+C4 D#3+F#3+C4+B4 D#3+F#3+C4 D3+F#3+C4+A4 D3+F#3+C4 D3+F#3+C4 D3+F#3+C4 D3+F#3+C4 D3+F#3+C4 D3+F#3+C4+B4 D3+F#3+C4 A4 D3+F3+C4+A4 D3+F3+C4 D3+F3+C4 D3+F3+C4 D3+F3+B3 D3+F3+B3 D3+F3+B3+G#4 D3+F3+B3 C3+E3+B3 C3+E3+B3 C3+E3+A3+A4 C3+E3+A3+B4 C3+E3+A3+D5 C3+E3+A3+C5 C3+E3+A3+E4 C3+E3+A3+A4 B2+E3+A3+F#4 B2+E3+A3 B2+D#3+A3 B2+D#3+A3 C3+E3+A3 C3+E3+A3 C3+E3+A3+A4 C3+E3+A3 B2+D#3+A3+F#4 B2+D#3+A3 B2+D#3+A3 B2+D#3+A3 C3+E3+A3 C3+E3+A3 C3+E3+A3+A4 C3+E3+A3 B2+D#3+A3+G4 F#4 C4 B3 D#4 F#4 D5 C5 B4

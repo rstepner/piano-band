@@ -6,13 +6,14 @@ import {CH, SC, SC1} from '../content/scales.js';
 import {LINES, READ} from '../content/reading.js';
 import {LESSONS, lesson} from '../content/lessons.js';
 import {TUNES, piece, short} from '../content/pieces.js';
-import {VENUE, venueOf} from '../content/venues.js';
+import {HALL, VENUE, venueOf} from '../content/venues.js';
 import {ic, starPic, tableau} from '../draw/art.js';
 import {thing} from '../draw/card-art.js';
 import {band, fit, say} from '../draw/stage.js';
 import {play} from '../play/run.js';
 import {joins} from '../play/finish.js';
-import {PASS, earn, isOpen} from '../play/progress.js';
+import {PASS, earn, gigPassed, isOpen} from '../play/progress.js';
+import {finale} from '../play/finale.js';
 import {count} from '../play/score.js';
 import {gig, putUp} from '../play/sets.js';
 import {joined} from '../scenes/scenes.js';
@@ -152,7 +153,11 @@ export function done(won) {
 // The Play button, or a key at the top of the keyboard.
 export function next() {
   if (g || flow.busy) return;
-  if (flow.pending === 'gig') return path();
+  if (flow.pending === 'gig') {
+    if (flow.lastGig !== HALL || !gigPassed(HALL)) return path();
+    finale(); // the last concert went well
+    return play();
+  }
   if (homeOn) {
     if (view === 'path') return tapStop(at);
     const l = lesson();

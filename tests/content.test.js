@@ -8,7 +8,7 @@ globalThis.matchMedia = () => ({matches: false});
 const {ALL, KEYTUNE, byId} = await import('../js/content/pieces.js');
 const {LESSONS} = await import('../js/content/lessons.js');
 const {LINES, READ, drill} = await import('../js/content/reading.js');
-const {VENUE} = await import('../js/content/venues.js');
+const {VENUE, HALL} = await import('../js/content/venues.js');
 const {barNo, chordOf, left} = await import('../js/music.js');
 const {SETS} = await import('../js/samples.js');
 const {sheet} = await import('../js/draw/engrave.js');
@@ -49,6 +49,10 @@ test('every lesson is in exactly one venue, in order', () =>
     VENUE.flatMap(v => v.ids),
     LESSONS.map(l => l.id),
   ));
+test('only the concert hall at the end of the road has no lessons', () => {
+  assert.equal(HALL, VENUE.length - 1);
+  assert.ok(VENUE.every((v, i) => (i === HALL) === !v.ids.length));
+});
 test('every venue has a colour, a stage, room for a crowd and a gig of real tunes', () =>
   VENUE.forEach(({name, cap, gig, hue}) => {
     assert.ok(hue && cap > 0, name);

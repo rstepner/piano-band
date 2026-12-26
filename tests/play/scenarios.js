@@ -173,6 +173,44 @@ const tour = v => ({
   },
 });
 
+// ---------- the concert hall at the end of the road ----------
+const HALL_STOP = 'gig8',
+  // every lesson is done, and the gigs up to the classical one
+  LAST = {
+    ...FULL,
+    ...doneTo(33),
+    piece: 'L33',
+    gig: {},
+    star: Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map(v => ['gig' + v, 2])),
+    open: 7,
+  },
+  AT_HALL = {...LAST, star: {...LAST.star, gig7: 2}, open: 8};
+const bigNow = async t => (await t.all(SEL.big, 'stop'))[0];
+const groupsIn = t => t.evalIn(() => document.querySelectorAll('#grandhall .gr.in').length);
+const playSet = async (t, ids, slips, wait = 1700) => {
+  for (const id of ids) {
+    await run(t, id, false, slips && {slips});
+    await t.adv(wait, 'after ' + id); // the next one begins, or the result is up
+  }
+};
+// Four lines, and how many groups of the orchestra are in at the end of each.
+const playFinale = async (t, slips) => {
+  const p = byId('finale'),
+    seen = [];
+  await t.evalIn(() => {
+    window.__in = [];
+    new MutationObserver(() => {
+      const n = document.querySelectorAll('#grandhall .gr.in').length;
+      if (n && n !== window.__in.at(-1)) window.__in.push(n);
+    }).observe(document.querySelector('#grandhall'), {subtree: true, childList: true, attributes: true});
+  });
+  await run(t, p.id, false, slips && {slips});
+  seen.push(...(await t.evalIn(() => window.__in)));
+  must('the groups come in one by one: ' + seen, J(seen) === '[1,2,3,4]');
+  must('the scene of the end is up', await shown(t, '#scene .e-name'));
+  await t.cp('the finale is played');
+};
+
 export const SCENARIOS = {
   // off-beats late: the hats and your notes, with the band leading and with you leading. Even eighths are right notes, but not as steady.
   swing: {
@@ -1076,6 +1114,103 @@ export const SCENARIOS = {
       must('home stands at the new venue', (await t.all(SEL.big, 'stop'))[0] === 'L20');
     },
   },
+  // ---------- the end of the story: the concert hall ----------
+  // closed until the classical gig has two stars. Then the band arrives, plays three tunes and the finale, and home stands there for good.
+  'hall-story': {
+    road: true,
+    quiet: true,
+    store: J(LAST),
+    async run(t) {
+      await t.tap(SEL.stop(HALL_STOP));
+      must('the hall is closed, so the gig before it is the stop', (await bigNow(t)) === 'gig7');
+      await t.tap('big');
+      await playSet(t, VENUE[7].gig);
+      await t.tap('play');
+      must('the band arrives', await shown(t, '#scene .v-stage .gr'));
+      await skipScene(t);
+      must('home stands at the hall', (await bigNow(t)) === HALL_STOP);
+      await t.tap('big');
+      await playSet(t, VENUE[8].gig);
+      must('three stars for a clean concert', (await resultOf(t)).stars === 3);
+      await t.tap('play');
+      await playFinale(t);
+      await t.adv(3000, 'the last chord');
+      await t.adv(5600, 'applause');
+      await t.tap('sceneNext');
+      must('home stands at the hall', (await bigNow(t)) === HALL_STOP);
+      must('its sign is in full gold', await shown(t, '.there .glow'));
+      await t.reload();
+      must('and it stays there', (await bigNow(t)) === HALL_STOP);
+      await t.tap(SEL.stop('L5')); // everything can be played again
+      await t.tap('big');
+      await t.tap('pauseBtn');
+      await t.tap('leave');
+      await bigStop(t, HALL_STOP);
+      await t.tap('big'); // and so can the hall, from its first tune
+      await t.adv(3000);
+      must('the concert plays again', (await groupsIn(t)) === 0 && (await shown(t, '#crowd')));
+    },
+  },
+  // under two stars it is Again. Once passed the finale is what is left, and its groups come in however it is played.
+  'hall-badly': {
+    road: true,
+    quiet: true,
+    store: J(AT_HALL),
+    async run(t) {
+      const badly = Object.fromEntries(Array.from({length: 200}, (_, i) => [i, i % 3 ? 'miss' : 'short']));
+      await t.tap('big');
+      await playSet(t, VENUE[8].gig, badly);
+      must('Again is the big button', await shown(t, '.retry #again'));
+      await t.tap('play');
+      must('Next goes home, to the hall', (await bigNow(t)) === HALL_STOP);
+      await t.tap('big');
+      await playSet(t, VENUE[8].gig, badly);
+      await t.tap('again');
+      await playSet(t, VENUE[8].gig);
+      await t.tap('homeBtn');
+      await t.tap('big'); // the concert is passed, so this is the finale
+      await run(t, 'finale', false, {max: 22, slips: badly});
+      must('one group is in', (await groupsIn(t)) === 1);
+      await t.tap('pauseBtn');
+      await t.tap('restart');
+      await t.adv(2500, 'from the top');
+      must('no group is in', (await groupsIn(t)) === 0);
+      await playFinale(t, badly);
+      await t.adv(300);
+      await skipScene(t);
+      must('home stands at the hall', (await bigNow(t)) === HALL_STOP);
+    },
+  },
+  // what the finale sounds like: the band from the first note, the orchestra group by group, and the end
+  'hall-sound': {
+    store: J({...AT_HALL, star: {...AT_HALL.star, gig8: 2}}),
+    async run(t) {
+      await t.tap('big');
+      await playFinale(t);
+      await t.adv(9000, 'the end');
+    },
+  },
+  // with the microphone you lead: the whole concert and the finale, and nobody walks off
+  'hall-you-lead': {
+    quiet: true,
+    store: J(AT_HALL),
+    cfg: {midi: false, mic: true},
+    size: UP,
+    async run(t) {
+      await t.tap('big');
+      await t.adv(1600);
+      await playSet(t, VENUE[8].gig, null, 3600);
+      must('two stars at least', (await resultOf(t)).stars > 1);
+      await t.tap('play');
+      await t.adv(1600, 'the finale waits');
+      await t.adv(9000);
+      must('nobody walks off', (await t.evalIn(() => document.querySelector('#stage').dataset.n)) === '3');
+      await playFinale(t);
+      await t.adv(300);
+      await skipScene(t);
+    },
+  },
+
   // lessons first and the gig before the last of them: the band moves on when home does. A phone that asks for no motion gets the last picture.
   'scene-calm': {
     store: J({...SEASONED, ...doneTo(2), piece: 'L3', gig: {0: 9}}),

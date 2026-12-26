@@ -1,11 +1,11 @@
 // Arriving at a new venue, 7 seconds. The view pulls back until the whole road is in sight, with the hall at its end.
 // The van drives one stop on, that place grows over everything, and its stage lights up.
 
-import {VENUE} from '../content/venues.js';
+import {HALL, VENUE} from '../content/venues.js';
 import {byId} from '../content/pieces.js';
 import {BACK_TO_FRONT, BAND} from '../draw/people.js';
 import {RAYS, SAND, SUN, amps, placePic, who} from '../draw/art.js';
-import {hallSign} from '../draw/hall.js';
+import {hall, hallLine, soloist, stand} from '../draw/hall.js';
 import {van} from '../draw/signs.js';
 import {FADE_IN, FADE_OUT, beam, colours, floor, lamp, picture, stagePicture, strike, wash, you} from './set.js';
 import {chord, note, sweep, switchOn, wheels} from './sounds.js';
@@ -18,10 +18,10 @@ const LIGHTS = [
   [2, 316],
 ]; // left to right: who stands there, and where
 
-// The whole road as a map. s counts the stops: 0 is the garage, and the hall comes after the last venue.
+// The whole road as a map. s counts the stops: 0 is the garage, and the last one is the hall.
 // Spread in width it runs along like the road on home. On a screen that is not wide it winds up to the hall.
 function map(up) {
-  const n = VENUE.length,
+  const n = HALL,
     f = up
       ? s => [130 * Math.cos(Math.PI * s), -92 * s] // from bend to bend
       : s => [s * 170, 26 * Math.sin(s * 1.93 - 0.6)];
@@ -51,6 +51,34 @@ const crew = band =>
     return `<g transform="translate(${-76 + k * 42} -76)"><rect width="37" height="36" rx="7" fill="${IVORY}"/>${band.includes(i) ? `<clipPath id="vw${i}"><rect width="37" height="36" rx="7"/></clipPath><g clip-path="url(#vw${i})"><g transform="scale(.660) translate(${-x} ${-y})">${BAND[i].art}</g></g>` : ''}</g>`;
   }).join('');
 
+// The stage of a place, with everybody as a shadow and in the light, and three lights that come on.
+function stageOf(tall, to, band, yours) {
+  if (to === HALL) return hallStage(tall, band);
+  return stagePicture(
+    tall,
+    `<g ${colours(to)}>${wash()}<g class="rays v-rays">${RAYS}</g>${SUN}${floor()}${tall ? '' : amps(48)}<g class="v-night" opacity="0">${wash('var(--ps)')}</g>` +
+      LIGHTS.map(([, x], k) => `<g class="v-light${k}">${beam(x, 255, 66, 0.2)}</g>`).join('') +
+      (tall ? `<g class="v-lamp">${lamp(...yours)}</g>` : '') +
+      BACK_TO_FRONT.map(i => shadowed(i, band)).join('') +
+      `${you(...yours, 'v-you')}</g>`,
+  );
+}
+const shadowed = (i, band) =>
+  `<g class="v-unlit${i}" opacity="0" style="--sil:var(--fl)">${who(i, false)}</g><g class="v-lit${i}">${who(i, band.includes(i))}</g>`;
+// The concert hall: the seats of the orchestra are still empty of light, and your keyboard is its grand piano.
+function hallStage(tall, band) {
+  const {band: at, you: seat} = hallLine(!tall);
+
+  return picture(
+    tall ? '88 -210 632 600' : '-26 -70 860 358',
+    `<g ${colours(HALL)}>${hall([], seat)}<g class="v-night" opacity="0">${wash('var(--ps)')}</g>` +
+      LIGHTS.map(([i], k) => `<g class="v-light${k}">${beam(at[i][0], at[i][1], 48, 0.2)}</g>`).join('') +
+      BACK_TO_FRONT.map(i => stand(at[i], BAND[i].x, shadowed(i, band))).join('') +
+      `${soloist(seat, you(0, 254, 'v-you'))}</g>`,
+    tall ? 'xMidYMid' : 'xMidYMax',
+  );
+}
+
 export function venue(tall, {to, band}) {
   const from = to - 1,
     {f, view, line} = map(tall),
@@ -67,35 +95,26 @@ export function venue(tall, {to, band}) {
       VENUE[v].ids.map(() => v < to),
       v < to,
     );
+  const put = (v, cls) => (v < HALL ? stop(v, place(v), cls) : stop(v + 0.12, place(v), cls, 1.7)); // the hall is the large one
   const html =
     `<div class="v-sky">${picture(
       view.join(' '),
       `<g class="v-map">${hills(-50, 60, '#ffe7a8')}${hills(75, 45, '#ffdf94')}` +
-        `<g fill="none" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><path d="${line(0, VENUE.length + 0.12)}" stroke="${SAND}"/>` +
+        `<g fill="none" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><path d="${line(0, HALL + 0.12)}" stroke="${SAND}"/>` +
         VENUE.slice(0, from)
           .map((p, v) => `<path d="${line(v, v + 1)}" stroke="${p.hue}"/>`)
           .reverse()
           .join('') +
         `${way}</g>` +
-        [...VENUE.keys(), VENUE.length]
+        [...VENUE.keys()]
           .reverse()
-          .map(s => (s < VENUE.length ? stop(s, place(s)) : stop(s + 0.12, hallSign(), 'v-hall', 1.7)))
+          .map(v => put(v, v === HALL ? 'v-hall' : ''))
           .join('') +
         `<g class="v-van"><g transform="scale(${tall ? 0.6 : 0.62})">${van(crew(band))}</g></g></g>`,
     )}</div>` +
-    `<div class="v-stage">${stagePicture(
-      tall,
-      `<g ${colours(to)}>${wash()}<g class="rays v-rays">${RAYS}</g>${SUN}${floor()}${tall ? '' : amps(48)}<g class="v-night" opacity="0">${wash('var(--ps)')}</g>` +
-        LIGHTS.map(([, x], k) => `<g class="v-light${k}">${beam(x, 255, 66, 0.2)}</g>`).join('') +
-        (tall ? `<g class="v-lamp">${lamp(...yours)}</g>` : '') +
-        BACK_TO_FRONT.map(
-          i =>
-            `<g class="v-unlit${i}" opacity="0" style="--sil:var(--fl)">${who(i, false)}</g><g class="v-lit${i}">${who(i, band.includes(i))}</g>`,
-        ).join('') +
-        `${you(...yours, 'v-you')}</g>`,
-    )}</div>` +
+    `<div class="v-stage">${stageOf(tall, to, band, yours)}</div>` +
     // the picture of the place once more, over the stage it turns into
-    `<div class="v-front">${picture(view.join(' '), stop(to, place(to), 'v-grow'))}<div class="v-fill" style="background:${VENUE[to].hue}"></div></div>`;
+    `<div class="v-front">${picture(view.join(' '), put(to, 'v-grow'))}<div class="v-fill" style="background:${VENUE[to].hue}"></div></div>`;
 
   return {
     html,

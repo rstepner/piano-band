@@ -3,20 +3,21 @@
 import {$, calm, cur, flow, g, save, store} from '../state.js';
 import {LESSONS, lesson, nick} from '../content/lessons.js';
 import {CIRCLE, KEYTUNE, REL, kind, short} from '../content/pieces.js';
-import {VENUE, venueOf} from '../content/venues.js';
+import {HALL, VENUE, venueOf} from '../content/venues.js';
 import {KIC, SAND, esc, ic, placePic, starPic, tableau, tall} from '../draw/art.js';
-import {hallSign} from '../draw/hall.js';
+import {hallBand, hallSign} from '../draw/hall.js';
 import {draw, evs, move, pg} from '../draw/sheet.js';
 import {band} from '../draw/stage.js';
 import {nums} from '../play/finish.js';
 import {play} from '../play/run.js';
 import {PASS, gigPassed, isOpen, lastOpen, starsOf} from '../play/progress.js';
+import {ended, hallGig} from '../play/finale.js';
 import {gig} from '../play/sets.js';
 import {card, choose, intro, meet, next, pick, ui} from './cards.js';
 import {NIGHT, ob} from './first-run.js';
 import {menu} from './menu.js';
 import {standAt, travel} from '../scenes/scenes.js';
-import {rouse} from '../sound.js';
+import {rouse, tuneUp} from '../sound.js';
 
 // what is done in a key, in the order it is learned, each with the piece that does it
 const keySteps = k => {
@@ -101,13 +102,15 @@ function toDo(l) {
 
 // where home opens: at the lesson you were in, or at the next one not done yet when that one is done.
 // flow.pending is 'lesson' when its last step was just played: Next on the result goes on too, even if a step was left out.
-// When the next one is in a venue that is not open yet, or there is none, home opens at the gig that is still to pass.
-function nextStop() {
+// When the next one is in a venue that is not open yet, or there is none, home opens at the last gig that is open: in the end, that is the hall.
+// played: the venue whose gig was played just now, or -1. After the concert in the hall you are still there.
+function nextStop(played) {
+  if (played === HALL) return 'gig' + HALL;
   const l = lesson() || lessonOf(at) || lessonOf(save.aud?.play) || LESSONS[0];
   if (frac(l) < 1 && flow.pending !== 'lesson') return l.id;
   const nx = LESSONS.slice(LESSONS.indexOf(l) + 1).find(x => frac(x) < 1);
   if (nx && isOpen(venueOf(nx.id))) return nx.id;
-  return nx || !gigPassed(lastOpen()) ? 'gig' + lastOpen() : l.id;
+  return 'gig' + lastOpen();
 }
 
 // put a step on the page, ready to play, so that a high piano key starts the same thing as the big button
@@ -129,9 +132,10 @@ export function tapStop(id) {
   const l = lessonOf(id);
   if (id === at && !shut) {
     if (l) return start(l, toDo(l));
-    gig(+id.slice(3));
+    id === 'gig' + HALL ? hallGig() : gig(+id.slice(3));
     return play();
   }
+  if (id === 'gig' + HALL) travel(HALL, -1); // the band arrives there also when a tap takes you, with lessons left out on the way
   at = id;
   const was = $('ckeys').querySelector('.row').scrollLeft; // load() hides home for a moment, and then the road forgets it
   if (l) load(l, toDo(l));
@@ -172,11 +176,12 @@ function road() {
         : `<div class="tag" ${pos}>${name}</div>`)
     );
   };
+  const won = n => (n ? `, ${n} of 3 stars` : '');
   VENUE.forEach(({name, ids, hue: c, gigName = name + ' gig'}, v) => {
+    if (v === HALL) return;
     const ls = ids.map(lessonOf),
       reached = l => frac(l) > 0 || l.id === at,
       shut = !isOpen(v),
-      won = n => (n ? `, ${n} of 3 stars` : ''),
       closed = shut ? ', closed' : '';
     put(
       96,
@@ -204,14 +209,31 @@ function road() {
       stop(id, n / 3, gigName + won(n) + closed, gigName, starPic('tune', '', n >= PASS), n, shut),
     );
   });
-  // the concert hall of the dream, at the far end. It stands at the right edge of the screen until you get there.
-  put(
-    104,
-    false,
-    SAND,
-    pos =>
-      `<div class="goal" ${pos}><svg viewBox="-50 -50 100 100" role="img" aria-label="Concert hall">${hallSign()}</svg></div>`,
-  );
+  // The concert hall of the dream, at the far end. Its sign is the stop, and stands at the right edge of the screen until you get there.
+  // Once you are there it stands on the road like any place, with its play sign after it.
+  const id = 'gig' + HALL,
+    {name, hue} = VENUE[HALL],
+    n = starsOf(id),
+    label = name + won(n) + (isOpen(HALL) ? '' : ', closed'),
+    sign = `viewBox="-50 -50 100 100"`;
+  if (at !== id)
+    put(
+      104,
+      n,
+      hue,
+      pos =>
+        `<button class="goal" data-stop="${id}" aria-label="${label}" ${pos}><svg ${sign} aria-hidden="true">${hallSign(ended())}</svg></button>`,
+    );
+  else {
+    put(
+      132,
+      true,
+      hue,
+      pos => `<svg class="venue there" ${sign} role="img" aria-label="${name}" ${pos}>${hallSign(ended())}</svg>`,
+    );
+    put(84, true, hue, stop(id, n / 3, label, name, '', n));
+    x += Math.max(0, innerWidth / 2 - 100 * s); // room after it, so that the two stand in the middle
+  }
   return `<div class="road" style="--s:${s};width:${x}px"><svg class="line" width="${x}" height="1" aria-hidden="true" style="stroke-width:${12 * s}">${lines}</svg>${stops}</div>`;
 }
 
@@ -225,10 +247,13 @@ function show(was) {
   const glide = was !== undefined;
   // load() may have put the card of a new lesson here
   if (!glide || !box.querySelector('.row'))
-    box.innerHTML = `<div class="home"><div class="hs">${tableau(band())}</div><input id="bn" maxlength="24" autocomplete="off" aria-label="Band name" placeholder="Band name" value="${esc(save.band || '')}"><div class="row"></div></div>`;
+    box.innerHTML = `<div class="home"><div class="hs"></div><input id="bn" maxlength="24" autocomplete="off" aria-label="Band name" placeholder="Band name" value="${esc(save.band || '')}"><div class="row"></div></div>`;
   const row = box.querySelector('.row');
   const v = placeOf(at);
   standAt(v);
+  if (v === HALL) tuneUp(); // the orchestra is large: fetch it now
+  box.querySelector('.hs').innerHTML =
+    v === HALL ? hallBand(band(), ended() ? [0, 1, 2, 3] : [], !tall()) : tableau(band());
   box.firstChild.style.setProperty('--c', VENUE[v].hue);
   box.firstChild.classList.toggle('new', !LESSONS.some(frac)); // nothing done yet: the play sign beats
   row.innerHTML = road();
@@ -238,7 +263,10 @@ function show(was) {
     row.scrollLeft = was;
     big.focus({preventScroll: true});
   }
-  row.scrollTo({left: big.offsetLeft - row.clientWidth / 2, behavior: glide && !calm ? 'smooth' : 'auto'});
+  row.scrollTo({
+    left: big.offsetLeft - row.clientWidth / 2 - (v === HALL ? row.querySelector('.there').clientWidth / 2 : 0),
+    behavior: glide && !calm ? 'smooth' : 'auto',
+  });
 }
 
 // the steps of the big lesson, to play one again
@@ -304,7 +332,7 @@ export function path() {
   menu(false);
   $('res').hidden = true;
   const played = flow.pending === 'gig' ? flow.lastGig : -1; // load() forgets it
-  at = nextStop();
+  at = nextStop(played);
   const l = lessonOf(at);
   if (l) load(l, toDo(l));
   else pick(); // out of a gig: back to the piece you were at

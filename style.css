@@ -702,6 +702,17 @@ body.run #pz {
   --psun: #5a1723;
   --sil: #1f060b;
 } /* classical city, and the hall of the dream, whatever the place */
+#stage[data-place='8'] {
+  --st: #c4861d;
+  --ray: #dba23c;
+  --sun: #f3c969;
+  --sun2: #e0b24f;
+  --fl: #3a0d16;
+  --out: #6f1a29;
+  --ps: #1f060b;
+  --psun: #5a1723;
+  --sil: #1f060b;
+} /* concert hall: gold on the road, burgundy inside, with a picture of its own (hallBand and setHall) */
 /* only while playing: the messages between runs are written for the coral stage */
 body.run #stage {
   background: var(--st);
@@ -738,6 +749,10 @@ body.run .p:not(.on) .a {
 #lamp {
   opacity: 0;
   transition: opacity 0.5s;
+}
+/* in the concert hall your keyboard is the grand piano: of the keyboard only the keys that go down are left */
+.soloist .b-board > :not([class^='b-key']) {
+  display: none;
 }
 body.run .dark #poster {
   opacity: 0.25;
@@ -897,6 +912,9 @@ body.run #keys {
 @media (min-height: 481px) {
   #crowd {
     --sil: color-mix(in srgb, var(--fl) 60%, var(--st));
+  }
+  .inhall #crowd {
+    --sil: #7a2030;
   }
 }
 #crowd i {
@@ -1309,15 +1327,28 @@ body.full:not([data-at='res']) #again {
 }
 /* the hall sign: in its place at the end of the road, and until that is in sight at the right edge, where the road fades out before it */
 .road .goal {
+  display: block;
   position: sticky;
   z-index: 2;
   left: auto;
   right: 0;
   width: calc(82px * var(--s));
   height: calc(76px * var(--s));
+  min-height: 0;
+  padding: 0;
+  border-radius: 0;
   margin-left: auto;
   translate: 0 calc(var(--y) - 50%);
   background: var(--ivory);
+}
+/* you are there: the sign stands on the road like the other places, only larger */
+#ckeys .road .there {
+  width: calc(112px * var(--s));
+  overflow: visible;
+}
+.goal:focus-visible {
+  outline: 3px solid var(--plum);
+  outline-offset: -3px;
 }
 .goal::before {
   content: '';
@@ -1710,7 +1741,7 @@ body[data-at='card'] #setup {
   inset: 0;
 }
 /* the hall as a small picture stands still */
-:is(#scene, #poster, .goal) .gr {
+:is(#scene, #poster, .goal, .there, .hs) .gr {
   animation: none;
   transition: none;
 }

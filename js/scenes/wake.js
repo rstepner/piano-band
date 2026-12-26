@@ -2,7 +2,7 @@
 
 import {BACK_TO_FRONT} from '../draw/people.js';
 import {SUN, who} from '../draw/art.js';
-import {CROP, hall, poster} from '../draw/hall.js';
+import {CROP, GRAND, hall, poster} from '../draw/hall.js';
 import {
   ARMS,
   FADE_IN,
@@ -24,7 +24,7 @@ const IVORY = '#fff6ea',
   INK = '#1f060b';
 
 // The audience from behind, hands in the air. Two rows, the near one darker.
-const listener = (x, y, colour) =>
+export const listener = (x, y, colour) =>
   `<g transform="translate(${x} ${y})"><path d="M-30 900V30q0-26 30-26t30 26V900z" fill="${colour}"/><circle cy="-10" r="13" fill="${colour}"/>` +
   [-1, 1]
     .map(
@@ -41,11 +41,6 @@ const audience = [
     Array.from({length: 31}, (_, i) => listener(-466 + i * 58 + shift, y - 30 + (i % 3) * 4, colour)).join(''),
   )
   .join('');
-
-// The grand piano as you see it from your seat. Its keys are where those of your own keyboard are.
-const GRAND =
-  `<g class="w-lid"><path d="M-88 180L-70 112Q-62 88-30 92Q20 98 50 74Q92 48 92 104V180z" fill="${INK}"/><path d="M-72 172L-58 118Q-52 102-28 105Q22 111 54 88Q78 74 78 108V172z" fill="#4a1a22"/></g>` +
-  `<g class="w-case"><path d="M-82 208h14l-3 46h-8zM68 208h14l-3 46h-8z" fill="${INK}"/><rect x="-92" y="176" width="184" height="36" rx="5" fill="${INK}"/><path d="M-71 194h142v11h-142z" fill="${IVORY}"/><path d="M-57 194v11M-43 194v11M-29 194v11M27 194v11M41 194v11M55 194v11" stroke="${INK}" stroke-width="2"/></g>`;
 
 // groups: the parts of the orchestra that played with you. band: who is in already, when the dream is dreamt again. The others are shadows.
 export function wake(tall, {groups, band}) {
