@@ -7,6 +7,8 @@ import {barNo, duo, mine, song, top} from '../music.js';
 export const pm = p => (save.mode[p.id] = save.mode[p.id] || {});
 export const tempo = p => (save.mode[p.id] || {}).bpm || p.bpm / p.q;
 export function how(p) {
+  // A reading line: the drummer keeps the beat and does not wait. One take, so nothing is practised in between.
+  if (p.led && src !== 'mic') return {line: true, lead: true, hand: 'b'};
   if (!song(p) || dreaming()) return {hand: 'b'};
   // The mic cannot hear a wrong key, and the band at full speed would drown the right ones: with the mic, you lead.
   const lead = src !== 'mic',

@@ -2,7 +2,7 @@ pieces-808x336
 
 opened  (0.00 s)
   screen home, band 3
-  music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
+  music  C4 D4 E4 C4 E4 G4 F4 E4 G4 E4 C4
   said   Counting the beats
 
 piece L1  (0.00 s)
@@ -225,43 +225,43 @@ piece r-both  (0.00 s)
   saved  piece = "r-both"
 
 piece ln0r  (0.00 s)
-  music  C4 E4 F4 D4 E4 F4 G4 F4 G4 F4 G4 F4 E4 D4 C4
-  said   Read it once
+  music  C4 E4 F4 G4 F4 G4 F4 G4 F4 E4 C4
+  said   Read it in time
   setup  <C position, right hand> · [Play]
   saved  piece = "ln0r"
 
 piece ln0l  (0.00 s)
-  music  G3 E3 D3 F3 G3 E3 C3 D3 E3 F3 E3 F3 E3 F3 G3
+  music  G3 E3 C3 D3 E3 F3 E3 F3 E3 G3 F3 G3
   setup  <C position, left hand> · [Play]
   saved  piece = "ln0l"
 
 piece ln1r  (0.00 s)
-  music  G4 B4 C5 D5 B4 G4 B4 G4 A4 C5 D5 C5 A4 B4 G4
+  music  G4 B4 G4 A4 C5 D5 C5 A4 B4 A4 G4
   setup  <G position, right hand> · [Play]
   saved  piece = "ln1r"
 
 piece ln1l  (0.00 s)
-  music  D3 C3 A2 B2 C3 A2 G2 A2 B2 C3 D3 C3 D3 C3 D3
+  music  D3 B2 A2 G2 A2 C3 D3 C3 D3 C3 D3
   setup  <G position, left hand> · [Play]
   saved  piece = "ln1l"
 
 piece ln2r  (0.00 s)
-  music  F4 G4 A#4 C5 A#4 A4 A#4 C5 A4 C5 A#4 C5 A4 G4 F4
+  music  F4 A4 C5 A4 C5 A#4 C5 A4 G4 A4 F4
   setup  <F position, right hand> · [Play]
   saved  piece = "ln2r"
 
 piece ln2l  (0.00 s)
-  music  C3 A2 F2 G2 A2 A#2 G2 A2 C3 A#2 A2 G2 A2 G2 F2
+  music  C3 A2 G2 A#2 C3 A#2 A2 A#2 G2 F2
   setup  <F position, left hand> · [Play]
   saved  piece = "ln2l"
 
 piece ln3r  (0.00 s)
-  music  D4 E4 G4 F#4 E4 F#4 G4 E4 F#4 A4 G4 A4 G4 F#4 D4
+  music  D4 F#4 G4 E4 F#4 A4 G4 A4 G4 F#4 E4 D4
   setup  <D position, right hand> · [Play]
   saved  piece = "ln3r"
 
 piece ln3l  (0.00 s)
-  music  A3 F#3 G3 F#3 D3 E3 D3 E3 F#3 A3 G3 A3 G3 F#3 D3
+  music  A3 F#3 E3 D3 F#3 A3 G3 F#3 G3 F#3 D3
   setup  <D position, left hand> · [Play]
   saved  piece = "ln3l"
 
@@ -296,7 +296,7 @@ piece king  (0.00 s)
   saved  piece = "king"
 
 piece ?  (0.00 s)
-  music  F#4 G#4 A4 B4 C#5 D5 F5 F#5 F5 D5 C#5 B4 A4 G#4 F#4
+  music  D#4 F4 G4 G#4 A#4 C5 D5 D#5 D5 C5 A#4 G#4 G4 F4 D#4
   said   A surprise scale
   setup  <Surprise scale> · [Play]
   saved  piece = "?"

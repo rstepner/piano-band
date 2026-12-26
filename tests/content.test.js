@@ -7,7 +7,8 @@ globalThis.localStorage = {getItem: () => null, setItem() {}};
 globalThis.matchMedia = () => ({matches: false});
 const {ALL, KEYTUNE, byId} = await import('../js/content/pieces.js');
 const {LESSONS} = await import('../js/content/lessons.js');
-const {LINES, READ, drill} = await import('../js/content/reading.js');
+const {LINES, POS, READ, STEPS, climbed, drill, line} = await import('../js/content/reading.js');
+const {save} = await import('../js/state.js');
 const {VENUE} = await import('../js/content/venues.js');
 const {barNo, chordOf, left} = await import('../js/music.js');
 const {SETS} = await import('../js/samples.js');
@@ -17,7 +18,15 @@ const {BEATS} = await import('./play/selectors.js');
 const TIED = ['rag', 'L20b', 'L21b', 'L22b', 'L31b', 'L32b']; // tunes with notes that are meant to run over a bar line
 
 const round = x => Math.round(x * 1000) / 1000;
-const lines = LINES.map(l => ({...l.gen(), id: l.id}));
+const lines = [
+  ...LINES.map(l => ({...l.gen(), id: l.id})),
+  // every step of the reading lines, a few times over, as they are made up on the spot
+  ...STEPS.flatMap((_, k) =>
+    POS.flatMap(pos =>
+      [false, true].flatMap(lh => [1, 2, 3].map(n => ({...line(pos, lh, k), id: `step ${k} ${lh} ${n}`}))),
+    ),
+  ),
+];
 const every = (what, list, check) =>
   test(what, () => {
     const wrong = list.flatMap(p => (check(p) || []).map(w => `${p.id} (${p.t}): ${w}`));
@@ -62,6 +71,31 @@ test('every tune of the circle of fifths exists', () =>
 every('every step of a lesson exists', LESSONS, l =>
   l.parts.flatMap((p, i) => (p && (p.gen || p.ev?.length) ? [] : [`step ${i + 1} is missing`])),
 );
+
+test('reading lines go up a step after two good ones in a row, and down after two poor ones', () => {
+  save.rs = [2, 0];
+  const go = [
+    [true, false],
+    [false, false], // neither: the count starts again
+    [true, false],
+    [true, false], // up
+    [false, true],
+    [true, false],
+    [false, true],
+    [false, true], // down
+  ].map(x => climbed(...x));
+  assert.deepEqual(go, [0, 0, 0, 1, 0, 0, 0, -1]);
+  save.rs = [0, -1];
+  assert.equal(climbed(false, true), 0); // there is nothing below the first step
+  save.rs = [STEPS.length - 1, 1];
+  assert.equal(climbed(true, false), 0);
+  delete save.rs;
+});
+test('a reading line on one key stays on it, and the others move', () =>
+  STEPS.forEach((s, k) => {
+    const keys = new Set(line(POS[1], false, k).ev.map(e => e.n[0].m));
+    assert.equal(keys.size === 1, !!s.tap, `step ${k}`);
+  }));
 
 every('every bar adds up', [...ALL, ...lines], p => {
   const beats = round(p.ev.reduce((a, e) => a + e.d, 0) - p.pick),

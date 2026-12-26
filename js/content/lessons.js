@@ -104,7 +104,7 @@ export const LESSONS = [
         h: 'C C C G',
         x: 'C3 D3 E3 F3 G3 F3 E3 D3 C3 E3 G3 E3 F3 D3 C3:2',
       }),
-      {t: 'Reading line', kind: 'Read', gen: () => line(POS[0], true)},
+      rl(0, true),
       tune({
         id: 'L3b',
         t: 'Ode to Joy, both hands',

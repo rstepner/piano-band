@@ -31,6 +31,7 @@ Plain JavaScript modules, one stylesheet and one page. There is no build step: G
 - **A lesson:** each stretch of the road has its own file, like `js/content/studio.js`. Add the lesson at the end of the last one, with its short name for the road (`nick`), and put its id in a venue in `js/content/venues.js`. `js/content/tune.js` tells how to write a tune.
 - **A stretch:** a new file in `js/content/`, added at the end of `LESSONS`.
 - **A song:** add it to `js/content/songs.js`.
+- **How hard the reading lines get:** `STEPS` in `js/content/reading.js`, one entry for each step. Add at the end: the step a player is on is saved by its place.
 - **Swing, bars where the band plays and you answer, solos:** `swing`, `calls` and `jam` of a tune (`js/content/tune.js`). Their rules in the game are in `js/play/feel.js`.
 - **A venue:** add it at the end of `VENUE`, with its picture in `PLACE` (`js/draw/art.js`) and its stage colours in `style.css` (`#stage[data-place]`, by its number in `VENUE`).
 - **How the music is printed:** `js/draw/engrave.js` turns a tune into a page and knows nothing about the game. `js/draw/sheet.js` puts that page on the screen and marks it while you play.

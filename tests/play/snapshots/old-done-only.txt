@@ -70,4 +70,4 @@ play L1a end  (9.10 s)
 
 tap homeBtn  (9.10 s)
   screen home, band 0
-  music  C4 D4 F4 G4 F4 E4 F4 E4 D4 C4 D4 C4 E4 D4 C4
+  music  C4 C4 C4 C4 C4 C4 C4 C4 C4 C4 C4 C4

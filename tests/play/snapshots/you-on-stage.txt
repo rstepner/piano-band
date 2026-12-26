@@ -63,18 +63,17 @@ tap leave  (2.12 s)
   event  sound resume
   event  screen may sleep
 
-choose piece ln0r  (2.12 s)
+choose piece r-treble  (2.12 s)
   screen music, band 3
-  music  C4 D4 E4 F4 E4 C4 D4 F4 D4 E4 D4 E4 D4 E4 C4
-  said   Read it once
-  setup  <C position, right hand> · [Play]
-  saved  piece = "ln0r"
+  music  F4 B4 D5 B4 D4 F4 C5 E4 A4 E4 B4 F4 C4 E4 C4 F4 E4 B4 A4 D5 G4 C4 D4 G4
+  said   Treble staff
+  setup  <Treble staff> · [Play]
+  saved  piece = "r-treble"
 
 tap play  (2.12 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, your turn, band 0
   run    note 1
-  said   Read it once / Right hand, C position. Thumb on middle C, the short line under the staff.
-  keys   1 · middle C · 2 · 3 · 4 · 5
+  said   Treble staff / Start when you like.
   event  sound resume
   event  sound resume
   event  screen kept awake
