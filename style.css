@@ -835,6 +835,10 @@ body.run #keys {
   height: 100%;
   width: 0;
 }
+#stage #keys > div {
+  flex: 1;
+  height: 100%;
+}
 #stage #keys .hd {
   flex: 0 0 22px;
   color: var(--butter);
@@ -997,6 +1001,9 @@ body.run .bar.sec:not(.here) {
 body.run .bar.sec.here {
   fill: #ffd05a;
   fill-opacity: 0.34;
+}
+.ev.out {
+  opacity: 0.2;
 }
 .ev.slip {
   color: #d61f5c;

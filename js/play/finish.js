@@ -12,8 +12,8 @@ import {aim} from '../piano/mic.js';
 import {backing, clearPage, end, farKeys, keepSlips} from './run.js';
 import {grow, today} from './keys.js';
 import {climb, faster, length, players, soloBars} from './ladder.js';
-import {goRound} from './lead.js';
-import {even, gigScore, lapNumbers, numbers, stars, usual} from './score.js';
+import {drill, goRound} from './lead.js';
+import {even, gigScore, hard, lapNumbers, numbers, stars, usual} from './score.js';
 import {seqNext} from './sets.js';
 import {buttons, done, result} from '../screens/cards.js';
 
@@ -43,12 +43,14 @@ function proved(what) {
 export function lap() {
   const slips = g.wrong + g.skips - g.lapMiss,
     bpm = Math.round(60 / ((g.lead ? g.per : usual(g.r.slice(g.lapR))) * g.p.q)),
-    clean = !slips && (!g.o.scale || even(g));
+    clean = !slips && (!g.o.scale || even(g)),
+    spot = weakSpot(clean);
   g.laps.push({clean, bpm});
   g.lapR = g.r.length;
   g.lapMiss = g.wrong + g.skips;
   if (g.laps.length >= 6) return finish();
-  const then = g.o.scale ? climb(clean) : '';
+  const then = g.o.scale ? climb(clean, spot) : '';
+  if (spot >= 0) return drill(spot);
   if (then === 'solo' && g.p.solo && !g.soloed && src !== 'mic') return solo();
   let news = clean
     ? `${g.o.scale ? 'Steady' : 'Clean'} lap at ${bpm}.`
@@ -63,6 +65,14 @@ export function lap() {
   const stop = farKeys() && src !== 'mic' ? 'A top key ends it, or pause and leave.' : 'To end it, pause and leave.';
   say(`Lap ${g.laps.length + 1}`, `${news} Keep going. ${stop}`);
 }
+// The note of a scale that was hard in this lap and in the one before. Each has its practice once in a run. A steady lap needs none.
+// Not with the microphone: it can't tell late from not heard.
+function weakSpot(steady) {
+  const old = g.hard;
+  g.hard = hard(g);
+  if (g.o.scale && !steady && src !== 'mic') return g.hard.find(i => old.includes(i) && !g.drilled.has(i));
+}
+
 function lapJoin() {
   if (g.n >= players()) return '';
   const who = WHO[g.n];
@@ -82,6 +92,7 @@ function lapLeave() {
 // back to the first note, with no marks on the page
 function fromTop() {
   clearPage();
+  g.bad.clear();
   if (g.lead) goRound();
   g.i = 0;
   g.grid = -99;

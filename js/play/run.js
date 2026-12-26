@@ -305,6 +305,8 @@ function newRun(p, o) {
     rung: 0, // a scale: how far the groove is up its ladder, see ladder.js
     ragged: 0, // ragged laps in a row
     slowed: false, // the band took a step back
+    hard: [], // the notes that were hard in the lap before
+    drilled: new Set(), // the notes that had their practice in this run
     turn: '', // the bar of a call or of a solo in the tune, while it lasts, see feel.js
     lit: false, // the keys for that solo are shown
     hits: 0, // keys struck in it
@@ -327,7 +329,7 @@ function newRun(p, o) {
     at: [], // when each event was played
     have: {}, // keys of each chord that are down already
     err: [], // slips since the last count-in
-    sec: null, // the stretch being practised: events a to b
+    sec: null, // the stretch being practised: events a to b, see stretch() in lead.js
     tint: null, // the bars in colour: the stretch, or the slips
   };
 }
@@ -383,7 +385,7 @@ export function hit(k, t) {
       dt = Math.max(0.03, t - g.last),
       q = dt / (beats * g.per); // 1: as fast as you were playing
     if (inOrder && g.r.length > 2 && isLong(g.p, before) && q < 0.6) cut(g.i - 1); // the next note came before the long one was over
-    if (inOrder && !g.sec) g.r.push({q: dt / beats, p: e.p});
+    if (inOrder) (g.sec || g).r.push({q: dt / beats, p: e.p});
     if (inOrder && g.p.read && !dreaming()) remember(e.n[0].id, dt);
     follow(dt / beats, q);
     // A note counts toward the band when it is roughly in time. In reading practice it only has to come before the hint.

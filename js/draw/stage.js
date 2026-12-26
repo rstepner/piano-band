@@ -5,6 +5,7 @@ import {left} from '../music.js';
 import {ctx} from '../sound.js';
 import {VENUE, venueOf} from '../content/venues.js';
 import {FLIP, FLOOR, HAND, RAYS, SUN, amps, esc, keysSvg, tall} from './art.js';
+import {fingering} from './fingering.js';
 import {poster, sway} from './hall.js';
 import {BACK_TO_FRONT, BAND, YOU, lineUp, pianist, put} from './people.js';
 import {bare, dots, draw, evs, fence, mark, page, pg, roomy, setFlat} from './sheet.js';
@@ -17,6 +18,20 @@ export function showKeys(want, lab, side) {
   $('keys').hidden = false;
   if (page?.full) beside();
 }
+// the drawn hand plays these notes over and over, until the keyboard goes
+let hand = null;
+export function showHand(ev) {
+  showKeys([], {});
+  $('keys').innerHTML = '<div></div>';
+  const keys = Object.fromEntries(ev.map(e => [e.n[0].m, e.f]));
+  hand = fingering($('keys').firstChild, {
+    keys,
+    hand: ev[0].lh ? 'left' : 'right',
+    steps: ev.map(e => [e.n[0].m]),
+    loop: true,
+  });
+  hand.play();
+}
 // The music has the whole screen: the keyboard lies on the line you are not on. With one line, it is at the end away from your note.
 function beside() {
   const {K, SH, top, lineOf, x} = page,
@@ -28,6 +43,8 @@ function beside() {
   style.setProperty('--y', over + 'px');
 }
 export const hideKeys = () => {
+  hand?.stop();
+  hand = null;
   if (!$('stage').classList.contains('jam')) $('keys').hidden = true; // the keys for your solo stay
 };
 
