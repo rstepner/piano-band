@@ -37,6 +37,7 @@ Plain JavaScript modules, one stylesheet and one page. There is no build step: G
 - **How hard the reading lines get:** `STEPS` in `js/content/reading.js`, one entry for each step. Add at the end: the step a player is on is saved by its place.
 - **Swing, bars where the band plays and you answer, solos:** `swing`, `calls` and `jam` of a tune (`js/content/tune.js`). Their rules in the game are in `js/play/feel.js`.
 - **A venue:** add it at the end of `VENUE`, with its picture in `PLACE` (`js/draw/art.js`) and its stage colours in `style.css` (`#stage[data-place]`, by its number in `VENUE`). The scene of arriving there needs nothing more.
+- **Who is in the band:** `MEMBERS` in `js/draw/people.js`, one entry each: name, saved flag, sign, dots, drawing, place. What brings them is in `js/play/progress.js` (`dotsOf`) and `proved()` in `js/play/finish.js`; the dots on the result count the same thing. Add at the end.
 - **The dream:** its parts, which one comes next, and where each result puts you are in `js/play/placing.js`, with the first tune of each place. `js/play/theme.js` plays the orchestra's theme.
 - **How the music is printed:** `js/draw/engrave.js` turns a tune into a page and knows nothing about the game. `js/draw/sheet.js` puts that page on the screen and marks it while you play. Reading lines and drills have no band, so there the music has the whole screen (`bare`).
 

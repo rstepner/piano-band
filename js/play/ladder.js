@@ -4,19 +4,20 @@
 import {g, seq, src, store} from '../state.js';
 import {chordOf} from '../music.js';
 import {bass, crash, guitar, hat, root, snare} from '../sound.js';
+import {SINGER} from '../draw/people.js';
 import {band} from '../draw/stage.js';
 import {pm, tempo} from './modes.js';
 
 export const STEP = 4;
 export const LIMIT = [40, 176]; // beats a minute
 
-// the rung where all of your band plays, with fills. A steady lap up here brings the solo.
-const full = () => Math.max(1, band());
+// the rung where all of your band plays, with fills. A steady lap up here brings the solo. The singer has nothing to sing in a scale, so is no rung, and comes on at the top.
+const full = () => Math.max(1, Math.min(SINGER, band()));
 // While you drill a weak spot, nobody plays. A reading line has the drummer only. In a set there is one lap only, so there a scale has everybody.
 export function players() {
   if (g.sec?.drill) return 0;
   if (g.o.line) return Math.min(1, band());
-  return g.o.scale && !seq ? Math.min(band(), 1 + g.rung) : band();
+  return g.o.scale && !seq && g.rung < full() ? Math.min(band(), 1 + g.rung) : band();
 }
 
 // A lap is over. Returns what it brings: 'solo', 'slower' or nothing. spot: the weak spot, if it has one. Then you practise that and the speed stays.

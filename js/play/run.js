@@ -1,9 +1,10 @@
 // One run of a piece: it starts, your keys are judged, the band follows you, it ends.
 
 import {$, cur, dreaming, flow, g, paused, save, seq, setCur, setG, setPaused, sleep, src, store} from '../state.js';
-import {NN, barNo, isLong, lasts, octaveOff, reach, top} from '../music.js';
-import {audio, bass, crash, ctx, guitar, hat, kick, orch, root, rouse, snare, vol} from '../sound.js';
+import {NN, barNo, isLong, lasts, octaveOff, reach, song, top} from '../music.js';
+import {audio, bass, crash, ctx, guitar, hat, hum, kick, orch, root, rouse, snare, vol} from '../sound.js';
 import {piece} from '../content/pieces.js';
+import {SINGER} from '../draw/people.js';
 import {bare, draw, el, evs, holdBar, mark, oops, page} from '../draw/sheet.js';
 import {WHO, band, dance, hideKeys, say, scene, setStage, show, showKeys, strike} from '../draw/stage.js';
 import {coach, startHand, where} from '../draw/hands.js';
@@ -424,7 +425,7 @@ function earn() {
   g.flow = 0;
   say(
     `${WHO[g.n]} ${g.n ? 'is' : 'are'} in!`,
-    g.n === 2 ? 'Full band. Keep it steady.' : !g.n && g.vel ? 'They play as loud as you do.' : '',
+    g.n > 1 && g.n === band() - 1 ? 'Full band. Keep it steady.' : !g.n && g.vel ? 'They play as loud as you do.' : '',
   );
   g.n++;
   show(g.n);
@@ -469,6 +470,8 @@ export function slot(x, T, free) {
     on = b % 1 === 0,
     beat = p.big ? b % p.big === 0 : on, // where you would tap your foot. big: the beats go in groups of so many
     strong = b === 0 || (p.bar === 4 && b === 2);
+  const last = g.ev.at(-1),
+    rest = last.p + last.d - x; // beats to the end
   if (g.bm) x = g.bm[Math.min(g.bm.length - 1, barNo(p, x))] * p.bar + b;
   const ch = p.h[Math.max(0, Math.min(p.h.length - 1, Math.floor((free ? x % (p.h.length * hb) : x) / hb)))];
   if (dreaming()) {
@@ -484,6 +487,10 @@ export function slot(x, T, free) {
   }
   if (g.n > 1 && (p.big ? beat : strong)) bass(root(ch), T, g.per * (p.big || p.bar === 3 ? 2 : 1.6));
   if (g.n > 2 && on && b % (p.big || p.bar) !== 0) guitar(ch, T);
+  // The singer hums one long note on each chord of a tune, and leaves a bar alone in which somebody has a turn.
+  const bar = barNo(p, x),
+    turn = p.calls?.includes(bar) || p.jam?.bars.includes(bar);
+  if (g.n > SINGER && song(p) && !g.sec && !turn && x % hb === 0) hum(ch, T, Math.min(hb, rest) * g.per);
 }
 
 // You lead: the other hand's notes from beat a up to beat b, with beat a at time t.

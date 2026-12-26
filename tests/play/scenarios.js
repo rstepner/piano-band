@@ -92,7 +92,7 @@ const allInSight = async (t, joined) => {
     const box = s => document.querySelector(s).getBoundingClientRect(),
       st = box('#stage'),
       over = [box('#pz'), box('#keys')].filter(b => b.width);
-    return ['you', 'p0', 'p1', 'p2'].map(id => {
+    return ['you', 'p0', 'p1', 'p2', 'p3'].map(id => {
       const b = box('#' + id);
       if (!b.width) return 'away';
       const inside = b.left >= st.left && b.right <= st.right && b.top >= st.top - 1 && b.bottom <= st.bottom + 6;
@@ -627,6 +627,29 @@ export const SCENARIOS = {
       await t.press(60);
       await t.adv(40);
       must('a right key brings one hand down', (await handsDown(t)) === 1);
+    },
+  },
+  // three hand positions read well bring the singer, once the studio is open. A clean line in the last one, and all five are on the stage
+  singer: {
+    store: J({...FULL, open: 3, rp: 1, lines: {0: 1, 3: 1}}),
+    async run(t) {
+      await choose(t, 'ln1l');
+      await t.tap('play');
+      await t.play('line');
+      await t.adv(300, 'someone new');
+      must('the singer joins', (await saved(t)).flag.lines === 1);
+      await skipScene(t);
+      await choose(t, 'L1b');
+      await t.tap('play');
+      for (const size of [
+        [390, 720],
+        [667, 331],
+        [1325, 1214],
+        [808, 336],
+      ]) {
+        await t.resize(...size);
+        await allInSight(t, 4);
+      }
     },
   },
 

@@ -4,8 +4,9 @@ import {$, calm, cur, flow, g, save, store} from '../state.js';
 import {LESSONS, lesson, nick} from '../content/lessons.js';
 import {CIRCLE, KEYTUNE, REL, byId, kind, short} from '../content/pieces.js';
 import {VENUE, venueOf} from '../content/venues.js';
-import {KIC, SAND, SKIC, esc, ic, placePic, starPic, tableau, tall} from '../draw/art.js';
+import {KIC, SAND, esc, ic, placePic, starPic, tableau, tall} from '../draw/art.js';
 import {hallSign} from '../draw/hall.js';
+import {MEMBERS} from '../draw/people.js';
 import {draw, evs, move, pg} from '../draw/sheet.js';
 import {band} from '../draw/stage.js';
 import {nums} from '../play/finish.js';
@@ -224,7 +225,7 @@ function road() {
     );
     if (!v && firstTune()) {
       const name = short(firstTune());
-      put(80, at === FIRST, c, stop(FIRST, 0, name, name, `<i>${ic(SKIC[0])}</i>`));
+      put(80, at === FIRST, c, stop(FIRST, 0, name, name, `<i>${ic(MEMBERS[0].icon)}</i>`));
     }
     for (const l of ls) {
       const f = frac(l),

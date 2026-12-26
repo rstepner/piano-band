@@ -4,6 +4,7 @@
 import {$, g, src} from '../state.js';
 import {barNo, pc} from '../music.js';
 import {ctx, pluck, pno} from '../sound.js';
+import {SINGER} from '../draw/people.js';
 import {el, evs, move, pg} from '../draw/sheet.js';
 import {band, hideKeys, show, showKeys, spot} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
@@ -70,7 +71,7 @@ export function turns() {
     st.toggle('jam', turn === 'jam');
     if (turn === 'jam') g.n = band(); // nobody makes up a solo in silence
     show(g.n);
-    spot(turn === 'call' ? Math.max(0, band() - 1) : -1);
+    spot(turn === 'call' ? Math.max(0, Math.min(band(), SINGER) - 1) : -1); // on the guitarist, or on who joined last
     if (was === 'jam') hideKeys();
     if (was === 'call' && !g.hear) el(g.lead ? g.c : g.i).classList.add('now');
     if (was === 'call' && src === 'mic') aim(g.i);

@@ -6,10 +6,12 @@ import {crash, ctx} from '../sound.js';
 import {SC, SC1} from '../content/scales.js';
 import {POS, climbed} from '../content/reading.js';
 import {kind} from '../content/pieces.js';
+import {MEMBERS} from '../draw/people.js';
 import {mark} from '../draw/sheet.js';
-import {MEMBER, WHO, band, crew, dance, say, show} from '../draw/stage.js';
+import {WHO, band, crew, dance, say, show} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
 import {backing, clearPage, end, farKeys, keepSlips} from './run.js';
+import {dotsOf, near, readWell} from './progress.js';
 import {grow, today} from './keys.js';
 import {climb, faster, length, players, soloBars} from './ladder.js';
 import {drill, goRound} from './lead.js';
@@ -26,13 +28,15 @@ const count = (n, what) => `${n} ${what}${n === 1 ? '' : 's'}`;
 function proved(what) {
   const was = band();
   if (what) save.flag[what] = 1;
-  if (SC1.filter((sc, i) => save.best[sc.id] || save.best[SC[i].id]).length >= 3) save.flag.scales = 1;
+  MEMBERS.forEach(({flag, dots}, i) => {
+    if (dotsOf(i) === dots && near(i)) save.flag[flag] = 1;
+  });
   store();
   crew();
   let out = '';
   for (let i = was; i < band(); i++) {
     joins.push(i);
-    out += ` ${MEMBER[i][0]} joins your band for good: ${MEMBER[i][1]}.`;
+    out += ` The ${MEMBERS[i].name.toLowerCase()} joins your band for good: ${MEMBERS[i].why}.`;
   }
   if (out) show(band());
   return out;
@@ -228,7 +232,8 @@ function finishLine(run) {
       save.rp++;
       up += ` They move on to ${POS[save.rp][0]}.`;
     }
-    store();
+    if (won[0] && !p.tap) readWell(p.pi);
+    up += proved();
   }
   const kept = src === 'mic' ? ' Not kept: the mic cannot hear wrong keys.' : skill('line', score);
   say(`${score}% right first time`, `${ok} of ${N} notes, ${run.steady}% steady.${kept}${up}`);

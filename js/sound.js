@@ -199,3 +199,38 @@ export const violins = (m, t, len) => {
   if (real('orchestra')) rec.strings(out, m, t, len, 0.8);
   else if (src !== 'mic') pad('sawtooth', m, t, len, 0.05, 2200);
 };
+
+// The singer: a made voice, a buzz that is shaped by a mouth. ah: the mouth is open, otherwise it is a hum. The pitch shakes a little, as voices do, once the note stands.
+// Not with the mic open, which would take it for your piano.
+export function voice(m, t, len, v, ah) {
+  if (src === 'mic') return;
+  const o = ctx.createOscillator(),
+    soft = ctx.createBiquadFilter(),
+    mouth = ctx.createBiquadFilter(),
+    g = ctx.createGain();
+  o.type = 'sawtooth';
+  o.frequency.value = hz(m);
+  o.detune.setValueAtTime(-40, t); // it slides up into the note
+  o.detune.linearRampToValueAtTime(0, t + 0.09);
+  for (let k = 0, at = t + 0.3; at < t + len; k++, at += 0.09) o.detune.linearRampToValueAtTime(k % 2 ? -14 : 14, at);
+  soft.frequency.value = ah ? 1150 : 520;
+  mouth.type = 'peaking';
+  mouth.frequency.value = ah ? 750 : 300;
+  mouth.Q.value = 2;
+  mouth.gain.value = 7;
+  const rise = Math.min(ah ? 0.06 : 0.25, len * 0.3);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(v, t + rise);
+  g.gain.setValueAtTime(v, t + len * 0.7);
+  g.gain.linearRampToValueAtTime(0.0001, t + len);
+  o.connect(soft).connect(mouth).connect(g).connect(out);
+  o.start(t);
+  o.stop(t + len + 0.03);
+}
+// one long note on a chord, under your tune: the note of the chord that is nearest to middle D
+export function hum(ch, t, len) {
+  const r = (pc(ch) + 12) % 12,
+    near = [0, chordOf(ch).mid, 7].map(x => 56 + ((r + x + 4) % 12)); // each between G sharp below and G above middle C
+  near.sort((a, b) => Math.abs(a - 62) - Math.abs(b - 62));
+  voice(near[0], t, Math.min(3, len), 0.04);
+}
