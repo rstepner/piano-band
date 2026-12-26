@@ -55,7 +55,9 @@ tap music  (2.12 s)
 
 tap leave  (2.12 s)
   screen home, band 3
+  music  C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 F4 D4 C4
   said   C major
+  saved  piece = "L1"
   event  sound resume
   event  screen may sleep
 

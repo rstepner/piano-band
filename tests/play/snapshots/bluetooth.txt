@@ -60,7 +60,7 @@ tap leave  (2.60 s)
 
 tap gear  (2.60 s)
   screen home, menu, band 3
-  menu   [Piano input] · [Stats] · [Songbook] · [Names after] · [Dream]
+  menu   [Piano input] · [Stats] · [Songbook] · [Names after]
 
 tap menuEar  (2.60 s)
 
@@ -90,7 +90,7 @@ bleDrop  (2.65 s)
 
 tap gear  (2.65 s)
   screen music, menu, band 3
-  menu   [Piano input] · [Stats] · [Songbook] · [Names after] · [Dream]
+  menu   [Piano input] · [Stats] · [Songbook] · [Names after]
 
 tap menuEar  (2.65 s)
   event  bluetooth asked

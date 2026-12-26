@@ -11,8 +11,9 @@ import {nums} from '../play/finish.js';
 import {play} from '../play/run.js';
 import {gig} from '../play/sets.js';
 import {card, choose, intro, meet, next, pick, ui} from './cards.js';
-import {NIGHT} from './first-run.js';
+import {NIGHT, ob} from './first-run.js';
 import {menu} from './menu.js';
+import {rouse} from '../sound.js';
 
 // what is done in a key, in the order it is learned, each with the piece that does it
 const keySteps = k => {
@@ -64,7 +65,7 @@ export function home() {
   if (tall) $('cbig').textContent = 'Your keys: tap one';
   $('cbig').textContent = '';
   $('ckeys').innerHTML =
-    `<div class="nums">${nums()}</div><svg class="circle" height="${Math.max(120, $('lane').clientHeight - 22 - (tall ? 30 : 0))}" viewBox="-100 -100 200 200">${ring(CIRCLE, 62, 99, 13) + ring(REL, 27, 60, 8.5)}</svg>`;
+    `<div class="nums">${nums()}<button data-find><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/></svg>Find my level</button></div><svg class="circle" height="${Math.max(120, $('lane').clientHeight - 22 - (tall ? 30 : 0))}" viewBox="-100 -100 200 200">${ring(CIRCLE, 62, 99, 13) + ring(REL, 27, 60, 8.5)}</svg>`;
 }
 $('ckeys').addEventListener('change', e => {
   if (e.target.id === 'bn') {
@@ -292,6 +293,11 @@ $('card').onclick = e => {
     if (on('[data-more]')) return steps();
     if (on('[data-stop]')) tapStop(on('[data-stop]').dataset.stop);
     return;
+  }
+  if (on('[data-find]')) {
+    if (g || flow.busy) return;
+    rouse();
+    return ob(2); // the dream again
   }
   if (homeOn) {
     const l = lesson();

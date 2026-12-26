@@ -10,7 +10,7 @@ export const SEL = {
   menuStats: '#stats',
   menuSongs: '#sb',
   menuNames: '#hint',
-  menuDream: '#au',
+  findLevel: '#card [data-find]',
   obPiano: '#ob [data-ob=piano]',
   obSkip: '#ob [data-ob=skip]',
   obNameField: '#obn',

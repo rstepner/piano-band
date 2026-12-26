@@ -47,3 +47,8 @@ npm run format                  tidy the code
 ```
 
 The page must be served, so opening `index.html` as a file does not work. The tests run on every pull request.
+
+## Credits
+
+- The tunes are old enough to be free for all. Many were checked against, or taken from, the [Mutopia Project](https://github.com/MutopiaProject/MutopiaProject). Each tune names its file in `src`. Pachelbel's Canon in D is from a file under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), here shortened and with a new left hand.
+- Clefs, rests and other music signs are outlines from the Bravura font, SIL Open Font License 1.1.

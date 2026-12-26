@@ -110,7 +110,7 @@ micDrop  (28.35 s)
 
 tap gear  (28.35 s)
   screen music, menu, band 3
-  menu   [Piano input] · [Stats] · [Songbook] · [Names after] · [Dream]
+  menu   [Piano input] · [Stats] · [Songbook] · [Names after]
 
 tap menuEar  (28.35 s)
   event  mic asked

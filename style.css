@@ -256,9 +256,9 @@ body.run #pz {
 /* the input menu behind the gear: what is listening, and the swap between keyboard and mic */
 #menu {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 8px;
-  width: min(260px, calc(100% - 32px));
+  width: min(320px, calc(100% - 32px));
   position: fixed;
   z-index: 5;
   top: 52px;
@@ -2221,6 +2221,22 @@ body[data-at='keys'] #ckeys {
 body[data-at='keys'] .nums {
   flex: 0 1 340px;
   min-width: 200px;
+}
+[data-find] {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 14px auto 0;
+  padding: 0 18px;
+  background: var(--butter);
+  white-space: nowrap;
+}
+#ckeys [data-find] svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  background: none;
+  border-radius: 0;
 }
 body[data-at='keys'] #ckeys .circle {
   flex: none;

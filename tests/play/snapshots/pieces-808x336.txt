@@ -94,7 +94,7 @@ piece L14  (0.00 s)
 piece L15  (0.00 s)
   music  C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5 A5 B5 C6 B5 A5 G5 F5 E5 D5 C5 B4 A4 G4 F4 E4 D4 C4
   said   Long runs
-  card   Two octaves · The thumb goes under three times. · 1 · middle C · 2 · 3 · 1 · 2 · 3 · 4 · 1 · 2 · 3 · 1 · 2 · 3 · 4 · 5 · 𝄞 · ♯ · 1 · 2 · 3 · 1 · 2 · 3 · 4 · 1 · 2 · 3 · 1 · 2 · 3 · 4 · 5
+  card   Two octaves · The thumb goes under three times. · 1 · middle C · 2 · 3 · 1 · 2 · 3 · 4 · 1 · 2 · 3 · 1 · 2 · 3 · 4 · 5 · 𝄞 · 1 · 2 · 3 · 1 · 2 · 3 · 4 · 1 · 2 · 3 · 1 · 2 · 3 · 4 · 5
   saved  piece = "L15"
 
 piece L16  (0.00 s)

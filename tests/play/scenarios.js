@@ -143,7 +143,8 @@ export const SCENARIOS = {
     size: UP,
     async run(t) {
       await t.tap('gear');
-      await t.tap('menuDream');
+      await t.tap('menuStats');
+      await t.tap('findLevel');
       await t.tap('obDream');
       for (const [k, o] of [
         ['L1b', {beat: 750}],
@@ -166,7 +167,8 @@ export const SCENARIOS = {
     store: J(NEW),
     async run(t) {
       await t.tap('gear');
-      await t.tap('menuDream');
+      await t.tap('menuStats');
+      await t.tap('findLevel');
       await t.tap('obDream');
       for (const k of ['L1b', 'chords', 'scale1', 'line']) {
         await t.play(k, {slips: k === 'chords' ? {0: 'wrong', 1: 'wrong'} : OFF});
@@ -181,10 +183,12 @@ export const SCENARIOS = {
     store: J(SEASONED),
     async run(t) {
       await t.tap('gear');
-      await t.tap('menuDream');
+      await t.tap('menuStats');
+      await t.tap('findLevel');
       await t.tap('obSkip');
       await t.tap('gear');
-      await t.tap('menuDream');
+      await t.tap('menuStats');
+      await t.tap('findLevel');
       await t.tap('obDream');
       await t.play('L1b', {beat: 750});
       await t.adv(400, 'between two');
@@ -780,8 +784,7 @@ export const SCENARIOS = {
   'gig-rehearsals': {
     store: J(FULL),
     async run(t) {
-      await t.tap(SEL.gig(4));
-      await t.tap('play');
+      await playStop(t, 'gig4');
       await t.play('L20b', {ledBeat: 833, every: 40});
       await t.adv(2000, 'second tune');
       await t.play('L22b', {ledBeat: 1000, every: 40, slips: {20: 'wrong', 60: 'miss'}});

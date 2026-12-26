@@ -66,6 +66,13 @@ export const reach = p =>
 // How many beats all the notes of an event sound together. It is less than the event where a hand has a rest before the next note.
 export const lasts = e => Math.min(e.d, ...e.n.map(n => n.len ?? e.d));
 
+// Which octave the keyboard is set to: the key against the nearest note of the event with the same name. undefined: no such note.
+export const octaveOff = (e, m) =>
+  e.n
+    .map(n => m - n.m)
+    .filter(d => d % 12 === 0)
+    .sort((a, b) => Math.abs(a) - Math.abs(b))[0];
+
 // A long note is a dotted quarter or more. It is cut short when the key comes up, or the next note comes, before about half its length.
 export const isLong = (p, e) => !p.read && lasts(e) / p.q >= 1.5;
 

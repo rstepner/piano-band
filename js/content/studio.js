@@ -88,6 +88,7 @@ export const STUDIO = [
     t: '15. Long runs',
     card: {
       big: 'Two octaves',
+      k: 0, // C, though a later scale of the lesson has sharps
       keys: {60: 1, 62: 2, 64: 3, 65: 1, 67: 2, 69: 3, 71: 4, 72: 1, 74: 2, 76: 3, 77: 1, 79: 2, 81: 3, 83: 4, 84: 5},
       text: 'The thumb goes under three times.',
     },

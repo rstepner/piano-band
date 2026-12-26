@@ -256,11 +256,7 @@ tap music  (70.04 s)
 
 tap leave  (70.04 s)
   screen home, band 3
-<<<<<<< HEAD
-  music  C3+E4 E4 F4 G4 C3+G4 F4 E4 D4 C3+C4 C4 D4 E4 G3+E4 D4 D4 C3+E4 E4 F4 G4 C3+G4 F4 E4 D4 C3+C4 C4 D4 E4 G3+D4 C4 C3+C4
-=======
   music  C4 D4 C4 E4 D4 F4 G4 F4 E4 F4 G4 E4 D4 E4 C4
->>>>>>> wt/home
   said   Ode to Joy
   saved  piece = "L2"
   event  sound resume
