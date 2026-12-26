@@ -38,6 +38,7 @@ header button{background:var(--plum);color:var(--ivory);font-size:15px}
 #keys{position:absolute;z-index:2;left:0;right:0;bottom:0;height:min(100%,96px);background:var(--plum)}
 #big{font:400 clamp(24px,7vw,40px)/1.05 "Bowlby One",Impact,sans-serif;margin:0;text-wrap:balance}
 #small{margin:4px auto 0;font-weight:700;font-size:16px;line-height:1.3;max-width:34em;text-wrap:balance}
+#small:not(:empty){width:fit-content;padding:3px 10px;border-radius:10px;background:#fff6eacc}#say[data-long*=b] #small{font-size:14px;line-height:1.25}
 
 #deck{background:var(--plum);display:grid;align-items:center;overflow:hidden}
 #setup{display:flex;gap:10px;padding:10px 16px;width:100%;max-width:640px;margin:auto}
@@ -56,14 +57,14 @@ header button{background:var(--plum);color:var(--ivory);font-size:15px}
 #score text{font-family:Figtree,system-ui,sans-serif;font-weight:800;fill:#35102e}
 #score .m{font-family:"Noto Music","Apple Symbols",serif;font-weight:400}
 /* place marking, kept light: played notes fade, the bar you are in is tinted, and a note turns pink only after misses */
-.ev{color:#35102e}.ev.hit{color:#a892a3}.ev.skip{color:#d3c3cc}.ev.help{color:#d61f5c}
+.ev{color:#35102e}.ev.hit{color:#a892a3}.ev.skip{color:#d3c3cc}.ev.help{color:#d61f5c}.ev.cut{color:#e0661f}
 .bar{fill:none}.bar.here{fill:#ffd05a;fill-opacity:.34}
 .ev .name{fill:currentColor!important}
 #lane[data-names=off] .name,#lane[data-names=after] .ev:not(.hit):not(.skip):not(.help) .name{display:none}
 /* phone on its side: the piece picker moves up into the header so the messages keep their room */
 @media(max-height:480px){header{padding:2px 16px;min-height:42px}h1{visibility:hidden}header button{min-height:38px}#big{font-size:22px}#small{font-size:14px}
   /* message on the left, band on the right, chip between them, keyboard picture over the right half */
-  #say{inset:2px 50% auto 16px;text-align:left}#small{margin-left:0}#stage>svg{left:auto;right:0;width:110px}#menu{top:44px}#keys{left:50%}
+  #say{inset:2px 50% auto 16px;text-align:left}#small{margin-left:0}#small:not(:empty){padding:0;background:none}#stage>svg{left:auto;right:0;width:110px;z-index:1}#rays{display:none}#stage::after{content:'';position:absolute;left:0;right:0;bottom:0;height:4px;background:#35102e}#say[data-long*=a] #big{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#say[data-long*=b] #small{font-size:12px;line-height:1.2}#say[data-long*=c] #small{font-size:11px;line-height:1.15}#menu{top:44px}#keys{left:50%;right:118px;border-radius:10px 10px 0 0}
   #setup{position:fixed;z-index:3;left:16px;top:2px;width:calc(100% - 226px);max-width:none;margin:0;padding:0}#setup select,#setup button{min-height:38px}}
 @media(prefers-reduced-motion:reduce){.p,#stage,#rays{transition:none}}
 </style></head><body>
@@ -71,7 +72,7 @@ header button{background:var(--plum);color:var(--ivory);font-size:15px}
 <header><h1>Pull in the band</h1><button id="hint">Names after</button><button id="gear" aria-label="Piano input" aria-expanded="false">⚙</button><button id="stop" hidden>Stop</button></header>
 <div id="menu" hidden><button id="ear">Press Play to find your piano</button><button id="stats">Your three numbers</button></div>
 <section id="stage" data-n="3" aria-label="The stage">
-<svg viewBox="0 0 390 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<svg viewBox="0 0 390 266" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
   <g id="rays" fill="#ff7b52"></g>
   <circle cx="195" cy="178" r="104" fill="#ffd05a"/>
   <path d="M91 178a104 104 0 0 0 208 0z" fill="#ffb84a"/>
@@ -298,13 +299,13 @@ const store=()=>{try{localStorage.setItem('band-game-2',JSON.stringify(save))}ca
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 // ---------- sound ----------
-let ctx,out,noise,buf={};
+let ctx,out,vol,noise,buf={};
 function audio(){
   if(ctx)return;
   buf={};ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
   ctx.onstatechange=()=>{if(g&&ctx&&ctx.state!=='running'&&ctx.state!=='closed')say('Sound paused','Tap the stage to carry on.')};
   out=ctx.createDynamicsCompressor();out.threshold.value=-14;out.ratio.value=5;
-  const g=ctx.createGain();g.gain.value=.8;out.connect(g).connect(ctx.destination);
+  vol=ctx.createGain();vol.gain.value=.8;out.connect(vol).connect(ctx.destination);
   noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);
   const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
 }
@@ -355,7 +356,7 @@ const bleLabel=()=>'Bluetooth: '+(bleDev.name||'keyboard')+' · tap for mic';
 const session=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}};
 // iPhones list a "Network Session" port that is never a piano
 const midiIn=()=>midi?[...midi.inputs.values()].filter(i=>i.state!=='disconnected'&&!/network session/i.test(i.name||'')):[];
-const noteOnMsg=e=>{const[a,m,v]=e.data;if((a&240)===144&&v>0)onMidi(m,e.timeStamp)};
+const noteOnMsg=e=>{const[a,m,v]=e.data,k=a&240;if(k===144&&v>0)onMidi(m,e.timeStamp,v);else if(k===128||k===144)onOff(m)};
 function lost(what){src='';chip('');if(g)stop();say(what+' lost','Connect it again, then press Play.')}
 function hook(){
   const list=midiIn();list.forEach(i=>i.onmidimessage=noteOnMsg);
@@ -479,8 +480,22 @@ let lastName='',shift=null,readShift=0,got=new Set();
 // means "again" and a key at the top (C6 or higher) means "next".
 const reach=p=>p.reach||(p.reach=[Math.min(...p.ev.flatMap(e=>e.n.map(n=>n.m))),Math.max(...p.ev.flatMap(e=>e.n.map(n=>n.m)))]);
 const farKeys=()=>cur&&reach(cur)[0]>38&&reach(cur)[1]<82;
-function onMidi(m,ts){
+// A long note is a dotted quarter or more. It is cut short when the key comes up, or the next note comes, before about half its length.
+const isLong=(p,e)=>!p.read&&e.d/p.q>=1.5;
+function cut(i){
+  const key=g.laps.length+':'+i;if(g.cut.has(key))return;g.cut.add(key);evs()[i]?.classList.add('cut');
+  const e=g.ev[i],nm={1.5:'dotted quarter note',2:'half note',3:'dotted half note',4:'whole note'}[e.d/g.p.q]||'long note';
+  say('Hold the long notes',`That ${nm} lasts ${e.d} beat${e.d===1?'':'s'}. Count them out before you move on.`);
+}
+function onOff(m){
+  if(!g||!g.hold||g.hold.m!==m)return;const h=g.hold;g.hold=null;
+  if(h.k!==g.i-1||h.lap!==g.laps.length||g.solo||g.r.length<3)return;
+  const e=g.ev[h.k];if(isLong(g.p,e)&&ctx.currentTime-h.t<e.d*g.per*.55)cut(h.k);
+}
+function onMidi(m,ts,v){
   if(src!=='midi'&&src!=='ble')return;
+  // the band plays as loud as you do: its volume follows how hard the last few keys were struck
+  if(v&&g&&vol){g.vel=g.vel?g.vel*.7+v*.3:v;vol.gain.setTargetAtTime(Math.max(.3,Math.min(1,.25+g.vel/110)),ctx.currentTime,.25)}
   let far=farKeys()&&(m<=36||m>=84);
   // not a far key when it is a note of the piece in the octave the player is using
   if(far&&g){const[lo,hi]=reach(cur);far=shift===null?(m-top(g.ev[g.i]).m)%12!==0:m<lo+shift||m>hi+shift}
@@ -501,7 +516,7 @@ function onMidi(m,ts){
   const x=m-(shift||0);
   if(want.includes(x)){
     got.add(x);if(!want.every(n=>got.has(n)))return;
-    const lag=(performance.now()-ts)/1000;return hit(g.i,ctx.currentTime-(lag>0&&lag<.1?lag:0));
+    const lag=(performance.now()-ts)/1000,t=ctx.currentTime-(lag>0&&lag<.1?lag:0);g.hold={k:g.i,lap:g.laps.length,t,m};return hit(g.i,t);
   }
   const pv=g.ev[g.i-1];if(pv&&pv.n.some(n=>n.m===x))return;
   {const left=e.n.filter(n=>!got.has(n.m));w=left.find(n=>(n.m-x)%12===0)||left[left.length-1]} // in a chord: the note still missing
@@ -574,7 +589,9 @@ const hideKeys=()=>{$('keys').hidden=true};
 $('rays').innerHTML=[...Array(12)].map((_,i)=>{const a=i*Math.PI/6,p=x=>`${195+900*Math.cos(x)} ${178+900*Math.sin(x)}`;return`<path d="M195 178L${p(a)}L${p(a+.26)}z"/>`}).join('');
 const WHO=['Drums','Bass','Guitar'],bobs=[...document.querySelectorAll('.bob')],base=bobs.map(b=>b.getAttribute('transform')||'');
 function show(n){$('stage').dataset.n=n;WHO.forEach((_,i)=>$('p'+i).classList.toggle('on',i<n))}
-function say(a,b=''){$('big').textContent=a;$('small').textContent=b}
+function say(a,b=''){$('big').textContent=a;$('small').textContent=b;fit()}
+// on a short screen a long title stays on one line and a long message gets smaller type, so nothing is cut off
+function fit(){$('say').dataset.long=($('big').textContent.length>22?'a':'')+($('small').textContent.length>88?'b':'')+($('small').textContent.length>150?'c':'')}
 function dance(pos,n){
   if(calm)return;const s=Math.sin(Math.PI*(((pos%1)+1)%1));
   bobs.forEach((b,i)=>b.setAttribute('transform',`${base[i]} translate(0 ${i<n?-5*s*(i?1:.5):0})`));
@@ -635,10 +652,11 @@ function draw(p){
         e.n.forEach(n=>{
           const lw=low(n),Y=y(n.step,lw),nl=(n.len??e.d)/p.q;
           // short lines for notes off the staff
-          if(!grand)for(let q=28;q>=n.step;q-=2)g+=hline(q,x-11,x+11);
-          else if(n.step===28)g+=hline(28,x-11,x+11,lw);
-          for(let q=40;q<=n.step;q+=2)g+=hline(q,x-11,x+11);
-          for(let q=16;q>=n.step;q-=2)g+=hline(q,x-11,x+11);
+          const led=(s,l)=>`<path d="M${x-h*2.2} ${y(s,l)}h${h*4.4}" stroke="currentColor" stroke-width="1.8"/>`; // wider than the note head, as dark as the note
+          if(!grand)for(let q=28;q>=n.step;q-=2)g+=led(q);
+          else if(n.step===28)g+=led(28,lw);
+          for(let q=40;q<=n.step;q+=2)g+=led(q);
+          for(let q=16;q>=n.step;q-=2)g+=led(q);
           g+=`<ellipse cx="${x}" cy="${Y}" rx="${h*1.25}" ry="${h*.92}" transform="rotate(-18 ${x} ${Y})" fill="${nl>=2?'none':'currentColor'}" stroke="currentColor" stroke-width="1.6"/>`;
           // a sharp, flat or natural is printed only where the note differs from the key signature and from earlier in the bar
           const was=alt[n.step]??inKey(n.step%7);alt[n.step]=n.acc;
@@ -658,7 +676,7 @@ function draw(p){
         marks+=`<g class="ev" data-i="${i}">${g}</g>`;x+=wide(e)*k;
       }
       x+=4*k;nb++;
-      tint+=`<rect class="bar" x="${bx+2}" y="${Math.max(2,y0-10)}" width="${x-bx-4}" height="${Math.min(SH-4,span*h+rows+16)}" rx="8"/>`;
+      tint+=`<rect class="bar" x="${bx+2}" y="2" width="${x-bx-4}" height="${SH-4}" rx="8"/>`;
       const end=last&&b===row[row.length-1];
       s+=`<path d="M${x} ${y(38)}V${y(grand?18:30)}" stroke="${INK}" stroke-opacity="${end?1:.55}" stroke-width="${end?4:1}"/>`;
       if(end){s+=`<path d="M${x-6} ${y(38)}V${y(grand?18:30)}" stroke="${INK}"/>`;
@@ -726,7 +744,7 @@ async function play(){
     if(!src)return say('Lost the piano','Press Play to try again.'); // the input went away while we were starting
   }finally{busy=false}
   const p=cur;evs().forEach(e=>e.setAttribute('class','ev'));$('prog').style.width=0;
-  g={p,ev:p.ev,i:0,n:0,flow:0,wrong:0,skips:0,miss:0,per:60/p.bpm,last:0,grid:-99,r:[],stall:false,laps:[],lapR:0,lapMiss:0,bad:new Set()};awake();
+  g={p,ev:p.ev,i:0,n:0,flow:0,wrong:0,skips:0,miss:0,per:60/p.bpm,last:0,grid:-99,r:[],stall:false,laps:[],lapR:0,lapMiss:0,bad:new Set(),cut:new Set()};if(vol)vol.gain.setTargetAtTime(.8,ctx.currentTime,.05);awake();
   shift=p.read?readShift:null;got.clear();lastName='';loud=0;
   $('setup').hidden=true;$('stop').hidden=false;show(0);mark();
   say(p.t.split(',')[0].split(' (')[0],'Start when you like.'+(navigator.wakeLock?'':' If the screen dims, set Auto-Lock to Never.'));startHand(p);if(src==='mic')aim(0);raf=requestAnimationFrame(frame);
@@ -738,6 +756,7 @@ function hit(k,t){
   const e=g.ev[k],pv=g.ev[g.i-1];E[k].setAttribute('class','ev hit');lastName=top(e).s;
   if(pv){
     const beats=e.p-pv.p,dt=Math.max(.03,t-g.last),q=dt/(beats*g.per);
+    if(k===g.i&&g.r.length>2&&isLong(g.p,pv)&&q<.6)cut(g.i-1); // the next note came before the long one was over
     if(k===g.i)g.r.push({q:dt/beats,p:e.p});
     if(g.p.read&&k===g.i&&dt<20){const id=e.n[0].id,v=Math.min(8,dt+g.miss*2);save.read[id]=save.read[id]?save.read[id]*.6+v*.4:v}
     const rd=g.p.read;
@@ -745,7 +764,7 @@ function hit(k,t){
     // A note counts toward the band when it is roughly in time. In reading practice it only has to come before the hint.
     // The drummer joins after 4 such notes, the others after 6 more each.
     if(k===g.i&&(rd?!g.stall:q>.5&&q<2)&&++g.flow>=(g.n?6:4)&&g.n<3){
-      g.flow=0;say(`${WHO[g.n]} ${g.n?'is':'are'} in!`,g.n===2?'Full band. Keep it steady.':'');g.n++;show(g.n);if(g.n>1)crash(ctx.currentTime);
+      g.flow=0;say(`${WHO[g.n]} ${g.n?'is':'are'} in!`,g.n===2?'Full band. Keep it steady.':!g.n&&g.vel?'They play as loud as you do.':'');g.n++;show(g.n);if(g.n>1)crash(ctx.currentTime);
     }
   }
   backing(e,t);advance(k+1,t);
@@ -825,7 +844,7 @@ function finish(){
   const p=g.p,r=g.r,med=[...r].sort((a,b)=>a.q-b.q)[r.length>>1]?.q||1;
   const lg=r.map(a=>Math.log(a.q/med)),dev=Math.sqrt(lg.reduce((s,a)=>s+a*a,0)/(lg.length||1));
   const steady=Math.max(0,Math.round(100-100*dev)),bpm=Math.round(60/(med*p.q)),slow=r.reduce((a,b)=>b.q>a.q?b:a,{q:0,p:0});
-  const miss=g.wrong+g.skips,old=save.best[p.id]||0,n=g.n;let tip='';
+  const miss=g.wrong+g.skips,old=save.best[p.id]||0,n=g.n,longs=p.ev.filter(e=>isLong(p,e)).length,held=longs?` Long notes held: ${Math.max(0,longs-g.cut.size)} of ${longs}.`:'';let tip='';
   if(slow.q>med*1.5)tip=`Slowest spot: bar ${Math.floor(slow.p/p.bar)+1}. `;
   if(r.length&&miss<=1&&bpm>old){save.best[p.id]=bpm;tip+=old?`New best speed, up from ${old}.`:'That is your speed to beat.'}
   else if(old)tip+=`Best clean speed: ${old}.`;
@@ -837,7 +856,7 @@ function finish(){
     tip=miss<=2&&src!=='mic'?skill('read',+med.toFixed(1)):'';
     say(`${med.toFixed(1)} seconds a note`,`${miss} slip${miss===1?'':'s'}.${tip}`+(ids.length?` Slowest to read: ${ids.join(', ')}. They will come up more next time.`:''));return done();
   }
-  crash(ctx.currentTime);end();show(n);say(`${bpm} beats a minute`,`${steady}% steady, ${miss} slip${miss===1?'':'s'}. ${tip}`);done();
+  crash(ctx.currentTime);end();show(n);say(`${bpm} beats a minute`,`${steady}% steady, ${miss} slip${miss===1?'':'s'}.${held} ${tip}`);done();
 }
 function end(){cancelAnimationFrame(raf);g=null;drowse();hideKeys();$('score').querySelectorAll('.bar.here').forEach(b=>b.classList.remove('here'));if(src==='mic')chip(micLabel());$('setup').hidden=false;$('stop').hidden=true;bobs.forEach((b,i)=>b.setAttribute('transform',base[i]))}
 
@@ -878,7 +897,7 @@ function done(){
   redo='';const l=lesson();if(!l)return;const nx=LESSONS[LESSONS.indexOf(l)+1];
   if(part<l.parts.length-1){pending='part';$('small').textContent+=` Next: ${l.parts[part+1].t.split(',')[0]}.`}
   else{save.done[l.id]=1;store();ticks();pending=nx?'lesson':'first';$('small').textContent+=nx?` Lesson done. Next: ${nx.t.replace(/^\d+\. /,'')}.`:' Lesson done. That is the whole path so far.'}
-  buttons();
+  buttons();fit();
 }
 // The Play button, or a key at the top of the keyboard.
 function next(){
@@ -890,7 +909,7 @@ function next(){
 }
 // The Again button, or a key at the bottom of the keyboard.
 function again(){if(g||busy)return;redo=pending;play()}
-$('piece').onchange=e=>{save.piece=e.target.value;store();part=0;pick();if(lesson())return intro();const b=save.best[save.piece];say(save.piece==='?'?'A surprise scale':cur.t.split(' (')[0],cur.line?'Four fresh bars in one hand position. Read them once, slowly enough to be right first time.':cur.read?'24 notes to read. Names show after you play them.':(cur.allF?'Right hand. The numbers are fingers: 1 is the thumb. A circle means the hand moves. It goes round in laps. ':'')+(b?`Best clean speed: ${b} beats a minute.`:'Press Play, then start when you like.'))};
+$('piece').onchange=e=>{save.piece=e.target.value;store();part=0;pick();if(lesson())return intro();const b=save.best[save.piece];say(save.piece==='?'?'A surprise scale':cur.t.split(' (')[0],cur.line?'Four fresh bars in one hand position. Read them once, slowly enough to be right first time.':cur.read?'24 notes to read. Names show after you play them.':(cur.allF?'The numbers are fingers: 1 is the thumb. A circle means the hand moves. ':'')+(b?`Best clean speed: ${b} beats a minute.`:'Press Play, then start when you like.'))};
 const names=()=>{$('hint').textContent='Names '+save.names;$('lane').dataset.names=save.names};
 $('hint').onclick=()=>{save.names={on:'after',after:'off',off:'on'}[save.names];store();names()};
 $('play').onclick=next;$('again').onclick=again;
