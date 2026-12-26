@@ -20,10 +20,9 @@ tap more  (0.00 s)
   steps  [C position] · [Steps and skips] · [Reading line] · [Ode to Joy]
 
 tap #steps [data-step="0"]  (0.00 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, your turn, music alone, band 0
   run    note 1
   said   Steps and skips / Right hand in C position: thumb on middle C, one finger per key.
-  keys   1 · middle C · 2 · 3 · 4 · 5
   event  sound engine made {"latencyHint":"interactive"}
   event  sound resume
   event  midi asked
@@ -31,7 +30,7 @@ tap #steps [data-step="0"]  (0.00 s)
   event  screen kept awake
 
 play L1a 1 wrong  (1.76 s)
-  screen music, playing, band 0
+  screen music, playing, music alone, band 0
   run    note 2, 1 hit
   said   Not D# / Look again. It is just below the treble staff.
 
@@ -54,12 +53,12 @@ play L1a 5 wrong3  (6.66 s)
   said   Not F# / You need F.
 
 play L1a 5 wrong3  (6.96 s)
-  screen music, playing, keyboard, band 0
+  screen music, playing, keyboard, music alone, band 0
   said   Not F# / You need F, the pink key, with finger 4.
   keys   middle C · 4
 
 play L1a 6  (7.20 s)
-  screen music, playing, band 0
+  screen music, playing, music alone, band 0
   run    note 7, 6 hit
 
 play L1a 7 octave3  (9.26 s)
@@ -69,17 +68,17 @@ play L1a 7 octave3  (9.26 s)
 play L1a 7 octave3  (9.56 s)
 
 play L1a 7 octave3  (9.86 s)
-  screen music, playing, keyboard, band 0
+  screen music, playing, keyboard, music alone, band 0
   run    note 8, 7 hit, 1 help
   said   Right note, wrong octave / You need D, the pink key, with finger 2.
   keys   middle C · 2
 
 play L1a 8  (10.10 s)
-  screen music, playing, band 0
+  screen music, playing, music alone, band 0
   run    note 9, 8 hit
 
 play L1a 9 stall  (26.10 s)
-  screen music, playing, your turn, band 0
+  screen music, playing, your turn, music alone, band 0
   run    note 10, 9 hit, 1 help
   said   Next: E / Stuck? Tap the music to pause, then skip the note.
 
@@ -87,13 +86,13 @@ play L1a 10  (26.10 s)
   run    note 11, 10 hit
 
 play L1a 11 paused  (28.10 s)
-  screen music, playing, paused, band 0
+  screen music, playing, paused, music alone, band 0
   run    note 12, 11 hit
-  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  pause  [Resume] · [Start over] · [Skip this note] · [The hand] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 play L1a 11 skipped  (28.10 s)
-  screen music, playing, band 0
+  screen music, playing, music alone, band 0
   run    note 13, 11 hit, 1 skip
   said   Skipped
   event  sound resume
@@ -117,25 +116,24 @@ play L1a end  (31.40 s)
   event  played C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 F4 D4 C4
 
 tap again  (31.40 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, your turn, music alone, band 0
   run    note 1
   said   Steps and skips / Right hand in C position: thumb on middle C, one finger per key.
-  keys   1 · middle C · 2 · 3 · 4 · 5
   event  sound resume
   event  sound resume
   event  screen kept awake
 
 play L1a end  (33.30 s)
-  screen music, playing, band 0
+  screen music, playing, music alone, band 0
   run    note 4, 3 hit
   event  played C4 D4 E4
 
 tap music  (33.30 s)
-  screen music, playing, paused, band 0
+  screen music, playing, paused, music alone, band 0
   event  sound suspend
 
 tap restart  (33.30 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, your turn, music alone, band 0
   run    note 1
   event  sound resume
   event  screen may sleep
@@ -144,7 +142,7 @@ tap restart  (33.30 s)
   event  screen kept awake
 
 play L1a 8  (39.60 s)
-  screen music, playing, band 0
+  screen music, playing, music alone, band 0
   run    note 9, 8 hit
 
 play L1a end  (45.20 s)

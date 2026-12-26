@@ -45,6 +45,12 @@ const playStep = async (t, id, k) => {
   await t.tap(SEL.step(k));
 };
 
+// past the three steps that show a new lesson, to its first piece: two taps on the arrow
+const past = async t => {
+  await t.tap('copyNext');
+  await t.tap('copyNext');
+};
+
 const OFF = Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map(n => [n, 'wrong'])); // some are lost where the key above is the note before
 const dream = async t => {
   for (const [k, beat] of [
@@ -117,6 +123,50 @@ const changes = async t => {
   });
 };
 
+// ---------- hear it, copy it, read it ----------
+const mustCopy = (what, ok) => {
+  if (!ok) throw new Error('hear it, copy it, read it: ' + what);
+};
+const stepNow = t =>
+  t.evalIn(() => {
+    const c = document.querySelector('#copy');
+    return c.hidden ? 'away' : c.dataset.step;
+  });
+// wait until the game has played its bit
+const heardIt = async t => {
+  for (let i = 0; i < 40 && (await stepNow(t)) === 'ear'; i++) await t.evalIn(() => robot.advance(250));
+  mustCopy('after the bit it is your turn', (await stepNow(t)) === 'hand');
+  await t.adv(0, 'your turn');
+};
+// one after the other, without a checkpoint for each
+const notes = (t, ...keys) =>
+  t.evalIn(async keys => {
+    for (const m of keys) {
+      await robot.press(m);
+      await robot.advance(300);
+    }
+  }, keys);
+const lit = t => t.evalIn(() => !!document.querySelector('#copy .keys [fill="#f2577f"]'));
+const running = t => t.evalIn(() => document.body.classList.contains('run'));
+// the music fills the page and the keyboard picture, when it is up, lies clear of the note you are on
+const alone = async (t, keysUp) => {
+  const [stage, keys, clear, wide] = await t.evalIn(() => {
+    const box = s => document.querySelector(s).getBoundingClientRect(),
+      k = box('#keys'),
+      n = box('#score .ev.now'),
+      seen = s => document.querySelector(s).checkVisibility();
+    return [
+      ['#stage > svg', '#prog'].some(seen),
+      seen('#keys'),
+      !(k.left < n.right && k.right > n.left && k.top < n.bottom && k.bottom > n.top),
+      box('#lane').height >= innerHeight - 1,
+    ];
+  });
+  must('no stage beside a reading line', !stage && wide);
+  must(`keyboard picture up: ${keys}`, keys === keysUp);
+  if (keysUp) must('the keyboard picture is clear of the note', clear);
+};
+
 // ---------- the world tour: every new tune from the first note to the last, in both lead modes, and nothing may go wrong ----------
 // what the game says about the run that just ended, in numbers. A line and a tune say it in different words.
 const resultOf = t =>
@@ -174,6 +224,172 @@ const tour = v => ({
 });
 
 export const SCENARIOS = {
+  'copy-right': {
+    store: J(NEW),
+    async run(t) {
+      await t.tap('big');
+      mustCopy('a new lesson begins with it', (await stepNow(t)) === 'ear');
+      await heardIt(t);
+      await notes(t, 60, 62, 64, 65);
+      await t.adv(700, 'copied');
+      mustCopy('then the notes are on the staff', (await stepNow(t)) === 'page');
+      await notes(t, 60, 62, 64, 65);
+      await t.adv(900, 'read');
+      mustCopy('and then the first step starts', (await stepNow(t)) === 'away' && (await running(t)));
+      await t.play('L1a', {max: 2});
+      await t.tap('pauseBtn');
+      await t.tap('hand');
+      await t.adv(1500, 'the hand again');
+      await t.tap('handShown');
+      await t.tap('leave');
+      await t.tap('big');
+      mustCopy('it does not come twice', (await stepNow(t)) === 'away' && (await running(t)));
+    },
+  },
+  // a wrong key plays the bit again, three light the keys. On the staff the note stays until it is right. An octave off is fine.
+  'copy-wrong': {
+    store: J(NEW),
+    size: UP,
+    async run(t) {
+      await t.tap('big');
+      await heardIt(t);
+      for (let i = 1; i <= 3; i++) {
+        await notes(t, 60, 61);
+        await t.adv(700, `wrong ${i}`);
+        mustCopy('the bit plays again', (await stepNow(t)) === 'ear');
+        await heardIt(t);
+        mustCopy('keys light up after three tries', (await lit(t)) === i > 2);
+      }
+      await notes(t, 72, 74, 76, 77);
+      await t.adv(700, 'copied an octave higher');
+      await notes(t, 60, 61, 61, 61);
+      mustCopy('three wrong keys on the staff light the key', (await lit(t)) && (await stepNow(t)) === 'page');
+      await t.adv(0, 'help on the staff');
+      await t.tap('copyEar');
+      await heardIt(t);
+      await t.tap('copyNext');
+      await notes(t, 60, 62, 64, 65);
+      await t.adv(900, 'read');
+      mustCopy('done', (await stepNow(t)) === 'away' && (await running(t)));
+    },
+  },
+  // left with the house, and gone past with the arrow
+  'copy-skip': {
+    store: J(NEW),
+    async run(t) {
+      await t.tap('big');
+      await t.tap('copyHome');
+      mustCopy('the house leaves', (await stepNow(t)) === 'away' && !(await running(t)));
+      await t.tap('big');
+      mustCopy('it comes again when it was left', (await stepNow(t)) === 'ear');
+      await past(t);
+      mustCopy('the arrow leads to the first step', (await stepNow(t)) === 'away' && (await running(t)));
+      await t.tap('pauseBtn');
+      await t.tap('leave');
+      await choose(t, 'L2');
+      await t.tap('play');
+      mustCopy('Play starts it too', (await stepNow(t)) === 'ear');
+      await t.plug(false);
+      mustCopy('a lost piano ends it', (await stepNow(t)) === 'away');
+    },
+  },
+  // a chord counts when all its keys were played, in any order
+  'copy-chord': {
+    store: J({...FULL, piece: 'L6'}),
+    async run(t) {
+      await choose(t, 'L6');
+      await t.tap('play');
+      await heardIt(t);
+      await notes(t, 55, 48);
+      mustCopy('two of three keys are not the chord', (await stepNow(t)) === 'hand');
+      await notes(t, 52);
+      await t.adv(700, 'copied');
+      mustCopy('the chord is copied', (await stepNow(t)) === 'page');
+      await notes(t, 48, 52, 55);
+      await t.adv(900, 'read');
+      mustCopy('done', (await stepNow(t)) === 'away' && (await running(t)));
+    },
+  },
+  // two hands: lesson 3 told to take its bit from its tune
+  'copy-two-hands': {
+    store: J({...FULL, piece: 'L3'}),
+    async run(t) {
+      await t.evalIn(async () => {
+        const {LESSONS} = await import('/js/content/lessons.js');
+        LESSONS[2].hear = {part: 2, n: 4};
+      });
+      await choose(t, 'L3');
+      await t.tap('play');
+      await heardIt(t);
+      await notes(t, 48, 64, 64, 65, 67);
+      await t.adv(700, 'copied');
+      mustCopy('both hands copied', (await stepNow(t)) === 'page');
+      await notes(t, 64, 48, 64, 65, 67);
+      await t.adv(900, 'read');
+      mustCopy('done', (await stepNow(t)) === 'away' && (await running(t)));
+    },
+  },
+  // the microphone hears single notes; a long silence plays the bit again
+  'copy-microphone': {
+    store: J(NEW),
+    cfg: {midi: false, mic: true},
+    calm: true,
+    async run(t) {
+      await t.tap('big');
+      await t.adv(1600, 'quiet');
+      await heardIt(t);
+      await t.adv(8500, 'nothing played');
+      mustCopy('silence plays the bit again', (await stepNow(t)) === 'ear');
+      await heardIt(t);
+      await t.adv(600);
+      await notes(t, 60, 62, 64, 65);
+      await t.adv(1200, 'copied');
+      mustCopy('copied over the microphone', (await stepNow(t)) === 'page');
+      await notes(t, 60, 62, 64, 65);
+      await t.adv(3000, 'read');
+      mustCopy('done', (await stepNow(t)) === 'away' && (await running(t)));
+    },
+  },
+  // saves from before: a lesson that was begun or done goes straight to its step
+  'copy-old-saves': {
+    store: J({...SEASONED, done: {L1: 1, L2: 1}, pd: {L3: {0: 1}}, piece: 'L3'}),
+    async run(t) {
+      await t.tap('big');
+      mustCopy('not in a lesson that was begun', (await stepNow(t)) === 'away' && (await running(t)));
+      await t.tap('pauseBtn');
+      await t.tap('leave');
+      await playStop(t, 'L1');
+      mustCopy('nor in one that was done', (await stepNow(t)) === 'away' && (await running(t)));
+    },
+  },
+  // a reading line has the screen to itself, at every size, and gives it back
+  'music-alone': {
+    store: J(FULL),
+    async run(t) {
+      await choose(t, 'ln0r');
+      await t.tap('play');
+      for (const size of [
+        [390, 720],
+        [1325, 1214],
+        [808, 336],
+      ]) {
+        await t.resize(...size);
+        await alone(t, false);
+      }
+      for (const k of [4, 5]) {
+        await t.play('line', {max: k});
+        await t.evalIn(() => robot.advance(700));
+        const next = await t.evalIn(() => robot.read(robot.at())[0]);
+        await notes(t, next + 1, next + 1, next + 1);
+        await alone(t, true);
+      }
+      await t.tap('pauseBtn');
+      await t.tap('leave');
+      await choose(t, 'C1');
+      await t.tap('play');
+      must('laps keep the band', await t.evalIn(() => document.querySelector('#stage > svg').checkVisibility()));
+    },
+  },
   // off-beats late: the hats and your notes, with the band leading and with you leading. Even eighths are right notes, but not as steady.
   swing: {
     store: J(FULL),
@@ -292,7 +508,7 @@ export const SCENARIOS = {
       for (let i = 0; i < 3; i++) await t.tap('obSkip');
       await t.reload();
       await t.tap('big');
-      await t.tap('play');
+      await past(t);
       await t.adv(500);
       await t.tap('music');
       await t.tap('leave');
@@ -386,7 +602,7 @@ export const SCENARIOS = {
       await t.fill('homeName', 'New name');
       await t.tap(SEL.stop('L4'));
       await t.tap('big');
-      await t.tap('play');
+      await past(t);
       await t.tap('pauseBtn');
       await t.tap('leave');
       await t.tap(SEL.stop('L2'));
@@ -429,10 +645,10 @@ export const SCENARIOS = {
         await bigStop(t, id);
         if (id.startsWith('gig')) continue;
         await t.tap('more');
-        for (const k of await t.all('[data-step]', 'step')) {
+        for (const k of await t.all('#steps [data-step]', 'step')) {
           await (k === '-1' ? t.tap(SEL.step(k)) : playStep(t, id, k));
           if (k !== '-1') await t.tap('pauseBtn');
-          await t.tap(k === '-1' ? 'homeBtn' : 'leave');
+          await t.tap(k === '-1' ? 'copyHome' : 'leave');
         }
       }
     },
@@ -900,13 +1116,14 @@ export const SCENARIOS = {
       await t.play('L1b', {ledBeat: 750, every: 30});
       await t.adv(300, 'done');
       await t.tap('play');
-      await t.tap('homeBtn');
+      await t.tap('pauseBtn');
+      await t.tap('leave');
       await t.press(96); // a high key plays what the big button would
       await t.tap('pauseBtn');
       await t.tap('leave');
       await bigStop(t, last);
       await t.tap('more');
-      await t.tap(SEL.step((await t.all('[data-step]', 'step')).at(-1)));
+      await t.tap(SEL.step((await t.all('#steps [data-step]', 'step')).at(-1)));
       await t.play('drill', {ledBeat: 900, every: 40});
       await t.adv(300, 'last lesson done');
       await t.tap('play');
@@ -923,7 +1140,7 @@ export const SCENARIOS = {
       await t.tap('homeBtn');
       await skipScene(t); // the gig there is done, so the band arrives at the next venue
       await t.press(96);
-      await t.tap('homeBtn');
+      await t.tap('copyHome');
       await t.reload();
     },
   },
@@ -1530,7 +1747,7 @@ for (const [n, size] of [
     async run(t) {
       for (const id of await t.options('piece')) {
         await t.evalIn(([s, v]) => robot.set(s, v), [SEL.piece, id]);
-        await t.only('piece ' + id, ['#score', '#say', SEL.cardWords]);
+        await t.only('piece ' + id, ['#score', '#say']);
       }
     },
   };
@@ -1577,8 +1794,10 @@ for (const [n, size] of [
       await t.tap('more');
       await t.shot('steps');
       await t.tap(SEL.step(-1));
-      await t.shot('lesson card');
-      await t.tap('play');
+      await t.shot('hear it');
+      await t.tap('copyNext');
+      await t.shot('read it');
+      await t.tap('copyNext');
       await t.tap('music');
       await t.tap('leave');
       await t.tap('gear');

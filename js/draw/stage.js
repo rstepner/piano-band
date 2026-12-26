@@ -7,7 +7,7 @@ import {VENUE, venueOf} from '../content/venues.js';
 import {FLIP, FLOOR, HAND, RAYS, SUN, amps, esc, keysSvg, tall} from './art.js';
 import {poster, sway} from './hall.js';
 import {BACK_TO_FRONT, BAND, YOU, lineUp, pianist, put} from './people.js';
-import {dots, draw, evs, fence, mark, page, pg, roomy, setFlat} from './sheet.js';
+import {bare, dots, draw, evs, fence, mark, page, pg, roomy, setFlat} from './sheet.js';
 import {gigSoFar} from '../play/score.js';
 import {ui} from '../screens/cards.js';
 import {relay} from '../screens/home.js';
@@ -15,6 +15,17 @@ import {relay} from '../screens/home.js';
 export function showKeys(want, lab, side) {
   $('keys').innerHTML = handPic(side) + keysSvg(want, lab);
   $('keys').hidden = false;
+  if (page?.full) beside();
+}
+// The music has the whole screen: the keyboard lies on the line you are not on. With one line, it is at the end away from your note.
+function beside() {
+  const {K, SH, top, lineOf, x} = page,
+    i = pg(g.i),
+    {offsetWidth: w, offsetHeight: h, style} = $('keys');
+  const left = K === 2 ? (innerWidth - w) / 2 : x[i] < $('score').clientWidth / 2 ? innerWidth - w - 8 : 8,
+    over = K === 2 ? top + (1 - (lineOf[i] % 2)) * SH + (SH - h) / 2 : innerHeight - h - 8;
+  style.setProperty('--x', left + 'px');
+  style.setProperty('--y', over + 'px');
 }
 export const hideKeys = () => {
   if (!$('stage').classList.contains('jam')) $('keys').hidden = true; // the keys for your solo stay
@@ -69,7 +80,8 @@ export function place(i) {
 export function setStage(p) {
   place(seq?.v ?? venueOf(save.piece));
   setFlat(null);
-  if (roomy(p)) {
+  document.body.classList.toggle('bare', bare(p));
+  if (bare(p) || roomy(p)) {
     draw(p);
     mark();
   }
@@ -91,7 +103,8 @@ export function strike(on) {
   if (on) return;
   $('crowd').hidden = $('laps').hidden = true;
   $('stage').classList.remove('dream');
-  if (page && $('lane').clientHeight > 340) relay();
+  document.body.classList.remove('bare');
+  if (page && (page.full || $('lane').clientHeight > 340)) relay();
 }
 
 // once a frame: the lights, the count, the laps and the crowd follow the state of the run

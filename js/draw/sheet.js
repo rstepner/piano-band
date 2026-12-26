@@ -1,6 +1,6 @@
 // The sheet music: a still page, laid out in lines of bars, and the marks on it.
 
-import {$, cur, g, save} from '../state.js';
+import {$, cur, g, save, seq} from '../state.js';
 import {how} from '../play/modes.js';
 import {sheet} from './engrave.js';
 
@@ -11,6 +11,10 @@ export const setFlat = x => {
 };
 export const roomy = p =>
   flat !== p && innerHeight > 480 && innerHeight - 251 > 340 && document.body.classList.contains('run');
+
+// Reading lines and drills have no band, so they have no stage either: while you play one, the music fills the screen.
+// Laps keep their band, and so does a set.
+export const bare = p => !seq && !p.loop && (!!p.read || p.kind === 'Drill') && document.body.classList.contains('run');
 
 // n dots, c of them full: the beats of the count-in, above the bar where you start. In a solo, its bars, in the middle of the page.
 export function dots(n, c, mid) {
@@ -129,16 +133,20 @@ export let page = null;
 export function draw(p) {
   const lane = $('lane'),
     short = innerHeight <= 480,
-    width = Math.max(300, lane.clientWidth || innerWidth);
-  const height = short
-    ? Math.max(170, innerHeight - 120)
-    : roomy(p)
-      ? Math.min(480, innerHeight - 251)
-      : Math.round(Math.min(340, Math.max(216, innerHeight * 0.42)));
-  lane.style.height = height + 'px';
+    full = bare(p),
+    above = full && innerWidth < 560 ? 62 : 0, // the pause button stands over the music on a narrow page, beside it on any other
+    width = full ? Math.min(1100, innerWidth - (above ? 0 : 132)) : Math.max(300, lane.clientWidth || innerWidth);
+  const height = full
+    ? Math.min(660, innerHeight - above)
+    : short
+      ? Math.max(170, innerHeight - 120)
+      : roomy(p)
+        ? Math.min(480, innerHeight - 251)
+        : Math.round(Math.min(340, Math.max(216, innerHeight * 0.42)));
+  lane.style.height = (full ? innerHeight : height) + 'px';
   const hand = how(p).hand,
     names = save.names !== 'off', // without the names there is more room for the notes
-    s = sheet(p, {width, height, names, hand});
+    s = sheet(p, {width, height, names, hand, full});
   page = {
     lineOf: s.events.map(e => e.system),
     barOf: s.events.map(e => e.bar),
@@ -146,16 +154,22 @@ export function draw(p) {
     SH: s.SH,
     n: s.n,
     grand: s.grand,
+    bass: s.bass,
+    full,
+    top: full ? Math.max(above, (innerHeight - height) / 2) : 0,
+    x: s.events.map(e => e.x),
     hd: hand,
     names,
   };
-  if (s.K === 1 && roomy(p)) {
+  if (s.K === 1 && !full && roomy(p)) {
     flat = p;
     return draw(p);
   } // one line only: it does not need the tall page
   const sv = $('score');
   sv.setAttribute('width', width);
   sv.setAttribute('height', height);
+  sv.style.left = (full ? (innerWidth - width) / 2 : 0) + 'px';
+  sv.style.top = page.top + 'px';
   sv.innerHTML = s.svg;
   move(0);
 }

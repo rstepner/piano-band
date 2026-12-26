@@ -39,7 +39,7 @@ export function keysSvg(want, lab = {}) {
 }
 
 // the band, as a picture
-// Home, the lesson card, the result and a new member each fill the page. body[data-at] says which one is up,
+// Home, your keys and the result each fill the page. body[data-at] says which one is up,
 // and the CSS moves the same Play and Again buttons to where that screen wants them.
 const INST = BAND.map(p => p.name);
 

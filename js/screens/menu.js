@@ -29,7 +29,7 @@ $('sb').onclick = () => {
   if (g || flow.busy) return;
   menu(false);
   offSet();
-  card(null);
+  card();
   idle();
 };
 document.addEventListener(

@@ -18,11 +18,10 @@ tap steps  (2.70 s)
   screen home, band 3
 
 tap big  (3.00 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, your turn, music alone, band 0
   run    note 1
   music  C4 D4 F4 D4 E4 F4 G4 E4 C4 D4 E4 G4 F4 E4 C4
   said   Read it once / Right hand, C position. Thumb on middle C, the short line under the staff.
-  keys   1 · middle C · 2 · 3 · 4 · 5
   event  sound engine made {"latencyHint":"interactive"}
   event  sound resume
   event  midi asked
@@ -30,7 +29,7 @@ tap big  (3.00 s)
   event  screen kept awake
 
 tap pauseBtn  (3.50 s)
-  screen music, playing, paused, your turn, keyboard, band 0
+  screen music, playing, paused, your turn, music alone, band 0
   pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
@@ -45,7 +44,7 @@ rightClick "#card .big"  (3.55 s)
   screen steps, band 3
 
 tap #steps [data-step="0"]  (3.55 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, your turn, music alone, band 0
   music  C4 C4 C4 D4 D4 D4 E4 D4 C4 E4 G4 G4 E4 F4 G4 F4 E4 D4 C4
   said   Long and short notes / Right hand in C position: thumb on middle C, one finger per key.
   event  sound resume
@@ -53,7 +52,7 @@ tap #steps [data-step="0"]  (3.55 s)
   event  screen kept awake
 
 tap pauseBtn  (3.55 s)
-  screen music, playing, paused, your turn, keyboard, band 0
+  screen music, playing, paused, your turn, music alone, band 0
   event  sound suspend
 
 tap leave  (3.55 s)

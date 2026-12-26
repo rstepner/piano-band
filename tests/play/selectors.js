@@ -35,9 +35,13 @@ export const SEL = {
   right: '#phr',
   whole: '#pw',
   slips: '#psl',
+  hand: '#pfi',
+  handShown: '#fingers',
   pauseNames: '#pn',
+  copyEar: '#copy [data-c=ear]',
+  copyNext: '#copy [data-c=next]',
+  copyHome: '#copy [data-c=home]',
   card: '#card',
-  cardWords: '#cbig',
   stop: id => `#card [data-stop="${id}"]`, // a lesson, or gig0 for the first gig
   big: '#card .big',
   more: '#card [data-more]',
@@ -55,12 +59,12 @@ export const PAGE = {
   solo: '#lane.solo',
   listening: '#stage.call', // the band's own bars
   line: '.sys',
-  event: '.ev',
-  now: '.ev.now',
+  event: '#score .ev',
+  now: '#score .ev.now',
   done: ['hit', 'skip'],
   index: 'i', // index: data-i
   name: 'text.name',
-  head: 'ellipse:not(.tied)', // a tied head is not struck again
+  head: '#score ellipse:not(.tied)', // a tied head is not struck again
   low: '.low', // on the lower staff
   bar: '.bar',
   sign: '[data-g]', // clefs, sharps, flats and all other signs. data-g: which one, as in js/draw/glyphs.js
@@ -86,8 +90,8 @@ export const BEATS = {
 
 // What a snapshot shows. over: the screens that hide everything else, topmost first. parts: the words in each part of the page.
 export const SEE = {
-  at: {home: 'home', card: 'lesson card', res: 'result', keys: 'stats'},
-  over: ['scene', 'ob', 'steps'],
+  at: {home: 'home', res: 'result', keys: 'stats'},
+  over: ['scene', 'ob', 'steps', 'copy'],
   stage: '#stage',
   said: '#say',
   laps: '#laps',
@@ -108,6 +112,12 @@ export const SEE = {
     'your turn': '#lane.yours',
     menu: '#menu',
     keyboard: '#keys',
+    'music alone': 'body.bare #score',
+    'the game plays a bit': '#copy[data-step=ear]',
+    'you play it by ear': '#copy[data-step=hand]',
+    'you read it': '#copy[data-step=page]',
+    'a hand': '#copy .hand, #fingers',
+    'a small keyboard': '#copy .keys',
   },
   notes: ['hit', 'skip', 'cut', 'slip', 'help'],
   parts: {
@@ -115,6 +125,7 @@ export const SEE = {
     scene: '#scene',
     ob: '#ob',
     steps: '#steps',
+    copy: '#copy',
     menu: '#menu',
     pause: '#pause',
     res: '#res',

@@ -19,8 +19,9 @@ Plain JavaScript modules, one stylesheet and one page. There is no build step: G
 | `js/content/`                  | lessons, songs, scales, reading lines, venues: data, no game code                                                                  |
 | `js/piano/`                    | hearing the piano: MIDI, Bluetooth, microphone                                                                                     |
 | `js/play/`                     | one run of a piece: judging, the band leading, laps, gigs, the dream, stars (`score.js`) and which venues are open (`progress.js`) |
+| `js/play/copy.js`              | how a new lesson starts: hear a bit, copy it by ear, then read it                                                                  |
 | `js/draw/`                     | sheet music, stage, hands, icons and pictures                                                                                      |
-| `js/screens/`                  | home, lesson card, results, first run, menu, pause                                                                                 |
+| `js/screens/`                  | home, results, first run, menu, pause                                                                                              |
 | `js/scenes/`                   | the short animated scenes: waking up, a new member, a new venue, the record deal. `scenes.js` tells when each one plays            |
 
 `content`, `music` and `state` know nothing about the screen or the piano. The files in `piano`, `play`, `draw`, `screens` and `scenes` call each other, so their top level may only define things and attach handlers.
@@ -30,11 +31,12 @@ Plain JavaScript modules, one stylesheet and one page. There is no build step: G
 ## Common changes
 
 - **A lesson:** each stretch of the road has its own file, like `js/content/studio.js`. Add the lesson at the end of the last one, with its short name for the road (`nick`), and put its id in a venue in `js/content/venues.js`. `js/content/tune.js` tells how to write a tune.
+- **How a new lesson starts:** the game plays a short bit, you find it by ear, then you read the same notes (`js/play/copy.js`). `js/content/hear.js` picks the bit from the lesson's first piece. `hear: {part, from, n}` in the lesson picks another: which step, its first event, how many events. The hand is shown when the bit has a fingering no lesson before began with.
 - **A stretch:** a new file in `js/content/`, added at the end of `LESSONS`.
 - **A song:** add it to `js/content/songs.js`.
 - **Swing, bars where the band plays and you answer, solos:** `swing`, `calls` and `jam` of a tune (`js/content/tune.js`). Their rules in the game are in `js/play/feel.js`.
 - **A venue:** add it at the end of `VENUE`, with its picture in `PLACE` (`js/draw/art.js`) and its stage colours in `style.css` (`#stage[data-place]`, by its number in `VENUE`). The scene of arriving there needs nothing more.
-- **How the music is printed:** `js/draw/engrave.js` turns a tune into a page and knows nothing about the game. `js/draw/sheet.js` puts that page on the screen and marks it while you play.
+- **How the music is printed:** `js/draw/engrave.js` turns a tune into a page and knows nothing about the game. `js/draw/sheet.js` puts that page on the screen and marks it while you play. Reading lines and drills have no band, so there the music has the whole screen (`bare`).
 
 Progress is saved in the browser under `band-game-2`, by place in these lists. Add at the end, never in between, or players' progress moves to the wrong lesson.
 
