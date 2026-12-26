@@ -1,4 +1,4 @@
-// Sheet music, drawn as SVG. One function: sheet(piece, {width, height, names, hand}). It reads nothing but its arguments, so it also runs in the tests.
+// Sheet music, drawn as SVG. One function: sheet(piece, {width, height, names, hand, full}). It reads nothing but its arguments, so it also runs in the tests.
 //
 // piece: as tune() makes it, with e.p set on every event (layout()). What decides the page:
 //   ev         events {n:[{step,acc,s,len?,lh?,l?}],d,p,f,pf}. A note lasts n.len beats, or the whole event. The rests come from what is left.
@@ -9,8 +9,9 @@
 //   calls:[bar,...] (the band plays them for you, so they are faint)
 //   dyn:[[beat,'pp'|'p'|'mf'|'f'|'<'|'>'],...], phr:[[beat of the first note, beat of the last note],...]
 // names: draw the letter under each event. hand: 'l' or 'r' makes the other hand faint.
+// full: the music has the page to itself: bigger, over two lines when they fit, and a left hand alone gets only its own staff.
 //
-// Gives {svg, K, SH, n, grand, events, drawn}.
+// Gives {svg, K, SH, n, grand, bass, events, drawn}. grand: two staves. bass: one staff, for the left hand.
 //   svg     one <g class="sys"> for each line of music, each drawn from its own 0,0. n of them, each SH high. K (1 or 2) fit in the height.
 //   events  for each event: x, system, bar (counted on the page from 0), top and bottom (y in its line)
 //   drawn   every printed note, chord and rest with the length its shape says, for tests/content.test.js
@@ -41,15 +42,18 @@ function shape(L) {
 const lengthOf = s => s.whole ?? s.base * (s.dots ? 1.5 : 1) * (s.trip ? 2 / 3 : 1);
 
 // The piece as print sees it: bars, and in each bar the notes and rests of each staff. Times are in beats.
-function read(p) {
+function read(p, full) {
   const q = p.q || 1,
     barOf = t => Math.floor(t / p.bar + EPS),
     last = p.ev[p.ev.length - 1],
     start = -(p.pick || 0),
     end = last.p + last.d;
   const all = p.ev.flatMap(e => e.n),
-    grand = all.some(n => n.lh) || Math.min(...all.map(n => n.step)) < 25;
-  const low = n => grand && (n.lh ?? (n.step < 28 || (n.step === 28 && !!p.lowC)));
+    two = all.some(n => n.lh) || Math.min(...all.map(n => n.step)) < 25,
+    lower = n => two && (n.lh ?? (n.step < 28 || (n.step === 28 && !!p.lowC)));
+  const bass = !!full && all.every(lower), // the left hand alone: one staff, with the bass clef
+    grand = two && !bass,
+    low = n => grand && lower(n);
   const keyAt = b => (p.keyAt || []).reduce((k, [at, v]) => (at <= b ? v : k), p.k || 0);
   const clefAt = b => Object.entries(p.lclef || {}).reduce((c, [at, v]) => (+at <= Math.max(b, 0) ? v : c), 'bass');
   const bars = [],
@@ -61,7 +65,7 @@ function read(p) {
       from: Math.max(b * p.bar, start),
       to: Math.min((b + 1) * p.bar, end),
       key: keyAt(b),
-      clefs: ['treble', clefAt(b)],
+      clefs: bass ? [clefAt(b)] : ['treble', clefAt(b)],
       segs: [],
     });
   // Notes of one staff that start and stop together are one chord. A chord that runs over a bar line, or has a length
@@ -70,7 +74,7 @@ function read(p) {
     const chords = {};
     for (const n of e.n) {
       const staff = +low(n),
-        left = n.l ?? !!staff,
+        left = n.l ?? (bass || !!staff),
         len = n.len ?? e.d;
       (chords[[1 - staff, len, left]] ??= {staff, left, len, n: []}).n.push(n);
     }
@@ -147,7 +151,7 @@ function read(p) {
     }
     accidentals(bar);
   }
-  return {q, bars, grand, staves, start, end};
+  return {q, bars, grand, bass, staves, start, end};
 }
 // The rests that fill from a to b, each on a place where its length is easy to count.
 function restsOf(a, b, bar, p, q) {
@@ -239,8 +243,8 @@ function sides(s) {
   return [Math.min(...s.heads.map(h => h.off)), Math.max(...s.heads.map(h => h.off))];
 }
 
-export function sheet(p, {width: W, height: H, names = true, hand = 'b'}) {
-  const {q, bars, grand, staves, start, end} = read(p),
+export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = false}) {
+  const {q, bars, grand, bass, staves, start, end} = read(p, full),
     sig = p.sig || [p.bar, 4 * q],
     sounds = s => !s.rest;
   // ---------- up and down, in staff steps ----------
@@ -273,11 +277,13 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b'}) {
   const span = over + (grand ? 16 + gap : 8) + under;
   const fingers = p.ev.some(e => e.pf),
     head = p.swing ? 24 : p.sym ? 18 : 0,
-    foot = (names ? 20 : 4) + (fingers ? 16 : 0);
+    z = full ? Math.min(1.5, Math.max(1, H / 440)) : 1, // letters and finger numbers grow with a big page
+    foot = (names ? 20 * z : 4) + (fingers ? 16 * z : 0);
   // ---------- sizes ----------
   // One line or two on the page, and the size of a staff step (h). Two lines only when they stay readable.
   const wide = L => 16 + 26 * L ** 0.6,
-    size = K => Math.min(W < 500 ? 6.5 : K === 2 ? 7 : 8.5, (H / K - 8 - head - foot) / span);
+    most = K => (full ? (W < 500 ? 7.6 : 12) : W < 500 ? 6.5 : K === 2 ? 7 : 8.5),
+    size = K => Math.min(most(K), (H / K - 8 - head - foot) / span);
   const signs = k => Math.abs(k) * (k > 0 ? 2.05 : 1.85);
   bars.forEach((b, j) => {
     const nx = bars[j + 1];
@@ -331,20 +337,33 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b'}) {
   }; // the fullest bar has to fit on one line
   const h1 = fit(size(1)),
     h2 = fit(size(2)),
-    K = (size(2) >= 5.2 || h2 > h1 * 0.9) && bars.reduce((a, b) => a + barW(b, h2, 1), 0) > W - 110 ? 2 : 1,
-    h = K === 2 ? h2 : h1;
-  const lines = [[]];
-  let sum = 0;
-  for (const b of bars) {
-    const row = lines[lines.length - 1],
-      w = barW(b, h, 1);
-    if (row.length && (sum + w > W - pre(row[0], h, lines.length === 1) - 8 || row.length >= 4)) {
-      lines.push([b]);
-      sum = w;
-    } else {
-      row.push(b);
-      sum += w;
+    long = full ? bars.length > 1 : bars.reduce((a, b) => a + barW(b, h2, 1), 0) > W - 110,
+    K = (size(2) >= 5.2 || h2 > h1 * 0.9) && long ? 2 : 1,
+    // a full page shares the bars out over both lines, and sets them a little closer when that saves turning the page
+    inRow = full && K === 2 ? Math.min(4, Math.ceil(bars.length / 2)) : 4,
+    close = !full ? 1 : W < 500 ? 0.1 : 0.6;
+  let h = K === 2 ? h2 : h1;
+  const lines = [];
+  const share = () => {
+    lines.splice(0, lines.length, []);
+    let sum = 0;
+    for (const b of bars) {
+      const row = lines[lines.length - 1],
+        w = barW(b, h, close);
+      if (row.length && (sum + w > W - pre(row[0], h, lines.length === 1) - 8 || row.length >= inRow)) {
+        lines.push([b]);
+        sum = w;
+      } else {
+        row.push(b);
+        sum += w;
+      }
     }
+  };
+  share();
+  // four bars on a full page stay on its two lines: smaller notes, so that no page has to turn
+  while (full && K === 2 && bars.length <= 4 && lines.length > 2 && h > 5) {
+    h *= 0.97;
+    share();
   }
   const [lastRow, prevRow] = [lines[lines.length - 1], lines[lines.length - 2]];
   if (
@@ -517,7 +536,7 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b'}) {
     const x0 = pre(row[0], h, !L),
       last = L === lines.length - 1,
       total = k => x0 + row.reduce((a, b) => a + barW(b, h, k), 0);
-    let k = last ? 1.7 : 3;
+    let k = last && !(full && L) ? 1.7 : 3;
     if (total(k) > W - 8) {
       let lo = 0;
       for (let j = 0; j < 22; j++) {
@@ -611,12 +630,12 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b'}) {
         if (!events[i]) {
           events[i] = {x: own[0].x, system: L, bar: bar0 + j, top: t, bottom: u};
           if (names && nm)
-            g += `<text class="name" x="${f(own[0].x)}" y="${f(foot0 + 15)}" text-anchor="middle" font-size="14">${pretty(nm.s)}</text>`;
+            g += `<text class="name" x="${f(own[0].x)}" y="${f(foot0 + 15 * z)}" text-anchor="middle" font-size="${f(14 * z)}">${pretty(nm.s)}</text>`;
           if (e.pf && nm === top(e))
             g +=
-              text(own[0].x, foot0 + foot - 4, e.f, 13) +
+              text(own[0].x, foot0 + foot - 4 * z, e.f, f(13 * z)) +
               (pass(p.ev, +i)
-                ? `<circle cx="${f(own[0].x)}" cy="${f(foot0 + foot - 8.5)}" r="8.5" fill="none" stroke="#d61f5c" stroke-width="1.8"/>`
+                ? `<circle cx="${f(own[0].x)}" cy="${f(foot0 + foot - 8.5 * z)}" r="${f(8.5 * z)}" fill="none" stroke="#d61f5c" stroke-width="1.8"/>`
                 : ''); // circled: the hand moves here
         }
         marks.push(`<g class="ev" data-i="${i}">${g}</g>`);
@@ -698,6 +717,7 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b'}) {
     SH,
     n: lines.length,
     grand,
+    bass,
     events,
     drawn: ink.map(s => ({
       bar: s.bar,

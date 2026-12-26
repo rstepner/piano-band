@@ -1,10 +1,10 @@
 // The end of the story, 8.5 seconds, right after the last note of the finale. The orchestra closes the tune with your band,
 // the audience gets up and claps, gold falls from above, and the name of the band lights up over the hall: the only words in the picture.
 
-import {BACK_TO_FRONT, BAND} from '../draw/people.js';
+import {BACK_TO_FRONT, MEMBERS, SINGER} from '../draw/people.js';
 import {who} from '../draw/art.js';
 import {hall, hallLine, soloist, stand} from '../draw/hall.js';
-import {FADE_IN, HOP, picture, strike, you} from './set.js';
+import {FADE_IN, HOP, picture, sing, strike, you} from './set.js';
 import {chord, claps, full, violin} from './sounds.js';
 import {listener} from './wake.js';
 
@@ -52,7 +52,7 @@ export function end(tall, {band, name}) {
     view.join(' '),
     `${hall(GROUPS, seat)}` +
       BACK_TO_FRONT.filter(i => band.includes(i))
-        .map(i => stand(at[i], BAND[i].x, `<g class="e-m${i}">${who(i, true, true)}</g>`))
+        .map(i => stand(at[i], MEMBERS[i].x, `<g class="e-m${i}">${who(i, true, true)}</g>`))
         .join('') +
       soloist(seat, you(0, 254)) +
       paper(tall ? 90 : -36, 20, tall ? 628 : 880, 200) +
@@ -91,6 +91,7 @@ export function end(tall, {band, name}) {
       [74, 78, 81, 86].forEach(m => cue(violin(m, 2.4), LAST));
       strike(move, 0);
       strike(move, LAST, 'LR', 900);
+      if (band.includes(SINGER)) sing(move, `.e-m${SINGER}`, LAST, 1000);
       move('.gr', LAST, 600, HOP, {fill: 'none'});
       band.forEach(i => move(`.e-m${i} .b-body`, LAST, 600, HOP, {fill: 'none'}));
       // until then the drummer plays

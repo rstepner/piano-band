@@ -10,8 +10,10 @@ import {say, show} from '../draw/stage.js';
 import {end, gapT, play, setGapT} from './run.js';
 import {PASS, earn, openTo} from './progress.js';
 import {count, gigScore, stars} from './score.js';
-import {well, woke} from './dream.js';
+import {following, woke} from './dream.js';
 import {bow} from './finale.js';
+import {well} from './placing.js';
+import {offRehearsal} from './rehearsal.js';
 import {buttons, card, result} from '../screens/cards.js';
 
 // Put a piece on the page, ready to play from the top as it is written. Nothing is left of the piece before it.
@@ -29,7 +31,7 @@ export function putUp(p) {
 export function seqShow(go) {
   const it = seq.items[seq.k];
   putUp(it.gen ? it.gen() : it.p);
-  card(null);
+  card();
   say(...(it.say || [short(cur)]));
   if (dreaming()) seats();
   clearTimeout(gapT);
@@ -48,17 +50,18 @@ function startSoon(s, k) {
 // st: the numbers of the tune that was just played. n: how many of the band were playing.
 export function seqNext(st, n) {
   const s = seq,
-    sec = s.items[s.k].sec;
-  // the dream: a part played well brings in its group and a harder one of the same kind. A rough one moves straight on.
-  let k = s.k + 1;
-  s.res.push({...st, sec});
+    k = s.k + 1;
+  // the dream: a part played well brings in its group, and how you played decides what comes next
   if (s.aud) {
-    if (!well(sec, st)) while (s.items[k]?.sec === sec) k++;
-    else if (!s.in.includes(sec)) {
+    const {sec, rung} = s.items[s.k],
+      ok = well(sec, st);
+    s.res.push({sec, rung, ok});
+    if (ok && !s.in.includes(sec)) {
       s.in.push(sec);
       orch(sec, st.p.h.at(-1), ctx.currentTime + 0.05, 0.9, 0);
     }
-  }
+    s.items = [...s.items.slice(0, k), ...following(s.res)];
+  } else s.res.push(st);
   const more = k < s.items.length;
   end(more);
   show(n);
@@ -112,8 +115,9 @@ function gigEnd(s) {
   result(won, [crowd, cap], s.v);
 }
 
-// leaving a gig: back to the piece that is picked
+// leaving a gig or the daily rehearsal: back to the piece that is picked
 export function offSet() {
+  offRehearsal();
   if (!seq && flow.pending !== 'gig') return;
   setSeq(null);
   putUp(piece());

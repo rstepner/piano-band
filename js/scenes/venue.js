@@ -3,20 +3,29 @@
 
 import {HALL, VENUE} from '../content/venues.js';
 import {byId} from '../content/pieces.js';
-import {BACK_TO_FRONT, BAND} from '../draw/people.js';
+import {LEFT_TO_RIGHT, MEMBERS, SINGER, drawn} from '../draw/people.js';
 import {RAYS, SAND, SUN, amps, placePic, who} from '../draw/art.js';
 import {hall, hallLine, soloist, stand} from '../draw/hall.js';
 import {van} from '../draw/signs.js';
-import {FADE_IN, FADE_OUT, beam, colours, floor, lamp, picture, stagePicture, strike, wash, you} from './set.js';
+import {
+  FADE_IN,
+  FADE_OUT,
+  beam,
+  colours,
+  floor,
+  lamp,
+  picture,
+  room,
+  sing,
+  stagePicture,
+  strike,
+  wash,
+  you,
+} from './set.js';
 import {chord, note, sweep, switchOn, wheels} from './sounds.js';
 
 const IVORY = '#fff6ea',
   SIZE = 1.25; // of the pictures on the road
-const LIGHTS = [
-  [1, 74],
-  [0, 195],
-  [2, 316],
-]; // left to right: who stands there, and where
 
 // The whole road as a map. s counts the stops: 0 is the garage, and the last one is the hall.
 // Spread in width it runs along like the road on home. On a screen that is not wide it winds up to the hall.
@@ -46,34 +55,28 @@ const hills = (y, h, colour) =>
 
 // the band in the windows of the van: a head for everybody who is in
 const crew = band =>
-  LIGHTS.map(([i], k) => {
-    const [x, y] = BAND[i].head;
-    return `<g transform="translate(${-76 + k * 42} -76)"><rect width="37" height="36" rx="7" fill="${IVORY}"/>${band.includes(i) ? `<clipPath id="vw${i}"><rect width="37" height="36" rx="7"/></clipPath><g clip-path="url(#vw${i})"><g transform="scale(.660) translate(${-x} ${-y})">${BAND[i].art}</g></g>` : ''}</g>`;
-  }).join('');
+  drawn(band, LEFT_TO_RIGHT)
+    .map((i, k, all) => {
+      const [x, y] = MEMBERS[i].head,
+        apart = 126 / all.length, // from window to window
+        w = apart - 5;
+      return `<g transform="translate(${-76 + k * apart} -76)"><rect width="${w}" height="36" rx="7" fill="${IVORY}"/>${band.includes(i) ? `<clipPath id="vw${i}"><rect width="${w}" height="36" rx="7"/></clipPath><g clip-path="url(#vw${i})"><g transform="translate(${(w - 37) / 2}) scale(.660) translate(${-x} ${-y})">${MEMBERS[i].art}</g></g>` : ''}</g>`;
+    })
+    .join('');
 
-// The stage of a place, with everybody as a shadow and in the light, and three lights that come on.
-function stageOf(tall, to, band, yours) {
-  if (to === HALL) return hallStage(tall, band);
-  return stagePicture(
-    tall,
-    `<g ${colours(to)}>${wash()}<g class="rays v-rays">${RAYS}</g>${SUN}${floor()}${tall ? '' : amps(48)}<g class="v-night" opacity="0">${wash('var(--ps)')}</g>` +
-      LIGHTS.map(([, x], k) => `<g class="v-light${k}">${beam(x, 255, 66, 0.2)}</g>`).join('') +
-      (tall ? `<g class="v-lamp">${lamp(...yours)}</g>` : '') +
-      BACK_TO_FRONT.map(i => shadowed(i, band)).join('') +
-      `${you(...yours, 'v-you')}</g>`,
-  );
-}
+// everybody as a shadow, and in the light
 const shadowed = (i, band) =>
   `<g class="v-unlit${i}" opacity="0" style="--sil:var(--fl)">${who(i, false)}</g><g class="v-lit${i}">${who(i, band.includes(i))}</g>`;
 // The concert hall: the seats of the orchestra are still empty of light, and your keyboard is its grand piano.
-function hallStage(tall, band) {
+function hallStage(tall, band, lights) {
   const {band: at, you: seat} = hallLine(!tall);
-
   return picture(
-    tall ? '88 -210 632 600' : '-26 -70 860 358',
+    tall ? '88 -210 632 600' : '-36 -72 880 386',
     `<g ${colours(HALL)}>${hall([], seat)}<g class="v-night" opacity="0">${wash('var(--ps)')}</g>` +
-      LIGHTS.map(([i], k) => `<g class="v-light${k}">${beam(at[i][0], at[i][1], 48, 0.2)}</g>`).join('') +
-      BACK_TO_FRONT.map(i => stand(at[i], BAND[i].x, shadowed(i, band))).join('') +
+      lights.map((i, k) => `<g class="v-light${k}">${beam(at[i][0], at[i][1], 48, 0.2)}</g>`).join('') +
+      drawn(band)
+        .map(i => stand(at[i], MEMBERS[i].x, shadowed(i, band)))
+        .join('') +
       `${soloist(seat, you(0, 254, 'v-you'))}</g>`,
     tall ? 'xMidYMid' : 'xMidYMax',
   );
@@ -83,6 +86,8 @@ export function venue(tall, {to, band}) {
   const from = to - 1,
     {f, view, line} = map(tall),
     yours = tall ? [38, 395] : [-146, 254],
+    lights = drawn(band, LEFT_TO_RIGHT), // who stands in each
+    five = band.includes(SINGER),
     way = `<path d="${line(from, to)}" pathLength="1" stroke-dasharray="1 2" stroke="${VENUE[from].hue}" class="v-new"/>`;
   const stop = (s, art, cls = '', size = SIZE) => {
     const [x, y] = f(s);
@@ -112,7 +117,21 @@ export function venue(tall, {to, band}) {
           .join('') +
         `<g class="v-van"><g transform="scale(${tall ? 0.6 : 0.62})">${van(crew(band))}</g></g></g>`,
     )}</div>` +
-    `<div class="v-stage">${stageOf(tall, to, band, yours)}</div>` +
+    `<div class="v-stage">${
+      to === HALL
+        ? hallStage(tall, band, lights)
+        : stagePicture(
+            tall,
+            `<g ${colours(to)}>${wash()}<g class="rays v-rays">${RAYS}</g>${SUN}${floor()}${tall ? '' : amps(five ? [-67, 490] : [-67.2, 405.2])}<g class="v-night" opacity="0">${wash('var(--ps)')}</g>` +
+              lights.map((i, k) => `<g class="v-light${k}">${beam(MEMBERS[i].x, 255, 66, 0.2)}</g>`).join('') +
+              (tall ? `<g class="v-lamp">${lamp(...yours)}</g>` : '') +
+              drawn(band)
+                .map(i => shadowed(i, band))
+                .join('') +
+              `${you(...yours, 'v-you')}</g>`,
+            {more: room(band)},
+          )
+    }</div>` +
     // the picture of the place once more, over the stage it turns into
     `<div class="v-front">${picture(view.join(' '), put(to, 'v-grow'))}<div class="v-fill" style="background:${VENUE[to].hue}"></div></div>`;
 
@@ -172,12 +191,12 @@ export function venue(tall, {to, band}) {
       });
       move('.v-fill', 3660, 180, FADE_IN, {fill: 'both'});
 
-      // the lights come on from left to right, and it gets a third lighter each time
-      const on = [5100, 5500, 5900];
+      // the lights come on from left to right, and it gets lighter each time
+      const on = lights.map((_, k) => 5100 + (800 * k) / (lights.length - 1));
       on.forEach((t, i) => {
         cue(switchOn, t);
         move('.v-light' + i, t, 120, FADE_IN);
-        const who = LIGHTS[i][0];
+        const who = lights[i];
         move('.v-unlit' + who, 0, t, [{opacity: 1}, {opacity: 1}]);
         move('.v-lit' + who, 0, t, [{opacity: 0}, {opacity: 0}]);
       });
@@ -185,15 +204,15 @@ export function venue(tall, {to, band}) {
         '.v-night',
         0,
         6000,
-        [
-          [0.75, 0],
-          [0.75, 0.85],
-          [0.5, 0.86],
-          [0.5, 0.917],
-          [0.25, 0.925],
-          [0.25, 0.983],
-          [0, 1],
-        ].map(([opacity, offset]) => ({opacity, offset})),
+        [[0.75, 0]]
+          .concat(
+            on.flatMap((t, k) => [
+              [0.75 * (1 - k / on.length), t],
+              [0.75 * (1 - (k + 1) / on.length), t + 60],
+            ]),
+            [[0, 6000]],
+          )
+          .map(([opacity, t]) => ({opacity, offset: t / 6000})),
         {easing: 'linear'},
       );
       move('.v-lamp', 6050, 200, FADE_IN);
@@ -211,6 +230,7 @@ export function venue(tall, {to, band}) {
       );
       cue(chord(byId(VENUE[to].gig[0]).h[0], band), 6500);
       strike(move, 6480);
+      if (five) sing(move, '.v-lit' + SINGER, 6500, 480);
       move('.v-rays', 6450, 350, FADE_IN);
       band.forEach(i =>
         move(

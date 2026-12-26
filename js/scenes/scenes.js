@@ -3,7 +3,7 @@
 
 import {$, calm, save, store} from '../state.js';
 import {HALL, VENUE} from '../content/venues.js';
-import {BAND} from '../draw/people.js';
+import {MEMBERS} from '../draw/people.js';
 import {band} from '../draw/stage.js';
 import {gigPassed} from '../play/progress.js';
 import {playScene} from './player.js';
@@ -70,12 +70,12 @@ addEventListener('resize', () => {
 const crew = () => [...Array(band()).keys()];
 
 // ---------- when ----------
-// after the dream. groups: the parts of the orchestra that played with you
-export const wakeUp = (groups, label) => put('wake', label, tall => wake(tall, {groups, band: crew()}));
+// after the dream
+export const wakeUp = label => put('wake', label, tall => wake(tall, {band: crew()}));
 
 // member i is in. place: the stage of the tune that brought them
 export const joined = (i, place) =>
-  put('join' + i, `${BAND[i].name} joins the band`, tall => join(tall, {joins: i, place}));
+  put('join' + i, `${MEMBERS[i].name} joins the band`, tall => join(tall, {joins: i, place}));
 
 // the finale is played
 export const theEnd = () => put('end', VENUE[HALL].name, tall => end(tall, {band: crew(), name: save.band || ''}));

@@ -1,6 +1,4 @@
 // Lessons 23 to 25, the jazz city: the blues scale, swing, two-note chords. All music here was written for the game.
-//
-// Not used yet: card.shapes, several hand shapes to show in turn (card.keys is the first one).
 
 import {rl} from './reading.js';
 import {tune} from './tune.js';
@@ -28,7 +26,7 @@ export const JAZZ = [
     id: 'L23',
     t: '23. The blues scale',
     nick: 'Blues scale',
-    card: {big: 'The blues scale', keys: BLUES, text: 'Play these keys and it sounds like the blues.'},
+    card: {big: 'The blues scale', keys: BLUES},
     parts: [
       tune({
         id: 'L23a',
@@ -49,7 +47,6 @@ export const JAZZ = [
         id: 'L23b',
         t: 'Call and answer',
         src: SRC,
-        copy: {bars: 1}, // here the copying is the tune itself
         calls: [0, 2, 4, 6],
         bar: 4,
         bpm: 70,
@@ -89,13 +86,11 @@ export const JAZZ = [
     nick: 'Swing',
     card: {
       big: 'Swing',
-      beats: ['2/3 1/3 2/3 1/3'],
       keys: {48: 5, 55: 2, 57: 1},
       shapes: [
         {48: 5, 55: 2},
         {48: 5, 57: 1},
       ],
-      text: 'Long, short, long, short.',
     },
     parts: [
       tune({
@@ -121,7 +116,6 @@ export const JAZZ = [
         id: 'L24b',
         t: 'Shuffle blues in C',
         src: SRC,
-        copy: {bars: 2},
         swing: true,
         bar: 4,
         bpm: 84,
@@ -152,15 +146,12 @@ export const JAZZ = [
     nick: 'Two-note chords',
     card: {
       big: 'Two-note chords',
-      k: -1,
-      chords: ['F2+Eb3', 'Bb2+Ab3', 'C3+Bb3'],
       keys: {41: 5, 51: 1},
       shapes: [
         {41: 5, 51: 1},
         {46: 5, 56: 1},
         {48: 5, 58: 1},
       ],
-      text: 'Two notes are enough for a chord.',
     },
     parts: [
       tune({
@@ -187,7 +178,6 @@ export const JAZZ = [
         id: 'L25b',
         t: 'Blues in F',
         src: SRC,
-        copy: {bars: 2},
         calls: [16, 17, 18, 19],
         jam: {bars: [12, 13, 14, 15, 20, 21, 22, 23], notes: 'F Ab Bb B C Eb'},
         swing: true,

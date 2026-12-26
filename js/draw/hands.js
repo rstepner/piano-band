@@ -2,13 +2,13 @@
 
 import {g} from '../state.js';
 import {pass, top} from '../music.js';
-import {page} from './sheet.js';
+import {bare, page} from './sheet.js';
 import {say, showKeys} from './stage.js';
 
 // say where a note sits without giving its name away, as a whole phrase: "on line 2 of ...", "just below ..."
 export function where(st) {
   if (st === 28) return 'on one short line, just under the treble staff or just over the bass staff';
-  if (st < 28 && page && !page.grand)
+  if (st < 28 && page && !page.grand && !page.bass)
     return st === 27
       ? 'hanging under one short line below the staff'
       : st === 26
@@ -52,6 +52,7 @@ function handStart(p) {
 
 // What to show when a run starts: the hand position a lesson piece names, or the start of a scale.
 export function startHand(p) {
+  if (bare(p)) return say(p.t.split(',')[0], p.hand?.text); // only the music: the finger number under the first note is enough
   if (p.hand) {
     showKeys(
       p.ev[0].n.map(n => n.m),

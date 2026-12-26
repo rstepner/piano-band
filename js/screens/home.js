@@ -2,18 +2,22 @@
 
 import {$, calm, cur, flow, g, save, store} from '../state.js';
 import {LESSONS, lesson, nick} from '../content/lessons.js';
-import {CIRCLE, KEYTUNE, REL, kind, short} from '../content/pieces.js';
+import {CIRCLE, KEYTUNE, REL, byId, kind, short} from '../content/pieces.js';
 import {HALL, VENUE, venueOf} from '../content/venues.js';
 import {KIC, SAND, esc, ic, placePic, starPic, tableau, tall} from '../draw/art.js';
 import {hallBand, hallSign} from '../draw/hall.js';
+import {MEMBERS} from '../draw/people.js';
 import {draw, evs, move, pg} from '../draw/sheet.js';
 import {band} from '../draw/stage.js';
 import {nums} from '../play/finish.js';
 import {play} from '../play/run.js';
+import {offRehearsal, rehearse} from '../play/rehearsal.js';
+import {copy, isNew} from '../play/copy.js';
 import {PASS, gigPassed, isOpen, lastOpen, starsOf} from '../play/progress.js';
 import {ended, hallGig} from '../play/finale.js';
+import {LEVELS, levelOf} from '../play/keys.js';
 import {gig} from '../play/sets.js';
-import {card, choose, intro, meet, next, pick, ui} from './cards.js';
+import {choose, meet, pick, ui} from './cards.js';
 import {NIGHT, ob} from './first-run.js';
 import {menu} from './menu.js';
 import {standAt, travel} from '../scenes/scenes.js';
@@ -45,10 +49,16 @@ export function home() {
     begun = all.filter(k => keySteps(k).some(x => x[0])).length,
     nx = LESSONS.find(l => !save.done[l.id]);
   $('ctext').textContent =
-    `Each key fills in as you learn its scale, its three chords and its tune. Major keys are outside, their minor partners inside. ${begun} of 24 begun. Tap a key to work on it${nx && lesson() ? ', or press Play for lesson ' + lesson().t.split('.')[0] : ''}.`;
+    `Each key fills in as you learn its scale, its three chords and its tune. Major keys are outside, their minor partners inside. A scale fills in ring by ring, one for each new day of steady laps. ${begun} of 24 begun. Tap a key to work on it${nx && lesson() ? ', or press Play for lesson ' + lesson().t.split('.')[0] : ''}.`;
   const pt = (r, a) => `${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)}`,
     sec = (r0, r1, a0, a1) =>
       `M${pt(r0, a0)}L${pt(r1, a0)}A${r1} ${r1} 0 0 1 ${pt(r1, a1)}L${pt(r0, a1)}A${r0} ${r0} 0 0 0 ${pt(r0, a0)}z`;
+  // the scale of a key fills in ring by ring, from the inside, one for each level
+  const rings = (key, r0, r1, a0, a1) =>
+    Array.from({length: LEVELS}, (_, i) => {
+      const r = x => r0 + ((r1 - r0) * x) / LEVELS;
+      return `<path d="${sec(r(i), r(i + 1), a0, a1)}" fill="${i < levelOf(key) ? '#ffd05a' : '#eadbd0'}" stroke="#fff6ea"/>`;
+    }).join('');
   const ring = (keys, r0, r1, fs) =>
     keys
       .map((k, i) => {
@@ -59,7 +69,11 @@ export function home() {
         return (
           `<g data-k="${k}">` +
           st
-            .map((x, j) => `<path d="${sec(r0, r1, a(j), a(j + 1))}" fill="${x[0] ? '#ffd05a' : '#eadbd0'}"/>`)
+            .map((x, j) =>
+              j
+                ? `<path d="${sec(r0, r1, a(j), a(j + 1))}" fill="${x[0] ? '#ffd05a' : '#eadbd0'}"/>`
+                : rings(k, r0, r1, a(0), a(1)),
+            )
             .join('') +
           `<path d="${sec(r0, r1, a(0), a(st.length))}" fill="none" stroke="#fff6ea" stroke-width="2"/><text x="${(((r0 + r1) / 2) * Math.cos(mid)).toFixed(1)}" y="${(((r0 + r1) / 2) * Math.sin(mid) + fs * 0.36).toFixed(1)}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="#35102e">${k.replace('#', '♯').replace(/(?<=^[A-G])b/, '♭')}</text></g>`
         );
@@ -81,12 +95,30 @@ $('ckeys').addEventListener('change', e => {
 // ---------- the road ----------
 // One stop is big and has a play sign: the lesson you are at. The others are small. A tap on a small stop makes it the big one.
 
-export let at = ''; // the big stop: the id of a lesson, or 'gig0' for the gig of the first venue
+let own = ''; // the stop home opened at
+export let at = ''; // the big stop: the id of a lesson, 'gig0' for the gig of the first venue, or FIRST
 const lessonOf = id => LESSONS.find(l => l.id === id);
 const placeOf = id => (id.startsWith('gig') ? +id.slice(3) : venueOf(id)); // the venue of a stop
+
+// After the dream your first play is a steady tune at your level, so that you find the drummer wherever you start.
+// It has a stop of its own in the garage, until the drummer is in. Home opens there once in each visit: one try, or a tap on any other stop, and it goes on.
+export const FIRST = 'first';
+let tried = false;
+const firstTune = () => !save.flag.beat && byId(save.first);
+export function offerFirst(id) {
+  save.first = id;
+  tried = false;
+}
+function loadFirst() {
+  const l = lesson();
+  if (l) save.aud.play = l.id; // where the road goes on after it
+  save.piece = $('piece').value = save.first;
+  store();
+  pick();
+}
 const stepDone = (l, k) => !!(save.pd[l.id] && save.pd[l.id][k]);
 // how much of a lesson is done, 0 to 1. Progress saved before there were steps only says that the whole lesson is done.
-const frac = l =>
+export const frac = l =>
   save.done[l.id] && !save.pd[l.id] ? 1 : l.parts.filter((_, k) => stepDone(l, k)).length / l.parts.length;
 
 // the step that sums a lesson up: its tune. The stars of the lesson are the stars of that step.
@@ -94,9 +126,9 @@ function tuneOf(l) {
   const k = l.parts.findLastIndex(p => kind(p) === 'Tune');
   return k < 0 ? l.parts.length - 1 : k;
 }
-// what the play sign starts: the card with the new thing (-1), then the first step not done yet, and the tune again once all are done
-function toDo(l) {
-  if (!frac(l)) return -1;
+// what the play sign starts: the new thing, to hear, copy and read (-1), then the first step not done yet, and the tune again once all are done
+export function toDo(l) {
+  if (isNew(l)) return -1;
   return frac(l) < 1 ? l.parts.findIndex((_, k) => !stepDone(l, k)) : tuneOf(l);
 }
 
@@ -106,6 +138,7 @@ function toDo(l) {
 // played: the venue whose gig was played just now, or -1. After the concert in the hall you are still there.
 function nextStop(played) {
   if (played === HALL) return 'gig' + HALL;
+  if (firstTune() && !tried) return FIRST;
   const l = lesson() || lessonOf(at) || lessonOf(save.aud?.play) || LESSONS[0];
   if (frac(l) < 1 && flow.pending !== 'lesson') return l.id;
   const nx = LESSONS.slice(LESSONS.indexOf(l) + 1).find(x => frac(x) < 1);
@@ -120,9 +153,9 @@ function load(l, k) {
   flow.part = Math.max(0, k);
   pick();
 }
-function start(l, k) {
+export function start(l, k) {
   load(l, k);
-  k < 0 ? intro() : play(); // for the card, pick() has put it up
+  k < 0 ? copy(l) : play();
 }
 
 // a tap on a stop. The big one plays at once: the browser lets sound and MIDI start only inside the tap.
@@ -131,14 +164,19 @@ export function tapStop(id) {
   if (shut) id = 'gig' + lastOpen(); // it opens with this one
   const l = lessonOf(id);
   if (id === at && !shut) {
-    if (l) return start(l, toDo(l));
-    id === 'gig' + HALL ? hallGig() : gig(+id.slice(3));
+    // the daily rehearsal does not come between you and a stop you picked yourself
+    if (l) return (id === own && rehearse(l)) || start(l, toDo(l));
+    if (id === FIRST) loadFirst();
+    else if (id === 'gig' + HALL) hallGig();
+    else gig(+id.slice(3));
     return play();
   }
   if (id === 'gig' + HALL) travel(HALL, -1); // the band arrives there also when a tap takes you, with lessons left out on the way
   at = id;
+  tried = id !== FIRST;
   const was = $('ckeys').querySelector('.row').scrollLeft; // load() hides home for a moment, and then the road forgets it
   if (l) load(l, toDo(l));
+  else if (id === FIRST) loadFirst();
   show(was);
 }
 
@@ -194,6 +232,10 @@ function road() {
           gigPassed(v),
         )}</svg>` + (shut ? `<i class="lock" ${pos}>${ic('lock')}</i>` : ''),
     );
+    if (!v && firstTune()) {
+      const name = short(firstTune());
+      put(80, at === FIRST, c, stop(FIRST, 0, name, name, `<i>${ic(MEMBERS[0].icon)}</i>`));
+    }
     for (const l of ls) {
       const f = frac(l),
         n = starsOf(`${l.id}.${tuneOf(l)}`),
@@ -329,12 +371,15 @@ $('hm').onclick = () => {
 };
 export let view = '';
 export function path() {
+  offRehearsal();
   menu(false);
   $('res').hidden = true;
   const played = flow.pending === 'gig' ? flow.lastGig : -1; // load() forgets it
-  at = nextStop(played);
+  if (flow.played) tried = true;
+  at = own = nextStop(played);
   const l = lessonOf(at);
   if (l) load(l, toDo(l));
+  else if (at === FIRST) loadFirst();
   else pick(); // out of a gig: back to the piece you were at
   meet();
   travel(placeOf(at), played);
@@ -363,11 +408,7 @@ $('card').onclick = e => {
     rouse();
     return ob(2); // the dream again
   }
-  if (homeOn) {
-    const l = lesson();
-    return card(l && !flow.part ? l : null);
-  }
-  next(); // the lesson card: a tap beside Play is Play
+  path(); // beside the keys
 };
 
 // the page is laid out for the screen's width, so lay it out again when that changes, and keep what was played

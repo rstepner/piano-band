@@ -1,7 +1,7 @@
 // Saved progress, and what is going on now. Imports nothing, so every file can use it.
 // Other files may read g, cur, seq, src, md and paused, and change them with the set functions.
 
-// Where you are between runs. part: the step of the lesson on the page. pending: what Next does after a run ('part', 'lesson', 'first' or 'gig').
+// Where you are between runs. part: the step of the lesson on the page. pending: what Next does after a run ('part', 'lesson', 'first', 'gig', or 'road': back to it).
 // redo: what Next goes back to doing after Again. lastGig: the gig Again plays. played: this piece was played before. busy: a run is starting.
 export const flow = {part: 0, pending: '', redo: '', lastGig: 0, played: false, busy: false};
 
@@ -36,6 +36,8 @@ export const store = () => {
     localStorage.setItem('band-game-2', JSON.stringify(save));
   } catch (e) {}
 };
+// the day it is where you are, as 2026-01-15
+export const today = () => new Date().toLocaleDateString('en-CA');
 export const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 // input: a keyboard first (Web MIDI, or Bluetooth MIDI where the browser has Web Bluetooth), then the microphone

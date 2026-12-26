@@ -1,13 +1,14 @@
 // The stage: the band, the lights, the crowd and the messages.
 
 import {$, calm, dreaming, g, paused, save, seq} from '../state.js';
-import {left} from '../music.js';
+import {left, song} from '../music.js';
 import {ctx} from '../sound.js';
 import {HALL, VENUE, venueOf} from '../content/venues.js';
 import {FLIP, FLOOR, HAND, RAYS, SUN, amps, esc, keysSvg, tall} from './art.js';
+import {fingering} from './fingering.js';
 import {GRAND, hall, hallLine, poster, sway} from './hall.js';
-import {BACK_TO_FRONT, BAND, YOU, lineUp, pianist, put} from './people.js';
-import {dots, draw, evs, fence, mark, page, pg, roomy, setFlat} from './sheet.js';
+import {BACK_TO_FRONT, MEMBERS, SINGER, YOU, lineUp, pianist, put, singer} from './people.js';
+import {bare, dots, draw, evs, fence, mark, page, pg, roomy, setFlat} from './sheet.js';
 import {gigSoFar} from '../play/score.js';
 import {ui} from '../screens/cards.js';
 import {relay} from '../screens/home.js';
@@ -15,8 +16,35 @@ import {relay} from '../screens/home.js';
 export function showKeys(want, lab, side) {
   $('keys').innerHTML = handPic(side) + keysSvg(want, lab);
   $('keys').hidden = false;
+  if (page?.full) beside();
+}
+// the drawn hand plays these notes over and over, until the keyboard goes
+let hand = null;
+export function showHand(ev) {
+  showKeys([], {});
+  $('keys').innerHTML = '<div></div>';
+  const keys = Object.fromEntries(ev.map(e => [e.n[0].m, e.f]));
+  hand = fingering($('keys').firstChild, {
+    keys,
+    hand: ev[0].lh ? 'left' : 'right',
+    steps: ev.map(e => [e.n[0].m]),
+    loop: true,
+  });
+  hand.play();
+}
+// The music has the whole screen: the keyboard lies on the line you are not on. With one line, it is at the end away from your note.
+function beside() {
+  const {K, SH, top, lineOf, x} = page,
+    i = pg(g.i),
+    {offsetWidth: w, offsetHeight: h, style} = $('keys');
+  const left = K === 2 ? (innerWidth - w) / 2 : x[i] < $('score').clientWidth / 2 ? innerWidth - w - 8 : 8,
+    over = K === 2 ? top + (1 - (lineOf[i] % 2)) * SH + (SH - h) / 2 : innerHeight - h - 8;
+  style.setProperty('--x', left + 'px');
+  style.setProperty('--y', over + 'px');
 }
 export const hideKeys = () => {
+  hand?.stop();
+  hand = null;
   if (!$('stage').classList.contains('jam')) $('keys').hidden = true; // the keys for your solo stay
 };
 
@@ -25,28 +53,26 @@ const svg = $('stage').querySelector('svg');
 svg.innerHTML =
   `<g id="rays">${RAYS}</g><g id="poster"></g>${SUN}${FLOOR}<path class="edge" d="M-3000 252h6400v6h-6400z" fill="#7a2c5e"/><g id="amps"></g><g id="grandhall"></g>` +
   '<g id="lamp" fill="#ffd05a"><path d="M-22-900H22L92 254H-92z"/><ellipse cy="254" rx="92" ry="11.500"/></g>' +
-  BACK_TO_FRONT.map(i => `<g class="p on" id="p${i}">${BAND[i].art}</g>`).join('') +
+  BACK_TO_FRONT.map(i => `<g class="p on" id="p${i}">${MEMBERS[i].art}</g>`).join('') +
   `<g id="you"><g id="grand"></g>${YOU}</g>`;
-export const WHO = ['Drums', 'Bass', 'Guitar'];
-const bobs = WHO.map((_, i) => $('p' + i).querySelector('.b-body'));
+export const WHO = MEMBERS.map(m => m.plays);
+const bobs = MEMBERS.map((_, i) => $('p' + i).querySelector('.b-body'));
 const armL = $('p0').querySelector('.b-armL'),
   armR = $('p0').querySelector('.b-armR'),
-  me = pianist($('you'));
+  me = pianist($('you')),
+  voice = singer($('p' + SINGER));
 
 // Everybody to their places. On the low strip of a phone on its side you sit beside the band, on any other stage before it.
 // Your place is the front left from the first lesson on, also while the drums are still empty.
 function arrange() {
   if (inHall) return arrangeHall();
-  WHO.forEach((_, i) => ($('p' + i).style.scale = $('p' + i).style.translate = ''));
-  const {box, you, apart} = lineUp(Math.max(1, band()), !tall());
+  const {box, you, aside, amps: at, poster: hangs} = lineUp(Math.max(1, band()), !tall());
   put(svg, 'viewBox', box.join(' '));
   put($('you'), 'transform', `translate(${you.join(' ')})`);
   spot(-1);
-  $('p1').style.translate = `${-apart}px`;
-  $('p2').style.translate = `${apart}px`;
-  $('amps').innerHTML = amps(apart);
-  // the poster hangs where nobody stands before it
-  const [x, y, size] = !tall() ? [-92, 98, 0.8] : [band() < 2 ? 345 : 397, 92, 0.6];
+  aside.forEach((x, i) => Object.assign($('p' + i).style, {scale: '', translate: `${x}px`}));
+  $('amps').innerHTML = amps(at);
+  const [x, y, size] = hangs;
   put($('poster'), 'transform', `translate(${x} ${y}) scale(${size})`);
 }
 matchMedia('(min-height: 481px)').onchange = arrange;
@@ -63,24 +89,24 @@ function setHall(on) {
 }
 function arrangeHall() {
   const {box, band: at, you} = hallLine(!tall());
+  if (!tall()) box[0] += 40; // the keyboard picture covers the right end
   $('grandhall').innerHTML = hall(seq?.in || [], you);
   put(svg, 'viewBox', box.join(' '));
-  WHO.forEach((_, i) => {
-    const [x, y, size] = at[i],
-      {style} = $('p' + i);
+  at.forEach(([x, y, size], i) => {
+    const {style} = $('p' + i);
     style.scale = size;
-    style.translate = `${x - size * BAND[i].x}px ${y - size * 254}px`;
+    style.translate = `${x - size * MEMBERS[i].x}px ${y - size * 254}px`;
   });
   put($('you'), 'transform', `translate(${you[0]} ${you[1]}) scale(${you[2]}) translate(0 -254)`);
 }
 // the light is on member i, or on you
 export function spot(i) {
   if (inHall) return; // its own light is on you
-  const {you, apart} = lineUp(Math.max(1, band()), !tall()),
-    [x, y] = i < 0 ? you : [BAND[i].x + [0, -apart, apart][i], 0];
+  const {you, aside} = lineUp(Math.max(1, band()), !tall()),
+    [x, y] = i < 0 ? you : [MEMBERS[i].x + aside[i], 0];
   put($('lamp'), 'transform', `translate(${x} ${y})`);
   if (i >= 0) $('p' + i).classList.add('on', 'solo');
-  else WHO.forEach((_, k) => $('p' + k).classList.remove('solo'));
+  else MEMBERS.forEach((_, k) => $('p' + k).classList.remove('solo'));
 }
 
 // the play screen
@@ -96,7 +122,8 @@ export function place(i) {
 export function setStage(p) {
   place(seq?.v ?? venueOf(save.piece));
   setFlat(null);
-  if (roomy(p)) {
+  document.body.classList.toggle('bare', bare(p));
+  if (bare(p) || roomy(p)) {
     draw(p);
     mark();
   }
@@ -111,6 +138,7 @@ export function strike(on) {
   $('stage').classList.remove('dark', 'lit', 'count', 'nap', 'call', 'jam');
   $('lane').classList.remove('yours', 'solo');
   bobs.forEach(b => put(b, 'transform', ''));
+  voice.move(0);
   me.rest();
   spot(-1);
   dots(0);
@@ -119,7 +147,8 @@ export function strike(on) {
   $('crowd').hidden = $('laps').hidden = true;
   $('stage').classList.remove('dream');
   setHall(false);
-  if (page && $('lane').clientHeight > 340) relay();
+  document.body.classList.remove('bare');
+  if (page && (page.full || $('lane').clientHeight > 340)) relay();
 }
 
 // once a frame: the lights, the count, the laps and the crowd follow the state of the run
@@ -127,8 +156,8 @@ export function scene() {
   const st = $('stage'),
     now = ctx.currentTime,
     pos = g.lead ? (now - g.t0) / g.per : 0,
-    count = !!g.lead && !g.hear && pos < g.from,
     solo = !!g.solo,
+    count = !!g.lead && !g.hear && !solo && pos < g.from,
     ln = $('lane').classList,
     was = ln.contains('solo');
   st.classList.toggle('dark', !!g.sec);
@@ -140,7 +169,7 @@ export function scene() {
   if (count) {
     st.style.setProperty('--up', (calm ? 72 : 72 - 14 * Math.abs(Math.sin(Math.PI * pos))) + 'deg');
     dots(Math.ceil(g.from - g.c0 - 1e-6), Math.max(0, Math.floor(pos - g.c0) + 1));
-  } else if (solo) dots(4, Math.max(0, Math.floor((now - g.solo.t0) / g.per / 4) + 1), true);
+  } else if (solo) dots(g.solo.bars, Math.max(0, Math.floor((now - g.solo.t0) / g.per / 4) + 1), true);
   else dots(0);
   if (solo && !was) {
     const lab = {};
@@ -203,23 +232,18 @@ const handPic = side => {
 export const nap = () =>
   $('stage').classList.toggle('nap', !!g && !paused && !!ctx && ctx.state !== 'running' && ctx.state !== 'closed');
 
-// the story: band members join for good, each for a skill you have shown. Drummer, then bass, then guitar.
-export const MEMBER = [
-  ['The drummer', 'you held the beat through a whole tune'],
-  ['The bass player', 'you changed chords cleanly in the left hand'],
-  ['The guitarist', 'you played scales cleanly in several keys'],
-];
+// the story: band members join for good, each for a skill you have shown, and always in the same order. How many are in?
 export const band = () => {
-  const f = save.flag;
-  return f.beat ? (f.chords ? (f.scales ? 3 : 2) : 1) : 0;
+  const next = MEMBERS.findIndex(m => !save.flag[m.flag]);
+  return next < 0 ? MEMBERS.length : next;
 };
 export const crew = () => {
-  WHO.forEach((_, i) => $('p' + i).classList.toggle('no', i >= band()));
+  MEMBERS.forEach((_, i) => $('p' + i).classList.toggle('no', i >= band()));
   arrange();
 };
 export function show(n) {
   $('stage').dataset.n = n;
-  WHO.forEach((_, i) => $('p' + i).classList.toggle('on', i < n));
+  MEMBERS.forEach((_, i) => $('p' + i).classList.toggle('on', i < n));
 }
 let noteT = 0;
 export function tell(a, b = '') {
@@ -252,9 +276,20 @@ export function dance(pos, n) {
   if (calm) return;
   if (dreaming()) return sway(pos);
   const s = Math.sin(Math.PI * (((pos % 1) + 1) % 1));
-  bobs.forEach((b, i) => put(b, 'transform', `translate(0 ${i < n ? (-5 * s * (i ? 1 : 0.5)).toFixed(2) : 0})`));
+  // the singer sways instead, over two beats
+  voice.move(n > SINGER ? Math.sin(Math.PI * pos) : 0, n > SINGER && sings(pos));
+  bobs.forEach(
+    (b, i) => i === SINGER || put(b, 'transform', `translate(0 ${i < n ? (-5 * s * (i ? 1 : 0.5)).toFixed(2) : 0})`),
+  );
   put(armL, 'transform', `rotate(${n ? (16 * s).toFixed(1) : 0} 172 156)`);
   put(armR, 'transform', `rotate(${n ? (-16 * s).toFixed(1) : 0} 218 156)`);
   me.dance(s);
   if (seq?.finale) sway(pos, $('grandhall'));
+}
+
+// Does the singer sing now? As long as a note of the tune sounds, with a breath before the next one. Not in scales and drills, and not while it is somebody's turn to play alone.
+function sings(pos) {
+  if (!g || !song(g.p) || g.sec || $('stage').matches('.call, .jam')) return false;
+  const e = g.ev[g.lead ? g.c : g.i - 1];
+  return !!e && pos >= e.p && pos < e.p + e.d * 0.75;
 }

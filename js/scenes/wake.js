@@ -1,8 +1,8 @@
 // Waking from the dream, 8 seconds. The hall shrinks into a thought bubble over your keyboard in the garage, and the bubble settles on the wall as a poster.
 
-import {BACK_TO_FRONT} from '../draw/people.js';
+import {LEFT_TO_RIGHT, drawn} from '../draw/people.js';
 import {SUN, who} from '../draw/art.js';
-import {CROP, GRAND, hall, poster} from '../draw/hall.js';
+import {CROP, GRAND, poster, wholeHall} from '../draw/hall.js';
 import {
   ARMS,
   FADE_IN,
@@ -11,14 +11,14 @@ import {
   colours,
   floor,
   lamp,
-  picture,
+  room,
   stagePicture,
   strike,
   turn,
   wash,
   you,
 } from './set.js';
-import {claps, hum, lastChord, note, switchOn, tap} from './sounds.js';
+import {claps, hum, note, switchOn, tap} from './sounds.js';
 
 const IVORY = '#fff6ea',
   INK = '#1f060b';
@@ -33,7 +33,7 @@ export const listener = (x, y, colour) =>
     )
     .join('') +
   '</g>';
-const audience = [
+export const audience = [
   [346, 0, '#6f1a29'],
   [374, 29, INK],
 ]
@@ -42,8 +42,9 @@ const audience = [
   )
   .join('');
 
-// groups: the parts of the orchestra that played with you. band: who is in already, when the dream is dreamt again. The others are shadows.
-export function wake(tall, {groups, band}) {
+// It goes on from the end of the dream: the whole orchestra has just played, and the hall claps.
+// band: who is in already, when the dream is dreamt again. The others are shadows.
+export function wake(tall, {band}) {
   const yours = tall ? [38, 395] : [-95, 254],
     // the thought bubble: its middle and half its width, and the two puffs that lead up to it
     [bx, by, rx, puffs] = tall
@@ -73,13 +74,15 @@ export function wake(tall, {groups, band}) {
     stagePicture(
       tall,
       `<g ${colours(0)}>${wash()}${SUN}${floor(undefined, '#7a2c5e')}<g class="w-lamp">${lamp(...yours)}</g><g class="w-glow" opacity="0">${beam(...yours, 124, 0.28, IVORY)}</g>` +
-        `<g transform="translate(${px} ${py}) scale(${size})"><g class="w-poster">${poster(groups)}</g></g>` +
-        `<g style="--sil:#000;--so:.22">${BACK_TO_FRONT.map(i => `<g class="w-m${i}">${who(i, band.includes(i))}</g>`).join('')}</g>` +
+        `<g transform="translate(${px} ${py}) scale(${size})"><g class="w-poster">${poster()}</g></g>` +
+        `<g style="--sil:#000;--so:.22">${drawn(band)
+          .map(i => `<g class="w-m${i}">${who(i, band.includes(i))}</g>`)
+          .join('')}</g>` +
         you(...yours).replace('<g class="b-board">', `<g class="w-grand" opacity="0">${GRAND}</g>$&`) +
         `<g class="w-dusk" opacity="0">${wash('#8a2233')}</g>` +
         `<g class="w-cloud" opacity="0" fill="${IVORY}">${puffs.map(([x, y, r]) => `<g transform="translate(${x} ${y})"><circle class="w-puff" r="${r}"/></g>`).join('')}<ellipse class="w-rim" cx="${bx}" cy="${by}" rx="${rx + 12}" ry="${ry + 11}"/><ellipse class="w-oval" cx="${bx}" cy="${by}" rx="${rx}" ry="${ry}"/></g></g>`,
-    ) +
-    `<div class="w-dream">${picture(tall ? '174 0 460 336' : '104 0 600 336', hall(groups) + `<g class="w-crowd">${audience}</g>`)}</div>`;
+      {more: room(band)},
+    ) + `<div class="w-dream">${wholeHall(tall, [0, 1, 2, 3], `<g class="w-crowd">${audience}</g>`)}</div>`;
 
   return {
     html,
@@ -90,7 +93,6 @@ export function wake(tall, {groups, band}) {
         W = dream.clientWidth,
         H = dream.clientHeight,
         full = tall ? Math.min(W / 460, H / 336) : Math.min(W / 600, H / 336); // the size of the hall when it fills the screen
-      cue(lastChord, 0);
       for (let k = 0; k < 4; k++) cue(claps, 100 + k * 500);
       for (const s of [1, -1])
         move(
@@ -180,7 +182,7 @@ export function wake(tall, {groups, band}) {
       cue(note(64), 5700);
       strike(move, 5680, 'R', 460);
 
-      [1, 0, 2].forEach((i, k) => move('.w-m' + i, 6000 + k * 200, 380, FADE_IN));
+      drawn(band, LEFT_TO_RIGHT).forEach((i, k) => move('.w-m' + i, 6000 + k * 200, 380, FADE_IN));
       cue(tap, 6760);
       ARMS.forEach(([side, way, x, y]) =>
         move(
