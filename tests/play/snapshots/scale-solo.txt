@@ -156,7 +156,7 @@ play scale1 88  (44.77 s)
 play scale1 end  (45.47 s)
   screen result, band 1
   said   6 laps / Best clean lap: 86 beats a minute. New best, up from 80. Last time: 70.
-  res    [Right first time: star] · [Steady: star] · [Long notes held: star]
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star] · [Next: bass player, 0 of 1]
   setup  [Play]
   saved  best.C1 = 86
   saved  hist.scale = [["2026-01-12",70],["2026-01-15",86]]

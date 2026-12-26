@@ -7,13 +7,13 @@ import {LINES, READ} from '../content/reading.js';
 import {LESSONS, lesson} from '../content/lessons.js';
 import {TUNES, piece, short} from '../content/pieces.js';
 import {VENUE, venueOf} from '../content/venues.js';
-import {ic, starPic, tableau} from '../draw/art.js';
+import {ic, starPic, tableau, who} from '../draw/art.js';
 import {thing} from '../draw/card-art.js';
-import {SINGER} from '../draw/people.js';
+import {MEMBERS, SINGER} from '../draw/people.js';
 import {band, fit, say} from '../draw/stage.js';
 import {play} from '../play/run.js';
 import {joins} from '../play/finish.js';
-import {PASS, earn, isOpen} from '../play/progress.js';
+import {PASS, dotsOf, earn, isOpen, near} from '../play/progress.js';
 import {count} from '../play/score.js';
 import {gig, putUp} from '../play/sets.js';
 import {joined} from '../scenes/scenes.js';
@@ -73,6 +73,22 @@ const STARS = [
   ['long', 'Long notes held'],
 ];
 
+// Who comes next, still a shadow, with a dot for each thing that brings them: the sign of the skill, gold once it is done. What this run did pops in.
+// Nobody is shown when all are in, or when the next one cannot be found yet.
+let had = MEMBERS.map((_, i) => dotsOf(i)); // the dots at the last result
+function nextMember() {
+  const was = had,
+    i = band();
+  had = MEMBERS.map((_, k) => dotsOf(k));
+  if (i === MEMBERS.length || !near(i)) return '';
+  const {name, icon, x, dots} = MEMBERS[i],
+    dot = (_, k) => `<i class="${k < had[i] ? 'ok' : ''}${k >= was[i] && k < had[i] ? ' pop' : ''}">${ic(icon)}</i>`;
+  return (
+    `<div class="nm" role="img" aria-label="Next: ${name.toLowerCase()}, ${had[i]} of ${dots}"><svg viewBox="${x - 102} 58 204 200">${who(i, false)}</svg>` +
+    `<div>${Array.from({length: dots}, dot).join('')}</div></div>`
+  );
+}
+
 // won: which of the three stars. crowd: [stayed, room], drawn as heads in front of the stage
 export function result(won, crowd, v = venueOf(save.piece)) {
   let heads = '';
@@ -91,7 +107,7 @@ export function result(won, crowd, v = venueOf(save.piece)) {
   }
   $('res').style.setProperty('--c', VENUE[v].hue);
   $('res').innerHTML =
-    `<div class="won">${STARS.map(([icon, what], i) => starPic(icon, `${what}: ${won[i] ? 'star' : 'no star'}`, won[i])).join('')}</div>` +
+    `<div class="won">${STARS.map(([icon, what], i) => starPic(icon, `${what}: ${won[i] ? 'star' : 'no star'}`, won[i])).join('')}</div>${nextMember()}` +
     `<div class="rp">${tableau(band(), {up: true, extra: heads})}</div>`;
   $('setup').classList.toggle('retry', count(won) < PASS); // the big button is Again
   $('res').hidden = false;

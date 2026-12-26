@@ -44,7 +44,7 @@ play drill end  (45.80 s)
 play drill end  (101.60 s)
   screen result, band 3
   said   7 of 8 stayed to the end / Right first time 100%, steady 96%, long notes held 13%.
-  res    [Right first time: star] · [Steady: star] · [Long notes held: no star]
+  res    [Right first time: star] · [Steady: star] · [Long notes held: no star] · [Next: singer, 0 of 3]
   setup  [Again] · [Next]
   saved  best.L16b = 76
   saved  fin.L16b = 1

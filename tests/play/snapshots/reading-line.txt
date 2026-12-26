@@ -37,7 +37,7 @@ play line 8  (9.10 s)
 play line end  (17.50 s)
   screen result, band 1
   said   100% right first time / 15 of 15 notes, at 1.2 seconds a note. Your reading lines move up to G position.
-  res    [Right first time: star] · [Steady: star] · [Long notes held: star]
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star] · [Next: bass player, 0 of 1]
   setup  [Play]
   saved  best.line = 50
   saved  hist.line = [["2026-01-15",100]]
@@ -186,7 +186,7 @@ play line 8  (72.70 s)
 play line end  (83.20 s)
   screen result, band 1
   said   93% right first time / 14 of 15 notes, at 1.5 seconds a note.
-  res    [Right first time: star] · [Steady: no star] · [Long notes held: star]
+  res    [Right first time: star] · [Steady: no star] · [Long notes held: star] · [Next: bass player, 0 of 1]
   saved  lines.3 = 1
   saved  read.A4 = 1.5
   saved  read.D4 = 1.398

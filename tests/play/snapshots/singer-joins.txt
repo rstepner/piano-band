@@ -69,7 +69,7 @@ play line 8  (9.80 s)
 play line end  (16.80 s)
   screen result, band 1
   said   60% right first time / 9 of 15 notes, at 1.3 seconds a note.
-  res    [Right first time: no star] · [Steady: star] · [Long notes held: star]
+  res    [Right first time: no star] · [Steady: star] · [Long notes held: star] · [Next: singer, 2 of 3]
   setup  [Play]
   saved  hist.line = [["2026-01-15",60]]
   saved  read.A4 = 2.38
@@ -104,7 +104,7 @@ tap play  (17.10 s)
 play line end  (31.80 s)
   screen result, band 2
   said   100% right first time / 15 of 15 notes, at 1.0 seconds a note.
-  res    [Right first time: star] · [Steady: star] · [Long notes held: star]
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star] · [Next: singer, 2 of 3]
   saved  best.line = 60
   saved  hist.line = [["2026-01-15",100]]
   saved  read.C3 = 1
@@ -176,6 +176,7 @@ the last picture  (55.30 s)
 
 tap sceneNext  (55.30 s)
   screen result, band 4
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star]
 
 tap homeBtn  (55.30 s)
   screen home, band 4

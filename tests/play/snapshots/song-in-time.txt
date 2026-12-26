@@ -92,7 +92,7 @@ play L2b 24  (20.98 s)
 play L2b end  (23.00 s)
   screen result, band 3
   said   90 beats a minute / 98% steady, 0 slips. Long notes held: 7 of 7. That is your speed to beat.
-  res    [Right first time: star] · [Steady: star] · [Long notes held: star]
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star] · [Next: singer, 0 of 3]
   setup  [Play]
   saved  best.L2b = 90
   saved  fin.L2b = 1

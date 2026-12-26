@@ -55,7 +55,7 @@ play L1a 8  (4.90 s)
 play L1a end  (9.10 s)
   screen result, band 0
   said   100 beats a minute / 100% steady, 0 slips. Long notes held: 1 of 1. That is your speed to beat. Next: Reading line.
-  res    [Right first time: star] · [Steady: star] · [Long notes held: star]
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star] · [Next: drummer, 0 of 1]
   setup  [Again] · [Next]
   saved  best.L1a = 100
   saved  fin.L1a = 1

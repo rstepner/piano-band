@@ -37,7 +37,7 @@ play L1a 8  (7.70 s)
 play L1a end  (14.70 s)
   screen result, band 2
   said   60 beats a minute / 100% steady, 0 slips. Long notes held: 1 of 1. Best clean speed: 60. Next: Reading line.
-  res    [Right first time: star] · [Steady: star] · [Long notes held: star]
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star] · [Next: singer, 0 of 3]
   setup  [Again] · [Next]
   saved  fin.L1a = 1
   saved  star.L1.0 = 3

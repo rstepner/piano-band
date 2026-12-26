@@ -118,7 +118,7 @@ play L1b 60  (63.50 s)
 play L1b end  (63.90 s)
   screen result, band 3
   said   80 beats a minute / 98% steady, 4 slips. Long notes held: 4 of 4. Best clean speed: 80.
-  res    [Right first time: star] · [Steady: star] · [Long notes held: star]
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star] · [Next: singer, 0 of 3]
   setup  [Play]
   saved  mode.L1b = {"slips":[0,3,4]}
   sound  bass 0.6: 63.86 C2

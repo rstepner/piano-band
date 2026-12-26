@@ -99,7 +99,7 @@ play L22b 80  (63.47 s)
 play L22b end  (69.94 s)
   screen result, band 3
   said   974 of 1000 stayed to the end / Right first time 99%, steady 93%, long notes held 100%.
-  res    [Right first time: star] · [Steady: star] · [Long notes held: star]
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star] · [Next: singer, 0 of 3]
   setup  [Again] · [Next]
   saved  best.L22b = 60
   saved  fin.L22b = 1

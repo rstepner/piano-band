@@ -87,7 +87,7 @@ play L6b 29  (24.36 s)
 play L6b 30  (25.11 s)
   screen result, band 1
   said   80 beats a minute / 82% steady, 3 slips. Long notes held: 5 of 6.
-  res    [Right first time: star] · [Steady: star] · [Long notes held: star]
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star] · [Next: bass player, 0 of 1]
   setup  [Play]
   saved  fin.L6b = 1
   saved  mode.L6b = {"slips":[3,5,6]}

@@ -109,7 +109,7 @@ play L2b 24  (48.60 s)
 play L2b end  (50.62 s)
   screen result, band 1
   said   11 of 12 stayed to the end / Right first time 95%, steady 93%, long notes held 91%. Best crowd at the garage: 11.
-  res    [Right first time: star] · [Steady: star] · [Long notes held: star]
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star] · [Next: bass player, 0 of 1]
   setup  [Again] · [Next]
   saved  best.L2b = 90
   saved  fin.L2b = 1

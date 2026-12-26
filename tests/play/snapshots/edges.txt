@@ -239,7 +239,7 @@ play L1b 30  (25.80 s)
 play L1b end  (25.82 s)
   screen result, band 3
   said   80 beats a minute / 73% steady, 2 slips. Long notes held: 4 of 4. Best clean speed: 80.
-  res    [Right first time: star] · [Steady: no star] · [Long notes held: star]
+  res    [Right first time: star] · [Steady: no star] · [Long notes held: star] · [Next: singer, 0 of 3]
   setup  [Play]
   saved  mode.L1b = {"slips":[3,6]}
   saved  mode removed
@@ -461,7 +461,7 @@ play L2b 26  (49.10 s)
 play L2b end  (49.13 s)
   screen result, band 3
   said   90 beats a minute / 98% steady, 0 slips. Long notes held: 6 of 7. That is your speed to beat.
-  res    [Right first time: star] · [Steady: star] · [Long notes held: star]
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star] · [Next: singer, 0 of 3]
   saved  best.L2b = 90
   saved  fin.L2b = 1
   saved  mode.L2b = {"slips":[]}

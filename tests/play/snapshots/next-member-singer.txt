@@ -1,0 +1,215 @@
+next-member-singer
+
+opened  (0.00 s)
+  screen home, band 3
+  music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
+  said   Counting the beats
+
+choose piece ln3r  (0.00 s)
+  screen music, band 3
+  music  D4 F#4 G4 F#4 E4 D4 F#4 A4 G4 A4 G4 F#4 E4 F#4 D4
+  said   Read it once
+  setup  <D position, right hand> · [Play]
+  saved  piece = "ln3r"
+
+tap play  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1
+  said   Read it once / Right hand, D position. Thumb on D, just under the staff. Finger 3 is F sharp.
+  keys   middle C · 1 · 2 · 4 · 5 · 3
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+  event  sound resume
+  event  screen kept awake
+
+play line 1 wrong  (1.76 s)
+  screen music, playing, band 0
+  run    note 2, 1 hit
+  said   Not G / Look again. It is in space 1 of the treble staff, counting up.
+
+play line 2  (2.00 s)
+  run    note 3, 2 hit
+
+play line 2 wrong  (3.06 s)
+  said   Not G# / Look again. It is on line 2 of the treble staff, counting up.
+
+play line 3  (3.30 s)
+  run    note 4, 3 hit
+
+play line 3 wrong  (4.36 s)
+
+play line 4  (4.60 s)
+  run    note 5, 4 hit
+
+play line 4 wrong  (5.66 s)
+  said   Not F / Look again. It is on line 1 of the treble staff, counting up.
+
+play line 5  (5.90 s)
+  run    note 6, 5 hit
+
+play line 5 wrong  (6.96 s)
+  said   Not D# / Look again. It is just below the treble staff.
+
+play line 6  (7.20 s)
+  run    note 7, 6 hit
+
+play line 6 wrong  (8.26 s)
+  said   Not G / Look again. It is in space 1 of the treble staff, counting up.
+
+play line 7  (8.50 s)
+  run    note 8, 7 hit
+
+play line 7 wrong  (9.56 s)
+  said   Not A# / Look again. It is in space 2 of the treble staff, counting up.
+
+play line 8  (9.80 s)
+  run    note 9, 8 hit
+
+play line end  (16.80 s)
+  screen result, band 1
+  said   60% right first time / 9 of 15 notes, at 1.3 seconds a note.
+  res    [Right first time: no star] · [Steady: star] · [Long notes held: star] · [Next: singer, 0 of 3]
+  setup  [Play]
+  saved  hist.line = [["2026-01-15",60]]
+  saved  read.A4 = 2.38
+  saved  read.D4 = 2.38
+  saved  read.E4 = 2.38
+  saved  read.F#4 = 1.71
+  saved  read.G4 = 1.828
+  event  screen may sleep
+  event  played D4 F#4 G4 F#4 E4 D4 F#4 A4 G4 A4 G4 F#4 E4 F#4 D4
+
+choose piece ln3r  (17.10 s)
+  screen music, band 1
+  music  D4 F#4 E4 D4 E4 F#4 A4 G4 F#4 G4 F#4 D4 F#4 E4 D4
+  said   Read it once
+
+tap play  (17.10 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1
+  said   Read it once / Right hand, D position. Thumb on D, just under the staff. Finger 3 is F sharp.
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+play line end  (31.80 s)
+  screen result, band 2
+  said   100% right first time / 15 of 15 notes, at 1.0 seconds a note.
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star] · [Next: singer, 1 of 3]
+  saved  best.line = 60
+  saved  hist.line = [["2026-01-15",100]]
+  saved  lines.3 = 1
+  saved  read.A4 = 1.828
+  saved  read.D4 = 1.298
+  saved  read.E4 = 1.298
+  saved  read.F#4 = 1.055
+  saved  read.G4 = 1.298
+  event  screen may sleep
+  event  played D4 F#4 E4 D4 E4 F#4 A4 G4 F#4 G4 F#4 D4 F#4 E4 D4
+
+choose piece ln3l  (32.10 s)
+  screen music, band 2
+  music  A3 F#3 D3 E3 F#3 G3 F#3 D3 E3 F#3 G3 F#3 E3 F#3 D3
+  said   Read it once
+  setup  <D position, left hand> · [Play]
+  saved  piece = "ln3l"
+
+tap play  (32.10 s)
+  screen music, playing, your turn, keyboard, band 0
+  said   Read it once / Left hand, D position. Little finger on D, the middle line of the bass staff. Finger 3 is F sharp.
+  keys   5 · 4 · 2 · 1 · middle C · 3
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+play line end  (46.80 s)
+  screen result, band 2
+  said   100% right first time / 15 of 15 notes, at 1.0 seconds a note.
+  saved  read.D3 = 1
+  saved  read.E3 = 1
+  saved  read.F#3 = 1
+  saved  read.G3 = 1
+  event  screen may sleep
+  event  played A3 F#3 D3 E3 F#3 G3 F#3 D3 E3 F#3 G3 F#3 E3 F#3 D3
+
+choose piece ln0r  (47.10 s)
+  screen music, band 2
+  music  C4 D4 F4 E4 G4 F4 D4 E4 F4 G4 F4 E4 G4 E4 C4
+  said   Read it once
+  setup  <C position, right hand> · [Play]
+  saved  piece = "ln0r"
+
+tap play  (47.10 s)
+  screen music, playing, your turn, keyboard, band 0
+  said   Read it once / Right hand, C position. Thumb on middle C, the short line under the staff.
+  keys   1 · middle C · 2 · 3 · 4 · 5
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+play line end  (61.80 s)
+  screen result, band 2
+  said   100% right first time / 15 of 15 notes, at 1.0 seconds a note.
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star] · [Next: singer, 2 of 3]
+  saved  lines.0 = 1
+  saved  read.C4 = 1.06
+  saved  read.D4 = 1.107
+  saved  read.E4 = 1.039
+  saved  read.F4 = 1
+  saved  read.G4 = 1.064
+  event  screen may sleep
+  event  played C4 D4 F4 E4 G4 F4 D4 E4 F4 G4 F4 E4 G4 E4 C4
+
+resized 390x720  (62.40 s)
+
+resized 568x320  (62.70 s)
+
+resized 667x331  (63.00 s)
+
+resized 667x375  (63.30 s)
+
+resized 1024x768  (63.60 s)
+
+resized 1280x720  (63.90 s)
+
+resized 1325x1214  (64.20 s)
+
+resized 808x336  (64.50 s)
+
+choose piece ln2r  (64.50 s)
+  screen music, band 2
+  music  F4 G4 A#4 G4 A#4 A4 G4 F4 G4 A4 G4 A#4 G4 A4 F4
+  said   Read it once
+  setup  <F position, right hand> · [Play]
+  saved  piece = "ln2r"
+
+tap play  (64.50 s)
+  screen music, playing, your turn, keyboard, band 0
+  said   Read it once / Right hand, F position. Thumb on F, the first space. Finger 4 is B flat.
+  keys   middle C · 1 · 2 · 3 · 5 · 4
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+play line end  (79.20 s)
+  screen scene, band 4
+  said   100% right first time / 15 of 15 notes, at 1.0 seconds a note. The singer joins your band for good: you read fresh lines well in three hand positions.
+  scene  Singer
+  saved  flag.lines = 1
+  saved  lines.2 = 1
+  saved  read.A4 = 1.179
+  saved  read.Bb4 = 1
+  saved  read.G4 = 1.003
+  saved  seen.join3 = 1
+  event  screen may sleep
+  event  played F4 G4 A#4 G4 A#4 A4 G4 F4 G4 A4 G4 A#4 G4 A4 F4
+
+tap scene  (79.50 s)
+  scene  Singer · [Next]
+
+the last picture  (80.50 s)
+
+tap sceneNext  (80.50 s)
+  screen result, band 4
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star]

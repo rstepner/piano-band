@@ -107,6 +107,33 @@ const doneTo = n => ({
   done: Object.fromEntries(Array.from({length: n}, (_, i) => ['L' + (i + 1), 1])),
   pd: {},
 });
+// the card of the next member on the result: who, with how many dots of how many, and how many of them this run filled. '' for no card
+const nextCard = (t, name, want) =>
+  t
+    .evalIn(() => {
+      const c = document.querySelector('#res .nm');
+      if (!c) return '';
+      const n = s => c.querySelectorAll(s).length;
+      return `${c.getAttribute('aria-label').replace('Next: ', '')}, ${n('.ok')} of ${n('i')} drawn, ${n('.pop')} new`;
+    })
+    .then(is => must(`${name}: ${is}, not ${want}`, is === want));
+// nothing on the result lies over the card or the stars
+const cardClear = (t, name) =>
+  t
+    .evalIn(() => {
+      const all = [...document.querySelectorAll('.won .star, .nm, #hm, #gear, #play')].map(e =>
+        e.getBoundingClientRect(),
+      );
+      return all.every(
+        (a, i) =>
+          a.left >= 0 &&
+          a.right <= innerWidth &&
+          all.every(
+            (b, k) => k <= i || a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top,
+          ),
+      );
+    })
+    .then(ok => must(`the card is in the way at ${name}`, ok));
 // did the singer join for good?
 const flagged = t => t.evalIn(() => !!JSON.parse(localStorage.getItem('band-game-2')).flag.lines);
 // how often the page is changed while nothing happens for a second
@@ -1142,6 +1169,77 @@ export const SCENARIOS = {
       await skipScene(t);
     },
   },
+  // ---------- the card of the next member: a dot for each thing that brings them ----------
+  'next-member': {
+    store: J({...NEW, open: 2, star: {}}),
+    quiet: true,
+    async run(t) {
+      const play = async (id, tag, o) => {
+        await choose(t, id);
+        await t.tap('play');
+        await t.play(tag, {beat: 800, ledBeat: 750, every: 100, ...o});
+        if (tag === 'scale1') await t.press(96);
+        await t.adv(300, id);
+      };
+      await play('L1b', 'L1b', {slips: {2: 'miss', 9: 'miss', 16: 'miss'}});
+      await nextCard(t, 'a rough tune', 'drummer, 0 of 1, 0 of 1 drawn, 0 new');
+      await play('L1b', 'L1b');
+      await skipScene(t);
+      await nextCard(t, 'the drummer is in', 'bass player, 0 of 1, 0 of 1 drawn, 0 new');
+      await play('C1', 'scale1', {max: 16});
+      await nextCard(t, 'a scale', 'bass player, 0 of 1, 0 of 1 drawn, 0 new');
+      await choose(t, 'chC');
+      await t.tap('play');
+      await t.play('chords', {beat: 800, max: 5, every: 100});
+      await t.press(84);
+      await t.adv(300);
+      await skipScene(t);
+      await nextCard(t, 'the scale from before counts', 'guitarist, 1 of 3, 1 of 3 drawn, 0 new');
+      await play('G1', 'scale1', {max: 16});
+      await nextCard(t, 'another key', 'guitarist, 2 of 3, 2 of 3 drawn, 1 new');
+      await play('G1', 'scale1', {max: 16});
+      await nextCard(t, 'the same key', 'guitarist, 2 of 3, 2 of 3 drawn, 0 new');
+      await play('F1', 'scale1', {max: 16});
+      await skipScene(t);
+      await nextCard(t, 'three keys, and the studio is shut', '');
+    },
+  },
+  'next-member-singer': {
+    store: J({...FULL, open: 3}),
+    quiet: true,
+    async run(t) {
+      const line = async (id, o) => {
+        await choose(t, id);
+        await t.tap('play');
+        await t.play('line', {beat: 1000, every: 40, ...o});
+        await t.adv(300);
+      };
+      await line('ln3r', {slips: OFF});
+      await nextCard(t, 'a rough line', 'singer, 0 of 3, 0 of 3 drawn, 0 new');
+      await line('ln3r');
+      await nextCard(t, 'a position', 'singer, 1 of 3, 1 of 3 drawn, 1 new');
+      await line('ln3l');
+      await nextCard(t, 'the same position', 'singer, 1 of 3, 1 of 3 drawn, 0 new');
+      await line('ln0r');
+      await nextCard(t, 'the second position', 'singer, 2 of 3, 2 of 3 drawn, 1 new');
+      for (const [w, h] of [
+        [390, 720],
+        [568, 320],
+        [667, 331],
+        [667, 375],
+        [1024, 768],
+        [1280, 720],
+        [1325, 1214],
+        [808, 336],
+      ]) {
+        await t.resize(w, h);
+        await cardClear(t, `${w} by ${h}`);
+      }
+      await line('ln2r');
+      await skipScene(t);
+      await nextCard(t, 'everybody is in', '');
+    },
+  },
   // ---------- the singer: three hand positions read well, and the studio ----------
   // Good reading before the studio opens brings nobody. The first tune after it does.
   'singer-waits': {
@@ -1163,6 +1261,7 @@ export const SCENARIOS = {
       await t.adv(2000);
       await run(t, 'L8c');
       must('no singer at the gig before the studio', !(await flagged(t)));
+      await nextCard(t, 'the studio opens', 'singer, 3 of 3, 3 of 3 drawn, 0 new');
       await choose(t, 'L1b');
       await t.tap('play');
       await t.play('L1b', {ledBeat: 750, every: 40});

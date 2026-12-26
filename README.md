@@ -34,6 +34,7 @@ Plain JavaScript modules, one stylesheet and one page. There is no build step: G
 - **A song:** add it to `js/content/songs.js`.
 - **Swing, bars where the band plays and you answer, solos:** `swing`, `calls` and `jam` of a tune (`js/content/tune.js`). Their rules in the game are in `js/play/feel.js`.
 - **A venue:** add it at the end of `VENUE`, with its picture in `PLACE` (`js/draw/art.js`) and its stage colours in `style.css` (`#stage[data-place]`, by its number in `VENUE`). The scene of arriving there needs nothing more.
+- **Who is in the band:** `MEMBERS` in `js/draw/people.js`, one entry each: name, saved flag, sign, dots, drawing, place. What brings them is in `js/play/progress.js` (`dotsOf`) and `proved()` in `js/play/finish.js`; the dots on the result count the same thing. Add at the end.
 - **How the music is printed:** `js/draw/engrave.js` turns a tune into a page and knows nothing about the game. `js/draw/sheet.js` puts that page on the screen and marks it while you play.
 
 Progress is saved in the browser under `band-game-2`, by place in these lists. Add at the end, never in between, or players' progress moves to the wrong lesson.

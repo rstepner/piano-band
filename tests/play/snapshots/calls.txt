@@ -164,7 +164,7 @@ play drill end  (30.30 s)
 after  (30.60 s)
   screen result, band 3
   said   70 beats a minute / 98% steady, 0 slips. Long notes held: 2 of 2. That is your speed to beat.
-  res    [Right first time: star] · [Steady: star] · [Long notes held: star]
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star] · [Next: singer, 0 of 3]
   setup  [Play]
   saved  best.L23b = 70
   saved  fin.L23b = 1

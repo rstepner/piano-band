@@ -42,7 +42,7 @@ play L1b end  (25.84 s)
 play L2b end  (50.62 s)
   screen result, band 1
   said   12 of 12 stayed to the end / Right first time 100%, steady 98%, long notes held 100%.
-  res    [Right first time: star] · [Steady: star] · [Long notes held: star]
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star] · [Next: bass player, 0 of 1]
   setup  [Again] · [Next]
   saved  best.L2b = 90
   saved  fin.L2b = 1

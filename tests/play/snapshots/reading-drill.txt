@@ -68,7 +68,7 @@ play drill 16  (20.80 s)
 play drill 24  (31.20 s)
   screen result, band 1
   said   1.3 seconds a note / 2 slips. Last time: 2.4. Slowest to read: E5, B4, G2. They will come up more next time.
-  res    [Right first time: star] · [Steady: star] · [Long notes held: star]
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star] · [Next: bass player, 0 of 1]
   setup  [Play]
   saved  hist.read = [["2026-01-10",3.1],["2026-01-12",2.4],["2026-01-15",1.3]]
   saved  read.A2 = 1.3

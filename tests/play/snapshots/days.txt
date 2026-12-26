@@ -48,7 +48,7 @@ play scale1 end  (7.10 s)
 key 84  (7.20 s)
   screen result, band 1
   said   1 lap / Best clean lap: 75 beats a minute. Your best: 80. Last time: 70.
-  res    [Right first time: star] · [Steady: star] · [Long notes held: star]
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star] · [Next: bass player, 0 of 1]
   setup  [Play]
   saved  hist.scale = [["2026-01-12",70],["2026-01-15",75]]
   sound  crash 0.24: 7.1

@@ -50,7 +50,7 @@ the solo is over  (37.50 s)
 after  (37.92 s)
   screen result, band 3
   said   84 beats a minute / 100% steady, 0 slips. Long notes held: 1 of 1.
-  res    [Right first time: star] · [Steady: star] · [Long notes held: star]
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star] · [Next: singer, 0 of 3]
   setup  [Play]
   saved  fin.L23c = 1
   saved  mode.L23c = {"slips":[]}

@@ -27,7 +27,7 @@ tap #steps [data-step="0"]  (0.00 s)
 L23a you lead  (47.00 s)
   screen result, band 3
   said   6 laps / Best clean lap: 60 beats a minute. That is your speed to beat. Next: Call and answer.
-  res    [Right first time: star] · [Steady: star] · [Long notes held: star]
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star] · [Next: singer, 0 of 3]
   setup  [Again] · [Next]
   saved  best.L23a = 60
   saved  pd.L23 = {"0":1}

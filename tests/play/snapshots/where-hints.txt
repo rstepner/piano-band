@@ -167,7 +167,7 @@ play drill 23 wrong  (28.36 s)
 play drill 24  (28.60 s)
   screen result, band 0
   said   1.2 seconds a note / 24 slips. Slowest to read: G2, E2, G3. They will come up more next time.
-  res    [Right first time: no star] · [Steady: star] · [Long notes held: no star]
+  res    [Right first time: no star] · [Steady: star] · [Long notes held: no star] · [Next: singer, 0 of 3]
   setup  [Play]
   saved  read.A2 = 3.2
   saved  read.A3 = 3.2

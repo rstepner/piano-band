@@ -25,7 +25,7 @@ tap #steps [data-step="2"]  (0.00 s)
 play L2b end  (23.00 s)
   screen result, band 3
   said   90 beats a minute / 98% steady, 0 slips. Long notes held: 7 of 7. That is your speed to beat. Lesson done. Next: Left hand, then both hands.
-  res    [Right first time: star] · [Steady: star] · [Long notes held: star]
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star] · [Next: singer, 0 of 3]
   setup  [Again] · [Next]
   saved  best.L2b = 90
   saved  done.L2 = 1

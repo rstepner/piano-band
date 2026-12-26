@@ -95,7 +95,7 @@ someone new  (33.32 s)
 
 tap sceneNext  (33.32 s)
   screen result, band 1
-  res    [Right first time: star] · [Steady: star] · [Long notes held: star]
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star] · [Next: bass player, 0 of 1]
   setup  [Play]
 
 choose piece chC  (33.32 s)
@@ -150,6 +150,7 @@ a key skips the scene  (62.09 s)
 
 key 60  (62.19 s)
   screen result, band 1
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star] · [Next: guitarist, 0 of 3]
 
 choose piece C1  (62.29 s)
   screen music, band 1
@@ -193,6 +194,7 @@ play scale1 end  (69.39 s)
 key 96  (69.49 s)
   screen result, band 2
   said   1 lap / Best clean lap: 75 beats a minute. That is your speed to beat.
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star] · [Next: guitarist, 1 of 3]
   saved  best.C1 = 75
   saved  hist.scale = [["2026-01-15",75]]
   saved  hist removed
@@ -243,6 +245,7 @@ play scale1 end  (77.59 s)
 key 96  (77.69 s)
   screen result, band 2
   said   1 lap / Best clean lap: 75 beats a minute. That is your speed to beat.
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star] · [Next: guitarist, 2 of 3]
   saved  best.F1 = 75
   sound  crash 0.24: 77.59
   event  screen may sleep
@@ -307,3 +310,4 @@ the last picture  (87.89 s)
 
 tap sceneNext  (87.89 s)
   screen result, band 2
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star]

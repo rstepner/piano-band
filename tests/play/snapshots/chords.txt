@@ -116,7 +116,7 @@ the last picture  (85.52 s)
 
 tap sceneNext  (85.52 s)
   screen result, band 1
-  res    [Right first time: star] · [Steady: star] · [Long notes held: star]
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star] · [Next: guitarist, 2 of 3]
   setup  [Play]
 
 choose piece chF#m  (85.52 s)

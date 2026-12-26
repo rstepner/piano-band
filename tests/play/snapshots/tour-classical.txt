@@ -27,7 +27,7 @@ tap #steps [data-step="0"]  (0.00 s)
 L30a you lead  (60.74 s)
   screen result, band 3
   said   6 laps / Best clean lap: 69 beats a minute. That is your speed to beat. Next: Reading line.
-  res    [Right first time: star] · [Steady: star] · [Long notes held: star]
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star] · [Next: singer, 0 of 3]
   setup  [Again] · [Next]
   saved  best.L30a = 69
   saved  pd.L30 = {"0":1}

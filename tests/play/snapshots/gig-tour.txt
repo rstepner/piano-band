@@ -281,7 +281,7 @@ play drill 32  (41.10 s)
 play drill end  (41.12 s)
   screen result, band 3
   said   155 of 200 stayed to the end / Right first time 81%, steady 90%, long notes held 40%.
-  res    [Right first time: no star] · [Steady: star] · [Long notes held: no star]
+  res    [Right first time: no star] · [Steady: star] · [Long notes held: no star] · [Next: singer, 0 of 3]
   setup  [Again] · [Next]
   saved  fin.L8c = 1
   saved  gig.2 = 155

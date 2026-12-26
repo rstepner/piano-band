@@ -61,7 +61,7 @@ play scale1 end  (18.00 s)
 key 84  (18.10 s)
   screen result, band 0
   said   0 laps / No full lap yet. Your best: 80.
-  res    [Right first time: no star] · [Steady: no star] · [Long notes held: no star]
+  res    [Right first time: no star] · [Steady: no star] · [Long notes held: no star] · [Next: singer, 0 of 3]
   setup  [Play]
   sound  crash 0.24: 18
   event  screen may sleep
