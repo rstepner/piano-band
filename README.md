@@ -14,7 +14,8 @@ Plain JavaScript modules, one stylesheet and one page. There is no build step: G
 | `style.css` | all styles |
 | `js/main.js` | the start of the game |
 | `js/state.js` | saved progress, and what is going on now |
-| `js/music.js`, `js/sound.js` | notes as numbers, and the sound engine |
+| `js/music.js` | notes as numbers |
+| `js/sound.js`, `js/samples.js` | the sound engine, and the recorded band it plays from `sounds/` |
 | `js/content/` | lessons, songs, scales, reading lines, venues: data, no game code |
 | `js/piano/` | hearing the piano: MIDI, Bluetooth, microphone |
 | `js/play/` | one run of a piece: judging, the band leading, laps, gigs, the dream |
@@ -32,6 +33,15 @@ Plain JavaScript modules, one stylesheet and one page. There is no build step: G
 - **A venue:** add it at the end of `VENUE`, with its colour in `HUE`.
 
 Progress is saved in the browser under `band-game-2`, by place in these lists. Add at the end, never in between, or players' progress moves to the wrong lesson.
+
+## The band's recordings
+
+`sounds/` holds real drums, a double bass and a strumstick (a small three-string guitar), about 0.2 MB. They load at the first tap. Until then, if they fail to load, and always in microphone mode, `js/sound.js` makes the sounds itself.
+
+All are free of copyright claims (CC0), taken from [smpldsnds](https://github.com/smpldsnds), then trimmed and levelled:
+
+- drums and strumstick: [Versilian Community Sample Library](https://github.com/sgossner/VCSL)
+- double bass: [Otto Rubner double bass](https://github.com/sfzinstruments/dsmolken.double-bass), played by D. Smolken
 
 ## Work on it
 

@@ -3,6 +3,7 @@
 import {g, paused, src} from './state.js';
 import {pc} from './music.js';
 import {nap, say} from './draw/stage.js';
+import * as rec from './samples.js';
 
 // sound
 export let ctx;
@@ -36,6 +37,7 @@ export function audio() {
   vol = ctx.createGain();
   vol.gain.value = 0.8;
   out.connect(vol).connect(ctx.destination);
+  rec.load(ctx);
   noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
   const d = noise.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -87,14 +89,18 @@ function tone(type, f0, f1, t, len, vol, cut) {
   o.start(t);
   o.stop(t + len + 0.03);
 }
-export const kick = t => tone('sine', 140, 42, t, 0.28, 0.8);
-export const snare = t => shot(noise, t, 0.3, {type: 'highpass', f: 2500, len: 0.15});
-export const hat = (t, v) => shot(noise, t, v, {type: 'highpass', f: 7500, len: 0.05});
-export const crash = t => shot(noise, t, 0.24, {type: 'highpass', f: 4500, len: 0.95});
+// The recorded band, if it is here. Not with the mic open: it would hear the band as your piano.
+const real = () => src !== 'mic' && rec.ready();
+export const kick = t => (real() ? rec.kick(out, t) : tone('sine', 140, 42, t, 0.28, 0.8));
+export const snare = t => (real() ? rec.snare(out, t) : shot(noise, t, 0.3, {type: 'highpass', f: 2500, len: 0.15}));
+export const hat = (t, v) => (real() ? rec.hat(out, t, v) : shot(noise, t, v, {type: 'highpass', f: 7500, len: 0.05}));
+export const crash = t => (real() ? rec.crash(out, t) : shot(noise, t, 0.24, {type: 'highpass', f: 4500, len: 0.95}));
 
 // With the mic open the bass is a pure tone: a triangle's overtones land on the notes the mic waits for.
 export const bass = (m, t, len) =>
-  tone(src === 'mic' ? 'sine' : 'triangle', hz(m), hz(m), t, len, 0.6, src === 'mic' ? 200 : 500);
+  real()
+    ? rec.bass(out, m, t, len)
+    : tone(src === 'mic' ? 'sine' : 'triangle', hz(m), hz(m), t, len, 0.6, src === 'mic' ? 200 : 500);
 
 // With the mic open the guitar only scratches, so it can't be mistaken for the piano.
 export function guitar(ch, t) {
@@ -102,7 +108,9 @@ export function guitar(ch, t) {
   const r = 48 + ((pc(ch) + 12) % 12),
     mi = ch.endsWith('m');
   [r, r + 7, r + 12, r + (mi ? 15 : 16)].forEach((m, i) =>
-    shot(pluckBuf(m), t + i * 0.012, 0.2, {type: 'lowpass', f: 3000, len: 0.7}),
+    real()
+      ? rec.guitar(out, m, t + i * 0.012)
+      : shot(pluckBuf(m), t + i * 0.012, 0.2, {type: 'lowpass', f: 3000, len: 0.7}),
   );
 }
 

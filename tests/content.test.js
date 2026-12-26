@@ -1,6 +1,7 @@
 // Checks on the lessons, tunes and places themselves. No browser: the content files only need two things a browser has.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 
 globalThis.localStorage = {getItem: () => null, setItem() {}};
 globalThis.matchMedia = () => ({matches: false});
@@ -8,6 +9,7 @@ const {ALL, KEYTUNE, byId} = await import('../js/content/pieces.js');
 const {LESSONS, NICK} = await import('../js/content/lessons.js');
 const {LINES, READ} = await import('../js/content/reading.js');
 const {HUE, VENUE} = await import('../js/content/venues.js');
+const {FILES} = await import('../js/samples.js');
 const {BEATS} = await import('./play/selectors.js');
 
 const TIED = ['rag']; // tunes with notes that are meant to run over a bar line
@@ -20,6 +22,8 @@ const every = (what, list, check) =>
     assert.deepEqual(wrong, []);
   });
 
+test('every recording of the band is in sounds, and nothing else', () =>
+  assert.deepEqual(fs.readdirSync(new URL('../sounds', import.meta.url)).sort(), FILES.map(f => `${f}.mp3`).sort()));
 test('ids are unique', () => {
   const ids = [...LESSONS, ...ALL, ...READ, ...LINES].map(x => x.id);
   assert.deepEqual(
