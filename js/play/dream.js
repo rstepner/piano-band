@@ -7,7 +7,7 @@ import {LESSONS, nick} from '../content/lessons.js';
 import {byId} from '../content/pieces.js';
 import {SUN, YOU, ic, who} from '../draw/art.js';
 import {hall, hallPic} from '../draw/hall.js';
-import {band, place, say} from '../draw/stage.js';
+import {band, say} from '../draw/stage.js';
 import {hold, play} from './run.js';
 import {seqShow} from './sets.js';
 import {path} from '../screens/home.js';
@@ -35,7 +35,6 @@ export async function dream() {
     ],
   });
   hold(true);
-  place(4);
   seqShow();
   await play();
   if (!g && dreaming() && src && ctx.state !== 'running') {

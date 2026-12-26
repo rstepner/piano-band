@@ -1,11 +1,11 @@
 // One run of a piece: it starts, your keys are judged, the band follows you, it ends.
 
 import {$, cur, dreaming, flow, g, paused, save, seq, setCur, setG, setPaused, sleep, src, store} from '../state.js';
-import {NN, barNo, isLong, reach, top} from '../music.js';
+import {NN, barNo, isLong, lasts, octaveOff, reach, top} from '../music.js';
 import {audio, bass, crash, ctx, guitar, hat, kick, orch, pno, root, rouse, snare, vol} from '../sound.js';
 import {piece} from '../content/pieces.js';
 import {draw, el, evs, holdBar, mark, oops, page} from '../draw/sheet.js';
-import {WHO, band, base, bobs, dance, hideKeys, say, scene, setStage, show, showKeys, strike} from '../draw/stage.js';
+import {WHO, band, dance, hideKeys, say, scene, setStage, show, showKeys, strike} from '../draw/stage.js';
 import {coach, startHand, where} from '../draw/hands.js';
 import {connect} from '../piano/input.js';
 import {aim, hearMic, roomNoise} from '../piano/mic.js';
@@ -27,12 +27,6 @@ export let shift = null;
 export const setShift = x => {
   shift = x;
 };
-// the shift that key m shows when event e is due, or null when this key does not tell
-export const octaveOf = (m, e) => {
-  if (e.n.some(n => n.m === m)) return 0;
-  const d = m - top(e).m;
-  return d % 12 ? null : d;
-};
 // the shift found in reading practice is kept from run to run, for as long as this piano is connected
 let readShift = 0;
 export const forgetOctave = () => {
@@ -40,8 +34,9 @@ export const forgetOctave = () => {
 };
 // the notes of a chord that are down already
 export let got = new Set();
-export const farKeys = () => cur && reach(cur)[0] > 38 && reach(cur)[1] < 82;
+// all notes black again
 export const clearPage = () => evs().forEach(e => e.setAttribute('class', 'ev'));
+export const farKeys = () => cur && reach(cur)[0] > 38 && reach(cur)[1] < 82;
 
 // a long note let go, or left, too early
 function cut(i) {
@@ -64,7 +59,7 @@ export function onOff(m) {
   g.hold = null;
   if ((!g.lead && h.k !== g.i - 1) || h.lap !== g.laps.length || g.solo || g.r.length < 3) return;
   const e = g.ev[h.k];
-  if (isLong(g.p, e) && ctx.currentTime - h.t < e.d * g.per * 0.55) cut(h.k);
+  if (isLong(g.p, e) && ctx.currentTime - h.t < lasts(e) * g.per * 0.55) cut(h.k);
 }
 
 // a key goes down: m the key, ts when, v how hard
@@ -124,7 +119,7 @@ function soloKey(m) {
 function judge(m, ts) {
   const e = g.ev[g.i];
   // Keyboard set to another octave: follow it. Not in reading practice, where the octave is part of the answer.
-  if (shift === null && !g.p.read) shift = octaveOf(m, e);
+  if (shift === null && !g.p.read) shift = octaveOff(e, m) ?? null;
   const x = m - (shift || 0),
     is = n => n.m === x;
   if (e.n.some(is)) return rightKey(e, m, x, ts);
@@ -452,6 +447,7 @@ export function slot(x, T, free) {
     hb = p.hb || p.bar,
     b = ((x % p.bar) + p.bar) % p.bar,
     on = b % 1 === 0,
+    beat = p.big ? b % p.big === 0 : on, // where you would tap your foot. big: the beats go in groups of so many
     strong = b === 0 || (p.bar === 4 && b === 2);
   if (g.bm) x = g.bm[Math.min(g.bm.length - 1, barNo(p, x))] * p.bar + b;
   const ch = p.h[Math.max(0, Math.min(p.h.length - 1, Math.floor((free ? x % (p.h.length * hb) : x) / hb)))];
@@ -461,11 +457,11 @@ export function slot(x, T, free) {
   }
   if (g.n > 0) {
     if (strong) kick(T);
-    else if (on) snare(T);
+    else if (beat) snare(T);
     hat(T, on ? 0.14 : 0.08);
   }
-  if (g.n > 1 && strong) bass(root(ch), T, g.per * (p.bar === 3 ? 2 : 1.6));
-  if (g.n > 2 && on && b !== 0) guitar(ch, T);
+  if (g.n > 1 && (p.big ? beat : strong)) bass(root(ch), T, g.per * (p.big || p.bar === 3 ? 2 : 1.6));
+  if (g.n > 2 && on && b % (p.big || p.bar) !== 0) guitar(ch, T);
 }
 
 // You lead: the other hand's notes from beat a up to beat b, with beat a at time t.
@@ -543,6 +539,5 @@ export function end(on) {
   $('score')
     .querySelectorAll('.bar')
     .forEach(b => b.classList.remove('here'));
-  bobs.forEach((b, i) => b.setAttribute('transform', base[i]));
   strike(on);
 }

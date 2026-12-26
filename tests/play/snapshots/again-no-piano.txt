@@ -2,23 +2,21 @@ again-no-piano
 
 opened  (0.00 s)
   screen home, band 3
-  music  C4 C4 C4 D4 D4 D4 E4 D4 C4 E4 G4 G4 E4 F4 G4 F4 E4 D4 C4
+  music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
   said   Counting the beats
 
-tap #card [data-lv="L1"]  (0.00 s)
-  screen level, band 3
-  card   1 · C position · [C position] · [Steps and skips] · [Reading line] · [Ode to Joy]
-
-tap #card [data-st="0"]  (0.00 s)
-  screen music, band 3
-  music  C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 F4 D4 C4
-  said   Steps and skips
-  setup  <✓ 1. C position, right hand> · [Play]
+tap #card [data-stop="L1"]  (0.00 s)
+  music  E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4
   saved  piece = "L1"
 
-tap play  (0.00 s)
+tap more  (0.00 s)
+  screen steps, band 3
+  steps  [C position, done] · [Steps and skips, done] · [Reading line, done] · [Ode to Joy, done]
+
+tap #steps [data-step="0"]  (0.00 s)
   screen music, playing, your turn, keyboard, band 0
   run    note 1
+  music  C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 F4 D4 C4
   said   Steps and skips / Right hand in C position: thumb on middle C, one finger per key.
   keys   1 · middle C · 2 · 3 · 4 · 5
   event  sound engine made {"latencyHint":"interactive"}

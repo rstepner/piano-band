@@ -1,0 +1,65 @@
+home-moves-on
+
+opened  (0.00 s)
+  screen home, band 3
+  music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
+  said   Counting the beats
+  card   <The Tests> · [Garage] · [level 1, C position, done] · [Play level 2, Beats] · [Steps of Beats] · [level 3, Both hands, done] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off]
+
+tap more  (0.00 s)
+  screen steps, band 3
+  steps  [Count the beats, done] · [Long and short notes, done] · [Reading line] · [Jingle Bells]
+
+tap #steps [data-step="2"]  (0.00 s)
+  screen music, playing, band leads, your turn, keyboard, band 3
+  run    note 1
+  music  E4 E4 E4 E4 E4 E4 E4 G4 C4 D4 E4 F4 F4 F4 F4 F4 E4 E4 E4 E4 E4 D4 D4 E4 D4 G4
+  said   Jingle Bells / Right hand in C position: thumb on middle C, one finger per key.
+  keys   1 · middle C · 2 · 3 · 4 · 5
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+  event  sound resume
+  event  screen kept awake
+
+play L2b end  (23.00 s)
+  screen result, band 3
+  said   90 beats a minute / 98% steady, 0 slips. Long notes held: 7 of 7. That is your speed to beat. Lesson done. Next: Left hand, then both hands.
+  res    [Beats a minute: 90] · [Steady: 98%] · [Slips: 0] · [Long notes held: 7/7]
+  setup  [Again] · [Next]
+  saved  best.L2b = 90
+  saved  done.L2 = 1
+  saved  fin.L2b = 1
+  saved  mode.L2b = {"slips":[]}
+  saved  pd.L2 = {"0":1,"2":1}
+  saved  mode removed
+  sound  click 0.25: 0.3, 0.97, 1.63, 2.3
+  sound  stick 0.5: 0.3, 0.97, 1.63, 2.3
+  sound  bass 0.6: 2.97 C2, 4.3 C2, 5.63 C2, 6.97 C2, 8.3 C2, 9.63 C2, 10.97 C2, 12.3 C2, 13.63 F2, 14.97 F2, 16.3 C2, 17.63 C2, 18.97 G2, 20.3 G2, 21.63 G2, 22.97 G2
+  sound  drum 0.8: 2.97, 4.3, 5.63, 6.97, 8.3, 9.63, 10.97, 12.3, 13.63, 14.97, 16.3, 17.63, 18.97, 20.3, 21.63, 22.97
+  sound  hat 0.14: 2.97, 3.63, 4.3, 4.97, 5.63, 6.3, 6.97, 7.63, 8.3, 8.97, 9.63, 10.3, 10.97, 11.63, 12.3, 12.97, 13.63, 14.3, 14.97, 15.63, 16.3, 16.97, 17.63, 18.3, 18.97, 19.63, 20.3, 20.97, 21.63, 22.3, 22.97
+  sound  hat 0.08: 3.3, 3.97, 4.63, 5.3, 5.97, 6.63, 7.3, 7.97, 8.63, 9.3, 9.97, 10.63, 11.3, 11.97, 12.63, 13.3, 13.97, 14.63, 15.3, 15.97, 16.63, 17.3, 17.97, 18.63, 19.3, 19.97, 20.63, 21.3, 21.97, 22.63
+  sound  guitar 0.2: 3.63 C2+G2+C3+E3, 4.3 C2+G2+C3+E3, 4.97 C2+G2+C3+E3, 6.3 C2+G2+C3+E3, 6.97 C2+G2+C3+E3, 7.63 C2+G2+C3+E3, 8.97 C2+G2+C3+E3, 9.63 C2+G2+C3+E3, 10.3 C2+G2+C3+E3, 11.63 C2+G2+C3+E3, 12.3 C2+G2+C3+E3, 12.97 C2+G2+C3+E3, 14.3 F2+C3+F3+A3, 14.97 F2+C3+F3+A3, 15.63 F2+C3+F3+A3, 16.97 C2+G2+C3+E3, 17.63 C2+G2+C3+E3, 18.3 C2+G2+C3+E3, 19.63 G2+D3+G3+B3, 20.3 G2+D3+G3+B3, 20.97 G2+D3+G3+B3, 22.3 G2+D3+G3+B3, 22.97 G2+D3+G3+B3
+  sound  snare 0.3: 3.63, 4.97, 6.3, 7.63, 8.97, 10.3, 11.63, 12.97, 14.3, 15.63, 16.97, 18.3, 19.63, 20.97, 22.3
+  sound  crash 0.24: 23
+  event  screen may sleep
+  event  played E4 E4 E4 E4 E4 E4 E4 G4 C4 D4 E4 F4 F4 F4 F4 F4 E4 E4 E4 E4 E4 D4 D4 E4 D4 G4
+
+done  (23.30 s)
+
+tap homeBtn  (23.30 s)
+  screen home, band 3
+  music  C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4
+  card   <The Tests> · [Garage] · [level 1, C position, done] · [level 2, Beats] · [level 3, Both hands, done] · [Garage gig, best crowd 7 of 12] · [Open mic] · [Play level 4, C scale] · [Steps of C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off]
+  saved  piece = "L4"
+
+key 96  (23.40 s)
+  screen lesson card, band 3
+  said   C major scale
+  card   C major scale · After finger 3, the thumb goes under. · 1 · middle C · 2 · 3 · 1 · 2 · 3 · 4 · 5 · 𝄞 · 1 · 2 · 3 · 1 · 2 · 3 · 4 · 5
+  setup  [Play]
+
+tap homeBtn  (23.40 s)
+  screen home, band 3
+
+reloaded  (0.00 s)

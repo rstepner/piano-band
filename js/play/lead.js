@@ -3,26 +3,13 @@
 // A few slips close together: the band stops, you go back a bar and play that stretch at your own speed (g.sec). Once it is clean, in time again.
 
 import {$, g, seq, setG, setPaused, src} from '../state.js';
-import {barNo, top} from '../music.js';
+import {barNo, octaveOff, top} from '../music.js';
 import {click, ctx, pno} from '../sound.js';
 import {el, evs, mark, move, page, pg, pinks} from '../draw/sheet.js';
 import {band, dance, hideKeys, say, show} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
 import {how, lineup} from './modes.js';
-import {
-  clearPage,
-  frame,
-  got,
-  octaveOf,
-  raf,
-  setLastName,
-  setRaf,
-  setShift,
-  shift,
-  slot,
-  struckAt,
-  upTo,
-} from './run.js';
+import {clearPage, frame, got, raf, setLastName, setRaf, setShift, shift, slot, struckAt, upTo} from './run.js';
 import {finish} from './finish.js';
 import {pause} from '../screens/pause.js';
 
@@ -122,7 +109,7 @@ function leadBeats(now, soon) {
       counting = x < g.from - 1e-6 || x < 0;
     if (T < now - 0.12 || (!counting && x > end + 1e-6)) continue;
     if (!counting) slot(x, at);
-    if (stick && (counting || !g.n)) click(at, x % g.p.bar === 0, counting ? 0.5 : 0.2);
+    if (stick && (counting || !g.n)) click(at, x % (g.p.big || g.p.bar) === 0, counting ? 0.5 : 0.2);
   }
 }
 
@@ -195,7 +182,7 @@ export function key(m, ts) {
   const t = struckAt(ts),
     heard = t - lat();
   if (heard < g.t0 + g.from * g.per - slack()) return; // finding the keys during the count-in
-  if (shift === null) setShift(octaveOf(m, g.ev[g.i]));
+  if (shift === null) setShift(octaveOff(g.ev[g.i], m) ?? null);
   const x = m - (shift || 0),
     {match, near, known} = around(x, heard);
   if (match >= 0) return played(match, x, m, t);

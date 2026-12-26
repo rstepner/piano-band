@@ -2,12 +2,12 @@ reading-line
 
 opened  (0.00 s)
   screen home, band 3
-  music  C4 C4 C4 D4 D4 D4 E4 D4 C4 E4 G4 G4 E4 F4 G4 F4 E4 D4 C4
+  music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
   said   Counting the beats
 
 choose piece ln0r  (0.00 s)
   screen music, band 3
-  music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
+  music  C4 E4 F4 E4 D4 C4 E4 G4 F4 G4 F4 E4 D4 E4 C4
   said   Read it once
   setup  <C position, right hand> · [Play]
   saved  piece = "ln0r"
@@ -39,7 +39,7 @@ play line end  (17.50 s)
   setup  [Play]
   saved  best.line = 50
   saved  hist.line = [["2026-01-15",100]]
-  saved  read.C4 = 1.178
+  saved  read.C4 = 1.164
   saved  read.D4 = 1.2
   saved  read.E4 = 1.2
   saved  read.F4 = 1.2
@@ -51,7 +51,7 @@ play line end  (17.50 s)
   sound  drum 0.8: 12.69, 15.09, 17.49
   sound  crash 0.24: 17.5
   event  screen may sleep
-  event  played C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
+  event  played C4 E4 F4 E4 D4 C4 E4 G4 F4 G4 F4 E4 D4 E4 C4
 
 tap play  (17.50 s)
   screen music, playing, your turn, keyboard, band 0
@@ -92,7 +92,7 @@ play line end  (32.80 s)
   screen result, band 1
   said   87% right first time / 13 of 15 notes, at 1.0 seconds a note.
   res    [Right first time: 87%] · [Seconds a note: 1.0] · [Slips: 2]
-  saved  read.C4 = 1.039
+  saved  read.C4 = 1.035
   saved  read.D4 = 1.026
   saved  read.E4 = 1.595
   saved  read.F4 = 1.374

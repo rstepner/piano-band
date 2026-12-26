@@ -19,6 +19,7 @@ export function putUp(p) {
   setCur(p);
   draw(p);
   $('prog').style.width = 0;
+  $('stage').classList.remove('dream');
   buttons();
 }
 

@@ -164,16 +164,19 @@ export function restart() {
 $('pre').onclick = restart;
 
 // A call, Siri or a locked screen pauses the sound on a phone. Any tap wakes it, and does nothing else.
-let waking = false;
-export async function wake() {
-  waking = !paused && !!ctx && ctx.state !== 'running' && ctx.state !== 'closed';
-  if (!waking) return;
+let waking = false,
+  sleptAt = -1;
+export async function wake(tap) {
+  const asleep = !paused && !!ctx && ctx.state !== 'running' && ctx.state !== 'closed';
+  waking = asleep && !!tap && ctx.currentTime !== sleptAt; // only the first tap: if the sound stays asleep, the next one can still pause and leave
+  if (!asleep) return;
+  if (waking) sleptAt = ctx.currentTime;
   try {
     await ctx.resume();
   } catch (e) {
     return;
   }
-  if (!g) return;
+  if (!g || paused) return;
   g.last = ctx.currentTime;
   if (g.hear) return;
   say('Carry on', '');

@@ -14,7 +14,7 @@ import {play} from '../play/run.js';
 import {joins} from '../play/finish.js';
 import {gig, putUp} from '../play/sets.js';
 import {wokeAt} from '../play/dream.js';
-import {homeOn, path, setHomeOn, view} from './home.js';
+import {at, homeOn, path, tapStop, setHomeOn, view} from './home.js';
 
 export const idle = () => say(short(cur));
 
@@ -145,17 +145,7 @@ $('join').onclick = $('wk').onclick = e => {
 export function ui() {
   const c = $('card'),
     h = c.dataset.home;
-  const at = !c.hidden
-    ? h === 'path'
-      ? view === 'path'
-        ? 'home'
-        : 'level'
-      : h
-        ? 'keys'
-        : 'card'
-    : $('res').hidden
-      ? ''
-      : 'res';
+  const at = !c.hidden ? (h === 'path' ? 'home' : h ? 'keys' : 'card') : $('res').hidden ? '' : 'res';
   document.body.dataset.at = at;
   document.body.classList.toggle('full', !!at);
 }
@@ -206,6 +196,7 @@ export function next() {
   if (g || flow.busy) return;
   if (flow.pending === 'gig') return path();
   if (homeOn) {
+    if (view === 'path') return tapStop(at);
     const l = lesson();
     if (l && !flow.part && !flow.pending) return card(l);
     card(null);
