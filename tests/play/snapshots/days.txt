@@ -1,0 +1,130 @@
+days
+
+opened  (0.00 s)
+  screen home, band 3
+  music  C4 C4 C4 D4 D4 D4 E4 D4 C4 E4 G4 G4 E4 F4 G4 F4 E4 D4 C4
+  said   Counting the beats
+
+choose piece C1  (0.00 s)
+  screen music, band 3
+  music  C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4
+  said   C major / ♩ 80
+  setup  <C major> · [Play]
+  saved  piece = "C1"
+
+tap play  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1, laps now
+  said   C major / Right hand. Thumb on C, then fingers 2 3. A circled number means the hand moves.
+  keys   1 · middle C · 2 · 3
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+  event  sound resume
+  event  screen kept awake
+
+play scale1 8  (3.50 s)
+  screen music, playing, band 1
+  run    note 9, 8 hit, laps now
+  said   Drums are in! / They play as loud as you do.
+  sound  hat 0.08: 2.7, 3.49
+  sound  hat 0.14: 3.09, 3.89
+  sound  snare 0.3: 3.09
+  sound  drum 0.8: 3.89
+
+play scale1 16  (7.10 s)
+  run    note 2, 1 hit, laps ok now
+  said   Lap 2 / Clean lap at 75. Keep going. A top key or Stop ends it.
+  sound  hat 0.08: 4.29, 5.09, 5.89, 7.49
+  sound  hat 0.14: 4.69, 5.49, 6.29, 7.1
+  sound  snare 0.3: 4.69, 6.29
+  sound  drum 0.8: 5.49, 7.1
+
+play scale1 end  (7.10 s)
+  event  played C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4 C4
+
+key 84  (7.20 s)
+  screen result, band 1
+  said   1 lap / Best clean lap: 75 beats a minute. Your best: 80. Last time: 70.
+  res    [Laps: 1] · [Clean laps: 1/1] · [Beats a minute: 75]
+  setup  [Play]
+  saved  hist.scale = [["2026-01-12",70],["2026-01-15",75]]
+  sound  crash 0.24: 7.1
+  event  screen may sleep
+
+day 0  (7.50 s)
+
+tap gear  (7.50 s)
+  screen result, menu, band 1
+  menu   [Piano input] · [Stats] · [Songbook] · [Names after] · [Dream]
+
+tap menuStats  (7.50 s)
+  screen stats, band 1
+  res    [Laps: 1] · [Clean laps: 1/1] · [Beats a minute: 75]
+  card   2.4 · Reading speed · seconds a note, lower is better, better than 3.1 at the start · 75 · Scale speed · beats a minute, cleanest lap, better than 70 at the start · – · First-try reading · Play a reading line. · C · G · D · A · E · B · F♯ · D♭ · A♭ · E♭ · B♭ · F · Am · Em · Bm · F♯m · C♯m · G♯m · E♭m · B♭m · Fm · Cm · Gm · Dm
+  setup  -
+
+tomorrow  (7.55 s)
+
+reloaded  (0.00 s)
+  screen home, band 3
+  said   -
+
+choose piece C1  (0.00 s)
+  screen music, band 3
+  said   C major / ♩ 80
+
+tap play  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1, laps now
+  said   C major / Right hand. Thumb on C, then fingers 2 3. A circled number means the hand moves.
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+  event  sound resume
+  event  screen kept awake
+
+play scale1 8  (3.22 s)
+  screen music, playing, band 1
+  run    note 9, 8 hit, laps now
+  said   Drums are in! / They play as loud as you do.
+  sound  hat 0.08: 2.5, 3.22
+  sound  hat 0.14: 2.86, 3.58
+  sound  snare 0.3: 2.86
+  sound  drum 0.8: 3.58
+
+play scale1 16  (6.46 s)
+  run    note 2, 1 hit, laps ok now
+  said   Lap 2 / Clean lap at 83. Keep going. A top key or Stop ends it.
+  sound  hat 0.08: 3.93, 4.65, 5.37, 6.81
+  sound  hat 0.14: 4.29, 5.01, 5.73, 6.46
+  sound  snare 0.3: 4.29, 5.73
+  sound  drum 0.8: 5.01, 6.46
+
+play scale1 end  (6.46 s)
+  event  played C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4 C4
+
+key 84  (6.56 s)
+  screen result, band 1
+  said   1 lap / Best clean lap: 83 beats a minute. New best, up from 80. Last time: 75.
+  res    [Laps: 1] · [Clean laps: 1/1] · [Beats a minute: 83]
+  saved  best.C1 = 83
+  saved  hist.scale = [["2026-01-12",70],["2026-01-15",75],["2026-01-16",83]]
+  sound  crash 0.24: 6.46
+  event  screen may sleep
+
+day 1  (6.86 s)
+
+tap gear  (6.86 s)
+  screen result, menu, band 1
+
+tap menuStats  (6.86 s)
+  screen stats, band 1
+  res    [Laps: 1] · [Clean laps: 1/1] · [Beats a minute: 83]
+  card   2.4 · Reading speed · seconds a note, lower is better, better than 3.1 at the start · 83 · Scale speed · beats a minute, cleanest lap, better than 70 at the start · – · First-try reading · Play a reading line. · C · G · D · A · E · B · F♯ · D♭ · A♭ · E♭ · B♭ · F · Am · Em · Bm · F♯m · C♯m · G♯m · E♭m · B♭m · Fm · Cm · Gm · Dm
+
+tomorrow  (6.91 s)
+
+reloaded  (0.00 s)
+  screen home, band 3
+  said   -

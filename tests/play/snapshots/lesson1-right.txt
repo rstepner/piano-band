@@ -1,0 +1,140 @@
+lesson1-right
+
+opened  (0.00 s)
+  screen home, band 3
+  music  C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 F4 D4 C4
+  said   C position, right hand
+  saved  band = "The Night Owls"
+  saved  done = {}
+  saved  fin = {}
+  saved  flag = {}
+  saved  gig = {}
+  saved  hist = {}
+  saved  mode = {}
+  saved  pd = {}
+
+tap #card [data-lv="L1"]  (0.00 s)
+  screen level, band 3
+  card   1 · C position · [C position] · [Steps and skips] · [Reading line] · [Ode to Joy]
+
+tap #card [data-st="0"]  (0.00 s)
+  screen music, band 3
+  said   Steps and skips
+  setup  <1. C position, right hand> · [Play]
+
+tap play  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1
+  said   Steps and skips / Right hand in C position: thumb on middle C, one finger per key.
+  keys   1 · middle C · 2 · 3 · 4 · 5
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+  event  sound resume
+  event  screen kept awake
+
+play L1a 8  (7.70 s)
+  screen music, playing, band 0
+  run    note 9, 8 hit
+
+play L1a end  (14.70 s)
+  screen result, band 0
+  said   60 beats a minute / 100% steady, 0 slips. Long notes held: 1 of 1. That is your speed to beat. Next: Reading line.
+  res    [Beats a minute: 60] · [Steady: 100%] · [Slips: 0] · [Long notes held: 1/1]
+  setup  [Again] · [Next]
+  saved  best.L1a = 60
+  saved  fin.L1a = 1
+  saved  pd.L1 = {"0":1}
+  saved  best removed
+  saved  fin removed
+  saved  pd removed
+  sound  crash 0.24: 14.7
+  event  screen may sleep
+  event  played C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 F4 D4 C4
+
+tap play  (14.70 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1
+  music  C4 E4 G4 F4 E4 C4 D4 E4 F4 G4 E4 C4 D4 E4 C4
+  said   Read it once / Right hand, C position. Thumb on middle C, the short line under the staff.
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+play line 8  (21.70 s)
+  screen music, playing, band 0
+  run    note 9, 8 hit
+
+play line end  (28.00 s)
+  screen result, band 0
+  said   100% right first time / 15 of 15 notes, at 0.9 seconds a note. Next: Ode to Joy.
+  res    [Right first time: 100%] · [Seconds a note: 0.9] · [Slips: 0]
+  saved  best.line = 67
+  saved  hist.line = [["2026-01-15",100]]
+  saved  pd.L1 = {"0":1,"1":1}
+  saved  read.C4 = 0.9
+  saved  read.D4 = 0.9
+  saved  read.E4 = 0.9
+  saved  read.F4 = 0.9
+  saved  read.G4 = 0.9
+  saved  hist removed
+  saved  read removed
+  sound  crash 0.24: 28
+  event  screen may sleep
+  event  played C4 E4 G4 F4 E4 C4 D4 E4 F4 G4 E4 C4 D4 E4 C4
+
+tap play  (28.00 s)
+  screen music, playing, band leads, your turn, keyboard, band 0
+  run    note 1
+  music  E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4
+  said   Ode to Joy / Right hand in C position: thumb on middle C, one finger per key.
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+play L1b 8  (36.56 s)
+  screen music, playing, band leads, band 0
+  run    note -, 8 hit
+  said   -
+  sound  click 0.25: 28.3, 29.05, 29.8, 30.55
+  sound  stick 0.5: 28.3, 29.05, 29.8, 30.55
+  sound  click 0.1: 31.3, 32.05, 32.8, 33.55, 34.3, 35.05, 35.8, 36.55
+  sound  stick 0.2: 31.3, 32.05, 32.8, 33.55, 34.3, 35.05, 35.8, 36.55
+
+play L1b 16  (43.30 s)
+  run    note -, 16 hit
+  sound  click 0.1: 37.3, 38.05, 38.8, 39.55, 40.3, 41.05, 41.8, 42.55, 43.3
+  sound  stick 0.2: 37.3, 38.05, 38.8, 39.55, 40.3, 41.05, 41.8, 42.55, 43.3
+
+play L1b 24  (49.30 s)
+  run    note -, 24 hit
+  sound  click 0.1: 44.05, 44.8, 45.55, 46.3, 47.05, 47.8, 48.55, 49.3
+  sound  stick 0.2: 44.05, 44.8, 45.55, 46.3, 47.05, 47.8, 48.55, 49.3
+
+play L1b end  (53.82 s)
+  screen join, band 1
+  said   80 beats a minute / 98% steady, 0 slips. Long notes held: 4 of 4. That is your speed to beat. The drummer joins your band for good: you held the beat through a whole tune. Lesson done. Next: Counting the beats.
+  join   Drummer · [Next]
+  saved  best.L1b = 80
+  saved  done.L1 = 1
+  saved  fin.L1b = 1
+  saved  flag.beat = 1
+  saved  mode.L1b = {"slips":[]}
+  saved  pd.L1 = {"0":1,"1":1,"2":1}
+  saved  done removed
+  saved  flag removed
+  saved  mode removed
+  sound  click 0.1: 50.05, 50.8, 51.55, 52.3, 53.05, 53.8
+  sound  stick 0.2: 50.05, 50.8, 51.55, 52.3, 53.05, 53.8
+  sound  crash 0.24: 53.82
+  event  screen may sleep
+  event  played E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4
+
+after  (54.82 s)
+
+tap joinNext  (54.82 s)
+  screen result, band 1
+  res    [Beats a minute: 80] · [Steady: 98%] · [Slips: 0] · [Long notes held: 4/4]
+
+tap homeBtn  (54.82 s)
+  screen home, band 1

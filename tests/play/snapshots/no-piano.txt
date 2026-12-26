@@ -1,0 +1,41 @@
+no-piano
+
+opened  (0.00 s)
+  screen home, band 3
+  music  C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 F4 D4 C4
+  said   C position, right hand
+  saved  band = "The Night Owls"
+  saved  done = {}
+  saved  fin = {}
+  saved  flag = {}
+  saved  gig = {}
+  saved  hist = {}
+  saved  mode = {}
+  saved  pd = {}
+
+tap #card [data-lv="L1"]  (0.00 s)
+  screen level, band 3
+  card   1 · C position · [C position] · [Steps and skips] · [Reading line] · [Ode to Joy]
+
+tap #card [data-st="0"]  (0.00 s)
+  screen music, band 3
+  said   Steps and skips
+  setup  <1. C position, right hand> · [Play]
+
+tap play  (0.00 s)
+  said   No piano found / Turn on your keyboard, or allow the microphone, then press Play.
+  note   No piano found · Turn on your keyboard, or allow the microphone, then press Play.
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+  event  mic asked
+
+nothing found  (0.50 s)
+
+tap note  (0.50 s)
+
+tap play  (0.50 s)
+  event  sound resume
+  event  mic asked
+
+the word is gone  (13.00 s)

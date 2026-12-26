@@ -1,0 +1,126 @@
+home
+
+opened  (0.00 s)
+  screen home, band 3
+  music  C4 C4 C4 D4 D4 D4 E4 D4 C4 E4 G4 G4 E4 F4 G4 F4 E4 D4 C4
+  said   Counting the beats
+  card   <The Tests> · Garage · [Level 1, C position, done] · [Level 2, Beats] · [Level 3, Both hands] · [Garage gig, best crowd 7 of 12] · Open mic · [Level 4, C scale] · [Level 5, Scale, two hands] · [Level 6, Chords] · [Open mic gig] · Local bar tour · [Level 7, G major] · [Level 8, F major] · [Level 9, A minor] · [Level 10, Broken chords] · [Level 11, D major] · [Level 12, B minor] · [Level 13, Fast runs] · [Local bar tour gig] · Record deal · World tour
+
+fill homeName  (0.00 s)
+  card   <New name> · Garage · [Level 1, C position, done] · [Level 2, Beats] · [Level 3, Both hands] · [Garage gig, best crowd 7 of 12] · Open mic · [Level 4, C scale] · [Level 5, Scale, two hands] · [Level 6, Chords] · [Open mic gig] · Local bar tour · [Level 7, G major] · [Level 8, F major] · [Level 9, A minor] · [Level 10, Broken chords] · [Level 11, D major] · [Level 12, B minor] · [Level 13, Fast runs] · [Local bar tour gig] · Record deal · World tour
+  saved  band = "New name"
+
+tap #card [data-lv="L4"]  (0.00 s)
+  screen level, band 3
+  card   4 · C scale · [C major scale] · [C major] · [Chords in C major] · [Joy to the World]
+
+tap #card [data-st="-1"]  (0.00 s)
+  screen lesson card, band 3
+  music  C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4
+  said   C major scale
+  card   C major scale · After finger 3, the thumb goes under. · 1 · middle C · 2 · 3 · 1 · 2 · 3 · 4 · 5 · 𝄞 · 1 · 2 · 3 · 1 · 2 · 3 · 4 · 5
+  setup  [Play]
+  saved  piece = "L4"
+
+tap play  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1, laps now
+  said   C major / Right hand. Thumb on C, then fingers 2 3. A circled number means the hand moves.
+  keys   1 · middle C · 2 · 3
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  said   C major
+  event  sound resume
+  event  screen may sleep
+
+tap #card [data-lv="L2"]  (0.00 s)
+  screen level, band 3
+  card   2 · Beats · [Count the beats] · [Long and short notes] · [Reading line] · [Jingle Bells]
+
+tap #card [data-st="2"]  (0.00 s)
+  screen music, band 3
+  music  E4 E4 E4 E4 E4 E4 E4 G4 C4 D4 E4 F4 F4 F4 F4 F4 E4 E4 E4 E4 E4 D4 D4 E4 D4 G4
+  said   Jingle Bells
+  setup  <2. Counting the beats> · [Play]
+  saved  piece = "L2"
+
+tap gear  (0.00 s)
+  screen music, menu, band 3
+  menu   [Piano input] · [Stats] · [Songbook] · [Names after] · [Dream]
+
+tap menuStats  (0.00 s)
+  screen stats, band 3
+  card   2.4 · Reading speed · seconds a note, lower is better, better than 3.1 at the start · 70 · Scale speed · beats a minute, cleanest lap · – · First-try reading · Play a reading line. · C · G · D · A · E · B · F♯ · D♭ · A♭ · E♭ · B♭ · F · Am · Em · Bm · F♯m · C♯m · G♯m · E♭m · B♭m · Fm · Cm · Gm · Dm
+  setup  -
+
+tap #card [data-k="G"]  (0.00 s)
+  screen music, band 3
+  music  G2+B2+D3 G2+C3+E3 F#2+A2+D3 G2+B2+D3
+  said   Chords in G major
+  setup  <Chords in G major> · [Play]
+  saved  piece = "chG"
+
+tap gear  (0.00 s)
+  screen music, menu, band 3
+
+tap menuStats  (0.00 s)
+  screen stats, band 3
+
+tap #card [data-k="Bbm"]  (0.00 s)
+  screen music, band 3
+  music  A#3 C4 C#4 D#4 F4 F#4 A4 A#4 A4 F#4 F4 D#4 C#4 C4 A#3
+  said   B flat harmonic minor
+  setup  <B flat harmonic minor> · [Play]
+  saved  piece = "Bbm1"
+
+tap gear  (0.00 s)
+  screen music, menu, band 3
+
+tap menuStats  (0.00 s)
+  screen stats, band 3
+
+tap homeBtn  (0.00 s)
+  screen home, band 3
+
+tap gear  (0.00 s)
+  screen home, menu, band 3
+  menu   [Piano input] · [Stats] · [Songbook] · [Names after] · [Dream]
+
+tap menuSongs  (0.00 s)
+  screen music, band 3
+
+tap homeBtn  (0.00 s)
+  screen home, band 3
+
+tap gear  (0.00 s)
+  screen home, menu, band 3
+
+tap menuNames  (0.00 s)
+  menu   [Piano input] · [Stats] · [Songbook] · [Names off] · [Dream]
+  saved  names = "off"
+
+tap menuNames  (0.00 s)
+  menu   [Piano input] · [Stats] · [Songbook] · [Names on] · [Dream]
+  saved  names = "on"
+
+tap menuNames  (0.00 s)
+  menu   [Piano input] · [Stats] · [Songbook] · [Names after] · [Dream]
+  saved  names = "after"
+
+tap menuEar  (0.00 s)
+
+tap menuEar  (0.00 s)
+
+tap gear  (0.00 s)
+  screen home, band 3

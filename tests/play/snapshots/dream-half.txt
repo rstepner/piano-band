@@ -1,0 +1,380 @@
+dream-half
+
+opened  (0.00 s)
+  screen home, band 3
+  music  C4 C4 C4 D4 D4 D4 E4 D4 C4 E4 G4 G4 E4 F4 G4 F4 E4 D4 C4
+  said   Counting the beats
+
+tap gear  (0.00 s)
+  screen home, menu, band 3
+  menu   [Piano input] · [Stats] · [Songbook] · [Names after] · [Dream]
+
+tap menuDream  (0.00 s)
+  screen ob, band 3
+  ob     [Play the piano] · [Skip]
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+
+tap obDream  (0.00 s)
+  screen music, playing, dream, your turn, keyboard, band 0
+  run    note 1, laps now missed missed missed
+  music  E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4
+  said   Ode to Joy / Right hand in C position: thumb on middle C, one finger per key.
+  keys   1 · middle C · 2 · 3 · 4 · 5
+  event  sound resume
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+play L1b 8  (5.95 s)
+  screen music, playing, dream, band 0
+  run    note 9, 8 hit, laps now missed missed missed
+
+play L1b 16  (12.70 s)
+  run    note 17, 16 hit, laps now missed missed missed
+
+play L1b 24  (18.70 s)
+  run    note 25, 24 hit, laps now missed missed missed
+
+play L1b end  (23.22 s)
+  run    note -, laps ok missed missed missed
+  music  C3+E4 E4 F4 G4 C3+G4 F4 E4 D4 C3+C4 C4 D4 E4 G3+E4 D4 D4 C3+E4 E4 F4 G4 C3+G4 F4 E4 D4 C3+C4 C4 D4 E4 G3+D4 C4 C3+C4
+  said   Ode to Joy
+  sound  strings 0.05: 23.25 C4+E4+G3
+  event  screen may sleep
+  event  played E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4
+
+on  (24.52 s)
+  screen music, playing, dream, your turn, keyboard, band 0
+  run    note 1, laps ok missed missed missed
+  said   Ode to Joy / Both hands in C position. The left hand holds its note for the whole bar.
+  keys   5 · 4 · 3 · 2 · 1 · 1 · middle C · 2 · 3 · 4 · 5
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+play L3b 1 wrong  (26.10 s)
+  screen music, playing, dream, band 0
+  run    note 2, 1 hit, laps ok missed missed missed
+  said   Not F / Look again. It is on line 1 of the treble staff, counting up.
+  sound  strings 0.05: 25.23 C4+E4+G3
+
+play L3b 2  (26.34 s)
+  run    note 3, 2 hit, laps ok missed missed missed
+  sound  strings 0.05: 27.34 C4+E4+G3
+
+play L3b 2 wrong  (27.20 s)
+  said   Not F# / Look again. It is in space 1 of the treble staff, counting up.
+
+play L3b 3  (27.44 s)
+  run    note 4, 3 hit, laps ok missed missed missed
+
+play L3b 3 wrong  (28.30 s)
+  said   Not G# / Look again. It is on line 2 of the treble staff, counting up.
+
+play L3b 4  (28.54 s)
+  run    note 5, 4 hit, laps ok missed missed missed
+  sound  strings 0.05: 29.62 C4+E4+G3
+
+play L3b 4 wrong  (29.40 s)
+
+play L3b 5  (29.66 s)
+  run    note 6, 5 hit, laps ok missed missed missed
+
+play L3b 5 wrong  (30.52 s)
+  said   Not F# / Look again. It is in space 1 of the treble staff, counting up.
+
+play L3b 6  (30.76 s)
+  run    note 7, 6 hit, laps ok missed missed missed
+  sound  strings 0.05: 31.85 C4+E4+G3
+
+play L3b 6 wrong  (31.62 s)
+
+play L3b 7  (31.86 s)
+  run    note 8, 7 hit, laps ok missed missed missed
+
+play L3b 7 wrong  (32.72 s)
+  said   Not D# / Look again. It is just below the treble staff.
+
+play L3b 8  (32.96 s)
+  run    note 9, 8 hit, laps ok missed missed missed
+  sound  strings 0.05: 34.05 C4+E4+G3
+
+play L3b 16  (40.22 s)
+  run    note 17, 16 hit, laps ok missed missed missed
+  sound  strings 0.05: 35.53 C4+E4+G3, 37.05 B3+D4+G3, 38.61 B3+D4+G3, 40.25 C4+E4+G3
+
+play L3b 24  (46.66 s)
+  run    note 25, 24 hit, laps ok missed missed missed
+  sound  strings 0.05: 41.83 C4+E4+G3, 43.42 C4+E4+G3, 45.04 C4+E4+G3, 46.64 C4+E4+G3
+
+play L3b end  (51.52 s)
+  run    note -, laps ok now missed missed
+  music  C3+E3+G3 C3+F3+A3 B2+D3+G3 C3+E3+G3
+  said   Chords in C major
+  sound  strings 0.05: 48.26 C4+E4+G3, 49.86 C4+E4+G3, 51.48 C4+E4+G3
+  event  screen may sleep
+  event  played C3+E4 E4 F4 G4 C3+G4 F4 E4 D4 C3+C4 C4 D4 E4 G3+E4 D4 D4 C3+E4 E4 F4 G4 C3+G4 F4 E4 D4 C3+C4 C4 D4 E4 G3+D4 C4 C3+C4
+
+on  (52.82 s)
+  screen music, playing, dream, your turn, keyboard, band 0
+  run    note 1, laps ok now missed missed
+  said   Chords in C major / Left hand. Chord 1, chord 4, chord 5, then chord 1 again. Keep the hand close.
+  keys   5 · 3 · 1 · middle C
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+play chords 1 wrong  (56.41 s)
+  screen music, playing, dream, band 0
+  run    note 2, 1 hit, laps ok now missed missed
+  said   Not A# / Look again. It is on line 5 of the bass staff, counting up.
+  sound  strings 0.05: 53.54 C4+E4+G3, 55.53 C4+E4+G3, 57.53 A3+C4+F3
+
+play chords 2  (56.68 s)
+  run    note 3, 2 hit, laps ok now missed missed
+  sound  strings 0.05: 58.4 A3+C4+F3, 60.14 B3+D4+G3
+
+play chords 2 wrong3  (59.54 s)
+  said   Not G# / Look again. It is in space 4 of the bass staff, counting up.
+
+play chords 2 wrong3  (59.84 s)
+  run    note 3, 2 hit, 1 help, laps ok now missed missed
+  said   Not G# / You need G.
+
+play chords 2 wrong3  (60.14 s)
+  screen music, playing, dream, keyboard, band 0
+  said   Not G# / You need G, the pink key.
+  keys   middle C
+
+play chords 3  (60.41 s)
+  screen music, playing, dream, band 0
+  run    note 4, 3 hit, laps ok now missed missed
+  sound  strings 0.05: 62.21 B3+D4+G3, 64.02 C4+E4+G3
+
+play chords end  (63.26 s)
+  run    note -, laps ok missed now missed
+  music  C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4
+  said   C major
+  event  screen may sleep
+  event  played C3+E3+G3 C3+F3+A3 B2+D3+G3 C3+E3+G3
+
+on  (64.56 s)
+  screen music, playing, dream, your turn, keyboard, band 0
+  run    note 1, laps ok missed now missed
+  said   C major / Right hand. Thumb on C, then fingers 2 3. A circled number means the hand moves.
+  keys   1 · middle C · 2 · 3
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+play scale1 8  (67.36 s)
+  screen music, playing, dream, band 0
+  run    note 9, 8 hit, laps ok missed now missed
+  said   C major
+  sound  strings 0.05: 65.26 C4+E4+G3, 66.46 B3+D4+G3, 67.66 B3+D4+G3
+
+play scale1 end  (69.48 s)
+  run    note -, laps ok missed ok missed
+  music  D4 E4 F#4 G4 A4 B4 C#5 D5 C#5 B4 A4 G4 F#4 E4 D4
+  said   D major
+  sound  strings 0.05: 68.85 C4+E4+G3
+  sound  woodwind 0.06: 69.51 C5
+  event  screen may sleep
+  event  played C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4
+
+on  (70.78 s)
+  screen music, playing, dream, your turn, keyboard, band 0
+  run    note 1, laps ok missed ok missed
+  said   D major / Right hand. Thumb on D, then fingers 2 3. A circled number means the hand moves.
+  keys   middle C · 1 · 2 · 3
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+play scale1 1 wrong  (71.84 s)
+  screen music, playing, dream, band 0
+  run    note 2, 1 hit, laps ok missed ok missed
+  said   Not F / Look again. It is on line 1 of the treble staff, counting up.
+  sound  strings 0.05: 71.48 A3+D4+F#3
+  sound  woodwind 0.06: 71.48 D5
+
+play scale1 2  (72.08 s)
+  run    note 3, 2 hit, laps ok missed ok missed
+  sound  woodwind 0.06: 72.61 F#5
+
+play scale1 2 wrong  (72.44 s)
+  said   Not G / Look again. It is in space 1 of the treble staff, counting up.
+
+play scale1 3  (72.68 s)
+  run    note 4, 3 hit, laps ok missed ok missed
+  said   Thumb under / Pass your thumb under to G.
+
+play scale1 3 wrong  (73.04 s)
+  said   Not G# / Look again. It is on line 2 of the treble staff, counting up.
+
+play scale1 4  (73.28 s)
+  run    note 5, 4 hit, laps ok missed ok missed
+  said   D major
+  sound  strings 0.05: 73.86 A3+C#4+E4
+  sound  woodwind 0.06: 73.86 E5
+
+play scale1 4 wrong  (73.64 s)
+  said   Not A# / Look again. It is in space 2 of the treble staff, counting up.
+
+play scale1 5  (73.88 s)
+  run    note 6, 5 hit, laps ok missed ok missed
+
+play scale1 5 wrong  (74.24 s)
+  said   Not C / Look again. It is on line 3 of the treble staff, counting up.
+
+play scale1 6  (74.48 s)
+  run    note 7, 6 hit, laps ok missed ok missed
+  sound  woodwind 0.06: 75.07 C#5
+
+play scale1 6 wrong  (74.84 s)
+  said   Not D / Look again. It is in space 3 of the treble staff, counting up.
+
+play scale1 7  (75.08 s)
+  run    note 8, 7 hit, laps ok missed ok missed
+
+play scale1 7 wrong  (75.44 s)
+  said   Not D# / Look again. It is on line 4 of the treble staff, counting up.
+
+play scale1 8  (75.68 s)
+  run    note 9, 8 hit, laps ok missed ok missed
+  sound  strings 0.05: 76.27 A3+C#4+E4
+  sound  woodwind 0.06: 76.27 A4
+
+play scale1 end  (77.80 s)
+  run    note -, laps ok missed ok now
+  music  C4 E4 D4 C4 E4 F4 G4 E4 D4 C4 D4 E4 D4 E4 C4
+  said   Read it once
+  sound  woodwind 0.06: 76.72 C#5, 77.25 A5, 77.81 F#5
+  sound  strings 0.05: 77.25 A3+D4+F#3
+  event  screen may sleep
+  event  played D4 E4 F#4 G4 A4 B4 C#5 D5 C#5 B4 A4 G4 F#4 E4 D4
+
+on  (79.10 s)
+  screen music, playing, dream, your turn, keyboard, band 0
+  run    note 1, laps ok missed ok now
+  said   Read it once / Right hand, C position. Thumb on middle C, the short line under the staff.
+  keys   1 · middle C · 2 · 3 · 4 · 5
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+play line 8  (84.00 s)
+  screen music, playing, dream, band 0
+  run    note 9, 8 hit, laps ok missed ok now
+  sound  strings 0.05: 79.8 C4+E4+G3, 81.15 C4+E4+G3, 82.22 C4+E4+G3, 83.41 C4+E4+G3, 84.6 B3+D4+G3
+  sound  woodwind 0.06: 79.8 C5, 80.79 E5, 81.15 G5, 81.66 E5, 82.22 C5, 82.81 E5, 83.41 G5, 84 E5, 84.6 G4
+
+play line end  (88.22 s)
+  run    note -, laps ok missed ok ok
+  music  G4 A4 C5 D5 C5 B4 D5 B4 A4 B4 C5 B4 A4 B4 G4
+  said   Read it once
+  sound  woodwind 0.06: 85.2 B4, 85.8 D5, 86.4 B4, 87 C5, 87.6 E5, 88.19 G5
+  sound  strings 0.05: 85.8 B3+D4+G3, 87 C4+E4+G3, 88.19 C4+E4+G3
+  sound  brass 0.04: 88.25 C3+C4+G3
+  sound  drum 0.35: 88.25
+  event  screen may sleep
+  event  played C4 E4 D4 C4 E4 F4 G4 E4 D4 C4 D4 E4 D4 E4 C4
+
+on  (89.52 s)
+  screen music, playing, dream, your turn, keyboard, band 0
+  run    note 1, laps ok missed ok ok
+  said   Read it once / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
+  keys   middle C · 1 · 2 · 3 · 4 · 5
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+play line 1 wrong  (90.88 s)
+  screen music, playing, dream, band 0
+  run    note 2, 1 hit, laps ok missed ok ok
+  said   Not A# / Look again. It is in space 2 of the treble staff, counting up.
+  sound  brass 0.04: 90.22 D4+G3+G4
+  sound  drum 0.35: 90.22
+  sound  strings 0.05: 90.22 B3+D4+G3
+  sound  woodwind 0.06: 90.22 G4, 91.21 B4
+
+play line 2  (91.12 s)
+  run    note 3, 2 hit, laps ok missed ok ok
+  sound  drum 0.2: 92.05
+  sound  strings 0.05: 92.05 B3+D4+G3
+  sound  woodwind 0.06: 92.05 D5
+
+play line 2 wrong  (91.78 s)
+  said   Not C# / Look again. It is in space 3 of the treble staff, counting up.
+
+play line 3  (92.02 s)
+  run    note 4, 3 hit, laps ok missed ok ok
+  sound  woodwind 0.06: 92.93 B4
+
+play line 3 wrong  (92.68 s)
+  said   Not D# / Look again. It is on line 4 of the treble staff, counting up.
+
+play line 4  (92.92 s)
+  run    note 5, 4 hit, laps ok missed ok ok
+  sound  brass 0.04: 93.82 D4+G3+G4
+  sound  drum 0.35: 93.82
+  sound  strings 0.05: 93.82 B3+D4+G3
+  sound  woodwind 0.06: 93.82 G4
+
+play line 4 wrong  (93.58 s)
+  said   Not C# / Look again. It is in space 3 of the treble staff, counting up.
+
+play line 5  (93.82 s)
+  run    note 6, 5 hit, laps ok missed ok ok
+  sound  woodwind 0.06: 94.72 B4
+
+play line 5 wrong  (94.48 s)
+
+play line 6  (94.72 s)
+  run    note 7, 6 hit, laps ok missed ok ok
+  sound  drum 0.2: 95.62
+  sound  strings 0.05: 95.62 B3+D4+G3
+  sound  woodwind 0.06: 95.62 D5
+
+play line 6 wrong  (95.38 s)
+  said   Not D# / Look again. It is on line 4 of the treble staff, counting up.
+
+play line 7  (95.62 s)
+  run    note 8, 7 hit, laps ok missed ok ok
+  sound  woodwind 0.06: 96.52 B4
+
+play line 7 wrong  (96.28 s)
+  said   Not C / Look again. It is on line 3 of the treble staff, counting up.
+
+play line 8  (96.52 s)
+  run    note 9, 8 hit, laps ok missed ok ok
+  sound  brass 0.04: 97.42 A3+D3+D4
+  sound  drum 0.35: 97.42
+  sound  strings 0.05: 97.42 A3+D4+F#3
+  sound  woodwind 0.06: 97.42 D5
+
+play line end  (100.72 s)
+  screen wk, band 0
+  music  C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4
+  said   Level 4 / C scale
+  wk     [Next]
+  saved  piece = "L4"
+  sound  woodwind 0.06: 97.93 F#5, 98.46 A5, 99.02 F#5, 99.59 G4, 100.16 B4, 100.75 D5
+  sound  drum 0.2: 98.46, 100.75
+  sound  strings 0.05: 98.46 A3+D4+F#3, 99.59 B3+D4+G3, 100.75 B3+D4+G3
+  sound  brass 0.04: 99.59 D4+G3+G4
+  sound  drum 0.35: 99.59
+  event  screen may sleep
+  event  animate wkd [[{"transform":"none","clipPath":"ellipse(75% 75%)"},{"transform":"none","clipPath":"ellipse(75% 75%)","offset":0.3,"easing":"ease-in-out"},{"transform":"translate(-86.48px,166.55px) scale(0.38)","clipPath":"ellipse(192.86px 91.07px)"}],{"duration":1700,"fill":"forwards"}]
+  event  played G4 A4 C5 D5 C5 B4 D5 B4 A4 B4 C5 B4 A4 B4 G4
+
+on  (102.02 s)
+
+awake  (105.02 s)
+
+key 60  (105.12 s)
+  screen home, band 0
+
+a key moves on  (105.22 s)

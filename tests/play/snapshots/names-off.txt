@@ -1,0 +1,69 @@
+names-off
+
+opened  (0.00 s)
+  screen home, band 3
+  music  C4 C4 C4 D4 D4 D4 E4 D4 C4 E4 G4 G4 E4 F4 G4 F4 E4 D4 C4
+  said   Counting the beats
+
+choose piece C1  (0.00 s)
+  screen music, band 3
+  music  C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4
+  said   C major / ♩ 80
+  setup  <C major> · [Play]
+  saved  piece = "C1"
+
+tap play  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1, laps now
+  said   C major / Right hand. Thumb on C, then fingers 2 3. A circled number means the hand moves.
+  keys   1 · middle C · 2 · 3
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+  event  sound resume
+  event  screen kept awake
+
+play scale1 2 wrong3  (1.36 s)
+  screen music, playing, band 0
+  run    note 3, 2 hit, laps now
+  said   Not F / Look again. It is on line 1 of the treble staff, counting up.
+
+play scale1 2 wrong3  (1.66 s)
+  run    note 3, 2 hit, 1 help, laps now
+  said   Not F / You need E.
+
+play scale1 2 wrong3  (1.96 s)
+  screen music, playing, keyboard, band 0
+  said   Not F / You need E, the pink key, with finger 3.
+  keys   middle C · 3
+
+play scale1 3  (2.20 s)
+  screen music, playing, band 0
+  run    note 4, 3 hit, laps now
+  said   Thumb under / Pass your thumb under to F.
+
+play scale1 5 stall  (17.10 s)
+  screen music, playing, your turn, band 0
+  run    note 6, 5 hit, laps now
+  said   Next: in space 2 of the treble staff, counting up / Stuck? Tap the music to skip a note.
+
+play scale1 6  (17.10 s)
+  run    note 7, 6 hit, laps now
+
+play scale1 8  (17.70 s)
+  screen music, playing, band 0
+  run    note 9, 8 hit, laps now
+
+play scale1 end  (18.00 s)
+  run    note 10, 9 hit, laps now
+  event  played C4 D4 E4 F4 G4 A4 B4 C5 B4
+
+key 84  (18.10 s)
+  screen result, band 0
+  said   0 laps / No full lap yet. Your best: 80.
+  res    [Laps: 0] · [Clean laps: 0/0]
+  setup  [Play]
+  sound  crash 0.24: 18
+  event  screen may sleep
+
+ended by a top key  (18.60 s)
