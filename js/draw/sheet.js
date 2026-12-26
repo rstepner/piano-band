@@ -26,11 +26,11 @@ export function dots(n, c, mid) {
   const key = [n, c, mid, g.i0].join();
   if (d && d.dataset.key === key) return;
   d?.remove();
-  const sm = page.SH < 150,
+  const k = pg(g.i0 || 0),
+    bar = $('score').querySelectorAll('.bar')[page.barOf[k]],
+    sm = page.SH < 150 || +bar.getAttribute('x') < 100, // little room
     r = mid ? 14 : sm ? 5 : 7,
-    w = mid ? 44 : sm ? 16 : 22,
-    k = pg(g.i0 || 0),
-    bar = $('score').querySelectorAll('.bar')[page.barOf[k]];
+    w = mid ? 44 : sm ? 16 : 22;
   const x = mid
       ? ($('lane').clientWidth - (n - 1) * w) / 2
       : Math.max(r + 7, +bar.getAttribute('x') - r - 6 - (n - 1) * w),

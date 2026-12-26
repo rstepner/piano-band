@@ -15,8 +15,8 @@ import {how, lineup, okey, pm} from './modes.js';
 import {barsOf, clock, countIn, key, round, secEnd, startOf} from './lead.js';
 import {deaf, loose, other, span, turns} from './feel.js';
 import {EARLY, finish, lap, notDone, soloEnd, soloTick} from './finish.js';
-import {levelFor} from './keys.js';
-import {fill, players, rich} from './ladder.js';
+import {LEVELS, levelFor} from './keys.js';
+import {fill, full, players, rich} from './ladder.js';
 import {dream, onward} from './dream.js';
 import {between, freshPiece} from './rehearsal.js';
 import {again, buttons, card, met, next} from '../screens/cards.js';
@@ -142,6 +142,7 @@ export function struckAt(ts) {
   return ctx.currentTime - (lag > 0 && lag < 0.1 ? lag : 0);
 }
 function rightKey(e, m, x, ts) {
+  if (!got.size) got.from = struckAt(ts);
   got.add(x);
   if (!e.n.every(n => got.has(n.m))) return;
   const t = struckAt(ts);
@@ -177,7 +178,7 @@ function hint(e, need, x, octaves) {
     );
   }
   const not = octaves ? 'Right note, wrong octave' : `Not ${NN[pitch(x)]}`,
-    finger = need === top(e) && e.f,
+    finger = need === top(e) ? e.f : need.lh && e.lf,
     named = g.sec || g.miss > 1 || save.names === 'on';
   if (named) el(g.i).classList.add('help');
   if (g.miss > (g.sec ? 1 : 2))
@@ -312,7 +313,7 @@ function newRun(p, o) {
     solo: null, // your solo, while it lasts
     soloed: false, // you had it
     level: o.scale ? levelFor(p) : 0, // of its key, see keys.js
-    rung: 0, // a scale: how far the groove is up its ladder, see ladder.js
+    rung: o.scale && levelFor(p) === LEVELS ? full() : 0, // a scale: how far the groove is up its ladder, see ladder.js
     ragged: 0, // ragged laps in a row
     slowed: false, // the band took a step back
     hard: [], // the notes that were hard in the lap before
@@ -395,7 +396,7 @@ export function hit(k, t) {
       dt = Math.max(0.03, t - g.last),
       q = dt / (beats * g.per); // 1: as fast as you were playing
     if (inOrder && g.r.length > 2 && isLong(g.p, before) && q < 0.6) cut(g.i - 1); // the next note came before the long one was over
-    if (inOrder) (g.sec || g).r.push({q: dt / beats, p: e.p});
+    if (inOrder) (g.sec || g).r.push({q: dt / beats, p: e.p, gap: got.size ? t - got.from : 0});
     if (inOrder && g.p.read && !dreaming()) remember(e.n[0].id, dt);
     follow(dt / beats, q);
     // A note counts toward the band when it is roughly in time. In reading practice it only has to come before the hint.
@@ -487,7 +488,7 @@ export function slot(x, T, free) {
     else if (beat) snare(T);
     hat(T, on ? 0.14 : 0.08);
     if (!free) fill(x, T);
-    if (rich(b, ch, T)) return;
+    if (rich(x, ch, T)) return;
   }
   if (g.n > 1 && (p.big ? beat : strong)) bass(root(ch), T, g.per * (p.big || p.bar === 3 ? 2 : 1.6));
   if (g.n > 2 && on && b % (p.big || p.bar) !== 0) guitar(ch, T);

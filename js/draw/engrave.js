@@ -19,7 +19,7 @@
 // In it <ellipse> is a note head: .low on the lower staff, .tied when it only carries on a note that was struck before. .name is the letter.
 // Every sign says what it is in data-g, by its name in glyphs.js.
 
-import {FLATS, KS_DN, KS_UP, SHARPS, pass, top} from '../music.js';
+import {FLATS, KS_DN, KS_UP, SHARPS, inHand, pass, top} from '../music.js';
 import {GLYPH} from './glyphs.js';
 
 const INK = '#35102e';
@@ -51,7 +51,7 @@ function read(p, full) {
   const all = p.ev.flatMap(e => e.n),
     two = all.some(n => n.lh) || Math.min(...all.map(n => n.step)) < 25,
     lower = n => two && (n.lh ?? (n.step < 28 || (n.step === 28 && !!p.lowC)));
-  const bass = !!full && all.every(lower), // the left hand alone: one staff, with the bass clef
+  const bass = (!!full || p.side === 'l') && all.every(lower), // the left hand alone: one staff, with the bass clef
     grand = two && !bass,
     low = n => grand && lower(n);
   const keyAt = b => (p.keyAt || []).reduce((k, [at, v]) => (at <= b ? v : k), p.k || 0);
@@ -276,7 +276,8 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
     ) + (p.pedal ? 5 : 0);
   const span = over + (grand ? 16 + gap : 8) + under;
   const fingers = p.ev.some(e => e.pf),
-    head = p.swing ? 24 : p.sym ? 18 : 0,
+    twice = p.ev.some(e => e.lf), // both hands have fingers: the right ones go over the music
+    head = p.swing ? 24 : p.sym || twice ? 18 : 0,
     z = full ? Math.min(1.5, Math.max(1, H / 440)) : 1, // letters and finger numbers grow with a big page
     foot = (names ? 20 * z : 4) + (fingers ? 16 * z : 0);
   // ---------- sizes ----------
@@ -528,7 +529,8 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
   }
 
   // ---------- the page ----------
-  const events = p.ev.map(() => null),
+  const lefts = twice && p.ev.map(e => inHand(e, true)),
+    events = p.ev.map(() => null),
     ink = [];
   let html = '',
     bar0 = 0;
@@ -631,12 +633,13 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
           events[i] = {x: own[0].x, system: L, bar: bar0 + j, top: t, bottom: u};
           if (names && nm)
             g += `<text class="name" x="${f(own[0].x)}" y="${f(foot0 + 15 * z)}" text-anchor="middle" font-size="${f(14 * z)}">${pretty(nm.s)}</text>`;
-          if (e.pf && nm === top(e))
-            g +=
-              text(own[0].x, foot0 + foot - 4 * z, e.f, f(13 * z)) +
-              (pass(p.ev, +i)
-                ? `<circle cx="${f(own[0].x)}" cy="${f(foot0 + foot - 8.5 * z)}" r="${f(8.5 * z)}" fill="none" stroke="#d61f5c" stroke-width="1.8"/>`
-                : ''); // circled: the hand moves here
+          const finger = (ev, v) =>
+            text(own[0].x, v, ev[i].f, f(13 * z)) +
+            (pass(ev, +i)
+              ? `<circle cx="${f(own[0].x)}" cy="${f(v - 4.5 * z)}" r="${f(8.5 * z)}" fill="none" stroke="#d61f5c" stroke-width="1.8"/>`
+              : ''); // circled: the hand moves here
+          if (e.pf && nm === top(e)) g += finger(p.ev, twice ? y0 + 13 : foot0 + foot - 4 * z);
+          if (twice) g += finger(lefts, foot0 + foot - 4 * z);
         }
         marks.push(`<g class="ev" data-i="${i}">${g}</g>`);
       }

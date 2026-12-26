@@ -12,7 +12,7 @@ export const STEP = 4;
 export const LIMIT = [40, 176]; // beats a minute
 
 // the rung where all of your band plays, with fills. A steady lap up here brings the solo. The singer has nothing to sing in a scale, so is no rung, and comes on at the top.
-const full = () => Math.max(1, Math.min(SINGER, band()));
+export const full = () => Math.max(1, Math.min(SINGER, band()));
 // While you drill a weak spot, nobody plays. A reading line has the drummer only. In a set there is one lap only, so there a scale has everybody.
 export function players() {
   if (g.sec?.drill) return 0;
@@ -55,15 +55,19 @@ export function fill(x, T) {
 }
 
 // What the bass and the guitar play in a scale, richer with the level of its key (see keys.js): from level 2 the bass walks,
-// from level 3 the guitar plays between the beats and the hat goes twice as fast. b: the beat of the bar. False: play it plain, as always with the mic open, which would hear it.
-export function rich(b, ch, T) {
-  if (g.level < 2 || src === 'mic') return false;
-  if (g.n > 1 && b % 1 === 0) bass(root(ch) + [0, chordOf(ch).mid, 0, 7][b % 4], T, g.per * 0.95);
+// from level 3 the guitar plays between the beats and the hat goes twice as fast. x: the beat. False: play it plain, as always with the mic open, which would hear it.
+// When your left hand plays, the bass plays its notes with you.
+export function rich(x, ch, T) {
+  const b = x % g.p.bar,
+    low = g.p.side !== 'r' && !g.solo && g.ev.find(e => e.p === x)?.n[0].m;
+  if ((g.level < 2 && !low) || src === 'mic') return false;
+  if (g.n > 1 && low) bass(low - 12, T, g.per * 0.48);
+  else if (g.n > 1 && b % 1 === 0) bass(root(ch) + [0, chordOf(ch).mid, 0, 7][b % 4], T, g.per * 0.95);
   if (g.level > 2) hat(T + g.per / 4, 0.05);
   if (g.n > 2 && (g.level > 2 ? [1, 1.5, 2.5, 3] : [1, 2, 3]).includes(b)) guitar(ch, T);
   return true;
 }
-// and from level 4 your solo is twice as long
+// From level 4 your solo is twice as long, and at the last level the whole band plays from the first note.
 export const soloBars = () => (g.level > 3 ? 8 : 4);
 
 // the beats of one lap, with the last note held to its end

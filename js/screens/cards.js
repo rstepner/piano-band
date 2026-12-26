@@ -217,7 +217,7 @@ export function choose(id) {
   flow.part = 0;
   pick();
   if (lesson()) return intro();
-  const b = save.best[save.piece];
+  const b = save.piece !== '?' && save.best[cur.id];
   say(save.piece === '?' ? 'A surprise scale' : short(cur), b ? `♩ ${b}` : '');
 }
 $('piece').onchange = e => choose(e.target.value);
