@@ -1,8 +1,9 @@
 // What the tests play. Each scenario starts from a fresh browser and stands alone. t is the helper made in record.js.
 // store: the saved data to start with. size: the window (808 by 336 if left out). calm: the phone asks for no motion. cfg: what the fake phone has.
 // slow: ms before MIDI and the microphone answer. bleFails: how each try for a Bluetooth keyboard fails. iphone: write down the audio session.
-// road: write the stops of the road in the snapshot. full: only for npm run compare.
+// quiet: leave the sounds out of the snapshot. road: write the stops of the road in the snapshot. full: only for npm run compare.
 import {SEL} from './selectors.js';
+import {byId, lengths, LESSONS, VENUE} from './content.js';
 const J = o => JSON.stringify(o),
   UP = {width: 390, height: 720},
   WIDE = {width: 1440, height: 900};
@@ -116,7 +117,156 @@ const changes = async t => {
   });
 };
 
+// ---------- the world tour: every new tune from the first note to the last, in both lead modes, and nothing may go wrong ----------
+const resultOf = (t, what) =>
+  t.evalIn(k => document.querySelector(`#res [aria-label^="${k}: "]`)?.getAttribute('aria-label').split(': ')[1], what);
+// one run of a piece, as printed. me: you lead. o: more for the robot, as in page.js
+const run = async (t, id, me, o = {}) => {
+  const p = byId(id),
+    ms = 60000 / p.bpm;
+  await t.evalIn(o => robot.play(o), {dur: lengths(p), beat: ms, ledBeat: ms, every: 1e9, ...o});
+  await t.adv(300);
+};
+const playsThrough = async (t, l, k, me) => {
+  const p = l.parts[k],
+    {id} = p;
+  await playStep(t, l.id, k);
+  if (me && !p.loop) {
+    await t.tap('pauseBtn');
+    await t.tap('youLead');
+    await t.tap('resume');
+  }
+  await run(t, id, me);
+  const [slips, laps, steady] = [
+    await resultOf(t, 'Slips'),
+    await resultOf(t, 'Clean laps'),
+    await resultOf(t, 'Steady'),
+  ];
+  if (p.loop ? laps !== '6/6' : slips !== '0' || parseInt(steady) < 90)
+    throw new Error(
+      `${id}, ${me ? 'you lead' : 'the band leads'}: slips ${slips}, clean laps ${laps}, steady ${steady}`,
+    );
+};
+const tour = v => ({
+  quiet: true,
+  store: J(FULL),
+  async run(t) {
+    for (const l of LESSONS.filter(l => VENUE[v].ids.includes(l.id)))
+      for (const [k, p] of l.parts.entries())
+        for (const me of !p.ev ? [] : p.loop ? [true] : [false, true]) {
+          await playsThrough(t, l, k, me);
+          await t.cp(`${p.id} ${me ? 'you lead' : 'the band leads'}`);
+          await t.tap('homeBtn');
+        }
+    await t.reload();
+    await playStop(t, 'gig' + v);
+    for (const id of VENUE[v].gig) {
+      await run(t, id);
+      await t.adv(1700, id);
+    }
+    const crowd = await resultOf(t, 'Stayed to the end');
+    if (+crowd.split('/')[0] < 0.95 * VENUE[v].cap) throw new Error(`the crowd of a clean gig: ${crowd}`);
+  },
+});
+
 export const SCENARIOS = {
+  // off-beats late: the hats and your notes, with the band leading and with you leading. Even eighths are right notes, but not as steady.
+  swing: {
+    store: J(FULL),
+    async run(t) {
+      const ms = 60000 / byId('L24b').bpm,
+        dur = lengths(byId('L24b')),
+        steady = async o => {
+          await run(t, 'L24b', false, o);
+          must('no slips', (await resultOf(t, 'Slips')) === '0');
+          return parseInt(await resultOf(t, 'Steady'));
+        };
+      await choose(t, 'L24b');
+      await t.tap('play');
+      await t.play('drill', {ledBeat: ms, dur, max: 12, every: 12});
+      must('swung, the band leads', (await steady()) >= 95);
+      await t.tap('play');
+      await t.tap('pauseBtn');
+      await t.tap('youLead');
+      await t.tap('resume');
+      await t.play('drill', {beat: ms, dur, max: 12, every: 12});
+      await steady(); // the robot takes a breath between two calls, so this run is not steady
+      await t.tap('play');
+      must('swung, you lead', (await steady()) >= 95);
+      await t.tap('play');
+      must('even eighths', (await steady({dur: byId('L24b').ev.map(e => e.d)})) < 80);
+    },
+  },
+  // the band's bars: any key may sound there and nobody minds
+  calls: {
+    store: J(FULL),
+    async run(t) {
+      const p = byId('L23b'),
+        ms = 60000 / p.bpm,
+        o = {dur: lengths(p), beat: ms, ledBeat: ms, every: 4};
+      const noise = async n => {
+        must('the band has its turn', await t.evalIn(() => robot.advance(8000, () => robot.has('#stage.call'))));
+        must('no note asks for a key', await t.evalIn(() => !robot.has('.ev.now')));
+        await t.cp('the band plays, ' + n);
+        for (const m of [60, 61, 66]) await t.press(m);
+      };
+      for (const me of [false, true]) {
+        await choose(t, 'L23b');
+        await t.tap('play');
+        if (me) {
+          await t.tap('pauseBtn');
+          await t.tap('youLead');
+          await t.tap('resume');
+        }
+        for (let i = 0; i < 4; i++) {
+          await noise(i + 1);
+          await t.play('drill', {...o, max: [4, 5, 5, 6][i]});
+        }
+        await t.adv(300, 'after');
+        must('no slips', (await resultOf(t, 'Slips')) === '0');
+      }
+    },
+  },
+  // a solo: only the right hand plays, notes of the scale and others, and the left hand is left out
+  jam: {
+    store: J(FULL),
+    async run(t) {
+      const ms = 60000 / byId('L23c').bpm;
+      const solo = async () => {
+        for (let i = 0; (await t.evalIn(() => robot.has('#stage.jam'))) && i < 200; i++) {
+          await t.evalIn(m => robot.press(m, 80, 100), [60, 63, 65, 66, 61, 70, 72, 75][i % 8]);
+          await t.adv(40);
+          if (i === 9) must('a right key brings a hand down', (await handsDown(t)) === 1);
+          await t.adv(ms / 2 - 140);
+          if (i === 20) await t.cp('in the solo');
+        }
+      };
+      const lit = () => t.evalIn(() => document.querySelector('#keys').textContent.split('•').length - 1);
+      for (const me of [false, true]) {
+        await choose(t, 'L23c');
+        await t.tap('play');
+        if (me) {
+          await t.tap('pauseBtn');
+          await t.tap('youLead');
+          await t.tap('resume');
+          await t.adv(500);
+          await t.press(48); // the first low note sets it going
+        } else await t.adv(5 * ms);
+        await t.adv(ms);
+        must('the keys of the solo are lit', (await lit()) === 12);
+        await solo();
+        must('the keys go when it is over', !(await t.evalIn(() => document.querySelector('#keys').checkVisibility())));
+        await t.cp('the solo is over');
+        await t.evalIn(() => Promise.all([robot.press(48), robot.press(60)]));
+        await t.adv(300, 'after');
+        must('no slips', (await resultOf(t, 'Slips')) === '0');
+      }
+    },
+  },
+  'tour-jazz': tour(5),
+  'tour-pop': tour(6),
+  'tour-classical': tour(7),
+
   // ---------- first visit ----------
   styles: {full: true, store: J(NEW), run: t => t.css()},
   'first-run': {

@@ -82,12 +82,10 @@ export const standAt = v => (stood = v);
 export function travel(v, gig) {
   if (on) return; // the dream put you there, not the road
   if (gig === STUDIO) {
-    const [name, , lessons] = VENUE[STUDIO];
-    put('deal', name, tall =>
-      deal(tall, {place: STUDIO, lessons: lessons.length, band: crew(), name: save.band || ''}),
-    );
+    const {name, ids} = VENUE[STUDIO];
+    put('deal', name, tall => deal(tall, {place: STUDIO, lessons: ids.length, band: crew(), name: save.band || ''}));
   }
   const moved = v > (stood ?? v) && !save.seen?.['venue' + v];
   if (v && save.gig[v - 1] && (moved || gig === v - 1))
-    put('venue' + v, VENUE[v][0], tall => venue(tall, {to: v, band: crew()}));
+    put('venue' + v, VENUE[v].name, tall => venue(tall, {to: v, band: crew()}));
 }

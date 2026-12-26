@@ -611,7 +611,7 @@ body.run #pz {
 }
 /* redesign A: play screen */
 /* the place you play in: stage, rays, sun, sun lower half, floor, a member not in yet / practice: stage, sun, silhouettes.
-   Each venue has its own colours: data-place is its number in VENUE, --st is its colour in HUE. */
+   Each venue has its own colours: data-place is its number in VENUE, --st is its hue there. */
 #stage,
 #stage[data-place='0'] {
   --st: #f0613f;
@@ -668,6 +668,29 @@ body.run #pz {
   --psun: #2c3f6b;
   --sil: #0f182c;
 } /* tour rehearsals */
+#stage[data-place='5'] {
+  --st: #2c3e9e;
+  --ray: #3a50be;
+  --sun: #fca311;
+  --sun2: #e08e0b;
+  --fl: #0d1233;
+  --out: #223183;
+  --ps: #0a0e24;
+  --psun: #1a2350;
+  --sil: #000;
+} /* jazz city */
+#stage[data-place='6'] {
+  --st: #3b97dd;
+  --ray: #5cb0ee;
+  --sun: #fff0a8;
+  --sun2: #ffe066;
+  --fl: #17356b;
+  --out: #2f80c0;
+  --ps: #15284d;
+  --psun: #27457a;
+  --sil: #0b1730;
+} /* pop city */
+#stage[data-place='7'],
 #stage.dream {
   --st: #8a2233;
   --ray: #a02c3f;
@@ -678,7 +701,7 @@ body.run #pz {
   --ps: #3a0d16;
   --psun: #5a1723;
   --sil: #1f060b;
-} /* the dream is not a venue: its hall has its own colours in every place */
+} /* classical city, and the hall of the dream, whatever the place */
 /* only while playing: the messages between runs are written for the coral stage */
 body.run #stage {
   background: var(--st);
@@ -721,6 +744,16 @@ body.run .dark #poster {
 }
 body.run .dark #lamp {
   opacity: 0.22;
+}
+/* a solo: the light is on the one who plays it, a member of the band or you */
+body.run #stage:is(.call, .jam):not(.dark) #lamp {
+  opacity: 0.5;
+}
+body.run #stage:is(.call, .jam):not(.dark) :is(.p:not(.solo), #rays, #amps) {
+  opacity: 0.45;
+}
+body.run #stage.call:not(.dark) #you {
+  opacity: 0.45;
 }
 body.run #stage.dark {
   background: var(--ps);
@@ -1482,7 +1515,7 @@ body[data-at='card'] #card > div:first-child {
   align-items: baseline;
   gap: 0 16px;
   min-height: 46px;
-  padding-right: 56px;
+  padding: 0 56px; /* room for the two buttons in the corners */
 }
 body[data-at='card'] #card h2 {
   font-size: 28px;
@@ -2166,9 +2199,6 @@ body.run #hm {
   body:not(.full) #setup {
     left: 68px;
     width: calc(100% - 278px);
-  }
-  body[data-at='card'] #cbig {
-    padding-left: 56px;
   }
 }
 #ob button.busy {

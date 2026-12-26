@@ -6,15 +6,15 @@ import fs from 'node:fs';
 globalThis.localStorage = {getItem: () => null, setItem() {}};
 globalThis.matchMedia = () => ({matches: false});
 const {ALL, KEYTUNE, byId} = await import('../js/content/pieces.js');
-const {LESSONS, NICK} = await import('../js/content/lessons.js');
+const {LESSONS} = await import('../js/content/lessons.js');
 const {LINES, READ, drill} = await import('../js/content/reading.js');
-const {HUE, VENUE} = await import('../js/content/venues.js');
+const {VENUE} = await import('../js/content/venues.js');
+const {barNo, chordOf, left} = await import('../js/music.js');
 const {SETS} = await import('../js/samples.js');
-const {left} = await import('../js/music.js');
 const {sheet} = await import('../js/draw/engrave.js');
 const {BEATS} = await import('./play/selectors.js');
 
-const TIED = ['rag', 'L20b', 'L21b', 'L22b']; // tunes with notes that are meant to run over a bar line
+const TIED = ['rag', 'L20b', 'L21b', 'L22b', 'L31b', 'L32b']; // tunes with notes that are meant to run over a bar line
 
 const round = x => Math.round(x * 1000) / 1000;
 const lines = LINES.map(l => ({...l.gen(), id: l.id}));
@@ -39,20 +39,19 @@ test('ids are unique', () => {
     [],
   );
 });
-test('every lesson has a short name in NICK, and a card', () => {
-  assert.equal(NICK.length, LESSONS.length);
-  for (const l of LESSONS) assert.ok(l.card.big && l.card.text && Object.keys(l.card.keys).length, l.id);
+test('every lesson has a short name and a card', () => {
+  for (const l of LESSONS) assert.ok(l.nick && l.card.big && l.card.text && Object.keys(l.card.keys).length, l.id);
 });
 test('lessons are numbered in order', () =>
   LESSONS.forEach((l, i) => assert.ok(l.id === `L${i + 1}` && l.t.startsWith(`${i + 1}. `), `${l.id}: ${l.t}`)));
 test('every lesson is in exactly one venue, in order', () =>
   assert.deepEqual(
-    VENUE.flatMap(v => v[2]),
+    VENUE.flatMap(v => v.ids),
     LESSONS.map(l => l.id),
   ));
 test('every venue has a colour, a stage, room for a crowd and a gig of real tunes', () =>
-  VENUE.forEach(([name, , , room, gig], i) => {
-    assert.ok(HUE[i] && room > 0, name);
+  VENUE.forEach(({name, cap, gig, hue}) => {
+    assert.ok(hue && cap > 0, name);
     assert.ok(gig.length, name);
     for (const id of gig) assert.ok(byId(id) && !byId(id).loop, `${name}: no tune ${id}`);
   }));
@@ -119,7 +118,7 @@ for (const [width, height] of [
     for (let bar = Math.floor(-p.pick / p.bar); bar * p.bar < end - 0.001; bar++)
       for (const staff of grand ? [0, 1] : [0]) {
         const own = drawn.filter(s => s.bar === bar && s.staff === staff);
-        if (!own.length) out.push(`bar ${bar + 1}, staff ${staff}: empty`);
+        if (!own.length && !(p.jam?.bars.includes(bar) && !staff)) out.push(`bar ${bar + 1}, staff ${staff}: empty`);
         for (const voice of new Set(own.map(s => s.voice))) {
           let at = round(Math.max(-p.pick, bar * p.bar));
           for (const s of own.filter(s => s.voice === voice).sort((a, b) => a.t - b.t)) {
@@ -167,7 +166,7 @@ test('the lengths the robot plays (BEATS in tests/play/selectors.js) are those o
 every('the chords cover every bar', [...ALL, ...lines], p => {
   const last = p.ev.at(-1),
     need = Math.ceil(round((last.p + last.d) / (p.hb || p.bar)));
-  const out = p.h.filter(c => !/^[A-G][#b]?(m|7|maj7)?$/.test(c)).map(c => `no chord ${c}`);
+  const out = p.h.filter(c => !/^[A-G][#b]?(m|7|maj7|sus4)?(\/[A-G][#b]?)?$/.test(c)).map(c => `no chord ${c}`);
   return p.h.length === need ? out : [...out, `${p.h.length} chords for ${need} places`];
 });
 every('fingers are 1 to 5, one for each note', [...ALL, ...lines], p => {
@@ -181,10 +180,24 @@ every('fingers are 1 to 5, one for each note', [...ALL, ...lines], p => {
   const all = [...p.ev.map(e => e.f), ...Object.values(p.hand?.keys || {})].filter(f => f !== undefined);
   return [...out, ...all.filter(f => ![1, 2, 3, 4, 5].includes(f)).map(f => `finger ${f}`)];
 });
-test('every venue has its stage colours in style.css, on the colour it has in HUE', () => {
+every('every chord can be played by the band', [...ALL, ...lines], p =>
+  p.h.filter(c => {
+    const {mid, top, bass} = chordOf(c);
+    return ![mid, top, bass].flat().every(Number.isFinite);
+  }),
+);
+every('call and solo bars are in the tune, and the last bar is yours', ALL, p => {
+  const last = barNo(p, p.ev.at(-1).p),
+    bars = [...(p.calls || []), ...(p.jam?.bars || [])];
+  const out = bars.filter(b => !(b >= 0 && b < last)).map(b => `bar ${b + 1}`);
+  if (new Set(bars).size !== bars.length) out.push('a bar is named twice');
+  if (p.jam && !/^[A-G][#b]?( [A-G][#b]?){4,}$/.test(p.jam.notes)) out.push(`solo notes ${p.jam.notes}`);
+  return out;
+});
+test('every venue has its stage colours in style.css, on its own colour', () => {
   const css = fs.readFileSync(new URL('../style.css', import.meta.url), 'utf8');
   VENUE.forEach((v, i) => {
-    const rule = css.match(new RegExp(`#stage\\[data-place='${i}'\\] \\{[^}]*--st: (#\\w+)`));
-    assert.equal(rule?.[1], HUE[i], v[0]);
+    const rule = css.match(new RegExp(`#stage\\[data-place='${i}'\\][^{]*\\{[^}]*--st: (#\\w+)`));
+    assert.equal(rule?.[1], v.hue, v.name);
   });
 });

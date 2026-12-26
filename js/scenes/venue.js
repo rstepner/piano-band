@@ -1,7 +1,7 @@
 // Arriving at a new venue, 7 seconds. The view pulls back until the whole road is in sight, with the hall at its end.
 // The van drives one stop on, that place grows over everything, and its stage lights up.
 
-import {HUE, VENUE} from '../content/venues.js';
+import {VENUE} from '../content/venues.js';
 import {byId} from '../content/pieces.js';
 import {BACK_TO_FRONT, BAND} from '../draw/people.js';
 import {RAYS, SAND, SUN, amps, placePic, who} from '../draw/art.js';
@@ -19,15 +19,13 @@ const LIGHTS = [
 ]; // left to right: who stands there, and where
 
 // The whole road as a map. s counts the stops: 0 is the garage, and the hall comes after the last venue.
-// Spread in width it runs along like the road on home. On a phone held upright it winds up to the hall.
-function map() {
+// Spread in width it runs along like the road on home. On a screen that is not wide it winds up to the hall.
+function map(up) {
   const n = VENUE.length,
-    up = innerWidth < innerHeight,
     f = up
       ? s => [130 * Math.cos(Math.PI * s), -92 * s] // from bend to bend
       : s => [s * 170, 26 * Math.sin(s * 1.93 - 0.6)];
   return {
-    up,
     f,
     // what has to be in sight: x, y, width, height
     view: up ? [-215, -92 * n - 210, 430, 92 * n + 275] : [-110, -165, n * 170 + 235, 270],
@@ -55,9 +53,9 @@ const crew = band =>
 
 export function venue(tall, {to, band}) {
   const from = to - 1,
-    {f, up, view, line} = map(),
+    {f, view, line} = map(tall),
     yours = tall ? [38, 395] : [-146, 254],
-    way = `<path d="${line(from, to)}" pathLength="1" stroke-dasharray="1 2" stroke="${HUE[from]}" class="v-new"/>`;
+    way = `<path d="${line(from, to)}" pathLength="1" stroke-dasharray="1 2" stroke="${VENUE[from].hue}" class="v-new"/>`;
   const stop = (s, art, cls = '', size = SIZE) => {
     const [x, y] = f(s);
     return `<g transform="translate(${x.toFixed(1)} ${(y - 46 * size).toFixed(1)})"><g class="${cls}"><g transform="scale(${size})">${art}</g></g></g>`;
@@ -66,7 +64,7 @@ export function venue(tall, {to, band}) {
   const place = v =>
     placePic(
       v,
-      VENUE[v][2].map(() => v < to),
+      VENUE[v].ids.map(() => v < to),
       v < to,
     );
   const html =
@@ -75,7 +73,7 @@ export function venue(tall, {to, band}) {
       `<g class="v-map">${hills(-50, 60, '#ffe7a8')}${hills(75, 45, '#ffdf94')}` +
         `<g fill="none" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><path d="${line(0, VENUE.length + 0.12)}" stroke="${SAND}"/>` +
         VENUE.slice(0, from)
-          .map((_, v) => `<path d="${line(v, v + 1)}" stroke="${HUE[v]}"/>`)
+          .map((p, v) => `<path d="${line(v, v + 1)}" stroke="${p.hue}"/>`)
           .reverse()
           .join('') +
         `${way}</g>` +
@@ -83,7 +81,7 @@ export function venue(tall, {to, band}) {
           .reverse()
           .map(s => (s < VENUE.length ? stop(s, place(s)) : stop(s + 0.12, hallSign(), 'v-hall', 1.7)))
           .join('') +
-        `<g class="v-van"><g transform="scale(${up ? 0.6 : 0.62})">${van(crew(band))}</g></g></g>`,
+        `<g class="v-van"><g transform="scale(${tall ? 0.6 : 0.62})">${van(crew(band))}</g></g></g>`,
     )}</div>` +
     `<div class="v-stage">${stagePicture(
       tall,
@@ -97,7 +95,7 @@ export function venue(tall, {to, band}) {
         `${you(...yours, 'v-you')}</g>`,
     )}</div>` +
     // the picture of the place once more, over the stage it turns into
-    `<div class="v-front">${picture(view.join(' '), stop(to, place(to), 'v-grow'))}<div class="v-fill" style="background:${HUE[to]}"></div></div>`;
+    `<div class="v-front">${picture(view.join(' '), stop(to, place(to), 'v-grow'))}<div class="v-fill" style="background:${VENUE[to].hue}"></div></div>`;
 
   return {
     html,
@@ -122,7 +120,7 @@ export function venue(tall, {to, band}) {
           const s = from + i / steps,
             [x, y] = f(s),
             [x1, y1] = f(s + 0.01),
-            left = x1 < x - 0.01 || (up && from % 2 === 0),
+            left = x1 < x - 0.01 || (tall && from % 2 === 0),
             lean = (Math.atan2(y1 - y, Math.abs(x1 - x)) * 180) / Math.PI,
             tilt = Math.max(-14, Math.min(14, lean)) * (left ? -1 : 1);
           return {
@@ -192,7 +190,7 @@ export function venue(tall, {to, band}) {
         ],
         {easing: 'ease-in'},
       );
-      cue(chord(byId(VENUE[to][4][0]).h[0], band), 6500);
+      cue(chord(byId(VENUE[to].gig[0]).h[0], band), 6500);
       strike(move, 6480);
       move('.v-rays', 6450, 350, FADE_IN);
       band.forEach(i =>

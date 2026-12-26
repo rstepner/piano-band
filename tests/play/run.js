@@ -20,7 +20,7 @@ const DIR = new URL('snapshots/', import.meta.url),
   file = n => new URL(n + '.txt', DIR);
 
 // A recording as text. After the name of a checkpoint come only the things that changed: since the checkpoint before, and for the words
-// of a screen since that screen was last up. The stops of the road are left out unless the scenario asks for them (road), so that a new lesson changes few files.
+// of a screen since that screen was last up. The stops of the road are left out unless the scenario asks for them (road), so that a new lesson changes few files. A quiet scenario leaves out the sounds.
 function text(name, checks) {
   const out = [],
     was = {},
@@ -47,7 +47,8 @@ function text(name, checks) {
       if (note && last && t - last.t < 0.05) last.note += '+' + note;
       else list.push({t, note});
     }
-    for (const [k, l] of parts) line('sound', `${k}: ${l.map(x => x.t + (x.note && ' ' + x.note)).join(', ')}`);
+    if (!SCENARIOS[name].quiet)
+      for (const [k, l] of parts) line('sound', `${k}: ${l.map(x => x.t + (x.note && ' ' + x.note)).join(', ')}`);
     for (const l of c.log) if (!/ bus /.test(l)) line('event', l.replace(/^\S+ /, ''));
   }
   return `${name}\n${out.join('\n')}\n`;

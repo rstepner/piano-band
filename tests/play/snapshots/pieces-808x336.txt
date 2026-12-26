@@ -139,6 +139,72 @@ piece L22  (0.00 s)
   card   Ragtime left hand · Low note, chord, low note, chord. · 5 · 4 · 2 · 1 · middle C · 𝄢 · 5 · 4 · 2 · 1
   saved  piece = "L22"
 
+piece L23  (0.00 s)
+  music  C4 D#4 F4 F#4 G4 A#4 C5 A#4 G4 F#4 F4 D#4 C4
+  said   The blues scale
+  card   The blues scale · Play these keys and it sounds like the blues. · 1 · middle C · 3 · 1 · 3 · 2 · 4 · 2 · 𝄞 · 1 · ♭ · 2 · 3 · ♯ · 4 · 1 · ♭ · 2 · 3
+  saved  piece = "L23"
+
+piece L24  (0.00 s)
+  music  C3+G3 C3+G3 C3+A3 C3+A3 C3+G3 C3+G3 C3+A3 C3+A3 F2+C3 F2+C3 F2+D3 F2+D3 F2+C3 F2+C3 F2+D3 F2+D3 C3+G3 C3+G3 C3+A3 C3+A3 C3+G3 C3+G3 C3+A3 C3+A3 G2+D3 G2+D3 G2+E3 G2+E3 G2+D3 G2+D3 G2+E3 G2+E3
+  said   Swing
+  card   Swing · Long, short, long, short.
+  saved  piece = "L24"
+
+piece L25  (0.00 s)
+  music  F2+D#3 F2+D#3 A#2+G#3 A#2+G#3 F2+D#3 F2+D#3 C3+A#3 C3+A#3
+  said   Two-note chords
+  card   Two-note chords · Two notes are enough for a chord. · 5 · middle C · 1 · 𝄢 · ♭ · ♭ · ♭
+  saved  piece = "L25"
+
+piece L26  (0.00 s)
+  music  E4+G4+C5 E4+G4+C5 D4+G4+B4 D4+G4+B4 E4+A4+C5 E4+A4+C5 F4+A4+C5 F4+A4+C5
+  said   The four-chord loop
+  card   Four chords, many songs · Go round and round. · middle C · 1 · 2 · 5 · 𝄞
+  saved  piece = "L26"
+
+piece L27  (0.00 s)
+  music  D2 A2 D3 A2 E3 A3 B2 F#3 B3 F#2 C#3 F#3 G2 D3 G3 D2 A2 D3 G2 D3 G3 A2 E3 A3
+  said   Pop ballad left hand
+  card   Low, middle, high · Little finger, finger 2, thumb. · 5 · 2 · 1 · middle C · 𝄢 · ♯ · ♯ · 5 · 2 · 1
+  saved  piece = "L27"
+
+piece L28  (0.00 s)
+  music  D3+D4+G4+A4 D4+F#4+A4 B2+D4+G4+B4 G2+D4+G4+B4 A2+D4+E4+A4 C#4+E4+A4 D3+D4+F#4+A4
+  said   Waiting chords
+  card   Waiting chords · Finger 4 waits, then finger 3 comes home. · middle C · 1 · 4 · 5 · 𝄞 · ♯ · ♯
+  saved  piece = "L28"
+
+piece L29  (0.00 s)
+  music  C4 D4 E4 F4 G4 F4 G4 A4 A#4 C5 G4 A4 B4 C5 D5 C4+E4+G4
+  said   Changing key
+  card   Same shape, new place · Move your hand. The fingers stay the same. · 1 · middle C · 2 · 3 · 4 · 5 · 𝄞 · 1 · 2 · 3 · 4 · 5
+  saved  piece = "L29"
+
+piece L30  (0.00 s)
+  music  G3+B4 C5 D5 F#3+A4 E3 D3 D3+C5 E3 F#3+A4 G3+G4
+  said   Two tunes at once
+  card   Two tunes at once · Each hand sings its own tune. · 5 · 3 · middle C · 1 · 1 · 2 · 3 · 4 · 5 · 𝄞 · ♯ · 5 · 3 · 1 · 1 · 2 · 3 · 4 · 5
+  saved  piece = "L30"
+
+piece L31  (0.00 s)
+  music  C3 E3+G3 E3+G3 D3 F3+G3 F3+G3 E3 G3+C4 G3+C4 C3 E3+G3 E3+G3
+  said   Waltz left hand
+  card   Waltz left hand · Low note, then the chord twice. · 5 · 3 · 1 · middle C · 𝄢 · 5 · 3 · 1
+  saved  piece = "L31"
+
+piece L32  (0.00 s)
+  music  E3+G3+B3+B4 E3+G3+B3 E3+G3+B3+G4 E3+G3+B3 E3+G3+C4+C5 E3+G3+C4 E3+G3+C4+G4 E3+G3+C4 E3+A3+C4+C5 E3+A3+C4 E3+A3+C4+A4 E3+A3+C4 E3+G3+C4+G4 E3+G3+C4 E3+G3+C4 E3+G3+C4
+  said   A tune over soft chords
+  card   A tune over soft chords · Left hand soft. Right hand sings. · 5 · 3 · 1 · middle C · 𝄢 · ♯ · 5 · 3 · 1
+  saved  piece = "L32"
+
+piece L33  (0.00 s)
+  music  E3+G#4 B4 E5 G#4 B4 E5 G#4 B4 E5 G#4 B4 E5 C#3+E4 G#4 C#5 E4 G#4 C#5 E4 G#4 C#5 E4 G#4 C#5 A2+C#4 E4 A4 C#4 E4 A4 C#4 E4 A4 C#4 E4 A4 B2+D#4 F#4 B4 D#4 F#4 B4 D#4 F#4 B4 D#4 F#4 B4
+  said   Triplets
+  card   Triplets · Three even notes in one beat.
+  saved  piece = "L33"
+
 piece r-treble  (0.00 s)
   screen music, band 3
   music  A5 F5 B4 A4 F4 C5 G5 E5 G5 F5 E5 C5 E4 F4 E4 B4 E4 F4 D4 A4 F5 C5 G4 C4
@@ -342,6 +408,77 @@ piece L22b  (0.00 s)
   said   The Entertainer
   setup  <The Entertainer (Joplin)> · [Play]
   saved  piece = "L22b"
+
+piece L23b  (0.00 s)
+  music  - - - - C4 D#4 F4 C4 - - - - - G4 F#4 F4 D#4 C4 - - - - - F4 F#4 G4 A#4 G4 - - - - - - C5 A#4 G4 F4 D#4 C4
+  said   Call and answer
+  setup  <Call and answer> · [Play]
+  saved  piece = "L23b"
+
+piece L23c  (0.00 s)
+  music  C3 C3 C3 C3 F2 F2 C3 C3 G2 F2 C3 C3 C3+C4
+  said   Your blues solo
+  setup  <Your blues solo> · [Play]
+  saved  piece = "L23c"
+
+piece L24b  (0.00 s)
+  music  C3+G3+C4 C3+G3+D#4 C3+A3+F4 C3+A3+F#4 C3+G3+G4 C3+G3 C3+A3 C3+A3 C3+G3+A#4 C3+G3+G4 C3+A3+F4 C3+A3+D#4 C3+G3+C4 C3+G3 C3+A3 C3+A3 C3+G3+C4 C3+G3+D#4 C3+A3+F4 C3+A3+F#4 C3+G3+G4 C3+G3 C3+A3 C3+A3 C3+G3+G4 C3+G3+A#4 C3+A3+C5 C3+A3 C3+G3 C3+G3 C3+A3 C3+A3 F2+C3+C4 F2+C3+D#4 F2+D3+F4 F2+D3+F#4 F2+C3+F4 F2+C3 F2+D3 F2+D3 F2+C3+A#4 F2+C3+G4 F2+D3+F4 F2+D3+D#4 F2+C3+C4 F2+C3 F2+D3 F2+D3 C3+G3+C4 C3+G3+D#4 C3+A3+F4 C3+A3+F#4 C3+G3+G4 C3+G3 C3+A3 C3+A3 C3+G3+A#4 C3+G3+G4 C3+A3+F4 C3+A3+D#4 C3+G3+C4 C3+G3 C3+A3 C3+A3 G2+D3+G4 G2+D3 G2+E3+G4 G2+E3+A#4 G2+D3+G4 G2+D3 G2+E3 G2+E3 F2+C3+F4 F2+C3 F2+D3+F4 F2+D3+D#4 F2+C3+C4 F2+C3 F2+D3 F2+D3 C3+G3+C4 C3+G3+D#4 C3+A3+F4 C3+A3+F#4 C3+G3+G4 C3+G3+A#4 C3+A3+C5 C3+A3 C3+G3+A#4 C3+G3+G4 C3+A3+C4 C3+A3 C3+G3
+  said   Shuffle blues in C
+  setup  <Shuffle blues in C> · [Play]
+  saved  piece = "L24b"
+
+piece L25b  (0.00 s)
+  music  F2+D#3+F4 G#4 A#4 C5 F2+D#3+A#4 G#4 F4 F2+D#3+F4 G#4 A#4 C5 D#5 F2+D#3+C5 A#4 F4 A#2+G#3+F4 G#4 A#4 G#4 A#2+G#3+A#4 G#4 F4 F2+D#3+F4 G#4 A#4 C5 F2+D#3+A#4 G#4 F4 C3+A#3+C5 C5 D#5 C5 A#2+G#3+A#4 A#4 C5 G#4 F2+D#3+F4 G#4 A#4 C5 D#5 C5 F2+D#3+A#4 G#4 F4 F2+D#3 F2+D#3 F2+D#3 F2+D#3 - - - - - - - - - - - - - - - - - - - C3+A#3 A#2+G#3 F2+D#3 F2+D#3 F2+D#3+F4
+  said   Blues in F
+  setup  <Blues in F> · [Play]
+  saved  piece = "L25b"
+
+piece L26b  (0.00 s)
+  music  C3+C4+E4+G4+C5 E4+G4+C5 E4+G4+C5 E4+G4+C5 G2+G3+D4+G4+B4 D4+G4+B4 D4+G4+B4 D4+G4+B4 A2+A3+E4+A4+C5 E4+A4+C5 E4+A4+C5 E4+A4+C5 F2+F3+F4+A4+C5 F4+A4+C5 F4+A4+C5 F4+A4+C5 C3+C4+E4+G4+C5 E4+G4+C5 E4+G4+C5 E4+G4+C5 G2+G3+D4+G4+B4 D4+G4+B4 D4+G4+B4 D4+G4+B4 A2+A3+E4+A4+C5 E4+A4+C5 E4+A4+C5 E4+A4+C5 F2+F3+F4+A4+C5 F4+A4+C5 F4+A4+C5 F4+A4+C5 C3+C4 G2+G3 A2+A3 F2+F3 C3+C4 G2+G3 A2+A3 F2+F3 C3+C4+E4+G4+C5
+  said   Four-chord jam in C
+  setup  <Four-chord jam in C> · [Play]
+  saved  piece = "L26b"
+
+piece L26c  (0.00 s)
+  music  G2+G3+D4+G4+B4 D4+G4+B4 D4+G4+B4 D4+G4+B4 D2+D3+D4+F#4+A4 D4+F#4+A4 D4+F#4+A4 D4+F#4+A4 E2+E3+E4+G4+B4 E4+G4+B4 E4+G4+B4 E4+G4+B4 C3+C4+E4+G4+C5 E4+G4+C5 E4+G4+C5 E4+G4+C5 G2+G3+D4+G4+B4 D4+G4+B4 D4+G4+B4 D4+G4+B4 D2+D3+D4+F#4+A4 D4+F#4+A4 D4+F#4+A4 D4+F#4+A4 E2+E3+E4+G4+B4 E4+G4+B4 E4+G4+B4 E4+G4+B4 C3+C4+E4+G4+C5 E4+G4+C5 E4+G4+C5 E4+G4+C5 G2+G3 D2+D3 E2+E3 C3+C4 G2+G3 D2+D3 E2+E3 C3+C4 G2+G3+D4+G4+B4
+  said   Four-chord jam in G
+  setup  <Four-chord jam in G> · [Play]
+  saved  piece = "L26c"
+
+piece L27b  (0.00 s)
+  music  D2+F#5 A2 D3 A2+E5 E3 A3 B2+D5 F#3 B3 F#2+C#5 C#3 F#3 G2+B4 D3 G3 D2+A4 A2 D3 G2+B4 D3 G3 A2+C#5 E3 A3+C#5 D2+D5 A2+C#5 D3+D5 D4 A2+C#4 E3+A4 A3+E4 F#4 B2+D4 F#3+D5 B3+C#5 B4 F#2+C#5 C#3+F#4 F#3+A4 B4 G2+G4 D3+F#4 G3+E4 G4 D2+F#4 A2+E4 D3+D4 C#5 G2+B4 D3+A4 G3+G4 F#4 A2+E4 E3+G4 A3+F#4 E4 D2+D4 A2 D3
+  said   Canon in D
+  setup  <Canon in D, pop style (Pachelbel)> · [Play]
+  saved  piece = "L27b"
+
+piece L28b  (0.00 s)
+  music  D3+A3+F#5 C#3+A3+E5 B2+F#3+D5 A2+F#3+C#5 G2+D3+B4 F#2+D3+A4 B2+G3+B4 A2+E3+C#5 C#5 D3+A3+D5 C#5 D5 D4 C#3+A3+C#4 A4 E4 F#4 B2+F#3+D4 D5 C#5 B4 A2+F#3+C#5 F#4 A4 B4 G2+D3+G4 F#4 E4 G4 F#2+D3+F#4 E4 D4 C#5 B2+G3+B4 A4 G4 F#4 A2+D3+E4 G4 A2+C#3+F#4 E4 D3+G3+A3+D4 D3+F#3+A3
+  setup  <Canon in D, richer chords (Pachelbel)> · [Play]
+  saved  piece = "L28b"
+
+piece L29b  (0.00 s)
+  music  C3+E3+G3+E4 E4 F4 G4 C3+E3+G3+G4 F4 E4 D4 C3+E3+G3+C4 C4 D4 E4 B2+D3+G3+E4 D4 D4 C3+E3+G3+E4 E4 F4 G4 C3+E3+G3+G4 F4 E4 D4 C3+E3+G3+C4 C4 D4 E4 B2+D3+G3+D4 C4 C3+E3+G3+C4 F2+A2+C3+A4 A4 A#4 C5 F2+A2+C3+C5 A#4 A4 G4 F2+A2+C3+F4 F4 G4 A4 E2+G2+C3+A4 G4 G4 F2+A2+C3+A4 A4 A#4 C5 F2+A2+C3+C5 A#4 A4 G4 F2+A2+C3+F4 F4 G4 A4 E2+G2+C3+G4 F4 F2+A2+C3+F4 G2+B2+D3+B4 B4 C5 D5 G2+B2+D3+D5 C5 B4 A4 G2+B2+D3+G4 G4 A4 B4 F#2+A2+D3+B4 A4 A4 G2+B2+D3+B4 B4 C5 D5 G2+B2+D3+D5 C5 B4 A4 G2+B2+D3+G4 G4 A4 B4 F#2+A2+D3+A4 G4 G2+B2+D3+G4
+  said   Ode to Joy in three keys
+  setup  <Ode to Joy in three keys (Beethoven)> · [Play]
+  saved  piece = "L29b"
+
+piece L30b  (0.00 s)
+  music  G3+B3+D4+D5 G4 A4 A3+B4 C5 B3+D5 G4 G4 C4+E5 C5 D5 E5 F#5 B3+G5 G4 G4 A3+C5 D5 C5 B4 A4 G3+B4 C5 B4 A4 G4 D4+F#4 B3+G4 A4 G3+B4 G4 D4+A4 D3 C4 B3 A3 B3+D5 G4 A4 A3+B4 C5 G3+D5 B3+G4 G3+G4 C4+E5 C5 D5 E5 F#5 B3+G5 C4+G4 B3 A3+G4 G3 A3+C5 D5 C5 F#3+B4 A4 G3+B4 C5 B4 B3+A4 G4 C4+A4 D4+B4 A4 D3+G4 F#4 G3+G4 G2
+  said   Minuet in G
+  setup  <Minuet in G, both hands (Petzold)> · [Play]
+  saved  piece = "L30b"
+
+piece L31b  (0.00 s)
+  music  C4 C4 E4 G4 C3+G4 E3+G3 E3+G3+E5+G5 C3+E5+G5 E3+G3 E3+G3+C5+E5 C3+C5+E5 E3+G3 E3+G3+C4 C3+C4 E3+G3+E4 E3+G3+G4 D3+G4 F3+G3 F3+G3+F5+G5 D3+F5+G5 F3+G3 F3+G3+B4+F5 D3+B4+F5 F3+G3 F3+G3+B3 D3+B3 F3+G3+D4 F3+G3+A4 D3+A4 F3+G3 F3+G3+F5+A5 D3+F5+A5 F3+G3 F3+G3+B4+F5 D3+B4+F5 F3+G3 F3+G3+B3 D3+B3 F3+G3+D4 F3+G3+A4 C3+A4 E3+G3 E3+G3+E5+A5 C3+E5+A5 E3+G3 E3+G3+C5+E5 C3+C5+E5 E3+G3 E3+G3+C4 C3+C4 E3+G3+E4 E3+G3+G4 E3+C5 G3+C4 G3+C4+G5+C6 E3+G5+C6 G3+C4 G3+C4+E5+G5 E3+E5+G5 G3+C4 G3+C4 E3+C4 G3+C4+E4 G3+C4+G4 F3+C5 A3+D4 A3+D4+A5+C6 F3+A5+C6 A3+D4 A3+D4+F5+A5 F3+A3+F5+A5 D4 A3+D4 F3+F4 D3+A4 D3+A4 F3+G3 F3+G3 B2 F3+G3+F#4 F3+G3+G4 C3+E5 E3+G3 E3+G3 E3 G3+C4+C5 G3+C4+E4 F3+A3+C4+E4 D4 D3+G3+B3+A4 G4 C3+E3+G3+C4 C5 C3+E3+G3+C5 C3+E3+G3+C5
+  said   The Blue Danube
+  setup  <The Blue Danube (Strauss)> · [Play]
+  saved  piece = "L31b"
+
+piece L32b  (0.00 s)
+  music  B3 B4 G3+B3+E4+B4 G3+B3+E4 G3+B3+E4 G3+B3+E4 G3+B3+E4 G3+B3+E4 G3+B3+E4+C5 G3+B3+E4 F#3+A3+E4+B4 F#3+A3+E4 F#3+A3+E4 F#3+A3+E4 F#3+A3+D#4 F#3+A3+D#4 F#3+A3+D#4+C5 F#3+A3+D#4 F3+A3+D#4+B4 F3+A3+D#4 F3+A3+D#4 F3+A3+D#4 F3+A3+D4 F3+A3+D4 F3+G#3+D4+C5 F3+G#3+D4 E3+G#3+D4+B4 E3+G#3+D4 E3+G#3+D4 E3+G#3+D4 E3+G3+D4 E3+G3+D4 E3+G3+C#4+A#4 E3+G3+C#4 E3+G3+C4+A4 E3+G3+C4 E3+G3+C4 E3+G3+C4 E3+F#3+C4 E3+F#3+C4 E3+F#3+C4+B4 E3+F#3+C4 E3+F#3+C4+A4 E3+F#3+C4 E3+F#3+C4 E3+F#3+C4 D#3+F#3+C4 D#3+F#3+C4 D#3+F#3+C4+B4 D#3+F#3+C4 D3+F#3+C4+A4 D3+F#3+C4 D3+F#3+C4 D3+F#3+C4 D3+F#3+C4 D3+F#3+C4 D3+F#3+C4+B4 D3+F#3+C4 A4 D3+F3+C4+A4 D3+F3+C4 D3+F3+C4 D3+F3+C4 D3+F3+B3 D3+F3+B3 D3+F3+B3+G#4 D3+F3+B3 C3+E3+B3 C3+E3+B3 C3+E3+A3+A4 C3+E3+A3+B4 C3+E3+A3+D5 C3+E3+A3+C5 C3+E3+A3+E4 C3+E3+A3+A4 B2+E3+A3+F#4 B2+E3+A3 B2+D#3+A3 B2+D#3+A3 C3+E3+A3 C3+E3+A3 C3+E3+A3+A4 C3+E3+A3 B2+D#3+A3+F#4 B2+D#3+A3 B2+D#3+A3 B2+D#3+A3 C3+E3+A3 C3+E3+A3 C3+E3+A3+A4 C3+E3+A3 B2+D#3+A3+G4 F#4 C4 B3 D#4 F#4 D5 C5 B4
+  said   Prelude in E minor
+  setup  <Prelude in E minor (Chopin)> · [Play]
+  saved  piece = "L32b"
 
 piece chC  (0.00 s)
   music  C3+E3+G3 C3+F3+A3 B2+D3+G3 C3+E3+G3

@@ -3,7 +3,7 @@
 import {$, calm, cur, flow, g, save, store} from '../state.js';
 import {LESSONS, lesson, nick} from '../content/lessons.js';
 import {CIRCLE, KEYTUNE, REL, kind, short} from '../content/pieces.js';
-import {HUE, VENUE, venueOf} from '../content/venues.js';
+import {VENUE, venueOf} from '../content/venues.js';
 import {KIC, SAND, STAR, esc, ic, placePic, tableau, tall} from '../draw/art.js';
 import {hallSign} from '../draw/hall.js';
 import {draw, evs, move, pg} from '../draw/sheet.js';
@@ -162,9 +162,8 @@ function road() {
         : `<div class="tag" ${pos}>${name}</div>`)
     );
   };
-  VENUE.forEach(([name, , ids, cap, , gigName = name + ' gig'], v) => {
-    const c = HUE[v] || '#4d1b43',
-      ls = ids.map(lessonOf),
+  VENUE.forEach(({name, ids, cap, hue: c, gigName = name + ' gig'}, v) => {
+    const ls = ids.map(lessonOf),
       reached = l => frac(l) > 0 || l.id === at,
       crowd = save.gig[v] || 0;
     put(
@@ -212,7 +211,7 @@ function show(was) {
   const row = box.querySelector('.row');
   const v = at.startsWith('gig') ? +at.slice(3) : venueOf(at);
   standAt(v);
-  box.firstChild.style.setProperty('--c', HUE[v] || '#4d1b43');
+  box.firstChild.style.setProperty('--c', VENUE[v].hue);
   box.firstChild.classList.toggle('new', !LESSONS.some(frac)); // nothing done yet: the play sign beats
   row.innerHTML = road();
   ui(); // the page takes its new shape now, or the row could not be scrolled yet

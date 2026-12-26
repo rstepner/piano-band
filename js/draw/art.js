@@ -1,6 +1,6 @@
 // Pictures as strings: icons, players, places, the keyboard.
 
-import {HUE} from '../content/venues.js';
+import {VENUE} from '../content/venues.js';
 import {BACK_TO_FRONT, BAND, YOU as PIANIST, lineUp} from './people.js';
 import {boxes, record, van} from './signs.js';
 
@@ -139,11 +139,17 @@ export const PLACE = [
     `<rect x="-46" y="-38" width="92" height="76" rx="6" fill="${c}"/><path d="M-40-24h80l6 16h-92z" fill="#f2577f"/><path d="M-20-24h20l0 16h-23zM20-24h20l6 16h-23z" fill="#fff6ea"/><rect x="-38" y="0" width="38" height="24" rx="3" fill="#ffd05a"/><rect x="12" y="-1" width="24" height="39" rx="3" fill="#ffd05a"/><path d="M-26 5h14l-7 8zM-19 12v7M-24 20h10" fill="${c}" stroke="${c}" stroke-width="2"/>`,
   (c, done, won) => `<rect x="-44" y="-40" width="88" height="80" rx="8" fill="${c}"/>${record(done, won, c)}`,
   (c, done) => `<circle r="42" fill="${c}"/><g transform="translate(0 30) scale(.560)">${van(boxes(done))}</g>`,
+  // jazz: a town at night
+  c =>
+    `<path d="M-46 38V-6H-24V-26H4V-12H16V-38H38V2H46V38z" fill="${c}"/><path d="M-38 4h8v9h-8zM-38 21h8v9h-8zM-16-16h8v9h-8zM-4 1h8v9h-8zM-16 18h8v9h-8zM23-28h8v9h-8zM23-11h8v9h-8zM12 6h8v9h-8zM30 21h8v9h-8z" fill="#fca311"/><path d="M-26-44a13 13 0 1 0 5 21a11 11 0 0 1-5-21z" fill="#ffd05a"/>`,
+  // pop: a big stage
+  c =>
+    `<path d="M-46 38V-2A46 40 0 0 1 46-2V38z" fill="${c}"/><path d="M-27-24L-40 26H-8zM27-24L40 26H8z" fill="#fff6ea" opacity=".55"/><path d="M0-25l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#ffd05a"/><rect x="-46" y="26" width="92" height="12" rx="3" fill="#f2577f"/>`,
+  // classical: a lyre
+  c =>
+    `<circle r="42" fill="${c}"/><path d="M-7-19V18M0-19V20M7-19V18" stroke="#fff6ea" stroke-width="2.500"/><path d="M-9 21C-34 14-10-8-23-30M9 21C34 14 10-8 23-30M-20-19H20" fill="none" stroke="#f3c969" stroke-width="5" stroke-linecap="round"/><path d="M-13 18h26l4 12h-34z" fill="#f3c969"/>`,
 ];
-export const placePic = (v, done = [1], won = 1) => {
-  const c = HUE[v] || '#4d1b43';
-  return PLACE[v] ? PLACE[v](c, done, won) : `<circle r="42" fill="${c}"/>`;
-};
+export const placePic = (v, done = [1], won = 1) => PLACE[v](VENUE[v].hue, done, won);
 export const STAR =
   '<path d="M0-48L13-15 48-12 21 11 30 46 0 27-30 46-21 11-48-12-13-15z" fill="#ffd05a" stroke="#35102e" stroke-width="4" stroke-linejoin="round"/><g transform="translate(-14 -15) scale(1.150)">' +
   IC.tune +

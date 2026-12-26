@@ -6,7 +6,7 @@ import {CH, SC, SC1} from '../content/scales.js';
 import {LINES, READ} from '../content/reading.js';
 import {LESSONS, lesson} from '../content/lessons.js';
 import {TUNES, piece, short} from '../content/pieces.js';
-import {HUE, venueOf} from '../content/venues.js';
+import {VENUE, venueOf} from '../content/venues.js';
 import {ic, tableau} from '../draw/art.js';
 import {thing} from '../draw/card-art.js';
 import {band, fit, say} from '../draw/stage.js';
@@ -84,7 +84,7 @@ export function result(chips, crowd, v = venueOf(save.piece)) {
   }
   const half = Math.ceil(chips.length / 2),
     set = a => `<div class="rs">${a.map(chipOf).join('')}</div>`;
-  $('res').style.setProperty('--c', HUE[v]);
+  $('res').style.setProperty('--c', VENUE[v].hue);
   $('res').innerHTML =
     set(chips.slice(0, half)) +
     `<div class="rp">${tableau(band(), {up: true, extra: heads})}</div>` +

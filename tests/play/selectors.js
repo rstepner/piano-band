@@ -53,6 +53,7 @@ export const PAGE = {
   led: 'body.led',
   counting: '#stage.count',
   solo: '#lane.solo',
+  listening: '#stage.call', // the band's own bars
   line: '.sys',
   event: '.ev',
   now: '.ev.now',
@@ -102,6 +103,8 @@ export const SEE = {
     'sound asleep': '#stage.nap',
     dream: '#stage.dream',
     solo: '#lane.solo',
+    'the band plays': '#stage.call',
+    'your solo': '#stage.jam',
     'your turn': '#lane.yours',
     menu: '#menu',
     keyboard: '#keys',

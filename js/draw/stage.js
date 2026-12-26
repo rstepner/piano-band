@@ -12,12 +12,12 @@ import {gigSoFar} from '../play/score.js';
 import {ui} from '../screens/cards.js';
 import {relay} from '../screens/home.js';
 
-export function showKeys(want, lab) {
-  $('keys').innerHTML = handPic() + keysSvg(want, lab);
+export function showKeys(want, lab, side) {
+  $('keys').innerHTML = handPic(side) + keysSvg(want, lab);
   $('keys').hidden = false;
 }
 export const hideKeys = () => {
-  $('keys').hidden = true;
+  if (!$('stage').classList.contains('jam')) $('keys').hidden = true; // the keys for your solo stay
 };
 
 // the stage, from the back to the front: rays, poster, sun, floor, amps, your lamp, the band, you
@@ -38,7 +38,8 @@ const armL = $('p0').querySelector('.b-armL'),
 function arrange() {
   const {box, you, apart} = lineUp(Math.max(1, band()), !tall());
   put(svg, 'viewBox', box.join(' '));
-  for (const id of ['you', 'lamp']) put($(id), 'transform', `translate(${you.join(' ')})`);
+  put($('you'), 'transform', `translate(${you.join(' ')})`);
+  spot(-1);
   $('p1').style.translate = `${-apart}px`;
   $('p2').style.translate = `${apart}px`;
   $('amps').innerHTML = amps(apart);
@@ -47,6 +48,14 @@ function arrange() {
   put($('poster'), 'transform', `translate(${x} ${y}) scale(${size})`);
 }
 matchMedia('(min-height: 481px)').onchange = arrange;
+// the light is on member i, or on you
+export function spot(i) {
+  const {you, apart} = lineUp(Math.max(1, band()), !tall()),
+    [x, y] = i < 0 ? you : [BAND[i].x + [0, -apart, apart][i], 0];
+  put($('lamp'), 'transform', `translate(${x} ${y})`);
+  if (i >= 0) $('p' + i).classList.add('on', 'solo');
+  else WHO.forEach((_, k) => $('p' + k).classList.remove('solo'));
+}
 
 // the play screen
 // While you play there are no messages: say() is only read out by a screen reader, and everything here is said by a picture.
@@ -64,7 +73,7 @@ export function setStage(p) {
     draw(p);
     mark();
   }
-  const K = seq && !seq.aud ? Math.min(24, VENUE[seq.v][3]) : 0;
+  const K = seq && !seq.aud ? Math.min(24, VENUE[seq.v].cap) : 0;
   $('crowd').innerHTML = '<i><b></b></i>'.repeat(K);
   $('crowd').hidden = !K;
   scene();
@@ -72,10 +81,11 @@ export function setStage(p) {
 
 // the run is over: put away what belongs to playing, and give the page its size between runs. on: a set goes on, so the crowd and the hall stay
 export function strike(on) {
-  $('stage').classList.remove('dark', 'lit', 'count', 'nap');
+  $('stage').classList.remove('dark', 'lit', 'count', 'nap', 'call', 'jam');
   $('lane').classList.remove('yours', 'solo');
   bobs.forEach(b => put(b, 'transform', ''));
   me.rest();
+  spot(-1);
   dots(0);
   fence();
   if (on) return;
@@ -127,12 +137,12 @@ export function scene() {
 // Your hands on the stage go down with each right key. The run says how far it is: every step on is a note you played or one that was skipped.
 let was = {};
 function hands() {
-  const now = {g, i: g.i, lead: g.lead, hits: g.solo ? g.solo.hits : 0};
+  const now = {g, i: g.i, lead: g.lead, hits: (g.solo || g).hits || 0};
   if (was.g === g) {
     if (now.i > was.i) evs()[pg(now.i - 1)].classList.contains('hit') && press(now.i - 1);
     else if (now.i < was.i && !was.lead)
       press(was.i); // the last note of a lap or of a stretch to practise: it goes round again
-    else if (now.hits > was.hits) me.strike('R', ((now.hits * 3) % 8) / 7); // a solo: any note of the scale
+    else if (now.hits > was.hits) me.strike('R', ((now.hits * 3) % 8) / 7); // a solo: any of its notes
   }
   was = now;
   me.move();
@@ -152,11 +162,12 @@ export const row = L => {
   if (l.dataset.l !== L) l.innerHTML = l.dataset.l = L;
 };
 
-// which hand the keyboard picture is for
-const handPic = () => {
+// which hand the keyboard picture is for: side, or the hands that have notes to play
+const handPic = side => {
   if (!g) return '';
   const ns = (g.miss ? [g.ev[g.i]] : g.ev).flatMap(e => e.n),
     pic = x => `<svg class="hd" viewBox="0 0 24 24">${x}</svg>`;
+  if (side) return pic(side === 'L' ? FLIP : HAND);
   return (ns.some(n => left(g.p, n)) ? pic(FLIP) : '') + (ns.some(n => !left(g.p, n)) ? pic(HAND) : '');
 };
 

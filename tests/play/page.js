@@ -818,12 +818,16 @@ function startRobot(cfg) {
       clefs = signs.filter(s => s.g === 'treble' || s.g === 'bass'),
       {h, x: left, y: top} = clefs[0], // the upper staff begins with a treble clef
       lower = clefs.filter(c => c.y > top + 6 * h).sort((a, b) => a.x - b.x),
-      key = signs.filter(s => s.own && 'sb'.includes(s.g));
-    const k = (key.length / (lower.length ? 2 : 1)) * (key[0]?.g === 'b' ? -1 : 1),
-      keyed = l => {
-        const j = 'FCGDAEB'.indexOf(l);
-        return k > 0 && j < k ? 1 : k < 0 && 6 - j < -k ? -1 : 0;
-      };
+      key = signs.filter(s => s.own && 'snb'.includes(s.g)).sort((a, b) => a.x - b.x);
+    // the key signature before x: the last row of signs that stand close together. Naturals only take the old one away.
+    const keyed = (l, x) => {
+      const row = key
+          .filter(s => s.x < x)
+          .reduce((r, s) => (r.length && s.x - r.at(-1).x < 4 * h ? [...r, s] : [s]), []),
+        n = row.filter(s => s.g !== 'n').length / (lower.length ? 2 : 1),
+        j = 'FCGDAEB'.indexOf(l);
+      return row.at(-1)?.g === 's' && j < n ? 1 : row.at(-1)?.g === 'b' && 6 - j < n ? -1 : 0;
+    };
     const barAt = [...sys.querySelectorAll(P.bar)].map(b => +b.getAttribute('x')); // where each bar begins
     const heads = [...ev.querySelectorAll(P.head)]
       .filter(e => !e.closest(P.faint))
@@ -838,7 +842,7 @@ function startRobot(cfg) {
             .filter(s => s.g in ALTER && !s.own && s.low === low && s.x > bar && s.x < x && Math.abs(s.y - y) < h / 2)
             .sort((a, b) => a.x - b.x)
             .at(-1);
-        return {st, y, a: said ? ALTER[said.g] : keyed(LET[st % 7])};
+        return {st, y, a: said ? ALTER[said.g] : keyed(LET[st % 7], x)};
       })
       .sort((a, b) => a.st - b.st);
     if (!heads.length) return [];
@@ -884,6 +888,10 @@ function startRobot(cfg) {
     await advance(FRAME); // the page shows a count-in from its first frame on
     while (has(P.running) && n < max) {
       if (until && has(until)) break;
+      if (has(P.listening)) {
+        await advance(FRAME);
+        continue;
+      }
       if (has(P.solo)) {
         let q = 0;
         await cp(tag + ' solo');

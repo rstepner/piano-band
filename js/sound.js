@@ -1,7 +1,7 @@
 // The sound engine: drums, bass, guitar, piano and the orchestra of the dream.
 
 import {dreaming, g, paused, src} from './state.js';
-import {pc} from './music.js';
+import {chordOf, pc} from './music.js';
 import {nap, say} from './draw/stage.js';
 import * as rec from './samples.js';
 
@@ -108,14 +108,19 @@ export const bass = (m, t, len) =>
 export function guitar(ch, t) {
   if (src === 'mic') return shot(noise, t, 0.22, {type: 'bandpass', f: 3200, q: 2, len: 0.07});
   const r = 48 + ((pc(ch) + 12) % 12),
-    mi = /m(?!aj)/.test(ch),
-    seventh = ch.endsWith('maj7') ? 11 : ch.endsWith('7') ? 10 : 12;
-  [r, r + 7, r + seventh, r + (mi ? 15 : 16)].forEach((m, i) =>
+    {mid, top} = chordOf(ch);
+  [r, r + 7, r + top, r + 12 + mid].forEach((m, i) =>
     real()
       ? rec.guitar(out, m, t + i * 0.012)
       : shot(pluckBuf(m), t + i * 0.012, 0.2, {type: 'lowpass', f: 3000, len: 0.7}),
   );
 }
+// one string of the guitar: the band's own tune, for you to answer
+export const pluck = (m, t, d) => {
+  const len = Math.max(0.4, Math.min(1.3, d * 1.3));
+  if (real()) rec.guitar(out, m, t, 0.49, len);
+  else shot(pluckBuf(m), t, 0.4, {type: 'lowpass', f: 3000, len});
+};
 
 // the sticks that count you in, and the pulse while there is no drummer yet
 export const click = (t, hi, v) => {
@@ -130,7 +135,7 @@ export const pno = (m, t, len, v) => {
   if (src !== 'mic') tone('sine', hz(m) * 2, hz(m) * 2, t, l * 0.5, v * 0.3);
 };
 export const root = ch => {
-  const m = 36 + pc(ch);
+  const m = 36 + chordOf(ch).bass;
   return m > 45 ? m - 12 : m;
 };
 
