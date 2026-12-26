@@ -11,7 +11,7 @@ import {an, chip, connect, micLabel, roomNoise} from '../piano/input.js';
 import {aim, hearMic, meter, setFloor, setLoud} from '../piano/mic.js';
 import {how, lineup, okey, pm} from './modes.js';
 import {barsOf, clock, countIn, key, round, secEnd, startOf} from './lead.js';
-import {finish, lap, soloEnd, soloTick} from './finish.js';
+import {finish, lap, notDone, soloEnd, soloTick} from './finish.js';
 import {dream} from './dream.js';
 import {again, buttons, card, met, next} from '../screens/cards.js';
 import {restart} from '../screens/pause.js';
@@ -38,6 +38,8 @@ export const forgetOctave = () => {
   readShift = 0;
 };
 export let got = new Set();
+// all notes black again
+export const clearPage = () => evs().forEach(e => e.setAttribute('class', 'ev'));
 export const farKeys = () => cur && reach(cur)[0] > 38 && reach(cur)[1] < 82;
 function cut(i) {
   const key = g.laps.length + ':' + i;
@@ -213,8 +215,11 @@ export async function play() {
     ok = true;
   } finally {
     flow.busy = false;
-    if (!ok) hold(false);
-  } // the message is for the screen between runs
+    if (!ok) {
+      hold(false); // the message is for the screen between runs
+      notDone();
+    }
+  }
   const p = cur,
     o = how(p),
     L = o.song ? lineup(p, o) : {ev: p.ev};
@@ -399,7 +404,7 @@ export function upTo(k) {
 
 // what goes wrong while you practise a hard spot is not held against you
 export const wentWrong = i => {
-  if (!g.sec) g.bad.add(i);
+  (g.sec || g).bad.add(i);
 };
 
 // the bars that went wrong are kept for next time, from runs of the whole tune only
@@ -464,7 +469,7 @@ export function end(on) {
   hideKeys();
   $('score')
     .querySelectorAll('.bar')
-    .forEach(b => b.classList.remove('here', 'sec'));
+    .forEach(b => b.classList.remove('here'));
   if (src === 'mic') chip(micLabel());
   $('stop').hidden = true;
   bobs.forEach((b, i) => b.setAttribute('transform', base[i]));

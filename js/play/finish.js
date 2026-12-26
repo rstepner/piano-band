@@ -5,10 +5,10 @@ import {isLong} from '../music.js';
 import {crash, ctx} from '../sound.js';
 import {SC, SC1} from '../content/scales.js';
 import {POS} from '../content/reading.js';
-import {evs, mark} from '../draw/sheet.js';
+import {mark} from '../draw/sheet.js';
 import {MEMBER, WHO, band, crew, dance, say, show} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
-import {backing, end, farKeys, keepSlips} from './run.js';
+import {backing, clearPage, end, farKeys, keepSlips} from './run.js';
 import {seqNext} from './sets.js';
 import {buttons, done, result, slipChip} from '../screens/cards.js';
 
@@ -97,7 +97,7 @@ export function soloEnd(t) {
   say(`Lap ${g.laps.length + 1}`, `${n} note${n === 1 ? '' : 's'} in your solo. Now the scale again.`);
 }
 // this run finished nothing, so Next does what it did before Again
-function notDone() {
+export function notDone() {
   flow.pending = flow.redo;
   flow.redo = '';
   buttons();

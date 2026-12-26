@@ -7,6 +7,7 @@ import {VENUE} from '../content/venues.js';
 import {FLIP, HAND, esc, keysSvg} from './art.js';
 import {sway} from './hall.js';
 import {dots, draw, fence, mark, page, roomy, setFlat} from './sheet.js';
+import {ui} from '../screens/cards.js';
 import {relay} from '../screens/home.js';
 
 export function showKeys(want, lab) {
@@ -170,6 +171,10 @@ export function tell(a, b = '') {
 }
 $('note').onclick = () => ($('note').hidden = true);
 export function say(a, b = '') {
+  if (!$('res').hidden) {
+    $('res').hidden = true; // anything new to say belongs on the stage, so it takes the result down
+    ui();
+  }
   $('big').textContent = a;
   $('small').textContent = b;
   fit();

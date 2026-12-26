@@ -5,16 +5,17 @@ import {duo} from '../music.js';
 import {ctx} from '../sound.js';
 import {piece} from '../content/pieces.js';
 import {FLIP, HAND} from '../draw/art.js';
-import {draw, el, evs, move} from '../draw/sheet.js';
+import {draw, el, move} from '../draw/sheet.js';
 import {say, show} from '../draw/stage.js';
 import {closeMic} from '../piano/input.js';
+import {micLevel} from '../piano/mic.js';
 import {how, okey, pm, slipBars, tempo} from '../play/modes.js';
-import {advance, end, frame, gapT, keepSlips, play, raf, setGapT, setRaf} from '../play/run.js';
+import {advance, clearPage, end, frame, gapT, keepSlips, play, raf, setGapT, setRaf, wentWrong} from '../play/run.js';
 import {countIn, hear, hearEnd} from '../play/lead.js';
-import {finish} from '../play/finish.js';
+import {finish, notDone} from '../play/finish.js';
 import {seqShow} from '../play/sets.js';
 import {path} from './home.js';
-import {buttons, idle} from './cards.js';
+import {idle} from './cards.js';
 
 export function stop() {
   if (g && g.p.loop && g.laps.length && ctx) {
@@ -31,15 +32,12 @@ export function stop() {
     setCur(piece());
     draw(cur);
   }
-  flow.pending = flow.redo;
-  flow.redo = '';
-  buttons();
+  notDone();
   show(3);
-  evs().forEach(e => e.setAttribute('class', 'ev'));
+  clearPage();
   move(0);
   idle();
 }
-$('stop').onclick = stop;
 
 // A tap while playing pauses: the clock stops, keys are ignored, and the controls drop in from the top.
 export function pause(on) {
@@ -51,7 +49,7 @@ export function pause(on) {
     cancelAnimationFrame(raf);
     if (ctx) ctx.suspend().catch(() => {});
     $('pn').textContent = $('hint').textContent;
-    $('pin').textContent = $('ear').textContent.split(' · ')[0];
+    $('pin').textContent = src === 'mic' ? micLevel() : $('ear').textContent.split(' · ')[0];
     $('psk').hidden = !!g.solo || !!g.lead;
     keepSlips();
     panel();
@@ -115,7 +113,14 @@ tap('phr', () => (md.hand = 'r'));
 tap('pw', () => (md.slip = false));
 tap('psl', () => (md.slip = true));
 $('phe').onclick = hear;
-$('stage').onclick = $('lane').onclick = $('pz').onclick = () => (g && g.hear ? hearEnd() : pause(true));
+$('stage').onclick =
+  $('lane').onclick =
+  $('pz').onclick =
+    () => {
+      if (waking) waking = false;
+      else if (g?.hear) hearEnd();
+      else pause(true);
+    };
 $('pause').onclick = e => {
   if (e.target.id === 'pause') pause(false);
 };
@@ -123,7 +128,6 @@ $('pgo').onclick = () => pause(false);
 
 // leave: what was played still counts, a dream or gig left early changes nothing, and you land on the road
 $('pst').onclick = () => {
-  pause(false);
   stop();
   $('res').hidden = true;
   path();
@@ -136,8 +140,8 @@ $('psk').onclick = () => {
   pause(false);
   if (!g || g.solo) return;
   el(g.i).setAttribute('class', 'ev skip');
-  g.skips++;
-  g.bad.add(g.i);
+  if (!g.miss) g.skips++; // it counts once, as a wrong note or as a skip
+  wentWrong(g.i);
   g.flow = 0;
   say('Skipped', '');
   advance(g.i + 1, ctx.currentTime);
@@ -146,7 +150,7 @@ $('psk').onclick = () => {
 export function restart() {
   const s = seq;
   end(!!s);
-  evs().forEach(e => e.setAttribute('class', 'ev'));
+  clearPage();
   move(0);
   if (s) {
     setSeq(s);
@@ -159,18 +163,22 @@ export function restart() {
 }
 $('pre').onclick = restart;
 
-// A call, Siri or a locked screen pauses the sound on a phone. Any tap wakes it.
-export const wake = () => {
-  if (!paused && ctx && ctx.state !== 'running' && ctx.state !== 'closed')
-    ctx
-      .resume()
-      .then(() => {
-        if (g) {
-          g.last = ctx.currentTime;
-          if (g.hear) return;
-          say('Carry on', '');
-          if (g.lead) countIn(Math.min(g.i, g.ev.length - 1));
-        }
-      })
-      .catch(() => {});
-};
+// A call, Siri or a locked screen pauses the sound on a phone. Any tap wakes it, and does nothing else.
+let waking = false,
+  tried = false;
+export async function wake(tap) {
+  const asleep = !paused && !!ctx && ctx.state !== 'running' && ctx.state !== 'closed';
+  waking = asleep && !!tap && !tried; // when the sound stays asleep, the next tap can still pause and leave
+  tried = asleep && (tried || waking);
+  if (!asleep) return;
+  try {
+    await ctx.resume();
+  } catch (e) {
+    return;
+  }
+  if (!g || paused) return;
+  g.last = ctx.currentTime;
+  if (g.hear) return;
+  say('Carry on', '');
+  if (g.lead) countIn(Math.min(g.i, g.ev.length - 1));
+}

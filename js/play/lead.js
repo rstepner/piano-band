@@ -7,7 +7,7 @@ import {el, evs, mark, move, page, pg, pinks} from '../draw/sheet.js';
 import {band, dance, hideKeys, say, show} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
 import {how, lineup} from './modes.js';
-import {frame, got, octaveOf, raf, setLastName, setRaf, setShift, shift, slot, upTo} from './run.js';
+import {clearPage, frame, got, octaveOf, raf, setLastName, setRaf, setShift, shift, slot, upTo} from './run.js';
 import {finish} from './finish.js';
 import {pause} from '../screens/pause.js';
 
@@ -256,7 +256,7 @@ export function hear() {
   $('pause').hidden = true;
   ctx.resume().catch(() => {});
   setG({p, o, hear: true, held, cls, t: ctx.currentTime, ...lineup(p, o, true), tp: q, laps: [], n: band()});
-  evs().forEach(e => e.setAttribute('class', 'ev'));
+  clearPage();
   hideKeys();
   say('');
   show(g.n);
