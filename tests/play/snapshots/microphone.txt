@@ -25,27 +25,20 @@ tap play  (0.00 s)
   event  sound resume
 
 quiet  (1.60 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, your turn, music alone, band 0
   run    note 1
   said   Read it in time / Right hand, C position. Thumb on middle C, the short line under the staff.
-  keys   1 · middle C · 2 · 3 · 4 · 5
   event  screen kept awake
 
 play line 5  (5.90 s)
-  screen music, playing, band 0
+  screen music, playing, music alone, band 0
   run    note 5, 4 hit
 
 play line 10  (10.40 s)
-  screen music, playing, band 1
   run    note 10, 9 hit
-  said   Drums are in!
-  sound  hat 0.08: 6.33, 7.24, 8.14, 9.04, 9.87, 9.93, 10.63
-  sound  drum 0.8: 6.77, 8.58, 10.38, 11
-  sound  hat 0.14: 6.77, 7.68, 8.58, 9.48, 10.25, 10.38, 11
-  sound  snare 0.3: 7.68, 9.48, 10.25
 
 play line end  (13.10 s)
-  screen result, band 1
+  screen result, band 0
   said   100% right first time / 12 of 12 notes, 64% steady. Not kept: the mic cannot hear wrong keys.
   res    [Right first time: star] · [Steady: no star] · [Long notes held: star]
   setup  [Play]
@@ -55,10 +48,6 @@ play line end  (13.10 s)
   saved  read.E4 = 0.898
   saved  read.F4 = 0.9
   saved  read.G4 = 0.904
-  sound  hat 0.08: 10.72, 11.68
-  sound  hat 0.14: 11.05, 12.05
-  sound  snare 0.3: 11.05
-  sound  drum 0.8: 12.05
   sound  crash 0.24: 12.28
   event  screen may sleep
   event  played C4 D4 F4 G4 F4 G4 F4 E4 D4 C4 D4 C4
@@ -66,7 +55,7 @@ play line end  (13.10 s)
 after  (13.60 s)
 
 choose piece L1b  (13.60 s)
-  screen music, band 1
+  screen music, band 0
   music  E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4
   said   Ode to Joy / ♩ 80
   setup  <Ode to Joy> · [Play]

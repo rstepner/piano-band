@@ -30,7 +30,7 @@ tap menuStats  (1.55 s)
   screen stats, band 3
   music  C4 D4 C4 E4 F4 G4 F4 E4 D4 C4
   note   No piano found · Turn on your keyboard, or allow the microphone, then press Play.
-  card   2.4 · Reading speed · seconds a note, lower is better, better than 3.1 at the start · 70 · Scale speed · beats a minute, cleanest lap · – · First-try reading · Play a reading line. · [Find my level] · C · G · D · A · E · B · F♯ · D♭ · A♭ · E♭ · B♭ · F · Am · Em · Bm · F♯m · C♯m · G♯m · E♭m · B♭m · Fm · Cm · Gm · Dm
+  card   2.4 · Reading speed · seconds a note, lower is better, better than 3.1 at the start · 70 · Scale speed · beats a minute, fastest steady lap · – · First-try reading · Play a reading line. · [Find my level] · C · G · D · A · E · B · F♯ · D♭ · A♭ · E♭ · B♭ · F · Am · Em · Bm · F♯m · C♯m · G♯m · E♭m · B♭m · Fm · Cm · Gm · Dm
   setup  -
 
 tap homeBtn  (1.55 s)
@@ -57,16 +57,15 @@ tap menuSongs  (3.05 s)
 plugged in  (3.10 s)
 
 tap play  (3.10 s)
-  screen music, playing, band leads, your turn, keyboard, band 1
+  screen music, playing, band leads, your turn, music alone, band 1
   run    note 1
   said   Read it in time / Right hand, C position. Thumb on middle C, the short line under the staff.
-  keys   1 · middle C · 2 · 3 · 4 · 5
   event  sound resume
   event  sound resume
   event  screen kept awake
 
 the picked piece, not the gig  (3.60 s)
-  screen music, playing, band leads, count-in, keyboard, band 1
+  screen music, playing, band leads, count-in, music alone, band 1
   said   1
   sound  click 0.25: 3.35
   sound  stick 0.5: 3.35

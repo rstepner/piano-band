@@ -11,7 +11,8 @@ import {aim} from '../piano/mic.js';
 import {how, lineup} from './modes.js';
 import {clearPage, frame, got, raf, setLastName, setRaf, setShift, shift, slot, struckAt, upTo} from './run.js';
 import {loose, other, span, straight, swung} from './feel.js';
-import {finish} from './finish.js';
+import {finish, lap} from './finish.js';
+import {length, players} from './ladder.js';
 import {pause} from '../screens/pause.js';
 
 const dueAt = i => g.t0 + swung(g.p, g.ev[i].p) * g.per;
@@ -36,7 +37,7 @@ function rewind(k) {
   g.at = [];
   g.have = {};
   g.err = [];
-  g.r = g.r.filter(a => a.p < x);
+  g.r = g.r.filter((a, i) => i < g.lapR || a.p < x);
   g.hold = null;
   g.grid = -99;
   g.stall = false;
@@ -62,7 +63,7 @@ export function countIn(k, msg = '', wait = 0.3) {
   g.count = 0;
   g.msg = msg;
   if (msg) say(msg);
-  g.n = g.o.line ? Math.min(1, band()) : band(); // a reading line has the drummer only
+  g.n = players();
   show(g.n);
 }
 function roll(P, c0, wait) {
@@ -71,12 +72,29 @@ function roll(P, c0, wait) {
   g.t0 = ctx.currentTime + wait - c0 * g.per;
   g.c0 = c0;
   g.from = P;
+  g.round = false;
   g.nx = c0;
   g.gi = g.gh.findIndex(h => h.p > P - 1e-6);
   if (g.gi < 0) g.gi = g.gh.length;
   g.c = g.v = -1;
   document.body.classList.add('led');
   clockMark((ctx.currentTime - g.t0) / g.per);
+}
+// A scale goes round without a break. The next lap starts when the last note of this one is over.
+export function goRound() {
+  g.t0 += length() * g.per;
+  g.per = g.tp; // it may have changed
+  g.nx -= length();
+  g.from = -g.ev.at(-1).d;
+  g.round = true;
+  g.i0 = 0;
+  g.c = g.v = -1;
+  g.st = [];
+  g.at = [];
+  g.have = {};
+  g.err = [];
+  g.bad.clear();
+  move(pg(0));
 }
 // once a frame while the band leads
 export function clock() {
@@ -97,20 +115,22 @@ export function clock() {
   if (dropLate(now)) return;
   if (g.i < g.ev.length) return;
   if (g.o.slip) round();
+  else if (g.p.loop && !seq) lap();
   else finish();
 }
 
 // the sticks of the count-in, then the band, every half beat up to beat soon
 function leadBeats(now, soon) {
-  const end = g.ev.at(-1).p;
-  for (; g.nx < soon; g.nx += 0.5) {
+  const end = g.p.loop ? length() - 0.5 : g.ev.at(-1).p;
+  for (; g.nx < soon && !(g.p.loop && g.nx > end); g.nx += 0.5) {
     const x = g.nx,
       T = g.t0 + swung(g.p, x) * g.per,
       at = Math.max(now, T),
       stick = x % 1 === 0 && !g.hear,
-      counting = x < g.from - 1e-6 || x < 0;
+      last = g.round && x < 0, // the end of the lap before
+      counting = !last && (x < g.from - 1e-6 || x < 0);
     if (T < now - 0.12 || (!counting && x > end + 1e-6)) continue;
-    if (!counting) slot(x, at);
+    if (!counting) slot(last ? x + length() : x, at);
     if (stick && (counting || !g.n)) click(at, x % (g.p.big || g.p.bar) === 0, counting ? 0.5 : 0.2);
   }
 }
@@ -152,6 +172,7 @@ function dropLate(now) {
 
 // mark the note the clock is on, and show its line
 function clockMark(pos) {
+  if (g.round && pos < 0) return; // the last note of the lap before still sounds
   let c = Math.max(g.i0 || 0, g.c);
   while (c + 1 < g.ev.length && g.ev[c + 1].p <= pos + 1e-6) c++;
   if (c !== g.c) {
@@ -262,7 +283,7 @@ function practise(a, b) {
 function secGo(msg) {
   rewind(g.sec.a);
   pinks();
-  g.n = band();
+  g.n = players();
   show(g.n);
   mark();
   say(msg);

@@ -14,8 +14,7 @@
 //              with a rest over it, and end on a bar that is no solo, to land on.
 // What the page prints from sym, dyn, phr, pedal, lclef, swing and keyAt is told in draw/engrave.js.
 //
-// Kept with the music, for later: copy, how many bars to hear and copy by ear before the notes show (a pickup comes on top).
-// src, the printed source: a file of the Mutopia Project (github.com/MutopiaProject/MutopiaProject) and the bars used.
+// Kept with the music: src, the printed source: a file of the Mutopia Project (github.com/MutopiaProject/MutopiaProject) and the bars used.
 // Trills, grace notes, staccato dots and accents are left out everywhere.
 
 import {parse, top} from '../music.js';

@@ -1,0 +1,40 @@
+copy-chord
+
+opened  (0.00 s)
+  screen home, band 3
+  music  C3+E3+G3 C3+F3+A3 B2+D3+G3 C3+E3+G3
+  said   Chords C, F and G
+
+choose piece L6  (0.00 s)
+  screen music, band 3
+  setup  <6. Chords C, F and G> · [Play]
+
+tap play  (0.00 s)
+  screen copy, the game plays a bit, a hand, band 3
+  copy   [Home] · [Hear it again] · 5 · 3 · 1 · 1 · 2 · 3 · 4 · 5 · [Next]
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+  event  sound resume
+  event  screen kept awake
+
+your turn  (2.75 s)
+  screen copy, you play it by ear, a hand, band 3
+  sound  overtone 0.1: 0.58, 0.58, 0.58
+  sound  piano 0.32: 0.58 C3+E3+G3
+
+copied  (4.65 s)
+  screen copy, you read it, band 3
+  copy   [Home] · [Hear it again] · [C3 E3 G3] · [Next]
+  sound  crash 0.24: 3.55
+
+read  (6.75 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1, laps now
+  said   Chord changes / Left hand: C E G, then C F A, then B D G, then back to C E G.
+  keys   5 · 3 · 1 · middle C
+  sound  crash 0.24: 5.45
+  event  screen may sleep
+  event  sound resume
+  event  sound resume
+  event  screen kept awake

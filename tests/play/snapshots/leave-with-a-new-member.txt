@@ -41,18 +41,24 @@ tap music  (18.88 s)
   event  sound suspend
 
 tap leave  (18.88 s)
-  screen join, band 1
+  screen scene, band 1
   music  C4 E4 F4 E4 F4 G4 F4 E4 D4 C4
   said   1 lap / Best clean lap: 66 beats a minute. New best, up from 60. The bass player joins your band for good: you changed chords cleanly in the left hand.
-  join   Bass player · [Next]
+  scene  Bass player
   saved  best.chC = 66
   saved  flag.chords = 1
   saved  piece = "L2"
+  saved  seen.join1 = 1
   sound  crash 0.24: 18.88
   event  sound resume
   event  screen may sleep
 
 the bass player  (19.38 s)
 
-tap joinNext  (19.38 s)
+tap scene  (19.38 s)
+  scene  Bass player · [Next]
+
+the last picture  (20.38 s)
+
+tap sceneNext  (20.38 s)
   screen home, band 1

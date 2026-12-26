@@ -2,7 +2,6 @@
 //
 // The tunes are from printed music, their left hands were written for the game. Two stand in for tunes without a printed source
 // that could be read: the Canon for Amazing Grace (lesson 28), and Ode to Joy in three keys for Happy Birthday (lesson 29).
-// Not used yet: card.shapes, several hand shapes to show in turn (card.keys is the first one).
 
 import {rl} from './reading.js';
 import {tune} from './tune.js';
@@ -39,8 +38,6 @@ export const POP = [
     nick: 'Four chords',
     card: {
       big: 'Four chords, many songs',
-      k: 0, // C, though the last tune of the lesson has a sharp
-      chords: ['E4+G4+C5', 'D4+G4+B4', 'E4+A4+C5', 'F4+A4+C5'],
       keys: {64: 1, 67: 2, 72: 5},
       shapes: [
         {64: 1, 67: 2, 72: 5},
@@ -48,7 +45,6 @@ export const POP = [
         {64: 1, 69: 3, 72: 5},
         {65: 1, 69: 3, 72: 5},
       ],
-      text: 'Go round and round.',
     },
     parts: [
       tune({
@@ -72,7 +68,6 @@ export const POP = [
         id: 'L26b',
         t: 'Four-chord jam in C',
         src: SRC,
-        copy: {bars: 2},
         jam: {bars: JAM, notes: 'C D E G A'},
         bar: 4,
         bpm: 88,
@@ -88,7 +83,6 @@ export const POP = [
         id: 'L26c',
         t: 'Four-chord jam in G',
         src: SRC,
-        copy: {bars: 2},
         jam: {bars: JAM, notes: 'G A B D E'},
         k: 1,
         bar: 4,
@@ -105,7 +99,7 @@ export const POP = [
     id: 'L27',
     t: '27. Pop ballad left hand',
     nick: 'Ballad hand',
-    card: {big: 'Low, middle, high', keys: {38: 5, 45: 2, 50: 1}, text: 'Little finger, finger 2, thumb.'},
+    card: {big: 'Low, middle, high', keys: {38: 5, 45: 2, 50: 1}},
     parts: [
       tune({
         id: 'L27a',
@@ -133,7 +127,6 @@ export const POP = [
         id: 'L27b',
         t: 'Canon in D, pop style (Pachelbel)',
         src: CANON,
-        copy: {bars: 2},
         k: 2,
         bar: 4,
         hb: 2,
@@ -154,16 +147,15 @@ export const POP = [
     id: 'L28',
     t: '28. Waiting chords',
     nick: 'Waiting chords',
+    hear: {n: 2}, // the chord that waits, and the one it goes to
     card: {
       big: 'Waiting chords',
-      chords: ['D4+G4+A4', 'D4+F#4+A4'],
       keys: {62: 1, 67: 4, 69: 5},
       shapes: [
         {62: 1, 67: 4, 69: 5},
         {62: 1, 66: 3, 69: 5},
         {47: 3, 62: 1, 67: 3, 71: 5},
       ],
-      text: 'Finger 4 waits, then finger 3 comes home.',
     },
     parts: [
       tune({
@@ -191,7 +183,6 @@ export const POP = [
         id: 'L28b',
         t: 'Canon in D, richer chords (Pachelbel)',
         src: CANON,
-        copy: {bars: 2},
         sym: true,
         k: 2,
         bar: 4,
@@ -212,6 +203,7 @@ export const POP = [
     id: 'L29',
     t: '29. Changing key',
     nick: 'New keys',
+    hear: {from: 5, n: 5}, // the same five fingers in their second place
     card: {
       big: 'Same shape, new place',
       keys: {60: 1, 62: 2, 64: 3, 65: 4, 67: 5},
@@ -220,7 +212,6 @@ export const POP = [
         {65: 1, 67: 2, 69: 3, 70: 4, 72: 5},
         {67: 1, 69: 2, 71: 3, 72: 4, 74: 5},
       ],
-      text: 'Move your hand. The fingers stay the same.',
     },
     parts: [
       tune({
@@ -246,7 +237,6 @@ export const POP = [
         id: 'L29b',
         t: 'Ode to Joy in three keys (Beethoven)',
         src: 'ftp/BeethovenLv/ode/ode.ly, bars 1 to 8 (sop), printed in G, moved to C and F',
-        copy: {bars: 2},
         keyAt: [
           [0, 0],
           [8, -1],

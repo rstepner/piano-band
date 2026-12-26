@@ -13,7 +13,7 @@ choose piece ?  (0.00 s)
   saved  piece = "?"
 
 tap play  (0.00 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, band leads, your turn, keyboard, band 1
   run    note 1, laps now
   said   D harmonic minor / Right hand. Thumb on D, then fingers 2 3. A circled number means the hand moves.
   keys   middle C · 1 · 2 · 3
@@ -23,60 +23,57 @@ tap play  (0.00 s)
   event  sound resume
   event  screen kept awake
 
-play scale1 8  (3.50 s)
-  screen music, playing, band 1
-  run    note 9, 8 hit, laps now
-  said   Drums are in! / They play as loud as you do.
-  sound  hat 0.08: 2.7, 3.49
-  sound  hat 0.14: 3.09, 3.89
-  sound  snare 0.3: 3.09
-  sound  drum 0.8: 3.89
+play scale1 8  (6.74 s)
+  screen music, playing, band leads, band 1
+  run    note -, 8 hit, laps now
+  said   -
+  sound  click 0.25: 0.3, 1.16, 2.01, 2.87
+  sound  stick 0.5: 0.3, 1.16, 2.01, 2.87
+  sound  drum 0.8: 3.73, 5.44
+  sound  hat 0.14: 3.73, 4.59, 5.44, 6.3
+  sound  hat 0.08: 4.16, 5.01, 5.87, 6.73
+  sound  snare 0.3: 4.59, 6.3
 
-play scale1 16  (7.10 s)
-  screen music, playing, band 3
-  run    note 2, 1 hit, laps ok now
-  said   Lap 2 / Clean lap at 75. Guitar joined. Keep going. A top key ends it, or pause and leave.
-  sound  hat 0.08: 4.29, 5.09, 5.89, 7.49
-  sound  hat 0.14: 4.69, 5.49, 6.29, 7.1
-  sound  snare 0.3: 4.69, 6.29
-  sound  crash 0.24: 4.7, 6.3
-  sound  bass 0.6: 5.49 D2, 7.1 D2
-  sound  drum 0.8: 5.49, 7.1
+play scale1 16  (10.60 s)
+  screen music, playing, band leads, band 2
+  run    note -, 1 hit, laps ok now
+  said   Lap 2 / Steady lap at 70. Bass joined. Keep going. A top key ends it, or pause and leave.
+  sound  drum 0.8: 7.16, 8.87, 10.59
+  sound  hat 0.14: 7.16, 8.01, 8.87, 9.73, 10.59
+  sound  hat 0.08: 7.59, 8.44, 9.3, 10.16
+  sound  snare 0.3: 8.01, 9.73
+  sound  bass 0.6: 10.59 D2
+  sound  crash 0.24: 10.59
 
-play scale1 24  (10.30 s)
-  run    note 10, 9 hit, laps ok now
-  said   D harmonic minor
-  sound  guitar 0.2: 7.89 D2+A2+D3+F3, 8.69 A2+E3+A3+C#4, 9.49 A2+E3+A3+C#4
-  sound  hat 0.14: 7.89, 8.69, 9.49, 10.29
-  sound  snare 0.3: 7.89, 9.49
-  sound  hat 0.08: 8.29, 9.09, 9.89, 10.69
-  sound  bass 0.6: 8.69 A2, 10.29 A2
-  sound  drum 0.8: 8.69, 10.29
+play scale1 24  (14.02 s)
+  run    note -, 9 hit, laps ok now
+  sound  hat 0.08: 11.01, 11.87, 12.73, 13.59
+  sound  hat 0.14: 11.44, 12.3, 13.16, 14.01
+  sound  snare 0.3: 11.44, 13.16
+  sound  bass 0.6: 12.3 A2, 14.01 A2
+  sound  drum 0.8: 12.3, 14.01
 
-play scale1 end  (12.70 s)
-  run    note -, laps ok now
-  said   Your solo / Four bars. Play any notes of this scale, in any order. Then the scale comes back.
-  sound  guitar 0.2: 11.09 A2+E3+A3+C#4, 11.89 D2+A2+D3+F3, 12.69 D2+A2+D3+F3
-  sound  hat 0.14: 11.09, 11.89, 12.69
-  sound  snare 0.3: 11.09, 12.69
-  sound  hat 0.08: 11.49, 12.29
-  sound  bass 0.6: 11.89 D2
-  sound  drum 0.8: 11.89
-  sound  crash 0.24: 12.7
+play scale1 end  (16.60 s)
+  run    note -, 15 hit, laps ok now
+  sound  hat 0.08: 14.44, 15.3, 16.16
+  sound  hat 0.14: 14.87, 15.73, 16.59
+  sound  snare 0.3: 14.87, 16.59
+  sound  bass 0.6: 15.73 D2
+  sound  drum 0.8: 15.73
   event  played D4 E4 F4 G4 A4 A#4 C#5 D5 C#5 A#4 A4 G4 F4 E4 D4 D4 E4 F4 G4 A4 A#4 C#5 D5 C#5 A#4 A4 G4 F4 E4 D4
 
-tap music  (12.70 s)
-  screen music, playing, paused, band 3
-  pause  [Resume] · [Start over] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+tap music  (16.60 s)
+  screen music, playing, paused, band leads, band 2
+  pause  [Resume] · [Start over] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 70 · [Faster] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
-tap leave  (12.70 s)
-  screen home, band 3
-  music  C4 D4 E4 F4 G4 E4 D4 C4 D4 E4 D4 C4
-  said   2 laps / Best clean lap: 75 beats a minute. That is your speed to beat. Last time: 70.
-  saved  best.Dm1 = 75
-  saved  hist.scale = [["2026-01-12",70],["2026-01-15",75]]
+tap leave  (16.60 s)
+  screen home, band 2
+  music  C4 D4 E4 G4 E4 D4 F4 G4 F4 D4 C4
+  said   1 lap / Best steady lap: 70 beats a minute. That is your speed to beat. Last time: 70.
+  saved  best.Dm1 = 70
+  saved  hist.scale = [["2026-01-12",70],["2026-01-15",70]]
   saved  piece = "L2"
-  sound  crash 0.24: 12.7
+  sound  crash 0.24: 16.6
   event  sound resume
   event  screen may sleep

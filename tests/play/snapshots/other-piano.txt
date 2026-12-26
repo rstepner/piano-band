@@ -15,9 +15,8 @@ choose piece r-treble  (0.00 s)
   saved  piece = "r-treble"
 
 tap play  (0.00 s)
-  screen music, playing, your turn, band 0
+  screen music, playing, your turn, music alone, band 0
   run    note 1
-  said   Treble staff / Start when you like.
   event  sound engine made {"latencyHint":"interactive"}
   event  sound resume
   event  midi asked
@@ -28,11 +27,11 @@ first note twice an octave low 1  (0.10 s)
   said   Right note, wrong octave / Play it one octave higher.
 
 first note twice an octave low 2  (0.20 s)
-  screen music, playing, band 0
+  screen music, playing, music alone, band 0
   run    note 2, 1 hit
 
 tap music  (0.20 s)
-  screen music, playing, paused, band 0
+  screen music, playing, paused, music alone, band 0
   pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
@@ -57,14 +56,13 @@ choose piece r-treble  (0.30 s)
   saved  piece = "r-treble"
 
 tap play  (0.30 s)
-  screen music, playing, your turn, band 0
+  screen music, playing, your turn, music alone, band 0
   run    note 1
-  said   Treble staff / Start when you like.
   event  sound resume
   event  sound resume
   event  screen kept awake
 
 play drill end  (1.90 s)
-  screen music, playing, band 0
+  screen music, playing, music alone, band 0
   run    note 3, 2 hit
   event  played F5 G5

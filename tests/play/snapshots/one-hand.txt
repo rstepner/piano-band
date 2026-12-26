@@ -108,7 +108,6 @@ play L3b 9  (34.92 s)
 
 play L3b end  (34.94 s)
   screen result, band 3
-  music  C3 - - - C3 - - - C3 - - - G3 - - C3 - - - C3 - - - C3 - - - G3 - C3
   said   70 beats a minute / 100% steady, 0 slips. Long notes held: 8 of 9.
   res    [Right first time: star] · [Steady: star] · [Long notes held: star]
   setup  [Play]

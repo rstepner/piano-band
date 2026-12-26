@@ -15,10 +15,9 @@ choose piece ln1r  (0.00 s)
   saved  piece = "ln1r"
 
 tap play  (0.00 s)
-  screen music, playing, band leads, your turn, keyboard, band 1
+  screen music, playing, band leads, your turn, music alone, band 1
   run    note 1
   said   Read the rhythm / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
-  keys   middle C · 1
   event  sound engine made {"latencyHint":"interactive"}
   event  sound resume
   event  midi asked
@@ -26,7 +25,7 @@ tap play  (0.00 s)
   event  screen kept awake
 
 play line end  (4.30 s)
-  screen music, playing, band leads, band 1
+  screen music, playing, band leads, music alone, band 1
   run    note -, 1 hit
   said   -
   sound  click 0.25: 0.3, 1.3, 2.3, 3.3
@@ -38,12 +37,12 @@ play line end  (4.30 s)
 key 67  (4.60 s)
 
 tap pauseBtn  (4.60 s)
-  screen music, playing, paused, band leads, band 1
+  screen music, playing, paused, band leads, music alone, band 1
   pause  [Resume] · [Start over] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap resume  (4.60 s)
-  screen music, playing, band leads, band 1
+  screen music, playing, band leads, music alone, band 1
   run    note 1
   event  sound resume
 
@@ -73,7 +72,7 @@ play line end  (22.92 s)
   event  played G4 G4 G4 G4 G4 G4 G4 G4 G4 G4 G4 G4 G4 G4 G4
 
 tap play  (22.92 s)
-  screen music, playing, band leads, your turn, keyboard, band 1
+  screen music, playing, band leads, your turn, music alone, band 1
   run    note 1
   music  G4 G4 G4 G4 G4 G4 G4 G4 G4 G4 G4 G4
   said   Read the rhythm / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
@@ -82,7 +81,7 @@ tap play  (22.92 s)
   event  screen kept awake
 
 play line 8  (34.22 s)
-  screen music, playing, band leads, band 1
+  screen music, playing, band leads, music alone, band 1
   run    note -, 8 hit
   said   -
   sound  click 0.25: 23.22, 24.22, 25.22, 26.22

@@ -21,7 +21,7 @@ tap gear  (0.00 s)
 
 tap menuStats  (0.00 s)
   screen stats, band 3
-  card   – · Reading speed · Play a Read the notes drill with 2 slips or fewer. · – · Scale speed · Play a clean lap of any scale. · – · First-try reading · Play a reading line. · [Find my level] · C · G · D · A · E · B · F♯ · D♭ · A♭ · E♭ · B♭ · F · Am · Em · Bm · F♯m · C♯m · G♯m · E♭m · B♭m · Fm · Cm · Gm · Dm
+  card   – · Reading speed · Play a Read the notes drill with 2 slips or fewer. · – · Scale speed · Play a steady lap of any scale. · – · First-try reading · Play a reading line. · [Find my level] · C · G · D · A · E · B · F♯ · D♭ · A♭ · E♭ · B♭ · F · Am · Em · Bm · F♯m · C♯m · G♯m · E♭m · B♭m · Fm · Cm · Gm · Dm
   setup  -
 
 tap findLevel  (0.00 s)
@@ -243,22 +243,34 @@ play line 8  (47.38 s)
   run    note 9, 8 hit, laps missed missed missed now
 
 play line end  (51.58 s)
-  screen wk, band 0
+  screen scene, band 0
   music  C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 F4 D4 C4
   said   Level 1 / C position
-  wk     [Next]
+  scene  -
   saved  aud.play = "L1"
   saved  aud.rp = 0
   saved  rp = 0
+  saved  seen.wake = 1
   event  screen may sleep
-  event  animate wkd [[{"transform":"none","clipPath":"ellipse(75% 75%)"},{"transform":"none","clipPath":"ellipse(75% 75%)","offset":0.3,"easing":"ease-in-out"},{"transform":"translate(-119.75px,-99.87px) scale(0.34)","clipPath":"ellipse(296.7px 140.11px)"}],{"duration":1700,"fill":"forwards"}]
   event  played C4 D4 F4 D4 C4 D4 E4 C4 D4 E4 F4 G4 E4 D4 C4
 
 on  (52.88 s)
+  sound  brass 0.04: 51.6 C3+C4+G3
+  sound  drum 0.35: 51.6
+  sound  low strings 0.24: 51.6 C3
+  sound  strings 0.05: 51.6 C4+E4+G3
+  sound  woodwind 0.06: 51.6 C5
+  sound  clap 0.1: 51.72, 51.73, 51.84, 51.84, 51.9, 51.91, 51.91, 51.96, 51.97, 51.99, 52, 52.01, 52.09, 52.12, 52.13, 52.15, 52.18, 52.19, 52.25, 52.29, 52.3, 52.32, 52.42, 52.42, 52.43, 52.43, 52.44, 52.44, 52.44, 52.46, 52.47, 52.47, 52.59, 52.59, 52.61, 52.65, 52.72, 52.72, 52.76, 52.82, 52.82, 52.83, 52.89, 52.92, 52.93, 52.94, 52.94, 53.05, 53.08, 53.08, 53.09, 53.12, 53.13, 53.15
 
-awake  (55.88 s)
+waking  (53.38 s)
+  sound  clap 0.1: 53.21, 53.23, 53.23, 53.28, 53.32, 53.37, 53.38, 53.41, 53.42, 53.46, 53.47, 53.5, 53.52, 53.54, 53.55, 53.61, 53.63, 53.68
 
-tap wake  (55.88 s)
+tap scene  (53.38 s)
+  scene  [Next]
+
+the last picture  (54.38 s)
+
+tap sceneNext  (54.38 s)
   screen home, band 0
 
 reloaded  (0.00 s)

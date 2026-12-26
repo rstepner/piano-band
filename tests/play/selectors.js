@@ -16,8 +16,8 @@ export const SEL = {
   obNameField: '#obn',
   obName: '#ob [data-ob=name]',
   obDream: '#ob [data-ob=aud]',
-  wake: '#wk',
-  wakeNext: '#wk button',
+  scene: '#scene',
+  sceneNext: '#scene .next',
   note: '#note',
   music: '#lane',
   pauseBtn: '#pz',
@@ -35,9 +35,13 @@ export const SEL = {
   right: '#phr',
   whole: '#pw',
   slips: '#psl',
+  hand: '#pfi',
+  handShown: '#fingers',
   pauseNames: '#pn',
+  copyEar: '#copy [data-c=ear]',
+  copyNext: '#copy [data-c=next]',
+  copyHome: '#copy [data-c=home]',
   card: '#card',
-  cardWords: '#cbig',
   stop: id => `#card [data-stop="${id}"]`, // a lesson, or gig0 for the first gig
   big: '#card .big',
   more: '#card [data-more]',
@@ -45,8 +49,6 @@ export const SEL = {
   step: k => `#steps [data-step="${k}"]`,
   key: k => `#card [data-k="${k}"]`,
   homeName: '#bn',
-  join: '#join',
-  joinNext: '#join button',
   result: '#res',
 };
 // What the player inside the page reads while a tune runs.
@@ -57,12 +59,12 @@ export const PAGE = {
   solo: '#lane.solo',
   listening: '#stage.call', // the band's own bars
   line: '.sys',
-  event: '.ev',
-  now: '.ev.now',
+  event: '#score .ev',
+  now: '#score .ev.now',
   done: ['hit', 'skip'],
   index: 'i', // index: data-i
   name: 'text.name',
-  head: 'ellipse:not(.tied)', // a tied head is not struck again
+  head: '#score ellipse:not(.tied)', // a tied head is not struck again
   low: '.low', // on the lower staff
   bar: '.bar',
   sign: '[data-g]', // clefs, sharps, flats and all other signs. data-g: which one, as in js/draw/glyphs.js
@@ -88,8 +90,8 @@ export const BEATS = {
 
 // What a snapshot shows. over: the screens that hide everything else, topmost first. parts: the words in each part of the page.
 export const SEE = {
-  at: {home: 'home', card: 'lesson card', res: 'result', keys: 'stats'},
-  over: ['wk', 'join', 'ob', 'steps'],
+  at: {home: 'home', res: 'result', keys: 'stats'},
+  over: ['scene', 'ob', 'steps', 'copy'],
   stage: '#stage',
   said: '#say',
   laps: '#laps',
@@ -110,14 +112,20 @@ export const SEE = {
     'your turn': '#lane.yours',
     menu: '#menu',
     keyboard: '#keys',
+    'music alone': 'body.bare #score',
+    'the game plays a bit': '#copy[data-step=ear]',
+    'you play it by ear': '#copy[data-step=hand]',
+    'you read it': '#copy[data-step=page]',
+    'a hand': '#copy .hand, #fingers',
+    'a small keyboard': '#copy .keys',
   },
   notes: ['hit', 'skip', 'cut', 'slip', 'help'],
   parts: {
     note: '#note',
-    wk: '#wk',
-    join: '#join',
+    scene: '#scene',
     ob: '#ob',
     steps: '#steps',
+    copy: '#copy',
     menu: '#menu',
     pause: '#pause',
     res: '#res',
@@ -136,6 +144,9 @@ export const INSTRUMENTS = {
   'noise bandpass 2300': 'stick',
   'triangle 8000': 'click',
   'string 3000': 'guitar',
+  'noise bandpass 1200': 'clap',
+  'noise bandpass 1600': 'clap',
+  'noise bandpass 2000': 'clap',
   'noise bandpass 3200': 'scratch',
   'noise bandpass 5200': 'breath',
   'triangle 500': 'bass',
@@ -148,4 +159,4 @@ export const INSTRUMENTS = {
   'triangle 2600': 'woodwind',
   'sawtooth 1000': 'brass',
 };
-export const UNPITCHED = ['drum', 'snare', 'hat', 'crash', 'stick', 'click', 'scratch', 'breath', 'overtone'];
+export const UNPITCHED = ['drum', 'snare', 'hat', 'crash', 'clap', 'stick', 'click', 'scratch', 'breath', 'overtone'];

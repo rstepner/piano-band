@@ -96,6 +96,7 @@ export const kick = t => (real() ? rec.kick(out, t) : tone('sine', 140, 42, t, 0
 export const snare = t => (real() ? rec.snare(out, t) : shot(noise, t, 0.3, {type: 'highpass', f: 2500, len: 0.15}));
 export const hat = (t, v) => (real() ? rec.hat(out, t, v) : shot(noise, t, v, {type: 'highpass', f: 7500, len: 0.05}));
 export const crash = t => (real() ? rec.crash(out, t) : shot(noise, t, 0.24, {type: 'highpass', f: 4500, len: 0.95}));
+export const clap = (t, v, f) => shot(noise, t, v, {type: 'bandpass', f, len: 0.07}); // the hall applauds
 
 // With the mic open the bass is a pure tone: a triangle's overtones land on the notes the mic waits for.
 export const bass = (m, t, len) =>

@@ -459,7 +459,8 @@ body.run #pz {
   left: 0;
   top: 0;
 }
-#score text {
+#score text,
+#copy .page text {
   font-family: Figtree, system-ui, sans-serif;
   font-weight: 800;
   fill: #35102e;
@@ -739,6 +740,9 @@ body.run .p:not(.on) .a {
   opacity: 0;
   transition: opacity 0.5s;
 }
+body.run .dark #poster {
+  opacity: 0.25;
+}
 body.run .dark #lamp {
   opacity: 0.22;
 }
@@ -853,6 +857,31 @@ body.run #keys {
     bottom: -3.4px;
     height: calc(100% - 98.6px);
   }
+}
+/* reading lines and drills: no band, so no stage. Two lines of music and the pause button, nothing else. */
+body.bare #stage {
+  height: 0;
+  overflow: visible;
+}
+body.bare :is(#stage > svg, #prog) {
+  display: none;
+}
+body.run.bare #pz {
+  background: var(--plum);
+}
+body.run.bare #pz i {
+  background: var(--ivory);
+}
+/* the keyboard picture, after three wrong tries: stage.js finds it a place clear of the note you are on */
+body.run.bare #keys {
+  position: fixed;
+  z-index: 4;
+  left: var(--x);
+  right: auto;
+  top: var(--y);
+  bottom: auto;
+  width: min(330px, calc(100% - 16px));
+  height: 98px;
 }
 /* laps: one dot for each time round, full when it was clean */
 #laps {
@@ -1076,7 +1105,7 @@ body.run .bar.sec.here {
   }
 }
 /* redesign B: around the playing */
-/* home, lesson card, result: each fills the page. body.full and body[data-at] are set in ui(). Play, Again and the road button are the same three buttons everywhere. */
+/* home, your keys, result: each fills the page. body.full and body[data-at] are set in ui(). Play, Again and the road button are the same three buttons everywhere. */
 .ic {
   display: block;
   width: 24px;
@@ -1271,6 +1300,7 @@ body.full:not([data-at='res']) #again {
   flex: 1;
   min-height: 0;
   overflow: auto hidden;
+  scroll-padding: 0 110px; /* a stop picked with the keyboard does not end up behind the hall sign */
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
 }
@@ -1302,6 +1332,30 @@ body.full:not([data-at='res']) #again {
 }
 #ckeys .road .venue {
   width: calc(64px * var(--s));
+}
+/* the hall sign: in its place at the end of the road, and until that is in sight at the right edge, where the road fades out before it */
+.road .goal {
+  position: sticky;
+  z-index: 2;
+  left: auto;
+  right: 0;
+  width: calc(82px * var(--s));
+  height: calc(76px * var(--s));
+  margin-left: auto;
+  translate: 0 calc(var(--y) - 50%);
+  background: var(--ivory);
+}
+.goal::before {
+  content: '';
+  position: absolute;
+  inset: 0 100% 0 auto;
+  width: calc(26px * var(--s));
+  background: linear-gradient(90deg, #fff6ea00, var(--ivory));
+}
+#ckeys .goal svg {
+  width: calc(76px * var(--s));
+  height: 100%;
+  overflow: visible;
 }
 .stop {
   display: grid;
@@ -1510,67 +1564,268 @@ body.full:not([data-at='res']) #again {
   }
 }
 
-/* the new thing: a picture, its name, a few words */
-body[data-at='card'] #card {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0;
-  padding: 10px 24px 88px;
-}
-body[data-at='card'] #card > div:first-child {
-  flex: none;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 16px;
-  min-height: 46px;
-  padding: 0 56px; /* room for the two buttons in the corners */
-}
-body[data-at='card'] #card h2 {
-  font-size: 28px;
-  margin: 0;
-}
-body[data-at='card'] #card p {
-  font-size: 17px;
-  font-weight: 700;
-}
-body[data-at='card'] #ckeys {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  gap: 28px;
-  align-items: center;
-  justify-content: center;
-}
-body[data-at='card'] #ckeys svg {
-  flex: 1 1 0;
-  min-width: 0;
-  height: 100%;
-  max-height: 190px;
-}
-body[data-at='card'] #ckeys svg:not(.note):not(.wide) {
-  height: auto;
-  border-radius: 12px;
-}
-#ckeys svg.note,
-#ckeys svg.wide {
-  background: none;
-  border-radius: 0;
+/* hear it, copy it, read it: three signs, the picture of the step, and what you have played so far under it */
+#copy {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  grid-template: minmax(0, 1fr) 84px / 92px minmax(0, 1fr);
+  gap: 8px 14px;
+  padding: 12px 16px 8px 12px;
+  background: var(--c);
   color: var(--plum);
 }
-#ckeys .note text {
-  fill: currentColor;
-  font-family: Figtree, system-ui, sans-serif;
-  font-weight: 800;
+#copy > button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--butter);
 }
-#ckeys .note .m {
-  font-family: 'Noto Music', 'Apple Symbols', serif;
-  font-weight: 400;
+#copy > [data-c='home'] {
+  left: 16px;
+  top: 6px;
 }
-body[data-at='card'] #setup {
-  justify-content: flex-end;
-  padding-right: 24px;
+#copy > [data-c='next'] {
+  right: 18px;
+  bottom: 14px;
+  width: 64px;
+  height: 64px;
+}
+#copy > [data-c='next'] .ic {
+  width: 30px;
+  height: 30px;
+}
+.signs {
+  grid-row: 1 / 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding-top: 46px;
+}
+.signs > * {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ivory) 45%, var(--c));
+  color: var(--plum);
+}
+#copy[data-step='ear'] [data-c='ear'],
+#copy[data-step='hand'] [data-c='hand'],
+#copy[data-step='page'] [data-c='page'] {
+  width: 84px;
+  height: 84px;
+  background: var(--butter);
+}
+.signs .ic {
+  width: 58%;
+  height: 58%;
+}
+.pic,
+.low {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+}
+.pic > * {
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  border-radius: 18px;
+}
+.pic > .hand,
+#fingers > div {
+  max-width: calc(1.75 * var(--tall, 200px));
+  background: var(--plum);
+}
+.page {
+  background: var(--ivory);
+}
+.page svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.keys {
+  display: grid;
+  place-items: center;
+  background: var(--plum);
+}
+.keys svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 12px 16px 6px;
+}
+.low .keys {
+  width: min(340px, 100%);
+  height: 84px;
+  border-radius: 12px;
+}
+.low .keys svg {
+  padding: 5px 10px 0;
+}
+.low {
+  padding: 0 76px;
+}
+/* a bar is as wide as its note is long: --b times the shortest one */
+.pills {
+  --u: min(62px, (100cqw - 8px * 5) / var(--all));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+.low {
+  container-type: inline-size;
+}
+.pills span {
+  display: grid;
+  gap: 4px;
+  width: calc(var(--b) * var(--u));
+}
+.pills i {
+  height: 26px;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--ivory) 45%, var(--c));
+}
+.pills span:has(i + i) i {
+  height: 16px;
+}
+.pills .on i {
+  background: var(--ivory);
+}
+.pills .ok i {
+  background: var(--butter);
+}
+.pills .on {
+  transform: scale(1.12);
+}
+#copy .ev.now:not(.no) {
+  color: #12857b;
+}
+#copy .ev.now.help {
+  color: #d61f5c;
+}
+@media (min-height: 481px) {
+  #copy {
+    grid-template: minmax(0, 460px) 150px / 150px minmax(0, 1fr);
+    align-content: center;
+    padding: 24px 32px 24px 16px;
+  }
+  #copy > [data-c='home'] {
+    top: 16px;
+  }
+  .pic > * {
+    max-width: 900px;
+  }
+  .signs > * {
+    width: 72px;
+    height: 72px;
+  }
+  #copy[data-step='ear'] [data-c='ear'],
+  #copy[data-step='hand'] [data-c='hand'],
+  #copy[data-step='page'] [data-c='page'] {
+    width: 112px;
+    height: 112px;
+  }
+  .pic > .hand,
+  #fingers > div {
+    --tall: 460px;
+  }
+  .low .keys {
+    width: min(520px, 100%);
+    height: 130px;
+  }
+  .pills {
+    --u: min(96px, (100cqw - 8px * 5) / var(--all));
+  }
+  .pills i {
+    height: 34px;
+    border-radius: 17px;
+  }
+}
+@media (max-width: 560px) {
+  #copy {
+    grid-template: 96px minmax(0, 1fr) 130px 76px / minmax(0, 1fr);
+    gap: 14px;
+    padding: 12px 14px;
+  }
+  .signs {
+    grid-row: 1;
+    flex-direction: row;
+    padding: 0 0 0 40px;
+  }
+  .signs > * {
+    width: 52px;
+    height: 52px;
+  }
+  #copy[data-step='ear'] [data-c='ear'],
+  #copy[data-step='hand'] [data-c='hand'],
+  #copy[data-step='page'] [data-c='page'] {
+    width: 84px;
+    height: 84px;
+  }
+  .low {
+    padding: 0;
+  }
+  .pic > * {
+    max-height: 320px;
+  }
+  .pic > .keys {
+    height: 200px;
+  }
+  .pic > .page {
+    height: 240px;
+  }
+}
+/* the hand again, over the pause panel */
+#fingers {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: #1d0719cc;
+  cursor: pointer;
+}
+#fingers > div {
+  overflow: hidden;
+  width: 100%;
+  height: min(100%, 460px);
+  --tall: min(460px, 100vh - 32px);
+  border-radius: 18px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #copy[data-step='hand'] [data-c='hand'],
+  #copy[data-step='ear'] [data-c='ear'] {
+    animation: beat 0.8s infinite alternate ease-in-out;
+  }
+  #copy.no .low {
+    animation: no 0.3s;
+  }
+  #copy .ev.now:not(.no) {
+    animation: yours 0.7s infinite alternate;
+    color: var(--plum);
+  }
+  .pills span {
+    transition: transform 0.12s;
+  }
 }
 /* the result */
 #res {
@@ -1621,65 +1876,70 @@ body[data-at='card'] #setup {
   stroke-width: 1.5;
   stroke-dasharray: 3 3;
 }
-/* a new member */
-#join {
+/* an animated scene (js/scenes) lies over everything until its next button. at: a group with the colours of a venue */
+#scene {
   position: fixed;
   inset: 0;
   z-index: 8;
-  display: flex;
-  flex-direction: column;
-  background: var(--plum2);
-  color: var(--ivory);
-  cursor: pointer;
-}
-#join .scn {
-  flex: 1;
-  min-height: 0;
-  overflow: visible;
-  --sil: #35102e;
-  --so: 1;
-}
-.jn {
-  flex: none;
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  min-height: 76px;
-  padding: 6px 92px 10px 16px;
+  overflow: hidden;
   background: var(--plum);
+  cursor: pointer;
+  --sil: #000;
 }
-.jn b {
-  font:
-    400 clamp(20px, 5vw, 28px)/1.1 'Bowlby One',
-    Impact,
-    sans-serif;
-}
-.jn button {
+#scene > div,
+#scene > svg,
+#scene > div > svg {
   position: absolute;
-  right: 16px;
-  bottom: 8px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+#scene text {
+  font-family: 'Bowlby One', Impact, sans-serif;
+}
+.at .sun {
+  fill: var(--sun);
+}
+.at .sun2 {
+  fill: var(--sun2);
+}
+.at .rays {
+  fill: var(--ray);
+}
+.next {
+  position: absolute;
+  right: 18px;
+  bottom: 14px;
   width: 64px;
   height: 64px;
   padding: 0;
   border-radius: 50%;
   background: var(--butter);
+  box-shadow: 0 2px 0 #35102e55;
 }
-.jn button .ic {
+.next .ic {
   margin: auto;
   width: 30px;
   height: 30px;
 }
-.sk1 {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  background: var(--butter);
-  color: var(--plum);
+/* layers that are there only while the scene moves */
+.w-dream,
+.v-front {
+  visibility: hidden;
+  pointer-events: none;
+}
+.v-sky {
+  background: var(--ivory);
+}
+.v-fill {
+  position: absolute;
+  inset: 0;
+}
+/* the hall as a small picture stands still */
+:is(#scene, #poster, .goal) .gr {
+  animation: none;
+  transition: none;
 }
 /* the key map and the three numbers fill the page too */
 :is(body[data-at='keys'], body[data-at='num']) #ctext {
@@ -1701,26 +1961,6 @@ body[data-at='card'] #setup {
   display: none;
 }
 @media (max-width: 560px) {
-  body[data-at='card'] #ckeys {
-    flex-direction: column;
-    gap: 18px;
-  }
-  body[data-at='card'] #ckeys svg {
-    flex: 0 1 auto;
-    width: 100%;
-    height: auto;
-    max-height: none;
-  }
-  body[data-at='card'] #card {
-    padding: 56px 20px 100px;
-  }
-  body[data-at='card'] #card > div:first-child {
-    padding: 0;
-  }
-  body[data-at='card'] #setup {
-    justify-content: center;
-    padding: 0;
-  }
   #res {
     gap: 16px;
     padding-top: 60px;
@@ -1731,16 +1971,6 @@ body[data-at='card'] #setup {
   }
   :is(body[data-at='keys'], body[data-at='num']) #card {
     padding: 56px 20px 90px;
-  }
-  #join .scn {
-    flex: 1;
-  }
-  .jn {
-    min-height: 96px;
-    flex-wrap: wrap;
-  }
-  .jn button {
-    bottom: 16px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -1759,9 +1989,6 @@ body[data-at='card'] #setup {
   .won .won:nth-child(3) {
     animation-delay: 0.5s;
   }
-  #join .scn .who:not(.off) {
-    animation: rise 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
-  }
 }
 @keyframes pop {
   from {
@@ -1772,11 +1999,6 @@ body[data-at='card'] #setup {
 @keyframes beat {
   to {
     transform: scale(1.08);
-  }
-}
-@keyframes rise {
-  from {
-    transform: translateY(26px);
   }
 }
 /* the dream: a concert hall in place of the stage. gr: a group of the orchestra, gold like the light until it plays (in), and forward a little while you play for it (lean) */
@@ -1888,50 +2110,6 @@ body.run #stage.dream > svg {
     bottom: 72px;
     width: 104px;
     height: 104px;
-  }
-}
-/* waking up: the garage with the dream in a thought bubble, and the stop of the road it put you at */
-#wk {
-  position: fixed;
-  inset: 0;
-  z-index: 8;
-  display: grid;
-  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-  background: #f0613f;
-  color: var(--plum);
-  cursor: pointer;
-  overflow: hidden;
-}
-#wk .gar {
-  overflow: visible;
-  width: 100%;
-  height: 100%;
-}
-.wkn {
-  position: absolute;
-  right: 18px;
-  bottom: 14px;
-  width: 64px;
-  height: 64px;
-  padding: 0;
-  border-radius: 50%;
-  background: var(--butter);
-}
-.wkn .ic {
-  margin: auto;
-  width: 30px;
-  height: 30px;
-}
-.wkd {
-  position: absolute;
-  inset: 0;
-  background: #8a2233;
-  pointer-events: none;
-}
-@media (max-width: 560px) {
-  .wkn {
-    bottom: auto;
-    top: 22px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

@@ -4,7 +4,7 @@ import {$, cur, dreaming, flow, g, paused, save, seq, setCur, setG, setPaused, s
 import {NN, barNo, isLong, lasts, octaveOff, reach, top} from '../music.js';
 import {audio, bass, crash, ctx, guitar, hat, kick, orch, root, rouse, snare, vol} from '../sound.js';
 import {piece} from '../content/pieces.js';
-import {draw, el, evs, holdBar, mark, oops, page} from '../draw/sheet.js';
+import {bare, draw, el, evs, holdBar, mark, oops, page} from '../draw/sheet.js';
 import {WHO, band, dance, hideKeys, say, scene, setStage, show, showKeys, strike} from '../draw/stage.js';
 import {coach, startHand, where} from '../draw/hands.js';
 import {connect} from '../piano/input.js';
@@ -12,7 +12,8 @@ import {aim, hearMic, roomNoise} from '../piano/mic.js';
 import {how, lineup, okey, pm} from './modes.js';
 import {barsOf, clock, countIn, key, round, secEnd, startOf} from './lead.js';
 import {deaf, loose, other, span, turns} from './feel.js';
-import {finish, lap, notDone, soloEnd, soloTick} from './finish.js';
+import {SOLO, finish, lap, notDone, soloEnd, soloTick} from './finish.js';
+import {fill, players} from './ladder.js';
 import {dream} from './dream.js';
 import {again, buttons, card, met, next} from '../screens/cards.js';
 import {restart} from '../screens/pause.js';
@@ -68,6 +69,7 @@ export function onMidi(m, ts, v) {
   if (!g && met()) return; // a new member is on: any key moves on
   if (paused || g?.hear) return;
   if (src !== 'midi' && src !== 'ble') return;
+  if (g?.copy) return g.copy.key(m); // hear it, copy it, read it (copy.js)
   if (obK >= 0) {
     if (obK === 2 && !flow.busy) dream(); // the hall is waiting: any key starts it
     return;
@@ -75,8 +77,8 @@ export function onMidi(m, ts, v) {
   if (g) loudness(v);
   if (isFar(m)) return farKey(m);
   if (!g) return;
-  if (g.lead) return key(m, ts);
   if (g.solo && soloKey(m)) return;
+  if (g.lead) return key(m, ts);
   if (loose(m, ctx.currentTime)) return;
   judge(m, ts);
 }
@@ -109,7 +111,7 @@ function soloKey(m) {
   const x = m - (shift || 0),
     s = g.solo,
     now = ctx.currentTime;
-  if ((now - s.t0) / g.per >= 15 && g.ev[0].n[0].m === x) {
+  if ((now - s.t0) / g.per >= (g.lead ? SOLO : 15) && g.ev[0].n[0].m === x) {
     soloEnd(now); // the scale started a touch early: take it
     return false;
   }
@@ -221,7 +223,7 @@ export async function play() {
   clearTimeout(gapT);
   gapT = 0;
   menu(false);
-  card(null);
+  card();
   flow.pending = '';
   buttons();
   let ready = false;
@@ -238,7 +240,7 @@ export async function play() {
 }
 
 // the sound, the piano, the notes and a quiet room. false: something is missing, and the player knows what
-async function getReady() {
+export async function getReady() {
   rouse();
   if (!(await connect())) return false;
   audio();
@@ -265,7 +267,7 @@ async function getReady() {
 
 // Everything there is to know about a run. Other files read and change it as g.
 function newRun(p, o) {
-  const beat = 60 / (o.song ? o.bpm * p.q : p.bpm);
+  const beat = 60 / (o.bpm ? o.bpm * p.q : p.bpm);
   return {
     p, // the piece
     o, // how it is played, see how()
@@ -293,11 +295,14 @@ function newRun(p, o) {
     cut: new Set(), // long notes cut short, as lap:event
     r: [], // how long the notes took: q seconds a beat, at beat p
 
-    laps: [], // laps done: clean or not, and how fast
+    laps: [], // laps done: clean or not (a scale: steady too), and how fast
     lapR: 0, // where this lap starts in r
     lapMiss: 0, // slips before this lap
     solo: null, // your solo, while it lasts
     soloed: false, // you had it
+    rung: 0, // a scale: how far the groove is up its ladder, see ladder.js
+    ragged: 0, // ragged laps in a row
+    slowed: false, // the band took a step back
     turn: '', // the bar of a call or of a solo in the tune, while it lasts, see feel.js
     lit: false, // the keys for that solo are shown
     hits: 0, // keys struck in it
@@ -309,6 +314,7 @@ function newRun(p, o) {
     c0: 0, // the beat the count-in starts on
     from: 0, // the beat the music starts on after the count-in
     i0: 0, // the event it starts on
+    round: false, // the laps go on: no count-in before beat 0
     count: null, // the number being counted
     msg: '', // what is said during the count
     nx: 0, // the next half beat to sound
@@ -359,6 +365,7 @@ function begin() {
 
 // Event k was played at time t. The microphone may have missed the notes before it.
 export function hit(k, t) {
+  if (g.copy) return g.copy.heard(k);
   const e = g.ev[k],
     before = g.ev[g.i - 1],
     inOrder = k === g.i;
@@ -378,7 +385,7 @@ export function hit(k, t) {
     if (inOrder && g.p.read && !dreaming()) remember(e.n[0].id, dt);
     follow(dt / beats, q);
     // A note counts toward the band when it is roughly in time. In reading practice it only has to come before the hint.
-    if (inOrder && !dreaming() && (g.p.read ? !g.stall : q > 0.5 && q < 2)) earn();
+    if (inOrder && !dreaming() && !bare(g.p) && (g.p.read ? !g.stall : q > 0.5 && q < 2)) earn();
   }
   backing(e, t);
   ghosts(e.p, e.p + e.sp, t);
@@ -405,7 +412,7 @@ function follow(beat, q) {
 // The drummer joins after 4 notes in time, the others after 6 more each.
 function earn() {
   g.flow++;
-  if (g.flow < (g.n ? 6 : 4) || g.n >= band()) return;
+  if (g.flow < (g.n ? 6 : 4) || g.n >= players()) return;
   g.flow = 0;
   say(
     `${WHO[g.n]} ${g.n ? 'is' : 'are'} in!`,
@@ -464,6 +471,7 @@ export function slot(x, T, free) {
     if (strong) kick(T);
     else if (beat) snare(T);
     hat(T, on ? 0.14 : 0.08);
+    if (!free) fill(x, T);
   }
   if (g.n > 1 && (p.big ? beat : strong)) bass(root(ch), T, g.per * (p.big || p.bar === 3 ? 2 : 1.6));
   if (g.n > 2 && on && b % (p.big || p.bar) !== 0) guitar(ch, T);
@@ -500,8 +508,8 @@ export function frame() {
   turns();
   if (src === 'mic' && !g.hear && !deaf()) hearMic();
   if (!g) return;
-  if (g.lead) clock();
-  else if (g.solo) soloTick();
+  if (g.solo) soloTick();
+  else if (g.lead) clock();
   else waitForYou();
   if (g && !paused) raf = requestAnimationFrame(frame);
 }

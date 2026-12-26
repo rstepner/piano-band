@@ -1,4 +1,4 @@
-// The lesson card, the result, a new member, and the Play, Next and Again buttons.
+// The result, and the Play, Next and Again buttons.
 
 import {$, cur, flow, g, save, setSeq, store} from '../state.js';
 import {SONGS} from '../content/songs.js';
@@ -7,15 +7,16 @@ import {LINES, READ} from '../content/reading.js';
 import {LESSONS, lesson} from '../content/lessons.js';
 import {TUNES, piece, short} from '../content/pieces.js';
 import {VENUE, venueOf} from '../content/venues.js';
-import {INST, SKIC, ic, starPic, tableau, who} from '../draw/art.js';
-import {thing} from '../draw/card-art.js';
+import {ic, starPic, tableau} from '../draw/art.js';
 import {band, fit, say} from '../draw/stage.js';
+import {begin} from '../play/copy.js';
 import {play} from '../play/run.js';
 import {joins} from '../play/finish.js';
 import {PASS, earn, isOpen} from '../play/progress.js';
 import {count} from '../play/score.js';
 import {gig, putUp} from '../play/sets.js';
-import {wokeAt} from '../play/dream.js';
+import {joined} from '../scenes/scenes.js';
+export {met} from '../scenes/scenes.js';
 import {at, homeOn, path, tapStop, setHomeOn, view} from './home.js';
 
 export const idle = () => say(short(cur));
@@ -50,23 +51,16 @@ export const buttons = () => {
   $('again').hidden = !flow.pending;
 };
 
-// The lesson card covers the music until Play (or a tap): the new thing in words and on the keyboard picture.
-export function card(l) {
+// what covers the music goes: home, the keys, the result
+export function card() {
   $('res').hidden = true;
   setHomeOn(false);
   delete $('card').dataset.home;
-  $('card').hidden = !l;
-  if (!l) return;
-  $('cbig').textContent = l.card.big;
-  $('ctext').textContent = l.card.text;
-  $('ckeys').innerHTML = thing(l);
+  $('card').hidden = true;
 }
 
 // the result: your stars over the band, Again and Next
-document.body.insertAdjacentHTML(
-  'beforeend',
-  '<section id="res" hidden aria-label="Result"></section><section id="join" hidden role="dialog"></section><section id="wk" hidden role="dialog"></section>',
-);
+document.body.insertAdjacentHTML('beforeend', '<section id="res" hidden aria-label="Result"></section>');
 // Each star has the sign of what it is for, so one that is missing says what to work on.
 const STARS = [
   ['aim', 'Right first time'],
@@ -99,56 +93,13 @@ export function result(won, crowd, v = venueOf(save.piece)) {
   meet();
 }
 
-let metAt = 0;
-export function meet() {
-  if (!joins.length) return;
-  const a = joins.splice(0);
-  const name = a.map(i => INST[i]).join(' + ');
-  $('join').setAttribute('aria-label', name + ' joins the band');
-  $('join').innerHTML =
-    `<svg class="scn" viewBox="-60 -10 510 276" aria-hidden="true">${a
-      .map(i => {
-        const x = [195, 74, 316][i];
-        return `<path d="M${x - 22} -400H${x + 22}L${x + 88} 262H${x - 88}z" fill="#ffd05a" opacity=".28"/>`;
-      })
-      .join('')}<path d="M-2000 252h4000v300h-4000z" fill="#35102e"/><g fill="#ffd05a">${[
-      [20, 60, 12],
-      [120, 30, 9],
-      [262, 34, 12],
-      [390, 70, 9],
-      [-20, 150, 8],
-      [410, 170, 11],
-    ]
-      .map(
-        ([x, y, r]) =>
-          `<path d="M${x} ${y - r}q0 ${r} ${r} ${r}q-${r} 0-${r} ${r}q0-${r}-${r}-${r}q${r} 0 ${r}-${r}z"/>`,
-      )
-      .join('')}</g>${[1, 2, 0].map(i => who(i, i < band(), a.includes(i))).join('')}</svg>` +
-    `<div class="jn">${a.map(i => `<span class="sk1">${ic(SKIC[i])}</span>`).join('')}<b>${name}</b><button aria-label="Next">${ic('next')}</button></div>`;
-  $('join').hidden = false;
-  metAt = performance.now();
-}
-
-// a key moves on, but not the last keys of the tune that are still coming in
-export const met = () => {
-  if (!$('wk').hidden) {
-    if (performance.now() - wokeAt > 2200) $('wk').hidden = true;
-    return true;
-  }
-  if ($('join').hidden) return false;
-  if (performance.now() - metAt > 800) $('join').hidden = true;
-  return true;
-};
-$('join').onclick = $('wk').onclick = e => {
-  e.stopPropagation();
-  e.currentTarget.hidden = true;
-};
+export const meet = () => joins.splice(0).forEach(i => joined(i, venueOf(save.piece)));
 
 // which of these screens is up
 export function ui() {
   const c = $('card'),
     h = c.dataset.home;
-  const at = !c.hidden ? (h === 'path' ? 'home' : h ? 'keys' : 'card') : $('res').hidden ? '' : 'res';
+  const at = !c.hidden ? (h === 'path' ? 'home' : 'keys') : $('res').hidden ? '' : 'res';
   document.body.dataset.at = at;
   document.body.classList.toggle('full', !!at);
 }
@@ -162,8 +113,7 @@ export const pick = () => {
   setSeq(null);
   flow.played = false;
   putUp(piece());
-  const l = lesson();
-  card(l && !flow.part ? l : null);
+  card();
 };
 export const intro = () => {
   const l = lesson();
@@ -200,20 +150,14 @@ export function next() {
   if (flow.pending === 'gig') return path();
   if (homeOn) {
     if (view === 'path') return tapStop(at);
-    const l = lesson();
-    if (l && !flow.part && !flow.pending) return card(l);
-    card(null);
+    card();
   }
   if (flow.pending === 'part') {
     flow.part++;
     pick();
     return play();
   }
-  if (flow.pending === 'first') {
-    flow.part = 0;
-    pick();
-    return intro();
-  }
+  if (flow.pending === 'first') return path();
   if (flow.pending === 'lesson') {
     const nx = LESSONS[LESSONS.indexOf(lesson()) + 1];
     if (!isOpen(venueOf(nx.id))) return path(); // the gig comes first
@@ -221,9 +165,9 @@ export function next() {
     store();
     flow.part = 0;
     pick();
-    return intro();
+    return begin();
   }
-  play();
+  begin();
 }
 
 // The Again button, or a key at the bottom of the keyboard.

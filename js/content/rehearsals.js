@@ -30,7 +30,7 @@ export const REHEARSALS = [
     id: 'L20',
     t: '20. Fast runs',
     nick: 'Faster runs',
-    card: {big: 'Fast runs', keys: {69: 1, 71: 2, 72: 3, 74: 4, 76: 5}, text: 'Four quick notes share one beat.'},
+    card: {big: 'Fast runs', keys: {69: 1, 71: 2, 72: 3, 74: 4, 76: 5}},
     parts: [
       tune({
         id: 'L20a',
@@ -54,7 +54,6 @@ export const REHEARSALS = [
         bpm: 72,
         def: 0.25,
         dyn: [[0, 'p']],
-        copy: {bars: 4}, // two bars of chords, then the first two runs
         src: 'ftp/BurgmullerJFF/O100/25EF-02/25EF-02.ly, bars 1 to 11, the repeat written out',
         f: '00 00 ' + arabF + '15 ' + arabF + '15',
         hand: {
@@ -72,7 +71,8 @@ export const REHEARSALS = [
     id: 'L21',
     t: '21. Seventh chords',
     nick: 'Seventh chords',
-    card: {big: 'Seventh chords', keys: {38: 5, 57: 5, 61: 3, 66: 1}, text: 'Low note first, then jump to the chord.'},
+    hear: {from: 1, n: 1}, // the chord with the seventh
+    card: {big: 'Seventh chords', keys: {38: 5, 57: 5, 61: 3, 66: 1}},
     parts: [
       tune({
         id: 'L21a',
@@ -113,7 +113,6 @@ export const REHEARSALS = [
         bpm: 66,
         dyn: [[0, 'pp']],
         pedal: true,
-        copy: {bars: 2},
         src: 'ftp/SatieE/gymnopedie_1/gymnopedie_1.ly, bars 1 to 12',
         hand: {
           keys: {43: 5, 59: 5, 62: 3, 66: 1},
@@ -130,7 +129,8 @@ export const REHEARSALS = [
     id: 'L22',
     t: '22. Ragtime',
     nick: 'Ragtime',
-    card: {big: 'Ragtime left hand', keys: {48: 5, 52: 4, 55: 2, 60: 1}, text: 'Low note, chord, low note, chord.'},
+    hear: {n: 4}, // low, chord, low, chord
+    card: {big: 'Ragtime left hand', keys: {48: 5, 52: 4, 55: 2, 60: 1}},
     parts: [
       tune({
         id: 'L22a',
@@ -174,7 +174,6 @@ export const REHEARSALS = [
         bpm: 60,
         def: 0.25,
         dyn: [[-0.5, 'p']],
-        copy: {bars: 2},
         src: 'ftp/JoplinS/entertainer/entertainer.ly, bars 5 to 19 and 21, with the pickup from bar 4',
         hand: {keys: {48: 5, 52: 4, 55: 2, 60: 1}, text: 'Right hand starts on D. Left little finger goes to low C.'},
         h: 'C F G7 C C F D7 G C F G7 C C F G7 C',

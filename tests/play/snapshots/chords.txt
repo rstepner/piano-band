@@ -93,11 +93,12 @@ play chords 21  (73.63 s)
   sound  drum 0.8: 68.17, 69.99, 73.62, 75.43, 77.25
 
 play chords 24  (84.52 s)
-  screen join, band 1
+  screen scene, band 1
   said   6 laps / Best clean lap: 66 beats a minute. New best, up from 60. The bass player joins your band for good: you changed chords cleanly in the left hand.
-  join   Bass player · [Next]
+  scene  Bass player
   saved  best.chC = 66
   saved  flag.chords = 1
+  saved  seen.join1 = 1
   sound  hat 0.08: 77.7, 78.61, 79.51, 80.42, 81.33, 82.24, 83.14, 84.05
   sound  hat 0.14: 78.15, 79.06, 79.97, 80.88, 81.78, 82.69, 83.6, 84.51
   sound  snare 0.3: 78.15, 79.97, 81.78, 83.6
@@ -108,19 +109,24 @@ play chords 24  (84.52 s)
 play chords end  (84.52 s)
   event  played C3+E3+G3 C3+F3+A3 B2+D3+G3 C3+E3+G3 C3+E3+G3 C3+F3+A3 B2+D3+G3 C3+E3+G3 C3+E3+G3 C3+F3+A3 B2+D3+G3 C3+E3+G3 C3+E3+G3 C3+F3+A3 B2+D3+G3 C3+E3+G3 C3+E3+G3 C3+F3+A3 B2+D3+G3 C3+E3+G3 C3+E3+G3 C3+F3+A3 B2+D3+G3 C3+E3+G3
 
-tap joinNext  (84.52 s)
+tap scene  (84.52 s)
+  scene  Bass player · [Next]
+
+the last picture  (85.52 s)
+
+tap sceneNext  (85.52 s)
   screen result, band 1
   res    [Right first time: star] · [Steady: star] · [Long notes held: star]
   setup  [Play]
 
-choose piece chF#m  (84.52 s)
+choose piece chF#m  (85.52 s)
   screen music, band 1
   music  F#2+A2+C#3 F#2+B2+D3 F2+G#2+C#3 F#2+A2+C#3
   said   Chords in F sharp harmonic minor
   setup  <Chords in F sharp harmonic minor> · [Play]
   saved  piece = "chF#m"
 
-tap play  (84.52 s)
+tap play  (85.52 s)
   screen music, playing, your turn, keyboard, band 0
   run    note 1, laps now
   said   Chords in F sharp harmonic minor / Left hand. Chord 1, chord 4, chord 5, then chord 1 again. Keep the hand close.
@@ -129,30 +135,30 @@ tap play  (84.52 s)
   event  sound resume
   event  screen kept awake
 
-play chords 1  (85.25 s)
+play chords 1  (86.25 s)
   screen music, playing, your turn, band 0
   run    note 2, 1 hit, laps now
 
-play chords 2  (88.08 s)
+play chords 2  (89.08 s)
   screen music, playing, band 0
   run    note 3, 2 hit, laps now
 
-play chords 3  (90.91 s)
+play chords 3  (91.91 s)
   run    note 4, 3 hit, laps now
 
-play chords 4  (93.74 s)
+play chords 4  (94.74 s)
   screen music, playing, band 1
   run    note 1, laps ok now
   said   Lap 2 / Clean lap at 85. Drums joined. Keep going. A top key ends it, or pause and leave.
 
-play chords end  (93.74 s)
+play chords end  (94.74 s)
   event  played F#2+A2+C#3 F#2+B2+D3 F2+G#2+C#3 F#2+A2+C#3
 
-key 84  (93.84 s)
+key 84  (94.84 s)
   screen result, band 1
   said   1 lap / Best clean lap: 85 beats a minute. That is your speed to beat.
   saved  best.chF#m = 85
-  sound  crash 0.24: 93.74
+  sound  crash 0.24: 94.74
   event  screen may sleep
 
-ended  (94.34 s)
+ended  (95.34 s)

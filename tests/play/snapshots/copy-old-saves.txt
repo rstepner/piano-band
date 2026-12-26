@@ -1,0 +1,43 @@
+copy-old-saves
+
+opened  (0.00 s)
+  screen home, band 3
+  music  G3 F3 E3 C3 E3 G3 F3 E3 G3 F3 G3
+  said   Left hand, then both hands
+  saved  open = 1
+  saved  star.gig0 = 2
+
+tap big  (0.00 s)
+  screen music, playing, band leads, your turn, music alone, band 1
+  run    note 1
+  music  G3 E3 F3 G3 F3 G3 F3 E3 D3 C3 D3 C3
+  said   Read it in time / Left hand, C position. Little finger on C, the second space of the bass staff.
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, band leads, your turn, music alone, band 1
+  pause  [Resume] · [Start over] · [The hand] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  G3 F3 G3 E3 D3 C3 E3 F3 G3 F3 D3 C3
+  said   Read it in time
+  event  sound resume
+  event  screen may sleep
+
+tap #card [data-stop="L1"]  (0.00 s)
+  music  E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4
+  saved  piece = "L1"
+
+tap big  (0.00 s)
+  screen music, playing, band leads, your turn, keyboard, band 1
+  said   Ode to Joy / Right hand in C position: thumb on middle C, one finger per key.
+  keys   1 · middle C · 2 · 3 · 4 · 5
+  event  sound resume
+  event  sound resume
+  event  screen kept awake

@@ -15,10 +15,9 @@ choose piece ln0r  (0.00 s)
   saved  piece = "ln0r"
 
 tap play  (0.00 s)
-  screen music, playing, band leads, your turn, keyboard, band 1
+  screen music, playing, band leads, your turn, music alone, band 1
   run    note 1
   said   Read the rhythm / Right hand, C position. Thumb on middle C, the short line under the staff.
-  keys   1 · middle C
   event  sound engine made {"latencyHint":"interactive"}
   event  sound resume
   event  midi asked
@@ -26,7 +25,7 @@ tap play  (0.00 s)
   event  screen kept awake
 
 play line 8  (15.30 s)
-  screen music, playing, band leads, band 1
+  screen music, playing, band leads, music alone, band 1
   run    note -, 8 hit
   said   -
   sound  click 0.25: 0.3, 1.3, 2.3, 3.3
@@ -53,7 +52,7 @@ play line end  (18.32 s)
   event  played C4 C4 C4 C4 C4 C4 C4 C4 C4 C4
 
 tap play  (18.32 s)
-  screen music, playing, band leads, your turn, keyboard, band 1
+  screen music, playing, band leads, your turn, music alone, band 1
   run    note 1
   music  C4 C4 C4 C4 C4 C4 C4 C4 C4 C4 C4 C4
   said   Read the rhythm / Right hand, C position. Thumb on middle C, the short line under the staff.
@@ -62,7 +61,7 @@ tap play  (18.32 s)
   event  screen kept awake
 
 play line 8  (29.62 s)
-  screen music, playing, band leads, band 1
+  screen music, playing, band leads, music alone, band 1
   run    note -, 8 hit
   said   -
   sound  click 0.25: 18.62, 19.62, 20.62, 21.62
@@ -92,16 +91,15 @@ choose piece ln2l  (36.64 s)
   saved  piece = "ln2l"
 
 tap play  (36.64 s)
-  screen music, playing, band leads, your turn, keyboard, band 1
+  screen music, playing, band leads, your turn, music alone, band 1
   run    note 1
   said   Read it in time / Left hand, F position. Little finger on low F, just under the bass staff. Finger 2 is B flat.
-  keys   5 · 4 · 3 · 1 · middle C · 2
   event  sound resume
   event  sound resume
   event  screen kept awake
 
 play line 4 wrong  (46.00 s)
-  screen music, playing, band leads, band 1
+  screen music, playing, band leads, music alone, band 1
   run    note 5, 4 hit, 1 help
   said   -
   sound  click 0.25: 36.94, 37.94, 38.94, 39.94
@@ -151,10 +149,9 @@ choose piece ln3r  (54.96 s)
   saved  piece = "ln3r"
 
 tap play  (54.96 s)
-  screen music, playing, band leads, your turn, keyboard, band 1
+  screen music, playing, band leads, your turn, music alone, band 1
   run    note 1
   said   Read it in time / Right hand, D position. Thumb on D, just under the staff. Finger 3 is F sharp.
-  keys   middle C · 1 · 2 · 4 · 5 · 3
   event  sound resume
   event  sound resume
   event  screen kept awake
@@ -175,7 +172,7 @@ play line end  (73.28 s)
   event  played D4 F#4 E4 F#4 E4 D4 E4 F#4 D4 E4 F#4 D4
 
 tap play  (73.28 s)
-  screen music, playing, band leads, your turn, keyboard, band 1
+  screen music, playing, band leads, your turn, music alone, band 1
   music  D4 E4 F#4 G4 E4 D4 F#4 E4 D4 E4 F#4 D4
   said   Read it in time / Right hand, D position. Thumb on D, just under the staff. Finger 3 is F sharp.
   event  sound resume

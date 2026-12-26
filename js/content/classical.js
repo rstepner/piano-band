@@ -16,7 +16,6 @@ export const CLASSICAL = [
     card: {
       big: 'Two tunes at once',
       keys: {55: 5, 59: 3, 62: 1, 67: 1, 69: 2, 71: 3, 72: 4, 74: 5},
-      text: 'Each hand sings its own tune.',
     },
     parts: [
       tune({
@@ -42,7 +41,6 @@ export const CLASSICAL = [
         id: 'L30b',
         t: 'Minuet in G, both hands (Petzold)',
         src: 'ftp/BachJS/BWVAnh114/anna-magdalena-04/anna-magdalena-04.ly, bars 1 to 16',
-        copy: {bars: 2},
         k: 1,
         bar: 3,
         bpm: 84,
@@ -66,7 +64,7 @@ export const CLASSICAL = [
     id: 'L31',
     t: '31. Waltz left hand',
     nick: 'Waltz',
-    card: {big: 'Waltz left hand', keys: {48: 5, 52: 3, 55: 1}, text: 'Low note, then the chord twice.'},
+    card: {big: 'Waltz left hand', keys: {48: 5, 52: 3, 55: 1}},
     parts: [
       tune({
         id: 'L31a',
@@ -91,7 +89,6 @@ export const CLASSICAL = [
         id: 'L31b',
         t: 'The Blue Danube (Strauss)',
         src: 'ftp/StraussJJ/O314/blue_danube/blue_danube.ly, the pickup and all 33 bars (CC BY-SA 4.0, Nikos Kouremenos)',
-        copy: {bars: 4},
         bar: 3,
         pick: 1,
         bpm: 120,
@@ -129,10 +126,10 @@ export const CLASSICAL = [
     id: 'L32',
     t: '32. A tune over soft chords',
     nick: 'Soft chords',
+    hear: {n: 3}, // the tune moves, the chord stays
     card: {
       big: 'A tune over soft chords',
       keys: {52: 5, 55: 3, 59: 1},
-      text: 'Left hand soft. Right hand sings.',
     },
     parts: [
       tune({
@@ -157,7 +154,6 @@ export const CLASSICAL = [
         id: 'L32b',
         t: 'Prelude in E minor (Chopin)',
         src: 'ftp/ChopinFF/O28/Chop-28-4/Chop-28-4.ly, the pickup and bars 1 to 12',
-        copy: {bars: 2},
         k: 1,
         bar: 4,
         sig: [2, 2],
@@ -193,11 +189,10 @@ export const CLASSICAL = [
     id: 'L33',
     t: '33. Triplets',
     nick: 'Triplets',
+    hear: {n: 6}, // two beats of three
     card: {
       big: 'Triplets',
-      beats: ['1', '1/3 1/3 1/3'],
       keys: {68: 1, 71: 2, 76: 5},
-      text: 'Three even notes in one beat.',
     },
     parts: [
       tune({
