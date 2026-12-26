@@ -24,8 +24,7 @@ function startRobot(cfg) {
   };
   // ---------- time ----------
   const T0 = N.Date.UTC(2026, 0, 15, 12, 0, 0);
-  let days = +(sessionStorage.__days || 0);
-  const wall = () => T0 + days * 864e5 + now;
+  const wall = () => T0 + now;
   window.Date = class extends N.Date {
     constructor(...a) {
       a.length ? super(...a) : super(wall());
@@ -349,42 +348,6 @@ function startRobot(cfg) {
     started = [];
     return [...out, ...v];
   }
-  // The same sounds in short, for the snapshots: [start, instrument, loudness, note]. An instrument is known by its wave and its filter.
-  const named = f => {
-    const m = Math.round(69 + 12 * Math.log2(f / 440));
-    return 'C C# D D# E F F# G G# A A# B'.split(' ')[m % 12] + (Math.floor(m / 12) - 1);
-  };
-  function heard() {
-    const v = started
-      .map(s => {
-        const line = [];
-        for (let n = s; n && !buses.includes(n); n = n.to[0]) line.push(n);
-        const flt = line.find(n => n.kind === 'filter'),
-          gn = line.find(n => n.kind === 'gain'),
-          fq = s.frequency?.ev.map(e => e[1]) || [];
-        if (s.buffer) s.buffer.text();
-        const pitch = s.buffer?.period ? 44100 / s.buffer.period : fq[0] || 0;
-        const key = [
-            s.buffer ? (pitch ? 'string' : 'noise') : s.type,
-            flt && flt.type !== 'lowpass' ? flt.type : '',
-            flt ? flt.frequency.v : '',
-            fq.length > 1 ? 'falling' : '',
-          ]
-            .filter(Boolean)
-            .join(' '),
-          name = cfg.instruments[key] || key;
-        for (const n of line) n.said = true;
-        return [
-          +s.t0.toFixed(2),
-          name,
-          gn ? +Math.max(...gn.gain.ev.map(e => e[1])).toFixed(2) : 1,
-          pitch && !cfg.unpitched.includes(name) ? named(pitch) : '',
-        ];
-      })
-      .sort((a, b) => a[0] - b[0] || (a.join() < b.join() ? -1 : 1));
-    started = [];
-    return v;
-  }
   // ---------- microphone: what the test "plays" is written into the analyser as plain tones ----------
   let voices = [];
   function micFill(a, ctx) {
@@ -414,18 +377,10 @@ function startRobot(cfg) {
     getUserMedia: async () => {
       log('mic asked');
       if (!cfg.mic) throw new DOMException('no', 'NotAllowedError');
-      await slowly();
       track.readyState = 'live';
       return streamOf();
     },
   });
-  const slowly = () => cfg.slow && new Promise(z => setTimeout(z, cfg.slow));
-  if (cfg.iphone)
-    define(navigator, 'audioSession', {
-      set type(x) {
-        log('audio session ' + x);
-      },
-    });
   // ---------- MIDI and Bluetooth ----------
   const input = Object.assign(new EventTarget(), {
     id: '1',
@@ -458,7 +413,6 @@ function startRobot(cfg) {
       ? undefined
       : async () => {
           log('midi asked');
-          await slowly();
           return access;
         },
   );
@@ -525,18 +479,12 @@ function startRobot(cfg) {
     await settle();
   }
   // ---------- the phone ----------
-  define(
-    navigator,
-    'wakeLock',
-    cfg.noWake
-      ? undefined
-      : {
-          request: async () => {
-            log('screen kept awake');
-            return {release: async () => log('screen may sleep')};
-          },
-        },
-  );
+  define(navigator, 'wakeLock', {
+    request: async () => {
+      log('screen kept awake');
+      return {release: async () => log('screen may sleep')};
+    },
+  });
   let hidden = false;
   Object.defineProperty(document, 'hidden', {get: () => hidden});
   Object.defineProperty(document, 'visibilityState', {get: () => (hidden ? 'hidden' : 'visible')});
@@ -553,9 +501,8 @@ function startRobot(cfg) {
 
   const anim = Element.prototype.animate;
   Element.prototype.animate = function (k, o) {
-    // a scene is many small moves: the snapshots have its sounds and where it leads, npm run compare has the moves too
-    if (cfg.full || !this.closest('#scene'))
-      log('animate ' + (this.id || this.getAttribute('class')) + ' ' + num(JSON.stringify([k, o])));
+    // only npm run compare looks at these
+    if (cfg.full) log('animate ' + (this.id || this.getAttribute('class')) + ' ' + num(JSON.stringify([k, o])));
     return anim.call(this, k, o);
   };
 
@@ -637,80 +584,6 @@ function startRobot(cfg) {
         } catch (e) {}
         return [`${k === cfg.key ? '' : k + ' '}(unreadable) ${v}`];
       });
-  // The same page in short, for the snapshots: which screen is up, how the run stands, the words in each part of the page, the notes on the music.
-  // Nothing here is measured, so fonts and the browser's version do not matter.
-  const up = e => e && e.checkVisibility({visibilityProperty: true}),
-    tidy = t => t.replace(/\s+/g, ' ').trim();
-  function words(el) {
-    const out = [],
-      walk = n => {
-        if (n.nodeType === 3) {
-          const t = tidy(n.data);
-          if (t) out.push(t);
-          return;
-        }
-        if (n.nodeType !== 1 || SKIP.has(n.tagName) || !up(n)) return;
-        const label = n.getAttribute('aria-label'),
-          role = n.getAttribute('role'),
-          state = (n.disabled ? ' off' : '') + (n.getAttribute('aria-pressed') === 'true' ? ' chosen' : '');
-        if (n.tagName === 'SELECT') return out.push(`<${tidy(n.selectedOptions[0]?.text || '')}>`);
-        if (n.tagName === 'INPUT') return out.push(`<${n.value}>`);
-        if (label && (n.tagName === 'BUTTON' || role === 'img')) return out.push(`[${label}${state}]`);
-        if (n.tagName === 'BUTTON') return out.push(`[${tidy(n.textContent)}${state}]`);
-        for (const c of n.childNodes) walk(c);
-      };
-    walk(el);
-    return out.join(' · ');
-  }
-  const before = stored();
-  let sheetKey = '',
-    sheet = '';
-  function music() {
-    const key = [...document.querySelectorAll(P.head)]
-      .map(e => e.getAttribute('cx') + ' ' + e.getAttribute('cy'))
-      .join();
-    if (key === sheetKey) return sheet;
-    sheetKey = key;
-    const is = [...new Set([...document.querySelectorAll(P.event)].map(e => +e.dataset[P.index]))].sort(
-      (a, b) => a - b,
-    );
-    return (sheet = is
-      .map(
-        i =>
-          read(i)
-            .map(m => named(440 * 2 ** ((m - 69) / 12)))
-            .join('+') || '-',
-      )
-      .join(' '));
-  }
-  function look() {
-    const S = cfg.see,
-      q = s => document.querySelector(s),
-      r = {},
-      over = S.over.find(k => up(q(S.parts[k]))),
-      count = c => new Set([...document.querySelectorAll(`${P.event}.${c}`)].map(e => e.dataset[P.index])).size;
-    const flags = Object.entries(S.flags)
-        .filter(([, s]) => up(q(s)))
-        .map(x => x[0]),
-      run = has(P.running);
-    r.screen = [over || S.at[document.body.dataset.at] || 'music', ...flags, `band ${q(S.stage).dataset.n}`].join(', ');
-    if (run) {
-      const kinds = S.notes
-        .map(c => [count(c), c])
-        .filter(x => x[0])
-        .map(x => x.join(' '));
-      r.run = [`note ${is() + 1 || '-'}`, ...kinds].join(', ');
-      const laps = q(S.laps);
-      if (up(laps)) r.run += ', laps ' + [...laps.children].map(i => i.className || 'missed').join(' ');
-      const crowd = q(S.crowd);
-      if (up(crowd)) r.run += `, crowd ${crowd.querySelectorAll(S.there).length}/${crowd.children.length}`;
-    }
-    r.music = music();
-    r.said = tidy([...q(S.said).children].map(e => e.textContent).join(' / ')).replace(/^\/ ?| ?\/$/g, '');
-    for (const [k, s] of Object.entries(S.parts))
-      if (up(q(s)) && (!over || over === k || k === 'note')) r[k] = words(q(s));
-    return r;
-  }
   async function cp(name, only) {
     const c = {name, time: r4(now)};
     if (cfg.full)
@@ -722,7 +595,6 @@ function startRobot(cfg) {
         shown: only ? [] : shown(),
         audio: sound(),
       });
-    else Object.assign(c, {before, store: stored(), look: look(), audio: heard()});
     c.log = lines;
     lines = [];
     await push(c);
@@ -862,7 +734,7 @@ function startRobot(cfg) {
     };
   /* Play what the page shows until the run ends, or max notes.
    beat: ms a beat when you lead. ledBeat: ms a beat for holding notes when the band leads. dur: beats per printed event.
-   slips: {n: kind} for the nth note of this call: wrong, wrong3, octave, octave3, stall, skip, miss, jump (play the note after it instead), short, or late:ms, early:ms, hold:ms.
+   slips: {n: kind} for the nth note of this call: wrong, wrong3, octave, octave3, stall, skip, miss, short, or late:ms, early:ms, hold:ms.
    every: a checkpoint each so many notes. */
   async function play({
     tag,
@@ -883,7 +755,7 @@ function startRobot(cfg) {
       guard = 0,
       gone = 0;
     const lenOf = i => dur[i % dur.length],
-      names = [];
+      keys = [];
     if (!has(P.running)) throw new Error('the run did not start');
     await advance(FRAME); // the page shows a count-in from its first frame on
     while (has(P.running) && n < max) {
@@ -934,14 +806,13 @@ function startRobot(cfg) {
         i = is();
         if (i < 0) continue;
       }
-      if (kind === 'jump') i++;
       guard = 0;
       const want = read(i).map(m => m + shift),
         top = want[want.length - 1],
         b = led ? ledBeat : beat;
       last = i;
       at = kind === 'early' ? now + +ms : now;
-      names.push(want.map(m => named(440 * 2 ** ((m - 69) / 12))).join('+'));
+      keys.push(want.join('+'));
       const bad = async m => {
         down(m, vel);
         await advance(60);
@@ -984,7 +855,7 @@ function startRobot(cfg) {
       if (kind === 'short') await advance(200);
       if (n % every === 0 || kind) await cp(`${tag} ${n}`);
     }
-    log(`played ${names.join(' ')}`);
+    log(`played ${keys.join(' ')}`);
     return {n, running: has(P.running)};
   }
   window.robot = {
@@ -998,6 +869,7 @@ function startRobot(cfg) {
     play,
     read,
     at: is,
+    sounds: () => started.length, // how many since the last checkpoint of npm run compare, or since the page opened
     plug,
     has,
     log,
@@ -1013,11 +885,6 @@ function startRobot(cfg) {
     },
     bleDrop: async () => {
       bleDrop();
-      await settle();
-    },
-    micDrop: async () => {
-      track.readyState = 'ended';
-      track.onended?.();
       await settle();
     },
     sleepSound: async deny => {
@@ -1036,14 +903,6 @@ function startRobot(cfg) {
     enter: async s => {
       $1(s).dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true}));
       await settle();
-    },
-    rightClick: async s => {
-      $1(s).dispatchEvent(new MouseEvent('contextmenu', {bubbles: true, cancelable: true, button: 2}));
-      await settle();
-    },
-    tomorrow: () => {
-      days++;
-      sessionStorage.__days = days;
     },
     repaint: async () => {
       const b = document.body;
