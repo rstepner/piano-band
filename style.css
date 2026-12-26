@@ -103,6 +103,7 @@ header button {
   overflow: visible;
 }
 #rays {
+  fill: #ff7b52;
   opacity: 0;
   transition: opacity 0.5s;
 }
@@ -789,7 +790,7 @@ body.run #pz {
   #stage > svg {
     left: auto;
     right: 0;
-    width: 110px;
+    width: 300px;
     z-index: 1;
   }
   #rays {
@@ -852,7 +853,8 @@ body.run #pz {
   }
 }
 /* redesign A: play screen */
-/* the place you play in: stage, rays, sun, sun lower half, floor line, a member not in yet / practice: stage, sun, silhouettes */
+/* the place you play in: stage, rays, sun, sun lower half, floor, a member not in yet / practice: stage, sun, silhouettes.
+   Each venue has its own colours: data-place is its number in VENUE, --st is its colour in HUE. */
 #stage,
 #stage[data-place='0'] {
   --st: #f0613f;
@@ -875,7 +877,7 @@ body.run #pz {
   --ps: #0f3d39;
   --psun: #1a5a54;
   --sil: #082523;
-} /* open mic, day bookings */
+} /* open mic */
 #stage[data-place='2'] {
   --st: #27409a;
   --ray: #3454bd;
@@ -886,7 +888,7 @@ body.run #pz {
   --ps: #070b1a;
   --psun: #161f3d;
   --sil: #000;
-} /* local bar tour, jazz cities */
+} /* local bar tour */
 #stage[data-place='3'] {
   --st: #4a5063;
   --ray: #5a6178;
@@ -897,19 +899,8 @@ body.run #pz {
   --ps: #1e2129;
   --psun: #343949;
   --sil: #0d0f14;
-} /* record deal, the studio */
+} /* studio */
 #stage[data-place='4'] {
-  --st: #8a2233;
-  --ray: #a02c3f;
-  --sun: #f3c969;
-  --sun2: #e0b24f;
-  --fl: #3a0d16;
-  --out: #6f1a29;
-  --ps: #3a0d16;
-  --psun: #5a1723;
-  --sil: #1f060b;
-} /* classical cities */
-#stage[data-place='5'] {
   --st: #4aa3df;
   --ray: #6bb8ea;
   --sun: #ffe066;
@@ -919,7 +910,18 @@ body.run #pz {
   --ps: #1b2a4a;
   --psun: #2c3f6b;
   --sil: #0f182c;
-} /* pop cities, parties, weddings */
+} /* tour rehearsals */
+#stage.dream {
+  --st: #8a2233;
+  --ray: #a02c3f;
+  --sun: #f3c969;
+  --sun2: #e0b24f;
+  --fl: #3a0d16;
+  --out: #6f1a29;
+  --ps: #3a0d16;
+  --psun: #5a1723;
+  --sil: #1f060b;
+} /* the dream is not a venue: its hall has its own colours in every place */
 /* only while playing: the messages between runs are written for the coral stage */
 body.run #stage {
   background: var(--st);
@@ -932,15 +934,15 @@ body.run #stage #rays {
 body.run #stage.lit #rays {
   opacity: 1;
 }
-body.run #rays ~ circle {
+body.run #stage .sun {
   fill: var(--sun);
   transition: fill 0.5s;
 }
-body.run #rays ~ path {
+body.run #stage .sun2 {
   fill: var(--sun2);
   transition: fill 0.5s;
 }
-body.run #rays ~ rect {
+body.run #stage :is(.floor, .edge) {
   fill: var(--fl);
 }
 body.run #stage::after {
@@ -952,14 +954,21 @@ body.run .p:not(.on) *:not(.a) {
 body.run .p:not(.on) .a {
   stroke: var(--out);
 }
-/* a few slips: the lights go down and only the drummer stays lit */
+/* a few slips: the lights go down, and only the drummer and you under your lamp stay lit */
+#lamp {
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+body.run .dark #lamp {
+  opacity: 0.22;
+}
 body.run #stage.dark {
   background: var(--ps);
 }
-body.run .dark #rays ~ circle {
+body.run #stage.dark .sun {
   fill: var(--psun);
 }
-body.run .dark #rays ~ path {
+body.run #stage.dark .sun2 {
   fill: var(--ps);
   fill-opacity: 0.3;
 }
@@ -973,11 +982,11 @@ body.run .dark .p:not(#p0) .a {
   display: none;
 }
 /* counting in: the drummer's sticks are up, and meet on each beat */
-#stage.count #armL {
+#stage.count .b-armL {
   transform: rotate(var(--up, 72deg));
   transform-origin: 172px 156px;
 }
-#stage.count #armR {
+#stage.count .b-armR {
   transform: rotate(calc(-1 * var(--up, 72deg)));
   transform-origin: 218px 156px;
 }
@@ -1010,20 +1019,6 @@ body.run #stage > svg {
   inset: 0;
   width: 100%;
   height: calc(100% + 8px);
-}
-@media (min-width: 560px) {
-  body.run #p1 {
-    translate: -70px;
-  }
-  body.run #p2 {
-    translate: 70px;
-  }
-  body.run #rays + circle + path ~ g:nth-of-type(2) {
-    translate: -100px;
-  }
-  body.run #rays + circle + path ~ g:nth-of-type(3) {
-    translate: 100px;
-  }
 }
 /* the keyboard picture stands beside the band (upright: above it, and the band makes room), with the hand that plays */
 body.run #keys {
@@ -1104,6 +1099,12 @@ body.run #keys {
   justify-content: space-around;
   overflow: hidden;
   pointer-events: none;
+}
+/* upright there is a deep floor behind them, as dark as they are: there they catch some of the light */
+@media (min-height: 481px) {
+  #crowd {
+    --sil: color-mix(in srgb, var(--fl) 60%, var(--st));
+  }
 }
 #crowd i {
   position: relative;
@@ -1246,12 +1247,9 @@ body.run .bar.sec.here {
 }
 @media (max-height: 480px) {
   body.run #stage > svg {
-    left: calc(50% - 117px);
-    right: auto;
     top: auto;
-    bottom: -3.4px;
-    width: 234px;
-    height: 159.6px;
+    bottom: 3.8px;
+    height: 116.4px;
   }
   body.run #keys {
     left: calc(50% + 180px);
@@ -1282,8 +1280,8 @@ body.run .bar.sec.here {
   #lane.yours .ev.now:not(.hit) {
     color: #12857b;
   }
-  body.run #rays ~ circle,
-  body.run #rays ~ path {
+  body.run #stage :is(.sun, .sun2),
+  #lamp {
     transition: none;
   }
 }
@@ -1824,11 +1822,11 @@ body[data-at='card'] #setup {
   stroke-linejoin: round;
 }
 .hed {
-  fill: var(--plum);
+  fill: color-mix(in srgb, var(--plum) 60%, var(--c));
 }
 .hed.gone {
   fill: none;
-  stroke: #35102e66;
+  stroke: #fff6ea66;
   stroke-width: 1.5;
   stroke-dasharray: 3 3;
 }
@@ -2218,7 +2216,7 @@ body.run #stage.dream > svg {
 }
 .obm .scn {
   width: 230px;
-  height: 112px;
+  height: 148px;
   border-radius: 18px;
   background: var(--coral);
 }
@@ -2323,7 +2321,7 @@ body.run #stage.dream > svg {
   }
   .obm .scn {
     width: 180px;
-    height: 84px;
+    height: 116px;
   }
   .obm h2 {
     font-size: 22px;
