@@ -2,7 +2,7 @@ low-note-of-an-octave
 
 opened  (0.00 s)
   screen home, band 3
-  music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
+  music  C4 D4 E4 C4 E4 G4 F4 E4 G4 E4 C4
   said   Counting the beats
 
 choose piece L3b  (0.00 s)
@@ -105,7 +105,7 @@ tap music  (8.28 s)
 
 tap leave  (8.28 s)
   screen home, band 3
-  music  C4 D4 E4 D4 C4 D4 F4 G4 F4 D4 C4 E4 F4 D4 C4
+  music  C4 D4 F4 G4 F4 D4 C4 E4 F4 D4 C4
   said   Ode to Joy
   saved  piece = "L2"
   event  sound resume

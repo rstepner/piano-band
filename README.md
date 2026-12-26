@@ -34,6 +34,7 @@ Plain JavaScript modules, one stylesheet and one page. There is no build step: G
 - **How a new lesson starts:** the game plays a short bit, you find it by ear, then you read the same notes (`js/play/copy.js`). `js/content/hear.js` picks the bit from the lesson's first piece. `hear: {part, from, n}` in the lesson picks another: which step, its first event, how many events. The hand is shown when the bit has a fingering no lesson before began with.
 - **A stretch:** a new file in `js/content/`, added at the end of `LESSONS`.
 - **A song:** add it to `js/content/songs.js`.
+- **How hard the reading lines get:** `STEPS` in `js/content/reading.js`, one entry for each step. Add at the end: the step a player is on is saved by its place.
 - **Swing, bars where the band plays and you answer, solos:** `swing`, `calls` and `jam` of a tune (`js/content/tune.js`). Their rules in the game are in `js/play/feel.js`.
 - **A venue:** add it at the end of `VENUE`, with its picture in `PLACE` (`js/draw/art.js`) and its stage colours in `style.css` (`#stage[data-place]`, by its number in `VENUE`). The scene of arriving there needs nothing more.
 - **How the music is printed:** `js/draw/engrave.js` turns a tune into a page and knows nothing about the game. `js/draw/sheet.js` puts that page on the screen and marks it while you play. Reading lines and drills have no band, so there the music has the whole screen (`bare`).

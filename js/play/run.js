@@ -341,7 +341,7 @@ function begin() {
   if (o.slip) g.tint = barsOf(0, g.ev.length - 1);
   vol.gain.setTargetAtTime(0.8, ctx.currentTime, 0.05);
   awake();
-  shift = p.read ? readShift : null;
+  shift = p.read && !o.lead ? readShift : null; // the drummer does not wait while you find the octave
   got.clear();
   lastName = '';
   hold(true);

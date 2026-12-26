@@ -2,20 +2,20 @@ music-alone
 
 opened  (0.00 s)
   screen home, band 3
-  music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
+  music  C4 D4 E4 C4 E4 G4 F4 E4 G4 E4 C4
   said   Counting the beats
 
 choose piece ln0r  (0.00 s)
   screen music, band 3
-  music  C4 E4 F4 E4 D4 C4 E4 G4 F4 G4 F4 E4 D4 E4 C4
-  said   Read it once
+  music  C4 D4 F4 G4 F4 G4 F4 E4 D4 C4 D4 C4
+  said   Read it in time
   setup  <C position, right hand> · [Play]
   saved  piece = "ln0r"
 
 tap play  (0.00 s)
-  screen music, playing, your turn, music alone, band 0
+  screen music, playing, band leads, your turn, music alone, band 1
   run    note 1
-  said   Read it once / Right hand, C position. Thumb on middle C, the short line under the staff.
+  said   Read it in time / Right hand, C position. Thumb on middle C, the short line under the staff.
   event  sound engine made {"latencyHint":"interactive"}
   event  sound resume
   event  midi asked
@@ -23,39 +23,70 @@ tap play  (0.00 s)
   event  screen kept awake
 
 resized 390x720  (0.30 s)
+  screen music, playing, band leads, count-in, music alone, band 1
+  said   1
+  sound  click 0.25: 0.3
+  sound  stick 0.5: 0.3
 
 resized 1325x1214  (0.60 s)
 
 resized 808x336  (0.90 s)
 
-play line end  (3.40 s)
+tap pauseBtn  (0.90 s)
+  screen music, playing, paused, band leads, count-in, music alone, band 1
+  pause  [Resume] · [Start over] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.90 s)
+  screen home, band 3
+  music  C4 D4 E4 F4 D4 F4 G4 E4 C4
+  said   Read it in time
+  saved  piece = "L2"
+  event  sound resume
+  event  screen may sleep
+
+choose piece r-treble  (0.90 s)
+  screen music, band 3
+  music  A5 D5 E5 F5 B4 F4 D5 A5 D5 A4 D4 A4 D5 E5 G4 C5 G5 D5 E5 A4 E5 F5 A5 D5
+  said   Treble staff
+  setup  <Treble staff> · [Play]
+  saved  piece = "r-treble"
+
+tap play  (0.90 s)
+  screen music, playing, your turn, music alone, band 0
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+play drill end  (3.40 s)
   screen music, playing, music alone, band 0
   run    note 5, 4 hit
-  event  played C4 E4 F4 E4
+  event  played A5 D5 E5 F5
 
-play line end  (8.40 s)
+play drill end  (8.40 s)
   run    note 10, 9 hit
-  said   Not D# / You need D, the pink key.
-  event  played D4 C4 E4 G4 F4
+  said   Not C / You need B, the pink key.
+  event  played B4 F4 D5 A5 D5
 
 tap pauseBtn  (10.30 s)
   screen music, playing, paused, keyboard, music alone, band 0
   run    note 10, 9 hit, 1 help
-  said   Not G# / You need G, the pink key.
+  said   Not A# / You need A, the pink key.
   pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   keys   middle C
   event  sound suspend
 
 tap leave  (10.30 s)
   screen home, band 3
-  music  C4 E4 C4 D4 E4 D4 E4 D4 C4 D4 F4 E4 G4 E4 C4
-  said   Read it once
+  music  C4 D4 F4 E4 D4 C4 E4 D4 F4 G4 F4 E4 C4
+  said   Treble staff
   saved  piece = "L2"
-  saved  read.C4 = 0.9
-  saved  read.D4 = 8
-  saved  read.E4 = 0.6
+  saved  read.A5 = 0.6
+  saved  read.B4 = 8
+  saved  read.D5 = 0.6
+  saved  read.E5 = 0.6
   saved  read.F4 = 0.6
-  saved  read.G4 = 0.6
+  saved  read.F5 = 0.6
   event  sound resume
   event  screen may sleep
 

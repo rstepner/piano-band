@@ -339,22 +339,31 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
     h2 = fit(size(2)),
     long = full ? bars.length > 1 : bars.reduce((a, b) => a + barW(b, h2, 1), 0) > W - 110,
     K = (size(2) >= 5.2 || h2 > h1 * 0.9) && long ? 2 : 1,
-    h = K === 2 ? h2 : h1,
     // a full page shares the bars out over both lines, and sets them a little closer when that saves turning the page
     inRow = full && K === 2 ? Math.min(4, Math.ceil(bars.length / 2)) : 4,
     close = !full ? 1 : W < 500 ? 0.1 : 0.6;
-  const lines = [[]];
-  let sum = 0;
-  for (const b of bars) {
-    const row = lines[lines.length - 1],
-      w = barW(b, h, close);
-    if (row.length && (sum + w > W - pre(row[0], h, lines.length === 1) - 8 || row.length >= inRow)) {
-      lines.push([b]);
-      sum = w;
-    } else {
-      row.push(b);
-      sum += w;
+  let h = K === 2 ? h2 : h1;
+  const lines = [];
+  const share = () => {
+    lines.splice(0, lines.length, []);
+    let sum = 0;
+    for (const b of bars) {
+      const row = lines[lines.length - 1],
+        w = barW(b, h, close);
+      if (row.length && (sum + w > W - pre(row[0], h, lines.length === 1) - 8 || row.length >= inRow)) {
+        lines.push([b]);
+        sum = w;
+      } else {
+        row.push(b);
+        sum += w;
+      }
     }
+  };
+  share();
+  // four bars on a full page stay on its two lines: smaller notes, so that no page has to turn
+  while (full && K === 2 && bars.length <= 4 && lines.length > 2 && h > 5) {
+    h *= 0.97;
+    share();
   }
   const [lastRow, prevRow] = [lines[lines.length - 1], lines[lines.length - 2]];
   if (

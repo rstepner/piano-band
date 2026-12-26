@@ -2,7 +2,7 @@ surprise-scale
 
 opened  (0.00 s)
   screen home, band 3
-  music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
+  music  C4 D4 E4 C4 E4 G4 F4 E4 G4 E4 C4
   said   Counting the beats
 
 choose piece ?  (0.00 s)
@@ -69,7 +69,7 @@ tap music  (16.60 s)
 
 tap leave  (16.60 s)
   screen home, band 2
-  music  C4 D4 E4 F4 E4 D4 E4 G4 E4 D4 F4 G4 F4 D4 C4
+  music  C4 D4 E4 G4 E4 D4 F4 G4 F4 D4 C4
   said   1 lap / Best steady lap: 70 beats a minute. That is your speed to beat. Last time: 70.
   saved  best.Dm1 = 70
   saved  hist.scale = [["2026-01-12",70],["2026-01-15",70]]

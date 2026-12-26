@@ -4,7 +4,7 @@ import {$, dreaming, flow, g, save, seq, src, store} from '../state.js';
 import {barNo} from '../music.js';
 import {crash, ctx} from '../sound.js';
 import {SC, SC1} from '../content/scales.js';
-import {POS} from '../content/reading.js';
+import {POS, climbed} from '../content/reading.js';
 import {kind} from '../content/pieces.js';
 import {mark} from '../draw/sheet.js';
 import {MEMBER, WHO, band, crew, dance, say, show} from '../draw/stage.js';
@@ -203,20 +203,24 @@ function finishInSet(run) {
 }
 
 function finishLine(run) {
-  const {p, N, bad, beat} = run,
+  const {p, N, bad} = run,
     won = stars(gigScore([run])),
     ok = N - bad,
-    score = Math.round((100 * ok) / N),
-    pace = beat.toFixed(1);
+    score = Math.round((100 * ok) / N);
   curtain();
   let up = '';
-  if (score >= 85 && src !== 'mic' && p.pi === save.rp && save.rp < 3) {
-    save.rp++;
+  if (src !== 'mic') {
+    // good: right and in time. poor: lost for much of it
+    const by = climbed(won[0] && won[1], score < 60);
+    if (by) up = by > 0 ? ' Your reading lines get a step harder.' : ' Your reading lines get a step easier.';
+    if (won[0] && !p.tap && p.pi === save.rp && save.rp < 3) {
+      save.rp++;
+      up += ` They move on to ${POS[save.rp][0]}.`;
+    }
     store();
-    up = ` Your reading lines move up to ${POS[save.rp][0]}.`;
   }
   const kept = src === 'mic' ? ' Not kept: the mic cannot hear wrong keys.' : skill('line', score);
-  say(`${score}% right first time`, `${ok} of ${N} notes, at ${pace} seconds a note.${kept}${up}`);
+  say(`${score}% right first time`, `${ok} of ${N} notes, ${run.steady}% steady.${kept}${up}`);
   done(won);
   result(won);
 }

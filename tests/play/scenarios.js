@@ -376,8 +376,12 @@ export const SCENARIOS = {
         await t.resize(...size);
         await alone(t, false);
       }
+      await t.tap('pauseBtn');
+      await t.tap('leave');
+      await choose(t, 'r-treble'); // a drill waits, and shows the keys after a few misses
+      await t.tap('play');
       for (const k of [4, 5]) {
-        await t.play('line', {max: k});
+        await t.play('drill', {max: k, dur: [1]});
         await t.evalIn(() => robot.advance(700));
         const next = await t.evalIn(() => robot.read(robot.at())[0]);
         await notes(t, next + 1, next + 1, next + 1);
@@ -734,9 +738,9 @@ export const SCENARIOS = {
       must('a skipped note moves no hand', (await handsDown(t)) === 0);
       await t.tap('music');
       await t.tap('leave');
-      await choose(t, 'ln0r');
+      await choose(t, 'r-treble');
       await t.tap('play');
-      must('nor while a reading line waits', (await changes(t)) === 0);
+      must('nor while a reading drill waits', (await changes(t)) === 0);
     },
   },
   'you-on-stage-calm': {
@@ -756,15 +760,35 @@ export const SCENARIOS = {
     async run(t) {
       await choose(t, 'ln0r');
       await t.tap('play');
-      await t.play('line', {beat: 1200});
+      await t.play('line');
       await t.tap('play');
-      await t.play('line', {beat: 1000, slips: {4: 'wrong', 8: 'octave'}});
+      await t.play('line'); // the second good one: a step harder, so the next one moves
       await choose(t, 'ln2l');
       await t.tap('play');
-      await t.play('line', {beat: 1000});
+      await t.play('line', {slips: {4: 'wrong', 8: 'octave'}});
       await choose(t, 'ln3r');
+      for (let k = 0; k < 2; k++) {
+        await t.tap('play');
+        await t.play('line', {slips: Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => [n, 'miss']))});
+      }
+    },
+  },
+  // the drummer does not wait, a tap too many on one key is a slip, and a pause counts in again
+  'reading-tap': {
+    store: J({...SEASONED, rp: 0, rs: [2, 0]}),
+    async run(t) {
+      await choose(t, 'ln1r');
       await t.tap('play');
-      await t.play('line', {beat: 1500, slips: {2: 'stall'}});
+      await t.play('line', {max: 1});
+      await t.adv(200);
+      await t.press(67); // once more, before the next note is due
+      await t.tap('pauseBtn');
+      await t.tap('resume');
+      await t.play('line'); // all right this time, but that tap still counts
+      must('a tap too many is a slip', (await resultOf(t)).first < 100);
+      await t.tap('play');
+      await t.play('line', {shift: 12}); // a keyboard set an octave higher
+      must('another octave is fine', (await resultOf(t)).first === 100);
     },
   },
   'reading-drill': {

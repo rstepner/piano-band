@@ -34,7 +34,9 @@ export function dots(n, c, mid) {
   const x = mid
       ? ($('lane').clientWidth - (n - 1) * w) / 2
       : Math.max(r + 7, +bar.getAttribute('x') - r - 6 - (n - 1) * w),
-    y = mid ? $('lane').clientHeight / 2 : (page.K === 2 ? (page.lineOf[k] % 2) * page.SH : 0) + r + 3;
+    line = page.K === 2 ? (page.lineOf[k] % 2) * page.SH : 0,
+    // on a low full page the clef reaches the top, so there they stand under it
+    y = mid ? $('lane').clientHeight / 2 : line + (page.full && page.SH < 220 ? page.SH - r - 3 : r + 3);
   d = document.createElementNS('http://www.w3.org/2000/svg', 'g');
   d.id = 'dots';
   d.dataset.key = key;

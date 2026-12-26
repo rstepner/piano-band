@@ -12,8 +12,9 @@ export const LIMIT = [40, 176]; // beats a minute
 
 // the rung where all of your band plays, with fills. A steady lap up here brings the solo.
 const full = () => Math.max(1, band());
-// In a set there is one lap only, so everybody plays.
-export const players = () => (g.o.scale && !seq ? Math.min(band(), 1 + g.rung) : band());
+// A reading line has the drummer only. In a set there is one lap only, so there a scale has everybody.
+export const players = () =>
+  g.o.line ? Math.min(1, band()) : g.o.scale && !seq ? Math.min(band(), 1 + g.rung) : band();
 
 // A lap is over. Returns what it brings: 'solo', 'slower' or nothing.
 export function climb(steady) {

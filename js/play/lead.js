@@ -211,7 +211,7 @@ export function key(m, ts) {
   const x = m - (shift || 0),
     {match, near, known} = around(x, heard);
   if (match >= 0) return played(match, x, m, t);
-  if (known) return;
+  if (known && !g.p.tap) return; // on one key, a tap too many is a wrong rhythm
   if (!g.st[near]) el(near).classList.add('help');
   slip(near, 'wrong');
 }
@@ -258,7 +258,7 @@ function slip(k, tally) {
   g.err.push(k);
   if (!g.bad.has(k)) g[tally]++;
   g.bad.add(k);
-  if (seq || g.err.length < 3) return false;
+  if (seq || g.o.line || g.err.length < 3) return false;
   const [a, , b] = g.err.slice(-3).sort((x, y) => x - y);
   if (g.ev[b].p - g.ev[a].p >= 2 * g.p.bar) return false;
   practise(a, b);

@@ -2,7 +2,7 @@ far-keys-in-a-set
 
 opened  (0.00 s)
   screen home, band 3
-  music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
+  music  C4 D4 E4 C4 E4 G4 F4 E4 G4 E4 C4
   said   Counting the beats
   saved  open = 1
   saved  star.gig0 = 2
@@ -58,8 +58,8 @@ tap music  (7.50 s)
 
 tap leave  (7.50 s)
   screen home, band 3
-  music  C4 D4 E4 D4 C4 E4 F4 G4 F4 E4 G4 F4 D4 E4 C4
-  said   Read it once
+  music  C4 E4 F4 E4 G4 F4 D4 C4 D4 C4 D4 C4
+  said   Read it in time
   event  sound resume
   event  screen may sleep
 
