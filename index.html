@@ -45,7 +45,16 @@ header button{background:var(--plum);color:var(--ivory);font-size:15px}
 #setup select{background:var(--plum2);color:var(--ivory);flex:1.6}
 #play{background:var(--butter);flex:1}
 #card{position:absolute;inset:0;z-index:3;display:grid;grid-template-columns:1.2fr 1fr;gap:18px;align-items:center;padding:10px 18px;background:var(--ivory);color:var(--plum);cursor:pointer;-webkit-user-select:text;user-select:text}
-#ckeys .sk{display:grid;grid-template-columns:3.2em 1fr 84px;gap:8px;align-items:center;padding:4px 0;font-weight:700;font-size:14px;line-height:1.2}#ckeys .sk+.sk{border-top:1px solid #35102e33}#ckeys .sk b{font:400 22px/1 "Bowlby One",Impact,sans-serif;text-align:right}#ckeys svg.circle{background:none;max-height:none;width:auto;margin:auto}@media(max-width:560px){#card[data-home] p{display:none}#card[data-home]{gap:2px}}#ckeys svg.circle g{cursor:pointer}
+#ckeys .sk{display:grid;grid-template-columns:3.2em 1fr 84px;gap:8px;align-items:center;padding:4px 0;font-weight:700;font-size:14px;line-height:1.2}#ckeys .sk+.sk{border-top:1px solid #35102e33}#ckeys .sk b{font:400 22px/1 "Bowlby One",Impact,sans-serif;text-align:right}#card[data-home=path]{display:block;padding:6px 0 0;cursor:default}#card[data-home=path]>div:first-child{display:none}#card[data-home=path] #ckeys{height:100%;display:flex;flex-direction:column}
+.ph{display:flex;align-items:center;gap:10px;padding:0 16px;min-height:30px;font-size:14px;font-weight:700}.ph b{white-space:nowrap;font:400 17px/1.1 "Bowlby One",Impact,sans-serif}.ph button{min-height:30px;padding:0 10px;background:var(--plum);color:var(--ivory);font-size:13px}.ph span{opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row{flex:1;min-height:0;display:flex;gap:12px;align-items:center;overflow-x:auto;padding:6px 16px 10px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.row::-webkit-scrollbar{display:none}
+.lv{flex:0 0 136px;height:100%;max-height:176px;display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:10px;text-align:left;background:#fff;border-radius:16px;box-shadow:0 2px 0 #35102e22}.lv.cur{box-shadow:0 0 0 3px var(--butter),0 2px 0 #35102e22}
+#ckeys .lv svg{width:46px;height:46px;flex:none;background:none;border-radius:0;max-height:none}.lv b{font-size:14px;line-height:1.15}.lv small{font-size:11.5px;font-weight:600;opacity:.75;line-height:1.2}
+.st{flex:0 0 auto;width:92px;padding:0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:14px}.st.big{width:124px}.st{position:relative}.st+.st::before{content:'';position:absolute;left:-15px;width:18px;top:35px;height:4px;border-radius:2px;background:#eadbd0}.st+.st.big::before{top:50px}
+.dot{position:relative;width:74px;height:74px;border-radius:50%;border:5px solid #eadbd0;background:#fff;display:grid;place-items:center;font-size:14px;font-weight:800}.st.big .dot{width:104px;height:104px;background:var(--butter);font-size:34px}
+.st.ok .dot{border-color:#f2643d}.dot i{position:absolute;right:-4px;bottom:-2px;width:24px;height:24px;border-radius:50%;background:#f2643d;color:#fff;font:800 14px/24px Figtree,system-ui,sans-serif;text-align:center}
+.lb{font-size:12px;font-weight:700;line-height:1.15;text-align:center;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#ckeys svg.circle{background:none;max-height:none;width:auto;margin:auto}@media(max-width:560px){#card[data-home] p{display:none}#card[data-home]{gap:2px}}#ckeys svg.circle g{cursor:pointer}
 #ckeys .sk svg{background:none;border-radius:0;color:#c8324f}#ckeys .sk small{display:block;font-weight:600;font-size:11.5px;opacity:.8}#menu button+button{margin-top:6px}
 #card h2{font:400 22px/1.1 "Bowlby One",Impact,sans-serif;margin:0 0 6px}
 #card p{margin:0;font-weight:600;font-size:15px;line-height:1.35}
@@ -71,7 +80,7 @@ header button{background:var(--plum);color:var(--ivory);font-size:15px}
 </style></head><body>
 <div id="app">
 <header><h1>Pull in the band</h1><button id="hint">Names after</button><button id="gear" aria-label="Piano input" aria-expanded="false">⚙</button><button id="stop" hidden>Stop</button></header>
-<div id="menu" hidden><button id="ear">Press Play to find your piano</button><button id="stats">Your three numbers</button><button id="map">Your keys</button></div>
+<div id="menu" hidden><button id="ear">Press Play to find your piano</button><button id="stats">Your three numbers</button><button id="lv">Levels</button><button id="map">Your keys</button></div>
 <section id="stage" data-n="3" aria-label="The stage">
 <svg viewBox="0 0 390 266" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
   <g id="rays" fill="#ff7b52"></g>
@@ -201,19 +210,20 @@ const RH={keys:CPOS,text:'Right hand in C position: thumb on middle C, one finge
 const ode=(a,b)=>`${a}E4 E4 F4 G4 ${a}G4 F4 E4 D4 ${a}C4 C4 D4 E4 ${b}`,sus='C3~4+E3~4+G3~4+';
 const LESSONS=[
  {id:'L1',t:'1. C position, right hand',card:{big:'C position',keys:CPOS,text:'Right thumb on middle C, one finger on each key up to G. Middle C sits on a short line under the staff. The G under finger 5 sits on line 2. Next door on the page is next door on the keys: that is a step. Line to line, or space to space, skips a key.'},parts:[
-  tune({id:'L1a',t:'Steps and skips',bar:4,bpm:60,pos:28,allF:true,hand:RH,h:'C C C G',x:'C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 F4 D4 C4:2'}),
+  tune({id:'L1a',kind:'Drill',t:'Steps and skips',bar:4,bpm:60,pos:28,allF:true,hand:RH,h:'C C C G',x:'C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 F4 D4 C4:2'}),
   {t:'Reading line',gen:()=>line(POS[0])},
   tune({id:'L1b',t:'Ode to Joy',bar:4,bpm:80,pos:28,hand:RH,h:'C C C G C C C C',x:ode('','E4:1.5 D4:.5 D4:2 ')+ode('','D4:1.5 C4:.5 C4:2')})]},
  {id:'L2',t:'2. Counting the beats',card:{big:'Count the beats',keys:CPOS,text:'The 4 on top at the start means 4 beats in a bar. A filled note with a stem lasts 1 beat, a hollow one 2. A dot adds half again. A hollow note with no stem lasts all 4. The band plays the beats, so hold each note until its beats are up.'},parts:[
-  tune({id:'L2a',t:'Long and short notes',bar:4,bpm:70,pos:28,hand:RH,h:'C G C C G C C C',x:'C4 C4 C4:2 D4 D4 D4:2 E4:1.5 D4:.5 C4:2 E4:4 G4:2 G4:2 E4:1.5 F4:.5 G4:2 F4 E4 D4:2 C4:4'}),
+  tune({id:'L2a',kind:'Drill',t:'Long and short notes',bar:4,bpm:70,pos:28,hand:RH,h:'C G C C G C C C',x:'C4 C4 C4:2 D4 D4 D4:2 E4:1.5 D4:.5 C4:2 E4:4 G4:2 G4:2 E4:1.5 F4:.5 G4:2 F4 E4 D4:2 C4:4'}),
+  {t:'Reading line',gen:()=>line(POS[0])},
   tune({id:'L2b',t:'Jingle Bells',bar:4,bpm:90,pos:28,hand:RH,h:'C C C C F C G G',x:'E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4:1.5 D4:.5 E4:4 F4 F4 F4:1.5 F4:.5 F4 E4 E4 E4:.5 E4:.5 E4 D4 D4 E4 D4:2 G4:2'})]},
  {id:'L3',t:'3. Left hand, then both hands',card:{big:'Left hand C position',keys:CPOSL,text:'Left little finger on the C below middle C, thumb on G. The bass staff reads differently: the two dots of its sign sit around the F line, and that F is under finger 2. Then both hands play Ode to Joy, and the left holds one long note in each bar.'},parts:[
-  tune({id:'L3a',t:'Left hand steps and skips',bar:4,bpm:60,pos:21,lh:true,allF:true,hand:{keys:CPOSL,text:'Left hand in C position: little finger on C, thumb on G.'},h:'C C C G',x:'C3 D3 E3 F3 G3 F3 E3 D3 C3 E3 G3 E3 F3 D3 C3:2'}),
+  tune({id:'L3a',kind:'Drill',t:'Left hand steps and skips',bar:4,bpm:60,pos:21,lh:true,allF:true,hand:{keys:CPOSL,text:'Left hand in C position: little finger on C, thumb on G.'},h:'C C C G',x:'C3 D3 E3 F3 G3 F3 E3 D3 C3 E3 G3 E3 F3 D3 C3:2'}),
   {t:'Reading line',gen:()=>line(POS[0],true)},
   tune({id:'L3b',t:'Ode to Joy, both hands',bar:4,bpm:70,pos:28,hand:{keys:{...CPOSL,...CPOS},text:'Both hands in C position. The left hand holds its note for the whole bar.'},h:'C C C G C C C C',
    x:ode('C3~4+','G3~4+E4:1.5 D4:.5 D4:2 ')+ode('C3~4+','G3~2+D4:1.5 C4:.5 C3~2+C4:2')})]},
  {id:'L4',t:'4. C major scale',card:{big:'C major scale',keys:{60:1,62:2,64:3,65:1,67:2,69:3,71:4,72:5},text:'Eight notes, C to C. After finger 3 the thumb passes under to F and the hand follows. Coming down, finger 3 crosses over the thumb. The gaps go whole, whole, half, whole, whole, whole, half. Every major scale uses that pattern.'},parts:[
-  'C1',
+  'C1','chC',
   tune({id:'L4b',t:'Joy to the World',bar:2,bpm:70,f:'54321321 233445',hand:{keys:{72:5,71:4,69:3,67:2,65:1},text:'Right hand. Finger 5 on the high C, then come down the whole scale.'},h:'C C G C F G C',
    x:'C5 B4:.75 A4:.25 G4:1.5 F4:.5 E4 D4 C4:1.5 G4:.5 A4:1.5 A4:.5 B4:1.5 B4:.5 C5:2'})]},
  {id:'L5',t:'5. The scale in both hands',card:{big:'Scale, left hand',keys:{48:5,50:4,52:3,53:2,55:1,57:3,59:2,60:1},text:'Going up, the left hand starts on finger 5. After the thumb, finger 3 crosses over. Then both thumbs start on middle C and the hands move apart. The fingers match in both hands: 1 2 3, thumbs under, 1 2 3 4 5.'},parts:[
@@ -225,27 +235,27 @@ const LESSONS=[
   tune({id:'L6b',t:'Oh! Susanna',bar:4,pick:1,bpm:80,f:'12 3445 4212 3321 212 3445 4212 3322 1',hand:{keys:{...CCH,...CPOS},text:'The left hand plays each chord on beat 1 and holds it. Right thumb starts on middle C.'},h:'C C C G C C G C',
    x:`C4:.5 D4:.5 ${sus}E4 G4 G4:1.5 A4:.5 ${sus}G4 E4 C4:1.5 D4:.5 ${sus}E4 E4 D4 C4 B2~4+D3~4+G3~4+D4:3 C4:.5 D4:.5 ${sus}E4 G4 G4:1.5 A4:.5 ${sus}G4 E4 C4:1.5 D4:.5 C3~2+E3~2+G3~2+E4 E4 B2~2+D3~2+G3~2+D4 D4 C3~3+E3~3+G3~3+C4:3`})]},
  {id:'L7',t:'7. G major and F sharp',card:{big:'G major',keys:{55:1,57:2,59:3,60:1,62:2,64:3,66:4,67:5},text:'Start the same pattern on G and one note has to change: F becomes F sharp, the black key to the right of F. The sharp sign on the top line at the start of each line means every F is sharp. The fingers are the same as in C major.'},parts:[
-  'G1',{t:'Reading line',gen:()=>line(POS[1])},
+  'G1','chG',{t:'Reading line',gen:()=>line(POS[1])},
   tune({id:'L7b',t:'Minuet in G',k:1,bar:3,bpm:90,def:.5,hand:{keys:{74:5,67:1},text:'Right hand. Finger 5 on the high D, thumb ready on the G below.'},h:'G G C G Am G D D',
    x:'D5:1 G4 A4 B4 C5 D5:1 G4:1 G4:1 E5:1 C5 D5 E5 F#5 G5:1 G4:1 G4:1 C5:1 D5 C5 B4 A4 B4:1 C5 B4 A4 G4 F#4:1 G4 A4 B4 G4 A4:3'})]},
  {id:'L8',t:'8. F major and B flat',card:{big:'F major',keys:{65:1,67:2,69:3,70:4,72:1,74:2,76:3,77:4},text:'Start the pattern on F and B becomes B flat, the black key to the left of B. The flat sign at the start of each line means every B is flat. The fingers change: 1 2 3 4, then the thumb passes under to C, and the top F takes finger 4.'},parts:[
-  'F1',{t:'Reading line',gen:()=>line(POS[2])},
+  'F1','chF',{t:'Reading line',gen:()=>line(POS[2])},
   tune({id:'L8c',t:'Frère Jacques',k:-1,bar:4,bpm:90,f:'1231 1231 345 345 454321 454321 212 212',hand:{keys:{65:1,67:2,69:3,70:4,72:5},text:'Right hand in F position: thumb on F, finger 4 on B flat.'},h:'F F F F F F F F',
    x:'F4 G4 A4 F4 F4 G4 A4 F4 A4 Bb4 C5:2 A4 Bb4 C5:2 C5:.5 D5:.5 C5:.5 Bb4:.5 A4 F4 C5:.5 D5:.5 C5:.5 Bb4:.5 A4 F4 F4 C4 F4:2 F4 C4 F4:2'})]},
  {id:'L9',t:'9. A minor',card:{big:'A minor',keys:{57:1,59:2,60:3,62:1,64:2,65:3,67:4,69:5},text:'A minor uses the same white keys as C major but starts on A, so it sounds darker. It is the relative minor of C: no sharps or flats at the start of the line. The harmonic kind raises G to G sharp on the way to the top A. Für Elise is in this key.'},parts:[
   tune({id:'L9a',t:'A natural minor scale',bar:4,bpm:60,def:.5,allF:true,loop:true,f:'12312345 4321321',h:'Am Am',x:'A3 B3 C4 D4 E4 F4 G4 A4 G4 F4 E4 D4 C4 B3 A3:1'}),
-  'Am1','elise']},
+  'Am1','chAm','elise']},
  {id:'L10',t:'10. Broken chords',card:{big:'Broken chords',keys:{60:1,64:3,67:5},text:'A broken chord plays the notes of a chord one at a time. On the page it makes a shape: three lines in a row, or three spaces. Read the shape and the hand already knows it. Bach built a whole prelude from broken chords.'},parts:[
   tune({id:'L10a',t:'Broken chords in the right hand',bar:4,bpm:70,def:.5,allF:true,loop:true,f:'13531353 13531353 12521252 13531',hand:{keys:{60:1,64:3,67:5},text:'Right hand. Thumb on middle C, finger 3 on E, finger 5 on G.'},h:'C F G C',
    x:'C4 E4 G4 E4 C4 E4 G4 E4 C4 F4 A4 F4 C4 F4 A4 F4 B3 D4 G4 D4 B3 D4 G4 D4 C4 E4 G4 E4 C4:2'}),
   'prelude']},
  {id:'L11',t:'11. D major: two sharps',card:{big:'D major',keys:{62:1,64:2,66:3,67:1,69:2,71:3,73:4,74:5},text:'Each step round the circle of keys adds one sharp. G major had F sharp. D major keeps it and adds C sharp, so two sharp signs sit at the start of each line. The fingers are the same as in C major.'},parts:[
-  'D1',{t:'Reading line',gen:()=>line(POS[3])},
+  'D1','chD',{t:'Reading line',gen:()=>line(POS[3])},
   tune({id:'L11b',t:'Ode to Joy in D',k:2,bar:4,bpm:80,pos:29,hand:{keys:{62:1,64:2,66:3,67:4,69:5},text:'Right hand in D position: thumb on D, finger 3 on F sharp.'},h:'D D D A D D D D',
    x:'F#4 F#4 G4 A4 A4 G4 F#4 E4 D4 D4 E4 F#4 F#4:1.5 E4:.5 E4:2 F#4 F#4 G4 A4 A4 G4 F#4 E4 D4 D4 E4 F#4 E4:1.5 D4:.5 D4:2'})]},
  {id:'L12',t:'12. B minor',card:{big:'B minor',keys:{59:1,61:2,62:3,64:1,66:2,67:3,69:4,71:5},text:'B minor is the relative minor of D major: the same two sharps, starting on B. The harmonic kind raises A to A sharp near the top. Mountain King creeps up this scale.'},parts:[
   tune({id:'L12a',t:'B natural minor scale',k:2,bar:4,bpm:60,def:.5,allF:true,loop:true,f:'12312345 4321321',h:'Bm Bm',x:'B3 C#4 D4 E4 F#4 G4 A4 B4 A4 G4 F#4 E4 D4 C#4 B3:1'}),
-  'Bm1','king']},
+  'Bm1','chBm','king']},
  {id:'L13',t:'13. Eighth-note runs',card:{big:'Runs of eighth notes',keys:CPOS,text:'Notes joined by a beam are eighth notes: two to a beat. Read a run as one shape going up or down, not note by note, and let the fingers follow it. A curved line joining two of the same note is a tie: play the first and hold through the second.'},parts:[
   tune({id:'L13a',t:'Five-finger runs',bar:4,bpm:70,def:.5,pos:28,allF:true,loop:true,hand:RH,h:'C G C C',x:'C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 D4 F4 E4 G4 F4 D4 C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 C4:2'}),
   'rag']}
@@ -314,7 +324,7 @@ for(const l of LESSONS)l.parts=l.parts.map(p=>typeof p==='string'?ALL.find(s=>s.
 let save={piece:'r-treble',names:'after',best:{},read:{}};
 try{Object.assign(save,JSON.parse(localStorage.getItem('band-game-2')||'{}'))}catch(e){}
 if(!['on','after','off'].includes(save.names))save.names='after';
-save.done=save.done||{};save.fin=save.fin||{};if(!save.v2){save.v2=1;save.piece='L1'} // first visit to the version with lessons: open on lesson 1
+save.done=save.done||{};save.fin=save.fin||{};save.pd=save.pd||{};if(!save.v2){save.v2=1;save.piece='L1'} // first visit to the version with lessons: open on lesson 1
 const store=()=>{try{localStorage.setItem('band-game-2',JSON.stringify(save))}catch(e){}};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
@@ -933,7 +943,7 @@ const steps=k=>{
 };
 let homeOn=false;
 function home(){
-  menu(false);homeOn=true;$('card').hidden=false;$('card').dataset.home=1;$('cbig').textContent='Your keys';
+  menu(false);homeOn=true;view='keys';$('card').hidden=false;$('card').dataset.home=1;$('cbig').textContent='Your keys';
   const all=[...CIRCLE,...REL],begun=all.filter(k=>steps(k).some(x=>x[0])).length,nx=LESSONS.find(l=>!save.done[l.id]);
   $('ctext').textContent=`Each key fills in as you learn its scale, its three chords and its tune. Major keys are outside, their minor partners inside. ${begun} of 24 begun. Tap a key to work on it${nx&&lesson()?', or press Play for lesson '+lesson().t.split('.')[0]:''}.`;
   const pt=(r,a)=>`${(r*Math.cos(a)).toFixed(1)} ${(r*Math.sin(a)).toFixed(1)}`,sec=(r0,r1,a0,a1)=>`M${pt(r0,a0)}L${pt(r1,a0)}A${r1} ${r1} 0 0 1 ${pt(r1,a1)}L${pt(r0,a1)}A${r0} ${r0} 0 0 0 ${pt(r0,a0)}z`;
@@ -944,11 +954,42 @@ function home(){
   const tall=innerWidth<=560;if(tall)$('cbig').textContent='Your keys: tap one';
   $('ckeys').innerHTML=`<svg class="circle" height="${Math.max(120,$('lane').clientHeight-22-(tall?30:0))}" viewBox="-100 -100 200 200">${ring(CIRCLE,62,99,13)+ring(REL,27,60,8.5)}</svg>`;
 }
+// ---------- home: the path. Levels in a row, as in a game; a level opens into its steps. Nothing is locked. ----------
+// what kind of step a part of a level is
+const kind=p=>p.kind||(p.gen?'Read':/^ch|^L6a/.test(p.id)?'Chords':p.loop?(/scale/i.test(p.t)||SC1.includes(p)?'Scale':'Drill'):'Tune');
+const stepDone=(l,k)=>!!(save.pd[l.id]&&save.pd[l.id][k]);
+const frac=l=>save.done[l.id]&&!save.pd[l.id]?1:l.parts.filter((_,k)=>stepDone(l,k)).length/l.parts.length;
+let view='';
+function path(open){
+  menu(false);homeOn=true;$('card').hidden=false;$('card').dataset.home='path';
+  const cur=lesson(),l=open&&LESSONS.find(x=>x.id===open);view=l?'L:'+l.id:'path';
+  if(l){
+    const dot=(cls,ok,inner,label,attr)=>`<button class="st ${cls}${ok?' ok':''}" ${attr}><span class="dot">${inner}${ok?'<i>✓</i>':''}</span><span class="lb">${label}</span></button>`;
+    $('ckeys').innerHTML=`<div class="ph"><button data-back="1">‹ Levels</button><b>${l.t}</b></div><div class="row">`+
+      dot('',frac(l)>0,'New',l.card.big,'data-st="-1"')+
+      l.parts.map((p,k)=>{const kd=kind(p);return dot(kd==='Tune'?'big':'',stepDone(l,k),kd==='Tune'?'♫':kd,p.t.split(',')[0].split(' (')[0],`data-st="${k}"`)}).join('')+'</div>';
+    $('ckeys').dataset.l=l.id;return;
+  }
+  $('ckeys').innerHTML=`<div class="ph"><b>Your path</b><span>Nothing is locked. Start where it feels right.</span></div><div class="row">`+
+    LESSONS.map(l=>{const f=frac(l),[n,...t]=l.t.split('. '),kinds=[...new Set(l.parts.map(kind))].join(' · ');
+      return`<button class="lv${cur===l?' cur':''}" data-lv="${l.id}"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="${f>=1?'#ffd05a':'#fff'}" stroke="#eadbd0" stroke-width="5"/>${f>0?`<circle cx="22" cy="22" r="18" fill="none" stroke="#f2643d" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(f*113.1).toFixed(1)} 200" transform="rotate(-90 22 22)"/>`:''}<text x="22" y="27.5" text-anchor="middle" font-size="15" font-weight="800" fill="#35102e">${f>=1?'✓':n}</text></svg><b>${t.join('. ')}</b><small>${kinds}</small></button>`}).join('')+'</div>';
+  const at=$('ckeys').querySelector('.lv.cur');if(at)$('ckeys').querySelector('.row').scrollLeft=at.offsetLeft-16;
+}
+// a step of a level: the card with the new thing, or one of its parts
+function step(l,k){
+  save.piece=$('piece').value=l.id;store();part=Math.max(0,k);pick();
+  if(k<0)return intro(); // pick() has put up the card
+  card(null);const p=l.parts[k];say(p.t.split(',')[0].split(' (')[0],`${kind(p)==='Tune'?'The tune of this level.':'Step '+(k+1)+' of '+l.parts.length+'.'} Press Play, then start when you like.`);
+}
 // a tap on a key opens the first thing not yet done in it
 function go(k){const st=steps(k);choose((st.find(x=>!x[0])||st[0])[1])}
 $('card').onclick=e=>{
-  e.stopPropagation();const k=homeOn&&e.target.closest('[data-k]');
+  e.stopPropagation();const k=homeOn&&e.target.closest('[data-k]'),on=q=>homeOn&&e.target.closest(q);
   if(k)return go(k.dataset.k);
+  if(on('[data-lv]'))return path(on('[data-lv]').dataset.lv);
+  if(on('[data-back]'))return path();
+  if(on('[data-st]'))return step(LESSONS.find(l=>l.id===$('ckeys').dataset.l),+on('[data-st]').dataset.st);
+  if(homeOn&&$('card').dataset.home==='path')return; // a tap on the empty part of the path does nothing
   if(homeOn){const l=lesson();return card(l&&!part?l:null)}
   card(null);
 };
@@ -956,7 +997,7 @@ const pick=()=>{played=false;pending=redo='';cur=piece();draw(cur);$('prog').sty
 const intro=()=>{const l=lesson();say(l.t.replace(/^\d+\. /,''),`${l.parts.length} parts: ${l.parts.map(p=>p.t.split(',')[0]).join(', then ')}. Read the card, then press Play.`)};
 // After a finished run in a lesson: offer the next part, or tick the lesson off and offer the next one.
 function done(){
-  redo='';const l=lesson();if(!l)return;const nx=LESSONS[LESSONS.indexOf(l)+1];
+  redo='';const l=lesson();if(!l)return;(save.pd[l.id]=save.pd[l.id]||{})[part]=1;store();const nx=LESSONS[LESSONS.indexOf(l)+1];
   if(part<l.parts.length-1){pending='part';$('small').textContent+=` Next: ${l.parts[part+1].t.split(',')[0]}.`}
   else{save.done[l.id]=1;store();ticks();pending=nx?'lesson':'first';$('small').textContent+=nx?` Lesson done. Next: ${nx.t.replace(/^\d+\. /,'')}.`:' Lesson done. That is the whole path so far.'}
   buttons();fit();
@@ -978,7 +1019,7 @@ const names=()=>{$('hint').textContent='Names '+save.names;$('lane').dataset.nam
 $('hint').onclick=()=>{save.names={on:'after',after:'off',off:'on'}[save.names];store();names()};
 $('play').onclick=next;$('again').onclick=again;
 const menu=open=>{$('menu').hidden=!open;$('gear').setAttribute('aria-expanded',open)};
-$('gear').onclick=()=>menu($('menu').hidden);$('stats').onclick=()=>{if(!g)progress()};$('map').onclick=()=>{if(!g)home()};
+$('gear').onclick=()=>menu($('menu').hidden);$('stats').onclick=()=>{if(!g)progress()};$('map').onclick=()=>{if(!g)home()};$('lv').onclick=()=>{if(!g)path()};
 function stop(){if(g&&g.p.loop&&g.laps.length&&ctx){finish();return closeMic()} // laps already played still count
   end();closeMic();pending=redo;redo='';buttons();show(3);evs().forEach(e=>e.setAttribute('class','ev'));move(0);say('You set the speed','The notes wait for you. Play steadily and the band joins in. Stall and they walk off.')}
 $('stop').onclick=stop;
@@ -991,9 +1032,9 @@ document.addEventListener('visibilitychange',()=>{
   if(g){awake();wake()}
 });
 // the page is laid out for the screen's width, so lay it out again when that changes, and keep what was played
-const relay=()=>{const was=evs().map(e=>e.getAttribute('class'));draw(cur);evs().forEach((e,i)=>e.setAttribute('class',was[i]));move(g?g.i:0);if(homeOn)home()};
+const relay=()=>{const was=evs().map(e=>e.getAttribute('class'));draw(cur);evs().forEach((e,i)=>e.setAttribute('class',was[i]));move(g?g.i:0);if(homeOn)view==='keys'?home():path(view.startsWith('L:')?view.slice(2):'')};
 let rz=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(relay,120)});
-ticks();names();pick();if(lesson())intro();home();
+ticks();names();pick();if(lesson())intro();path();
 }
 
 </script></body></html>
