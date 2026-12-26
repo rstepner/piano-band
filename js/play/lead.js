@@ -7,7 +7,7 @@ import {el, evs, mark, move, page, pg, pinks} from '../draw/sheet.js';
 import {band, dance, hideKeys, say, show} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
 import {how, lineup} from './modes.js';
-import {frame, got, raf, setLastName, setRaf, setShift, shift, slot, upTo} from './run.js';
+import {frame, got, octaveOf, raf, setLastName, setRaf, setShift, shift, slot, upTo} from './run.js';
 import {finish} from './finish.js';
 import {pause} from '../screens/pause.js';
 
@@ -155,8 +155,7 @@ export function key(m, ts) {
     h = t - lat(),
     w = slack();
   if (h < g.t0 + g.from * g.per - w) return; // finding the keys during the count-in
-  const tp = top(g.ev[g.i]);
-  if (shift === null && (m - tp.m) % 12 === 0) setShift(m - tp.m);
+  if (shift === null) setShift(octaveOf(m, g.ev[g.i]));
   const x = m - (shift || 0),
     has = i => g.ev[i].n.some(n => n.m === x),
     off = i => Math.abs(h - dueAt(i));

@@ -14,6 +14,7 @@ import {barsOf, clock, countIn, key, round, secEnd, startOf} from './lead.js';
 import {finish, lap, soloEnd, soloTick} from './finish.js';
 import {dream} from './dream.js';
 import {again, buttons, card, met, next} from '../screens/cards.js';
+import {restart} from '../screens/pause.js';
 import {obK} from '../screens/first-run.js';
 import {menu} from '../screens/menu.js';
 
@@ -25,7 +26,17 @@ export let shift = null;
 export const setShift = x => {
   shift = x;
 };
+// How far the keyboard is set from the music, in keys, as key m says when event e is due. null: this key does not tell.
+export const octaveOf = (m, e) => {
+  if (e.n.some(n => n.m === m)) return 0;
+  const d = m - top(e).m;
+  return d % 12 ? null : d;
+};
+// the shift found in reading practice is kept from run to run, for as long as this piano is connected
 let readShift = 0;
+export const forgetOctave = () => {
+  readShift = 0;
+};
 export let got = new Set();
 export const farKeys = () => cur && reach(cur)[0] > 38 && reach(cur)[1] < 82;
 function cut(i) {
@@ -54,10 +65,10 @@ export function onMidi(m, ts, v) {
   if (!g && met()) return; // a new member is on: any key moves on
   if (paused || (g && g.hear)) return;
   if (src !== 'midi' && src !== 'ble') return;
-  if (!g && obK === 2) {
-    if (!flow.busy) dream();
+  if (obK >= 0) {
+    if (obK === 2 && !flow.busy) dream(); // the hall is waiting: any key starts it
     return;
-  } // the hall is waiting: any key starts it
+  }
   // the band plays as loud as you do: its volume follows how hard the last few keys were struck
   if (v && g && vol) {
     g.vel = g.vel ? g.vel * 0.7 + v * 0.3 : v;
@@ -70,11 +81,10 @@ export function onMidi(m, ts, v) {
     far = shift === null ? (m - top(g.ev[g.i]).m) % 12 !== 0 : m < lo + shift || m > hi + shift;
   }
   if (far) {
-    if (!g) return m <= 36 ? again() : next();
-    if (m <= 36) {
-      end();
-      play();
-    } else if (g.p.loop) finish();
+    const low = m <= 36;
+    if (!g && !gapT) return low ? again() : next();
+    if (low) restart();
+    else if (g?.p.loop && !seq) finish();
     return;
   }
   if (!g) return;
@@ -93,7 +103,7 @@ export function onMidi(m, ts, v) {
     want = e.n.map(n => n.m);
   let w = top(e);
   // Keyboard set to another octave: follow it. Not in reading practice, where the octave is part of the answer.
-  if (shift === null && !g.p.read && (m - w.m) % 12 === 0) shift = m - w.m;
+  if (shift === null && !g.p.read) shift = octaveOf(m, e);
   const x = m - (shift || 0);
   if (want.includes(x)) {
     got.add(x);
@@ -119,8 +129,8 @@ export function onMidi(m, ts, v) {
     return onMidi(m, ts);
   }
   g.off = oct ? d : 0;
-  g.wrong++;
-  g.bad.add(g.i);
+  if (!g.miss) g.wrong++; // a note counts once, however often it goes wrong
+  wentWrong(g.i);
   g.flow = Math.max(0, g.flow - 2);
   g.miss++; // one slip costs two notes of progress toward the band, not all of it
   oops(oct ? d : 0);
@@ -270,7 +280,7 @@ export function hit(k, t) {
   for (let j = g.i; j < k; j++) {
     E[pg(j)].setAttribute('class', 'ev skip');
     g.skips++;
-    g.bad.add(j);
+    wentWrong(j);
   }
   const e = g.ev[k],
     pv = g.ev[g.i - 1];
@@ -387,6 +397,11 @@ export function upTo(k) {
   }
 }
 
+// what goes wrong while you practise a hard spot is not held against you
+export const wentWrong = i => {
+  if (!g.sec) g.bad.add(i);
+};
+
 // the bars that went wrong are kept for next time, from runs of the whole tune only
 export function keepSlips(all) {
   if (!g || !g.o.song || g.hear || g.o.slip || !(all || g.bad.size)) return;
@@ -396,7 +411,7 @@ export function keepSlips(all) {
 export function frame() {
   if (!g) return;
   scene();
-  if (src === 'mic' && an) {
+  if (src === 'mic' && an && !g.hear) {
     hearMic();
     if (!g) return;
     meter();
@@ -417,7 +432,7 @@ export function frame() {
     dance(e.p + Math.min(e.d, over / g.per), g.n);
     if (!g.stall && over > (e.sp ?? e.d) * g.per * 2.5 + 1.5) {
       g.stall = true;
-      g.bad.add(g.i);
+      wentWrong(g.i);
       g.flow = 0;
       if (save.names !== 'off') el(g.i).classList.add('help');
       const w = save.names === 'off' ? where(top(g.ev[g.i]).step) : g.ev[g.i].n.map(n => n.s).join(' and ');
@@ -426,8 +441,8 @@ export function frame() {
       else if (g.n) {
         g.n--;
         show(g.n);
-        say(`${WHO[g.n]} walked off`, `Next note: ${w}. Stuck? Tap the music to skip it.`);
-      } else say(`Next: ${w}`, 'Stuck? Tap the music to skip a note.');
+        say(`${WHO[g.n]} walked off`, `Next note: ${w}. Stuck? Tap the music to pause, then skip it.`);
+      } else say(`Next: ${w}`, 'Stuck? Tap the music to pause, then skip the note.');
     }
   }
   raf = requestAnimationFrame(frame);

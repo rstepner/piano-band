@@ -2,10 +2,9 @@
 
 import {$, flow, g, setSrc, sleep, src} from '../state.js';
 import {audio, ctx, setCtx} from '../sound.js';
-import {say, tell} from '../draw/stage.js';
+import {tell} from '../draw/stage.js';
 import {amp} from './mic.js';
-import {gapT, onMidi, onOff} from '../play/run.js';
-import {card} from '../screens/cards.js';
+import {forgetOctave, gapT, onMidi, onOff} from '../play/run.js';
 import {stop} from '../screens/pause.js';
 
 let midi;
@@ -38,18 +37,23 @@ const midiIn = () =>
   midi
     ? [...midi.inputs.values()].filter(i => i.state !== 'disconnected' && !/network session/i.test(i.name || ''))
     : [];
-const noteOnMsg = e => {
-  const [a, m, v] = e.data,
-    k = a & 240;
-  if (k === 144 && v > 0) onMidi(m, e.timeStamp, v);
+const noteOnMsg = ({data: [a, m, v], timeStamp}) => {
+  const k = a & 240;
+  if (k === 144 && v > 0) onMidi(m, timeStamp, v);
   else if (k === 128 || k === 144) onOff(m);
 };
-function lost(what) {
-  setSrc('');
+// change what is listening. Another piano may be set to another octave.
+function listen(to) {
+  if (to !== src) forgetOctave();
+  setSrc(to);
+  if (to) $('note').hidden = true; // whatever was missing is here now
+}
+function lost(what, next = 'Connect it again, then press Play.') {
+  listen('');
   chip('');
+  tell(what, next); // before stop(), which may show a result: a message after it would take that down
   if (g || gapT) stop();
-  card(null);
-  say(what + ' lost', 'Connect it again, then press Play.');
+  closeMic();
 }
 function hook() {
   const list = midiIn();
@@ -57,26 +61,31 @@ function hook() {
   if (src === 'ble' || wantMic) return;
   if (list.length) {
     if (src === 'mic') closeMic();
-    setSrc('midi');
+    listen('midi');
     session('playback');
     {
       const n = (list.find(i => !/midiweb/i.test(i.name || '')) || {}).name;
       chip((n ? 'MIDI: ' + n : 'Keyboard on') + ' · tap for mic');
     }
-  } else if (src === 'midi') lost('MIDI keyboard');
+  } else if (src === 'midi') lost('MIDI keyboard lost');
 }
 
 // Bluetooth MIDI packet: a header byte, then [time byte, status byte, data...] groups; the status may be left out when it repeats.
 const BLE = '03b80e5a-ede8-4b33-a751-6ce34ec4c700';
 const BLE_IO = '7772e5db-3868-4112-a1a9-f2669d106bf3';
 function bleNotes(d) {
-  const on = [];
+  const out = [];
   let st = 0,
     i = 1;
   while (i < d.length) {
     if (d[i] & 128) {
       i++;
-      if (i < d.length && d[i] & 128) st = d[i++];
+      // clock and the like may come anywhere, and leave the running status as it is
+      if (d[i] >= 248) {
+        i++;
+        continue;
+      }
+      if (d[i] & 128) st = d[i++];
     }
     const kind = st & 240;
     if (kind === 240) {
@@ -85,34 +94,50 @@ function bleNotes(d) {
     }
     const len = kind === 192 || kind === 208 ? 1 : 2;
     if (i + len > d.length) break;
-    if (kind === 144 && d[i + 1] > 0) on.push(d[i]);
+    out.push([st, d[i], d[i + 1]]);
     i += len;
   }
-  return on;
+  return out;
 }
+// false: a keyboard was picked, but it does not answer
 async function bluetooth() {
+  let dev;
   try {
-    const dev = await navigator.bluetooth.requestDevice({filters: [{services: [BLE]}]});
+    dev = await navigator.bluetooth.requestDevice({filters: [{services: [BLE]}]});
+  } catch (e) {
+    bleNo = e.name === 'NotFoundError'; // no keyboard picked: use the mic, and do not ask again until the chip is tapped
+    return;
+  }
+  try {
     const io = await (await (await dev.gatt.connect()).getPrimaryService(BLE)).getCharacteristic(BLE_IO);
+    await io.startNotifications();
     io.addEventListener('characteristicvaluechanged', e => {
       const v = e.target.value;
-      bleNotes(new Uint8Array(v.buffer, v.byteOffset, v.byteLength)).forEach(m => onMidi(m, performance.now()));
+      bleNotes(new Uint8Array(v.buffer, v.byteOffset, v.byteLength)).forEach(data =>
+        noteOnMsg({data, timeStamp: performance.now()}),
+      );
     });
-    await io.startNotifications();
     dev.addEventListener('gattserverdisconnected', () => {
       if (bleDev !== dev) return;
       bleDev = null;
-      if (src === 'ble') lost('Bluetooth keyboard');
+      if (src === 'ble') lost('Bluetooth keyboard lost');
     });
     bleDev = dev;
-    setSrc('ble');
+    listen('ble');
     session('playback');
     chip(bleLabel());
   } catch (e) {
-    bleNo = true;
-  } // no keyboard picked: use the mic, and do not ask again until the chip is tapped
+    tell('The keyboard does not answer', 'Check that it is on, then press Play to try again.');
+    return false;
+  }
 }
-export async function wire() {
+
+// one attempt at a time: whoever asks meanwhile waits for the same answer
+const single = f => {
+  let going;
+  return () => (going ??= f().finally(() => (going = null)));
+};
+export const wire = single(async () => {
   if (!midi && navigator.requestMIDIAccess) {
     try {
       midi = await Promise.race([navigator.requestMIDIAccess(), sleep(20000).then(() => null)]);
@@ -122,11 +147,11 @@ export async function wire() {
     }
   }
   if (midi) hook();
-}
-export async function connect() {
+});
+export const connect = single(async () => {
   if (!wantMic) {
     await wire();
-    if (!src && !bleNo && navigator.bluetooth?.requestDevice) await bluetooth();
+    if (!src && !bleNo && navigator.bluetooth?.requestDevice && (await bluetooth()) === false) return false;
   }
   if (src === 'mic' && stream?.getAudioTracks()[0]?.readyState !== 'live') closeMic();
   if (src) return true;
@@ -158,10 +183,7 @@ export async function connect() {
   }
   stream.getAudioTracks()[0].onended = () => {
     if (src !== 'mic') return;
-    if (g) stop();
-    else closeMic();
-    card(null);
-    say('The microphone stopped', 'Press Play to turn it on again.');
+    lost('The microphone stopped', 'Press Play to turn it on again.');
   };
   // iPhones can change the sample rate when the mic opens, so start a new sound engine after it.
   if (ctx) {
@@ -174,10 +196,10 @@ export async function connect() {
   an.smoothingTimeConstant = 0;
   td = new Float32Array(16384);
   ctx.createMediaStreamSource(stream).connect(an);
-  setSrc('mic');
+  listen('mic');
   chip(micLabel());
   return true;
-}
+});
 export function closeMic() {
   if (!stream) return;
   stream.getTracks().forEach(t => t.stop());
@@ -185,7 +207,7 @@ export function closeMic() {
   an = null;
   session('playback');
   if (src === 'mic') {
-    setSrc('');
+    listen('');
     chip('');
   }
 }
@@ -206,13 +228,13 @@ $('ear').onclick = async () => {
   }
   if (!wantMic && src !== 'mic') {
     wantMic = true;
-    setSrc('');
+    listen('');
     return chip('Mic next · tap for keyboard');
   }
   wantMic = bleNo = false;
   closeMic();
   if (bleDev?.gatt.connected) {
-    setSrc('ble');
+    listen('ble');
     chip(bleLabel());
   } else if (midi) hook();
   if (!src) chip('Keyboard next · tap for mic');

@@ -142,7 +142,8 @@ $('psk').onclick = () => {
   say('Skipped', '');
   advance(g.i + 1, ctx.currentTime);
 };
-$('pre').onclick = () => {
+// from the top: a set starts again at its first piece
+export function restart() {
   const s = seq;
   end(!!s);
   evs().forEach(e => e.setAttribute('class', 'ev'));
@@ -155,7 +156,8 @@ $('pre').onclick = () => {
     s.joined = '';
     seqShow(true);
   } else play();
-};
+}
+$('pre').onclick = restart;
 
 // A call, Siri or a locked screen pauses the sound on a phone. Any tap wakes it.
 export const wake = () => {
