@@ -9,6 +9,7 @@ import {TUNES, piece, short} from '../content/pieces.js';
 import {VENUE, venueOf} from '../content/venues.js';
 import {ic, starPic, tableau} from '../draw/art.js';
 import {thing} from '../draw/card-art.js';
+import {SINGER} from '../draw/people.js';
 import {band, fit, say} from '../draw/stage.js';
 import {play} from '../play/run.js';
 import {joins} from '../play/finish.js';
@@ -77,11 +78,12 @@ export function result(won, crowd, v = venueOf(save.piece)) {
   let heads = '';
   if (crowd) {
     const N = Math.min(24, crowd[1]),
-      s = Math.round((crowd[0] / crowd[1]) * N);
+      s = Math.round((crowd[0] / crowd[1]) * N),
+      along = band() > SINGER ? 536 : 482; // the stage is longer with the singer on it
     heads = [...Array(N)]
       .map((_, i) => {
         const row = i % 2,
-          x = -46 + (i + 0.5) * (482 / N),
+          x = -46 + (i + 0.5) * (along / N),
           y = row ? 250 : 240;
         return `<g class="hed${(i * 7) % N < s ? '' : ' gone'}"><circle cx="${x}" cy="${y - 13}" r="9"/><path d="M${x - 14} 256q0-${256 - y + 4} 14-${256 - y + 4}t14 ${256 - y + 4}z"/></g>`;
       })

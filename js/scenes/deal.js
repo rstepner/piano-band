@@ -1,9 +1,9 @@
 // Signing the record deal, 8 seconds. Everybody signs, the red light comes on, and the studio's ring closes into a gold record on the wall.
 
-import {BACK_TO_FRONT, LEFT_TO_RIGHT, MEMBERS} from '../draw/people.js';
+import {BACK_TO_FRONT, LEFT_TO_RIGHT, MEMBERS, SINGER} from '../draw/people.js';
 import {who} from '../draw/art.js';
 import {record} from '../draw/signs.js';
-import {colours, floor, lamp, nod, sign, stagePicture, wash, you} from './set.js';
+import {colours, floor, lamp, nod, room, sign, stagePicture, wash, you} from './set.js';
 import {chord, held, stamp, swell, switchOn, tap} from './sounds.js';
 
 const PLUM = '#35102e',
@@ -16,13 +16,14 @@ const signs = band => [
 ];
 const paper = band => {
   const list = signs(band),
-    x = k => (k - (list.length - 1) / 2) * 58;
+    step = Math.min(58, 250 / list.length),
+    x = k => (k - (list.length - 1) / 2) * step;
   return (
     `<rect x="-130" y="-62" width="260" height="124" rx="7" fill="${IVORY}"/><path d="M-112-42h150M-112-27h100" stroke="#d9c6cf" stroke-width="6" stroke-linecap="round"/>` +
     list
       .map(
         (s, k) =>
-          `<path d="M${x(k) - 23} 48h46" stroke="#d9c6cf" stroke-width="3"/><g transform="translate(${x(k)} 17)"><g class="d-stamp">${s}</g></g>`,
+          `<path d="M${x(k) - step / 2 + 6} 48h${step - 12}" stroke="#d9c6cf" stroke-width="3"/><g transform="translate(${x(k)} 17)"><g class="d-stamp">${s}</g></g>`,
       )
       .join('')
   );
@@ -33,7 +34,9 @@ const foam = (x, y) =>
 // place: the studio. lessons: how many it has. name: of the band, the only words in the picture.
 export function deal(tall, {place, lessons, band, name}) {
   // where things are: you, the door, the table, the record on the wall, and the paper while it is signed
-  const at = tall
+  // With the singer in, a wide studio is longer, and what stands at its right end moves on.
+  const more = band.includes(SINGER) ? 145 : 0,
+    at = tall
       ? {
           you: [38, 395],
           door: -40,
@@ -47,9 +50,9 @@ export function deal(tall, {place, lessons, band, name}) {
       : {
           you: [-126, 254],
           door: -300,
-          table: [386, 256],
-          disc: [441, 34],
-          big: [165, 150],
+          table: [386 + more, 256],
+          disc: [441 + more, 34],
+          big: [165 + more / 2, 150],
           band: -26,
           size: 1.94,
           wide: 156,
@@ -82,6 +85,7 @@ export function deal(tall, {place, lessons, band, name}) {
       `<g transform="translate(${at.disc[0]} ${at.disc[1] + 45 * at.size})"><g class="d-plate"><rect class="d-frame" height="34" y="-17" rx="7" fill="${BUTTER}"/><text text-anchor="middle" font-size="22" fill="${PLUM}"></text></g></g>` +
       // the ring as home draws it, one wedge a lesson, and over it the whole record
       `<g transform="translate(${at.disc}) scale(${at.size})"><g class="d-disc"><g class="d-ring" opacity="0">${record(Array(lessons).fill(1), 0, 'var(--st)')}</g><g class="d-gold">${record([], 1, 'var(--st)')}</g><circle class="d-close" r="36.500" fill="none" stroke="${IVORY}" stroke-width="5" pathLength="100" stroke-dasharray="100 100" transform="rotate(-90)" opacity="0"/></g></g></g>`,
+    {more: tall ? room(band) : more},
   );
 
   return {
@@ -101,8 +105,8 @@ export function deal(tall, {place, lessons, band, name}) {
       frame.setAttribute('x', -(long * size + 26) / 2);
     },
     act({all, move, cue}) {
-      LEFT_TO_RIGHT.filter(i => band.includes(i)).forEach((i, k) =>
-        nod(move, `.d-m${i}`, MEMBERS[i].neck, 300 + k * 420),
+      LEFT_TO_RIGHT.filter(i => band.includes(i)).forEach((i, k, all) =>
+        nod(move, `.d-m${i}`, MEMBERS[i].neck, 300 + k * Math.min(420, 1260 / all.length)),
       );
       nod(move, '.s-you', [0, 134], 1500);
 
@@ -136,7 +140,7 @@ export function deal(tall, {place, lessons, band, name}) {
           ],
           {easing: 'ease-in'},
         );
-        cue(stamp(4 - stamps.length + k), t + 180);
+        cue(stamp(Math.max(0, 4 - stamps.length) + k), t + 180);
       });
       cue(tap, 4500);
 

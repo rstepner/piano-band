@@ -32,6 +32,7 @@ const SEASONED = {
   },
 };
 const FULL = {...SEASONED, flag: {beat: 1, chords: 1, scales: 1}, star: {gig0: 2}, open: VENUE.length - 1};
+const FIVE = {...FULL, flag: {...FULL.flag, lines: 1}}; // the singer is in too
 const choose = (t, id) => t.set('piece', id);
 // on the road: make a stop the big one if it is not, and play it, or one step of it
 const bigStop = async (t, id) => (await t.all(SEL.big, 'stop'))[0] === id || (await t.tap(SEL.stop(id)));
@@ -67,16 +68,19 @@ const must = (what, ok) => {
   if (!ok) throw new Error('on the stage: ' + what);
 };
 const handsDown = t => t.evalIn(() => document.querySelectorAll('#you [class^=b-key]:not([visibility=hidden])').length);
-// everybody who joined, and you, wholly on the stage and clear of the pause button and the keyboard picture; the others not shown
+// everybody who joined, and you, wholly on the stage and clear of the pause button and the keyboard picture, with nobody before a face; the others not shown
 const allInSight = async (t, joined) => {
   const out = await t.evalIn(() => {
     const box = s => document.querySelector(s).getBoundingClientRect(),
       st = box('#stage'),
       over = [box('#pz'), box('#keys')].filter(b => b.width);
-    return ['you', 'p0', 'p1', 'p2'].map(id => {
+    return ['you', 'p0', 'p1', 'p2', 'p3'].map(id => {
       const b = box('#' + id);
       if (!b.width) return 'away';
       const inside = b.left >= st.left && b.right <= st.right && b.top >= st.top - 1 && b.bottom <= st.bottom + 6;
+      const head = [...document.querySelectorAll(`#${id} .b-head`)].at(-1).getBoundingClientRect(),
+        seen = document.elementFromPoint(head.left + head.width / 2, head.top + head.height / 2);
+      if (!seen?.closest('#' + id)) return 'hidden';
       return inside && !over.some(o => o.left < b.right && o.right > b.left && o.top < b.bottom && o.bottom > b.top);
     });
   });
@@ -103,6 +107,8 @@ const doneTo = n => ({
   done: Object.fromEntries(Array.from({length: n}, (_, i) => ['L' + (i + 1), 1])),
   pd: {},
 });
+// did the singer join for good?
+const flagged = t => t.evalIn(() => !!JSON.parse(localStorage.getItem('band-game-2')).flag.lines);
 // how often the page is changed while nothing happens for a second
 const changes = async t => {
   await t.evalIn(() => {
@@ -1136,6 +1142,109 @@ export const SCENARIOS = {
       await skipScene(t);
     },
   },
+  // ---------- the singer: three hand positions read well, and the studio ----------
+  // Good reading before the studio opens brings nobody. The first tune after it does.
+  'singer-waits': {
+    store: J({...FULL, piece: 'L13', open: 2, rp: 2, lines: {0: 1, 1: 1}}),
+    quiet: true,
+    async run(t) {
+      await choose(t, 'ln2r');
+      await t.tap('play');
+      await t.play('line', {beat: 1000});
+      await t.adv(300, 'the third position');
+      await choose(t, 'L1b');
+      await t.tap('play');
+      await t.play('L1b', {ledBeat: 750, every: 40});
+      await t.adv(300, 'a tune');
+      must('no singer before the studio opens', !(await shown(t, SEL.scene)) && !(await flagged(t)));
+      await t.tap('homeBtn');
+      await playStop(t, 'gig2');
+      await run(t, 'L7b');
+      await t.adv(2000);
+      await run(t, 'L8c');
+      must('no singer at the gig before the studio', !(await flagged(t)));
+      await choose(t, 'L1b');
+      await t.tap('play');
+      await t.play('L1b', {ledBeat: 750, every: 40});
+      await t.adv(300, 'the first tune with the studio open');
+      must('the singer', await flagged(t));
+      await skipScene(t);
+    },
+  },
+  // with the studio open the third position is enough. A rough line and a position read before are not.
+  'singer-joins': {
+    store: J({...FULL, open: 3, rp: 1, lines: {0: 1, 3: 1}}),
+    async run(t) {
+      const line = async (id, o) => {
+        await choose(t, id);
+        await t.tap('play');
+        await t.play('line', {beat: 1000, every: 40, ...o});
+        await t.adv(300);
+      };
+      await line('ln1r', {slips: OFF});
+      await line('ln0l');
+      must('no singer yet', !(await flagged(t)));
+      await line('ln1l');
+      must('the singer', await flagged(t));
+      await t.adv(7200, 'someone new');
+      await skipScene(t);
+      await t.tap('homeBtn');
+      await t.reload();
+    },
+  },
+  // Three members and a save from before the positions were kept: what moved the reading lines up counts, what the dream gave does not.
+  'old-reads-well': {
+    store: J({...FULL, aud: {play: 'L4', rp: 0}, rp: 3}),
+    async run(t) {
+      must('three members at first', (await t.evalIn(() => document.querySelectorAll('.hs .who').length)) === 3);
+      await choose(t, 'L1b');
+      await t.tap('play');
+      await t.play('L1b', {ledBeat: 750, every: 40});
+      await t.adv(300, 'the first tune');
+      must('the singer', await flagged(t));
+      await skipScene(t);
+    },
+  },
+  'old-dreamt-well': {
+    store: J({...FULL, aud: {play: 'L4', rp: 2}, rp: 3}),
+    quiet: true,
+    async run(t) {
+      await choose(t, 'L1b');
+      await t.tap('play');
+      await t.play('L1b', {ledBeat: 750, every: 40});
+      await t.adv(300, 'the first tune');
+      must('no singer', !(await flagged(t)));
+    },
+  },
+  // the singer has the tune: the mouth moves with it, and a long note hums under it
+  'singer-sings': {
+    store: J(FIVE),
+    async run(t) {
+      const open = () => t.evalIn(() => document.querySelector('#p3 .b-open').getAttribute('visibility') === 'inherit');
+      await playStop(t, 'gig0');
+      must('the mouth is shut in the count', !(await open()));
+      await t.play('L1b', {ledBeat: 750, max: 4});
+      await t.adv(200, 'a note');
+      must('the mouth is open', await open());
+      await t.adv(450, 'a breath');
+      must('the mouth is shut', !(await open()));
+      await t.play('L1b', {ledBeat: 750, every: 40});
+      await t.adv(300, 'between the tunes');
+      must('the mouth is shut after the tune', !(await open()));
+    },
+  },
+  // with the mic open the singer moves, but makes no sound
+  'singer-microphone': {
+    store: J(FIVE),
+    cfg: {midi: false, mic: true},
+    async run(t) {
+      await choose(t, 'L1b');
+      await t.tap('play');
+      await t.adv(1600);
+      await t.play('L1b', {beat: 800, max: 26, every: 40});
+      must('the singer is on', await shown(t, '#p3.on'));
+    },
+  },
   // ---------- saved data ----------
   'old-before-lessons': {
     store: J({piece: 'minuet', names: 'on', best: {minuet: 88, C: 90}, read: {C4: 1.2}}),
@@ -1498,8 +1607,8 @@ export const SCENARIOS = {
     },
   },
 };
-// Nobody, one, two and three who joined, with the keyboard picture up, on every shape of screen.
-[{}, {beat: 1}, {beat: 1, chords: 1}, {beat: 1, chords: 1, scales: 1}].forEach((flag, joined) => {
+// Nobody, one, two, three and four who joined, with the keyboard picture up, on every shape of screen.
+[{}, {beat: 1}, {beat: 1, chords: 1}, FULL.flag, FIVE.flag].forEach((flag, joined) => {
   SCENARIOS['line-up-' + joined] = {
     store: J({...NEW, flag}),
     async run(t) {

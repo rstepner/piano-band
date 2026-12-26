@@ -1,0 +1,37 @@
+singer-microphone
+
+opened  (0.00 s)
+  screen home, band 3
+  music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
+  said   Counting the beats
+
+choose piece L1b  (0.00 s)
+  screen music, band 3
+  music  E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4
+  said   Ode to Joy / ♩ 80
+  setup  <Ode to Joy> · [Play]
+  saved  piece = "L1b"
+
+tap play  (0.00 s)
+  said   One moment of quiet / Checking the room.
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+  event  mic asked
+  event  sound close
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+
+play L1b end  (23.10 s)
+  screen music, playing, band 4
+  run    note 26, 25 hit
+  said   Singer is in! / Full band. Keep it steady.
+  sound  hat 0.08: 5.92, 6.69, 7.49, 8.29, 9.1, 9.93, 10.71, 11.49, 12.32, 13.12, 13.94, 14.76, 15.5, 16.32, 17.1, 17.9, 18.72, 19.5, 20.29, 21.09, 21.9, 22.73
+  sound  hat 0.14: 6.32, 7.09, 7.89, 8.68, 9.51, 10.33, 11.11, 11.89, 12.72, 13.49, 14.35, 15.17, 15.9, 16.73, 17.5, 18.3, 19.13, 19.89, 20.69, 21.49, 22.31, 23.13
+  sound  snare 0.3: 6.32, 7.89, 9.51, 11.11, 12.72, 14.35, 15.9, 17.5, 19.13, 20.69, 22.31
+  sound  drum 0.8: 7.09, 8.68, 10.33, 11.89, 13.49, 15.17, 16.73, 18.3, 19.89, 21.49, 23.13
+  sound  crash 0.24: 10.38, 15.98, 20.76
+  sound  bass 0.6: 11.89 G2, 13.49 G2, 15.17 C2, 16.73 C2, 18.3 C2, 19.89 C2, 21.49 C2, 23.13 C2
+  sound  scratch 0.22: 16.73, 17.5, 19.13, 19.89, 20.69, 22.31, 23.13
+  event  screen kept awake
+  event  played E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4

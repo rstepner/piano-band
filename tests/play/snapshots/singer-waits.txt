@@ -1,0 +1,141 @@
+singer-waits
+
+opened  (0.00 s)
+  screen home, band 3
+  music  C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 D4 F4 E4 G4 F4 D4 C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 C4
+  said   Eighth-note runs
+
+choose piece ln2r  (0.00 s)
+  screen music, band 3
+  music  F4 A4 G4 F4 A4 A#4 A4 F4 A4 C5 A#4 A4 C5 A4 F4
+  said   Read it once
+  setup  <F position, right hand> · [Play]
+  saved  piece = "ln2r"
+
+tap play  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1
+  said   Read it once / Right hand, F position. Thumb on F, the first space. Finger 4 is B flat.
+  keys   middle C · 1 · 2 · 3 · 5 · 4
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+  event  sound resume
+  event  screen kept awake
+
+play line 8  (7.70 s)
+  screen music, playing, band 1
+  run    note 9, 8 hit
+  said   Drums are in! / They play as loud as you do.
+
+play line end  (14.70 s)
+  screen result, band 2
+  said   100% right first time / 15 of 15 notes, at 1.0 seconds a note. Your reading lines move up to D position.
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star]
+  setup  [Play]
+  saved  best.line = 60
+  saved  hist.line = [["2026-01-15",100]]
+  saved  lines.2 = 1
+  saved  read.A4 = 1
+  saved  read.Bb4 = 1
+  saved  read.C5 = 1
+  saved  read.F4 = 1
+  saved  read.G4 = 1
+  saved  rp = 3
+  event  screen may sleep
+  event  played F4 A4 G4 F4 A4 A#4 A4 F4 A4 C5 A#4 A4 C5 A4 F4
+
+the third position  (15.00 s)
+
+choose piece L1b  (15.00 s)
+  screen music, band 2
+  music  E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4
+  said   Ode to Joy / ♩ 80
+  setup  <Ode to Joy> · [Play]
+  saved  piece = "L1b"
+
+tap play  (15.00 s)
+  screen music, playing, band leads, your turn, keyboard, band 3
+  run    note 1
+  said   Ode to Joy / Right hand in C position: thumb on middle C, one finger per key.
+  keys   1 · middle C · 2 · 3 · 4 · 5
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+play L1b end  (40.82 s)
+  screen result, band 3
+  said   80 beats a minute / 98% steady, 0 slips. Long notes held: 4 of 4. Best clean speed: 80.
+  saved  mode.L1b = {"slips":[]}
+  saved  mode removed
+  event  screen may sleep
+  event  played E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4
+
+a tune  (41.12 s)
+
+tap homeBtn  (41.12 s)
+  screen home, band 3
+  music  C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 D4 F4 E4 G4 F4 D4 C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 C4
+  saved  piece = "L13"
+
+tap #card [data-stop="gig2"]  (41.12 s)
+
+tap big  (41.12 s)
+  screen music, playing, band leads, your turn, keyboard, band 3
+  run    note 1, crowd 24/24
+  music  D5 G4 A4 B4 C5 D5 G4 G4 E5 C5 D5 E5 F#5 G5 G4 G4 C5 D5 C5 B4 A4 B4 C5 B4 A4 G4 F#4 G4 A4 B4 G4 A4
+  said   Minuet in G / Right hand. Finger 5 on the high D, thumb ready on the G below.
+  keys   middle C · 1 · 5
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+choose piece L1b  (82.54 s)
+  screen music, band 3
+  music  E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4
+  said   Ode to Joy / ♩ 80
+  saved  best.L7b = 90
+  saved  best.L8c = 90
+  saved  fin.L7b = 1
+  saved  fin.L8c = 1
+  saved  gig.2 = 199
+  saved  mode.L7b = {"slips":[]}
+  saved  mode.L8c = {"slips":[]}
+  saved  open = 3
+  saved  piece = "L1b"
+  saved  star.gig2 = 3
+  event  screen may sleep
+  event  played D5 G4 A4 B4 C5 D5 G4 G4 E5 C5 D5 E5 F#5 G5 G4 G4 C5 D5 C5 B4 A4 B4 C5 B4 A4 G4 F#4 G4 A4 B4 G4 A4
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+  event  screen may sleep
+  event  played F4 G4 A4 F4 F4 G4 A4 F4 A4 A#4 C5 A4 A#4 C5 C5 D5 C5 A#4 A4 F4 C5 D5 C5 A#4 A4 F4 F4 C4 F4 F4 C4 F4
+
+tap play  (82.54 s)
+  screen music, playing, band leads, your turn, keyboard, band 3
+  run    note 1
+  said   Ode to Joy / Right hand in C position: thumb on middle C, one finger per key.
+  keys   1 · middle C · 2 · 3 · 4 · 5
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+play L1b end  (108.36 s)
+  screen scene, band 4
+  said   80 beats a minute / 98% steady, 0 slips. Long notes held: 4 of 4. Best clean speed: 80. The singer joins your band for good: you read fresh lines well in three hand positions.
+  scene  Singer
+  saved  flag.lines = 1
+  saved  seen.join3 = 1
+  event  screen may sleep
+  event  played E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4
+
+the first tune with the studio open  (108.66 s)
+
+tap scene  (108.66 s)
+  scene  Singer · [Next]
+
+the last picture  (109.66 s)
+
+tap sceneNext  (109.66 s)
+  screen result, band 4

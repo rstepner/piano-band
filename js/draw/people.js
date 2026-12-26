@@ -5,12 +5,15 @@
 // Everybody in the band, in the order they join. This is the one place that says who they are.
 // name, and plays: what the messages call them while you play. flag: its name in save.flag once they are in. why: what brought them. icon: the sign of that skill.
 // x: where the drawing stands. head: the top left corner of the head, 56 by 56. neck: where the head turns, in the member's own drawing.
+// dots: how much it takes to bring them, as play/progress.js counts it. from: the place in VENUE of the first venue where they can join, when they do not from the start.
+// Nobody knows of such a member before: no shadow stands for them.
 // strum: the arm that plays: its shoulder, in the member's own drawing, and how far it turns.
 export const MEMBERS = [
   {
     name: 'Drummer',
     plays: 'Drums',
     flag: 'beat',
+    dots: 1,
     why: 'you held the beat through a whole tune',
     icon: 'bpm',
     x: 195,
@@ -34,6 +37,7 @@ export const MEMBERS = [
     name: 'Bass player',
     plays: 'Bass',
     flag: 'chords',
+    dots: 1,
     why: 'you changed chords cleanly in the left hand',
     icon: 'chords',
     x: 74,
@@ -54,6 +58,7 @@ export const MEMBERS = [
     name: 'Guitarist',
     plays: 'Guitar',
     flag: 'scales',
+    dots: 3,
     why: 'you played scales cleanly in several keys',
     icon: 'scales',
     x: 316,
@@ -70,9 +75,39 @@ export const MEMBERS = [
       <path class="a" d="M18 140L38 164L46 184" fill="none" stroke="#f3bd9c" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
       <g class="b-strum"><path class="a" d="M-18 140L-34 162L-12 170" fill="none" stroke="#f3bd9c" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g></g></g>`,
   },
+  {
+    name: 'Singer',
+    plays: 'Singer',
+    flag: 'lines',
+    dots: 3,
+    from: 3,
+    why: 'you read fresh lines well in three hand positions',
+    icon: 'read',
+    x: 446,
+    head: [418, 64],
+    neck: [0, 116],
+    strum: [-18, 139, 12],
+    art: `<g transform="translate(446 0)"><g class="b-body">
+  <path d="M-15 182L-28 250h23L0 206L5 250h23L15 182z" fill="#f2577f"/><path d="M-29 248h23v8h-27zM6 248h23l4 8H6z" fill="#ffd05a"/>
+  <g class="b-head"><circle cx="0" cy="74" r="11" fill="#35102e"/><path d="M-21 104q-2-25 21-25t21 25l1 12q-22 8-44 0z" fill="#35102e"/></g>
+  <rect x="-6" y="112" width="12" height="18" fill="#c08a5c"/>
+  <path d="M-20 190v-50q0-16 20-16t20 16v50z" fill="#f2577f"/><path d="M6 125q14 2 14 15v50H9z" fill="#d13d66"/><rect x="-20" y="177" width="40" height="7" fill="#35102e"/>
+  <g class="b-head"><circle cx="0" cy="102" r="17" fill="#e3b083"/><path d="M-18 100q1-18 18-18t18 18q-9-2-13-9q-7 9-23 9z" fill="#35102e"/><g class="face">
+    <g class="b-shut"><circle cx="-6" cy="105" r="2.300" fill="#35102e"/><circle cx="6" cy="105" r="2.300" fill="#35102e"/><path class="a" d="M-5 111q5 5 10 0" fill="none" stroke="#35102e" stroke-width="2.400" stroke-linecap="round"/></g>
+    <g class="b-open" visibility="hidden"><path class="a" d="M-9.500 105q3-3.500 6 0M3.500 105q3-3.500 6 0" fill="none" stroke="#35102e" stroke-width="2.400" stroke-linecap="round"/><ellipse cx="0" cy="112" rx="5" ry="4.500" fill="#35102e"/><path d="M-3.500 114.500q3.500-3 7 0q-3.500 3.500-7 0z" fill="#f2577f"/></g>
+  </g></g>
+  <g class="b-strum"><path class="a" d="M-18 139L-42 134L-50 108" fill="none" stroke="#e3b083" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <path class="a" d="M36 253L18 126" stroke="#fff6ea" stroke-width="4" stroke-linecap="round"/><path d="M22 256q14-8 28 0z" fill="#fff6ea"/>
+  <path class="a" d="M18.500 130L16 122" stroke="#7a2c5e" stroke-width="8" stroke-linecap="round"/><circle cx="14" cy="118" r="6.500" fill="#fff6ea"/>
+  <path class="a" d="M18 140L42 154L25 172" fill="none" stroke="#e3b083" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  </g></g>`,
+  },
 ];
-export const BACK_TO_FRONT = [1, 2, 0]; // the drum kit stands before its neighbours
-export const LEFT_TO_RIGHT = [1, 0, 2];
+export const SINGER = 3;
+export const BACK_TO_FRONT = [1, 2, 3, 0]; // the drum kit stands before its neighbours
+export const LEFT_TO_RIGHT = [1, 0, 2, 3];
+// who is drawn when these are in: they, and the shadows of those still to be found
+export const drawn = (band, order = BACK_TO_FRONT) => order.filter(i => band.includes(i) || !MEMBERS[i].from);
 
 // ---------- you ----------
 const EDGES = [-71, -57, -43, -29, -15, -1, 13, 27, 41, 55, 71]; // where each white key of your keyboard starts
@@ -155,14 +190,45 @@ export function pianist(el) {
   };
 }
 
+// Brings the singer inside el to life. lean: -1 to 1, to the left or the right over the feet, with the free arm. open: the mouth.
+export function singer(el) {
+  const [body, arm, open, shut] = ['.b-body', '.b-strum', '.b-open', '.b-shut'].map(c => el.querySelector(c)),
+    [x, y, far] = MEMBERS[SINGER].strum;
+  return {
+    move(lean, sings) {
+      put(body, 'transform', `translate(0 254) skewX(${(-3 * lean).toFixed(1)}) translate(0 -254)`);
+      put(arm, 'transform', `rotate(${(far * lean).toFixed(1)} ${x} ${y})`);
+      put(open, 'visibility', sings ? 'inherit' : 'hidden');
+      put(shut, 'visibility', sings ? 'hidden' : 'inherit');
+    },
+  };
+}
+
 // ---------- where everybody stands ----------
 // n: how many of the band there are. You are at the front left: beside the band on a low wide stage, before it on any other. Alone in a picture you have the sun.
-// box: what has to be in sight, x y width height. you: your place. apart: how far the bass player and the guitarist step aside.
-export const lineUp = (n, wide) =>
-  wide
-    ? {box: [-290, 60, 970, 194], you: [n < 2 ? 14 : -190, 0], apart: 70}
-    : !n
-      ? {box: [0, 62, 390, 192], you: [195, 0], apart: 0}
-      : n < 2
-        ? {box: [-42, 60, 432, 290], you: [50, 90], apart: 0}
-        : {box: [-65, 60, 505, 326], you: [16, 125], apart: 0};
+// box: what has to be in sight, x y width height. you: your place. aside: how far each member steps aside from where the drawing stands, in the order of MEMBERS.
+// amps: where the two stand. poster: where it hangs in the garage, so that nobody stands before it: x, y and size.
+// The keyboard picture covers the right end of a wide stage, so with five on it everybody stands closer, and more to the left.
+export function lineUp(n, wide) {
+  const alone = {aside: [0, 0, 0, 0], amps: [0, 338]};
+  if (wide && n > 3)
+    return {
+      box: [-250, 60, 970, 194],
+      you: [-127, 0],
+      aside: [0, -17, 16, 30],
+      amps: [-262, 528],
+      poster: [-38, 98, 0.8],
+    };
+  if (wide)
+    return {
+      box: [-290, 60, 970, 194],
+      you: [n < 2 ? 14 : -190, 0],
+      aside: [0, -70, 70, 0],
+      amps: [-98, 436],
+      poster: [-92, 98, 0.8],
+    };
+  if (!n) return {...alone, box: [0, 62, 390, 192], you: [195, 0]};
+  if (n < 2) return {...alone, box: [-42, 60, 432, 290], you: [50, 90], poster: [345, 92, 0.6]};
+  if (n < 4) return {...alone, box: [-65, 60, 505, 326], you: [16, 125], poster: [397, 92, 0.6]};
+  return {...alone, box: [-60, 60, 560, 326], you: [20, 125], poster: [-14, 142, 0.6]};
+}

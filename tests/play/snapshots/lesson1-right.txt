@@ -69,6 +69,7 @@ play line end  (28.00 s)
   said   100% right first time / 15 of 15 notes, at 0.9 seconds a note. Next: Ode to Joy.
   saved  best.line = 67
   saved  hist.line = [["2026-01-15",100]]
+  saved  lines.0 = 1
   saved  pd.L1 = {"0":1,"1":1}
   saved  read.C4 = 0.9
   saved  read.D4 = 0.9

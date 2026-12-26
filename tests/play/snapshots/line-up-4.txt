@@ -1,0 +1,39 @@
+line-up-4
+
+opened  (0.00 s)
+  screen home, band 3
+  music  C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 F4 D4 C4
+  said   C position, right hand
+  saved  band = "The Night Owls"
+  saved  done = {}
+  saved  fin = {}
+  saved  gig = {}
+  saved  hist = {}
+  saved  mode = {}
+  saved  open = 0
+  saved  pd = {}
+  saved  star = {}
+
+choose piece C1  (0.00 s)
+  screen music, band 3
+  music  C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4
+  said   C major
+  setup  <C major> · [Play]
+  saved  piece = "C1"
+
+tap play  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1, laps now
+  said   C major / Right hand. Thumb on C, then fingers 2 3. A circled number means the hand moves.
+  keys   1 · middle C · 2 · 3
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+  event  sound resume
+  event  screen kept awake
+
+resized 390x720  (0.30 s)
+
+resized 667x331  (0.60 s)
+
+resized 1325x1214  (0.90 s)

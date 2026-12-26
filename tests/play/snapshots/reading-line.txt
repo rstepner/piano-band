@@ -41,6 +41,7 @@ play line end  (17.50 s)
   setup  [Play]
   saved  best.line = 50
   saved  hist.line = [["2026-01-15",100]]
+  saved  lines.0 = 1
   saved  read.C4 = 1.164
   saved  read.D4 = 1.2
   saved  read.E4 = 1.2
@@ -135,6 +136,7 @@ play line end  (47.50 s)
   screen result, band 1
   said   100% right first time / 15 of 15 notes, at 1.0 seconds a note.
   saved  best.line = 60
+  saved  lines.2 = 1
   saved  read.A2 = 1
   saved  read.Bb2 = 1
   saved  read.C3 = 1
@@ -185,6 +187,7 @@ play line end  (83.20 s)
   screen result, band 1
   said   93% right first time / 14 of 15 notes, at 1.5 seconds a note.
   res    [Right first time: star] · [Steady: no star] · [Long notes held: star]
+  saved  lines.3 = 1
   saved  read.A4 = 1.5
   saved  read.D4 = 1.398
   saved  read.E4 = 1.534

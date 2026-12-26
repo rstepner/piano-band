@@ -60,8 +60,8 @@ export const RAYS = [...Array(12)]
   .join('');
 const AMP =
   '<rect x="4" y="196" width="44" height="58" rx="5" fill="#7a2c5e"/><circle cx="26" cy="230" r="15" fill="#4d1b43"/><circle cx="26" cy="230" r="6" fill="#7a2c5e"/><rect x="10" y="202" width="32" height="7" rx="3" fill="#ffb84a"/>';
-export const amps = apart =>
-  [-1.4 * apart, 338 + 1.4 * apart].map(x => `<g transform="translate(${x} 0)">${AMP}</g>`).join('');
+// at: where the left one and the right one stand
+export const amps = at => at.map(x => `<g transform="translate(${x} 0)">${AMP}</g>`).join('');
 export const SUN =
   '<path class="sun" d="M124 254A104 104 0 1 1 266 254z" fill="#ffd05a"/><path class="sun2" d="M91 178H299A104 104 0 0 1 266 254H124A104 104 0 0 1 91 178z" fill="#ffb84a"/>';
 export const FLOOR = '<path class="floor" d="M-3000 252h6400v900h-6400z" fill="#35102e"/>';
@@ -70,15 +70,15 @@ export const FLOOR = '<path class="floor" d="M-3000 252h6400v900h-6400z" fill="#
 // In a box much wider than high you sit beside the band, in any other before it. extra stands along the front edge, drawn for a floor at y 254.
 export const tableau = (n, {up, ghosts, extra = '', box} = {}) => {
   const [x, y, w, h] = box ? box.split(' ').map(Number) : [195, 254, 0, 1],
-    line = lineUp(ghosts ? MEMBERS.length : n, w > 2.5 * h),
+    line = lineUp(ghosts ? Math.max(n, 3) : n, w > 2.5 * h),
     [X, Y, W, H] = line.box,
     left = Math.min(x, X),
     top = Math.min(y, Y),
     bottom = Math.max(y + h, Y + H);
-  const stand = i => `<g transform="translate(${[0, -line.apart, line.apart][i]} 0)">${who(i, i < n, up)}</g>`;
+  const stand = i => `<g transform="translate(${line.aside[i]} 0)">${who(i, i < n, up)}</g>`;
   return (
-    `<svg class="scn" viewBox="${left} ${top} ${Math.max(x + w, X + W) - left} ${bottom - top}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${SUN}${FLOOR}${amps(line.apart)}` +
-    `${BACK_TO_FRONT.filter(i => i < n || ghosts)
+    `<svg class="scn" viewBox="${left} ${top} ${Math.max(x + w, X + W) - left} ${bottom - top}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${SUN}${FLOOR}${amps(line.amps)}` +
+    `${BACK_TO_FRONT.filter(i => i < n || (ghosts && !MEMBERS[i].from))
       .map(stand)
       .join('')}${you(...line.you)}<g transform="translate(0 ${bottom - 254})">${extra}</g></svg>`
   );

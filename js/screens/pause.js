@@ -6,8 +6,7 @@ import {ctx} from '../sound.js';
 import {piece} from '../content/pieces.js';
 import {FLIP, HAND} from '../draw/art.js';
 import {draw, el, move} from '../draw/sheet.js';
-import {MEMBERS} from '../draw/people.js';
-import {say, show} from '../draw/stage.js';
+import {band, say, show} from '../draw/stage.js';
 import {closeMic} from '../piano/input.js';
 import {micLevel} from '../piano/mic.js';
 import {how, okey, pm, slipBars, tempo} from '../play/modes.js';
@@ -34,7 +33,7 @@ export function stop() {
     draw(cur);
   }
   notDone();
-  show(MEMBERS.length);
+  show(Math.max(3, band())); // all who are in have their colours
   clearPage();
   move(0);
   idle();

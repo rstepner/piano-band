@@ -147,5 +147,7 @@ export const INSTRUMENTS = {
   'triangle 700': 'low strings',
   'triangle 2600': 'woodwind',
   'sawtooth 1000': 'brass',
+  'sawtooth 520': 'hum',
+  'sawtooth 1150': 'voice',
 };
 export const UNPITCHED = ['drum', 'snare', 'hat', 'crash', 'clap', 'stick', 'click', 'scratch', 'breath', 'overtone'];

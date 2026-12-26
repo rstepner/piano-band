@@ -1,12 +1,12 @@
 // The stage: the band, the lights, the crowd and the messages.
 
 import {$, calm, dreaming, g, paused, save, seq} from '../state.js';
-import {left} from '../music.js';
+import {left, song} from '../music.js';
 import {ctx} from '../sound.js';
 import {VENUE, venueOf} from '../content/venues.js';
 import {FLIP, FLOOR, HAND, RAYS, SUN, amps, esc, keysSvg, tall} from './art.js';
 import {poster, sway} from './hall.js';
-import {BACK_TO_FRONT, MEMBERS, YOU, lineUp, pianist, put} from './people.js';
+import {BACK_TO_FRONT, MEMBERS, SINGER, YOU, lineUp, pianist, put, singer} from './people.js';
 import {dots, draw, evs, fence, mark, page, pg, roomy, setFlat} from './sheet.js';
 import {gigSoFar} from '../play/score.js';
 import {ui} from '../screens/cards.js';
@@ -31,27 +31,26 @@ export const WHO = MEMBERS.map(m => m.plays);
 const bobs = MEMBERS.map((_, i) => $('p' + i).querySelector('.b-body'));
 const armL = $('p0').querySelector('.b-armL'),
   armR = $('p0').querySelector('.b-armR'),
-  me = pianist($('you'));
+  me = pianist($('you')),
+  voice = singer($('p' + SINGER));
 
 // Everybody to their places. On the low strip of a phone on its side you sit beside the band, on any other stage before it.
 // Your place is the front left from the first lesson on, also while the drums are still empty.
 function arrange() {
-  const {box, you, apart} = lineUp(Math.max(1, band()), !tall());
+  const {box, you, aside, amps: at, poster: hangs} = lineUp(Math.max(1, band()), !tall());
   put(svg, 'viewBox', box.join(' '));
   put($('you'), 'transform', `translate(${you.join(' ')})`);
   spot(-1);
-  $('p1').style.translate = `${-apart}px`;
-  $('p2').style.translate = `${apart}px`;
-  $('amps').innerHTML = amps(apart);
-  // the poster hangs where nobody stands before it
-  const [x, y, size] = !tall() ? [-92, 98, 0.8] : [band() < 2 ? 345 : 397, 92, 0.6];
+  aside.forEach((x, i) => ($('p' + i).style.translate = `${x}px`));
+  $('amps').innerHTML = amps(at);
+  const [x, y, size] = hangs;
   put($('poster'), 'transform', `translate(${x} ${y}) scale(${size})`);
 }
 matchMedia('(min-height: 481px)').onchange = arrange;
 // the light is on member i, or on you
 export function spot(i) {
-  const {you, apart} = lineUp(Math.max(1, band()), !tall()),
-    [x, y] = i < 0 ? you : [MEMBERS[i].x + [0, -apart, apart][i], 0];
+  const {you, aside} = lineUp(Math.max(1, band()), !tall()),
+    [x, y] = i < 0 ? you : [MEMBERS[i].x + aside[i], 0];
   put($('lamp'), 'transform', `translate(${x} ${y})`);
   if (i >= 0) $('p' + i).classList.add('on', 'solo');
   else MEMBERS.forEach((_, k) => $('p' + k).classList.remove('solo'));
@@ -84,6 +83,7 @@ export function strike(on) {
   $('stage').classList.remove('dark', 'lit', 'count', 'nap', 'call', 'jam');
   $('lane').classList.remove('yours', 'solo');
   bobs.forEach(b => put(b, 'transform', ''));
+  voice.move(0);
   me.rest();
   spot(-1);
   dots(0);
@@ -219,8 +219,19 @@ export function dance(pos, n) {
   if (calm) return;
   if (dreaming()) return sway(pos);
   const s = Math.sin(Math.PI * (((pos % 1) + 1) % 1));
-  bobs.forEach((b, i) => put(b, 'transform', `translate(0 ${i < n ? (-5 * s * (i ? 1 : 0.5)).toFixed(2) : 0})`));
+  // the singer sways instead, over two beats
+  voice.move(n > SINGER ? Math.sin(Math.PI * pos) : 0, n > SINGER && sings(pos));
+  bobs.forEach(
+    (b, i) => i === SINGER || put(b, 'transform', `translate(0 ${i < n ? (-5 * s * (i ? 1 : 0.5)).toFixed(2) : 0})`),
+  );
   put(armL, 'transform', `rotate(${n ? (16 * s).toFixed(1) : 0} 172 156)`);
   put(armR, 'transform', `rotate(${n ? (-16 * s).toFixed(1) : 0} 218 156)`);
   me.dance(s);
+}
+
+// Does the singer sing now? As long as a note of the tune sounds, with a breath before the next one. Not in scales and drills, and not while it is somebody's turn to play alone.
+function sings(pos) {
+  if (!g || !song(g.p) || g.sec || $('stage').matches('.call, .jam')) return false;
+  const e = g.ev[g.lead ? g.c : g.i - 1];
+  return !!e && pos >= e.p && pos < e.p + e.d * 0.75;
 }

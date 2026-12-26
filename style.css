@@ -107,7 +107,7 @@ header button {
   opacity: 0;
   transition: opacity 0.5s;
 }
-#stage[data-n='3'] #rays {
+#stage:is([data-n='3'], [data-n='4']) #rays {
   opacity: 1;
 }
 .p {

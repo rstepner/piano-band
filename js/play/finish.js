@@ -11,6 +11,7 @@ import {mark} from '../draw/sheet.js';
 import {WHO, band, crew, dance, say, show} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
 import {backing, clearPage, end, farKeys, keepSlips} from './run.js';
+import {dotsOf, near, readWell} from './progress.js';
 import {gigScore, lapNumbers, numbers, stars, usual} from './score.js';
 import {seqNext} from './sets.js';
 import {buttons, done, result} from '../screens/cards.js';
@@ -24,7 +25,9 @@ const count = (n, what) => `${n} ${what}${n === 1 ? '' : 's'}`;
 function proved(what) {
   const was = band();
   if (what) save.flag[what] = 1;
-  if (SC1.filter((sc, i) => save.best[sc.id] || save.best[SC[i].id]).length >= 3) save.flag.scales = 1;
+  MEMBERS.forEach(({flag, dots}, i) => {
+    if (dotsOf(i) === dots && near(i)) save.flag[flag] = 1;
+  });
   store();
   crew();
   let out = '';
@@ -177,10 +180,13 @@ function finishLine(run) {
     pace = beat.toFixed(1);
   curtain();
   let up = '';
-  if (score >= 85 && src !== 'mic' && p.pi === save.rp && save.rp < 3) {
-    save.rp++;
-    store();
-    up = ` Your reading lines move up to ${POS[save.rp][0]}.`;
+  if (score >= 85 && src !== 'mic') {
+    readWell(p.pi);
+    if (p.pi === save.rp && save.rp < 3) {
+      save.rp++;
+      up = ` Your reading lines move up to ${POS[save.rp][0]}.`;
+    }
+    up += proved();
   }
   const kept = src === 'mic' ? ' Not kept: the mic cannot hear wrong keys.' : skill('line', score);
   say(`${score}% right first time`, `${ok} of ${N} notes, at ${pace} seconds a note.${kept}${up}`);
