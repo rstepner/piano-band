@@ -5,16 +5,17 @@ import {duo} from '../music.js';
 import {ctx} from '../sound.js';
 import {piece} from '../content/pieces.js';
 import {FLIP, HAND} from '../draw/art.js';
-import {draw, el, evs, move} from '../draw/sheet.js';
+import {draw, el, move} from '../draw/sheet.js';
 import {say, show} from '../draw/stage.js';
 import {closeMic} from '../piano/input.js';
+import {micLevel} from '../piano/mic.js';
 import {how, okey, pm, slipBars, tempo} from '../play/modes.js';
-import {advance, end, frame, gapT, keepSlips, play, raf, setGapT, setRaf} from '../play/run.js';
+import {advance, clearPage, end, frame, gapT, keepSlips, play, raf, setGapT, setRaf, wentWrong} from '../play/run.js';
 import {countIn, hear, hearEnd} from '../play/lead.js';
-import {finish} from '../play/finish.js';
+import {finish, notDone} from '../play/finish.js';
 import {seqShow} from '../play/sets.js';
 import {path} from './home.js';
-import {buttons, idle} from './cards.js';
+import {idle} from './cards.js';
 
 export function stop() {
   if (g && g.p.loop && g.laps.length && ctx) {
@@ -31,11 +32,9 @@ export function stop() {
     setCur(piece());
     draw(cur);
   }
-  flow.pending = flow.redo;
-  flow.redo = '';
-  buttons();
+  notDone();
   show(3);
-  evs().forEach(e => e.setAttribute('class', 'ev'));
+  clearPage();
   move(0);
   idle();
 }
@@ -51,7 +50,7 @@ export function pause(on) {
     cancelAnimationFrame(raf);
     if (ctx) ctx.suspend().catch(() => {});
     $('pn').textContent = $('hint').textContent;
-    $('pin').textContent = $('ear').textContent.split(' · ')[0];
+    $('pin').textContent = src === 'mic' ? micLevel() : $('ear').textContent.split(' · ')[0];
     $('psk').hidden = !!g.solo || !!g.lead;
     keepSlips();
     panel();
@@ -136,16 +135,17 @@ $('psk').onclick = () => {
   pause(false);
   if (!g || g.solo) return;
   el(g.i).setAttribute('class', 'ev skip');
-  g.skips++;
-  g.bad.add(g.i);
+  if (!g.miss) g.skips++; // it counts once, as a wrong note or as a skip
+  wentWrong(g.i);
   g.flow = 0;
   say('Skipped', '');
   advance(g.i + 1, ctx.currentTime);
 };
-$('pre').onclick = () => {
+// from the top: a set starts again at its first piece
+export function restart() {
   const s = seq;
   end(!!s);
-  evs().forEach(e => e.setAttribute('class', 'ev'));
+  clearPage();
   move(0);
   if (s) {
     setSeq(s);
@@ -155,7 +155,8 @@ $('pre').onclick = () => {
     s.joined = '';
     seqShow(true);
   } else play();
-};
+}
+$('pre').onclick = restart;
 
 // A call, Siri or a locked screen pauses the sound on a phone. Any tap wakes it.
 export const wake = () => {

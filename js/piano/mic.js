@@ -1,17 +1,26 @@
 // Hearing one expected note with the microphone.
 
-import {g} from '../state.js';
+import {g, sleep, src} from '../state.js';
 import {top} from '../music.js';
 import {ctx, hz} from '../sound.js';
-import {an, chip, td} from './input.js';
 import {hit, lastName} from '../play/run.js';
 
-// hearing one expected note
+let analyser;
+let td; // the last moment of sound, as samples
+export function listenTo(stream) {
+  analyser = ctx.createAnalyser();
+  analyser.fftSize = 16384;
+  analyser.smoothingTimeConstant = 0;
+  td = new Float32Array(16384);
+  ctx.createMediaStreamSource(stream).connect(analyser);
+}
+
+// how loud note m is
 // Low notes are followed by their second harmonic, which phone mics hear far better.
 const win = {};
 const heardHz = m => hz(m) * (m < 55 ? 2 : 1);
 const winLen = m => Math.min(8192, Math.round((2.2 * ctx.sampleRate) / (heardHz(m) * 0.0595)));
-export function amp(m) {
+function amp(m) {
   const f = heardHz(m),
     sr = ctx.sampleRate,
     L = winLen(m);
@@ -34,15 +43,22 @@ export function amp(m) {
   return Math.hypot(re, im);
 }
 const near = m => [m - 1, m, m + 1];
+
+let loud = 0; // how loud your notes are, 0 until the first one
+let floor = 1e-4; // how loud the room is
+export async function roomNoise() {
+  let f = 0;
+  for (let i = 0; i < 6 && src === 'mic'; i++) {
+    analyser.getFloatTimeDomainData(td);
+    for (let m = 57; m < 82; m += 5) f = Math.max(f, amp(m));
+    await sleep(50);
+  }
+  floor = Math.max(4e-5, Math.min(f, 0.003));
+  loud = 0;
+}
+
+// The notes to listen for: the next one and up to two after it. k: the event. ref: how loud it was before you played. open: when to start listening. run: frames heard in a row, since at.
 let cand = [];
-let loud = 0;
-export const setLoud = x => {
-  loud = x;
-};
-let floor = 1e-4;
-export const setFloor = x => {
-  floor = x;
-};
 const settle = m => winLen(m) / ctx.sampleRate + 0.02;
 const HAR = new Set([0, 12, 19, 24, 28, 31, 36, 7, -12]);
 export function aim(k, wrap) {
@@ -62,7 +78,7 @@ export function aim(k, wrap) {
   }
 }
 export function hearMic() {
-  an.getFloatTimeDomainData(td);
+  analyser.getFloatTimeDomainData(td);
   const t = ctx.currentTime;
   let ahead = null;
   for (const c of cand) {
@@ -89,13 +105,12 @@ export function hearMic() {
   // you moved on and one note was not heard: follow you instead of getting stuck
   if (ahead && t - ahead.at > 0.11) hit(ahead.k, ahead.at - 0.05);
 }
-let meterAt = 0;
-export function meter() {
-  if (performance.now() - meterAt < 120) return;
-  meterAt = performance.now();
+
+// what the pause panel says about the microphone: how loud it is now, and the last note it heard
+export function micLevel() {
   let e = 0;
   for (let i = td.length - 2048; i < td.length; i++) e += td[i] ** 2;
   const db = 10 * Math.log10(e / 2048 + 1e-10),
     n = Math.max(0, Math.min(5, Math.round((db + 62) / 8)));
-  chip('Mic ' + '●'.repeat(n) + '○'.repeat(5 - n) + (lastName ? '  heard ' + lastName : ''));
+  return 'Mic ' + '●'.repeat(n) + '○'.repeat(5 - n) + (lastName ? '  heard ' + lastName : '');
 }

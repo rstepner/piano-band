@@ -31,7 +31,7 @@ play scale1 3  (1.30 s)
 play scale1 6  (2.20 s)
   screen music, playing, band 1
   run    note 7, 6 hit, laps now
-  said   Drums are in!
+  said   Drums are in! / They play as loud as you do.
   sound  hat 0.08: 2.21
   sound  hat 0.14: 2.5
   sound  snare 0.3: 2.5
@@ -81,7 +81,8 @@ tap play  (2.60 s)
 
 bleDrop  (2.65 s)
   screen music, band 3
-  said   Bluetooth keyboard lost / Connect it again, then press Play.
+  said   C major
+  note   Bluetooth keyboard lost · Connect it again, then press Play.
   event  screen may sleep
 
 tap gear  (2.65 s)

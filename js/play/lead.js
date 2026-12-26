@@ -9,7 +9,20 @@ import {el, evs, mark, move, page, pg, pinks} from '../draw/sheet.js';
 import {band, dance, hideKeys, say, show} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
 import {how, lineup} from './modes.js';
-import {frame, got, raf, setLastName, setRaf, setShift, shift, slot, upTo} from './run.js';
+import {
+  clearPage,
+  frame,
+  got,
+  octaveOf,
+  raf,
+  setLastName,
+  setRaf,
+  setShift,
+  shift,
+  slot,
+  struckAt,
+  upTo,
+} from './run.js';
 import {finish} from './finish.js';
 import {pause} from '../screens/pause.js';
 
@@ -179,12 +192,10 @@ const lat = () => Math.min(0.25, ctx.outputLatency || 0);
 
 // key m was pressed at time ts of the page
 export function key(m, ts) {
-  const lag = (performance.now() - ts) / 1000,
-    t = ctx.currentTime - (lag > 0 && lag < 0.1 ? lag : 0),
+  const t = struckAt(ts),
     heard = t - lat();
   if (heard < g.t0 + g.from * g.per - slack()) return; // finding the keys during the count-in
-  const first = top(g.ev[g.i]);
-  if (shift === null && (m - first.m) % 12 === 0) setShift(m - first.m);
+  if (shift === null) setShift(octaveOf(m, g.ev[g.i]));
   const x = m - (shift || 0),
     {match, near, known} = around(x, heard);
   if (match >= 0) return played(match, x, m, t);
@@ -252,7 +263,7 @@ function practise(a, b) {
   while (b + 1 < g.ev.length && bar(b + 1) === to) b++;
   g.lead = false;
   document.body.classList.remove('led');
-  g.sec = {a, b, w: g.wrong, s: g.skips, bad: new Set(g.bad)}; // the slips so far, to put back at the end
+  g.sec = {a, b, w: g.wrong, s: g.skips, bad: new Set(g.bad)}; // bad: the pink notes, its own copy, so that nothing in here is held against you
   g.tint = barsOf(a, b);
   g.per = g.tp * 1.25;
   secGo('Slow it down');
@@ -274,7 +285,6 @@ export function secEnd() {
   g.wrong = s.w;
   g.skips = s.s;
   if (!clean) return secGo('Once more');
-  g.bad = s.bad;
   const e = g.ev[s.b];
   g.sec = null;
   g.tint = g.o.slip ? barsOf(0, g.ev.length - 1) : null;
@@ -302,7 +312,7 @@ export function hear() {
   $('pause').hidden = true;
   ctx.resume().catch(() => {});
   setG({p, o, hear: true, held, cls, t: ctx.currentTime, ...lineup(p, o, true), tp: q, laps: [], n: band()});
-  evs().forEach(e => e.setAttribute('class', 'ev'));
+  clearPage();
   hideKeys();
   say('');
   show(g.n);

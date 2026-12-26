@@ -6,10 +6,10 @@ import {crash, ctx} from '../sound.js';
 import {SC, SC1} from '../content/scales.js';
 import {POS} from '../content/reading.js';
 import {kind} from '../content/pieces.js';
-import {evs, mark} from '../draw/sheet.js';
+import {mark} from '../draw/sheet.js';
 import {MEMBER, WHO, band, crew, dance, say, show} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
-import {backing, end, farKeys, keepSlips} from './run.js';
+import {backing, clearPage, end, farKeys, keepSlips} from './run.js';
 import {numbers, usual} from './score.js';
 import {seqNext} from './sets.js';
 import {buttons, done, result, slipChip} from '../screens/cards.js';
@@ -45,7 +45,7 @@ export function lap() {
   if (g.laps.length >= 6) return finish();
   if (g.p.solo && !g.soloed && src !== 'mic' && g.laps.filter(l => l.clean).length > 1) return solo();
   const news = slips ? `${count(slips, 'slip')} last lap.` : `Clean lap at ${bpm}.${lapJoin()}`;
-  clearPage();
+  fromTop();
   mark();
   if (src === 'mic') aim(0, true);
   const stop = farKeys() && src !== 'mic' ? 'A top key ends it, or pause and leave.' : 'To end it, pause and leave.';
@@ -61,8 +61,8 @@ function lapJoin() {
 }
 
 // back to the first note, with no marks on the page
-function clearPage() {
-  evs().forEach(e => e.setAttribute('class', 'ev'));
+function fromTop() {
+  clearPage();
   g.i = 0;
   g.grid = -99;
   $('prog').style.width = 0;
@@ -77,7 +77,7 @@ function solo() {
     show(g.n);
   }
   crash(ctx.currentTime);
-  clearPage();
+  fromTop();
   say('Your solo', 'Four bars. Play any notes of this scale, in any order. Then the scale comes back.');
 }
 export function soloTick() {
@@ -112,7 +112,7 @@ function curtain() {
 }
 
 // this run finished nothing, so Next does what it did before Again
-function notDone() {
+export function notDone() {
   flow.pending = flow.redo;
   flow.redo = '';
   buttons();

@@ -1,0 +1,62 @@
+microphone-hear
+
+opened  (0.00 s)
+  screen home, band 3
+  music  C4 C4 C4 D4 D4 D4 E4 D4 C4 E4 G4 G4 E4 F4 G4 F4 E4 D4 C4
+  said   Counting the beats
+
+choose piece L1b  (0.00 s)
+  screen music, band 3
+  music  E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4
+  said   Ode to Joy / ♩ 80
+  setup  <Ode to Joy> · [Play]
+  saved  piece = "L1b"
+
+tap play  (0.00 s)
+  said   One moment of quiet / Checking the room.
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+  event  mic asked
+  event  sound close
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+
+tap music  (1.60 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  run    note 1
+  said   Ode to Joy / Right hand in C position: thumb on middle C, one finger per key.
+  pause  [Resume] · [Start over] · [Skip this note] · [Hear it] · [Leave, back to the road] · [The band leads off] · [You lead chosen] · [Whole tune chosen] · [My slips off] · [Names after] · Mic ○○○○○
+  keys   1 · middle C · 2 · 3 · 4 · 5
+  event  screen kept awake
+  event  sound suspend
+
+tap hear  (1.60 s)
+  screen music, playing, band leads, your turn, band 3
+  said   -
+  event  sound resume
+
+key 64  (2.70 s)
+  screen music, playing, band leads, band 3
+  run    note 2, 1 hit
+  sound  bass 0.6: 1.9 C2
+  sound  drum 0.8: 1.9
+  sound  hat 0.14: 1.9, 2.65
+  sound  piano 0.3: 1.9 E4, 2.65 E4
+  sound  hat 0.08: 2.28
+  sound  scratch 0.22: 2.65
+  sound  snare 0.3: 2.65
+
+still hearing  (3.70 s)
+  run    note 3, 2 hit
+  sound  hat 0.08: 3.03, 3.78
+  sound  bass 0.6: 3.4 C2
+  sound  drum 0.8: 3.4
+  sound  hat 0.14: 3.4
+  sound  piano 0.3: 3.4 F4
+  sound  scratch 0.22: 3.4
+
+tap music  (3.70 s)
+  screen music, playing, paused, band 0
+  run    note 1
+  event  sound suspend

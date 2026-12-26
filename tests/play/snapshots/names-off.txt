@@ -45,7 +45,7 @@ play scale1 3  (2.20 s)
 play scale1 5 stall  (17.10 s)
   screen music, playing, your turn, band 0
   run    note 6, 5 hit, laps now
-  said   Next: in space 2 of the treble staff, counting up / Stuck? Tap the music to skip a note.
+  said   Next: in space 2 of the treble staff, counting up / Stuck? Tap the music to pause, then skip the note.
 
 play scale1 6  (17.10 s)
   run    note 7, 6 hit, laps now

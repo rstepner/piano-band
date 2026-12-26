@@ -1,6 +1,6 @@
 // The lesson card, the result, a new member, and the Play, Next and Again buttons.
 
-import {$, cur, flow, g, save, setCur, setMd, setSeq, store} from '../state.js';
+import {$, cur, flow, g, save, setSeq, store} from '../state.js';
 import {SONGS} from '../content/songs.js';
 import {CH, SC, SC1} from '../content/scales.js';
 import {LINES, READ} from '../content/reading.js';
@@ -9,11 +9,10 @@ import {TUNES, piece, short} from '../content/pieces.js';
 import {HUE, venueOf} from '../content/venues.js';
 import {INST, SKIC, ic, tableau, who} from '../draw/art.js';
 import {thing} from '../draw/card-art.js';
-import {draw} from '../draw/sheet.js';
 import {band, fit, say} from '../draw/stage.js';
 import {play} from '../play/run.js';
 import {joins} from '../play/finish.js';
-import {gig} from '../play/sets.js';
+import {gig, putUp} from '../play/sets.js';
 import {wokeAt} from '../play/dream.js';
 import {homeOn, path, setHomeOn, view} from './home.js';
 
@@ -178,13 +177,8 @@ new MutationObserver(ui).observe($('card'), {
 });
 export const pick = () => {
   setSeq(null);
-  setMd({hand: 'b', slip: false});
   flow.played = false;
-  flow.pending = flow.redo = '';
-  setCur(piece());
-  draw(cur);
-  $('prog').style.width = 0;
-  buttons();
+  putUp(piece());
   const l = lesson();
   card(l && !flow.part ? l : null);
 };

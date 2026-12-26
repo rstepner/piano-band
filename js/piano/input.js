@@ -2,28 +2,25 @@
 
 import {$, flow, g, setSrc, sleep, src} from '../state.js';
 import {audio, ctx, setCtx} from '../sound.js';
-import {say, tell} from '../draw/stage.js';
-import {amp} from './mic.js';
-import {gapT, onMidi, onOff} from '../play/run.js';
-import {card} from '../screens/cards.js';
+import {tell} from '../draw/stage.js';
+import {listenTo} from './mic.js';
+import {forgetOctave, gapT, onMidi, onOff} from '../play/run.js';
 import {stop} from '../screens/pause.js';
 
 let midi;
 let stream;
-export let an;
-export let td;
 export let wantMic = false;
 let bleDev = null;
 let bleNo = false;
 const canKeys = !!(navigator.requestMIDIAccess || navigator.bluetooth);
 
 // The chip lives in the menu behind the gear. The gear itself says so when the game is on the mic.
-export const chip = t => {
+const chip = t => {
   $('eart').textContent = t || 'Find my piano';
   $('ear').dataset.src = src === 'mic' || (wantMic && !src) ? 'mic' : '';
   $('gear').textContent = src === 'mic' ? '⚙ Mic' : '⚙';
 };
-export const micLabel = () => 'Mic on' + (canKeys ? ' · tap for keyboard' : '');
+const micLabel = () => 'Mic on' + (canKeys ? ' · tap for keyboard' : '');
 const bleLabel = () => 'Bluetooth: ' + (bleDev.name || 'keyboard') + ' · tap for mic';
 
 // iPhone: 'playback' keeps the band audible with the ring switch on silent
@@ -38,45 +35,56 @@ const midiIn = () =>
   midi
     ? [...midi.inputs.values()].filter(i => i.state !== 'disconnected' && !/network session/i.test(i.name || ''))
     : [];
-const noteOnMsg = e => {
-  const [a, m, v] = e.data,
-    k = a & 240;
-  if (k === 144 && v > 0) onMidi(m, e.timeStamp, v);
+const noteOnMsg = ({data: [a, m, v], timeStamp}) => {
+  const k = a & 240;
+  if (k === 144 && v > 0) onMidi(m, timeStamp, v);
   else if (k === 128 || k === 144) onOff(m);
 };
-function lost(what) {
-  setSrc('');
-  chip('');
-  if (g || gapT) stop();
-  card(null);
-  say(what + ' lost', 'Connect it again, then press Play.');
+// change what is listening. Another piano may be set to another octave.
+function listen(to) {
+  if (to !== src) forgetOctave();
+  setSrc(to);
+  if (to) $('note').hidden = true; // whatever was missing is here now
 }
+function lost(what, next = 'Connect it again, then press Play.') {
+  listen('');
+  chip('');
+  tell(what, next); // before stop(), which may show a result: a message after it would take that down
+  if (g || gapT) stop();
+  closeMic();
+}
+// the list of MIDI inputs, now and whenever it changes
 function hook() {
   const list = midiIn();
   list.forEach(i => (i.onmidimessage = noteOnMsg));
   if (src === 'ble' || wantMic) return;
-  if (list.length) {
-    if (src === 'mic') closeMic();
-    setSrc('midi');
-    session('playback');
-    {
-      const n = (list.find(i => !/midiweb/i.test(i.name || '')) || {}).name;
-      chip((n ? 'MIDI: ' + n : 'Keyboard on') + ' · tap for mic');
-    }
-  } else if (src === 'midi') lost('MIDI keyboard');
+  if (!list.length) {
+    if (src === 'midi') lost('MIDI keyboard lost');
+    return;
+  }
+  if (src === 'mic') closeMic();
+  listen('midi');
+  session('playback');
+  const name = list.find(i => !/midiweb/i.test(i.name || ''))?.name;
+  chip((name ? 'MIDI: ' + name : 'Keyboard on') + ' · tap for mic');
 }
 
 // Bluetooth MIDI packet: a header byte, then [time byte, status byte, data...] groups; the status may be left out when it repeats.
 const BLE = '03b80e5a-ede8-4b33-a751-6ce34ec4c700';
 const BLE_IO = '7772e5db-3868-4112-a1a9-f2669d106bf3';
 function bleNotes(d) {
-  const on = [];
+  const out = [];
   let st = 0,
     i = 1;
   while (i < d.length) {
     if (d[i] & 128) {
       i++;
-      if (i < d.length && d[i] & 128) st = d[i++];
+      // clock and the like may come anywhere, and leave the running status as it is
+      if (d[i] >= 248) {
+        i++;
+        continue;
+      }
+      if (d[i] & 128) st = d[i++];
     }
     const kind = st & 240;
     if (kind === 240) {
@@ -85,34 +93,50 @@ function bleNotes(d) {
     }
     const len = kind === 192 || kind === 208 ? 1 : 2;
     if (i + len > d.length) break;
-    if (kind === 144 && d[i + 1] > 0) on.push(d[i]);
+    out.push([st, d[i], d[i + 1]]);
     i += len;
   }
-  return on;
+  return out;
 }
+// false: a keyboard was picked, but it does not answer
 async function bluetooth() {
+  let dev;
   try {
-    const dev = await navigator.bluetooth.requestDevice({filters: [{services: [BLE]}]});
+    dev = await navigator.bluetooth.requestDevice({filters: [{services: [BLE]}]});
+  } catch (e) {
+    bleNo = e.name === 'NotFoundError'; // no keyboard picked: use the mic, and do not ask again until the chip is tapped
+    return;
+  }
+  try {
     const io = await (await (await dev.gatt.connect()).getPrimaryService(BLE)).getCharacteristic(BLE_IO);
+    await io.startNotifications();
     io.addEventListener('characteristicvaluechanged', e => {
       const v = e.target.value;
-      bleNotes(new Uint8Array(v.buffer, v.byteOffset, v.byteLength)).forEach(m => onMidi(m, performance.now()));
+      bleNotes(new Uint8Array(v.buffer, v.byteOffset, v.byteLength)).forEach(data =>
+        noteOnMsg({data, timeStamp: performance.now()}),
+      );
     });
-    await io.startNotifications();
     dev.addEventListener('gattserverdisconnected', () => {
       if (bleDev !== dev) return;
       bleDev = null;
-      if (src === 'ble') lost('Bluetooth keyboard');
+      if (src === 'ble') lost('Bluetooth keyboard lost');
     });
     bleDev = dev;
-    setSrc('ble');
+    listen('ble');
     session('playback');
     chip(bleLabel());
   } catch (e) {
-    bleNo = true;
-  } // no keyboard picked: use the mic, and do not ask again until the chip is tapped
+    tell('The keyboard does not answer', 'Check that it is on, then press Play to try again.');
+    return false;
+  }
 }
-export async function wire() {
+
+// one attempt at a time: whoever asks meanwhile waits for the same answer
+const single = f => {
+  let going;
+  return () => (going ??= f().finally(() => (going = null)));
+};
+export const wire = single(async () => {
   if (!midi && navigator.requestMIDIAccess) {
     try {
       midi = await Promise.race([navigator.requestMIDIAccess(), sleep(20000).then(() => null)]);
@@ -122,46 +146,36 @@ export async function wire() {
     }
   }
   if (midi) hook();
-}
-export async function connect() {
+});
+export const connect = single(async () => {
   if (!wantMic) {
     await wire();
-    if (!src && !bleNo && navigator.bluetooth?.requestDevice) await bluetooth();
+    if (!src && !bleNo && navigator.bluetooth?.requestDevice && (await bluetooth()) === false) return false;
   }
   if (src === 'mic' && stream?.getAudioTracks()[0]?.readyState !== 'live') closeMic();
-  if (src) return true;
+  return src ? true : openMic();
+});
+async function openMic() {
+  let s;
   try {
     session('play-and-record');
-    const s = await navigator.mediaDevices.getUserMedia({
+    s = await navigator.mediaDevices.getUserMedia({
       audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false},
     });
-    if (src) {
-      s.getTracks().forEach(t => t.stop());
-      session('playback');
-      return true;
-    } // a keyboard turned up while the mic prompt was open
-    stream = s;
   } catch (e) {
     session('playback');
-    tell(
-      'No piano found',
-      window.top !== window.self
-        ? 'Open this page in Safari or Chrome and allow the microphone.'
-        : canKeys
-          ? 'Turn on your keyboard, or allow the microphone, then press Play.'
-          : 'Allow the microphone, then press Play. For a Bluetooth keyboard, open this page in ' +
-            (/iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.maxTouchPoints > 1
-              ? 'the MIDIWeb Browser app.'
-              : 'Chrome.'),
-    );
+    tell('No piano found', noPianoHelp());
     return false;
   }
+  // a keyboard turned up while the mic prompt was open
+  if (src) {
+    s.getTracks().forEach(t => t.stop());
+    session('playback');
+    return true;
+  }
+  stream = s;
   stream.getAudioTracks()[0].onended = () => {
-    if (src !== 'mic') return;
-    if (g) stop();
-    else closeMic();
-    card(null);
-    say('The microphone stopped', 'Press Play to turn it on again.');
+    if (src === 'mic') lost('The microphone stopped', 'Press Play to turn it on again.');
   };
   // iPhones can change the sample rate when the mic opens, so start a new sound engine after it.
   if (ctx) {
@@ -169,60 +183,55 @@ export async function connect() {
     setCtx(null);
   }
   audio();
-  an = ctx.createAnalyser();
-  an.fftSize = 16384;
-  an.smoothingTimeConstant = 0;
-  td = new Float32Array(16384);
-  ctx.createMediaStreamSource(stream).connect(an);
-  setSrc('mic');
+  listenTo(stream);
+  listen('mic');
   chip(micLabel());
   return true;
+}
+function noPianoHelp() {
+  if (window.top !== window.self) return 'Open this page in Safari or Chrome and allow the microphone.';
+  if (canKeys) return 'Turn on your keyboard, or allow the microphone, then press Play.';
+  const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.maxTouchPoints > 1;
+  return (
+    'Allow the microphone, then press Play. For a Bluetooth keyboard, open this page in ' +
+    (apple ? 'the MIDIWeb Browser app.' : 'Chrome.')
+  );
 }
 export function closeMic() {
   if (!stream) return;
   stream.getTracks().forEach(t => t.stop());
   stream = null;
-  an = null;
   session('playback');
   if (src === 'mic') {
-    setSrc('');
+    listen('');
     chip('');
   }
 }
 
-// The chip on the stage swaps between keyboard and microphone.
+// The chip in the menu swaps between keyboard and microphone.
 $('ear').onclick = async () => {
   if (g || flow.busy) return;
-  if ((!src && !wantMic) || !canKeys) {
-    if (src) return;
-    flow.busy = true;
-    chip('Looking…');
-    try {
-      await connect();
-    } catch (e) {}
-    flow.busy = false;
-    if (!src) chip();
-    return;
-  }
+  if (src && !canKeys) return; // the microphone is all there is
+  if (!src && (!wantMic || !canKeys)) return look();
   if (!wantMic && src !== 'mic') {
     wantMic = true;
-    setSrc('');
+    listen('');
     return chip('Mic next · tap for keyboard');
   }
   wantMic = bleNo = false;
   closeMic();
   if (bleDev?.gatt.connected) {
-    setSrc('ble');
+    listen('ble');
     chip(bleLabel());
   } else if (midi) hook();
   if (!src) chip('Keyboard next · tap for mic');
 };
-export async function roomNoise() {
-  let f = 0;
-  for (let i = 0; i < 6 && an; i++) {
-    an.getFloatTimeDomainData(td);
-    for (let m = 57; m < 82; m += 5) f = Math.max(f, amp(m));
-    await sleep(50);
-  }
-  return Math.max(4e-5, Math.min(f, 0.003));
+async function look() {
+  flow.busy = true;
+  chip('Looking…');
+  try {
+    await connect();
+  } catch (e) {}
+  flow.busy = false;
+  if (!src) chip();
 }
