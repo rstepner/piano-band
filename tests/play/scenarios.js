@@ -4,7 +4,7 @@
 // bleFails: how each try for a Bluetooth keyboard fails.
 // full: only for npm run compare.
 import {KEY, PAGE, SEL} from './selectors.js';
-import {byId, lengths, VENUE} from './content.js';
+import {byId, lengths, nextPart, PARTS, VENUE} from './content.js';
 const J = o => JSON.stringify(o),
   UP = {width: 390, height: 720},
   WIDE = {width: 1440, height: 900};
@@ -47,20 +47,31 @@ const playStep = async (t, id, k) => {
 };
 
 const OFF = Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map(n => [n, 'wrong'])); // some are lost where the key above is the note before
-const dream = async t => {
-  for (const [k, beat] of [
-    ['L1b', 750],
-    ['L3b', 800],
-    ['chords', 700],
-    ['chords', 700],
-    ['scale1', 800],
-    ['scale1', 800],
-    ['line', 900],
-    ['line', 900],
-  ]) {
-    await t.play(k, {beat});
+const toTheDream = async t => {
+  await t.tap('obDream');
+  await t.adv(900, 'the orchestra plays');
+  await t.tap('orchestra');
+};
+// Play the whole dream. good(id): is this part played well? id: a piece, or the hand position of a reading line. Returns the ids.
+const dream = async (t, good) => {
+  const res = [],
+    ids = [];
+  for (let next; (next = nextPart(res));) {
+    const id = PARTS[next.sec][next.rung],
+      read = next.sec === 3,
+      ok = good(id);
+    await t.play(read ? 'line' : 'drill', {
+      tag: `play ${id}`,
+      beat: 800,
+      every: 40,
+      ...(read ? {} : {dur: lengths(byId(id))}),
+      ...(ok ? {} : {slips: OFF}),
+    });
     await t.adv(1300, 'on');
+    res.push({...next, ok});
+    ids.push(id);
   }
+  return ids;
 };
 
 // ---------- what must be so ----------
@@ -192,7 +203,7 @@ export const SCENARIOS = {
       await t.tap('obPiano');
       await t.fill('obNameField', '  The <b>Fire</b> & Co  ');
       await t.call('enter', SEL.obNameField);
-      await t.tap('obDream');
+      await toTheDream(t);
       await t.play('L1b', {max: 4, beat: 750});
       await t.tap('music');
       await t.tap('leave');
@@ -201,34 +212,46 @@ export const SCENARIOS = {
       must('the band has its name', /Fire/.test((await saved(t)).band));
     },
   },
+  // the easy parts go well: lesson 11, but first the tune for the drummer
   'dream-well': {
     async run(t) {
       await t.tap('obPiano');
       await t.tap('obName');
       await t.press(60);
-      await t.adv(300, 'a key starts it');
-      await dream(t);
-      await t.adv(4000, 'waking');
-      must('no next button while the scene moves', !(await shown(t, SEL.sceneNext)));
-      await t.adv(4500, 'awake');
-      await t.tap('sceneNext');
-      must('it leads to lesson 11', (await bigNow(t)) === 'L11');
-      must('and to harder reading', (await saved(t)).rp === 2);
+      await t.adv(900, 'a key starts the orchestra');
+      await t.press(60);
+      await dream(t, id => ['L1b', 'L3b', 'C1', 'D1', 'chC', 'chG', 0, 1].includes(id));
+      await t.adv(900);
+      await t.tap('orchestra');
+      await skipScene(t);
+      must('first the tune for the drummer', (await bigNow(t)) === 'first');
+      await t.tap('big');
+      await t.play('drill', {ledBeat: 667, dur: lengths(byId('L8c')), every: 40});
+      await t.adv(300, 'the drummer');
+      await skipScene(t);
+      await t.tap('play');
+      must('then lesson 11', (await bigNow(t)) === 'L11');
+      must('and harder reading', (await saved(t)).rp === 2);
     },
   },
+  // nothing goes well: four parts, and the hall claps as for everyone
   'dream-badly': {
     store: J({...NEW, piece: 'L4'}),
     async run(t) {
       await t.tap('gear');
       await t.tap('menuStats');
       await t.tap('findLevel');
-      await t.tap('obDream');
-      for (const k of ['L1b', 'chords', 'scale1', 'line']) {
-        await t.play(k, {slips: k === 'chords' ? {0: 'wrong', 1: 'wrong'} : OFF});
-        await t.adv(1300, 'on');
-      }
+      await toTheDream(t);
+      must('four parts', (await dream(t, () => false)).length === 4);
+      await t.adv(5500, 'applause');
+      must('applause', await t.evalIn(() => robot.has('.crowd.on')));
+      await t.tap('orchestra');
       await skipScene(t);
-      must('it leads to lesson 1', (await bigNow(t)) === 'L1' && (await saved(t)).rp === 0);
+      must('no harder reading', (await saved(t)).rp === 0);
+      await t.tap('big');
+      await t.tap('pauseBtn');
+      await t.tap('leave');
+      must('one try, and it leads to lesson 1', (await bigNow(t)) === 'L1');
     },
   },
 

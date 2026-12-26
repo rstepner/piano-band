@@ -6,9 +6,8 @@ import {pc} from '../music.js';
 
 const some = (n, f) => Array.from({length: n}, (_, k) => f(k));
 
-// half a second of a hall that claps
-export const claps = t => some(18, k => clap(t + Math.random() / 2, 0.1, [1200, 1600, 2000][k % 3]));
-export const lastChord = t => some(4, k => orch(k, 'C', t, 0.7, 0));
+// half a second of a hall that claps, loud enough to follow a whole orchestra
+export const claps = t => some(18, k => clap(t + Math.random() / 2, 0.2, [1200, 1600, 2000][k % 3]));
 export const hum = t => orch(1, 'C', t, 0.7, 0);
 export const switchOn = t => click(t, true, 0.3);
 export const tap = t => click(t, false, 0.4);

@@ -17,7 +17,7 @@ import {count} from '../play/score.js';
 import {gig, putUp} from '../play/sets.js';
 import {joined} from '../scenes/scenes.js';
 export {met} from '../scenes/scenes.js';
-import {at, homeOn, path, tapStop, setHomeOn, view} from './home.js';
+import {FIRST, at, homeOn, path, tapStop, setHomeOn, view} from './home.js';
 
 export const idle = () => say(short(cur));
 
@@ -124,7 +124,10 @@ export const intro = () => {
 export function done(won) {
   flow.redo = '';
   const l = lesson();
-  if (!l) return;
+  if (!l) {
+    if (at === FIRST) flow.pending = 'road';
+    return buttons();
+  }
   (save.pd[l.id] = save.pd[l.id] || {})[flow.part] = 1;
   earn(`${l.id}.${flow.part}`, count(won));
   const nx = LESSONS[LESSONS.indexOf(l) + 1];
@@ -147,7 +150,7 @@ export function done(won) {
 // The Play button, or a key at the top of the keyboard.
 export function next() {
   if (g || flow.busy) return;
-  if (flow.pending === 'gig') return path();
+  if (flow.pending === 'gig' || flow.pending === 'road') return path();
   if (homeOn) {
     if (view === 'path') return tapStop(at);
     card();

@@ -1,11 +1,12 @@
 // First run: your piano, the name of the band, the dream.
 
 import {$, save, src, store} from '../state.js';
-import {rouse} from '../sound.js';
+import {rouse, tuneUp} from '../sound.js';
 import {PIANO, esc, ic, tableau} from '../draw/art.js';
-import {hallPic} from '../draw/hall.js';
+import {wholeHall} from '../draw/hall.js';
 import {connect, wantMic, wire} from '../piano/input.js';
-import {dream} from '../play/dream.js';
+import {dream, onward} from '../play/dream.js';
+import {upright} from '../scenes/set.js';
 import {path} from './home.js';
 import {menu} from './menu.js';
 
@@ -27,6 +28,7 @@ export function ob(k) {
   const o = $('ob');
   o.hidden = false;
   menu(false);
+  tuneUp(); // the orchestra plays as soon as the dream begins
   if (k === 2 && !save.band) {
     save.band = NIGHT;
     store();
@@ -39,7 +41,7 @@ export function ob(k) {
     o.innerHTML = `<div class="obm">${tableau(3, {ghosts: true})}<input type="text" id="obn" maxlength="24" autocomplete="off" aria-label="Band name" placeholder="${NIGHT}" value="${esc(save.band || '')}"><div class="obr"><button class="go" data-ob="name" aria-label="Next">${ic('next')}</button></div></div>${dots}${skip}`;
   else if (k === 2) {
     // the hall, and one key of the piano to press. The piano is asked for now, so that its keys start it.
-    o.innerHTML = `<button class="obh" data-ob="aud" aria-label="Play the piano">${hallPic([0, 1, 2, 3])}<svg class="hit" viewBox="-34 -34 68 68" aria-hidden="true"><circle class="ring" r="33" fill="none" stroke="#fff6ea" stroke-width="2.500"/><circle r="27" fill="#fff6ea"/><g transform="translate(-25.500 -16.300) scale(.34)">${PIANO.replace(/<\/?svg[^>]*>/g, '').replace('<path d="M29', '<path class="hk" d="M48 35h17v40H48z" fill="#f2577f"/><path d="M29')}</g></svg></button>${skip}`;
+    o.innerHTML = `<button class="obh" data-ob="aud" aria-label="Play the piano">${wholeHall(upright(), [0, 1, 2, 3])}<svg class="hit" viewBox="-34 -34 68 68" aria-hidden="true"><circle class="ring" r="33" fill="none" stroke="#fff6ea" stroke-width="2.500"/><circle r="27" fill="#fff6ea"/><g transform="translate(-25.500 -16.300) scale(.34)">${PIANO.replace(/<\/?svg[^>]*>/g, '').replace('<path d="M29', '<path class="hk" d="M48 35h17v40H48z" fill="#f2577f"/><path d="M29')}</g></svg></button>${skip}`;
     if (!src && !wantMic) wire();
   } else {
     obEnd();
@@ -77,6 +79,7 @@ $('ob').onclick = async e => {
     rouse();
     return dream();
   }
+  if (a === 'on') return onward();
 };
 $('ob').addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.id === 'obn') $('ob').querySelector('[data-ob=name]').click();

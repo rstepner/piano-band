@@ -2,7 +2,7 @@
 // The game plays a short bit (content/hear.js), you find it on the piano by ear, then the same notes stand on the staff and you read them.
 // It looks like a run to the rest of the game: g is set, and g.copy takes the keys. A lost piano or a closed microphone ends it like any other run.
 
-import {$, calm, flow, g, save, setG, src} from '../state.js';
+import {$, calm, flow, g, save, seq, setG, src} from '../state.js';
 import {octaveOff} from '../music.js';
 import {crash, ctx, pno, vol} from '../sound.js';
 import {bit} from '../content/hear.js';
@@ -37,7 +37,7 @@ const heard = new Set(); // the lessons shown to the end since the page was open
 export const isNew = l => !save.done[l.id] && !save.pd[l.id] && !heard.has(l.id);
 
 // what Play starts: this, for a lesson that is new, or the step on the page
-export const begin = () => (lesson() && !flow.part && isNew(lesson()) ? copy(lesson()) : play());
+export const begin = () => (!seq && lesson() && !flow.part && isNew(lesson()) ? copy(lesson()) : play()); // a set that waits for a piano goes on as it was
 
 // c: what is on the screen now. step: 'ear' the game plays, 'hand' you play by ear, 'page' you read.
 let c = null;

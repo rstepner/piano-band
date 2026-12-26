@@ -15,7 +15,7 @@ import {deaf, loose, other, span, turns} from './feel.js';
 import {EARLY, finish, lap, notDone, soloEnd, soloTick} from './finish.js';
 import {levelFor} from './keys.js';
 import {fill, players, rich} from './ladder.js';
-import {dream} from './dream.js';
+import {dream, onward} from './dream.js';
 import {again, buttons, card, met, next} from '../screens/cards.js';
 import {restart} from '../screens/pause.js';
 import {obK} from '../screens/first-run.js';
@@ -67,7 +67,7 @@ export function onOff(m) {
 
 // a key goes down: m the key, ts when, v how hard
 export function onMidi(m, ts, v) {
-  if (!g && met()) return; // a new member is on: any key moves on
+  if (!g && (met() || onward())) return; // a scene is on, or the orchestra plays: any key moves on
   if (paused || g?.hear) return;
   if (src !== 'midi' && src !== 'ble') return;
   if (g?.copy) return g.copy.key(m); // hear it, copy it, read it (copy.js)
@@ -240,16 +240,20 @@ export async function play() {
   if (ready) begin();
 }
 
-// the sound, the piano, the notes and a quiet room. false: something is missing, and the player knows what
-export async function getReady() {
+// the sound and the piano. false: one is missing, and the player knows which
+export async function wired() {
   rouse();
   if (!(await connect())) return false;
   audio();
   await Promise.race([ctx.resume().catch(() => {}), sleep(900)]);
-  if (ctx.state !== 'running') {
-    say('Sound is asleep', 'Press Play once more to wake it up.');
-    return false;
-  }
+  if (ctx.state === 'running') return true;
+  say('Sound is asleep', 'Press Play once more to wake it up.');
+  return false;
+}
+
+// the sound, the piano, the notes and a quiet room. false: something is missing, and the player knows what
+export async function getReady() {
+  if (!(await wired())) return false;
   // a surprise scale and a reading line are new every time
   if (!seq && (save.piece === '?' || cur.read) && flow.played) {
     setCur(piece());

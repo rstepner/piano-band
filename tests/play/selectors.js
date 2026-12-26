@@ -16,6 +16,7 @@ export const SEL = {
   obNameField: '#obn',
   obName: '#ob [data-ob=name]',
   obDream: '#ob [data-ob=aud]',
+  orchestra: '#ob [data-ob=on]', // it plays, and a tap goes on
   scene: '#scene',
   sceneNext: '#scene .next',
   note: '#note',
