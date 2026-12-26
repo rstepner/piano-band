@@ -1,0 +1,56 @@
+leave-with-a-new-member
+
+opened  (0.00 s)
+  screen home, band 3
+  music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
+  said   Counting the beats
+
+choose piece chC  (0.00 s)
+  screen music, band 3
+  music  C3+E3+G3 C3+F3+A3 B2+D3+G3 C3+E3+G3
+  said   Chords in C major / ♩ 60
+  setup  <Chords in C major> · [Play]
+  saved  piece = "chC"
+
+tap play  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1, laps now
+  said   Chords in C major / Left hand. Chord 1, chord 4, chord 5, then chord 1 again. Keep the hand close.
+  keys   5 · 3 · 1 · middle C
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+  event  sound resume
+  event  screen kept awake
+
+play chords end  (18.88 s)
+  screen music, playing, band 1
+  run    note 3, 2 hit, laps ok now
+  said   Lap 2 / Clean lap at 66. Drums joined. Keep going. A top key ends it, or pause and leave.
+  sound  drum 0.8: 15.24, 17.06, 18.89, 20.69, 22.51
+  sound  hat 0.14: 15.24, 16.15, 17.06, 17.97, 18.89, 19.78, 20.69, 21.6, 22.51
+  sound  hat 0.08: 15.69, 16.6, 17.52, 18.43, 19.32, 20.23, 21.14, 22.05
+  sound  snare 0.3: 16.15, 17.97, 19.78, 21.6
+  event  played C3+E3+G3 C3+F3+A3 B2+D3+G3 C3+E3+G3 C3+E3+G3 C3+F3+A3
+
+tap music  (18.88 s)
+  screen music, playing, paused, band 1
+  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (18.88 s)
+  screen join, band 1
+  music  C4 D4 E4 F4 G4 F4 E4 C4 E4 G4 F4 E4 F4 E4 C4
+  said   1 lap / Best clean lap: 66 beats a minute. New best, up from 60. The bass player joins your band for good: you changed chords cleanly in the left hand.
+  join   Bass player · [Next]
+  saved  best.chC = 66
+  saved  flag.chords = 1
+  saved  piece = "L2"
+  sound  crash 0.24: 18.88
+  event  sound resume
+  event  screen may sleep
+
+the bass player  (19.38 s)
+
+tap joinNext  (19.38 s)
+  screen home, band 1

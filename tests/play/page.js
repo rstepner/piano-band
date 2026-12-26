@@ -414,10 +414,18 @@ function startRobot(cfg) {
     getUserMedia: async () => {
       log('mic asked');
       if (!cfg.mic) throw new DOMException('no', 'NotAllowedError');
+      await slowly();
       track.readyState = 'live';
       return streamOf();
     },
   });
+  const slowly = () => cfg.slow && new Promise(z => setTimeout(z, cfg.slow));
+  if (cfg.iphone)
+    define(navigator, 'audioSession', {
+      set type(x) {
+        log('audio session ' + x);
+      },
+    });
   // ---------- MIDI and Bluetooth ----------
   const input = Object.assign(new EventTarget(), {
     id: '1',
@@ -450,6 +458,7 @@ function startRobot(cfg) {
       ? undefined
       : async () => {
           log('midi asked');
+          await slowly();
           return access;
         },
   );
@@ -463,11 +472,20 @@ function startRobot(cfg) {
       : {
           requestDevice: async () => {
             log('bluetooth asked');
+            const fails = (cfg.bleFails || []).shift();
+            if (fails === 'NotFoundError') throw new DOMException('no', fails);
             const dev = Object.assign(new EventTarget(), {name: 'Test BLE'}),
               io = new EventTarget();
             io.startNotifications = async () => io;
             const srv = {getCharacteristic: async () => io},
-              gatt = {connected: true, connect: async () => gatt, getPrimaryService: async () => srv};
+              gatt = {
+                connected: true,
+                connect: async () => {
+                  if (fails) throw new DOMException('no', fails);
+                  return gatt;
+                },
+                getPrimaryService: async () => srv,
+              };
             dev.gatt = gatt;
             bleSend = b => {
               io.value = new DataView(new Uint8Array(b).buffer);

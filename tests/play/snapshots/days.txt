@@ -34,7 +34,7 @@ play scale1 8  (3.50 s)
 
 play scale1 16  (7.10 s)
   run    note 2, 1 hit, laps ok now
-  said   Lap 2 / Clean lap at 75. Keep going. A top key or Stop ends it.
+  said   Lap 2 / Clean lap at 75. Keep going. A top key ends it, or pause and leave.
   sound  hat 0.08: 4.29, 5.09, 5.89, 7.49
   sound  hat 0.14: 4.69, 5.49, 6.29, 7.1
   sound  snare 0.3: 4.69, 6.29
@@ -60,7 +60,6 @@ tap gear  (7.50 s)
 
 tap menuStats  (7.50 s)
   screen stats, band 1
-  res    [Laps: 1] · [Clean laps: 1/1] · [Beats a minute: 75]
   card   2.4 · Reading speed · seconds a note, lower is better, better than 3.1 at the start · 75 · Scale speed · beats a minute, cleanest lap, better than 70 at the start · – · First-try reading · Play a reading line. · [Find my level] · C · G · D · A · E · B · F♯ · D♭ · A♭ · E♭ · B♭ · F · Am · Em · Bm · F♯m · C♯m · G♯m · E♭m · B♭m · Fm · Cm · Gm · Dm
   setup  -
 
@@ -97,7 +96,7 @@ play scale1 8  (3.22 s)
 
 play scale1 16  (6.46 s)
   run    note 2, 1 hit, laps ok now
-  said   Lap 2 / Clean lap at 83. Keep going. A top key or Stop ends it.
+  said   Lap 2 / Clean lap at 83. Keep going. A top key ends it, or pause and leave.
   sound  hat 0.08: 3.93, 4.65, 5.37, 6.81
   sound  hat 0.14: 4.29, 5.01, 5.73, 6.46
   sound  snare 0.3: 4.29, 5.73
@@ -122,7 +121,6 @@ tap gear  (6.86 s)
 
 tap menuStats  (6.86 s)
   screen stats, band 1
-  res    [Laps: 1] · [Clean laps: 1/1] · [Beats a minute: 83]
   card   2.4 · Reading speed · seconds a note, lower is better, better than 3.1 at the start · 83 · Scale speed · beats a minute, cleanest lap, better than 70 at the start · – · First-try reading · Play a reading line. · [Find my level] · C · G · D · A · E · B · F♯ · D♭ · A♭ · E♭ · B♭ · F · Am · Em · Bm · F♯m · C♯m · G♯m · E♭m · B♭m · Fm · Cm · Gm · Dm
 
 tomorrow  (6.91 s)

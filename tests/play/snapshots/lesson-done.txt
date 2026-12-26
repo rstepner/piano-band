@@ -68,6 +68,7 @@ tap homeBtn  (26.12 s)
 key 96  (26.22 s)
   screen music, playing, your turn, keyboard, band 0
   run    note 1
+  music  C4 D4 E4 G4 F4 D4 F4 E4 G4 E4 F4 G4 F4 E4 C4
   said   Read it once / Right hand, C position. Thumb on middle C, the short line under the staff.
   event  sound resume
   event  sound resume
@@ -117,7 +118,7 @@ play drill 40  (50.40 s)
 
 play drill 80  (74.46 s)
   run    note 33, 32 hit, laps ok now
-  said   Lap 2 / Clean lap at 33. Keep going. A top key or Stop ends it.
+  said   Lap 2 / Clean lap at 33. Keep going. A top key ends it, or pause and leave.
   sound  hat 0.08: 51.29, 53.09, 54.89, 56.71, 58.51, 60.31, 62.11, 63.93, 65.73, 67.53, 69.33, 71.15, 72.95, 74.75
   sound  bass 0.6: 52.19 B1, 55.81 E2, 59.41 E2, 63.01 C#2, 66.63 C#2, 70.23 A2, 73.85 A2
   sound  drum 0.8: 52.19, 55.81, 59.41, 63.01, 66.63, 70.23, 73.85
@@ -127,7 +128,7 @@ play drill 80  (74.46 s)
 
 play drill 120  (98.52 s)
   run    note 25, 24 hit, laps ok ok now
-  said   Lap 3 / Clean lap at 33. Keep going. A top key or Stop ends it.
+  said   Lap 3 / Clean lap at 33. Keep going. A top key ends it, or pause and leave.
   sound  guitar 0.2: 75.65 A2+E3+A3+C#4, 79.27 B2+F#3+B3+D#4, 81.07 B2+F#3+B3+D#4, 82.87 B2+F#3+B3+D#4, 86.49 E2+B2+E3+G#3, 88.29 E2+B2+E3+G#3, 90.09 E2+B2+E3+G#3, 93.71 C#2+G#2+C#3+E3, 95.51 C#2+G#2+C#3+E3, 97.31 C#2+G#2+C#3+E3
   sound  hat 0.14: 75.65, 77.45, 79.27, 81.07, 82.87, 84.69, 86.49, 88.29, 90.09, 91.89, 93.71, 95.51, 97.31, 99.11
   sound  snare 0.3: 75.65, 79.27, 82.87, 86.49, 90.09, 93.71, 97.31
@@ -137,7 +138,7 @@ play drill 120  (98.52 s)
 
 play drill 160  (122.60 s)
   run    note 17, 16 hit, laps ok ok ok now
-  said   Lap 4 / Clean lap at 33. Keep going. A top key or Stop ends it.
+  said   Lap 4 / Clean lap at 33. Keep going. A top key ends it, or pause and leave.
   sound  hat 0.08: 100.03, 101.83, 103.63, 105.43, 107.25, 109.05, 110.85, 112.65, 114.47, 116.27, 118.07, 119.87, 121.69
   sound  guitar 0.2: 100.93 A2+E3+A3+C#4, 102.73 A2+E3+A3+C#4, 104.53 A2+E3+A3+C#4, 108.15 B2+F#3+B3+D#4, 109.95 B2+F#3+B3+D#4, 111.75 B2+F#3+B3+D#4, 115.37 E2+B2+E3+G#3, 117.17 E2+B2+E3+G#3, 118.97 E2+B2+E3+G#3, 122.59 C#2+G#2+C#3+E3
   sound  hat 0.14: 100.93, 102.73, 104.53, 106.33, 108.15, 109.95, 111.75, 113.57, 115.37, 117.17, 118.97, 120.77, 122.59
@@ -147,7 +148,7 @@ play drill 160  (122.60 s)
 
 play drill 200  (146.66 s)
   run    note 9, 8 hit, laps ok ok ok ok now
-  said   Lap 5 / Clean lap at 33. Keep going. A top key or Stop ends it.
+  said   Lap 5 / Clean lap at 33. Keep going. A top key ends it, or pause and leave.
   sound  hat 0.08: 123.49, 125.29, 127.09, 128.91, 130.71, 132.51, 134.31, 136.13, 137.93, 139.73, 141.53, 143.35, 145.15, 146.95
   sound  bass 0.6: 124.39 C#2, 127.99 A2, 131.61 A2, 135.21 B1, 138.83 B1, 142.45 E2, 146.05 E2
   sound  drum 0.8: 124.39, 127.99, 131.61, 135.21, 138.83, 142.45, 146.05
@@ -157,7 +158,7 @@ play drill 200  (146.66 s)
 
 play drill 240  (170.72 s)
   run    note 1, laps ok ok ok ok now
-  said   Lap 6 / Clean lap at 33. Keep going. A top key or Stop ends it.
+  said   Lap 6 / Clean lap at 33. Keep going. A top key ends it, or pause and leave.
   sound  guitar 0.2: 147.85 E2+B2+E3+G#3, 151.47 C#2+G#2+C#3+E3, 153.27 C#2+G#2+C#3+E3, 155.07 C#2+G#2+C#3+E3, 158.69 A2+E3+A3+C#4, 160.49 A2+E3+A3+C#4, 162.29 A2+E3+A3+C#4, 165.91 B2+F#3+B3+D#4, 167.71 B2+F#3+B3+D#4, 169.51 B2+F#3+B3+D#4
   sound  hat 0.14: 147.85, 149.65, 151.47, 153.27, 155.07, 156.87, 158.69, 160.49, 162.29, 164.09, 165.91, 167.71, 169.51
   sound  snare 0.3: 147.85, 151.47, 155.07, 158.69, 162.29, 165.91, 169.51

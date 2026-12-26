@@ -1487,7 +1487,7 @@ body[data-at='card'] #card > div:first-child {
   align-items: baseline;
   gap: 0 16px;
   min-height: 46px;
-  padding-right: 56px;
+  padding: 0 56px; /* room for the two buttons in the corners */
 }
 body[data-at='card'] #card h2 {
   font-size: 28px;
@@ -2228,9 +2228,6 @@ body.run #hm {
   body:not(.full) #setup {
     left: 68px;
     width: calc(100% - 278px);
-  }
-  body[data-at='card'] #cbig {
-    padding-left: 56px;
   }
 }
 #ob button.busy {

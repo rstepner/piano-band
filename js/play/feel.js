@@ -46,7 +46,7 @@ export function loose(m, t) {
     turn = turnAt(x) || turnAt(x + 0.5),
     due = e => e && e.p - x <= 0.5 && e.n.some(n => n.m === m - (shift || 0));
   if (!turn || due(g.ev[g.i]) || due(g.ev[g.i + 1])) return false;
-  if (turn === 'jam' && jamKeys().has(m % 12)) g.hits = (g.hits || 0) + 1;
+  if (turn === 'jam' && jamKeys().has(m % 12)) g.hits++;
   return true;
 }
 const jamKeys = () => new Set(g.p.jam.notes.split(' ').map(n => (pc(n) + 12) % 12));
@@ -75,7 +75,7 @@ export function turns() {
     if (was === 'call' && !g.hear) el(g.lead ? g.c : g.i).classList.add('now');
     if (was === 'call' && src === 'mic') aim(g.i);
   }
-  if (bar !== (g.turn ?? '')) {
+  if (bar !== g.turn) {
     g.turn = bar;
     move(turn ? g.p.ev.findIndex(e => barNo(g.p, e.p) === bar) : pg(g.lead ? Math.max(0, g.v) : g.i));
   }

@@ -104,7 +104,8 @@ play L1b end  (28.30 s)
 
 micDrop  (28.35 s)
   screen music, band 3
-  said   The microphone stopped / Press Play to turn it on again.
+  said   Ode to Joy
+  note   The microphone stopped · Press Play to turn it on again.
   event  screen may sleep
   event  mic closed
 

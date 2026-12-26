@@ -10,6 +10,7 @@ const {LESSONS} = await import('../js/content/lessons.js');
 const {LINES, READ, drill} = await import('../js/content/reading.js');
 const {VENUE} = await import('../js/content/venues.js');
 const {barNo, chordOf, left} = await import('../js/music.js');
+const {SETS} = await import('../js/samples.js');
 const {sheet} = await import('../js/draw/engrave.js');
 const {BEATS} = await import('./play/selectors.js');
 
@@ -23,6 +24,14 @@ const every = (what, list, check) =>
     assert.deepEqual(wrong, []);
   });
 
+test('every recording is in sounds, and nothing else', () =>
+  assert.deepEqual(
+    fs.readdirSync(new URL('../sounds', import.meta.url)).sort(),
+    Object.values(SETS)
+      .flat()
+      .map(f => `${f}.mp3`)
+      .sort(),
+  ));
 test('ids are unique', () => {
   const ids = [...LESSONS, ...ALL, ...READ, ...LINES].map(x => x.id);
   assert.deepEqual(

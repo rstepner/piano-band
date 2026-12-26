@@ -29,30 +29,32 @@ export function lineup(p, o, all) {
   const bm = o.slip ? slipBars(p, o.hand) : null,
     gh = [];
   let ev = p.ev.map((e, k) => ({...e, k}));
-  if (bm)
-    ev = ev
-      .filter(e => bm.includes(barNo(p, e.p)))
-      .map(e => {
-        const b = barNo(p, e.p);
-        return {...e, p: e.p + (bm.indexOf(b) - b) * p.bar};
-      });
-  const p0 = ev[0].p;
-  ev = ev.filter(e => {
-    const t = top(e),
-      own = e.call ? [] : e.n.filter(n => mine(p, n, o.hand)); // in a call, the band plays every note
-    for (const n of e.n) if (all || !own.includes(n)) gh.push({p: e.p, m: n.m, d: n.len ?? e.d, call: e.call});
-    if (all) return true;
-    if (!own.includes(t)) e.f = undefined;
-    e.n = own;
-    return own.length;
-  });
+  if (bm) {
+    ev = ev.filter(e => bm.includes(barNo(p, e.p)));
+    for (const e of ev) {
+      const b = barNo(p, e.p);
+      e.p += (bm.indexOf(b) - b) * p.bar;
+    }
+  }
+  const p0 = ev[0].p,
+    yours = (n, e) => !all && !e.call && mine(p, n, o.hand); // in a call, the band plays every note
+  for (const e of ev) for (const n of e.n) if (!yours(n, e)) gh.push({p: e.p, m: n.m, d: n.len ?? e.d, call: e.call});
+  if (!all && (o.hand !== 'b' || p.calls)) ev = ev.filter(e => oneHand(e, yours));
   ev.forEach((e, i) => (e.sp = ev[i + 1] ? ev[i + 1].p - e.p : e.d));
   return {ev, gh, p0, bm};
 }
 
-// the band leads: the tune goes by at its speed, and you keep up
-// g.t0 is when beat 0 falls, on the sound engine's clock, so a pause stops it. st: 1 played, 2 missed. err: slips since the last count-in.
-// A few slips close together: the band stops, you go back a bar and play that stretch at your own speed (g.sec). Once it is clean, in time again.
+// Keep only the notes of event e that are yours. False when it has none.
+function oneHand(e, yours) {
+  const melody = top(e);
+  e.n = e.n.filter(n => yours(n, e));
+  if (!e.n.length) return false;
+  if (top(e) !== melody) e.f = undefined; // the finger was for the note on top
+  e.d = top(e).len ?? e.d; // a note held under the tune lasts longer than the step of the tune
+  return true;
+}
+
+// what a run cannot change while it goes on: with another leader, hand or choice of bars it starts from the top
 export const okey = p => {
   const o = how(p);
   return [o.lead, o.hand, o.slip].join();

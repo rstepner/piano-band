@@ -14,7 +14,8 @@ Plain JavaScript modules, one stylesheet and one page. There is no build step: G
 | `style.css` | all styles |
 | `js/main.js` | the start of the game |
 | `js/state.js` | saved progress, and what is going on now |
-| `js/music.js`, `js/sound.js` | notes as numbers, and the sound engine |
+| `js/music.js` | notes as numbers |
+| `js/sound.js`, `js/samples.js` | the sound engine, and the recordings it plays from `sounds/` |
 | `js/content/` | lessons, songs, scales, reading lines, venues: data, no game code |
 | `js/piano/` | hearing the piano: MIDI, Bluetooth, microphone |
 | `js/play/` | one run of a piece: judging, the band leading, laps, gigs, the dream |
@@ -35,6 +36,18 @@ Plain JavaScript modules, one stylesheet and one page. There is no build step: G
 - **How the music is printed:** `js/draw/engrave.js` turns a tune into a page and knows nothing about the game. `js/draw/sheet.js` puts that page on the screen and marks it while you play.
 
 Progress is saved in the browser under `band-game-2`, by place in these lists. Add at the end, never in between, or players' progress moves to the wrong lesson.
+
+## The recordings
+
+`sounds/` holds real drums, a double bass and a strumstick (a small three-string guitar), about 0.2 MB, and an orchestra, about 0.7 MB. The band loads at the first tap, the orchestra when a dream starts. Until then, if they fail to load, and always in microphone mode, `js/sound.js` makes the sounds itself.
+
+All were trimmed and levelled. The band is free of copyright claims (CC0):
+
+- drums: [Sonic Pi samples](https://github.com/sonic-pi-net/sonic-pi/blob/dev/etc/samples/README.md), recorded by menegass
+- strumstick: [Versilian Community Sample Library](https://github.com/sgossner/VCSL)
+- double bass: [Otto Rubner double bass](https://github.com/sfzinstruments/dsmolken.double-bass), played by D. Smolken
+
+The orchestra needs this credit to stay here: strings, flute, brass and timpani are from the FluidR3 soundfont by Frank Wen, as rendered in [MIDI.js Soundfonts](https://github.com/gleitz/midi-js-soundfonts), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
 
 ## Work on it
 

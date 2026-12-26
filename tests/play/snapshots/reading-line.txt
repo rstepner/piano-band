@@ -167,7 +167,7 @@ tap play  (47.50 s)
 play line 2 stall  (65.20 s)
   screen music, playing, your turn, band 0
   run    note 3, 2 hit, 1 help
-  said   Next: F# / Stuck? Tap the music to skip a note.
+  said   Next: F# / Stuck? Tap the music to pause, then skip the note.
 
 play line 3  (65.20 s)
   run    note 4, 3 hit
