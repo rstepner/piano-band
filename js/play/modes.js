@@ -10,6 +10,8 @@ const start = p => Math.max(p.bpm / p.q, scale(p) ? Math.round(0.8 * (save.best[
 export const tempo = p => (save.mode[p.id] || {}).bpm || start(p);
 export const scale = p => p.kind === 'Scale' && !!p.loop;
 export function how(p) {
+  // A reading line: the drummer keeps the beat and does not wait. One take, so nothing is practised in between.
+  if (p.led && src !== 'mic') return {line: true, lead: true, hand: 'b'};
   if (dreaming() || !(song(p) || scale(p))) return {hand: 'b'};
   // The mic cannot hear a wrong key, and the band at full speed would drown the right ones: with the mic, you lead.
   const lead = src !== 'mic',

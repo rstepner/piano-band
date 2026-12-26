@@ -2,7 +2,7 @@ gig
 
 opened  (0.00 s)
   screen home, band 3
-  music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
+  music  C4 D4 E4 C4 E4 G4 F4 E4 G4 E4 C4
   said   Counting the beats
   card   <The Tests> · [Garage] · [level 1, C position, done] · [Play level 2, Beats] · [Steps of Beats] · [level 3, Both hands] · [Garage gig, 2 of 3 stars] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour, closed] · [level 7, G major, closed] · [level 8, F major, closed] · [level 9, A minor, closed] · [level 10, Broken chords, closed] · [level 11, D major, closed] · [level 12, B minor, closed] · [level 13, Fast runs, closed] · [Local bar tour gig, closed] · [Studio, closed] · [level 14, Rocking chord, closed] · [level 15, Long runs, closed] · [level 16, Chord shapes, closed] · [level 17, Six eight, closed] · [level 18, Chord names, closed] · [level 19, Loud and soft, closed] · [Record deal, closed] · [Rehearsals, closed] · [level 20, Faster runs, closed] · [level 21, Seventh chords, closed] · [level 22, Ragtime, closed] · [World tour send-off, closed] · [Jazz city, closed] · [level 23, Blues scale, closed] · [level 24, Swing, closed] · [level 25, Two-note chords, closed] · [Jazz gig, closed] · [Pop city, closed] · [level 26, Four chords, closed] · [level 27, Ballad hand, closed] · [level 28, Waiting chords, closed] · [level 29, New keys, closed] · [Pop gig, closed] · [Classical city, closed] · [level 30, Two tunes, closed] · [level 31, Waltz, closed] · [level 32, Soft chords, closed] · [level 33, Triplets, closed] · [Classical gig, closed] · [Concert hall]
   saved  open = 1
@@ -166,8 +166,8 @@ tap music  (56.42 s)
 
 tap leave  (56.42 s)
   screen home, band 3
-  music  C4 D4 E4 D4 E4 F4 E4 F4 E4 F4 G4 F4 D4 E4 C4
-  said   Read it once
+  music  C4 E4 F4 G4 F4 G4 E4 C4 D4 E4 D4 C4
+  said   Read it in time
   card   <The Tests> · [Garage] · [level 1, C position, done] · [Play level 2, Beats] · [Steps of Beats] · [level 3, Both hands] · [Garage gig, 3 of 3 stars] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour, closed] · [level 7, G major, closed] · [level 8, F major, closed] · [level 9, A minor, closed] · [level 10, Broken chords, closed] · [level 11, D major, closed] · [level 12, B minor, closed] · [level 13, Fast runs, closed] · [Local bar tour gig, closed] · [Studio, closed] · [level 14, Rocking chord, closed] · [level 15, Long runs, closed] · [level 16, Chord shapes, closed] · [level 17, Six eight, closed] · [level 18, Chord names, closed] · [level 19, Loud and soft, closed] · [Record deal, closed] · [Rehearsals, closed] · [level 20, Faster runs, closed] · [level 21, Seventh chords, closed] · [level 22, Ragtime, closed] · [World tour send-off, closed] · [Jazz city, closed] · [level 23, Blues scale, closed] · [level 24, Swing, closed] · [level 25, Two-note chords, closed] · [Jazz gig, closed] · [Pop city, closed] · [level 26, Four chords, closed] · [level 27, Ballad hand, closed] · [level 28, Waiting chords, closed] · [level 29, New keys, closed] · [Pop gig, closed] · [Classical city, closed] · [level 30, Two tunes, closed] · [level 31, Waltz, closed] · [level 32, Soft chords, closed] · [level 33, Triplets, closed] · [Classical gig, closed] · [Concert hall]
   event  sound resume
   event  screen may sleep

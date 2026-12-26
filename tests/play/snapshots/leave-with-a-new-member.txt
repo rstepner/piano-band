@@ -2,7 +2,7 @@ leave-with-a-new-member
 
 opened  (0.00 s)
   screen home, band 3
-  music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
+  music  C4 D4 E4 C4 E4 G4 F4 E4 G4 E4 C4
   said   Counting the beats
   saved  open = 1
   saved  star.gig0 = 2
@@ -42,7 +42,7 @@ tap music  (18.88 s)
 
 tap leave  (18.88 s)
   screen scene, band 1
-  music  C4 D4 E4 F4 G4 F4 E4 C4 E4 G4 F4 E4 F4 E4 C4
+  music  C4 E4 F4 E4 F4 G4 F4 E4 D4 C4
   said   1 lap / Best clean lap: 66 beats a minute. New best, up from 60. The bass player joins your band for good: you changed chords cleanly in the left hand.
   scene  Bass player
   saved  best.chC = 66

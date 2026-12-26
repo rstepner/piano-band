@@ -2,7 +2,7 @@ road
 
 opened  (0.00 s)
   screen home, band 3
-  music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
+  music  C4 D4 E4 C4 E4 G4 F4 E4 G4 E4 C4
   said   C position, right hand
   card   <The Tests> · [Garage] · [level 1, C position, done] · [Play level 2, Beats] · [Steps of Beats] · [level 3, Both hands] · [Garage gig] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off] · [Jazz city] · [level 23, Blues scale] · [level 24, Swing] · [level 25, Two-note chords] · [Jazz gig] · [Pop city] · [level 26, Four chords] · [level 27, Ballad hand] · [level 28, Waiting chords] · [level 29, New keys] · [Pop gig] · [Classical city] · [level 30, Two tunes] · [level 31, Waltz] · [level 32, Soft chords] · [level 33, Triplets] · [Classical gig] · [Concert hall]
   saved  piece = "L2"
@@ -28,7 +28,7 @@ tap #steps [data-step="-1"]  (0.00 s)
 
 tap copyHome  (0.00 s)
   screen home, band 3
-  music  C4 D4 F4 G4 F4 D4 C4 E4 C4 D4 C4 E4 C4 D4 C4
+  music  C4 D4 C4 E4 C4 D4 C4 E4 C4 D4 E4 C4
   card   <The Tests> · [Garage] · [level 1, C position, done] · [Play level 2, Beats] · [Steps of Beats] · [level 3, Both hands] · [Garage gig] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off] · [Jazz city] · [level 23, Blues scale] · [level 24, Swing] · [level 25, Two-note chords] · [Jazz gig] · [Pop city] · [level 26, Four chords] · [level 27, Ballad hand] · [level 28, Waiting chords] · [level 29, New keys] · [Pop gig] · [Classical city] · [level 30, Two tunes] · [level 31, Waltz] · [level 32, Soft chords] · [level 33, Triplets] · [Classical gig] · [Concert hall]
   saved  piece = "L2"
   event  screen may sleep
@@ -57,7 +57,7 @@ tap pauseBtn  (0.00 s)
 
 tap leave  (0.00 s)
   screen home, band 3
-  music  C4 D4 C4 E4 D4 C4 D4 F4 E4 D4 C4 E4 F4 E4 C4
+  music  C4 D4 F4 E4 D4 C4 E4 F4 G4 F4 D4 C4
   said   Steps and skips
   card   <The Tests> · [Garage] · [level 1, C position, done] · [Play level 2, Beats] · [Steps of Beats] · [level 3, Both hands] · [Garage gig] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off] · [Jazz city] · [level 23, Blues scale] · [level 24, Swing] · [level 25, Two-note chords] · [Jazz gig] · [Pop city] · [level 26, Four chords] · [level 27, Ballad hand] · [level 28, Waiting chords] · [level 29, New keys] · [Pop gig] · [Classical city] · [level 30, Two tunes] · [level 31, Waltz] · [level 32, Soft chords] · [level 33, Triplets] · [Classical gig] · [Concert hall]
   saved  piece = "L2"
@@ -73,21 +73,22 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="1"]  (0.00 s)
-  screen music, playing, your turn, music alone, band 0
-  music  C4 D4 C4 E4 F4 E4 C4 D4 C4 D4 E4 D4 C4 D4 C4
-  said   Read it once / Right hand, C position. Thumb on middle C, the short line under the staff.
+  screen music, playing, band leads, your turn, music alone, band 1
+  music  C4 D4 C4 D4 E4 D4 C4 D4 E4 D4 C4
+  said   Read it in time / Right hand, C position. Thumb on middle C, the short line under the staff.
   event  sound resume
   event  sound resume
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, music alone, band 0
+  screen music, playing, paused, band leads, your turn, music alone, band 1
+  pause  [Resume] · [Start over] · [The hand] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
   screen home, band 3
-  music  C4 D4 C4 D4 F4 E4 C4 D4 C4 D4 C4 D4 C4 D4 C4
-  said   Read it once
+  music  C4 D4 C4 D4 C4 D4 C4 D4 C4 D4 C4 D4 C4
+  said   Read it in time
   card   <The Tests> · [Garage] · [level 1, C position, done] · [Play level 2, Beats] · [Steps of Beats] · [level 3, Both hands] · [Garage gig] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off] · [Jazz city] · [level 23, Blues scale] · [level 24, Swing] · [level 25, Two-note chords] · [Jazz gig] · [Pop city] · [level 26, Four chords] · [level 27, Ballad hand] · [level 28, Waiting chords] · [level 29, New keys] · [Pop gig] · [Classical city] · [level 30, Two tunes] · [level 31, Waltz] · [level 32, Soft chords] · [level 33, Triplets] · [Classical gig] · [Concert hall]
   saved  piece = "L2"
   event  sound resume
@@ -116,7 +117,7 @@ tap pauseBtn  (0.00 s)
 
 tap leave  (0.00 s)
   screen home, band 3
-  music  C4 D4 E4 D4 C4 D4 C4 D4 F4 G4 F4 E4 C4 D4 C4
+  music  C4 E4 F4 G4 E4 D4 C4 E4 D4 C4
   said   Ode to Joy
   card   <The Tests> · [Garage] · [level 1, C position, done] · [Play level 2, Beats] · [Steps of Beats] · [level 3, Both hands] · [Garage gig] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off] · [Jazz city] · [level 23, Blues scale] · [level 24, Swing] · [level 25, Two-note chords] · [Jazz gig] · [Pop city] · [level 26, Four chords] · [level 27, Ballad hand] · [level 28, Waiting chords] · [level 29, New keys] · [Pop gig] · [Classical city] · [level 30, Two tunes] · [level 31, Waltz] · [level 32, Soft chords] · [level 33, Triplets] · [Classical gig] · [Concert hall]
   saved  piece = "L2"
@@ -137,7 +138,7 @@ tap #steps [data-step="-1"]  (0.00 s)
 
 tap copyHome  (0.00 s)
   screen home, band 3
-  music  C4 D4 E4 G4 F4 D4 C4 D4 F4 E4 F4 G4 E4 D4 C4
+  music  C4 E4 F4 G4 F4 D4 E4 F4 G4 F4 E4 C4
   event  screen may sleep
 
 tap more  (0.00 s)
@@ -158,7 +159,7 @@ tap pauseBtn  (0.00 s)
 
 tap leave  (0.00 s)
   screen home, band 3
-  music  C4 E4 G4 F4 E4 D4 E4 F4 D4 C4 E4 F4 G4 E4 C4
+  music  C4 D4 E4 F4 G4 F4 D4 C4 D4 E4 C4
   said   Long and short notes
   event  sound resume
   event  screen may sleep
@@ -167,21 +168,22 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="1"]  (0.00 s)
-  screen music, playing, your turn, music alone, band 0
-  music  C4 D4 E4 F4 G4 F4 E4 F4 E4 D4 C4 D4 C4 E4 C4
-  said   Read it once / Right hand, C position. Thumb on middle C, the short line under the staff.
+  screen music, playing, band leads, your turn, music alone, band 1
+  music  C4 D4 E4 D4 C4 E4 D4 F4 E4 D4 E4 C4
+  said   Read it in time / Right hand, C position. Thumb on middle C, the short line under the staff.
   event  sound resume
   event  sound resume
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, music alone, band 0
+  screen music, playing, paused, band leads, your turn, music alone, band 1
+  pause  [Resume] · [Start over] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
   screen home, band 3
-  music  C4 D4 F4 E4 D4 C4 E4 G4 F4 E4 D4 C4 D4 E4 C4
-  said   Read it once
+  music  C4 D4 C4 D4 E4 F4 G4 F4 G4 F4 E4 C4
+  said   Read it in time
   event  sound resume
   event  screen may sleep
 
@@ -203,7 +205,7 @@ tap pauseBtn  (0.00 s)
 
 tap leave  (0.00 s)
   screen home, band 3
-  music  C4 E4 F4 G4 F4 G4 F4 E4 F4 D4 C4 E4 D4 E4 C4
+  music  C4 E4 D4 C4 D4 E4 F4 G4 F4 D4 C4
   said   Jingle Bells
   event  sound resume
   event  screen may sleep
@@ -253,21 +255,22 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="1"]  (0.00 s)
-  screen music, playing, your turn, music alone, band 0
-  music  G3 F3 E3 F3 G3 F3 E3 C3 E3 D3 E3 F3 G3 E3 C3
-  said   Read it once / Left hand, C position. Little finger on C, the second space of the bass staff.
+  screen music, playing, band leads, your turn, music alone, band 1
+  music  G3 F3 G3 E3 D3 F3 G3 F3 E3 D3 E3 C3
+  said   Read it in time / Left hand, C position. Little finger on C, the second space of the bass staff.
   event  sound resume
   event  sound resume
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, music alone, band 0
+  screen music, playing, paused, band leads, your turn, music alone, band 1
+  pause  [Resume] · [Start over] · [The hand] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
   screen home, band 3
   music  C3 D3 E3 F3 G3 F3 E3 D3 C3 E3 G3 E3 F3 D3 C3
-  said   Read it once
+  said   Read it in time
   event  sound resume
   event  screen may sleep
 
@@ -597,22 +600,23 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="2"]  (0.00 s)
-  screen music, playing, your turn, music alone, band 0
+  screen music, playing, band leads, your turn, music alone, band 1
   run    note 1
-  music  G4 A4 C5 D5 C5 B4 A4 G4 A4 B4 A4 G4 A4 B4 G4
-  said   Read it once / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
+  music  G4 A4 B4 A4 G4 A4 B4 D5 C5 B4 A4 G4
+  said   Read it in time / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
   event  sound resume
   event  sound resume
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, music alone, band 0
+  screen music, playing, paused, band leads, your turn, music alone, band 1
+  pause  [Resume] · [Start over] · [The hand] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
   screen home, band 3
   music  G3 A3 B3 C4 D4 E4 F#4 G4 F#4 E4 D4 C4 B3 A3 G3
-  said   Read it once
+  said   Read it in time
   event  sound resume
   event  screen may sleep
 
@@ -711,22 +715,23 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="2"]  (0.00 s)
-  screen music, playing, your turn, music alone, band 0
+  screen music, playing, band leads, your turn, music alone, band 1
   run    note 1
-  music  G4 A4 G4 A4 B4 D5 C5 B4 A4 B4 A4 G4 A4 B4 G4
-  said   Read it once / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
+  music  G4 B4 C5 B4 C5 A4 B4 D5 C5 B4 G4
+  said   Read it in time / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
   event  sound resume
   event  sound resume
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, music alone, band 0
+  screen music, playing, paused, band leads, your turn, music alone, band 1
+  pause  [Resume] · [Start over] · [The hand] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
   screen home, band 3
   music  F4 G4 A4 A#4 C5 D5 E5 F5 E5 D5 C5 A#4 A4 G4 F4
-  said   Read it once
+  said   Read it in time
   event  sound resume
   event  screen may sleep
 
@@ -1004,22 +1009,23 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="2"]  (0.00 s)
-  screen music, playing, your turn, music alone, band 0
+  screen music, playing, band leads, your turn, music alone, band 1
   run    note 1
-  music  G4 A4 G4 B4 G4 B4 D5 C5 D5 C5 B4 A4 B4 A4 G4
-  said   Read it once / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
+  music  G4 A4 G4 A4 C5 B4 C5 B4 A4 G4
+  said   Read it in time / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
   event  sound resume
   event  sound resume
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, music alone, band 0
+  screen music, playing, paused, band leads, your turn, music alone, band 1
+  pause  [Resume] · [Start over] · [The hand] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
   screen home, band 3
   music  D4 E4 F#4 G4 A4 B4 C#5 D5 C#5 B4 A4 G4 F#4 E4 D4
-  said   Read it once
+  said   Read it in time
   event  sound resume
   event  screen may sleep
 
@@ -1276,22 +1282,23 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="1"]  (0.00 s)
-  screen music, playing, your turn, music alone, band 0
+  screen music, playing, band leads, your turn, music alone, band 1
   run    note 1
-  music  C4 D4 E4 G4 E4 F4 E4 G4 E4 C4 E4 F4 G4 E4 C4
-  said   Read it once / Right hand, C position. Thumb on middle C, the short line under the staff.
+  music  C4 E4 G4 F4 G4 E4 D4 E4 F4 E4 C4
+  said   Read it in time / Right hand, C position. Thumb on middle C, the short line under the staff.
   event  sound resume
   event  sound resume
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, music alone, band 0
+  screen music, playing, paused, band leads, your turn, music alone, band 1
+  pause  [Resume] · [Start over] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
   screen home, band 3
   music  C3 G3 E3 G3 C3 G3 E3 G3 C3 A3 F3 A3 C3 A3 F3 A3 B2 G3 D3 G3 B2 G3 D3 G3 C3 G3 E3 G3 C3
-  said   Read it once
+  said   Read it in time
   event  sound resume
   event  screen may sleep
 
@@ -1574,22 +1581,23 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="2"]  (0.00 s)
-  screen music, playing, your turn, music alone, band 0
+  screen music, playing, band leads, your turn, music alone, band 1
   run    note 1
-  music  G4 B4 C5 B4 A4 B4 C5 D5 C5 A4 G4 B4 C5 B4 G4
-  said   Read it once / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
+  music  G4 A4 B4 C5 B4 A4 B4 A4 B4 G4
+  said   Read it in time / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
   event  sound resume
   event  sound resume
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, music alone, band 0
+  screen music, playing, paused, band leads, your turn, music alone, band 1
+  pause  [Resume] · [Start over] · [The hand] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
   screen home, band 3
   music  D4+F#4+A4 F#4+A4+D5 A4+D5+F#5 F#4+A4+D5 D4+F#4+A4 F#4+A4+D5 A4+D5+F#5
-  said   Read it once
+  said   Read it in time
   event  sound resume
   event  screen may sleep
 
@@ -1664,22 +1672,23 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="1"]  (0.00 s)
-  screen music, playing, your turn, music alone, band 0
+  screen music, playing, band leads, your turn, music alone, band 1
   run    note 1
-  music  G4 A4 B4 C5 D5 B4 A4 G4 B4 D5 B4 D5 C5 B4 G4
-  said   Read it once / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
+  music  G4 B4 C5 D5 C5 B4 G4 B4 D5 C5 B4 A4 G4
+  said   Read it in time / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
   event  sound resume
   event  sound resume
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, music alone, band 0
+  screen music, playing, paused, band leads, your turn, music alone, band 1
+  pause  [Resume] · [Start over] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
   screen home, band 3
   music  E4 F#4 G4 A4 G4 F#4 G4 A4 B4 B4 A4 G4 E4 G4 F#4 A4 G4 F#4 E4 E4
-  said   Read it once
+  said   Read it in time
   event  sound resume
   event  screen may sleep
 
@@ -1821,22 +1830,23 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="1"]  (0.00 s)
-  screen music, playing, your turn, music alone, band 0
+  screen music, playing, band leads, your turn, music alone, band 1
   run    note 1
-  music  G4 A4 B4 G4 B4 D5 C5 B4 A4 B4 D5 C5 B4 A4 G4
-  said   Read it once / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
+  music  G4 A4 C5 D5 C5 B4 A4 B4 C5 D5 C5 B4 G4
+  said   Read it in time / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
   event  sound resume
   event  sound resume
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, music alone, band 0
+  screen music, playing, paused, band leads, your turn, music alone, band 1
+  pause  [Resume] · [Start over] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
   screen home, band 3
   music  F4 G4 A4 A#4 C5 A#4 A4 G4 F4 A4 C5 A4 F4
-  said   Read it once
+  said   Read it in time
   event  sound resume
   event  screen may sleep
 
@@ -1914,22 +1924,23 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="1"]  (0.00 s)
-  screen music, playing, your turn, music alone, band 0
+  screen music, playing, band leads, your turn, music alone, band 1
   run    note 1
-  music  C4 E4 G4 F4 E4 D4 E4 F4 G4 F4 E4 D4 C4 E4 C4
-  said   Read it once / Right hand, C position. Thumb on middle C, the short line under the staff.
+  music  C4 D4 E4 F4 E4 F4 E4 F4 G4 E4 F4 E4 C4
+  said   Read it in time / Right hand, C position. Thumb on middle C, the short line under the staff.
   event  sound resume
   event  sound resume
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, music alone, band 0
+  screen music, playing, paused, band leads, your turn, music alone, band 1
+  pause  [Resume] · [Start over] · [The hand] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
   screen home, band 3
   music  A4 B4 C5 B4 A4 A4 B4 C5 D5 E5 E5 D5 C5 B4 A4 B4 C5 B4 A4
-  said   Read it once
+  said   Read it in time
   event  sound resume
   event  screen may sleep
 
@@ -2027,22 +2038,23 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="2"]  (0.00 s)
-  screen music, playing, your turn, music alone, band 0
+  screen music, playing, band leads, your turn, music alone, band 1
   run    note 1
-  music  G4 A4 G4 B4 C5 B4 C5 B4 C5 D5 B4 C5 D5 B4 G4
-  said   Read it once / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
+  music  G4 B4 A4 G4 A4 B4 D5 B4 A4 C5 B4 G4
+  said   Read it in time / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
   event  sound resume
   event  sound resume
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, music alone, band 0
+  screen music, playing, paused, band leads, your turn, music alone, band 1
+  pause  [Resume] · [Start over] · [The hand] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
   screen home, band 3
   music  G3+B3+D4 G3+B3+D4+F#4 D3+F#3+A3 D3+F#3+A3+C#4
-  said   Read it once
+  said   Read it in time
   event  sound resume
   event  screen may sleep
 
@@ -2302,22 +2314,23 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="1"]  (0.00 s)
-  screen music, playing, your turn, music alone, band 0
+  screen music, playing, band leads, your turn, music alone, band 1
   run    note 1
-  music  C4 E4 C4 D4 E4 D4 C4 D4 E4 G4 E4 D4 F4 E4 C4
-  said   Read it once / Right hand, C position. Thumb on middle C, the short line under the staff.
+  music  C4 E4 F4 G4 F4 E4 C4 D4 C4 D4 E4 C4
+  said   Read it in time / Right hand, C position. Thumb on middle C, the short line under the staff.
   event  sound resume
   event  sound resume
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, music alone, band 0
+  screen music, playing, paused, band leads, your turn, music alone, band 1
+  pause  [Resume] · [Start over] · [The hand] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
   screen home, band 3
   music  C3+G3 C3+G3 C3+A3 C3+A3 C3+G3 C3+G3 C3+A3 C3+A3 F2+C3 F2+C3 F2+D3 F2+D3 F2+C3 F2+C3 F2+D3 F2+D3 C3+G3 C3+G3 C3+A3 C3+A3 C3+G3 C3+G3 C3+A3 C3+A3 G2+D3 G2+D3 G2+E3 G2+E3 G2+D3 G2+D3 G2+E3 G2+E3
-  said   Read it once
+  said   Read it in time
   event  sound resume
   event  screen may sleep
 
@@ -2392,22 +2405,23 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="1"]  (0.00 s)
-  screen music, playing, your turn, music alone, band 0
+  screen music, playing, band leads, your turn, music alone, band 1
   run    note 1
-  music  G4 A4 B4 D5 B4 C5 D5 C5 B4 A4 G4 A4 G4 A4 G4
-  said   Read it once / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
+  music  G4 A4 B4 A4 G4 B4 D5 B4 A4 G4 A4 G4
+  said   Read it in time / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
   event  sound resume
   event  sound resume
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, music alone, band 0
+  screen music, playing, paused, band leads, your turn, music alone, band 1
+  pause  [Resume] · [Start over] · [The hand] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
   screen home, band 3
   music  F2+D#3 F2+D#3 A#2+G#3 A#2+G#3 F2+D#3 F2+D#3 C3+A#3 C3+A#3
-  said   Read it once
+  said   Read it in time
   event  sound resume
   event  screen may sleep
 
@@ -2485,22 +2499,23 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="1"]  (0.00 s)
-  screen music, playing, your turn, music alone, band 0
+  screen music, playing, band leads, your turn, music alone, band 1
   run    note 1
-  music  G4 B4 A4 G4 B4 A4 G4 B4 A4 G4 B4 D5 B4 A4 G4
-  said   Read it once / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
+  music  G4 A4 B4 C5 D5 B4 G4 A4 B4 D5 B4 G4
+  said   Read it in time / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
   event  sound resume
   event  sound resume
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, music alone, band 0
+  screen music, playing, paused, band leads, your turn, music alone, band 1
+  pause  [Resume] · [Start over] · [The hand] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
   screen home, band 3
   music  E4+G4+C5 E4+G4+C5 D4+G4+B4 D4+G4+B4 E4+A4+C5 E4+A4+C5 F4+A4+C5 F4+A4+C5
-  said   Read it once
+  said   Read it in time
   event  sound resume
   event  screen may sleep
 
@@ -2598,22 +2613,23 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="1"]  (0.00 s)
-  screen music, playing, your turn, music alone, band 0
+  screen music, playing, band leads, your turn, music alone, band 1
   run    note 1
-  music  G4 A4 G4 A4 G4 B4 C5 B4 A4 G4 B4 A4 G4 A4 G4
-  said   Read it once / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
+  music  G4 B4 C5 D5 C5 A4 G4 B4 A4 B4 G4
+  said   Read it in time / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
   event  sound resume
   event  sound resume
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, music alone, band 0
+  screen music, playing, paused, band leads, your turn, music alone, band 1
+  pause  [Resume] · [Start over] · [The hand] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
   screen home, band 3
   music  D2 A2 D3 A2 E3 A3 B2 F#3 B3 F#2 C#3 F#3 G2 D3 G3 D2 A2 D3 G2 D3 G3 A2 E3 A3
-  said   Read it once
+  said   Read it in time
   event  sound resume
   event  screen may sleep
 
@@ -2687,22 +2703,23 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="1"]  (0.00 s)
-  screen music, playing, your turn, music alone, band 0
+  screen music, playing, band leads, your turn, music alone, band 1
   run    note 1
-  music  G4 A4 C5 A4 G4 A4 C5 D5 C5 B4 A4 B4 A4 B4 G4
-  said   Read it once / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
+  music  G4 B4 G4 A4 B4 D5 C5 B4 A4 C5 D5 B4 G4
+  said   Read it in time / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
   event  sound resume
   event  sound resume
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, music alone, band 0
+  screen music, playing, paused, band leads, your turn, music alone, band 1
+  pause  [Resume] · [Start over] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
   screen home, band 3
   music  D3+D4+G4+A4 D4+F#4+A4 B2+D4+G4+B4 G2+D4+G4+B4 A2+D4+E4+A4 C#4+E4+A4 D3+D4+F#4+A4
-  said   Read it once
+  said   Read it in time
   event  sound resume
   event  screen may sleep
 
@@ -2777,22 +2794,23 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="1"]  (0.00 s)
-  screen music, playing, your turn, music alone, band 0
+  screen music, playing, band leads, your turn, music alone, band 1
   run    note 1
-  music  G4 B4 A4 B4 C5 D5 B4 G4 B4 G4 A4 B4 D5 B4 G4
-  said   Read it once / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
+  music  G4 A4 C5 D5 B4 A4 G4 B4 C5 B4 A4 G4
+  said   Read it in time / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
   event  sound resume
   event  sound resume
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, music alone, band 0
+  screen music, playing, paused, band leads, your turn, music alone, band 1
+  pause  [Resume] · [Start over] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
   screen home, band 3
   music  C4 D4 E4 F4 G4 F4 G4 A4 A#4 C5 G4 A4 B4 C5 D5 C4+E4+G4
-  said   Read it once
+  said   Read it in time
   event  sound resume
   event  screen may sleep
 
@@ -2870,22 +2888,23 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="1"]  (0.00 s)
-  screen music, playing, your turn, music alone, band 0
+  screen music, playing, band leads, your turn, music alone, band 1
   run    note 1
-  music  G4 A4 G4 B4 D5 C5 D5 C5 B4 A4 G4 B4 C5 A4 G4
-  said   Read it once / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
+  music  G4 A4 B4 C5 D5 B4 D5 B4 A4 G4
+  said   Read it in time / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
   event  sound resume
   event  sound resume
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, music alone, band 0
+  screen music, playing, paused, band leads, your turn, music alone, band 1
+  pause  [Resume] · [Start over] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
   screen home, band 3
   music  G3+B4 C5 D5 F#3+A4 E3 D3 D3+C5 E3 F#3+A4 G3+G4
-  said   Read it once
+  said   Read it in time
   event  sound resume
   event  screen may sleep
 
