@@ -6,6 +6,7 @@ import {ctx} from '../sound.js';
 import {piece} from '../content/pieces.js';
 import {FLIP, HAND} from '../draw/art.js';
 import {draw, el, move} from '../draw/sheet.js';
+import {MEMBERS} from '../draw/people.js';
 import {say, show} from '../draw/stage.js';
 import {closeMic} from '../piano/input.js';
 import {micLevel} from '../piano/mic.js';
@@ -33,7 +34,7 @@ export function stop() {
     draw(cur);
   }
   notDone();
-  show(3);
+  show(MEMBERS.length);
   clearPage();
   move(0);
   idle();

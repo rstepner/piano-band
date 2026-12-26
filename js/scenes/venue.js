@@ -3,7 +3,7 @@
 
 import {VENUE} from '../content/venues.js';
 import {byId} from '../content/pieces.js';
-import {BACK_TO_FRONT, BAND} from '../draw/people.js';
+import {BACK_TO_FRONT, LEFT_TO_RIGHT, MEMBERS} from '../draw/people.js';
 import {RAYS, SAND, SUN, amps, placePic, who} from '../draw/art.js';
 import {hallSign} from '../draw/hall.js';
 import {van} from '../draw/signs.js';
@@ -12,11 +12,7 @@ import {chord, note, sweep, switchOn, wheels} from './sounds.js';
 
 const IVORY = '#fff6ea',
   SIZE = 1.25; // of the pictures on the road
-const LIGHTS = [
-  [1, 74],
-  [0, 195],
-  [2, 316],
-]; // left to right: who stands there, and where
+const LIGHTS = LEFT_TO_RIGHT.map(i => [i, MEMBERS[i].x]); // who stands there, and where
 
 // The whole road as a map. s counts the stops: 0 is the garage, and the hall comes after the last venue.
 // Spread in width it runs along like the road on home. On a screen that is not wide it winds up to the hall.
@@ -47,8 +43,8 @@ const hills = (y, h, colour) =>
 // the band in the windows of the van: a head for everybody who is in
 const crew = band =>
   LIGHTS.map(([i], k) => {
-    const [x, y] = BAND[i].head;
-    return `<g transform="translate(${-76 + k * 42} -76)"><rect width="37" height="36" rx="7" fill="${IVORY}"/>${band.includes(i) ? `<clipPath id="vw${i}"><rect width="37" height="36" rx="7"/></clipPath><g clip-path="url(#vw${i})"><g transform="scale(.660) translate(${-x} ${-y})">${BAND[i].art}</g></g>` : ''}</g>`;
+    const [x, y] = MEMBERS[i].head;
+    return `<g transform="translate(${-76 + k * 42} -76)"><rect width="37" height="36" rx="7" fill="${IVORY}"/>${band.includes(i) ? `<clipPath id="vw${i}"><rect width="37" height="36" rx="7"/></clipPath><g clip-path="url(#vw${i})"><g transform="scale(.660) translate(${-x} ${-y})">${MEMBERS[i].art}</g></g>` : ''}</g>`;
   }).join('');
 
 export function venue(tall, {to, band}) {

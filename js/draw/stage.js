@@ -6,7 +6,7 @@ import {ctx} from '../sound.js';
 import {VENUE, venueOf} from '../content/venues.js';
 import {FLIP, FLOOR, HAND, RAYS, SUN, amps, esc, keysSvg, tall} from './art.js';
 import {poster, sway} from './hall.js';
-import {BACK_TO_FRONT, BAND, YOU, lineUp, pianist, put} from './people.js';
+import {BACK_TO_FRONT, MEMBERS, YOU, lineUp, pianist, put} from './people.js';
 import {dots, draw, evs, fence, mark, page, pg, roomy, setFlat} from './sheet.js';
 import {gigSoFar} from '../play/score.js';
 import {ui} from '../screens/cards.js';
@@ -25,10 +25,10 @@ const svg = $('stage').querySelector('svg');
 svg.innerHTML =
   `<g id="rays">${RAYS}</g><g id="poster"></g>${SUN}${FLOOR}<path class="edge" d="M-3000 252h6400v6h-6400z" fill="#7a2c5e"/><g id="amps"></g>` +
   '<g id="lamp" fill="#ffd05a"><path d="M-22-900H22L92 254H-92z"/><ellipse cy="254" rx="92" ry="11.500"/></g>' +
-  BACK_TO_FRONT.map(i => `<g class="p on" id="p${i}">${BAND[i].art}</g>`).join('') +
+  BACK_TO_FRONT.map(i => `<g class="p on" id="p${i}">${MEMBERS[i].art}</g>`).join('') +
   `<g id="you">${YOU}</g>`;
-export const WHO = ['Drums', 'Bass', 'Guitar'];
-const bobs = WHO.map((_, i) => $('p' + i).querySelector('.b-body'));
+export const WHO = MEMBERS.map(m => m.plays);
+const bobs = MEMBERS.map((_, i) => $('p' + i).querySelector('.b-body'));
 const armL = $('p0').querySelector('.b-armL'),
   armR = $('p0').querySelector('.b-armR'),
   me = pianist($('you'));
@@ -51,10 +51,10 @@ matchMedia('(min-height: 481px)').onchange = arrange;
 // the light is on member i, or on you
 export function spot(i) {
   const {you, apart} = lineUp(Math.max(1, band()), !tall()),
-    [x, y] = i < 0 ? you : [BAND[i].x + [0, -apart, apart][i], 0];
+    [x, y] = i < 0 ? you : [MEMBERS[i].x + [0, -apart, apart][i], 0];
   put($('lamp'), 'transform', `translate(${x} ${y})`);
   if (i >= 0) $('p' + i).classList.add('on', 'solo');
-  else WHO.forEach((_, k) => $('p' + k).classList.remove('solo'));
+  else MEMBERS.forEach((_, k) => $('p' + k).classList.remove('solo'));
 }
 
 // the play screen
@@ -175,23 +175,18 @@ const handPic = side => {
 export const nap = () =>
   $('stage').classList.toggle('nap', !!g && !paused && !!ctx && ctx.state !== 'running' && ctx.state !== 'closed');
 
-// the story: band members join for good, each for a skill you have shown. Drummer, then bass, then guitar.
-export const MEMBER = [
-  ['The drummer', 'you held the beat through a whole tune'],
-  ['The bass player', 'you changed chords cleanly in the left hand'],
-  ['The guitarist', 'you played scales cleanly in several keys'],
-];
+// the story: band members join for good, each for a skill you have shown, and always in the same order. How many are in?
 export const band = () => {
-  const f = save.flag;
-  return f.beat ? (f.chords ? (f.scales ? 3 : 2) : 1) : 0;
+  const next = MEMBERS.findIndex(m => !save.flag[m.flag]);
+  return next < 0 ? MEMBERS.length : next;
 };
 export const crew = () => {
-  WHO.forEach((_, i) => $('p' + i).classList.toggle('no', i >= band()));
+  MEMBERS.forEach((_, i) => $('p' + i).classList.toggle('no', i >= band()));
   arrange();
 };
 export function show(n) {
   $('stage').dataset.n = n;
-  WHO.forEach((_, i) => $('p' + i).classList.toggle('on', i < n));
+  MEMBERS.forEach((_, i) => $('p' + i).classList.toggle('on', i < n));
 }
 let noteT = 0;
 export function tell(a, b = '') {

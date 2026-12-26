@@ -6,8 +6,9 @@ import {crash, ctx} from '../sound.js';
 import {SC, SC1} from '../content/scales.js';
 import {POS} from '../content/reading.js';
 import {kind} from '../content/pieces.js';
+import {MEMBERS} from '../draw/people.js';
 import {mark} from '../draw/sheet.js';
-import {MEMBER, WHO, band, crew, dance, say, show} from '../draw/stage.js';
+import {WHO, band, crew, dance, say, show} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
 import {backing, clearPage, end, farKeys, keepSlips} from './run.js';
 import {gigScore, lapNumbers, numbers, stars, usual} from './score.js';
@@ -29,7 +30,7 @@ function proved(what) {
   let out = '';
   for (let i = was; i < band(); i++) {
     joins.push(i);
-    out += ` ${MEMBER[i][0]} joins your band for good: ${MEMBER[i][1]}.`;
+    out += ` The ${MEMBERS[i].name.toLowerCase()} joins your band for good: ${MEMBERS[i].why}.`;
   }
   if (out) show(band());
   return out;

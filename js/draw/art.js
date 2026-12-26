@@ -1,7 +1,7 @@
 // Pictures as strings: icons, players, places, the keyboard.
 
 import {VENUE} from '../content/venues.js';
-import {BACK_TO_FRONT, BAND, YOU as PIANIST, lineUp} from './people.js';
+import {BACK_TO_FRONT, MEMBERS, YOU as PIANIST, lineUp} from './people.js';
 import {boxes, record, van} from './signs.js';
 
 // keyboard picture: where a note is after three wrong tries, and where the hand starts a scale
@@ -41,13 +41,12 @@ export function keysSvg(want, lab = {}) {
 // the band, as a picture
 // Home, the lesson card, the result and a new member each fill the page. body[data-at] says which one is up,
 // and the CSS moves the same Play and Again buttons to where that screen wants them.
-const INST = BAND.map(p => p.name);
 
 // a member as on the stage: lit or a shadow, and the drummer can throw the arms up
 export const who = (i, on, up) =>
-  `<g class="who${on ? '' : ' off'}">${up ? BAND[i].art.replace(/class="b-arm([LR])"/g, (c, s) => c + (s === 'L' ? ' transform="rotate(72 172 156)"' : ' transform="rotate(-72 218 156)"')) : BAND[i].art}</g>`;
+  `<g class="who${on ? '' : ' off'}">${up ? MEMBERS[i].art.replace(/class="b-arm([LR])"/g, (c, s) => c + (s === 'L' ? ' transform="rotate(72 172 156)"' : ' transform="rotate(-72 218 156)"')) : MEMBERS[i].art}</g>`;
 export const face = (i, on) =>
-  `<svg class="face1${on ? ' on' : ''}" viewBox="${BAND[i].head.join(' ')} 56 56" role="img" aria-label="${INST[i]}${on ? '' : ', not yet'}">${who(i, on)}</svg>`;
+  `<svg class="face1${on ? ' on' : ''}" viewBox="${MEMBERS[i].head.join(' ')} 56 56" role="img" aria-label="${MEMBERS[i].name}${on ? '' : ', not yet'}">${who(i, on)}</svg>`;
 const you = (x, y) => `<g transform="translate(${x} ${y})">${PIANIST}</g>`;
 export const YOU = you(195, 0); // where the drummer stands: the middle of a picture
 
@@ -71,7 +70,7 @@ export const FLOOR = '<path class="floor" d="M-3000 252h6400v900h-6400z" fill="#
 // In a box much wider than high you sit beside the band, in any other before it. extra stands along the front edge, drawn for a floor at y 254.
 export const tableau = (n, {up, ghosts, extra = '', box} = {}) => {
   const [x, y, w, h] = box ? box.split(' ').map(Number) : [195, 254, 0, 1],
-    line = lineUp(ghosts ? BAND.length : n, w > 2.5 * h),
+    line = lineUp(ghosts ? MEMBERS.length : n, w > 2.5 * h),
     [X, Y, W, H] = line.box,
     left = Math.min(x, X),
     top = Math.min(y, Y),
@@ -106,7 +105,6 @@ const IC = {
   home: '<path d="M12 2L1.500 11.500h3V21h5.500v-6h4v6h5.500v-9.500h3z"/>',
 };
 export const ic = k => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
-export const SKIC = ['bpm', 'chords', 'scales'];
 export const KIC = {Scale: 'scales', Chords: 'chords', Read: 'read', Drill: 'lap', Tune: 'tune'};
 
 // the road

@@ -3,7 +3,7 @@
 
 import {$, calm, save, store} from '../state.js';
 import {VENUE} from '../content/venues.js';
-import {BAND} from '../draw/people.js';
+import {MEMBERS} from '../draw/people.js';
 import {band} from '../draw/stage.js';
 import {gigPassed} from '../play/progress.js';
 import {playScene} from './player.js';
@@ -74,7 +74,7 @@ export const wakeUp = (groups, label) => put('wake', label, tall => wake(tall, {
 
 // member i is in. place: the stage of the tune that brought them
 export const joined = (i, place) =>
-  put('join' + i, `${BAND[i].name} joins the band`, tall => join(tall, {joins: i, place}));
+  put('join' + i, `${MEMBERS[i].name} joins the band`, tall => join(tall, {joins: i, place}));
 
 // home stands at venue v, by itself or by a tap on the road
 export const standAt = v => (stood = v);

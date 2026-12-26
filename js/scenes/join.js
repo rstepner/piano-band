@@ -1,12 +1,11 @@
 // A new member joins, 7 seconds. The lights go down, a spotlight finds the empty place, and the shadow there turns into a person.
 
-import {BACK_TO_FRONT, BAND} from '../draw/people.js';
+import {BACK_TO_FRONT, MEMBERS} from '../draw/people.js';
 import {RAYS, SUN, who} from '../draw/art.js';
 import {
   ARMS,
   FADE_OUT,
   HOP,
-  NECK,
   beam,
   colours,
   floor,
@@ -25,7 +24,6 @@ const PLUM = '#35102e',
   BUTTER = '#ffd05a',
   DIM = 0.5, // how much of the others is seen in the end, and while the new one plays
   DARK = 0.12;
-const SHOULDER = [, [18, 138], [-18, 140]]; // the arm that plays, of the bass player and the guitarist
 const SPARKS = [
   [20, 50, 12],
   [128, 30, 9],
@@ -39,7 +37,7 @@ const spark = ([x, y, r]) =>
 
 // joins: the new member. Those before are in already, those after are still to be found. place: the stage the lights go down on.
 export function join(tall, {joins, place}) {
-  const {name, x} = BAND[joins],
+  const {name, x, neck, strum} = MEMBERS[joins],
     yours = tall ? [38, 395] : [-95, 254],
     wide = name.length * 16.5;
   const figure = i =>
@@ -82,12 +80,12 @@ export function join(tall, {joins, place}) {
 
       // two bars alone, with the whole body, then a nod to you
       cues(FILL[joins], 3500);
-      if (joins)
+      if (strum)
         move(
           '.j-new .b-strum',
           3500,
           212,
-          [0, joins === 1 ? 16 : -16, 0].map(d => turn(d, ...SHOULDER[joins])),
+          [0, strum[2], 0].map(d => turn(d, strum[0], strum[1])),
           {iterations: 8},
         );
       else
@@ -104,7 +102,7 @@ export function join(tall, {joins, place}) {
       pops.forEach((el, i) =>
         move(el, 3600 + i * 212, 350, [{transform: 'scale(0)'}, {transform: 'scale(1.6)'}, {transform: 'none'}]),
       );
-      nod(move, '.j-new', NECK[joins], 5000);
+      nod(move, '.j-new', neck, 5000);
 
       // everybody on one chord. The others come half way out of the dark.
       cue(chord('C', [...Array(joins + 1).keys()]), 5500);
@@ -123,7 +121,7 @@ export function join(tall, {joins, place}) {
         ].map(([opacity, t]) => ({opacity, offset: t / 6000})),
         {easing: 'linear'},
       );
-      for (let i = 0; i < joins; i++) nod(move, '.j-m' + i, NECK[i], 5900);
+      for (let i = 0; i < joins; i++) nod(move, '.j-m' + i, MEMBERS[i].neck, 5900);
       nod(move, '.s-you', [0, 134], 5900);
       move('.j-name', 6300, 500, [
         {opacity: 0, transform: 'translateY(22px)'},

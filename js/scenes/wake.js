@@ -1,6 +1,6 @@
 // Waking from the dream, 8 seconds. The hall shrinks into a thought bubble over your keyboard in the garage, and the bubble settles on the wall as a poster.
 
-import {BACK_TO_FRONT} from '../draw/people.js';
+import {BACK_TO_FRONT, LEFT_TO_RIGHT} from '../draw/people.js';
 import {SUN, who} from '../draw/art.js';
 import {CROP, hall, poster} from '../draw/hall.js';
 import {
@@ -185,7 +185,7 @@ export function wake(tall, {groups, band}) {
       cue(note(64), 5700);
       strike(move, 5680, 'R', 460);
 
-      [1, 0, 2].forEach((i, k) => move('.w-m' + i, 6000 + k * 200, 380, FADE_IN));
+      LEFT_TO_RIGHT.forEach((i, k) => move('.w-m' + i, 6000 + k * 200, 380, FADE_IN));
       cue(tap, 6760);
       ARMS.forEach(([side, way, x, y]) =>
         move(

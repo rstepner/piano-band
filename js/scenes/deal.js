@@ -1,9 +1,9 @@
 // Signing the record deal, 8 seconds. Everybody signs, the red light comes on, and the studio's ring closes into a gold record on the wall.
 
-import {BACK_TO_FRONT} from '../draw/people.js';
+import {BACK_TO_FRONT, LEFT_TO_RIGHT, MEMBERS} from '../draw/people.js';
 import {who} from '../draw/art.js';
 import {record} from '../draw/signs.js';
-import {NECK, colours, floor, lamp, nod, sign, stagePicture, wash, you} from './set.js';
+import {colours, floor, lamp, nod, sign, stagePicture, wash, you} from './set.js';
 import {chord, held, stamp, swell, switchOn, tap} from './sounds.js';
 
 const PLUM = '#35102e',
@@ -11,7 +11,7 @@ const PLUM = '#35102e',
   BUTTER = '#ffd05a';
 // the sign of everybody who is in, and yours last: a piano key
 const signs = band => [
-  ...[1, 0, 2].filter(i => band.includes(i)).map(i => sign(i, 22)),
+  ...LEFT_TO_RIGHT.filter(i => band.includes(i)).map(i => sign(i, 22)),
   `<rect x="-17" y="-24" width="34" height="48" rx="5" fill="#fff" stroke="${PLUM}" stroke-width="3.500"/><path d="M-17-22h11v27h-11zM6-22h11v27H6z" fill="${PLUM}"/>`,
 ];
 const paper = band => {
@@ -101,7 +101,9 @@ export function deal(tall, {place, lessons, band, name}) {
       frame.setAttribute('x', -(long * size + 26) / 2);
     },
     act({all, move, cue}) {
-      [1, 0, 2].filter(i => band.includes(i)).forEach((i, k) => nod(move, `.d-m${i}`, NECK[i], 300 + k * 420));
+      LEFT_TO_RIGHT.filter(i => band.includes(i)).forEach((i, k) =>
+        nod(move, `.d-m${i}`, MEMBERS[i].neck, 300 + k * 420),
+      );
       nod(move, '.s-you', [0, 134], 1500);
 
       // The paper comes in upright and large to be signed, then lies down on the table.

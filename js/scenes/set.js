@@ -2,8 +2,8 @@
 // Units are those of the stage: feet at y 254, the sun round x 195.
 
 import {$} from '../state.js';
-import {SKIC, ic} from '../draw/art.js';
-import {YOU} from '../draw/people.js';
+import {ic} from '../draw/art.js';
+import {MEMBERS, YOU} from '../draw/people.js';
 
 // Upright and in a window that is not wide, a picture is stacked in height. In any other it is spread in width.
 export const upright = () => innerWidth < innerHeight * 1.4;
@@ -42,7 +42,7 @@ export function colours(v) {
 
 // the sign of member i on its round, r wide each way. Inside a drawing an icon needs its size as attributes.
 export const sign = (i, r) =>
-  `<circle r="${r}" fill="#ffd05a"/><g transform="scale(${r / 18}) translate(-12 -12)" color="#35102e">${ic(SKIC[i]).replace('<svg', '$& width="24" height="24"')}</g>`;
+  `<circle r="${r}" fill="#ffd05a"/><g transform="scale(${r / 18}) translate(-12 -12)" color="#35102e">${ic(MEMBERS[i].icon).replace('<svg', '$& width="24" height="24"')}</g>`;
 
 // you at your keyboard, feet at x, y. The two hands stand ready over the keys that light when they come down.
 export const you = (x, y, cls = '') =>
@@ -63,11 +63,6 @@ export const nod = (move, who, neck, at) =>
     {transform: `translate(0,7px) ${turn(5, ...neck).transform}`},
     {transform: 'none'},
   ]);
-export const NECK = [
-  [195, 134],
-  [0, 116],
-  [0, 118],
-]; // of each member, in its own drawing
 // the drummer: which arm, which way is up, the shoulder
 export const ARMS = [
   ['L', 1, 172, 156],

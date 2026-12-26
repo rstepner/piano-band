@@ -2,12 +2,20 @@
 // Units are those of the stage: feet at y 254, the floor from 252, the sun round x 195.
 // Class names: a is a line and face goes away in the dark, so the CSS can turn a person into a shadow. b- names the parts that can move, and b-board your keyboard.
 
-// Drums, bass, guitar, in the order they join. x: where the drawing stands. head: the top left corner of the head, 56 by 56.
-export const BAND = [
+// Everybody in the band, in the order they join. This is the one place that says who they are.
+// name, and plays: what the messages call them while you play. flag: its name in save.flag once they are in. why: what brought them. icon: the sign of that skill.
+// x: where the drawing stands. head: the top left corner of the head, 56 by 56. neck: where the head turns, in the member's own drawing.
+// strum: the arm that plays: its shoulder, in the member's own drawing, and how far it turns.
+export const MEMBERS = [
   {
     name: 'Drummer',
+    plays: 'Drums',
+    flag: 'beat',
+    why: 'you held the beat through a whole tune',
+    icon: 'bpm',
     x: 195,
     head: [167, 86],
+    neck: [195, 134],
     art: `<g class="b-body"><path d="M168 196q-2-52 27-52t27 52z" fill="#1f8f86"/><path d="M195 144q29 0 27 52h-20z" fill="#17736c"/>
       <rect x="188" y="130" width="14" height="18" fill="#9a5a3c"/>
       <g class="b-head"><circle cx="195" cy="116" r="20" fill="#b56d49"/><path d="M174 118q-6-28 21-28t21 28q-6-14-21-14t-21 14z" fill="#35102e"/><path d="M174 110h42v5h-42z" fill="#f2577f"/>
@@ -24,8 +32,14 @@ export const BAND = [
   },
   {
     name: 'Bass player',
+    plays: 'Bass',
+    flag: 'chords',
+    why: 'you changed chords cleanly in the left hand',
+    icon: 'chords',
     x: 74,
     head: [46, 72],
+    neck: [0, 116],
+    strum: [18, 138, 16],
     art: `<g transform="translate(74 0)"><g class="b-body"><path d="M-15 180L-22 250h16L0 198L8 250h16L15 180z" fill="#35102e"/><path d="M-26 248h22v8h-26zM6 248h22l4 8H6z" fill="#fff6ea"/>
       <g class="b-head"><circle cx="0" cy="96" r="29" fill="#5a2348"/></g>
       <rect x="-6" y="112" width="12" height="18" fill="#6e3b27"/>
@@ -38,8 +52,14 @@ export const BAND = [
   },
   {
     name: 'Guitarist',
+    plays: 'Guitar',
+    flag: 'scales',
+    why: 'you played scales cleanly in several keys',
+    icon: 'scales',
     x: 316,
     head: [288, 74],
+    neck: [0, 118],
+    strum: [-18, 140, -16],
     art: `<g transform="translate(316 0)"><g class="b-body"><path d="M-15 184L-26 250h16L0 204L12 250h16L15 184z" fill="#2c6fa8"/><path d="M-32 248h24v8h-24zM10 248h22l4 8H10z" fill="#d13d66"/>
       <g class="b-head"><path d="M-23 104q-4-32 23-32t23 32l5 34q-14 8-28 2q-14 6-28-2z" fill="#a82a2a"/></g>
       <rect x="-6" y="114" width="12" height="18" fill="#d99a7a"/>
@@ -52,6 +72,7 @@ export const BAND = [
   },
 ];
 export const BACK_TO_FRONT = [1, 2, 0]; // the drum kit stands before its neighbours
+export const LEFT_TO_RIGHT = [1, 0, 2];
 
 // ---------- you ----------
 const EDGES = [-71, -57, -43, -29, -15, -1, 13, 27, 41, 55, 71]; // where each white key of your keyboard starts
