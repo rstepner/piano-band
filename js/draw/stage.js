@@ -125,7 +125,7 @@ export function scene() {
   if (count) {
     st.style.setProperty('--up', (calm ? 72 : 72 - 14 * Math.abs(Math.sin(Math.PI * pos))) + 'deg');
     dots(Math.ceil(g.from - g.c0 - 1e-6), Math.max(0, Math.floor(pos - g.c0) + 1));
-  } else if (solo) dots(4, Math.max(0, Math.floor((now - g.solo.t0) / g.per / 4) + 1), true);
+  } else if (solo) dots(g.solo.bars, Math.max(0, Math.floor((now - g.solo.t0) / g.per / 4) + 1), true);
   else dots(0);
   if (solo && !was) {
     const lab = {};

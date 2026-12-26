@@ -120,7 +120,7 @@ play scale1 24  (14.02 s)
 play scale1 solo  (16.64 s)
   screen music, playing, band leads, solo, keyboard, band 1
   run    note -, laps ok ok now
-  said   Your solo / Four bars. Play any notes of this scale, in any order. Then the scale comes back.
+  said   Your solo / 4 bars. Play any notes of this scale, in any order. Then the scale comes back.
   keys   • · middle C · • · • · • · • · • · • · • · • · • · • · • · • · •
   sound  hat 0.08: 14.44, 15.3, 16.16
   sound  hat 0.14: 14.87, 15.73, 16.59
@@ -162,8 +162,9 @@ play scale1 end  (38.02 s)
 
 key 84  (38.12 s)
   screen result, band 1
-  said   3 laps / Best steady lap: 70 beats a minute. Your best: 80. The band starts a little faster next time. Last time: 70.
+  said   3 laps / Best steady lap: 70 beats a minute. The band will play more in this key next time. Your best: 80. The band starts a little faster next time. Last time: 70.
   saved  hist.scale = [["2026-01-12",70],["2026-01-15",70],["2026-01-16",70]]
+  saved  keys.C = {"day":"2026-01-16","level":2}
   saved  mode.C1 = {"bpm":74}
   saved  mode removed
   sound  crash 0.24: 38.02

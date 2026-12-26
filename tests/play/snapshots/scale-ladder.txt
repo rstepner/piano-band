@@ -137,7 +137,7 @@ play scale1 60  (30.30 s)
 play scale1 solo  (30.34 s)
   screen music, playing, band leads, solo, keyboard, band 3
   run    note -, laps ok ok ok ok now
-  said   Your solo / Four bars. Play any notes of this scale, in any order. Then the scale comes back.
+  said   Your solo / 4 bars. Play any notes of this scale, in any order. Then the scale comes back.
   keys   • · middle C · • · • · • · • · • · • · • · • · • · • · • · • · •
   sound  crash 0.24: 31.16
 
@@ -210,10 +210,11 @@ play scale1 90  (57.74 s)
 
 play scale1 end  (57.76 s)
   screen result, band 3
-  said   6 laps / Best steady lap: 70 beats a minute. Your best: 80. The band starts a little faster next time. Last time: 70.
+  said   6 laps / Best steady lap: 70 beats a minute. The band will play more in this key next time. Your best: 80. The band starts a little faster next time. Last time: 70.
   res    [Right first time: star] · [Steady: star] · [Long notes held: star]
   setup  [Play]
   saved  hist.scale = [["2026-01-12",70],["2026-01-15",70]]
+  saved  keys.C = {"day":"2026-01-15","level":2}
   saved  mode.C1 = {"bpm":74}
   saved  mode removed
   sound  crash 0.24: 57.76
@@ -261,7 +262,7 @@ play scale1 20  (69.72 s)
   run    note -, 5 hit, laps ok now
   said   Lap 2 / Steady lap at 74. Bass joined. Keep going. A top key ends it, or pause and leave.
   sound  hat 0.08: 67.68, 68.5, 69.31
-  sound  bass 0.6: 68.09 C2, 69.71 G2
+  sound  bass 0.6: 68.09 C2, 68.9 E2, 69.71 G2
   sound  crash 0.24: 68.09
   sound  drum 0.8: 68.09, 69.71
   sound  hat 0.14: 68.09, 68.9, 69.71
@@ -270,17 +271,17 @@ play scale1 20  (69.72 s)
 play scale1 25  (71.74 s)
   run    note -, 9 hit, 1 skip, laps ok now
   sound  hat 0.08: 70.12, 70.93, 71.74
+  sound  bass 0.6: 70.52 D3, 71.33 G2
   sound  hat 0.14: 70.52, 71.33
   sound  snare 0.3: 70.52
-  sound  bass 0.6: 71.33 G2
   sound  drum 0.8: 71.33
 
 play scale1 30  (73.78 s)
   run    note -, 14 hit, 1 skip, laps ok now
+  sound  bass 0.6: 72.14 B2, 72.95 C2, 73.77 G2
   sound  hat 0.14: 72.14, 72.95, 73.77
   sound  snare 0.3: 72.14, 73.77
   sound  hat 0.08: 72.55, 73.36
-  sound  bass 0.6: 72.95 C2
   sound  drum 0.8: 72.95
 
 play scale1 35  (76.20 s)
@@ -318,6 +319,7 @@ play scale1 47  (81.62 s)
 
 play scale1 49  (82.42 s)
   run    note -, 4 hit, laps ok missed ok now
+  sound  bass 0.6: 81.87 E2
   sound  hat 0.14: 81.87
   sound  snare 0.3: 81.87
   sound  hat 0.08: 82.28
@@ -334,6 +336,7 @@ play scale1 51  (83.24 s)
 
 play scale1 53  (84.06 s)
   run    note -, 8 hit, laps ok missed ok now
+  sound  bass 0.6: 83.5 D3
   sound  hat 0.14: 83.5
   sound  snare 0.3: 83.5
   sound  hat 0.08: 83.9
@@ -347,6 +350,7 @@ play scale1 55  (84.86 s)
 
 play scale1 57  (85.68 s)
   run    note -, 12 hit, laps ok missed ok now
+  sound  bass 0.6: 85.12 B2
   sound  hat 0.14: 85.12
   sound  snare 0.3: 85.12
   sound  hat 0.08: 85.52
@@ -360,6 +364,7 @@ play scale1 59  (86.48 s)
 
 play scale1 60  (86.74 s)
   run    note -, 15 hit, laps ok missed ok now
+  sound  bass 0.6: 86.74 G2
   sound  hat 0.14: 86.74
   sound  snare 0.3: 86.74
 
@@ -549,17 +554,17 @@ play scale1 8  (131.84 s)
 play scale1 16  (135.08 s)
   run    note -, 9 hit, laps missed ok now
   sound  hat 0.08: 132.23, 133.04, 133.85, 134.66
+  sound  bass 0.6: 132.64 E2, 133.45 G2, 134.26 D3, 135.07 G2
   sound  hat 0.14: 132.64, 133.45, 134.26, 135.07
   sound  snare 0.3: 132.64, 134.26
-  sound  bass 0.6: 133.45 G2, 135.07 G2
   sound  drum 0.8: 133.45, 135.07
 
 play scale1 end  (136.70 s)
   run    note -, 13 hit, laps missed ok now
   sound  hat 0.08: 135.48, 136.29
+  sound  bass 0.6: 135.88 B2, 136.69 C2
   sound  hat 0.14: 135.88, 136.69
   sound  snare 0.3: 135.88
-  sound  bass 0.6: 136.69 C2
   sound  drum 0.8: 136.69
   event  played B4 A4 G4 F4 E4 D4 C4 C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4
 
@@ -604,10 +609,10 @@ play scale1 16  (143.80 s)
 play scale1 end  (145.40 s)
   run    note 6, 5 hit, laps ok now
   said   C major
+  sound  bass 0.6: 144.59 E2, 145.39 G2
   sound  hat 0.14: 144.59, 145.39
   sound  snare 0.3: 144.59
   sound  hat 0.08: 144.99, 145.79
-  sound  bass 0.6: 145.39 G2
   sound  drum 0.8: 145.39
   event  played C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4 C4 D4 E4 F4 G4
 

@@ -73,6 +73,7 @@ tap leave  (16.60 s)
   said   1 lap / Best steady lap: 70 beats a minute. That is your speed to beat. Last time: 70.
   saved  best.Dm1 = 70
   saved  hist.scale = [["2026-01-12",70],["2026-01-15",70]]
+  saved  keys.Dm = {"day":"2026-01-15","level":1}
   saved  piece = "L2"
   sound  crash 0.24: 16.6
   event  sound resume

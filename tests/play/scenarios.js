@@ -815,6 +815,30 @@ export const SCENARIOS = {
       await t.adv(300, 'your own speed');
     },
   },
+  // the band in a key at level 3 and one at level 4, which has the long solo. A key grows once a day, and has its rings on the stats page
+  'keys-grow': {
+    store: J({
+      ...FULL,
+      keys: {C: {level: 3, day: '2026-01-14'}, G: {level: 4, day: '2026-01-02'}, Am: {level: 2, day: '2026-01-10'}},
+    }),
+    async run(t) {
+      await choose(t, 'C1');
+      for (const again of [false, true]) {
+        await t.tap('play');
+        await t.play('scale1', {ledBeat: again ? 810 : 857, every: 15, max: 62});
+        await t.press(84);
+        await t.adv(300, again ? 'the same day' : 'grown');
+      }
+      await t.tap('gear');
+      await t.tap('menuStats');
+      await t.adv(300, 'rings');
+      await choose(t, 'G1');
+      await t.tap('play');
+      await t.play('scale1', {ledBeat: 857, every: 15, max: 100});
+      await t.press(96);
+      await t.adv(300, 'fully grown');
+    },
+  },
   // a pause in the solo: it goes on where it was, and the scale comes back on the beat
   'solo-paused': {
     store: J(SEASONED),
