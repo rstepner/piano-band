@@ -28,6 +28,31 @@ export const VENUE = [
     hue: '#4aa3df',
     gigName: 'World tour send-off',
   },
+  // the world tour: one city for each style. The concert hall of the dream comes after the last one.
+  {
+    name: 'Jazz city',
+    ids: ['L23', 'L24', 'L25'],
+    cap: 1500,
+    gig: ['L22b', 'L25b'],
+    hue: '#2c3e9e',
+    gigName: 'Jazz gig',
+  },
+  {
+    name: 'Pop city',
+    ids: ['L26', 'L27', 'L28', 'L29'],
+    cap: 8000,
+    gig: ['L27b', 'L29b'],
+    hue: '#3b97dd',
+    gigName: 'Pop gig',
+  },
+  {
+    name: 'Classical city',
+    ids: ['L30', 'L31', 'L32', 'L33'],
+    cap: 2500,
+    gig: ['L30b', 'L32b'],
+    hue: '#8a2233',
+    gigName: 'Classical gig',
+  },
 ];
 export const venueOf = id =>
   Math.max(

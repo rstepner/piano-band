@@ -3,6 +3,9 @@
 // Progress is saved by place, so add at the end and never in between.
 
 import {save} from '../state.js';
+import {CLASSICAL} from './classical.js';
+import {JAZZ} from './jazz.js';
+import {POP} from './pop.js';
 import {POS, line, rl} from './reading.js';
 import {REHEARSALS} from './rehearsals.js';
 import {STUDIO} from './studio.js';
@@ -409,6 +412,9 @@ export const LESSONS = [
   },
   ...STUDIO,
   ...REHEARSALS,
+  ...JAZZ,
+  ...POP,
+  ...CLASSICAL,
 ];
 export const lesson = () => LESSONS.find(l => l.id === save.piece);
 export const nick = l => l.nick; // its short name, on the road
