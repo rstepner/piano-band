@@ -1,12 +1,13 @@
 // The stage: the band, the lights, the crowd and the messages.
 
-import {$, calm, cur, dreaming, g, paused, save, seq} from '../state.js';
-import {isLong, left} from '../music.js';
+import {$, calm, dreaming, g, paused, save, seq} from '../state.js';
+import {left} from '../music.js';
 import {ctx} from '../sound.js';
 import {VENUE} from '../content/venues.js';
 import {FLIP, HAND, esc, keysSvg} from './art.js';
 import {sway} from './hall.js';
 import {dots, draw, fence, mark, page, roomy, setFlat} from './sheet.js';
+import {gigSoFar} from '../play/score.js';
 import {relay} from '../screens/home.js';
 
 export function showKeys(want, lab) {
@@ -101,7 +102,7 @@ export function scene() {
   if (!$('crowd').hidden) {
     const all = [...$('crowd').children],
       K = all.length,
-      n = Math.round(K * turnout());
+      n = Math.round(K * gigSoFar(seq, g).share);
     all.forEach((p, i) => p.classList.toggle('gone', (i * 7) % K >= n));
   }
 }
@@ -110,27 +111,6 @@ export const row = L => {
   l.hidden = !L;
   if (l.dataset.l !== L) l.innerHTML = l.dataset.l = L;
 };
-
-// The share of the crowd still there, from the numbers gigEnd() scores with, as if every note still to come goes well. At the last note it is the score.
-function turnout() {
-  const s = seq,
-    ps = s.items.map((it, i) => (i === s.k ? cur : it.p)),
-    sum = k => s.res.reduce((a, r) => a + r[k], 0),
-    N = ps.reduce((a, p) => a + p.ev.length, 0),
-    longs = ps.reduce((a, p) => a + p.ev.filter(e => isLong(p, e)).length, 0);
-  const n = g.ev.length,
-    med = [...g.r].sort((a, b) => a.q - b.q)[g.r.length >> 1]?.q || 1,
-    dev = Math.sqrt(g.r.reduce((a, r) => a + Math.log(r.q / (r.per || med)) ** 2, 0) / (g.r.length || 1));
-  const steady = Math.max(
-    0,
-    Math.round((100 - (100 * dev * g.i) / n) * (g.o.lead ? 1 - (g.st || []).filter(x => x === 2).length / n : 1)),
-  );
-  return (
-    0.55 * (1 - (sum('bad') + g.bad.size) / N) +
-    (0.3 * (sum('steady') + steady + 100 * (ps.length - s.k - 1))) / ps.length / 100 +
-    0.15 * (longs ? 1 - Math.min(1, (sum('cuts') + g.cut.size) / longs) : 1)
-  );
-}
 
 // which hand the keyboard picture is for
 const handPic = () => {

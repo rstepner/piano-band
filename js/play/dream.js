@@ -17,7 +17,6 @@ import {ob, obEnd} from '../screens/first-run.js';
 // the dream: you are the soloist, and each group of the orchestra comes in when you play its part well
 // The parts, in the order of the groups: a tune, chords, a scale, a reading line, each with one harder follow-up. It sets where you start on the road and in reading, nothing else.
 export async function dream() {
-  const it = (sec, x) => ({sec, ...x});
   obEnd();
   setSeq({
     aud: true,
@@ -25,14 +24,14 @@ export async function dream() {
     res: [],
     in: [],
     items: [
-      it(0, {p: byId('L1b')}),
-      it(0, {p: byId('L3b')}),
-      it(1, {p: byId('chC')}),
-      it(1, {p: byId('chG')}),
-      it(2, {p: byId('C1')}),
-      it(2, {p: byId('D1')}),
-      it(3, {gen: () => line(POS[0])}),
-      it(3, {gen: () => line(POS[1])}),
+      {sec: 0, p: byId('L1b')},
+      {sec: 0, p: byId('L3b')},
+      {sec: 1, p: byId('chC')},
+      {sec: 1, p: byId('chG')},
+      {sec: 2, p: byId('C1')},
+      {sec: 2, p: byId('D1')},
+      {sec: 3, gen: () => line(POS[0])},
+      {sec: 3, gen: () => line(POS[1])},
     ],
   });
   hold(true);
@@ -41,19 +40,29 @@ export async function dream() {
   await play();
   if (!g && dreaming() && src && ctx.state !== 'running') {
     setSeq(null);
-    ob(2);
-  } // the phone keeps the sound asleep until a tap: back to the opening, where a tap is what comes next
+    ob(2); // the phone keeps the sound asleep until a tap: back to the opening, where a tap is what comes next
+  }
 }
 
 // was a part played well? tune: 2 slips or fewer and 75% steady. chords, scale: 1 slip or none and 60% steady. reading: 80% right first time.
-export const well = (sec, r) =>
-  sec === 3 ? r.bad <= r.N * 0.2 : sec ? r.miss <= 1 && r.steady >= 60 : r.miss <= 2 && r.steady >= 75;
+export function well(sec, r) {
+  if (sec === 3) return r.bad <= r.N * 0.2;
+  if (sec === 0) return r.miss <= 2 && r.steady >= 75;
+  return r.miss <= 1 && r.steady >= 60;
+}
+
+// the lesson to start at, from how many parts of each kind were played well (won)
+function startAt(won) {
+  if (!won(2)) return 'L1';
+  if (!won(1)) return 'L4';
+  return won(2) > 1 && won(0) > 1 ? 'L11' : 'L7';
+}
 
 // Waking up: the start level and the reading position are set, the road opens underneath, and the hall shrinks into a thought bubble over your keyboard.
 export let wokeAt = 0;
 export function woke(s) {
   const won = sec => s.res.filter(r => r.sec === sec && well(sec, r)).length,
-    lvl = !won(2) ? 'L1' : !won(1) ? 'L4' : won(2) > 1 && won(0) > 1 ? 'L11' : 'L7',
+    lvl = startAt(won),
     i = LESSONS.findIndex(l => l.id === lvl),
     l = LESSONS[i];
   save.rp = won(3);
@@ -72,10 +81,14 @@ export function woke(s) {
     `<button class="wkn" aria-label="Next">${ic('next')}</button>`; // the garage fills the screen; the level shows on the road, which is next
   w.hidden = false;
   wokeAt = performance.now();
-  if (calm) return;
+  if (!calm) shrink(w, s.in);
+}
+
+// the hall over the whole screen w, shrinking into the bubble of the picture under it
+function shrink(w, groups) {
   const d = document.createElement('div');
   d.className = 'wkd';
-  d.innerHTML = hallPic(s.in);
+  d.innerHTML = hallPic(groups);
   w.append(d);
   const b = w.querySelector('.bub').getBoundingClientRect(),
     W = innerWidth,
