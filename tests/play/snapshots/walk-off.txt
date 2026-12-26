@@ -73,18 +73,15 @@ play scale1 24  (23.40 s)
   sound  drum 0.8: 23.8
 
 play scale1 end  (24.45 s)
-  screen music, playing, band 2
   run    note 12, 11 hit, laps missed now
-  said   Bass is in!
   sound  hat 0.08: 24.13, 24.81
-  sound  crash 0.24: 24.45
   sound  hat 0.14: 24.47
   sound  snare 0.3: 24.47
   event  played A3 B3 C#4 D4 E4 F#4 G#4 A4 G#4 F#4 E4 D4 C#4 B3 A3 A3 B3 C#4 D4 E4 G#4 F#4 G#4 A4 G#4 F#4 E4
 
 key 84  (24.55 s)
-  screen result, band 2
-  said   1 lap / No clean lap yet. Slow down until every note is right.
+  screen result, band 1
+  said   1 lap / No steady lap yet. Play each note with the drums.
   res    [Right first time: star] · [Steady: no star] · [Long notes held: star]
   setup  [Play]
   sound  crash 0.24: 24.45
@@ -106,7 +103,7 @@ play scale1 end  (26.25 s)
 
 tap music  (26.25 s)
   screen music, playing, paused, band 0
-  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [The band leads] · [You lead chosen] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (26.25 s)

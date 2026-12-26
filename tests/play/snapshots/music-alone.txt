@@ -67,7 +67,7 @@ choose piece C1  (10.30 s)
   saved  piece = "C1"
 
 tap play  (10.30 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, band leads, your turn, keyboard, band 1
   run    note 1, laps now
   said   C major / Right hand. Thumb on C, then fingers 2 3. A circled number means the hand moves.
   keys   1 · middle C · 2 · 3

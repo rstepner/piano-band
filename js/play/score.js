@@ -8,14 +8,23 @@ export const usual = r => [...r].sort((a, b) => a.q - b.q)[r.length >> 1]?.q || 
 
 const longNotes = (p, ev) => ev.filter(e => isLong(p, e)).length;
 
+// How far your steps are from even, as a share of a step. 0: all just right.
+function spread(r) {
+  const own = usual(r);
+  return Math.sqrt(r.reduce((sum, a) => sum + Math.log(a.q / (a.per || own)) ** 2, 0) / (r.length || 1));
+}
+
+// Is this lap of a scale steady? A step may be off by 15 percent, or by 50 milliseconds when you play fast, as a wireless piano is not exact.
+export function even({r, lapR, ev}) {
+  const lap = r.slice(lapR);
+  return spread(lap) <= Math.max(0.15, 0.05 / (usual(lap) * ev[0].sp));
+}
+
 // How steady a run is, 0 to 100. While it lasts, as if the rest goes well.
 // The band keeps the beat for you when it leads, so there the notes you missed count against steady.
 function steadiness({r, i, ev, o, st = []}) {
-  const own = usual(r);
-  const off = r.reduce((sum, a) => sum + Math.log(a.q / (a.per || own)) ** 2, 0);
-  const spread = Math.sqrt(off / (r.length || 1));
   const missed = o.lead ? st.filter(x => x === 2).length : 0;
-  return Math.max(0, Math.round((100 - (100 * spread * i) / ev.length) * (1 - missed / ev.length)));
+  return Math.max(0, Math.round((100 - (100 * spread(r) * i) / ev.length) * (1 - missed / ev.length)));
 }
 
 // The numbers of a run. beat: seconds for each beat, at the slowest speed the band played when it led.

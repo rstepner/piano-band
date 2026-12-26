@@ -12,7 +12,8 @@ import {aim, hearMic, roomNoise} from '../piano/mic.js';
 import {how, lineup, okey, pm} from './modes.js';
 import {barsOf, clock, countIn, key, round, secEnd, startOf} from './lead.js';
 import {deaf, loose, other, span, turns} from './feel.js';
-import {finish, lap, notDone, soloEnd, soloTick} from './finish.js';
+import {SOLO, finish, lap, notDone, soloEnd, soloTick} from './finish.js';
+import {fill, players} from './ladder.js';
 import {dream} from './dream.js';
 import {again, buttons, card, met, next} from '../screens/cards.js';
 import {restart} from '../screens/pause.js';
@@ -76,8 +77,8 @@ export function onMidi(m, ts, v) {
   if (g) loudness(v);
   if (isFar(m)) return farKey(m);
   if (!g) return;
-  if (g.lead) return key(m, ts);
   if (g.solo && soloKey(m)) return;
+  if (g.lead) return key(m, ts);
   if (loose(m, ctx.currentTime)) return;
   judge(m, ts);
 }
@@ -110,7 +111,7 @@ function soloKey(m) {
   const x = m - (shift || 0),
     s = g.solo,
     now = ctx.currentTime;
-  if ((now - s.t0) / g.per >= 15 && g.ev[0].n[0].m === x) {
+  if ((now - s.t0) / g.per >= (g.lead ? SOLO : 15) && g.ev[0].n[0].m === x) {
     soloEnd(now); // the scale started a touch early: take it
     return false;
   }
@@ -266,7 +267,7 @@ export async function getReady() {
 
 // Everything there is to know about a run. Other files read and change it as g.
 function newRun(p, o) {
-  const beat = 60 / (o.song ? o.bpm * p.q : p.bpm);
+  const beat = 60 / (o.bpm ? o.bpm * p.q : p.bpm);
   return {
     p, // the piece
     o, // how it is played, see how()
@@ -294,11 +295,14 @@ function newRun(p, o) {
     cut: new Set(), // long notes cut short, as lap:event
     r: [], // how long the notes took: q seconds a beat, at beat p
 
-    laps: [], // laps done: clean or not, and how fast
+    laps: [], // laps done: clean or not (a scale: steady too), and how fast
     lapR: 0, // where this lap starts in r
     lapMiss: 0, // slips before this lap
     solo: null, // your solo, while it lasts
     soloed: false, // you had it
+    rung: 0, // a scale: how far the groove is up its ladder, see ladder.js
+    ragged: 0, // ragged laps in a row
+    slowed: false, // the band took a step back
     turn: '', // the bar of a call or of a solo in the tune, while it lasts, see feel.js
     lit: false, // the keys for that solo are shown
     hits: 0, // keys struck in it
@@ -310,6 +314,7 @@ function newRun(p, o) {
     c0: 0, // the beat the count-in starts on
     from: 0, // the beat the music starts on after the count-in
     i0: 0, // the event it starts on
+    round: false, // the laps go on: no count-in before beat 0
     count: null, // the number being counted
     msg: '', // what is said during the count
     nx: 0, // the next half beat to sound
@@ -407,7 +412,7 @@ function follow(beat, q) {
 // The drummer joins after 4 notes in time, the others after 6 more each.
 function earn() {
   g.flow++;
-  if (g.flow < (g.n ? 6 : 4) || g.n >= band()) return;
+  if (g.flow < (g.n ? 6 : 4) || g.n >= players()) return;
   g.flow = 0;
   say(
     `${WHO[g.n]} ${g.n ? 'is' : 'are'} in!`,
@@ -466,6 +471,7 @@ export function slot(x, T, free) {
     if (strong) kick(T);
     else if (beat) snare(T);
     hat(T, on ? 0.14 : 0.08);
+    if (!free) fill(x, T);
   }
   if (g.n > 1 && (p.big ? beat : strong)) bass(root(ch), T, g.per * (p.big || p.bar === 3 ? 2 : 1.6));
   if (g.n > 2 && on && b % (p.big || p.bar) !== 0) guitar(ch, T);
@@ -502,8 +508,8 @@ export function frame() {
   turns();
   if (src === 'mic' && !g.hear && !deaf()) hearMic();
   if (!g) return;
-  if (g.lead) clock();
-  else if (g.solo) soloTick();
+  if (g.solo) soloTick();
+  else if (g.lead) clock();
   else waitForYou();
   if (g && !paused) raf = requestAnimationFrame(frame);
 }
