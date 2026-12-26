@@ -42,7 +42,6 @@ export const SEL = {
   copyNext: '#copy [data-c=next]',
   copyHome: '#copy [data-c=home]',
   card: '#card',
-  cardWords: '#cbig',
   stop: id => `#card [data-stop="${id}"]`, // a lesson, or gig0 for the first gig
   big: '#card .big',
   more: '#card [data-more]',
@@ -92,7 +91,7 @@ export const BEATS = {
 
 // What a snapshot shows. over: the screens that hide everything else, topmost first. parts: the words in each part of the page.
 export const SEE = {
-  at: {home: 'home', card: 'lesson card', res: 'result', keys: 'stats'},
+  at: {home: 'home', res: 'result', keys: 'stats'},
   over: ['wk', 'join', 'ob', 'steps', 'copy'],
   stage: '#stage',
   said: '#say',

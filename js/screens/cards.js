@@ -1,6 +1,6 @@
-// The lesson card, the result, a new member, and the Play, Next and Again buttons.
+// The result, a new member, and the Play, Next and Again buttons.
 
-import {$, cur, flow, g, save, setCur, setMd, setSeq, store} from '../state.js';
+import {$, cur, flow, g, save, setSeq, store} from '../state.js';
 import {SONGS} from '../content/songs.js';
 import {CH, SC, SC1} from '../content/scales.js';
 import {LINES, READ} from '../content/reading.js';
@@ -8,15 +8,13 @@ import {LESSONS, lesson} from '../content/lessons.js';
 import {TUNES, piece, short} from '../content/pieces.js';
 import {HUE, venueOf} from '../content/venues.js';
 import {INST, SKIC, ic, tableau, who} from '../draw/art.js';
-import {thing} from '../draw/card-art.js';
-import {draw} from '../draw/sheet.js';
 import {band, fit, say} from '../draw/stage.js';
 import {begin} from '../play/copy.js';
 import {play} from '../play/run.js';
 import {joins} from '../play/finish.js';
-import {gig} from '../play/sets.js';
+import {gig, putUp} from '../play/sets.js';
 import {wokeAt} from '../play/dream.js';
-import {homeOn, path, setHomeOn, view} from './home.js';
+import {at, homeOn, path, tapStop, setHomeOn, view} from './home.js';
 
 export const idle = () => say(short(cur));
 
@@ -50,16 +48,12 @@ export const buttons = () => {
   $('again').hidden = !flow.pending;
 };
 
-// The lesson card covers the music until Play (or a tap): the new thing in words and on the keyboard picture.
-export function card(l) {
+// what covers the music goes: home, the keys, the result
+export function card() {
   $('res').hidden = true;
   setHomeOn(false);
   delete $('card').dataset.home;
-  $('card').hidden = !l;
-  if (!l) return;
-  $('cbig').textContent = l.card.big;
-  $('ctext').textContent = l.card.text;
-  $('ckeys').innerHTML = thing(l);
+  $('card').hidden = true;
 }
 
 // the result: the band, a few numbers, Again and Next
@@ -93,21 +87,13 @@ export function result(chips, crowd, v = venueOf(save.piece)) {
     set(chips.slice(0, half)) +
     `<div class="rp">${tableau(band(), {up: true, extra: heads})}</div>` +
     set(chips.slice(half));
-  said.takeRecords();
   $('res').hidden = false;
   ui();
   meet();
 }
 
-// anything new to say belongs on the stage, so it takes the result down
-const said = new MutationObserver(() => {
-  $('res').hidden = true;
-  ui();
-});
-said.observe($('big'), {childList: true});
 let metAt = 0;
 export function meet() {
-  $('join').hidden = true;
   if (!joins.length) return;
   const a = joins.splice(0);
   const name = a.map(i => INST[i]).join(' + ');
@@ -155,19 +141,7 @@ $('join').onclick = $('wk').onclick = e => {
 export function ui() {
   const c = $('card'),
     h = c.dataset.home;
-  const at = !c.hidden
-    ? h === 'path'
-      ? view === 'path'
-        ? 'home'
-        : 'level'
-      : h
-        ? 'keys'
-        : $('ckeys').querySelector('.sk')
-          ? 'num'
-          : 'card'
-    : $('res').hidden
-      ? ''
-      : 'res';
+  const at = !c.hidden ? (h === 'path' ? 'home' : 'keys') : $('res').hidden ? '' : 'res';
   document.body.dataset.at = at;
   document.body.classList.toggle('full', !!at);
 }
@@ -179,14 +153,9 @@ new MutationObserver(ui).observe($('card'), {
 });
 export const pick = () => {
   setSeq(null);
-  setMd({hand: 'b', slip: false});
   flow.played = false;
-  flow.pending = flow.redo = '';
-  setCur(piece());
-  draw(cur);
-  $('prog').style.width = 0;
-  buttons();
-  card(null);
+  putUp(piece());
+  card();
 };
 export const intro = () => {
   const l = lesson();
@@ -221,7 +190,10 @@ export function done() {
 export function next() {
   if (g || flow.busy) return;
   if (flow.pending === 'gig') return path();
-  if (homeOn) card(null);
+  if (homeOn) {
+    if (view === 'path') return tapStop(at);
+    card();
+  }
   if (flow.pending === 'part') {
     flow.part++;
     pick();

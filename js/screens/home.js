@@ -78,7 +78,7 @@ $('ckeys').addEventListener('change', e => {
 // ---------- the road ----------
 // One stop is big and has a play sign: the lesson you are at. The others are small. A tap on a small stop makes it the big one.
 
-let at = ''; // the big stop: the id of a lesson, or 'gig0' for the gig of the first venue
+export let at = ''; // the big stop: the id of a lesson, or 'gig0' for the gig of the first venue
 const lessonOf = id => LESSONS.find(l => l.id === id);
 const stepDone = (l, k) => !!(save.pd[l.id] && save.pd[l.id][k]);
 // how much of a lesson is done, 0 to 1. Progress saved before there were steps only says that the whole lesson is done.
@@ -114,7 +114,7 @@ function start(l, k) {
 }
 
 // a tap on a stop. The big one plays at once: the browser lets sound and MIDI start only inside the tap.
-function tapStop(id) {
+export function tapStop(id) {
   const l = lessonOf(id);
   if (id === at) {
     if (l) return start(l, toDo(l));

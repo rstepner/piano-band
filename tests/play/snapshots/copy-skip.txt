@@ -72,5 +72,6 @@ tap play  (0.00 s)
 
 unplugged  (0.05 s)
   screen music, band 3
-  said   MIDI keyboard lost / Connect it again, then press Play.
+  said   Long and short notes
+  note   MIDI keyboard lost · Connect it again, then press Play.
   event  screen may sleep

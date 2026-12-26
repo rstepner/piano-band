@@ -121,6 +121,7 @@ tap gear  (0.00 s)
 
 tap menuSongs  (0.00 s)
   screen music, band 3
+  said   Read it once
   setup  <2. Counting the beats> · [Play]
 
 tap homeBtn  (0.00 s)

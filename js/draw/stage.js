@@ -1,13 +1,15 @@
 // The stage: the band, the lights, the crowd and the messages.
 
-import {$, calm, cur, dreaming, g, paused, save, seq} from '../state.js';
-import {isLong, left} from '../music.js';
+import {$, calm, dreaming, g, paused, save, seq} from '../state.js';
+import {left} from '../music.js';
 import {ctx} from '../sound.js';
 import {VENUE, venueOf} from '../content/venues.js';
 import {FLIP, FLOOR, HAND, SUN, amps, esc, keysSvg, tall} from './art.js';
 import {sway} from './hall.js';
 import {BACK_TO_FRONT, BAND, YOU, lineUp, pianist, put} from './people.js';
 import {bare, dots, draw, evs, fence, mark, page, pg, roomy, setFlat} from './sheet.js';
+import {gigSoFar} from '../play/score.js';
+import {ui} from '../screens/cards.js';
 import {relay} from '../screens/home.js';
 
 export function showKeys(want, lab) {
@@ -42,8 +44,7 @@ svg.innerHTML =
   BACK_TO_FRONT.map(i => `<g class="p on" id="p${i}">${BAND[i].art}</g>`).join('') +
   `<g id="you">${YOU}</g>`;
 export const WHO = ['Drums', 'Bass', 'Guitar'];
-export const bobs = WHO.map((_, i) => $('p' + i).querySelector('.b-body'));
-export const base = bobs.map(() => '');
+const bobs = WHO.map((_, i) => $('p' + i).querySelector('.b-body'));
 const armL = $('p0').querySelector('.b-armL'),
   armR = $('p0').querySelector('.b-armR'),
   me = pianist($('you'));
@@ -83,6 +84,7 @@ export function setStage(p) {
 export function strike(on) {
   $('stage').classList.remove('dark', 'lit', 'count', 'nap');
   $('lane').classList.remove('yours', 'solo');
+  bobs.forEach(b => put(b, 'transform', ''));
   me.rest();
   dots(0);
   fence();
@@ -128,7 +130,7 @@ export function scene() {
   if (!$('crowd').hidden) {
     const all = [...$('crowd').children],
       K = all.length,
-      n = Math.round(K * turnout());
+      n = Math.round(K * gigSoFar(seq, g).share);
     all.forEach((p, i) => p.classList.toggle('gone', (i * 7) % K >= n));
   }
 }
@@ -160,27 +162,6 @@ export const row = L => {
   if (l.hidden === !!L) l.hidden = !L;
   if (l.dataset.l !== L) l.innerHTML = l.dataset.l = L;
 };
-
-// The share of the crowd still there, from the numbers gigEnd() scores with, as if every note still to come goes well. At the last note it is the score.
-function turnout() {
-  const s = seq,
-    ps = s.items.map((it, i) => (i === s.k ? cur : it.p)),
-    sum = k => s.res.reduce((a, r) => a + r[k], 0),
-    N = ps.reduce((a, p) => a + p.ev.length, 0),
-    longs = ps.reduce((a, p) => a + p.ev.filter(e => isLong(p, e)).length, 0);
-  const n = g.ev.length,
-    med = g.o.lead ? g.tp : [...g.r].sort((a, b) => a.q - b.q)[g.r.length >> 1]?.q || 1,
-    dev = Math.sqrt(g.r.reduce((a, r) => a + Math.log(r.q / med) ** 2, 0) / (g.r.length || 1));
-  const steady = Math.max(
-    0,
-    Math.round((100 - (100 * dev * g.i) / n) * (g.o.lead ? 1 - (g.st || []).filter(x => x === 2).length / n : 1)),
-  );
-  return (
-    0.55 * (1 - (sum('bad') + g.bad.size) / N) +
-    (0.3 * (sum('steady') + steady + 100 * (ps.length - s.k - 1))) / ps.length / 100 +
-    0.15 * (longs ? 1 - Math.min(1, (sum('cuts') + g.cut.size) / longs) : 1)
-  );
-}
 
 // which hand the keyboard picture is for
 const handPic = () => {
@@ -223,6 +204,10 @@ export function tell(a, b = '') {
 }
 $('note').onclick = () => ($('note').hidden = true);
 export function say(a, b = '') {
+  if (!$('res').hidden) {
+    $('res').hidden = true; // anything new to say belongs on the stage, so it takes the result down
+    ui();
+  }
   $('big').textContent = a;
   $('small').textContent = b;
   fit();

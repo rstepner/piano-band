@@ -9,7 +9,7 @@ import {REHEARSALS} from './rehearsals.js';
 import {STUDIO} from './studio.js';
 import {tune} from './tune.js';
 
-// one new thing each: a card, a short drill, then a tune that uses it
+// one new thing each: a short drill, then a tune that uses it
 const CPOS = {60: 1, 62: 2, 64: 3, 65: 4, 67: 5};
 const CPOSL = {48: 5, 50: 4, 52: 3, 53: 2, 55: 1};
 const CCH = {48: 5, 52: 3, 55: 1};

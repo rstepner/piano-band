@@ -95,7 +95,7 @@ tap play  (26.02 s)
 play chords 8  (49.36 s)
   screen music, playing, band 1
   run    note 1, laps ok ok now
-  said   Lap 3 / Clean lap at 74. Keep going. A top key or Stop ends it.
+  said   Lap 3 / Clean lap at 74. Keep going. A top key ends it, or pause and leave.
   sound  drum 0.8: 39.66, 41.29, 42.93, 44.52, 46.15, 47.74, 49.37
   sound  hat 0.14: 39.66, 40.47, 41.29, 42.11, 42.93, 43.7, 44.52, 45.33, 46.15, 46.93, 47.74, 48.55, 49.37
   sound  hat 0.08: 40.06, 40.88, 41.7, 42.52, 43.29, 44.11, 44.92, 45.74, 46.52, 47.33, 48.15, 48.96
@@ -152,7 +152,7 @@ play scale1 8  (57.39 s)
 play scale1 16  (60.99 s)
   screen music, playing, band 2
   run    note 2, 1 hit, laps ok now
-  said   Lap 2 / Clean lap at 75. Keep going. A top key or Stop ends it.
+  said   Lap 2 / Clean lap at 75. Keep going. A top key ends it, or pause and leave.
   sound  hat 0.08: 58.18, 58.98, 59.78, 61.38
   sound  hat 0.14: 58.58, 59.38, 60.18, 60.99
   sound  snare 0.3: 58.58, 60.18
@@ -203,7 +203,7 @@ play scale1 8  (65.59 s)
 play scale1 16  (69.19 s)
   screen music, playing, band 2
   run    note 2, 1 hit, laps ok now
-  said   Lap 2 / Clean lap at 75. Keep going. A top key or Stop ends it.
+  said   Lap 2 / Clean lap at 75. Keep going. A top key ends it, or pause and leave.
   sound  hat 0.08: 66.38, 67.18, 67.98, 69.58
   sound  hat 0.14: 66.78, 67.58, 68.38, 69.19
   sound  snare 0.3: 66.78, 68.38
@@ -251,7 +251,7 @@ play scale1 8  (73.79 s)
 play scale1 16  (77.39 s)
   screen music, playing, band 2
   run    note 2, 1 hit, laps ok now
-  said   Lap 2 / Clean lap at 75. Keep going. A top key or Stop ends it.
+  said   Lap 2 / Clean lap at 75. Keep going. A top key ends it, or pause and leave.
   sound  hat 0.08: 74.58, 75.38, 76.18, 77.78
   sound  hat 0.14: 74.98, 75.78, 76.58, 77.39
   sound  snare 0.3: 74.98, 76.58

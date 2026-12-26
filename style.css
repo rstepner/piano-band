@@ -1465,68 +1465,6 @@ body.full:not([data-at='res']) #again {
   }
 }
 
-/* the new thing: a picture, its name, a few words */
-body[data-at='card'] #card {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0;
-  padding: 10px 24px 88px;
-}
-body[data-at='card'] #card > div:first-child {
-  flex: none;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 16px;
-  min-height: 46px;
-  padding-right: 56px;
-}
-body[data-at='card'] #card h2 {
-  font-size: 28px;
-  margin: 0;
-}
-body[data-at='card'] #card p {
-  font-size: 17px;
-  font-weight: 700;
-}
-body[data-at='card'] #ckeys {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  gap: 28px;
-  align-items: center;
-  justify-content: center;
-}
-body[data-at='card'] #ckeys svg {
-  flex: 1 1 0;
-  min-width: 0;
-  height: 100%;
-  max-height: 190px;
-}
-body[data-at='card'] #ckeys svg:not(.note):not(.wide) {
-  height: auto;
-  border-radius: 12px;
-}
-#ckeys svg.note,
-#ckeys svg.wide {
-  background: none;
-  border-radius: 0;
-  color: var(--plum);
-}
-#ckeys .note text {
-  fill: currentColor;
-  font-family: Figtree, system-ui, sans-serif;
-  font-weight: 800;
-}
-#ckeys .note .m {
-  font-family: 'Noto Music', 'Apple Symbols', serif;
-  font-weight: 400;
-}
-body[data-at='card'] #setup {
-  justify-content: flex-end;
-  padding-right: 24px;
-}
 /* hear it, copy it, read it: three signs, the picture of the step, and what you have played so far under it */
 #copy {
   position: fixed;
@@ -1944,26 +1882,6 @@ body[data-at='card'] #setup {
   display: none;
 }
 @media (max-width: 560px) {
-  body[data-at='card'] #ckeys {
-    flex-direction: column;
-    gap: 18px;
-  }
-  body[data-at='card'] #ckeys svg {
-    flex: 0 1 auto;
-    width: 100%;
-    height: auto;
-    max-height: none;
-  }
-  body[data-at='card'] #card {
-    padding: 56px 20px 100px;
-  }
-  body[data-at='card'] #card > div:first-child {
-    padding: 0;
-  }
-  body[data-at='card'] #setup {
-    justify-content: center;
-    padding: 0;
-  }
   #res {
     grid-template: minmax(0, 1fr) auto auto/1fr;
     gap: 16px;
@@ -2484,9 +2402,6 @@ body.run #hm {
   body:not(.full) #setup {
     left: 68px;
     width: calc(100% - 278px);
-  }
-  body[data-at='card'] #cbig {
-    padding-left: 56px;
   }
 }
 #ob button.busy {

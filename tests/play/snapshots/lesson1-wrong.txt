@@ -78,7 +78,7 @@ play L1a 8  (10.10 s)
 play L1a 9 stall  (26.10 s)
   screen music, playing, your turn, music alone, band 0
   run    note 10, 9 hit, 1 help
-  said   Next: E / Stuck? Tap the music to skip a note.
+  said   Next: E / Stuck? Tap the music to pause, then skip the note.
 
 play L1a 10  (26.10 s)
   run    note 11, 10 hit
@@ -100,8 +100,8 @@ play L1a 14  (30.40 s)
 
 play L1a end  (31.40 s)
   screen result, band 0
-  said   60 beats a minute / 20% steady, 9 slips. Long notes held: 1 of 1. Slowest spot: bar 3. Next: Reading line.
-  res    [Beats a minute: 60] · [Steady: 20%] · [Slips: 9] · [Long notes held: 1/1]
+  said   60 beats a minute / 20% steady, 5 slips. Long notes held: 1 of 1. Slowest spot: bar 3. Next: Reading line.
+  res    [Beats a minute: 60] · [Steady: 20%] · [Slips: 5] · [Long notes held: 1/1]
   setup  [Again] · [Next]
   saved  fin.L1a = 1
   saved  pd.L1 = {"0":1}

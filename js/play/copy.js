@@ -2,20 +2,19 @@
 // The game plays a short bit (content/hear.js), you find it on the piano by ear, then the same notes stand on the staff and you read them.
 // It looks like a run to the rest of the game: g is set, and g.copy takes the keys. A lost piano or a closed microphone ends it like any other run.
 
-import {$, calm, flow, g, save, setG, sleep, src} from '../state.js';
-import {octaveOff, top} from '../music.js';
-import {audio, crash, ctx, pno, rouse, vol} from '../sound.js';
+import {$, calm, flow, g, save, setG, src} from '../state.js';
+import {octaveOff} from '../music.js';
+import {crash, ctx, pno, vol} from '../sound.js';
 import {bit} from '../content/hear.js';
 import {lesson} from '../content/lessons.js';
 import {HUE, venueOf} from '../content/venues.js';
 import {HAND, ic, keysSvg} from '../draw/art.js';
 import {sheet} from '../draw/engrave.js';
 import {fingering} from '../draw/fingering.js';
-import {connect, roomNoise} from '../piano/input.js';
-import {aim, hearMic, setFloor, setLoud} from '../piano/mic.js';
+import {aim, hearMic} from '../piano/mic.js';
 import {menu} from '../screens/menu.js';
 import {path} from '../screens/home.js';
-import {awake, end, play} from './run.js';
+import {awake, end, getReady, play} from './run.js';
 
 const EAR =
     '<path class="l" d="M6 9.500a6.300 6.300 0 0 1 12.600 0c0 4.300-4.300 5-4.300 9a3.500 3.500 0 0 1-6.600 1.600M9.600 9.700a2.700 2.700 0 0 1 5.400 0c0 2-2.400 2.300-2.400 4.300"/>',
@@ -46,13 +45,8 @@ export async function copy(l) {
   if (g || flow.busy) return;
   flow.busy = true;
   menu(false);
-  rouse();
   try {
-    if (!(await connect())) return; // connect() has said that there is no piano
-    audio();
-    await Promise.race([ctx.resume().catch(() => {}), sleep(900)]);
-    if (src === 'mic') setFloor(await roomNoise());
-    if (!src) return;
+    if (!(await getReady())) return;
   } finally {
     flow.busy = false;
   }
@@ -68,7 +62,6 @@ export async function copy(l) {
   };
   c.run.copy = {key, heard: k => right(k)};
   setG(c.run);
-  setLoud(0);
   vol.gain.setTargetAtTime(0.8, ctx.currentTime, 0.05);
   awake();
   box.style.setProperty('--c', HUE[venueOf(l.id)]);
