@@ -65,7 +65,7 @@ export const kind = p =>
     : /^ch|^L6a/.test(p.id)
       ? 'Chords'
       : p.loop
-        ? /scale/i.test(p.t) || SC1.includes(p)
+        ? /scale/i.test(p.t) || SC1.includes(p) || SC.includes(p)
           ? 'Scale'
           : 'Drill'
         : 'Tune');

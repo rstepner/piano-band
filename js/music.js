@@ -1,7 +1,7 @@
 // Notes, chords and pieces as numbers. Nothing here touches the page.
 
 // pieces
-// Token: note[~held beats][+note...][:beats]. A held note (left-hand whole note under a tune) lasts longer than the event. bar = beats in a bar, q = beats in a quarter note, pick = pickup beats, h = harmony per bar.
+// Token: note[~held beats][+note...][:beats], or r[:beats] for a rest (only where a hand is written alone, content/tune.js). A held note (left-hand whole note under a tune) lasts longer than the event. bar = beats in a bar, q = beats in a quarter note, pick = pickup beats, h = harmony per bar.
 export const SEMI = {C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11};
 export const LET = 'CDEFGAB';
 export const NN = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -18,12 +18,15 @@ export const parse = (txt, def) =>
     .map(t => {
       const [n, d] = t.split(':');
       return {
-        n: n.split('+').map(x => {
-          const [a, l] = x.split('~'),
-            o = note(a);
-          if (l) o.len = +l;
-          return o;
-        }),
+        n:
+          n === 'r'
+            ? []
+            : n.split('+').map(x => {
+                const [a, l] = x.split('~'),
+                  o = note(a);
+                if (l) o.len = +l;
+                return o;
+              }),
         d: d ? +d : def,
       };
     });
@@ -60,8 +63,11 @@ export const reach = p =>
   p.reach ||
   (p.reach = [Math.min(...p.ev.flatMap(e => e.n.map(n => n.m))), Math.max(...p.ev.flatMap(e => e.n.map(n => n.m)))]);
 
+// How many beats all the notes of an event sound together. It is less than the event where a hand has a rest before the next note.
+export const lasts = e => Math.min(e.d, ...e.n.map(n => n.len ?? e.d));
+
 // A long note is a dotted quarter or more. It is cut short when the key comes up, or the next note comes, before about half its length.
-export const isLong = (p, e) => !p.read && e.d / p.q >= 1.5;
+export const isLong = (p, e) => !p.read && lasts(e) / p.q >= 1.5;
 
 // How the hand reaches event i of a scale: the thumb passes 'under' going up, a finger crosses 'over' the thumb going down.
 export function pass(ev, i) {

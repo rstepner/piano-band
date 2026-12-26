@@ -77,7 +77,6 @@ tap left  (15.04 s)
 tap resume  (15.04 s)
   screen music, playing, band leads, your turn, band 3
   run    note 1
-  music  C4 E4 - - - - - - C4 E4 - - - - - - C4 D4 - - - - - - C4 D4 - - - - - - B3 D4 - - - - - - B3 D4 - - - - - - C4 E4 - - - - - - C4 E4 - - - - - - C4 E4 - - - - - - C4 E4 - - - - - - C4 D4 - - - - - - C4 D4 - - - - - - B3 D4 - - - - - - B3 D4 - - - - - - B3 C4 - - - - - - B3 C4 - - - - - - A3 C4 - - - - - - A3 C4 - - - - - - D3 A3 - - - - - - D3 A3 - - - - - - G3 B3 - - - - - - G3 B3 - - - - - - C3
   event  sound resume
   event  screen may sleep
   event  sound resume
@@ -118,6 +117,7 @@ tap music  (28.48 s)
 
 tap leave  (28.48 s)
   screen home, band 3
+  music  C4 E4 - - - - - - C4 E4 - - - - - - C4 D4 - - - - - - C4 D4 - - - - - - B3 D4 - - - - - - B3 D4 - - - - - - C4 E4 - - - - - - C4 E4 - - - - - - C4 E4 - - - - - - C4 E4 - - - - - - C4 D4 - - - - - - C4 D4 - - - - - - B3 D4 - - - - - - B3 D4 - - - - - - B3 C4 - - - - - - B3 C4 - - - - - - A3 C4 - - - - - - A3 C4 - - - - - - D3 A3 - - - - - - D3 A3 - - - - - - G3 B3 - - - - - - G3 B3 - - - - - - C3
   said   Prelude in C
   event  sound resume
   event  screen may sleep

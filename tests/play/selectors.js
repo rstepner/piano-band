@@ -60,7 +60,10 @@ export const PAGE = {
   done: ['hit', 'skip'],
   index: 'i', // index: data-i
   name: 'text.name',
-  head: 'ellipse',
+  head: 'ellipse:not(.tied)', // a tied head is not struck again
+  low: '.low', // on the lower staff
+  bar: '.bar',
+  sign: '[data-g]', // clefs, sharps, flats and all other signs. data-g: which one, as in js/draw/glyphs.js
   faint: '[opacity]',
 };
 // Beats of each printed event, for the tunes the test plays. Written "beats*count". One number means they are all alike.

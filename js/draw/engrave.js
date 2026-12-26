@@ -1,0 +1,723 @@
+// Sheet music, drawn as SVG. One function: sheet(piece, {width, height, names, hand}). It reads nothing but its arguments, so it also runs in the tests.
+//
+// piece: as tune() makes it, with e.p set on every event (layout()). What decides the page:
+//   ev         events {n:[{step,acc,s,len?,lh?,l?}],d,p,f,pf}. A note lasts n.len beats, or the whole event. The rests come from what is left.
+//   n.lh       true: on the lower staff. false: on the upper one. Not set: by pitch, as the scales and the first songs do.
+//   n.l        true or false where the hand is not the one of the staff (Satie: left-hand chords on the upper staff)
+//   bar, q, pick, sig:[top,bottom], big:3 (beats in one big beat, for 6/8), k, keyAt:[[bar,k],...], lclef:{bar:'treble'|'bass'}
+//   loop (repeat sign), swing, pedal, sym with h and hb (chord names), jam:{bars} (the upper staff stays empty there)
+//   dyn:[[beat,'pp'|'p'|'mf'|'f'|'<'|'>'],...], phr:[[beat of the first note, beat of the last note],...]
+// names: draw the letter under each event. hand: 'l' or 'r' makes the other hand faint.
+//
+// Gives {svg, K, SH, n, grand, events, drawn}.
+//   svg     one <g class="sys"> for each line of music, each drawn from its own 0,0. n of them, each SH high. K (1 or 2) fit in the height.
+//   events  for each event: x, system, bar (counted on the page from 0), top and bottom (y in its line)
+//   drawn   every printed note, chord and rest with the length its shape says, for tests/content.test.js
+// Inside a line: .bar (tint, one a bar), .ev with data-i (all that belongs to one event).
+// In it <ellipse> is a note head: .low on the lower staff, .tied when it only carries on a note that was struck before. .name is the letter.
+// Every sign says what it is in data-g, by its name in glyphs.js.
+
+import {FLATS, KS_DN, KS_UP, SHARPS, pass, top} from '../music.js';
+import {GLYPH} from './glyphs.js';
+
+const INK = '#35102e';
+// Places on a staff are counted from its bottom line, 0, to its top line, 8. BOTTOM: the step (C0=0) of the bottom line.
+const BOTTOM = {treble: 30, bass: 18};
+const SIGN = {'': 'n', '#': 's', b: 'b', x: 'x'},
+  WIDE = {n: 1.34, s: 1.99, b: 1.81, x: 2, p: 2.92, m: 3.5, f: 2.91};
+const PLAIN = [4, 3, 2, 1.5, 1, 0.75, 0.5, 0.25],
+  EPS = 1e-4; // lengths one sign can say, in quarter notes
+const same = (a, b) => Math.abs(a - b) < EPS,
+  onto = (a, v) => same(a / v, Math.round(a / v));
+const max = (list, f, least = -Infinity) => list.reduce((m, a) => Math.max(m, f(a)), least);
+
+// What the sign for a length looks like: the note it is based on, its dots, and if it is one of three in a beat.
+function shape(L) {
+  if (same(L, 1 / 3)) return {base: 0.5, dots: 0, trip: true};
+  const base = [4, 2, 1, 0.5, 0.25].find(v => v <= L + EPS);
+  return {base, dots: same(L, base * 1.5) ? 1 : 0};
+}
+const lengthOf = s => s.whole ?? s.base * (s.dots ? 1.5 : 1) * (s.trip ? 2 / 3 : 1);
+
+// The piece as print sees it: bars, and in each bar the notes and rests of each staff. Times are in beats.
+function read(p) {
+  const q = p.q || 1,
+    barOf = t => Math.floor(t / p.bar + EPS),
+    last = p.ev[p.ev.length - 1],
+    start = -(p.pick || 0),
+    end = last.p + last.d;
+  const all = p.ev.flatMap(e => e.n),
+    grand = all.some(n => n.lh) || Math.min(...all.map(n => n.step)) < 25;
+  const low = n => grand && (n.lh ?? (n.step < 28 || (n.step === 28 && !!p.lowC)));
+  const keyAt = b => (p.keyAt || []).reduce((k, [at, v]) => (at <= b ? v : k), p.k || 0);
+  const clefAt = b => Object.entries(p.lclef || {}).reduce((c, [at, v]) => (+at <= Math.max(b, 0) ? v : c), 'bass');
+  const bars = [],
+    staves = grand ? [0, 1] : [0];
+  for (let b = barOf(start); b * p.bar < end - EPS; b++)
+    bars.push({
+      b,
+      at: b * p.bar,
+      from: Math.max(b * p.bar, start),
+      to: Math.min((b + 1) * p.bar, end),
+      key: keyAt(b),
+      clefs: ['treble', clefAt(b)],
+      segs: [],
+    });
+  // Notes of one staff that start and stop together are one chord. A chord that runs over a bar line, or has a length
+  // that no single sign can say, is printed in pieces joined by ties. Such a piece is a seg.
+  p.ev.forEach((e, i) => {
+    const chords = {};
+    for (const n of e.n) {
+      const staff = +low(n),
+        left = n.l ?? !!staff,
+        len = n.len ?? e.d;
+      (chords[[1 - staff, len, left]] ??= {staff, left, len, n: []}).n.push(n);
+    }
+    for (const k of Object.keys(chords).sort()) {
+      const c = chords[k];
+      let t = e.p,
+        rest = Math.min(c.len, end - t),
+        pv = null;
+      while (rest > EPS) {
+        const bar = bars[barOf(t) - bars[0].b],
+          L = Math.min(rest, bar.to - t) / q,
+          toBeat = 1 - ((((t / q + EPS) % 1) + 1) % 1),
+          one = v => same(v, 1 / 3) || PLAIN.some(a => same(a, v));
+        const d = one(L)
+          ? L
+          : toBeat < L - EPS && one(toBeat) && toBeat < 1 - EPS
+            ? toBeat
+            : PLAIN.find(v => v <= L + EPS);
+        const s = {
+          i,
+          staff: c.staff,
+          left: c.left,
+          t,
+          d: d * q,
+          ...shape(d),
+          from: pv,
+          heads: c.n.map(n => ({n, pos: n.step - BOTTOM[bar.clefs[c.staff]]})).sort((a, b) => a.pos - b.pos),
+        };
+        if (pv) pv.to = s;
+        pv = s;
+        bar.segs.push(s);
+        t += s.d;
+        rest -= s.d;
+      }
+    }
+  });
+  for (const bar of bars) {
+    for (const staff of staves) {
+      const own = bar.segs.filter(s => s.staff === staff).sort((a, b) => a.t - b.t);
+      if (!own.length && !staff && p.jam?.bars.includes(bar.b)) continue;
+      // Two voices only where notes overlap: the hand of the staff has its stems up, the visitor down.
+      const two = own.some((s, j) => own.some((o, k) => k > j && o.t < s.t + s.d - EPS));
+      const rests = (two ? [0, 1] : [0]).map(voice => {
+        const line = two ? own.filter(s => (s.left !== !!staff) === !!voice) : own,
+          out = [];
+        let t = bar.from;
+        line.forEach(s => {
+          s.voice = voice;
+          s.two = two;
+        });
+        group(line, p, bar.at, two && (voice ? -1 : 1));
+        for (const s of [...line, {t: bar.to, d: 0}]) {
+          out.push(...restsOf(t, s.t, bar, p, q).map(r => ({...r, staff, voice, left: s.left ?? !!staff})));
+          t = s.t + s.d;
+        }
+        return out;
+      });
+      if (!two) {
+        bar.segs.push(...rests[0]);
+        continue;
+      }
+      // a rest that both voices have is printed once, in the middle; any other one moves out of the way of the other voice
+      const [a, b] = rests,
+        twin = (r, list) => list.some(o => same(o.t, r.t) && same(o.d, r.d)),
+        lows = own.filter(s => !s.voice).map(s => s.heads[0].pos);
+      a.forEach(r => {
+        if (!twin(r, b)) r.shift = 6;
+      });
+      b.forEach(r => {
+        if (twin(r, a)) r.hidden = true;
+        else r.shift = Math.min(-5, Math.min(...lows) - 9);
+      });
+      bar.segs.push(...a, ...b);
+    }
+    accidentals(bar);
+  }
+  return {q, bars, grand, staves, start, end};
+}
+// The rests that fill from a to b, each on a place where its length is easy to count.
+function restsOf(a, b, bar, p, q) {
+  if (same(a, bar.from) && same(b, bar.to) && bar.b >= 0)
+    return [{rest: true, t: a, d: b - a, base: 4, dots: 0, whole: (b - a) / q}];
+  const out = [],
+    beat = (p.big || 1) / q;
+  while (a < b - EPS) {
+    const at = (a - bar.at) / q,
+      room = (b - a) / q;
+    const L = (p.big ? [beat, 1, 0.5, 0.25] : [2, 1, 0.5, 0.25]).find(
+      v =>
+        v <= room + EPS &&
+        (p.big
+          ? onto(v === 1 ? at / beat : at, v === 1 ? 1 : v)
+          : v === 2
+            ? q === 1 && onto(p.bar, 2) && onto(at, 2)
+            : v <= Math.max(beat, 0.25) && onto(at, v)),
+    );
+    if (!L) throw Error(`${p.id}: no rest fits at beat ${a}`);
+    out.push({rest: true, t: a, d: L * q, ...shape(L)});
+    a += L * q;
+  }
+  return out;
+}
+// Beam groups: eighths in 4/4 go in fours, unless that half bar has shorter notes. 6/8 goes in threes, a 3/8 bar is one group,
+// the rest goes by the beat. The note furthest from the middle line turns the stems of its whole group.
+function group(line, p, at, up) {
+  const half = s => Math.floor((s.t - at) / 2 + EPS),
+    busy = new Set(line.filter(s => s.base < 0.5 || s.trip).map(half));
+  const beat = s =>
+    p.big
+      ? Math.floor((s.t - at) / p.big + EPS)
+      : p.q === 2
+        ? 0
+        : p.bar === 4 && !busy.has(half(s))
+          ? 'h' + half(s)
+          : Math.floor(s.t - at + EPS);
+  line.forEach((s, j) => {
+    const pv = line[j - 1];
+    s.run = pv && s.base < 1 && pv.base < 1 && same(pv.t + pv.d, s.t) && beat(pv) === beat(s) ? pv.run : [];
+    s.run.push(s);
+  });
+  for (const s of line) {
+    const pos = s.run.flatMap(o => o.heads.map(h => h.pos)),
+      lo = Math.min(...pos),
+      hi = Math.max(...pos);
+    s.up = up || (lo + hi < 8 ? 1 : -1);
+    // how far the group reaches, about: the stems are 3.5 spaces long
+    const stem = 7 + (s.trip ? 3.5 : s.run.some(o => o.base < 0.5) ? 1 : 0);
+    s.reach =
+      s.base === 4
+        ? [lo - 1.5, hi + 1.5]
+        : s.up > 0
+          ? [lo - 1.5, Math.max(hi + stem, 4)]
+          : [Math.min(lo - stem, 4), hi + 1.5];
+  }
+}
+// A sharp, flat or natural is printed only where the note differs from the key signature and from earlier in the bar, on the same staff.
+function accidentals(bar) {
+  const said = {},
+    ks = bar.key,
+    inKey = l =>
+      ks > 0 && SHARPS.slice(0, ks).includes(l) ? '#' : ks < 0 && FLATS.slice(0, -ks).includes(l) ? 'b' : '';
+  for (const s of bar.segs.filter(s => !s.rest && !s.from).sort((a, b) => a.t - b.t)) {
+    const cols = []; // in a chord, signs that would touch step to the left
+    for (const h of [...s.heads].reverse()) {
+      const k = s.staff + '/' + h.n.step,
+        was = said[k] ?? inKey(h.n.step % 7);
+      said[k] = h.n.acc;
+      if (h.n.acc === was) continue;
+      let c = 0;
+      while (cols[c]?.some(p => Math.abs(p - h.pos) < 6)) c++;
+      (cols[c] ??= []).push(h.pos);
+      h.sign = SIGN[h.n.acc];
+      h.col = c;
+      s.cols = cols.length;
+      s.reach = [Math.min(s.reach[0], h.pos - 3), Math.max(s.reach[1], h.pos + 3)];
+    }
+  }
+}
+// Heads a second apart sit on both sides of the stem. The one at the stem's own end keeps its place.
+function sides(s) {
+  const list = s.up > 0 ? s.heads : [...s.heads].reverse();
+  list.forEach((h, j) => {
+    const pv = list[j - 1];
+    h.off = pv && !pv.off && Math.abs(pv.pos - h.pos) === 1 ? s.up * 2.3 : 0;
+  });
+  return [Math.min(...s.heads.map(h => h.off)), Math.max(...s.heads.map(h => h.off))];
+}
+
+export function sheet(p, {width: W, height: H, names = true, hand = 'b'}) {
+  const {q, bars, grand, staves, start, end} = read(p),
+    sig = p.sig || [p.bar, 4 * q],
+    sounds = s => !s.rest;
+  // ---------- up and down, in staff steps ----------
+  // On two staves there is a gap between them, as in printed music, wide enough for what hangs into it.
+  const segs = bars.flatMap(b => b.segs),
+    reach = (list, staff, k) =>
+      max(
+        list.filter(s => s.staff === staff),
+        s => (s.reach ? (k ? s.reach[1] - 8 : -s.reach[0]) : s.shift ? (k ? s.shift - 1 : -s.shift - 1) : 0),
+        0,
+      );
+  const dyn = p.dyn || [],
+    loud = dyn.length
+      ? bars.filter(b => b.to > dyn[0][0] + EPS && b.at <= dyn[dyn.length - 1][0] + EPS).flatMap(b => b.segs)
+      : [],
+    dynRow = reach(loud, 0, 0) + 3;
+  const over = Math.max(3, reach(segs, 0, 1) + (p.phr ? 4 : 0)); // the treble sign itself needs 3
+  const gap = grand
+    ? Math.max(
+        9,
+        max(bars, b => reach(b.segs, 0, 0) + reach(b.segs, 1, 1)) + 1.5,
+        dyn.length ? dynRow + 3 + reach(loud, 1, 1) : 0,
+      )
+    : 0;
+  const under =
+    Math.max(
+      bars.some(b => grand && b.clefs[1] === 'bass') && !p.lclef ? 1 : 3.4,
+      grand ? reach(segs, 1, 0) : Math.max(reach(segs, 0, 0), dyn.length ? dynRow + 2.5 : 0),
+    ) + (p.pedal ? 5 : 0);
+  const span = over + (grand ? 16 + gap : 8) + under;
+  const fingers = p.ev.some(e => e.pf),
+    head = p.swing ? 24 : p.sym ? 18 : 0,
+    foot = (names ? 20 : 4) + (fingers ? 16 : 0);
+  // ---------- sizes ----------
+  // One line or two on the page, and the size of a staff step (h). Two lines only when they stay readable.
+  const wide = L => 16 + 26 * L ** 0.6,
+    size = K => Math.min(W < 500 ? 6.5 : K === 2 ? 7 : 8.5, (H / K - 8 - head - foot) / span);
+  const signs = k => Math.abs(k) * (k > 0 ? 2.05 : 1.85);
+  bars.forEach((b, j) => {
+    const nx = bars[j + 1];
+    b.cancel =
+      nx && nx.key !== b.key
+        ? Array.from({length: Math.abs(b.key)}, (_, i) => i).filter(i => b.key * nx.key <= 0 || i >= Math.abs(nx.key))
+        : null; // the old signs the new key takes away
+    b.newClef = grand && nx && nx.clefs[1] !== b.clefs[1] ? nx.clefs[1] : null;
+    b.tail = b.newClef ? 6 : 0;
+    b.after = b.cancel ? b.cancel.length * 1.6 + signs(nx.key) + 2 : 0;
+    // Every moment where a note or a rest starts is one place in the bar, the same for both hands.
+    b.slots = [b.from, ...b.segs.filter(s => !s.whole && !s.hidden).map(s => s.t)]
+      .sort((a, c) => a - c)
+      .filter((t, i, l) => !i || !same(t, l[i - 1]))
+      .map((t, i, l) => {
+        const here = b.segs.filter(s => same(s.t, t) && !s.whole && !s.hidden),
+          slot = {t, L: ((l[i + 1] ?? b.to) - t) / q, before: 1.3, behind: 1.3};
+        for (const s of here) {
+          s.slot = slot;
+          if (s.rest) {
+            slot.behind = Math.max(slot.behind, 1.3 + (s.dots ? 1.3 : 0));
+            continue;
+          }
+          const [l0, r0] = sides(s),
+            flag = s.base < 1 && s.run.length === 1 && s.up > 0 ? 2.7 : 0,
+            whole = s.base === 4 ? 0.45 : 0;
+          s.edge = 1.25 + r0 + whole;
+          s.left0 = 1.25 - l0 + whole;
+          slot.before = Math.max(slot.before, s.left0 + (s.cols ? 0.3 + s.cols * 2.15 : 0), s.from ? 1.8 : 0);
+          slot.behind = Math.max(slot.behind, s.edge + Math.max(flag, s.dots ? 1.6 : 0));
+          if (s.heads.some(h => h.pos < -1 || h.pos > 9)) {
+            slot.before = Math.max(slot.before, 1.7);
+            slot.behind = Math.max(slot.behind, 1.7);
+          }
+        }
+        return slot;
+      });
+  });
+  const least = (b, i, h) => (b.slots[i].behind + (b.slots[i + 1]?.before ?? 0.6) + 0.7) * h;
+  const lead = (b, h, k) => Math.max(10 * Math.max(1, k), b.slots[0].before * h + 6);
+  const barW = (b, h, k) =>
+    lead(b, h, k) +
+    b.slots.reduce((a, s, i) => a + Math.max(least(b, i, h), wide(s.L) * k), 0) +
+    4 * k +
+    (b.tail + b.after) * h;
+  const X0 = grand ? 13 : 6,
+    pre = (row, h, first) => X0 + (7.4 + signs(row.key) + (first ? 5.4 : 1.4)) * h;
+  const fit = h => {
+    while (h > 3 && bars.some((b, j) => pre(b, h, !j) + barW(b, h, 0) > W - 8)) h *= 0.97;
+    return h;
+  }; // the fullest bar has to fit on one line
+  const h1 = fit(size(1)),
+    h2 = fit(size(2)),
+    K = (size(2) >= 5.2 || h2 > h1 * 0.9) && bars.reduce((a, b) => a + barW(b, h2, 1), 0) > W - 110 ? 2 : 1,
+    h = K === 2 ? h2 : h1;
+  const lines = [[]];
+  let sum = 0;
+  for (const b of bars) {
+    const row = lines[lines.length - 1],
+      w = barW(b, h, 1);
+    if (row.length && (sum + w > W - pre(row[0], h, lines.length === 1) - 8 || row.length >= 4)) {
+      lines.push([b]);
+      sum = w;
+    } else {
+      row.push(b);
+      sum += w;
+    }
+  }
+  const [lastRow, prevRow] = [lines[lines.length - 1], lines[lines.length - 2]];
+  if (
+    lastRow.length === 1 &&
+    prevRow?.length > 2 &&
+    barW(prevRow[prevRow.length - 1], h, 0.8) + barW(lastRow[0], h, 0.8) < W - pre(lastRow[0], h) - 8
+  )
+    lastRow.unshift(prevRow.pop()); // no bar alone at the end
+
+  // ---------- pens ----------
+  const SH = H / K,
+    used = head + span * h + foot,
+    y0 = Math.max(4, (SH - used) / 2),
+    line0 = y0 + head + over * h,
+    foot0 = y0 + head + span * h; // line0: the top line of the upper staff
+  const y = (pos, staff) => line0 + (8 - pos + (staff ? 16 + gap - 8 : 0)) * h,
+    f = v => +v.toFixed(1);
+  const glyph = (g, x, y, s = h, ink = ' fill="currentColor"') =>
+      `<path data-g="${g}" transform="translate(${f(x)} ${f(y)}) scale(${+s.toFixed(3)})" d="${GLYPH[g]}"${ink}/>`,
+    black = ` fill="${INK}"`;
+  const text = (x, y, t, size, more = 'text-anchor="middle"') =>
+    `<text x="${f(x)}" y="${f(y)}" ${more} font-size="${size}">${t}</text>`;
+  const pretty = s => s.replace(/#/g, '♯').replace(/b/g, '♭');
+  const stroke = (d, w = 1.6) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="${f(w)}"/>`,
+    rule = (d, w = 1, o = 1) =>
+      `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${f(w)}"${o < 1 ? ` stroke-opacity="${o}"` : ''}/>`;
+  const away = s => hand !== 'b' && s.left !== (hand === 'l'),
+    faint = (s, g) => (g && away(s) ? `<g opacity=".25">${g}</g>` : g); // the hand you leave out
+  // a tie or a phrase: thin at the ends, thick in the middle. lift < 0 bends up.
+  const arc = (
+    x1,
+    y1,
+    x2,
+    y2,
+    lift,
+    ink = 'currentColor',
+    a = x1 + (x2 - x1) * 0.25,
+    b = x2 - (x2 - x1) * 0.25,
+    t = Math.sign(lift) * h * 0.45,
+  ) =>
+    `<path d="M${f(x1)} ${f(y1)}C${f(a)} ${f(y1 + lift)} ${f(b)} ${f(y2 + lift)} ${f(x2)} ${f(y2)}C${f(b)} ${f(y2 + lift - t)} ${f(a)} ${f(y1 + lift - t)} ${f(x1)} ${f(y1)}z" fill="${ink}" stroke="${ink}" stroke-width=".8"/>`;
+  const keySigns = (k, x, b, skip) =>
+    staves
+      .map(st => {
+        let at = x;
+        return Array.from({length: Math.abs(k)}, (_, j) => {
+          if (skip && !skip.includes(j)) return '';
+          const g = skip ? 'n' : k > 0 ? 's' : 'b',
+            o = glyph(
+              g,
+              at,
+              y((k > 0 ? KS_UP : KS_DN)[j] - BOTTOM.treble - (b.clefs[st] === 'bass' ? 2 : 0), st),
+              h,
+              black,
+            );
+          at += (skip ? 1.6 : k > 0 ? 2.05 : 1.85) * h;
+          return o;
+        }).join('');
+      })
+      .join('');
+  const clef = (name, st, x, s = h) => glyph(name, x, y(name === 'bass' ? 6 : 2, st), s, black);
+  const stemX = s => s.x + s.up * 1.15 * h;
+
+  // One note or chord with all that belongs to it. Beamed stems reach to s.tip, set by beam().
+  function chord(s) {
+    const x = s.x,
+      st = s.staff,
+      lo = s.heads[0].pos,
+      hi = s.heads[s.heads.length - 1].pos,
+      dots = new Set(),
+      alone = s.base < 1 && s.run.length === 1;
+    const cls = [st && 'low', s.from && 'tied'].filter(Boolean).join(' '),
+      kind = cls && ` class="${cls}"`;
+    let g = '';
+    const ledger = pos => {
+      const near = s.heads.filter(a => (pos < 0 ? a.pos <= pos + 1 : a.pos >= pos - 1)).map(a => a.off);
+      return stroke(
+        `M${f(x + (Math.min(...near) - 2) * h)} ${f(y(pos, st))}H${f(x + (Math.max(...near) + 2) * h)}`,
+        1.6,
+      );
+    };
+    for (let v = -2; v >= lo; v -= 2) g += ledger(v);
+    for (let v = 10; v <= hi; v += 2) g += ledger(v);
+    s.heads.forEach((a, j) => {
+      const X = x + a.off * h,
+        Y = y(a.pos, st),
+        open = s.base >= 2;
+      g += `<ellipse${kind} cx="${f(X)}" cy="${f(Y)}" rx="${f(h * 1.25)}" ry="${f(h * 0.92)}" transform="rotate(-18 ${f(X)} ${f(Y)})" fill="${open ? 'none' : 'currentColor'}"/>`;
+      if (open) g += s.base === 4 ? glyph('whole', X - 1.69 * h, Y) : glyph('open', X - 1.24 * h, Y, h * 1.05);
+      if (a.sign)
+        g += glyph(
+          a.sign,
+          x - (s.left0 + 0.35 + a.col * 2.15 + WIDE[a.sign]) * h,
+          Y,
+          h,
+          ` fill="currentColor"${st ? ' class="low"' : ''}`,
+        );
+      if (s.dots) {
+        let d = a.pos % 2 ? a.pos : a.pos + 1;
+        if (dots.has(d)) d -= 2;
+        dots.add(d);
+        g += `<circle cx="${f(x + (s.edge + 1 + (alone && s.up > 0 ? 0.9 : 0)) * h)}" cy="${f(y(d, st))}" r="${f(h * 0.4)}" fill="currentColor"/>`;
+      }
+      // ties: in a chord the upper ones bend up and the lower ones down, on one note away from the stem
+      const tie = (o, x1, x2) => {
+        const dir = o.two ? -o.up : o.heads.length === 1 ? o.up : j < o.heads.length / 2 ? 1 : -1,
+          Yt = Y + dir * h * 1.25;
+        return arc(x1, Yt, x2, Yt, dir * Math.min(h * 2.6, h + (x2 - x1) * 0.05));
+      };
+      if (s.from) g += tie(s.from, s.from.L === s.L ? s.from.x + (s.from.edge + 0.1) * h : x - 3.6 * h, x - 1.1 * h);
+      if (s.to && s.to.L !== s.L) g += tie(s, x + (s.edge + 0.1) * h, s.end - 3);
+    });
+    if (s.base < 4) {
+      const sx = stemX(s),
+        tip = s.tip ?? y(s.up > 0 ? Math.max(hi + 7, 4) : Math.min(lo - 7, 4), st);
+      s.tip = tip;
+      g += stroke(`M${f(sx)} ${f(y(s.up > 0 ? lo : hi, st) - s.up * 0.3 * h)}V${f(tip)}`);
+      if (alone) g += glyph((s.up > 0 ? 'up' : 'dn') + (s.base < 0.5 ? 16 : 8), sx - 0.8, tip);
+    }
+    s.top = Math.min(y(hi + 1, st), s.tip ?? 1e9);
+    s.bottom = Math.max(y(lo - 1, st), s.tip ?? 0);
+    return g;
+  }
+  // The beams of a group, over the stems or under them. Sixteenths get a second one, short where it has no neighbour.
+  function beam(run) {
+    const u = run[0].up,
+      A = run[0],
+      Z = run[run.length - 1],
+      far = s => y(u > 0 ? s.heads[s.heads.length - 1].pos : s.heads[0].pos, s.staff),
+      two = run.some(s => s.base < 0.5);
+    const tip = s => far(s) - u * (two ? 7.4 : 6.8) * h,
+      dx = stemX(Z) - stemX(A),
+      inner = run.slice(1, -1).some(s => u * tip(s) < Math.min(u * tip(A), u * tip(Z)));
+    const m = inner ? 0 : (Math.max(-2 * h, Math.min(2 * h, tip(Z) - tip(A))) * 0.75) / dx;
+    let c = tip(A) - m * stemX(A);
+    for (const s of run) {
+      const need = far(s) - u * (two ? 6.4 : 5.6) * h - (m * stemX(s) + c);
+      if (u * need < 0) c += need;
+    } // no stem gets short
+    const need = y(4, A.staff) - ((m * (stemX(A) + stemX(Z))) / 2 + c);
+    if (u * need < 0) c += need; // far off the staff, the stems reach the middle line
+    const at = x => m * x + c,
+      T = u * h * 0.95,
+      bar = (x1, x2, lvl) =>
+        `<path d="M${f(x1)} ${f(at(x1) + T * lvl * 1.55)}L${f(x2)} ${f(at(x2) + T * lvl * 1.55)}v${f(T)}L${f(x1)} ${f(at(x1) + T * (lvl * 1.55 + 1))}z" fill="${INK}"/>`;
+    run.forEach(s => (s.tip = at(stemX(s))));
+    let g = bar(stemX(A) - 0.8, stemX(Z) + 0.8, 0);
+    run.forEach((s, j) => {
+      const pv = run[j - 1],
+        nx = run[j + 1];
+      if (s.base >= 0.5) return;
+      if (nx?.base < 0.5) g += bar(stemX(s) - 0.8, stemX(nx) + 0.8, 1);
+      else if (!(pv?.base < 0.5)) g += bar(stemX(s), stemX(s) + (pv ? -2.4 : 2.4) * h, 1);
+    });
+    if (A.trip) {
+      const x = (stemX(A) + stemX(Z)) / 2;
+      g += glyph('t3', x - 1.25 * h, at(x) - u * h * 0.9 + (u > 0 ? 0 : 3 * h), h, black);
+    }
+    return g;
+  }
+
+  // ---------- the page ----------
+  const events = p.ev.map(() => null),
+    ink = [];
+  let html = '',
+    bar0 = 0;
+  lines.forEach((row, L) => {
+    const x0 = pre(row[0], h, !L),
+      last = L === lines.length - 1,
+      total = k => x0 + row.reduce((a, b) => a + barW(b, h, k), 0);
+    let k = last ? 1.7 : 3;
+    if (total(k) > W - 8) {
+      let lo = 0;
+      for (let j = 0; j < 22; j++) {
+        const mid = (lo + k) / 2;
+        if (total(mid) > W - 8) k = mid;
+        else lo = mid;
+      }
+      k = lo;
+    }
+    const xEnd = total(k),
+      foot2 = y(0, +grand),
+      marks = [];
+    let s = '',
+      tint = '',
+      x = x0;
+    for (const st of staves) for (let v = 0; v <= 8; v += 2) s += rule(`M${X0} ${f(y(v, st))}H${f(xEnd)}`, 1, 0.55);
+    if (grand)
+      s +=
+        rule(`M${X0} ${f(line0)}V${f(foot2)}`) +
+        `<path transform="translate(${X0 - 9} ${f(foot2)}) scale(13 ${f((foot2 - line0) / 8)})" d="${GLYPH.brace}" fill="${INK}"/>`;
+    staves.forEach(st => (s += clef(row[0].clefs[st], st, X0 + h)));
+    s += keySigns(row[0].key, X0 + 7.4 * h, row[0]);
+    if (!L)
+      staves.forEach(st => sig.forEach((d, j) => (s += glyph('d' + d, x0 - 4.7 * h, y(6 - 4 * j, st), h, black))));
+    const times = []; // [beat, x] all along the line, for the signs that are tied to a beat and not to a note
+    const barLine = (X, w = 1, o = 1) => (s += rule(`M${f(X)} ${f(line0)}V${f(foot2)}`, w, o));
+    for (const b of row) {
+      const bx = x;
+      x += lead(b, h, k);
+      b.slots.forEach((o, i) => {
+        o.x = x;
+        times.push([o.t, x]);
+        x += Math.max(least(b, i, h), wide(o.L) * k);
+      });
+      if (b.newClef) s += clef(b.newClef, 1, x, h * 0.75);
+      x += 4 * k + b.tail * h;
+      const end = last && b === row[row.length - 1];
+      times.push([b.to - EPS / 2, x]);
+      if (end) {
+        barLine(x - 6);
+        barLine(x - 1.5, 4);
+        if (p.loop)
+          for (const st of staves)
+            for (const v of [3, 5])
+              s += `<circle cx="${f(x - 12)}" cy="${f(y(v, st))}" r="${f(h * 0.4)}" fill="${INK}"/>`;
+      } // repeat sign
+      else barLine(x, 1, b.cancel ? 1 : 0.55);
+      tint += `<rect class="bar" x="${f(bx + 2)}" y="2" width="${f(x - bx - 4)}" height="${f(SH - 4)}" rx="8"/>`;
+      b.xEnd = x;
+      if (b.cancel) {
+        barLine(x - 3);
+        const nx = bars[bars.indexOf(b) + 1];
+        s += keySigns(b.key, x + h, b, b.cancel) + keySigns(nx.key, x + (1.4 + b.cancel.length * 1.6) * h, nx);
+        x += b.after * h;
+      }
+      for (const o of b.segs) {
+        o.L = L;
+        o.bar = b.b;
+        o.x = o.slot?.x;
+        o.end = xEnd;
+        ink.push(o);
+        if (!o.rest || o.hidden) continue;
+        const v = {4: 6, 2: 4, 1: 4, 0.5: 4, 0.25: 4}[o.base] + (o.shift || 0),
+          X = o.whole ? (bx + b.xEnd) / 2 : o.x;
+        o.x = X;
+        s += faint(
+          o,
+          `<g color="${INK}">${glyph({4: 'r4', 2: 'r2', 1: 'r1', 0.5: 'r05', 0.25: 'r025'}[o.base], X - 1.1 * h, y(v, o.staff))}${o.dots ? `<circle cx="${f(X + 2 * h)}" cy="${f(y(5 + (o.shift || 0), o.staff))}" r="${f(h * 0.4)}" fill="${INK}"/>` : ''}</g>`,
+        );
+      }
+    }
+    const xAt = t => {
+      const j = times.findIndex(([a]) => a >= t - EPS);
+      if (j < 1) return times[j < 0 ? times.length - 1 : 0][1];
+      const [a, b] = [times[j - 1], times[j]];
+      return a[1] + ((b[1] - a[1]) * (t - a[0])) / (b[0] - a[0]);
+    };
+    row.forEach((b, j) => {
+      let beams = '';
+      const groups = {},
+        notes = b.segs.filter(sounds);
+      for (const o of notes) if (o.run[0] === o && o.run.length > 1) beams += faint(o, beam(o.run));
+      for (const o of notes) groups[o.i] = (groups[o.i] || '') + faint(o, chord(o));
+      for (const i in groups) {
+        const e = p.ev[i],
+          own = notes.filter(o => o.i == i),
+          nm = e.n.filter(n => own.some(o => !away(o) && o.heads.some(a => a.n === n))).pop();
+        let g = groups[i]; // nm: the note that is named
+        const t = Math.min(...own.map(o => o.top)),
+          u = Math.max(...own.map(o => o.bottom));
+        if (!events[i]) {
+          events[i] = {x: own[0].x, system: L, bar: bar0 + j, top: t, bottom: u};
+          if (names && nm)
+            g += `<text class="name" x="${f(own[0].x)}" y="${f(foot0 + 15)}" text-anchor="middle" font-size="14">${pretty(nm.s)}</text>`;
+          if (e.pf && nm === top(e))
+            g +=
+              text(own[0].x, foot0 + foot - 4, e.f, 13) +
+              (pass(p.ev, +i)
+                ? `<circle cx="${f(own[0].x)}" cy="${f(foot0 + foot - 8.5)}" r="8.5" fill="none" stroke="#d61f5c" stroke-width="1.8"/>`
+                : ''); // circled: the hand moves here
+        }
+        marks.push(`<g class="ev" data-i="${i}">${g}</g>`);
+      }
+      marks.push(beams);
+    });
+    bar0 += row.length;
+    const from = row[0].from,
+      to = row[row.length - 1].to,
+      on = t => t >= from - EPS && t < to - EPS;
+    // chord names over the staff, where the chord changes
+    if (p.sym)
+      p.h.forEach((c, j) => {
+        const t = j * (p.hb || p.bar);
+        if (on(t) && t < end && c !== p.h[j - 1])
+          s += text(xAt(t) - 1.25 * h, y0 + 13, pretty(c), 15, 'text-anchor="start"');
+      });
+    if (p.swing && !L) s += swing(x0, y0 + 20);
+    // loud and soft: letters, and hairpins from one letter to the next
+    const row0 = y(-dynRow, 0),
+      wideOf = m => [...m].reduce((a, c) => a + WIDE[c], 0);
+    dyn.forEach(([t, m], j) => {
+      if (m !== '<' && m !== '>') {
+        if (on(t)) {
+          let X = xAt(t) - (wideOf(m) * h) / 2;
+          for (const c of m) {
+            s += glyph(c, X, row0 + h, h, black);
+            X += WIDE[c] * h;
+          }
+        }
+        return;
+      }
+      const nx = dyn[j + 1],
+        a = Math.max(t, from),
+        b = Math.min(nx[0], to);
+      if (a >= b - EPS) return;
+      const x1 = xAt(a) - (a === t ? 0 : h),
+        x2 = b === nx[0] && on(b) ? xAt(b) - (wideOf(nx[1]) / 2 + 1) * h : xEnd - 4,
+        open = v => (1.5 * h * (m === '<' ? v - t : nx[0] - v)) / (nx[0] - t);
+      s += [-1, 1].map(d => rule(`M${f(x1)} ${f(row0 + d * open(a))}L${f(x2)} ${f(row0 + d * open(b))}`, 1.4)).join('');
+    });
+    // phrases: an arc over the right hand, high enough to clear every stem under it
+    (p.phr || []).forEach(([a, b]) => {
+      const list = row.flatMap(b => b.segs).filter(o => sounds(o) && !o.staff && o.t >= a - EPS && o.t <= b + EPS);
+      if (!list.length) return;
+      const A = list[0],
+        Z = list[list.length - 1],
+        peak = o => o.top - (o.trip ? 3 : 0) * h - 0.8 * h,
+        x1 = on(a) ? A.x : A.x - 3.6 * h,
+        x2 = on(b) ? Z.x : xEnd - 3,
+        w = v => (v - x1) / (x2 - x1);
+      const y1 = peak(A),
+        y2 = peak(Z),
+        lift = o => (y1 + (y2 - y1) * w(o.x) - peak(o)) / Math.max(0.3, 3 * w(o.x) * (1 - w(o.x)));
+      const up = Math.min(5 * h, Math.max(1.8 * h + (x2 - x1) * 0.02, max(list, lift) + 0.5 * h)),
+        more = Math.max(0, max(list, o => lift(o) - up) * 0.8);
+      s += arc(x1, y1 - more, x2, y2 - more, -up, INK);
+    });
+    // the pedal: down at the first note of every bar, up just before the next one
+    if (p.pedal) {
+      const Y = foot0 - 1.5,
+        xs = row.map(b => b.slots[0].x);
+      if (!L) s += glyph('ped', xs[0] - 1.3 * h, Y, h * 0.8, black);
+      s += rule(
+        `M${f(xs[0] + (L ? -h : 6 * h))} ${f(Y)}` +
+          xs
+            .slice(1)
+            .map(X => `H${f(X - h)}l${f(h)} ${f(-2 * h)}l${f(h)} ${f(2 * h)}`)
+            .join('') +
+          `H${f(xEnd - h)}`,
+        1.2,
+      );
+    }
+    html += `<g class="sys">${tint}${s}${marks.join('')}</g>`;
+  });
+  return {
+    svg: html,
+    K,
+    SH,
+    n: lines.length,
+    grand,
+    events,
+    drawn: ink.map(s => ({
+      bar: s.bar,
+      staff: s.staff,
+      voice: s.voice,
+      t: s.t,
+      len: lengthOf(s) * q,
+      i: s.i,
+      heads: s.heads?.length || 0,
+      rest: !!s.rest,
+    })),
+  };
+}
+// Two eighths = long and short, small, over the first bar
+function swing(x, y) {
+  const head = x => `<ellipse cx="${x}" cy="${y}" rx="3.1" ry="2.3" transform="rotate(-18 ${x} ${y})" fill="${INK}"/>`,
+    line = (d, w = 1.2) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w}"/>`;
+  return (
+    [x + 4, x + 15, x + 38, x + 52].map(a => head(a) + line(`M${a + 2.8} ${y}V${y - 11}`)).join('') +
+    line(`M${x + 6.2} ${y - 10}H${x + 18.4}`, 2.4) +
+    line(`M${x + 24} ${y - 6}h7M${x + 24} ${y - 3}h7`) +
+    `<path transform="translate(${x + 54.6} ${y - 11}) scale(1.7)" d="${GLYPH.up8}" fill="${INK}"/>` +
+    line(`M${x + 36} ${y - 13}v-3h7M${x + 51} ${y - 16}h7v3`, 1) +
+    `<path transform="translate(${x + 44.8} ${y - 13.5}) scale(1.7)" d="${GLYPH.t3}" fill="${INK}"/>`
+  );
+}

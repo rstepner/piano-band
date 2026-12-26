@@ -129,7 +129,6 @@ tap right  (13.90 s)
 tap resume  (13.90 s)
   screen music, playing, your turn, band 0
   run    note 3
-  music  - - G4 C5 E5 G4 C5 E5 - - G4 C5 E5 G4 C5 E5 - - A4 D5 F5 A4 D5 F5 - - A4 D5 F5 A4 D5 F5 - - G4 D5 F5 G4 D5 F5 - - G4 D5 F5 G4 D5 F5 - - G4 C5 E5 G4 C5 E5 - - G4 C5 E5 G4 C5 E5 - - A4 E5 A5 A4 E5 A5 - - A4 E5 A5 A4 E5 A5 - - F#4 A4 D5 F#4 A4 D5 - - F#4 A4 D5 F#4 A4 D5 - - G4 D5 G5 G4 D5 G5 - - G4 D5 G5 G4 D5 G5 - - E4 G4 C5 E4 G4 C5 - - E4 G4 C5 E4 G4 C5 - - E4 G4 C5 E4 G4 C5 - - E4 G4 C5 E4 G4 C5 - - D4 F#4 C5 D4 F#4 C5 - - D4 F#4 C5 D4 F#4 C5 - - D4 G4 B4 D4 G4 B4 - - D4 G4 B4 D4 G4 B4 C4
   sound  overtone 0.05: 14.4, 14.67
   sound  piano 0.17: 14.4 C4, 14.67 E4
   event  sound resume

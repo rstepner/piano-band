@@ -706,10 +706,6 @@ body.run #pz {
   font-weight: 800;
   fill: #35102e;
 }
-#score .m {
-  font-family: 'Noto Music', 'Apple Symbols', serif;
-  font-weight: 400;
-}
 /* place marking, kept light: played notes fade, the bar you are in is tinted, and a note turns pink only after misses */
 .ev {
   color: #35102e;
