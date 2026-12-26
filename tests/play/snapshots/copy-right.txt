@@ -1,0 +1,75 @@
+copy-right
+
+opened  (0.00 s)
+  screen home, band 3
+  music  C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 F4 D4 C4
+  said   C position, right hand
+  saved  band = "The Night Owls"
+  saved  done = {}
+  saved  fin = {}
+  saved  flag = {}
+  saved  gig = {}
+  saved  hist = {}
+  saved  mode = {}
+  saved  pd = {}
+
+tap big  (0.00 s)
+  screen copy, the game plays a bit, a hand, band 3
+  copy   [Home] · [Hear it again] · 1 · 2 · 3 · 4 · 1 · 2 · 3 · 4 · 5 · [Next]
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+  event  sound resume
+  event  screen kept awake
+
+your turn  (4.25 s)
+  screen copy, you play it by ear, a hand, band 3
+  sound  overtone 0.1: 0.58, 1.44, 2.28, 3.14
+  sound  piano 0.32: 0.58 C4, 1.44 D4, 2.28 E4, 3.14 F4
+
+copied  (6.55 s)
+  screen copy, you read it, band 3
+  copy   [Home] · [Hear it again] · [C4, D4, E4, F4] · [Next]
+  sound  crash 0.24: 5.45
+
+read  (9.05 s)
+  screen music, playing, your turn, music alone, band 0
+  run    note 1
+  said   Steps and skips / Right hand in C position: thumb on middle C, one finger per key.
+  sound  crash 0.24: 7.75
+  event  screen may sleep
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+play L1a end  (10.35 s)
+  screen music, playing, music alone, band 0
+  run    note 3, 2 hit
+  event  played C4 D4
+
+tap pauseBtn  (10.35 s)
+  screen music, playing, paused, music alone, band 0
+  pause  [Resume] · [Start over] · [Skip this note] · [The hand] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap hand  (10.35 s)
+  screen music, playing, paused, music alone, a hand, band 0
+
+the hand again  (11.85 s)
+
+tap handShown  (11.85 s)
+  screen music, playing, paused, music alone, band 0
+
+tap leave  (11.85 s)
+  screen home, band 3
+  said   Steps and skips
+  event  sound resume
+  event  screen may sleep
+
+tap big  (11.85 s)
+  screen music, playing, your turn, music alone, band 0
+  run    note 1
+  said   Steps and skips / Right hand in C position: thumb on middle C, one finger per key.
+  event  sound resume
+  event  sound resume
+  event  screen kept awake

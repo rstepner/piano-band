@@ -1,0 +1,76 @@
+music-alone
+
+opened  (0.00 s)
+  screen home, band 3
+  music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
+  said   Counting the beats
+
+choose piece ln0r  (0.00 s)
+  screen music, band 3
+  music  C4 E4 F4 E4 D4 C4 E4 G4 F4 G4 F4 E4 D4 E4 C4
+  said   Read it once
+  setup  <C position, right hand> · [Play]
+  saved  piece = "ln0r"
+
+tap play  (0.00 s)
+  screen music, playing, your turn, music alone, band 0
+  run    note 1
+  said   Read it once / Right hand, C position. Thumb on middle C, the short line under the staff.
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+  event  sound resume
+  event  screen kept awake
+
+resized 390x720  (0.30 s)
+
+resized 1325x1214  (0.60 s)
+
+resized 808x336  (0.90 s)
+
+play line end  (3.40 s)
+  screen music, playing, music alone, band 0
+  run    note 5, 4 hit
+  event  played C4 E4 F4 E4
+
+play line end  (8.40 s)
+  run    note 10, 9 hit
+  said   Not D# / You need D, the pink key.
+  event  played D4 C4 E4 G4 F4
+
+tap pauseBtn  (10.30 s)
+  screen music, playing, paused, keyboard, music alone, band 0
+  run    note 10, 9 hit, 1 help
+  said   Not G# / You need G, the pink key.
+  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  keys   middle C
+  event  sound suspend
+
+tap leave  (10.30 s)
+  screen home, band 3
+  music  C4 E4 C4 D4 E4 D4 E4 D4 C4 D4 F4 E4 G4 E4 C4
+  said   Read it once
+  saved  piece = "L2"
+  saved  read.C4 = 0.9
+  saved  read.D4 = 8
+  saved  read.E4 = 0.6
+  saved  read.F4 = 0.6
+  saved  read.G4 = 0.6
+  event  sound resume
+  event  screen may sleep
+
+choose piece C1  (10.30 s)
+  screen music, band 3
+  music  C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4
+  said   C major / ♩ 80
+  setup  <C major> · [Play]
+  saved  piece = "C1"
+
+tap play  (10.30 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1, laps now
+  said   C major / Right hand. Thumb on C, then fingers 2 3. A circled number means the hand moves.
+  keys   1 · middle C · 2 · 3
+  event  sound resume
+  event  sound resume
+  event  screen kept awake

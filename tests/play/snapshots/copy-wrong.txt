@@ -1,0 +1,86 @@
+copy-wrong
+
+opened  (0.00 s)
+  screen home, band 3
+  music  C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 F4 D4 C4
+  said   C position, right hand
+  saved  band = "The Night Owls"
+  saved  done = {}
+  saved  fin = {}
+  saved  flag = {}
+  saved  gig = {}
+  saved  hist = {}
+  saved  mode = {}
+  saved  pd = {}
+
+tap big  (0.00 s)
+  screen copy, the game plays a bit, a hand, band 3
+  copy   [Home] · [Hear it again] · 1 · 2 · 3 · 4 · 1 · 2 · 3 · 4 · 5 · [Next]
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+  event  sound resume
+  event  screen kept awake
+
+your turn  (4.25 s)
+  screen copy, you play it by ear, a hand, band 3
+  sound  overtone 0.1: 0.58, 1.44, 2.28, 3.14
+  sound  piano 0.32: 0.58 C4, 1.44 D4, 2.28 E4, 3.14 F4
+
+wrong 1  (5.75 s)
+  screen copy, the game plays a bit, a small keyboard, band 3
+  copy   [Home] · [Hear it again] · 1 · middle C · [Next]
+
+your turn  (10.00 s)
+  screen copy, you play it by ear, a small keyboard, band 3
+  sound  overtone 0.1: 5.94, 6.94, 7.94, 8.96
+  sound  piano 0.32: 5.94 C4, 6.94 D4, 7.94 E4, 8.96 F4
+
+wrong 2  (11.50 s)
+  screen copy, the game plays a bit, a small keyboard, band 3
+
+your turn  (15.75 s)
+  screen copy, you play it by ear, a small keyboard, band 3
+  sound  overtone 0.1: 11.7, 12.7, 13.7, 14.7
+  sound  piano 0.32: 11.7 C4, 12.7 D4, 13.7 E4, 14.7 F4
+
+wrong 3  (17.25 s)
+  screen copy, the game plays a bit, a small keyboard, band 3
+  copy   [Home] · [Hear it again] · 1 · middle C · 2 · 3 · 4 · [Next]
+
+your turn  (21.50 s)
+  screen copy, you play it by ear, a small keyboard, band 3
+  sound  overtone 0.1: 17.44, 18.44, 19.44, 20.44
+  sound  piano 0.32: 17.44 C4, 18.44 D4, 19.44 E4, 20.44 F4
+
+copied an octave higher  (23.80 s)
+  screen copy, you read it, band 3
+  copy   [Home] · [Hear it again] · [C4, D4, E4, F4] · [Next]
+  sound  crash 0.24: 22.7
+
+help on the staff  (25.40 s)
+  screen copy, you read it, a small keyboard, band 3
+  copy   [Home] · [Hear it again] · [C4, D4, E4, F4] · 1 · middle C · 2 · 3 · 4 · [Next]
+
+tap copyEar  (25.40 s)
+  screen copy, the game plays a bit, a small keyboard, band 3
+  copy   [Home] · [Hear it again] · 1 · middle C · 2 · 3 · 4 · [Next]
+
+your turn  (30.15 s)
+  screen copy, you play it by ear, a small keyboard, band 3
+  sound  overtone 0.1: 25.98, 26.98, 27.98, 28.98
+  sound  piano 0.32: 25.98 C4, 26.98 D4, 27.98 E4, 28.98 F4
+
+tap copyNext  (30.15 s)
+  screen copy, you read it, band 3
+  copy   [Home] · [Hear it again] · [C4, D4, E4, F4] · [Next]
+
+read  (32.65 s)
+  screen music, playing, your turn, music alone, band 0
+  run    note 1
+  said   Steps and skips / Right hand in C position: thumb on middle C, one finger per key.
+  sound  crash 0.24: 31.35
+  event  screen may sleep
+  event  sound resume
+  event  sound resume
+  event  screen kept awake

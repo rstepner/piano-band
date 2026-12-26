@@ -37,17 +37,16 @@ tap more  (0.00 s)
   steps  [C position, done] · [Steps and skips] · [Reading line] · [Ode to Joy]
 
 tap #steps [data-step="0"]  (0.00 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, your turn, music alone, band 0
   run    note 1
   music  C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 F4 D4 C4
   said   Steps and skips / Right hand in C position: thumb on middle C, one finger per key.
-  keys   1 · middle C · 2 · 3 · 4 · 5
   event  sound resume
   event  sound resume
   event  screen kept awake
 
 play L1a 8  (4.90 s)
-  screen music, playing, band 0
+  screen music, playing, music alone, band 0
   run    note 9, 8 hit
 
 play L1a end  (9.10 s)

@@ -1,0 +1,57 @@
+copy-microphone
+
+opened  (0.00 s)
+  screen home, band 3
+  music  C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 F4 D4 C4
+  said   C position, right hand
+  saved  band = "The Night Owls"
+  saved  done = {}
+  saved  fin = {}
+  saved  flag = {}
+  saved  gig = {}
+  saved  hist = {}
+  saved  mode = {}
+  saved  pd = {}
+
+tap big  (0.00 s)
+  screen music, band 3
+  setup  <1. C position, right hand> · [Play]
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+  event  mic asked
+  event  sound close
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+
+quiet  (1.60 s)
+  screen copy, the game plays a bit, a hand, band 3
+  copy   [Home] · [Hear it again] · 1 · 2 · 3 · 4 · 1 · 2 · 3 · 4 · 5 · [Next]
+  sound  piano 0.32: 0.88 C4
+  event  screen kept awake
+
+your turn  (5.10 s)
+  screen copy, you play it by ear, a hand, band 3
+  sound  piano 0.32: 1.88 D4, 2.88 E4, 3.88 F4
+
+nothing played  (13.60 s)
+  screen copy, the game plays a bit, a hand, band 3
+  sound  piano 0.32: 13.22 C4
+
+your turn  (17.35 s)
+  screen copy, you play it by ear, a hand, band 3
+  sound  piano 0.32: 14.22 D4, 15.22 E4, 16.24 F4
+
+copied  (20.75 s)
+  screen copy, you read it, band 3
+  copy   [Home] · [Hear it again] · [C4, D4, E4, F4] · [Next]
+  sound  crash 0.24: 19.22
+
+read  (25.35 s)
+  screen music, playing, your turn, music alone, band 0
+  run    note 1
+  said   Steps and skips / Right hand in C position: thumb on middle C, one finger per key.
+  sound  crash 0.24: 22.02
+  event  screen may sleep
+  event  sound resume
+  event  screen kept awake

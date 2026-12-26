@@ -37,24 +37,30 @@ tap obSkip  (0.00 s)
 reloaded  (0.00 s)
 
 tap big  (0.00 s)
-  screen lesson card, band 3
-  card   C position · One finger for each key. · 1 · middle C · 2 · 3 · 4 · 5 · 𝄞 · 1 · 2 · 3 · 4 · 5
-  setup  [Play]
-
-tap play  (0.00 s)
-  screen music, playing, your turn, keyboard, band 0
-  run    note 1
-  said   Steps and skips / Right hand in C position: thumb on middle C, one finger per key.
-  keys   1 · middle C · 2 · 3 · 4 · 5
+  screen copy, the game plays a bit, a hand, band 3
+  copy   [Home] · [Hear it again] · 1 · 2 · 3 · 4 · 1 · 2 · 3 · 4 · 5 · [Next]
   event  sound engine made {"latencyHint":"interactive"}
   event  sound resume
   event  midi asked
   event  sound resume
   event  screen kept awake
 
+tap copyNext  (0.00 s)
+  screen copy, you read it, band 3
+  copy   [Home] · [Hear it again] · [C4, D4, E4, F4] · [Next]
+
+tap copyNext  (0.00 s)
+  screen music, playing, your turn, music alone, band 0
+  run    note 1
+  said   Steps and skips / Right hand in C position: thumb on middle C, one finger per key.
+  event  screen may sleep
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
 tap music  (0.50 s)
-  screen music, playing, paused, your turn, keyboard, band 0
-  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  screen music, playing, paused, your turn, music alone, band 0
+  pause  [Resume] · [Start over] · [Skip this note] · [The hand] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.50 s)

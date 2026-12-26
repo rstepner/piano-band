@@ -6,141 +6,139 @@ opened  (0.00 s)
   said   Counting the beats
 
 piece L1  (0.00 s)
-  screen lesson card, band 3
+  screen music, band 3
   music  C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 F4 D4 C4
   said   C position, right hand
-  card   C position · One finger for each key. · 1 · middle C · 2 · 3 · 4 · 5 · 𝄞 · 1 · 2 · 3 · 4 · 5
-  setup  [Play]
+  setup  <✓ 1. C position, right hand> · [Play]
   saved  piece = "L1"
 
 piece L2  (0.00 s)
   music  C4 C4 C4 D4 D4 D4 E4 D4 C4 E4 G4 G4 E4 F4 G4 F4 E4 D4 C4
   said   Counting the beats
-  card   Count the beats · Hold each note for all its beats.
+  setup  <2. Counting the beats> · [Play]
   saved  piece = "L2"
 
 piece L3  (0.00 s)
   music  C3 D3 E3 F3 G3 F3 E3 D3 C3 E3 G3 E3 F3 D3 C3
   said   Left hand, then both hands
-  card   Left hand C position · Little finger on low C. · 5 · 4 · 3 · 2 · 1 · middle C · 𝄢 · 5 · 4 · 3 · 2 · 1
+  setup  <3. Left hand, then both hands> · [Play]
   saved  piece = "L3"
 
 piece L4  (0.00 s)
   music  C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4
   said   C major scale
-  card   C major scale · After finger 3, the thumb goes under. · 1 · middle C · 2 · 3 · 1 · 2 · 3 · 4 · 5 · 𝄞 · 1 · 2 · 3 · 1 · 2 · 3 · 4 · 5
+  setup  <4. C major scale> · [Play]
   saved  piece = "L4"
 
 piece L5  (0.00 s)
   music  C3 D3 E3 F3 G3 A3 B3 C4 B3 A3 G3 F3 E3 D3 C3
   said   The scale in both hands
-  card   Scale, left hand · After the thumb, finger 3 goes over. · 5 · 4 · 3 · 2 · 1 · 3 · 2 · 1 · middle C · 𝄢 · 5 · 4 · 3 · 2 · 1 · 3 · 2 · 1
+  setup  <5. The scale in both hands> · [Play]
   saved  piece = "L5"
 
 piece L6  (0.00 s)
   music  C3+E3+G3 C3+F3+A3 B2+D3+G3 C3+E3+G3
   said   Chords C, F and G
-  card   Chords C, F and G · Three notes at once. · 5 · 3 · 1 · middle C · 𝄢
+  setup  <6. Chords C, F and G> · [Play]
   saved  piece = "L6"
 
 piece L7  (0.00 s)
   music  G3 A3 B3 C4 D4 E4 F#4 G4 F#4 E4 D4 C4 B3 A3 G3
   said   G major and F sharp
-  card   G major · Every F is sharp. · 1 · 2 · 3 · 1 · middle C · 2 · 3 · 5 · 4 · 𝄞 · ♯ · 1 · 2 · 3 · 1 · 2 · 3 · 4 · 5
+  setup  <7. G major and F sharp> · [Play]
   saved  piece = "L7"
 
 piece L8  (0.00 s)
   music  F4 G4 A4 A#4 C5 D5 E5 F5 E5 D5 C5 A#4 A4 G4 F4
   said   F major and B flat
-  card   F major · Every B is flat. · middle C · 1 · 2 · 3 · 1 · 2 · 3 · 4 · 4 · 𝄞 · ♭ · 1 · 2 · 3 · 4 · 1 · 2 · 3 · 4
+  setup  <8. F major and B flat> · [Play]
   saved  piece = "L8"
 
 piece L9  (0.00 s)
   music  A3 B3 C4 D4 E4 F4 G4 A4 G4 F4 E4 D4 C4 B3 A3
   said   A minor
-  card   A minor · The white keys of C, starting on A. · 1 · 2 · 3 · middle C · 1 · 2 · 3 · 4 · 5 · 𝄞 · 1 · 2 · 3 · 1 · 2 · 3 · 4 · 5
+  setup  <9. A minor> · [Play]
   saved  piece = "L9"
 
 piece L10  (0.00 s)
   music  C4 E4 G4 E4 C4 E4 G4 E4 C4 F4 A4 F4 C4 F4 A4 F4 B3 D4 G4 D4 B3 D4 G4 D4 C4 E4 G4 E4 C4
   said   Broken chords
-  card   Broken chords · A chord, one note at a time. · 1 · middle C · 3 · 5 · 𝄞 · 1 · 3 · 5
+  setup  <10. Broken chords> · [Play]
   saved  piece = "L10"
 
 piece L11  (0.00 s)
   music  D4 E4 F#4 G4 A4 B4 C#5 D5 C#5 B4 A4 G4 F#4 E4 D4
   said   D major: two sharps
-  card   D major · Every F and C is sharp. · middle C · 1 · 2 · 1 · 2 · 3 · 5 · 3 · 4 · 𝄞 · ♯ · ♯ · 1 · 2 · 3 · 1 · 2 · 3 · 4 · 5
+  setup  <11. D major: two sharps> · [Play]
   saved  piece = "L11"
 
 piece L12  (0.00 s)
   music  B3 C#4 D4 E4 F#4 G4 A4 B4 A4 G4 F#4 E4 D4 C#4 B3
   said   B minor
-  card   B minor · Every F and C is sharp, starting on B. · 1 · middle C · 3 · 1 · 3 · 4 · 5 · 2 · 2 · 𝄞 · ♯ · ♯ · 1 · 2 · 3 · 1 · 2 · 3 · 4 · 5
+  setup  <12. B minor> · [Play]
   saved  piece = "L12"
 
 piece L13  (0.00 s)
   music  C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 D4 F4 E4 G4 F4 D4 C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 C4
   said   Eighth-note runs
-  card   Runs of eighth notes · Two joined notes share one beat.
+  setup  <13. Eighth-note runs> · [Play]
   saved  piece = "L13"
 
 piece L14  (0.00 s)
   music  C3 G3 E3 G3 C3 G3 E3 G3 C3 A3 F3 A3 C3 A3 F3 A3 B2 G3 D3 G3 B2 G3 D3 G3 C3 G3 E3 G3 C3
   said   Rocking left hand
-  card   Rocking chord · Low, high, middle, high. · 5 · 3 · 1 · middle C · 𝄢 · 5 · 3 · 1
+  setup  <14. Rocking left hand> · [Play]
   saved  piece = "L14"
 
 piece L15  (0.00 s)
   music  C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5 A5 B5 C6 B5 A5 G5 F5 E5 D5 C5 B4 A4 G4 F4 E4 D4 C4
   said   Long runs
-  card   Two octaves · The thumb goes under three times. · 1 · middle C · 2 · 3 · 1 · 2 · 3 · 4 · 1 · 2 · 3 · 1 · 2 · 3 · 4 · 5 · 𝄞 · 1 · 2 · 3 · 1 · 2 · 3 · 4 · 1 · 2 · 3 · 1 · 2 · 3 · 4 · 5
+  setup  <15. Long runs> · [Play]
   saved  piece = "L15"
 
 piece L16  (0.00 s)
   music  D4+F#4+A4 F#4+A4+D5 A4+D5+F#5 F#4+A4+D5 D4+F#4+A4 F#4+A4+D5 A4+D5+F#5
   said   One chord, three shapes
-  card   Three shapes of D · Same three notes, new order. · middle C · 1 · 5 · 3 · 𝄞 · ♯ · ♯ · 1 · 3 · 5
+  setup  <16. One chord, three shapes> · [Play]
   saved  piece = "L16"
 
 piece L17  (0.00 s)
   music  E4 F#4 G4 A4 G4 F#4 G4 A4 B4 B4 A4 G4 E4 G4 F#4 A4 G4 F#4 E4 E4
   said   Six eight time
-  card   Two big beats · ONE two three, FOUR five six. · middle C · 1 · 3 · 4 · 5 · 2 · 𝄞 · ♯ · 1 · 2 · 3 · 4 · 5
+  setup  <17. Six eight time> · [Play]
   saved  piece = "L17"
 
 piece L18  (0.00 s)
   music  C3+E3+G3 C3 G3 E3 G3 C3+E3+A3 C3 A3 E3 A3 C3+F3+A3 C3 A3 F3 A3 B2+D3+G3 B2 G3 D3 G3
   said   Play from chord names
-  card   Chords by name · C, F, G and A minor. The letter tells you the chord. · 5 · 3 · 1 · middle C · 𝄢 · 5 · 3 · 1
+  setup  <18. Play from chord names> · [Play]
   saved  piece = "L18"
 
 piece L19  (0.00 s)
   music  F4 G4 A4 A#4 C5 A#4 A4 G4 F4 A4 C5 A4 F4
   said   Loud and soft
-  card   Loud and soft · p is soft. f is loud. One arc is one breath. · middle C · 1 · 2 · 3 · 5 · 4 · 𝄞 · ♭ · 1 · 2 · 3 · 4 · 5
+  setup  <19. Loud and soft> · [Play]
   saved  piece = "L19"
 
 piece L20  (0.00 s)
   music  A4 B4 C5 B4 A4 A4 B4 C5 D5 E5 E5 D5 C5 B4 A4 B4 C5 B4 A4
   said   Fast runs
-  card   Fast runs · Four quick notes share one beat. · middle C · 1 · 2 · 3 · 4 · 5 · 𝄞 · 1 · 2 · 3 · 4 · 5
+  setup  <20. Fast runs> · [Play]
   saved  piece = "L20"
 
 piece L21  (0.00 s)
   music  G3+B3+D4 G3+B3+D4+F#4 D3+F#3+A3 D3+F#3+A3+C#4
   said   Seventh chords
-  card   Seventh chords · Low note first, then jump to the chord. · 5 · 5 · middle C · 3 · 1 · 𝄢 · ♯ · ♯ · 5 · 5 · 3 · 1
+  setup  <21. Seventh chords> · [Play]
   saved  piece = "L21"
 
 piece L22  (0.00 s)
   music  C3 E3+G3+C4 G2 E3+G3+C4 G2 F3+G3+B3 G2 F3+G3+B3 C3 E3+G3+C4 G2 E3+G3+C4 C3 E3+G3+C4
   said   Ragtime
-  card   Ragtime left hand · Low note, chord, low note, chord. · 5 · 4 · 2 · 1 · middle C · 𝄢 · 5 · 4 · 2 · 1
+  setup  <22. Ragtime> · [Play]
   saved  piece = "L22"
 
 piece r-treble  (0.00 s)
-  screen music, band 3
   music  A5 F5 B4 A4 F4 C5 G5 E5 G5 F5 E5 C5 E4 F4 E4 B4 E4 F4 D4 A4 F5 C5 G4 C4
   said   Treble staff
   setup  <Treble staff> · [Play]

@@ -17,16 +17,21 @@ tap more  (0.00 s)
   steps  [C position, done] · [Steps and skips, done] · [Reading line, done] · [Ode to Joy, done]
 
 tap #steps [data-step="-1"]  (0.00 s)
-  screen lesson card, band 3
+  screen copy, the game plays a bit, a hand, band 3
   music  C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 F4 D4 C4
-  card   C position · One finger for each key. · 1 · middle C · 2 · 3 · 4 · 5 · 𝄞 · 1 · 2 · 3 · 4 · 5
-  setup  [Play]
+  copy   [Home] · [Hear it again] · 1 · 2 · 3 · 4 · 1 · 2 · 3 · 4 · 5 · [Next]
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+  event  sound resume
+  event  screen kept awake
 
-tap homeBtn  (0.00 s)
+tap copyHome  (0.00 s)
   screen home, band 3
-  music  C4 E4 F4 E4 D4 C4 E4 G4 F4 G4 F4 E4 D4 E4 C4
+  music  C4 D4 F4 G4 F4 D4 C4 E4 C4 D4 C4 E4 C4 D4 C4
   card   <The Tests> · [Garage] · [level 1, C position, done] · [Play level 2, Beats] · [Steps of Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off]
   saved  piece = "L2"
+  event  screen may sleep
 
 tap #card [data-stop="L1"]  (0.00 s)
   music  E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4
@@ -37,20 +42,17 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="0"]  (0.00 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, your turn, music alone, band 0
   run    note 1
   music  C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 F4 D4 C4
   said   Steps and skips / Right hand in C position: thumb on middle C, one finger per key.
-  keys   1 · middle C · 2 · 3 · 4 · 5
-  event  sound engine made {"latencyHint":"interactive"}
   event  sound resume
-  event  midi asked
   event  sound resume
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, keyboard, band 0
-  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  screen music, playing, paused, your turn, music alone, band 0
+  pause  [Resume] · [Start over] · [Skip this note] · [The hand] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -71,7 +73,7 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="1"]  (0.00 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, your turn, music alone, band 0
   music  C4 D4 C4 E4 F4 E4 C4 D4 C4 D4 E4 D4 C4 D4 C4
   said   Read it once / Right hand, C position. Thumb on middle C, the short line under the staff.
   event  sound resume
@@ -79,7 +81,7 @@ tap #steps [data-step="1"]  (0.00 s)
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, keyboard, band 0
+  screen music, playing, paused, your turn, music alone, band 0
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -102,13 +104,14 @@ tap more  (0.00 s)
 tap #steps [data-step="2"]  (0.00 s)
   screen music, playing, band leads, your turn, keyboard, band 1
   said   Ode to Joy / Right hand in C position: thumb on middle C, one finger per key.
+  keys   1 · middle C · 2 · 3 · 4 · 5
   event  sound resume
   event  sound resume
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
   screen music, playing, paused, band leads, your turn, keyboard, band 1
-  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 80 · [Faster] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  pause  [Resume] · [Start over] · [Hear it] · [The hand] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 80 · [Faster] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -125,20 +128,23 @@ tap more  (0.00 s)
   steps  [Count the beats, done] · [Long and short notes, done] · [Reading line] · [Jingle Bells]
 
 tap #steps [data-step="-1"]  (0.00 s)
-  screen lesson card, band 3
+  screen copy, the game plays a bit, a small keyboard, band 3
   music  C4 C4 C4 D4 D4 D4 E4 D4 C4 E4 G4 G4 E4 F4 G4 F4 E4 D4 C4
-  said   Counting the beats
-  card   Count the beats · Hold each note for all its beats.
+  copy   [Home] · [Hear it again] · 1 · middle C · [Next]
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
 
-tap homeBtn  (0.00 s)
+tap copyHome  (0.00 s)
   screen home, band 3
   music  C4 D4 E4 G4 F4 D4 C4 D4 F4 E4 F4 G4 E4 D4 C4
+  event  screen may sleep
 
 tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="0"]  (0.00 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, your turn, music alone, band 0
   music  C4 C4 C4 D4 D4 D4 E4 D4 C4 E4 G4 G4 E4 F4 G4 F4 E4 D4 C4
   said   Long and short notes / Right hand in C position: thumb on middle C, one finger per key.
   event  sound resume
@@ -146,7 +152,7 @@ tap #steps [data-step="0"]  (0.00 s)
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, keyboard, band 0
+  screen music, playing, paused, your turn, music alone, band 0
   pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
@@ -161,7 +167,7 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="1"]  (0.00 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, your turn, music alone, band 0
   music  C4 D4 E4 F4 G4 F4 E4 F4 E4 D4 C4 D4 C4 E4 C4
   said   Read it once / Right hand, C position. Thumb on middle C, the short line under the staff.
   event  sound resume
@@ -169,7 +175,7 @@ tap #steps [data-step="1"]  (0.00 s)
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, keyboard, band 0
+  screen music, playing, paused, your turn, music alone, band 0
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -212,27 +218,29 @@ tap more  (0.00 s)
   steps  [Left hand C position] · [Left hand steps and skips] · [Reading line] · [Ode to Joy]
 
 tap #steps [data-step="-1"]  (0.00 s)
-  screen lesson card, band 3
-  said   Left hand, then both hands
-  card   Left hand C position · Little finger on low C. · 5 · 4 · 3 · 2 · 1 · middle C · 𝄢 · 5 · 4 · 3 · 2 · 1
+  screen copy, the game plays a bit, a hand, band 3
+  copy   [Home] · [Hear it again] · 5 · 4 · 3 · 2 · 1 · 2 · 3 · 4 · 5 · [Next]
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
 
-tap homeBtn  (0.00 s)
+tap copyHome  (0.00 s)
   screen home, band 3
+  event  screen may sleep
 
 tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="0"]  (0.00 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, your turn, music alone, band 0
   said   Left hand steps and skips / Left hand in C position: little finger on C, thumb on G.
-  keys   5 · 4 · 3 · 2 · 1 · middle C
   event  sound resume
   event  sound resume
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, keyboard, band 0
-  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  screen music, playing, paused, your turn, music alone, band 0
+  pause  [Resume] · [Start over] · [Skip this note] · [The hand] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -245,7 +253,7 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="1"]  (0.00 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, your turn, music alone, band 0
   music  G3 F3 E3 F3 G3 F3 E3 C3 E3 D3 E3 F3 G3 E3 C3
   said   Read it once / Left hand, C position. Little finger on C, the second space of the bass staff.
   event  sound resume
@@ -253,7 +261,7 @@ tap #steps [data-step="1"]  (0.00 s)
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, keyboard, band 0
+  screen music, playing, paused, your turn, music alone, band 0
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -277,7 +285,7 @@ tap #steps [data-step="2"]  (0.00 s)
 
 tap pauseBtn  (0.00 s)
   screen music, playing, paused, band leads, your turn, keyboard, band 1
-  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 70 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  pause  [Resume] · [Start over] · [Hear it] · [The hand] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 70 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -300,12 +308,15 @@ tap more  (0.00 s)
   steps  [C major scale] · [C major] · [Chords in C major] · [Joy to the World]
 
 tap #steps [data-step="-1"]  (0.00 s)
-  screen lesson card, band 3
-  said   C major scale
-  card   C major scale · After finger 3, the thumb goes under. · 1 · middle C · 2 · 3 · 1 · 2 · 3 · 4 · 5 · 𝄞 · 1 · 2 · 3 · 1 · 2 · 3 · 4 · 5
+  screen copy, the game plays a bit, a hand, band 3
+  copy   [Home] · [Hear it again] · 1 · 2 · 3 · 1 · 1 · 1 · 2 · 3 · 4 · 5 · [Next]
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
 
-tap homeBtn  (0.00 s)
+tap copyHome  (0.00 s)
   screen home, band 3
+  event  screen may sleep
 
 tap more  (0.00 s)
   screen steps, band 3
@@ -321,7 +332,7 @@ tap #steps [data-step="0"]  (0.00 s)
 
 tap pauseBtn  (0.00 s)
   screen music, playing, paused, your turn, keyboard, band 0
-  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  pause  [Resume] · [Start over] · [Skip this note] · [The hand] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -368,7 +379,7 @@ tap #steps [data-step="2"]  (0.00 s)
 
 tap pauseBtn  (0.00 s)
   screen music, playing, paused, band leads, your turn, keyboard, band 1
-  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 70 · [Faster] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  pause  [Resume] · [Start over] · [Hear it] · [The hand] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 70 · [Faster] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -388,12 +399,15 @@ tap more  (0.00 s)
   steps  [Scale, left hand] · [C major scale in the left hand] · [C major with the hands moving apart]
 
 tap #steps [data-step="-1"]  (0.00 s)
-  screen lesson card, band 3
-  said   The scale in both hands
-  card   Scale, left hand · After the thumb, finger 3 goes over. · 5 · 4 · 3 · 2 · 1 · 3 · 2 · 1 · middle C · 𝄢 · 5 · 4 · 3 · 2 · 1 · 3 · 2 · 1
+  screen copy, the game plays a bit, a hand, band 3
+  copy   [Home] · [Hear it again] · 2 · 1 · 3 · 2 · 3 · 1 · 2 · 3 · 4 · 5 · [Next]
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
 
-tap homeBtn  (0.00 s)
+tap copyHome  (0.00 s)
   screen home, band 3
+  event  screen may sleep
 
 tap more  (0.00 s)
   screen steps, band 3
@@ -409,7 +423,7 @@ tap #steps [data-step="0"]  (0.00 s)
 
 tap pauseBtn  (0.00 s)
   screen music, playing, paused, your turn, keyboard, band 0
-  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  pause  [Resume] · [Start over] · [Skip this note] · [The hand] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -451,12 +465,15 @@ tap more  (0.00 s)
   steps  [Chords C, F and G] · [Chord changes] · [Oh! Susanna]
 
 tap #steps [data-step="-1"]  (0.00 s)
-  screen lesson card, band 3
-  said   Chords C, F and G
-  card   Chords C, F and G · Three notes at once. · 5 · 3 · 1 · middle C · 𝄢
+  screen copy, the game plays a bit, a hand, band 3
+  copy   [Home] · [Hear it again] · 5 · 3 · 1 · 1 · 2 · 3 · 4 · 5 · [Next]
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
 
-tap homeBtn  (0.00 s)
+tap copyHome  (0.00 s)
   screen home, band 3
+  event  screen may sleep
 
 tap more  (0.00 s)
   screen steps, band 3
@@ -494,7 +511,7 @@ tap #steps [data-step="1"]  (0.00 s)
 
 tap pauseBtn  (0.00 s)
   screen music, playing, paused, band leads, your turn, keyboard, band 1
-  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 80 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  pause  [Resume] · [Start over] · [Hear it] · [The hand] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 80 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -517,12 +534,15 @@ tap more  (0.00 s)
   steps  [G major] · [G major] · [Chords in G major] · [Reading line] · [Minuet in G]
 
 tap #steps [data-step="-1"]  (0.00 s)
-  screen lesson card, band 3
-  said   G major and F sharp
-  card   G major · Every F is sharp. · 1 · 2 · 3 · 1 · middle C · 2 · 3 · 5 · 4 · 𝄞 · ♯ · 1 · 2 · 3 · 1 · 2 · 3 · 4 · 5
+  screen copy, the game plays a bit, a hand, band 3
+  copy   [Home] · [Hear it again] · 2 · 3 · 5 · 4 · 1 · 2 · 3 · 4 · 5 · [Next]
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
 
-tap homeBtn  (0.00 s)
+tap copyHome  (0.00 s)
   screen home, band 3
+  event  screen may sleep
 
 tap more  (0.00 s)
   screen steps, band 3
@@ -538,7 +558,7 @@ tap #steps [data-step="0"]  (0.00 s)
 
 tap pauseBtn  (0.00 s)
   screen music, playing, paused, your turn, keyboard, band 0
-  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  pause  [Resume] · [Start over] · [Skip this note] · [The hand] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -574,17 +594,16 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="2"]  (0.00 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, your turn, music alone, band 0
   run    note 1
   music  G4 A4 C5 D5 C5 B4 A4 G4 A4 B4 A4 G4 A4 B4 G4
   said   Read it once / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
-  keys   middle C · 1 · 2 · 3 · 4 · 5
   event  sound resume
   event  sound resume
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, keyboard, band 0
+  screen music, playing, paused, your turn, music alone, band 0
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -608,7 +627,7 @@ tap #steps [data-step="3"]  (0.00 s)
 
 tap pauseBtn  (0.00 s)
   screen music, playing, paused, band leads, your turn, keyboard, band 1
-  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 90 · [Faster] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  pause  [Resume] · [Start over] · [Hear it] · [The hand] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 90 · [Faster] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -628,12 +647,15 @@ tap more  (0.00 s)
   steps  [F major] · [F major] · [Chords in F major] · [Reading line] · [Frère Jacques]
 
 tap #steps [data-step="-1"]  (0.00 s)
-  screen lesson card, band 3
-  said   F major and B flat
-  card   F major · Every B is flat. · middle C · 1 · 2 · 3 · 1 · 2 · 3 · 4 · 4 · 𝄞 · ♭ · 1 · 2 · 3 · 4 · 1 · 2 · 3 · 4
+  screen copy, the game plays a bit, a hand, band 3
+  copy   [Home] · [Hear it again] · 1 · 2 · 3 · 4 · 1 · 2 · 3 · 4 · 5 · [Next]
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
 
-tap homeBtn  (0.00 s)
+tap copyHome  (0.00 s)
   screen home, band 3
+  event  screen may sleep
 
 tap more  (0.00 s)
   screen steps, band 3
@@ -649,7 +671,7 @@ tap #steps [data-step="0"]  (0.00 s)
 
 tap pauseBtn  (0.00 s)
   screen music, playing, paused, your turn, keyboard, band 0
-  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  pause  [Resume] · [Start over] · [Skip this note] · [The hand] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -685,17 +707,16 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="2"]  (0.00 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, your turn, music alone, band 0
   run    note 1
   music  G4 A4 G4 A4 B4 D5 C5 B4 A4 B4 A4 G4 A4 B4 G4
   said   Read it once / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
-  keys   middle C · 1 · 2 · 3 · 4 · 5
   event  sound resume
   event  sound resume
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, keyboard, band 0
+  screen music, playing, paused, your turn, music alone, band 0
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -719,7 +740,7 @@ tap #steps [data-step="3"]  (0.00 s)
 
 tap pauseBtn  (0.00 s)
   screen music, playing, paused, band leads, your turn, keyboard, band 1
-  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 90 · [Faster] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  pause  [Resume] · [Start over] · [Hear it] · [The hand] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 90 · [Faster] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -739,12 +760,15 @@ tap more  (0.00 s)
   steps  [A minor] · [A natural minor scale] · [A harmonic minor] · [Chords in A harmonic minor] · [Für Elise]
 
 tap #steps [data-step="-1"]  (0.00 s)
-  screen lesson card, band 3
-  said   A minor
-  card   A minor · The white keys of C, starting on A. · 1 · 2 · 3 · middle C · 1 · 2 · 3 · 4 · 5 · 𝄞 · 1 · 2 · 3 · 1 · 2 · 3 · 4 · 5
+  screen copy, the game plays a bit, a hand, band 3
+  copy   [Home] · [Hear it again] · 1 · 2 · 3 · 1 · 1 · 1 · 2 · 3 · 4 · 5 · [Next]
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
 
-tap homeBtn  (0.00 s)
+tap copyHome  (0.00 s)
   screen home, band 3
+  event  screen may sleep
 
 tap more  (0.00 s)
   screen steps, band 3
@@ -760,7 +784,7 @@ tap #steps [data-step="0"]  (0.00 s)
 
 tap pauseBtn  (0.00 s)
   screen music, playing, paused, your turn, keyboard, band 0
-  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  pause  [Resume] · [Start over] · [Skip this note] · [The hand] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -827,7 +851,7 @@ tap #steps [data-step="3"]  (0.00 s)
 
 tap pauseBtn  (0.00 s)
   screen music, playing, paused, band leads, your turn, band 1
-  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 60 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  pause  [Resume] · [Start over] · [Hear it] · [The hand] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 60 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -847,12 +871,15 @@ tap more  (0.00 s)
   steps  [Broken chords] · [Broken chords in the right hand] · [Prelude in C]
 
 tap #steps [data-step="-1"]  (0.00 s)
-  screen lesson card, band 3
-  said   Broken chords
-  card   Broken chords · A chord, one note at a time. · 1 · middle C · 3 · 5 · 𝄞 · 1 · 3 · 5
+  screen copy, the game plays a bit, a small keyboard, band 3
+  copy   [Home] · [Hear it again] · 1 · middle C · [Next]
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
 
-tap homeBtn  (0.00 s)
+tap copyHome  (0.00 s)
   screen home, band 3
+  event  screen may sleep
 
 tap more  (0.00 s)
   screen steps, band 3
@@ -910,12 +937,15 @@ tap more  (0.00 s)
   steps  [D major] · [D major] · [Chords in D major] · [Reading line] · [Ode to Joy in D]
 
 tap #steps [data-step="-1"]  (0.00 s)
-  screen lesson card, band 3
-  said   D major: two sharps
-  card   D major · Every F and C is sharp. · middle C · 1 · 2 · 1 · 2 · 3 · 5 · 3 · 4 · 𝄞 · ♯ · ♯ · 1 · 2 · 3 · 1 · 2 · 3 · 4 · 5
+  screen copy, the game plays a bit, a hand, band 3
+  copy   [Home] · [Hear it again] · 2 · 3 · 5 · 4 · 1 · 2 · 3 · 4 · 5 · [Next]
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
 
-tap homeBtn  (0.00 s)
+tap copyHome  (0.00 s)
   screen home, band 3
+  event  screen may sleep
 
 tap more  (0.00 s)
   screen steps, band 3
@@ -931,7 +961,7 @@ tap #steps [data-step="0"]  (0.00 s)
 
 tap pauseBtn  (0.00 s)
   screen music, playing, paused, your turn, keyboard, band 0
-  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  pause  [Resume] · [Start over] · [Skip this note] · [The hand] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -967,17 +997,16 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="2"]  (0.00 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, your turn, music alone, band 0
   run    note 1
   music  G4 A4 G4 B4 G4 B4 D5 C5 D5 C5 B4 A4 B4 A4 G4
   said   Read it once / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
-  keys   middle C · 1 · 2 · 3 · 4 · 5
   event  sound resume
   event  sound resume
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, keyboard, band 0
+  screen music, playing, paused, your turn, music alone, band 0
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -1001,7 +1030,7 @@ tap #steps [data-step="3"]  (0.00 s)
 
 tap pauseBtn  (0.00 s)
   screen music, playing, paused, band leads, your turn, keyboard, band 1
-  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 80 · [Faster] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  pause  [Resume] · [Start over] · [Hear it] · [The hand] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 80 · [Faster] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -1021,12 +1050,15 @@ tap more  (0.00 s)
   steps  [B minor] · [B natural minor scale] · [B harmonic minor] · [Chords in B harmonic minor] · [Mountain King]
 
 tap #steps [data-step="-1"]  (0.00 s)
-  screen lesson card, band 3
-  said   B minor
-  card   B minor · Every F and C is sharp, starting on B. · 1 · middle C · 3 · 1 · 3 · 4 · 5 · 2 · 2 · 𝄞 · ♯ · ♯ · 1 · 2 · 3 · 1 · 2 · 3 · 4 · 5
+  screen copy, the game plays a bit, a hand, band 3
+  copy   [Home] · [Hear it again] · 1 · 3 · 1 · 2 · 1 · 1 · 2 · 3 · 4 · 5 · [Next]
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
 
-tap homeBtn  (0.00 s)
+tap copyHome  (0.00 s)
   screen home, band 3
+  event  screen may sleep
 
 tap more  (0.00 s)
   screen steps, band 3
@@ -1042,7 +1074,7 @@ tap #steps [data-step="0"]  (0.00 s)
 
 tap pauseBtn  (0.00 s)
   screen music, playing, paused, your turn, keyboard, band 0
-  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  pause  [Resume] · [Start over] · [Skip this note] · [The hand] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -1109,7 +1141,7 @@ tap #steps [data-step="3"]  (0.00 s)
 
 tap pauseBtn  (0.00 s)
   screen music, playing, paused, band leads, your turn, band 1
-  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 100 · [Faster] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  pause  [Resume] · [Start over] · [Hear it] · [The hand] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 100 · [Faster] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -1129,12 +1161,15 @@ tap more  (0.00 s)
   steps  [Runs of eighth notes] · [Five-finger runs] · [The Entertainer]
 
 tap #steps [data-step="-1"]  (0.00 s)
-  screen lesson card, band 3
-  said   Eighth-note runs
-  card   Runs of eighth notes · Two joined notes share one beat.
+  screen copy, the game plays a bit, a small keyboard, band 3
+  copy   [Home] · [Hear it again] · 1 · middle C · [Next]
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
 
-tap homeBtn  (0.00 s)
+tap copyHome  (0.00 s)
   screen home, band 3
+  event  screen may sleep
 
 tap more  (0.00 s)
   screen steps, band 3
@@ -1195,12 +1230,15 @@ tap more  (0.00 s)
   steps  [Rocking chord] · [Rock the chord in the left hand] · [Reading line] · [Sonata in C]
 
 tap #steps [data-step="-1"]  (0.00 s)
-  screen lesson card, band 3
-  said   Rocking left hand
-  card   Rocking chord · Low, high, middle, high. · 5 · 3 · 1 · middle C · 𝄢 · 5 · 3 · 1
+  screen copy, the game plays a bit, a small keyboard, band 3
+  copy   [Home] · [Hear it again] · 5 · middle C · [Next]
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
 
-tap homeBtn  (0.00 s)
+tap copyHome  (0.00 s)
   screen home, band 3
+  event  screen may sleep
 
 tap more  (0.00 s)
   screen steps, band 3
@@ -1229,17 +1267,16 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="1"]  (0.00 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, your turn, music alone, band 0
   run    note 1
   music  C4 D4 E4 G4 E4 F4 E4 G4 E4 C4 E4 F4 G4 E4 C4
   said   Read it once / Right hand, C position. Thumb on middle C, the short line under the staff.
-  keys   1 · middle C · 2 · 3 · 4 · 5
   event  sound resume
   event  sound resume
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, keyboard, band 0
+  screen music, playing, paused, your turn, music alone, band 0
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -1283,12 +1320,15 @@ tap more  (0.00 s)
   steps  [Two octaves] · [C major] · [G major] · [D major] · [F major] · [D major scale] · [Sonata runs] · [Sonata in C]
 
 tap #steps [data-step="-1"]  (0.00 s)
-  screen lesson card, band 3
-  said   Long runs
-  card   Two octaves · The thumb goes under three times. · 1 · middle C · 2 · 3 · 1 · 2 · 3 · 4 · 1 · 2 · 3 · 1 · 2 · 3 · 4 · 5 · 𝄞 · 1 · 2 · 3 · 1 · 2 · 3 · 4 · 1 · 2 · 3 · 1 · 2 · 3 · 4 · 5
+  screen copy, the game plays a bit, a hand, band 3
+  copy   [Home] · [Hear it again] · 3 · 4 · 1 · 2 · 1 · 1 · 2 · 3 · 4 · 5 · [Next]
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
 
-tap homeBtn  (0.00 s)
+tap copyHome  (0.00 s)
   screen home, band 3
+  event  screen may sleep
 
 tap more  (0.00 s)
   screen steps, band 3
@@ -1304,7 +1344,7 @@ tap #steps [data-step="0"]  (0.00 s)
 
 tap pauseBtn  (0.00 s)
   screen music, playing, paused, your turn, keyboard, band 0
-  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  pause  [Resume] · [Start over] · [Skip this note] · [The hand] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -1420,7 +1460,7 @@ tap #steps [data-step="5"]  (0.00 s)
 
 tap pauseBtn  (0.00 s)
   screen music, playing, paused, band leads, your turn, keyboard, band 1
-  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 60 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  pause  [Resume] · [Start over] · [Hear it] · [The hand] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 60 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -1444,7 +1484,7 @@ tap #steps [data-step="6"]  (0.00 s)
 
 tap pauseBtn  (0.00 s)
   screen music, playing, paused, band leads, your turn, keyboard, band 1
-  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 66 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  pause  [Resume] · [Start over] · [Hear it] · [The hand] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 66 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -1464,12 +1504,15 @@ tap more  (0.00 s)
   steps  [Three shapes of D] · [Three shapes of D] · [The chords of the Canon] · [Reading line] · [Canon in D]
 
 tap #steps [data-step="-1"]  (0.00 s)
-  screen lesson card, band 3
-  said   One chord, three shapes
-  card   Three shapes of D · Same three notes, new order. · middle C · 1 · 5 · 3 · 𝄞 · ♯ · ♯ · 1 · 3 · 5
+  screen copy, the game plays a bit, a hand, band 3
+  copy   [Home] · [Hear it again] · 2 · 5 · 1 · 1 · 2 · 3 · 4 · 5 · [Next]
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
 
-tap homeBtn  (0.00 s)
+tap copyHome  (0.00 s)
   screen home, band 3
+  event  screen may sleep
 
 tap more  (0.00 s)
   screen steps, band 3
@@ -1485,7 +1528,7 @@ tap #steps [data-step="0"]  (0.00 s)
 
 tap pauseBtn  (0.00 s)
   screen music, playing, paused, your turn, keyboard, band 0
-  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  pause  [Resume] · [Start over] · [Skip this note] · [The hand] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -1521,17 +1564,16 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="2"]  (0.00 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, your turn, music alone, band 0
   run    note 1
   music  G4 B4 C5 B4 A4 B4 C5 D5 C5 A4 G4 B4 C5 B4 G4
   said   Read it once / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
-  keys   middle C · 1 · 2 · 3 · 4 · 5
   event  sound resume
   event  sound resume
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, keyboard, band 0
+  screen music, playing, paused, your turn, music alone, band 0
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -1555,7 +1597,7 @@ tap #steps [data-step="3"]  (0.00 s)
 
 tap pauseBtn  (0.00 s)
   screen music, playing, paused, band leads, your turn, keyboard, band 1
-  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 76 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  pause  [Resume] · [Start over] · [Hear it] · [The hand] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 76 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -1575,12 +1617,15 @@ tap more  (0.00 s)
   steps  [Two big beats] · [Two big beats in a bar] · [Reading line] · [Greensleeves]
 
 tap #steps [data-step="-1"]  (0.00 s)
-  screen lesson card, band 3
-  said   Six eight time
-  card   Two big beats · ONE two three, FOUR five six. · middle C · 1 · 3 · 4 · 5 · 2 · 𝄞 · ♯ · 1 · 2 · 3 · 4 · 5
+  screen copy, the game plays a bit, a small keyboard, band 3
+  copy   [Home] · [Hear it again] · middle C · 1 · [Next]
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
 
-tap homeBtn  (0.00 s)
+tap copyHome  (0.00 s)
   screen home, band 3
+  event  screen may sleep
 
 tap more  (0.00 s)
   screen steps, band 3
@@ -1609,17 +1654,16 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="1"]  (0.00 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, your turn, music alone, band 0
   run    note 1
   music  G4 A4 B4 C5 D5 B4 A4 G4 B4 D5 B4 D5 C5 B4 G4
   said   Read it once / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
-  keys   middle C · 1 · 2 · 3 · 4 · 5
   event  sound resume
   event  sound resume
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, keyboard, band 0
+  screen music, playing, paused, your turn, music alone, band 0
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -1636,7 +1680,6 @@ tap #steps [data-step="2"]  (0.00 s)
   screen music, playing, band leads, your turn, keyboard, band 1
   music  E3+E4 E3+G4 F#3+A4 G3+B4 C5 G3+B4 D3+A4 D3+F#4 D3+D4 E4 D#3+F#4 E3+G4 E3+E4 C3+E4 D#4 C3+E4 B2+F#4 B2+B3 E3+E4 E3+G4 F#3+A4 G3+B4 C5 G3+B4 D3+A4 D3 D3+F#4 D3+D4 E4 F#3+F#4 E3+G4 F#4 A2+E4 B2+D#4 C#4 B2+D#4 E3+E4 E3+E4
   said   Greensleeves / Right thumb on E. The left hand starts on the E below.
-  keys   middle C · 1 · 3 · 4 · 5 · 2
   event  sound resume
   event  sound resume
   event  screen kept awake
@@ -1663,12 +1706,15 @@ tap more  (0.00 s)
   steps  [Chords by name] · [Four chords by name] · [Oh! Susanna]
 
 tap #steps [data-step="-1"]  (0.00 s)
-  screen lesson card, band 3
-  said   Play from chord names
-  card   Chords by name · C, F, G and A minor. The letter tells you the chord. · 5 · 3 · 1 · middle C · 𝄢 · 5 · 3 · 1
+  screen copy, the game plays a bit, a hand, band 3
+  copy   [Home] · [Hear it again] · 5 · 3 · 1 · 1 · 2 · 3 · 4 · 5 · [Next]
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
 
-tap homeBtn  (0.00 s)
+tap copyHome  (0.00 s)
   screen home, band 3
+  event  screen may sleep
 
 tap more  (0.00 s)
   screen steps, band 3
@@ -1684,7 +1730,7 @@ tap #steps [data-step="0"]  (0.00 s)
 
 tap pauseBtn  (0.00 s)
   screen music, playing, paused, your turn, keyboard, band 0
-  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  pause  [Resume] · [Start over] · [Skip this note] · [The hand] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -1708,7 +1754,7 @@ tap #steps [data-step="1"]  (0.00 s)
 
 tap pauseBtn  (0.00 s)
   screen music, playing, paused, band leads, your turn, keyboard, band 1
-  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 84 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  pause  [Resume] · [Start over] · [Hear it] · [The hand] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 84 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -1728,12 +1774,15 @@ tap more  (0.00 s)
   steps  [Loud and soft] · [Grow and fade] · [Reading line] · [Lullaby]
 
 tap #steps [data-step="-1"]  (0.00 s)
-  screen lesson card, band 3
-  said   Loud and soft
-  card   Loud and soft · p is soft. f is loud. One arc is one breath. · middle C · 1 · 2 · 3 · 5 · 4 · 𝄞 · ♭ · 1 · 2 · 3 · 4 · 5
+  screen copy, the game plays a bit, a small keyboard, band 3
+  copy   [Home] · [Hear it again] · middle C · 1 · [Next]
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
 
-tap homeBtn  (0.00 s)
+tap copyHome  (0.00 s)
   screen home, band 3
+  event  screen may sleep
 
 tap more  (0.00 s)
   screen steps, band 3
@@ -1762,17 +1811,16 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="1"]  (0.00 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, your turn, music alone, band 0
   run    note 1
   music  G4 A4 B4 G4 B4 D5 C5 B4 A4 B4 D5 C5 B4 A4 G4
   said   Read it once / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
-  keys   middle C · 1 · 2 · 3 · 4 · 5
   event  sound resume
   event  sound resume
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, keyboard, band 0
+  screen music, playing, paused, your turn, music alone, band 0
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -1819,12 +1867,15 @@ tap more  (0.00 s)
   steps  [Fast runs] · [Four notes on a beat] · [Reading line] · [Arabesque]
 
 tap #steps [data-step="-1"]  (0.00 s)
-  screen lesson card, band 3
-  said   Fast runs
-  card   Fast runs · Four quick notes share one beat. · middle C · 1 · 2 · 3 · 4 · 5 · 𝄞 · 1 · 2 · 3 · 4 · 5
+  screen copy, the game plays a bit, a hand, band 3
+  copy   [Home] · [Hear it again] · 1 · 2 · 3 · 1 · 2 · 3 · 4 · 5 · [Next]
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
 
-tap homeBtn  (0.00 s)
+tap copyHome  (0.00 s)
   screen home, band 3
+  event  screen may sleep
 
 tap more  (0.00 s)
   screen steps, band 3
@@ -1840,7 +1891,7 @@ tap #steps [data-step="0"]  (0.00 s)
 
 tap pauseBtn  (0.00 s)
   screen music, playing, paused, your turn, keyboard, band 0
-  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  pause  [Resume] · [Start over] · [Skip this note] · [The hand] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -1853,17 +1904,16 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="1"]  (0.00 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, your turn, music alone, band 0
   run    note 1
   music  C4 E4 G4 F4 E4 D4 E4 F4 G4 F4 E4 D4 C4 E4 C4
   said   Read it once / Right hand, C position. Thumb on middle C, the short line under the staff.
-  keys   1 · middle C · 2 · 3 · 4 · 5
   event  sound resume
   event  sound resume
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, keyboard, band 0
+  screen music, playing, paused, your turn, music alone, band 0
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -1887,7 +1937,7 @@ tap #steps [data-step="2"]  (0.00 s)
 
 tap pauseBtn  (0.00 s)
   screen music, playing, paused, band leads, your turn, keyboard, band 1
-  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 72 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  pause  [Resume] · [Start over] · [Hear it] · [The hand] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 72 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -1907,12 +1957,15 @@ tap more  (0.00 s)
   steps  [Seventh chords] · [Add one more note] · [Jump to the chord] · [Reading line] · [Gymnopédie No. 1]
 
 tap #steps [data-step="-1"]  (0.00 s)
-  screen lesson card, band 3
-  said   Seventh chords
-  card   Seventh chords · Low note first, then jump to the chord. · 5 · 5 · middle C · 3 · 1 · 𝄢 · ♯ · ♯ · 5 · 5 · 3 · 1
+  screen copy, the game plays a bit, a hand, band 3
+  copy   [Home] · [Hear it again] · 5 · 3 · 2 · 1 · 1 · 2 · 3 · 4 · 5 · [Next]
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
 
-tap homeBtn  (0.00 s)
+tap copyHome  (0.00 s)
   screen home, band 3
+  event  screen may sleep
 
 tap more  (0.00 s)
   screen steps, band 3
@@ -1928,7 +1981,7 @@ tap #steps [data-step="0"]  (0.00 s)
 
 tap pauseBtn  (0.00 s)
   screen music, playing, paused, your turn, keyboard, band 0
-  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  pause  [Resume] · [Start over] · [Skip this note] · [The hand] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -1964,17 +2017,16 @@ tap more  (0.00 s)
   screen steps, band 3
 
 tap #steps [data-step="2"]  (0.00 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, your turn, music alone, band 0
   run    note 1
   music  G4 A4 G4 B4 C5 B4 C5 B4 C5 D5 B4 C5 D5 B4 G4
   said   Read it once / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
-  keys   middle C · 1 · 2 · 3 · 4 · 5
   event  sound resume
   event  sound resume
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, keyboard, band 0
+  screen music, playing, paused, your turn, music alone, band 0
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -1991,14 +2043,13 @@ tap #steps [data-step="3"]  (0.00 s)
   screen music, playing, band leads, your turn, keyboard, band 1
   music  G2 B3+D4+F#4 D2 A3+C#4+F#4 G2 B3+D4+F#4 D2 A3+C#4+F#4 G2 B3+D4+F#4+F#5 A5 D2+G5 A3+C#4+F#4+F#5 C#5 G2+B4 B3+D4+F#4+C#5 D5 D2+A4 A3+C#4+F#4 G2+F#4 B3+D4 D2 A3+C#4 G2 B3+D4 D2 A3+C#4
   said   Gymnopédie No. 1 (Satie) / Slow and soft. The left hand starts. The right hand joins in bar 5.
-  keys   5 · 5 · middle C · 3 · 1
   event  sound resume
   event  sound resume
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
   screen music, playing, paused, band leads, your turn, keyboard, band 1
-  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 66 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  pause  [Resume] · [Start over] · [Hear it] · [The hand] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 66 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -2018,12 +2069,15 @@ tap more  (0.00 s)
   steps  [Ragtime left hand] · [Low note] · [Between the beats] · [The Entertainer]
 
 tap #steps [data-step="-1"]  (0.00 s)
-  screen lesson card, band 3
-  said   Ragtime
-  card   Ragtime left hand · Low note, chord, low note, chord. · 5 · 4 · 2 · 1 · middle C · 𝄢 · 5 · 4 · 2 · 1
+  screen copy, the game plays a bit, a hand, band 3
+  copy   [Home] · [Hear it again] · 5 · 5 · 4 · 2 · 1 · 1 · 2 · 3 · 4 · 5 · [Next]
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
 
-tap homeBtn  (0.00 s)
+tap copyHome  (0.00 s)
   screen home, band 3
+  event  screen may sleep
 
 tap more  (0.00 s)
   screen steps, band 3
@@ -2039,7 +2093,7 @@ tap #steps [data-step="0"]  (0.00 s)
 
 tap pauseBtn  (0.00 s)
   screen music, playing, paused, your turn, keyboard, band 0
-  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  pause  [Resume] · [Start over] · [Skip this note] · [The hand] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -2086,7 +2140,7 @@ tap #steps [data-step="2"]  (0.00 s)
 
 tap pauseBtn  (0.00 s)
   screen music, playing, paused, band leads, your turn, keyboard, band 1
-  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 60 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  pause  [Resume] · [Start over] · [Hear it] · [The hand] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 60 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)

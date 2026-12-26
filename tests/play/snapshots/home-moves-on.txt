@@ -54,12 +54,15 @@ tap homeBtn  (23.30 s)
   saved  piece = "L4"
 
 key 96  (23.40 s)
-  screen lesson card, band 3
-  card   C major scale · After finger 3, the thumb goes under. · 1 · middle C · 2 · 3 · 1 · 2 · 3 · 4 · 5 · 𝄞 · 1 · 2 · 3 · 1 · 2 · 3 · 4 · 5
-  setup  [Play]
+  screen copy, the game plays a bit, a hand, band 3
+  copy   [Home] · [Hear it again] · 1 · 2 · 3 · 1 · 1 · 1 · 2 · 3 · 4 · 5 · [Next]
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
 
-tap homeBtn  (23.40 s)
+tap copyHome  (23.40 s)
   screen home, band 3
+  event  screen may sleep
 
 reloaded  (0.00 s)
   said   C major scale
