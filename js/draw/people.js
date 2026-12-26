@@ -230,5 +230,5 @@ export function lineUp(n, wide) {
   if (!n) return {...alone, box: [0, 62, 390, 192], you: [195, 0]};
   if (n < 2) return {...alone, box: [-42, 60, 432, 290], you: [50, 90], poster: [345, 92, 0.6]};
   if (n < 4) return {...alone, box: [-65, 60, 505, 326], you: [16, 125], poster: [397, 92, 0.6]};
-  return {...alone, box: [-60, 60, 560, 326], you: [20, 125], poster: [-14, 142, 0.6]};
+  return {...alone, box: [-60, 52, 560, 334], you: [20, 125], poster: [-14, 142, 0.6]};
 }

@@ -1,4 +1,4 @@
-// The lesson card, the result, and the Play, Next and Again buttons.
+// The result, and the Play, Next and Again buttons.
 
 import {$, cur, flow, g, save, setSeq, store} from '../state.js';
 import {SONGS} from '../content/songs.js';
@@ -8,9 +8,9 @@ import {LESSONS, lesson} from '../content/lessons.js';
 import {TUNES, piece, short} from '../content/pieces.js';
 import {VENUE, venueOf} from '../content/venues.js';
 import {ic, starPic, tableau, who} from '../draw/art.js';
-import {thing} from '../draw/card-art.js';
 import {MEMBERS, SINGER} from '../draw/people.js';
 import {band, fit, say} from '../draw/stage.js';
+import {begin} from '../play/copy.js';
 import {play} from '../play/run.js';
 import {joins} from '../play/finish.js';
 import {PASS, dotsOf, earn, isOpen, near} from '../play/progress.js';
@@ -18,7 +18,7 @@ import {count} from '../play/score.js';
 import {gig, putUp} from '../play/sets.js';
 import {joined} from '../scenes/scenes.js';
 export {met} from '../scenes/scenes.js';
-import {at, homeOn, path, tapStop, setHomeOn, view} from './home.js';
+import {FIRST, at, homeOn, path, tapStop, setHomeOn, view} from './home.js';
 
 export const idle = () => say(short(cur));
 
@@ -28,7 +28,7 @@ const grp = (l, a) => `<optgroup label="${l}">${a.map(s => opt(s.id, s.t)).join(
 $('piece').innerHTML =
   grp('Lessons', LESSONS) +
   grp('Read the notes', READ) +
-  grp('Reading lines, four fresh bars', LINES) +
+  grp('Reading lines, fresh each time', LINES) +
   grp('Pieces', SONGS) +
   `<optgroup label="Scale game">${opt('?', 'Surprise scale')}</optgroup>` +
   grp(
@@ -52,16 +52,12 @@ export const buttons = () => {
   $('again').hidden = !flow.pending;
 };
 
-// The lesson card covers the music until Play (or a tap): the new thing in words and on the keyboard picture.
-export function card(l) {
+// what covers the music goes: home, the keys, the result
+export function card() {
   $('res').hidden = true;
   setHomeOn(false);
   delete $('card').dataset.home;
-  $('card').hidden = !l;
-  if (!l) return;
-  $('cbig').textContent = l.card.big;
-  $('ctext').textContent = l.card.text;
-  $('ckeys').innerHTML = thing(l);
+  $('card').hidden = true;
 }
 
 // the result: your stars over the band, Again and Next
@@ -121,7 +117,7 @@ export const meet = () => joins.splice(0).forEach(i => joined(i, venueOf(save.pi
 export function ui() {
   const c = $('card'),
     h = c.dataset.home;
-  const at = !c.hidden ? (h === 'path' ? 'home' : h ? 'keys' : 'card') : $('res').hidden ? '' : 'res';
+  const at = !c.hidden ? (h === 'path' ? 'home' : 'keys') : $('res').hidden ? '' : 'res';
   document.body.dataset.at = at;
   document.body.classList.toggle('full', !!at);
 }
@@ -135,8 +131,7 @@ export const pick = () => {
   setSeq(null);
   flow.played = false;
   putUp(piece());
-  const l = lesson();
-  card(l && !flow.part ? l : null);
+  card();
 };
 export const intro = () => {
   const l = lesson();
@@ -147,7 +142,10 @@ export const intro = () => {
 export function done(won) {
   flow.redo = '';
   const l = lesson();
-  if (!l) return;
+  if (!l) {
+    if (at === FIRST) flow.pending = 'road';
+    return buttons();
+  }
   (save.pd[l.id] = save.pd[l.id] || {})[flow.part] = 1;
   earn(`${l.id}.${flow.part}`, count(won));
   const nx = LESSONS[LESSONS.indexOf(l) + 1];
@@ -170,23 +168,17 @@ export function done(won) {
 // The Play button, or a key at the top of the keyboard.
 export function next() {
   if (g || flow.busy) return;
-  if (flow.pending === 'gig') return path();
+  if (flow.pending === 'gig' || flow.pending === 'road') return path();
   if (homeOn) {
     if (view === 'path') return tapStop(at);
-    const l = lesson();
-    if (l && !flow.part && !flow.pending) return card(l);
-    card(null);
+    card();
   }
   if (flow.pending === 'part') {
     flow.part++;
     pick();
     return play();
   }
-  if (flow.pending === 'first') {
-    flow.part = 0;
-    pick();
-    return intro();
-  }
+  if (flow.pending === 'first') return path();
   if (flow.pending === 'lesson') {
     const nx = LESSONS[LESSONS.indexOf(lesson()) + 1];
     if (!isOpen(venueOf(nx.id))) return path(); // the gig comes first
@@ -194,9 +186,9 @@ export function next() {
     store();
     flow.part = 0;
     pick();
-    return intro();
+    return begin();
   }
-  play();
+  begin();
 }
 
 // The Again button, or a key at the bottom of the keyboard.

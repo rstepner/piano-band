@@ -51,8 +51,11 @@ export const hall = ins =>
   `<path class="spot" d="M382-1200H426V-400L520 272H288L382-400z" fill="#fff6ea" opacity=".3"/><path d="M-2000 270h4808v1200h-4808z" fill="#3a0d16"/><path d="M-2000 270h4808v5h-4808z" fill="#5a1723"/>` +
   '<g transform="translate(420 270) scale(.95)"><path d="M-74-74H98L58-150zM-96-74H62q40 0 40 16v12H-96zM-72-48h8v48h-8zM42-48h8v48h-8zM84-48h8v48h-8zM-14-48h4v40h-4zM-22-10h20v4h-20zM-160-36h46v8h-46zM-154-30h5v30h-5zM-125-30h5v30h-5z" fill="#1f060b"/><rect x="-108" y="-64" width="18" height="8" rx="2" fill="#fff6ea"/></g>' +
   `<g class="cl">${DRAPE}</g><g class="cr"><g transform="matrix(-1 0 0 1 808 0)">${DRAPE}</g></g>`;
-export const hallPic = (ins, strip) =>
-  `<svg class="hal" viewBox="${strip ? '104 62 600 215' : '104 0 600 336'}" preserveAspectRatio="xMidYM${strip ? 'ax' : 'id'} meet" aria-hidden="true">${hall(ins)}</svg>`;
+const pic = (view, align, art) =>
+  `<svg class="hal" viewBox="${view}" preserveAspectRatio="${align} meet" aria-hidden="true">${art}</svg>`;
+// the hall on the whole screen. people: the audience, in front. On a tall screen it is a little closer.
+export const wholeHall = (tall, ins, people = '') =>
+  pic(tall ? '174 0 460 336' : '104 0 600 336', 'xMidYMid', hall(ins) + people);
 
 // a part of the hall, 640 by 330, drawn round 0 and 0 at a size of k, cut out by shape
 export const CROP = [640, 330];
@@ -82,7 +85,7 @@ export function seats() {
   const h = $('hall'),
     now = seq.items[seq.k].sec;
   $('stage').classList.add('dream');
-  if (!h.innerHTML) h.innerHTML = hallPic([], true);
+  if (!h.innerHTML) h.innerHTML = pic('104 62 600 215', 'xMidYMax', hall([]));
   h.querySelectorAll('.gr').forEach((e, k) => {
     const on = seq.in.includes(k);
     e.classList.toggle('in', on);
@@ -91,22 +94,20 @@ export function seats() {
   row([0, 1, 2, 3].map(k => `<i${seq.in.includes(k) ? ' class="ok"' : k === now ? ' class="now"' : ''}></i>`).join(''));
 }
 
-// the groups that are in move with the beat, two and two
-export function sway(pos) {
+// the groups that are in move with the beat, two and two. box: the element with the hall in it
+export function sway(pos, box = $('hall'), ins = seq.in) {
   const s = Math.sin(Math.PI * pos);
-  $('hall')
-    .querySelectorAll('.gr')
-    .forEach((e, k) => {
-      const q = seq.in.includes(k) ? s : 0,
-        d = [
-          [5, -2.1],
-          [2, -0.5],
-          [0, 1.5],
-          [0, -2.5],
-        ][k];
-      e.firstChild.setAttribute('transform', `translate(0 ${(-4 * Math.abs(q) * (k % 2 ? 0.6 : 1)).toFixed(2)})`);
-      e.querySelectorAll('.bw').forEach(b =>
-        b.setAttribute('transform', `translate(${(d[0] * q).toFixed(2)} ${(d[1] * q).toFixed(2)})`),
-      );
-    });
+  box.querySelectorAll('.gr').forEach((e, k) => {
+    const q = ins.includes(k) ? s : 0,
+      d = [
+        [5, -2.1],
+        [2, -0.5],
+        [0, 1.5],
+        [0, -2.5],
+      ][k];
+    e.firstChild.setAttribute('transform', `translate(0 ${(-4 * Math.abs(q) * (k % 2 ? 0.6 : 1)).toFixed(2)})`);
+    e.querySelectorAll('.bw').forEach(b =>
+      b.setAttribute('transform', `translate(${(d[0] * q).toFixed(2)} ${(d[1] * q).toFixed(2)})`),
+    );
+  });
 }

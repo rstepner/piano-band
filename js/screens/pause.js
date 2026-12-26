@@ -9,9 +9,11 @@ import {draw, el, move} from '../draw/sheet.js';
 import {band, say, show} from '../draw/stage.js';
 import {closeMic} from '../piano/input.js';
 import {micLevel} from '../piano/mic.js';
+import {LIMIT, STEP} from '../play/ladder.js';
 import {how, okey, pm, slipBars, tempo} from '../play/modes.js';
 import {advance, clearPage, end, frame, gapT, keepSlips, play, raf, setGapT, setRaf, wentWrong} from '../play/run.js';
 import {countIn, hear, hearEnd} from '../play/lead.js';
+import {handSign} from '../play/copy.js';
 import {finish, notDone} from '../play/finish.js';
 import {seqShow} from '../play/sets.js';
 import {path} from './home.js';
@@ -52,16 +54,17 @@ export function pause(on) {
     $('pin').textContent = src === 'mic' ? micLevel() : $('ear').textContent.split(' · ')[0];
     $('psk').hidden = !!g.solo || !!g.lead;
     keepSlips();
+    handSign(!seq);
     panel();
   } else {
     if (ctx) ctx.resume().catch(() => {});
     if (!g) return;
-    if (g.o.song && g.key !== okey(g.p)) {
+    if (g.o.bpm && g.key !== okey(g.p)) {
       end();
       return play();
     } // another hand, other bars or another leader: from the top
-    if (g.o.song) g.tp = 60 / (how(g.p).bpm * g.p.q);
-    if (g.lead) countIn(Math.min(g.i, g.ev.length - 1)); // your hands were on the screen: count in again from this bar
+    if (g.o.bpm) g.tp = 60 / (how(g.p).bpm * g.p.q);
+    if (g.lead && !g.solo) countIn(Math.min(g.i, g.ev.length - 1)); // your hands were on the screen: count in again from this bar
     setRaf(requestAnimationFrame(frame));
   }
 }
@@ -73,22 +76,23 @@ $('phb').innerHTML = `<svg viewBox="0 0 48 24">${FLIP}<g transform="translate(24
 function panel() {
   const p = g.p,
     o = how(p),
-    on = !!o.song,
+    on = !!o.bpm,
     shut = !!seq,
     set = (id, lit, off) => {
       $(id).setAttribute('aria-pressed', !!lit);
       $(id).disabled = shut || !!off;
     },
-    b0 = p.bpm / p.q;
-  $('pm').hidden = $('phe').hidden = !on;
+    most = o.scale ? LIMIT[1] : p.bpm / p.q + 16;
+  $('pm').hidden = !on;
+  $('phe').hidden = $('pwh').hidden = !o.song;
   if (!on) return;
   $('phe').disabled = shut;
   set('pl1', o.lead, src === 'mic');
   set('pl0', !o.lead);
   $('psp').style.visibility = o.lead ? '' : 'hidden';
   $('pb').textContent = o.bpm;
-  $('pb0').disabled = shut || o.bpm - 4 < 40;
-  $('pb1').disabled = shut || o.bpm + 4 > b0 + 16;
+  $('pb0').disabled = shut || o.bpm - STEP < LIMIT[0];
+  $('pb1').disabled = shut || o.bpm + STEP > most;
   $('phd').hidden = !duo(p);
   set('phl', o.hand === 'l');
   set('phb', o.hand === 'b');
@@ -105,8 +109,8 @@ const tap = (id, f) =>
   });
 tap('pl1', m => delete m.me);
 tap('pl0', m => (m.me = 1));
-tap('pb0', m => (m.bpm = tempo(g.p) - 4));
-tap('pb1', m => (m.bpm = tempo(g.p) + 4));
+tap('pb0', m => (m.bpm = tempo(g.p) - STEP));
+tap('pb1', m => (m.bpm = tempo(g.p) + STEP));
 tap('phl', () => (md.hand = 'l'));
 tap('phb', () => (md.hand = 'b'));
 tap('phr', () => (md.hand = 'r'));
@@ -180,5 +184,5 @@ export async function wake(tap) {
   g.last = ctx.currentTime;
   if (g.hear) return;
   say('Carry on', '');
-  if (g.lead) countIn(Math.min(g.i, g.ev.length - 1));
+  if (g.lead && !g.solo) countIn(Math.min(g.i, g.ev.length - 1));
 }
