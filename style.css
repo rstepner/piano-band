@@ -1553,6 +1553,13 @@ body[data-at='level'] #card[data-home='path'] .ph {
   background: none;
   box-shadow: none;
 }
+/* a road shorter than the window sits in the middle */
+.row > :first-child {
+  margin-left: auto;
+}
+.row > :last-child {
+  margin-right: auto;
+}
 .row > .cur {
   z-index: 1;
 }
@@ -1690,6 +1697,8 @@ body[data-at='level'] #card[data-home='path'] .ph {
   }
   .row {
     --mid: 50%;
+    /* the road needs this much, so the stage above it gives way */
+    min-height: 300px;
     max-height: 400px;
     margin: auto 0;
   }
