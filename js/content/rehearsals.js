@@ -34,6 +34,7 @@ export const REHEARSALS = [
     parts: [
       tune({
         id: 'L20a',
+        kind: 'Drill',
         t: 'Four notes on a beat',
         bar: 2,
         bpm: 50,
@@ -133,6 +134,7 @@ export const REHEARSALS = [
     parts: [
       tune({
         id: 'L22a',
+        kind: 'Drill',
         t: 'Low note, then chord',
         bar: 2,
         bpm: 60,

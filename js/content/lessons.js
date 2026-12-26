@@ -96,7 +96,7 @@ export const LESSONS = [
         h: 'C C C G',
         x: 'C3 D3 E3 F3 G3 F3 E3 D3 C3 E3 G3 E3 F3 D3 C3:2',
       }),
-      {t: 'Reading line', gen: () => line(POS[0], true)},
+      {t: 'Reading line', kind: 'Read', gen: () => line(POS[0], true)},
       tune({
         id: 'L3b',
         t: 'Ode to Joy, both hands',
@@ -151,6 +151,7 @@ export const LESSONS = [
     parts: [
       tune({
         id: 'L5a',
+        kind: 'Scale',
         t: 'C major scale in the left hand',
         bar: 4,
         bpm: 60,
@@ -164,6 +165,7 @@ export const LESSONS = [
       }),
       tune({
         id: 'L5b',
+        kind: 'Drill',
         t: 'C major with the hands moving apart',
         bar: 4,
         bpm: 60,
@@ -185,6 +187,7 @@ export const LESSONS = [
     parts: [
       tune({
         id: 'L6a',
+        kind: 'Chords',
         t: 'Chord changes',
         bar: 4,
         bpm: 60,
@@ -269,6 +272,7 @@ export const LESSONS = [
     parts: [
       tune({
         id: 'L9a',
+        kind: 'Scale',
         t: 'A natural minor scale',
         bar: 4,
         bpm: 60,
@@ -292,6 +296,7 @@ export const LESSONS = [
     parts: [
       tune({
         id: 'L10a',
+        kind: 'Drill',
         t: 'Broken chords in the right hand',
         bar: 4,
         bpm: 70,
@@ -347,6 +352,7 @@ export const LESSONS = [
     parts: [
       tune({
         id: 'L12a',
+        kind: 'Scale',
         t: 'B natural minor scale',
         k: 2,
         bar: 4,
@@ -371,6 +377,7 @@ export const LESSONS = [
     parts: [
       tune({
         id: 'L13a',
+        kind: 'Drill',
         t: 'Five-finger runs',
         bar: 4,
         bpm: 70,

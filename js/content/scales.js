@@ -73,6 +73,7 @@ function scale(key, minor, octs = 1) {
   }).join(' ');
   return {
     id: key + (minor ? 'm' : '') + (octs > 1 ? '' : '1'),
+    kind: 'Scale',
     t: name + (octs > 1 ? ', two octaves' : ''),
     k: (minor ? KSMIN : KSMAJ)[key],
     loop: true,
@@ -107,6 +108,7 @@ function chords(sc, key, minor) {
     ev = [I, [at(0), at(3), at(5)], [at(6, -1), at(1), at(4)], I].map(n => ({n, d: 4, lh: true}));
   return {
     id: 'ch' + key + m,
+    kind: 'Chords',
     t: 'Chords in ' + sc.t,
     k: sc.k,
     loop: true,

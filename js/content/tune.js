@@ -1,5 +1,6 @@
 // tune(): a piece written as text becomes the events the game plays.
 //
+// kind         what kind of step it is, when it is not a tune: Drill, Chords or Scale
 // x            both hands in one line, as parse() in music.js reads it
 // left, right  or each hand alone, when they move at different times. r is a rest.
 //              ^ before a left-hand chord: it is printed on the upper staff.

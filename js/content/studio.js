@@ -53,6 +53,7 @@ export const STUDIO = [
     parts: [
       tune({
         id: 'L14a',
+        kind: 'Drill',
         t: 'Rock the chord in the left hand',
         bar: 4,
         bpm: 70,
@@ -101,6 +102,7 @@ export const STUDIO = [
       'F',
       tune({
         id: 'L15a',
+        kind: 'Scale',
         t: 'D major scale, two octaves, left hand',
         k: 2,
         bar: 4,
@@ -223,6 +225,7 @@ export const STUDIO = [
     parts: [
       tune({
         id: 'L17a',
+        kind: 'Drill',
         t: 'Two big beats in a bar',
         k: 1,
         bar: 6,
@@ -333,6 +336,7 @@ export const STUDIO = [
     parts: [
       tune({
         id: 'L19a',
+        kind: 'Drill',
         t: 'Grow and fade',
         k: -1,
         bar: 4,
