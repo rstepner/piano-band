@@ -1,6 +1,8 @@
 // Pictures as strings: icons, players, places, the keyboard.
 
+import {HUE} from '../content/venues.js';
 import {BACK_TO_FRONT, BAND, YOU as PIANIST, lineUp} from './people.js';
+import {boxes, record, van} from './signs.js';
 
 // keyboard picture: where a note is after three wrong tries, and where the hand starts a scale
 // want: keys to colour pink. lab: finger numbers to print on keys, by MIDI note.
@@ -39,16 +41,24 @@ export function keysSvg(want, lab = {}) {
 // the band, as a picture
 // Home, the lesson card, the result and a new member each fill the page. body[data-at] says which one is up,
 // and the CSS moves the same Play and Again buttons to where that screen wants them.
-export const INST = BAND.map(p => p.name);
+const INST = BAND.map(p => p.name);
 
 // a member as on the stage: lit or a shadow, and the drummer can throw the arms up
 export const who = (i, on, up) =>
-  `<g class="who${on ? '' : ' off'}">${up ? BAND[i].art.replace(/class="b-arm([LR])"/g, (_, s) => (s === 'L' ? 'transform="rotate(72 172 156)"' : 'transform="rotate(-72 218 156)"')) : BAND[i].art}</g>`;
+  `<g class="who${on ? '' : ' off'}">${up ? BAND[i].art.replace(/class="b-arm([LR])"/g, (c, s) => c + (s === 'L' ? ' transform="rotate(72 172 156)"' : ' transform="rotate(-72 218 156)"')) : BAND[i].art}</g>`;
 export const face = (i, on) =>
   `<svg class="face1${on ? ' on' : ''}" viewBox="${BAND[i].head.join(' ')} 56 56" role="img" aria-label="${INST[i]}${on ? '' : ', not yet'}">${who(i, on)}</svg>`;
 const you = (x, y) => `<g transform="translate(${x} ${y})">${PIANIST}</g>`;
 export const YOU = you(195, 0); // where the drummer stands: the middle of a picture
 
+// the rays behind the band
+export const RAYS = [...Array(12)]
+  .map((_, i) => {
+    const a = -0.18 - (i * Math.PI) / 12,
+      p = x => `${(195 + 900 * Math.cos(x)).toFixed(1)} ${(178 + 900 * Math.sin(x)).toFixed(1)}`;
+    return `<path d="M195 178L${p(a)}L${p(a + 0.13)}z"/>`;
+  })
+  .join('');
 const AMP =
   '<rect x="4" y="196" width="44" height="58" rx="5" fill="#7a2c5e"/><circle cx="26" cy="230" r="15" fill="#4d1b43"/><circle cx="26" cy="230" r="6" fill="#7a2c5e"/><rect x="10" y="202" width="32" height="7" rx="3" fill="#ffb84a"/>';
 export const amps = apart =>
@@ -119,7 +129,7 @@ export function road(x, w, col) {
 }
 export const SAND = '#eadbd0';
 
-// the places, about 90 by 80, drawn round their middle
+// The places, about 90 by 80, drawn round their middle. c: their colour. done: for each lesson there, is it done? won: the gig there is played.
 export const PLACE = [
   c =>
     `<path d="M-46-12L0-42L46-12V38H-46z" fill="${c}"/><rect x="-31" y="-4" width="62" height="42" rx="3" fill="#ffd05a"/><path d="M-31 9h62M-31 22h62" stroke="${c}" stroke-width="4"/>`,
@@ -127,11 +137,13 @@ export const PLACE = [
     `<circle r="42" fill="${c}"/><path d="M0 12V30M-13 30h26" stroke="#fff6ea" stroke-width="5" stroke-linecap="round"/><rect x="-10" y="-31" width="20" height="33" rx="10" fill="#fff6ea"/><path d="M-17-8a17 17 0 0 0 34 0" fill="none" stroke="#fff6ea" stroke-width="4" stroke-linecap="round"/>`,
   c =>
     `<rect x="-46" y="-38" width="92" height="76" rx="6" fill="${c}"/><path d="M-40-24h80l6 16h-92z" fill="#f2577f"/><path d="M-20-24h20l0 16h-23zM20-24h20l6 16h-23z" fill="#fff6ea"/><rect x="-38" y="0" width="38" height="24" rx="3" fill="#ffd05a"/><rect x="12" y="-1" width="24" height="39" rx="3" fill="#ffd05a"/><path d="M-26 5h14l-7 8zM-19 12v7M-24 20h10" fill="${c}" stroke="${c}" stroke-width="2"/>`,
-  c =>
-    `<rect x="-44" y="-40" width="88" height="80" rx="8" fill="${c}"/><circle r="32" fill="#ffd05a"/><circle r="24" fill="none" stroke="#e0a52e" stroke-width="2"/><circle r="12" fill="#f2577f"/><circle r="3.500" fill="${c}"/>`,
-  c =>
-    `<circle r="42" fill="${c}"/><path d="M-42 0h84M0-42V42M-34-22q34 16 68 0M-34 22q34-16 68 0M0-42q-34 42 0 84q34-42 0-84" fill="none" stroke="#fff6ea" stroke-width="3"/>`,
+  (c, done, won) => `<rect x="-44" y="-40" width="88" height="80" rx="8" fill="${c}"/>${record(done, won, c)}`,
+  (c, done) => `<circle r="42" fill="${c}"/><g transform="translate(0 30) scale(.560)">${van(boxes(done))}</g>`,
 ];
+export const placePic = (v, done = [1], won = 1) => {
+  const c = HUE[v] || '#4d1b43';
+  return PLACE[v] ? PLACE[v](c, done, won) : `<circle r="42" fill="${c}"/>`;
+};
 export const STAR =
   '<path d="M0-48L13-15 48-12 21 11 30 46 0 27-30 46-21 11-48-12-13-15z" fill="#ffd05a" stroke="#35102e" stroke-width="4" stroke-linejoin="round"/><g transform="translate(-14 -15) scale(1.150)">' +
   IC.tune +

@@ -48,11 +48,34 @@ export const hall = ins =>
           .join('')}</g></g>`,
     )
     .join('') +
-  `<path d="M382-1200H426V-400L520 272H288L382-400z" fill="#fff6ea" opacity=".3"/><path d="M-2000 270h4808v1200h-4808z" fill="#3a0d16"/><path d="M-2000 270h4808v5h-4808z" fill="#5a1723"/>` +
+  `<path class="spot" d="M382-1200H426V-400L520 272H288L382-400z" fill="#fff6ea" opacity=".3"/><path d="M-2000 270h4808v1200h-4808z" fill="#3a0d16"/><path d="M-2000 270h4808v5h-4808z" fill="#5a1723"/>` +
   '<g transform="translate(420 270) scale(.95)"><path d="M-74-74H98L58-150zM-96-74H62q40 0 40 16v12H-96zM-72-48h8v48h-8zM42-48h8v48h-8zM84-48h8v48h-8zM-14-48h4v40h-4zM-22-10h20v4h-20zM-160-36h46v8h-46zM-154-30h5v30h-5zM-125-30h5v30h-5z" fill="#1f060b"/><rect x="-108" y="-64" width="18" height="8" rx="2" fill="#fff6ea"/></g>' +
   `<g class="cl">${DRAPE}</g><g class="cr"><g transform="matrix(-1 0 0 1 808 0)">${DRAPE}</g></g>`;
 export const hallPic = (ins, strip) =>
   `<svg class="hal" viewBox="${strip ? '104 62 600 215' : '104 0 600 336'}" preserveAspectRatio="xMidYM${strip ? 'ax' : 'id'} meet" aria-hidden="true">${hall(ins)}</svg>`;
+
+// a part of the hall, 640 by 330, drawn round 0 and 0 at a size of k, cut out by shape
+export const CROP = [640, 330];
+const cutOut = (id, shape, ins, k) =>
+  `<clipPath id="${id}">${shape}</clipPath><g clip-path="url(#${id})"><g transform="scale(${k}) translate(-404 -168)">${hall(ins)}</g></g>`;
+
+// The poster on the wall of the garage: 130 by 72 with its edge, the hall inside 120 by 62.
+export const poster = (ins = [0, 1, 2, 3]) =>
+  '<rect x="-65" y="-36" width="130" height="72" rx="3" fill="#fff6ea"/><rect class="pic" x="-60" y="-31" width="120" height="62" fill="#8a2233"/>' +
+  cutOut('pcut', '<rect x="-60" y="-31" width="120" height="62" rx="1.500"/>', ins, 0.1875) +
+  '<path d="M-72-29L-54-41M72-29L54-41" stroke="#ffe9a8" stroke-width="9"/>'; // a strip of tape at each top corner
+
+// The hall at the end of the road: a gold sign on two posts, about 90 by 90, its feet at y 40
+export const hallSign = () =>
+  '<path d="M-27 20V40M27 20V40" stroke="#b9822a" stroke-width="7" stroke-linecap="round"/>' +
+  '<path d="M-46 28V-6a46 42 0 0 1 92 0V28q0 4-4 4H-42q-4 0-4-4z" fill="#ffd05a" stroke="#e0a52e" stroke-width="2.500"/>' +
+  cutOut('scut', '<path d="M-38 24V-6a38 34 0 0 1 76 0V24z"/>', [], 0.155) +
+  [-72, -48, -24, 0, 24, 48, 72]
+    .map(a => {
+      const r = (a * Math.PI) / 180;
+      return `<circle cx="${(42 * Math.sin(r)).toFixed(1)}" cy="${(-6 - 38 * Math.cos(r)).toFixed(1)}" r="2.200" fill="#fff6ea"/>`;
+    })
+    .join('');
 
 // the hall while you play: who is in, who you play for, and a dot for each of the four parts
 export function seats() {
