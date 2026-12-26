@@ -463,7 +463,7 @@ export const SCENARIOS = {
   // ---------- scales and reading ----------
   // steady laps bring the solo and a faster band next time, ragged ones a slower band
   scale: {
-    store: J(FULL),
+    store: J({...FULL, keys: {C: {level: 2}}}),
     async run(t) {
       await choose(t, 'C1');
       await t.tap('play');
@@ -482,9 +482,31 @@ export const SCENARIOS = {
       must('slower after two ragged laps', (await saved(t)).mode.C1.bpm < bpm);
     },
   },
+  // both hands together at the top of a key. From the pause panel the left hand alone, which starts from the top
+  'scale-hands': {
+    store: J({...FULL, keys: {C: {level: 4}}}),
+    async run(t) {
+      const low = () => t.evalIn(() => robot.read(0).join());
+      await choose(t, 'C1');
+      must('both hands', (await low()) === '48,60');
+      await t.tap('play');
+      await t.play('scale1', {ledBeat: 1200});
+      const r = await resultOf(t),
+        s = await saved(t);
+      must(`six steady laps: ${J(r)}`, r.laps === 6 && r.stars === 3 && s.keys.C.level === 5 && s.best.C1b);
+      await t.tap('play');
+      await t.tap('music');
+      await t.tap('left');
+      await t.tap('resume');
+      must('the left hand', (await low()) === '48');
+      await t.play('scale1', {ledBeat: 1000, max: 30});
+      await t.press(84);
+      must('its own best speed', (await saved(t)).best.C1l === 60);
+    },
+  },
   // a note that is late two laps running gets its own practice: four notes with the hand, three times even, and the band is back
   'weak-spot': {
-    store: J(FULL),
+    store: J({...FULL, keys: {C: {level: 2}}}),
     async run(t) {
       await choose(t, 'C1');
       await t.tap('play');

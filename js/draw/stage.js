@@ -1,7 +1,7 @@
 // The stage: the band, the lights, the crowd and the messages.
 
 import {$, calm, dreaming, g, paused, save, seq} from '../state.js';
-import {left, song} from '../music.js';
+import {inHand, left, song} from '../music.js';
 import {ctx} from '../sound.js';
 import {VENUE, venueOf} from '../content/venues.js';
 import {FLIP, FLOOR, HAND, RAYS, SUN, amps, esc, keysSvg, tall} from './art.js';
@@ -18,19 +18,20 @@ export function showKeys(want, lab, side) {
   $('keys').hidden = false;
   if (page?.full) beside();
 }
-// the drawn hand plays these notes over and over, until the keyboard goes
-let hand = null;
+// the drawn hand, or both, plays these notes over and over, until the keyboard goes
+let drawn = [];
 export function showHand(ev) {
   showKeys([], {});
-  $('keys').innerHTML = '<div></div>';
-  const keys = Object.fromEntries(ev.map(e => [e.n[0].m, e.f]));
-  hand = fingering($('keys').firstChild, {
-    keys,
-    hand: ev[0].lh ? 'left' : 'right',
-    steps: ev.map(e => [e.n[0].m]),
-    loop: true,
-  });
-  hand.play();
+  $('keys').innerHTML = '';
+  drawn = [true, false]
+    .map(lh => ev.map(e => inHand(e, lh)))
+    .filter(own => own[0])
+    .map(own => {
+      const keys = Object.fromEntries(own.map(e => [e.n[0].m, e.f])),
+        host = $('keys').appendChild(document.createElement('div'));
+      return fingering(host, {keys, hand: own[0].lh ? 'left' : 'right', steps: own.map(e => [e.n[0].m]), loop: true});
+    });
+  drawn.forEach(h => h.play());
 }
 // The music has the whole screen: the keyboard lies on the line you are not on. With one line, it is at the end away from your note.
 function beside() {
@@ -43,8 +44,7 @@ function beside() {
   style.setProperty('--y', over + 'px');
 }
 export const hideKeys = () => {
-  hand?.stop();
-  hand = null;
+  drawn.splice(0).forEach(h => h.stop());
   if (!$('stage').classList.contains('jam')) $('keys').hidden = true; // the keys for your solo stay
 };
 

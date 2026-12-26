@@ -1,7 +1,7 @@
 // Which finger, which key: hand positions before a run and hints during it.
 
 import {g} from '../state.js';
-import {pass, top} from '../music.js';
+import {inHand, pass, top} from '../music.js';
 import {bare, page} from './sheet.js';
 import {say, showKeys} from './stage.js';
 
@@ -29,6 +29,11 @@ const FING = ['', 'thumb', 'index finger', 'middle finger', 'ring finger', 'litt
 // Before a scale starts: where the hand sits, on the keyboard picture and in words.
 function handStart(p) {
   const ev = p.ev;
+  if (ev[0].lf) {
+    const [l, r] = ev[0].n;
+    showKeys([l.m, r.m], {[l.m]: ev[0].lf, [r.m]: ev[0].f});
+    return say(p.t.split(',')[0], `Both hands. Left ${FING[ev[0].lf]} and right ${FING[ev[0].f]} on ${r.s}.`);
+  }
   let j = 1;
   while (j < ev.length && !pass(ev, j) && top(ev[j]).m > top(ev[j - 1]).m) j++;
   const first = ev.slice(0, j),
@@ -64,15 +69,19 @@ export function startHand(p) {
 
 // While playing: say what the hand does next when it has to move.
 export function coach(i) {
-  const how = pass(g.ev, i);
+  const both = g.ev[0].lf,
+    lh = !pass(g.ev, i),
+    ev = both ? g.ev.map(e => inHand(e, lh)) : g.ev, // the hand that moves, the right one first
+    how = pass(ev, i);
   if (!how) {
     if (g.coached) say(g.sec ? '' : g.p.t.split(',')[0], '');
     g.coached = false;
     return;
   } // the move is done: take its tip down
-  const e = g.ev[i],
+  const e = ev[i],
     nm = e.n[0].s;
   g.coached = true;
+  if (both) return say(`${lh ? 'Left' : 'Right'} hand: ${how === 'under' ? 'thumb under' : `finger ${e.f} over`}`);
   if (g.sec) say(how === 'under' ? 'Thumb under' : `Finger ${e.f} over`);
   else if (how === 'under') say('Thumb under', `Pass your thumb under to ${nm}.`);
   else say(`Finger ${e.f} over`, `Cross your ${FING[e.f]} over the thumb to ${nm}.`);

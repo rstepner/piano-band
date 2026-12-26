@@ -11,7 +11,7 @@ const {LINES, POS, READ, STEPS, climbed, drill, line} = await import('../js/cont
 const {save} = await import('../js/state.js');
 const {VENUE} = await import('../js/content/venues.js');
 const {PARTS, nextPart, placeOf, won} = await import('../js/play/placing.js');
-const {barNo, chordOf, left} = await import('../js/music.js');
+const {barNo, chordOf, inHand, left} = await import('../js/music.js');
 const {SETS} = await import('../js/samples.js');
 const {sheet} = await import('../js/draw/engrave.js');
 const {bit} = await import('../js/content/hear.js');
@@ -48,17 +48,31 @@ test('a key grows once a day, and the one left longest is due', () => {
   save.keys.G.day = '2026-01-02';
   assert.equal(grow(byId('G1'), 2), false, 'three laps from the second day on');
   save.keys.D = {level: 4, day: '2026-01-01'};
-  assert.equal(dueKey(), 'D1');
-  assert.equal(grow(byId('D1'), 3), false, 'full');
+  assert.equal(dueKey(), 'D1b', 'both hands');
+  assert.equal(grow(byId('D1'), 3), false, 'one hand is full');
   assert.equal(levelOf('D'), 4);
-  assert.equal(dueKey(), 'G1');
+  assert.equal(dueKey(), 'G1l', 'the left hand');
   assert.equal(grow(byId('G1'), 3), true);
   save.best.A1 = 60; // from before there were levels
   assert.equal(levelOf('A'), 1);
-  assert.equal(dueKey(), 'A1');
+  assert.equal(dueKey(), 'A1l');
   save.best = {};
   save.keys = {};
 });
+
+every(
+  'the fingers of a scale fit the hand: no thumb on a black key, and a new finger for each new note',
+  ALL.filter(p => p.side && p.id !== p.of),
+  p => {
+    const hands = [true, false].map(lh => p.ev.map(e => inHand(e, lh))).filter(ev => ev[0]);
+    return hands.flatMap(ev =>
+      ev.flatMap((e, i) => [
+        ...(!(e.f >= 1 && e.f <= 5) || e.f === ev[i - 1]?.f ? [`finger ${e.f} on note ${i + 1}`] : []),
+        ...(e.f === 1 && /[#b]/.test(e.n[0].s) && !/^(Cb|Fb|E#|B#)/.test(e.n[0].s) ? [`thumb on ${e.n[0].s}`] : []),
+      ]),
+    );
+  },
+);
 
 test('every recording is in sounds, and nothing else', () =>
   assert.deepEqual(
