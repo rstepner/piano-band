@@ -82,10 +82,15 @@ export function fence() {
     });
 }
 
-// in the stretch to practise, the notes that slipped are pink until you play them
-export const pinks = () => {
-  for (let i = g.sec.a; i <= g.sec.b; i++) if (g.sec.bad.has(i)) el(i).classList.add('slip');
-};
+// In the stretch to practise, the notes that slipped are pink until you play them. In a drill the notes that are not in it are faint.
+export function pinks() {
+  const {a, b, bad, drill} = g.sec;
+  g.ev.forEach((_, i) => {
+    const out = i < a || i > b;
+    if (!out && bad.has(i)) el(i).classList.add('slip');
+    if (out && drill) el(i).classList.add('out');
+  });
+}
 
 // the note heads of event i, the lowest first: [x, y, half its width, the group it is in]
 const heads = i =>

@@ -12,17 +12,20 @@ export const LIMIT = [40, 176]; // beats a minute
 
 // the rung where all of your band plays, with fills. A steady lap up here brings the solo.
 const full = () => Math.max(1, band());
-// A reading line has the drummer only. In a set there is one lap only, so there a scale has everybody.
-export const players = () =>
-  g.o.line ? Math.min(1, band()) : g.o.scale && !seq ? Math.min(band(), 1 + g.rung) : band();
+// While you drill a weak spot, nobody plays. A reading line has the drummer only. In a set there is one lap only, so there a scale has everybody.
+export function players() {
+  if (g.sec?.drill) return 0;
+  if (g.o.line) return Math.min(1, band());
+  return g.o.scale && !seq ? Math.min(band(), 1 + g.rung) : band();
+}
 
-// A lap is over. Returns what it brings: 'solo', 'slower' or nothing.
-export function climb(steady) {
+// A lap is over. Returns what it brings: 'solo', 'slower' or nothing. spot: the weak spot, if it has one. Then you practise that and the speed stays.
+export function climb(steady, spot) {
   const top = g.rung === full();
   g.rung = Math.max(0, Math.min(full(), g.rung + (steady ? 1 : -1)));
   g.ragged = steady ? 0 : g.ragged + 1;
   if (steady) return top ? 'solo' : '';
-  if (!g.lead || g.ragged < 2) return '';
+  if (!g.lead || spot >= 0 || g.ragged < 2) return '';
   g.ragged = 0;
   g.slowed = true;
   step(-STEP);
@@ -36,7 +39,7 @@ function step(d) {
 
 // At the end of a run: did it earn a faster band for the next time?
 export function faster() {
-  if (!g.lead || g.slowed || g.laps.filter(l => l.clean).length < 3) return false;
+  if (!g.o.lead || g.slowed || g.laps.filter(l => l.clean).length < 3) return false;
   step(STEP);
   return true;
 }
