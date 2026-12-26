@@ -48,10 +48,12 @@ export const STUDIO = [
   {
     id: 'L14',
     t: '14. Rocking left hand',
+    nick: 'Rocking chord',
     card: {big: 'Rocking chord', keys: {48: 5, 52: 3, 55: 1}, text: 'Low, high, middle, high.'},
     parts: [
       tune({
         id: 'L14a',
+        kind: 'Drill',
         t: 'Rock the chord in the left hand',
         bar: 4,
         bpm: 70,
@@ -86,6 +88,7 @@ export const STUDIO = [
   {
     id: 'L15',
     t: '15. Long runs',
+    nick: 'Long runs',
     card: {
       big: 'Two octaves',
       k: 0, // C, though a later scale of the lesson has sharps
@@ -99,6 +102,7 @@ export const STUDIO = [
       'F',
       tune({
         id: 'L15a',
+        kind: 'Scale',
         t: 'D major scale, two octaves, left hand',
         k: 2,
         bar: 4,
@@ -149,6 +153,7 @@ export const STUDIO = [
   {
     id: 'L16',
     t: '16. One chord, three shapes',
+    nick: 'Chord shapes',
     card: {
       big: 'Three shapes of D',
       keys: {62: 1, 66: 3, 69: 5},
@@ -215,10 +220,12 @@ export const STUDIO = [
   {
     id: 'L17',
     t: '17. Six eight time',
+    nick: 'Six eight',
     card: {big: 'Two big beats', keys: {64: 1, 66: 2, 67: 3, 69: 4, 71: 5}, text: 'ONE two three, FOUR five six.'},
     parts: [
       tune({
         id: 'L17a',
+        kind: 'Drill',
         t: 'Two big beats in a bar',
         k: 1,
         bar: 6,
@@ -266,6 +273,7 @@ export const STUDIO = [
   {
     id: 'L18',
     t: '18. Play from chord names',
+    nick: 'Chord names',
     card: {
       big: 'Chords by name',
       keys: {48: 5, 52: 3, 55: 1},
@@ -319,6 +327,7 @@ export const STUDIO = [
   {
     id: 'L19',
     t: '19. Loud and soft',
+    nick: 'Loud and soft',
     card: {
       big: 'Loud and soft',
       keys: {65: 1, 67: 2, 69: 3, 70: 4, 72: 5},
@@ -327,6 +336,7 @@ export const STUDIO = [
     parts: [
       tune({
         id: 'L19a',
+        kind: 'Drill',
         t: 'Grow and fade',
         k: -1,
         bar: 4,

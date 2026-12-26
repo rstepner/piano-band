@@ -71,7 +71,7 @@ export function seqNext(st, n) {
 }
 
 export function gig(v) {
-  const [name, , , , ids] = VENUE[v],
+  const {name, gig: ids} = VENUE[v],
     ps = ids.map(byId),
     title = save.band ? `${save.band} at the ${name.toLowerCase()}` : `${name} gig`;
   setSeq({
@@ -89,7 +89,7 @@ export function gig(v) {
 
 // The crowd is the score of one run. More tries do not add to it.
 function gigEnd(s) {
-  const [name, , , cap] = VENUE[s.v],
+  const {name, cap} = VENUE[s.v],
     {first, steady, held, share} = gigScore(s.res),
     crowd = Math.round(cap * share),
     old = save.gig[s.v] || 0,

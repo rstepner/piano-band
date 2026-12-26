@@ -105,7 +105,6 @@ play L22b end  (69.94 s)
   saved  fin.L22b = 1
   saved  gig.4 = 974
   saved  mode.L22b = {"slips":[9]}
-  saved  open = 5
   saved  star.gig4 = 3
   sound  guitar 0.2: 63.92 C2+G2+C3+E3, 65.92 F2+C3+F3+A3, 67.92 G2+D3+F3+B3, 69.92 C2+G2+C3+E3
   sound  hat 0.14: 63.92, 64.92, 65.92, 66.92, 67.92, 68.92, 69.92

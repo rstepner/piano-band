@@ -3,7 +3,7 @@
 import {$, calm, cur, flow, g, save, store} from '../state.js';
 import {LESSONS, lesson, nick} from '../content/lessons.js';
 import {CIRCLE, KEYTUNE, REL, kind, short} from '../content/pieces.js';
-import {HUE, VENUE, venueOf} from '../content/venues.js';
+import {VENUE, venueOf} from '../content/venues.js';
 import {KIC, PLACE, SAND, esc, ic, starPic, tableau, tall} from '../draw/art.js';
 import {draw, evs, move, pg} from '../draw/sheet.js';
 import {band} from '../draw/stage.js';
@@ -169,9 +169,8 @@ function road() {
         : `<div class="tag" ${pos}>${name}</div>`)
     );
   };
-  VENUE.forEach(([name, , ids, , , gigName = name + ' gig'], v) => {
-    const c = HUE[v] || '#4d1b43',
-      ls = ids.map(lessonOf),
+  VENUE.forEach(({name, ids, hue: c, gigName = name + ' gig'}, v) => {
+    const ls = ids.map(lessonOf),
       reached = l => frac(l) > 0 || l.id === at,
       shut = !isOpen(v),
       won = n => (n ? `, ${n} of 3 stars` : ''),
@@ -214,7 +213,7 @@ function show(was) {
   if (!glide || !box.querySelector('.row'))
     box.innerHTML = `<div class="home"><div class="hs">${tableau(band())}</div><input id="bn" maxlength="24" autocomplete="off" aria-label="Band name" placeholder="Band name" value="${esc(save.band || '')}"><div class="row"></div></div>`;
   const row = box.querySelector('.row');
-  box.firstChild.style.setProperty('--c', HUE[at.startsWith('gig') ? at.slice(3) : venueOf(at)] || '#4d1b43');
+  box.firstChild.style.setProperty('--c', VENUE[at.startsWith('gig') ? at.slice(3) : venueOf(at)].hue);
   box.firstChild.classList.toggle('new', !LESSONS.some(frac)); // nothing done yet: the play sign beats
   row.innerHTML = road();
   ui(); // the page takes its new shape now, or the row could not be scrolled yet

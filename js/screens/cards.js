@@ -6,7 +6,7 @@ import {CH, SC, SC1} from '../content/scales.js';
 import {LINES, READ} from '../content/reading.js';
 import {LESSONS, lesson} from '../content/lessons.js';
 import {TUNES, piece, short} from '../content/pieces.js';
-import {HUE, venueOf} from '../content/venues.js';
+import {VENUE, venueOf} from '../content/venues.js';
 import {INST, SKIC, ic, starPic, tableau, who} from '../draw/art.js';
 import {thing} from '../draw/card-art.js';
 import {band, fit, say} from '../draw/stage.js';
@@ -89,7 +89,7 @@ export function result(won, crowd, v = venueOf(save.piece)) {
       })
       .join('');
   }
-  $('res').style.setProperty('--c', HUE[v]);
+  $('res').style.setProperty('--c', VENUE[v].hue);
   $('res').innerHTML =
     `<div class="won">${STARS.map(([icon, what], i) => starPic(icon, `${what}: ${won[i] ? 'star' : 'no star'}`, won[i])).join('')}</div>` +
     `<div class="rp">${tableau(band(), {up: true, extra: heads})}</div>`;
