@@ -2,7 +2,7 @@
 
 import {$, cur, dreaming, flow, g, paused, save, seq, setCur, setG, setPaused, sleep, src, store} from '../state.js';
 import {NN, barNo, isLong, lasts, octaveOff, reach, top} from '../music.js';
-import {audio, bass, crash, ctx, guitar, hat, kick, orch, pno, root, snare, vol} from '../sound.js';
+import {audio, bass, crash, ctx, guitar, hat, kick, orch, root, snare, vol} from '../sound.js';
 import {piece} from '../content/pieces.js';
 import {draw, el, evs, holdBar, mark, oops, page, pg} from '../draw/sheet.js';
 import {WHO, band, base, bobs, dance, hideKeys, say, scene, setStage, show, showKeys, strike} from '../draw/stage.js';
@@ -11,6 +11,7 @@ import {an, chip, connect, micLabel, roomNoise} from '../piano/input.js';
 import {aim, hearMic, meter, setFloor, setLoud} from '../piano/mic.js';
 import {how, lineup, okey, pm} from './modes.js';
 import {barsOf, clock, countIn, key, round, secEnd, startOf} from './lead.js';
+import {deaf, loose, other, span, turns} from './feel.js';
 import {finish, lap, soloEnd, soloTick} from './finish.js';
 import {dream} from './dream.js';
 import {again, buttons, card, met, next} from '../screens/cards.js';
@@ -89,6 +90,7 @@ export function onMidi(m, ts, v) {
       return;
     }
   }
+  if (loose(m, ctx.currentTime)) return;
   const e = g.ev[g.i],
     want = e.n.map(n => n.m);
   let w = top(e);
@@ -277,7 +279,7 @@ export function hit(k, t) {
   E[pg(k)].setAttribute('class', 'ev hit');
   lastName = top(e).s;
   if (pv && g.i > (g.sec ? g.sec.a : 0)) {
-    const beats = e.p - pv.p,
+    const beats = span(g.p, pv.p, e.p),
       dt = Math.max(0.03, t - g.last),
       q = dt / (beats * g.per);
     if (k === g.i && g.r.length > 2 && isLong(g.p, pv) && q < 0.6) cut(g.i - 1); // the next note came before the long one was over
@@ -340,7 +342,7 @@ export function backing(e, t, free) {
   ) {
     if (x <= g.grid || x < 0) continue;
     if (x === e.p && g.grid > -99 && e.p > 0 && g.n === 0 && !dreaming()) continue;
-    const at = t + (x - e.p) * g.per;
+    const at = t + span(g.p, e.p, x) * g.per;
     g.grid = x;
     if (at < c - 0.12) continue;
     slot(x, Math.max(c, at), free);
@@ -370,10 +372,9 @@ export function slot(x, T, free) {
 }
 
 // You lead: the other hand's notes from beat a up to beat b, with beat a at time t.
-function ghosts(a, b, t) {
+export function ghosts(a, b, t) {
   const c = ctx.currentTime;
-  for (const h of g.gh)
-    if (h.p > a - 1e-6 && h.p < b - 1e-6) pno(h.m, Math.max(c, t + (h.p - a) * g.per), h.d * g.per, 0.17);
+  for (const h of g.gh) if (h.p > a - 1e-6 && h.p < b - 1e-6) other(h, Math.max(c, t + span(g.p, a, h.p) * g.per));
 }
 
 // You lead, and the other hand starts before yours does: the band plays up to your first note, then waits.
@@ -384,7 +385,7 @@ export function upTo(k) {
   g.last = ctx.currentTime;
   if (g.gh.some(h => h.p > a - 1e-6 && h.p < a + n - 1e-6)) {
     ghosts(a, a + n, t);
-    g.last = t + n * g.per;
+    g.last = t + span(g.p, a, a + n) * g.per;
   }
 }
 
@@ -397,8 +398,9 @@ export function keepSlips(all) {
 export function frame() {
   if (!g) return;
   scene();
+  turns();
   if (src === 'mic' && an) {
-    hearMic();
+    if (!deaf()) hearMic();
     if (!g) return;
     meter();
   }

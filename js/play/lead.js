@@ -2,16 +2,17 @@
 
 import {$, g, seq, setG, setPaused, src} from '../state.js';
 import {barNo, octaveOff, top} from '../music.js';
-import {click, ctx, pno} from '../sound.js';
+import {click, ctx} from '../sound.js';
 import {el, evs, mark, move, page, pg, pinks} from '../draw/sheet.js';
 import {band, dance, hideKeys, say, show} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
 import {how, lineup} from './modes.js';
 import {frame, got, raf, setLastName, setRaf, setShift, shift, slot, upTo} from './run.js';
+import {loose, other, span, straight, swung} from './feel.js';
 import {finish} from './finish.js';
 import {pause} from '../screens/pause.js';
 
-const dueAt = i => g.t0 + g.ev[i].p * g.per;
+const dueAt = i => g.t0 + swung(g.p, g.ev[i].p) * g.per;
 
 // how early or late a note may be, in seconds
 const slack = () => Math.max(0.16, Math.min(0.4, 0.4 * g.per));
@@ -74,13 +75,14 @@ function roll(P, c0, wait) {
 }
 export function clock() {
   const now = ctx.currentTime,
-    pos = (now - g.t0) / g.per,
-    soon = pos + 0.15 / g.per,
+    beat = (now - g.t0) / g.per,
+    pos = straight(g.p, beat), // in beats as printed
+    soon = straight(g.p, beat + 0.15 / g.per),
     end = g.ev[g.ev.length - 1].p;
   for (; g.nx < soon; g.nx += 0.5) {
     // sound, a moment ahead
     const x = g.nx,
-      T = g.t0 + x * g.per;
+      T = g.t0 + swung(g.p, x) * g.per;
     if (T < now - 0.12) continue;
     if (x < g.from - 1e-6 || x < 0) {
       if (x % 1 === 0 && !g.hear) click(Math.max(now, T), x % (g.p.big || g.p.bar) === 0, 0.5);
@@ -91,8 +93,8 @@ export function clock() {
   }
   for (; g.gi < g.gh.length && g.gh[g.gi].p < soon; g.gi++) {
     const h = g.gh[g.gi],
-      T = g.t0 + h.p * g.per;
-    if (T > now - 0.12) pno(h.m, Math.max(now, T), h.d * g.per, g.hear ? 0.3 : 0.17);
+      T = g.t0 + swung(g.p, h.p) * g.per;
+    if (T > now - 0.12) other(h, Math.max(now, T));
   }
   dance(pos, g.n);
   if (!g.hear && g.count !== null) {
@@ -111,6 +113,10 @@ export function clock() {
   }
   while (g.i < g.ev.length && (g.st[g.i] || now - lat() > dueAt(g.i) + slack())) {
     if (!g.st[g.i]) {
+      if (g.ev[g.i].jam) {
+        g.st[g.i] = 1; // in a solo nothing is missed
+        continue;
+      }
       g.st[g.i] = 2;
       el(g.i).setAttribute('class', 'ev skip');
       if (slip(g.i, 'skips')) return;
@@ -155,6 +161,7 @@ export function key(m, ts) {
     h = t - lat(),
     w = slack();
   if (h < g.t0 + g.from * g.per - w) return; // finding the keys during the count-in
+  if (loose(m, h)) return;
   if (shift === null) setShift(octaveOff(g.ev[g.i], m) ?? null);
   const x = m - (shift || 0),
     has = i => g.ev[i].n.some(n => n.m === x),
@@ -177,7 +184,7 @@ export function key(m, ts) {
     setLastName(top(e).s);
     el(b).setAttribute('class', 'ev hit');
     hideKeys();
-    if (g.at[b - 1]) g.r.push({q: Math.max(0.03, t - g.at[b - 1]) / (e.p - g.ev[b - 1].p), p: e.p});
+    if (g.at[b - 1]) g.r.push({q: Math.max(0.03, t - g.at[b - 1]) / span(g.p, g.ev[b - 1].p, e.p), p: e.p});
     return;
   }
   if (known) return;

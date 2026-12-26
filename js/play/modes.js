@@ -39,8 +39,8 @@ export function lineup(p, o, all) {
   const p0 = ev[0].p;
   ev = ev.filter(e => {
     const t = top(e),
-      own = e.n.filter(n => mine(p, n, o.hand));
-    for (const n of e.n) if (all || !own.includes(n)) gh.push({p: e.p, m: n.m, d: n.len ?? e.d});
+      own = e.call ? [] : e.n.filter(n => mine(p, n, o.hand)); // in a call, the band plays every note
+    for (const n of e.n) if (all || !own.includes(n)) gh.push({p: e.p, m: n.m, d: n.len ?? e.d, call: e.call});
     if (all) return true;
     if (!own.includes(t)) e.f = undefined;
     e.n = own;

@@ -8,6 +8,10 @@
 // f            one finger digit per event, 0 for none. rf: the same, one per note or chord of the right hand.
 // pos          the staff step under finger 1 (right hand) or finger 5 (left hand) of a five-finger position
 // h            the band's chords, one per bar, or one per hb beats
+// swing        eighths are printed even and played long and short
+// calls        [bar, ...] the band plays these bars and you listen. Bars count from 0. They are written as any other bar.
+// jam          {bars: [bar, ...], notes: 'C Eb F'} bars for your own solo, where these notes are right in any octave. Write the left hand only,
+//              with a rest over it, and end on a bar that is no solo, to land on.
 // What the page prints from sym, dyn, phr, pedal, lclef, swing and keyAt is told in draw/engrave.js.
 //
 // Kept with the music, for later: copy, how many bars to hear and copy by ear before the notes show (a pickup comes on top).
