@@ -120,7 +120,7 @@ export const JAZZ = [
         bar: 4,
         bpm: 84,
         def: 0.5,
-        rf: '12341 21321 12341 123 12343 21321 12341 21321 1121 3321 1234123 211',
+        rf: '12341 21321 12341 123 12343 21321 12341 21321 1121 3321 1234134 321',
         hand: {
           keys: {48: 5, 55: 2, 57: 1, ...BLUES},
           text: 'The left hand keeps the shuffle going. Right thumb on middle C.',
