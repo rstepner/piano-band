@@ -197,6 +197,7 @@ key 96  (72.99 s)
   said   1 lap / Best steady lap: 70 beats a minute. That is your speed to beat.
   saved  best.C1 = 70
   saved  hist.scale = [["2026-01-15",70]]
+  saved  keys.C = {"day":"2026-01-15","level":1}
   saved  hist removed
   sound  crash 0.24: 72.89
   event  screen may sleep
@@ -248,6 +249,7 @@ key 96  (84.69 s)
   screen result, band 2
   said   1 lap / Best steady lap: 70 beats a minute. That is your speed to beat.
   saved  best.F1 = 70
+  saved  keys.F = {"day":"2026-01-15","level":1}
   sound  crash 0.24: 84.59
   event  screen may sleep
 
@@ -300,6 +302,7 @@ key 96  (96.39 s)
   scene  Guitarist
   saved  best.G1 = 70
   saved  flag.scales = 1
+  saved  keys.G = {"day":"2026-01-15","level":1}
   saved  seen.join2 = 1
   sound  crash 0.24: 96.29
   event  screen may sleep

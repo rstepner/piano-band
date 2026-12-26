@@ -10,7 +10,8 @@ import {mark} from '../draw/sheet.js';
 import {MEMBER, WHO, band, crew, dance, say, show} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
 import {backing, clearPage, end, farKeys, keepSlips} from './run.js';
-import {climb, faster, length, players} from './ladder.js';
+import {grow, today} from './keys.js';
+import {climb, faster, length, players, soloBars} from './ladder.js';
 import {goRound} from './lead.js';
 import {even, gigScore, lapNumbers, numbers, stars, usual} from './score.js';
 import {seqNext} from './sets.js';
@@ -87,39 +88,41 @@ function fromTop() {
   $('prog').style.width = 0;
 }
 
-// At the top of the ladder: four bars where any note of the scale counts, with the whole band keeping the beat.
-// SOLO: when the band leads, a key from this beat on is the first note of the next lap, a little early.
-export const SOLO = 15.6;
+// At the top of the ladder: bars where any note of the scale counts, with the whole band keeping the beat.
+// EARLY: when the band leads, a key in this last part of a beat is the first note of the next lap, a little early.
+export const EARLY = 0.4;
 function solo() {
   fromTop();
-  const t0 = g.lead ? g.t0 : g.last + g.ev[g.ev.length - 1].d * g.per;
+  const bars = soloBars(),
+    t0 = g.lead ? g.t0 : g.last + g.ev[g.ev.length - 1].d * g.per;
   if (g.lead) {
-    g.t0 += 16 * g.per;
+    g.t0 += bars * 4 * g.per;
     g.nx = 0;
   }
-  g.solo = {t0, next: 0, hits: 0, pcs: new Set(g.ev.map(e => e.n[0].m % 12))};
+  g.solo = {t0, bars, next: 0, hits: 0, pcs: new Set(g.ev.map(e => e.n[0].m % 12))};
   g.soloed = true;
   if (g.n < band()) {
     g.n = band();
     show(g.n);
   }
   crash(t0);
-  say('Your solo', 'Four bars. Play any notes of this scale, in any order. Then the scale comes back.');
+  say('Your solo', `${bars} bars. Play any notes of this scale, in any order. Then the scale comes back.`);
 }
 export function soloTick() {
   const s = g.solo,
     now = ctx.currentTime,
+    end = s.bars * 4,
     beat = (now - s.t0) / g.per;
-  while (s.next < 16 && s.t0 + s.next * g.per < now + 0.15) {
+  while (s.next < end && s.t0 + s.next * g.per < now + 0.15) {
     backing({p: s.next, d: 0.5}, s.t0 + s.next * g.per, true);
     s.next += 0.5;
   }
   dance(Math.max(0, beat), g.n);
-  if (beat >= 12 && !s.told) {
+  if (beat >= end - 4 && !s.told) {
     s.told = true;
     say('Last solo bar', 'Then start the scale again from its first note.');
   }
-  if (beat >= (g.lead ? SOLO : 16)) soloEnd(now);
+  if (beat >= end - (g.lead ? EARLY : 0)) soloEnd(now);
 }
 export function soloEnd(t) {
   const n = g.solo.hits;
@@ -159,6 +162,7 @@ function finishLaps() {
     : 'No clean lap yet. Slow down until every note is right.';
   if (!N) tip = 'No full lap yet.';
   else if (best) tip = `Best ${good} lap: ${best} beats a minute.`;
+  if (g.o.scale && grow(p, clean.length)) tip += ' The band will play more in this key next time.';
   if (best > old) {
     save.best[p.id] = best;
     tip += old ? ` New best, up from ${old}.` : ' That is your speed to beat.';
@@ -269,7 +273,7 @@ const SKILL = {
 // keep the day's best, and say what the entry before today was
 function skill(k, v) {
   const h = (save.hist[k] = save.hist[k] || []),
-    day = new Date().toLocaleDateString('en-CA'),
+    day = today(),
     last = h[h.length - 1];
   if (last && last[0] === day) {
     if ((v - last[1]) * SKILL[k][2] > 0) last[1] = v;

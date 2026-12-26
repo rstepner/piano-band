@@ -1,0 +1,374 @@
+keys-grow
+
+opened  (0.00 s)
+  screen home, band 3
+  music  C4 D4 E4 C4 E4 G4 F4 E4 G4 E4 C4
+  said   Counting the beats
+
+choose piece C1  (0.00 s)
+  screen music, band 3
+  music  C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4
+  said   C major / ♩ 80
+  setup  <C major> · [Play]
+  saved  piece = "C1"
+
+tap play  (0.00 s)
+  screen music, playing, band leads, your turn, keyboard, band 1
+  run    note 1, laps now
+  said   C major / Right hand. Thumb on C, then fingers 2 3. A circled number means the hand moves.
+  keys   1 · middle C · 2 · 3
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+  event  sound resume
+  event  screen kept awake
+
+play scale1 15  (9.74 s)
+  screen music, playing, band leads, band 1
+  run    note -, 15 hit, laps now
+  said   -
+  sound  click 0.25: 0.3, 1.16, 2.01, 2.87
+  sound  stick 0.5: 0.3, 1.16, 2.01, 2.87
+  sound  drum 0.8: 3.73, 5.44, 7.16, 8.87
+  sound  hat 0.14: 3.73, 4.59, 5.44, 6.3, 7.16, 8.01, 8.87, 9.73
+  sound  hat 0.05: 3.94, 4.37, 4.8, 5.23, 5.66, 6.09, 6.51, 6.94, 7.37, 7.8, 8.23, 8.66, 9.09, 9.51, 9.94
+  sound  hat 0.08: 4.16, 5.01, 5.87, 6.73, 7.59, 8.44, 9.3
+  sound  snare 0.3: 4.59, 6.3, 8.01, 9.73
+
+play scale1 30  (16.60 s)
+  screen music, playing, band leads, band 2
+  run    note -, 15 hit, laps ok now
+  said   Lap 2 / Steady lap at 70. Bass joined. Keep going. A top key ends it, or pause and leave.
+  sound  hat 0.08: 10.16, 11.01, 11.87, 12.73, 13.59, 14.44, 15.3, 16.16
+  sound  hat 0.05: 10.37, 10.8, 11.23, 11.66, 12.09, 12.51, 12.94, 13.37, 13.8, 14.23, 14.66, 15.09, 15.51, 15.94, 16.37, 16.8
+  sound  bass 0.6: 10.59 C2, 11.44 E2, 12.3 G2, 13.16 D3, 14.01 G2, 14.87 B2, 15.73 C2, 16.59 G2
+  sound  crash 0.24: 10.59
+  sound  drum 0.8: 10.59, 12.3, 14.01, 15.73
+  sound  hat 0.14: 10.59, 11.44, 12.3, 13.16, 14.01, 14.87, 15.73, 16.59
+  sound  snare 0.3: 11.44, 13.16, 14.87, 16.59
+
+play scale1 45  (23.46 s)
+  screen music, playing, band leads, band 3
+  run    note -, 15 hit, laps ok ok now
+  said   Lap 3 / Steady lap at 70. Guitar joined. Keep going. A top key ends it, or pause and leave.
+  sound  hat 0.08: 17.01, 17.87, 18.73, 19.59, 20.44, 21.3, 22.16, 23.01
+  sound  hat 0.05: 17.23, 17.66, 18.09, 18.51, 18.94, 19.37, 19.8, 20.23, 20.66, 21.09, 21.51, 21.94, 22.37, 22.8, 23.23, 23.66
+  sound  bass 0.6: 17.44 C2, 18.3 E2, 19.16 G2, 20.01 D3, 20.87 G2, 21.73 B2, 22.59 C2, 23.44 G2
+  sound  crash 0.24: 17.44
+  sound  drum 0.8: 17.44, 19.16, 20.87, 22.59
+  sound  hat 0.14: 17.44, 18.3, 19.16, 20.01, 20.87, 21.73, 22.59, 23.44
+  sound  guitar 0.2: 18.3 C2+G2+C3+E3, 18.73 C2+G2+C3+E3, 19.59 G2+D3+G3+B3, 20.01 G2+D3+G3+B3, 21.73 G2+D3+G3+B3, 22.16 G2+D3+G3+B3, 23.01 C2+G2+C3+E3, 23.44 C2+G2+C3+E3
+  sound  snare 0.3: 18.3, 20.01, 21.73, 23.44
+
+play scale1 60  (30.30 s)
+  run    note -, 15 hit, laps ok ok ok now
+  said   Lap 4 / Steady lap at 70. Keep going. A top key ends it, or pause and leave.
+  sound  hat 0.08: 23.87, 24.73, 25.59, 26.44, 27.3, 28.16, 29.01, 29.87
+  sound  snare 0.3: 23.87, 24.09, 25.16, 26.87, 28.59, 29.87, 30.3, 30.51
+  sound  hat 0.05: 24.09, 24.51, 24.94, 25.37, 25.8, 26.23, 26.66, 27.09, 27.51, 27.94, 28.37, 28.8, 29.23, 29.66, 30.09, 30.51
+  sound  bass 0.6: 24.3 C2, 25.16 E2, 26.01 G2, 26.87 D3, 27.73 G2, 28.59 B2, 29.44 C2, 30.3 G2
+  sound  crash 0.24: 24.3
+  sound  drum 0.8: 24.3, 26.01, 27.73, 29.44
+  sound  hat 0.14: 24.3, 25.16, 26.01, 26.87, 27.73, 28.59, 29.44, 30.3
+  sound  guitar 0.2: 25.16 C2+G2+C3+E3, 25.59 C2+G2+C3+E3, 26.44 G2+D3+G3+B3, 26.87 G2+D3+G3+B3, 28.59 G2+D3+G3+B3, 29.01 G2+D3+G3+B3, 29.87 C2+G2+C3+E3, 30.3 C2+G2+C3+E3
+
+play scale1 solo  (30.34 s)
+  screen music, playing, band leads, solo, keyboard, band 3
+  run    note -, laps ok ok ok ok now
+  said   Your solo / 4 bars. Play any notes of this scale, in any order. Then the scale comes back.
+  keys   • · middle C · • · • · • · • · • · • · • · • · • · • · • · • · •
+  sound  crash 0.24: 31.16
+
+play scale1 after solo  (44.56 s)
+  screen music, playing, band leads, band 3
+  said   Lap 5 / 39 notes in your solo. Now the scale again.
+  sound  bass 0.6: 31.16 C2, 32.01 E2, 32.87 G2, 33.73 D3, 34.59 G2, 35.44 B2, 36.3 C2, 37.16 G2, 38.01 C2, 38.87 E2, 39.73 G2, 40.59 D3, 41.44 G2, 42.3 B2, 43.16 C2, 44.01 G2
+  sound  drum 0.8: 31.16, 32.87, 34.59, 36.3, 38.01, 39.73, 41.44, 43.16
+  sound  hat 0.14: 31.16, 32.01, 32.87, 33.73, 34.59, 35.44, 36.3, 37.16, 38.01, 38.87, 39.73, 40.59, 41.44, 42.3, 43.16, 44.01
+  sound  hat 0.05: 31.37, 31.8, 32.23, 32.66, 33.09, 33.51, 33.94, 34.37, 34.8, 35.23, 35.66, 36.09, 36.51, 36.94, 37.37, 37.8, 38.23, 38.66, 39.09, 39.51, 39.94, 40.37, 40.8, 41.23, 41.66, 42.09, 42.51, 42.94, 43.37, 43.8, 44.23, 44.66
+  sound  hat 0.08: 31.59, 32.44, 33.3, 34.16, 35.01, 35.87, 36.73, 37.59, 38.44, 39.3, 40.16, 41.01, 41.87, 42.73, 43.59, 44.44
+  sound  guitar 0.2: 32.01 C2+G2+C3+E3, 32.44 C2+G2+C3+E3, 33.3 G2+D3+G3+B3, 33.73 G2+D3+G3+B3, 35.44 G2+D3+G3+B3, 35.87 G2+D3+G3+B3, 36.73 C2+G2+C3+E3, 37.16 C2+G2+C3+E3, 38.87 C2+G2+C3+E3, 39.3 C2+G2+C3+E3, 40.16 G2+D3+G3+B3, 40.59 G2+D3+G3+B3, 42.3 G2+D3+G3+B3, 42.73 G2+D3+G3+B3, 43.59 C2+G2+C3+E3, 44.01 C2+G2+C3+E3
+  sound  snare 0.3: 32.01, 33.73, 35.44, 37.16, 38.87, 40.59, 42.3, 44.01
+
+play scale1 end  (45.30 s)
+  run    note -, 2 hit, laps ok ok ok ok now
+  sound  bass 0.6: 44.87 C2
+  sound  crash 0.24: 44.87
+  sound  drum 0.8: 44.87
+  sound  hat 0.14: 44.87
+  sound  hat 0.05: 45.09, 45.51
+  sound  hat 0.08: 45.3
+  event  played C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4 C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4 C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4 C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4 C4 D4
+
+key 84  (45.40 s)
+  screen result, band 3
+  said   4 laps / Best steady lap: 70 beats a minute. The band will play more in this key next time. Your best: 80. The band starts a little faster next time. Last time: 70.
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star]
+  setup  [Play]
+  saved  hist.scale = [["2026-01-12",70],["2026-01-15",70]]
+  saved  keys.C = {"day":"2026-01-15","level":4}
+  saved  mode.C1 = {"bpm":74}
+  saved  mode removed
+  sound  crash 0.24: 45.3
+  event  screen may sleep
+
+grown  (45.70 s)
+
+tap play  (45.70 s)
+  screen music, playing, band leads, your turn, keyboard, band 1
+  run    note 1, laps now
+  said   C major / Right hand. Thumb on C, then fingers 2 3. A circled number means the hand moves.
+  keys   1 · middle C · 2 · 3
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+play scale1 15  (54.92 s)
+  screen music, playing, band leads, band 1
+  run    note -, 15 hit, laps now
+  said   -
+  sound  click 0.25: 46, 46.81, 47.62, 48.43
+  sound  stick 0.5: 46, 46.81, 47.62, 48.43
+  sound  drum 0.8: 49.24, 50.86, 52.49, 54.11
+  sound  hat 0.14: 49.24, 50.05, 50.86, 51.68, 52.49, 53.3, 54.11, 54.92
+  sound  hat 0.05: 49.45, 49.85, 50.26, 50.66, 51.07, 51.47, 51.88, 52.28, 52.69, 53.09, 53.5, 53.91, 54.31, 54.72, 55.12
+  sound  hat 0.08: 49.65, 50.46, 51.27, 52.08, 52.89, 53.7, 54.51
+  sound  snare 0.3: 50.05, 51.68, 53.3, 54.92
+
+play scale1 30  (61.42 s)
+  screen music, playing, band leads, band 2
+  run    note -, 15 hit, laps ok now
+  said   Lap 2 / Steady lap at 74. Bass joined. Keep going. A top key ends it, or pause and leave.
+  sound  hat 0.08: 55.32, 56.14, 56.95, 57.76, 58.57, 59.38, 60.19, 61
+  sound  hat 0.05: 55.53, 55.93, 56.34, 56.74, 57.15, 57.55, 57.96, 58.36, 58.77, 59.18, 59.58, 59.99, 60.39, 60.8, 61.2, 61.61
+  sound  bass 0.6: 55.73 C2, 56.54 E2, 57.35 G2, 58.16 D3, 58.97 G2, 59.78 B2, 60.59 C2, 61.41 G2
+  sound  crash 0.24: 55.73
+  sound  drum 0.8: 55.73, 57.35, 58.97, 60.59
+  sound  hat 0.14: 55.73, 56.54, 57.35, 58.16, 58.97, 59.78, 60.59, 61.41
+  sound  snare 0.3: 56.54, 58.16, 59.78, 61.41
+
+play scale1 45  (67.90 s)
+  screen music, playing, band leads, band 3
+  run    note -, 15 hit, laps ok ok now
+  said   Lap 3 / Steady lap at 74. Guitar joined. Keep going. A top key ends it, or pause and leave.
+  sound  hat 0.08: 61.81, 62.62, 63.43, 64.24, 65.05, 65.86, 66.68, 67.49
+  sound  hat 0.05: 62.01, 62.42, 62.82, 63.23, 63.64, 64.04, 64.45, 64.85, 65.26, 65.66, 66.07, 66.47, 66.88, 67.28, 67.69, 68.09
+  sound  bass 0.6: 62.22 C2, 63.03 E2, 63.84 G2, 64.65 D3, 65.46 G2, 66.27 B2, 67.08 C2, 67.89 G2
+  sound  crash 0.24: 62.22
+  sound  drum 0.8: 62.22, 63.84, 65.46, 67.08
+  sound  hat 0.14: 62.22, 63.03, 63.84, 64.65, 65.46, 66.27, 67.08, 67.89
+  sound  guitar 0.2: 63.03 C2+G2+C3+E3, 63.43 C2+G2+C3+E3, 64.24 G2+D3+G3+B3, 64.65 G2+D3+G3+B3, 66.27 G2+D3+G3+B3, 66.68 G2+D3+G3+B3, 67.49 C2+G2+C3+E3, 67.89 C2+G2+C3+E3
+  sound  snare 0.3: 63.03, 64.65, 66.27, 67.89
+
+play scale1 60  (74.38 s)
+  run    note -, 15 hit, laps ok ok ok now
+  said   Lap 4 / Steady lap at 74. Keep going. A top key ends it, or pause and leave.
+  sound  hat 0.08: 68.3, 69.11, 69.92, 70.73, 71.54, 72.35, 73.16, 73.97
+  sound  snare 0.3: 68.3, 68.5, 69.51, 71.14, 72.76, 73.97, 74.38, 74.58
+  sound  hat 0.05: 68.5, 68.91, 69.31, 69.72, 70.12, 70.53, 70.93, 71.34, 71.74, 72.15, 72.55, 72.96, 73.36, 73.77, 74.18, 74.58
+  sound  bass 0.6: 68.7 C2, 69.51 E2, 70.32 G2, 71.14 D3, 71.95 G2, 72.76 B2, 73.57 C2, 74.38 G2
+  sound  crash 0.24: 68.7
+  sound  drum 0.8: 68.7, 70.32, 71.95, 73.57
+  sound  hat 0.14: 68.7, 69.51, 70.32, 71.14, 71.95, 72.76, 73.57, 74.38
+  sound  guitar 0.2: 69.51 C2+G2+C3+E3, 69.92 C2+G2+C3+E3, 70.73 G2+D3+G3+B3, 71.14 G2+D3+G3+B3, 72.76 G2+D3+G3+B3, 73.16 G2+D3+G3+B3, 73.97 C2+G2+C3+E3, 74.38 C2+G2+C3+E3
+
+play scale1 solo  (74.42 s)
+  screen music, playing, band leads, solo, keyboard, band 3
+  run    note -, laps ok ok ok ok now
+  said   Your solo / 8 bars. Play any notes of this scale, in any order. Then the scale comes back.
+  keys   • · middle C · • · • · • · • · • · • · • · • · • · • · • · • · •
+  sound  crash 0.24: 75.19
+
+play scale1 after solo  (92.42 s)
+  sound  bass 0.6: 75.19 C2, 76 E2, 76.81 G2, 77.62 D3, 78.43 G2, 79.24 B2, 80.05 C2, 80.86 G2, 81.68 C2, 82.49 E2, 83.3 G2, 84.11 D3, 84.92 G2, 85.73 B2, 86.54 C2, 87.35 G2, 88.16 C2, 88.97 E2, 89.78 G2, 90.59 D3, 91.41 G2, 92.22 B2
+  sound  drum 0.8: 75.19, 76.81, 78.43, 80.05, 81.68, 83.3, 84.92, 86.54, 88.16, 89.78, 91.41
+  sound  hat 0.14: 75.19, 76, 76.81, 77.62, 78.43, 79.24, 80.05, 80.86, 81.68, 82.49, 83.3, 84.11, 84.92, 85.73, 86.54, 87.35, 88.16, 88.97, 89.78, 90.59, 91.41, 92.22
+  sound  hat 0.05: 75.39, 75.8, 76.2, 76.61, 77.01, 77.42, 77.82, 78.23, 78.64, 79.04, 79.45, 79.85, 80.26, 80.66, 81.07, 81.47, 81.88, 82.28, 82.69, 83.09, 83.5, 83.91, 84.31, 84.72, 85.12, 85.53, 85.93, 86.34, 86.74, 87.15, 87.55, 87.96, 88.36, 88.77, 89.18, 89.58, 89.99, 90.39, 90.8, 91.2, 91.61, 92.01, 92.42
+  sound  hat 0.08: 75.59, 76.41, 77.22, 78.03, 78.84, 79.65, 80.46, 81.27, 82.08, 82.89, 83.7, 84.51, 85.32, 86.14, 86.95, 87.76, 88.57, 89.38, 90.19, 91, 91.81
+  sound  guitar 0.2: 76 C2+G2+C3+E3, 76.41 C2+G2+C3+E3, 77.22 G2+D3+G3+B3, 77.62 G2+D3+G3+B3, 79.24 G2+D3+G3+B3, 79.65 G2+D3+G3+B3, 80.46 C2+G2+C3+E3, 80.86 C2+G2+C3+E3, 82.49 C2+G2+C3+E3, 82.89 C2+G2+C3+E3, 83.7 G2+D3+G3+B3, 84.11 G2+D3+G3+B3, 85.73 G2+D3+G3+B3, 86.14 G2+D3+G3+B3, 86.95 C2+G2+C3+E3, 87.35 C2+G2+C3+E3, 88.97 C2+G2+C3+E3, 89.38 C2+G2+C3+E3, 90.19 G2+D3+G3+B3, 90.59 G2+D3+G3+B3, 92.22 G2+D3+G3+B3
+  sound  snare 0.3: 76, 77.62, 79.24, 80.86, 82.49, 84.11, 85.73, 87.35, 88.97, 90.59, 92.22
+
+play scale1 solo  (92.42 s)
+
+play scale1 after solo  (100.84 s)
+  screen music, playing, band leads, band 3
+  run    note -, 1 help, laps ok ok ok ok now
+  said   Lap 5 / 71 notes in your solo. Now the scale again.
+  sound  guitar 0.2: 92.62 G2+D3+G3+B3, 93.43 C2+G2+C3+E3, 93.84 C2+G2+C3+E3, 95.46 C2+G2+C3+E3, 95.86 C2+G2+C3+E3, 96.68 G2+D3+G3+B3, 97.08 G2+D3+G3+B3, 98.7 G2+D3+G3+B3, 99.11 G2+D3+G3+B3, 99.92 C2+G2+C3+E3, 100.32 C2+G2+C3+E3
+  sound  hat 0.08: 92.62, 93.43, 94.24, 95.05, 95.86, 96.68, 97.49, 98.3, 99.11, 99.92, 100.73
+  sound  hat 0.05: 92.82, 93.23, 93.64, 94.04, 94.45, 94.85, 95.26, 95.66, 96.07, 96.47, 96.88, 97.28, 97.69, 98.09, 98.5, 98.91, 99.31, 99.72, 100.12, 100.53, 100.93
+  sound  bass 0.6: 93.03 C2, 93.84 G2, 94.65 C2, 95.46 E2, 96.27 G2, 97.08 D3, 97.89 G2, 98.7 B2, 99.51 C2, 100.32 G2
+  sound  drum 0.8: 93.03, 94.65, 96.27, 97.89, 99.51
+  sound  hat 0.14: 93.03, 93.84, 94.65, 95.46, 96.27, 97.08, 97.89, 98.7, 99.51, 100.32
+  sound  snare 0.3: 93.84, 95.46, 97.08, 98.7, 100.32
+
+play scale1 end  (101.56 s)
+  run    note -, 2 hit, laps ok ok ok ok now
+  sound  bass 0.6: 101.14 C2
+  sound  crash 0.24: 101.14
+  sound  drum 0.8: 101.14
+  sound  hat 0.14: 101.14
+  sound  hat 0.05: 101.34, 101.74
+  sound  hat 0.08: 101.54
+  event  played C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4 C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4 C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4 C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4 C4 D4
+
+key 84  (101.66 s)
+  screen result, band 3
+  said   4 laps / Best steady lap: 74 beats a minute. Your best: 80. The band starts a little faster next time. Last time: 70.
+  saved  hist.scale = [["2026-01-12",70],["2026-01-15",74]]
+  saved  mode.C1 = {"bpm":78}
+  sound  crash 0.24: 101.56
+  event  screen may sleep
+
+the same day  (101.96 s)
+
+tap gear  (101.96 s)
+  screen result, menu, band 3
+  menu   [Piano input] · [Stats] · [Songbook] · [Names after]
+
+tap menuStats  (101.96 s)
+  screen stats, band 3
+  card   2.4 · Reading speed · seconds a note, lower is better, better than 3.1 at the start · 74 · Scale speed · beats a minute, fastest steady lap, better than 70 at the start · – · First-try reading · Play a reading line. · [Find my level] · C · G · D · A · E · B · F♯ · D♭ · A♭ · E♭ · B♭ · F · Am · Em · Bm · F♯m · C♯m · G♯m · E♭m · B♭m · Fm · Cm · Gm · Dm
+  setup  -
+
+rings  (102.26 s)
+
+choose piece G1  (102.26 s)
+  screen music, band 3
+  music  G3 A3 B3 C4 D4 E4 F#4 G4 F#4 E4 D4 C4 B3 A3 G3
+  said   G major / ♩ 70
+  setup  <G major> · [Play]
+  saved  piece = "G1"
+
+tap play  (102.26 s)
+  screen music, playing, band leads, your turn, keyboard, band 1
+  run    note 1, laps now
+  said   G major / Right hand. Thumb on G, then fingers 2 3. A circled number means the hand moves.
+  keys   1 · 2 · 3 · middle C
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+play scale1 15  (112.00 s)
+  screen music, playing, band leads, band 1
+  run    note -, 15 hit, laps now
+  said   -
+  sound  click 0.25: 102.56, 103.42, 104.27, 105.13
+  sound  stick 0.5: 102.56, 103.42, 104.27, 105.13
+  sound  drum 0.8: 105.99, 107.7, 109.42, 111.13
+  sound  hat 0.14: 105.99, 106.85, 107.7, 108.56, 109.42, 110.27, 111.13, 111.99
+  sound  hat 0.05: 106.2, 106.63, 107.06, 107.49, 107.92, 108.35, 108.77, 109.2, 109.63, 110.06, 110.49, 110.92, 111.35, 111.77, 112.2
+  sound  hat 0.08: 106.42, 107.27, 108.13, 108.99, 109.85, 110.7, 111.56
+  sound  snare 0.3: 106.85, 108.56, 110.27, 111.99
+
+play scale1 30  (118.86 s)
+  screen music, playing, band leads, band 2
+  run    note -, 15 hit, laps ok now
+  said   Lap 2 / Steady lap at 70. Bass joined. Keep going. A top key ends it, or pause and leave.
+  sound  hat 0.08: 112.42, 113.27, 114.13, 114.99, 115.85, 116.7, 117.56, 118.42
+  sound  hat 0.05: 112.63, 113.06, 113.49, 113.92, 114.35, 114.77, 115.2, 115.63, 116.06, 116.49, 116.92, 117.35, 117.77, 118.2, 118.63, 119.06
+  sound  bass 0.6: 112.85 G2, 113.7 B2, 114.56 D2, 115.42 A2, 116.27 D2, 117.13 F#2, 117.99 G2, 118.85 D3
+  sound  crash 0.24: 112.85
+  sound  drum 0.8: 112.85, 114.56, 116.27, 117.99
+  sound  hat 0.14: 112.85, 113.7, 114.56, 115.42, 116.27, 117.13, 117.99, 118.85
+  sound  snare 0.3: 113.7, 115.42, 117.13, 118.85
+
+play scale1 45  (125.72 s)
+  screen music, playing, band leads, band 3
+  run    note -, 15 hit, laps ok ok now
+  said   Lap 3 / Steady lap at 70. Guitar joined. Keep going. A top key ends it, or pause and leave.
+  sound  hat 0.08: 119.27, 120.13, 120.99, 121.85, 122.7, 123.56, 124.42, 125.27
+  sound  hat 0.05: 119.49, 119.92, 120.35, 120.77, 121.2, 121.63, 122.06, 122.49, 122.92, 123.35, 123.77, 124.2, 124.63, 125.06, 125.49, 125.92
+  sound  bass 0.6: 119.7 G2, 120.56 B2, 121.42 D2, 122.27 A2, 123.13 D2, 123.99 F#2, 124.85 G2, 125.7 D3
+  sound  crash 0.24: 119.7
+  sound  drum 0.8: 119.7, 121.42, 123.13, 124.85
+  sound  hat 0.14: 119.7, 120.56, 121.42, 122.27, 123.13, 123.99, 124.85, 125.7
+  sound  guitar 0.2: 120.56 G2+D3+G3+B3, 120.99 G2+D3+G3+B3, 121.85 D2+A2+D3+F#3, 122.27 D2+A2+D3+F#3, 123.99 D2+A2+D3+F#3, 124.42 D2+A2+D3+F#3, 125.27 G2+D3+G3+B3, 125.7 G2+D3+G3+B3
+  sound  snare 0.3: 120.56, 122.27, 123.99, 125.7
+
+play scale1 60  (132.56 s)
+  run    note -, 15 hit, laps ok ok ok now
+  said   Lap 4 / Steady lap at 70. Keep going. A top key ends it, or pause and leave.
+  sound  hat 0.08: 126.13, 126.99, 127.85, 128.7, 129.56, 130.42, 131.27, 132.13
+  sound  snare 0.3: 126.13, 126.35, 127.42, 129.13, 130.85, 132.13, 132.56, 132.77
+  sound  hat 0.05: 126.35, 126.77, 127.2, 127.63, 128.06, 128.49, 128.92, 129.35, 129.77, 130.2, 130.63, 131.06, 131.49, 131.92, 132.35, 132.77
+  sound  bass 0.6: 126.56 G2, 127.42 B2, 128.27 D2, 129.13 A2, 129.99 D2, 130.85 F#2, 131.7 G2, 132.56 D3
+  sound  crash 0.24: 126.56
+  sound  drum 0.8: 126.56, 128.27, 129.99, 131.7
+  sound  hat 0.14: 126.56, 127.42, 128.27, 129.13, 129.99, 130.85, 131.7, 132.56
+  sound  guitar 0.2: 127.42 G2+D3+G3+B3, 127.85 G2+D3+G3+B3, 128.7 D2+A2+D3+F#3, 129.13 D2+A2+D3+F#3, 130.85 D2+A2+D3+F#3, 131.27 D2+A2+D3+F#3, 132.13 G2+D3+G3+B3, 132.56 G2+D3+G3+B3
+
+play scale1 solo  (132.60 s)
+  screen music, playing, band leads, solo, keyboard, band 3
+  run    note -, laps ok ok ok ok now
+  said   Your solo / 8 bars. Play any notes of this scale, in any order. Then the scale comes back.
+  keys   • · middle C · • · • · • · • · • · • · • · • · • · • · • · • · •
+  sound  crash 0.24: 133.42
+
+play scale1 after solo  (150.60 s)
+  sound  bass 0.6: 133.42 G2, 134.27 B2, 135.13 D2, 135.99 A2, 136.85 D2, 137.7 F#2, 138.56 G2, 139.42 D3, 140.27 G2, 141.13 B2, 141.99 D2, 142.85 A2, 143.7 D2, 144.56 F#2, 145.42 G2, 146.27 D3, 147.13 G2, 147.99 B2, 148.85 D2, 149.7 A2, 150.56 D2
+  sound  drum 0.8: 133.42, 135.13, 136.85, 138.56, 140.27, 141.99, 143.7, 145.42, 147.13, 148.85, 150.56
+  sound  hat 0.14: 133.42, 134.27, 135.13, 135.99, 136.85, 137.7, 138.56, 139.42, 140.27, 141.13, 141.99, 142.85, 143.7, 144.56, 145.42, 146.27, 147.13, 147.99, 148.85, 149.7, 150.56
+  sound  hat 0.05: 133.63, 134.06, 134.49, 134.92, 135.35, 135.77, 136.2, 136.63, 137.06, 137.49, 137.92, 138.35, 138.77, 139.2, 139.63, 140.06, 140.49, 140.92, 141.35, 141.77, 142.2, 142.63, 143.06, 143.49, 143.92, 144.35, 144.77, 145.2, 145.63, 146.06, 146.49, 146.92, 147.35, 147.77, 148.2, 148.63, 149.06, 149.49, 149.92, 150.35, 150.77
+  sound  hat 0.08: 133.85, 134.7, 135.56, 136.42, 137.27, 138.13, 138.99, 139.85, 140.7, 141.56, 142.42, 143.27, 144.13, 144.99, 145.85, 146.7, 147.56, 148.42, 149.27, 150.13
+  sound  guitar 0.2: 134.27 G2+D3+G3+B3, 134.7 G2+D3+G3+B3, 135.56 D2+A2+D3+F#3, 135.99 D2+A2+D3+F#3, 137.7 D2+A2+D3+F#3, 138.13 D2+A2+D3+F#3, 138.99 G2+D3+G3+B3, 139.42 G2+D3+G3+B3, 141.13 G2+D3+G3+B3, 141.56 G2+D3+G3+B3, 142.42 D2+A2+D3+F#3, 142.85 D2+A2+D3+F#3, 144.56 D2+A2+D3+F#3, 144.99 D2+A2+D3+F#3, 145.85 G2+D3+G3+B3, 146.27 G2+D3+G3+B3, 147.99 G2+D3+G3+B3, 148.42 G2+D3+G3+B3, 149.27 D2+A2+D3+F#3, 149.7 D2+A2+D3+F#3
+  sound  snare 0.3: 134.27, 135.99, 137.7, 139.42, 141.13, 142.85, 144.56, 146.27, 147.99, 149.7
+
+play scale1 solo  (150.60 s)
+
+play scale1 after solo  (160.54 s)
+  screen music, playing, band leads, band 3
+  said   Lap 5 / 75 notes in your solo. Now the scale again.
+  sound  hat 0.08: 150.99, 151.85, 152.7, 153.56, 154.42, 155.27, 156.13, 156.99, 157.85, 158.7, 159.56, 160.42
+  sound  hat 0.05: 151.2, 151.63, 152.06, 152.49, 152.92, 153.35, 153.77, 154.2, 154.63, 155.06, 155.49, 155.92, 156.35, 156.77, 157.2, 157.63, 158.06, 158.49, 158.92, 159.35, 159.77, 160.2, 160.63
+  sound  bass 0.6: 151.42 F#2, 152.27 G2, 153.13 D3, 153.99 G2, 154.85 B2, 155.7 D2, 156.56 A2, 157.42 D2, 158.27 F#2, 159.13 G2, 159.99 D3
+  sound  guitar 0.2: 151.42 D2+A2+D3+F#3, 151.85 D2+A2+D3+F#3, 152.7 G2+D3+G3+B3, 153.13 G2+D3+G3+B3, 154.85 G2+D3+G3+B3, 155.27 G2+D3+G3+B3, 156.13 D2+A2+D3+F#3, 156.56 D2+A2+D3+F#3, 158.27 D2+A2+D3+F#3, 158.7 D2+A2+D3+F#3, 159.56 G2+D3+G3+B3, 159.99 G2+D3+G3+B3
+  sound  hat 0.14: 151.42, 152.27, 153.13, 153.99, 154.85, 155.7, 156.56, 157.42, 158.27, 159.13, 159.99
+  sound  snare 0.3: 151.42, 153.13, 154.85, 156.56, 158.27, 159.99
+  sound  drum 0.8: 152.27, 153.99, 155.7, 157.42, 159.13
+
+play scale1 75  (166.86 s)
+  run    note -, 15 hit, laps ok ok ok ok now
+  sound  bass 0.6: 160.85 G2, 161.7 B2, 162.56 D2, 163.42 A2, 164.27 D2, 165.13 F#2, 165.99 G2, 166.85 D3
+  sound  crash 0.24: 160.85
+  sound  drum 0.8: 160.85, 162.56, 164.27, 165.99
+  sound  hat 0.14: 160.85, 161.7, 162.56, 163.42, 164.27, 165.13, 165.99, 166.85
+  sound  hat 0.05: 161.06, 161.49, 161.92, 162.35, 162.77, 163.2, 163.63, 164.06, 164.49, 164.92, 165.35, 165.77, 166.2, 166.63, 167.06
+  sound  hat 0.08: 161.27, 162.13, 162.99, 163.85, 164.7, 165.56, 166.42
+  sound  guitar 0.2: 161.7 G2+D3+G3+B3, 162.13 G2+D3+G3+B3, 162.99 D2+A2+D3+F#3, 163.42 D2+A2+D3+F#3, 165.13 D2+A2+D3+F#3, 165.56 D2+A2+D3+F#3, 166.42 G2+D3+G3+B3, 166.85 G2+D3+G3+B3
+  sound  snare 0.3: 161.7, 163.42, 165.13, 166.42, 166.85, 167.06
+
+play scale1 90  (173.72 s)
+  run    note -, 15 hit, laps ok ok ok ok ok now
+  said   Lap 6 / Steady lap at 70. Keep going. A top key ends it, or pause and leave.
+  sound  hat 0.08: 167.27, 168.13, 168.99, 169.85, 170.7, 171.56, 172.42, 173.27
+  sound  snare 0.3: 167.27, 167.49, 168.56, 170.27, 171.99, 173.27, 173.7, 173.92
+  sound  hat 0.05: 167.49, 167.92, 168.35, 168.77, 169.2, 169.63, 170.06, 170.49, 170.92, 171.35, 171.77, 172.2, 172.63, 173.06, 173.49, 173.92
+  sound  bass 0.6: 167.7 G2, 168.56 B2, 169.42 D2, 170.27 A2, 171.13 D2, 171.99 F#2, 172.85 G2, 173.7 D3
+  sound  crash 0.24: 167.7
+  sound  drum 0.8: 167.7, 169.42, 171.13, 172.85
+  sound  hat 0.14: 167.7, 168.56, 169.42, 170.27, 171.13, 171.99, 172.85, 173.7
+  sound  guitar 0.2: 168.56 G2+D3+G3+B3, 168.99 G2+D3+G3+B3, 169.85 D2+A2+D3+F#3, 170.27 D2+A2+D3+F#3, 171.99 D2+A2+D3+F#3, 172.42 D2+A2+D3+F#3, 173.27 G2+D3+G3+B3, 173.7 G2+D3+G3+B3
+
+play scale1 end  (173.74 s)
+  screen result, band 3
+  said   6 laps / Best steady lap: 70 beats a minute. Your best: 70. The band starts a little faster next time. Last time: 70.
+  saved  keys.G = {"day":"2026-01-15","level":4}
+  saved  mode.G1 = {"bpm":74}
+  sound  crash 0.24: 173.74
+  event  screen may sleep
+  event  played G3 A3 B3 C4 D4 E4 F#4 G4 F#4 E4 D4 C4 B3 A3 G3 G3 A3 B3 C4 D4 E4 F#4 G4 F#4 E4 D4 C4 B3 A3 G3 G3 A3 B3 C4 D4 E4 F#4 G4 F#4 E4 D4 C4 B3 A3 G3 G3 A3 B3 C4 D4 E4 F#4 G4 F#4 E4 D4 C4 B3 A3 G3 G3 A3 B3 C4 D4 E4 F#4 G4 F#4 E4 D4 C4 B3 A3 G3 G3 A3 B3 C4 D4 E4 F#4 G4 F#4 E4 D4 C4 B3 A3 G3
+
+key 96  (173.84 s)
+  screen music, playing, band leads, your turn, keyboard, band 1
+  run    note 1, laps now
+  said   G major / Right hand. Thumb on G, then fingers 2 3. A circled number means the hand moves.
+  keys   1 · 2 · 3 · middle C
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+fully grown  (174.14 s)
+  screen music, playing, band leads, count-in, keyboard, band 1
+  sound  click 0.25: 174.14
+  sound  stick 0.5: 174.14

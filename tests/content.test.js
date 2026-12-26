@@ -15,6 +15,7 @@ const {SETS} = await import('../js/samples.js');
 const {sheet} = await import('../js/draw/engrave.js');
 const {bit} = await import('../js/content/hear.js');
 const {BEATS} = await import('./play/selectors.js');
+const {dueKey, grow, levelOf} = await import('../js/play/keys.js');
 
 const TIED = ['rag', 'L20b', 'L21b', 'L22b', 'L31b', 'L32b']; // tunes with notes that are meant to run over a bar line
 
@@ -33,6 +34,30 @@ const every = (what, list, check) =>
     const wrong = list.flatMap(p => (check(p) || []).map(w => `${p.id} (${p.t}): ${w}`));
     assert.deepEqual(wrong, []);
   });
+
+test('a key grows once a day, and the one left longest is due', () => {
+  save.best = {};
+  save.keys = {};
+  assert.equal(dueKey(), 'C1');
+  assert.equal(grow(byId('G1'), 0), false);
+  grow(byId('G1'), 1);
+  assert.equal(levelOf('G'), 1);
+  grow(byId('G1'), 3);
+  assert.equal(levelOf('G'), 1, 'the same day');
+  save.keys.G.day = '2026-01-02';
+  assert.equal(grow(byId('G1'), 2), false, 'three laps from the second day on');
+  save.keys.D = {level: 4, day: '2026-01-01'};
+  assert.equal(dueKey(), 'D1');
+  assert.equal(grow(byId('D1'), 3), false, 'full');
+  assert.equal(levelOf('D'), 4);
+  assert.equal(dueKey(), 'G1');
+  assert.equal(grow(byId('G1'), 3), true);
+  save.best.A1 = 60; // from before there were levels
+  assert.equal(levelOf('A'), 1);
+  assert.equal(dueKey(), 'A1');
+  save.best = {};
+  save.keys = {};
+});
 
 test('every recording is in sounds, and nothing else', () =>
   assert.deepEqual(

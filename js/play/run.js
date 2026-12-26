@@ -12,8 +12,9 @@ import {aim, hearMic, roomNoise} from '../piano/mic.js';
 import {how, lineup, okey, pm} from './modes.js';
 import {barsOf, clock, countIn, key, round, secEnd, startOf} from './lead.js';
 import {deaf, loose, other, span, turns} from './feel.js';
-import {SOLO, finish, lap, notDone, soloEnd, soloTick} from './finish.js';
-import {fill, players} from './ladder.js';
+import {EARLY, finish, lap, notDone, soloEnd, soloTick} from './finish.js';
+import {levelFor} from './keys.js';
+import {fill, players, rich} from './ladder.js';
 import {dream} from './dream.js';
 import {again, buttons, card, met, next} from '../screens/cards.js';
 import {restart} from '../screens/pause.js';
@@ -111,7 +112,7 @@ function soloKey(m) {
   const x = m - (shift || 0),
     s = g.solo,
     now = ctx.currentTime;
-  if ((now - s.t0) / g.per >= (g.lead ? SOLO : 15) && g.ev[0].n[0].m === x) {
+  if ((now - s.t0) / g.per >= s.bars * 4 - (g.lead ? EARLY : 1) && g.ev[0].n[0].m === x) {
     soloEnd(now); // the scale started a touch early: take it
     return false;
   }
@@ -300,6 +301,7 @@ function newRun(p, o) {
     lapMiss: 0, // slips before this lap
     solo: null, // your solo, while it lasts
     soloed: false, // you had it
+    level: o.scale ? levelFor(p) : 0, // of its key, see keys.js
     rung: 0, // a scale: how far the groove is up its ladder, see ladder.js
     ragged: 0, // ragged laps in a row
     slowed: false, // the band took a step back
@@ -472,6 +474,7 @@ export function slot(x, T, free) {
     else if (beat) snare(T);
     hat(T, on ? 0.14 : 0.08);
     if (!free) fill(x, T);
+    if (rich(b, ch, T)) return;
   }
   if (g.n > 1 && (p.big ? beat : strong)) bass(root(ch), T, g.per * (p.big || p.bar === 3 ? 2 : 1.6));
   if (g.n > 2 && on && b % (p.big || p.bar) !== 0) guitar(ch, T);
