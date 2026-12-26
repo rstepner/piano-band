@@ -1,8 +1,9 @@
 // The menu behind the gear.
 
 import {$, flow, g, save, store} from '../state.js';
+import {offSet} from '../play/sets.js';
 import {home} from './home.js';
-import {card} from './cards.js';
+import {card, idle} from './cards.js';
 
 export const names = () => {
   $('hintt').textContent = 'Names ' + save.names;
@@ -19,12 +20,17 @@ export const menu = open => {
 };
 $('gear').onclick = () => menu($('menu').hidden);
 $('stats').onclick = () => {
-  if (!g) home();
+  if (g || flow.busy) return;
+  offSet(); // out of a gig, as home does
+  $('res').hidden = true;
+  home();
 };
 $('sb').onclick = () => {
   if (g || flow.busy) return;
   menu(false);
+  offSet();
   card(null);
+  idle();
 };
 document.addEventListener(
   'click',

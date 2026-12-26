@@ -1,0 +1,31 @@
+keys-on-first-screens
+
+opened  (0.00 s)
+  screen ob, band 3
+  music  C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 F4 D4 C4
+  said   C position, right hand
+  ob     Your piano · [Connect your piano] · [Skip]
+  saved  best = {}
+  saved  done = {}
+  saved  fin = {}
+  saved  flag = {}
+  saved  gig = {}
+  saved  hist = {}
+  saved  mode = {}
+  saved  names = "after"
+  saved  pd = {}
+  saved  piece = "L1"
+  saved  read = {}
+  saved  v2 = 1
+
+tap obPiano  (0.00 s)
+  ob     <> · [Next] · [Skip]
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+
+key 60  (0.10 s)
+
+key 84  (0.20 s)
+
+key 36  (0.30 s)

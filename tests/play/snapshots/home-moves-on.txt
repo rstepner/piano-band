@@ -65,6 +65,7 @@ tap sceneNext  (24.30 s)
 
 key 96  (24.40 s)
   screen lesson card, band 3
+  said   C major scale
   card   C major scale · After finger 3, the thumb goes under. · 1 · middle C · 2 · 3 · 1 · 2 · 3 · 4 · 5 · 𝄞 · 1 · 2 · 3 · 1 · 2 · 3 · 4 · 5
   setup  [Play]
 
@@ -72,4 +73,3 @@ tap homeBtn  (24.40 s)
   screen home, band 3
 
 reloaded  (0.00 s)
-  said   C major scale

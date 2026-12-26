@@ -1,6 +1,6 @@
 // The lesson card, the result, and the Play, Next and Again buttons.
 
-import {$, cur, flow, g, save, setCur, setMd, setSeq, store} from '../state.js';
+import {$, cur, flow, g, save, setSeq, store} from '../state.js';
 import {SONGS} from '../content/songs.js';
 import {CH, SC, SC1} from '../content/scales.js';
 import {LINES, READ} from '../content/reading.js';
@@ -9,14 +9,13 @@ import {TUNES, piece, short} from '../content/pieces.js';
 import {HUE, venueOf} from '../content/venues.js';
 import {ic, tableau} from '../draw/art.js';
 import {thing} from '../draw/card-art.js';
-import {draw} from '../draw/sheet.js';
 import {band, fit, say} from '../draw/stage.js';
 import {play} from '../play/run.js';
 import {joins} from '../play/finish.js';
-import {gig} from '../play/sets.js';
+import {gig, putUp} from '../play/sets.js';
 import {joined} from '../scenes/scenes.js';
 export {met} from '../scenes/scenes.js';
-import {homeOn, path, setHomeOn, view} from './home.js';
+import {at, homeOn, path, tapStop, setHomeOn, view} from './home.js';
 
 export const idle = () => say(short(cur));
 
@@ -90,37 +89,18 @@ export function result(chips, crowd, v = venueOf(save.piece)) {
     set(chips.slice(0, half)) +
     `<div class="rp">${tableau(band(), {up: true, extra: heads})}</div>` +
     set(chips.slice(half));
-  said.takeRecords();
   $('res').hidden = false;
   ui();
   meet();
 }
 
-// anything new to say belongs on the stage, so it takes the result down
-const said = new MutationObserver(() => {
-  $('res').hidden = true;
-  ui();
-});
-said.observe($('big'), {childList: true});
 export const meet = () => joins.splice(0).forEach(i => joined(i, venueOf(save.piece)));
 
 // which of these screens is up
 export function ui() {
   const c = $('card'),
     h = c.dataset.home;
-  const at = !c.hidden
-    ? h === 'path'
-      ? view === 'path'
-        ? 'home'
-        : 'level'
-      : h
-        ? 'keys'
-        : $('ckeys').querySelector('.sk')
-          ? 'num'
-          : 'card'
-    : $('res').hidden
-      ? ''
-      : 'res';
+  const at = !c.hidden ? (h === 'path' ? 'home' : h ? 'keys' : 'card') : $('res').hidden ? '' : 'res';
   document.body.dataset.at = at;
   document.body.classList.toggle('full', !!at);
 }
@@ -132,13 +112,8 @@ new MutationObserver(ui).observe($('card'), {
 });
 export const pick = () => {
   setSeq(null);
-  setMd({hand: 'b', slip: false});
   flow.played = false;
-  flow.pending = flow.redo = '';
-  setCur(piece());
-  draw(cur);
-  $('prog').style.width = 0;
-  buttons();
+  putUp(piece());
   const l = lesson();
   card(l && !flow.part ? l : null);
 };
@@ -176,6 +151,7 @@ export function next() {
   if (g || flow.busy) return;
   if (flow.pending === 'gig') return path();
   if (homeOn) {
+    if (view === 'path') return tapStop(at);
     const l = lesson();
     if (l && !flow.part && !flow.pending) return card(l);
     card(null);
