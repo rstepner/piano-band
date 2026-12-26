@@ -1,4 +1,4 @@
-// The lesson card, the result, a new member, and the Play, Next and Again buttons.
+// The lesson card, the result, and the Play, Next and Again buttons.
 
 import {$, cur, flow, g, save, setCur, setMd, setSeq, store} from '../state.js';
 import {SONGS} from '../content/songs.js';
@@ -7,14 +7,15 @@ import {LINES, READ} from '../content/reading.js';
 import {LESSONS, lesson} from '../content/lessons.js';
 import {TUNES, piece, short} from '../content/pieces.js';
 import {HUE, venueOf} from '../content/venues.js';
-import {INST, SKIC, ic, tableau, who} from '../draw/art.js';
+import {ic, tableau} from '../draw/art.js';
 import {thing} from '../draw/card-art.js';
 import {draw} from '../draw/sheet.js';
 import {band, fit, say} from '../draw/stage.js';
 import {play} from '../play/run.js';
 import {joins} from '../play/finish.js';
 import {gig} from '../play/sets.js';
-import {wokeAt} from '../play/dream.js';
+import {joined} from '../scenes/scenes.js';
+export {met} from '../scenes/scenes.js';
 import {homeOn, path, setHomeOn, view} from './home.js';
 
 export const idle = () => say(short(cur));
@@ -62,10 +63,7 @@ export function card(l) {
 }
 
 // the result: the band, a few numbers, Again and Next
-document.body.insertAdjacentHTML(
-  'beforeend',
-  '<section id="res" hidden aria-label="Result"></section><section id="join" hidden role="dialog"></section><section id="wk" hidden role="dialog"></section>',
-);
+document.body.insertAdjacentHTML('beforeend', '<section id="res" hidden aria-label="Result"></section>');
 const chipOf = ([icon, val, label, star]) =>
   `<div class="rc" role="img" aria-label="${label}: ${val}">${ic(icon)}<b>${val}</b>${star ? '<svg class="best" viewBox="-52 -52 104 104"><path d="M0-48L13-15 48-12 21 11 30 46 0 27-30 46-21 11-48-12-13-15z"/></svg>' : ''}</div>`;
 export const slipChip = n => [n ? 'no' : 'ok', n, 'Slips'];
@@ -104,51 +102,7 @@ const said = new MutationObserver(() => {
   ui();
 });
 said.observe($('big'), {childList: true});
-let metAt = 0;
-export function meet() {
-  $('join').hidden = true;
-  if (!joins.length) return;
-  const a = joins.splice(0);
-  const name = a.map(i => INST[i]).join(' + ');
-  $('join').setAttribute('aria-label', name + ' joins the band');
-  $('join').innerHTML =
-    `<svg class="scn" viewBox="-60 -10 510 276" aria-hidden="true">${a
-      .map(i => {
-        const x = [195, 74, 316][i];
-        return `<path d="M${x - 22} -400H${x + 22}L${x + 88} 262H${x - 88}z" fill="#ffd05a" opacity=".28"/>`;
-      })
-      .join('')}<path d="M-2000 252h4000v300h-4000z" fill="#35102e"/><g fill="#ffd05a">${[
-      [20, 60, 12],
-      [120, 30, 9],
-      [262, 34, 12],
-      [390, 70, 9],
-      [-20, 150, 8],
-      [410, 170, 11],
-    ]
-      .map(
-        ([x, y, r]) =>
-          `<path d="M${x} ${y - r}q0 ${r} ${r} ${r}q-${r} 0-${r} ${r}q0-${r}-${r}-${r}q${r} 0 ${r}-${r}z"/>`,
-      )
-      .join('')}</g>${[1, 2, 0].map(i => who(i, i < band(), a.includes(i))).join('')}</svg>` +
-    `<div class="jn">${a.map(i => `<span class="sk1">${ic(SKIC[i])}</span>`).join('')}<b>${name}</b><button aria-label="Next">${ic('next')}</button></div>`;
-  $('join').hidden = false;
-  metAt = performance.now();
-}
-
-// a key moves on, but not the last keys of the tune that are still coming in
-export const met = () => {
-  if (!$('wk').hidden) {
-    if (performance.now() - wokeAt > 2200) $('wk').hidden = true;
-    return true;
-  }
-  if ($('join').hidden) return false;
-  if (performance.now() - metAt > 800) $('join').hidden = true;
-  return true;
-};
-$('join').onclick = $('wk').onclick = e => {
-  e.stopPropagation();
-  e.currentTarget.hidden = true;
-};
+export const meet = () => joins.splice(0).forEach(i => joined(i, venueOf(save.piece)));
 
 // which of these screens is up
 export function ui() {

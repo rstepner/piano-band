@@ -716,6 +716,9 @@ body.run .p:not(.on) .a {
   opacity: 0;
   transition: opacity 0.5s;
 }
+body.run .dark #poster {
+  opacity: 0.25;
+}
 body.run .dark #lamp {
   opacity: 0.22;
 }
@@ -1227,6 +1230,7 @@ body.full:not([data-at='res']) #again {
   flex: 1;
   min-height: 0;
   overflow: auto hidden;
+  scroll-padding: 0 110px; /* a stop picked with the keyboard does not end up behind the hall sign */
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
 }
@@ -1258,6 +1262,30 @@ body.full:not([data-at='res']) #again {
 }
 #ckeys .road .venue {
   width: calc(64px * var(--s));
+}
+/* the hall sign: in its place at the end of the road, and until that is in sight at the right edge, where the road fades out before it */
+.road .goal {
+  position: sticky;
+  z-index: 2;
+  left: auto;
+  right: 0;
+  width: calc(82px * var(--s));
+  height: calc(76px * var(--s));
+  margin-left: auto;
+  translate: 0 calc(var(--y) - 50%);
+  background: var(--ivory);
+}
+.goal::before {
+  content: '';
+  position: absolute;
+  inset: 0 100% 0 auto;
+  width: calc(26px * var(--s));
+  background: linear-gradient(90deg, #fff6ea00, var(--ivory));
+}
+#ckeys .goal svg {
+  width: calc(76px * var(--s));
+  height: 100%;
+  overflow: visible;
 }
 .stop {
   display: grid;
@@ -1575,65 +1603,70 @@ body[data-at='card'] #setup {
   stroke-width: 1.5;
   stroke-dasharray: 3 3;
 }
-/* a new member */
-#join {
+/* an animated scene (js/scenes) lies over everything until its next button. at: a group with the colours of a venue */
+#scene {
   position: fixed;
   inset: 0;
   z-index: 8;
-  display: flex;
-  flex-direction: column;
-  background: var(--plum2);
-  color: var(--ivory);
-  cursor: pointer;
-}
-#join .scn {
-  flex: 1;
-  min-height: 0;
-  overflow: visible;
-  --sil: #35102e;
-  --so: 1;
-}
-.jn {
-  flex: none;
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  min-height: 76px;
-  padding: 6px 92px 10px 16px;
+  overflow: hidden;
   background: var(--plum);
+  cursor: pointer;
+  --sil: #000;
 }
-.jn b {
-  font:
-    400 clamp(20px, 5vw, 28px)/1.1 'Bowlby One',
-    Impact,
-    sans-serif;
-}
-.jn button {
+#scene > div,
+#scene > svg,
+#scene > div > svg {
   position: absolute;
-  right: 16px;
-  bottom: 8px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+#scene text {
+  font-family: 'Bowlby One', Impact, sans-serif;
+}
+.at .sun {
+  fill: var(--sun);
+}
+.at .sun2 {
+  fill: var(--sun2);
+}
+.at .rays {
+  fill: var(--ray);
+}
+.next {
+  position: absolute;
+  right: 18px;
+  bottom: 14px;
   width: 64px;
   height: 64px;
   padding: 0;
   border-radius: 50%;
   background: var(--butter);
+  box-shadow: 0 2px 0 #35102e55;
 }
-.jn button .ic {
+.next .ic {
   margin: auto;
   width: 30px;
   height: 30px;
 }
-.sk1 {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  background: var(--butter);
-  color: var(--plum);
+/* layers that are there only while the scene moves */
+.w-dream,
+.v-front {
+  visibility: hidden;
+  pointer-events: none;
+}
+.v-sky {
+  background: var(--ivory);
+}
+.v-fill {
+  position: absolute;
+  inset: 0;
+}
+/* the hall as a small picture stands still */
+:is(#scene, #poster, .goal) .gr {
+  animation: none;
+  transition: none;
 }
 /* the key map and the three numbers fill the page too */
 :is(body[data-at='keys'], body[data-at='num']) #ctext {
@@ -1698,16 +1731,6 @@ body[data-at='card'] #setup {
   .rc b {
     font-size: 29px;
   }
-  #join .scn {
-    flex: 1;
-  }
-  .jn {
-    min-height: 96px;
-    flex-wrap: wrap;
-  }
-  .jn button {
-    bottom: 16px;
-  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .big {
@@ -1725,9 +1748,6 @@ body[data-at='card'] #setup {
   .rs:last-child .rc {
     animation-delay: 0.16s;
   }
-  #join .scn .who:not(.off) {
-    animation: rise 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
-  }
 }
 @keyframes pop {
   from {
@@ -1738,11 +1758,6 @@ body[data-at='card'] #setup {
 @keyframes beat {
   to {
     transform: scale(1.08);
-  }
-}
-@keyframes rise {
-  from {
-    transform: translateY(26px);
   }
 }
 /* the dream: a concert hall in place of the stage. gr: a group of the orchestra, gold like the light until it plays (in), and forward a little while you play for it (lean) */
@@ -1854,50 +1869,6 @@ body.run #stage.dream > svg {
     bottom: 72px;
     width: 104px;
     height: 104px;
-  }
-}
-/* waking up: the garage with the dream in a thought bubble, and the stop of the road it put you at */
-#wk {
-  position: fixed;
-  inset: 0;
-  z-index: 8;
-  display: grid;
-  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-  background: #f0613f;
-  color: var(--plum);
-  cursor: pointer;
-  overflow: hidden;
-}
-#wk .gar {
-  overflow: visible;
-  width: 100%;
-  height: 100%;
-}
-.wkn {
-  position: absolute;
-  right: 18px;
-  bottom: 14px;
-  width: 64px;
-  height: 64px;
-  padding: 0;
-  border-radius: 50%;
-  background: var(--butter);
-}
-.wkn .ic {
-  margin: auto;
-  width: 30px;
-  height: 30px;
-}
-.wkd {
-  position: absolute;
-  inset: 0;
-  background: #8a2233;
-  pointer-events: none;
-}
-@media (max-width: 560px) {
-  .wkn {
-    bottom: auto;
-    top: 22px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

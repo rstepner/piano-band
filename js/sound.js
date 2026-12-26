@@ -90,6 +90,7 @@ function tone(type, f0, f1, t, len, vol, cut) {
 export const kick = t => tone('sine', 140, 42, t, 0.28, 0.8);
 export const snare = t => shot(noise, t, 0.3, {type: 'highpass', f: 2500, len: 0.15});
 export const hat = (t, v) => shot(noise, t, v, {type: 'highpass', f: 7500, len: 0.05});
+export const clap = (t, v, f) => shot(noise, t, v, {type: 'bandpass', f, len: 0.07}); // the hall applauds
 export const crash = t => shot(noise, t, 0.24, {type: 'highpass', f: 4500, len: 0.95});
 
 // With the mic open the bass is a pure tone: a triangle's overtones land on the notes the mic waits for.

@@ -4,7 +4,8 @@ import {$, calm, cur, flow, g, save, store} from '../state.js';
 import {LESSONS, lesson, nick} from '../content/lessons.js';
 import {CIRCLE, KEYTUNE, REL, kind, short} from '../content/pieces.js';
 import {HUE, VENUE, venueOf} from '../content/venues.js';
-import {KIC, PLACE, SAND, STAR, esc, ic, tableau, tall} from '../draw/art.js';
+import {KIC, SAND, STAR, esc, ic, placePic, tableau, tall} from '../draw/art.js';
+import {hallSign} from '../draw/hall.js';
 import {draw, evs, move, pg} from '../draw/sheet.js';
 import {band} from '../draw/stage.js';
 import {nums} from '../play/finish.js';
@@ -13,6 +14,7 @@ import {gig} from '../play/sets.js';
 import {card, choose, intro, meet, next, pick, ui} from './cards.js';
 import {NIGHT, ob} from './first-run.js';
 import {menu} from './menu.js';
+import {standAt, travel} from '../scenes/scenes.js';
 import {rouse} from '../sound.js';
 
 // what is done in a key, in the order it is learned, each with the piece that does it
@@ -170,7 +172,11 @@ function road() {
       ls.some(reached),
       c,
       pos =>
-        `<svg class="venue" viewBox="-50 -50 100 100" role="img" aria-label="${name}" ${pos}>${PLACE[v] ? PLACE[v](c) : `<circle r="42" fill="${c}"/>`}</svg>`,
+        `<svg class="venue" viewBox="-50 -50 100 100" role="img" aria-label="${name}" ${pos}>${placePic(
+          v,
+          ls.map(l => frac(l) >= 1),
+          crowd,
+        )}</svg>`,
     );
     for (const l of ls) {
       const f = frac(l),
@@ -181,7 +187,15 @@ function road() {
       star = `<svg class="star${crowd ? ' won' : ''}" viewBox="-52 -52 104 104" aria-hidden="true">${STAR}</svg>`;
     put(80, crowd || at === 'gig' + v, c, stop('gig' + v, crowd / cap, label, gigName, star));
   });
-  return `<div class="road" style="--s:${s};width:${x + 16}px"><svg class="line" width="${x}" height="1" aria-hidden="true" style="stroke-width:${12 * s}">${lines}</svg>${stops}</div>`;
+  // the concert hall of the dream, at the far end. It stands at the right edge of the screen until you get there.
+  put(
+    104,
+    false,
+    SAND,
+    pos =>
+      `<div class="goal" ${pos}><svg viewBox="-50 -50 100 100" role="img" aria-label="Concert hall">${hallSign()}</svg></div>`,
+  );
+  return `<div class="road" style="--s:${s};width:${x}px"><svg class="line" width="${x}" height="1" aria-hidden="true" style="stroke-width:${12 * s}">${lines}</svg>${stops}</div>`;
 }
 
 // draw home as it stands. was: another stop was picked with the road here, so only the road and the colour change, and the road glides to it.
@@ -196,7 +210,9 @@ function show(was) {
   if (!glide || !box.querySelector('.row'))
     box.innerHTML = `<div class="home"><div class="hs">${tableau(band())}</div><input id="bn" maxlength="24" autocomplete="off" aria-label="Band name" placeholder="Band name" value="${esc(save.band || '')}"><div class="row"></div></div>`;
   const row = box.querySelector('.row');
-  box.firstChild.style.setProperty('--c', HUE[at.startsWith('gig') ? at.slice(3) : venueOf(at)] || '#4d1b43');
+  const v = at.startsWith('gig') ? +at.slice(3) : venueOf(at);
+  standAt(v);
+  box.firstChild.style.setProperty('--c', HUE[v] || '#4d1b43');
   box.firstChild.classList.toggle('new', !LESSONS.some(frac)); // nothing done yet: the play sign beats
   row.innerHTML = road();
   ui(); // the page takes its new shape now, or the row could not be scrolled yet
@@ -270,11 +286,13 @@ export let view = '';
 export function path() {
   menu(false);
   $('res').hidden = true;
-  const l = nextStop();
+  const l = nextStop(),
+    played = flow.pending === 'gig' ? flow.lastGig : -1; // load() forgets it
   at = l.id;
   load(l, toDo(l));
-  show();
   meet();
+  travel(venueOf(l.id), played);
+  show();
 }
 
 // a tap on a key opens the first thing not yet done in it
