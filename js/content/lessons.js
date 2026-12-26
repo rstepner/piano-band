@@ -1,5 +1,7 @@
 // The lessons, in order: the first 13 here, then a file for each stretch of the road.
 // To add one: append it to its stretch, and put its id in a venue (venues.js).
+// card: its new thing. big names it, keys has the finger of each key, shapes more ways to hold the hand.
+// hear.js picks the short bit a lesson starts with; hear: {part, from, n} picks another.
 // Progress is saved by place, so add at the end and never in between.
 
 import {save} from '../state.js';
@@ -11,7 +13,7 @@ import {REHEARSALS} from './rehearsals.js';
 import {STUDIO} from './studio.js';
 import {tune} from './tune.js';
 
-// one new thing each: a card, a short drill, then a tune that uses it
+// one new thing each: a short drill, then a tune that uses it
 const CPOS = {60: 1, 62: 2, 64: 3, 65: 4, 67: 5};
 const CPOSL = {48: 5, 50: 4, 52: 3, 53: 2, 55: 1};
 const CCH = {48: 5, 52: 3, 55: 1};
@@ -23,7 +25,7 @@ export const LESSONS = [
     id: 'L1',
     t: '1. C position, right hand',
     nick: 'C position',
-    card: {big: 'C position', keys: CPOS, text: 'One finger for each key.'},
+    card: {big: 'C position', keys: CPOS},
     parts: [
       tune({
         id: 'L1a',
@@ -56,9 +58,7 @@ export const LESSONS = [
     nick: 'Beats',
     card: {
       big: 'Count the beats',
-      beats: ['1', '1.5', '2', '4'],
       keys: CPOS,
-      text: 'Hold each note for all its beats.',
     },
     parts: [
       tune({
@@ -89,7 +89,7 @@ export const LESSONS = [
     id: 'L3',
     t: '3. Left hand, then both hands',
     nick: 'Both hands',
-    card: {big: 'Left hand C position', keys: CPOSL, text: 'Little finger on low C.'},
+    card: {big: 'Left hand C position', keys: CPOSL},
     parts: [
       tune({
         id: 'L3a',
@@ -127,7 +127,6 @@ export const LESSONS = [
     card: {
       big: 'C major scale',
       keys: {60: 1, 62: 2, 64: 3, 65: 1, 67: 2, 69: 3, 71: 4, 72: 5},
-      text: 'After finger 3, the thumb goes under.',
     },
     parts: [
       'C1',
@@ -154,7 +153,6 @@ export const LESSONS = [
     card: {
       big: 'Scale, left hand',
       keys: {48: 5, 50: 4, 52: 3, 53: 2, 55: 1, 57: 3, 59: 2, 60: 1},
-      text: 'After the thumb, finger 3 goes over.',
     },
     parts: [
       tune({
@@ -193,9 +191,7 @@ export const LESSONS = [
     nick: 'Chords',
     card: {
       big: 'Chords C, F and G',
-      chords: ['C3+E3+G3', 'C3+F3+A3', 'B2+D3+G3'],
       keys: CCH,
-      text: 'Three notes at once.',
     },
     parts: [
       tune({
@@ -230,7 +226,7 @@ export const LESSONS = [
     id: 'L7',
     t: '7. G major and F sharp',
     nick: 'G major',
-    card: {big: 'G major', keys: {55: 1, 57: 2, 59: 3, 60: 1, 62: 2, 64: 3, 66: 4, 67: 5}, text: 'Every F is sharp.'},
+    card: {big: 'G major', keys: {55: 1, 57: 2, 59: 3, 60: 1, 62: 2, 64: 3, 66: 4, 67: 5}},
     parts: [
       'G1',
       'chG',
@@ -252,7 +248,7 @@ export const LESSONS = [
     id: 'L8',
     t: '8. F major and B flat',
     nick: 'F major',
-    card: {big: 'F major', keys: {65: 1, 67: 2, 69: 3, 70: 4, 72: 1, 74: 2, 76: 3, 77: 4}, text: 'Every B is flat.'},
+    card: {big: 'F major', keys: {65: 1, 67: 2, 69: 3, 70: 4, 72: 1, 74: 2, 76: 3, 77: 4}},
     parts: [
       'F1',
       'chF',
@@ -280,7 +276,6 @@ export const LESSONS = [
     card: {
       big: 'A minor',
       keys: {57: 1, 59: 2, 60: 3, 62: 1, 64: 2, 65: 3, 67: 4, 69: 5},
-      text: 'The white keys of C, starting on A.',
     },
     parts: [
       tune({
@@ -305,7 +300,7 @@ export const LESSONS = [
     id: 'L10',
     t: '10. Broken chords',
     nick: 'Broken chords',
-    card: {big: 'Broken chords', keys: {60: 1, 64: 3, 67: 5}, text: 'A chord, one note at a time.'},
+    card: {big: 'Broken chords', keys: {60: 1, 64: 3, 67: 5}},
     parts: [
       tune({
         id: 'L10a',
@@ -331,7 +326,6 @@ export const LESSONS = [
     card: {
       big: 'D major',
       keys: {62: 1, 64: 2, 66: 3, 67: 1, 69: 2, 71: 3, 73: 4, 74: 5},
-      text: 'Every F and C is sharp.',
     },
     parts: [
       'D1',
@@ -360,7 +354,6 @@ export const LESSONS = [
     card: {
       big: 'B minor',
       keys: {59: 1, 61: 2, 62: 3, 64: 1, 66: 2, 67: 3, 69: 4, 71: 5},
-      text: 'Every F and C is sharp, starting on B.',
     },
     parts: [
       tune({
@@ -388,9 +381,7 @@ export const LESSONS = [
     nick: 'Fast runs',
     card: {
       big: 'Runs of eighth notes',
-      beats: ['1', '.5 .5', '1~1'],
       keys: CPOS,
-      text: 'Two joined notes share one beat.',
     },
     parts: [
       tune({

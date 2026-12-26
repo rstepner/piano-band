@@ -12,6 +12,7 @@ const {VENUE} = await import('../js/content/venues.js');
 const {barNo, chordOf, left} = await import('../js/music.js');
 const {SETS} = await import('../js/samples.js');
 const {sheet} = await import('../js/draw/engrave.js');
+const {bit} = await import('../js/content/hear.js');
 const {BEATS} = await import('./play/selectors.js');
 
 const TIED = ['rag', 'L20b', 'L21b', 'L22b', 'L31b', 'L32b']; // tunes with notes that are meant to run over a bar line
@@ -39,8 +40,8 @@ test('ids are unique', () => {
     [],
   );
 });
-test('every lesson has a short name and a card', () => {
-  for (const l of LESSONS) assert.ok(l.nick && l.card.big && l.card.text && Object.keys(l.card.keys).length, l.id);
+test('every lesson has a short name, a line for its sign and the fingers of its keys', () => {
+  for (const l of LESSONS) assert.ok(l.nick && l.card.big && Object.keys(l.card.keys).length, l.id);
 });
 test('lessons are numbered in order', () =>
   LESSONS.forEach((l, i) => assert.ok(l.id === `L${i + 1}` && l.t.startsWith(`${i + 1}. `), `${l.id}: ${l.t}`)));
@@ -138,6 +139,41 @@ for (const [width, height] of [
       if (!at || !(at.top >= 0 && at.bottom <= SH && at.x > 0 && at.x < width))
         out.push(`note ${i + 1} is off the page`);
     });
+    return out;
+  });
+// The bit a lesson starts with (hear.js): short, on the piano, and its notes fit on the page it is read from.
+every('every lesson has a short bit to hear, copy and read', LESSONS, l => {
+  const {p, hand} = bit(l),
+    out = [],
+    all = p.ev.reduce((a, e) => a + e.d, 0);
+  if (p.ev.length > 6 || (p.ev.length === 1 && p.ev[0].n.length < 2)) out.push(`${p.ev.length} notes`);
+  if ((all * 60) / p.bpm > 8) out.push('it lasts more than 8 seconds');
+  if (p.ev.some(e => e.n.some(n => !(n.m >= 36 && n.m <= 96)))) out.push('a key that a small piano does not have');
+  for (const [width, height] of [
+    [682, 224],
+    [362, 240],
+    [580, 296],
+  ]) {
+    const {svg, events, SH, n} = sheet(p, {width, height, full: true});
+    if (/NaN|undefined|Infinity/.test(svg)) out.push(`a number is missing in the drawing at ${width} wide`);
+    if (n > 1) out.push(`it takes ${n} lines at ${width} wide`);
+    if (events.some(e => !(e.top >= 0 && e.bottom <= SH && e.x > 0 && e.x < width)))
+      out.push(`a note is off the page at ${width} wide`);
+  }
+  for (const f of Object.values(hand?.keys || {})) if (![1, 2, 3, 4, 5].includes(f)) out.push(`finger ${f}`);
+  return out;
+});
+// A line or a drill has the whole screen: no more than two lines of music when it is 4 bars long, whatever the shape of the screen.
+for (const [width, height] of [
+  [676, 336],
+  [390, 658],
+  [1100, 660],
+])
+  every(`a reading line fills a screen ${width} wide with two lines`, lines, p => {
+    const {svg, n, events, SH} = sheet(p, {width, height, full: true}),
+      out = /NaN|undefined|Infinity/.test(svg) ? ['a number is missing in the drawing'] : [];
+    if (n > 2) out.push(`${n} lines`);
+    if (events.some(e => !(e.top >= 0 && e.bottom <= SH && e.x > 0 && e.x < width))) out.push('a note is off the page');
     return out;
   });
 every('every note is on the piano and under the hand', [...ALL, ...lines], p => {

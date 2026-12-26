@@ -20,10 +20,9 @@ tap more  (0.00 s)
   steps  [C position] · [Steps and skips] · [Reading line] · [Ode to Joy]
 
 tap #steps [data-step="0"]  (0.00 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, your turn, music alone, band 0
   run    note 1
   said   Steps and skips / Right hand in C position: thumb on middle C, one finger per key.
-  keys   1 · middle C · 2 · 3 · 4 · 5
   event  sound engine made {"latencyHint":"interactive"}
   event  sound resume
   event  midi asked
@@ -31,7 +30,7 @@ tap #steps [data-step="0"]  (0.00 s)
   event  screen kept awake
 
 play L1a 8  (7.70 s)
-  screen music, playing, band 0
+  screen music, playing, music alone, band 0
   run    note 9, 8 hit
 
 play L1a end  (14.70 s)
@@ -52,7 +51,7 @@ play L1a end  (14.70 s)
   event  played C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 F4 D4 C4
 
 tap play  (14.70 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, your turn, music alone, band 0
   run    note 1
   music  C4 E4 G4 F4 E4 C4 D4 E4 F4 G4 E4 C4 D4 E4 C4
   said   Read it once / Right hand, C position. Thumb on middle C, the short line under the staff.
@@ -61,7 +60,7 @@ tap play  (14.70 s)
   event  screen kept awake
 
 play line 8  (21.70 s)
-  screen music, playing, band 0
+  screen music, playing, music alone, band 0
   run    note 9, 8 hit
 
 play line end  (28.00 s)
@@ -87,6 +86,7 @@ tap play  (28.00 s)
   run    note 1
   music  E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4
   said   Ode to Joy / Right hand in C position: thumb on middle C, one finger per key.
+  keys   1 · middle C · 2 · 3 · 4 · 5
   event  sound resume
   event  sound resume
   event  screen kept awake
@@ -111,15 +111,16 @@ play L1b 24  (49.30 s)
   sound  stick 0.2: 44.05, 44.8, 45.55, 46.3, 47.05, 47.8, 48.55, 49.3
 
 play L1b end  (53.82 s)
-  screen join, band 1
+  screen scene, band 1
   said   80 beats a minute / 98% steady, 0 slips. Long notes held: 4 of 4. That is your speed to beat. The drummer joins your band for good: you held the beat through a whole tune. Lesson done. Next: Counting the beats.
-  join   Drummer · [Next]
+  scene  Drummer
   saved  best.L1b = 80
   saved  done.L1 = 1
   saved  fin.L1b = 1
   saved  flag.beat = 1
   saved  mode.L1b = {"slips":[]}
   saved  pd.L1 = {"0":1,"1":1,"2":1}
+  saved  seen.join0 = 1
   saved  star.L1.2 = 3
   saved  done removed
   saved  flag removed
@@ -132,10 +133,15 @@ play L1b end  (53.82 s)
 
 after  (54.82 s)
 
-tap joinNext  (54.82 s)
+tap scene  (54.82 s)
+  scene  Drummer · [Next]
+
+the last picture  (55.82 s)
+
+tap sceneNext  (55.82 s)
   screen result, band 1
 
-tap homeBtn  (54.82 s)
+tap homeBtn  (55.82 s)
   screen home, band 1
   music  C4 C4 C4 D4 D4 D4 E4 D4 C4 E4 G4 G4 E4 F4 G4 F4 E4 D4 C4
   saved  piece = "L2"

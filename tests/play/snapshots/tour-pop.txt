@@ -83,11 +83,11 @@ tap #steps [data-step="2"]  (130.04 s)
 
 tap pauseBtn  (130.04 s)
   screen music, playing, paused, band leads, your turn, keyboard, band 3
-  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 88 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  pause  [Resume] · [Start over] · [Hear it] · [The hand] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 88 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap youLead  (130.04 s)
-  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads] · [You lead chosen] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  pause  [Resume] · [Start over] · [Hear it] · [The hand] · [Leave, back to the road] · [The band leads] · [You lead chosen] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
   saved  mode.L26b = {"me":1,"slips":[]}
 
 tap resume  (130.04 s)
@@ -155,11 +155,11 @@ tap #steps [data-step="3"]  (223.06 s)
 
 tap pauseBtn  (223.06 s)
   screen music, playing, paused, band leads, your turn, keyboard, band 3
-  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 88 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  pause  [Resume] · [Start over] · [Hear it] · [The hand] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 88 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap youLead  (223.06 s)
-  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads] · [You lead chosen] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  pause  [Resume] · [Start over] · [Hear it] · [The hand] · [Leave, back to the road] · [The band leads] · [You lead chosen] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
   saved  mode.L26c = {"me":1,"slips":[]}
 
 tap resume  (223.06 s)
@@ -255,11 +255,11 @@ tap #steps [data-step="2"]  (396.48 s)
 
 tap pauseBtn  (396.48 s)
   screen music, playing, paused, band leads, your turn, keyboard, band 3
-  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 72 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  pause  [Resume] · [Start over] · [Hear it] · [The hand] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 72 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap youLead  (396.48 s)
-  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads] · [You lead chosen] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  pause  [Resume] · [Start over] · [Hear it] · [The hand] · [Leave, back to the road] · [The band leads] · [You lead chosen] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
   saved  mode.L27b = {"me":1,"slips":[]}
 
 tap resume  (396.48 s)

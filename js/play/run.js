@@ -4,7 +4,7 @@ import {$, cur, dreaming, flow, g, paused, save, seq, setCur, setG, setPaused, s
 import {NN, barNo, isLong, lasts, octaveOff, reach, top} from '../music.js';
 import {audio, bass, crash, ctx, guitar, hat, kick, orch, root, rouse, snare, vol} from '../sound.js';
 import {piece} from '../content/pieces.js';
-import {draw, el, evs, holdBar, mark, oops, page} from '../draw/sheet.js';
+import {bare, draw, el, evs, holdBar, mark, oops, page} from '../draw/sheet.js';
 import {WHO, band, dance, hideKeys, say, scene, setStage, show, showKeys, strike} from '../draw/stage.js';
 import {coach, startHand, where} from '../draw/hands.js';
 import {connect} from '../piano/input.js';
@@ -69,6 +69,7 @@ export function onMidi(m, ts, v) {
   if (!g && met()) return; // a new member is on: any key moves on
   if (paused || g?.hear) return;
   if (src !== 'midi' && src !== 'ble') return;
+  if (g?.copy) return g.copy.key(m); // hear it, copy it, read it (copy.js)
   if (obK >= 0) {
     if (obK === 2 && !flow.busy) dream(); // the hall is waiting: any key starts it
     return;
@@ -222,7 +223,7 @@ export async function play() {
   clearTimeout(gapT);
   gapT = 0;
   menu(false);
-  card(null);
+  card();
   flow.pending = '';
   buttons();
   let ready = false;
@@ -239,7 +240,7 @@ export async function play() {
 }
 
 // the sound, the piano, the notes and a quiet room. false: something is missing, and the player knows what
-async function getReady() {
+export async function getReady() {
   rouse();
   if (!(await connect())) return false;
   audio();
@@ -364,6 +365,7 @@ function begin() {
 
 // Event k was played at time t. The microphone may have missed the notes before it.
 export function hit(k, t) {
+  if (g.copy) return g.copy.heard(k);
   const e = g.ev[k],
     before = g.ev[g.i - 1],
     inOrder = k === g.i;
@@ -383,7 +385,7 @@ export function hit(k, t) {
     if (inOrder && g.p.read && !dreaming()) remember(e.n[0].id, dt);
     follow(dt / beats, q);
     // A note counts toward the band when it is roughly in time. In reading practice it only has to come before the hint.
-    if (inOrder && !dreaming() && (g.p.read ? !g.stall : q > 0.5 && q < 2)) earn();
+    if (inOrder && !dreaming() && !bare(g.p) && (g.p.read ? !g.stall : q > 0.5 && q < 2)) earn();
   }
   backing(e, t);
   ghosts(e.p, e.p + e.sp, t);

@@ -70,10 +70,9 @@ choose piece ln0r  (2.12 s)
   saved  piece = "ln0r"
 
 tap play  (2.12 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, your turn, music alone, band 0
   run    note 1
   said   Read it once / Right hand, C position. Thumb on middle C, the short line under the staff.
-  keys   1 · middle C · 2 · 3 · 4 · 5
   event  sound resume
   event  sound resume
   event  screen kept awake

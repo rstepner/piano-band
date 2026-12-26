@@ -13,6 +13,7 @@ import {LIMIT, STEP} from '../play/ladder.js';
 import {how, okey, pm, slipBars, tempo} from '../play/modes.js';
 import {advance, clearPage, end, frame, gapT, keepSlips, play, raf, setGapT, setRaf, wentWrong} from '../play/run.js';
 import {countIn, hear, hearEnd} from '../play/lead.js';
+import {handSign} from '../play/copy.js';
 import {finish, notDone} from '../play/finish.js';
 import {seqShow} from '../play/sets.js';
 import {path} from './home.js';
@@ -53,6 +54,7 @@ export function pause(on) {
     $('pin').textContent = src === 'mic' ? micLevel() : $('ear').textContent.split(' · ')[0];
     $('psk').hidden = !!g.solo || !!g.lead;
     keepSlips();
+    handSign(!seq);
     panel();
   } else {
     if (ctx) ctx.resume().catch(() => {});

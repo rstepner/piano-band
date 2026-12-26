@@ -1,6 +1,6 @@
 // The band and you: one drawing of each person, where everybody stands, and what your hands do. Every picture of the band comes from here.
 // Units are those of the stage: feet at y 254, the floor from 252, the sun round x 195.
-// Class names: a is a line and face goes away in the dark, so the CSS can turn a person into a shadow. b- names the parts that can move.
+// Class names: a is a line and face goes away in the dark, so the CSS can turn a person into a shadow. b- names the parts that can move, and b-board your keyboard.
 
 // Drums, bass, guitar, in the order they join. x: where the drawing stands. head: the top left corner of the head, 56 by 56.
 export const BAND = [
@@ -65,12 +65,12 @@ const arm = (side, x, up) => {
 const UP = 9;
 
 // Seen from behind, looking over at the band, round x 0
-export const YOU = `<path class="a" d="M-45 206L45 254M45 206L-45 254" stroke="#7a2c5e" stroke-width="7" stroke-linecap="round"/>
+export const YOU = `<g class="b-board"><path class="a" d="M-45 206L45 254M45 206L-45 254" stroke="#7a2c5e" stroke-width="7" stroke-linecap="round"/>
   <rect x="-77" y="182" width="154" height="26" rx="5" fill="#5a2348"/><path d="M-72 184h144v4h-144z" fill="#7a2c5e"/><path d="M-71 194h142v11h-142z" fill="#fff6ea"/>
   ${['L', 'R'].map(side => `<rect class="b-key${side}" x="-71" y="194" width="14" height="11" fill="#f2577f" visibility="hidden"/>`).join('')}
   <path class="a" d="${EDGES.slice(1, -1)
     .map(x => `M${x} 194v11`)
-    .join('')}" stroke="#35102e" stroke-width="2"/>
+    .join('')}" stroke="#35102e" stroke-width="2"/></g>
   <path d="M-23 214L-31 248h15L-6 214zM23 214L31 248h-15L6 214z" fill="#2c6fa8"/><path d="M-36 246h22v8h-26zM14 246h22l4 8H14z" fill="#fff6ea"/>
   <path class="a" d="M0 218V250M-13 252h26" stroke="#7a2c5e" stroke-width="5" stroke-linecap="round"/>
   <g class="b-body"><path d="M-23 188h46l4 28h-54z" fill="#2c6fa8"/><rect x="-27" y="212" width="54" height="9" rx="4.500" fill="#d13d66"/>

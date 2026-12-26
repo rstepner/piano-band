@@ -1,0 +1,322 @@
+// Hear it, copy it, then read it: how a lesson shows its new thing, before its first step.
+// The game plays a short bit (content/hear.js), you find it on the piano by ear, then the same notes stand on the staff and you read them.
+// It looks like a run to the rest of the game: g is set, and g.copy takes the keys. A lost piano or a closed microphone ends it like any other run.
+
+import {$, calm, flow, g, save, setG, src} from '../state.js';
+import {octaveOff} from '../music.js';
+import {crash, ctx, pno, vol} from '../sound.js';
+import {bit} from '../content/hear.js';
+import {lesson} from '../content/lessons.js';
+import {VENUE, venueOf} from '../content/venues.js';
+import {HAND, ic, keysSvg} from '../draw/art.js';
+import {sheet} from '../draw/engrave.js';
+import {fingering} from '../draw/fingering.js';
+import {aim, hearMic} from '../piano/mic.js';
+import {menu} from '../screens/menu.js';
+import {path} from '../screens/home.js';
+import {swung} from './feel.js';
+import {awake, end, getReady, play} from './run.js';
+
+const EAR =
+    '<path class="l" d="M6 9.500a6.300 6.300 0 0 1 12.600 0c0 4.300-4.300 5-4.300 9a3.500 3.500 0 0 1-6.600 1.600M9.600 9.700a2.700 2.700 0 0 1 5.400 0c0 2-2.400 2.300-2.400 4.300"/>',
+  PAGE =
+    '<path class="l" d="M4.500 2.500h15v19h-15z"/><ellipse cx="10" cy="16.200" rx="3" ry="2.300" transform="rotate(-18 10 16.200)"/><path class="l" d="M12.600 15.500V6.500"/>',
+  svg = art => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${art}</svg>`;
+
+document.body.insertAdjacentHTML(
+  'beforeend',
+  `<section id="copy" hidden role="dialog"><button data-c="home" aria-label="Home">${ic('home')}</button>
+  <div class="signs"><button data-c="ear" aria-label="Hear it again">${svg(EAR)}</button><i data-c="hand">${svg(HAND)}</i><i data-c="page">${svg(PAGE)}</i></div>
+  <div class="pic"></div><div class="low"></div><button data-c="next" aria-label="Next">${ic('next')}</button></section>`,
+);
+const box = $('copy'),
+  pic = box.querySelector('.pic'),
+  low = box.querySelector('.low');
+
+const heard = new Set(); // the lessons shown to the end since the page was opened: leaving their first step and coming back does not show it again
+export const isNew = l => !save.done[l.id] && !save.pd[l.id] && !heard.has(l.id);
+
+// what Play starts: this, for a lesson that is new, or the step on the page
+export const begin = () => (lesson() && !flow.part && isNew(lesson()) ? copy(lesson()) : play());
+
+// c: what is on the screen now. step: 'ear' the game plays, 'hand' you play by ear, 'page' you read.
+let c = null;
+
+export async function copy(l) {
+  if (g || flow.busy) return;
+  flow.busy = true;
+  menu(false);
+  try {
+    if (!(await getReady())) return;
+  } finally {
+    flow.busy = false;
+  }
+  const {p, hand} = bit(l);
+  c = {
+    l,
+    p,
+    ev: p.ev,
+    tries: 0,
+    shift: null,
+    got: new Set(),
+    run: {p, ev: p.ev, i: 0, o: {}, laps: [], bad: new Set()},
+  };
+  c.run.copy = {key, heard: k => right(k)};
+  setG(c.run);
+  vol.gain.setTargetAtTime(0.8, ctx.currentTime, 0.05);
+  awake();
+  box.style.setProperty('--c', VENUE[venueOf(l.id)].hue);
+  box.setAttribute('aria-label', l.card.big);
+  box.hidden = false;
+  low.innerHTML = pills();
+  if (hand) {
+    pic.innerHTML = '<div class="hand"></div>';
+    c.hand = fingering(pic.firstChild, {...hand, loop: true});
+  } else keyboard();
+  listen();
+  requestAnimationFrame(frame);
+}
+
+// ---------- the picture ----------
+const show = step => {
+  c.step = step;
+  box.dataset.step = step;
+};
+// One bar for each note, as long as the note. A chord is a pile of them.
+function pills() {
+  const least = Math.min(...c.ev.map(e => e.d)),
+    all = c.ev.reduce((a, e) => a + e.d, 0);
+  return `<div class="pills" style="--all:${all / least}">${c.ev
+    .map(e => `<span style="--b:${e.d / least}">${'<i></i>'.repeat(e.n.length)}</span>`)
+    .join('')}</div>`;
+}
+const pill = (k, cls, on = true) => low.querySelectorAll('.pills span')[k]?.classList.toggle(cls, on);
+const clear = () => low.querySelectorAll('.pills span').forEach(s => (s.className = ''));
+
+// The keyboard. At first it shows only where to start: the lowest note of each hand. After three wrong tries it lights the keys, the next ones pink.
+function keyboard() {
+  const lost = c.tries > 2,
+    ev = c.ev[c.run.i],
+    lab = {};
+  for (const e of lost ? c.ev : [c.ev[0]])
+    for (const n of e.n) if (lost || n === e.n.find(o => o.l === n.l)) lab[n.m] = e.fingers[n.m] || '•';
+  const want = lost ? ev.n.map(n => n.m).filter(m => !c.got.has(m)) : [],
+    art = `<div class="keys">${keysSvg(want, lab)}</div>`;
+  if (c.step !== 'page') pic.innerHTML = art;
+  else low.innerHTML = lost ? art : '';
+}
+// The same notes on the staff.
+function page() {
+  pic.innerHTML = '<div class="page"></div>';
+  const paper = pic.firstChild,
+    big = Math.max(1, paper.clientWidth / 580), // a few notes only: on a wide page all of it grows
+    [width, height] = [paper.clientWidth / big, paper.clientHeight / big],
+    notes = c.ev.map(e => e.n.map(n => n.id).join(' ')).join(', '),
+    music = sheet(c.p, {width, height, names: save.names === 'on', full: true}).svg;
+  paper.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${notes}">${music}</svg>`;
+  const ends = [...paper.querySelectorAll('.bar')].map(b => +b.getAttribute('x') + +b.getAttribute('width'));
+  paper.firstChild.style.translate = ((width - Math.max(...ends)) / 2) * big + 'px'; // it is short: in the middle
+  c.ev.forEach((_, k) => mark(k, k < c.run.i ? 'hit' : k === c.run.i ? 'now' : ''));
+}
+const mark = (k, cls) => pic.querySelectorAll(`.ev[data-i="${k}"]`).forEach(e => e.setAttribute('class', 'ev ' + cls));
+
+// ---------- the game plays ----------
+// how loud beat b is, from the signs p, f and the ones that grow or fade
+const LOUD = {pp: 0.14, p: 0.18, mf: 0.32, f: 0.46};
+function loud(b) {
+  const at = c.p.dyn.filter(([t, m]) => m in LOUD),
+    a = at.findLast(d => d[0] <= b),
+    z = at.find(d => d[0] > b);
+  if (!a) return LOUD.mf;
+  const moves = z && c.p.dyn.some(([t, m]) => !(m in LOUD) && t >= a[0] && t <= b);
+  return moves ? LOUD[a[1]] + ((LOUD[z[1]] - LOUD[a[1]]) * (b - a[0])) / (z[0] - a[0]) : LOUD[a[1]];
+}
+// With the hand on the screen the notes come when its fingers go down, else at the speed of the piece.
+function listen() {
+  const per = 60 / c.p.bpm,
+    byHand = c.hand && !calm;
+  show('ear');
+  restart();
+  c.wait = 0;
+  c.next = 0;
+  c.t0 = ctx.currentTime + (byHand ? 0 : 0.6);
+  c.times = byHand ? c.hand.times : c.ev.map(e => swung(c.p, e.p) * per);
+  const last = c.ev.length - 1;
+  c.lens = c.ev.map((e, k) =>
+    k < last && byHand ? c.times[k + 1] - c.times[k] : Math.max(byHand ? 0.9 : 0, Math.min(2, e.d * per)),
+  );
+  c.end = c.t0 + c.times[last] + c.lens[last];
+  c.hand?.play();
+}
+function restart() {
+  c.run.i = 0;
+  c.got.clear();
+  c.shift = null;
+  clear();
+}
+// your turn. Over the microphone the last note has to die away first.
+function yours() {
+  show('hand');
+  clear();
+  c.since = ctx.currentTime;
+  c.open = src === 'mic' ? ctx.currentTime + 0.4 : 0;
+}
+
+function frame() {
+  if (!c) return;
+  if (g !== c.run) return shut(); // something else ended it: the piano is gone
+  const now = ctx.currentTime;
+  if (c.wait && now > c.wait) c.then();
+  else if (c.step === 'ear') {
+    for (; c.next < c.ev.length && now >= c.t0 + c.times[c.next] - 0.02; c.next++) {
+      const e = c.ev[c.next];
+      for (const n of e.n) pno(n.m, now, Math.min(c.lens[c.next], (n.len / e.d) * c.lens[c.next]), loud(e.p));
+      pill(c.next - 1, 'on', false);
+      pill(c.next, 'on');
+    }
+    if (now > c.end) yours();
+  } else if (src === 'mic' && !c.wait) mic(now);
+  requestAnimationFrame(frame);
+}
+// The microphone hears the right note and never a wrong one, so a long silence counts as a wrong try.
+function mic(now) {
+  if (c.open && now > c.open) {
+    c.open = 0;
+    aim(c.run.i);
+  }
+  if (c.open) return;
+  hearMic();
+  if (c && !c.wait && now - c.since > 7) wrong();
+}
+const later = (s, then) => {
+  c.wait = ctx.currentTime + s;
+  c.then = () => {
+    c.wait = 0;
+    then();
+  };
+};
+
+// ---------- you play ----------
+function key(m) {
+  if (c.slip) return later(0.7, again); // still playing after a wrong key: wait until it is quiet
+  if (c.wait) return;
+  const e = c.ev[c.run.i],
+    off = c.shift ?? octaveOff(e, m) ?? 0,
+    x = m - off,
+    ok = e.n.some(n => n.m === x);
+  if (c.step === 'ear') {
+    if (!ok) return; // you are looking for the keys while the game plays
+    yours();
+  }
+  if (!ok) {
+    const before = c.ev[c.run.i - 1];
+    return before?.n.some(n => n.m === x) ? undefined : wrong();
+  }
+  c.shift = off; // a keyboard set to another octave, or your own place on it, is fine
+  c.got.add(x);
+  if (e.n.every(n => c.got.has(n.m))) right(c.run.i);
+  else if (c.tries > 2) keyboard();
+}
+// event k is played (the microphone may have missed the one before it)
+function right(k) {
+  if (c.hand) {
+    dropHand(); // it has shown the way
+    keyboard();
+  }
+  for (let j = c.run.i; j <= k; j++) c.step === 'page' ? mark(j, 'hit') : pill(j, 'ok');
+  c.run.i = k + 1;
+  c.got.clear();
+  c.since = ctx.currentTime;
+  if (c.step === 'page') c.tries = 0;
+  if (c.run.i === c.ev.length) {
+    c.run.i--; // the keys still coming in are for no note
+    crash(ctx.currentTime);
+    return later(0.9, c.step === 'page' ? go : read);
+  }
+  if (c.step === 'page') mark(c.run.i, 'now');
+  if (c.tries > 2 || c.step === 'page') keyboard();
+  if (src === 'mic') aim(c.run.i);
+}
+const dropHand = () => {
+  c.hand?.stop();
+  c.hand = null;
+};
+function wrong() {
+  c.tries++;
+  c.since = ctx.currentTime;
+  if (c.step === 'page') {
+    // reading: stay on the note. It shakes, turns pink, and then the keyboard shows it.
+    mark(c.run.i, 'now');
+    void pic.offsetWidth;
+    mark(c.run.i, 'now no' + (c.tries > 1 ? ' help' : ''));
+    return keyboard();
+  }
+  c.slip = true;
+  box.classList.add('no');
+  later(0.7, again);
+}
+// after a wrong try, or a tap on the ear: the bit once more, and yours again
+function again() {
+  c.slip = false;
+  box.classList.remove('no');
+  if (c.step === 'page') low.innerHTML = pills();
+  if (c.tries > 2) dropHand();
+  listen();
+  if (!c.hand) keyboard();
+}
+function read() {
+  dropHand();
+  c.wait = c.tries = c.run.i = 0;
+  c.slip = false;
+  c.got.clear();
+  box.classList.remove('no');
+  show('page');
+  low.innerHTML = '';
+  page();
+  c.since = ctx.currentTime;
+  if (src === 'mic') aim(0);
+}
+// on to the first step of the lesson
+function go() {
+  heard.add(c.l.id);
+  leave();
+  play();
+}
+
+function shut() {
+  c = null;
+  box.hidden = true;
+  box.classList.remove('no');
+  pic.innerHTML = low.innerHTML = '';
+}
+function leave() {
+  shut();
+  end();
+}
+box.onclick = e => {
+  const what = e.target.closest('[data-c]')?.dataset.c;
+  if (!c || !what) return;
+  if (what === 'home') return (leave(), path());
+  if (what === 'next') return c.step === 'page' ? go() : read();
+  if (what === 'ear') again();
+};
+let size = 0;
+addEventListener('resize', () => {
+  clearTimeout(size);
+  size = setTimeout(() => c?.step === 'page' && page(), 120);
+});
+
+// ---------- the hand again, from the pause panel ----------
+const handFor = l => (l ? bit(l).hand : null);
+$('pfi').innerHTML = `<svg viewBox="0 0 24 24">${HAND}</svg>`;
+$('pfi').onclick = () => {
+  document.body.insertAdjacentHTML(
+    'beforeend',
+    '<div id="fingers" role="dialog" aria-label="The hand"><div></div></div>',
+  );
+  const o = $('fingers');
+  o.onclick = () => o.remove();
+  fingering(o.firstChild, {...handFor(lesson()), loop: true}).play();
+};
+// the pause panel has a sign for it when the lesson brings a new hand
+export const handSign = on => ($('pfi').hidden = !on || !handFor(lesson()));
