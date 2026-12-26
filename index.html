@@ -391,9 +391,10 @@ function onMidi(m,ts){
   }
   const pv=g.ev[g.i-1];if(pv&&pv.n.some(n=>n.m===x))return;
   g.wrong++;g.flow=0;g.miss++;
-  if(g.miss>2){evs()[g.i].classList.add('help');showKeys(e);say(`Not ${NN[(x%12+12)%12]}`,`You need ${w.s}, the pink key. The C marks middle C.`)}
-  else if(save.names==='on'||g.miss>1){evs()[g.i].classList.add('help');say(`Not ${NN[(x%12+12)%12]}`,`You need ${w.s}.`)}
-  else say(`Not ${NN[(x%12+12)%12]}`,`Look again. It is ${where(w.step)}.`);
+  const not=(x-w.m)%12===0?`Right note, wrong octave`:`Not ${NN[(x%12+12)%12]}`;
+  if(g.miss>2){evs()[g.i].classList.add('help');showKeys(e);say(not,`You need ${w.s}, the pink key. The C marks middle C.`)}
+  else if(save.names==='on'||g.miss>1){evs()[g.i].classList.add('help');say(not,`You need ${w.s}.`)}
+  else say(not,`Look again. It is ${where(w.step)}.`);
 }
 
 // ---------- keyboard picture: shows which key a note is, after three wrong tries ----------
