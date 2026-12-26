@@ -54,6 +54,7 @@ export function onMidi(m, ts, v) {
   if (!g && met()) return; // a new member is on: any key moves on
   if (paused || (g && g.hear)) return;
   if (src !== 'midi' && src !== 'ble') return;
+  if (g?.copy) return g.copy.key(m); // hear it, copy it, read it (copy.js)
   if (!g && obK === 2) {
     if (!flow.busy) dream();
     return;
@@ -266,6 +267,7 @@ export async function play() {
   raf = requestAnimationFrame(frame);
 }
 export function hit(k, t) {
+  if (g.copy) return g.copy.heard(k);
   const E = evs();
   for (let j = g.i; j < k; j++) {
     E[pg(j)].setAttribute('class', 'ev skip');

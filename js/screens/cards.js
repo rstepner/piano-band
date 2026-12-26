@@ -11,6 +11,7 @@ import {INST, SKIC, ic, tableau, who} from '../draw/art.js';
 import {thing} from '../draw/card-art.js';
 import {draw} from '../draw/sheet.js';
 import {band, fit, say} from '../draw/stage.js';
+import {begin} from '../play/copy.js';
 import {play} from '../play/run.js';
 import {joins} from '../play/finish.js';
 import {gig} from '../play/sets.js';
@@ -185,8 +186,7 @@ export const pick = () => {
   draw(cur);
   $('prog').style.width = 0;
   buttons();
-  const l = lesson();
-  card(l && !flow.part ? l : null);
+  card(null);
 };
 export const intro = () => {
   const l = lesson();
@@ -221,29 +221,21 @@ export function done() {
 export function next() {
   if (g || flow.busy) return;
   if (flow.pending === 'gig') return path();
-  if (homeOn) {
-    const l = lesson();
-    if (l && !flow.part && !flow.pending) return card(l);
-    card(null);
-  }
+  if (homeOn) card(null);
   if (flow.pending === 'part') {
     flow.part++;
     pick();
     return play();
   }
-  if (flow.pending === 'first') {
-    flow.part = 0;
-    pick();
-    return intro();
-  }
+  if (flow.pending === 'first') return path();
   if (flow.pending === 'lesson') {
     save.piece = $('piece').value = LESSONS[LESSONS.indexOf(lesson()) + 1].id;
     store();
     flow.part = 0;
     pick();
-    return intro();
+    return begin();
   }
-  play();
+  begin();
 }
 
 // The Again button, or a key at the bottom of the keyboard.

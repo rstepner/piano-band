@@ -69,7 +69,6 @@ export const STUDIO = [
         id: 'L14b',
         t: 'Sonata in C, opening (Mozart)',
         src: `${K545} bars 1-4`,
-        copy: {bars: 2},
         bar: 4,
         hb: 1,
         bpm: 80,
@@ -86,6 +85,7 @@ export const STUDIO = [
   {
     id: 'L15',
     t: '15. Long runs',
+    hear: {from: 5, n: 4}, // where the thumb goes on into the second octave
     card: {
       big: 'Two octaves',
       k: 0, // C, though a later scale of the lesson has sharps
@@ -116,7 +116,6 @@ export const STUDIO = [
         id: 'L15b',
         t: 'Sonata runs (Mozart)',
         src: `${K545} bars 5-12`,
-        copy: {bars: 1},
         bar: 4,
         hb: 1,
         bpm: 60,
@@ -128,7 +127,6 @@ export const STUDIO = [
         id: 'L15c',
         t: 'Sonata in C, so far (Mozart)',
         src: `${K545} bars 1-12`,
-        copy: {bars: 2},
         bar: 4,
         hb: 1,
         bpm: 66,
@@ -149,6 +147,7 @@ export const STUDIO = [
   {
     id: 'L16',
     t: '16. One chord, three shapes',
+    hear: {from: 1, n: 1}, // the second shape: the first one is known
     card: {
       big: 'Three shapes of D',
       keys: {62: 1, 66: 3, 69: 5},
@@ -197,7 +196,6 @@ export const STUDIO = [
         id: 'L16b',
         t: 'Canon in D (Pachelbel)',
         src: 'ftp/PachelbelJ/CanonInD/CanonInD.ly bars 1-17',
-        copy: {bars: 4},
         k: 2,
         bar: 4,
         hb: 2,
@@ -215,6 +213,7 @@ export const STUDIO = [
   {
     id: 'L17',
     t: '17. Six eight time',
+    hear: {from: 12, n: 4}, // long short, long short
     card: {big: 'Two big beats', keys: {64: 1, 66: 2, 67: 3, 69: 4, 71: 5}, text: 'ONE two three, FOUR five six.'},
     parts: [
       tune({
@@ -242,7 +241,6 @@ export const STUDIO = [
         id: 'L17b',
         t: 'Greensleeves',
         src: 'ftp/Traditional/greensleeves/greensleeves.ly bars 1-8 and the pickup, Soprano and Bass',
-        copy: {bars: 2},
         k: 1,
         bar: 6,
         q: 2,
@@ -266,6 +264,7 @@ export const STUDIO = [
   {
     id: 'L18',
     t: '18. Play from chord names',
+    hear: {from: 5, n: 1}, // A minor: the other three are known
     card: {
       big: 'Chords by name',
       keys: {48: 5, 52: 3, 55: 1},
@@ -296,7 +295,6 @@ export const STUDIO = [
       tune({
         id: 'L18b',
         t: 'Oh! Susanna, from chord names',
-        copy: {bars: 2},
         bar: 4,
         pick: 1,
         hb: 2,
@@ -364,7 +362,6 @@ export const STUDIO = [
         id: 'L19b',
         t: 'Lullaby (Brahms)',
         src: 'ftp/BrahmsJ/O49/Wiegenlied/Wiegenlied-lys/Wiegenlied.ly bars 3-18 and the pickup, melody and lower',
-        copy: {bars: 2},
         k: -1,
         bar: 3,
         pick: 1,

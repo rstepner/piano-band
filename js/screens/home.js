@@ -9,8 +9,9 @@ import {draw, evs, move, pg} from '../draw/sheet.js';
 import {band} from '../draw/stage.js';
 import {nums} from '../play/finish.js';
 import {play} from '../play/run.js';
+import {copy, isNew} from '../play/copy.js';
 import {gig} from '../play/sets.js';
-import {card, choose, intro, meet, next, pick, ui} from './cards.js';
+import {choose, meet, pick, ui} from './cards.js';
 import {NIGHT, ob} from './first-run.js';
 import {menu} from './menu.js';
 import {rouse} from '../sound.js';
@@ -84,9 +85,9 @@ const stepDone = (l, k) => !!(save.pd[l.id] && save.pd[l.id][k]);
 const frac = l =>
   save.done[l.id] && !save.pd[l.id] ? 1 : l.parts.filter((_, k) => stepDone(l, k)).length / l.parts.length;
 
-// what the play sign starts: the card with the new thing (-1), then the first step not done yet, and the tune again once all are done
+// what the play sign starts: the new thing, to hear, copy and read (-1), then the first step not done yet, and the tune again once all are done
 function toDo(l) {
-  if (!frac(l)) return -1;
+  if (isNew(l)) return -1;
   if (frac(l) < 1) return l.parts.findIndex((_, k) => !stepDone(l, k));
   const tune = l.parts.findLastIndex(p => kind(p) === 'Tune');
   return tune < 0 ? l.parts.length - 1 : tune;
@@ -109,7 +110,7 @@ function load(l, k) {
 }
 function start(l, k) {
   load(l, k);
-  k < 0 ? intro() : play(); // for the card, pick() has put it up
+  k < 0 ? copy(l) : play();
 }
 
 // a tap on a stop. The big one plays at once: the browser lets sound and MIDI start only inside the tap.
@@ -299,11 +300,7 @@ $('card').onclick = e => {
     rouse();
     return ob(2); // the dream again
   }
-  if (homeOn) {
-    const l = lesson();
-    return card(l && !flow.part ? l : null);
-  }
-  next(); // the lesson card: a tap beside Play is Play
+  path(); // beside the keys
 };
 
 // the page is laid out for the screen's width, so lay it out again when that changes, and keep what was played

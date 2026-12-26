@@ -1,5 +1,6 @@
 // The lessons, in order: the first 13 here, then a file for each stretch of the road.
 // To add one: append it to its stretch and to NICK, and put its id in a venue (venues.js).
+// hear.js picks the short bit a lesson starts with; hear: {part, from, n} picks another.
 // Progress is saved by place, so add at the end and never in between.
 
 import {save} from '../state.js';
