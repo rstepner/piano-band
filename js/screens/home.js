@@ -12,6 +12,7 @@ import {nums} from '../play/finish.js';
 import {play} from '../play/run.js';
 import {copy, isNew} from '../play/copy.js';
 import {PASS, gigPassed, isOpen, lastOpen, starsOf} from '../play/progress.js';
+import {LEVELS, levelOf} from '../play/keys.js';
 import {gig} from '../play/sets.js';
 import {choose, meet, pick, ui} from './cards.js';
 import {NIGHT, ob} from './first-run.js';
@@ -45,10 +46,16 @@ export function home() {
     begun = all.filter(k => keySteps(k).some(x => x[0])).length,
     nx = LESSONS.find(l => !save.done[l.id]);
   $('ctext').textContent =
-    `Each key fills in as you learn its scale, its three chords and its tune. Major keys are outside, their minor partners inside. ${begun} of 24 begun. Tap a key to work on it${nx && lesson() ? ', or press Play for lesson ' + lesson().t.split('.')[0] : ''}.`;
+    `Each key fills in as you learn its scale, its three chords and its tune. Major keys are outside, their minor partners inside. A scale fills in ring by ring, one for each new day of steady laps. ${begun} of 24 begun. Tap a key to work on it${nx && lesson() ? ', or press Play for lesson ' + lesson().t.split('.')[0] : ''}.`;
   const pt = (r, a) => `${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)}`,
     sec = (r0, r1, a0, a1) =>
       `M${pt(r0, a0)}L${pt(r1, a0)}A${r1} ${r1} 0 0 1 ${pt(r1, a1)}L${pt(r0, a1)}A${r0} ${r0} 0 0 0 ${pt(r0, a0)}z`;
+  // the scale of a key fills in ring by ring, from the inside, one for each level
+  const rings = (key, r0, r1, a0, a1) =>
+    Array.from({length: LEVELS}, (_, i) => {
+      const r = x => r0 + ((r1 - r0) * x) / LEVELS;
+      return `<path d="${sec(r(i), r(i + 1), a0, a1)}" fill="${i < levelOf(key) ? '#ffd05a' : '#eadbd0'}" stroke="#fff6ea"/>`;
+    }).join('');
   const ring = (keys, r0, r1, fs) =>
     keys
       .map((k, i) => {
@@ -59,7 +66,11 @@ export function home() {
         return (
           `<g data-k="${k}">` +
           st
-            .map((x, j) => `<path d="${sec(r0, r1, a(j), a(j + 1))}" fill="${x[0] ? '#ffd05a' : '#eadbd0'}"/>`)
+            .map((x, j) =>
+              j
+                ? `<path d="${sec(r0, r1, a(j), a(j + 1))}" fill="${x[0] ? '#ffd05a' : '#eadbd0'}"/>`
+                : rings(k, r0, r1, a(0), a(1)),
+            )
             .join('') +
           `<path d="${sec(r0, r1, a(0), a(st.length))}" fill="none" stroke="#fff6ea" stroke-width="2"/><text x="${(((r0 + r1) / 2) * Math.cos(mid)).toFixed(1)}" y="${(((r0 + r1) / 2) * Math.sin(mid) + fs * 0.36).toFixed(1)}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="#35102e">${k.replace('#', '♯').replace(/(?<=^[A-G])b/, '♭')}</text></g>`
         );

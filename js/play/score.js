@@ -20,6 +20,18 @@ export function even({r, lapR, ev}) {
   return spread(lap) <= Math.max(0.15, 0.05 / (usual(lap) * ev[0].sp));
 }
 
+// The notes of this lap that were hard, the hardest first: those that went wrong, and those that came late.
+// Late: the step to it took a quarter longer than your steps do, or 80 milliseconds when you play fast.
+export function hard({r, lapR, ev, bad}) {
+  const lap = r.slice(lapR),
+    own = usual(lap),
+    late = lap
+      .map(a => ({i: ev.findIndex(e => e.p === a.p), by: a.q / own - 1}))
+      .filter(a => a.by > Math.max(0.25, 0.08 / (own * ev[0].sp)))
+      .sort((a, b) => b.by - a.by);
+  return [...new Set([...bad, ...late.map(a => a.i)])];
+}
+
 // How steady a run is, 0 to 100. While it lasts, as if the rest goes well.
 // The band keeps the beat for you when it leads, so there the notes you missed count against steady.
 function steadiness({r, i, ev, o, st = []}) {

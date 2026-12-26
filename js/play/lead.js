@@ -6,13 +6,14 @@ import {$, g, seq, setG, setPaused, src} from '../state.js';
 import {barNo, octaveOff, top} from '../music.js';
 import {click, ctx} from '../sound.js';
 import {el, evs, mark, move, page, pg, pinks} from '../draw/sheet.js';
-import {band, dance, hideKeys, say, show} from '../draw/stage.js';
+import {band, dance, hideKeys, say, show, showHand} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
 import {how, lineup} from './modes.js';
 import {clearPage, frame, got, raf, setLastName, setRaf, setShift, shift, slot, struckAt, upTo} from './run.js';
 import {loose, other, span, straight, swung} from './feel.js';
 import {finish, lap} from './finish.js';
 import {length, players} from './ladder.js';
+import {even} from './score.js';
 import {pause} from '../screens/pause.js';
 
 const dueAt = i => g.t0 + swung(g.p, g.ev[i].p) * g.per;
@@ -93,7 +94,6 @@ export function goRound() {
   g.at = [];
   g.have = {};
   g.err = [];
-  g.bad.clear();
   move(pg(0));
 }
 // once a frame while the band leads
@@ -211,7 +211,7 @@ export function key(m, ts) {
   const x = m - (shift || 0),
     {match, near, known} = around(x, heard);
   if (match >= 0) return played(match, x, m, t);
-  if (known) return;
+  if (known && !g.p.tap) return; // on one key, a tap too many is a wrong rhythm
   if (!g.st[near]) el(near).classList.add('help');
   slip(near, 'wrong');
 }
@@ -258,7 +258,7 @@ function slip(k, tally) {
   g.err.push(k);
   if (!g.bad.has(k)) g[tally]++;
   g.bad.add(k);
-  if (seq || g.err.length < 3) return false;
+  if (seq || g.o.line || g.err.length < 3) return false;
   const [a, , b] = g.err.slice(-3).sort((x, y) => x - y);
   if (g.ev[b].p - g.ev[a].p >= 2 * g.p.bar) return false;
   practise(a, b);
@@ -273,29 +273,59 @@ function practise(a, b) {
     to = bar(b);
   while (a && bar(a - 1) >= from) a--;
   while (b + 1 < g.ev.length && bar(b + 1) === to) b++;
+  stretch(a, b, g.bad);
+}
+// bad: the pink notes. The stretch has its own copy, and its own r, so that nothing in here is held against you.
+function stretch(a, b, bad, drill) {
   g.lead = false;
   document.body.classList.remove('led');
-  g.sec = {a, b, w: g.wrong, s: g.skips, bad: new Set(g.bad)}; // bad: the pink notes, its own copy, so that nothing in here is held against you
+  g.sec = {a, b, w: g.wrong, s: g.skips, bad: new Set(bad), r: [], drill};
   g.tint = barsOf(a, b);
   g.per = g.tp * 1.25;
   secGo('Slow it down');
 }
+// A scale went round twice with note k late or wrong. The band stops, and you play the four notes around it, up to three even times.
+const EVEN = 3,
+  ENOUGH = 8; // even or not, after so many times the scale comes back
+export function drill(k) {
+  const a = Math.max(0, Math.min(k - 2, g.ev.length - 4));
+  for (let i = a; i < a + 4; i++) g.drilled.add(i);
+  g.bad.clear();
+  clearPage();
+  stretch(a, a + 3, [k], {even: 0, times: 0});
+  showHand(g.ev.slice(a, a + 4));
+}
+// one time through the four notes is over
+function drillEnd(ok) {
+  const {drill: d, b} = g.sec;
+  d.times++;
+  if (ok) d.even++;
+  if (d.even < EVEN && d.times < ENOUGH) return secGo(ok ? `Even. ${EVEN - d.even} more` : 'Once more, evenly');
+  g.sec = g.tint = null;
+  const msg = band() ? 'Again, with the band' : 'Again, in time';
+  if (g.o.lead) return countIn(0, msg, breath(g.ev[b]));
+  secGo(msg);
+}
 function secGo(msg) {
-  rewind(g.sec.a);
-  pinks();
+  const a = g.sec?.a || 0; // without a stretch: from the top
+  rewind(a);
+  if (g.sec) pinks();
   g.n = players();
   show(g.n);
   mark();
   say(msg);
-  upTo(g.sec.a);
+  upTo(a);
 }
 
 // Slips in the practice stretch do not count in the result, they only decide whether it goes round again.
 export function secEnd() {
   const s = g.sec,
-    clean = g.wrong === s.w && g.skips === s.s;
+    clean = g.wrong === s.w && g.skips === s.s,
+    steady = even({r: s.r, lapR: 0, ev: g.ev});
   g.wrong = s.w;
   g.skips = s.s;
+  s.r = [];
+  if (s.drill) return drillEnd(clean && steady);
   if (!clean) return secGo('Once more');
   const e = g.ev[s.b];
   g.sec = null;

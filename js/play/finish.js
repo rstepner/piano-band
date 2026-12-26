@@ -4,15 +4,16 @@ import {$, dreaming, flow, g, save, seq, src, store} from '../state.js';
 import {barNo} from '../music.js';
 import {crash, ctx} from '../sound.js';
 import {SC, SC1} from '../content/scales.js';
-import {POS} from '../content/reading.js';
+import {POS, climbed} from '../content/reading.js';
 import {kind} from '../content/pieces.js';
 import {mark} from '../draw/sheet.js';
 import {MEMBER, WHO, band, crew, dance, say, show} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
 import {backing, clearPage, end, farKeys, keepSlips} from './run.js';
-import {climb, faster, length, players} from './ladder.js';
-import {goRound} from './lead.js';
-import {even, gigScore, lapNumbers, numbers, stars, usual} from './score.js';
+import {grow, today} from './keys.js';
+import {climb, faster, length, players, soloBars} from './ladder.js';
+import {drill, goRound} from './lead.js';
+import {even, gigScore, hard, lapNumbers, numbers, stars, usual} from './score.js';
 import {seqNext} from './sets.js';
 import {buttons, done, result} from '../screens/cards.js';
 
@@ -42,12 +43,14 @@ function proved(what) {
 export function lap() {
   const slips = g.wrong + g.skips - g.lapMiss,
     bpm = Math.round(60 / ((g.lead ? g.per : usual(g.r.slice(g.lapR))) * g.p.q)),
-    clean = !slips && (!g.o.scale || even(g));
+    clean = !slips && (!g.o.scale || even(g)),
+    spot = weakSpot(clean);
   g.laps.push({clean, bpm});
   g.lapR = g.r.length;
   g.lapMiss = g.wrong + g.skips;
   if (g.laps.length >= 6) return finish();
-  const then = g.o.scale ? climb(clean) : '';
+  const then = g.o.scale ? climb(clean, spot) : '';
+  if (spot >= 0) return drill(spot);
   if (then === 'solo' && g.p.solo && !g.soloed && src !== 'mic') return solo();
   let news = clean
     ? `${g.o.scale ? 'Steady' : 'Clean'} lap at ${bpm}.`
@@ -62,6 +65,14 @@ export function lap() {
   const stop = farKeys() && src !== 'mic' ? 'A top key ends it, or pause and leave.' : 'To end it, pause and leave.';
   say(`Lap ${g.laps.length + 1}`, `${news} Keep going. ${stop}`);
 }
+// The note of a scale that was hard in this lap and in the one before. Each has its practice once in a run. A steady lap needs none.
+// Not with the microphone: it can't tell late from not heard.
+function weakSpot(steady) {
+  const old = g.hard;
+  g.hard = hard(g);
+  if (g.o.scale && !steady && src !== 'mic') return g.hard.find(i => old.includes(i) && !g.drilled.has(i));
+}
+
 function lapJoin() {
   if (g.n >= players()) return '';
   const who = WHO[g.n];
@@ -81,45 +92,48 @@ function lapLeave() {
 // back to the first note, with no marks on the page
 function fromTop() {
   clearPage();
+  g.bad.clear();
   if (g.lead) goRound();
   g.i = 0;
   g.grid = -99;
   $('prog').style.width = 0;
 }
 
-// At the top of the ladder: four bars where any note of the scale counts, with the whole band keeping the beat.
-// SOLO: when the band leads, a key from this beat on is the first note of the next lap, a little early.
-export const SOLO = 15.6;
+// At the top of the ladder: bars where any note of the scale counts, with the whole band keeping the beat.
+// EARLY: when the band leads, a key in this last part of a beat is the first note of the next lap, a little early.
+export const EARLY = 0.4;
 function solo() {
   fromTop();
-  const t0 = g.lead ? g.t0 : g.last + g.ev[g.ev.length - 1].d * g.per;
+  const bars = soloBars(),
+    t0 = g.lead ? g.t0 : g.last + g.ev[g.ev.length - 1].d * g.per;
   if (g.lead) {
-    g.t0 += 16 * g.per;
+    g.t0 += bars * 4 * g.per;
     g.nx = 0;
   }
-  g.solo = {t0, next: 0, hits: 0, pcs: new Set(g.ev.map(e => e.n[0].m % 12))};
+  g.solo = {t0, bars, next: 0, hits: 0, pcs: new Set(g.ev.map(e => e.n[0].m % 12))};
   g.soloed = true;
   if (g.n < band()) {
     g.n = band();
     show(g.n);
   }
   crash(t0);
-  say('Your solo', 'Four bars. Play any notes of this scale, in any order. Then the scale comes back.');
+  say('Your solo', `${bars} bars. Play any notes of this scale, in any order. Then the scale comes back.`);
 }
 export function soloTick() {
   const s = g.solo,
     now = ctx.currentTime,
+    end = s.bars * 4,
     beat = (now - s.t0) / g.per;
-  while (s.next < 16 && s.t0 + s.next * g.per < now + 0.15) {
+  while (s.next < end && s.t0 + s.next * g.per < now + 0.15) {
     backing({p: s.next, d: 0.5}, s.t0 + s.next * g.per, true);
     s.next += 0.5;
   }
   dance(Math.max(0, beat), g.n);
-  if (beat >= 12 && !s.told) {
+  if (beat >= end - 4 && !s.told) {
     s.told = true;
     say('Last solo bar', 'Then start the scale again from its first note.');
   }
-  if (beat >= (g.lead ? SOLO : 16)) soloEnd(now);
+  if (beat >= end - (g.lead ? EARLY : 0)) soloEnd(now);
 }
 export function soloEnd(t) {
   const n = g.solo.hits;
@@ -159,6 +173,7 @@ function finishLaps() {
     : 'No clean lap yet. Slow down until every note is right.';
   if (!N) tip = 'No full lap yet.';
   else if (best) tip = `Best ${good} lap: ${best} beats a minute.`;
+  if (g.o.scale && grow(p, clean.length)) tip += ' The band will play more in this key next time.';
   if (best > old) {
     save.best[p.id] = best;
     tip += old ? ` New best, up from ${old}.` : ' That is your speed to beat.';
@@ -199,20 +214,24 @@ function finishInSet(run) {
 }
 
 function finishLine(run) {
-  const {p, N, bad, beat} = run,
+  const {p, N, bad} = run,
     won = stars(gigScore([run])),
     ok = N - bad,
-    score = Math.round((100 * ok) / N),
-    pace = beat.toFixed(1);
+    score = Math.round((100 * ok) / N);
   curtain();
   let up = '';
-  if (score >= 85 && src !== 'mic' && p.pi === save.rp && save.rp < 3) {
-    save.rp++;
+  if (src !== 'mic') {
+    // good: right and in time. poor: lost for much of it
+    const by = climbed(won[0] && won[1], score < 60);
+    if (by) up = by > 0 ? ' Your reading lines get a step harder.' : ' Your reading lines get a step easier.';
+    if (won[0] && !p.tap && p.pi === save.rp && save.rp < 3) {
+      save.rp++;
+      up += ` They move on to ${POS[save.rp][0]}.`;
+    }
     store();
-    up = ` Your reading lines move up to ${POS[save.rp][0]}.`;
   }
   const kept = src === 'mic' ? ' Not kept: the mic cannot hear wrong keys.' : skill('line', score);
-  say(`${score}% right first time`, `${ok} of ${N} notes, at ${pace} seconds a note.${kept}${up}`);
+  say(`${score}% right first time`, `${ok} of ${N} notes, ${run.steady}% steady.${kept}${up}`);
   done(won);
   result(won);
 }
@@ -265,7 +284,7 @@ const SKILL = {
 // keep the day's best, and say what the entry before today was
 function skill(k, v) {
   const h = (save.hist[k] = save.hist[k] || []),
-    day = new Date().toLocaleDateString('en-CA'),
+    day = today(),
     last = h[h.length - 1];
   if (last && last[0] === day) {
     if ((v - last[1]) * SKILL[k][2] > 0) last[1] = v;

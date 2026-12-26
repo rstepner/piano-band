@@ -451,11 +451,26 @@ export const SCENARIOS = {
         bpm = (await saved(t)).mode.C1.bpm;
       must(`six laps, three stars: ${J(r)}`, r.laps === 6 && r.stars === 3);
       must('faster next time', bpm > 70);
+      must('the key grew', (await saved(t)).keys.C?.level > 0);
       must('one entry for today', (await saved(t)).hist.scale.at(-1)[0] === '2026-01-15');
       await t.tap('play');
       const uneven = Object.fromEntries([1, 3, 5, 7, 9, 11, 13, 16, 18, 20, 22, 24, 26, 28].map(n => [n, 'late:140']));
       await t.play('scale1', {ledBeat: 60000 / bpm, max: 31, slips: uneven});
       must('slower after two ragged laps', (await saved(t)).mode.C1.bpm < bpm);
+    },
+  },
+  // a note that is late two laps running gets its own practice: four notes with the hand, three times even, and the band is back
+  'weak-spot': {
+    store: J(FULL),
+    async run(t) {
+      await choose(t, 'C1');
+      await t.tap('play');
+      await t.play('scale1', {ledBeat: 857, max: 30, slips: {3: 'late:250', 18: 'late:250'}});
+      await t.adv(1500, 'the spot');
+      const led = () => t.evalIn(() => robot.has('body.led'));
+      must('the band stops and the hand shows', !(await led()) && (await shown(t, '#keys')));
+      await t.play('drill', {dur: [0.5], beat: 1070, max: 12});
+      must('the band is back', await led());
     },
   },
   // the music has the screen to itself, and a line is kept as first-try reading
@@ -474,6 +489,12 @@ export const SCENARIOS = {
       await t.play('line');
       must('all right first time', (await resultOf(t)).first === 100);
       must('it is kept', (await saved(t)).hist.line.at(-1)[1] === 100);
+      await t.tap('play');
+      await t.play('line', {max: 1});
+      await t.adv(200);
+      await notes(t, await t.evalIn(() => robot.read(0)[0])); // once more, before the next note is due
+      await t.play('line');
+      must('a tap too many is a slip', (await resultOf(t)).first < 100);
     },
   },
   // a drill finds out in which octave the keyboard is set, helps with a hard note, and remembers how long each one took

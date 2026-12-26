@@ -12,8 +12,9 @@ import {aim, hearMic, roomNoise} from '../piano/mic.js';
 import {how, lineup, okey, pm} from './modes.js';
 import {barsOf, clock, countIn, key, round, secEnd, startOf} from './lead.js';
 import {deaf, loose, other, span, turns} from './feel.js';
-import {SOLO, finish, lap, notDone, soloEnd, soloTick} from './finish.js';
-import {fill, players} from './ladder.js';
+import {EARLY, finish, lap, notDone, soloEnd, soloTick} from './finish.js';
+import {levelFor} from './keys.js';
+import {fill, players, rich} from './ladder.js';
 import {dream} from './dream.js';
 import {again, buttons, card, met, next} from '../screens/cards.js';
 import {restart} from '../screens/pause.js';
@@ -111,7 +112,7 @@ function soloKey(m) {
   const x = m - (shift || 0),
     s = g.solo,
     now = ctx.currentTime;
-  if ((now - s.t0) / g.per >= (g.lead ? SOLO : 15) && g.ev[0].n[0].m === x) {
+  if ((now - s.t0) / g.per >= s.bars * 4 - (g.lead ? EARLY : 1) && g.ev[0].n[0].m === x) {
     soloEnd(now); // the scale started a touch early: take it
     return false;
   }
@@ -300,9 +301,12 @@ function newRun(p, o) {
     lapMiss: 0, // slips before this lap
     solo: null, // your solo, while it lasts
     soloed: false, // you had it
+    level: o.scale ? levelFor(p) : 0, // of its key, see keys.js
     rung: 0, // a scale: how far the groove is up its ladder, see ladder.js
     ragged: 0, // ragged laps in a row
     slowed: false, // the band took a step back
+    hard: [], // the notes that were hard in the lap before
+    drilled: new Set(), // the notes that had their practice in this run
     turn: '', // the bar of a call or of a solo in the tune, while it lasts, see feel.js
     lit: false, // the keys for that solo are shown
     hits: 0, // keys struck in it
@@ -325,7 +329,7 @@ function newRun(p, o) {
     at: [], // when each event was played
     have: {}, // keys of each chord that are down already
     err: [], // slips since the last count-in
-    sec: null, // the stretch being practised: events a to b
+    sec: null, // the stretch being practised: events a to b, see stretch() in lead.js
     tint: null, // the bars in colour: the stretch, or the slips
   };
 }
@@ -339,7 +343,7 @@ function begin() {
   if (o.slip) g.tint = barsOf(0, g.ev.length - 1);
   vol.gain.setTargetAtTime(0.8, ctx.currentTime, 0.05);
   awake();
-  shift = p.read ? readShift : null;
+  shift = p.read && !o.lead ? readShift : null; // the drummer does not wait while you find the octave
   got.clear();
   lastName = '';
   hold(true);
@@ -381,7 +385,7 @@ export function hit(k, t) {
       dt = Math.max(0.03, t - g.last),
       q = dt / (beats * g.per); // 1: as fast as you were playing
     if (inOrder && g.r.length > 2 && isLong(g.p, before) && q < 0.6) cut(g.i - 1); // the next note came before the long one was over
-    if (inOrder && !g.sec) g.r.push({q: dt / beats, p: e.p});
+    if (inOrder) (g.sec || g).r.push({q: dt / beats, p: e.p});
     if (inOrder && g.p.read && !dreaming()) remember(e.n[0].id, dt);
     follow(dt / beats, q);
     // A note counts toward the band when it is roughly in time. In reading practice it only has to come before the hint.
@@ -472,6 +476,7 @@ export function slot(x, T, free) {
     else if (beat) snare(T);
     hat(T, on ? 0.14 : 0.08);
     if (!free) fill(x, T);
+    if (rich(b, ch, T)) return;
   }
   if (g.n > 1 && (p.big ? beat : strong)) bass(root(ch), T, g.per * (p.big || p.bar === 3 ? 2 : 1.6));
   if (g.n > 2 && on && b % (p.big || p.bar) !== 0) guitar(ch, T);
