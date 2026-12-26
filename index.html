@@ -31,6 +31,15 @@ header button{background:var(--plum);color:var(--ivory);font-size:15px}
 .p:not(.on) .a{stroke:var(--shade)}
 .p:not(.on) .face{display:none}
 .p.no{display:none}
+/* while you play, the screen is the band and the music. A tap pauses, and the controls drop in from the top. */
+body.run #hint,body.run #gear{display:none}
+#pz{display:none;position:fixed;z-index:4;top:6px;right:12px;width:38px;min-height:38px;padding:0;border-radius:50%;background:#35102ecc;gap:5px;align-items:center;justify-content:center}body.run #pz{display:flex}#pz i{width:5px;height:15px;border-radius:2px;background:var(--ivory)}
+#pause{position:fixed;inset:0;z-index:8;background:#1d071999}
+#pbox{background:var(--plum);padding:10px 16px 14px;border-radius:0 0 20px 20px;box-shadow:0 8px 24px #0008;animation:drop .2s ease-out}
+#pbox>b{font:400 20px/1.1 "Bowlby One",Impact,sans-serif;color:var(--butter)}
+@keyframes drop{from{transform:translateY(-100%)}}
+.pr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}.pr button{flex:1 1 auto}#pgo{background:var(--butter);flex:2 1 150px}#pst{background:var(--coral)}
+.pr+.pr{padding-top:8px;border-top:1px solid #fff6ea33}.pr+.pr button{flex:0 0 auto;background:var(--plum2);color:var(--ivory)}#pin{font-size:13px;font-weight:600;opacity:.8}
 /* the input menu behind the gear: what is listening, and the swap between keyboard and mic */
 #menu{position:fixed;z-index:5;top:52px;right:16px;max-width:calc(100% - 32px);padding:8px;border-radius:14px;background:var(--plum);box-shadow:0 6px 20px #0006}
 #ear{background:var(--ivory);text-align:left;min-height:44px}
@@ -75,15 +84,17 @@ header button{background:var(--plum);color:var(--ivory);font-size:15px}
 .ev .name{fill:currentColor!important}
 #lane[data-names=off] .name,#lane[data-names=after] .ev:not(.hit):not(.skip):not(.help) .name{display:none}
 /* phone on its side: the piece picker moves up into the header so the messages keep their room */
-@media(max-height:480px){header{padding:2px 16px;min-height:42px}h1{visibility:hidden}header button{min-height:38px}#big{font-size:22px}#small{font-size:14px}
+@media(max-height:480px){header{padding:2px 16px;min-height:42px}body.run header{min-height:0;height:0;padding:0;overflow:hidden}#pbox{padding:6px 16px 10px}.pr button{min-height:38px}h1{visibility:hidden}header button{min-height:38px}#big{font-size:22px}#small{font-size:14px}
   /* message on the left, band on the right, chip between them, keyboard picture over the right half */
   #say{inset:2px 50% auto 16px;text-align:left}#small{margin-left:0}#small:not(:empty){padding:0;background:none}#stage>svg{left:auto;right:0;width:110px;z-index:1}#rays{display:none}#stage::after{content:'';position:absolute;left:0;right:0;bottom:0;height:4px;background:#35102e}#say[data-long*=a] #big{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#say[data-long*=b] #small{font-size:12px;line-height:1.2}#say[data-long*=c] #small{font-size:11px;line-height:1.15}#menu{top:44px}#keys{left:50%;right:118px;border-radius:10px 10px 0 0}
   #setup{position:fixed;z-index:3;left:16px;top:2px;width:calc(100% - 226px);max-width:none;margin:0;padding:0}#setup select,#setup button{min-height:38px}}
-@media(prefers-reduced-motion:reduce){.p,#stage,#rays{transition:none}}
+@media(prefers-reduced-motion:reduce){#pbox{animation:none}.p,#stage,#rays{transition:none}}
 </style></head><body>
 <div id="app">
 <header><h1>Pull in the band</h1><button id="hint">Names after</button><button id="gear" aria-label="Piano input" aria-expanded="false">⚙</button><button id="stop" hidden>Stop</button></header>
 <div id="menu" hidden><button id="ear">Press Play to find your piano</button><button id="stats">Your three numbers</button><button id="lv">Levels</button><button id="map">Your keys</button></div>
+<button id="pz" aria-label="Pause"><i></i><i></i></button>
+<div id="pause" hidden><div id="pbox"><b>Paused</b><div class="pr"><button id="pgo">Resume</button><button id="pre">Start over</button><button id="psk">Skip this note</button><button id="pst">Stop</button></div><div class="pr"><button id="pn"></button><span id="pin"></span></div></div></div>
 <section id="stage" data-n="3" aria-label="The stage">
 <svg viewBox="0 0 390 266" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
   <g id="rays" fill="#ff7b52"></g>
@@ -338,7 +349,7 @@ let ctx,out,vol,noise,buf={};
 function audio(){
   if(ctx)return;
   buf={};ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
-  ctx.onstatechange=()=>{if(g&&ctx&&ctx.state!=='running'&&ctx.state!=='closed')say('Sound paused','Tap the stage to carry on.')};
+  ctx.onstatechange=()=>{if(g&&!paused&&ctx&&ctx.state!=='running'&&ctx.state!=='closed')say('Sound paused','Tap the stage to carry on.')};
   out=ctx.createDynamicsCompressor();out.threshold.value=-14;out.ratio.value=5;
   vol=ctx.createGain();vol.gain.value=.8;out.connect(vol).connect(ctx.destination);
   noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);
@@ -510,7 +521,7 @@ function meter(){
   const db=10*Math.log10(e/2048+1e-10),n=Math.max(0,Math.min(5,Math.round((db+62)/8)));
   chip('Mic '+'●'.repeat(n)+'○'.repeat(5-n)+(lastName?'  heard '+lastName:''));
 }
-let lastName='',shift=null,readShift=0,got=new Set();
+let paused=false,lastName='',shift=null,readShift=0,got=new Set();
 // Hands stay on the piano: when the piece keeps to the middle of the keyboard, a key at the bottom (C2 or lower)
 // means "again" and a key at the top (C6 or higher) means "next".
 const reach=p=>p.reach||(p.reach=[Math.min(...p.ev.flatMap(e=>e.n.map(n=>n.m))),Math.max(...p.ev.flatMap(e=>e.n.map(n=>n.m)))]);
@@ -523,11 +534,12 @@ function cut(i){
   say('Hold the long notes',`That ${nm} lasts ${e.d} beat${e.d===1?'':'s'}. Count them out before you move on.`);
 }
 function onOff(m){
-  if(!g||!g.hold||g.hold.m!==m)return;const h=g.hold;g.hold=null;
+  if(paused||!g||!g.hold||g.hold.m!==m)return;const h=g.hold;g.hold=null;
   if(h.k!==g.i-1||h.lap!==g.laps.length||g.solo||g.r.length<3)return;
   const e=g.ev[h.k];if(isLong(g.p,e)&&ctx.currentTime-h.t<e.d*g.per*.55)cut(h.k);
 }
 function onMidi(m,ts,v){
+  if(paused)return;
   if(src!=='midi'&&src!=='ble')return;
   // the band plays as loud as you do: its volume follows how hard the last few keys were struck
   if(v&&g&&vol){g.vel=g.vel?g.vel*.7+v*.3:v;vol.gain.setTargetAtTime(Math.max(.3,Math.min(1,.25+g.vel/110)),ctx.currentTime,.25)}
@@ -807,7 +819,7 @@ async function play(){
   const p=cur;evs().forEach(e=>e.setAttribute('class','ev'));$('prog').style.width=0;
   g={p,ev:p.ev,i:0,n:0,flow:0,wrong:0,skips:0,miss:0,per:60/p.bpm,last:0,grid:-99,r:[],stall:false,laps:[],lapR:0,lapMiss:0,bad:new Set(),cut:new Set()};if(vol)vol.gain.setTargetAtTime(.8,ctx.currentTime,.05);awake();
   shift=p.read?readShift:null;got.clear();lastName='';loud=0;
-  $('setup').hidden=true;$('stop').hidden=false;show(0);mark();
+  $('setup').hidden=true;document.body.classList.add('run');show(0);mark();
   say(p.t.split(',')[0].split(' (')[0],'Start when you like.'+(navigator.wakeLock?'':' If the screen dims, set Auto-Lock to Never.'));startHand(p);if(src==='mic')aim(0);raf=requestAnimationFrame(frame);
 }
 function mark(){evs()[g.i]?.classList.add('now');move(g.i)}
@@ -927,7 +939,7 @@ function finish(){
   }
   save.fin[p.id]=1;store();crash(ctx.currentTime);end();show(n);say(`${bpm} beats a minute`,`${steady}% steady, ${miss} slip${miss===1?'':'s'}.${held} ${tip}`+proved(flag));done();
 }
-function end(){cancelAnimationFrame(raf);g=null;drowse();hideKeys();$('score').querySelectorAll('.bar.here').forEach(b=>b.classList.remove('here'));if(src==='mic')chip(micLabel());$('setup').hidden=false;$('stop').hidden=true;bobs.forEach((b,i)=>b.setAttribute('transform',base[i]))}
+function end(){cancelAnimationFrame(raf);g=null;document.body.classList.remove('run');if(paused){paused=false;$('pause').hidden=true;if(ctx)ctx.resume().catch(()=>{})}drowse();hideKeys();$('score').querySelectorAll('.bar.here').forEach(b=>b.classList.remove('here'));if(src==='mic')chip(micLabel());$('setup').hidden=false;$('stop').hidden=true;bobs.forEach((b,i)=>b.setAttribute('transform',base[i]))}
 
 // ---------- three skill numbers, one entry a day each: reading speed on random notes, cleanest scale speed, first-try reading ----------
 const SKILL={read:['Reading speed','seconds a note, lower is better',-1,'Play a Read the notes drill with 2 slips or fewer.'],scale:['Scale speed','beats a minute, cleanest lap',1,'Play a clean lap of any scale.'],line:['First-try reading','% of notes right first time',1,'Play a reading line.']};
@@ -1108,9 +1120,20 @@ $('gear').onclick=()=>menu($('menu').hidden);$('stats').onclick=()=>{if(!g)progr
 function stop(){if(g&&g.p.loop&&g.laps.length&&ctx){finish();return closeMic()} // laps already played still count
   seq=null;end();closeMic();pending=redo;redo='';buttons();show(3);evs().forEach(e=>e.setAttribute('class','ev'));move(0);idle()}
 $('stop').onclick=stop;
-$('lane').onclick=()=>{if(!g||g.solo)return;evs()[g.i].setAttribute('class','ev skip');g.skips++;g.bad.add(g.i);g.flow=0;say('Skipped','');advance(g.i+1,ctx.currentTime)};
+// A tap while playing pauses: the clock stops, keys are ignored, and the controls drop in from the top.
+function pause(on){
+  if(on===paused||(on&&(!g||busy)))return;paused=on;$('pause').hidden=!on;
+  if(on){cancelAnimationFrame(raf);if(ctx)ctx.suspend().catch(()=>{});$('pn').textContent=$('hint').textContent;$('pin').textContent=$('ear').textContent.split(' · ')[0];$('psk').hidden=!!g.solo}
+  else{if(ctx)ctx.resume().catch(()=>{});if(g)raf=requestAnimationFrame(frame)}
+}
+$('stage').onclick=$('lane').onclick=$('pz').onclick=()=>pause(true);
+$('pause').onclick=e=>{if(e.target.id==='pause')pause(false)};
+$('pgo').onclick=()=>pause(false);$('pst').onclick=()=>{pause(false);stop()};
+$('pn').onclick=()=>{$('hint').onclick();$('pn').textContent=$('hint').textContent};
+$('psk').onclick=()=>{pause(false);if(!g||g.solo)return;evs()[g.i].setAttribute('class','ev skip');g.skips++;g.bad.add(g.i);g.flow=0;say('Skipped','');advance(g.i+1,ctx.currentTime)};
+$('pre').onclick=()=>{const s=seq;end();evs().forEach(e=>e.setAttribute('class','ev'));move(0);if(s){seq=s;s.k=0;s.res=[];s.joined='';seqShow(true)}else play()};
 // A call, Siri or a locked screen pauses the sound on a phone. Any tap wakes it.
-const wake=()=>{if(ctx&&ctx.state!=='running'&&ctx.state!=='closed')ctx.resume().then(()=>{if(g){g.last=ctx.currentTime;say('Carry on','')}}).catch(()=>{})};
+const wake=()=>{if(!paused&&ctx&&ctx.state!=='running'&&ctx.state!=='closed')ctx.resume().then(()=>{if(g){g.last=ctx.currentTime;say('Carry on','')}}).catch(()=>{})};
 addEventListener('pointerdown',wake);
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){if(src==='mic'){if(g)stop();else closeMic()}return}
