@@ -1,13 +1,13 @@
 // The picture on a lesson card: the new thing of the lesson, in notes.
 
-import {KS_DN, KS_UP} from '../music.js';
+import {KS_DN, KS_UP, parse} from '../music.js';
 import {keysSvg} from './art.js';
 
 // the new thing of a lesson, as a picture
 const head = (x, y, h, open) =>
   `<ellipse cx="${x}" cy="${y}" rx="${h * 1.3}" ry="${h * 0.95}" transform="rotate(-20 ${x} ${y})" fill="${open ? 'none' : 'currentColor'}" stroke="currentColor" stroke-width="2.4"/>`;
 
-// Notes over the beats they last. list: [beats, what to draw]
+// Notes over the beats they last. Each text of the list is one picture: the lengths of its notes, joined by a tie where there is a ~.
 function beats(list) {
   const B = 50,
     most = innerWidth <= 560 ? 240 : 999;
@@ -15,50 +15,54 @@ function beats(list) {
     y = 0,
     wd = 0,
     s = '';
-  for (const [n, draw] of list) {
-    const w = n * B;
+  for (const txt of list) {
+    const lens = txt.split(/[ ~]/).map(Number),
+      n = lens.reduce((a, b) => a + b),
+      w = n * B;
     if (x > 6 && x + w > most) {
       x = 6;
       y += 134;
     }
-    s += `<g transform="translate(${x} ${y})">${draw(w)}${Array.from({length: Math.ceil(n)}, (_, i) => `<rect x="${i * B + 2}" y="96" width="${Math.min(1, n - i) * B - 4}" height="24" rx="6" fill="#ffd05a" stroke="#35102e" stroke-width="2"/>`).join('')}</g>`;
+    s += `<g transform="translate(${x} ${y})">${notes(lens, txt.includes('~'))}${Array.from({length: Math.ceil(n)}, (_, i) => `<rect x="${i * B + 2}" y="96" width="${Math.min(1, n - i) * B - 4}" height="24" rx="6" fill="#ffd05a" stroke="#35102e" stroke-width="2"/>`).join('')}</g>`;
     x += w + 18;
     wd = Math.max(wd, x);
   }
   return `<svg class="wide" viewBox="0 6 ${wd - 12} ${118 + y}">${s}</svg>`;
 }
 const stick = (x, y = 74) => `<path d="M${x + 11} ${y - 3}V20" stroke="currentColor" stroke-width="3"/>`;
-const nt = (x, open) => head(x, 74, 9, open) + stick(x);
+// one picture: the notes, a beam over a pair of eighths, or a tie under two notes
+function notes(lens, tied) {
+  let at = 0,
+    s = '';
+  for (const len of lens) {
+    const x = len < 1 ? 12 + at * 48 : 24 + at * 50;
+    s += head(x, 74, 9, len >= 2) + (len < 4 ? stick(x) : '');
+    if (len === 1.5) s += `<circle cx="${x + 19}" cy="70" r="3.200" fill="currentColor"/>`;
+    at += len;
+  }
+  if (lens[0] === 0.5) s += '<path d="M21.500 20h27v8h-27z" fill="currentColor"/>';
+  if (tied) s += '<path d="M24 84q25 13 50 0" fill="none" stroke="#d61f5c" stroke-width="3.500"/>';
+  return s;
+}
+
+// card.beats: rhythms, drawn over the beats. card.chords: chords, side by side. Otherwise the notes of card.keys, one by one, with their fingers.
 export function thing(l) {
-  if (l.id === 'L2')
-    return beats([
-      [1, () => nt(24)],
-      [1.5, () => nt(24) + '<circle cx="43" cy="70" r="3.200" fill="currentColor"/>'],
-      [2, () => nt(24, true)],
-      [4, () => head(24, 74, 9, true)],
-    ]);
-  if (l.id === 'L13')
-    return beats([
-      [1, () => nt(24)],
-      [1, () => nt(12) + nt(36) + '<path d="M21.500 20h27v8h-27z" fill="currentColor"/>'],
-      [2, () => nt(24) + nt(74) + '<path d="M24 84q25 13 50 0" fill="none" stroke="#d61f5c" stroke-width="3.500"/>'],
-    ]);
-  const K = l.card.keys,
+  if (l.card.beats) return beats(l.card.beats);
+  const {keys: K, chords} = l.card,
     all = l.parts.filter(p => p.ev).flatMap(p => p.ev),
     k = l.card.k ?? (l.parts.find(p => p.k) || {}).k ?? 0,
     h = 7,
-    cols =
-      l.id === 'L6'
-        ? l.parts[0].ev.slice(0, 3).map(e => ({n: e.n}))
-        : Object.keys(K).map(m => ({n: [all.flatMap(e => e.n).find(n => n.m === +m)], f: K[m]})),
+    cols = chords
+      ? parse(chords.join(' '))
+      : Object.keys(K).map(m => ({n: [all.flatMap(e => e.n).find(n => n.m === +m)], f: K[m]})),
     st = cols.flatMap(c => c.n.map(n => n.step)),
     bs = st.reduce((a, b) => a + b) / st.length < 26,
     lo = bs ? 18 : 30,
     y = s => (lo + 8 - s) * h,
     x0 = 66 + Math.abs(k) * 14,
-    gap = l.id === 'L6' ? 70 : Math.min(50, 330 / cols.length),
+    gap = chords ? 70 : Math.min(50, 330 / cols.length),
     W = x0 + gap * cols.length + 10;
-  const bot = Math.max(y(lo), y(Math.min(...st))) + (l.id === 'L6' ? 8 : 36),
+  const bot = Math.max(y(lo), y(Math.min(...st))) + (chords ? 8 : 36),
     up = Math.min(-22, y(Math.max(...st)) - 14);
   let s = '';
   for (let q = 0; q < 5; q++)
@@ -72,7 +76,7 @@ export function thing(l) {
     const x = x0 + gap * (i + 0.5),
       lw = Math.min(...c.n.map(n => n.step)),
       hi = Math.max(...c.n.map(n => n.step)),
-      u = l.id === 'L6' || lw < lo + 4,
+      u = !!chords || lw < lo + 4,
       a = cols[i - 1];
     let g = '';
     for (const n of c.n) {

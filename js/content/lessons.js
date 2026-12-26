@@ -51,7 +51,12 @@ export const LESSONS = [
     id: 'L2',
     t: '2. Counting the beats',
     nick: 'Beats',
-    card: {big: 'Count the beats', keys: CPOS, text: 'Hold each note for all its beats.'},
+    card: {
+      big: 'Count the beats',
+      beats: ['1', '1.5', '2', '4'],
+      keys: CPOS,
+      text: 'Hold each note for all its beats.',
+    },
     parts: [
       tune({
         id: 'L2a',
@@ -183,7 +188,12 @@ export const LESSONS = [
     id: 'L6',
     t: '6. Chords C, F and G',
     nick: 'Chords',
-    card: {big: 'Chords C, F and G', keys: CCH, text: 'Three notes at once.'},
+    card: {
+      big: 'Chords C, F and G',
+      chords: ['C3+E3+G3', 'C3+F3+A3', 'B2+D3+G3'],
+      keys: CCH,
+      text: 'Three notes at once.',
+    },
     parts: [
       tune({
         id: 'L6a',
@@ -373,7 +383,12 @@ export const LESSONS = [
     id: 'L13',
     t: '13. Eighth-note runs',
     nick: 'Fast runs',
-    card: {big: 'Runs of eighth notes', keys: CPOS, text: 'Two joined notes share one beat.'},
+    card: {
+      big: 'Runs of eighth notes',
+      beats: ['1', '.5 .5', '1~1'],
+      keys: CPOS,
+      text: 'Two joined notes share one beat.',
+    },
     parts: [
       tune({
         id: 'L13a',
