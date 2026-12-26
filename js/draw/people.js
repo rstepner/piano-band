@@ -213,7 +213,7 @@ export function lineUp(n, wide) {
   const alone = {aside: [0, 0, 0, 0], amps: [0, 338]};
   if (wide && n > 3)
     return {
-      box: [-250, 60, 970, 194],
+      box: [-250, 57, 970, 197],
       you: [-127, 0],
       aside: [0, -17, 16, 30],
       amps: [-262, 528],
