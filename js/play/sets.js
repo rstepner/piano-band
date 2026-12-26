@@ -11,24 +11,31 @@ import {end, gapT, play, setGapT} from './run.js';
 import {well, woke} from './dream.js';
 import {buttons, card, result} from '../screens/cards.js';
 
+// Put a piece on the page, ready to play from the top as it is written. Nothing is left of the piece before it.
+export function putUp(p) {
+  setMd({hand: 'b', slip: false});
+  flow.pending = flow.redo = '';
+  setCur(p);
+  draw(p);
+  $('prog').style.width = 0;
+  $('stage').classList.remove('dream');
+  buttons();
+}
 export function seqShow(go) {
   const it = seq.items[seq.k];
-  setCur(it.gen ? it.gen() : it.p);
-  setMd({hand: 'b', slip: false});
-  draw(cur);
+  putUp(it.gen ? it.gen() : it.p);
   card(null);
-  flow.pending = flow.redo = '';
-  buttons();
-  $('prog').style.width = 0;
   say(...(it.say || [short(cur)]));
   if (dreaming()) seats();
   clearTimeout(gapT);
+  const s = seq,
+    k = s.k;
   setGapT(
     go
       ? setTimeout(
           () => {
             setGapT(0);
-            if (seq && !g && !flow.busy) play();
+            if (seq === s && s.k === k) play();
           },
           seq.aud ? 1100 : 1800,
         )
@@ -112,10 +119,5 @@ function gigEnd(s) {
 export const offSet = () => {
   if (!seq && flow.pending !== 'gig') return;
   setSeq(null);
-  flow.pending = flow.redo = '';
-  setMd({hand: 'b', slip: false});
-  setCur(piece());
-  draw(cur);
-  $('prog').style.width = 0;
-  buttons();
+  putUp(piece());
 };

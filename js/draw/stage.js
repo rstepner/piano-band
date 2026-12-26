@@ -8,6 +8,7 @@ import {FLIP, FLOOR, HAND, SUN, amps, esc, keysSvg, tall} from './art.js';
 import {sway} from './hall.js';
 import {BACK_TO_FRONT, BAND, YOU, lineUp, pianist, put} from './people.js';
 import {dots, draw, evs, fence, mark, page, pg, roomy, setFlat} from './sheet.js';
+import {ui} from '../screens/cards.js';
 import {relay} from '../screens/home.js';
 
 export function showKeys(want, lab) {
@@ -31,8 +32,7 @@ svg.innerHTML =
   BACK_TO_FRONT.map(i => `<g class="p on" id="p${i}">${BAND[i].art}</g>`).join('') +
   `<g id="you">${YOU}</g>`;
 export const WHO = ['Drums', 'Bass', 'Guitar'];
-export const bobs = WHO.map((_, i) => $('p' + i).querySelector('.b-body'));
-export const base = bobs.map(() => '');
+const bobs = WHO.map((_, i) => $('p' + i).querySelector('.b-body'));
 const armL = $('p0').querySelector('.b-armL'),
   armR = $('p0').querySelector('.b-armR'),
   me = pianist($('you'));
@@ -71,6 +71,7 @@ export function setStage(p) {
 export function strike(on) {
   $('stage').classList.remove('dark', 'lit', 'count', 'nap');
   $('lane').classList.remove('yours', 'solo');
+  bobs.forEach(b => put(b, 'transform', ''));
   me.rest();
   dots(0);
   fence();
@@ -156,8 +157,8 @@ function turnout() {
     N = ps.reduce((a, p) => a + p.ev.length, 0),
     longs = ps.reduce((a, p) => a + p.ev.filter(e => isLong(p, e)).length, 0);
   const n = g.ev.length,
-    med = g.o.lead ? g.tp : [...g.r].sort((a, b) => a.q - b.q)[g.r.length >> 1]?.q || 1,
-    dev = Math.sqrt(g.r.reduce((a, r) => a + Math.log(r.q / med) ** 2, 0) / (g.r.length || 1));
+    med = [...g.r].sort((a, b) => a.q - b.q)[g.r.length >> 1]?.q || 1,
+    dev = Math.sqrt(g.r.reduce((a, r) => a + Math.log(r.q / (r.per || med)) ** 2, 0) / (g.r.length || 1));
   const steady = Math.max(
     0,
     Math.round((100 - (100 * dev * g.i) / n) * (g.o.lead ? 1 - (g.st || []).filter(x => x === 2).length / n : 1)),
@@ -210,6 +211,10 @@ export function tell(a, b = '') {
 }
 $('note').onclick = () => ($('note').hidden = true);
 export function say(a, b = '') {
+  if (!$('res').hidden) {
+    $('res').hidden = true; // anything new to say belongs on the stage, so it takes the result down
+    ui();
+  }
   $('big').textContent = a;
   $('small').textContent = b;
   fit();

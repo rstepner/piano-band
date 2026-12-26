@@ -35,7 +35,7 @@ play scale1 8  (3.50 s)
 play scale1 16  (7.10 s)
   screen music, playing, band 3
   run    note 2, 1 hit, laps ok now
-  said   Lap 2 / Clean lap at 75. Guitar joined. Keep going. A top key or Stop ends it.
+  said   Lap 2 / Clean lap at 75. Guitar joined. Keep going. A top key ends it, or pause and leave.
   sound  hat 0.08: 4.29, 5.09, 5.89, 7.49
   sound  hat 0.14: 4.69, 5.49, 6.29, 7.1
   sound  snare 0.3: 4.69, 6.29

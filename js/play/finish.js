@@ -5,10 +5,10 @@ import {isLong} from '../music.js';
 import {crash, ctx} from '../sound.js';
 import {SC, SC1} from '../content/scales.js';
 import {POS} from '../content/reading.js';
-import {evs, mark} from '../draw/sheet.js';
+import {mark} from '../draw/sheet.js';
 import {MEMBER, WHO, band, crew, dance, say, show} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
-import {backing, end, farKeys, keepSlips} from './run.js';
+import {backing, clearPage, end, farKeys, keepSlips} from './run.js';
 import {seqNext} from './sets.js';
 import {buttons, done, result, slipChip} from '../screens/cards.js';
 
@@ -43,7 +43,7 @@ export function lap() {
     show(g.n);
     if (g.n > 1) crash(ctx.currentTime);
   }
-  evs().forEach(e => e.setAttribute('class', 'ev'));
+  clearPage();
   g.i = 0;
   g.grid = -99;
   $('prog').style.width = 0;
@@ -54,7 +54,7 @@ export function lap() {
     (slips
       ? `${slips} slip${slips === 1 ? '' : 's'} last lap.`
       : `Clean lap at ${g.laps[g.laps.length - 1].bpm}.${who}`) +
-      ` Keep going. ${farKeys() && src !== 'mic' ? 'A top key or Stop' : 'Stop'} ends it.`,
+      ` Keep going. ${farKeys() && src !== 'mic' ? 'A top key ends it, or pause and leave.' : 'To end it, pause and leave.'}`,
   );
 }
 
@@ -69,7 +69,7 @@ function solo() {
     show(g.n);
   }
   crash(ctx.currentTime);
-  evs().forEach(e => e.setAttribute('class', 'ev'));
+  clearPage();
   $('prog').style.width = 0;
   say('Your solo', 'Four bars. Play any notes of this scale, in any order. Then the scale comes back.');
 }
@@ -96,6 +96,12 @@ export function soloEnd(t) {
   mark();
   say(`Lap ${g.laps.length + 1}`, `${n} note${n === 1 ? '' : 's'} in your solo. Now the scale again.`);
 }
+// this run finished nothing, so Next does what it did before Again
+export function notDone() {
+  flow.pending = flow.redo;
+  flow.redo = '';
+  buttons();
+}
 function finishLaps() {
   const p = g.p,
     N = g.laps.length,
@@ -120,6 +126,7 @@ function finishLaps() {
   show(n);
   say(`${N} lap${N === 1 ? '' : 's'}`, tip);
   if (N) done();
+  else notDone();
   result([
     ['lap', N, 'Laps'],
     ['ok', `${clean.length}/${N}`, 'Clean laps'],
@@ -133,8 +140,9 @@ export function finish() {
     r = g.r,
     N = g.ev.length,
     dr = dreaming(),
-    med = o.lead ? g.tp : [...r].sort((a, b) => a.q - b.q)[r.length >> 1]?.q || 1;
-  const lg = r.map(a => Math.log(a.q / med)),
+    // the band led: the slowest speed it played at, and each step is compared with the speed at that moment
+    med = o.lead ? Math.max(g.tp, ...r.map(a => a.per)) : [...r].sort((a, b) => a.q - b.q)[r.length >> 1]?.q || 1;
+  const lg = r.map(a => Math.log(a.q / (a.per || med))),
     dev = Math.sqrt(lg.reduce((s, a) => s + a * a, 0) / (lg.length || 1));
   // the band keeps the beat for you, so notes you did not play in time count against steady
   const steady = Math.max(0, Math.round((100 - 100 * dev) * (o.lead ? g.st.filter(x => x === 1).length / N : 1))),
@@ -223,11 +231,7 @@ export function finish() {
     `${steady}% steady, ${miss} slip${miss === 1 ? '' : 's'}.${held} ${tip}` + (full ? proved(flag) : ''),
   );
   if (full) done();
-  else {
-    flow.pending = flow.redo;
-    flow.redo = '';
-    buttons();
-  } // one hand alone does not finish a lesson
+  else notDone(); // one hand alone does not finish a lesson
   result([
     ['bpm', bpm, 'Beats a minute', full && r.length && miss <= 1 && bpm > old],
     ['even', steady + '%', 'Steady'],

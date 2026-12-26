@@ -68,6 +68,7 @@ tap homeBtn  (26.12 s)
 key 96  (26.22 s)
   screen music, playing, your turn, keyboard, band 0
   run    note 1
+  music  C4 D4 E4 G4 F4 D4 F4 E4 G4 E4 F4 G4 F4 E4 C4
   said   Read it once / Right hand, C position. Thumb on middle C, the short line under the staff.
   event  sound resume
   event  sound resume

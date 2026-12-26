@@ -44,7 +44,9 @@ export function lineup(p, o, all) {
     if (all) return true;
     if (!own.includes(t)) e.f = undefined;
     e.n = own;
-    return own.length;
+    if (!own.length) return false;
+    if (o.hand !== 'b') e.d = top(e).len ?? e.d; // a hand that holds a note under the tune holds it for its own length
+    return true;
   });
   ev.forEach((e, i) => (e.sp = ev[i + 1] ? ev[i + 1].p - e.p : e.d));
   return {ev, gh, p0, bm};

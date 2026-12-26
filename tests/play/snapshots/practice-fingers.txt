@@ -270,7 +270,7 @@ play L4b end  (50.19 s)
   res    [Beats a minute: 70] · [Steady: 98%] · [Slips: 3] · [Long notes held: 5/5]
   setup  [Play]
   saved  fin.L4b = 1
-  saved  mode.L4b = {"slips":[0,1,2]}
+  saved  mode.L4b = {"slips":[1,2]}
   saved  mode removed
   sound  crash 0.24: 50.18
   event  screen may sleep

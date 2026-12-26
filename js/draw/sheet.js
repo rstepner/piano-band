@@ -78,7 +78,7 @@ export function fence() {
 
 // in the stretch to practise, the notes that slipped are pink until you play them
 export const pinks = () => {
-  for (let i = g.sec.a; i <= g.sec.b; i++) if (g.bad.has(i)) el(i).classList.add('slip');
+  for (let i = g.sec.a; i <= g.sec.b; i++) if (g.sec.bad.has(i)) el(i).classList.add('slip');
 };
 
 // the note heads of event i, the lowest first: [x, y, half its width, the group it is in]
