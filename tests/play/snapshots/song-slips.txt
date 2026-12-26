@@ -213,6 +213,7 @@ play L1b end  (50.55 s)
   said   80 beats a minute / 99% steady, 3 slips. Long notes held: 4 of 4. Best clean speed: 80.
   res    [Right first time: star] · [Steady: star] · [Long notes held: star]
   setup  [Play]
+  saved  last.L1b = "2026-01-15"
   saved  mode.L1b = {"slips":[2]}
   saved  mode removed
   sound  bass 0.6: 50.51 C2

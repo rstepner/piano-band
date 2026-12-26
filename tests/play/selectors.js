@@ -18,6 +18,9 @@ export const SEL = {
   obDream: '#ob [data-ob=aud]',
   scene: '#scene',
   sceneNext: '#scene .next',
+  warm: '#warm .signs',
+  warmSkip: '#warm .next',
+  warmHome: '#warm [data-w=home]',
   note: '#note',
   music: '#lane',
   pauseBtn: '#pz',
@@ -26,6 +29,7 @@ export const SEL = {
   skip: '#psk',
   hear: '#phe',
   leave: '#pst',
+  skipPart: '#pnx',
   bandLeads: '#pl1',
   youLead: '#pl0',
   slower: '#pb0',
@@ -87,7 +91,7 @@ export const BEATS = {
 // What a snapshot shows. over: the screens that hide everything else, topmost first. parts: the words in each part of the page.
 export const SEE = {
   at: {home: 'home', card: 'lesson card', res: 'result', keys: 'stats'},
-  over: ['scene', 'ob', 'steps'],
+  over: ['scene', 'ob', 'steps', 'warm'],
   stage: '#stage',
   said: '#say',
   laps: '#laps',
@@ -113,6 +117,7 @@ export const SEE = {
   parts: {
     note: '#note',
     scene: '#scene',
+    warm: '#warm',
     ob: '#ob',
     steps: '#steps',
     menu: '#menu',

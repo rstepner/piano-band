@@ -78,6 +78,7 @@ play drill end  (29.12 s)
   setup  [Play]
   saved  best.minuet = 100
   saved  fin.minuet = 1
+  saved  last.minuet = "2026-01-15"
   saved  mode.minuet = {"slips":[]}
   saved  mode removed
   sound  hat 0.08: 28.2, 28.8

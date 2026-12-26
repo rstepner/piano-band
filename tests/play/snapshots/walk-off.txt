@@ -87,6 +87,7 @@ key 84  (24.55 s)
   said   1 lap / No clean lap yet. Slow down until every note is right.
   res    [Right first time: star] · [Steady: no star] · [Long notes held: star]
   setup  [Play]
+  saved  last.A1 = "2026-01-15"
   sound  crash 0.24: 24.45
 
 no clean lap  (24.85 s)

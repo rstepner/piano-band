@@ -57,6 +57,7 @@ key 84  (6.75 s)
   res    [Right first time: star] · [Steady: star] · [Long notes held: star]
   setup  [Again] · [Next]
   saved  best.L5a = 86
+  saved  last.L5a = "2026-01-15"
   saved  pd.L5 = {"0":1}
   saved  star.L5.0 = 3
   sound  crash 0.24: 6.65

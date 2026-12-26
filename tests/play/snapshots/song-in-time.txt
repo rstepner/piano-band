@@ -96,6 +96,7 @@ play L2b end  (23.00 s)
   setup  [Play]
   saved  best.L2b = 90
   saved  fin.L2b = 1
+  saved  last.L2b = "2026-01-15"
   saved  mode.L2b = {"slips":[]}
   saved  mode removed
   sound  hat 0.08: 21.3, 21.97, 22.63

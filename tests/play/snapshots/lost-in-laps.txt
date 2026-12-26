@@ -62,5 +62,6 @@ unplugged  (7.75 s)
   setup  [Play]
   saved  best.C1 = 86
   saved  hist.scale = [["2026-01-12",70],["2026-01-15",86]]
+  saved  last.C1 = "2026-01-15"
   sound  crash 0.24: 7.7
   event  screen may sleep

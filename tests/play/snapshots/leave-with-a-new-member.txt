@@ -47,6 +47,7 @@ tap leave  (18.88 s)
   scene  Bass player
   saved  best.chC = 66
   saved  flag.chords = 1
+  saved  last.chC = "2026-01-15"
   saved  piece = "L2"
   saved  seen.join1 = 1
   sound  crash 0.24: 18.88

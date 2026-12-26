@@ -27,6 +27,7 @@ play drill end  (45.80 s)
   said   Next: Canon in D
   saved  best.L15c = 66
   saved  fin.L15c = 1
+  saved  last.L15c = "2026-01-15"
   saved  mode.L15c = {"slips":[]}
   saved  mode removed
   sound  click 0.25: 0.3, 1.21, 2.12, 3.03
@@ -49,6 +50,7 @@ play drill end  (101.60 s)
   saved  best.L16b = 76
   saved  fin.L16b = 1
   saved  gig.3 = 7
+  saved  last.L16b = "2026-01-15"
   saved  mode.L16b = {"slips":[]}
   saved  star.gig3 = 2
   sound  click 0.25: 47.88, 48.67, 49.46, 50.25

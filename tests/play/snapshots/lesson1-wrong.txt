@@ -107,6 +107,7 @@ play L1a end  (31.40 s)
   res    [Right first time: no star] · [Steady: no star] · [Long notes held: star]
   setup  [Again] · [Next]
   saved  fin.L1a = 1
+  saved  last.L1a = "2026-01-15"
   saved  pd.L1 = {"0":1}
   saved  star.L1.0 = 1
   saved  fin removed

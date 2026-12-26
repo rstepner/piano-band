@@ -61,6 +61,7 @@ play L1b end  (25.84 s)
   run    note -, crowd 11/12
   music  E4 E4 E4 E4 E4 E4 E4 G4 C4 D4 E4 F4 F4 F4 F4 F4 E4 E4 E4 E4 E4 D4 D4 E4 D4 G4
   said   Next: Jingle Bells
+  saved  last.L1b = "2026-01-15"
   saved  mode.L1b = {"slips":[1]}
   saved  mode removed
   sound  hat 0.08: 21.68, 22.43, 23.18, 23.93, 24.68, 25.43
@@ -114,6 +115,7 @@ play L2b end  (50.62 s)
   saved  best.L2b = 90
   saved  fin.L2b = 1
   saved  gig.0 = 11
+  saved  last.L2b = "2026-01-15"
   saved  mode.L2b = {"slips":[]}
   saved  star.gig0 = 3
   sound  hat 0.08: 48.92, 49.59, 50.25

@@ -116,6 +116,7 @@ play L2b end  (36.66 s)
   setup  [Play]
   saved  best.L2b = 70
   saved  fin.L2b = 1
+  saved  last.L2b = "2026-01-15"
   saved  mode.L2b = {"bpm":90,"slips":[]}
   sound  click 0.25: 29.96, 30.63, 31.29, 31.96
   sound  stick 0.5: 29.96, 30.63, 31.29, 31.96

@@ -40,6 +40,7 @@ play L1a end  (14.70 s)
   res    [Right first time: star] · [Steady: star] · [Long notes held: star]
   setup  [Again] · [Next]
   saved  fin.L1a = 1
+  saved  last.L1a = "2026-01-15"
   saved  star.L1.0 = 3
   sound  hat 0.08: 9.19, 10.19, 11.19, 12.19, 13.19, 14.19
   sound  hat 0.14: 9.69, 10.69, 11.69, 12.69, 13.69, 14.69

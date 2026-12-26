@@ -60,6 +60,7 @@ play L1b end  (25.82 s)
   saved  best.L1b = 80
   saved  fin.L1b = 1
   saved  flag.beat = 1
+  saved  last.L1b = "2026-01-15"
   saved  mode.L1b = {"slips":[]}
   saved  seen.join0 = 1
   saved  best removed
@@ -137,6 +138,7 @@ key 84  (59.99 s)
   scene  Bass player
   saved  best.chC = 74
   saved  flag.chords = 1
+  saved  last.chC = "2026-01-15"
   saved  seen.join1 = 1
   sound  crash 0.24: 59.89
   event  screen may sleep
@@ -195,6 +197,7 @@ key 96  (69.49 s)
   said   1 lap / Best clean lap: 75 beats a minute. That is your speed to beat.
   saved  best.C1 = 75
   saved  hist.scale = [["2026-01-15",75]]
+  saved  last.C1 = "2026-01-15"
   saved  hist removed
   sound  crash 0.24: 69.39
   event  screen may sleep
@@ -244,6 +247,7 @@ key 96  (77.69 s)
   screen result, band 2
   said   1 lap / Best clean lap: 75 beats a minute. That is your speed to beat.
   saved  best.F1 = 75
+  saved  last.F1 = "2026-01-15"
   sound  crash 0.24: 77.59
   event  screen may sleep
 
@@ -294,6 +298,7 @@ key 96  (85.89 s)
   scene  Guitarist
   saved  best.G1 = 75
   saved  flag.scales = 1
+  saved  last.G1 = "2026-01-15"
   saved  seen.join2 = 1
   sound  crash 0.24: 85.79
   event  screen may sleep

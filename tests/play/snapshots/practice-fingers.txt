@@ -270,6 +270,7 @@ play L4b end  (50.19 s)
   res    [Right first time: no star] · [Steady: star] · [Long notes held: star]
   setup  [Play]
   saved  fin.L4b = 1
+  saved  last.L4b = "2026-01-15"
   saved  mode.L4b = {"slips":[1,2]}
   saved  mode removed
   sound  crash 0.24: 50.18

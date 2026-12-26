@@ -44,6 +44,7 @@ play L1b end  (25.82 s)
   said   80 beats a minute / 98% steady, 0 slips. Long notes held: 4 of 4. Best clean speed: 80. Lesson done. Next: Counting the beats.
   res    [Right first time: star] · [Steady: star] · [Long notes held: star]
   setup  [Again] · [Next]
+  saved  last.L1b = "2026-01-15"
   saved  mode.L1b = {"slips":[]}
   saved  star.L1.2 = 3
   saved  mode removed
@@ -181,6 +182,7 @@ play drill end  (199.60 s)
   said   6 laps / Best clean lap: 33 beats a minute. That is your speed to beat. Lesson done. That is the whole path so far.
   saved  best.L33a = 33
   saved  done.L33 = 1
+  saved  last.L33a = "2026-01-15"
   saved  pd.L33 = {"0":1}
   saved  star.L33.0 = 3
   sound  hat 0.08: 195.69, 197.49, 199.29

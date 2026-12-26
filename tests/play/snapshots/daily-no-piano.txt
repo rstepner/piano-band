@@ -1,0 +1,64 @@
+daily-no-piano
+
+opened  (0.00 s)
+  screen home, band 3
+  music  C3+E4 E4 F4 G4 C3+G4 F4 E4 D4 C3+C4 C4 D4 E4 G3+E4 D4 D4 C3+E4 E4 F4 G4 C3+G4 F4 E4 D4 C3+C4 C4 D4 E4 G3+D4 C4 C3+C4
+  said   Left hand, then both hands
+
+unplugged  (0.05 s)
+
+tap big  (0.05 s)
+  screen music, band 3
+  said   No piano found / Turn on your keyboard, or allow the microphone, then press Play.
+  note   No piano found · Turn on your keyboard, or allow the microphone, then press Play.
+  setup  <3. Left hand, then both hands> · [Play]
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+  event  mic asked
+
+no piano  (1.05 s)
+
+plugged in  (1.10 s)
+
+tap play  (1.10 s)
+  screen warm, band 3
+  warm   [Home] · [C major, next] · [Ode to Joy] · [Reading line] · [Ode to Joy] · [Skip this part]
+  saved  rehearsed = "2026-01-15"
+  event  sound resume
+
+the scale  (3.40 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1, laps now
+  music  C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4
+  said   C major / Right hand. Thumb on C, then fingers 2 3. A circled number means the hand moves.
+  keys   1 · middle C · 2 · 3
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+unplugged  (3.45 s)
+  screen music, band 3
+  music  C3+E4 E4 F4 G4 C3+G4 F4 E4 D4 C3+C4 C4 D4 E4 G3+E4 D4 D4 C3+E4 E4 F4 G4 C3+G4 F4 E4 D4 C3+C4 C4 D4 E4 G3+D4 C4 C3+C4
+  said   Ode to Joy
+  note   MIDI keyboard lost · Connect it again, then press Play.
+  event  screen may sleep
+
+lost  (6.45 s)
+
+plugged in  (6.50 s)
+
+tap play  (6.50 s)
+  screen music, playing, band leads, your turn, keyboard, band 3
+  run    note 1
+  said   Ode to Joy / Both hands in C position. The left hand holds its note for the whole bar.
+  keys   5 · 4 · 3 · 2 · 1 · 1 · middle C · 2 · 3 · 4 · 5
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+the step  (7.00 s)
+  screen music, playing, band leads, count-in, keyboard, band 3
+  said   1
+  sound  click 0.25: 6.75
+  sound  stick 0.5: 6.75

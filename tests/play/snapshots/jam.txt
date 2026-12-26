@@ -53,6 +53,7 @@ after  (37.92 s)
   res    [Right first time: star] · [Steady: star] · [Long notes held: star]
   setup  [Play]
   saved  fin.L23c = 1
+  saved  last.L23c = "2026-01-15"
   saved  mode.L23c = {"slips":[]}
   saved  mode removed
   sound  crash 0.24: 37.54

@@ -56,6 +56,7 @@ play L3b end  (29.48 s)
   saved  best.L3b = 70
   saved  done.L3 = 1
   saved  fin.L3b = 1
+  saved  last.L3b = "2026-01-15"
   saved  mode.L3b = {"slips":[]}
   saved  pd.L3 = {"0":1,"1":1,"2":1}
   saved  star.L3.2 = 3
@@ -230,6 +231,7 @@ play L1b end  (55.94 s)
   run    note -, crowd 10/12
   music  E4 E4 E4 E4 E4 E4 E4 G4 C4 D4 E4 F4 F4 F4 F4 F4 E4 E4 E4 E4 E4 D4 D4 E4 D4 G4
   said   Next: Jingle Bells
+  saved  last.L1b = "2026-01-15"
   saved  mode.L1b = {"slips":[0,1,2,3,4,5,6,7]}
   sound  bass 0.6: 55.58 C2
   sound  drum 0.8: 55.58
@@ -370,6 +372,7 @@ play L2b end  (81.00 s)
   res    [Right first time: no star] · [Steady: no star] · [Long notes held: star]
   saved  fin.L2b = 1
   saved  gig.0 = 7
+  saved  last.L2b = "2026-01-15"
   saved  mode.L2b = {"slips":[0,1,2,4,5,6,7]}
   saved  star.gig0 = 1
   saved  gig removed

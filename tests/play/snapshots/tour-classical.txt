@@ -30,6 +30,7 @@ L30a you lead  (60.74 s)
   res    [Right first time: star] · [Steady: star] · [Long notes held: star]
   setup  [Again] · [Next]
   saved  best.L30a = 69
+  saved  last.L30a = "2026-01-15"
   saved  pd.L30 = {"0":1}
   saved  star.L30.0 = 3
   event  screen may sleep
@@ -59,6 +60,7 @@ L30b the band leads  (97.08 s)
   saved  best.L30b = 84
   saved  done.L30 = 1
   saved  fin.L30b = 1
+  saved  last.L30b = "2026-01-15"
   saved  mode.L30b = {"slips":[]}
   saved  pd.L30 = {"0":1,"2":1}
   saved  star.L30.2 = 3
@@ -132,6 +134,7 @@ L31a you lead  (187.44 s)
   screen result, band 3
   said   6 laps / Best clean lap: 79 beats a minute. That is your speed to beat. Next: The Blue Danube (Strauss).
   saved  best.L31a = 79
+  saved  last.L31a = "2026-01-15"
   saved  pd.L31 = {"0":1}
   saved  star.L31.0 = 3
   event  screen may sleep
@@ -160,6 +163,7 @@ L31b the band leads  (238.13 s)
   saved  best.L31b = 120
   saved  done.L31 = 1
   saved  fin.L31b = 1
+  saved  last.L31b = "2026-01-15"
   saved  mode.L31b = {"slips":[]}
   saved  pd.L31 = {"0":1,"1":1}
   saved  star.L31.1 = 3
@@ -231,6 +235,7 @@ L32a you lead  (389.28 s)
   screen result, band 3
   said   6 laps / Best clean lap: 58 beats a minute. That is your speed to beat. Next: Prelude in E minor (Chopin).
   saved  best.L32a = 58
+  saved  last.L32a = "2026-01-15"
   saved  pd.L32 = {"0":1}
   saved  star.L32.0 = 3
   event  screen may sleep
@@ -259,6 +264,7 @@ L32b the band leads  (446.34 s)
   saved  best.L32b = 56
   saved  done.L32 = 1
   saved  fin.L32b = 1
+  saved  last.L32b = "2026-01-15"
   saved  mode.L32b = {"slips":[]}
   saved  pd.L32 = {"0":1,"1":1}
   saved  star.L32.1 = 3
@@ -331,6 +337,7 @@ L33a you lead  (618.71 s)
   said   6 laps / Best clean lap: 50 beats a minute. That is your speed to beat. Lesson done. That is the whole path so far.
   saved  best.L33a = 50
   saved  done.L33 = 1
+  saved  last.L33a = "2026-01-15"
   saved  pd.L33 = {"0":1}
   saved  star.L33.0 = 3
   event  screen may sleep

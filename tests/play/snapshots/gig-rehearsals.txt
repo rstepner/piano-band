@@ -39,6 +39,7 @@ play L20b end  (32.84 s)
   said   Next: The Entertainer
   saved  best.L20b = 72
   saved  fin.L20b = 1
+  saved  last.L20b = "2026-01-15"
   saved  mode.L20b = {"slips":[]}
   saved  mode removed
   sound  guitar 0.2: 21.13 A2+E3+A3+C4, 22.8 A2+E3+A3+C4, 24.47 D2+A2+D3+F3, 26.13 A2+E3+A3+C4, 27.8 C2+G2+C3+E3, 29.47 G2+D3+F3+B3, 31.13 G2+D3+F3+B3, 32.8 C2+G2+C3+E3
@@ -104,6 +105,7 @@ play L22b end  (69.94 s)
   saved  best.L22b = 60
   saved  fin.L22b = 1
   saved  gig.4 = 974
+  saved  last.L22b = "2026-01-15"
   saved  mode.L22b = {"slips":[9]}
   saved  star.gig4 = 3
   sound  guitar 0.2: 63.92 C2+G2+C3+E3, 65.92 F2+C3+F3+A3, 67.92 G2+D3+F3+B3, 69.92 C2+G2+C3+E3

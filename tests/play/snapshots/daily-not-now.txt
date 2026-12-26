@@ -1,0 +1,188 @@
+daily-not-now
+
+opened  (0.00 s)
+  screen home, band 3
+  music  C3 D3 E3 F3 G3 F3 E3 D3 C3 E3 G3 E3 F3 D3 C3
+  said   Left hand, then both hands
+
+tap big  (0.00 s)
+  screen music, playing, band leads, your turn, keyboard, band 3
+  run    note 1, crowd 12/12
+  music  E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4
+  said   Ode to Joy / Right hand in C position: thumb on middle C, one finger per key.
+  keys   1 · middle C · 2 · 3 · 4 · 5
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, band leads, your turn, keyboard, band 3
+  pause  [Resume] · [Start over] · [Hear it off] · [Leave, back to the road] · [The band leads off chosen] · [You lead off] · [Slower off] · 80 · [Faster off] · [Whole tune off chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  C3 D3 E3 F3 G3 F3 E3 D3 C3 E3 G3 E3 F3 D3 C3
+  said   Left hand steps and skips
+  event  sound resume
+  event  screen may sleep
+
+tap #card [data-stop="L2"]  (0.00 s)
+  music  E4 E4 E4 E4 E4 E4 E4 G4 C4 D4 E4 F4 F4 F4 F4 F4 E4 E4 E4 E4 E4 D4 D4 E4 D4 G4
+  saved  piece = "L2"
+
+tap big  (0.00 s)
+  screen music, playing, band leads, your turn, keyboard, band 3
+  run    note 1
+  said   Jingle Bells / Right hand in C position: thumb on middle C, one finger per key.
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, band leads, your turn, keyboard, band 3
+  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 90 · [Faster] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  said   Jingle Bells
+  event  sound resume
+  event  screen may sleep
+
+reloaded  (0.00 s)
+  music  C3+E4 E4 F4 G4 C3+G4 F4 E4 D4 C3+C4 C4 D4 E4 G3+E4 D4 D4 C3+E4 E4 F4 G4 C3+G4 F4 E4 D4 C3+C4 C4 D4 E4 G3+D4 C4 C3+C4
+  said   Left hand, then both hands
+  saved  open = 7
+  saved  pd.L3 = {"0":1,"1":1}
+  saved  piece = "L3"
+  saved  done.L3 removed
+  saved  pd removed
+
+tap more  (0.00 s)
+  screen steps, band 3
+  steps  [Left hand C position, done] · [Left hand steps and skips, done] · [Reading line, done] · [Ode to Joy]
+
+tap #steps [data-step="0"]  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  music  C3 D3 E3 F3 G3 F3 E3 D3 C3 E3 G3 E3 F3 D3 C3
+  said   Left hand steps and skips / Left hand in C position: little finger on C, thumb on G.
+  keys   5 · 4 · 3 · 2 · 1 · middle C
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  C3+E4 E4 F4 G4 C3+G4 F4 E4 D4 C3+C4 C4 D4 E4 G3+E4 D4 D4 C3+E4 E4 F4 G4 C3+G4 F4 E4 D4 C3+C4 C4 D4 E4 G3+D4 C4 C3+C4
+  said   Left hand steps and skips
+  event  sound resume
+  event  screen may sleep
+
+reloaded  (0.00 s)
+  said   Left hand, then both hands
+  saved  best.C1 removed
+  saved  best.G1 removed
+  saved  best.L1a removed
+  saved  best.chC removed
+
+tap big  (0.00 s)
+  screen music, playing, band leads, your turn, keyboard, band 3
+  said   Ode to Joy / Both hands in C position. The left hand holds its note for the whole bar.
+  keys   5 · 4 · 3 · 2 · 1 · 1 · middle C · 2 · 3 · 4 · 5
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, band leads, your turn, keyboard, band 3
+  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 70 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  said   Ode to Joy
+  event  sound resume
+  event  screen may sleep
+
+reloaded  (0.00 s)
+  said   Left hand, then both hands
+  saved  best.C1 = 80
+  saved  best.G1 = 70
+  saved  best.L1a = 60
+  saved  best.chC = 60
+  saved  fin = {}
+  saved  fin.L1b removed
+  saved  fin.L2b removed
+
+tap big  (0.00 s)
+  screen music, playing, band leads, your turn, keyboard, band 3
+  said   Ode to Joy / Both hands in C position. The left hand holds its note for the whole bar.
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, band leads, your turn, keyboard, band 3
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  said   Ode to Joy
+  event  sound resume
+  event  screen may sleep
+
+reloaded  (0.00 s)
+  said   Left hand, then both hands
+  saved  done = {}
+  saved  fin.L1b = 1
+  saved  fin.L2b = 1
+  saved  done.L1 removed
+  saved  done.L2 removed
+  saved  fin removed
+
+tap big  (0.00 s)
+  screen music, playing, band leads, your turn, keyboard, band 3
+  said   Ode to Joy / Both hands in C position. The left hand holds its note for the whole bar.
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, band leads, your turn, keyboard, band 3
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  said   Ode to Joy
+  event  sound resume
+  event  screen may sleep
+
+reloaded  (0.00 s)
+  said   Left hand, then both hands
+  saved  done.L1 = 1
+  saved  done.L2 = 1
+  saved  done removed
+
+tap big  (0.00 s)
+  screen warm, band 3
+  warm   [Home] · [C major, next] · [Ode to Joy] · [Reading line] · [Ode to Joy] · [Skip this part]
+  saved  rehearsed = "2026-01-15"
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked

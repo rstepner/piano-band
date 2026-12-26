@@ -63,6 +63,7 @@ play L1b end  (27.12 s)
   run    note -, crowd 12/12
   music  E4 E4 E4 E4 E4 E4 E4 G4 C4 D4 E4 F4 F4 F4 F4 F4 E4 E4 E4 E4 E4 D4 D4 E4 D4 G4
   said   Next: Jingle Bells
+  saved  last.L1b = "2026-01-15"
   saved  mode.L1b = {"slips":[1]}
   saved  mode removed
   sound  hat 0.08: 21.93, 22.71, 23.49, 24.31, 25.11

@@ -1,0 +1,110 @@
+daily-left
+
+opened  (0.00 s)
+  screen home, band 3
+  music  C3+E4 E4 F4 G4 C3+G4 F4 E4 D4 C3+C4 C4 D4 E4 G3+E4 D4 D4 C3+E4 E4 F4 G4 C3+G4 F4 E4 D4 C3+C4 C4 D4 E4 G3+D4 C4 C3+C4
+  said   Left hand, then both hands
+
+tap big  (0.00 s)
+  screen warm, band 3
+  warm   [Home] · [C major, next] · [Ode to Joy] · [Reading line] · [Ode to Joy] · [Skip this part]
+  saved  rehearsed = "2026-01-15"
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+
+tap warmSkip  (0.00 s)
+  warm   [Home] · [C major] · [Ode to Joy, next] · [Reading line] · [Ode to Joy] · [Skip this part]
+
+tap warmSkip  (0.00 s)
+  warm   [Home] · [C major] · [Ode to Joy] · [Reading line, next] · [Ode to Joy] · [Skip this part]
+
+tap warmHome  (0.00 s)
+  screen home, band 3
+
+home  (3.00 s)
+
+tap big  (3.00 s)
+  screen music, playing, band leads, your turn, keyboard, band 3
+  run    note 1
+  said   Ode to Joy / Both hands in C position. The left hand holds its note for the whole bar.
+  keys   5 · 4 · 3 · 2 · 1 · 1 · middle C · 2 · 3 · 4 · 5
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (3.00 s)
+  screen music, playing, paused, band leads, your turn, keyboard, band 3
+  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 70 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (3.00 s)
+  screen home, band 3
+  said   Ode to Joy
+  event  sound resume
+  event  screen may sleep
+
+tomorrow  (3.05 s)
+
+reloaded  (0.00 s)
+  said   Left hand, then both hands
+
+tap big  (0.00 s)
+  screen warm, band 3
+  warm   [Home] · [C major, next] · [Ode to Joy] · [Reading line] · [Ode to Joy] · [Skip this part]
+  saved  rehearsed = "2026-01-16"
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+
+play scale1 8  (5.80 s)
+  screen music, playing, band 1
+  run    note 9, 8 hit, laps now
+  music  C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4
+  said   Drums are in! / They play as loud as you do.
+  sound  hat 0.08: 5, 5.79
+  sound  hat 0.14: 5.39, 6.19
+  sound  snare 0.3: 5.39
+  sound  drum 0.8: 6.19
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+play scale1 16  (9.40 s)
+  screen music, playing, band 3
+  run    note 2, 1 hit, laps ok now
+  said   Lap 2 / Clean lap at 75. Guitar joined. Keep going. A top key ends it, or pause and leave.
+  sound  hat 0.08: 6.59, 7.39, 8.19, 9.79
+  sound  hat 0.14: 6.99, 7.79, 8.59, 9.4
+  sound  snare 0.3: 6.99, 8.59
+  sound  crash 0.24: 7, 8.6
+  sound  bass 0.6: 7.79 C2, 9.4 C2
+  sound  drum 0.8: 7.79, 9.4
+
+play scale1 end  (11.00 s)
+  run    note 6, 5 hit, laps ok now
+  said   C major
+  sound  guitar 0.2: 10.19 C2+G2+C3+E3, 10.99 G2+D3+G3+B3
+  sound  hat 0.14: 10.19, 10.99
+  sound  snare 0.3: 10.19
+  sound  hat 0.08: 10.59, 11.39
+  sound  bass 0.6: 10.99 G2
+  sound  drum 0.8: 10.99
+  event  played C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4 C4 D4 E4 F4 G4
+
+tap pauseBtn  (11.00 s)
+  screen music, playing, paused, band 3
+  pause  [Resume] · [Start over] · [Skip this note] · [Skip this part] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (11.00 s)
+  screen home, band 3
+  music  C3+E4 E4 F4 G4 C3+G4 F4 E4 D4 C3+C4 C4 D4 E4 G3+E4 D4 D4 C3+E4 E4 F4 G4 C3+G4 F4 E4 D4 C3+C4 C4 D4 E4 G3+D4 C4 C3+C4
+  said   1 lap / Best clean lap: 75 beats a minute. Your best: 80. Last time: 70.
+  saved  hist.scale = [["2026-01-12",70],["2026-01-16",75]]
+  saved  last.C1 = "2026-01-16"
+  sound  crash 0.24: 11
+  event  sound resume
+  event  screen may sleep
+
+left after a lap  (14.00 s)

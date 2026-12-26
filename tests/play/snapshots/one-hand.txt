@@ -112,6 +112,7 @@ play L3b end  (34.94 s)
   said   70 beats a minute / 100% steady, 0 slips. Long notes held: 8 of 9.
   res    [Right first time: star] · [Steady: star] · [Long notes held: star]
   setup  [Play]
+  saved  last.L3b = "2026-01-15"
   saved  mode.L3b = {"slips":[]}
   sound  crash 0.24: 34.94
   event  screen may sleep

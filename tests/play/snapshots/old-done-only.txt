@@ -59,6 +59,7 @@ play L1a end  (9.10 s)
   setup  [Again] · [Next]
   saved  best.L1a = 100
   saved  fin.L1a = 1
+  saved  last.L1a = "2026-01-15"
   saved  pd.L1 = {"0":1}
   saved  star.L1.0 = 3
   saved  fin removed

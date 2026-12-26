@@ -12,8 +12,9 @@ import {aim, hearMic, roomNoise} from '../piano/mic.js';
 import {how, lineup, okey, pm} from './modes.js';
 import {barsOf, clock, countIn, key, round, secEnd, startOf} from './lead.js';
 import {deaf, loose, other, span, turns} from './feel.js';
-import {finish, lap, notDone, soloEnd, soloTick} from './finish.js';
+import {finish, notDone, soloEnd, soloTick} from './finish.js';
 import {dream} from './dream.js';
+import {between, freshPiece, lapEnd} from './rehearsal.js';
 import {again, buttons, card, met, next} from '../screens/cards.js';
 import {restart} from '../screens/pause.js';
 import {obK} from '../screens/first-run.js';
@@ -97,6 +98,7 @@ function isFar(m) {
 }
 function farKey(m) {
   const low = m <= 36;
+  if (!g && between()) return next();
   if (!g && !gapT) return low ? again() : next();
   if (low) return restart();
   if (g?.p.loop && !seq) finish(); // a set is not cut short by a stray key
@@ -249,7 +251,7 @@ async function getReady() {
   }
   // a surprise scale and a reading line are new every time
   if (!seq && (save.piece === '?' || cur.read) && flow.played) {
-    setCur(piece());
+    setCur(freshPiece() || piece());
     draw(cur);
   }
   flow.played = true;
@@ -427,7 +429,7 @@ export function advance(i, t) {
   $('prog').style.width = (i / g.ev.length) * 100 + '%';
   if (g.sec && i > g.sec.b) return secEnd();
   if (i >= g.ev.length && g.o.slip) return round();
-  if (i >= g.ev.length) return g.p.loop && !seq ? lap() : finish();
+  if (i >= g.ev.length) return g.p.loop && !seq ? lapEnd() : finish();
   mark();
   coach(i);
   if (src === 'mic') aim(i);

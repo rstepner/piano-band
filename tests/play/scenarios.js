@@ -10,6 +10,7 @@ const J = o => JSON.stringify(o),
 const NEW = {v2: 1, ob: 1, piece: 'L1', names: 'after', best: {}, read: {}};
 const SEASONED = {
   ...NEW,
+  rehearsed: '2026-01-15', // today, so that the big button plays just the step
   piece: 'L2',
   band: 'The Tests',
   aud: {play: 'L4', rp: 1},
@@ -32,6 +33,17 @@ const SEASONED = {
   },
 };
 const FULL = {...SEASONED, flag: {beat: 1, chords: 1, scales: 1}, star: {gig0: 2}, open: VENUE.length - 1};
+// enough for a daily rehearsal: two scales, two tunes, two lessons, all from days before
+const KNOWS = {
+  ...FULL,
+  rehearsed: '2026-01-14',
+  piece: 'L3',
+  done: {L1: 1, L2: 1},
+  pd: {L3: {0: 1, 1: 1}},
+  fin: {L1b: 1, L2b: 1},
+  star: {},
+  last: {C1: '2026-01-10', G1: '2026-01-12', L1b: '2026-01-11', L2b: '2026-01-13'},
+};
 const choose = (t, id) => t.set('piece', id);
 // on the road: make a stop the big one if it is not, and play it, or one step of it
 const bigStop = async (t, id) => (await t.all(SEL.big, 'stop'))[0] === id || (await t.tap(SEL.stop(id)));
@@ -1479,6 +1491,180 @@ export const SCENARIOS = {
       await t.press(96);
       await t.press(36);
       await t.adv(1300, 'from the top');
+    },
+  },
+  // ---------- the daily rehearsal ----------
+  // the first day has none, the second has all four parts in order, and a second press that day plays just the step
+  'daily-rehearsal': {
+    store: J({...KNOWS, last: Object.fromEntries(['C1', 'G1', 'L1b', 'L2b'].map(id => [id, '2026-01-15']))}),
+    async run(t) {
+      await t.tap('big');
+      must('none on the first day', !(await shown(t, SEL.warm)));
+      await t.tap('pauseBtn');
+      must('no part to skip', !(await shown(t, SEL.skipPart)));
+      await t.tap('leave');
+      await t.call('tomorrow');
+      await t.reload();
+      await t.tap('big');
+      await t.shot('the signs');
+      await t.adv(2300, 'the scale');
+      await t.play('scale1', {beat: 800});
+      await t.adv(2300, 'the step');
+      await t.play('L3b', {ledBeat: 857, every: 40});
+      await t.shot('the step is done');
+      await t.adv(2300, 'the reading line');
+      const line = await t.evalIn(() => document.querySelector('#score').textContent);
+      await t.play('line', {beat: 900, max: 5});
+      await t.tap('pauseBtn');
+      await t.tap('restart');
+      must('a fresh line from the top', (await t.evalIn(() => document.querySelector('#score').textContent)) !== line);
+      await t.play('line', {beat: 900});
+      await t.adv(2300, 'the older tune');
+      await t.play('L1b', {ledBeat: 750, every: 40});
+      await t.shot('all done');
+      await t.adv(2300, 'home');
+      must('the lesson is done', (await t.all(SEL.big, 'stop'))[0] === 'L4');
+      await t.tap('big');
+      must('once a day', !(await shown(t, SEL.warm)));
+      await t.call('tomorrow');
+      await t.reload();
+      await t.tap('big');
+      await t.adv(2300, 'the other scale');
+    },
+  },
+  // skipped between two parts and from the pause panel, moved on by a tap and by keys, a new member in between, then left
+  'daily-skips': {
+    store: J({...KNOWS, flag: {}}),
+    size: UP,
+    async run(t) {
+      await t.tap('big');
+      await t.tap('warm');
+      await t.play('scale1', {beat: 800, max: 20});
+      await t.tap('pauseBtn');
+      await t.tap('skipPart');
+      await t.press(96);
+      await t.play('L3b', {ledBeat: 857, every: 40});
+      await t.adv(9000, 'a new member');
+      await t.tap('sceneNext');
+      await t.adv(600, 'then the line');
+      await t.play('line', {max: 3});
+      await t.tap('pauseBtn');
+      await t.tap('skipPart');
+      await t.press(36);
+      await t.adv(1500);
+      await t.tap('pauseBtn');
+      await t.tap('leave');
+      await t.adv(3000, 'nothing more comes');
+      await t.reload();
+      await t.tap('big');
+      must('not again that day', !(await shown(t, SEL.warm)));
+    },
+  },
+  'daily-left': {
+    store: J(KNOWS),
+    async run(t) {
+      await t.tap('big');
+      await t.tap('warmSkip');
+      await t.tap('warmSkip');
+      await t.tap('warmHome');
+      await t.adv(3000, 'home');
+      await t.tap('big');
+      must('not again that day', !(await shown(t, SEL.warm)));
+      await t.tap('pauseBtn');
+      await t.tap('leave');
+      await t.call('tomorrow');
+      await t.reload();
+      await t.tap('big');
+      await t.adv(2300);
+      await t.play('scale1', {beat: 800, max: 20});
+      await t.tap('pauseBtn');
+      await t.tap('leave');
+      await t.adv(3000, 'left after a lap');
+    },
+  },
+  // what plays just what it says: a small stop, a step of the sheet, a gig. And who knows too little.
+  'daily-not-now': {
+    store: J({...KNOWS, star: {}, open: 0, piece: 'L3', done: {L1: 1, L2: 1, L3: 1}, pd: {}}),
+    async run(t) {
+      const none = async what => {
+        must(`no rehearsal: ${what}`, !(await shown(t, SEL.warm)));
+        await t.tap('pauseBtn');
+        await t.tap('leave');
+      };
+      await t.tap('big');
+      await none('the gig is the big stop');
+      await playStop(t, 'L2');
+      await none('a small stop');
+      const start = async o => {
+        await t.evalIn(o => (localStorage['band-game-2'] = JSON.stringify(o)), {...KNOWS, ...o});
+        await t.reload();
+      };
+      await start({});
+      await playStep(t, 'L3', 0);
+      await none('a step of the sheet');
+      for (const [what, o] of Object.entries({
+        'no clean scale': {best: {L1b: 80}},
+        'no finished tune': {fin: {}},
+        'two steps': {done: {}, pd: {L3: {0: 1, 1: 1}}},
+      })) {
+        await start(o);
+        await t.tap('big');
+        await none(what);
+      }
+      await start({});
+      await t.tap('big');
+      must('and after all that it still comes', await shown(t, SEL.warm));
+    },
+  },
+  // saved before the days were kept. The next lesson is new, and its only older tune is there; then the only tune is the step itself.
+  'daily-old-save': {
+    store: J({...KNOWS, rp: undefined, last: undefined, fin: {L1b: 1}, piece: 'L2', done: {L1: 1}, pd: {}}),
+    async run(t) {
+      await t.tap('big');
+      must('four parts', (await t.all('#warm .signs > span', 'x')).length === 4);
+      await t.tap('warmSkip');
+      await t.adv(2300, 'the new thing');
+      await t.tap('homeBtn');
+      await t.evalIn(o => (localStorage['band-game-2'] = JSON.stringify(o)), {
+        ...KNOWS,
+        last: undefined,
+        fin: {L3b: 1},
+      });
+      await t.reload();
+      await t.tap('big');
+      must('three parts', (await t.all('#warm .signs > span', 'x')).length === 3);
+    },
+  },
+  // no piano at the first press: Play tries again. Then it is lost on the way.
+  'daily-no-piano': {
+    store: J(KNOWS),
+    async run(t) {
+      await t.plug(false);
+      await t.tap('big');
+      await t.adv(1000, 'no piano');
+      await t.plug(true);
+      await t.tap('play');
+      await t.adv(2300, 'the scale');
+      await t.plug(false);
+      await t.adv(3000, 'lost');
+      await t.plug(true);
+      await t.tap('play');
+      await t.adv(500, 'the step');
+    },
+  },
+  'daily-microphone': {
+    store: J(KNOWS),
+    cfg: {midi: false, mic: true},
+    async run(t) {
+      await t.tap('big');
+      await t.adv(4000, 'the scale');
+      await t.play('scale1', {beat: 800});
+      await t.adv(4000, 'the step');
+      await t.play('L3b', {beat: 800, every: 40});
+      await t.call('hide', true);
+      await t.adv(5000, 'put away');
+      await t.call('hide', false);
+      await t.adv(3000, 'back');
     },
   },
   days: {

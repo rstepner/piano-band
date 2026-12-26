@@ -11,6 +11,7 @@ import {end, gapT, play, setGapT} from './run.js';
 import {PASS, earn, openTo} from './progress.js';
 import {count, gigScore, stars} from './score.js';
 import {well, woke} from './dream.js';
+import {offRehearsal} from './rehearsal.js';
 import {buttons, card, result} from '../screens/cards.js';
 
 // Put a piece on the page, ready to play from the top as it is written. Nothing is left of the piece before it.
@@ -110,8 +111,9 @@ function gigEnd(s) {
   result(won, [crowd, cap], s.v);
 }
 
-// leaving a gig: back to the piece that is picked
+// leaving a gig or the daily rehearsal: back to the piece that is picked
 export function offSet() {
+  offRehearsal();
   if (!seq && flow.pending !== 'gig') return;
   setSeq(null);
   putUp(piece());

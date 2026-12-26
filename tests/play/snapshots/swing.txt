@@ -45,6 +45,7 @@ tap play  (36.34 s)
   said   Shuffle blues in C / The left hand keeps the shuffle going. Right thumb on middle C.
   saved  best.L24b = 84
   saved  fin.L24b = 1
+  saved  last.L24b = "2026-01-15"
   saved  mode.L24b = {"slips":[]}
   saved  mode removed
   sound  bass 0.6: 7.44 C2, 8.87 C2, 10.3 C2, 11.73 C2, 13.16 C2, 14.59 F2, 16.01 F2, 17.44 F2, 18.87 F2, 20.3 C2, 21.73 C2, 23.16 C2, 24.59 C2, 26.01 G2, 27.44 G2, 28.87 F2, 30.3 F2, 31.73 C2, 33.16 C2, 34.59 C2, 36.01 C2

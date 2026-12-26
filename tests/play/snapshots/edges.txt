@@ -241,6 +241,7 @@ play L1b end  (25.82 s)
   said   80 beats a minute / 73% steady, 2 slips. Long notes held: 4 of 4. Best clean speed: 80.
   res    [Right first time: star] · [Steady: no star] · [Long notes held: star]
   setup  [Play]
+  saved  last.L1b = "2026-01-15"
   saved  mode.L1b = {"slips":[3,6]}
   saved  mode removed
   sound  crash 0.24: 25.82
@@ -464,6 +465,7 @@ play L2b end  (49.13 s)
   res    [Right first time: star] · [Steady: star] · [Long notes held: star]
   saved  best.L2b = 90
   saved  fin.L2b = 1
+  saved  last.L2b = "2026-01-15"
   saved  mode.L2b = {"slips":[]}
   sound  crash 0.24: 49.12
   event  screen may sleep

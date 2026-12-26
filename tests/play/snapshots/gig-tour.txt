@@ -129,6 +129,7 @@ play drill end  (16.34 s)
   music  F4 G4 A4 F4 F4 G4 A4 F4 A4 A#4 C5 A4 A#4 C5 C5 D5 C5 A#4 A4 F4 C5 D5 C5 A#4 A4 F4 F4 C4 F4 F4 C4 F4
   said   Next: Frère Jacques
   saved  fin.L7b = 1
+  saved  last.L7b = "2026-01-15"
   saved  mode.L7b = {"slips":[1,3,6]}
   saved  mode removed
   sound  crash 0.24: 16.32
@@ -285,6 +286,7 @@ play drill end  (41.12 s)
   setup  [Again] · [Next]
   saved  fin.L8c = 1
   saved  gig.2 = 155
+  saved  last.L8c = "2026-01-15"
   saved  mode.L8c = {"slips":[0,1,2,3,4,5,7]}
   saved  star.gig2 = 1
   sound  crash 0.24: 41.12

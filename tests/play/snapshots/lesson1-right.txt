@@ -41,6 +41,7 @@ play L1a end  (14.70 s)
   setup  [Again] · [Next]
   saved  best.L1a = 60
   saved  fin.L1a = 1
+  saved  last.L1a = "2026-01-15"
   saved  pd.L1 = {"0":1}
   saved  star.L1.0 = 3
   saved  best removed
@@ -118,6 +119,7 @@ play L1b end  (53.82 s)
   saved  done.L1 = 1
   saved  fin.L1b = 1
   saved  flag.beat = 1
+  saved  last.L1b = "2026-01-15"
   saved  mode.L1b = {"slips":[]}
   saved  pd.L1 = {"0":1,"1":1,"2":1}
   saved  seen.join0 = 1

@@ -30,6 +30,7 @@ L23a you lead  (47.00 s)
   res    [Right first time: star] · [Steady: star] · [Long notes held: star]
   setup  [Again] · [Next]
   saved  best.L23a = 60
+  saved  last.L23a = "2026-01-15"
   saved  pd.L23 = {"0":1}
   saved  star.L23.0 = 3
   event  screen may sleep
@@ -56,6 +57,7 @@ L23b the band leads  (77.62 s)
   said   70 beats a minute / 98% steady, 0 slips. Long notes held: 2 of 2. That is your speed to beat. Next: Your blues solo.
   saved  best.L23b = 70
   saved  fin.L23b = 1
+  saved  last.L23b = "2026-01-15"
   saved  mode.L23b = {"slips":[]}
   saved  pd.L23 = {"0":1,"1":1}
   saved  star.L23.1 = 3
@@ -124,6 +126,7 @@ L23c the band leads  (142.84 s)
   saved  best.L23c = 84
   saved  done.L23 = 1
   saved  fin.L23c = 1
+  saved  last.L23c = "2026-01-15"
   saved  mode.L23c = {"slips":[]}
   saved  pd.L23 = {"0":1,"1":1,"2":1}
   saved  star.L23.2 = 3
@@ -197,6 +200,7 @@ L24a you lead  (265.70 s)
   screen result, band 3
   said   6 laps / Best clean lap: 68 beats a minute. That is your speed to beat. Next: Reading line.
   saved  best.L24a = 68
+  saved  last.L24a = "2026-01-15"
   saved  pd.L24 = {"0":1}
   saved  star.L24.0 = 3
   event  screen may sleep
@@ -226,6 +230,7 @@ L24b the band leads  (302.04 s)
   saved  best.L24b = 84
   saved  done.L24 = 1
   saved  fin.L24b = 1
+  saved  last.L24b = "2026-01-15"
   saved  mode.L24b = {"slips":[]}
   saved  pd.L24 = {"0":1,"2":1}
   saved  star.L24.2 = 3
@@ -298,6 +303,7 @@ L25a you lead  (420.85 s)
   screen result, band 3
   said   6 laps / Best clean lap: 69 beats a minute. That is your speed to beat. Next: Reading line.
   saved  best.L25a = 69
+  saved  last.L25a = "2026-01-15"
   saved  pd.L25 = {"0":1}
   saved  star.L25.0 = 3
   event  screen may sleep
@@ -327,6 +333,7 @@ L25b the band leads  (484.00 s)
   saved  best.L25b = 96
   saved  done.L25 = 1
   saved  fin.L25b = 1
+  saved  last.L25b = "2026-01-15"
   saved  mode.L25b = {"slips":[]}
   saved  pd.L25 = {"0":1,"2":1}
   saved  star.L25.2 = 3
@@ -406,6 +413,7 @@ L22b  (37.34 s)
   keys   5 · middle C · 1 · 4 · 1 · 2 · 3 · 5
   saved  best.L22b = 60
   saved  fin.L22b = 1
+  saved  last.L22b = "2026-01-15"
   saved  mode.L22b = {"slips":[]}
   event  screen may sleep
   event  played D4 D#4 C3+E4 C5 E3+G3+C4 E4 G2+C5 G3+A#3+C4+E4 C5 F2 A3+C4 E2 C5 G3+C4+D5 D#5 G2+E5 C5 E3+G3+C4+D5 E5 G2 B4 F3+G3+B3+D5 C3+C5 E3+G3+C4 E3+G3+C4 G3+B3+D4 D#4 C3+E4 C5 E3+G3+C4 E4 G2+C5 G3+A#3+C4+E4 C5 F2 A3+C4 E2 D#2+A4 G4 D2+F#4 A4 F#3+A3+C4+C5 E5 D3 D5 F#3+A3+C4+C5 A4 G3+B3+D5 G2 A2 B2+D4 D#4 C3+E4 C5 E3+G3+C4 E4 G2+C5 G3+A#3+C4+E4 C5 F2 A3+C4 E2 C5 G3+C4+D5 D#5 G2+E5 C5 E3+G3+C4+D5 E5 G2 B4 F3+G3+B3+D5 C3+C5 E3+G3+C4 G3+C4+E4 C5 D5 C3+E5 C5 G3+C4+E4+D5 E5 A#2 C5 G3+C4+E4+D5 C5 A2+E5 C5 A3+C4+F4+D5 E5 G#2 C5 G#3+C4+F4+D5 C5 G2+E5 C5 G3+C4+E4+D5 E5 G2 B4 G3+B3+D5 C3+G3+C4+C5 G2 C2

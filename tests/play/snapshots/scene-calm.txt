@@ -31,6 +31,7 @@ play L3b end  (29.48 s)
   saved  best.L3b = 70
   saved  done.L3 = 1
   saved  fin.L3b = 1
+  saved  last.L3b = "2026-01-15"
   saved  mode.L3b = {"slips":[]}
   saved  pd.L3 = {"2":1}
   saved  star.L3.2 = 3

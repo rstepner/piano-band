@@ -18,7 +18,7 @@ Plain JavaScript modules, one stylesheet and one page. There is no build step: G
 | `js/sound.js`, `js/samples.js` | the sound engine, and the recordings it plays from `sounds/`                                                                       |
 | `js/content/`                  | lessons, songs, scales, reading lines, venues: data, no game code                                                                  |
 | `js/piano/`                    | hearing the piano: MIDI, Bluetooth, microphone                                                                                     |
-| `js/play/`                     | one run of a piece: judging, the band leading, laps, gigs, the dream, stars (`score.js`) and which venues are open (`progress.js`) |
+| `js/play/`                     | one run of a piece: judging, the band leading, laps, gigs, the dream, the daily rehearsal, stars (`score.js`) and which venues are open (`progress.js`) |
 | `js/draw/`                     | sheet music, stage, hands, icons and pictures                                                                                      |
 | `js/screens/`                  | home, lesson card, results, first run, menu, pause                                                                                 |
 | `js/scenes/`                   | the short animated scenes: waking up, a new member, a new venue, the record deal. `scenes.js` tells when each one plays            |

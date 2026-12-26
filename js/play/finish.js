@@ -1,6 +1,6 @@
 // Laps, solos and the end of a run: the numbers, and what they prove.
 
-import {$, dreaming, flow, g, save, seq, src, store} from '../state.js';
+import {$, dreaming, flow, g, save, seq, src, store, today} from '../state.js';
 import {barNo} from '../music.js';
 import {crash, ctx} from '../sound.js';
 import {SC, SC1} from '../content/scales.js';
@@ -10,6 +10,7 @@ import {mark} from '../draw/sheet.js';
 import {MEMBER, WHO, band, crew, dance, say, show} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
 import {backing, clearPage, end, farKeys, keepSlips} from './run.js';
+import {playedToday} from './progress.js';
 import {gigScore, lapNumbers, numbers, stars, usual} from './score.js';
 import {seqNext} from './sets.js';
 import {buttons, done, result} from '../screens/cards.js';
@@ -144,6 +145,7 @@ function finishLaps() {
 }
 
 export function finish() {
+  if (!g.p.read && !dreaming() && (!g.p.loop || g.laps.length)) playedToday(g.p.id);
   if (g.p.loop && !seq) return finishLaps();
   const run = numbers(g);
   if (dreaming()) return seqNext(run, g.n); // nothing is won in a dream
@@ -235,7 +237,7 @@ const SKILL = {
 // keep the day's best, and say what the entry before today was
 function skill(k, v) {
   const h = (save.hist[k] = save.hist[k] || []),
-    day = new Date().toLocaleDateString('en-CA'),
+    day = today(),
     last = h[h.length - 1];
   if (last && last[0] === day) {
     if ((v - last[1]) * SKILL[k][2] > 0) last[1] = v;

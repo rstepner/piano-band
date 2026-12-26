@@ -1,0 +1,174 @@
+daily-skips
+
+opened  (0.00 s)
+  screen home, band 3
+  music  C3+E4 E4 F4 G4 C3+G4 F4 E4 D4 C3+C4 C4 D4 E4 G3+E4 D4 D4 C3+E4 E4 F4 G4 C3+G4 F4 E4 D4 C3+C4 C4 D4 E4 G3+D4 C4 C3+C4
+  said   Left hand, then both hands
+
+tap big  (0.00 s)
+  screen warm, band 3
+  warm   [Home] · [C major, next] · [Ode to Joy] · [Reading line] · [Ode to Joy] · [Skip this part]
+  saved  rehearsed = "2026-01-15"
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+
+tap warm  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1, laps now
+  music  C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4
+  said   C major / Right hand. Thumb on C, then fingers 2 3. A circled number means the hand moves.
+  keys   1 · middle C · 2 · 3
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+play scale1 8  (3.50 s)
+  screen music, playing, band 0
+  run    note 9, 8 hit, laps now
+  said   C major
+
+play scale1 16  (7.10 s)
+  run    note 2, 1 hit, laps ok now
+  said   Lap 2 / Clean lap at 75. Keep going. A top key ends it, or pause and leave.
+
+play scale1 end  (8.70 s)
+  run    note 6, 5 hit, laps ok now
+  said   C major
+  event  played C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4 C4 D4 E4 F4 G4
+
+tap pauseBtn  (8.70 s)
+  screen music, playing, paused, band 0
+  pause  [Resume] · [Start over] · [Skip this note] · [Skip this part] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap skipPart  (8.70 s)
+  screen warm, band 0
+  said   1 lap / Best clean lap: 75 beats a minute. Your best: 80. Last time: 70.
+  warm   [Home] · [C major, done] · [Ode to Joy, next] · [Reading line] · [Ode to Joy] · [Skip this part]
+  saved  hist.scale = [["2026-01-12",70],["2026-01-15",75]]
+  saved  last.C1 = "2026-01-15"
+  sound  crash 0.24: 8.7
+  event  sound resume
+  event  screen may sleep
+
+key 96  (8.80 s)
+  screen music, playing, band leads, your turn, keyboard, band 0
+  run    note 1
+  music  C3+E4 E4 F4 G4 C3+G4 F4 E4 D4 C3+C4 C4 D4 E4 G3+E4 D4 D4 C3+E4 E4 F4 G4 C3+G4 F4 E4 D4 C3+C4 C4 D4 E4 G3+D4 C4 C3+C4
+  said   Ode to Joy / Both hands in C position. The left hand holds its note for the whole bar.
+  keys   5 · 4 · 3 · 2 · 1 · 1 · middle C · 2 · 3 · 4 · 5
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+play L3b end  (38.28 s)
+  screen scene, band 1
+  said   70 beats a minute / 98% steady, 0 slips. Long notes held: 4 of 4. That is your speed to beat. The drummer joins your band for good: you held the beat through a whole tune. Lesson done. Next: C major scale.
+  scene  Drummer
+  saved  best.L3b = 70
+  saved  done.L3 = 1
+  saved  fin.L3b = 1
+  saved  flag.beat = 1
+  saved  last.L3b = "2026-01-15"
+  saved  mode.L3b = {"slips":[]}
+  saved  pd.L3 = {"0":1,"1":1,"2":1}
+  saved  seen.join0 = 1
+  saved  star.L3.2 = 3
+  saved  flag removed
+  saved  mode removed
+  saved  star removed
+  sound  click 0.25: 9.1, 9.96, 10.81, 11.67
+  sound  stick 0.5: 9.1, 9.96, 10.81, 11.67
+  sound  click 0.1: 12.53, 13.39, 14.24, 15.1, 15.96, 16.81, 17.67, 18.53, 19.39, 20.24, 21.1, 21.96, 22.81, 23.67, 24.53, 25.39, 26.24, 27.1, 27.96, 28.81, 29.67, 30.53, 31.39, 32.24, 33.1, 33.96, 34.81, 35.67, 36.53, 37.39, 38.24
+  sound  stick 0.2: 12.53, 13.39, 14.24, 15.1, 15.96, 16.81, 17.67, 18.53, 19.39, 20.24, 21.1, 21.96, 22.81, 23.67, 24.53, 25.39, 26.24, 27.1, 27.96, 28.81, 29.67, 30.53, 31.39, 32.24, 33.1, 33.96, 34.81, 35.67, 36.53, 37.39, 38.24
+  sound  crash 0.24: 38.28
+  event  screen may sleep
+  event  played C3+E4 E4 F4 G4 C3+G4 F4 E4 D4 C3+C4 C4 D4 E4 G3+E4 D4 D4 C3+E4 E4 F4 G4 C3+G4 F4 E4 D4 C3+C4 C4 D4 E4 G3+D4 C4 C3+C4
+
+a new member  (47.28 s)
+  scene  Drummer · [Next]
+  sound  hat 0.03: 39.8
+  sound  hat 0.04: 39.89
+  sound  hat 0.05: 39.98
+  sound  hat 0.07: 40.07
+  sound  hat 0.08: 40.16
+  sound  hat 0.09: 40.25
+  sound  hat 0.1: 40.34
+  sound  hat 0.11: 40.43
+  sound  hat 0.13: 40.52
+  sound  hat 0.14: 40.61
+  sound  hat 0.15: 40.7
+  sound  hat 0.16: 40.79
+  sound  hat 0.17: 40.88
+  sound  drum 0.8: 41.8, 42.44, 43.07, 43.8
+  sound  snare 0.3: 42.01, 42.22, 42.65, 42.86, 43.28
+  sound  crash 0.24: 43.5, 43.8
+  sound  overtone 0.05: 43.8, 43.8, 43.8, 43.8
+  sound  piano 0.16: 43.8 C3+C4+E3+G3
+
+tap sceneNext  (47.28 s)
+  screen warm, band 1
+  warm   [Home] · [C major, done] · [Ode to Joy, done, 3 of 3 stars] · [Reading line, next] · [Ode to Joy] · [Skip this part]
+
+then the line  (47.88 s)
+  screen music, playing, your turn, keyboard, band 0
+  music  G4 B4 D5 C5 B4 C5 D5 C5 A4 G4 A4 C5 D5 B4 G4
+  said   Read it once / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
+  keys   middle C · 1 · 2 · 3 · 4 · 5
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+play line end  (49.78 s)
+  screen music, playing, band 0
+  run    note 4, 3 hit
+  event  played G4 B4 D5
+
+tap pauseBtn  (49.78 s)
+  screen music, playing, paused, band 0
+  event  sound suspend
+
+tap skipPart  (49.78 s)
+  screen warm, band 0
+  warm   [Home] · [C major, done] · [Ode to Joy, done, 3 of 3 stars] · [Reading line] · [Ode to Joy, next] · [Skip this part]
+  event  sound resume
+  event  screen may sleep
+
+key 36  (49.88 s)
+  screen music, playing, band leads, your turn, keyboard, band 1
+  run    note 1
+  music  E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4
+  said   Ode to Joy / Right hand in C position: thumb on middle C, one finger per key.
+  keys   1 · middle C · 2 · 3 · 4 · 5
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (51.38 s)
+  screen music, playing, paused, band leads, count-in, keyboard, band 1
+  said   2
+  pause  [Resume] · [Start over] · [Hear it] · [Skip this part] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 80 · [Faster] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  sound  click 0.25: 50.18, 50.93
+  sound  stick 0.5: 50.18, 50.93
+  event  sound suspend
+
+tap leave  (51.38 s)
+  screen home, band 3
+  music  C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4
+  said   Ode to Joy
+  saved  piece = "L4"
+  saved  read.B4 = 0.6
+  saved  read.D5 = 0.6
+  event  sound resume
+  event  screen may sleep
+
+nothing more comes  (54.38 s)
+
+reloaded  (0.00 s)
+  said   C major scale
+
+tap big  (0.00 s)
+  screen lesson card, band 3
+  card   C major scale · After finger 3, the thumb goes under. · 1 · middle C · 2 · 3 · 1 · 2 · 3 · 4 · 5 · 𝄞 · 1 · 2 · 3 · 1 · 2 · 3 · 4 · 5
+  setup  [Play]
