@@ -3,7 +3,7 @@
 // slow: ms before MIDI and the microphone answer. bleFails: how each try for a Bluetooth keyboard fails. iphone: write down the audio session.
 // quiet: leave the sounds out of the snapshot. road: write the stops of the road in the snapshot. full: only for npm run compare.
 import {SEL} from './selectors.js';
-import {byId, lengths, LESSONS, VENUE} from './content.js';
+import {byId, lengths, LESSONS, nextPart, PARTS, VENUE} from './content.js';
 const J = o => JSON.stringify(o),
   UP = {width: 390, height: 720},
   WIDE = {width: 1440, height: 900};
@@ -32,6 +32,17 @@ const SEASONED = {
   },
 };
 const FULL = {...SEASONED, flag: {beat: 1, chords: 1, scales: 1}, star: {gig0: 2}, open: VENUE.length - 1};
+// after a dream, with nobody in the band yet
+const DREAMT = {
+  ...NEW,
+  band: 'The Tests',
+  piece: 'L11',
+  aud: {play: 'L11', rp: 2},
+  rp: 2,
+  open: 2,
+  star: {},
+  first: 'L8c',
+};
 const choose = (t, id) => t.set('piece', id);
 // on the road: make a stop the big one if it is not, and play it, or one step of it
 const bigStop = async (t, id) => (await t.all(SEL.big, 'stop'))[0] === id || (await t.tap(SEL.stop(id)));
@@ -46,26 +57,46 @@ const playStep = async (t, id, k) => {
 };
 
 const OFF = Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map(n => [n, 'wrong'])); // some are lost where the key above is the note before
-const dream = async t => {
-  for (const [k, beat] of [
-    ['L1b', 750],
-    ['L3b', 800],
-    ['chords', 700],
-    ['chords', 700],
-    ['scale1', 800],
-    ['scale1', 800],
-    ['line', 900],
-    ['line', 900],
-  ]) {
-    await t.play(k, {beat});
-    await t.adv(1300, 'on');
-  }
+// the opening theme is not waited for
+const toTheDream = async t => {
+  await t.tap('obDream');
+  await t.adv(900, 'the orchestra plays');
+  await t.tap('orchestra');
 };
+// Play the whole dream. good(id): is this part played well? id: a piece, or the hand position of a reading line. Returns the ids.
+const dream = async (t, good) => {
+  const res = [],
+    ids = [];
+  for (let next; (next = nextPart(res));) {
+    const id = PARTS[next.sec][next.rung],
+      read = next.sec === 3,
+      ok = good(id);
+    await t.play(read ? 'line' : 'drill', {
+      tag: `play ${id}`,
+      beat: 800,
+      every: 40,
+      ...(read ? {} : {dur: lengths(byId(id))}),
+      ...(ok ? {} : {slips: OFF}),
+    });
+    await t.adv(1300, 'on');
+    res.push({...next, ok});
+    ids.push(id);
+  }
+  return ids;
+};
+const findLevel = async t => {
+  await t.tap('gear');
+  await t.tap('menuStats');
+  await t.tap('findLevel');
+};
+const saved = (t, k) => t.evalIn(k => JSON.parse(localStorage['band-game-2'])[k], k);
+const bigOne = async t => (await t.all(SEL.big, 'stop'))[0];
 
 // ---------- you and the band on the stage: these stop the scenario when something is not as it should be ----------
 const must = (what, ok) => {
   if (!ok) throw new Error('on the stage: ' + what);
 };
+const groupsIn = t => t.evalIn(() => document.querySelectorAll('#ob .gr.in').length);
 const handsDown = t => t.evalIn(() => document.querySelectorAll('#you [class^=b-key]:not([visibility=hidden])').length);
 // everybody who joined, and you, wholly on the stage and clear of the pause button and the keyboard picture; the others not shown
 const allInSight = async (t, joined) => {
@@ -280,7 +311,7 @@ export const SCENARIOS = {
       await t.tap('obPiano');
       await t.fill('obNameField', '  The <b>Fire</b> & Co  ');
       await t.call('enter', SEL.obNameField);
-      await t.tap('obDream');
+      await toTheDream(t);
       await t.play('L1b', {max: 4, every: 2, beat: 750});
       await t.tap('music');
       await t.tap('leave');
@@ -304,56 +335,163 @@ export const SCENARIOS = {
       await t.tap('obPiano');
       await t.tap('obName');
       await t.press(60);
-      await t.adv(300, 'a key starts it');
-      await dream(t);
-      await t.adv(4000, 'waking');
+      await t.adv(500, 'a key starts it');
+      await t.press(62); // too soon to be meant for the orchestra
+      must('the orchestra plays on', await shown(t, SEL.orchestra));
+      await t.adv(10400, 'the theme');
+      must('all four groups', (await groupsIn(t)) === 4);
+      await t.adv(800, 'the first part');
+      must('it goes on by itself', !(await shown(t, SEL.orchestra)));
+      const ids = await dream(t, () => true);
+      must(`the hardest parts, ${ids}`, ids.join() === 'L1b,L3b,L14b,L16a,D1,D,3,L19b');
+      await t.adv(5800, 'the end of the theme, and applause');
+      await t.adv(3000, 'waking');
       must('no next button while the scene moves', !(await shown(t, SEL.sceneNext)));
-      await t.adv(4500, 'awake');
+      await t.adv(8000, 'awake');
       await t.tap('sceneNext');
       await t.adv(300, 'the road');
+      must('first the tune for the drummer', (await bigOne(t)) === 'first');
     },
   },
   'dream-half': {
     store: J(SEASONED),
     size: UP,
     async run(t) {
-      await t.tap('gear');
-      await t.tap('menuStats');
-      await t.tap('findLevel');
-      await t.tap('obDream');
-      for (const [k, o] of [
-        ['L1b', {beat: 750}],
-        ['L3b', {beat: 800, slips: OFF}],
-        ['chords', {beat: 700, slips: {1: 'wrong', 2: 'wrong3'}}],
-        ['scale1', {}],
-        ['scale1', {slips: OFF}],
-        ['line', {}],
-        ['line', {slips: OFF}],
-      ]) {
-        await t.play(k, o);
-        await t.adv(1300, 'on');
-      }
-      await t.adv(1000, 'waking');
+      await findLevel(t);
+      await toTheDream(t);
+      await dream(t, id => ['L1b', 'C1', 0].includes(id));
+      await t.press(60);
+      await t.adv(1000, 'a key skips the end of the theme');
       await t.press(60);
       await t.adv(1000, 'a key skips the scene');
       await t.press(60);
       await t.adv(100, 'a key moves on');
+      must('no tune for the drummer, who is in', (await bigOne(t)) === 'L4');
     },
   },
+  // nothing goes well: four parts, and the same end as for everyone
   'dream-badly': {
     store: J(NEW),
     async run(t) {
+      await findLevel(t);
+      await toTheDream(t);
+      const ids = await dream(t, () => false);
+      must('four parts', ids.join() === 'L1b,chC,C1,0');
+      await t.adv(3000, 'the end of the theme');
+      must('the whole orchestra', (await groupsIn(t)) === 4);
+      must('no applause yet', !(await t.evalIn(() => robot.has('.crowd.on'))));
+      await t.adv(2500, 'applause');
+      must('applause', await t.evalIn(() => robot.has('.crowd.on')));
+      await t.adv(2000, 'waking');
+      await skipScene(t);
+      must('level 1', (await saved(t, 'aud')).play === 'L1');
+      must('nobody joined', J(await saved(t, 'flag')) === '{}');
+      await t.reload();
+    },
+  },
+  // no piano: the first part waits for the Play button. The sound asleep: the hall waits for a tap.
+  'dream-waits': {
+    store: J(NEW),
+    cfg: {midi: false},
+    async run(t) {
+      await findLevel(t);
+      await t.tap('obDream');
+      await t.adv(1500, 'no piano');
+      must('the hall is gone', !(await shown(t, SEL.obDream)));
+      await t.plug(true);
+      await t.tap('play');
+      await t.play('L1b', {max: 3, beat: 750});
+      await t.tap('pauseBtn');
+      await t.tap('leave');
+      await findLevel(t);
+      await t.call('sleepSound', 9);
+      await t.press(60);
+      await t.adv(1500, 'the sound is asleep');
+      must('the hall waits', await shown(t, SEL.obDream));
+      await t.deny(0);
+      await t.tap('obDream');
+      await t.adv(900);
+      must('a tap wakes the orchestra', await shown(t, SEL.orchestra));
+    },
+  },
+  // every place the dream can put you, with the parts that go well, and your first tune there
+  'dream-placings': {
+    quiet: true,
+    store: J(NEW),
+    async run(t) {
+      const easy = ['C1', 'D1', 'chC', 'chG', 0, 1];
+      for (const [lesson, tune, good] of [
+        ['L1', 'L1b', ['L1b', 'L3b', 'chC']],
+        ['L4', 'L2b', ['L1b', 'L3b', 'C1', 'D1']],
+        ['L7', 'L3b', easy],
+        ['L11', 'L8c', ['L1b', 'L3b', ...easy]],
+        ['L14', 'L7b', ['L1b', 'L3b', 'D', ...easy]],
+        ['L15', 'L14b', ['L1b', 'L3b', 'L14b', ...easy]],
+        ['L16', 'L14b', ['L1b', 'L3b', 'L14b', 'D', ...easy]],
+        ['L17', 'L14b', ['L1b', 'L3b', 'L14b', 'D', 'L16a', ...easy]],
+        ['L20', 'L16b', ['L1b', 'L3b', 'L14b', 'D', 'L16a', 'L19b', ...easy]],
+      ]) {
+        await findLevel(t);
+        await toTheDream(t);
+        await dream(t, id => good.includes(id));
+        await t.adv(1000);
+        await t.tap('orchestra');
+        await skipScene(t);
+        must(`${lesson} is the place`, (await saved(t, 'aud')).play === lesson);
+        must(`${lesson} is open`, (await saved(t, 'open')) === VENUE.findIndex(v => v.ids.includes(lesson)));
+        must('first the tune for the drummer', (await bigOne(t)) === 'first' && (await saved(t, 'piece')) === tune);
+      }
+    },
+  },
+  // ---------- the first tune after the dream, which brings the drummer ----------
+  'first-tune': {
+    road: true,
+    store: J(DREAMT),
+    async run(t) {
+      await t.tap('big');
+      await t.play('drill', {ledBeat: 667, dur: lengths(byId('L8c')), every: 40});
+      await t.adv(300, 'the drummer');
+      await skipScene(t);
+      await t.tap('play');
+      must('home goes on to the lesson of the dream', (await bigOne(t)) === 'L11');
+      must('the stop of the tune is gone', !(await shown(t, SEL.stop('first'))));
+      await t.reload();
+      must('and stays there', (await bigOne(t)) === 'L11');
+    },
+  },
+  // the drummer does not come: one try is enough, or a tap on another stop. The next visit begins with the tune again.
+  'first-tune-missed': {
+    road: true,
+    store: J({...DREAMT, names: 'off'}),
+    size: UP,
+    async run(t) {
+      const rough = Object.fromEntries([3, 9, 15, 21, 27].map(n => [n, 'miss']));
+      await t.tap('big');
+      await t.play('drill', {ledBeat: 667, dur: lengths(byId('L8c')), every: 40, slips: rough});
+      await t.adv(300, 'nobody joins');
+      must('nobody joined', J(await saved(t, 'flag')) === '{}');
+      await t.tap('play');
+      must('home goes on', (await bigOne(t)) === 'L11');
+      await t.tap(SEL.stop('first')); // still there
+      await t.tap(SEL.stop('L2'));
       await t.tap('gear');
       await t.tap('menuStats');
-      await t.tap('findLevel');
-      await t.tap('obDream');
-      for (const k of ['L1b', 'chords', 'scale1', 'line']) {
-        await t.play(k, {slips: k === 'chords' ? {0: 'wrong', 1: 'wrong'} : OFF});
-        await t.adv(1300, 'on');
-      }
-      await t.adv(500, 'waking');
-      await skipScene(t);
+      await t.tap('homeBtn');
+      must('home stays where you went', (await bigOne(t)) === 'L2');
       await t.reload();
+      must('offered again', (await bigOne(t)) === 'first');
+      await t.tap('big');
+      await t.adv(1000);
+      await t.tap('pauseBtn');
+      await t.tap('leave');
+      must('a try cut short is a try', (await bigOne(t)) === 'L2');
+      await t.reload();
+      await t.tap(SEL.stop('L1'));
+      await t.tap('big');
+      await t.tap('play');
+      await t.tap('pauseBtn');
+      await t.tap('leave');
+      must('so is a tap on any other stop', (await bigOne(t)) === 'L1');
     },
   },
   'dream-left': {
@@ -366,7 +504,7 @@ export const SCENARIOS = {
       await t.tap('gear');
       await t.tap('menuStats');
       await t.tap('findLevel');
-      await t.tap('obDream');
+      await toTheDream(t);
       await t.play('L1b', {beat: 750});
       await t.adv(400, 'between two');
       await t.tap('music');
@@ -1391,6 +1529,8 @@ export const SCENARIOS = {
       await t.tap('obSkip');
       await t.tap('obDream');
       await t.adv(5000, 'connected');
+      await t.tap('orchestra');
+      await t.adv(1500, 'the first part');
     },
   },
   // the octave the keyboard is set to belongs to that keyboard
@@ -1471,7 +1611,7 @@ export const SCENARIOS = {
       await t.tap('gear');
       await t.tap('menuStats');
       await t.tap('findLevel');
-      await t.tap('obDream');
+      await toTheDream(t);
       await t.play('L1b', {slips: OFF});
       await t.press(96);
       await t.adv(1300, 'on');
@@ -1549,7 +1689,7 @@ for (const [n, size] of [
       await t.shot('first run name');
       await t.tap('obName');
       await t.shot('dream opening');
-      await t.tap('obDream');
+      await toTheDream(t);
       await t.play('L1b', {beat: 750});
       await t.adv(1300);
       await t.shot('dream, strings in');
@@ -1560,6 +1700,10 @@ for (const [n, size] of [
         await t.play(k, {slips: OFF});
         await t.adv(1300);
       }
+      await t.adv(2000);
+      await t.shot('the end of the theme');
+      await t.adv(3000);
+      await t.shot('applause');
       await t.adv(2500);
       await t.shot('awake');
       await t.tap('wake');

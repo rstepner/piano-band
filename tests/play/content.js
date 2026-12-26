@@ -5,6 +5,8 @@ export const {byId} = await import('../../js/content/pieces.js');
 export const {LESSONS} = await import('../../js/content/lessons.js');
 export const {VENUE} = await import('../../js/content/venues.js');
 
+export const {PARTS, nextPart} = await import('../../js/play/placing.js');
+
 // When each printed event sounds, and how long it is until the next one that is yours. In swing an off-beat eighth falls at 2/3 of the beat.
 const at = (p, x) => (p.swing && x % 1 === 0.5 ? x + 1 / 6 : x);
 export const lengths = p =>

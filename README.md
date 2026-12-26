@@ -34,13 +34,14 @@ Plain JavaScript modules, one stylesheet and one page. There is no build step: G
 - **A song:** add it to `js/content/songs.js`.
 - **Swing, bars where the band plays and you answer, solos:** `swing`, `calls` and `jam` of a tune (`js/content/tune.js`). Their rules in the game are in `js/play/feel.js`.
 - **A venue:** add it at the end of `VENUE`, with its picture in `PLACE` (`js/draw/art.js`) and its stage colours in `style.css` (`#stage[data-place]`, by its number in `VENUE`). The scene of arriving there needs nothing more.
+- **The dream:** its parts, which one comes next, and where each result puts you are in `js/play/placing.js`, with the first tune of each place. `js/play/theme.js` plays the orchestra's theme.
 - **How the music is printed:** `js/draw/engrave.js` turns a tune into a page and knows nothing about the game. `js/draw/sheet.js` puts that page on the screen and marks it while you play.
 
 Progress is saved in the browser under `band-game-2`, by place in these lists. Add at the end, never in between, or players' progress moves to the wrong lesson.
 
 ## The recordings
 
-`sounds/` holds real drums, a double bass and a strumstick (a small three-string guitar), about 0.2 MB, and an orchestra, about 0.7 MB. The band loads at the first tap, the orchestra when a dream starts. Until then, if they fail to load, and always in microphone mode, `js/sound.js` makes the sounds itself.
+`sounds/` holds real drums, a double bass and a strumstick (a small three-string guitar), about 0.2 MB, and an orchestra, about 0.7 MB. The band loads at the first tap, the orchestra when the opening of the dream is on the screen. Until then, if they fail to load, and always in microphone mode, `js/sound.js` makes the sounds itself.
 
 All were trimmed and levelled. The band is free of copyright claims (CC0):
 

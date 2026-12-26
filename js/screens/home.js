@@ -2,9 +2,9 @@
 
 import {$, calm, cur, flow, g, save, store} from '../state.js';
 import {LESSONS, lesson, nick} from '../content/lessons.js';
-import {CIRCLE, KEYTUNE, REL, kind, short} from '../content/pieces.js';
+import {CIRCLE, KEYTUNE, REL, byId, kind, short} from '../content/pieces.js';
 import {VENUE, venueOf} from '../content/venues.js';
-import {KIC, SAND, esc, ic, placePic, starPic, tableau, tall} from '../draw/art.js';
+import {KIC, SAND, SKIC, esc, ic, placePic, starPic, tableau, tall} from '../draw/art.js';
 import {hallSign} from '../draw/hall.js';
 import {draw, evs, move, pg} from '../draw/sheet.js';
 import {band} from '../draw/stage.js';
@@ -80,9 +80,26 @@ $('ckeys').addEventListener('change', e => {
 // ---------- the road ----------
 // One stop is big and has a play sign: the lesson you are at. The others are small. A tap on a small stop makes it the big one.
 
-export let at = ''; // the big stop: the id of a lesson, or 'gig0' for the gig of the first venue
+export let at = ''; // the big stop: the id of a lesson, 'gig0' for the gig of the first venue, or FIRST
 const lessonOf = id => LESSONS.find(l => l.id === id);
 const placeOf = id => (id.startsWith('gig') ? +id.slice(3) : venueOf(id)); // the venue of a stop
+
+// After the dream your first play is a steady tune at your level, so that you find the drummer wherever you start.
+// It has a stop of its own in the garage, until the drummer is in. Home opens there once in each visit: one try, or a tap on any other stop, and it goes on.
+export const FIRST = 'first';
+let tried = false;
+const firstTune = () => !save.flag.beat && byId(save.first);
+export function offerFirst(id) {
+  save.first = id;
+  tried = false;
+}
+function loadFirst() {
+  const l = lesson();
+  if (l) save.aud.play = l.id; // where the road goes on after it
+  save.piece = $('piece').value = save.first;
+  store();
+  pick();
+}
 const stepDone = (l, k) => !!(save.pd[l.id] && save.pd[l.id][k]);
 // how much of a lesson is done, 0 to 1. Progress saved before there were steps only says that the whole lesson is done.
 const frac = l =>
@@ -103,6 +120,7 @@ function toDo(l) {
 // flow.pending is 'lesson' when its last step was just played: Next on the result goes on too, even if a step was left out.
 // When the next one is in a venue that is not open yet, or there is none, home opens at the gig that is still to pass.
 function nextStop() {
+  if (firstTune() && !tried) return FIRST;
   const l = lesson() || lessonOf(at) || lessonOf(save.aud?.play) || LESSONS[0];
   if (frac(l) < 1 && flow.pending !== 'lesson') return l.id;
   const nx = LESSONS.slice(LESSONS.indexOf(l) + 1).find(x => frac(x) < 1);
@@ -129,12 +147,15 @@ export function tapStop(id) {
   const l = lessonOf(id);
   if (id === at && !shut) {
     if (l) return start(l, toDo(l));
-    gig(+id.slice(3));
+    if (id === FIRST) loadFirst();
+    else gig(+id.slice(3));
     return play();
   }
   at = id;
+  tried = id !== FIRST;
   const was = $('ckeys').querySelector('.row').scrollLeft; // load() hides home for a moment, and then the road forgets it
   if (l) load(l, toDo(l));
+  else if (id === FIRST) loadFirst();
   show(was);
 }
 
@@ -189,6 +210,10 @@ function road() {
           gigPassed(v),
         )}</svg>` + (shut ? `<i class="lock" ${pos}>${ic('lock')}</i>` : ''),
     );
+    if (!v && firstTune()) {
+      const name = short(firstTune());
+      put(80, at === FIRST, c, stop(FIRST, 0, name, name, `<i>${ic(SKIC[0])}</i>`));
+    }
     for (const l of ls) {
       const f = frac(l),
         n = starsOf(`${l.id}.${tuneOf(l)}`),
@@ -304,9 +329,11 @@ export function path() {
   menu(false);
   $('res').hidden = true;
   const played = flow.pending === 'gig' ? flow.lastGig : -1; // load() forgets it
+  if (flow.played) tried = true;
   at = nextStop();
   const l = lessonOf(at);
   if (l) load(l, toDo(l));
+  else if (at === FIRST) loadFirst();
   else pick(); // out of a gig: back to the piece you were at
   meet();
   travel(placeOf(at), played);

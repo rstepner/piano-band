@@ -16,6 +16,7 @@ export const SEL = {
   obNameField: '#obn',
   obName: '#ob [data-ob=name]',
   obDream: '#ob [data-ob=aud]',
+  orchestra: '#ob [data-ob=on]', // it plays, and a tap goes on
   scene: '#scene',
   sceneNext: '#scene .next',
   note: '#note',
@@ -147,5 +148,6 @@ export const INSTRUMENTS = {
   'triangle 700': 'low strings',
   'triangle 2600': 'woodwind',
   'sawtooth 1000': 'brass',
+  'sawtooth 2200': 'violins',
 };
 export const UNPITCHED = ['drum', 'snare', 'hat', 'crash', 'clap', 'stick', 'click', 'scratch', 'breath', 'overtone'];

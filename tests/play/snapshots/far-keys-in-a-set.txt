@@ -78,73 +78,82 @@ tap findLevel  (7.50 s)
   event  sound resume
 
 tap obDream  (7.50 s)
+  ob     [Go on]
+  event  sound resume
+  event  sound resume
+  event  sound resume
+
+the orchestra plays  (8.40 s)
+  sound  strings 0.05: 7.6 C4+E4+G3, 8.32 C4+E4+G3
+  sound  violins 0.05: 7.6 E5, 7.96 E5, 8.32 F5
+
+tap orchestra  (8.40 s)
   screen music, playing, dream, your turn, keyboard, band 0
   run    note 1, laps now missed missed missed
   music  E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4
   said   Ode to Joy / Right hand in C position: thumb on middle C, one finger per key.
   event  sound resume
   event  sound resume
-  event  sound resume
   event  screen kept awake
 
-play L1b 1 wrong  (8.86 s)
+play L1b 1 wrong  (9.76 s)
   screen music, playing, dream, band 0
   run    note 2, 1 hit, laps now missed missed missed
   said   Not F / Look again. It is on line 1 of the treble staff, counting up.
 
-play L1b 2  (9.10 s)
+play L1b 2  (10.00 s)
   run    note 3, 2 hit, laps now missed missed missed
 
-play L1b 2 wrong  (9.76 s)
+play L1b 2 wrong  (10.66 s)
   said   Not F# / Look again. It is in space 1 of the treble staff, counting up.
 
-play L1b 3  (10.00 s)
+play L1b 3  (10.90 s)
   run    note 4, 3 hit, laps now missed missed missed
 
-play L1b 3 wrong  (10.66 s)
+play L1b 3 wrong  (11.56 s)
   said   Not G# / Look again. It is on line 2 of the treble staff, counting up.
 
-play L1b 4  (10.90 s)
+play L1b 4  (11.80 s)
   run    note 5, 4 hit, laps now missed missed missed
 
-play L1b 4 wrong  (11.56 s)
+play L1b 4 wrong  (12.46 s)
 
-play L1b 5  (11.80 s)
+play L1b 5  (12.70 s)
   run    note 6, 5 hit, laps now missed missed missed
 
-play L1b 5 wrong  (12.46 s)
+play L1b 5 wrong  (13.36 s)
   said   Not F# / Look again. It is in space 1 of the treble staff, counting up.
 
-play L1b 6  (12.70 s)
+play L1b 6  (13.60 s)
   run    note 7, 6 hit, laps now missed missed missed
 
-play L1b 6 wrong  (13.36 s)
+play L1b 6 wrong  (14.26 s)
 
-play L1b 7  (13.60 s)
+play L1b 7  (14.50 s)
   run    note 8, 7 hit, laps now missed missed missed
 
-play L1b 7 wrong  (14.26 s)
+play L1b 7 wrong  (15.16 s)
   said   Not D# / Look again. It is just below the treble staff.
 
-play L1b 8  (14.50 s)
+play L1b 8  (15.40 s)
   run    note 9, 8 hit, laps now missed missed missed
 
-play L1b 16  (19.90 s)
+play L1b 16  (20.80 s)
   run    note 17, 16 hit, laps now missed missed missed
 
-play L1b 24  (24.70 s)
+play L1b 24  (25.60 s)
   run    note 25, 24 hit, laps now missed missed missed
 
-play L1b end  (28.32 s)
+play L1b end  (29.22 s)
   run    note -, laps missed now missed missed
   music  C3+E3+G3 C3+F3+A3 B2+D3+G3 C3+E3+G3
   said   Chords in C major
   event  screen may sleep
   event  played E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4
 
-key 96  (28.42 s)
+key 96  (29.32 s)
 
-on  (29.72 s)
+on  (30.62 s)
   screen music, playing, dream, your turn, keyboard, band 0
   run    note 1, laps missed now missed missed
   said   Chords in C major / Left hand. Chord 1, chord 4, chord 5, then chord 1 again. Keep the hand close.
@@ -153,21 +162,21 @@ on  (29.72 s)
   event  sound resume
   event  screen kept awake
 
-play chords end  (30.45 s)
+play chords end  (31.35 s)
   screen music, playing, dream, your turn, band 0
   run    note 2, 1 hit, laps missed now missed missed
   event  played C3+E3+G3
 
-key 96  (30.55 s)
+key 96  (31.45 s)
   screen music, playing, dream, band 0
 
-key 36  (30.65 s)
+key 36  (31.55 s)
   run    note -, laps now missed missed missed
   music  E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4
   said   Ode to Joy
   event  screen may sleep
 
-from the top  (31.95 s)
+from the top  (32.85 s)
   screen music, playing, dream, your turn, keyboard, band 0
   run    note 1, laps now missed missed missed
   said   Ode to Joy / Right hand in C position: thumb on middle C, one finger per key.

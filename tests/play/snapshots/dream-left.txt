@@ -39,6 +39,16 @@ tap findLevel  (0.00 s)
   event  sound resume
 
 tap obDream  (0.00 s)
+  ob     [Go on]
+  event  sound resume
+  event  sound resume
+  event  sound resume
+
+the orchestra plays  (0.90 s)
+  sound  strings 0.05: 0.1 C4+E4+G3, 0.82 C4+E4+G3
+  sound  violins 0.05: 0.1 E5, 0.46 E5, 0.82 F5
+
+tap orchestra  (0.90 s)
   screen music, playing, dream, your turn, keyboard, band 0
   run    note 1, laps now missed missed missed
   music  E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4
@@ -46,30 +56,29 @@ tap obDream  (0.00 s)
   keys   1 · middle C · 2 · 3 · 4 · 5
   event  sound resume
   event  sound resume
-  event  sound resume
   event  screen kept awake
 
-play L1b 8  (5.95 s)
+play L1b 8  (6.85 s)
   screen music, playing, dream, band 0
   run    note 9, 8 hit, laps now missed missed missed
 
-play L1b 16  (12.70 s)
+play L1b 16  (13.60 s)
   run    note 17, 16 hit, laps now missed missed missed
 
-play L1b 24  (18.70 s)
+play L1b 24  (19.60 s)
   run    note 25, 24 hit, laps now missed missed missed
 
-play L1b end  (23.22 s)
+play L1b end  (24.12 s)
   run    note -, laps ok missed missed missed
   music  C3+E4 E4 F4 G4 C3+G4 F4 E4 D4 C3+C4 C4 D4 E4 G3+E4 D4 D4 C3+E4 E4 F4 G4 C3+G4 F4 E4 D4 C3+C4 C4 D4 E4 G3+D4 C4 C3+C4
   said   Ode to Joy
-  sound  strings 0.05: 23.25 C4+E4+G3
+  sound  strings 0.05: 24.15 C4+E4+G3
   event  screen may sleep
   event  played E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4
 
-between two  (23.62 s)
+between two  (24.52 s)
 
-tap music  (23.62 s)
+tap music  (24.52 s)
   screen music, playing, paused, dream, your turn, keyboard, band 0
   run    note 1, laps ok missed missed missed
   said   Ode to Joy / Both hands in C position. The left hand holds its note for the whole bar.
@@ -80,7 +89,7 @@ tap music  (23.62 s)
   event  screen kept awake
   event  sound suspend
 
-tap restart  (23.62 s)
+tap restart  (24.52 s)
   screen music, playing, dream, band 0
   run    note -, laps now missed missed missed
   music  E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4
@@ -88,7 +97,7 @@ tap restart  (23.62 s)
   event  sound resume
   event  screen may sleep
 
-from the top  (24.92 s)
+from the top  (25.82 s)
   screen music, playing, dream, your turn, keyboard, band 0
   run    note 1, laps now missed missed missed
   said   Ode to Joy / Right hand in C position: thumb on middle C, one finger per key.
@@ -97,18 +106,18 @@ from the top  (24.92 s)
   event  sound resume
   event  screen kept awake
 
-play L1b end  (28.02 s)
+play L1b end  (28.92 s)
   screen music, playing, dream, band 0
   run    note 6, 5 hit, laps now missed missed missed
   event  played E4 E4 F4 G4 G4
 
-tap pauseBtn  (28.02 s)
+tap pauseBtn  (28.92 s)
   screen music, playing, paused, dream, band 0
   event  sound suspend
 
-tap leave  (28.02 s)
+tap leave  (28.92 s)
   screen home, band 3
-  music  C4 D4 F4 E4 G4 F4 D4 C4 D4 C4 E4 C4 E4 D4 C4
+  music  C4 D4 E4 G4 F4 G4 E4 D4 F4 G4 F4 D4 E4 D4 C4
   said   Read it once
   event  sound resume
   event  screen may sleep

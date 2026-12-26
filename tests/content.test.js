@@ -10,6 +10,7 @@ const {LESSONS} = await import('../js/content/lessons.js');
 const {LINES, READ, drill} = await import('../js/content/reading.js');
 const {VENUE} = await import('../js/content/venues.js');
 const {barNo, chordOf, left} = await import('../js/music.js');
+const {PARTS, nextPart, placeOf, won} = await import('../js/play/placing.js');
 const {SETS} = await import('../js/samples.js');
 const {sheet} = await import('../js/draw/engrave.js');
 const {BEATS} = await import('./play/selectors.js');
@@ -200,4 +201,50 @@ test('every venue has its stage colours in style.css, on its own colour', () => 
     const rule = css.match(new RegExp(`#stage\\[data-place='${i}'\\][^{]*\\{[^}]*--st: (#\\w+)`));
     assert.equal(rule?.[1], v.hue, v.name);
   });
+});
+
+// ---------- the dream ----------
+// every way a dream can go
+const dreams = (res = []) => {
+  const next = nextPart(res);
+  return next ? [true, false].flatMap(ok => dreams([...res, {...next, ok}])) : [res];
+};
+const ids = res => res.map(r => PARTS[r.sec][r.rung]);
+test('a dream has 4 to 8 parts, none twice, of all four kinds, and a harder one only after an easier one of the kind', () => {
+  for (const res of dreams()) {
+    const said = ids(res).join(' ');
+    assert.ok(res.length >= 4 && res.length <= 8, said);
+    assert.equal(new Set(ids(res)).size, res.length, said);
+    assert.equal(new Set(res.map(r => r.sec)).size, 4, said);
+  }
+});
+test('without both easy tunes the dream is the one it always was', () => {
+  for (const res of dreams().filter(res => won(res, 0) < 2))
+    for (const sec of [0, 1, 2, 3]) {
+      const own = res.filter(r => r.sec === sec);
+      assert.equal(own[0].rung, 0);
+      assert.equal(own.length, own[0].ok ? 2 : 1);
+    }
+});
+test('the parts everyone got before the hard ones still lead to the same place', () => {
+  for (const res of dreams()) {
+    const [tunes, chords, scales] = [0, 1, 2].map(sec => Math.min(2, won(res, sec))),
+      before = !scales ? 1 : !chords ? 4 : scales > 1 && tunes > 1 ? 11 : 7,
+      now = +placeOf(res).lesson.slice(1);
+    assert.ok(now === before || (before === 11 && now > 11), `${ids(res)}: ${before} is now ${now}`);
+  }
+});
+test('every place can be reached, is a lesson, and has a steady tune from before it that can bring the drummer', () => {
+  const places = new Set(dreams().map(placeOf));
+  assert.deepEqual(
+    [...places].map(p => +p.lesson.slice(1)).sort((a, b) => a - b),
+    [1, 4, 7, 11, 14, 15, 16, 17, 20],
+  );
+  const at = id => LESSONS.findIndex(l => l.id === id || l.parts.some(p => p.id === id));
+  for (const {lesson, first} of places) {
+    const p = byId(first);
+    assert.ok(at(lesson) >= 0, lesson);
+    assert.ok(!p.loop && !p.read && p.ev.length >= 20, first);
+    assert.ok(at(first) >= 0 && (at(first) < at(lesson) || lesson === 'L1'), `${first} before ${lesson}`);
+  }
 });

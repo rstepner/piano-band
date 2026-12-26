@@ -35,6 +35,16 @@ enter "#obn"  (0.05 s)
   event  sound resume
 
 tap obDream  (0.05 s)
+  ob     [Go on]
+  event  sound resume
+  event  sound resume
+  event  sound resume
+
+the orchestra plays  (0.95 s)
+  sound  strings 0.05: 0.15 C4+E4+G3, 0.87 C4+E4+G3
+  sound  violins 0.05: 0.15 E5, 0.51 E5, 0.87 F5
+
+tap orchestra  (0.95 s)
   screen music, playing, dream, your turn, keyboard, band 0
   run    note 1, laps now missed missed missed
   music  E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4
@@ -43,25 +53,24 @@ tap obDream  (0.05 s)
   saved  ob = 1
   event  sound resume
   event  sound resume
-  event  sound resume
   event  screen kept awake
 
-play L1b 2  (1.50 s)
+play L1b 2  (2.40 s)
   screen music, playing, dream, band 0
   run    note 3, 2 hit, laps now missed missed missed
 
-play L1b 4  (3.00 s)
+play L1b 4  (3.90 s)
   run    note 5, 4 hit, laps now missed missed missed
 
-play L1b end  (3.00 s)
+play L1b end  (3.90 s)
   event  played E4 E4 F4 G4
 
-tap music  (3.00 s)
+tap music  (3.90 s)
   screen music, playing, paused, dream, band 0
   pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
-tap leave  (3.00 s)
+tap leave  (3.90 s)
   screen home, band 3
   music  C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 F4 D4 C4
   said   Steps and skips

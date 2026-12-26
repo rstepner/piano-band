@@ -1905,9 +1905,30 @@ body.run #stage.dream > svg {
     height: 104px;
   }
 }
+/* the end of the dream: the audience comes up in front, and claps. The scene of waking up goes on from this picture. */
+.obh:has(.crowd)::before {
+  display: none;
+}
+.crowd {
+  opacity: 0;
+  transform: translateY(40px);
+  transition:
+    opacity 0.3s,
+    transform 0.3s;
+}
+.crowd.on {
+  opacity: 1;
+  transform: none;
+}
 @media (prefers-reduced-motion: no-preference) {
   .gr.in {
     animation: up 0.6s;
+  }
+  .crowd.on .w-hand1 {
+    animation: clap 0.23s infinite alternate;
+  }
+  .crowd.on .w-hand-1 {
+    animation: clap 0.23s infinite alternate-reverse;
   }
   .obh .ring {
     animation: ring 1.2s infinite;
@@ -1919,6 +1940,14 @@ body.run #stage.dream > svg {
 @media (prefers-reduced-motion: reduce) {
   .gr {
     transition: none;
+  }
+}
+@keyframes clap {
+  from {
+    transform: rotate(16deg);
+  }
+  to {
+    transform: rotate(-4deg);
   }
 }
 @keyframes up {
