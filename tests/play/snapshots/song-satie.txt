@@ -74,7 +74,7 @@ play L21b 24  (30.31 s)
 play L21b end  (33.99 s)
   screen result, band 3
   said   66 beats a minute / 97% steady, 1 slip. Long notes held: 9 of 9. That is your speed to beat.
-  res    [Beats a minute: 66] · [Steady: 97%] · [Slips: 1] · [Long notes held: 9/9]
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star]
   setup  [Play]
   saved  best.L21b = 66
   saved  fin.L21b = 1

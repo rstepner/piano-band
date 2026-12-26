@@ -4,6 +4,8 @@ opened  (0.00 s)
   screen home, band 3
   music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
   said   Counting the beats
+  saved  open = 1
+  saved  star.gig0 = 2
 
 choose piece C1  (0.00 s)
   screen music, band 3
@@ -46,7 +48,7 @@ play scale1 end  (7.10 s)
 key 84  (7.20 s)
   screen result, band 1
   said   1 lap / Best clean lap: 75 beats a minute. Your best: 80. Last time: 70.
-  res    [Laps: 1] · [Clean laps: 1/1] · [Beats a minute: 75]
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star]
   setup  [Play]
   saved  hist.scale = [["2026-01-12",70],["2026-01-15",75]]
   sound  crash 0.24: 7.1
@@ -108,7 +110,6 @@ play scale1 end  (6.46 s)
 key 84  (6.56 s)
   screen result, band 1
   said   1 lap / Best clean lap: 83 beats a minute. New best, up from 80. Last time: 75.
-  res    [Laps: 1] · [Clean laps: 1/1] · [Beats a minute: 83]
   saved  best.C1 = 83
   saved  hist.scale = [["2026-01-12",70],["2026-01-15",75],["2026-01-16",83]]
   sound  crash 0.24: 6.46

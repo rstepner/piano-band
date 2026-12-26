@@ -4,6 +4,8 @@ opened  (0.00 s)
   screen home, band 3
   music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
   said   Counting the beats
+  saved  open = 1
+  saved  star.gig0 = 2
 
 choose piece L6b  (0.00 s)
   screen music, band 3
@@ -85,7 +87,7 @@ play L6b 29  (24.36 s)
 play L6b 30  (25.11 s)
   screen result, band 1
   said   80 beats a minute / 82% steady, 3 slips. Long notes held: 5 of 6.
-  res    [Beats a minute: 80] · [Steady: 82%] · [Slips: 3] · [Long notes held: 5/6]
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star]
   setup  [Play]
   saved  fin.L6b = 1
   saved  mode.L6b = {"slips":[3,5,6]}

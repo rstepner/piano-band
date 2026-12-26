@@ -11,8 +11,10 @@ opened  (0.00 s)
   saved  gig = {}
   saved  hist = {}
   saved  mode = {}
+  saved  open = 0
   saved  pd = {}
   saved  piece = "L1"
+  saved  star = {}
   saved  v2 = 1
 
 tap obSkip  (0.00 s)

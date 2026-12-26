@@ -10,9 +10,9 @@ import {mark} from '../draw/sheet.js';
 import {MEMBER, WHO, band, crew, dance, say, show} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
 import {backing, clearPage, end, farKeys, keepSlips} from './run.js';
-import {numbers, usual} from './score.js';
+import {gigScore, lapNumbers, numbers, stars, usual} from './score.js';
 import {seqNext} from './sets.js';
-import {buttons, done, result, slipChip} from '../screens/cards.js';
+import {buttons, done, result} from '../screens/cards.js';
 
 // a new member gets a moment of their own, once the tune or the set is over
 export const joins = [];
@@ -118,12 +118,15 @@ export function notDone() {
   buttons();
 }
 
+const NONE = [false, false, false];
+
 function finishLaps() {
   const p = g.p,
     N = g.laps.length,
     clean = g.laps.filter(l => l.clean),
     best = Math.max(0, ...clean.map(l => l.bpm)),
-    old = save.best[p.id] || 0;
+    old = save.best[p.id] || 0,
+    won = N ? stars(gigScore([lapNumbers(g)])) : NONE;
   let tip = 'No clean lap yet. Slow down until every note is right.';
   if (!N) tip = 'No full lap yet.';
   else if (best) tip = `Best clean lap: ${best} beats a minute.`;
@@ -135,14 +138,9 @@ function finishLaps() {
   tip += proved(best && kind(p) === 'Chords' ? 'chords' : '');
   curtain();
   say(count(N, 'lap'), tip);
-  if (N) done();
+  if (N) done(won);
   else notDone();
-  const chips = [
-    ['lap', N, 'Laps'],
-    ['ok', `${clean.length}/${N}`, 'Clean laps'],
-  ];
-  if (best) chips.push(['bpm', best, 'Beats a minute', best > old]);
-  result(chips);
+  result(won);
 }
 
 export function finish() {
@@ -170,8 +168,10 @@ function finishInSet(run) {
   seqNext(run, g.n);
 }
 
-function finishLine({p, N, bad, miss, beat}) {
-  const ok = N - bad,
+function finishLine(run) {
+  const {p, N, bad, beat} = run,
+    won = stars(gigScore([run])),
+    ok = N - bad,
     score = Math.round((100 * ok) / N),
     pace = beat.toFixed(1);
   curtain();
@@ -183,12 +183,14 @@ function finishLine({p, N, bad, miss, beat}) {
   }
   const kept = src === 'mic' ? ' Not kept: the mic cannot hear wrong keys.' : skill('line', score);
   say(`${score}% right first time`, `${ok} of ${N} notes, at ${pace} seconds a note.${kept}${up}`);
-  done();
-  result([['aim', score + '%', 'Right first time'], ['time', pace, 'Seconds a note'], slipChip(miss)]);
+  done(won);
+  result(won);
 }
 
-function finishDrill({p, miss, beat}) {
-  const pace = beat.toFixed(1),
+function finishDrill(run) {
+  const {p, miss, beat} = run,
+    won = stars(gigScore([run])),
+    pace = beat.toFixed(1),
     slowest = [...new Set(p.ev.map(e => e.n[0].id))]
       .filter(i => save.read[i])
       .sort((a, b) => save.read[b] - save.read[a])
@@ -197,8 +199,8 @@ function finishDrill({p, miss, beat}) {
   const last = miss <= 2 && src !== 'mic' ? skill('read', +pace) : '',
     hard = slowest.length ? ` Slowest to read: ${slowest.join(', ')}. They will come up more next time.` : '';
   say(`${pace} seconds a note`, `${count(miss, 'slip')}.${last}${hard}`);
-  done();
-  result([['time', pace, 'Seconds a note'], slipChip(miss)]);
+  done(won);
+  result(won);
 }
 
 // old: the best speed before this run. best: this run beat it.
@@ -207,7 +209,8 @@ function finishTune(run, old, best) {
     {r, o} = g,
     whole = o.hand === 'b', // one hand alone does not finish a lesson
     slow = r.reduce((a, b) => (b.q > a.q ? b : a), {q: 0, p: 0}),
-    held = Math.max(0, longs - cuts);
+    held = Math.max(0, longs - cuts),
+    won = stars(gigScore([run]));
   let tip = longs ? ` Long notes held: ${held} of ${longs}. ` : ' ';
   if (slow.q > beat * 1.5 && !o.lead) tip += `Slowest spot: bar ${barNo(p, slow.p) + 1}. `;
   if (best) tip += old ? `New best speed, up from ${old}.` : 'That is your speed to beat.';
@@ -217,11 +220,9 @@ function finishTune(run, old, best) {
   curtain();
   if (whole) tip += provedBeat(run);
   say(`${bpm} beats a minute`, `${steady}% steady, ${count(miss, 'slip')}.${tip}`);
-  if (whole) done();
+  if (whole) done(won);
   else notDone();
-  const chips = [['bpm', bpm, 'Beats a minute', best], ['even', steady + '%', 'Steady'], slipChip(miss)];
-  if (longs) chips.push(['long', `${held}/${longs}`, 'Long notes held']);
-  result(chips);
+  result(won);
 }
 
 // three skill numbers, one entry a day each: reading speed on random notes, cleanest scale speed, first-try reading

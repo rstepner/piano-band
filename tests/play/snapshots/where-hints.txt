@@ -167,7 +167,7 @@ play drill 23 wrong  (28.36 s)
 play drill 24  (28.60 s)
   screen result, band 0
   said   1.2 seconds a note / 24 slips. Slowest to read: G2, E2, G3. They will come up more next time.
-  res    [Seconds a note: 1.2] · [Slips: 24]
+  res    [Right first time: no star] · [Steady: star] · [Long notes held: no star]
   setup  [Play]
   saved  read.A2 = 3.2
   saved  read.A3 = 3.2
@@ -342,7 +342,6 @@ play drill 23 wrong  (56.96 s)
 play drill 24  (57.20 s)
   screen result, band 0
   said   1.2 seconds a note / 21 slips. Slowest to read: F4, A5, A4. They will come up more next time.
-  res    [Seconds a note: 1.2] · [Slips: 21]
   saved  read.A4 = 3.2
   saved  read.A5 = 3.2
   saved  read.B4 = 3.2
@@ -519,7 +518,6 @@ play drill 23 wrong  (85.56 s)
 play drill 24  (85.80 s)
   screen result, band 0
   said   1.2 seconds a note / 23 slips. Slowest to read: G2, E4, B2. They will come up more next time.
-  res    [Seconds a note: 1.2] · [Slips: 23]
   saved  read.B3 = 3.2
   saved  read.C4 = 1.94
   saved  read.E5 = 3.027
