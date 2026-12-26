@@ -1,6 +1,6 @@
 // The sound engine: drums, bass, guitar, piano and the orchestra of the dream.
 
-import {g, paused, src} from './state.js';
+import {dreaming, g, paused, src} from './state.js';
 import {pc} from './music.js';
 import {nap, say} from './draw/stage.js';
 import * as rec from './samples.js';
@@ -23,7 +23,7 @@ export const rouse = () => {
   }
 };
 export function audio() {
-  if (ctx) return;
+  if (ctx) return dreaming() && tuneUp();
   buf = {};
   ctx = new (window.AudioContext || window.webkitAudioContext)({latencyHint: 'interactive'});
   ctx.onstatechange = () => {
@@ -37,7 +37,8 @@ export function audio() {
   vol = ctx.createGain();
   vol.gain.value = 0.8;
   out.connect(vol).connect(ctx.destination);
-  rec.load(ctx);
+  rec.load(ctx, 'band');
+  if (dreaming()) tuneUp();
   noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
   const d = noise.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -90,7 +91,7 @@ function tone(type, f0, f1, t, len, vol, cut) {
   o.stop(t + len + 0.03);
 }
 // The recorded band, if it is here. Not with the mic open: it would hear the band as your piano.
-const real = () => src !== 'mic' && rec.ready();
+const real = (set = 'band') => src !== 'mic' && rec.ready(set);
 export const kick = t => (real() ? rec.kick(out, t) : tone('sine', 140, 42, t, 0.28, 0.8));
 export const snare = t => (real() ? rec.snare(out, t) : shot(noise, t, 0.3, {type: 'highpass', f: 2500, len: 0.15}));
 export const hat = (t, v) => (real() ? rec.hat(out, t, v) : shot(noise, t, v, {type: 'highpass', f: 7500, len: 0.05}));
@@ -133,6 +134,10 @@ export const root = ch => {
 };
 
 // The orchestra of the dream, quiet under your piano. pad: a note that swells and dies. orch: what group k plays on beat b (strings, low strings, woodwind, brass with timpani).
+// The recorded orchestra is large, so it is fetched only when a run needs it: call this as soon as you know.
+export const tuneUp = () => {
+  if (ctx && src !== 'mic') rec.load(ctx, 'orchestra');
+};
 function pad(type, m, t, len, v, cut) {
   const o = ctx.createOscillator(),
     g = ctx.createGain(),
@@ -160,6 +165,18 @@ export function orch(k, ch, t, per, b) {
     } else shot(noise, t, 0.05, {type: 'bandpass', f: k ? 5200 : 3200, q: 2, len: 0.2});
     return;
   }
+  if (real('orchestra')) {
+    if (k === 0) {
+      if (half) c.forEach(x => rec.strings(out, x + (x < 5 ? 60 : 48), t, len, 0.38));
+    } else if (k === 1) {
+      if (half) rec.strings(out, root(ch) + (b ? 19 : 12), t, len, 0.77);
+    } else if (k === 2) rec.flute(out, c[[0, 1, 2, 1][b % 4]] + (r > 5 ? 60 : 72), t, Math.min(1.2, per * 0.95));
+    else {
+      if (b === 0) [r + 48, r + 55, r + 60].forEach(m => rec.brass(out, m, t, Math.min(1.4, per * 1.2)));
+      if (half) rec.timpani(out, r + (r < 3 ? 48 : 36), t, b ? 0.3 : 0.52);
+    }
+    return;
+  }
   if (k === 0) {
     if (half) c.forEach(x => pad('sawtooth', x + (x < 5 ? 60 : 48), t, len, 0.05, 1300));
   } else if (k === 1) {
@@ -171,3 +188,8 @@ export function orch(k, ch, t, per, b) {
     if (half) tone('sine', hz(root(ch)) * 1.5, hz(root(ch)), t, 0.5, b ? 0.2 : 0.35);
   }
 }
+// The violins play a tune over the orchestra. Not with the mic open, which would take it for your piano.
+export const violins = (m, t, len) => {
+  if (real('orchestra')) rec.strings(out, m, t, len, 0.8);
+  else if (src !== 'mic') pad('sawtooth', m, t, len, 0.05, 2200);
+};
