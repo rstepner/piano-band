@@ -1,0 +1,25 @@
+bluetooth-not-picked
+
+opened  (0.00 s)
+  screen home, band 3
+  music  C4 C4 C4 D4 D4 D4 E4 D4 C4 E4 G4 G4 E4 F4 G4 F4 E4 D4 C4
+  said   Counting the beats
+
+choose piece C1  (0.00 s)
+  screen music, band 3
+  music  C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4
+  said   C major / ♩ 80
+  setup  <C major> · [Play]
+  saved  piece = "C1"
+
+tap play  (0.00 s)
+  said   No piano found / Turn on your keyboard, or allow the microphone, then press Play.
+  note   No piano found · Turn on your keyboard, or allow the microphone, then press Play.
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  bluetooth asked
+  event  mic asked
+
+tap play  (0.00 s)
+  event  sound resume
+  event  mic asked

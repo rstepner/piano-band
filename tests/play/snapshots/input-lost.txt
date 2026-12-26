@@ -39,7 +39,8 @@ play L1b end  (7.06 s)
 
 unplugged  (7.11 s)
   screen music, band 3
-  said   MIDI keyboard lost / Connect it again, then press Play.
+  said   Ode to Joy
+  note   MIDI keyboard lost · Connect it again, then press Play.
   event  screen may sleep
 
 tap play  (7.11 s)
@@ -81,6 +82,7 @@ tap music  (14.22 s)
 
 unplugged  (14.27 s)
   screen music, band 3
-  said   MIDI keyboard lost / Connect it again, then press Play.
+  said   Ode to Joy
+  note   MIDI keyboard lost · Connect it again, then press Play.
   event  sound resume
   event  screen may sleep

@@ -1,0 +1,54 @@
+connect-once
+
+opened  (0.00 s)
+  screen ob, band 3
+  music  C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 F4 D4 C4
+  said   C position, right hand
+  ob     Your piano · [Connect your piano] · [Skip]
+
+tap obPiano  (0.00 s)
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+
+tap obSkip  (0.00 s)
+  ob     <> · [Next] · [Skip]
+  event  sound resume
+
+tap obSkip  (0.00 s)
+  ob     [Play the piano] · [Skip]
+  saved  band = "The Night Owls"
+  saved  best = {}
+  saved  done = {}
+  saved  fin = {}
+  saved  flag = {}
+  saved  gig = {}
+  saved  hist = {}
+  saved  mode = {}
+  saved  names = "after"
+  saved  pd = {}
+  saved  piece = "L1"
+  saved  read = {}
+  saved  v2 = 1
+  event  sound resume
+
+tap obDream  (0.00 s)
+  screen music, playing, dream, band 3
+  run    note -, laps now missed missed missed
+  music  E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4
+  said   Ode to Joy
+  saved  ob = 1
+  event  sound resume
+  event  sound resume
+
+connected  (5.00 s)
+  screen music, playing, dream, your turn, keyboard, band 0
+  run    note 1, laps now missed missed missed
+  said   Ode to Joy / Right hand in C position: thumb on middle C, one finger per key.
+  keys   1 · middle C · 2 · 3 · 4 · 5
+  event  audio session play-and-record
+  event  mic asked
+  event  sound close
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  screen kept awake
