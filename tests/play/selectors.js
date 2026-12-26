@@ -38,10 +38,11 @@ export const SEL = {
   pauseNames: '#pn',
   card: '#card',
   cardWords: '#cbig',
-  level: id => `#card [data-lv="${id}"]`,
-  step: k => `#card [data-st="${k}"]`,
-  back: '#card [data-back]',
-  gig: v => `#card [data-gig="${v}"]`,
+  stop: id => `#card [data-stop="${id}"]`, // a lesson, or gig0 for the first gig
+  big: '#card .big',
+  more: '#card [data-more]',
+  steps: '#steps',
+  step: k => `#steps [data-step="${k}"]`,
   key: k => `#card [data-k="${k}"]`,
   homeName: '#bn',
   join: '#join',
@@ -80,8 +81,8 @@ export const BEATS = {
 
 // What a snapshot shows. over: the screens that hide everything else, topmost first. parts: the words in each part of the page.
 export const SEE = {
-  at: {home: 'home', level: 'level', card: 'lesson card', res: 'result', keys: 'stats'},
-  over: ['wk', 'join', 'ob'],
+  at: {home: 'home', card: 'lesson card', res: 'result', keys: 'stats'},
+  over: ['wk', 'join', 'ob', 'steps'],
   stage: '#stage',
   said: '#say',
   laps: '#laps',
@@ -107,6 +108,7 @@ export const SEE = {
     wk: '#wk',
     join: '#join',
     ob: '#ob',
+    steps: '#steps',
     menu: '#menu',
     pause: '#pause',
     res: '#res',

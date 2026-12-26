@@ -2,22 +2,20 @@ lesson-done
 
 opened  (0.00 s)
   screen home, band 3
-  music  C4 C4 C4 D4 D4 D4 E4 D4 C4 E4 G4 G4 E4 F4 G4 F4 E4 D4 C4
+  music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
   said   Counting the beats
-  card   <The Tests> · [Drummer] · [Bass player] · [Guitarist] · Garage · [Level 1, C position, done] · [Level 2, Beats] · [Level 3, Both hands] · [Garage gig, best crowd 7 of 12] · Open mic · [Level 4, C scale] · [Level 5, Scale, two hands] · [Level 6, Chords] · [Open mic gig] · Local bar tour · [Level 7, G major] · [Level 8, F major] · [Level 9, A minor] · [Level 10, Broken chords] · [Level 11, D major] · [Level 12, B minor] · [Level 13, Fast runs] · [Local bar tour gig] · Record deal · World tour
+  card   <The Tests> · [Garage] · [level 1, C position, done] · [Play level 2, Beats] · [Steps of Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig]
 
-tap #card [data-lv="L1"]  (0.00 s)
-  screen level, band 3
-  card   1 · C position · [C position] · [Steps and skips] · [Reading line] · [Ode to Joy]
-
-tap #card [data-st="2"]  (0.00 s)
-  screen music, band 3
+tap #card [data-stop="L1"]  (0.00 s)
   music  E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4
-  said   Ode to Joy
-  setup  <✓ 1. C position, right hand> · [Play]
+  card   <The Tests> · [Garage] · [Play level 1, C position, done] · [Steps of C position] · [level 2, Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig]
   saved  piece = "L1"
 
-tap play  (0.00 s)
+tap more  (0.00 s)
+  screen steps, band 3
+  steps  [C position, done] · [Steps and skips, done] · [Reading line, done] · [Ode to Joy, done]
+
+tap #steps [data-step="2"]  (0.00 s)
   screen music, playing, band leads, your turn, keyboard, band 3
   run    note 1
   said   Ode to Joy / Right hand in C position: thumb on middle C, one finger per key.
@@ -64,32 +62,41 @@ tap play  (26.12 s)
 
 tap homeBtn  (26.12 s)
   screen home, band 3
+  music  C4 D4 E4 G4 F4 D4 E4 F4 E4 C4 D4 F4 G4 E4 C4
+  card   <The Tests> · [Garage] · [level 1, C position, done] · [Play level 2, Beats] · [Steps of Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig]
 
 key 96  (26.22 s)
-  screen lesson card, band 3
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1
+  said   Read it once / Right hand, C position. Thumb on middle C, the short line under the staff.
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
 
-choose piece L13  (26.22 s)
+tap pauseBtn  (26.22 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (26.22 s)
+  screen home, band 3
+  music  C4 D4 F4 D4 C4 E4 F4 E4 D4 C4 E4 G4 F4 E4 C4
+  said   Read it once
+  event  sound resume
+  event  screen may sleep
+
+tap #card [data-stop="L13"]  (26.22 s)
   music  C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 D4 F4 E4 G4 F4 D4 C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 C4
-  said   Eighth-note runs
-  card   Runs of eighth notes · Two joined notes share one beat.
+  card   <The Tests> · [Garage] · [level 1, C position, done] · [level 2, Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [Play level 13, Fast runs] · [Steps of Fast runs] · [Local bar tour gig]
   saved  piece = "L13"
 
-tap homeBtn  (26.22 s)
-  screen home, band 3
+tap more  (26.22 s)
+  screen steps, band 3
+  steps  [Runs of eighth notes] · [Five-finger runs] · [The Entertainer]
 
-tap #card [data-lv="L13"]  (26.22 s)
-  screen level, band 3
-  card   13 · Fast runs · [Runs of eighth notes] · [Five-finger runs] · [The Entertainer]
-
-tap #card [data-st="1"]  (26.22 s)
-  screen music, band 3
-  music  D4 D#4 E4 C5 E4 C5 E4 C5 C5 D5 D#5 E5 C5 D5 E5 B4 D5 C5 D4 D#4 E4 C5 E4 C5 E4 C5 A4 G4 F#4 A4 C5 E5 D5 C5 A4 D5 D4 D#4 E4 C5 E4 C5 E4 C5 C5 D5 D#5 E5 C5 D5 E5 B4 D5 C5
-  said   The Entertainer
-  setup  <13. Eighth-note runs> · [Play]
-
-tap play  (26.22 s)
+tap #steps [data-step="1"]  (26.22 s)
   screen music, playing, band leads, your turn, band 3
-  run    note 1
+  music  D4 D#4 E4 C5 E4 C5 E4 C5 C5 D5 D#5 E5 C5 D5 E5 B4 D5 C5 D4 D#4 E4 C5 E4 C5 E4 C5 A4 G4 F#4 A4 C5 E5 D5 C5 A4 D5 D4 D#4 E4 C5 E4 C5 E4 C5 C5 D5 D#5 E5 C5 D5 E5 B4 D5 C5
   event  sound resume
   event  sound resume
   event  screen kept awake
@@ -132,3 +139,4 @@ tap play  (50.48 s)
   screen lesson card, band 3
   music  C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 D4 F4 E4 G4 F4 D4 C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 C4
   said   Eighth-note runs
+  card   Runs of eighth notes · Two joined notes share one beat.

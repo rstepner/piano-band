@@ -2,18 +2,15 @@ gig-tour
 
 opened  (0.00 s)
   screen home, band 3
-  music  C4 C4 C4 D4 D4 D4 E4 D4 C4 E4 G4 G4 E4 F4 G4 F4 E4 D4 C4
+  music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
   said   Counting the beats
 
-tap #card [data-gig="2"]  (0.00 s)
-  screen music, band 3
-  music  D5 G4 A4 B4 C5 D5 G4 G4 E5 C5 D5 E5 F#5 G5 G4 G4 C5 D5 C5 B4 A4 B4 C5 B4 A4 G4 F#4 G4 A4 B4 G4 A4
-  said   The Tests at the local bar tour / Minuet in G + Frère Jacques
-  setup  <2. Counting the beats> · [Play]
+tap #card [data-stop="gig2"]  (0.00 s)
 
-tap play  (0.00 s)
+tap big  (0.00 s)
   screen music, playing, band leads, your turn, keyboard, band 3
   run    note 1, crowd 24/24
+  music  D5 G4 A4 B4 C5 D5 G4 G4 E5 C5 D5 E5 F#5 G5 G4 G4 C5 D5 C5 B4 A4 B4 C5 B4 A4 G4 F#4 G4 A4 B4 G4 A4
   said   Minuet in G / Right hand. Finger 5 on the high D, thumb ready on the G below.
   keys   middle C · 1 · 5
   event  sound engine made {"latencyHint":"interactive"}
@@ -297,4 +294,4 @@ result  (41.42 s)
 
 tap play  (41.42 s)
   screen home, band 3
-  music  C4 C4 C4 D4 D4 D4 E4 D4 C4 E4 G4 G4 E4 F4 G4 F4 E4 D4 C4
+  music  C4 D4 F4 G4 F4 E4 D4 C4 D4 E4 G4 E4 C4 E4 C4

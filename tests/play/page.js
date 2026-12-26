@@ -726,7 +726,7 @@ function startRobot(cfg) {
 
   // ---------- hands ----------
   const $1 = s => document.querySelector(s);
-  async function tap(sel, {n = 0, force} = {}) {
+  async function tap(sel, {n = 0, force, hold} = {}) {
     const el = document.querySelectorAll(sel)[n];
     if (!el) throw new Error('no such thing on the page: ' + sel);
     const pt = (el.tagName === 'g' && el.querySelector('text')) || el;
@@ -749,6 +749,7 @@ function startRobot(cfg) {
     const o = {bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, button: 0};
     const to = force ? el : at;
     to.dispatchEvent(new PointerEvent('pointerdown', o));
+    if (hold) await advance(hold);
     to.dispatchEvent(new PointerEvent('pointerup', o));
     to.dispatchEvent(new MouseEvent('click', o));
     await settle();
@@ -988,6 +989,10 @@ function startRobot(cfg) {
     },
     enter: async s => {
       $1(s).dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true}));
+      await settle();
+    },
+    rightClick: async s => {
+      $1(s).dispatchEvent(new MouseEvent('contextmenu', {bubbles: true, cancelable: true, button: 2}));
       await settle();
     },
     tomorrow: () => {

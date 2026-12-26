@@ -2,25 +2,24 @@ home
 
 opened  (0.00 s)
   screen home, band 3
-  music  C4 C4 C4 D4 D4 D4 E4 D4 C4 E4 G4 G4 E4 F4 G4 F4 E4 D4 C4
+  music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
   said   Counting the beats
-  card   <The Tests> · Garage · [Level 1, C position, done] · [Level 2, Beats] · [Level 3, Both hands] · [Garage gig, best crowd 7 of 12] · Open mic · [Level 4, C scale] · [Level 5, Scale, two hands] · [Level 6, Chords] · [Open mic gig] · Local bar tour · [Level 7, G major] · [Level 8, F major] · [Level 9, A minor] · [Level 10, Broken chords] · [Level 11, D major] · [Level 12, B minor] · [Level 13, Fast runs] · [Local bar tour gig] · Record deal · World tour
+  card   <The Tests> · [Garage] · [level 1, C position, done] · [Play level 2, Beats] · [Steps of Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig]
 
 fill homeName  (0.00 s)
-  card   <New name> · Garage · [Level 1, C position, done] · [Level 2, Beats] · [Level 3, Both hands] · [Garage gig, best crowd 7 of 12] · Open mic · [Level 4, C scale] · [Level 5, Scale, two hands] · [Level 6, Chords] · [Open mic gig] · Local bar tour · [Level 7, G major] · [Level 8, F major] · [Level 9, A minor] · [Level 10, Broken chords] · [Level 11, D major] · [Level 12, B minor] · [Level 13, Fast runs] · [Local bar tour gig] · Record deal · World tour
+  card   <New name> · [Garage] · [level 1, C position, done] · [Play level 2, Beats] · [Steps of Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig]
   saved  band = "New name"
 
-tap #card [data-lv="L4"]  (0.00 s)
-  screen level, band 3
-  card   4 · C scale · [C major scale] · [C major] · [Chords in C major] · [Joy to the World]
-
-tap #card [data-st="-1"]  (0.00 s)
-  screen lesson card, band 3
+tap #card [data-stop="L4"]  (0.00 s)
   music  C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4
+  card   <New name> · [Garage] · [level 1, C position, done] · [level 2, Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [Play level 4, C scale] · [Steps of C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig]
+  saved  piece = "L4"
+
+tap big  (0.00 s)
+  screen lesson card, band 3
   said   C major scale
   card   C major scale · After finger 3, the thumb goes under. · 1 · middle C · 2 · 3 · 1 · 2 · 3 · 4 · 5 · 𝄞 · 1 · 2 · 3 · 1 · 2 · 3 · 4 · 5
   setup  [Play]
-  saved  piece = "L4"
 
 tap play  (0.00 s)
   screen music, playing, your turn, keyboard, band 0
@@ -44,19 +43,34 @@ tap leave  (0.00 s)
   event  sound resume
   event  screen may sleep
 
-tap #card [data-lv="L2"]  (0.00 s)
-  screen level, band 3
-  card   2 · Beats · [Count the beats] · [Long and short notes] · [Reading line] · [Jingle Bells]
-
-tap #card [data-st="2"]  (0.00 s)
-  screen music, band 3
-  music  E4 E4 E4 E4 E4 E4 E4 G4 C4 D4 E4 F4 F4 F4 F4 F4 E4 E4 E4 E4 E4 D4 D4 E4 D4 G4
-  said   Jingle Bells
-  setup  <2. Counting the beats> · [Play]
+tap #card [data-stop="L2"]  (0.00 s)
+  music  C4 D4 F4 G4 F4 D4 C4 E4 C4 D4 C4 E4 C4 D4 C4
+  card   <New name> · [Garage] · [level 1, C position, done] · [Play level 2, Beats] · [Steps of Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig]
   saved  piece = "L2"
 
+tap big  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1
+  music  C4 D4 C4 E4 D4 C4 D4 F4 E4 D4 C4 E4 F4 E4 C4
+  said   Read it once / Right hand, C position. Thumb on middle C, the short line under the staff.
+  keys   1 · middle C · 2 · 3 · 4 · 5
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (0.00 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  event  sound suspend
+
+tap leave  (0.00 s)
+  screen home, band 3
+  music  C4 D4 C4 E4 F4 E4 C4 D4 C4 D4 E4 D4 C4 D4 C4
+  said   Read it once
+  event  sound resume
+  event  screen may sleep
+
 tap gear  (0.00 s)
-  screen music, menu, band 3
+  screen home, menu, band 3
   menu   [Piano input] · [Stats] · [Songbook] · [Names after] · [Dream]
 
 tap menuStats  (0.00 s)
@@ -73,6 +87,7 @@ tap #card [data-k="G"]  (0.00 s)
 
 tap gear  (0.00 s)
   screen music, menu, band 3
+  menu   [Piano input] · [Stats] · [Songbook] · [Names after] · [Dream]
 
 tap menuStats  (0.00 s)
   screen stats, band 3
@@ -92,16 +107,19 @@ tap menuStats  (0.00 s)
 
 tap homeBtn  (0.00 s)
   screen home, band 3
+  music  C4 D4 C4 D4 F4 E4 C4 D4 C4 D4 C4 D4 C4 D4 C4
+  saved  piece = "L2"
 
 tap gear  (0.00 s)
   screen home, menu, band 3
-  menu   [Piano input] · [Stats] · [Songbook] · [Names after] · [Dream]
 
 tap menuSongs  (0.00 s)
   screen music, band 3
+  setup  <2. Counting the beats> · [Play]
 
 tap homeBtn  (0.00 s)
   screen home, band 3
+  music  C4 D4 E4 D4 C4 D4 C4 D4 F4 G4 F4 E4 C4 D4 C4
 
 tap gear  (0.00 s)
   screen home, menu, band 3

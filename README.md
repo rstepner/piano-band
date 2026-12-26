@@ -29,7 +29,7 @@ Plain JavaScript modules, one stylesheet and one page. There is no build step: G
 
 - **A lesson:** add it at the end of `LESSONS` in `js/content/lessons.js`, with a short name in `NICK`, and put its id in a venue in `js/content/venues.js`.
 - **A song:** add it to `js/content/songs.js`.
-- **A venue:** add it at the end of `VENUE`, with its colour in `HUE`.
+- **A venue:** add it at the end of `VENUE`, with its colour in `HUE` and its picture in `PLACE` (`js/draw/art.js`). A name after its gig tunes is shown under the gig, in place of "(venue) gig".
 
 Progress is saved in the browser under `band-game-2`, by place in these lists. Add at the end, never in between, or players' progress moves to the wrong lesson.
 

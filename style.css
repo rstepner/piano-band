@@ -377,250 +377,7 @@ body.run #pz {
     sans-serif;
   text-align: right;
 }
-#card[data-home='path'] {
-  display: block;
-  padding: 6px 0 0;
-  cursor: default;
-}
-#card[data-home='path'] > div:first-child {
-  display: none;
-}
-#card[data-home='path'] #ckeys {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-}
-.ph {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0 16px;
-  min-height: 30px;
-  font-size: 14px;
-  font-weight: 700;
-}
-.ph input {
-  flex: 0 1 190px;
-  min-width: 120px;
-  min-height: 30px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 10px;
-  background: #fff;
-  color: var(--plum);
-  font:
-    400 16px/1.1 'Bowlby One',
-    Impact,
-    sans-serif;
-  box-shadow: inset 0 0 0 2px #35102e33;
-}
-.ph input::placeholder {
-  color: #35102e99;
-}
-.ph b {
-  white-space: nowrap;
-  font:
-    400 17px/1.1 'Bowlby One',
-    Impact,
-    sans-serif;
-}
-.ph button {
-  min-height: 30px;
-  padding: 0 10px;
-  background: var(--plum);
-  color: var(--ivory);
-  font-size: 13px;
-}
-.ph span {
-  opacity: 0.75;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.row {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  overflow-x: auto;
-  padding: 6px 16px 10px;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-}
-.row::-webkit-scrollbar {
-  display: none;
-}
-.lv {
-  flex: 0 0 136px;
-  height: 100%;
-  max-height: 176px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 5px;
-  padding: 10px;
-  text-align: left;
-  background: #fff;
-  border-radius: 16px;
-  box-shadow: 0 2px 0 #35102e22;
-}
-.lv.cur {
-  box-shadow:
-    0 0 0 3px var(--butter),
-    0 2px 0 #35102e22;
-}
-#ckeys .lv svg {
-  width: 46px;
-  height: 46px;
-  flex: none;
-  background: none;
-  border-radius: 0;
-  max-height: none;
-}
-.lv b {
-  font-size: 14px;
-  line-height: 1.15;
-}
-.lv small {
-  font-size: 11.5px;
-  font-weight: 600;
-  opacity: 0.75;
-  line-height: 1.2;
-}
-.vn {
-  flex: 0 0 auto;
-  width: 92px;
-  height: 100%;
-  max-height: 176px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 4px;
-  padding: 8px;
-  border-radius: 14px;
-  background: var(--plum);
-  color: var(--ivory);
-}
-.vn b {
-  font:
-    400 15px/1.1 'Bowlby One',
-    Impact,
-    sans-serif;
-}
-.vn small {
-  font-size: 11px;
-  font-weight: 600;
-  opacity: 0.85;
-  line-height: 1.2;
-}
-.vn.next {
-  background: none;
-  color: var(--plum);
-  box-shadow: inset 0 0 0 2px #35102e55;
-}
-.lv.gig {
-  background: var(--butter);
-}
-.lv.gig b {
-  font:
-    400 16px/1.1 'Bowlby One',
-    Impact,
-    sans-serif;
-}
-.lv i {
-  font:
-    800 10.5px/1 Figtree,
-    system-ui,
-    sans-serif;
-  background: #f2643d;
-  color: #fff;
-  padding: 3px 6px;
-  border-radius: 8px;
-  position: absolute;
-  right: 8px;
-  top: 8px;
-}
-.lv {
-  position: relative;
-}
-.st {
-  flex: 0 0 auto;
-  width: 92px;
-  padding: 0;
-  background: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  border-radius: 14px;
-}
-.st.big {
-  width: 124px;
-}
-.st {
-  position: relative;
-}
-.st + .st::before {
-  content: '';
-  position: absolute;
-  left: -15px;
-  width: 18px;
-  top: 35px;
-  height: 4px;
-  border-radius: 2px;
-  background: #eadbd0;
-}
-.st + .st.big::before {
-  top: 50px;
-}
-.dot {
-  position: relative;
-  width: 74px;
-  height: 74px;
-  border-radius: 50%;
-  border: 5px solid #eadbd0;
-  background: #fff;
-  display: grid;
-  place-items: center;
-  font-size: 14px;
-  font-weight: 800;
-}
-.st.big .dot {
-  width: 104px;
-  height: 104px;
-  background: var(--butter);
-  font-size: 34px;
-}
-.st.ok .dot {
-  border-color: #f2643d;
-}
-.dot i {
-  position: absolute;
-  right: -4px;
-  bottom: -2px;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: #f2643d;
-  color: #fff;
-  font:
-    800 14px/24px Figtree,
-    system-ui,
-    sans-serif;
-  text-align: center;
-}
-.lb {
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.15;
-  text-align: center;
-  max-width: 100%;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
+
 #ckeys svg.circle {
   background: none;
   max-height: none;
@@ -1299,8 +1056,7 @@ body.run .bar.sec.here {
   height: 24px;
   fill: currentColor;
 }
-.ic .l,
-.rd .l {
+.ic .l {
   fill: none;
   stroke: currentColor;
   stroke-width: 2.6;
@@ -1410,296 +1166,285 @@ body[data-at='res'] #again[hidden] + #play {
 body.full:not([data-at='res']) #again {
   display: none;
 }
-body[data-at='level'] #setup {
+
+/* home: the band on top, then the road. --c is the colour of the place, --s the size of everything on the road. */
+#card[data-home='path'] {
+  display: block;
+  padding: 0;
+  cursor: default;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#card[data-home='path'] > div:first-child {
   display: none;
 }
-/* home */
-body[data-at='home'] #setup {
-  left: auto;
-  right: 68px;
-  top: 4px;
-  bottom: auto;
-  width: auto;
-  height: 44px;
-  gap: 8px;
+#card[data-home='path'] #ckeys,
+.home {
+  height: 100%;
 }
-body[data-at='home'] #setup #piece {
-  display: block;
-  flex: none;
-  width: 44px;
-  min-height: 44px;
-  height: 44px;
-  padding: 0;
-  border-radius: 50%;
-  color: transparent;
-  -webkit-appearance: none;
-  appearance: none;
-  background: var(--plum) center/24px no-repeat
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff6ea' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M9 5h12M9 12h12M9 19h12M3.500 5h.01M3.500 12h.01M3.500 19h.01'/%3E%3C/svg%3E");
-}
-body[data-at='home'] #piece option,
-body[data-at='home'] #piece optgroup {
-  color: var(--plum);
-  background: var(--ivory);
-}
-body[data-at='home'] #setup #play {
-  width: 44px;
-  height: 44px;
-  background-size: 22px;
-}
-#card[data-home='path'] {
-  padding: 0;
-}
-#card[data-home='path'] .ph {
-  flex: none;
-  height: 52px;
-  padding: 0 178px 0 14px;
-  gap: 8px;
-}
-.ph input#bn {
-  flex: 0 1 270px;
-  min-width: 0;
-  min-height: 44px;
-  padding: 0 8px;
-  font-size: 22px;
-  background: none;
-  box-shadow: none;
-  border-radius: 10px;
-  text-overflow: ellipsis;
-}
-.ph input#bn:focus {
-  outline: 3px solid var(--butter);
-}
-.ph input#bn::placeholder {
-  color: #35102e8a;
-}
-.ph .back {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  min-height: 44px;
-  padding: 0;
-  border-radius: 50%;
-}
-.ph .num {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: var(--c);
-  color: #fff;
-  font-size: 18px;
-}
-.ph b.ttl {
-  font-size: 21px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  line-height: 1.3;
-}
-#ckeys .ph .ic,
-#ckeys .dot .ic,
-#ckeys small .ic {
-  background: none;
-  border-radius: 0;
-  max-height: none;
-  width: 24px;
-  height: 24px;
-}
-#ckeys .face1 {
-  flex: none;
-  width: 38px;
-  height: 38px;
-  max-height: none;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 0 3px #35102e22;
-  --sil: #d9c6cf;
-}
-#ckeys .face1.on {
-  background: var(--butter);
-  box-shadow: 0 0 0 3px var(--plum);
-}
-body[data-at='level'] #card[data-home='path'] .ph {
-  padding-right: 68px;
-}
-.row {
-  --mid: 57%;
-  align-items: stretch;
-  gap: 0;
-  padding: 0;
-  overflow-y: hidden;
-}
-.row > * {
-  flex: 0 0 var(--w);
-  width: var(--w);
-  height: auto;
-  max-height: none;
-  position: relative;
-  display: block;
-  padding: 0;
-  border-radius: 18px;
-  background: none;
-  box-shadow: none;
-  color: var(--plum);
-}
-.row > .lv,
-.row > .lv.cur,
-.row > .lv.gig,
-.row > .vn,
-.row > .vn.next {
-  background: none;
-  box-shadow: none;
-}
-.row > .cur {
-  z-index: 1;
-}
-.row > button:focus-visible {
-  outline-offset: -3px;
-}
-#ckeys .row .rd {
-  position: absolute;
-  left: 0;
-  top: var(--mid);
-  width: var(--w);
-  height: 1px;
-  max-height: none;
-  overflow: visible;
-  background: none;
-  border-radius: 0;
-}
-.rd text {
-  font-family: 'Bowlby One', Impact, sans-serif;
-  fill: var(--plum);
-}
-.row > * > b,
-.row > .lv.gig b,
-.row .lb {
-  position: absolute;
-  left: 4px;
-  right: 4px;
-  top: calc(var(--mid) + var(--y) + var(--r) + 7px);
-  max-width: none;
-  text-align: center;
-  font:
-    800 13px/1.15 Figtree,
-    system-ui,
-    sans-serif;
-}
-.row > .vn b {
-  font:
-    400 14px/1.1 'Bowlby One',
-    Impact,
-    sans-serif;
-}
-.row > .vn.next .rd g {
-  opacity: 0.55;
-}
-.row small {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(var(--mid) + var(--y) + 68px);
+.home {
   display: flex;
-  gap: 4px;
-  align-items: center;
-  justify-content: center;
-  opacity: 1;
-  font:
-    800 13px/1 Figtree,
-    system-ui,
-    sans-serif;
-}
-#ckeys .row small .ic {
-  width: 16px;
-  height: 16px;
-}
-.row .lv i {
-  left: calc(50% + 14px);
-  right: auto;
-  top: calc(var(--mid) + var(--y) - 44px);
-  padding: 5px 7px;
-  border-radius: 9px 9px 9px 2px;
-  background: var(--plum);
-  color: var(--butter);
-  font-size: 11px;
-}
-.row .st + .st::before {
-  content: none;
-}
-.row .dot,
-.row .st.big .dot {
-  position: absolute;
-  left: 50%;
-  top: calc(var(--mid) + var(--y));
-  width: calc(2 * var(--r));
-  height: calc(2 * var(--r));
-  transform: translate(-50%, -50%);
-  border: 6px solid color-mix(in srgb, var(--c) 32%, #fff);
-  background: #fff;
-}
-.row .st.big .dot {
-  background: var(--butter);
-}
-.row .st.ok .dot {
-  border-color: var(--c);
-}
-#ckeys .row .dot > .ic {
-  width: 32px;
-  height: 32px;
-}
-#ckeys .row .big .dot > .ic {
-  width: 46px;
-  height: 46px;
-}
-.row .dot i {
-  width: 26px;
-  height: 26px;
-  display: grid;
-  place-items: center;
-  background: var(--plum);
-  color: var(--butter);
-}
-#ckeys .row .dot i .ic {
-  width: 15px;
-  height: 15px;
-}
-#ckeys .dot i .ic .l {
-  stroke-width: 4;
+  flex-direction: column;
 }
 .hs {
-  flex: 0 1 auto;
-  aspect-ratio: 1.55;
-  min-height: 0;
-  margin: 0 14px;
-  padding-bottom: 9px;
-  border-radius: 22px;
+  flex: none;
+  height: 42%;
+  padding: 10px 0 5px;
   overflow: hidden;
-  background: linear-gradient(var(--c) calc(100% - 13px), var(--plum) 0);
+  background: linear-gradient(#0000 calc(100% - 10px), var(--plum) 0) var(--c);
+  transition: background-color 0.5s;
 }
-#ckeys .hs .scn {
-  max-height: none;
+#ckeys .home svg {
   background: none;
   border-radius: 0;
+  max-height: none;
+}
+.hs .scn {
+  overflow: visible;
+}
+#bn {
+  position: absolute;
+  left: 10px;
+  top: 4px;
+  width: min(270px, 60vw);
+  height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--ivory);
+  font:
+    400 20px/1.1 'Bowlby One',
+    Impact,
+    sans-serif;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 0 #35102e55;
+  -webkit-user-select: text;
+  user-select: text;
+}
+#bn:focus {
+  outline: 3px solid var(--butter);
+}
+#bn::placeholder {
+  color: #fff6eab3;
+}
+.row {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.row::-webkit-scrollbar {
+  display: none;
+}
+.road {
+  position: relative;
+  top: 40%;
+}
+.road > * {
+  position: absolute;
+}
+#ckeys .road .line {
+  left: 0;
+  top: 0;
+  width: auto;
+  overflow: visible;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.stop,
+.venue,
+.tag {
+  left: var(--x);
+  top: var(--y);
+  translate: -50% -50%;
+}
+#ckeys .road .venue {
+  width: calc(64px * var(--s));
+}
+.stop {
+  display: grid;
+  place-items: center;
+  width: calc(76px * var(--s));
+  height: calc(64px * var(--s));
+  padding: 0;
+  border-radius: 50%;
+  background: none;
+}
+.stop > i {
+  display: grid;
+  place-items: center;
+  width: calc(26px * var(--s));
+  height: calc(26px * var(--s));
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 calc(3.5px * var(--s)) color-mix(in srgb, var(--plum) 28%, #fff);
+}
+.stop.done > i {
+  background: var(--c);
+  color: #fff;
+  box-shadow: 0 0 0 calc(3.5px * var(--s)) var(--ivory);
+}
+#ckeys .stop > i .ic {
+  width: 66%;
+  height: auto;
+}
+.stop > i .l {
+  stroke-width: 4;
+}
+#ckeys .stop .star {
+  width: calc(40px * var(--s));
+}
+.star:not(.won) > path {
+  fill: #fff;
+}
+.star .l {
+  fill: none;
+  stroke: var(--plum);
+  stroke-width: 2.6;
+}
+.stop:focus-visible {
+  outline: none;
+}
+.stop:focus-visible > :is(i, .star) {
+  outline: 3px solid var(--plum);
+  outline-offset: 5px;
+  border-radius: 50%;
+}
+.stop.big {
+  z-index: 1;
+  width: calc(96px * var(--s));
+  height: calc(96px * var(--s));
+  background: radial-gradient(var(--butter) 57%, var(--ivory) 58%);
+  color: var(--plum);
+}
+.stop.big:focus-visible {
+  outline: 3px solid var(--plum);
+}
+#ckeys .stop.big > .ic {
+  width: 44%;
+  height: auto;
+}
+#ckeys .stop.big > .ring {
+  position: absolute;
+  inset: 0;
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+.ring .all {
+  stroke: #eadbd0;
+}
+.tag {
+  z-index: 1;
+  translate: -50% calc(53px * var(--s));
+  min-height: 0;
+  padding: 0 14px 12px;
+  background: none;
+  color: var(--plum);
+  font:
+    400 calc(17px * var(--s)) / 1.2 'Bowlby One',
+    Impact,
+    sans-serif;
+  white-space: nowrap;
+}
+/* three small dots: there is more, the steps of this lesson */
+.tag i {
+  display: block;
+  width: 5px;
+  height: 5px;
+  margin: 8px auto 0;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow:
+    -10px 0,
+    10px 0;
+  opacity: 0.5;
+}
+/* the steps of a lesson, to play one again: a sheet of signs */
+#steps {
+  width: fit-content;
+  max-width: 100%;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: 24px 24px 0 0;
+  outline: none;
+  background: var(--ivory);
+  color: var(--plum);
+}
+#steps::backdrop {
+  background: #1d071999;
+}
+#steps > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px 10px;
+  padding: 20px 20px 22px;
+}
+#steps button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 104px;
+  padding: 0;
+  background: none;
+  font-size: 14px;
+  line-height: 1.15;
+}
+#steps span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: var(--butter);
+}
+#steps i {
+  position: absolute;
+  right: -4px;
+  bottom: -2px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--plum);
+  color: var(--butter);
+}
+#steps .ic {
+  width: 34px;
+  height: 34px;
+  max-height: none;
+  border-radius: 0;
+  background: none;
+}
+#steps i .ic {
+  width: 14px;
+  height: 14px;
+}
+#steps i .l {
+  stroke-width: 4;
 }
 @media (min-height: 481px) {
-  #card[data-home='path'] .ph {
-    height: 58px;
-  }
-  .row {
-    --mid: 50%;
-    max-height: 400px;
-    margin: auto 0;
-  }
-  .ph input#bn {
-    font-size: 18px;
-  }
-  body[data-at='home'] #setup {
-    top: 6px;
+  .road {
+    top: 45%;
   }
 }
+@media (min-width: 700px) and (min-height: 481px) {
+  #steps {
+    margin-bottom: auto;
+    border-radius: 24px;
+  }
+}
+
 /* the new thing: a picture, its name, a few words */
 body[data-at='card'] #card {
   display: flex;
@@ -1971,6 +1716,12 @@ body[data-at='card'] #setup {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .big {
+    animation: pop 0.25s cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+  .new .big {
+    animation: beat 0.8s infinite alternate ease-in-out;
+  }
   .rc {
     animation: pop 0.35s backwards cubic-bezier(0.3, 1.6, 0.5, 1);
   }
@@ -1988,6 +1739,11 @@ body[data-at='card'] #setup {
   from {
     transform: scale(0.4);
     opacity: 0;
+  }
+}
+@keyframes beat {
+  to {
+    transform: scale(1.08);
   }
 }
 @keyframes rise {
@@ -2390,9 +2146,9 @@ body.run #stage.dream > svg {
 #hm .ic {
   margin: auto;
 }
+body[data-at='home'] #setup,
 body[data-at='home'] #hm,
-body.run #hm,
-body[data-at='level'] .ph .back {
+body.run #hm {
   display: none;
 }
 #pst {
@@ -2435,9 +2191,7 @@ body[data-at='level'] .ph .back {
     sans-serif;
   color: var(--butter);
 }
-body[data-at='level'] #card[data-home='path'] .ph {
-  padding-left: 72px;
-}
+
 @media (max-height: 480px) {
   #hm {
     flex-basis: 40px;
@@ -2486,12 +2240,7 @@ body[data-at='keys'] #card {
 body[data-at='keys'] #card > div:first-child {
   display: none;
 }
-body[data-at='home'] #setup {
-  display: none;
-}
-#card[data-home='path'] .ph {
-  padding-right: 68px;
-}
+
 @media (max-width: 560px) {
   body[data-at='keys'] #ckeys {
     flex-direction: column-reverse;
