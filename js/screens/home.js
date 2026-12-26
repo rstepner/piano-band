@@ -11,6 +11,7 @@ import {draw, evs, move, pg} from '../draw/sheet.js';
 import {band} from '../draw/stage.js';
 import {nums} from '../play/finish.js';
 import {play} from '../play/run.js';
+import {offRehearsal, rehearse} from '../play/rehearsal.js';
 import {copy, isNew} from '../play/copy.js';
 import {PASS, gigPassed, isOpen, lastOpen, starsOf} from '../play/progress.js';
 import {LEVELS, levelOf} from '../play/keys.js';
@@ -93,6 +94,7 @@ $('ckeys').addEventListener('change', e => {
 // ---------- the road ----------
 // One stop is big and has a play sign: the lesson you are at. The others are small. A tap on a small stop makes it the big one.
 
+let own = ''; // the stop home opened at
 export let at = ''; // the big stop: the id of a lesson, 'gig0' for the gig of the first venue, or FIRST
 const lessonOf = id => LESSONS.find(l => l.id === id);
 const placeOf = id => (id.startsWith('gig') ? +id.slice(3) : venueOf(id)); // the venue of a stop
@@ -115,7 +117,7 @@ function loadFirst() {
 }
 const stepDone = (l, k) => !!(save.pd[l.id] && save.pd[l.id][k]);
 // how much of a lesson is done, 0 to 1. Progress saved before there were steps only says that the whole lesson is done.
-const frac = l =>
+export const frac = l =>
   save.done[l.id] && !save.pd[l.id] ? 1 : l.parts.filter((_, k) => stepDone(l, k)).length / l.parts.length;
 
 // the step that sums a lesson up: its tune. The stars of the lesson are the stars of that step.
@@ -124,7 +126,7 @@ function tuneOf(l) {
   return k < 0 ? l.parts.length - 1 : k;
 }
 // what the play sign starts: the new thing, to hear, copy and read (-1), then the first step not done yet, and the tune again once all are done
-function toDo(l) {
+export function toDo(l) {
   if (isNew(l)) return -1;
   return frac(l) < 1 ? l.parts.findIndex((_, k) => !stepDone(l, k)) : tuneOf(l);
 }
@@ -148,7 +150,7 @@ function load(l, k) {
   flow.part = Math.max(0, k);
   pick();
 }
-function start(l, k) {
+export function start(l, k) {
   load(l, k);
   k < 0 ? copy(l) : play();
 }
@@ -159,7 +161,8 @@ export function tapStop(id) {
   if (shut) id = 'gig' + lastOpen(); // it opens with this one
   const l = lessonOf(id);
   if (id === at && !shut) {
-    if (l) return start(l, toDo(l));
+    // the daily rehearsal does not come between you and a stop you picked yourself
+    if (l) return (id === own && rehearse(l)) || start(l, toDo(l));
     if (id === FIRST) loadFirst();
     else gig(+id.slice(3));
     return play();
@@ -339,11 +342,12 @@ $('hm').onclick = () => {
 };
 export let view = '';
 export function path() {
+  offRehearsal();
   menu(false);
   $('res').hidden = true;
   const played = flow.pending === 'gig' ? flow.lastGig : -1; // load() forgets it
   if (flow.played) tried = true;
-  at = nextStop();
+  at = own = nextStop();
   const l = lessonOf(at);
   if (l) load(l, toDo(l));
   else if (at === FIRST) loadFirst();

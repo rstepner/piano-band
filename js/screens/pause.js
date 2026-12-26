@@ -15,6 +15,7 @@ import {advance, clearPage, end, frame, gapT, keepSlips, play, raf, setGapT, set
 import {countIn, hear, hearEnd} from '../play/lead.js';
 import {handSign} from '../play/copy.js';
 import {finish, notDone} from '../play/finish.js';
+import {offRehearsal, rehearsing} from '../play/rehearsal.js';
 import {seqShow} from '../play/sets.js';
 import {path} from './home.js';
 import {idle} from './cards.js';
@@ -22,6 +23,7 @@ import {idle} from './cards.js';
 export function stop() {
   if (g && g.p.loop && g.laps.length && ctx) {
     finish();
+    offRehearsal();
     return closeMic();
   } // laps already played still count
   const s = seq;
@@ -35,6 +37,7 @@ export function stop() {
     draw(cur);
   }
   notDone();
+  offRehearsal();
   show(Math.max(3, band())); // all who are in have their colours
   clearPage();
   move(0);
@@ -53,6 +56,7 @@ export function pause(on) {
     $('pn').textContent = $('hint').textContent;
     $('pin').textContent = src === 'mic' ? micLevel() : $('ear').textContent.split(' · ')[0];
     $('psk').hidden = !!g.solo || !!g.lead;
+    $('pnx').hidden = !rehearsing();
     keepSlips();
     handSign(!seq);
     panel();

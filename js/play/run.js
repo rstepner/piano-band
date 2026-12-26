@@ -17,6 +17,7 @@ import {EARLY, finish, lap, notDone, soloEnd, soloTick} from './finish.js';
 import {levelFor} from './keys.js';
 import {fill, players, rich} from './ladder.js';
 import {dream, onward} from './dream.js';
+import {between, freshPiece} from './rehearsal.js';
 import {again, buttons, card, met, next} from '../screens/cards.js';
 import {restart} from '../screens/pause.js';
 import {obK} from '../screens/first-run.js';
@@ -101,6 +102,7 @@ function isFar(m) {
 }
 function farKey(m) {
   const low = m <= 36;
+  if (!g && between()) return next();
   if (!g && !gapT) return low ? again() : next();
   if (low) return restart();
   if (g?.p.loop && !seq) finish(); // a set is not cut short by a stray key
@@ -257,7 +259,7 @@ export async function getReady() {
   if (!(await wired())) return false;
   // a surprise scale and a reading line are new every time
   if (!seq && (save.piece === '?' || cur.read) && flow.played) {
-    setCur(piece());
+    setCur(freshPiece() || piece());
     draw(cur);
   }
   flow.played = true;

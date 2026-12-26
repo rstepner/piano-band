@@ -543,6 +543,37 @@ export const SCENARIOS = {
 
   // ---------- gigs, venues, scenes ----------
   // under two stars the next venue stays closed. With them the band drives there.
+  // the first press of the day: a scale, the step you pressed for, a reading line, an older tune. The second press is just the step.
+  rehearsal: {
+    store: J({
+      ...FULL,
+      piece: 'L3',
+      done: {L1: 1, L2: 1},
+      pd: {L3: {0: 1, 1: 1}},
+      fin: {L1b: 1, L2b: 1},
+      mode: {G1: {me: 1}},
+      keys: {C: {level: 1, day: '2026-01-14'}},
+      last: {L1b: '2026-01-11', L2b: '2026-01-13'},
+    }),
+    async run(t) {
+      await t.tap('big');
+      must('four signs', (await t.evalIn(() => document.querySelectorAll('#warm .today > span').length)) === 4);
+      await t.adv(2300, 'the scale');
+      await t.play('scale1', {beat: 800, max: 60});
+      must('the key grows', (await saved(t)).keys.G.level === 2);
+      await t.adv(2300, 'the step');
+      await t.play('L3b', {ledBeat: 857, every: 40});
+      await t.adv(2300, 'the reading line');
+      await t.play('line', {max: 2});
+      await t.tap('pauseBtn');
+      await t.tap('leave');
+      await skipScene(t); // the next lesson is at another venue
+      must('it can be left', (await screen(t)) === 'home' && !(await shown(t, SEL.warm)));
+      must('the step counts', (await saved(t)).done.L3 === 1);
+      await t.tap('big');
+      must('once a day', !(await shown(t, SEL.warm)));
+    },
+  },
   gig: {
     store: J({...FULL, piece: 'L3', gig: {}, star: {}, open: 0, ...doneTo(3)}),
     async run(t) {

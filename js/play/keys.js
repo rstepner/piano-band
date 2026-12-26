@@ -1,11 +1,10 @@
 // The keys you practise. A key grows by a level on each new day that you play its scale steadily, and the band plays it richer from then on.
 // Nothing is lost on a day off. A level is shown as a ring of the key on the stats page, and locks nothing.
 
-import {save, store} from '../state.js';
+import {save, store, today} from '../state.js';
 import {SC, SC1} from '../content/scales.js';
 
 export const LEVELS = 4;
-export const today = () => new Date().toLocaleDateString('en-CA');
 
 // the key a scale belongs to, such as 'Am'. Other pieces have none.
 const keyOf = p => (SC1.includes(p) || SC.includes(p) ? p.id.replace('1', '') : '');

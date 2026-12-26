@@ -1,6 +1,6 @@
 // Laps, solos and the end of a run: the numbers, and what they prove.
 
-import {$, dreaming, flow, g, save, seq, src, store} from '../state.js';
+import {$, dreaming, flow, g, save, seq, src, store, today} from '../state.js';
 import {barNo} from '../music.js';
 import {crash, ctx} from '../sound.js';
 import {SC, SC1} from '../content/scales.js';
@@ -11,8 +11,9 @@ import {mark} from '../draw/sheet.js';
 import {WHO, band, crew, dance, say, show} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
 import {backing, clearPage, end, farKeys, keepSlips} from './run.js';
-import {dotsOf, near, readWell} from './progress.js';
-import {grow, today} from './keys.js';
+import {dotsOf, near, playedToday, readWell} from './progress.js';
+import {grow} from './keys.js';
+import {mostLaps} from './rehearsal.js';
 import {climb, faster, length, players, soloBars} from './ladder.js';
 import {drill, goRound} from './lead.js';
 import {even, gigScore, hard, lapNumbers, numbers, stars, usual} from './score.js';
@@ -52,7 +53,7 @@ export function lap() {
   g.laps.push({clean, bpm});
   g.lapR = g.r.length;
   g.lapMiss = g.wrong + g.skips;
-  if (g.laps.length >= 6) return finish();
+  if (g.laps.length >= mostLaps()) return finish();
   const then = g.o.scale ? climb(clean, spot) : '';
   if (spot >= 0) return drill(spot);
   if (then === 'solo' && g.p.solo && !g.soloed && src !== 'mic') return solo();
@@ -193,6 +194,7 @@ function finishLaps() {
 }
 
 export function finish() {
+  if (!g.p.read && !dreaming() && (!g.p.loop || g.laps.length)) playedToday(g.p.id);
   if (g.p.loop && !seq) return finishLaps();
   const run = numbers(g);
   if (dreaming()) return seqNext(run, g.n); // nothing is won in a dream

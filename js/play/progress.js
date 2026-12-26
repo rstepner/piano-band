@@ -1,6 +1,6 @@
 // What you have earned for good: stars, and how far the road is open.
 
-import {save, store} from '../state.js';
+import {save, store, today} from '../state.js';
 import {LESSONS} from '../content/lessons.js';
 import {SC, SC1} from '../content/scales.js';
 import {VENUE, venueOf} from '../content/venues.js';
@@ -22,6 +22,13 @@ export const lastOpen = () => Math.min(save.open, VENUE.length - 1);
 export const openTo = v => {
   save.open = Math.max(save.open, v);
 };
+
+// The day each tune and scale was last played to its end. '' when that was before the days were kept.
+export const lastDay = id => save.last?.[id] || '';
+export const playedToday = id => {
+  (save.last ||= {})[id] = today();
+};
+export const longestAgo = ps => ps.reduce((a, b) => (a && lastDay(a.id) <= lastDay(b.id) ? a : b), null);
 
 // Progress from before there were stars: every venue you had come to stays open, and the gigs you played there are passed.
 if (!save.star) {

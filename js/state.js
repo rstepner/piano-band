@@ -36,6 +36,8 @@ export const store = () => {
     localStorage.setItem('band-game-2', JSON.stringify(save));
   } catch (e) {}
 };
+// the day it is where you are, as 2026-01-15
+export const today = () => new Date().toLocaleDateString('en-CA');
 export const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 // input: a keyboard first (Web MIDI, or Bluetooth MIDI where the browser has Web Bluetooth), then the microphone

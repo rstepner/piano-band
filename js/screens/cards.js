@@ -12,6 +12,7 @@ import {MEMBERS, SINGER} from '../draw/people.js';
 import {band, fit, say} from '../draw/stage.js';
 import {begin} from '../play/copy.js';
 import {play} from '../play/run.js';
+import {between, counted, goOn, offRehearsal, partOver} from '../play/rehearsal.js';
 import {joins} from '../play/finish.js';
 import {PASS, dotsOf, earn, isOpen, near} from '../play/progress.js';
 import {count} from '../play/score.js';
@@ -63,7 +64,7 @@ export function card() {
 // the result: your stars over the band, Again and Next
 document.body.insertAdjacentHTML('beforeend', '<section id="res" hidden aria-label="Result"></section>');
 // Each star has the sign of what it is for, so one that is missing says what to work on.
-const STARS = [
+export const STARS = [
   ['aim', 'Right first time'],
   ['even', 'Steady'],
   ['long', 'Long notes held'],
@@ -87,6 +88,7 @@ function nextMember() {
 
 // won: which of the three stars. crowd: [stayed, room], drawn as heads in front of the stage
 export function result(won, crowd, v = venueOf(save.piece)) {
+  if (partOver()) return;
   let heads = '';
   if (crowd) {
     const N = Math.min(24, crowd[1]),
@@ -141,6 +143,7 @@ export const intro = () => {
 // After a finished run in a lesson: offer the next part, or tick the lesson off and offer the next one.
 export function done(won) {
   flow.redo = '';
+  if (counted(won)) return;
   const l = lesson();
   if (!l) {
     if (at === FIRST) flow.pending = 'road';
@@ -168,6 +171,7 @@ export function done(won) {
 // The Play button, or a key at the top of the keyboard.
 export function next() {
   if (g || flow.busy) return;
+  if (between()) return goOn();
   if (flow.pending === 'gig' || flow.pending === 'road') return path();
   if (homeOn) {
     if (view === 'path') return tapStop(at);
@@ -202,6 +206,7 @@ export function again() {
   play();
 }
 export function choose(id) {
+  offRehearsal();
   save.piece = $('piece').value = id;
   store();
   flow.part = 0;
