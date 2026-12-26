@@ -1,0 +1,126 @@
+jam
+
+opened  (0.00 s)
+  screen home, band 3
+  music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
+  said   Counting the beats
+
+choose piece L23c  (0.00 s)
+  screen music, band 3
+  music  C3 C3 C3 C3 F2 F2 C3 C3 G2 F2 C3 C3 C3+C4
+  said   Your blues solo
+  setup  <Your blues solo> · [Play]
+  saved  piece = "L23c"
+
+tap play  (0.00 s)
+  screen music, playing, band leads, your turn, keyboard, band 3
+  run    note 1
+  said   Your blues solo / Left hand: one low note for each bar. Right hand: make it up with the blues keys.
+  keys   5 · 4 · 1 · 1 · middle C · 3 · 1 · 3 · 2 · 4 · 2
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+  event  sound resume
+  event  screen kept awake
+
+in the solo  (11.79 s)
+  screen music, playing, band leads, your solo, keyboard, band 3
+  run    note 4
+  said   -
+  keys   • · middle C · • · • · • · • · • · • · • · • · • · • · •
+  sound  click 0.25: 0.3, 1.01, 1.73, 2.44
+  sound  stick 0.5: 0.3, 1.01, 1.73, 2.44
+  sound  bass 0.6: 3.16 C2, 4.59 C2, 6.01 C2, 7.44 C2, 8.87 C2, 10.3 C2, 11.73 C2
+  sound  drum 0.8: 3.16, 4.59, 6.01, 7.44, 8.87, 10.3, 11.73
+  sound  hat 0.14: 3.16, 3.87, 4.59, 5.3, 6.01, 6.73, 7.44, 8.16, 8.87, 9.59, 10.3, 11.01, 11.73
+  sound  hat 0.08: 3.51, 4.23, 4.94, 5.66, 6.37, 7.09, 7.8, 8.51, 9.23, 9.94, 10.66, 11.37
+  sound  guitar 0.2: 3.87 C2+G2+A#2+E3, 4.59 C2+G2+A#2+E3, 5.3 C2+G2+A#2+E3, 6.73 C2+G2+A#2+E3, 7.44 C2+G2+A#2+E3, 8.16 C2+G2+A#2+E3, 9.59 C2+G2+A#2+E3, 10.3 C2+G2+A#2+E3, 11.01 C2+G2+A#2+E3
+  sound  snare 0.3: 3.87, 5.3, 6.73, 8.16, 9.59, 11.01
+
+the solo is over  (37.50 s)
+  screen music, playing, band leads, band 3
+  run    note 13
+  sound  hat 0.08: 12.09, 12.8, 13.51, 14.23, 14.94, 15.66, 16.37, 17.09, 17.8, 18.51, 19.23, 19.94, 20.66, 21.37, 22.09, 22.8, 23.51, 24.23, 24.94, 25.66, 26.37, 27.09, 27.8, 28.51, 29.23, 29.94, 30.66, 31.37, 32.09, 32.8, 33.51, 34.23, 34.94, 35.66, 36.37, 37.09
+  sound  guitar 0.2: 12.44 C2+G2+A#2+E3, 13.16 C2+G2+A#2+E3, 13.87 C2+G2+A#2+E3, 15.3 F2+C3+D#3+A3, 16.01 F2+C3+D#3+A3, 16.73 F2+C3+D#3+A3, 18.16 F2+C3+D#3+A3, 18.87 F2+C3+D#3+A3, 19.59 F2+C3+D#3+A3, 21.01 C2+G2+A#2+E3, 21.73 C2+G2+A#2+E3, 22.44 C2+G2+A#2+E3, 23.87 C2+G2+A#2+E3, 24.59 C2+G2+A#2+E3, 25.3 C2+G2+A#2+E3, 26.73 G2+D3+F3+B3, 27.44 G2+D3+F3+B3, 28.16 G2+D3+F3+B3, 29.59 F2+C3+D#3+A3, 30.3 F2+C3+D#3+A3, 31.01 F2+C3+D#3+A3, 32.44 C2+G2+A#2+E3, 33.16 C2+G2+A#2+E3, 33.87 C2+G2+A#2+E3, 35.3 C2+G2+A#2+E3, 36.01 C2+G2+A#2+E3, 36.73 C2+G2+A#2+E3
+  sound  hat 0.14: 12.44, 13.16, 13.87, 14.59, 15.3, 16.01, 16.73, 17.44, 18.16, 18.87, 19.59, 20.3, 21.01, 21.73, 22.44, 23.16, 23.87, 24.59, 25.3, 26.01, 26.73, 27.44, 28.16, 28.87, 29.59, 30.3, 31.01, 31.73, 32.44, 33.16, 33.87, 34.59, 35.3, 36.01, 36.73, 37.44
+  sound  snare 0.3: 12.44, 13.87, 15.3, 16.73, 18.16, 19.59, 21.01, 22.44, 23.87, 25.3, 26.73, 28.16, 29.59, 31.01, 32.44, 33.87, 35.3, 36.73
+  sound  bass 0.6: 13.16 C2, 14.59 F2, 16.01 F2, 17.44 F2, 18.87 F2, 20.3 C2, 21.73 C2, 23.16 C2, 24.59 C2, 26.01 G2, 27.44 G2, 28.87 F2, 30.3 F2, 31.73 C2, 33.16 C2, 34.59 C2, 36.01 C2, 37.44 C2
+  sound  drum 0.8: 13.16, 14.59, 16.01, 17.44, 18.87, 20.3, 21.73, 23.16, 24.59, 26.01, 27.44, 28.87, 30.3, 31.73, 33.16, 34.59, 36.01, 37.44
+
+after  (37.92 s)
+  screen result, band 3
+  said   84 beats a minute / 100% steady, 0 slips. Long notes held: 1 of 1.
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star]
+  setup  [Play]
+  saved  fin.L23c = 1
+  saved  mode.L23c = {"slips":[]}
+  saved  mode removed
+  sound  crash 0.24: 37.54
+  event  screen may sleep
+
+choose piece L23c  (37.92 s)
+  screen music, band 3
+  said   Your blues solo
+
+tap play  (37.92 s)
+  screen music, playing, band leads, your turn, keyboard, band 3
+  run    note 1
+  said   Your blues solo / Left hand: one low note for each bar. Right hand: make it up with the blues keys.
+  keys   5 · 4 · 1 · 1 · middle C · 3 · 1 · 3 · 2 · 4 · 2
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap pauseBtn  (37.92 s)
+  screen music, playing, paused, band leads, your turn, keyboard, band 3
+  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 84 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap youLead  (37.92 s)
+  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads] · [You lead chosen] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  saved  mode.L23c = {"me":1,"slips":[]}
+
+tap resume  (37.92 s)
+  screen music, playing, your turn, keyboard, band 0
+  event  sound resume
+  event  screen may sleep
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+key 48  (38.52 s)
+  screen music, playing, your solo, keyboard, band 3
+  run    note 2, 1 hit
+  keys   • · middle C · • · • · • · • · • · • · • · • · • · • · •
+  sound  bass 0.6: 38.42 C2, 39.84 C2, 41.27 C2
+  sound  drum 0.8: 38.42, 39.84, 41.27
+  sound  hat 0.14: 38.42, 39.13, 39.84, 40.56, 41.27
+  sound  hat 0.08: 38.77, 39.49, 40.2, 40.91
+  sound  guitar 0.2: 39.13 C2+G2+A#2+E3, 39.84 C2+G2+A#2+E3, 40.56 C2+G2+A#2+E3
+  sound  snare 0.3: 39.13, 40.56
+
+in the solo  (46.73 s)
+  run    note 4, 1 hit
+  sound  hat 0.08: 41.63, 42.34, 43.06, 43.77, 44.49, 45.2, 45.91, 46.63
+  sound  guitar 0.2: 41.99 C2+G2+A#2+E3, 42.7 C2+G2+A#2+E3, 43.41 C2+G2+A#2+E3, 44.84 C2+G2+A#2+E3, 45.56 C2+G2+A#2+E3, 46.27 C2+G2+A#2+E3
+  sound  hat 0.14: 41.99, 42.7, 43.41, 44.13, 44.84, 45.56, 46.27, 46.99
+  sound  snare 0.3: 41.99, 43.41, 44.84, 46.27
+  sound  bass 0.6: 42.7 C2, 44.13 C2, 45.56 C2, 46.99 C2
+  sound  drum 0.8: 42.7, 44.13, 45.56, 46.99
+
+the solo is over  (72.81 s)
+  screen music, playing, band 3
+  run    note 13, 1 hit
+  sound  hat 0.08: 47.34, 48.06, 48.77, 49.49, 50.2, 50.91, 51.63, 52.34, 53.06, 53.77, 54.49, 55.2, 55.91, 56.63, 57.34, 58.06, 58.77, 59.49, 60.2, 60.91, 61.63, 62.34, 63.06, 63.77, 64.49, 65.2, 65.91, 66.63, 67.34, 68.06, 68.77, 69.49, 70.2, 70.91, 71.63, 72.34
+  sound  guitar 0.2: 47.7 C2+G2+A#2+E3, 48.41 C2+G2+A#2+E3, 49.13 C2+G2+A#2+E3, 50.56 F2+C3+D#3+A3, 51.27 F2+C3+D#3+A3, 51.99 F2+C3+D#3+A3, 53.41 F2+C3+D#3+A3, 54.13 F2+C3+D#3+A3, 54.84 F2+C3+D#3+A3, 56.27 C2+G2+A#2+E3, 56.99 C2+G2+A#2+E3, 57.7 C2+G2+A#2+E3, 59.13 C2+G2+A#2+E3, 59.84 C2+G2+A#2+E3, 60.56 C2+G2+A#2+E3, 61.99 G2+D3+F3+B3, 62.7 G2+D3+F3+B3, 63.41 G2+D3+F3+B3, 64.84 F2+C3+D#3+A3, 65.56 F2+C3+D#3+A3, 66.27 F2+C3+D#3+A3, 67.7 C2+G2+A#2+E3, 68.41 C2+G2+A#2+E3, 69.13 C2+G2+A#2+E3, 70.56 C2+G2+A#2+E3, 71.27 C2+G2+A#2+E3, 71.99 C2+G2+A#2+E3
+  sound  hat 0.14: 47.7, 48.41, 49.13, 49.84, 50.56, 51.27, 51.99, 52.7, 53.41, 54.13, 54.84, 55.56, 56.27, 56.99, 57.7, 58.41, 59.13, 59.84, 60.56, 61.27, 61.99, 62.7, 63.41, 64.13, 64.84, 65.56, 66.27, 66.99, 67.7, 68.41, 69.13, 69.84, 70.56, 71.27, 71.99, 72.7
+  sound  snare 0.3: 47.7, 49.13, 50.56, 51.99, 53.41, 54.84, 56.27, 57.7, 59.13, 60.56, 61.99, 63.41, 64.84, 66.27, 67.7, 69.13, 70.56, 71.99
+  sound  bass 0.6: 48.41 C2, 49.84 F2, 51.27 F2, 52.7 F2, 54.13 F2, 55.56 C2, 56.99 C2, 58.41 C2, 59.84 C2, 61.27 G2, 62.7 G2, 64.13 F2, 65.56 F2, 66.99 C2, 68.41 C2, 69.84 C2, 71.27 C2, 72.7 C2
+  sound  drum 0.8: 48.41, 49.84, 51.27, 52.7, 54.13, 55.56, 56.99, 58.41, 59.84, 61.27, 62.7, 64.13, 65.56, 66.99, 68.41, 69.84, 71.27, 72.7
+
+after  (73.21 s)
+  screen result, band 3
+  said   81 beats a minute / 100% steady, 0 slips. Long notes held: 1 of 1. That is your speed to beat.
+  saved  best.L23c = 81
+  sound  crash 0.24: 72.82
+  event  screen may sleep

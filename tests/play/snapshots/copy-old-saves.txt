@@ -4,6 +4,8 @@ opened  (0.00 s)
   screen home, band 3
   music  G3 F3 E3 D3 E3 F3 E3 C3 E3 G3 F3 E3 G3 F3 G3
   said   Left hand, then both hands
+  saved  open = 1
+  saved  star.gig0 = 2
 
 tap big  (0.00 s)
   screen music, playing, your turn, music alone, band 0

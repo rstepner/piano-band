@@ -29,10 +29,12 @@ export const REHEARSALS = [
   {
     id: 'L20',
     t: '20. Fast runs',
-    card: {big: 'Fast runs', keys: {69: 1, 71: 2, 72: 3, 74: 4, 76: 5}, text: 'Four quick notes share one beat.'},
+    nick: 'Faster runs',
+    card: {big: 'Fast runs', keys: {69: 1, 71: 2, 72: 3, 74: 4, 76: 5}},
     parts: [
       tune({
         id: 'L20a',
+        kind: 'Drill',
         t: 'Four notes on a beat',
         bar: 2,
         bpm: 50,
@@ -68,8 +70,9 @@ export const REHEARSALS = [
   {
     id: 'L21',
     t: '21. Seventh chords',
+    nick: 'Seventh chords',
     hear: {from: 1, n: 1}, // the chord with the seventh
-    card: {big: 'Seventh chords', keys: {38: 5, 57: 5, 61: 3, 66: 1}, text: 'Low note first, then jump to the chord.'},
+    card: {big: 'Seventh chords', keys: {38: 5, 57: 5, 61: 3, 66: 1}},
     parts: [
       tune({
         id: 'L21a',
@@ -125,11 +128,13 @@ export const REHEARSALS = [
   {
     id: 'L22',
     t: '22. Ragtime',
+    nick: 'Ragtime',
     hear: {n: 4}, // low, chord, low, chord
-    card: {big: 'Ragtime left hand', keys: {48: 5, 52: 4, 55: 2, 60: 1}, text: 'Low note, chord, low note, chord.'},
+    card: {big: 'Ragtime left hand', keys: {48: 5, 52: 4, 55: 2, 60: 1}},
     parts: [
       tune({
         id: 'L22a',
+        kind: 'Drill',
         t: 'Low note, then chord',
         bar: 2,
         bpm: 60,

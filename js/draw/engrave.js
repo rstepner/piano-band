@@ -6,6 +6,7 @@
 //   n.l        true or false where the hand is not the one of the staff (Satie: left-hand chords on the upper staff)
 //   bar, q, pick, sig:[top,bottom], big:3 (beats in one big beat, for 6/8), k, keyAt:[[bar,k],...], lclef:{bar:'treble'|'bass'}
 //   loop (repeat sign), swing, pedal, sym with h and hb (chord names), jam:{bars} (the upper staff stays empty there)
+//   calls:[bar,...] (the band plays them for you, so they are faint)
 //   dyn:[[beat,'pp'|'p'|'mf'|'f'|'<'|'>'],...], phr:[[beat of the first note, beat of the last note],...]
 // names: draw the letter under each event. hand: 'l' or 'r' makes the other hand faint.
 // full: the music has the page to itself: bigger, over two lines when they fit, and a left hand alone gets only its own staff.
@@ -380,8 +381,10 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
   const stroke = (d, w = 1.6) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="${f(w)}"/>`,
     rule = (d, w = 1, o = 1) =>
       `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${f(w)}"${o < 1 ? ` stroke-opacity="${o}"` : ''}/>`;
-  const away = s => hand !== 'b' && s.left !== (hand === 'l'),
-    faint = (s, g) => (g && away(s) ? `<g opacity=".25">${g}</g>` : g); // the hand you leave out
+  // what the band plays for you is faint: the hand you leave out, and the bars you only listen to
+  const call = s => p.calls?.includes(s.bar),
+    away = s => call(s) || (hand !== 'b' && s.left !== (hand === 'l')),
+    faint = (s, g) => (g && away(s) ? `<g opacity="${call(s) ? 0.45 : 0.25}">${g}</g>` : g);
   // a tie or a phrase: thin at the ends, thick in the middle. lift < 0 bends up.
   const arc = (
     x1,
@@ -562,7 +565,7 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
       if (b.newClef) s += clef(b.newClef, 1, x, h * 0.75);
       x += 4 * k + b.tail * h;
       const end = last && b === row[row.length - 1];
-      times.push([b.to - EPS / 2, x]);
+      times.push([b.to - 2 * EPS, x]); // just before the bar line, so a sign on the next beat 1 goes to its note
       if (end) {
         barLine(x - 6);
         barLine(x - 1.5, 4);

@@ -1,9 +1,13 @@
 // The lessons, in order: the first 13 here, then a file for each stretch of the road.
-// To add one: append it to its stretch and to NICK, and put its id in a venue (venues.js).
+// To add one: append it to its stretch, and put its id in a venue (venues.js).
+// card: its new thing. big names it, keys has the finger of each key, shapes more ways to hold the hand.
 // hear.js picks the short bit a lesson starts with; hear: {part, from, n} picks another.
 // Progress is saved by place, so add at the end and never in between.
 
 import {save} from '../state.js';
+import {CLASSICAL} from './classical.js';
+import {JAZZ} from './jazz.js';
+import {POP} from './pop.js';
 import {POS, line, rl} from './reading.js';
 import {REHEARSALS} from './rehearsals.js';
 import {STUDIO} from './studio.js';
@@ -20,7 +24,8 @@ export const LESSONS = [
   {
     id: 'L1',
     t: '1. C position, right hand',
-    card: {big: 'C position', keys: CPOS, text: 'One finger for each key.'},
+    nick: 'C position',
+    card: {big: 'C position', keys: CPOS},
     parts: [
       tune({
         id: 'L1a',
@@ -50,7 +55,11 @@ export const LESSONS = [
   {
     id: 'L2',
     t: '2. Counting the beats',
-    card: {big: 'Count the beats', keys: CPOS, text: 'Hold each note for all its beats.'},
+    nick: 'Beats',
+    card: {
+      big: 'Count the beats',
+      keys: CPOS,
+    },
     parts: [
       tune({
         id: 'L2a',
@@ -79,7 +88,8 @@ export const LESSONS = [
   {
     id: 'L3',
     t: '3. Left hand, then both hands',
-    card: {big: 'Left hand C position', keys: CPOSL, text: 'Little finger on low C.'},
+    nick: 'Both hands',
+    card: {big: 'Left hand C position', keys: CPOSL},
     parts: [
       tune({
         id: 'L3a',
@@ -94,7 +104,7 @@ export const LESSONS = [
         h: 'C C C G',
         x: 'C3 D3 E3 F3 G3 F3 E3 D3 C3 E3 G3 E3 F3 D3 C3:2',
       }),
-      {t: 'Reading line', gen: () => line(POS[0], true)},
+      {t: 'Reading line', kind: 'Read', gen: () => line(POS[0], true)},
       tune({
         id: 'L3b',
         t: 'Ode to Joy, both hands',
@@ -113,10 +123,10 @@ export const LESSONS = [
   {
     id: 'L4',
     t: '4. C major scale',
+    nick: 'C scale',
     card: {
       big: 'C major scale',
       keys: {60: 1, 62: 2, 64: 3, 65: 1, 67: 2, 69: 3, 71: 4, 72: 5},
-      text: 'After finger 3, the thumb goes under.',
     },
     parts: [
       'C1',
@@ -139,14 +149,15 @@ export const LESSONS = [
   {
     id: 'L5',
     t: '5. The scale in both hands',
+    nick: 'Scale, two hands',
     card: {
       big: 'Scale, left hand',
       keys: {48: 5, 50: 4, 52: 3, 53: 2, 55: 1, 57: 3, 59: 2, 60: 1},
-      text: 'After the thumb, finger 3 goes over.',
     },
     parts: [
       tune({
         id: 'L5a',
+        kind: 'Scale',
         t: 'C major scale in the left hand',
         bar: 4,
         bpm: 60,
@@ -160,6 +171,7 @@ export const LESSONS = [
       }),
       tune({
         id: 'L5b',
+        kind: 'Drill',
         t: 'C major with the hands moving apart',
         bar: 4,
         bpm: 60,
@@ -176,10 +188,15 @@ export const LESSONS = [
   {
     id: 'L6',
     t: '6. Chords C, F and G',
-    card: {big: 'Chords C, F and G', keys: CCH, text: 'Three notes at once.'},
+    nick: 'Chords',
+    card: {
+      big: 'Chords C, F and G',
+      keys: CCH,
+    },
     parts: [
       tune({
         id: 'L6a',
+        kind: 'Chords',
         t: 'Chord changes',
         bar: 4,
         bpm: 60,
@@ -208,7 +225,8 @@ export const LESSONS = [
   {
     id: 'L7',
     t: '7. G major and F sharp',
-    card: {big: 'G major', keys: {55: 1, 57: 2, 59: 3, 60: 1, 62: 2, 64: 3, 66: 4, 67: 5}, text: 'Every F is sharp.'},
+    nick: 'G major',
+    card: {big: 'G major', keys: {55: 1, 57: 2, 59: 3, 60: 1, 62: 2, 64: 3, 66: 4, 67: 5}},
     parts: [
       'G1',
       'chG',
@@ -229,7 +247,8 @@ export const LESSONS = [
   {
     id: 'L8',
     t: '8. F major and B flat',
-    card: {big: 'F major', keys: {65: 1, 67: 2, 69: 3, 70: 4, 72: 1, 74: 2, 76: 3, 77: 4}, text: 'Every B is flat.'},
+    nick: 'F major',
+    card: {big: 'F major', keys: {65: 1, 67: 2, 69: 3, 70: 4, 72: 1, 74: 2, 76: 3, 77: 4}},
     parts: [
       'F1',
       'chF',
@@ -253,14 +272,15 @@ export const LESSONS = [
   {
     id: 'L9',
     t: '9. A minor',
+    nick: 'A minor',
     card: {
       big: 'A minor',
       keys: {57: 1, 59: 2, 60: 3, 62: 1, 64: 2, 65: 3, 67: 4, 69: 5},
-      text: 'The white keys of C, starting on A.',
     },
     parts: [
       tune({
         id: 'L9a',
+        kind: 'Scale',
         t: 'A natural minor scale',
         bar: 4,
         bpm: 60,
@@ -279,10 +299,12 @@ export const LESSONS = [
   {
     id: 'L10',
     t: '10. Broken chords',
-    card: {big: 'Broken chords', keys: {60: 1, 64: 3, 67: 5}, text: 'A chord, one note at a time.'},
+    nick: 'Broken chords',
+    card: {big: 'Broken chords', keys: {60: 1, 64: 3, 67: 5}},
     parts: [
       tune({
         id: 'L10a',
+        kind: 'Drill',
         t: 'Broken chords in the right hand',
         bar: 4,
         bpm: 70,
@@ -300,10 +322,10 @@ export const LESSONS = [
   {
     id: 'L11',
     t: '11. D major: two sharps',
+    nick: 'D major',
     card: {
       big: 'D major',
       keys: {62: 1, 64: 2, 66: 3, 67: 1, 69: 2, 71: 3, 73: 4, 74: 5},
-      text: 'Every F and C is sharp.',
     },
     parts: [
       'D1',
@@ -328,14 +350,15 @@ export const LESSONS = [
   {
     id: 'L12',
     t: '12. B minor',
+    nick: 'B minor',
     card: {
       big: 'B minor',
       keys: {59: 1, 61: 2, 62: 3, 64: 1, 66: 2, 67: 3, 69: 4, 71: 5},
-      text: 'Every F and C is sharp, starting on B.',
     },
     parts: [
       tune({
         id: 'L12a',
+        kind: 'Scale',
         t: 'B natural minor scale',
         k: 2,
         bar: 4,
@@ -355,10 +378,15 @@ export const LESSONS = [
   {
     id: 'L13',
     t: '13. Eighth-note runs',
-    card: {big: 'Runs of eighth notes', keys: CPOS, text: 'Two joined notes share one beat.'},
+    nick: 'Fast runs',
+    card: {
+      big: 'Runs of eighth notes',
+      keys: CPOS,
+    },
     parts: [
       tune({
         id: 'L13a',
+        kind: 'Drill',
         t: 'Five-finger runs',
         bar: 4,
         bpm: 70,
@@ -375,30 +403,9 @@ export const LESSONS = [
   },
   ...STUDIO,
   ...REHEARSALS,
+  ...JAZZ,
+  ...POP,
+  ...CLASSICAL,
 ];
 export const lesson = () => LESSONS.find(l => l.id === save.piece);
-export const NICK = [
-  'C position',
-  'Beats',
-  'Both hands',
-  'C scale',
-  'Scale, two hands',
-  'Chords',
-  'G major',
-  'F major',
-  'A minor',
-  'Broken chords',
-  'D major',
-  'B minor',
-  'Fast runs',
-  'Rocking chord',
-  'Long runs',
-  'Chord shapes',
-  'Six eight',
-  'Chord names',
-  'Loud and soft',
-  'Faster runs',
-  'Seventh chords',
-  'Ragtime',
-];
-export const nick = l => NICK[LESSONS.indexOf(l)];
+export const nick = l => l.nick; // its short name, on the road

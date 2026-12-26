@@ -4,16 +4,17 @@
 
 import {$, g, seq, setG, setPaused, src} from '../state.js';
 import {barNo, octaveOff, top} from '../music.js';
-import {click, ctx, pno} from '../sound.js';
+import {click, ctx} from '../sound.js';
 import {el, evs, mark, move, page, pg, pinks} from '../draw/sheet.js';
 import {band, dance, hideKeys, say, show} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
 import {how, lineup} from './modes.js';
 import {clearPage, frame, got, raf, setLastName, setRaf, setShift, shift, slot, struckAt, upTo} from './run.js';
+import {loose, other, span, straight, swung} from './feel.js';
 import {finish} from './finish.js';
 import {pause} from '../screens/pause.js';
 
-const dueAt = i => g.t0 + g.ev[i].p * g.per;
+const dueAt = i => g.t0 + swung(g.p, g.ev[i].p) * g.per;
 
 // how early or late a note may be, in seconds
 const slack = () => Math.max(0.16, Math.min(0.4, 0.4 * g.per));
@@ -80,8 +81,9 @@ function roll(P, c0, wait) {
 // once a frame while the band leads
 export function clock() {
   const now = ctx.currentTime,
-    pos = (now - g.t0) / g.per,
-    soon = pos + 0.15 / g.per; // sound is asked for a moment ahead
+    beat = (now - g.t0) / g.per,
+    pos = straight(g.p, beat), // in beats as printed
+    soon = straight(g.p, beat + 0.15 / g.per); // sound is asked for a moment ahead
   leadBeats(now, soon);
   leadNotes(now, soon);
   dance(pos, g.n);
@@ -103,7 +105,7 @@ function leadBeats(now, soon) {
   const end = g.ev.at(-1).p;
   for (; g.nx < soon; g.nx += 0.5) {
     const x = g.nx,
-      T = g.t0 + x * g.per,
+      T = g.t0 + swung(g.p, x) * g.per,
       at = Math.max(now, T),
       stick = x % 1 === 0 && !g.hear,
       counting = x < g.from - 1e-6 || x < 0;
@@ -117,8 +119,8 @@ function leadBeats(now, soon) {
 function leadNotes(now, soon) {
   for (; g.gi < g.gh.length && g.gh[g.gi].p < soon; g.gi++) {
     const h = g.gh[g.gi],
-      T = g.t0 + h.p * g.per;
-    if (T > now - 0.12) pno(h.m, Math.max(now, T), h.d * g.per, g.hear ? 0.3 : 0.17);
+      T = g.t0 + swung(g.p, h.p) * g.per;
+    if (T > now - 0.12) other(h, Math.max(now, T));
   }
 }
 
@@ -135,6 +137,7 @@ function countAloud(pos) {
 // Go past the notes that were played and those that are too late now. True when that began a stretch to practise.
 function dropLate(now) {
   while (g.i < g.ev.length && (g.st[g.i] || now - lat() > dueAt(g.i) + slack())) {
+    if (g.ev[g.i].jam) g.st[g.i] ||= 1; // in a solo nothing is missed
     if (!g.st[g.i]) {
       g.st[g.i] = 2;
       el(g.i).setAttribute('class', 'ev skip');
@@ -182,6 +185,7 @@ export function key(m, ts) {
   const t = struckAt(ts),
     heard = t - lat();
   if (heard < g.t0 + g.from * g.per - slack()) return; // finding the keys during the count-in
+  if (loose(m, heard)) return;
   if (shift === null) setShift(octaveOff(g.ev[g.i], m) ?? null);
   const x = m - (shift || 0),
     {match, near, known} = around(x, heard);
@@ -222,7 +226,7 @@ function played(k, x, m, t) {
   el(k).setAttribute('class', 'ev hit');
   hideKeys();
   if (!g.at[k - 1]) return;
-  const beats = e.p - g.ev[k - 1].p;
+  const beats = span(g.p, g.ev[k - 1].p, e.p);
   g.r.push({q: Math.max(0.03, t - g.at[k - 1]) / beats, p: e.p, per: g.per});
 }
 

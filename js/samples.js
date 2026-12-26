@@ -65,7 +65,7 @@ export const snare = (out, t) => play(out, 'snare', t, 0.26);
 export const hat = (out, t, v) => play(out, 'hat', t, v * 1.64);
 export const crash = (out, t) => play(out, 'crash', t, 0.38);
 export const bass = (out, m, t, len) => tuned(out, 'bass', BASS, m, t, 1.58, {len: len * 0.92});
-export const guitar = (out, m, t) => tuned(out, 'guitar', GUITAR, m, t, 0.245, {len: 0.63});
+export const guitar = (out, m, t, v = 0.245, len = 0.63) => tuned(out, 'guitar', GUITAR, m, t, v, {len});
 
 // The orchestra, with the balance of the clip Rob chose, not that of the made one.
 const held = len => ({len: Math.max(0.06, len * 0.93), rise: 0.05, fade: 0.24});

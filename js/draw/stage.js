@@ -4,16 +4,16 @@ import {$, calm, dreaming, g, paused, save, seq} from '../state.js';
 import {left} from '../music.js';
 import {ctx} from '../sound.js';
 import {VENUE, venueOf} from '../content/venues.js';
-import {FLIP, FLOOR, HAND, SUN, amps, esc, keysSvg, tall} from './art.js';
-import {sway} from './hall.js';
+import {FLIP, FLOOR, HAND, RAYS, SUN, amps, esc, keysSvg, tall} from './art.js';
+import {poster, sway} from './hall.js';
 import {BACK_TO_FRONT, BAND, YOU, lineUp, pianist, put} from './people.js';
 import {bare, dots, draw, evs, fence, mark, page, pg, roomy, setFlat} from './sheet.js';
 import {gigSoFar} from '../play/score.js';
 import {ui} from '../screens/cards.js';
 import {relay} from '../screens/home.js';
 
-export function showKeys(want, lab) {
-  $('keys').innerHTML = handPic() + keysSvg(want, lab);
+export function showKeys(want, lab, side) {
+  $('keys').innerHTML = handPic(side) + keysSvg(want, lab);
   $('keys').hidden = false;
   if (page?.full) beside();
 }
@@ -28,18 +28,13 @@ function beside() {
   style.setProperty('--y', over + 'px');
 }
 export const hideKeys = () => {
-  $('keys').hidden = true;
+  if (!$('stage').classList.contains('jam')) $('keys').hidden = true; // the keys for your solo stay
 };
 
-// the stage, from the back to the front: rays, sun, floor, amps, your lamp, the band, you
-const ray = i => {
-  const a = -0.18 - (i * Math.PI) / 12,
-    p = x => `${195 + 900 * Math.cos(x)} ${178 + 900 * Math.sin(x)}`;
-  return `<path d="M195 178L${p(a)}L${p(a + 0.13)}z"/>`;
-};
+// the stage, from the back to the front: rays, poster, sun, floor, amps, your lamp, the band, you
 const svg = $('stage').querySelector('svg');
 svg.innerHTML =
-  `<g id="rays">${[...Array(12)].map((_, i) => ray(i)).join('')}</g>${SUN}${FLOOR}<path class="edge" d="M-3000 252h6400v6h-6400z" fill="#7a2c5e"/><g id="amps"></g>` +
+  `<g id="rays">${RAYS}</g><g id="poster"></g>${SUN}${FLOOR}<path class="edge" d="M-3000 252h6400v6h-6400z" fill="#7a2c5e"/><g id="amps"></g>` +
   '<g id="lamp" fill="#ffd05a"><path d="M-22-900H22L92 254H-92z"/><ellipse cy="254" rx="92" ry="11.500"/></g>' +
   BACK_TO_FRONT.map(i => `<g class="p on" id="p${i}">${BAND[i].art}</g>`).join('') +
   `<g id="you">${YOU}</g>`;
@@ -54,18 +49,34 @@ const armL = $('p0').querySelector('.b-armL'),
 function arrange() {
   const {box, you, apart} = lineUp(Math.max(1, band()), !tall());
   put(svg, 'viewBox', box.join(' '));
-  for (const id of ['you', 'lamp']) put($(id), 'transform', `translate(${you.join(' ')})`);
+  put($('you'), 'transform', `translate(${you.join(' ')})`);
+  spot(-1);
   $('p1').style.translate = `${-apart}px`;
   $('p2').style.translate = `${apart}px`;
   $('amps').innerHTML = amps(apart);
+  // the poster hangs where nobody stands before it
+  const [x, y, size] = !tall() ? [-92, 98, 0.8] : [band() < 2 ? 345 : 397, 92, 0.6];
+  put($('poster'), 'transform', `translate(${x} ${y}) scale(${size})`);
 }
 matchMedia('(min-height: 481px)').onchange = arrange;
+// the light is on member i, or on you
+export function spot(i) {
+  const {you, apart} = lineUp(Math.max(1, band()), !tall()),
+    [x, y] = i < 0 ? you : [BAND[i].x + [0, -apart, apart][i], 0];
+  put($('lamp'), 'transform', `translate(${x} ${y})`);
+  if (i >= 0) $('p' + i).classList.add('on', 'solo');
+  else WHO.forEach((_, k) => $('p' + k).classList.remove('solo'));
+}
 
 // the play screen
 // While you play there are no messages: say() is only read out by a screen reader, and everything here is said by a picture.
 // The place decides the colours of the stage: each venue has its own in style.css, by its number in VENUE. A gig is at its venue, a lesson at the venue that holds it.
 // The dream has the colours of its hall, whatever the place.
-export const place = i => ($('stage').dataset.place = i);
+// The poster of the hall hangs in the garage alone.
+export function place(i) {
+  $('stage').dataset.place = i;
+  $('poster').innerHTML = i ? '' : poster();
+}
 export function setStage(p) {
   place(seq?.v ?? venueOf(save.piece));
   setFlat(null);
@@ -74,7 +85,7 @@ export function setStage(p) {
     draw(p);
     mark();
   }
-  const K = seq && !seq.aud ? Math.min(24, VENUE[seq.v][3]) : 0;
+  const K = seq && !seq.aud ? Math.min(24, VENUE[seq.v].cap) : 0;
   $('crowd').innerHTML = '<i><b></b></i>'.repeat(K);
   $('crowd').hidden = !K;
   scene();
@@ -82,10 +93,11 @@ export function setStage(p) {
 
 // the run is over: put away what belongs to playing, and give the page its size between runs. on: a set goes on, so the crowd and the hall stay
 export function strike(on) {
-  $('stage').classList.remove('dark', 'lit', 'count', 'nap');
+  $('stage').classList.remove('dark', 'lit', 'count', 'nap', 'call', 'jam');
   $('lane').classList.remove('yours', 'solo');
   bobs.forEach(b => put(b, 'transform', ''));
   me.rest();
+  spot(-1);
   dots(0);
   fence();
   if (on) return;
@@ -138,12 +150,12 @@ export function scene() {
 // Your hands on the stage go down with each right key. The run says how far it is: every step on is a note you played or one that was skipped.
 let was = {};
 function hands() {
-  const now = {g, i: g.i, lead: g.lead, hits: g.solo ? g.solo.hits : 0};
+  const now = {g, i: g.i, lead: g.lead, hits: (g.solo || g).hits || 0};
   if (was.g === g) {
     if (now.i > was.i) evs()[pg(now.i - 1)].classList.contains('hit') && press(now.i - 1);
     else if (now.i < was.i && !was.lead)
       press(was.i); // the last note of a lap or of a stretch to practise: it goes round again
-    else if (now.hits > was.hits) me.strike('R', ((now.hits * 3) % 8) / 7); // a solo: any note of the scale
+    else if (now.hits > was.hits) me.strike('R', ((now.hits * 3) % 8) / 7); // a solo: any of its notes
   }
   was = now;
   me.move();
@@ -163,11 +175,12 @@ export const row = L => {
   if (l.dataset.l !== L) l.innerHTML = l.dataset.l = L;
 };
 
-// which hand the keyboard picture is for
-const handPic = () => {
+// which hand the keyboard picture is for: side, or the hands that have notes to play
+const handPic = side => {
   if (!g) return '';
   const ns = (g.miss ? [g.ev[g.i]] : g.ev).flatMap(e => e.n),
     pic = x => `<svg class="hd" viewBox="0 0 24 24">${x}</svg>`;
+  if (side) return pic(side === 'L' ? FLIP : HAND);
   return (ns.some(n => left(g.p, n)) ? pic(FLIP) : '') + (ns.some(n => !left(g.p, n)) ? pic(HAND) : '');
 };
 

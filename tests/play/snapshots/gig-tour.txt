@@ -281,11 +281,12 @@ play drill 32  (41.10 s)
 play drill end  (41.12 s)
   screen result, band 3
   said   155 of 200 stayed to the end / Right first time 81%, steady 90%, long notes held 40%.
-  res    [Stayed to the end: 155/200] · [Right first time: 81%] · [Steady: 90%] · [Long notes held: 40%]
+  res    [Right first time: no star] · [Steady: star] · [Long notes held: no star]
   setup  [Again] · [Next]
   saved  fin.L8c = 1
   saved  gig.2 = 155
   saved  mode.L8c = {"slips":[0,1,2,3,4,5,7]}
+  saved  star.gig2 = 1
   sound  crash 0.24: 41.12
   event  screen may sleep
   event  played F4 G4 A4 F4 F4 G4 A4 F4 A4 A#4 C5 A4 A#4 C5 C5 D5 C5 A#4 A4 F4 C5 D5 C5 A#4 A4 F4 F4 C4 F4 F4 C4 F4

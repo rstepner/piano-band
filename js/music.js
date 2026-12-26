@@ -43,6 +43,9 @@ export function layout(s) {
   for (const e of s.ev) {
     e.p = p;
     p += e.d;
+    // bars with a rule of their own: you make up a solo, or the band plays and you listen (play/feel.js)
+    if (s.jam?.bars.includes(barNo(s, e.p))) e.jam = true;
+    if (s.calls?.includes(barNo(s, e.p))) e.call = true;
   }
 }
 
@@ -56,6 +59,15 @@ export const duo = p =>
 export const barNo = (p, x) => Math.floor(x / p.bar + 1e-6);
 export const mine = (p, n, hand) => hand === 'b' || left(p, n) === (hand === 'l');
 export const pc = ch => SEMI[ch[0]] + (ch[1] === '#' ? 1 : ch[1] === 'b' ? -1 : 0);
+// The chord a name asks for: its middle and top note, in half steps over the root, and the note for the bass, which may be named after a slash.
+export const chordOf = ch => {
+  const [name, low = name] = ch.split('/');
+  return {
+    mid: name.endsWith('sus4') ? 5 : /m(?!aj)/.test(name) ? 3 : 4,
+    top: name.endsWith('maj7') ? 11 : name.endsWith('7') ? 10 : 12,
+    bass: pc(low),
+  };
+};
 
 // Hands stay on the piano: when the piece keeps to the middle of the keyboard, a key at the bottom (C2 or lower)
 // means "again" and a key at the top (C6 or higher) means "next".
@@ -73,8 +85,8 @@ export const octaveOff = (e, m) =>
     .filter(d => d % 12 === 0)
     .sort((a, b) => Math.abs(a) - Math.abs(b))[0];
 
-// A long note is a dotted quarter or more. It is cut short when the key comes up, or the next note comes, before about half its length.
-export const isLong = (p, e) => !p.read && lasts(e) / p.q >= 1.5;
+// A long note is a dotted quarter or more. It is cut short when the key comes up, or the next note comes, before about half its length. In a solo it is up to you.
+export const isLong = (p, e) => !p.read && !e.jam && lasts(e) / p.q >= 1.5;
 
 // How the hand reaches event i of a scale: the thumb passes 'under' going up, a finger crosses 'over' the thumb going down.
 export function pass(ev, i) {

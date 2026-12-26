@@ -4,6 +4,8 @@ opened  (0.00 s)
   screen home, band 3
   music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
   said   Counting the beats
+  saved  open = 1
+  saved  star.gig0 = 2
 
 choose piece r-both  (0.00 s)
   screen music, band 3
@@ -45,7 +47,7 @@ play drill 16  (20.80 s)
 play drill 24  (31.20 s)
   screen result, band 0
   said   1.3 seconds a note / 2 slips. Last time: 2.4. Slowest to read: E5, B4, G2. They will come up more next time.
-  res    [Seconds a note: 1.3] · [Slips: 2]
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star]
   setup  [Play]
   saved  hist.read = [["2026-01-10",3.1],["2026-01-12",2.4],["2026-01-15",1.3]]
   saved  read.A2 = 1.3
@@ -129,7 +131,6 @@ play drill 16  (49.90 s)
 play drill end  (56.20 s)
   screen result, band 0
   said   0.9 seconds a note / 1 slip. Last time: 2.4. Slowest to read: B4, E5, F4. They will come up more next time.
-  res    [Seconds a note: 0.9] · [Slips: 1]
   saved  best.r-treble = 67
   saved  hist.read = [["2026-01-10",3.1],["2026-01-12",2.4],["2026-01-15",0.9]]
   saved  read.A4 = 0.9
@@ -174,7 +175,6 @@ play drill 24  (98.30 s)
 play drill end  (100.10 s)
   screen result, band 0
   said   1.8 seconds a note / 1 slip. Last time: 2.4. Slowest to read: B2, F3, B3. They will come up more next time.
-  res    [Seconds a note: 1.8] · [Slips: 1]
   saved  best.r-bass = 33
   saved  read.A2 = 1.692
   saved  read.A3 = 1.5

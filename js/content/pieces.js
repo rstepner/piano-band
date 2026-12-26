@@ -56,16 +56,5 @@ export const KEYTUNE = {
 export const byId = id => ALL.find(x => x.id === id);
 export const short = p => p.t.split(',')[0].split(' (')[0];
 
-// home: the path. Levels in a row, as in a game; a level opens into its steps. Nothing is locked.
-// what kind of step a part of a level is
-export const kind = p =>
-  p.kind ||
-  (p.gen
-    ? 'Read'
-    : /^ch|^L6a/.test(p.id)
-      ? 'Chords'
-      : p.loop
-        ? /scale/i.test(p.t) || SC1.includes(p) || SC.includes(p)
-          ? 'Scale'
-          : 'Drill'
-        : 'Tune');
+// what kind of step a part of a lesson is, for its sign on home: Scale, Chords, Drill or Read. One that names none is a tune.
+export const kind = p => p.kind || 'Tune';

@@ -11,7 +11,9 @@ opened  (0.00 s)
   saved  gig = {}
   saved  hist = {}
   saved  mode = {}
+  saved  open = 0
   saved  pd = {}
+  saved  star = {}
 
 tap more  (0.00 s)
   screen steps, band 3
@@ -101,12 +103,14 @@ play L1a 14  (30.40 s)
 play L1a end  (31.40 s)
   screen result, band 0
   said   60 beats a minute / 20% steady, 5 slips. Long notes held: 1 of 1. Slowest spot: bar 3. Next: Reading line.
-  res    [Beats a minute: 60] · [Steady: 20%] · [Slips: 5] · [Long notes held: 1/1]
+  res    [Right first time: no star] · [Steady: no star] · [Long notes held: star]
   setup  [Again] · [Next]
   saved  fin.L1a = 1
   saved  pd.L1 = {"0":1}
+  saved  star.L1.0 = 1
   saved  fin removed
   saved  pd removed
+  saved  star removed
   sound  crash 0.24: 31.4
   event  screen may sleep
   event  played C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 F4 D4 C4
@@ -144,8 +148,9 @@ play L1a 8  (39.60 s)
 play L1a end  (45.20 s)
   screen result, band 0
   said   75 beats a minute / 100% steady, 0 slips. Long notes held: 1 of 1. That is your speed to beat. Next: Reading line.
-  res    [Beats a minute: 75] · [Steady: 100%] · [Slips: 0] · [Long notes held: 1/1]
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star]
   saved  best.L1a = 75
+  saved  star.L1.0 = 3
   saved  best removed
   sound  crash 0.24: 45.2
   event  screen may sleep

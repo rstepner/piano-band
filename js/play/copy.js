@@ -7,13 +7,14 @@ import {octaveOff} from '../music.js';
 import {crash, ctx, pno, vol} from '../sound.js';
 import {bit} from '../content/hear.js';
 import {lesson} from '../content/lessons.js';
-import {HUE, venueOf} from '../content/venues.js';
+import {VENUE, venueOf} from '../content/venues.js';
 import {HAND, ic, keysSvg} from '../draw/art.js';
 import {sheet} from '../draw/engrave.js';
 import {fingering} from '../draw/fingering.js';
 import {aim, hearMic} from '../piano/mic.js';
 import {menu} from '../screens/menu.js';
 import {path} from '../screens/home.js';
+import {swung} from './feel.js';
 import {awake, end, getReady, play} from './run.js';
 
 const EAR =
@@ -64,7 +65,7 @@ export async function copy(l) {
   setG(c.run);
   vol.gain.setTargetAtTime(0.8, ctx.currentTime, 0.05);
   awake();
-  box.style.setProperty('--c', HUE[venueOf(l.id)]);
+  box.style.setProperty('--c', VENUE[venueOf(l.id)].hue);
   box.setAttribute('aria-label', l.card.big);
   box.hidden = false;
   low.innerHTML = pills();
@@ -133,14 +134,13 @@ function loud(b) {
 // With the hand on the screen the notes come when its fingers go down, else at the speed of the piece.
 function listen() {
   const per = 60 / c.p.bpm,
-    swung = b => (c.p.swing && Math.abs((b % 1) - 0.5) < 0.01 ? b + 1 / 6 : b),
     byHand = c.hand && !calm;
   show('ear');
   restart();
   c.wait = 0;
   c.next = 0;
   c.t0 = ctx.currentTime + (byHand ? 0 : 0.6);
-  c.times = byHand ? c.hand.times : c.ev.map(e => swung(e.p) * per);
+  c.times = byHand ? c.hand.times : c.ev.map(e => swung(c.p, e.p) * per);
   const last = c.ev.length - 1;
   c.lens = c.ev.map((e, k) =>
     k < last && byHand ? c.times[k + 1] - c.times[k] : Math.max(byHand ? 0.9 : 0, Math.min(2, e.d * per)),

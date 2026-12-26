@@ -1,4 +1,4 @@
-// The result, a new member, and the Play, Next and Again buttons.
+// The result, and the Play, Next and Again buttons.
 
 import {$, cur, flow, g, save, setSeq, store} from '../state.js';
 import {SONGS} from '../content/songs.js';
@@ -6,14 +6,17 @@ import {CH, SC, SC1} from '../content/scales.js';
 import {LINES, READ} from '../content/reading.js';
 import {LESSONS, lesson} from '../content/lessons.js';
 import {TUNES, piece, short} from '../content/pieces.js';
-import {HUE, venueOf} from '../content/venues.js';
-import {INST, SKIC, ic, tableau, who} from '../draw/art.js';
+import {VENUE, venueOf} from '../content/venues.js';
+import {ic, starPic, tableau} from '../draw/art.js';
 import {band, fit, say} from '../draw/stage.js';
 import {begin} from '../play/copy.js';
 import {play} from '../play/run.js';
 import {joins} from '../play/finish.js';
+import {PASS, earn, isOpen} from '../play/progress.js';
+import {count} from '../play/score.js';
 import {gig, putUp} from '../play/sets.js';
-import {wokeAt} from '../play/dream.js';
+import {joined} from '../scenes/scenes.js';
+export {met} from '../scenes/scenes.js';
 import {at, homeOn, path, tapStop, setHomeOn, view} from './home.js';
 
 export const idle = () => say(short(cur));
@@ -56,17 +59,17 @@ export function card() {
   $('card').hidden = true;
 }
 
-// the result: the band, a few numbers, Again and Next
-document.body.insertAdjacentHTML(
-  'beforeend',
-  '<section id="res" hidden aria-label="Result"></section><section id="join" hidden role="dialog"></section><section id="wk" hidden role="dialog"></section>',
-);
-const chipOf = ([icon, val, label, star]) =>
-  `<div class="rc" role="img" aria-label="${label}: ${val}">${ic(icon)}<b>${val}</b>${star ? '<svg class="best" viewBox="-52 -52 104 104"><path d="M0-48L13-15 48-12 21 11 30 46 0 27-30 46-21 11-48-12-13-15z"/></svg>' : ''}</div>`;
-export const slipChip = n => [n ? 'no' : 'ok', n, 'Slips'];
+// the result: your stars over the band, Again and Next
+document.body.insertAdjacentHTML('beforeend', '<section id="res" hidden aria-label="Result"></section>');
+// Each star has the sign of what it is for, so one that is missing says what to work on.
+const STARS = [
+  ['aim', 'Right first time'],
+  ['even', 'Steady'],
+  ['long', 'Long notes held'],
+];
 
-// chips: [icon, number, what it is, new best]. crowd: [stayed, room], drawn as heads in front of the stage
-export function result(chips, crowd, v = venueOf(save.piece)) {
+// won: which of the three stars. crowd: [stayed, room], drawn as heads in front of the stage
+export function result(won, crowd, v = venueOf(save.piece)) {
   let heads = '';
   if (crowd) {
     const N = Math.min(24, crowd[1]),
@@ -80,62 +83,17 @@ export function result(chips, crowd, v = venueOf(save.piece)) {
       })
       .join('');
   }
-  const half = Math.ceil(chips.length / 2),
-    set = a => `<div class="rs">${a.map(chipOf).join('')}</div>`;
-  $('res').style.setProperty('--c', HUE[v]);
+  $('res').style.setProperty('--c', VENUE[v].hue);
   $('res').innerHTML =
-    set(chips.slice(0, half)) +
-    `<div class="rp">${tableau(band(), {up: true, extra: heads})}</div>` +
-    set(chips.slice(half));
+    `<div class="won">${STARS.map(([icon, what], i) => starPic(icon, `${what}: ${won[i] ? 'star' : 'no star'}`, won[i])).join('')}</div>` +
+    `<div class="rp">${tableau(band(), {up: true, extra: heads})}</div>`;
+  $('setup').classList.toggle('retry', count(won) < PASS); // the big button is Again
   $('res').hidden = false;
   ui();
   meet();
 }
 
-let metAt = 0;
-export function meet() {
-  if (!joins.length) return;
-  const a = joins.splice(0);
-  const name = a.map(i => INST[i]).join(' + ');
-  $('join').setAttribute('aria-label', name + ' joins the band');
-  $('join').innerHTML =
-    `<svg class="scn" viewBox="-60 -10 510 276" aria-hidden="true">${a
-      .map(i => {
-        const x = [195, 74, 316][i];
-        return `<path d="M${x - 22} -400H${x + 22}L${x + 88} 262H${x - 88}z" fill="#ffd05a" opacity=".28"/>`;
-      })
-      .join('')}<path d="M-2000 252h4000v300h-4000z" fill="#35102e"/><g fill="#ffd05a">${[
-      [20, 60, 12],
-      [120, 30, 9],
-      [262, 34, 12],
-      [390, 70, 9],
-      [-20, 150, 8],
-      [410, 170, 11],
-    ]
-      .map(
-        ([x, y, r]) =>
-          `<path d="M${x} ${y - r}q0 ${r} ${r} ${r}q-${r} 0-${r} ${r}q0-${r}-${r}-${r}q${r} 0 ${r}-${r}z"/>`,
-      )
-      .join('')}</g>${[1, 2, 0].map(i => who(i, i < band(), a.includes(i))).join('')}</svg>` +
-    `<div class="jn">${a.map(i => `<span class="sk1">${ic(SKIC[i])}</span>`).join('')}<b>${name}</b><button aria-label="Next">${ic('next')}</button></div>`;
-  $('join').hidden = false;
-  metAt = performance.now();
-}
-
-// a key moves on, but not the last keys of the tune that are still coming in
-export const met = () => {
-  if (!$('wk').hidden) {
-    if (performance.now() - wokeAt > 2200) $('wk').hidden = true;
-    return true;
-  }
-  if ($('join').hidden) return false;
-  if (performance.now() - metAt > 800) $('join').hidden = true;
-  return true;
-};
-$('join').onclick = $('wk').onclick = e => {
-  e.stopPropagation();
-  e.currentTarget.hidden = true;
-};
+export const meet = () => joins.splice(0).forEach(i => joined(i, venueOf(save.piece)));
 
 // which of these screens is up
 export function ui() {
@@ -163,12 +121,12 @@ export const intro = () => {
 };
 
 // After a finished run in a lesson: offer the next part, or tick the lesson off and offer the next one.
-export function done() {
+export function done(won) {
   flow.redo = '';
   const l = lesson();
   if (!l) return;
   (save.pd[l.id] = save.pd[l.id] || {})[flow.part] = 1;
-  store();
+  earn(`${l.id}.${flow.part}`, count(won));
   const nx = LESSONS[LESSONS.indexOf(l) + 1];
   if (flow.part < l.parts.length - 1) {
     flow.pending = 'part';
@@ -178,9 +136,9 @@ export function done() {
     store();
     ticks();
     flow.pending = nx ? 'lesson' : 'first';
-    $('small').textContent += nx
-      ? ` Lesson done. Next: ${nx.t.replace(/^\d+\. /, '')}.`
-      : ' Lesson done. That is the whole path so far.';
+    $('small').textContent += !nx
+      ? ' Lesson done. That is the whole path so far.'
+      : ` Lesson done. Next: ${isOpen(venueOf(nx.id)) ? nx.t.replace(/^\d+\. /, '') : 'the gig'}.`;
   }
   buttons();
   fit();
@@ -201,7 +159,9 @@ export function next() {
   }
   if (flow.pending === 'first') return path();
   if (flow.pending === 'lesson') {
-    save.piece = $('piece').value = LESSONS[LESSONS.indexOf(lesson()) + 1].id;
+    const nx = LESSONS[LESSONS.indexOf(lesson()) + 1];
+    if (!isOpen(venueOf(nx.id))) return path(); // the gig comes first
+    save.piece = $('piece').value = nx.id;
     store();
     flow.part = 0;
     pick();

@@ -4,7 +4,7 @@ import {save} from '../state.js';
 import {LET, keyNote, layout, note} from '../music.js';
 
 // a level's reading line: in the level's hand position, or an easier one while reading is still catching up (save.rp, set by the dream)
-export const rl = i => ({t: 'Reading line', gen: () => line(POS[Math.min(i, save.rp ?? 9)])});
+export const rl = i => ({t: 'Reading line', kind: 'Read', gen: () => line(POS[Math.min(i, save.rp ?? 9)])});
 
 // reading practice: random notes, with the ones you read slowly coming up more
 export const READ = [

@@ -13,9 +13,11 @@ opened  (0.00 s)
   saved  hist = {}
   saved  mode = {}
   saved  names = "after"
+  saved  open = 0
   saved  pd = {}
   saved  piece = "L1"
   saved  read = {}
+  saved  star = {}
   saved  v2 = 1
 
 tap obPiano  (0.00 s)
@@ -228,14 +230,16 @@ play line 8  (109.06 s)
   sound  drum 0.2: 104.59, 108.16
 
 play line end  (115.36 s)
-  screen wk, band 0
+  screen scene, band 0
   music  D4 E4 F#4 G4 A4 B4 C#5 D5 C#5 B4 A4 G4 F#4 E4 D4
   said   Level 11 / D major
-  wk     [Next]
+  scene  -
   saved  aud.play = "L11"
   saved  aud.rp = 2
+  saved  open = 2
   saved  piece = "L11"
   saved  rp = 2
+  saved  seen.wake = 1
   sound  woodwind 0.06: 110.86 F#5, 111.75 A5, 112.65 F#5, 113.55 G4, 114.45 B4, 115.35 D5
   sound  drum 0.2: 111.75, 115.35
   sound  low strings 0.24: 111.75 A3, 113.55 G3, 115.35 D4
@@ -243,16 +247,32 @@ play line end  (115.36 s)
   sound  brass 0.04: 113.55 D4+G3+G4
   sound  drum 0.35: 113.55
   event  screen may sleep
-  event  animate wkd [[{"transform":"none","clipPath":"ellipse(75% 75%)"},{"transform":"none","clipPath":"ellipse(75% 75%)","offset":0.3,"easing":"ease-in-out"},{"transform":"translate(-119.75px,-99.87px) scale(0.34)","clipPath":"ellipse(296.7px 140.11px)"}],{"duration":1700,"fill":"forwards"}]
   event  played G4 A4 C5 D5 B4 C5 D5 B4 D5 C5 B4 C5 B4 A4 G4
 
 on  (116.66 s)
+  sound  brass 0.04: 115.38 C3+C4+G3
+  sound  drum 0.35: 115.38
+  sound  low strings 0.24: 115.38 C3
+  sound  strings 0.05: 115.38 C4+E4+G3
+  sound  woodwind 0.06: 115.38 C5
+  sound  clap 0.1: 115.58, 115.59, 115.64, 115.64, 115.65, 115.66, 115.69, 115.7, 115.71, 115.71, 115.77, 115.78, 115.86, 115.87, 115.88, 115.9, 115.91, 115.97, 116.05, 116.05, 116.07, 116.1, 116.11, 116.17, 116.18, 116.21, 116.22, 116.22, 116.23, 116.27, 116.3, 116.32, 116.33, 116.33, 116.4, 116.45, 116.5, 116.52, 116.53, 116.56, 116.57, 116.57, 116.61, 116.63, 116.65, 116.66, 116.72, 116.8, 116.81, 116.84, 116.93, 116.93, 116.93, 116.94
 
-waking  (117.16 s)
+waking  (120.66 s)
+  sound  clap 0.1: 117, 117.05, 117.1, 117.11, 117.12, 117.16, 117.22, 117.24, 117.25, 117.26, 117.33, 117.34, 117.4, 117.41, 117.41, 117.41, 117.47, 117.48
+  sound  low strings 0.24: 117.48 C3, 118.58 C3
 
-awake  (119.66 s)
+awake  (125.16 s)
+  scene  [Next]
+  sound  click 0.15: 120.83
+  sound  stick 0.3: 120.83
+  sound  overtone 0.07: 121.08
+  sound  piano 0.22: 121.08 E4
+  sound  click 0.2: 122.14
+  sound  stick 0.4: 122.14
+  sound  overtone 0.04: 123.13
+  sound  piano 0.12: 123.13 G5
 
-tap wakeNext  (119.66 s)
+tap sceneNext  (125.16 s)
   screen home, band 0
 
-the road  (119.96 s)
+the road  (125.46 s)

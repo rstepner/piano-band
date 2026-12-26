@@ -4,6 +4,8 @@ opened  (0.00 s)
   screen home, band 3
   music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
   said   Counting the beats
+  saved  open = 1
+  saved  star.gig0 = 2
 
 choose piece ln0r  (0.00 s)
   screen music, band 3
@@ -29,7 +31,7 @@ play line 8  (9.10 s)
 play line end  (17.50 s)
   screen result, band 0
   said   100% right first time / 15 of 15 notes, at 1.2 seconds a note. Your reading lines move up to G position.
-  res    [Right first time: 100%] · [Seconds a note: 1.2] · [Slips: 0]
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star]
   setup  [Play]
   saved  best.line = 50
   saved  hist.line = [["2026-01-15",100]]
@@ -72,7 +74,6 @@ play line 9  (26.80 s)
 play line end  (32.80 s)
   screen result, band 0
   said   87% right first time / 13 of 15 notes, at 1.0 seconds a note.
-  res    [Right first time: 87%] · [Seconds a note: 1.0] · [Slips: 2]
   saved  read.C4 = 1.035
   saved  read.D4 = 1.026
   saved  read.E4 = 1.595
@@ -104,7 +105,6 @@ play line 8  (40.50 s)
 play line end  (47.50 s)
   screen result, band 0
   said   100% right first time / 15 of 15 notes, at 1.0 seconds a note.
-  res    [Right first time: 100%] · [Seconds a note: 1.0] · [Slips: 0]
   saved  best.line = 60
   saved  read.A2 = 1
   saved  read.Bb2 = 1
@@ -144,7 +144,7 @@ play line 8  (72.70 s)
 play line end  (83.20 s)
   screen result, band 0
   said   93% right first time / 14 of 15 notes, at 1.5 seconds a note.
-  res    [Right first time: 93%] · [Seconds a note: 1.5] · [Slips: 0]
+  res    [Right first time: star] · [Steady: no star] · [Long notes held: star]
   saved  read.A4 = 1.5
   saved  read.D4 = 1.398
   saved  read.E4 = 1.534

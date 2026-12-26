@@ -37,9 +37,9 @@ export function lineup(p, o, all) {
     }
   }
   const p0 = ev[0].p,
-    yours = n => !all && mine(p, n, o.hand);
-  for (const e of ev) for (const n of e.n) if (!yours(n)) gh.push({p: e.p, m: n.m, d: n.len ?? e.d});
-  if (!all && o.hand !== 'b') ev = ev.filter(e => oneHand(e, yours));
+    yours = (n, e) => !all && !e.call && mine(p, n, o.hand); // in a call, the band plays every note
+  for (const e of ev) for (const n of e.n) if (!yours(n, e)) gh.push({p: e.p, m: n.m, d: n.len ?? e.d, call: e.call});
+  if (!all && (o.hand !== 'b' || p.calls)) ev = ev.filter(e => oneHand(e, yours));
   ev.forEach((e, i) => (e.sp = ev[i + 1] ? ev[i + 1].p - e.p : e.d));
   return {ev, gh, p0, bm};
 }
@@ -47,7 +47,7 @@ export function lineup(p, o, all) {
 // Keep only the notes of event e that are yours. False when it has none.
 function oneHand(e, yours) {
   const melody = top(e);
-  e.n = e.n.filter(yours);
+  e.n = e.n.filter(n => yours(n, e));
   if (!e.n.length) return false;
   if (top(e) !== melody) e.f = undefined; // the finger was for the note on top
   e.d = top(e).len ?? e.d; // a note held under the tune lasts longer than the step of the tune

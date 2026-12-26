@@ -11,7 +11,9 @@ opened  (0.00 s)
   saved  gig = {}
   saved  hist = {}
   saved  mode = {}
+  saved  open = 0
   saved  pd = {}
+  saved  star = {}
 
 tap big  (0.00 s)
   screen music, band 3

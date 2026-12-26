@@ -16,8 +16,8 @@ export const SEL = {
   obNameField: '#obn',
   obName: '#ob [data-ob=name]',
   obDream: '#ob [data-ob=aud]',
-  wake: '#wk',
-  wakeNext: '#wk button',
+  scene: '#scene',
+  sceneNext: '#scene .next',
   note: '#note',
   music: '#lane',
   pauseBtn: '#pz',
@@ -49,8 +49,6 @@ export const SEL = {
   step: k => `#steps [data-step="${k}"]`,
   key: k => `#card [data-k="${k}"]`,
   homeName: '#bn',
-  join: '#join',
-  joinNext: '#join button',
   result: '#res',
 };
 // What the player inside the page reads while a tune runs.
@@ -59,6 +57,7 @@ export const PAGE = {
   led: 'body.led',
   counting: '#stage.count',
   solo: '#lane.solo',
+  listening: '#stage.call', // the band's own bars
   line: '.sys',
   event: '#score .ev',
   now: '#score .ev.now',
@@ -92,7 +91,7 @@ export const BEATS = {
 // What a snapshot shows. over: the screens that hide everything else, topmost first. parts: the words in each part of the page.
 export const SEE = {
   at: {home: 'home', res: 'result', keys: 'stats'},
-  over: ['wk', 'join', 'ob', 'steps', 'copy'],
+  over: ['scene', 'ob', 'steps', 'copy'],
   stage: '#stage',
   said: '#say',
   laps: '#laps',
@@ -108,6 +107,8 @@ export const SEE = {
     'sound asleep': '#stage.nap',
     dream: '#stage.dream',
     solo: '#lane.solo',
+    'the band plays': '#stage.call',
+    'your solo': '#stage.jam',
     'your turn': '#lane.yours',
     menu: '#menu',
     keyboard: '#keys',
@@ -121,8 +122,7 @@ export const SEE = {
   notes: ['hit', 'skip', 'cut', 'slip', 'help'],
   parts: {
     note: '#note',
-    wk: '#wk',
-    join: '#join',
+    scene: '#scene',
     ob: '#ob',
     steps: '#steps',
     copy: '#copy',
@@ -144,6 +144,9 @@ export const INSTRUMENTS = {
   'noise bandpass 2300': 'stick',
   'triangle 8000': 'click',
   'string 3000': 'guitar',
+  'noise bandpass 1200': 'clap',
+  'noise bandpass 1600': 'clap',
+  'noise bandpass 2000': 'clap',
   'noise bandpass 3200': 'scratch',
   'noise bandpass 5200': 'breath',
   'triangle 500': 'bass',
@@ -156,4 +159,4 @@ export const INSTRUMENTS = {
   'triangle 2600': 'woodwind',
   'sawtooth 1000': 'brass',
 };
-export const UNPITCHED = ['drum', 'snare', 'hat', 'crash', 'stick', 'click', 'scratch', 'breath', 'overtone'];
+export const UNPITCHED = ['drum', 'snare', 'hat', 'crash', 'clap', 'stick', 'click', 'scratch', 'breath', 'overtone'];
