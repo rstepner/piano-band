@@ -2,7 +2,7 @@
 
 import {isLong} from '../music.js';
 
-// A run keeps a list r of its steps from one note to the next. q: seconds for each beat. per: the band's speed at that moment, when it led.
+// A run keeps a list r of its steps from one note to the next. q: seconds for each beat. per: the band's speed at that moment, when it led. gap: seconds from the first key of the note to the last.
 // Your own speed is the step in the middle of the list, so a few slow ones do not change it.
 export const usual = r => [...r].sort((a, b) => a.q - b.q)[r.length >> 1]?.q || 1;
 
@@ -15,9 +15,11 @@ function spread(r) {
 }
 
 // Is this lap of a scale steady? A step may be off by 15 percent, or by 50 milliseconds when you play fast, as a wireless piano is not exact.
+// With both hands, one may come up to 80 milliseconds after the other.
 export function even({r, lapR, ev}) {
-  const lap = r.slice(lapR);
-  return spread(lap) <= Math.max(0.15, 0.05 / (usual(lap) * ev[0].sp));
+  const lap = r.slice(lapR),
+    gaps = lap.map(a => a.gap || 0).sort((a, b) => a - b);
+  return gaps[gaps.length >> 1] <= 0.08 && spread(lap) <= Math.max(0.15, 0.05 / (usual(lap) * ev[0].sp));
 }
 
 // The notes of this lap that were hard, the hardest first: those that went wrong, and those that came late.

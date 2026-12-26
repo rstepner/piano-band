@@ -19,6 +19,8 @@ export const SEL = {
   orchestra: '#ob [data-ob=on]', // it plays, and a tap goes on
   scene: '#scene',
   sceneNext: '#scene .next',
+  warm: '#warm .today',
+  warmSkip: '#warm .next',
   note: '#note',
   music: '#lane',
   pauseBtn: '#pz',

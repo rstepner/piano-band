@@ -2,8 +2,8 @@
 // Units are those of the stage: feet at y 254, the sun round x 195.
 
 import {$} from '../state.js';
-import {SKIC, ic} from '../draw/art.js';
-import {YOU} from '../draw/people.js';
+import {ic} from '../draw/art.js';
+import {MEMBERS, SINGER, YOU} from '../draw/people.js';
 
 // Upright and in a window that is not wide, a picture is stacked in height. In any other it is spread in width.
 export const upright = () => innerWidth < innerHeight * 1.4;
@@ -12,9 +12,13 @@ const WIDE = '-319 -74 866 360',
 // A drawing that fills the screen. view is what is always in sight; the drawing runs on past it to every edge.
 export const picture = (view, art, align = 'xMidYMid', cls = '') =>
   `<svg class="${cls}" viewBox="${view}" preserveAspectRatio="${align} meet" aria-hidden="true">${art}</svg>`;
-// low: more of the floor is in sight, for what is written on it
-export const stagePicture = (tall, art, low) =>
-  picture(tall ? TALL : low ? '-319 -46 866 360' : WIDE, art, tall ? 'xMidYMid' : 'xMidYMax');
+// low: more of the floor is in sight, for what is written on it. more: so much more of the right, see room()
+export const stagePicture = (tall, art, {low, more = 0} = {}) => {
+  const [x, y, w, h] = (tall ? TALL : low ? '-319 -46 866 360' : WIDE).split(' ');
+  return picture([x, y, +w + more, h].join(' '), art, tall ? 'xMidYMid' : 'xMidYMax');
+};
+// the singer stands at the right end, past what is in sight without one
+export const room = band => (band.includes(SINGER) ? 75 : 0);
 
 export const wash = (fill = 'var(--st)') => `<path d="M-3000-3000h6400v6000h-6400z" style="fill:${fill}"/>`;
 export const floor = (fill = 'var(--fl)', edge) =>
@@ -42,7 +46,7 @@ export function colours(v) {
 
 // the sign of member i on its round, r wide each way. Inside a drawing an icon needs its size as attributes.
 export const sign = (i, r) =>
-  `<circle r="${r}" fill="#ffd05a"/><g transform="scale(${r / 18}) translate(-12 -12)" color="#35102e">${ic(SKIC[i]).replace('<svg', '$& width="24" height="24"')}</g>`;
+  `<circle r="${r}" fill="#ffd05a"/><g transform="scale(${r / 18}) translate(-12 -12)" color="#35102e">${ic(MEMBERS[i].icon).replace('<svg', '$& width="24" height="24"')}</g>`;
 
 // you at your keyboard, feet at x, y. The two hands stand ready over the keys that light when they come down.
 export const you = (x, y, cls = '') =>
@@ -63,11 +67,14 @@ export const nod = (move, who, neck, at) =>
     {transform: `translate(0,7px) ${turn(5, ...neck).transform}`},
     {transform: 'none'},
   ]);
-export const NECK = [
-  [195, 134],
-  [0, 116],
-  [0, 118],
-]; // of each member, in its own drawing
+// the singer sings from at, for so many ms
+export const sing = (move, who, at, ms) => {
+  for (const [part, visibility] of [
+    ['open', 'visible'],
+    ['shut', 'hidden'],
+  ])
+    move(`${who} .b-${part}`, at, ms, [{visibility}, {visibility}], {fill: 'none'});
+};
 // the drummer: which arm, which way is up, the shoulder
 export const ARMS = [
   ['L', 1, 172, 156],

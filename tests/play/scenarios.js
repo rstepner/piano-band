@@ -92,7 +92,7 @@ const allInSight = async (t, joined) => {
     const box = s => document.querySelector(s).getBoundingClientRect(),
       st = box('#stage'),
       over = [box('#pz'), box('#keys')].filter(b => b.width);
-    return ['you', 'p0', 'p1', 'p2'].map(id => {
+    return ['you', 'p0', 'p1', 'p2', 'p3'].map(id => {
       const b = box('#' + id);
       if (!b.width) return 'away';
       const inside = b.left >= st.left && b.right <= st.right && b.top >= st.top - 1 && b.bottom <= st.bottom + 6;
@@ -463,7 +463,7 @@ export const SCENARIOS = {
   // ---------- scales and reading ----------
   // steady laps bring the solo and a faster band next time, ragged ones a slower band
   scale: {
-    store: J(FULL),
+    store: J({...FULL, keys: {C: {level: 2}}}),
     async run(t) {
       await choose(t, 'C1');
       await t.tap('play');
@@ -482,9 +482,31 @@ export const SCENARIOS = {
       must('slower after two ragged laps', (await saved(t)).mode.C1.bpm < bpm);
     },
   },
+  // both hands together at the top of a key. From the pause panel the left hand alone, which starts from the top
+  'scale-hands': {
+    store: J({...FULL, keys: {C: {level: 4}}}),
+    async run(t) {
+      const low = () => t.evalIn(() => robot.read(0).join());
+      await choose(t, 'C1');
+      must('both hands', (await low()) === '48,60');
+      await t.tap('play');
+      await t.play('scale1', {ledBeat: 1200});
+      const r = await resultOf(t),
+        s = await saved(t);
+      must(`six steady laps: ${J(r)}`, r.laps === 6 && r.stars === 3 && s.keys.C.level === 5 && s.best.C1b);
+      await t.tap('play');
+      await t.tap('music');
+      await t.tap('left');
+      await t.tap('resume');
+      must('the left hand', (await low()) === '48');
+      await t.play('scale1', {ledBeat: 1000, max: 30});
+      await t.press(84);
+      must('its own best speed', (await saved(t)).best.C1l === 60);
+    },
+  },
   // a note that is late two laps running gets its own practice: four notes with the hand, three times even, and the band is back
   'weak-spot': {
-    store: J(FULL),
+    store: J({...FULL, keys: {C: {level: 2}}}),
     async run(t) {
       await choose(t, 'C1');
       await t.tap('play');
@@ -543,6 +565,37 @@ export const SCENARIOS = {
 
   // ---------- gigs, venues, scenes ----------
   // under two stars the next venue stays closed. With them the band drives there.
+  // the first press of the day: a scale, the step you pressed for, a reading line, an older tune. The second press is just the step.
+  rehearsal: {
+    store: J({
+      ...FULL,
+      piece: 'L3',
+      done: {L1: 1, L2: 1},
+      pd: {L3: {0: 1, 1: 1}},
+      fin: {L1b: 1, L2b: 1},
+      mode: {G1: {me: 1}},
+      keys: {C: {level: 1, day: '2026-01-14'}},
+      last: {L1b: '2026-01-11', L2b: '2026-01-13'},
+    }),
+    async run(t) {
+      await t.tap('big');
+      must('four signs', (await t.evalIn(() => document.querySelectorAll('#warm .today > span').length)) === 4);
+      await t.adv(2300, 'the scale');
+      await t.play('scale1', {beat: 800, max: 60});
+      must('the key grows', (await saved(t)).keys.G.level === 2);
+      await t.adv(2300, 'the step');
+      await t.play('L3b', {ledBeat: 857, every: 40});
+      await t.adv(2300, 'the reading line');
+      await t.play('line', {max: 2});
+      await t.tap('pauseBtn');
+      await t.tap('leave');
+      await skipScene(t); // the next lesson is at another venue
+      must('it can be left', (await screen(t)) === 'home' && !(await shown(t, SEL.warm)));
+      must('the step counts', (await saved(t)).done.L3 === 1);
+      await t.tap('big');
+      must('once a day', !(await shown(t, SEL.warm)));
+    },
+  },
   gig: {
     store: J({...FULL, piece: 'L3', gig: {}, star: {}, open: 0, ...doneTo(3)}),
     async run(t) {
@@ -627,6 +680,29 @@ export const SCENARIOS = {
       await t.press(60);
       await t.adv(40);
       must('a right key brings one hand down', (await handsDown(t)) === 1);
+    },
+  },
+  // three hand positions read well bring the singer, once the studio is open. A clean line in the last one, and all five are on the stage
+  singer: {
+    store: J({...FULL, open: 3, rp: 1, lines: {0: 1, 3: 1}}),
+    async run(t) {
+      await choose(t, 'ln1l');
+      await t.tap('play');
+      await t.play('line');
+      await t.adv(300, 'someone new');
+      must('the singer joins', (await saved(t)).flag.lines === 1);
+      await skipScene(t);
+      await choose(t, 'L1b');
+      await t.tap('play');
+      for (const size of [
+        [390, 720],
+        [667, 331],
+        [1325, 1214],
+        [808, 336],
+      ]) {
+        await t.resize(...size);
+        await allInSight(t, 4);
+      }
     },
   },
 

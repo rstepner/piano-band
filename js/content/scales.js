@@ -32,13 +32,46 @@ const MIN = {
   D: F1,
 };
 
+// The left hand, from the lowest note up to the top one of one octave. Coming down is the same in reverse.
+// Checked against "DPH Fingerings for Scales" of Wheaton College, as text, for all 24 keys.
+const F5 = '54321321';
+const LMAJ = {
+  C: F5,
+  G: F5,
+  D: F5,
+  A: F5,
+  E: F5,
+  B: '43214321',
+  'F#': '43213214',
+  Db: '32143213',
+  Ab: '32143213',
+  Eb: '32143213',
+  Bb: '32143213',
+  F: F5,
+};
+const LMIN = {
+  A: F5,
+  E: F5,
+  B: '43214321',
+  'F#': '43213214',
+  'C#': '32143213',
+  'G#': '32143213',
+  Eb: '21432132',
+  Bb: '21321432',
+  F: F5,
+  C: F5,
+  G: F5,
+  D: F5,
+};
+
 // sharps (+) or flats (-) in the key signature
 const KSMAJ = {C: 0, G: 1, D: 2, A: 3, E: 4, B: 5, 'F#': 6, Db: -5, Ab: -4, Eb: -3, Bb: -2, F: -1};
 const KSMIN = {A: 0, E: 1, B: 2, 'F#': 3, 'C#': 4, 'G#': 5, Eb: -6, Bb: -5, F: -4, C: -3, G: -2, D: -1};
 const END = {1231234: 5, 2341231: 2, 2312341: 2, 3412312: 3, 3123412: 3, 4123123: 4, 1234123: 4};
 
-// Right-hand scale, up and back down, over one or two octaves. Each note carries its finger number.
-function scale(key, minor, octs = 1) {
+// A scale up and back down, over one or two octaves. Each note carries its finger number.
+// side: 'r' the right hand, 'l' the left hand an octave lower, 'b' both together. Only the right hand has two octaves.
+function scale(key, minor, octs, side) {
   const f = (minor ? MIN : MAJ)[key],
     iv = minor ? [0, 2, 3, 5, 7, 8, 11] : [0, 2, 4, 5, 7, 9, 11],
     li = LET.indexOf(key[0]);
@@ -71,10 +104,19 @@ function scale(key, minor, octs = 1) {
       b = seq[4 * k + 2].m % 12;
     return ch.map(([n, t]) => [n, 2 * t.includes(a) + t.includes(b)]).sort((x, y) => y[1] - x[1])[0][0];
   }).join(' ');
+  const lf = i => +(minor ? LMIN : LMAJ)[key][Math.min(i, 14 - i)],
+    low = n => ({...note(n.s + (Math.floor(n.step / 7) - 1)), lh: true}),
+    hands = {
+      r: n => ({n: [n], f: n.f}),
+      l: (n, i) => ({n: [low(n)], f: lf(i), lh: true}),
+      b: (n, i) => ({n: [low(n), {...n, lh: false}], f: n.f, lf: lf(i)}),
+    };
   return {
-    id: key + (minor ? 'm' : '') + (octs > 1 ? '' : '1'),
+    id: key + (minor ? 'm' : '') + (octs > 1 ? '' : '1') + (side === 'r' ? '' : side),
+    of: key + (minor ? 'm' : ''),
+    side,
     kind: 'Scale',
-    t: name + (octs > 1 ? ', two octaves' : ''),
+    t: name + (octs > 1 ? ', two octaves' : {r: '', l: ', left hand', b: ', both hands'}[side]),
     k: (minor ? KSMIN : KSMAJ)[key],
     loop: true,
     allF: true,
@@ -83,16 +125,20 @@ function scale(key, minor, octs = 1) {
     hb: 2,
     q: 1,
     pick: 0,
-    bpm: 70,
+    bpm: {r: 70, l: 60, b: 50}[side],
     h,
-    ev: seq.map((n, i) => ({n: [n], d: i === seq.length - 1 ? octs : 0.5, f: n.f})),
+    ev: seq.map((n, i) => ({...hands[side](n, i), d: i === seq.length - 1 ? octs : 0.5})),
   };
 }
-const both = o => [...Object.keys(MAJ).map(k => scale(k, false, o)), ...Object.keys(MIN).map(k => scale(k, true, o))];
+const all = (octs, side) =>
+  [MAJ, MIN].flatMap((keys, minor) => Object.keys(keys).map(k => scale(k, !!minor, octs, side)));
 
 // two-octave ids are the bare key, as before, so saved best speeds still load
-export const SC1 = both(1);
-export const SC = both(2);
+export const SC1 = all(1, 'r');
+export const SC = all(2, 'r');
+// the same scales for the left hand and for both
+export const SCL = all(1, 'l');
+export const SCB = all(1, 'b');
 
 // Left-hand chords 1, 4 and 5 of a key in close shapes, as in lesson 6: only one or two fingers move at each change.
 function chords(sc, key, minor) {

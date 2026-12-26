@@ -1,16 +1,19 @@
 // Laps, solos and the end of a run: the numbers, and what they prove.
 
-import {$, dreaming, flow, g, save, seq, src, store} from '../state.js';
+import {$, dreaming, flow, g, save, seq, src, store, today} from '../state.js';
 import {barNo} from '../music.js';
 import {crash, ctx} from '../sound.js';
 import {SC, SC1} from '../content/scales.js';
 import {POS, climbed} from '../content/reading.js';
 import {kind} from '../content/pieces.js';
+import {MEMBERS} from '../draw/people.js';
 import {mark} from '../draw/sheet.js';
-import {MEMBER, WHO, band, crew, dance, say, show} from '../draw/stage.js';
+import {WHO, band, crew, dance, say, show} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
 import {backing, clearPage, end, farKeys, keepSlips} from './run.js';
-import {grow, today} from './keys.js';
+import {dotsOf, near, playedToday, readWell} from './progress.js';
+import {grow} from './keys.js';
+import {mostLaps} from './rehearsal.js';
 import {climb, faster, length, players, soloBars} from './ladder.js';
 import {drill, goRound} from './lead.js';
 import {even, gigScore, hard, lapNumbers, numbers, stars, usual} from './score.js';
@@ -26,13 +29,15 @@ const count = (n, what) => `${n} ${what}${n === 1 ? '' : 's'}`;
 function proved(what) {
   const was = band();
   if (what) save.flag[what] = 1;
-  if (SC1.filter((sc, i) => save.best[sc.id] || save.best[SC[i].id]).length >= 3) save.flag.scales = 1;
+  MEMBERS.forEach(({flag, dots}, i) => {
+    if (dotsOf(i) === dots && near(i)) save.flag[flag] = 1;
+  });
   store();
   crew();
   let out = '';
   for (let i = was; i < band(); i++) {
     joins.push(i);
-    out += ` ${MEMBER[i][0]} joins your band for good: ${MEMBER[i][1]}.`;
+    out += ` The ${MEMBERS[i].name.toLowerCase()} joins your band for good: ${MEMBERS[i].why}.`;
   }
   if (out) show(band());
   return out;
@@ -48,7 +53,7 @@ export function lap() {
   g.laps.push({clean, bpm});
   g.lapR = g.r.length;
   g.lapMiss = g.wrong + g.skips;
-  if (g.laps.length >= 6) return finish();
+  if (g.laps.length >= mostLaps()) return finish();
   const then = g.o.scale ? climb(clean, spot) : '';
   if (spot >= 0) return drill(spot);
   if (then === 'solo' && g.p.solo && !g.soloed && src !== 'mic') return solo();
@@ -179,7 +184,7 @@ function finishLaps() {
     tip += old ? ` New best, up from ${old}.` : ' That is your speed to beat.';
   } else if (old) tip += ` Your best: ${old}.`;
   if (g.o.scale && faster()) tip += ' The band starts a little faster next time.';
-  if (best && (SC1.includes(p) || SC.includes(p))) tip += skill('scale', best);
+  if (best && p.side === 'r') tip += skill('scale', best);
   tip += proved(best && kind(p) === 'Chords' ? 'chords' : '');
   curtain();
   say(count(N, 'lap'), tip);
@@ -189,6 +194,7 @@ function finishLaps() {
 }
 
 export function finish() {
+  if (!g.p.read && !dreaming() && (!g.p.loop || g.laps.length)) playedToday(g.p.id);
   if (g.p.loop && !seq) return finishLaps();
   const run = numbers(g);
   if (dreaming()) return seqNext(run, g.n); // nothing is won in a dream
@@ -228,7 +234,8 @@ function finishLine(run) {
       save.rp++;
       up += ` They move on to ${POS[save.rp][0]}.`;
     }
-    store();
+    if (won[0] && !p.tap) readWell(p.pi);
+    up += proved();
   }
   const kept = src === 'mic' ? ' Not kept: the mic cannot hear wrong keys.' : skill('line', score);
   say(`${score}% right first time`, `${ok} of ${N} notes, ${run.steady}% steady.${kept}${up}`);

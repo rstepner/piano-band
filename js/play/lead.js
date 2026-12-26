@@ -238,6 +238,7 @@ function around(x, t) {
 function played(k, x, m, t) {
   const e = g.ev[k],
     have = (g.have[k] = g.have[k] || new Set());
+  if (!have.size) have.from = t;
   have.add(x);
   if (!e.n.every(n => have.has(n.m))) return;
   g.st[k] = 1;
@@ -248,7 +249,7 @@ function played(k, x, m, t) {
   hideKeys();
   if (!g.at[k - 1]) return;
   const beats = span(g.p, g.ev[k - 1].p, e.p);
-  g.r.push({q: Math.max(0.03, t - g.at[k - 1]) / beats, p: e.p, per: g.per});
+  g.r.push({q: Math.max(0.03, t - g.at[k - 1]) / beats, p: e.p, per: g.per, gap: t - have.from});
 }
 
 // Count a slip on event k in g.wrong or g.skips. A note counts once in a run, however often it went wrong.

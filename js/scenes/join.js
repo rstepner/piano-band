@@ -1,31 +1,31 @@
 // A new member joins, 7 seconds. The lights go down, a spotlight finds the empty place, and the shadow there turns into a person.
 
-import {BACK_TO_FRONT, BAND} from '../draw/people.js';
+import {MEMBERS, SINGER, drawn} from '../draw/people.js';
 import {RAYS, SUN, who} from '../draw/art.js';
 import {
   ARMS,
   FADE_OUT,
   HOP,
-  NECK,
   beam,
   colours,
   floor,
   lamp,
   nod,
+  room,
   sign,
+  sing,
   stagePicture,
   strike,
   turn,
   wash,
   you,
 } from './set.js';
-import {FILL, RISE, chord} from './sounds.js';
+import {FILL, RISE, SUNG, chord} from './sounds.js';
 
 const PLUM = '#35102e',
   BUTTER = '#ffd05a',
   DIM = 0.5, // how much of the others is seen in the end, and while the new one plays
   DARK = 0.12;
-const SHOULDER = [, [18, 138], [-18, 140]]; // the arm that plays, of the bass player and the guitarist
 const SPARKS = [
   [20, 50, 12],
   [128, 30, 9],
@@ -39,9 +39,10 @@ const spark = ([x, y, r]) =>
 
 // joins: the new member. Those before are in already, those after are still to be found. place: the stage the lights go down on.
 export function join(tall, {joins, place}) {
-  const {name, x} = BAND[joins],
+  const {name, x, neck, strum} = MEMBERS[joins],
     yours = tall ? [38, 395] : [-95, 254],
-    wide = name.length * 16.5;
+    wide = name.length * 16.5,
+    crew = [...Array(joins + 1).keys()];
   const figure = i =>
     i === joins
       ? // The colour rises from the feet: a window goes up while the person in it stays in place.
@@ -53,9 +54,9 @@ export function join(tall, {joins, place}) {
     `<clipPath id="jcut"><path d="M${x - 170} 20h340v242h-340z"/></clipPath>${wash('#4d1b43')}<g class="j-spot">${beam(x, 254, 92, 0.3)}</g>${floor(PLUM)}${lamp(...yours)}` +
       `<ellipse class="j-pool" cx="${x}" cy="256" rx="92" ry="9" fill="${BUTTER}" opacity=".3"/>` +
       `<g class="j-day" opacity="0"><g ${colours(place)}>${wash()}<g class="rays">${RAYS}</g>${SUN}${floor()}</g></g>` +
-      `<g style="--sil:${PLUM}">${BACK_TO_FRONT.map(figure).join('')}</g>${you(...yours)}${SPARKS.map(spark).join('')}` +
-      `<g transform="translate(${x - wide / 2 + 8} 287)"><g class="j-name">${sign(joins, 17)}<text x="27" y="8" font-size="23" fill="#fff6ea">${name}</text></g></g>`,
-    true,
+      `<g style="--sil:${PLUM}">${drawn(crew).map(figure).join('')}</g>${you(...yours)}${SPARKS.map(([x, y, r]) => spark([x > 350 && joins === SINGER ? x + 84 : x, y, r])).join('')}` +
+      `<g transform="translate(${Math.min(x - wide / 2 + 8, 378)} 287)"><g class="j-name">${sign(joins, 17)}<text x="27" y="8" font-size="23" fill="#fff6ea">${name}</text></g></g>`,
+    {low: true, more: room(crew)},
   );
 
   return {
@@ -82,13 +83,13 @@ export function join(tall, {joins, place}) {
 
       // two bars alone, with the whole body, then a nod to you
       cues(FILL[joins], 3500);
-      if (joins)
+      if (strum)
         move(
           '.j-new .b-strum',
           3500,
-          212,
-          [0, joins === 1 ? 16 : -16, 0].map(d => turn(d, ...SHOULDER[joins])),
-          {iterations: 8},
+          joins === SINGER ? 848 : 212,
+          [0, strum[2], 0].map(d => turn(d, strum[0], strum[1])),
+          {iterations: joins === SINGER ? 2 : 8},
         );
       else
         ARMS.forEach(([side, way, sx, sy], k) =>
@@ -99,15 +100,20 @@ export function join(tall, {joins, place}) {
             [...(k ? [0, 0, 45, 0, 45, 0, 45, 0] : [0, 45, 0, 45, 0, 45, 0, 45]), 72].map(d => turn(d * way, sx, sy)),
           ),
         );
-      move('.j-new .b-body', 3500, 424, HOP, {iterations: 4});
+      if (joins === SINGER) {
+        const lean = d => ({transform: `translate(0,254px) skewX(${d}deg) translate(0,-254px)`});
+        move('.j-new .b-body', 3500, 848, [0, 4, 0, -4, 0].map(lean), {iterations: 2});
+        for (const [, at, ms] of SUNG) sing(move, '.j-new', 3500 + at, ms * 0.85);
+        sing(move, '.j-new', 5500, 800);
+      } else move('.j-new .b-body', 3500, 424, HOP, {iterations: 4});
       const pops = all('.j-spark');
       pops.forEach((el, i) =>
         move(el, 3600 + i * 212, 350, [{transform: 'scale(0)'}, {transform: 'scale(1.6)'}, {transform: 'none'}]),
       );
-      nod(move, '.j-new', NECK[joins], 5000);
+      nod(move, '.j-new', neck, 5000);
 
       // everybody on one chord. The others come half way out of the dark.
-      cue(chord('C', [...Array(joins + 1).keys()]), 5500);
+      cue(chord('C', crew), 5500);
       strike(move, 5480);
       move('.j-new .b-body', 5500, 300, HOP, {fill: 'none'});
       move(
@@ -123,7 +129,7 @@ export function join(tall, {joins, place}) {
         ].map(([opacity, t]) => ({opacity, offset: t / 6000})),
         {easing: 'linear'},
       );
-      for (let i = 0; i < joins; i++) nod(move, '.j-m' + i, NECK[i], 5900);
+      for (let i = 0; i < joins; i++) nod(move, '.j-m' + i, MEMBERS[i].neck, 5900);
       nod(move, '.s-you', [0, 134], 5900);
       move('.j-name', 6300, 500, [
         {opacity: 0, transform: 'translateY(22px)'},

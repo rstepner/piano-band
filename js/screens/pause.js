@@ -2,19 +2,22 @@
 
 import {$, cur, flow, g, md, paused, seq, setCur, setPaused, setSeq, src, store} from '../state.js';
 import {duo} from '../music.js';
+import {lesson} from '../content/lessons.js';
 import {ctx} from '../sound.js';
 import {piece} from '../content/pieces.js';
 import {FLIP, HAND} from '../draw/art.js';
 import {draw, el, move} from '../draw/sheet.js';
-import {say, show} from '../draw/stage.js';
+import {band, say, show} from '../draw/stage.js';
 import {closeMic} from '../piano/input.js';
 import {micLevel} from '../piano/mic.js';
 import {LIMIT, STEP} from '../play/ladder.js';
+import {forHand} from '../play/keys.js';
 import {how, okey, pm, slipBars, tempo} from '../play/modes.js';
 import {advance, clearPage, end, frame, gapT, keepSlips, play, raf, setGapT, setRaf, wentWrong} from '../play/run.js';
 import {countIn, hear, hearEnd} from '../play/lead.js';
 import {handSign} from '../play/copy.js';
 import {finish, notDone} from '../play/finish.js';
+import {offRehearsal, rehearsing} from '../play/rehearsal.js';
 import {seqShow} from '../play/sets.js';
 import {path} from './home.js';
 import {idle} from './cards.js';
@@ -22,6 +25,7 @@ import {idle} from './cards.js';
 export function stop() {
   if (g && g.p.loop && g.laps.length && ctx) {
     finish();
+    offRehearsal();
     return closeMic();
   } // laps already played still count
   const s = seq;
@@ -35,7 +39,8 @@ export function stop() {
     draw(cur);
   }
   notDone();
-  show(3);
+  offRehearsal();
+  show(Math.max(3, band())); // all who are in have their colours
   clearPage();
   move(0);
   idle();
@@ -53,12 +58,21 @@ export function pause(on) {
     $('pn').textContent = $('hint').textContent;
     $('pin').textContent = src === 'mic' ? micLevel() : $('ear').textContent.split(' · ')[0];
     $('psk').hidden = !!g.solo || !!g.lead;
+    $('pnx').hidden = !rehearsing();
     keepSlips();
+    side = g.p.side;
     handSign(!seq);
     panel();
   } else {
     if (ctx) ctx.resume().catch(() => {});
     if (!g) return;
+    if (side !== g.p.side) {
+      const p = forHand(g.p, side);
+      end();
+      setCur(p);
+      draw(p);
+      return play();
+    }
     if (g.o.bpm && g.key !== okey(g.p)) {
       end();
       return play();
@@ -72,6 +86,8 @@ $('phr').innerHTML = `<svg viewBox="0 0 24 24">${HAND}</svg>`;
 $('phl').innerHTML = `<svg viewBox="0 0 24 24">${FLIP}</svg>`;
 $('phb').innerHTML = `<svg viewBox="0 0 48 24">${FLIP}<g transform="translate(24 0)">${HAND}</g></svg>`;
 
+// The hand for a scale of one octave. Each hand has its own piece, so another one is loaded when the music goes on.
+let side;
 // the choices for a tune, as they stand. They take effect when the music goes on.
 function panel() {
   const p = g.p,
@@ -82,6 +98,8 @@ function panel() {
       $(id).setAttribute('aria-pressed', !!lit);
       $(id).disabled = shut || !!off;
     },
+    hands = !!p.side && p.id !== p.of && !lesson(), // of one octave, and not the step of a lesson
+    hand = hands ? side : o.hand,
     most = o.scale ? LIMIT[1] : p.bpm / p.q + 16;
   $('pm').hidden = !on;
   $('phe').hidden = $('pwh').hidden = !o.song;
@@ -93,10 +111,10 @@ function panel() {
   $('pb').textContent = o.bpm;
   $('pb0').disabled = shut || o.bpm - STEP < LIMIT[0];
   $('pb1').disabled = shut || o.bpm + STEP > most;
-  $('phd').hidden = !duo(p);
-  set('phl', o.hand === 'l');
-  set('phb', o.hand === 'b');
-  set('phr', o.hand === 'r');
+  $('phd').hidden = !duo(p) && !hands;
+  set('phl', hand === 'l');
+  set('phb', hand === 'b');
+  set('phr', hand === 'r');
   set('pw', !o.slip);
   set('psl', o.slip, !slipBars(p, o.hand).length);
 }
@@ -111,9 +129,7 @@ tap('pl1', m => delete m.me);
 tap('pl0', m => (m.me = 1));
 tap('pb0', m => (m.bpm = tempo(g.p) - STEP));
 tap('pb1', m => (m.bpm = tempo(g.p) + STEP));
-tap('phl', () => (md.hand = 'l'));
-tap('phb', () => (md.hand = 'b'));
-tap('phr', () => (md.hand = 'r'));
+for (const h of ['l', 'b', 'r']) tap('ph' + h, () => (g.p.side ? (side = h) : (md.hand = h)));
 tap('pw', () => (md.slip = false));
 tap('psl', () => (md.slip = true));
 $('phe').onclick = hear;
