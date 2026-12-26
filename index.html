@@ -173,8 +173,13 @@ function scale(key,minor,octs=1){
     const e=note(l+({2:'x',1:'#','-1':'b'}[df]||'')+o);e.f=k===7*octs?END[f]:+f[k%7];up.push(e);
   }
   const seq=[...up,...up.slice(0,-1).reverse()],name=`${key.replace('b',' flat').replace('#',' sharp')} ${minor?'harmonic minor':'major'}`;
-  return{id:key+(minor?'m':'')+(octs>1?'':'1'),t:name+(octs>1?', two octaves':''),k:(minor?KSMIN:KSMAJ)[key],loop:true,allF:true,bar:4,q:1,pick:0,bpm:70,
-    h:Array(8).fill(key+(minor?'m':'')).join(' '),ev:seq.map((n,i)=>({n:[n],d:i===seq.length-1?1:.5,f:n.f}))};
+  // The band changes chord every two beats: chord 1, 4 or 5 of the key, whichever fits the notes on the beats best.
+  const tone=d=>[0,2,4].map(j=>(r.m+iv[(d+j)%7])%12),ch=[[key+(minor?'m':''),tone(0)],[up[4].s,tone(4)],[up[3].s+(minor?'m':''),tone(3)]];
+  const h=Array.from({length:4*octs},(_,k)=>{
+    if(!k||k===4*octs-1)return ch[0][0];const a=seq[4*k].m%12,b=seq[4*k+2].m%12;
+    return ch.map(([n,t])=>[n,2*t.includes(a)+t.includes(b)]).sort((x,y)=>y[1]-x[1])[0][0]}).join(' ');
+  return{id:key+(minor?'m':'')+(octs>1?'':'1'),t:name+(octs>1?', two octaves':''),k:(minor?KSMIN:KSMAJ)[key],loop:true,allF:true,solo:true,bar:4,hb:2,q:1,pick:0,bpm:70,
+    h,ev:seq.map((n,i)=>({n:[n],d:i===seq.length-1?octs:.5,f:n.f}))};
 }
 const both=o=>[...Object.keys(MAJ).map(k=>scale(k,false,o)),...Object.keys(MIN).map(k=>scale(k,true,o))];
 const SC1=both(1),SC=both(2); // two-octave ids are the bare key, as before, so saved best speeds still load
@@ -184,7 +189,7 @@ SONGS.forEach(s=>s.ev=parse(s.x,s.def));
 function tune(o){
   o.q=1;o.pick=o.pick||0;o.ev=parse(o.x,o.def||1);const fs=(o.f||'').replace(/\s/g,'');
   o.ev.forEach((e,i)=>{
-    const d=top(e).step-o.pos;if(o.lh)e.lh=true;
+    const d=top(e).step-o.pos;if(o.lh){e.lh=true;e.n.forEach(n=>n.lh=true)}
     e.f=fs?+fs[i]:o.pos!=null&&d>=0&&d<5?(o.lh?5-d:d+1):undefined;
   });
   return o;
@@ -223,7 +228,7 @@ const LESSONS=[
    x:'D5:1 G4 A4 B4 C5 D5:1 G4:1 G4:1 E5:1 C5 D5 E5 F#5 G5:1 G4:1 G4:1 C5:1 D5 C5 B4 A4 B4:1 C5 B4 A4 G4 F#4:1 G4 A4 B4 G4 A4:3'})]},
  {id:'L8',t:'8. F major and B flat',card:{big:'F major',keys:{65:1,67:2,69:3,70:4,72:1,74:2,76:3,77:4},text:'Start the pattern on F and B becomes B flat, the black key to the left of B. The flat sign at the start of each line means every B is flat. The fingers change: 1 2 3 4, then the thumb passes under to C, and the top F takes finger 4.'},parts:[
   'F1',{t:'Reading line',gen:()=>line(POS[2])},
-  tune({id:'L8b',t:'Auld Lang Syne',k:-1,bar:4,pick:1,bpm:80,f:'1 2224 3234 1124 55 5442 3234 2112 2',hand:{keys:{60:1,65:2,67:3,69:4,72:5},text:'Right hand, spread wide: thumb on middle C, finger 2 on F, finger 5 on the high C.'},h:'F C F Bb F C Bb F',
+  tune({id:'L8b',t:'Auld Lang Syne',k:-1,bar:4,pick:1,bpm:80,f:'1 2224 3234 1124 55 5442 3234 2111 2',hand:{keys:{60:1,65:2,67:3,69:4,72:5},text:'Right hand, spread wide: thumb on middle C, finger 2 on F, finger 5 on the high C.'},h:'F C F Bb F C Bb F',
    x:'C4 F4:1.5 F4:.5 F4 A4 G4:1.5 F4:.5 G4 A4 F4:1.5 F4:.5 A4 C5 D5:3 D5 C5:1.5 A4:.5 A4 F4 G4:1.5 F4:.5 G4 A4 F4:1.5 D4:.5 D4 C4 F4:3'})]},
  {id:'L9',t:'9. A minor',card:{big:'A minor',keys:{57:1,59:2,60:3,62:1,64:2,65:3,67:4,69:5},text:'A minor uses the same white keys as C major but starts on A, so it sounds darker. It is the relative minor of C: no sharps or flats at the start of the line. The harmonic kind raises G to G sharp on the way to the top A. Für Elise is in this key.'},parts:[
   tune({id:'L9a',t:'A natural minor scale',bar:4,bpm:60,def:.5,allF:true,loop:true,f:'12312345 4321321',h:'Am Am',x:'A3 B3 C4 D4 E4 F4 G4 A4 G4 F4 E4 D4 C4 B3 A3:1'}),
@@ -275,6 +280,7 @@ const LINES=POS.flatMap((pos,i)=>[false,true].map(lh=>({id:`ln${i}${lh?'l':'r'}`
 // say where a note sits without giving its name away, as a whole phrase: "on line 2 of ...", "just below ..."
 function where(st){
   if(st===28)return'on one short line, just under the treble staff or just over the bass staff';
+  if(st<28&&page&&!page.grand)return st===27?'hanging under one short line below the staff':st===26?'on the second short line below the staff':'hanging under the second short line below the staff';
   const tr=st>28,b=tr?30:18,k=st-b,name=tr?'treble':'bass';
   if(k<0)return`${k===-1?'just':'on a short line'} below the ${name} staff`;
   if(k>8)return`${k===9?'just':'on a short line'} above the ${name} staff`;
@@ -435,8 +441,8 @@ const near=m=>[m-1,m,m+1];
 let cand=[],loud=0,floor=1e-4;
 const settle=m=>winLen(m)/ctx.sampleRate+.02;
 const HAR=new Set([0,12,19,24,28,31,36,7,-12]);
-function aim(k){
-  const t=ctx.currentTime,prev=[k-1,k-2,k-3].filter(i=>i>=0).flatMap(i=>g.ev[i].n.map(n=>n.m));cand=[];
+function aim(k,wrap){
+  const t=ctx.currentTime,N=g.ev.length,prev=[k-1,k-2,k-3].map(i=>wrap?(i+N)%N:i).filter(i=>i>=0).flatMap(i=>g.ev[i].n.map(n=>n.m));cand=[];
   for(let i=k;i<Math.min(k+3,g.ev.length);i++){
     const m=top(g.ev[i]).m;if(cand.some(c=>Math.abs(c.m-m)%12===0))break;
     // a partial of a note still sounding must not count as the next note
@@ -475,13 +481,21 @@ const reach=p=>p.reach||(p.reach=[Math.min(...p.ev.flatMap(e=>e.n.map(n=>n.m))),
 const farKeys=()=>cur&&reach(cur)[0]>38&&reach(cur)[1]<82;
 function onMidi(m,ts){
   if(src!=='midi'&&src!=='ble')return;
-  if(farKeys()&&(m<=36||m>=84)){
+  let far=farKeys()&&(m<=36||m>=84);
+  // not a far key when it is a note of the piece in the octave the player is using
+  if(far&&g){const[lo,hi]=reach(cur);far=shift===null?(m-top(g.ev[g.i]).m)%12!==0:m<lo+shift||m>hi+shift}
+  if(far){
     if(!g)return m<=36?again():next();
     if(m<=36){end();play()}else if(g.p.loop)finish();
     return;
   }
   if(!g)return;
-  const e=g.ev[g.i],want=e.n.map(n=>n.m),w=top(e);
+  if(g.solo){
+    const x=m-(shift||0),s=g.solo;
+    if((ctx.currentTime-s.t0)/g.per>=15&&g.ev[0].n[0].m===x)soloEnd(ctx.currentTime); // the scale started a touch early: take it
+    else{if(s.pcs.has((x%12+12)%12))s.hits++;return}
+  }
+  const e=g.ev[g.i],want=e.n.map(n=>n.m);let w=top(e);
   // Keyboard set to another octave: follow it. Not in reading practice, where the octave is part of the answer.
   if(shift===null&&!g.p.read&&(m-w.m)%12===0)shift=m-w.m;
   const x=m-(shift||0);
@@ -490,6 +504,8 @@ function onMidi(m,ts){
     const lag=(performance.now()-ts)/1000;return hit(g.i,ctx.currentTime-(lag>0&&lag<.1?lag:0));
   }
   const pv=g.ev[g.i-1];if(pv&&pv.n.some(n=>n.m===x))return;
+  {const left=e.n.filter(n=>!got.has(n.m));w=left.find(n=>(n.m-x)%12===0)||left[left.length-1]} // in a chord: the note still missing
+  const fin=w===top(e)&&e.f;
   const d=x-w.m,oct=d%12===0,n=Math.abs(d)/12;
   // The same octave miss twice on the very first note of a reading drill: the keyboard is set an octave off, so follow it.
   if(oct&&g.p.read&&!g.i&&!g.skips&&d===g.off){readShift=shift=(shift||0)+d;return onMidi(m,ts)}
@@ -497,7 +513,7 @@ function onMidi(m,ts){
   g.wrong++;g.bad.add(g.i);g.flow=Math.max(0,g.flow-2);g.miss++; // one slip costs two notes of progress toward the band, not all of it
   if(oct&&g.miss<3)return say('Right note, wrong octave',`Play it ${n>1?n+' octaves':'one octave'} ${d<0?'higher':'lower'}.`);
   const not=oct?'Right note, wrong octave':`Not ${NN[(x%12+12)%12]}`;
-  if(g.miss>2){evs()[g.i].classList.add('help');showKeys(want,e.f?{[w.m]:e.f}:{});say(not,`You need ${w.s}, the pink key${e.f?', with finger '+e.f:''}.`)}
+  if(g.miss>2){evs()[g.i].classList.add('help');showKeys(want,fin?{[w.m]:fin}:{});say(not,`You need ${w.s}, the pink key${fin?', with finger '+fin:''}.`)}
   else if(save.names==='on'||g.miss>1){evs()[g.i].classList.add('help');say(not,`You need ${w.s}.`)}
   else say(not,`Look again. It is ${where(w.step)}.`);
 }
@@ -521,7 +537,7 @@ function handStart(p){
   const first=ev.slice(0,j),lab={};first.forEach(e=>lab[e.n[0].m]=e.f);
   showKeys([ev[0].n[0].m],lab);
   const cap=FING[ev[0].f][0].toUpperCase()+FING[ev[0].f].slice(1);
-  say(p.t.split(',')[0],`${ev[0].lh?'Left':'Right'} hand. ${cap} on ${ev[0].n[0].s}, then fingers ${first.slice(1).map(e=>e.f).join(' ')}.${pass(ev,j)?' A circled number means the hand moves.':''}`);
+  say(p.t.split(',')[0],`${ev[0].lh?'Left':'Right'} hand. ${cap} on ${ev[0].n[0].s}${first.length>1?', then fingers '+first.slice(1).map(e=>e.f).join(' '):''}.${pass(ev,j)?' A circled number means the hand moves.':''}`);
 }
 // What to show when a run starts: the hand position a lesson piece names, or the start of a scale.
 function startHand(p){
@@ -619,8 +635,8 @@ function draw(p){
         e.n.forEach(n=>{
           const lw=low(n),Y=y(n.step,lw),nl=(n.len??e.d)/p.q;
           // short lines for notes off the staff
-          if(n.step===28)g+=hline(28,x-11,x+11,lw);
-          if(!grand)for(let q=26;q>=n.step;q-=2)g+=hline(q,x-11,x+11);
+          if(!grand)for(let q=28;q>=n.step;q-=2)g+=hline(q,x-11,x+11);
+          else if(n.step===28)g+=hline(28,x-11,x+11,lw);
           for(let q=40;q<=n.step;q+=2)g+=hline(q,x-11,x+11);
           for(let q=16;q>=n.step;q-=2)g+=hline(q,x-11,x+11);
           g+=`<ellipse cx="${x}" cy="${Y}" rx="${h*1.25}" ry="${h*.92}" transform="rotate(-18 ${x} ${Y})" fill="${nl>=2?'none':'currentColor'}" stroke="currentColor" stroke-width="1.6"/>`;
@@ -673,7 +689,7 @@ function draw(p){
       return o;
     }
   });
-  page={lineOf,barOf,K,SH,n:lines.length};
+  page={lineOf,barOf,K,SH,n:lines.length,grand};
   const sv=$('score');sv.setAttribute('width',W);sv.setAttribute('height',LH);sv.innerHTML=html;move(0);
 }
 // Events in playing order. A note's stem can sit in its own group, so one event may be several elements.
@@ -696,7 +712,7 @@ const drowse=()=>{wl?.release().catch(()=>{});wl=null};
 let part=0,pending=''; // lesson part on the page; pending: what Next does after a finished part ('part' or 'lesson')
 const lesson=()=>LESSONS.find(l=>l.id===save.piece);
 const piece=()=>{const l=lesson();if(l){const p=l.parts[part];return p.gen?p.gen():p}const ln=LINES.find(x=>x.id===save.piece);if(ln)return ln.gen();const r=reader();if(r)return drill(r);if(save.piece!=='?')return ALL.find(s=>s.id===save.piece)||ALL[0];return SC1[Math.random()*SC1.length|0]};
-let cur=null;
+let cur=null,redo='';
 const reader=()=>READ.find(r=>r.id===save.piece);
 async function play(){
   if(busy||g)return;busy=true;menu(false);card(null);pending='';buttons();
@@ -718,7 +734,7 @@ async function play(){
 function mark(){evs()[g.i]?.classList.add('now');move(g.i)}
 function hit(k,t){
   const E=evs();
-  for(let j=g.i;j<k;j++){E[j].setAttribute('class','ev skip');g.skips++}
+  for(let j=g.i;j<k;j++){E[j].setAttribute('class','ev skip');g.skips++;g.bad.add(j)}
   const e=g.ev[k],pv=g.ev[g.i-1];E[k].setAttribute('class','ev hit');lastName=top(e).s;
   if(pv){
     const beats=e.p-pv.p,dt=Math.max(.03,t-g.last),q=dt/(beats*g.per);
@@ -741,12 +757,13 @@ function advance(i,t){
   mark();coach(i);if(src==='mic')aim(i);
 }
 // The band plays up to your next note at your speed, then waits for you.
-function backing(e,t){
-  const c=ctx.currentTime,p=g.p,lastEv=g.ev[g.ev.length-1].p;
-  for(let x=Math.ceil(e.p*2-1e-6)/2;x<=Math.min(e.p+e.d,lastEv)+1e-6;x+=.5){
+// free: the band runs on its own clock (a solo), so the beats go past the last note and the chords go round again
+function backing(e,t,free){
+  const c=ctx.currentTime,p=g.p,lastEv=g.ev[g.ev.length-1].p,hb=p.hb||p.bar;
+  for(let x=Math.ceil(e.p*2-1e-6)/2;x<=(free?e.p+e.d-.01:Math.min(e.p+e.d,lastEv))+1e-6;x+=.5){
     if(x<=g.grid||x<0)continue;if(x===e.p&&g.grid>-99&&e.p>0&&g.n===0)continue;
     const at=t+(x-e.p)*g.per;g.grid=x;if(at<c-.12)continue;
-    const T=Math.max(c,at),b=((x%p.bar)+p.bar)%p.bar,on=b%1===0,ch=p.h[Math.min(p.h.length-1,Math.floor(x/p.bar))];
+    const T=Math.max(c,at),b=((x%p.bar)+p.bar)%p.bar,on=b%1===0,ch=p.h[Math.min(p.h.length-1,Math.floor((free?x%(p.h.length*hb):x)/hb))];
     if(g.n>0){if(b===0||(p.bar===4&&b===2))kick(T);else if(on)snare(T);hat(T,on?.14:.08)}
     if(g.n>1&&(b===0||(p.bar===4&&b===2)))bass(root(ch),T,g.per*(p.bar===3?2:1.6));
     if(g.n>2&&on&&b!==0)guitar(ch,T);
@@ -755,6 +772,7 @@ function backing(e,t){
 function frame(){
   if(!g)return;
   if(src==='mic'&&an){hearMic();if(!g)return;meter()}
+  if(g.solo){soloTick();raf=requestAnimationFrame(frame);return}
   const e=g.ev[g.i-1];
   if(e){
     const over=ctx.currentTime-g.last;dance(e.p+Math.min(e.d,over/g.per),g.n);
@@ -772,9 +790,28 @@ function lap(){
   const r=g.r.slice(g.lapR),med=[...r].sort((a,b)=>a.q-b.q)[r.length>>1]?.q||1,slips=g.wrong+g.skips-g.lapMiss;
   g.laps.push({clean:!slips,bpm:Math.round(60/(med*g.p.q))});g.lapR=g.r.length;g.lapMiss=g.wrong+g.skips;
   if(g.laps.length>=6)return finish();
+  if(g.p.solo&&!g.soloed&&src!=='mic'&&g.laps.filter(l=>l.clean).length>1)return solo();
   let who='';if(!slips&&g.n<3){who=` ${WHO[g.n]} joined.`;g.n++;show(g.n);if(g.n>1)crash(ctx.currentTime)}
-  evs().forEach(e=>e.setAttribute('class','ev'));g.i=0;g.grid=-99;$('prog').style.width=0;mark();if(src==='mic')aim(0);
+  evs().forEach(e=>e.setAttribute('class','ev'));g.i=0;g.grid=-99;$('prog').style.width=0;mark();if(src==='mic')aim(0,true);
   say(`Lap ${g.laps.length+1}`,(slips?`${slips} slip${slips===1?'':'s'} last lap.`:`Clean lap at ${g.laps[g.laps.length-1].bpm}.${who}`)+` Keep going. ${farKeys()&&src!=='mic'?'A top key or Stop':'Stop'} ends it.`);
+}
+// After two clean laps of a scale: four bars where any note of the scale counts, with the whole band keeping the beat.
+function solo(){
+  g.solo={t0:g.last+g.ev[g.ev.length-1].d*g.per,next:0,hits:0,pcs:new Set(g.ev.map(e=>e.n[0].m%12))};g.soloed=true;g.grid=-99;g.i=0;
+  if(g.n<3){g.n=3;show(3)}crash(ctx.currentTime);
+  evs().forEach(e=>e.setAttribute('class','ev'));$('prog').style.width=0;
+  say('Your solo','Four bars. Play any notes of this scale, in any order. Then the scale comes back.');
+}
+function soloTick(){
+  const s=g.solo,now=ctx.currentTime,beat=(now-s.t0)/g.per;
+  while(s.next<16&&s.t0+s.next*g.per<now+.15){backing({p:s.next,d:.5},s.t0+s.next*g.per,true);s.next+=.5}
+  dance(Math.max(0,beat),g.n);
+  if(beat>=12&&!s.told){s.told=true;say('Last solo bar','Then start the scale again from its first note.')}
+  if(beat>=16)soloEnd(now);
+}
+function soloEnd(t){
+  const n=g.solo.hits;g.solo=null;g.grid=-99;g.last=t;mark();
+  say(`Lap ${g.laps.length+1}`,`${n} note${n===1?'':'s'} in your solo. Now the scale again.`);
 }
 function finishLaps(){
   const p=g.p,N=g.laps.length,clean=g.laps.filter(l=>l.clean),best=Math.max(0,...clean.map(l=>l.bpm)),old=save.best[p.id]||0,n=g.n;
@@ -796,8 +833,8 @@ function finish(){
   if(p.read){
     const ids=[...new Set(p.ev.map(e=>e.n[0].id))].filter(i=>save.read[i]).sort((a,b)=>save.read[b]-save.read[a]).slice(0,3);
     const N=p.ev.length,ok=N-g.bad.size;crash(ctx.currentTime);end();show(n);
-    if(p.line){const sc=Math.round(100*ok/N);say(`${sc}% right first time`,`${ok} of ${N} notes, at ${med.toFixed(1)} seconds a note.${skill('line',sc)}`);return done()}
-    tip=miss<=2?skill('read',+med.toFixed(1)):'';
+    if(p.line){const sc=Math.round(100*ok/N);say(`${sc}% right first time`,`${ok} of ${N} notes, at ${med.toFixed(1)} seconds a note.${src==='mic'?' Not kept: the mic cannot hear wrong keys.':skill('line',sc)}`);return done()}
+    tip=miss<=2&&src!=='mic'?skill('read',+med.toFixed(1)):'';
     say(`${med.toFixed(1)} seconds a note`,`${miss} slip${miss===1?'':'s'}.${tip}`+(ids.length?` Slowest to read: ${ids.join(', ')}. They will come up more next time.`:''));return done();
   }
   crash(ctx.currentTime);end();show(n);say(`${bpm} beats a minute`,`${steady}% steady, ${miss} slip${miss===1?'':'s'}. ${tip}`);done();
@@ -834,34 +871,35 @@ function card(l){
   $('cbig').textContent=l.card.big;$('ctext').textContent=l.card.text;$('ckeys').innerHTML=keysSvg([],l.card.keys);
 }
 $('card').onclick=e=>{e.stopPropagation();card(null)};
-const pick=()=>{played=false;pending='';cur=piece();draw(cur);$('prog').style.width=0;buttons();const l=lesson();card(l&&!part?l:null)};
+const pick=()=>{played=false;pending=redo='';cur=piece();draw(cur);$('prog').style.width=0;buttons();const l=lesson();card(l&&!part?l:null)};
 const intro=()=>{const l=lesson();say(l.t.replace(/^\d+\. /,''),`${l.parts.length} parts: ${l.parts.map(p=>p.t.split(',')[0]).join(', then ')}. Read the card, then press Play.`)};
 // After a finished run in a lesson: offer the next part, or tick the lesson off and offer the next one.
 function done(){
-  const l=lesson();if(!l)return;const nx=LESSONS[LESSONS.indexOf(l)+1];
+  redo='';const l=lesson();if(!l)return;const nx=LESSONS[LESSONS.indexOf(l)+1];
   if(part<l.parts.length-1){pending='part';$('small').textContent+=` Next: ${l.parts[part+1].t.split(',')[0]}.`}
-  else{save.done[l.id]=1;store();ticks();pending=nx?'lesson':'';$('small').textContent+=nx?` Lesson done. Next: ${nx.t.replace(/^\d+\. /,'')}.`:' Lesson done. That is the whole path so far.'}
+  else{save.done[l.id]=1;store();ticks();pending=nx?'lesson':'first';$('small').textContent+=nx?` Lesson done. Next: ${nx.t.replace(/^\d+\. /,'')}.`:' Lesson done. That is the whole path so far.'}
   buttons();
 }
 // The Play button, or a key at the top of the keyboard.
 function next(){
   if(g||busy)return;
   if(pending==='part'){part++;pick();return play()}
+  if(pending==='first'){part=0;pick();return intro()}
   if(pending==='lesson'){save.piece=$('piece').value=LESSONS[LESSONS.indexOf(lesson())+1].id;store();part=0;pick();return intro()}
   play();
 }
 // The Again button, or a key at the bottom of the keyboard.
-function again(){if(g||busy)return;pending='';buttons();play()}
+function again(){if(g||busy)return;redo=pending;play()}
 $('piece').onchange=e=>{save.piece=e.target.value;store();part=0;pick();if(lesson())return intro();const b=save.best[save.piece];say(save.piece==='?'?'A surprise scale':cur.t.split(' (')[0],cur.line?'Four fresh bars in one hand position. Read them once, slowly enough to be right first time.':cur.read?'24 notes to read. Names show after you play them.':(cur.allF?'Right hand. The numbers are fingers: 1 is the thumb. A circle means the hand moves. It goes round in laps. ':'')+(b?`Best clean speed: ${b} beats a minute.`:'Press Play, then start when you like.'))};
 const names=()=>{$('hint').textContent='Names '+save.names;$('lane').dataset.names=save.names};
 $('hint').onclick=()=>{save.names={on:'after',after:'off',off:'on'}[save.names];store();names()};
 $('play').onclick=next;$('again').onclick=again;
 const menu=open=>{$('menu').hidden=!open;$('gear').setAttribute('aria-expanded',open)};
 $('gear').onclick=()=>menu($('menu').hidden);$('stats').onclick=()=>{if(!g)progress()};
-function stop(){if(g&&g.p.loop&&g.laps.length&&ctx)return finish(); // laps already played still count
-  end();closeMic();show(3);evs().forEach(e=>e.setAttribute('class','ev'));move(0);say('You set the speed','The notes wait for you. Play steadily and the band joins in. Stall and they walk off.')}
+function stop(){if(g&&g.p.loop&&g.laps.length&&ctx){finish();return closeMic()} // laps already played still count
+  end();closeMic();pending=redo;redo='';buttons();show(3);evs().forEach(e=>e.setAttribute('class','ev'));move(0);say('You set the speed','The notes wait for you. Play steadily and the band joins in. Stall and they walk off.')}
 $('stop').onclick=stop;
-$('lane').onclick=()=>{if(!g)return;evs()[g.i].setAttribute('class','ev skip');g.skips++;g.bad.add(g.i);g.flow=0;say('Skipped','');advance(g.i+1,ctx.currentTime)};
+$('lane').onclick=()=>{if(!g||g.solo)return;evs()[g.i].setAttribute('class','ev skip');g.skips++;g.bad.add(g.i);g.flow=0;say('Skipped','');advance(g.i+1,ctx.currentTime)};
 // A call, Siri or a locked screen pauses the sound on a phone. Any tap wakes it.
 const wake=()=>{if(ctx&&ctx.state!=='running'&&ctx.state!=='closed')ctx.resume().then(()=>{if(g){g.last=ctx.currentTime;say('Carry on','')}}).catch(()=>{})};
 addEventListener('pointerdown',wake);
