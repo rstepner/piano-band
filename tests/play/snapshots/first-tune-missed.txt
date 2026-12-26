@@ -66,7 +66,7 @@ tap gear  (23.30 s)
 
 tap menuStats  (23.30 s)
   screen stats, band 0
-  card   – · Reading speed · Play a Read the notes drill with 2 slips or fewer. · – · Scale speed · Play a clean lap of any scale. · – · First-try reading · Play a reading line. · [Find my level] · C · G · D · A · E · B · F♯ · D♭ · A♭ · E♭ · B♭ · F · Am · Em · Bm · F♯m · C♯m · G♯m · E♭m · B♭m · Fm · Cm · Gm · Dm
+  card   – · Reading speed · Play a Read the notes drill with 2 slips or fewer. · – · Scale speed · Play a steady lap of any scale. · – · First-try reading · Play a reading line. · [Find my level] · C · G · D · A · E · B · F♯ · D♭ · A♭ · E♭ · B♭ · F · Am · Em · Bm · F♯m · C♯m · G♯m · E♭m · B♭m · Fm · Cm · Gm · Dm
   setup  -
 
 tap homeBtn  (23.30 s)
@@ -118,28 +118,14 @@ tap #card [data-stop="L1"]  (0.00 s)
   saved  piece = "L1"
 
 tap big  (0.00 s)
-  screen lesson card, band 3
-  said   C position, right hand
-  card   C position · One finger for each key. · 1 · middle C · 2 · 3 · 4 · 5 · 𝄞 · 1 · 2 · 3 · 4 · 5
-  setup  [Play]
-
-tap play  (0.00 s)
-  screen music, playing, your turn, keyboard, band 0
-  said   Steps and skips / Right hand in C position: thumb on middle C, one finger per key.
-  keys   1 · middle C · 2 · 3 · 4 · 5
+  screen copy, the game plays a bit, a hand, band 3
+  copy   [Home] · [Hear it again] · 1 · 2 · 3 · 4 · 1 · 2 · 3 · 4 · 5 · [Next]
   event  sound engine made {"latencyHint":"interactive"}
   event  sound resume
   event  midi asked
   event  sound resume
   event  screen kept awake
 
-tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, keyboard, band 0
-  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names off] · MIDI: Test Piano
-  event  sound suspend
-
-tap leave  (0.00 s)
+tap copyHome  (0.00 s)
   screen home, band 3
-  said   Steps and skips
-  event  sound resume
   event  screen may sleep

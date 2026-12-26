@@ -2,7 +2,7 @@ home-steps
 
 opened  (0.00 s)
   screen home, band 3
-  music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
+  music  C4 D4 E4 C4 E4 G4 F4 E4 G4 E4 C4
   said   Counting the beats
   card   <The Tests> · [Garage] · [level 1, C position, done] · [Play level 2, Beats] · [Steps of Beats] · [level 3, Both hands] · [Garage gig, 2 of 3 stars] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour, closed] · [level 7, G major, closed] · [level 8, F major, closed] · [level 9, A minor, closed] · [level 10, Broken chords, closed] · [level 11, D major, closed] · [level 12, B minor, closed] · [level 13, Fast runs, closed] · [Local bar tour gig, closed] · [Studio, closed] · [level 14, Rocking chord, closed] · [level 15, Long runs, closed] · [level 16, Chord shapes, closed] · [level 17, Six eight, closed] · [level 18, Chord names, closed] · [level 19, Loud and soft, closed] · [Record deal, closed] · [Rehearsals, closed] · [level 20, Faster runs, closed] · [level 21, Seventh chords, closed] · [level 22, Ragtime, closed] · [World tour send-off, closed] · [Jazz city, closed] · [level 23, Blues scale, closed] · [level 24, Swing, closed] · [level 25, Two-note chords, closed] · [Jazz gig, closed] · [Pop city, closed] · [level 26, Four chords, closed] · [level 27, Ballad hand, closed] · [level 28, Waiting chords, closed] · [level 29, New keys, closed] · [Pop gig, closed] · [Classical city, closed] · [level 30, Two tunes, closed] · [level 31, Waltz, closed] · [level 32, Soft chords, closed] · [level 33, Triplets, closed] · [Classical gig, closed] · [Concert hall]
   saved  open = 1
@@ -18,11 +18,10 @@ tap steps  (2.70 s)
   screen home, band 3
 
 tap big  (3.00 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, band leads, your turn, music alone, band 1
   run    note 1
-  music  C4 D4 F4 D4 E4 F4 G4 E4 C4 D4 E4 G4 F4 E4 C4
-  said   Read it once / Right hand, C position. Thumb on middle C, the short line under the staff.
-  keys   1 · middle C · 2 · 3 · 4 · 5
+  music  C4 D4 E4 D4 C4 D4 E4 G4 F4 E4 C4
+  said   Read it in time / Right hand, C position. Thumb on middle C, the short line under the staff.
   event  sound engine made {"latencyHint":"interactive"}
   event  sound resume
   event  midi asked
@@ -30,14 +29,17 @@ tap big  (3.00 s)
   event  screen kept awake
 
 tap pauseBtn  (3.50 s)
-  screen music, playing, paused, your turn, keyboard, band 0
-  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  screen music, playing, paused, band leads, count-in, music alone, band 1
+  said   1
+  pause  [Resume] · [Start over] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  sound  click 0.25: 0.3
+  sound  stick 0.5: 0.3
   event  sound suspend
 
 tap leave  (3.50 s)
   screen home, band 3
-  music  C4 D4 F4 E4 D4 C4 E4 G4 F4 G4 E4 G4 F4 D4 C4
-  said   Read it once
+  music  C4 D4 F4 G4 F4 G4 E4 G4 F4 D4 E4 C4
+  said   Read it in time
   event  sound resume
   event  screen may sleep
 
@@ -45,7 +47,7 @@ rightClick "#card .big"  (3.55 s)
   screen steps, band 3
 
 tap #steps [data-step="0"]  (3.55 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, your turn, music alone, band 0
   music  C4 C4 C4 D4 D4 D4 E4 D4 C4 E4 G4 G4 E4 F4 G4 F4 E4 D4 C4
   said   Long and short notes / Right hand in C position: thumb on middle C, one finger per key.
   event  sound resume
@@ -53,12 +55,13 @@ tap #steps [data-step="0"]  (3.55 s)
   event  screen kept awake
 
 tap pauseBtn  (3.55 s)
-  screen music, playing, paused, your turn, keyboard, band 0
+  screen music, playing, paused, your turn, music alone, band 0
+  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (3.55 s)
   screen home, band 3
-  music  C4 D4 E4 F4 G4 E4 F4 E4 G4 E4 F4 G4 E4 D4 C4
+  music  C4 D4 E4 D4 F4 D4 F4 G4 E4 C4
   said   Long and short notes
   event  sound resume
   event  screen may sleep
@@ -85,8 +88,8 @@ tap pauseBtn  (3.85 s)
 
 tap leave  (3.85 s)
   screen home, band 3
-  music  C4 D4 C4 D4 F4 D4 C4 D4 E4 F4 G4 F4 E4 D4 C4
-  said   Read it once
+  music  C4 D4 E4 F4 G4 F4 E4 D4 F4 G4 E4 D4 C4
+  said   Read it in time
   card   <The Tests> · [Garage] · [level 1, C position, done] · [Play level 2, Beats] · [Steps of Beats] · [level 3, Both hands] · [Garage gig, 2 of 3 stars] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour, closed] · [level 7, G major, closed] · [level 8, F major, closed] · [level 9, A minor, closed] · [level 10, Broken chords, closed] · [level 11, D major, closed] · [level 12, B minor, closed] · [level 13, Fast runs, closed] · [Local bar tour gig, closed] · [Studio, closed] · [level 14, Rocking chord, closed] · [level 15, Long runs, closed] · [level 16, Chord shapes, closed] · [level 17, Six eight, closed] · [level 18, Chord names, closed] · [level 19, Loud and soft, closed] · [Record deal, closed] · [Rehearsals, closed] · [level 20, Faster runs, closed] · [level 21, Seventh chords, closed] · [level 22, Ragtime, closed] · [World tour send-off, closed] · [Jazz city, closed] · [level 23, Blues scale, closed] · [level 24, Swing, closed] · [level 25, Two-note chords, closed] · [Jazz gig, closed] · [Pop city, closed] · [level 26, Four chords, closed] · [level 27, Ballad hand, closed] · [level 28, Waiting chords, closed] · [level 29, New keys, closed] · [Pop gig, closed] · [Classical city, closed] · [level 30, Two tunes, closed] · [level 31, Waltz, closed] · [level 32, Soft chords, closed] · [level 33, Triplets, closed] · [Classical gig, closed] · [Concert hall]
   event  sound resume
   event  screen may sleep

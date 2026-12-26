@@ -29,7 +29,7 @@ export function putUp(p) {
 export function seqShow(go) {
   const it = seq.items[seq.k];
   putUp(it.gen ? it.gen() : it.p);
-  card(null);
+  card();
   say(...(it.say || [short(cur)]));
   if (dreaming()) seats();
   clearTimeout(gapT);

@@ -2,7 +2,7 @@ you-lead-slips
 
 opened  (0.00 s)
   screen home, band 3
-  music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
+  music  C4 D4 E4 C4 E4 G4 F4 E4 G4 E4 C4
   said   Counting the beats
 
 choose piece L1b  (0.00 s)
@@ -99,7 +99,7 @@ tap music  (13.40 s)
 
 tap leave  (13.40 s)
   screen home, band 3
-  music  C4 D4 C4 D4 E4 G4 F4 E4 F4 G4 E4 F4 G4 E4 C4
+  music  C4 E4 G4 E4 F4 G4 E4 F4 G4 E4 C4
   said   Ode to Joy
   saved  piece = "L2"
   event  sound resume
@@ -189,7 +189,7 @@ tap music  (24.10 s)
 
 tap leave  (24.10 s)
   screen home, band 3
-  music  C4 D4 C4 D4 E4 D4 C4 D4 E4 F4 G4 E4 D4 E4 C4
+  music  C4 D4 C4 D4 E4 F4 G4 E4 D4 C4 E4 C4
   said   Prelude in C
   saved  piece = "L2"
   event  sound resume

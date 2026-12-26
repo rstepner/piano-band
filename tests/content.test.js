@@ -7,23 +7,58 @@ globalThis.localStorage = {getItem: () => null, setItem() {}};
 globalThis.matchMedia = () => ({matches: false});
 const {ALL, KEYTUNE, byId} = await import('../js/content/pieces.js');
 const {LESSONS} = await import('../js/content/lessons.js');
-const {LINES, READ, drill} = await import('../js/content/reading.js');
+const {LINES, POS, READ, STEPS, climbed, drill, line} = await import('../js/content/reading.js');
+const {save} = await import('../js/state.js');
 const {VENUE} = await import('../js/content/venues.js');
 const {barNo, chordOf, left} = await import('../js/music.js');
 const {PARTS, nextPart, placeOf, won} = await import('../js/play/placing.js');
 const {SETS} = await import('../js/samples.js');
 const {sheet} = await import('../js/draw/engrave.js');
+const {bit} = await import('../js/content/hear.js');
 const {BEATS} = await import('./play/selectors.js');
+const {dueKey, grow, levelOf} = await import('../js/play/keys.js');
 
 const TIED = ['rag', 'L20b', 'L21b', 'L22b', 'L31b', 'L32b']; // tunes with notes that are meant to run over a bar line
 
 const round = x => Math.round(x * 1000) / 1000;
-const lines = LINES.map(l => ({...l.gen(), id: l.id}));
+const lines = [
+  ...LINES.map(l => ({...l.gen(), id: l.id})),
+  // every step of the reading lines, a few times over, as they are made up on the spot
+  ...STEPS.flatMap((_, k) =>
+    POS.flatMap(pos =>
+      [false, true].flatMap(lh => [1, 2, 3].map(n => ({...line(pos, lh, k), id: `step ${k} ${lh} ${n}`}))),
+    ),
+  ),
+];
 const every = (what, list, check) =>
   test(what, () => {
     const wrong = list.flatMap(p => (check(p) || []).map(w => `${p.id} (${p.t}): ${w}`));
     assert.deepEqual(wrong, []);
   });
+
+test('a key grows once a day, and the one left longest is due', () => {
+  save.best = {};
+  save.keys = {};
+  assert.equal(dueKey(), 'C1');
+  assert.equal(grow(byId('G1'), 0), false);
+  grow(byId('G1'), 1);
+  assert.equal(levelOf('G'), 1);
+  grow(byId('G1'), 3);
+  assert.equal(levelOf('G'), 1, 'the same day');
+  save.keys.G.day = '2026-01-02';
+  assert.equal(grow(byId('G1'), 2), false, 'three laps from the second day on');
+  save.keys.D = {level: 4, day: '2026-01-01'};
+  assert.equal(dueKey(), 'D1');
+  assert.equal(grow(byId('D1'), 3), false, 'full');
+  assert.equal(levelOf('D'), 4);
+  assert.equal(dueKey(), 'G1');
+  assert.equal(grow(byId('G1'), 3), true);
+  save.best.A1 = 60; // from before there were levels
+  assert.equal(levelOf('A'), 1);
+  assert.equal(dueKey(), 'A1');
+  save.best = {};
+  save.keys = {};
+});
 
 test('every recording is in sounds, and nothing else', () =>
   assert.deepEqual(
@@ -40,8 +75,8 @@ test('ids are unique', () => {
     [],
   );
 });
-test('every lesson has a short name and a card', () => {
-  for (const l of LESSONS) assert.ok(l.nick && l.card.big && l.card.text && Object.keys(l.card.keys).length, l.id);
+test('every lesson has a short name, a line for its sign and the fingers of its keys', () => {
+  for (const l of LESSONS) assert.ok(l.nick && l.card.big && Object.keys(l.card.keys).length, l.id);
 });
 test('lessons are numbered in order', () =>
   LESSONS.forEach((l, i) => assert.ok(l.id === `L${i + 1}` && l.t.startsWith(`${i + 1}. `), `${l.id}: ${l.t}`)));
@@ -63,6 +98,46 @@ test('every tune of the circle of fifths exists', () =>
 every('every step of a lesson exists', LESSONS, l =>
   l.parts.flatMap((p, i) => (p && (p.gen || p.ev?.length) ? [] : [`step ${i + 1} is missing`])),
 );
+
+test('reading lines go up a step after two good ones in a row, and down after two poor ones', () => {
+  save.rs = [2, 0];
+  const go = [
+    [true, false],
+    [false, false], // neither: the count starts again
+    [true, false],
+    [true, false], // up
+    [false, true],
+    [true, false],
+    [false, true],
+    [false, true], // down
+  ].map(x => climbed(...x));
+  assert.deepEqual(go, [0, 0, 0, 1, 0, 0, 0, -1]);
+  save.rs = [0, -1];
+  assert.equal(climbed(false, true), 0); // there is nothing below the first step
+  save.rs = [STEPS.length - 1, 1];
+  assert.equal(climbed(true, false), 0);
+  delete save.rs;
+});
+test('a reading line on one key stays on it, and the others move', () =>
+  STEPS.forEach((s, k) => {
+    const keys = new Set(line(POS[1], false, k).ev.map(e => e.n[0].m));
+    assert.equal(keys.size === 1, !!s.tap, `step ${k}`);
+  }));
+
+test('the later steps pass the tune on, move the hand, and use both hands', () =>
+  POS.forEach(pos => {
+    const at = k =>
+        line(pos, false, k).ev.map(e => ({p: e.p, right: e.n.filter(n => !n.lh), left: e.n.filter(n => n.lh)})),
+      k = STEPS.findIndex(s => s.pass);
+    for (const e of at(k)) assert.ok(e.p < 8 ? e.right.length && !e.left.length : e.left.length && !e.right.length);
+    const steps = at(k + 1).map(e => e.right[0].step - pos[1]);
+    assert.ok(steps[0] === 0 && steps.at(-1) === 7, 'it starts low and ends an octave up');
+    for (const j of [k + 2, k + 3]) {
+      const ev = at(j);
+      assert.equal(ev.filter(e => e.left.length).length, j === k + 2 ? 4 : 8);
+      for (const e of ev) assert.ok(e.right.length === 1 && !e.left.length === e.p % 4 > 0);
+    }
+  }));
 
 every('every bar adds up', [...ALL, ...lines], p => {
   const beats = round(p.ev.reduce((a, e) => a + e.d, 0) - p.pick),
@@ -139,6 +214,41 @@ for (const [width, height] of [
       if (!at || !(at.top >= 0 && at.bottom <= SH && at.x > 0 && at.x < width))
         out.push(`note ${i + 1} is off the page`);
     });
+    return out;
+  });
+// The bit a lesson starts with (hear.js): short, on the piano, and its notes fit on the page it is read from.
+every('every lesson has a short bit to hear, copy and read', LESSONS, l => {
+  const {p, hand} = bit(l),
+    out = [],
+    all = p.ev.reduce((a, e) => a + e.d, 0);
+  if (p.ev.length > 6 || (p.ev.length === 1 && p.ev[0].n.length < 2)) out.push(`${p.ev.length} notes`);
+  if ((all * 60) / p.bpm > 8) out.push('it lasts more than 8 seconds');
+  if (p.ev.some(e => e.n.some(n => !(n.m >= 36 && n.m <= 96)))) out.push('a key that a small piano does not have');
+  for (const [width, height] of [
+    [682, 224],
+    [362, 240],
+    [580, 296],
+  ]) {
+    const {svg, events, SH, n} = sheet(p, {width, height, full: true});
+    if (/NaN|undefined|Infinity/.test(svg)) out.push(`a number is missing in the drawing at ${width} wide`);
+    if (n > 1) out.push(`it takes ${n} lines at ${width} wide`);
+    if (events.some(e => !(e.top >= 0 && e.bottom <= SH && e.x > 0 && e.x < width)))
+      out.push(`a note is off the page at ${width} wide`);
+  }
+  for (const f of Object.values(hand?.keys || {})) if (![1, 2, 3, 4, 5].includes(f)) out.push(`finger ${f}`);
+  return out;
+});
+// A line or a drill has the whole screen: no more than two lines of music when it is 4 bars long, whatever the shape of the screen.
+for (const [width, height] of [
+  [676, 336],
+  [390, 658],
+  [1100, 660],
+])
+  every(`a reading line fills a screen ${width} wide with two lines`, lines, p => {
+    const {svg, n, events, SH} = sheet(p, {width, height, full: true}),
+      out = /NaN|undefined|Infinity/.test(svg) ? ['a number is missing in the drawing'] : [];
+    if (n > 2 && p.h.length < 5) out.push(`${n} lines`); // eight bars may turn the page
+    if (events.some(e => !(e.top >= 0 && e.bottom <= SH && e.x > 0 && e.x < width))) out.push('a note is off the page');
     return out;
   });
 every('every note is on the piano and under the hand', [...ALL, ...lines], p => {

@@ -2,7 +2,7 @@ lap-again
 
 opened  (0.00 s)
   screen home, band 3
-  music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
+  music  C4 D4 E4 C4 E4 G4 F4 E4 G4 E4 C4
   said   Counting the beats
 
 tap #card [data-stop="L5"]  (0.00 s)
@@ -14,7 +14,7 @@ tap more  (0.00 s)
   steps  [Scale, left hand] · [C major scale in the left hand] · [C major with the hands moving apart]
 
 tap #steps [data-step="0"]  (0.00 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, band leads, your turn, keyboard, band 1
   run    note 1, laps now
   said   C major scale in the left hand / Left hand. Little finger on C, then fingers 4 3 2 1. A circled number means the hand moves.
   keys   5 · 4 · 3 · 2 · 1 · middle C
@@ -24,64 +24,71 @@ tap #steps [data-step="0"]  (0.00 s)
   event  sound resume
   event  screen kept awake
 
-play scale1 8  (3.15 s)
-  screen music, playing, band 1
-  run    note 9, 8 hit, laps now
-  said   C major scale in the left hand
-  sound  hat 0.08: 2.45, 3.15
-  sound  hat 0.14: 2.8, 3.5
-  sound  snare 0.3: 2.8
-  sound  drum 0.8: 3.5
+play scale1 8  (7.80 s)
+  screen music, playing, band leads, band 1
+  run    note -, 8 hit, laps now
+  said   -
+  sound  click 0.25: 0.3, 1.3, 2.3, 3.3
+  sound  stick 0.5: 0.3, 1.3, 2.3, 3.3
+  sound  drum 0.8: 4.3, 6.3
+  sound  hat 0.14: 4.3, 5.3, 6.3, 7.3
+  sound  hat 0.08: 4.8, 5.8, 6.8, 7.8
+  sound  snare 0.3: 5.3, 7.3
 
-play scale1 16  (6.30 s)
-  screen music, playing, band 3
-  run    note 2, 1 hit, laps ok now
-  said   Lap 2 / Clean lap at 86. Guitar joined. Keep going. A top key ends it, or pause and leave.
-  sound  hat 0.08: 3.85, 4.54, 5.24, 6.64
-  sound  crash 0.24: 4.2, 5.6
-  sound  hat 0.14: 4.2, 4.89, 5.59, 6.3
-  sound  snare 0.3: 4.2, 5.59
-  sound  bass 0.6: 4.89 C2, 6.3 C2
-  sound  drum 0.8: 4.89, 6.3
+play scale1 16  (12.30 s)
+  screen music, playing, band leads, band 2
+  run    note -, 1 hit, laps ok now
+  said   Lap 2 / Steady lap at 60. Bass joined. Keep going. A top key ends it, or pause and leave.
+  sound  drum 0.8: 8.3, 10.3, 12.3
+  sound  hat 0.14: 8.3, 9.3, 10.3, 11.3, 12.3
+  sound  hat 0.08: 8.8, 9.8, 10.8, 11.8
+  sound  snare 0.3: 9.3, 11.3
+  sound  bass 0.6: 12.3 C2
+  sound  crash 0.24: 12.3
 
-play scale1 end  (6.65 s)
-  run    note 3, 2 hit, laps ok now
-  sound  guitar 0.2: 6.99 C2+G2+C3+E3
-  sound  hat 0.14: 6.99
-  sound  snare 0.3: 6.99
+play scale1 end  (12.80 s)
+  run    note -, 2 hit, laps ok now
+  sound  hat 0.08: 12.8
   event  played C3 D3 E3 F3 G3 A3 B3 C4 B3 A3 G3 F3 E3 D3 C3 C3 D3
 
-key 84  (6.75 s)
-  screen result, band 3
-  said   1 lap / Best clean lap: 86 beats a minute. That is your speed to beat. Next: C major with the hands moving apart.
+key 84  (12.90 s)
+  screen result, band 2
+  said   1 lap / Best steady lap: 60 beats a minute. That is your speed to beat. Next: C major with the hands moving apart.
   res    [Right first time: star] · [Steady: star] · [Long notes held: star]
   setup  [Again] · [Next]
-  saved  best.L5a = 86
+  saved  best.L5a = 60
   saved  pd.L5 = {"0":1}
   saved  star.L5.0 = 3
-  sound  crash 0.24: 6.65
+  sound  crash 0.24: 12.8
   event  screen may sleep
 
-one lap  (7.05 s)
+one lap  (13.20 s)
 
-key 36  (7.15 s)
-  screen music, playing, your turn, keyboard, band 0
+key 36  (13.30 s)
+  screen music, playing, band leads, count-in, keyboard, band 1
   run    note 1, laps now
   said   C major scale in the left hand / Left hand. Little finger on C, then fingers 4 3 2 1. A circled number means the hand moves.
   event  sound resume
   event  sound resume
   event  screen kept awake
 
-play scale1 end  (8.55 s)
-  screen music, playing, band 0
-  run    note 4, 3 hit, laps now
+play scale1 end  (18.56 s)
+  screen music, playing, band leads, band 1
+  run    note -, 3 hit, laps now
+  said   -
+  sound  click 0.25: 13.55, 14.55, 15.55, 16.55
+  sound  stick 0.5: 13.55, 14.55, 15.55, 16.55
+  sound  drum 0.8: 17.55
+  sound  hat 0.14: 17.55, 18.55
+  sound  hat 0.08: 18.05
+  sound  snare 0.3: 18.55
   event  played C3 D3 E3
 
-key 84  (8.65 s)
-  screen result, band 0
-  said   0 laps / No full lap yet. Your best: 86.
+key 84  (18.66 s)
+  screen result, band 1
+  said   0 laps / No full lap yet. Your best: 60.
   res    [Right first time: no star] · [Steady: no star] · [Long notes held: no star]
-  sound  crash 0.24: 8.55
+  sound  crash 0.24: 18.56
   event  screen may sleep
 
-no lap  (8.95 s)
+no lap  (18.96 s)

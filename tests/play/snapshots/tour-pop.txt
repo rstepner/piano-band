@@ -2,7 +2,7 @@ tour-pop
 
 opened  (0.00 s)
   screen home, band 3
-  music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
+  music  C4 D4 E4 C4 E4 G4 F4 E4 G4 E4 C4
   said   Counting the beats
 
 tap #card [data-stop="L26"]  (0.00 s)
@@ -37,7 +37,7 @@ L26a you lead  (83.01 s)
 
 tap homeBtn  (83.01 s)
   screen home, band 3
-  music  G4 B4 D5 B4 C5 B4 G4 A4 B4 C5 B4 A4 B4 A4 G4
+  music  G4 A4 G4 A4 B4 C5 B4 A4 B4 C5 B4 G4
 
 tap more  (83.01 s)
   screen steps, band 3
@@ -67,7 +67,7 @@ L26b the band leads  (130.04 s)
 
 tap homeBtn  (130.04 s)
   screen home, band 3
-  music  G4 A4 B4 C5 D5 C5 B4 A4 B4 G4 A4 C5 D5 B4 G4
+  music  G4 B4 C5 D5 C5 A4 G4 B4 G4
 
 tap more  (130.04 s)
   screen steps, band 3
@@ -83,11 +83,11 @@ tap #steps [data-step="2"]  (130.04 s)
 
 tap pauseBtn  (130.04 s)
   screen music, playing, paused, band leads, your turn, keyboard, band 3
-  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 88 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  pause  [Resume] · [Start over] · [Hear it] · [The hand] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 88 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap youLead  (130.04 s)
-  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads] · [You lead chosen] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  pause  [Resume] · [Start over] · [Hear it] · [The hand] · [Leave, back to the road] · [The band leads] · [You lead chosen] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
   saved  mode.L26b = {"me":1,"slips":[]}
 
 tap resume  (130.04 s)
@@ -106,7 +106,7 @@ L26b you lead  (176.01 s)
 
 tap homeBtn  (176.01 s)
   screen home, band 3
-  music  G4 A4 B4 C5 D5 C5 A4 B4 D5 B4 A4 B4 C5 B4 G4
+  music  G4 B4 A4 B4 D5 B4 A4 B4 C5 B4 G4
 
 tap more  (176.01 s)
   screen steps, band 3
@@ -138,7 +138,7 @@ tap homeBtn  (223.06 s)
   saved  piece = "L27"
 
 tap #card [data-stop="L26"]  (223.06 s)
-  music  G4 A4 B4 G4 A4 B4 C5 B4 C5 D5 C5 B4 C5 B4 G4
+  music  G4 B4 C5 B4 C5 D5 C5 B4 C5 B4 G4
   saved  piece = "L26"
 
 tap more  (223.06 s)
@@ -155,11 +155,11 @@ tap #steps [data-step="3"]  (223.06 s)
 
 tap pauseBtn  (223.06 s)
   screen music, playing, paused, band leads, your turn, keyboard, band 3
-  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 88 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  pause  [Resume] · [Start over] · [Hear it] · [The hand] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 88 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap youLead  (223.06 s)
-  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads] · [You lead chosen] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  pause  [Resume] · [Start over] · [Hear it] · [The hand] · [Leave, back to the road] · [The band leads] · [You lead chosen] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
   saved  mode.L26c = {"me":1,"slips":[]}
 
 tap resume  (223.06 s)
@@ -205,7 +205,7 @@ L27a you lead  (365.02 s)
 
 tap homeBtn  (365.02 s)
   screen home, band 3
-  music  G4 B4 D5 B4 G4 A4 G4 B4 A4 B4 C5 D5 C5 B4 G4
+  music  G4 A4 G4 B4 A4 B4 C5 D5 C5 D5 C5 B4 G4
 
 tap more  (365.02 s)
   screen steps, band 3
@@ -238,7 +238,7 @@ tap homeBtn  (396.48 s)
   saved  piece = "L28"
 
 tap #card [data-stop="L27"]  (396.48 s)
-  music  G4 A4 C5 D5 C5 B4 A4 B4 A4 B4 A4 C5 B4 A4 G4
+  music  G4 A4 B4 C5 B4 C5 B4 C5 B4 A4 B4 G4
   saved  piece = "L27"
 
 tap more  (396.48 s)
@@ -255,11 +255,11 @@ tap #steps [data-step="2"]  (396.48 s)
 
 tap pauseBtn  (396.48 s)
   screen music, playing, paused, band leads, your turn, keyboard, band 3
-  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 72 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  pause  [Resume] · [Start over] · [Hear it] · [The hand] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 72 · [Faster] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap youLead  (396.48 s)
-  pause  [Resume] · [Start over] · [Hear it] · [Leave, back to the road] · [The band leads] · [You lead chosen] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  pause  [Resume] · [Start over] · [Hear it] · [The hand] · [Leave, back to the road] · [The band leads] · [You lead chosen] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
   saved  mode.L27b = {"me":1,"slips":[]}
 
 tap resume  (396.48 s)
@@ -305,7 +305,7 @@ L28a you lead  (520.22 s)
 
 tap homeBtn  (520.22 s)
   screen home, band 3
-  music  G4 B4 D5 C5 A4 B4 G4 B4 A4 B4 D5 C5 A4 B4 G4
+  music  G4 B4 G4 B4 A4 B4 D5 C5 A4 G4 A4 G4 A4 G4
 
 tap more  (520.22 s)
   screen steps, band 3
@@ -339,7 +339,7 @@ tap homeBtn  (554.52 s)
   saved  piece = "L29"
 
 tap #card [data-stop="L28"]  (554.52 s)
-  music  G4 B4 D5 C5 B4 A4 G4 B4 D5 C5 B4 G4 B4 A4 G4
+  music  G4 A4 B4 D5 C5 B4 A4 G4 B4 D5 B4 A4 B4 G4
   saved  piece = "L28"
 
 tap more  (554.52 s)
@@ -406,7 +406,7 @@ L29a you lead  (666.14 s)
 
 tap homeBtn  (666.14 s)
   screen home, band 3
-  music  G4 B4 G4 A4 G4 A4 G4 A4 B4 C5 B4 C5 D5 B4 G4
+  music  G4 A4 G4 A4 B4 C5 B4 C5 D5 B4 A4 G4
 
 tap more  (666.14 s)
   screen steps, band 3
@@ -440,7 +440,7 @@ tap homeBtn  (736.80 s)
   saved  piece = "L30"
 
 tap #card [data-stop="L29"]  (736.80 s)
-  music  G4 A4 B4 A4 G4 A4 B4 D5 B4 A4 B4 A4 B4 A4 G4
+  music  G4 A4 B4 D5 B4 A4 B4 A4 B4 A4 G4
   saved  piece = "L29"
 
 tap more  (736.80 s)

@@ -2,7 +2,7 @@ where-hints
 
 opened  (0.00 s)
   screen home, band 3
-  music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
+  music  C4 D4 E4 C4 E4 G4 F4 E4 G4 E4 C4
   said   Counting the beats
 
 choose piece r-bass  (0.00 s)
@@ -13,9 +13,8 @@ choose piece r-bass  (0.00 s)
   saved  piece = "r-bass"
 
 tap play  (0.00 s)
-  screen music, playing, your turn, band 0
+  screen music, playing, your turn, music alone, band 0
   run    note 1
-  said   Bass staff / Start when you like.
   event  sound engine made {"latencyHint":"interactive"}
   event  sound resume
   event  midi asked
@@ -29,7 +28,7 @@ play drill 1  (1.00 s)
   run    note 2, 1 hit
 
 play drill 1 wrong  (1.96 s)
-  screen music, playing, band 0
+  screen music, playing, music alone, band 0
   said   Not G# / Look again. It is in space 4 of the bass staff, counting up.
 
 play drill 2  (2.20 s)
@@ -193,9 +192,8 @@ choose piece r-treble  (28.60 s)
   saved  piece = "r-treble"
 
 tap play  (28.60 s)
-  screen music, playing, your turn, band 0
+  screen music, playing, your turn, music alone, band 0
   run    note 1
-  said   Treble staff / Start when you like.
   event  sound resume
   event  sound resume
   event  screen kept awake
@@ -207,7 +205,7 @@ play drill 1  (29.60 s)
   run    note 2, 1 hit
 
 play drill 1 wrong  (30.56 s)
-  screen music, playing, band 0
+  screen music, playing, music alone, band 0
   said   Not F / Look again. It is in space 4 of the treble staff, counting up.
 
 play drill 2  (30.80 s)
@@ -367,9 +365,8 @@ choose piece r-both  (57.20 s)
   saved  piece = "r-both"
 
 tap play  (57.20 s)
-  screen music, playing, your turn, band 0
+  screen music, playing, your turn, music alone, band 0
   run    note 1
-  said   Both staves / Start when you like.
   event  sound resume
   event  sound resume
   event  screen kept awake
@@ -381,7 +378,7 @@ play drill 1  (58.20 s)
   run    note 2, 1 hit
 
 play drill 1 wrong  (59.16 s)
-  screen music, playing, band 0
+  screen music, playing, music alone, band 0
   said   Not F / Look again. It is in space 4 of the treble staff, counting up.
 
 play drill 2  (59.40 s)

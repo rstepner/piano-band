@@ -2,7 +2,7 @@ bluetooth-keys
 
 opened  (0.00 s)
   screen home, band 3
-  music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
+  music  C4 D4 E4 C4 E4 G4 F4 E4 G4 E4 C4
   said   Counting the beats
 
 choose piece L1b  (0.00 s)
@@ -57,7 +57,7 @@ tap music  (10.82 s)
 
 tap leave  (10.82 s)
   screen home, band 3
-  music  C4 D4 F4 G4 F4 G4 E4 D4 C4 D4 E4 D4 C4 D4 C4
+  music  C4 E4 C4 D4 E4 F4 E4 D4 C4 D4 C4 D4 C4
   said   Ode to Joy
   saved  piece = "L2"
   event  sound resume
@@ -71,7 +71,7 @@ choose piece C1  (10.82 s)
   saved  piece = "C1"
 
 tap play  (10.82 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, band leads, your turn, keyboard, band 1
   run    note 1, laps now
   said   C major / Right hand. Thumb on C, then fingers 2 3. A circled number means the hand moves.
   keys   1 · middle C · 2 · 3
@@ -80,17 +80,16 @@ tap play  (10.82 s)
   event  screen kept awake
 
 raw [144,60,80,128,248,128,62,80]  (10.88 s)
-  screen music, playing, band 0
-  run    note 3, 2 hit, laps now
+  screen music, playing, band leads, count-in, keyboard, band 1
 
 tap music  (10.88 s)
-  screen music, playing, paused, band 0
-  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · Bluetooth: Test BLE
+  screen music, playing, paused, band leads, count-in, keyboard, band 1
+  pause  [Resume] · [Start over] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 70 · [Faster] · [Names after] · Bluetooth: Test BLE
   event  sound suspend
 
 tap leave  (10.88 s)
   screen home, band 3
-  music  C4 D4 C4 E4 F4 E4 D4 C4 D4 C4 E4 D4 F4 E4 C4
+  music  C4 D4 E4 D4 C4 D4 F4 E4 G4 E4 C4
   said   C major
   saved  piece = "L2"
   event  sound resume

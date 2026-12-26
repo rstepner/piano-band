@@ -2,7 +2,7 @@ bluetooth-tries-again
 
 opened  (0.00 s)
   screen home, band 3
-  music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
+  music  C4 D4 E4 C4 E4 G4 F4 E4 G4 E4 C4
   said   Counting the beats
 
 choose piece C1  (0.00 s)
@@ -20,7 +20,7 @@ tap play  (0.00 s)
   event  bluetooth asked
 
 tap play  (0.00 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, band leads, your turn, keyboard, band 1
   run    note 1, laps now
   said   C major / Right hand. Thumb on C, then fingers 2 3. A circled number means the hand moves.
   keys   1 · middle C · 2 · 3
@@ -30,13 +30,13 @@ tap play  (0.00 s)
   event  screen kept awake
 
 tap music  (0.00 s)
-  screen music, playing, paused, your turn, keyboard, band 0
-  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · Bluetooth: Test BLE
+  screen music, playing, paused, band leads, your turn, keyboard, band 1
+  pause  [Resume] · [Start over] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 70 · [Faster] · [Names after] · Bluetooth: Test BLE
   event  sound suspend
 
 tap leave  (0.00 s)
   screen home, band 3
-  music  C4 D4 F4 G4 F4 D4 C4 E4 C4 D4 C4 E4 C4 D4 C4
+  music  C4 D4 C4 E4 C4 D4 C4 E4 C4 D4 E4 C4
   said   C major
   saved  piece = "L2"
   event  sound resume

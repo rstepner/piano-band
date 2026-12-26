@@ -2,7 +2,7 @@ home
 
 opened  (0.00 s)
   screen home, band 3
-  music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
+  music  C4 D4 E4 C4 E4 G4 F4 E4 G4 E4 C4
   said   Counting the beats
   card   <The Tests> · [Garage] · [level 1, C position, done] · [Play level 2, Beats] · [Steps of Beats] · [level 3, Both hands] · [Garage gig, 2 of 3 stars] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour, closed] · [level 7, G major, closed] · [level 8, F major, closed] · [level 9, A minor, closed] · [level 10, Broken chords, closed] · [level 11, D major, closed] · [level 12, B minor, closed] · [level 13, Fast runs, closed] · [Local bar tour gig, closed] · [Studio, closed] · [level 14, Rocking chord, closed] · [level 15, Long runs, closed] · [level 16, Chord shapes, closed] · [level 17, Six eight, closed] · [level 18, Chord names, closed] · [level 19, Loud and soft, closed] · [Record deal, closed] · [Rehearsals, closed] · [level 20, Faster runs, closed] · [level 21, Seventh chords, closed] · [level 22, Ragtime, closed] · [World tour send-off, closed] · [Jazz city, closed] · [level 23, Blues scale, closed] · [level 24, Swing, closed] · [level 25, Two-note chords, closed] · [Jazz gig, closed] · [Pop city, closed] · [level 26, Four chords, closed] · [level 27, Ballad hand, closed] · [level 28, Waiting chords, closed] · [level 29, New keys, closed] · [Pop gig, closed] · [Classical city, closed] · [level 30, Two tunes, closed] · [level 31, Waltz, closed] · [level 32, Soft chords, closed] · [level 33, Triplets, closed] · [Classical gig, closed] · [Concert hall]
   saved  open = 1
@@ -18,25 +18,31 @@ tap #card [data-stop="L4"]  (0.00 s)
   saved  piece = "L4"
 
 tap big  (0.00 s)
-  screen lesson card, band 3
-  said   C major scale
-  card   C major scale · After finger 3, the thumb goes under. · 1 · middle C · 2 · 3 · 1 · 2 · 3 · 4 · 5 · 𝄞 · 1 · 2 · 3 · 1 · 2 · 3 · 4 · 5
-  setup  [Play]
-
-tap play  (0.00 s)
-  screen music, playing, your turn, keyboard, band 0
-  run    note 1, laps now
-  said   C major / Right hand. Thumb on C, then fingers 2 3. A circled number means the hand moves.
-  keys   1 · middle C · 2 · 3
+  screen copy, the game plays a bit, a hand, band 3
+  copy   [Home] · [Hear it again] · 1 · 2 · 3 · 1 · 1 · 1 · 2 · 3 · 4 · 5 · [Next]
   event  sound engine made {"latencyHint":"interactive"}
   event  sound resume
   event  midi asked
   event  sound resume
   event  screen kept awake
 
+tap copyNext  (0.00 s)
+  screen copy, you read it, band 3
+  copy   [Home] · [Hear it again] · [C4, D4, E4, F4] · [Next]
+
+tap copyNext  (0.00 s)
+  screen music, playing, band leads, your turn, keyboard, band 1
+  run    note 1, laps now
+  said   C major / Right hand. Thumb on C, then fingers 2 3. A circled number means the hand moves.
+  keys   1 · middle C · 2 · 3
+  event  screen may sleep
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, keyboard, band 0
-  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  screen music, playing, paused, band leads, your turn, keyboard, band 1
+  pause  [Resume] · [Start over] · [The hand] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 70 · [Faster] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
@@ -46,28 +52,28 @@ tap leave  (0.00 s)
   event  screen may sleep
 
 tap #card [data-stop="L2"]  (0.00 s)
-  music  C4 D4 F4 G4 F4 D4 C4 E4 C4 D4 C4 E4 C4 D4 C4
+  music  C4 D4 C4 E4 C4 D4 C4 E4 C4 D4 E4 C4
   card   <New name> · [Garage] · [level 1, C position, done] · [Play level 2, Beats] · [Steps of Beats] · [level 3, Both hands] · [Garage gig, 2 of 3 stars] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour, closed] · [level 7, G major, closed] · [level 8, F major, closed] · [level 9, A minor, closed] · [level 10, Broken chords, closed] · [level 11, D major, closed] · [level 12, B minor, closed] · [level 13, Fast runs, closed] · [Local bar tour gig, closed] · [Studio, closed] · [level 14, Rocking chord, closed] · [level 15, Long runs, closed] · [level 16, Chord shapes, closed] · [level 17, Six eight, closed] · [level 18, Chord names, closed] · [level 19, Loud and soft, closed] · [Record deal, closed] · [Rehearsals, closed] · [level 20, Faster runs, closed] · [level 21, Seventh chords, closed] · [level 22, Ragtime, closed] · [World tour send-off, closed] · [Jazz city, closed] · [level 23, Blues scale, closed] · [level 24, Swing, closed] · [level 25, Two-note chords, closed] · [Jazz gig, closed] · [Pop city, closed] · [level 26, Four chords, closed] · [level 27, Ballad hand, closed] · [level 28, Waiting chords, closed] · [level 29, New keys, closed] · [Pop gig, closed] · [Classical city, closed] · [level 30, Two tunes, closed] · [level 31, Waltz, closed] · [level 32, Soft chords, closed] · [level 33, Triplets, closed] · [Classical gig, closed] · [Concert hall]
   saved  piece = "L2"
 
 tap big  (0.00 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, band leads, your turn, music alone, band 1
   run    note 1
-  music  C4 D4 C4 E4 D4 C4 D4 F4 E4 D4 C4 E4 F4 E4 C4
-  said   Read it once / Right hand, C position. Thumb on middle C, the short line under the staff.
-  keys   1 · middle C · 2 · 3 · 4 · 5
+  music  C4 D4 F4 E4 D4 C4 E4 F4 G4 F4 D4 C4
+  said   Read it in time / Right hand, C position. Thumb on middle C, the short line under the staff.
   event  sound resume
   event  sound resume
   event  screen kept awake
 
 tap pauseBtn  (0.00 s)
-  screen music, playing, paused, your turn, keyboard, band 0
+  screen music, playing, paused, band leads, your turn, music alone, band 1
+  pause  [Resume] · [Start over] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
   event  sound suspend
 
 tap leave  (0.00 s)
   screen home, band 3
-  music  C4 D4 C4 E4 F4 E4 C4 D4 C4 D4 E4 D4 C4 D4 C4
-  said   Read it once
+  music  C4 D4 C4 D4 E4 D4 C4 D4 E4 D4 C4
+  said   Read it in time
   event  sound resume
   event  screen may sleep
 
@@ -77,7 +83,7 @@ tap gear  (0.00 s)
 
 tap menuStats  (0.00 s)
   screen stats, band 3
-  card   2.4 · Reading speed · seconds a note, lower is better, better than 3.1 at the start · 70 · Scale speed · beats a minute, cleanest lap · – · First-try reading · Play a reading line. · [Find my level] · C · G · D · A · E · B · F♯ · D♭ · A♭ · E♭ · B♭ · F · Am · Em · Bm · F♯m · C♯m · G♯m · E♭m · B♭m · Fm · Cm · Gm · Dm
+  card   2.4 · Reading speed · seconds a note, lower is better, better than 3.1 at the start · 70 · Scale speed · beats a minute, fastest steady lap · – · First-try reading · Play a reading line. · [Find my level] · C · G · D · A · E · B · F♯ · D♭ · A♭ · E♭ · B♭ · F · Am · Em · Bm · F♯m · C♯m · G♯m · E♭m · B♭m · Fm · Cm · Gm · Dm
   setup  -
 
 tap #card [data-k="G"]  (0.00 s)
@@ -109,7 +115,7 @@ tap menuStats  (0.00 s)
 
 tap homeBtn  (0.00 s)
   screen home, band 3
-  music  C4 D4 C4 D4 F4 E4 C4 D4 C4 D4 C4 D4 C4 D4 C4
+  music  C4 D4 C4 D4 C4 D4 C4 D4 C4 D4 C4 D4 C4
   saved  piece = "L2"
 
 tap gear  (0.00 s)
@@ -117,12 +123,12 @@ tap gear  (0.00 s)
 
 tap menuSongs  (0.00 s)
   screen music, band 3
-  said   Read it once
+  said   Read it in time
   setup  <2. Counting the beats> · [Play]
 
 tap homeBtn  (0.00 s)
   screen home, band 3
-  music  C4 D4 E4 D4 C4 D4 C4 D4 F4 G4 F4 E4 C4 D4 C4
+  music  C4 E4 F4 G4 E4 D4 C4 E4 D4 C4
 
 tap gear  (0.00 s)
   screen home, menu, band 3

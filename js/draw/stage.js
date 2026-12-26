@@ -5,9 +5,10 @@ import {left} from '../music.js';
 import {ctx} from '../sound.js';
 import {VENUE, venueOf} from '../content/venues.js';
 import {FLIP, FLOOR, HAND, RAYS, SUN, amps, esc, keysSvg, tall} from './art.js';
+import {fingering} from './fingering.js';
 import {poster, sway} from './hall.js';
 import {BACK_TO_FRONT, BAND, YOU, lineUp, pianist, put} from './people.js';
-import {dots, draw, evs, fence, mark, page, pg, roomy, setFlat} from './sheet.js';
+import {bare, dots, draw, evs, fence, mark, page, pg, roomy, setFlat} from './sheet.js';
 import {gigSoFar} from '../play/score.js';
 import {ui} from '../screens/cards.js';
 import {relay} from '../screens/home.js';
@@ -15,8 +16,35 @@ import {relay} from '../screens/home.js';
 export function showKeys(want, lab, side) {
   $('keys').innerHTML = handPic(side) + keysSvg(want, lab);
   $('keys').hidden = false;
+  if (page?.full) beside();
+}
+// the drawn hand plays these notes over and over, until the keyboard goes
+let hand = null;
+export function showHand(ev) {
+  showKeys([], {});
+  $('keys').innerHTML = '<div></div>';
+  const keys = Object.fromEntries(ev.map(e => [e.n[0].m, e.f]));
+  hand = fingering($('keys').firstChild, {
+    keys,
+    hand: ev[0].lh ? 'left' : 'right',
+    steps: ev.map(e => [e.n[0].m]),
+    loop: true,
+  });
+  hand.play();
+}
+// The music has the whole screen: the keyboard lies on the line you are not on. With one line, it is at the end away from your note.
+function beside() {
+  const {K, SH, top, lineOf, x} = page,
+    i = pg(g.i),
+    {offsetWidth: w, offsetHeight: h, style} = $('keys');
+  const left = K === 2 ? (innerWidth - w) / 2 : x[i] < $('score').clientWidth / 2 ? innerWidth - w - 8 : 8,
+    over = K === 2 ? top + (1 - (lineOf[i] % 2)) * SH + (SH - h) / 2 : innerHeight - h - 8;
+  style.setProperty('--x', left + 'px');
+  style.setProperty('--y', over + 'px');
 }
 export const hideKeys = () => {
+  hand?.stop();
+  hand = null;
   if (!$('stage').classList.contains('jam')) $('keys').hidden = true; // the keys for your solo stay
 };
 
@@ -69,7 +97,8 @@ export function place(i) {
 export function setStage(p) {
   place(seq?.v ?? venueOf(save.piece));
   setFlat(null);
-  if (roomy(p)) {
+  document.body.classList.toggle('bare', bare(p));
+  if (bare(p) || roomy(p)) {
     draw(p);
     mark();
   }
@@ -91,7 +120,8 @@ export function strike(on) {
   if (on) return;
   $('crowd').hidden = $('laps').hidden = true;
   $('stage').classList.remove('dream');
-  if (page && $('lane').clientHeight > 340) relay();
+  document.body.classList.remove('bare');
+  if (page && (page.full || $('lane').clientHeight > 340)) relay();
 }
 
 // once a frame: the lights, the count, the laps and the crowd follow the state of the run
@@ -99,8 +129,8 @@ export function scene() {
   const st = $('stage'),
     now = ctx.currentTime,
     pos = g.lead ? (now - g.t0) / g.per : 0,
-    count = !!g.lead && !g.hear && pos < g.from,
     solo = !!g.solo,
+    count = !!g.lead && !g.hear && !solo && pos < g.from,
     ln = $('lane').classList,
     was = ln.contains('solo');
   st.classList.toggle('dark', !!g.sec);
@@ -112,7 +142,7 @@ export function scene() {
   if (count) {
     st.style.setProperty('--up', (calm ? 72 : 72 - 14 * Math.abs(Math.sin(Math.PI * pos))) + 'deg');
     dots(Math.ceil(g.from - g.c0 - 1e-6), Math.max(0, Math.floor(pos - g.c0) + 1));
-  } else if (solo) dots(4, Math.max(0, Math.floor((now - g.solo.t0) / g.per / 4) + 1), true);
+  } else if (solo) dots(g.solo.bars, Math.max(0, Math.floor((now - g.solo.t0) / g.per / 4) + 1), true);
   else dots(0);
   if (solo && !was) {
     const lab = {};

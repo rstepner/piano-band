@@ -2,7 +2,7 @@ bluetooth
 
 opened  (0.00 s)
   screen home, band 3
-  music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
+  music  C4 D4 E4 C4 E4 G4 F4 E4 G4 E4 C4
   said   Counting the beats
 
 choose piece C1  (0.00 s)
@@ -13,7 +13,7 @@ choose piece C1  (0.00 s)
   saved  piece = "C1"
 
 tap play  (0.00 s)
-  screen music, playing, your turn, keyboard, band 0
+  screen music, playing, band leads, your turn, keyboard, band 1
   run    note 1, laps now
   said   C major / Right hand. Thumb on C, then fingers 2 3. A circled number means the hand moves.
   keys   1 · middle C · 2 · 3
@@ -23,77 +23,82 @@ tap play  (0.00 s)
   event  sound resume
   event  screen kept awake
 
-play scale1 3  (1.30 s)
-  screen music, playing, band 0
-  run    note 4, 3 hit, laps now
-  said   Thumb under / Pass your thumb under to F.
+play scale1 3  (4.60 s)
+  screen music, playing, band leads, band 1
+  run    note -, 3 hit, laps now
+  said   -
+  sound  click 0.25: 0.3, 1.16, 2.01, 2.87
+  sound  stick 0.5: 0.3, 1.16, 2.01, 2.87
+  sound  drum 0.8: 3.73
+  sound  hat 0.14: 3.73, 4.59
+  sound  hat 0.08: 4.16
+  sound  snare 0.3: 4.59
 
-play scale1 6  (2.20 s)
-  screen music, playing, band 1
-  run    note 7, 6 hit, laps now
-  said   Drums are in! / They play as loud as you do.
-  sound  hat 0.08: 2.21
-  sound  hat 0.14: 2.5
-  sound  snare 0.3: 2.5
+play scale1 6  (5.88 s)
+  run    note -, 6 hit, laps now
+  sound  hat 0.08: 5.01, 5.87
+  sound  drum 0.8: 5.44
+  sound  hat 0.14: 5.44
 
-play scale1 end  (2.50 s)
-  run    note 8, 7 hit, laps now
-  sound  hat 0.08: 2.8
+play scale1 end  (6.30 s)
+  run    note -, 7 hit, laps now
+  sound  hat 0.14: 6.3
+  sound  snare 0.3: 6.3
   event  played C4 D4 E4 F4 G4 A4 B4
 
-raw [240,1,2,3]  (2.55 s)
+raw [240,1,2,3]  (6.35 s)
 
-raw [144,72,0]  (2.60 s)
+raw [144,72,0]  (6.40 s)
 
-tap music  (2.60 s)
-  screen music, playing, paused, band 1
-  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · Bluetooth: Test BLE
+tap music  (6.40 s)
+  screen music, playing, paused, band leads, band 1
+  pause  [Resume] · [Start over] · [Leave, back to the road] · [The band leads chosen] · [You lead] · [Slower] · 70 · [Faster] · [Names after] · Bluetooth: Test BLE
   event  sound suspend
 
-tap leave  (2.60 s)
+tap leave  (6.40 s)
   screen home, band 3
-  music  C4 D4 E4 D4 C4 E4 F4 E4 D4 E4 G4 F4 D4 E4 C4
+  music  C4 D4 F4 G4 F4 E4 C4 D4 E4 D4 C4
   said   C major
   saved  piece = "L2"
   event  sound resume
   event  screen may sleep
 
-tap gear  (2.60 s)
+tap gear  (6.40 s)
   screen home, menu, band 3
   menu   [Piano input] · [Stats] · [Songbook] · [Names after]
 
-tap menuEar  (2.60 s)
+tap menuEar  (6.40 s)
 
-tap menuEar  (2.60 s)
+tap menuEar  (6.40 s)
 
-tap gear  (2.60 s)
+tap gear  (6.40 s)
   screen home, band 3
 
-choose piece C1  (2.60 s)
+choose piece C1  (6.40 s)
   screen music, band 3
   music  C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4
   said   C major / ♩ 80
   saved  piece = "C1"
 
-tap play  (2.60 s)
-  screen music, playing, your turn, keyboard, band 0
+tap play  (6.40 s)
+  screen music, playing, band leads, your turn, keyboard, band 1
   run    note 1, laps now
   said   C major / Right hand. Thumb on C, then fingers 2 3. A circled number means the hand moves.
   event  sound resume
   event  sound resume
   event  screen kept awake
 
-bleDrop  (2.65 s)
+bleDrop  (6.45 s)
   screen music, band 3
   said   C major
   note   Bluetooth keyboard lost · Connect it again, then press Play.
   event  screen may sleep
 
-tap gear  (2.65 s)
+tap gear  (6.45 s)
   screen music, menu, band 3
   menu   [Piano input] · [Stats] · [Songbook] · [Names after]
 
-tap menuEar  (2.65 s)
+tap menuEar  (6.45 s)
   event  bluetooth asked
 
-tap menuEar  (2.65 s)
+tap menuEar  (6.45 s)
