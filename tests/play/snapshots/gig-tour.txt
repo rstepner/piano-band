@@ -1,0 +1,300 @@
+gig-tour
+
+opened  (0.00 s)
+  screen home, band 3
+  music  C4 C4 C4 D4 D4 D4 E4 D4 C4 E4 G4 G4 E4 F4 G4 F4 E4 D4 C4
+  said   Counting the beats
+
+tap #card [data-gig="2"]  (0.00 s)
+  screen music, band 3
+  music  D5 G4 A4 B4 C5 D5 G4 G4 E5 C5 D5 E5 F#5 G5 G4 G4 C5 D5 C5 B4 A4 B4 C5 B4 A4 G4 F#4 G4 A4 B4 G4 A4
+  said   The Tests at the local bar tour / Minuet in G + Frère Jacques
+  setup  <2. Counting the beats> · [Play]
+
+tap play  (0.00 s)
+  screen music, playing, band leads, your turn, keyboard, band 3
+  run    note 1, crowd 24/24
+  said   Minuet in G / Right hand. Finger 5 on the high D, thumb ready on the G below.
+  keys   middle C · 1 · 5
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+  event  sound resume
+  event  screen kept awake
+
+play drill 3 wrong  (3.70 s)
+  screen music, playing, band leads, band 3
+  run    note 4, 3 hit, crowd 24/24
+  said   -
+  sound  click 0.25: 0.3, 0.97, 1.63
+  sound  stick 0.5: 0.3, 0.97, 1.63
+  sound  bass 0.6: 2.3 G2
+  sound  drum 0.8: 2.3
+  sound  hat 0.14: 2.3, 2.97, 3.63
+  sound  hat 0.08: 2.63, 3.3
+  sound  guitar 0.2: 2.97 G2+D3+G3+B3, 3.63 G2+D3+G3+B3
+  sound  snare 0.3: 2.97, 3.63
+
+play drill 4  (3.70 s)
+  run    note -, 4 hit, crowd 24/24
+
+play drill 7 wrong  (5.70 s)
+  run    note 8, 7 hit, 1 help, crowd 24/24
+  sound  hat 0.08: 3.97, 4.63, 5.3
+  sound  bass 0.6: 4.3 G2
+  sound  drum 0.8: 4.3
+  sound  hat 0.14: 4.3, 4.97, 5.63
+  sound  guitar 0.2: 4.97 G2+D3+G3+B3, 5.63 G2+D3+G3+B3
+  sound  snare 0.3: 4.97, 5.63
+
+play drill 8  (5.70 s)
+  run    note -, 8 hit, crowd 24/24
+
+play drill 11 octave  (7.70 s)
+  run    note 12, 11 hit, crowd 24/24
+  sound  hat 0.08: 5.97, 6.63, 7.3
+  sound  bass 0.6: 6.3 C2
+  sound  drum 0.8: 6.3
+  sound  hat 0.14: 6.3, 6.97, 7.63
+  sound  guitar 0.2: 6.97 C2+G2+C3+E3, 7.63 C2+G2+C3+E3
+  sound  snare 0.3: 6.97, 7.63
+
+play drill 12  (7.70 s)
+  run    note -, 12 hit, crowd 24/24
+
+play drill 15 wrong  (9.70 s)
+  run    note 16, 15 hit, 1 help, crowd 23/24
+  sound  hat 0.08: 7.97, 8.63, 9.3
+  sound  bass 0.6: 8.3 G2
+  sound  drum 0.8: 8.3
+  sound  hat 0.14: 8.3, 8.97, 9.63
+  sound  guitar 0.2: 8.97 G2+D3+G3+B3, 9.63 G2+D3+G3+B3
+  sound  snare 0.3: 8.97, 9.63
+
+play drill 16  (9.70 s)
+  run    note -, 16 hit, crowd 23/24
+
+play drill 19 wrong  (11.70 s)
+  run    note 20, 19 hit, crowd 23/24
+  sound  hat 0.08: 9.97, 10.63, 11.3
+  sound  bass 0.6: 10.3 A2
+  sound  drum 0.8: 10.3
+  sound  hat 0.14: 10.3, 10.97, 11.63
+  sound  guitar 0.2: 10.97 A2+E3+A3+C4, 11.63 A2+E3+A3+C4
+  sound  snare 0.3: 10.97, 11.63
+
+play drill 20  (11.70 s)
+  run    note -, 20 hit, crowd 23/24
+
+play drill 23 wrong  (13.36 s)
+  run    note 24, 23 hit, crowd 23/24
+  sound  hat 0.08: 11.97, 12.63, 13.3
+  sound  bass 0.6: 12.3 G2
+  sound  drum 0.8: 12.3
+  sound  hat 0.14: 12.3, 12.97
+  sound  guitar 0.2: 12.97 G2+D3+G3+B3
+  sound  snare 0.3: 12.97
+
+play drill 24  (13.36 s)
+  run    note -, 24 hit, crowd 23/24
+
+play drill 27 wrong  (15.04 s)
+  run    note 28, 27 hit, 1 help, crowd 23/24
+  sound  guitar 0.2: 13.63 G2+D3+G3+B3, 14.97 D2+A2+D3+F#3
+  sound  hat 0.14: 13.63, 14.3, 14.97
+  sound  snare 0.3: 13.63, 14.97
+  sound  hat 0.08: 13.97, 14.63
+  sound  bass 0.6: 14.3 D2
+  sound  drum 0.8: 14.3
+
+play drill 28  (15.04 s)
+  run    note -, 28 hit, crowd 23/24
+
+play drill 30 wrong  (16.04 s)
+  run    note 31, 30 hit, 1 help, crowd 23/24
+  sound  hat 0.08: 15.3, 15.97
+  sound  guitar 0.2: 15.63 D2+A2+D3+F#3
+  sound  hat 0.14: 15.63
+  sound  snare 0.3: 15.63
+
+play drill 31  (16.04 s)
+  run    note -, 31 hit, crowd 23/24
+
+play drill 32  (16.30 s)
+  run    note -, 32 hit, crowd 23/24
+  sound  bass 0.6: 16.3 D2
+  sound  drum 0.8: 16.3
+  sound  hat 0.14: 16.3
+
+play drill end  (16.34 s)
+  screen music, playing, band 3
+  run    note -, crowd 23/24
+  music  F4 G4 A4 F4 F4 G4 A4 F4 A4 A#4 C5 A4 A#4 C5 C5 D5 C5 A#4 A4 F4 C5 D5 C5 A#4 A4 F4 F4 C4 F4 F4 C4 F4
+  said   Next: Frère Jacques
+  saved  fin.L7b = 1
+  saved  mode.L7b = {"slips":[1,3,6]}
+  saved  mode removed
+  sound  crash 0.24: 16.32
+  event  screen may sleep
+  event  played D5 G4 A4 B4 C5 D5 G4 G4 E5 C5 D5 E5 F#5 G5 G4 G4 C5 D5 C5 B4 A4 B4 C5 B4 A4 G4 F#4 G4 A4 B4 G4 A4
+
+second tune  (18.34 s)
+  screen music, playing, band leads, count-in, keyboard, band 3
+  run    note 1, crowd 23/24
+  said   Frère Jacques / Right hand in F position: thumb on F, finger 4 on B flat.
+  keys   middle C · 1 · 2 · 3 · 5 · 4
+  sound  click 0.25: 18.42
+  sound  stick 0.5: 18.42
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+play drill 1 wrong  (21.82 s)
+  screen music, playing, band leads, band 3
+  run    note 2, 1 hit, 1 help, crowd 23/24
+  said   -
+  sound  click 0.25: 19.09, 19.75, 20.42
+  sound  stick 0.5: 19.09, 19.75, 20.42
+  sound  bass 0.6: 21.09 F2
+  sound  drum 0.8: 21.09
+  sound  hat 0.14: 21.09, 21.75
+  sound  hat 0.08: 21.42
+  sound  guitar 0.2: 21.75 F2+C3+F3+A3
+  sound  snare 0.3: 21.75
+
+play drill 2  (21.82 s)
+  run    note -, 2 hit, crowd 23/24
+
+play drill 5 wrong  (24.48 s)
+  run    note 6, 5 hit, 1 help, crowd 22/24
+  sound  hat 0.08: 22.09, 22.75, 23.42, 24.09
+  sound  bass 0.6: 22.42 F2, 23.75 F2
+  sound  drum 0.8: 22.42, 23.75
+  sound  guitar 0.2: 22.42 F2+C3+F3+A3, 23.09 F2+C3+F3+A3, 24.42 F2+C3+F3+A3
+  sound  hat 0.14: 22.42, 23.09, 23.75, 24.42
+  sound  snare 0.3: 23.09, 24.42
+
+play drill 6  (24.48 s)
+  run    note -, 6 hit, crowd 22/24
+
+play drill 8  (25.76 s)
+  run    note -, 8 hit, crowd 22/24
+  sound  hat 0.08: 24.75, 25.42
+  sound  bass 0.6: 25.09 F2
+  sound  drum 0.8: 25.09
+  sound  guitar 0.2: 25.09 F2+C3+F3+A3, 25.75 F2+C3+F3+A3
+  sound  hat 0.14: 25.09, 25.75
+  sound  snare 0.3: 25.75
+
+play drill 9 wrong  (27.16 s)
+  run    note 10, 9 hit, 1 help, crowd 22/24
+  sound  hat 0.08: 26.09, 26.75
+  sound  bass 0.6: 26.42 F2
+  sound  drum 0.8: 26.42
+  sound  hat 0.14: 26.42, 27.09
+  sound  guitar 0.2: 27.09 F2+C3+F3+A3
+  sound  snare 0.3: 27.09
+
+play drill 10  (27.16 s)
+  run    note -, 10 hit, crowd 22/24
+
+play drill 12 wrong  (29.82 s)
+  run    note 13, 12 hit, 1 cut, 1 help, crowd 21/24
+  said   Hold the long notes
+  sound  hat 0.08: 27.42, 28.09, 28.75, 29.42
+  sound  bass 0.6: 27.75 F2, 29.09 F2
+  sound  drum 0.8: 27.75, 29.09
+  sound  guitar 0.2: 27.75 F2+C3+F3+A3, 28.42 F2+C3+F3+A3, 29.75 F2+C3+F3+A3
+  sound  hat 0.14: 27.75, 28.42, 29.09, 29.75
+  sound  snare 0.3: 28.42, 29.75
+
+play drill 13  (29.82 s)
+  run    note -, 13 hit, 1 cut, crowd 21/24
+
+play drill 16  (32.10 s)
+  run    note -, 16 hit, 2 cut, crowd 20/24
+  sound  hat 0.08: 30.09, 30.75, 31.42, 32.09
+  sound  bass 0.6: 30.42 F2, 31.75 F2
+  sound  drum 0.8: 30.42, 31.75
+  sound  guitar 0.2: 30.42 F2+C3+F3+A3, 31.09 F2+C3+F3+A3
+  sound  hat 0.14: 30.42, 31.09, 31.75
+  sound  snare 0.3: 31.09
+
+play drill 16 wrong  (32.48 s)
+  run    note 17, 16 hit, 2 cut, 1 help, crowd 20/24
+  sound  guitar 0.2: 32.42 F2+C3+F3+A3
+  sound  hat 0.14: 32.42
+  sound  snare 0.3: 32.42
+
+play drill 17  (32.48 s)
+  run    note -, 17 hit, 2 cut, crowd 20/24
+
+play drill 21 wrong  (34.82 s)
+  run    note 22, 21 hit, 2 cut, 1 help, crowd 20/24
+  sound  hat 0.08: 32.75, 33.42, 34.09, 34.75
+  sound  bass 0.6: 33.09 F2, 34.42 F2
+  sound  drum 0.8: 33.09, 34.42
+  sound  guitar 0.2: 33.09 F2+C3+F3+A3, 33.75 F2+C3+F3+A3
+  sound  hat 0.14: 33.09, 33.75, 34.42
+  sound  snare 0.3: 33.75
+
+play drill 22  (34.82 s)
+  run    note -, 22 hit, 2 cut, crowd 20/24
+
+play drill 24  (35.42 s)
+  run    note -, 24 hit, 2 cut, crowd 20/24
+  sound  guitar 0.2: 35.09 F2+C3+F3+A3
+  sound  hat 0.14: 35.09
+  sound  snare 0.3: 35.09
+  sound  hat 0.08: 35.42
+
+play drill 25 wrong  (36.48 s)
+  run    note 26, 25 hit, 2 cut, 1 help, crowd 20/24
+  sound  bass 0.6: 35.75 F2
+  sound  drum 0.8: 35.75
+  sound  guitar 0.2: 35.75 F2+C3+F3+A3, 36.42 F2+C3+F3+A3
+  sound  hat 0.14: 35.75, 36.42
+  sound  hat 0.08: 36.09
+  sound  snare 0.3: 36.42
+
+play drill 26  (36.48 s)
+  run    note -, 26 hit, 2 cut, crowd 20/24
+
+play drill 29 wrong  (39.82 s)
+  run    note 30, 29 hit, 3 cut, 1 help, crowd 19/24
+  sound  hat 0.08: 36.75, 37.42, 38.09, 38.75, 39.42
+  sound  bass 0.6: 37.09 F2, 38.42 F2, 39.75 F2
+  sound  drum 0.8: 37.09, 38.42, 39.75
+  sound  hat 0.14: 37.09, 37.75, 38.42, 39.09, 39.75
+  sound  guitar 0.2: 37.75 F2+C3+F3+A3, 38.42 F2+C3+F3+A3, 39.09 F2+C3+F3+A3
+  sound  snare 0.3: 37.75, 39.09
+
+play drill 30  (39.82 s)
+  run    note -, 30 hit, 3 cut, crowd 19/24
+
+play drill 32  (41.10 s)
+  run    note -, 32 hit, 3 cut, crowd 19/24
+  sound  hat 0.08: 40.09, 40.75
+  sound  guitar 0.2: 40.42 F2+C3+F3+A3, 41.09 F2+C3+F3+A3
+  sound  hat 0.14: 40.42, 41.09
+  sound  snare 0.3: 40.42
+  sound  bass 0.6: 41.09 F2
+  sound  drum 0.8: 41.09
+
+play drill end  (41.12 s)
+  screen result, band 3
+  said   155 of 200 stayed to the end / Right first time 81%, steady 90%, long notes held 40%.
+  res    [Stayed to the end: 155/200] · [Right first time: 81%] · [Steady: 90%] · [Long notes held: 40%]
+  setup  [Again] · [Next]
+  saved  fin.L8c = 1
+  saved  gig.2 = 155
+  saved  mode.L8c = {"slips":[0,1,2,3,4,5,7]}
+  sound  crash 0.24: 41.12
+  event  screen may sleep
+  event  played F4 G4 A4 F4 F4 G4 A4 F4 A4 A#4 C5 A4 A#4 C5 C5 D5 C5 A#4 A4 F4 C5 D5 C5 A#4 A4 F4 F4 C4 F4 F4 C4 F4
+
+result  (41.42 s)
+
+tap play  (41.42 s)
+  screen home, band 3
+  music  C4 C4 C4 D4 D4 D4 E4 D4 C4 E4 G4 G4 E4 F4 G4 F4 E4 D4 C4

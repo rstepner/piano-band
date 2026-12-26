@@ -1,0 +1,12 @@
+saved-junk
+
+opened  (0.00 s)
+  screen ob, band 3
+  music  C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 F4 D4 C4
+  said   C position, right hand
+  ob     Your piano · [Connect your piano] · [Skip]
+
+tap obSkip  (0.00 s)
+  ob     <> · [Next] · [Skip]
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume

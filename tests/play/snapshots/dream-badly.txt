@@ -1,0 +1,259 @@
+dream-badly
+
+opened  (0.00 s)
+  screen home, band 3
+  music  C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 F4 D4 C4
+  said   C position, right hand
+  saved  band = "The Night Owls"
+  saved  done = {}
+  saved  fin = {}
+  saved  flag = {}
+  saved  gig = {}
+  saved  hist = {}
+  saved  mode = {}
+  saved  pd = {}
+
+tap gear  (0.00 s)
+  screen home, menu, band 3
+  menu   [Piano input] · [Stats] · [Songbook] · [Names after] · [Dream]
+
+tap menuDream  (0.00 s)
+  screen ob, band 3
+  ob     [Play the piano] · [Skip]
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+
+tap obDream  (0.00 s)
+  screen music, playing, dream, your turn, keyboard, band 0
+  run    note 1, laps now missed missed missed
+  music  E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4
+  said   Ode to Joy / Right hand in C position: thumb on middle C, one finger per key.
+  keys   1 · middle C · 2 · 3 · 4 · 5
+  event  sound resume
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+play L1b 1 wrong  (1.36 s)
+  screen music, playing, dream, band 0
+  run    note 2, 1 hit, laps now missed missed missed
+  said   Not F / Look again. It is on line 1 of the treble staff, counting up.
+
+play L1b 2  (1.60 s)
+  run    note 3, 2 hit, laps now missed missed missed
+
+play L1b 2 wrong  (2.26 s)
+  said   Not F# / Look again. It is in space 1 of the treble staff, counting up.
+
+play L1b 3  (2.50 s)
+  run    note 4, 3 hit, laps now missed missed missed
+
+play L1b 3 wrong  (3.16 s)
+  said   Not G# / Look again. It is on line 2 of the treble staff, counting up.
+
+play L1b 4  (3.40 s)
+  run    note 5, 4 hit, laps now missed missed missed
+
+play L1b 4 wrong  (4.06 s)
+
+play L1b 5  (4.30 s)
+  run    note 6, 5 hit, laps now missed missed missed
+
+play L1b 5 wrong  (4.96 s)
+  said   Not F# / Look again. It is in space 1 of the treble staff, counting up.
+
+play L1b 6  (5.20 s)
+  run    note 7, 6 hit, laps now missed missed missed
+
+play L1b 6 wrong  (5.86 s)
+
+play L1b 7  (6.10 s)
+  run    note 8, 7 hit, laps now missed missed missed
+
+play L1b 7 wrong  (6.76 s)
+  said   Not D# / Look again. It is just below the treble staff.
+
+play L1b 8  (7.00 s)
+  run    note 9, 8 hit, laps now missed missed missed
+
+play L1b 16  (12.40 s)
+  run    note 17, 16 hit, laps now missed missed missed
+
+play L1b 24  (17.20 s)
+  run    note 25, 24 hit, laps now missed missed missed
+
+play L1b end  (20.82 s)
+  run    note -, laps missed now missed missed
+  music  C3+E3+G3 C3+F3+A3 B2+D3+G3 C3+E3+G3
+  said   Chords in C major
+  event  screen may sleep
+  event  played E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4
+
+on  (22.12 s)
+  screen music, playing, dream, your turn, keyboard, band 0
+  run    note 1, laps missed now missed missed
+  said   Chords in C major / Left hand. Chord 1, chord 4, chord 5, then chord 1 again. Keep the hand close.
+  keys   5 · 3 · 1 · middle C
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+play chords 0 wrong  (22.88 s)
+  said   Not G# / Look again. It is in space 4 of the bass staff, counting up.
+
+play chords 1  (23.15 s)
+  screen music, playing, dream, your turn, band 0
+  run    note 2, 1 hit, laps missed now missed missed
+
+play chords 1 wrong  (25.61 s)
+  screen music, playing, dream, band 0
+  said   Not A# / Look again. It is on line 5 of the bass staff, counting up.
+
+play chords 2  (25.88 s)
+  run    note 3, 2 hit, laps missed now missed missed
+
+play chords end  (30.76 s)
+  run    note -, laps missed missed now missed
+  music  C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4
+  said   C major
+  event  screen may sleep
+  event  played C3+E3+G3 C3+F3+A3 B2+D3+G3 C3+E3+G3
+
+on  (32.06 s)
+  screen music, playing, dream, your turn, keyboard, band 0
+  run    note 1, laps missed missed now missed
+  said   C major / Right hand. Thumb on C, then fingers 2 3. A circled number means the hand moves.
+  keys   1 · middle C · 2 · 3
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+play scale1 1 wrong  (33.12 s)
+  screen music, playing, dream, band 0
+  run    note 2, 1 hit, laps missed missed now missed
+  said   Not D# / Look again. It is just below the treble staff.
+
+play scale1 2  (33.36 s)
+  run    note 3, 2 hit, laps missed missed now missed
+
+play scale1 2 wrong  (33.72 s)
+  said   Not F / Look again. It is on line 1 of the treble staff, counting up.
+
+play scale1 3  (33.96 s)
+  run    note 4, 3 hit, laps missed missed now missed
+  said   Thumb under / Pass your thumb under to F.
+
+play scale1 3 wrong  (34.32 s)
+  said   Not F# / Look again. It is in space 1 of the treble staff, counting up.
+
+play scale1 4  (34.56 s)
+  run    note 5, 4 hit, laps missed missed now missed
+  said   C major
+
+play scale1 4 wrong  (34.92 s)
+  said   Not G# / Look again. It is on line 2 of the treble staff, counting up.
+
+play scale1 5  (35.16 s)
+  run    note 6, 5 hit, laps missed missed now missed
+
+play scale1 5 wrong  (35.52 s)
+  said   Not A# / Look again. It is in space 2 of the treble staff, counting up.
+
+play scale1 6  (35.76 s)
+  run    note 7, 6 hit, laps missed missed now missed
+
+play scale1 6 wrong  (36.12 s)
+  said   Not C / Look again. It is on line 3 of the treble staff, counting up.
+
+play scale1 7  (36.36 s)
+  run    note 8, 7 hit, laps missed missed now missed
+
+play scale1 7 wrong  (36.72 s)
+  said   Not C# / Look again. It is in space 3 of the treble staff, counting up.
+
+play scale1 8  (36.96 s)
+  run    note 9, 8 hit, laps missed missed now missed
+
+play scale1 end  (39.08 s)
+  run    note -, laps missed missed missed now
+  music  C4 D4 F4 D4 C4 D4 E4 C4 D4 E4 F4 G4 E4 D4 C4
+  said   Read it once
+  event  screen may sleep
+  event  played C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4
+
+on  (40.38 s)
+  screen music, playing, dream, your turn, keyboard, band 0
+  run    note 1, laps missed missed missed now
+  said   Read it once / Right hand, C position. Thumb on middle C, the short line under the staff.
+  keys   1 · middle C · 2 · 3 · 4 · 5
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+play line 1 wrong  (41.74 s)
+  screen music, playing, dream, band 0
+  run    note 2, 1 hit, laps missed missed missed now
+  said   Not D# / Look again. It is just below the treble staff.
+
+play line 2  (41.98 s)
+  run    note 3, 2 hit, laps missed missed missed now
+
+play line 2 wrong  (42.64 s)
+  said   Not F# / Look again. It is in space 1 of the treble staff, counting up.
+
+play line 3  (42.88 s)
+  run    note 4, 3 hit, laps missed missed missed now
+
+play line 3 wrong  (43.54 s)
+  said   Not D# / Look again. It is just below the treble staff.
+
+play line 4  (43.78 s)
+  run    note 5, 4 hit, laps missed missed missed now
+
+play line 4 wrong  (44.44 s)
+  said   Not C# / Look again. It is on one short line, just under the treble staff or just over the bass staff.
+
+play line 5  (44.68 s)
+  run    note 6, 5 hit, laps missed missed missed now
+
+play line 5 wrong  (45.34 s)
+  said   Not D# / Look again. It is just below the treble staff.
+
+play line 6  (45.58 s)
+  run    note 7, 6 hit, laps missed missed missed now
+
+play line 6 wrong  (46.24 s)
+  said   Not F / Look again. It is on line 1 of the treble staff, counting up.
+
+play line 7  (46.48 s)
+  run    note 8, 7 hit, laps missed missed missed now
+
+play line 7 wrong  (47.14 s)
+  said   Not C# / Look again. It is on one short line, just under the treble staff or just over the bass staff.
+
+play line 8  (47.38 s)
+  run    note 9, 8 hit, laps missed missed missed now
+
+play line end  (51.58 s)
+  screen wk, band 0
+  music  C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 F4 D4 C4
+  said   Level 1 / C position
+  wk     [Next]
+  saved  aud.play = "L1"
+  saved  aud.rp = 0
+  saved  rp = 0
+  event  screen may sleep
+  event  animate wkd [[{"transform":"none","clipPath":"ellipse(75% 75%)"},{"transform":"none","clipPath":"ellipse(75% 75%)","offset":0.3,"easing":"ease-in-out"},{"transform":"translate(-119.75px,-99.87px) scale(0.34)","clipPath":"ellipse(296.7px 140.11px)"}],{"duration":1700,"fill":"forwards"}]
+  event  played C4 D4 F4 D4 C4 D4 E4 C4 D4 E4 F4 G4 E4 D4 C4
+
+on  (52.88 s)
+
+awake  (55.88 s)
+
+tap wake  (55.88 s)
+  screen home, band 0
+
+reloaded  (0.00 s)
+  screen home, band 3
+  said   C position, right hand

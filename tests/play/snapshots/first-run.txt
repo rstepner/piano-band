@@ -1,0 +1,70 @@
+first-run
+
+opened  (0.00 s)
+  screen ob, band 3
+  music  C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 F4 D4 C4
+  said   C position, right hand
+  ob     Your piano · [Connect your piano] · [Skip]
+
+tap obPiano  (0.00 s)
+  ob     <> · [Next] · [Skip]
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+
+fill obNameField  (0.00 s)
+  ob     <  The <b>Fire</b> & Co  > · [Next] · [Skip]
+
+enter "#obn"  (0.05 s)
+  ob     [Play the piano] · [Skip]
+  saved  band = "The <b>Fire</b> & Co"
+  saved  best = {}
+  saved  done = {}
+  saved  fin = {}
+  saved  flag = {}
+  saved  gig = {}
+  saved  hist = {}
+  saved  mode = {}
+  saved  names = "after"
+  saved  pd = {}
+  saved  piece = "L1"
+  saved  read = {}
+  saved  v2 = 1
+  event  sound resume
+
+tap obDream  (0.05 s)
+  screen music, playing, dream, your turn, keyboard, band 0
+  run    note 1, laps now missed missed missed
+  music  E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4
+  said   Ode to Joy / Right hand in C position: thumb on middle C, one finger per key.
+  keys   1 · middle C · 2 · 3 · 4 · 5
+  saved  ob = 1
+  event  sound resume
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+play L1b 2  (1.50 s)
+  screen music, playing, dream, band 0
+  run    note 3, 2 hit, laps now missed missed missed
+
+play L1b 4  (3.00 s)
+  run    note 5, 4 hit, laps now missed missed missed
+
+play L1b end  (3.00 s)
+  event  played E4 E4 F4 G4
+
+tap music  (3.00 s)
+  screen music, playing, paused, dream, band 0
+  pause  [Resume] · [Start over] · [Skip this note] · [Leave, back to the road] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap leave  (3.00 s)
+  screen home, band 3
+  music  C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 F4 D4 C4
+  said   Steps and skips
+  event  sound resume
+  event  screen may sleep
+
+reloaded  (0.00 s)
+  said   C position, right hand

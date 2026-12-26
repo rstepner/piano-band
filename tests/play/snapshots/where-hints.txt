@@ -1,0 +1,531 @@
+where-hints
+
+opened  (0.00 s)
+  screen home, band 3
+  music  C4 C4 C4 D4 D4 D4 E4 D4 C4 E4 G4 G4 E4 F4 G4 F4 E4 D4 C4
+  said   Counting the beats
+
+choose piece r-bass  (0.00 s)
+  screen music, band 3
+  music  B3 E3 C3 F3 E3 A2 E2 B2 G3 B3 F3 B3 A3 C4 A3 D3 B2 G2 D3 A3 G3 A3 G3 F3
+  said   Bass staff
+  setup  <Bass staff> · [Play]
+  saved  piece = "r-bass"
+
+tap play  (0.00 s)
+  screen music, playing, your turn, band 0
+  run    note 1
+  said   Bass staff / Start when you like.
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+  event  sound resume
+  event  screen kept awake
+
+play drill 0 octave  (0.76 s)
+  said   Right note, wrong octave / Play it one octave lower.
+
+play drill 1  (1.00 s)
+  run    note 2, 1 hit
+
+play drill 1 wrong  (1.96 s)
+  screen music, playing, band 0
+  said   Not F / Look again. It is in space 3 of the bass staff, counting up.
+
+play drill 2  (2.20 s)
+  run    note 3, 2 hit
+
+play drill 2 wrong  (3.16 s)
+  said   Not C# / Look again. It is in space 2 of the bass staff, counting up.
+
+play drill 3  (3.40 s)
+  run    note 4, 3 hit
+
+play drill 3 octave  (4.36 s)
+  said   Right note, wrong octave / Play it one octave lower.
+
+play drill 4  (4.60 s)
+  run    note 5, 4 hit
+
+play drill 4 wrong  (5.56 s)
+
+play drill 5  (5.80 s)
+  run    note 6, 5 hit
+
+play drill 5 wrong  (6.76 s)
+  said   Not A# / Look again. It is in space 1 of the bass staff, counting up.
+
+play drill 6  (7.00 s)
+  run    note 7, 6 hit
+
+play drill 6 octave  (7.96 s)
+  said   Right note, wrong octave / Play it one octave lower.
+
+play drill 7  (8.20 s)
+  run    note 8, 7 hit
+
+play drill 7 wrong  (9.16 s)
+  said   Not C / Look again. It is on line 2 of the bass staff, counting up.
+
+play drill 8  (9.40 s)
+  run    note 9, 8 hit
+
+play drill 8 wrong  (10.36 s)
+  said   Not G# / Look again. It is in space 4 of the bass staff, counting up.
+
+play drill 9  (10.60 s)
+  run    note 10, 9 hit
+
+play drill 9 octave  (11.56 s)
+  said   Right note, wrong octave / Play it one octave lower.
+
+play drill 10  (11.80 s)
+  run    note 11, 10 hit
+
+play drill 10 wrong  (12.76 s)
+  said   Not F# / Look again. It is on line 4 of the bass staff, counting up.
+
+play drill 11  (13.00 s)
+  run    note 12, 11 hit
+
+play drill 11 wrong  (13.96 s)
+  said   Not C / Look again. It is just above the bass staff.
+
+play drill 12  (14.20 s)
+  run    note 13, 12 hit
+
+play drill 12 octave  (15.16 s)
+  said   Right note, wrong octave / Play it one octave lower.
+
+play drill 13  (15.40 s)
+  run    note 14, 13 hit
+
+play drill 13 wrong  (16.36 s)
+  said   Not C# / Look again. It is on one short line, just under the treble staff or just over the bass staff.
+
+play drill 14  (16.60 s)
+  run    note 15, 14 hit
+
+play drill 14 wrong  (17.56 s)
+  said   Not A# / Look again. It is on line 5 of the bass staff, counting up.
+
+play drill 15  (17.80 s)
+  run    note 16, 15 hit
+
+play drill 15 octave  (18.76 s)
+  said   Right note, wrong octave / Play it one octave lower.
+
+play drill 16  (19.00 s)
+  run    note 17, 16 hit
+
+play drill 16 wrong  (19.96 s)
+  said   Not C / Look again. It is on line 2 of the bass staff, counting up.
+
+play drill 17  (20.20 s)
+  run    note 18, 17 hit
+
+play drill 17 wrong  (21.16 s)
+  said   Not G# / Look again. It is on line 1 of the bass staff, counting up.
+
+play drill 18  (21.40 s)
+  run    note 19, 18 hit
+
+play drill 18 octave  (22.36 s)
+  said   Right note, wrong octave / Play it one octave lower.
+
+play drill 19  (22.60 s)
+  run    note 20, 19 hit
+
+play drill 19 wrong  (23.56 s)
+  said   Not A# / Look again. It is on line 5 of the bass staff, counting up.
+
+play drill 20  (23.80 s)
+  run    note 21, 20 hit
+
+play drill 20 wrong  (24.76 s)
+  said   Not G# / Look again. It is in space 4 of the bass staff, counting up.
+
+play drill 21  (25.00 s)
+  run    note 22, 21 hit
+
+play drill 21 octave  (25.96 s)
+  said   Right note, wrong octave / Play it one octave lower.
+
+play drill 22  (26.20 s)
+  run    note 23, 22 hit
+
+play drill 22 wrong  (27.16 s)
+  said   Not G# / Look again. It is in space 4 of the bass staff, counting up.
+
+play drill 23  (27.40 s)
+  run    note 24, 23 hit
+
+play drill 23 wrong  (28.36 s)
+  said   Not F# / Look again. It is on line 4 of the bass staff, counting up.
+
+play drill 24  (28.60 s)
+  screen result, band 0
+  said   1.2 seconds a note / 23 slips. Slowest to read: G2, F3, D3. They will come up more next time.
+  res    [Seconds a note: 1.2] · [Slips: 23]
+  setup  [Play]
+  saved  read.A2 = 3.2
+  saved  read.A3 = 3.2
+  saved  read.B2 = 3.2
+  saved  read.B3 = 3.2
+  saved  read.C3 = 3.2
+  saved  read.C4 = 1.94
+  saved  read.D3 = 3.2
+  saved  read.E2 = 3.2
+  saved  read.E3 = 2.4
+  saved  read.F3 = 3.2
+  saved  read.G2 = 4.88
+  saved  read.G3 = 3.2
+  sound  crash 0.24: 28.6
+  event  screen may sleep
+
+play drill end  (28.60 s)
+  event  played B3 E3 C3 F3 E3 A2 E2 B2 G3 B3 F3 B3 A3 C4 A3 D3 B2 G2 D3 A3 G3 A3 G3 F3
+
+choose piece r-treble  (28.60 s)
+  screen music, band 0
+  music  G4 E5 G4 F4 B4 G5 F5 C5 A4 E5 B4 F5 B4 E5 C5 D5 G5 C5 A4 B4 E4 G4 F4 B4
+  said   Treble staff
+  setup  <Treble staff> · [Play]
+  saved  piece = "r-treble"
+
+tap play  (28.60 s)
+  screen music, playing, your turn, band 0
+  run    note 1
+  said   Treble staff / Start when you like.
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+play drill 0 octave  (29.36 s)
+  said   Right note, wrong octave / Play it one octave lower.
+
+play drill 1  (29.60 s)
+  run    note 2, 1 hit
+
+play drill 1 wrong  (30.56 s)
+  screen music, playing, band 0
+  said   Not F / Look again. It is in space 4 of the treble staff, counting up.
+
+play drill 2  (30.80 s)
+  run    note 3, 2 hit
+
+play drill 2 wrong  (31.76 s)
+  said   Not G# / Look again. It is on line 2 of the treble staff, counting up.
+
+play drill 3  (32.00 s)
+  run    note 4, 3 hit
+
+play drill 3 octave  (32.96 s)
+  said   Right note, wrong octave / Play it one octave lower.
+
+play drill 4  (33.20 s)
+  run    note 5, 4 hit
+
+play drill 4 wrong  (34.16 s)
+  said   Not C / Look again. It is on line 3 of the treble staff, counting up.
+
+play drill 5  (34.40 s)
+  run    note 6, 5 hit
+
+play drill 5 wrong  (35.36 s)
+  said   Not G# / Look again. It is just above the treble staff.
+
+play drill 6  (35.60 s)
+  run    note 7, 6 hit
+
+play drill 6 octave  (36.56 s)
+
+play drill 7  (36.80 s)
+  run    note 8, 7 hit
+
+play drill 7 wrong  (37.76 s)
+  said   Not C# / Look again. It is in space 3 of the treble staff, counting up.
+
+play drill 8  (38.00 s)
+  run    note 9, 8 hit
+
+play drill 8 wrong  (38.96 s)
+  said   Not A# / Look again. It is in space 2 of the treble staff, counting up.
+
+play drill 9  (39.20 s)
+  run    note 10, 9 hit
+
+play drill 9 octave  (40.16 s)
+
+play drill 10  (40.40 s)
+  run    note 11, 10 hit
+
+play drill 10 wrong  (41.36 s)
+  said   Not C / Look again. It is on line 3 of the treble staff, counting up.
+
+play drill 11  (41.60 s)
+  run    note 12, 11 hit
+
+play drill 11 wrong  (42.56 s)
+  said   Not F# / Look again. It is on line 5 of the treble staff, counting up.
+
+play drill 12  (42.80 s)
+  run    note 13, 12 hit
+
+play drill 12 octave  (43.76 s)
+  said   Right note, wrong octave / Play it one octave lower.
+
+play drill 13  (44.00 s)
+  run    note 14, 13 hit
+
+play drill 13 wrong  (44.96 s)
+  said   Not F / Look again. It is in space 4 of the treble staff, counting up.
+
+play drill 14  (45.20 s)
+  run    note 15, 14 hit
+
+play drill 14 wrong  (46.16 s)
+  said   Not C# / Look again. It is in space 3 of the treble staff, counting up.
+
+play drill 15  (46.40 s)
+  run    note 16, 15 hit
+
+play drill 15 octave  (47.36 s)
+
+play drill 16  (47.60 s)
+  run    note 17, 16 hit
+
+play drill 16 wrong  (48.56 s)
+  said   Not G# / Look again. It is just above the treble staff.
+
+play drill 17  (48.80 s)
+  run    note 18, 17 hit
+
+play drill 17 wrong  (49.76 s)
+  said   Not C# / Look again. It is in space 3 of the treble staff, counting up.
+
+play drill 18  (50.00 s)
+  run    note 19, 18 hit
+
+play drill 18 octave  (50.96 s)
+  said   Right note, wrong octave / Play it one octave lower.
+
+play drill 19  (51.20 s)
+  run    note 20, 19 hit
+
+play drill 19 wrong  (52.16 s)
+  said   Not C / Look again. It is on line 3 of the treble staff, counting up.
+
+play drill 20  (52.40 s)
+  run    note 21, 20 hit
+
+play drill 20 wrong  (53.36 s)
+  said   Not F / Look again. It is on line 1 of the treble staff, counting up.
+
+play drill 21  (53.60 s)
+  run    note 22, 21 hit
+
+play drill 21 octave  (54.56 s)
+  said   Right note, wrong octave / Play it one octave lower.
+
+play drill 22  (54.80 s)
+  run    note 23, 22 hit
+
+play drill 22 wrong  (55.76 s)
+  said   Not F# / Look again. It is in space 1 of the treble staff, counting up.
+
+play drill 23  (56.00 s)
+  run    note 24, 23 hit
+
+play drill 23 wrong  (56.96 s)
+  said   Not C / Look again. It is on line 3 of the treble staff, counting up.
+
+play drill 24  (57.20 s)
+  screen result, band 0
+  said   1.2 seconds a note / 21 slips. Slowest to read: F4, A4, E4. They will come up more next time.
+  res    [Seconds a note: 1.2] · [Slips: 21]
+  saved  read.A4 = 3.2
+  saved  read.B4 = 3.2
+  saved  read.C5 = 3.2
+  saved  read.D5 = 1.2
+  saved  read.E4 = 3.2
+  saved  read.E5 = 2.72
+  saved  read.F4 = 3.2
+  saved  read.F5 = 2
+  saved  read.G4 = 3.2
+  saved  read.G5 = 3.2
+  sound  crash 0.24: 57.2
+  event  screen may sleep
+
+play drill end  (57.20 s)
+  event  played G4 E5 G4 F4 B4 G5 F5 C5 A4 E5 B4 F5 B4 E5 C5 D5 G5 C5 A4 B4 E4 G4 F4 B4
+
+choose piece r-both  (57.20 s)
+  screen music, band 0
+  music  C4 C5 G3 A4 B2 B3 G2 G4 A4 F5 B2 A3 B3 G2 B2 B3 G2 F3 D4 B3 D5 A3 C5 B2
+  said   Both staves
+  setup  <Both staves> · [Play]
+  saved  piece = "r-both"
+
+tap play  (57.20 s)
+  screen music, playing, your turn, band 0
+  run    note 1
+  said   Both staves / Start when you like.
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+play drill 0 octave  (57.96 s)
+  said   Right note, wrong octave / Play it one octave lower.
+
+play drill 1  (58.20 s)
+  run    note 2, 1 hit
+
+play drill 1 wrong  (59.16 s)
+  screen music, playing, band 0
+  said   Not C# / Look again. It is in space 3 of the treble staff, counting up.
+
+play drill 2  (59.40 s)
+  run    note 3, 2 hit
+
+play drill 2 wrong  (60.36 s)
+  said   Not G# / Look again. It is in space 4 of the bass staff, counting up.
+
+play drill 3  (60.60 s)
+  run    note 4, 3 hit
+
+play drill 3 octave  (61.56 s)
+  said   Right note, wrong octave / Play it one octave lower.
+
+play drill 4  (61.80 s)
+  run    note 5, 4 hit
+
+play drill 4 wrong  (62.76 s)
+  said   Not C / Look again. It is on line 2 of the bass staff, counting up.
+
+play drill 5  (63.00 s)
+  run    note 6, 5 hit
+
+play drill 5 wrong  (63.96 s)
+  said   Not C / Look again. It is just above the bass staff.
+
+play drill 6  (64.20 s)
+  run    note 7, 6 hit
+
+play drill 6 octave  (65.16 s)
+  said   Right note, wrong octave / Play it one octave lower.
+
+play drill 7  (65.40 s)
+  run    note 8, 7 hit
+
+play drill 7 wrong  (66.36 s)
+  said   Not G# / Look again. It is on line 2 of the treble staff, counting up.
+
+play drill 8  (66.60 s)
+  run    note 9, 8 hit
+
+play drill 8 wrong  (67.56 s)
+  said   Not A# / Look again. It is in space 2 of the treble staff, counting up.
+
+play drill 9  (67.80 s)
+  run    note 10, 9 hit
+
+play drill 9 octave  (68.76 s)
+
+play drill 10  (69.00 s)
+  run    note 11, 10 hit
+
+play drill 10 wrong  (69.96 s)
+  said   Not C / Look again. It is on line 2 of the bass staff, counting up.
+
+play drill 11  (70.20 s)
+  run    note 12, 11 hit
+
+play drill 11 wrong  (71.16 s)
+  said   Not A# / Look again. It is on line 5 of the bass staff, counting up.
+
+play drill 12  (71.40 s)
+  run    note 13, 12 hit
+
+play drill 12 octave  (72.36 s)
+  said   Right note, wrong octave / Play it one octave lower.
+
+play drill 13  (72.60 s)
+  run    note 14, 13 hit
+
+play drill 13 wrong  (73.56 s)
+  said   Not G# / Look again. It is on line 1 of the bass staff, counting up.
+
+play drill 14  (73.80 s)
+  run    note 15, 14 hit
+
+play drill 14 wrong  (74.76 s)
+  said   Not C / Look again. It is on line 2 of the bass staff, counting up.
+
+play drill 15  (75.00 s)
+  run    note 16, 15 hit
+
+play drill 15 octave  (75.96 s)
+  said   Right note, wrong octave / Play it one octave lower.
+
+play drill 16  (76.20 s)
+  run    note 17, 16 hit
+
+play drill 16 wrong  (77.16 s)
+  said   Not G# / Look again. It is on line 1 of the bass staff, counting up.
+
+play drill 17  (77.40 s)
+  run    note 18, 17 hit
+
+play drill 17 wrong  (78.36 s)
+  said   Not F# / Look again. It is on line 4 of the bass staff, counting up.
+
+play drill 18  (78.60 s)
+  run    note 19, 18 hit
+
+play drill 18 octave  (79.56 s)
+  said   Right note, wrong octave / Play it one octave lower.
+
+play drill 19  (79.80 s)
+  run    note 20, 19 hit
+
+play drill 19 wrong  (80.76 s)
+  said   Not C / Look again. It is just above the bass staff.
+
+play drill 20  (81.00 s)
+  run    note 21, 20 hit
+
+play drill 20 wrong  (81.96 s)
+  said   Not D# / Look again. It is on line 4 of the treble staff, counting up.
+
+play drill 21  (82.20 s)
+  run    note 22, 21 hit
+
+play drill 21 octave  (83.16 s)
+  said   Right note, wrong octave / Play it one octave lower.
+
+play drill 22  (83.40 s)
+  run    note 23, 22 hit
+
+play drill 22 wrong  (84.36 s)
+  said   Not C# / Look again. It is in space 3 of the treble staff, counting up.
+
+play drill 23  (84.60 s)
+  run    note 24, 23 hit
+
+play drill 23 wrong  (85.56 s)
+  said   Not C / Look again. It is on line 2 of the bass staff, counting up.
+
+play drill 24  (85.80 s)
+  screen result, band 0
+  said   1.2 seconds a note / 23 slips. Slowest to read: G2, D4, B2. They will come up more next time.
+  res    [Seconds a note: 1.2] · [Slips: 23]
+  saved  read.D4 = 3.2
+  saved  read.D5 = 2
+  saved  read.F5 = 1.68
+  saved  read.G2 = 3.563
+  sound  crash 0.24: 85.8
+  event  screen may sleep
+
+play drill end  (85.80 s)
+  event  played C4 C5 G3 A4 B2 B3 G2 G4 A4 F5 B2 A3 B3 G2 B2 B3 G2 F3 D4 B3 D5 A3 C5 B2

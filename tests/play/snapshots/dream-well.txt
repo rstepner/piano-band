@@ -1,0 +1,258 @@
+dream-well
+
+opened  (0.00 s)
+  screen ob, band 3
+  music  C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 F4 D4 C4
+  said   C position, right hand
+  ob     Your piano · [Connect your piano] · [Skip]
+
+tap obPiano  (0.00 s)
+  ob     <> · [Next] · [Skip]
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+
+tap obName  (0.00 s)
+  ob     [Play the piano] · [Skip]
+  saved  band = "The Night Owls"
+  saved  best = {}
+  saved  done = {}
+  saved  fin = {}
+  saved  flag = {}
+  saved  gig = {}
+  saved  hist = {}
+  saved  mode = {}
+  saved  names = "after"
+  saved  pd = {}
+  saved  piece = "L1"
+  saved  read = {}
+  saved  v2 = 1
+  event  sound resume
+
+key 60  (0.10 s)
+  screen music, playing, dream, your turn, keyboard, band 0
+  run    note 1, laps now missed missed missed
+  music  E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4
+  said   Ode to Joy / Right hand in C position: thumb on middle C, one finger per key.
+  keys   1 · middle C · 2 · 3 · 4 · 5
+  saved  ob = 1
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+a key starts it  (0.40 s)
+
+play L1b 8  (6.35 s)
+  screen music, playing, dream, band 0
+  run    note 9, 8 hit, laps now missed missed missed
+
+play L1b 16  (13.10 s)
+  run    note 17, 16 hit, laps now missed missed missed
+
+play L1b 24  (19.10 s)
+  run    note 25, 24 hit, laps now missed missed missed
+
+play L1b end  (23.62 s)
+  run    note -, laps ok missed missed missed
+  music  C3+E4 E4 F4 G4 C3+G4 F4 E4 D4 C3+C4 C4 D4 E4 G3+E4 D4 D4 C3+E4 E4 F4 G4 C3+G4 F4 E4 D4 C3+C4 C4 D4 E4 G3+D4 C4 C3+C4
+  said   Ode to Joy
+  sound  strings 0.05: 23.65 C4+E4+G3
+  event  screen may sleep
+  event  played E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4
+
+on  (24.92 s)
+  screen music, playing, dream, your turn, keyboard, band 0
+  run    note 1, laps ok missed missed missed
+  said   Ode to Joy / Both hands in C position. The left hand holds its note for the whole bar.
+  keys   5 · 4 · 3 · 2 · 1 · 1 · middle C · 2 · 3 · 4 · 5
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+play L3b 8  (31.26 s)
+  screen music, playing, dream, band 0
+  run    note 9, 8 hit, laps ok missed missed missed
+  sound  strings 0.05: 25.63 C4+E4+G3, 27.26 C4+E4+G3, 28.84 C4+E4+G3, 30.46 C4+E4+G3, 32.06 C4+E4+G3
+
+play L3b 16  (38.52 s)
+  run    note 17, 16 hit, laps ok missed missed missed
+  sound  strings 0.05: 33.68 C4+E4+G3, 35.28 B3+D4+G3, 36.9 B3+D4+G3, 38.5 C4+E4+G3
+
+play L3b 24  (44.96 s)
+  run    note 25, 24 hit, laps ok missed missed missed
+  sound  strings 0.05: 40.12 C4+E4+G3, 41.72 C4+E4+G3, 43.34 C4+E4+G3, 44.94 C4+E4+G3
+
+play L3b end  (49.82 s)
+  run    note -, laps ok now missed missed
+  music  C3+E3+G3 C3+F3+A3 B2+D3+G3 C3+E3+G3
+  said   Chords in C major
+  sound  strings 0.05: 46.56 C4+E4+G3, 48.16 C4+E4+G3, 49.78 C4+E4+G3
+  event  screen may sleep
+  event  played C3+E4 E4 F4 G4 C3+G4 F4 E4 D4 C3+C4 C4 D4 E4 G3+E4 D4 D4 C3+E4 E4 F4 G4 C3+G4 F4 E4 D4 C3+C4 C4 D4 E4 G3+D4 C4 C3+C4
+
+on  (51.12 s)
+  screen music, playing, dream, your turn, keyboard, band 0
+  run    note 1, laps ok now missed missed
+  said   Chords in C major / Left hand. Chord 1, chord 4, chord 5, then chord 1 again. Keep the hand close.
+  keys   5 · 3 · 1 · middle C
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+play chords end  (60.36 s)
+  screen music, playing, dream, band 0
+  run    note -, laps ok ok missed missed
+  music  G2+B2+D3 G2+C3+E3 F#2+A2+D3 G2+B2+D3
+  said   Chords in G major
+  sound  strings 0.05: 51.84 C4+E4+G3, 53.83 C4+E4+G3, 55.83 A3+C4+F3, 56.31 A3+C4+F3, 57.96 B3+D4+G3, 59 B3+D4+G3, 60.51 C4+E4+G3
+  sound  low strings 0.24: 60.38 C3
+  event  screen may sleep
+  event  played C3+E3+G3 C3+F3+A3 B2+D3+G3 C3+E3+G3
+
+on  (61.66 s)
+  screen music, playing, dream, your turn, keyboard, band 0
+  run    note 1, laps ok ok missed missed
+  said   Chords in G major / Left hand. Chord 1, chord 4, chord 5, then chord 1 again. Keep the hand close.
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+play chords end  (70.90 s)
+  screen music, playing, dream, band 0
+  run    note -, laps ok ok now missed
+  music  C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4
+  said   C major
+  sound  low strings 0.24: 62.38 G3, 64.37 D4, 66.37 C3, 66.85 G3, 68.5 D3, 69.54 A3, 71.05 G3
+  sound  strings 0.05: 62.38 B3+D4+G3, 64.37 B3+D4+G3, 66.37 C4+E4+G3, 66.85 C4+E4+G3, 68.5 A3+D4+F#3, 69.54 A3+D4+F#3, 71.05 B3+D4+G3
+  event  screen may sleep
+  event  played G2+B2+D3 G2+C3+E3 F#2+A2+D3 G2+B2+D3
+
+on  (72.20 s)
+  screen music, playing, dream, your turn, keyboard, band 0
+  run    note 1, laps ok ok now missed
+  said   C major / Right hand. Thumb on C, then fingers 2 3. A circled number means the hand moves.
+  keys   1 · middle C · 2 · 3
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+play scale1 8  (75.70 s)
+  screen music, playing, dream, band 0
+  run    note 9, 8 hit, laps ok ok now missed
+  said   C major
+  sound  low strings 0.24: 72.9 C3, 74.5 D4, 76.09 G3
+  sound  strings 0.05: 72.9 C4+E4+G3, 74.5 B3+D4+G3, 76.09 B3+D4+G3
+
+play scale1 end  (78.52 s)
+  run    note -, laps ok ok ok missed
+  music  D4 E4 F#4 G4 A4 B4 C#5 D5 C#5 B4 A4 G4 F#4 E4 D4
+  said   D major
+  sound  low strings 0.24: 77.69 G3
+  sound  strings 0.05: 77.69 C4+E4+G3
+  sound  woodwind 0.06: 78.55 C5
+  event  screen may sleep
+  event  played C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4
+
+on  (79.82 s)
+  screen music, playing, dream, your turn, keyboard, band 0
+  run    note 1, laps ok ok ok missed
+  said   D major / Right hand. Thumb on D, then fingers 2 3. A circled number means the hand moves.
+  keys   middle C · 1 · 2 · 3
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+play scale1 8  (83.32 s)
+  screen music, playing, dream, band 0
+  run    note 9, 8 hit, laps ok ok ok missed
+  said   D major
+  sound  low strings 0.24: 80.52 D3, 82.12 E4, 83.71 A3
+  sound  strings 0.05: 80.52 A3+D4+F#3, 82.12 A3+C#4+E4, 83.71 A3+C#4+E4
+  sound  woodwind 0.06: 80.52 D5, 81.33 F#5, 82.12 E5, 82.91 C#5, 83.71 A4
+
+play scale1 end  (86.14 s)
+  run    note -, laps ok ok ok now
+  music  C4 D4 C4 D4 E4 D4 F4 G4 E4 F4 G4 E4 F4 D4 C4
+  said   Read it once
+  sound  woodwind 0.06: 84.51 C#5, 85.31 A5, 86.11 F#5
+  sound  low strings 0.24: 85.31 A3
+  sound  strings 0.05: 85.31 A3+D4+F#3
+  event  screen may sleep
+  event  played D4 E4 F#4 G4 A4 B4 C#5 D5 C#5 B4 A4 G4 F#4 E4 D4
+
+on  (87.44 s)
+  screen music, playing, dream, your turn, keyboard, band 0
+  run    note 1, laps ok ok ok now
+  said   Read it once / Right hand, C position. Thumb on middle C, the short line under the staff.
+  keys   1 · middle C · 2 · 3 · 4 · 5
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+play line 8  (94.44 s)
+  screen music, playing, dream, band 0
+  run    note 9, 8 hit, laps ok ok ok now
+  sound  low strings 0.24: 88.14 C3, 89.97 G3, 91.74 C3, 93.54 G3, 95.34 G3
+  sound  strings 0.05: 88.14 C4+E4+G3, 89.97 C4+E4+G3, 91.74 C4+E4+G3, 93.54 C4+E4+G3, 95.34 B3+D4+G3
+  sound  woodwind 0.06: 88.14 C5, 89.13 E5, 89.97 G5, 90.85 E5, 91.74 C5, 92.64 E5, 93.54 G5, 94.44 E5, 95.34 G4
+
+play line end  (100.76 s)
+  run    note -, laps ok ok ok ok
+  music  G4 A4 C5 D5 B4 C5 D5 B4 D5 C5 B4 C5 B4 A4 G4
+  said   Read it once
+  sound  woodwind 0.06: 96.24 B4, 97.13 D5, 98.03 B4, 98.93 C5, 99.83 E5, 100.73 G5
+  sound  low strings 0.24: 97.13 D4, 98.93 C3, 100.73 G3
+  sound  strings 0.05: 97.13 B3+D4+G3, 98.93 C4+E4+G3, 100.73 C4+E4+G3
+  sound  brass 0.04: 100.79 C3+C4+G3
+  sound  drum 0.35: 100.79
+  event  screen may sleep
+  event  played C4 D4 C4 D4 E4 D4 F4 G4 E4 F4 G4 E4 F4 D4 C4
+
+on  (102.06 s)
+  screen music, playing, dream, your turn, keyboard, band 0
+  run    note 1, laps ok ok ok ok
+  said   Read it once / Right hand, G position. Thumb on G, the second line, where the treble sign curls.
+  keys   middle C · 1 · 2 · 3 · 4 · 5
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+play line 8  (109.06 s)
+  screen music, playing, dream, band 0
+  run    note 9, 8 hit, laps ok ok ok ok
+  sound  brass 0.04: 102.76 D4+G3+G4, 106.36 D4+G3+G4, 109.96 A3+D3+D4
+  sound  drum 0.35: 102.76, 106.36, 109.96
+  sound  low strings 0.24: 102.76 G3, 104.59 D4, 106.36 G3, 108.16 D4, 109.96 D3
+  sound  strings 0.05: 102.76 B3+D4+G3, 104.59 B3+D4+G3, 106.36 B3+D4+G3, 108.16 B3+D4+G3, 109.96 A3+D4+F#3
+  sound  woodwind 0.06: 102.76 G4, 103.75 B4, 104.59 D5, 105.47 B4, 106.36 G4, 107.26 B4, 108.16 D5, 109.06 B4, 109.96 D5
+  sound  drum 0.2: 104.59, 108.16
+
+play line end  (115.36 s)
+  screen wk, band 0
+  music  D4 E4 F#4 G4 A4 B4 C#5 D5 C#5 B4 A4 G4 F#4 E4 D4
+  said   Level 11 / D major
+  wk     [Next]
+  saved  aud.play = "L11"
+  saved  aud.rp = 2
+  saved  piece = "L11"
+  saved  rp = 2
+  sound  woodwind 0.06: 110.86 F#5, 111.75 A5, 112.65 F#5, 113.55 G4, 114.45 B4, 115.35 D5
+  sound  drum 0.2: 111.75, 115.35
+  sound  low strings 0.24: 111.75 A3, 113.55 G3, 115.35 D4
+  sound  strings 0.05: 111.75 A3+D4+F#3, 113.55 B3+D4+G3, 115.35 B3+D4+G3
+  sound  brass 0.04: 113.55 D4+G3+G4
+  sound  drum 0.35: 113.55
+  event  screen may sleep
+  event  animate wkd [[{"transform":"none","clipPath":"ellipse(75% 75%)"},{"transform":"none","clipPath":"ellipse(75% 75%)","offset":0.3,"easing":"ease-in-out"},{"transform":"translate(-119.75px,-99.87px) scale(0.34)","clipPath":"ellipse(296.7px 140.11px)"}],{"duration":1700,"fill":"forwards"}]
+  event  played G4 A4 C5 D5 B4 C5 D5 B4 D5 C5 B4 C5 B4 A4 G4
+
+on  (116.66 s)
+
+waking  (117.16 s)
+
+awake  (119.66 s)
+
+tap wakeNext  (119.66 s)
+  screen home, band 0
+
+the road  (119.96 s)

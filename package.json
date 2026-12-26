@@ -1,0 +1,15 @@
+{
+  "name": "piano-band",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node tests/serve.js",
+    "test": "node --test tests/content.test.js && node tests/play/run.js",
+    "compare": "node tests/play/compare.js",
+    "format": "prettier --write js tests style.css package.json"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0",
+    "prettier": "3.10.3"
+  }
+}

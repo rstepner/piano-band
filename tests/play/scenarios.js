@@ -1,0 +1,959 @@
+// What the tests play. Each scenario starts from a fresh browser and stands alone. t is the helper made in record.js.
+// store: the saved data to start with. size: the window (808 by 336 if left out). cfg: what the fake phone has.
+// road: write the stops of the road in the snapshot. full: only for npm run compare.
+import {SEL} from './selectors.js';
+const J = o => JSON.stringify(o),
+  UP = {width: 390, height: 720},
+  WIDE = {width: 1440, height: 900};
+const NEW = {v2: 1, ob: 1, piece: 'L1', names: 'after', best: {}, read: {}};
+const SEASONED = {
+  ...NEW,
+  piece: 'L2',
+  band: 'The Tests',
+  aud: {play: 'L4', rp: 1},
+  rp: 1,
+  best: {C1: 80, G1: 70, L1b: 80, chC: 60, L1a: 60},
+  read: {C4: 1.1, 'F#4': 4, G2: 6},
+  done: {L1: 1},
+  fin: {L1b: 1},
+  pd: {L1: {0: 1, 1: 1, 2: 1}, L2: {0: 1}},
+  flag: {beat: 1},
+  gig: {0: 7},
+  mode: {},
+  hist: {
+    read: [
+      ['2026-01-10', 3.1],
+      ['2026-01-12', 2.4],
+    ],
+    scale: [['2026-01-12', 70]],
+    line: [],
+  },
+};
+const FULL = {...SEASONED, flag: {beat: 1, chords: 1, scales: 1}};
+const choose = (t, id) => t.set('piece', id);
+
+const OFF = Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map(n => [n, 'wrong'])); // some are lost where the key above is the note before
+const dream = async t => {
+  for (const [k, beat] of [
+    ['L1b', 750],
+    ['L3b', 800],
+    ['chords', 700],
+    ['chords', 700],
+    ['scale1', 800],
+    ['scale1', 800],
+    ['line', 900],
+    ['line', 900],
+  ]) {
+    await t.play(k, {beat});
+    await t.adv(1300, 'on');
+  }
+};
+
+export const SCENARIOS = {
+  // ---------- first visit ----------
+  styles: {full: true, store: J(NEW), run: t => t.css()},
+  'first-run': {
+    size: UP,
+    async run(t) {
+      await t.tap('obPiano');
+      await t.fill('obNameField', '  The <b>Fire</b> & Co  ');
+      await t.call('enter', SEL.obNameField);
+      await t.tap('obDream');
+      await t.play('L1b', {max: 4, every: 2, beat: 750});
+      await t.tap('music');
+      await t.tap('leave');
+      await t.reload();
+    },
+  },
+  'first-run-skip': {
+    async run(t) {
+      for (let i = 0; i < 3; i++) await t.tap('obSkip');
+      await t.reload();
+      await t.tap(SEL.level('L1'));
+      await t.tap(SEL.step(-1));
+      await t.tap('play');
+      await t.adv(500);
+      await t.tap('music');
+      await t.tap('leave');
+    },
+  },
+  // ---------- the dream: played well, by a key, badly, and left ----------
+  'dream-well': {
+    async run(t) {
+      await t.tap('obPiano');
+      await t.tap('obName');
+      await t.press(60);
+      await t.adv(300, 'a key starts it');
+      await dream(t);
+      await t.adv(500, 'waking');
+      await t.adv(2500, 'awake');
+      await t.tap('wakeNext');
+      await t.adv(300, 'the road');
+    },
+  },
+  'dream-half': {
+    store: J(SEASONED),
+    size: UP,
+    async run(t) {
+      await t.tap('gear');
+      await t.tap('menuDream');
+      await t.tap('obDream');
+      for (const [k, o] of [
+        ['L1b', {beat: 750}],
+        ['L3b', {beat: 800, slips: OFF}],
+        ['chords', {beat: 700, slips: {1: 'wrong', 2: 'wrong3'}}],
+        ['scale1', {}],
+        ['scale1', {slips: OFF}],
+        ['line', {}],
+        ['line', {slips: OFF}],
+      ]) {
+        await t.play(k, o);
+        await t.adv(1300, 'on');
+      }
+      await t.adv(3000, 'awake');
+      await t.press(60);
+      await t.adv(100, 'a key moves on');
+    },
+  },
+  'dream-badly': {
+    store: J(NEW),
+    async run(t) {
+      await t.tap('gear');
+      await t.tap('menuDream');
+      await t.tap('obDream');
+      for (const k of ['L1b', 'chords', 'scale1', 'line']) {
+        await t.play(k, {slips: k === 'chords' ? {0: 'wrong', 1: 'wrong'} : OFF});
+        await t.adv(1300, 'on');
+      }
+      await t.adv(3000, 'awake');
+      await t.tap('wake');
+      await t.reload();
+    },
+  },
+  'dream-left': {
+    store: J(SEASONED),
+    async run(t) {
+      await t.tap('gear');
+      await t.tap('menuDream');
+      await t.tap('obSkip');
+      await t.tap('gear');
+      await t.tap('menuDream');
+      await t.tap('obDream');
+      await t.play('L1b', {beat: 750});
+      await t.adv(400, 'between two');
+      await t.tap('music');
+      await t.tap('restart');
+      await t.adv(1300, 'from the top');
+      await t.play('L1b', {max: 5});
+      await t.tap('pauseBtn');
+      await t.tap('leave');
+    },
+  },
+  // ---------- around the playing ----------
+  home: {
+    road: true,
+    store: J(SEASONED),
+    size: UP,
+    async run(t) {
+      await t.fill('homeName', 'New name');
+      await t.tap(SEL.level('L4'));
+      await t.tap(SEL.step(-1));
+      await t.tap('play');
+      await t.tap('pauseBtn');
+      await t.tap('leave');
+      await t.tap(SEL.level('L2'));
+      await t.tap(SEL.step(2));
+      await t.tap('gear');
+      await t.tap('menuStats');
+      await t.tap(SEL.key('G'));
+      await t.tap('gear');
+      await t.tap('menuStats');
+      await t.tap(SEL.key('Bbm'));
+      await t.tap('gear');
+      await t.tap('menuStats');
+      await t.tap('homeBtn');
+      await t.tap('gear');
+      await t.tap('menuSongs');
+      await t.tap('homeBtn');
+      await t.tap('gear');
+      for (let i = 0; i < 3; i++) await t.tap('menuNames');
+      await t.tap('menuEar');
+      await t.tap('menuEar');
+      await t.tap('gear');
+    },
+  },
+  'stats-new': {
+    store: J(NEW),
+    size: WIDE,
+    async run(t) {
+      await t.tap('gear');
+      await t.tap('menuStats');
+    },
+  },
+  // every level and every step of it, whatever the lessons are
+  levels: {
+    road: true,
+    store: J(FULL),
+    async run(t) {
+      for (const id of await t.all('[data-lv]', 'lv')) {
+        await t.tap(SEL.level(id));
+        const steps = await t.all('[data-st]', 'st');
+        for (const k of steps) {
+          await t.tap(SEL.step(k));
+          await t.tap('homeBtn');
+          if (k !== steps.at(-1)) await t.tap(SEL.level(id));
+        }
+      }
+    },
+  },
+  resize: {
+    store: J(FULL),
+    async run(t) {
+      await t.resize(390, 720);
+      await t.tap('gear');
+      await t.tap('menuStats');
+      await t.resize(808, 336);
+      await choose(t, 'L3b');
+      await t.resize(1440, 900);
+      await t.tap('play');
+      await t.play('L3b', {max: 9, every: 4, ledBeat: 857});
+      await t.resize(390, 720);
+      await t.play('L3b', {max: 9, ledBeat: 857});
+      await t.tap('music');
+      await t.tap('leave');
+    },
+  },
+  // ---------- lesson 1 ----------
+  'lesson1-right': {
+    store: J(NEW),
+    async run(t) {
+      await t.tap(SEL.level('L1'));
+      await t.tap(SEL.step(0));
+      await t.tap('play');
+      await t.play('L1a', {beat: 1000});
+      await t.tap('play');
+      await t.play('line', {beat: 900});
+      await t.tap('play');
+      await t.play('L1b', {beat: 750, vel: 110});
+      await t.adv(1000, 'after');
+      await t.tap('joinNext');
+      await t.tap('homeBtn');
+    },
+  },
+  'lesson1-wrong': {
+    store: J(NEW),
+    size: UP,
+    async run(t) {
+      await t.tap(SEL.level('L1'));
+      await t.tap(SEL.step(0));
+      await t.tap('play');
+      await t.play('L1a', {
+        beat: 1000,
+        slips: {1: 'wrong', 3: 'octave', 5: 'wrong3', 7: 'octave3', 9: 'stall', 11: 'skip', 13: 'late'},
+      });
+      await t.tap('again');
+      await t.play('L1a', {max: 3});
+      await t.tap('music');
+      await t.tap('restart');
+      await t.play('L1a', {shift: 12, beat: 800});
+    },
+  },
+  'names-off': {
+    store: J({...FULL, names: 'off'}),
+    async run(t) {
+      await choose(t, 'C1');
+      await t.tap('play');
+      await t.play('scale1', {max: 9, slips: {2: 'wrong3', 5: 'stall'}});
+      await t.press(84);
+      await t.adv(500, 'ended by a top key');
+    },
+  },
+  // ---------- reading ----------
+  'reading-line': {
+    store: J({...SEASONED, rp: 0}),
+    async run(t) {
+      await choose(t, 'ln0r');
+      await t.tap('play');
+      await t.play('line', {beat: 1200});
+      await t.tap('play');
+      await t.play('line', {beat: 1000, slips: {4: 'wrong', 8: 'octave'}});
+      await choose(t, 'ln2l');
+      await t.tap('play');
+      await t.play('line', {beat: 1000});
+      await choose(t, 'ln3r');
+      await t.tap('play');
+      await t.play('line', {beat: 1500, slips: {2: 'stall'}});
+    },
+  },
+  'reading-drill': {
+    store: J(SEASONED),
+    size: UP,
+    async run(t) {
+      await choose(t, 'r-both');
+      await t.tap('play');
+      await t.play('drill', {beat: 1300, slips: {6: 'wrong', 9: 'octave'}});
+      await t.tap('play');
+      await t.play('drill', {beat: 900, max: 5});
+      await t.tap('music');
+      await t.tap('leave');
+      await choose(t, 'r-treble');
+      await t.tap('play');
+      await t.notes('first note twice an octave low', 2);
+      await t.play('drill', {beat: 900, shift: -12});
+      await choose(t, 'r-bass');
+      await t.tap('play');
+      await t.play('drill', {beat: 1800});
+    },
+  },
+  // ---------- scales and chords ----------
+  'scale-solo': {
+    store: J(SEASONED),
+    async run(t) {
+      await choose(t, 'C1');
+      await t.tap('play');
+      await t.play('scale1', {beat: 700, slips: {40: 'wrong', 70: 'skip'}});
+      await t.tap('play');
+      await t.play('scale1', {beat: 600, max: 20});
+      await t.press(36);
+      await t.play('scale1', {beat: 600, max: 16});
+      await t.press(96);
+      await t.adv(300, 'ended by a top key');
+    },
+  },
+  'surprise-scale': {
+    store: J(FULL),
+    size: WIDE,
+    async run(t) {
+      await choose(t, '?');
+      await t.tap('play');
+      await t.play('scale1', {beat: 800, max: 30});
+      await t.tap('music');
+      await t.tap('leave');
+    },
+  },
+  chords: {
+    store: J(SEASONED),
+    async run(t) {
+      await choose(t, 'chC');
+      await t.tap('play');
+      await t.play('chords', {beat: 900, every: 3, slips: {5: 'wrong', 9: 'short'}});
+      await t.tap('joinNext');
+      await choose(t, 'chF#m');
+      await t.tap('play');
+      await t.play('chords', {beat: 700, max: 4, every: 1});
+      await t.press(84);
+      await t.adv(500, 'ended');
+    },
+  },
+  // ---------- tunes ----------
+  'song-in-time': {
+    store: J(FULL),
+    async run(t) {
+      await choose(t, 'L2b');
+      await t.tap('play');
+      await t.adv(1500, 'counting');
+      await t.press(64);
+      await t.play('L2b', {ledBeat: 667, every: 4});
+      await t.adv(500, 'after');
+    },
+  },
+  'song-upright': {
+    store: J(SEASONED),
+    size: UP,
+    async run(t) {
+      await choose(t, 'L6b');
+      await t.tap('play');
+      await t.play('L6b', {
+        ledBeat: 750,
+        every: 5,
+        slips: {4: 'short', 9: 'late', 15: 'wrong', 22: 'miss', 28: 'octave'},
+      });
+      await t.adv(500, 'after');
+    },
+  },
+  'song-slips': {
+    store: J(FULL),
+    async run(t) {
+      await choose(t, 'L1b');
+      await t.tap('play');
+      await t.play('L1b', {
+        ledBeat: 750,
+        beat: 940,
+        every: 3,
+        slips: {9: 'miss', 10: 'miss', 11: 'wrong', 14: 'wrong', 50: 'short'},
+      });
+      await t.adv(500, 'after');
+      await t.tap('play');
+      await t.play('L1b', {ledBeat: 750, max: 2});
+      await t.tap('music');
+      await t.tap('slips');
+      await t.tap('resume');
+      await t.play('L1b', {ledBeat: 750, max: 14, every: 3});
+      await t.tap('music');
+      await t.tap('whole');
+      await t.tap('youLead');
+      await t.tap('resume');
+      await t.play('L1b', {beat: 700, max: 9});
+      await t.tap('music');
+      await t.tap('leave');
+    },
+  },
+  // just inside and just outside the time a note may be off, and the time a long note must be held
+  edges: {
+    store: J(FULL),
+    async run(t) {
+      await choose(t, 'L1b');
+      await t.tap('play');
+      await t.play('L1b', {
+        ledBeat: 750,
+        every: 1,
+        slips: {
+          2: 'late:290',
+          5: 'late:315',
+          12: 'late:345',
+          16: 'early:220',
+          18: 'early:245',
+          24: 'early:290',
+          27: 'hold:790',
+        },
+      });
+      await t.adv(300, 'after');
+      await choose(t, 'L2b');
+      await t.tap('play');
+      await t.play('L2b', {
+        ledBeat: 667,
+        every: 1,
+        slips: {2: 'hold:700', 5: 'hold:760', 10: 'hold:1430', 17: 'hold:1500'},
+      });
+      await t.adv(300, 'after');
+    },
+  },
+  'one-hand': {
+    store: J(FULL),
+    async run(t) {
+      await choose(t, 'L3b');
+      await t.tap('play');
+      await t.play('L3b', {ledBeat: 857, max: 3});
+      await t.tap('music');
+      await t.tap('left');
+      await t.tap('resume');
+      await t.play('L3b', {ledBeat: 857, every: 3});
+      await t.adv(300, 'left hand done');
+      await t.tap('play');
+      await t.adv(2500);
+      await t.tap('music');
+      await t.tap('right');
+      await t.tap('youLead');
+      await t.tap('resume');
+      await t.play('L3b', {beat: 800, every: 6});
+      await t.adv(300, 'right hand done');
+      await t.tap('play');
+      await t.adv(1000);
+      await t.tap('music');
+      await t.tap('both');
+      await t.tap('bandLeads');
+      await t.tap('resume');
+      await t.play('L3b', {ledBeat: 857, max: 4});
+      await t.tap('music');
+      await t.tap('leave');
+    },
+  },
+  'pause-panel': {
+    store: J(FULL),
+    size: UP,
+    async run(t) {
+      await choose(t, 'minuet');
+      await t.tap('play');
+      await t.play('drill', {ledBeat: 600, max: 5});
+      await t.tap('music');
+      for (let i = 0; i < 2; i++) await t.tap('faster');
+      for (let i = 0; i < 4; i++) await t.tap('slower');
+      await t.tap('pauseNames');
+      await t.tap('hear');
+      await t.adv(3000, 'hearing');
+      await t.adv(4000, 'hearing on');
+      await t.tap('music');
+      await t.tap('hear');
+      await t.adv(36000, 'heard it all');
+      await t.tap('resume');
+      await t.play('drill', {ledBeat: 650, max: 5});
+      await t.tap('pauseBtn');
+      await t.adv(5000, 'time stands still');
+      await t.press(62);
+      await t.tap('resume');
+      await t.adv(1000, 'counting in again');
+      await t.play('drill', {ledBeat: 650, max: 3});
+      await t.tap('music');
+      await t.tap('restart');
+      await t.play('drill', {ledBeat: 650, max: 3});
+      await t.tap('pauseBtn');
+      await t.tap('leave');
+    },
+  },
+  'song-minuet-whole': {
+    store: J(FULL),
+    size: WIDE,
+    async run(t) {
+      await choose(t, 'minuet');
+      await t.tap('play');
+      await t.play('drill', {ledBeat: 600, every: 12});
+      await t.adv(300, 'after');
+    },
+  },
+  'song-prelude': {
+    store: J(FULL),
+    async run(t) {
+      await choose(t, 'prelude');
+      await t.tap('play');
+      await t.play('drill', {ledBeat: 270, max: 40, every: 10});
+      await t.tap('music');
+      await t.tap('left');
+      await t.tap('resume');
+      await t.play('drill', {ledBeat: 270, max: 10, every: 5});
+      await t.tap('music');
+      await t.tap('leave');
+    },
+  },
+  'you-lead-slips': {
+    store: J({...FULL, mode: {L1b: {slips: [1, 5], me: 1}, prelude: {me: 1}}}),
+    async run(t) {
+      await choose(t, 'L1b');
+      await t.tap('play');
+      await t.adv(500);
+      await t.tap('music');
+      await t.tap('slips');
+      await t.tap('resume');
+      await t.play('L1b', {beat: 700, max: 18, every: 3, slips: {4: 'wrong'}});
+      await t.tap('music');
+      await t.tap('leave');
+      await choose(t, 'prelude');
+      await t.tap('play');
+      await t.adv(500);
+      await t.tap('music');
+      await t.tap('right');
+      await t.tap('resume');
+      await t.play('drill', {beat: 500, max: 20, every: 5});
+      await t.tap('music');
+      await t.tap('leave');
+    },
+  },
+  // a stretch to practise in a tune with a hand move, and three wrong keys inside it
+  'practice-fingers': {
+    store: J(FULL),
+    size: UP,
+    async run(t) {
+      await choose(t, 'L4b');
+      await t.tap('play');
+      await t.play('L4b', {
+        ledBeat: 857,
+        beat: 1070,
+        every: 1,
+        slips: {4: 'miss', 5: 'miss', 6: 'miss', 9: 'wrong3', 13: 'stall'},
+      });
+      await t.adv(300, 'after');
+    },
+  },
+  // ---------- keys and laps ----------
+  'walk-off': {
+    store: J(FULL),
+    cfg: {noWake: true},
+    async run(t) {
+      await choose(t, 'A1');
+      await t.tap('play');
+      await t.play('scale1', {beat: 700, max: 27, slips: {3: 'wrong', 12: 'stall', 20: 'jump'}});
+      await t.press(84);
+      await t.adv(300, 'no clean lap');
+      await t.press(36);
+      await t.play('scale1', {max: 3});
+      await t.tap('music');
+      await t.tap('leave');
+      await choose(t, 'F#1');
+      await t.press(96);
+      await t.press(36);
+      await t.play('scale1', {max: 4, every: 2});
+      await t.tap('music');
+      await t.tap('leave');
+    },
+  },
+  'lesson-done': {
+    road: true,
+    store: J(FULL),
+    async run(t) {
+      const last = (await t.all('[data-lv]', 'lv')).at(-1);
+      await t.tap(SEL.level('L1'));
+      await t.tap(SEL.step(2));
+      await t.tap('play');
+      await t.play('L1b', {ledBeat: 750, every: 30});
+      await t.adv(300, 'done');
+      await t.tap('play');
+      await t.tap('homeBtn');
+      await t.press(96);
+      await choose(t, last);
+      await t.tap('homeBtn');
+      await t.tap(SEL.level(last));
+      await t.tap(SEL.step((await t.all('[data-st]', 'st')).at(-1)));
+      await t.tap('play');
+      await t.play('drill', {ledBeat: 900, every: 40});
+      await t.adv(300, 'last lesson done');
+      await t.tap('play');
+    },
+  },
+  'where-hints': {
+    store: J(FULL),
+    async run(t) {
+      const all = Object.fromEntries(Array.from({length: 24}, (_, i) => [i, i % 3 ? 'wrong' : 'octave']));
+      for (const id of ['r-bass', 'r-treble', 'r-both']) {
+        await choose(t, id);
+        await t.tap('play');
+        await t.play('drill', {beat: 900, every: 99, slips: all});
+      }
+    },
+  },
+  // ---------- sets ----------
+  gig: {
+    road: true,
+    store: J(SEASONED),
+    size: UP,
+    async run(t) {
+      await t.tap(SEL.gig(0));
+      await t.tap('play');
+      await t.play('L1b', {ledBeat: 750, slips: {4: 'miss', 5: 'miss', 6: 'miss', 12: 'short'}});
+      await t.adv(2000, 'second tune');
+      await t.play('L2b', {ledBeat: 667});
+      await t.adv(300, 'result');
+      await t.tap('again');
+      await t.adv(3000);
+      await t.tap('music');
+      await t.tap('restart');
+      await t.adv(2500, 'from the top');
+      await t.tap('music');
+      await t.tap('leave');
+    },
+  },
+  // wrong keys in both tunes, kept in time: right first time falls well under steady, so the weights of the crowd show
+  'gig-tour': {
+    store: J(FULL),
+    async run(t) {
+      await t.tap(SEL.gig(2));
+      await t.tap('play');
+      await t.play('drill', {
+        ledBeat: 667,
+        slips: {3: 'wrong', 7: 'wrong', 11: 'octave', 15: 'wrong', 19: 'wrong', 23: 'wrong', 27: 'wrong', 30: 'wrong'},
+      });
+      await t.adv(2000, 'second tune');
+      await t.play('drill', {
+        ledBeat: 667,
+        slips: {1: 'wrong', 5: 'wrong', 9: 'wrong', 12: 'wrong', 16: 'wrong', 21: 'wrong', 25: 'wrong', 29: 'wrong'},
+      });
+      await t.adv(300, 'result');
+      await t.tap('play');
+    },
+  },
+  'member-joins': {
+    store: J({...NEW, piece: 'L1b'}),
+    async run(t) {
+      await choose(t, 'L1b');
+      await t.tap('play');
+      await t.play('L1b', {ledBeat: 750});
+      await t.adv(200, 'someone new');
+      await t.tap('joinNext');
+      await choose(t, 'chC');
+      await t.tap('play');
+      await t.play('chords', {beat: 800, max: 9});
+      await t.press(84);
+      await t.adv(1000, 'a second one');
+      await t.press(60);
+      await t.adv(100);
+      for (const k of ['C1', 'F1', 'G1']) {
+        await choose(t, k);
+        await t.tap('play');
+        await t.play('scale1', {beat: 800, max: 16});
+        await t.press(96);
+        await t.adv(1000, k);
+      }
+      await t.tap('join');
+    },
+  },
+  // ---------- saved data ----------
+  'old-before-lessons': {
+    store: J({piece: 'minuet', names: 'on', best: {minuet: 88, C: 90}, read: {C4: 1.2}}),
+    async run(t) {
+      for (let i = 0; i < 3; i++) await t.tap('obSkip');
+      await choose(t, 'minuet');
+      await t.tap('play');
+      await t.play('drill', {ledBeat: 600, max: 5});
+      await t.tap('music');
+      await t.tap('leave');
+    },
+  },
+  'old-done-only': {
+    store: J({v2: 1, piece: 'L3', names: 'after', done: {L1: 1, L2: 1}, best: {L1b: 70}, read: {}}),
+    async run(t) {
+      for (let i = 0; i < 3; i++) await t.tap('obSkip');
+      await t.tap(SEL.level('L1'));
+      await t.tap(SEL.step(0));
+      await t.tap('play');
+      await t.play('L1a', {});
+      await t.tap('homeBtn');
+    },
+  },
+  'old-named-and-tested': {
+    store: J({v2: 1, piece: 'king', names: 'loud', band: 'Old', aud: {play: 'L7', rp: 3}, rp: 3, best: {}, read: {}}),
+    async run(t) {
+      await t.reload();
+    },
+  },
+  'saved-junk': {
+    store: '{not json',
+    async run(t) {
+      await t.tap('obSkip');
+    },
+  },
+  'saved-gone-piece': {
+    store: J({...NEW, piece: 'no-such-piece'}),
+    async run(t) {
+      await t.reload();
+    },
+  },
+  // ---------- the connection and the phone ----------
+  'input-lost': {
+    store: J(FULL),
+    async run(t) {
+      await choose(t, 'L1b');
+      await t.tap('play');
+      await t.play('L1b', {ledBeat: 750, max: 6});
+      await t.plug(false);
+      await t.tap('play');
+      await t.adv(1500, 'no piano');
+      await t.plug(true);
+      await t.tap('play');
+      await t.play('L1b', {ledBeat: 750, max: 4});
+      await t.tap('music');
+      await t.plug(false);
+    },
+  },
+  'sound-sleeps': {
+    store: J(FULL),
+    async run(t) {
+      await t.deny(2);
+      await choose(t, 'L1b');
+      await t.tap('play');
+      await t.adv(1200, 'asleep');
+      await t.tap('play');
+      await t.play('L1b', {ledBeat: 750, max: 6});
+      await t.call('sleepSound', 0);
+      await t.adv(300, 'asleep mid-run');
+      await t.tap('music');
+      await t.adv(400, 'awake');
+      await t.call('hide', true);
+      await t.call('hide', false);
+      await t.tap('resume');
+      await t.play('L1b', {ledBeat: 750, max: 3});
+      await t.tap('music');
+      await t.tap('leave');
+    },
+  },
+  'no-piano': {
+    store: J(NEW),
+    cfg: {midi: false},
+    async run(t) {
+      await t.tap(SEL.level('L1'));
+      await t.tap(SEL.step(0));
+      await t.tap('play');
+      await t.adv(500, 'nothing found');
+      await t.tap('note');
+      await t.tap('play');
+      await t.adv(12500, 'the word is gone');
+    },
+  },
+  microphone: {
+    store: J(SEASONED),
+    cfg: {midi: false, mic: true},
+    async run(t) {
+      await choose(t, 'ln0r');
+      await t.tap('play');
+      await t.adv(1600, 'quiet');
+      await t.play('line', {beat: 900, every: 5});
+      await t.adv(500, 'after');
+      await choose(t, 'L1b');
+      await t.tap('play');
+      await t.adv(1600);
+      await t.play('L1b', {beat: 800, max: 12, every: 4});
+      await t.call('micDrop');
+      await t.tap('gear');
+      await t.tap('menuEar');
+    },
+  },
+  'microphone-gig': {
+    store: J(FULL),
+    cfg: {midi: false, mic: true},
+    async run(t) {
+      await t.tap(SEL.gig(0));
+      await t.tap('play');
+      await t.adv(1600);
+      await t.play('L1b', {beat: 800, slips: {6: 'jump'}});
+      await t.adv(3600, 'second tune');
+      await t.play('L2b', {beat: 800, max: 12});
+      await t.call('hide', true);
+      await t.call('hide', false);
+    },
+  },
+  bluetooth: {
+    store: J(FULL),
+    cfg: {noMidiApi: true, ble: true},
+    async run(t) {
+      await choose(t, 'C1');
+      await t.tap('play');
+      await t.play('scale1', {max: 7, every: 3});
+      await t.call('raw', [0xf0, 1, 2, 3]);
+      await t.call('raw', [0x90, 72, 0]);
+      await t.tap('music');
+      await t.tap('leave');
+      await t.tap('gear');
+      await t.tap('menuEar');
+      await t.tap('menuEar');
+      await t.tap('gear');
+      await choose(t, 'C1');
+      await t.tap('play');
+      await t.call('bleDrop');
+      await t.tap('gear');
+      await t.tap('menuEar');
+      await t.tap('menuEar');
+    },
+  },
+  days: {
+    store: J(SEASONED),
+    async run(t) {
+      for (let d = 0; d < 2; d++) {
+        await choose(t, 'C1');
+        await t.tap('play');
+        await t.play('scale1', {beat: 800 - d * 80, max: 16});
+        await t.press(84);
+        await t.adv(300, 'day ' + d);
+        await t.tap('gear');
+        await t.tap('menuStats');
+        await t.call('tomorrow');
+        await t.reload();
+      }
+    },
+  },
+};
+// Every piece in the picker, drawn once in each window.
+for (const [n, size] of [
+  ['390x720', UP],
+  ['808x336', null],
+  ['1440x900', WIDE],
+])
+  SCENARIOS['pieces-' + n] = {
+    full: n !== '808x336',
+    store: J({...FULL, names: 'on'}),
+    ...(size ? {size} : {}),
+    async run(t) {
+      for (const id of await t.options('piece')) {
+        await t.evalIn(([s, v]) => robot.set(s, v), [SEL.piece, id]);
+        await t.only('piece ' + id, ['#score', '#say', SEL.cardWords]);
+      }
+    },
+  };
+// Key screens, as pictures.
+for (const [n, size] of [
+  ['390x720', UP],
+  ['808x336', {width: 808, height: 336}],
+  ['1440x900', WIDE],
+]) {
+  SCENARIOS['pictures-start-' + n] = {
+    full: true,
+    size,
+    async run(t) {
+      await t.shot('first run piano');
+      await t.tap('obPiano');
+      await t.shot('first run name');
+      await t.tap('obName');
+      await t.shot('dream opening');
+      await t.tap('obDream');
+      await t.play('L1b', {beat: 750});
+      await t.adv(1300);
+      await t.shot('dream, strings in');
+      await t.tap('music');
+      await t.shot('dream paused');
+      await t.tap('resume');
+      for (const k of ['L3b', 'chords', 'scale1', 'line']) {
+        await t.play(k, {slips: OFF});
+        await t.adv(1300);
+      }
+      await t.adv(2500);
+      await t.shot('awake');
+      await t.tap('wake');
+      await t.shot('home, new');
+    },
+  };
+  SCENARIOS['pictures-around-' + n] = {
+    full: true,
+    store: J(SEASONED),
+    size,
+    async run(t) {
+      await t.shot('home');
+      await t.tap(SEL.level('L4'), {force: n === '1440x900'}); // at 1440x900 the road has no height, so it cannot be tapped
+      await t.shot('level');
+      await t.tap(SEL.step(-1), {force: n === '1440x900'});
+      await t.shot('lesson card');
+      await t.tap('play');
+      await t.shot('ready');
+      await t.tap('music');
+      await t.tap('leave');
+      await t.tap('gear');
+      await t.shot('menu');
+      await t.tap('menuStats');
+      await t.shot('stats');
+      await t.tap('gear');
+      await t.tap('menuSongs');
+      await t.shot('songbook');
+    },
+  };
+  SCENARIOS['pictures-play-' + n] = {
+    full: true,
+    store: J({...FULL, flag: {}}),
+    size,
+    async run(t) {
+      await choose(t, 'C1');
+      await t.tap('play');
+      await t.shot('scale waiting');
+      await t.play('scale1', {max: 3, slips: {2: 'wrong3'}});
+      await t.shot('after a wrong key');
+      await t.tap('music');
+      await t.shot('pause, scale');
+      await t.tap('leave');
+      await choose(t, 'L1b');
+      await t.tap('play');
+      await t.adv(1200);
+      await t.shot('count-in');
+      await t.play('L1b', {ledBeat: 750, max: 7});
+      await t.shot('tune');
+      await t.tap('music');
+      await t.shot('pause, tune');
+      await t.tap('resume');
+      await t.play('L1b', {ledBeat: 750});
+      await t.adv(300);
+      await t.shot('new member');
+      await t.tap('joinNext');
+      await t.shot('result');
+    },
+  };
+  SCENARIOS['pictures-gig-' + n] = {
+    full: true,
+    store: J(FULL),
+    size,
+    async run(t) {
+      await t.tap(SEL.gig(0), {force: n === '1440x900'});
+      await t.shot('gig ready');
+      await t.tap('play');
+      await t.play('L1b', {ledBeat: 750, max: 8, slips: {3: 'miss', 5: 'miss'}});
+      await t.shot('gig');
+      await t.play('L1b', {ledBeat: 750});
+      await t.adv(2000);
+      await t.play('L2b', {ledBeat: 667});
+      await t.adv(300);
+      await t.shot('gig result');
+    },
+  };
+}

@@ -1,0 +1,164 @@
+// The sound engine: drums, bass, guitar, piano and the orchestra of the dream.
+
+import {g, paused, src} from './state.js';
+import {pc} from './music.js';
+import {nap, say} from './draw/stage.js';
+
+// sound
+export let ctx;
+export const setCtx = x => {
+  ctx = x;
+};
+let out;
+export let vol;
+let noise;
+let buf = {};
+
+// a phone lets sound start only from a tap, so every tap that leads to music does this
+export const rouse = () => {
+  if (src !== 'mic') {
+    audio();
+    ctx.resume().catch(() => {});
+  }
+};
+export function audio() {
+  if (ctx) return;
+  buf = {};
+  ctx = new (window.AudioContext || window.webkitAudioContext)({latencyHint: 'interactive'});
+  ctx.onstatechange = () => {
+    if (g && !paused && ctx && ctx.state !== 'running' && ctx.state !== 'closed')
+      say('Sound paused', 'Tap the stage to carry on.');
+  };
+  ctx.addEventListener('statechange', nap);
+  out = ctx.createDynamicsCompressor();
+  out.threshold.value = -14;
+  out.ratio.value = 5;
+  vol = ctx.createGain();
+  vol.gain.value = 0.8;
+  out.connect(vol).connect(ctx.destination);
+  noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+  const d = noise.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+}
+export const hz = m => 440 * 2 ** ((m - 69) / 12);
+function pluckBuf(m) {
+  if (buf[m]) return buf[m];
+  const sr = ctx.sampleRate,
+    b = ctx.createBuffer(1, (sr * 1.4) | 0, sr),
+    d = b.getChannelData(0),
+    N = Math.round(sr / hz(m)),
+    r = new Float32Array(N);
+  let l = 0;
+  for (let i = 0; i < N; i++) r[i] = l = 0.5 * l + 0.5 * (Math.random() * 2 - 1);
+  for (let n = 0, i = 0; n < d.length; n++) {
+    d[n] = r[i];
+    const j = (i + 1) % N;
+    r[i] = 0.4975 * (r[i] + r[j]);
+    i = j;
+  }
+  return (buf[m] = b);
+}
+function shot(b, t, vol, {type, f, q = 0.7, len}) {
+  const s = ctx.createBufferSource(),
+    g = ctx.createGain(),
+    flt = ctx.createBiquadFilter();
+  s.buffer = b;
+  flt.type = type;
+  flt.frequency.value = f;
+  flt.Q.value = q;
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + len);
+  s.connect(flt).connect(g).connect(out);
+  s.start(t);
+  s.stop(t + len + 0.02);
+}
+function tone(type, f0, f1, t, len, vol, cut) {
+  const o = ctx.createOscillator(),
+    g = ctx.createGain(),
+    f = ctx.createBiquadFilter();
+  o.type = type;
+  f.frequency.value = cut || 8000;
+  o.frequency.setValueAtTime(f0, t);
+  if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + len * 0.5);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(vol, t + 0.006);
+  g.gain.exponentialRampToValueAtTime(0.001, t + len);
+  o.connect(f).connect(g).connect(out);
+  o.start(t);
+  o.stop(t + len + 0.03);
+}
+export const kick = t => tone('sine', 140, 42, t, 0.28, 0.8);
+export const snare = t => shot(noise, t, 0.3, {type: 'highpass', f: 2500, len: 0.15});
+export const hat = (t, v) => shot(noise, t, v, {type: 'highpass', f: 7500, len: 0.05});
+export const crash = t => shot(noise, t, 0.24, {type: 'highpass', f: 4500, len: 0.95});
+
+// With the mic open the bass is a pure tone: a triangle's overtones land on the notes the mic waits for.
+export const bass = (m, t, len) =>
+  tone(src === 'mic' ? 'sine' : 'triangle', hz(m), hz(m), t, len, 0.6, src === 'mic' ? 200 : 500);
+
+// With the mic open the guitar only scratches, so it can't be mistaken for the piano.
+export function guitar(ch, t) {
+  if (src === 'mic') return shot(noise, t, 0.22, {type: 'bandpass', f: 3200, q: 2, len: 0.07});
+  const r = 48 + ((pc(ch) + 12) % 12),
+    mi = ch.endsWith('m');
+  [r, r + 7, r + 12, r + (mi ? 15 : 16)].forEach((m, i) =>
+    shot(pluckBuf(m), t + i * 0.012, 0.2, {type: 'lowpass', f: 3000, len: 0.7}),
+  );
+}
+
+// the sticks that count you in, and the pulse while there is no drummer yet
+export const click = (t, hi, v) => {
+  shot(noise, t, v, {type: 'bandpass', f: hi ? 3400 : 2300, q: 5, len: 0.06});
+  tone('triangle', hi ? 1900 : 1300, hi ? 1900 : 1300, t, 0.05, v * 0.5);
+};
+
+// a plain soft piano for the hand you leave out and for "hear it"
+export const pno = (m, t, len, v) => {
+  const l = Math.max(0.45, Math.min(3, len * 1.15));
+  tone(src === 'mic' ? 'sine' : 'triangle', hz(m), hz(m), t, l, v, 2400);
+  if (src !== 'mic') tone('sine', hz(m) * 2, hz(m) * 2, t, l * 0.5, v * 0.3);
+};
+export const root = ch => {
+  const m = 36 + pc(ch);
+  return m > 45 ? m - 12 : m;
+};
+
+// The orchestra of the dream, quiet under your piano. pad: a note that swells and dies. orch: what group k plays on beat b (strings, low strings, woodwind, brass with timpani).
+function pad(type, m, t, len, v, cut) {
+  const o = ctx.createOscillator(),
+    g = ctx.createGain(),
+    f = ctx.createBiquadFilter();
+  o.type = type;
+  o.frequency.value = hz(m);
+  f.frequency.value = cut;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(v, t + Math.min(0.14, len * 0.3));
+  g.gain.setValueAtTime(v, t + len * 0.6);
+  g.gain.linearRampToValueAtTime(0.0001, t + len);
+  o.connect(f).connect(g).connect(out);
+  o.start(t);
+  o.stop(t + len + 0.03);
+}
+export function orch(k, ch, t, per, b) {
+  const r = (pc(ch) + 12) % 12,
+    c = [r, r + (ch.endsWith('m') ? 3 : 4), r + 7],
+    half = b % 2 === 0,
+    len = Math.min(3, per * 2);
+  // With the mic open only low, pure notes and breath are safe, as for the band.
+  if (src === 'mic') {
+    if (k % 2) {
+      if (half) tone('sine', hz(root(ch)), hz(root(ch)), t, len, 0.4, 200);
+    } else shot(noise, t, 0.05, {type: 'bandpass', f: k ? 5200 : 3200, q: 2, len: 0.2});
+    return;
+  }
+  if (k === 0) {
+    if (half) c.forEach(x => pad('sawtooth', x + (x < 5 ? 60 : 48), t, len, 0.05, 1300));
+  } else if (k === 1) {
+    if (half) pad('triangle', root(ch) + (b ? 19 : 12), t, len, 0.24, 700);
+  } else if (k === 2)
+    pad('triangle', c[[0, 1, 2, 1][b % 4]] + (r > 5 ? 60 : 72), t, Math.min(1.2, per * 0.95), 0.06, 2600);
+  else {
+    if (b === 0) [r + 48, r + 55, r + 60].forEach(m => pad('sawtooth', m, t, Math.min(1.4, per * 1.2), 0.045, 1000));
+    if (half) tone('sine', hz(root(ch)) * 1.5, hz(root(ch)), t, 0.5, b ? 0.2 : 0.35);
+  }
+}

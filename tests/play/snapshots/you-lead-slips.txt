@@ -1,0 +1,193 @@
+you-lead-slips
+
+opened  (0.00 s)
+  screen home, band 3
+  music  C4 C4 C4 D4 D4 D4 E4 D4 C4 E4 G4 G4 E4 F4 G4 F4 E4 D4 C4
+  said   Counting the beats
+
+choose piece L1b  (0.00 s)
+  screen music, band 3
+  music  E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4
+  said   Ode to Joy / ♩ 80
+  setup  <Ode to Joy> · [Play]
+  saved  piece = "L1b"
+
+tap play  (0.00 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 1
+  said   Ode to Joy / Right hand in C position: thumb on middle C, one finger per key.
+  keys   1 · middle C · 2 · 3 · 4 · 5
+  event  sound engine made {"latencyHint":"interactive"}
+  event  sound resume
+  event  midi asked
+  event  sound resume
+  event  screen kept awake
+
+tap music  (0.50 s)
+  screen music, playing, paused, your turn, keyboard, band 0
+  pause  [Resume] · [Start over] · [Skip this note] · [Hear it] · [Leave, back to the road] · [The band leads] · [You lead chosen] · [Whole tune chosen] · [My slips] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap slips  (0.50 s)
+  pause  [Resume] · [Start over] · [Skip this note] · [Hear it] · [Leave, back to the road] · [The band leads] · [You lead chosen] · [Whole tune] · [My slips chosen] · [Names after] · MIDI: Test Piano
+
+tap resume  (0.50 s)
+  screen music, playing, your turn, keyboard, band 0
+  run    note 5
+  event  sound resume
+  event  screen may sleep
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+play L1b 3  (2.60 s)
+  screen music, playing, band 0
+  run    note 8, 3 hit
+
+play L1b 4 wrong  (4.06 s)
+  run    note 20, 4 hit
+  said   Not G# / Look again. It is on line 2 of the treble staff, counting up.
+
+play L1b 5  (4.30 s)
+  run    note 21, 5 hit
+
+play L1b 6  (5.00 s)
+  run    note 22, 6 hit
+
+play L1b 9  (7.10 s)
+  screen music, playing, your turn, band 1
+  run    note 6, 1 hit
+  said   Drums are in! / They play as loud as you do.
+  sound  hat 0.08: 6.07, 7.46
+  sound  hat 0.14: 6.44, 7.1, 7.83
+  sound  snare 0.3: 6.44, 7.83
+  sound  drum 0.8: 7.1
+
+play L1b 12  (9.20 s)
+  screen music, playing, band 1
+  run    note 20, 4 hit
+  sound  hat 0.08: 8.15, 8.85, 9.55
+  sound  drum 0.8: 8.51, 9.9
+  sound  hat 0.14: 8.51, 9.2, 9.9
+  sound  snare 0.3: 9.2
+
+play L1b 15  (11.30 s)
+  screen music, playing, band 2
+  run    note 23, 7 hit
+  said   Bass is in!
+  sound  hat 0.08: 10.24, 10.94, 11.64
+  sound  crash 0.24: 10.6
+  sound  hat 0.14: 10.6, 11.29, 11.99
+  sound  snare 0.3: 10.6, 11.99
+  sound  bass 0.6: 11.29 C2
+  sound  drum 0.8: 11.29
+
+play L1b 18  (13.40 s)
+  run    note 7, 2 hit
+  sound  bass 0.6: 12.7 C2, 14.09 C2
+  sound  drum 0.8: 12.7, 14.09
+  sound  hat 0.14: 12.7, 13.39, 14.09
+  sound  hat 0.08: 13.04, 13.74
+  sound  snare 0.3: 13.39
+
+play L1b end  (13.40 s)
+  event  played G4 F4 E4 D4 G4 F4 E4 D4 G4 F4 E4 D4 G4 F4 E4 D4 G4 F4
+
+tap music  (13.40 s)
+  screen music, playing, paused, band 2
+  event  sound suspend
+
+tap leave  (13.40 s)
+  screen home, band 3
+  said   Ode to Joy
+  event  sound resume
+  event  screen may sleep
+
+choose piece prelude  (13.40 s)
+  screen music, band 3
+  music  C4 E4 G4 C5 E5 G4 C5 E5 C4 E4 G4 C5 E5 G4 C5 E5 C4 D4 A4 D5 F5 A4 D5 F5 C4 D4 A4 D5 F5 A4 D5 F5 B3 D4 G4 D5 F5 G4 D5 F5 B3 D4 G4 D5 F5 G4 D5 F5 C4 E4 G4 C5 E5 G4 C5 E5 C4 E4 G4 C5 E5 G4 C5 E5 C4 E4 A4 E5 A5 A4 E5 A5 C4 E4 A4 E5 A5 A4 E5 A5 C4 D4 F#4 A4 D5 F#4 A4 D5 C4 D4 F#4 A4 D5 F#4 A4 D5 B3 D4 G4 D5 G5 G4 D5 G5 B3 D4 G4 D5 G5 G4 D5 G5 B3 C4 E4 G4 C5 E4 G4 C5 B3 C4 E4 G4 C5 E4 G4 C5 A3 C4 E4 G4 C5 E4 G4 C5 A3 C4 E4 G4 C5 E4 G4 C5 D3 A3 D4 F#4 C5 D4 F#4 C5 D3 A3 D4 F#4 C5 D4 F#4 C5 G3 B3 D4 G4 B4 D4 G4 B4 G3 B3 D4 G4 B4 D4 G4 B4 C3+C4
+  said   Prelude in C
+  setup  <Prelude in C, first part (Bach)> · [Play]
+  saved  piece = "prelude"
+
+tap play  (13.40 s)
+  screen music, playing, your turn, band 0
+  run    note 1
+  said   Prelude in C / Start when you like.
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+tap music  (13.90 s)
+  screen music, playing, paused, your turn, band 0
+  pause  [Resume] · [Start over] · [Skip this note] · [Hear it] · [Leave, back to the road] · [The band leads] · [You lead chosen] · [Left hand] · [Both hands chosen] · [Right hand] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+  event  sound suspend
+
+tap right  (13.90 s)
+  pause  [Resume] · [Start over] · [Skip this note] · [Hear it] · [Leave, back to the road] · [The band leads] · [You lead chosen] · [Left hand] · [Both hands] · [Right hand chosen] · [Whole tune chosen] · [My slips off] · [Names after] · MIDI: Test Piano
+
+tap resume  (13.90 s)
+  screen music, playing, your turn, band 0
+  run    note 3
+  music  - - G4 C5 E5 G4 C5 E5 - - G4 C5 E5 G4 C5 E5 - - A4 D5 F5 A4 D5 F5 - - A4 D5 F5 A4 D5 F5 - - G4 D5 F5 G4 D5 F5 - - G4 D5 F5 G4 D5 F5 - - G4 C5 E5 G4 C5 E5 - - G4 C5 E5 G4 C5 E5 - - A4 E5 A5 A4 E5 A5 - - A4 E5 A5 A4 E5 A5 - - F#4 A4 D5 F#4 A4 D5 - - F#4 A4 D5 F#4 A4 D5 - - G4 D5 G5 G4 D5 G5 - - G4 D5 G5 G4 D5 G5 - - E4 G4 C5 E4 G4 C5 - - E4 G4 C5 E4 G4 C5 - - E4 G4 C5 E4 G4 C5 - - E4 G4 C5 E4 G4 C5 - - D4 F#4 C5 D4 F#4 C5 - - D4 F#4 C5 D4 F#4 C5 - - D4 G4 B4 D4 G4 B4 - - D4 G4 B4 D4 G4 B4 C4
+  sound  overtone 0.05: 14.4, 14.67
+  sound  piano 0.17: 14.4 C4, 14.67 E4
+  event  sound resume
+  event  screen may sleep
+  event  sound resume
+  event  sound resume
+  event  screen kept awake
+
+play drill 5  (16.60 s)
+  screen music, playing, band 1
+  run    note 8, 5 hit
+  said   Drums are in! / They play as loud as you do.
+
+play drill 10  (19.10 s)
+  run    note 15, 10 hit
+  sound  drum 0.8: 17.54
+  sound  hat 0.14: 17.54, 18.54
+  sound  overtone 0.05: 17.54, 17.99
+  sound  piano 0.17: 17.54 C4, 17.99 E4
+  sound  hat 0.08: 18.44, 19.54
+  sound  snare 0.3: 18.54
+
+play drill 15  (21.60 s)
+  screen music, playing, band 2
+  run    note 22, 15 hit
+  said   Bass is in!
+  sound  crash 0.24: 20.1
+  sound  bass 0.6: 20.54 D2
+  sound  drum 0.8: 20.54
+  sound  hat 0.14: 20.54, 21.54
+  sound  overtone 0.05: 20.54, 20.99
+  sound  piano 0.17: 20.54 C4, 20.99 D4
+  sound  hat 0.08: 21.44
+  sound  snare 0.3: 21.54
+
+play drill 20  (24.10 s)
+  screen music, playing, band 3
+  run    note 29, 20 hit
+  said   Guitar is in! / Full band. Keep it steady.
+  sound  hat 0.08: 22.54, 24.44
+  sound  bass 0.6: 23.54 D2
+  sound  drum 0.8: 23.54
+  sound  hat 0.14: 23.54, 24.54
+  sound  overtone 0.05: 23.54, 23.99
+  sound  piano 0.17: 23.54 C4, 23.99 D4
+  sound  crash 0.24: 24.1
+  sound  guitar 0.2: 24.54 D2+A2+D3+F3
+  sound  snare 0.3: 24.54
+
+play drill end  (24.10 s)
+  event  played G4 C5 E5 G4 C5 E5 G4 C5 E5 G4 C5 E5 A4 D5 F5 A4 D5 F5 A4 D5
+
+tap music  (24.10 s)
+  screen music, playing, paused, band 3
+  event  sound suspend
+
+tap leave  (24.10 s)
+  screen home, band 3
+  said   Prelude in C
+  event  sound resume
+  event  screen may sleep

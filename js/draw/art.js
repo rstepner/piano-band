@@ -1,0 +1,135 @@
+// Pictures as strings: icons, players, places, the keyboard.
+
+import {$} from '../state.js';
+
+// keyboard picture: where a note is after three wrong tries, and where the hand starts a scale
+// want: keys to colour pink. lab: finger numbers to print on keys, by MIDI note.
+export function keysSvg(want, lab = {}) {
+  const all = [...want, ...Object.keys(lab).map(Number)],
+    oct = m => Math.floor(m / 12) - 1,
+    o0 = Math.min(3, oct(Math.min(...all))),
+    o1 = Math.max(4, oct(Math.max(...all)));
+  const W = 14,
+    H = 60,
+    pink = m => (want.includes(m) ? '#f2577f' : lab[m] ? '#ffd05a' : ''),
+    num = (m, x, y, c) =>
+      lab[m]
+        ? `<text x="${x}" y="${y}" text-anchor="middle" font-size="10" font-weight="800" fill="${c}">${lab[m]}</text>`
+        : '';
+  let white = '',
+    black = '',
+    i = 0;
+  for (let o = o0; o <= o1; o++)
+    for (const k of [0, 2, 4, 5, 7, 9, 11]) {
+      const m = 12 * (o + 1) + k,
+        x = i++ * W;
+      white +=
+        `<rect x="${x}" width="${W}" height="${H}" fill="${pink(m) || '#fff6ea'}" stroke="#35102e"/>` +
+        num(m, x + W / 2, H - 6, '#35102e');
+      if (m === 60)
+        white += `<text x="${x + W / 2}" y="${H + 10}" text-anchor="middle" font-size="8" font-weight="700" fill="#fff6ea">middle C</text>`;
+      if (k !== 4 && k !== 11)
+        black +=
+          `<rect x="${x + W - 4.5}" width="9" height="${H * 0.62}" rx="1.5" fill="${pink(m + 1) || '#35102e'}" stroke="#35102e"/>` +
+          num(m + 1, x + W, H * 0.62 - 5, '#35102e');
+    }
+  return `<svg viewBox="-4 -4 ${i * W + 8} ${H + 18}">${white + black}</svg>`;
+}
+
+// the band, as a picture
+// Home, the lesson card, the result and a new member each fill the page. body[data-at] says which one is up,
+// and the CSS moves the same Play and Again buttons to where that screen wants them.
+export const INST = ['Drummer', 'Bass player', 'Guitarist'];
+const ART = [0, 1, 2].map(i => $('p' + i).innerHTML);
+
+// a member as on the stage, without the ids: lit or a shadow, and the drummer can throw the arms up
+export const who = (i, on, up) =>
+  `<g class="who${on ? '' : ' off'}">${ART[i].replace(/ id="arm([LR])"/g, (_, s) => (up ? ` transform="rotate(${s === 'L' ? 72 : -72} ${s === 'L' ? 172 : 218} 156)"` : '')).replace(/ id="[^"]*"/g, '')}</g>`;
+export const face = (i, on) =>
+  `<svg class="face1${on ? ' on' : ''}" viewBox="${[167, 46, 288][i]} ${[86, 72, 74][i]} 56 56" role="img" aria-label="${INST[i]}${on ? '' : ', not yet'}">${who(i, on)}</svg>`;
+const AMP =
+  '<rect x="4" y="196" width="44" height="58" rx="5" fill="#7a2c5e"/><circle cx="26" cy="230" r="15" fill="#4d1b43"/><circle cx="26" cy="230" r="6" fill="#7a2c5e"/><rect x="10" y="202" width="32" height="7" rx="3" fill="#ffb84a"/>';
+export const SUN =
+  '<path d="M124 254A104 104 0 1 1 266 254z" fill="#ffd05a"/><path d="M91 178H299A104 104 0 0 1 266 254H124A104 104 0 0 1 91 178z" fill="#ffb84a"/>';
+
+// just you, before the first member: a keyboard on its stand
+export const YOU =
+  '<path d="M150 206l90 48M240 206l-90 48" stroke="#4d1b43" stroke-width="7" stroke-linecap="round"/><rect x="118" y="182" width="154" height="26" rx="5" fill="#35102e"/><path d="M124 194h142v11h-142z" fill="#fff6ea"/><path d="M138 194v11M152 194v11M166 194v11M180 194v11M194 194v11M208 194v11M222 194v11M236 194v11M250 194v11" stroke="#35102e" stroke-width="2"/>';
+
+// the band on its sun. ghosts: also show who is still to come
+export const tableau = (n, {up, ghosts, extra = '', box = '0 62 390 192'} = {}) =>
+  `<svg class="scn" viewBox="${box}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${SUN}<g transform="translate(-60 0)">${AMP}</g><g transform="translate(398 0)">${AMP}</g>${[1, 2, 0].map(i => (i < n || ghosts ? who(i, i < n, up) : '')).join('')}${n || ghosts ? '' : YOU}${extra}</svg>`;
+
+// icons, 24 by 24. Class l: a line, not a filled shape.
+const IC = {
+  bpm: '<path class="l" d="M8.500 3h7L19 21H5zM6.300 15.500h11.400M12 15.500L17.500 6"/>',
+  even: '<path class="l" d="M3 7v10M9 7v10M15 7v10M21 7v10"/>',
+  no: '<path class="l" d="M5.500 5.500l13 13M18.500 5.500l-13 13"/>',
+  ok: '<path class="l" d="M4 13l5 5L20 6"/>',
+  long: '<ellipse class="l" cx="6" cy="17" rx="3.700" ry="2.800"/><path class="l" d="M9.700 17V4M14 17h8"/>',
+  crowd:
+    '<circle cx="8" cy="8" r="4"/><path d="M1 21q0-8 7-8t7 8z"/><circle cx="17" cy="9" r="3.200"/><path d="M16.500 13.500q6.500 0 6.500 7.500h-6q0-4.500-2.500-7z"/>',
+  aim: '<circle class="l" cx="12" cy="12" r="9"/><circle class="l" cx="12" cy="12" r="4.500"/><circle cx="12" cy="12" r="1.500"/>',
+  time: '<circle class="l" cx="12" cy="13" r="8.500"/><path class="l" d="M12 8v5l3.500 2M9.500 2h5"/>',
+  lap: '<path class="l" d="M4 11V9q0-3 3-3h12M16 2.500L19.500 6 16 9.500M20 13v2q0 3-3 3H5M8 14.500L4.500 18 8 21.500"/>',
+  chords:
+    '<ellipse cx="9" cy="19" rx="4.200" ry="2.900"/><ellipse cx="9" cy="13.500" rx="4.200" ry="2.900"/><ellipse cx="9" cy="8" rx="4.200" ry="2.900"/><path class="l" d="M13.200 19V2"/>',
+  scales:
+    '<ellipse cx="4" cy="19" rx="3" ry="2.300"/><ellipse cx="9.500" cy="14.500" rx="3" ry="2.300"/><ellipse cx="15" cy="10" rx="3" ry="2.300"/><ellipse cx="20.500" cy="5.500" rx="3" ry="2.300"/>',
+  tune: '<path class="l" d="M9 18V5.500L20 3v13"/><ellipse cx="6" cy="18" rx="3.500" ry="2.700"/><ellipse cx="17" cy="16" rx="3.500" ry="2.700"/>',
+  read: '<path class="l" d="M1.500 12q10.500-14 21 0q-10.500 14-21 0z"/><circle cx="12" cy="12" r="3.500"/>',
+  idea: '<path class="l" d="M9 18q0-3-1.500-4.500a6.500 6.500 0 1 1 9 0Q15 15 15 18zM10 21.500h4"/>',
+  back: '<path class="l" d="M15 4l-8 8 8 8"/>',
+  next: '<path class="l" d="M4 12h15M13 6l6 6-6 6"/>',
+  home: '<path d="M12 2L1.500 11.500h3V21h5.500v-6h4v6h5.500v-9.500h3z"/>',
+};
+export const ic = k => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+export const SKIC = ['bpm', 'chords', 'scales'];
+export const KIC = {Scale: 'scales', Chords: 'chords', Read: 'read', Drill: 'lap', Tune: 'tune'};
+
+// the road
+// Every stop draws its own piece of the road, so the pieces join up whatever is on them. Returns the piece and the height of the road at the stop.
+export const tall = () => innerHeight > 480;
+export function road(x, w, col) {
+  const A = tall() ? 62 : 26,
+    f = x => A * Math.sin(x / 88 - 0.6),
+    y = Math.round(f(x + w / 2));
+  let d = '';
+  for (let q = 0; q <= w; q += 8) d += `${q ? 'L' : 'M'}${q} ${f(x + q).toFixed(1)}`;
+  return {
+    y,
+    w,
+    svg: `<svg class="rd" width="${w}" height="1" aria-hidden="true"><path d="${d}" fill="none" stroke="${col}" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>`,
+  };
+}
+export const SAND = '#eadbd0';
+
+// the places, about 90 by 80, drawn round their middle
+export const PLACE = [
+  c =>
+    `<path d="M-46-12L0-42L46-12V38H-46z" fill="${c}"/><rect x="-31" y="-4" width="62" height="42" rx="3" fill="#ffd05a"/><path d="M-31 9h62M-31 22h62" stroke="${c}" stroke-width="4"/>`,
+  c =>
+    `<circle r="42" fill="${c}"/><path d="M0 12V30M-13 30h26" stroke="#fff6ea" stroke-width="5" stroke-linecap="round"/><rect x="-10" y="-31" width="20" height="33" rx="10" fill="#fff6ea"/><path d="M-17-8a17 17 0 0 0 34 0" fill="none" stroke="#fff6ea" stroke-width="4" stroke-linecap="round"/>`,
+  c =>
+    `<rect x="-46" y="-38" width="92" height="76" rx="6" fill="${c}"/><path d="M-40-24h80l6 16h-92z" fill="#f2577f"/><path d="M-20-24h20l0 16h-23zM20-24h20l6 16h-23z" fill="#fff6ea"/><rect x="-38" y="0" width="38" height="24" rx="3" fill="#ffd05a"/><rect x="12" y="-1" width="24" height="39" rx="3" fill="#ffd05a"/><path d="M-26 5h14l-7 8zM-19 12v7M-24 20h10" fill="${c}" stroke="${c}" stroke-width="2"/>`,
+  c =>
+    `<rect x="-44" y="-40" width="88" height="80" rx="8" fill="${c}"/><circle r="32" fill="#ffd05a"/><circle r="24" fill="none" stroke="#e0a52e" stroke-width="2"/><circle r="12" fill="#f2577f"/><circle r="3.500" fill="${c}"/>`,
+  c =>
+    `<circle r="42" fill="${c}"/><path d="M-42 0h84M0-42V42M-34-22q34 16 68 0M-34 22q34-16 68 0M0-42q-34 42 0 84q34-42 0-84" fill="none" stroke="#fff6ea" stroke-width="3"/>`,
+];
+export const STAR =
+  '<path d="M0-48L13-15 48-12 21 11 30 46 0 27-30 46-21 11-48-12-13-15z" fill="#ffd05a" stroke="#35102e" stroke-width="4" stroke-linejoin="round"/><g transform="translate(-14 -15) scale(1.150)">' +
+  IC.tune +
+  '</g>';
+export const TICK =
+  '<g transform="translate(24 22)"><circle r="12" fill="#35102e"/><path d="M-5 0l4 4 7-8" fill="none" stroke="#ffd05a" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></g>';
+export const esc = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+
+// first run: one thing a screen (the piano, the band's name, the dream), then the road. Also the backup screen.
+IC.play = '<path d="M7 4l13 8-13 8z"/>';
+export const PIANO =
+  '<svg viewBox="0 0 150 96" aria-hidden="true"><rect x="3" y="14" width="144" height="70" rx="10" fill="#35102e"/><rect x="11" y="34" width="128" height="42" rx="4" fill="#fff6ea"/><path d="M29 34v42M47 34v42M65 34v42M84 34v42M102 34v42M120 34v42" stroke="#35102e" stroke-width="2"/><path d="M24 34h10v25H24zM42 34h10v25H42zM79 34h10v25H79zM97 34h10v25H97zM115 34h10v25h-10z" fill="#35102e"/><circle cx="20" cy="24" r="3.500" fill="#ffd05a"/><circle cx="32" cy="24" r="3.500" fill="#f0613f"/></svg>';
+IC.seek = '<path class="l" d="M12 3a9 9 0 1 0 9 9"/>';
+export const HAND =
+  '<rect x="7" y="11.500" width="13" height="10.500" rx="4.500"/><path class="l" d="M8.700 13V6.500M12 12V3.500M15.300 12V4.500M18.500 13V7.500M8.500 18.500L4 13.500"/>';
+export const FLIP = '<g transform="matrix(-1 0 0 1 24 0)">' + HAND + '</g>';

@@ -1,0 +1,89 @@
+// The concert hall of the dream.
+
+import {$, seq} from '../state.js';
+import {row} from './stage.js';
+
+// where each player sits (x, y, group), in two rows round the piano, and what each group holds
+const SEAT = [
+  [216, 211, 0],
+  [236, 175, 0],
+  [267, 144, 0],
+  [307, 120, 1],
+  [354, 105, 1],
+  [404, 100, 1],
+  [454, 105, 2],
+  [501, 120, 2],
+  [541, 144, 3],
+  [572, 175, 3],
+  [592, 211, 3],
+  [267, 214, 0],
+  [292, 180, 0],
+  [331, 154, 1],
+  [379, 141, 1],
+  [429, 141, 2],
+  [477, 154, 2],
+  [516, 180, 3],
+  [541, 214, 3],
+];
+const TOOL = [
+  '<path d="M-13 16L15 4"/>',
+  '<path d="M11-9L5 25M-8 19L17 13"/>',
+  '<path d="M1 5L11 25" stroke-width="4"/>',
+  '<path d="M2 6H14"/><path class="f" d="M13 6l7-5v10z"/>',
+];
+const DRAPE =
+  '<path d="M-2000-1200H112V-400Q104 150 60 300H-2000z" fill="#a02c3f"/><path d="M84-1200V-400Q78 150 40 300M40-1200V-400Q36 150 8 300M-10-1200V-400Q-12 150-30 300" stroke="#6f1a29" stroke-width="4" fill="none"/>';
+
+// the hall, 808 by 336, everything round x=404. ins: the groups that play
+export const hall = ins =>
+  `<path d="M-2000-1200h4808v2600h-4808z" fill="#8a2233"/><circle cx="404" cy="270" r="236" fill="#e0b24f"/><circle cx="404" cy="270" r="214" fill="#f3c969"/>` +
+  [0, 1, 2, 3]
+    .map(
+      k =>
+        `<g class="gr${ins.includes(k) ? ' in' : ''}"><g class="sw">${SEAT.filter(s => s[2] === k)
+          .map(
+            ([x, y]) =>
+              `<g transform="translate(${x} ${y})"><circle r="9" fill="currentColor"/><path d="M-14 29q0-20 14-20t14 20z" fill="currentColor"/><g class="bw">${TOOL[k]}</g></g>`,
+          )
+          .join('')}</g></g>`,
+    )
+    .join('') +
+  `<path d="M382-1200H426V-400L520 272H288L382-400z" fill="#fff6ea" opacity=".3"/><path d="M-2000 270h4808v1200h-4808z" fill="#3a0d16"/><path d="M-2000 270h4808v5h-4808z" fill="#5a1723"/>` +
+  '<g transform="translate(420 270) scale(.95)"><path d="M-74-74H98L58-150zM-96-74H62q40 0 40 16v12H-96zM-72-48h8v48h-8zM42-48h8v48h-8zM84-48h8v48h-8zM-14-48h4v40h-4zM-22-10h20v4h-20zM-160-36h46v8h-46zM-154-30h5v30h-5zM-125-30h5v30h-5z" fill="#1f060b"/><rect x="-108" y="-64" width="18" height="8" rx="2" fill="#fff6ea"/></g>' +
+  `<g class="cl">${DRAPE}</g><g class="cr"><g transform="matrix(-1 0 0 1 808 0)">${DRAPE}</g></g>`;
+export const hallPic = (ins, strip) =>
+  `<svg class="hal" viewBox="${strip ? '104 62 600 215' : '104 0 600 336'}" preserveAspectRatio="xMidYM${strip ? 'ax' : 'id'} meet" aria-hidden="true">${hall(ins)}</svg>`;
+
+// the hall while you play: who is in, who you play for, and a dot for each of the four parts
+export function seats() {
+  const h = $('hall'),
+    now = seq.items[seq.k].sec;
+  $('stage').classList.add('dream');
+  if (!h.innerHTML) h.innerHTML = hallPic([], true);
+  h.querySelectorAll('.gr').forEach((e, k) => {
+    const on = seq.in.includes(k);
+    e.classList.toggle('in', on);
+    e.classList.toggle('lean', !on && k === now);
+  });
+  row([0, 1, 2, 3].map(k => `<i${seq.in.includes(k) ? ' class="ok"' : k === now ? ' class="now"' : ''}></i>`).join(''));
+}
+
+// the groups that are in move with the beat, two and two
+export function sway(pos) {
+  const s = Math.sin(Math.PI * pos);
+  $('hall')
+    .querySelectorAll('.gr')
+    .forEach((e, k) => {
+      const q = seq.in.includes(k) ? s : 0,
+        d = [
+          [5, -2.1],
+          [2, -0.5],
+          [0, 1.5],
+          [0, -2.5],
+        ][k];
+      e.firstChild.setAttribute('transform', `translate(0 ${(-4 * Math.abs(q) * (k % 2 ? 0.6 : 1)).toFixed(2)})`);
+      e.querySelectorAll('.bw').forEach(b =>
+        b.setAttribute('transform', `translate(${(d[0] * q).toFixed(2)} ${(d[1] * q).toFixed(2)})`),
+      );
+    });
+}

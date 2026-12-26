@@ -1,0 +1,17 @@
+old-named-and-tested
+
+opened  (0.00 s)
+  screen home, band 3
+  music  B3 C#4 D4 E4 F#4 D4 F#4 F4 C#4 F4 E4 C4 E4 B3 C#4 D4 E4 F#4 D4 F#4 B4 A4 F#4 D4 F#4 A4 B4 C#5 D5 E5 F#5 D5 F#5 F5 C#5 F5 E5 C5 E5 B4 C#5 D5 E5 F#5 D5 F#5 B5 A5 F#5 D5 F#5 A5
+  said   -
+  saved  done = {}
+  saved  fin = {}
+  saved  flag = {}
+  saved  gig = {}
+  saved  hist = {}
+  saved  mode = {}
+  saved  names = "after"
+  saved  ob = 1
+  saved  pd = {}
+
+reloaded  (0.00 s)
