@@ -98,6 +98,21 @@ test('a reading line on one key stays on it, and the others move', () =>
     assert.equal(keys.size === 1, !!s.tap, `step ${k}`);
   }));
 
+test('the later steps pass the tune on, move the hand, and use both hands', () =>
+  POS.forEach(pos => {
+    const at = k =>
+        line(pos, false, k).ev.map(e => ({p: e.p, right: e.n.filter(n => !n.lh), left: e.n.filter(n => n.lh)})),
+      k = STEPS.findIndex(s => s.pass);
+    for (const e of at(k)) assert.ok(e.p < 8 ? e.right.length && !e.left.length : e.left.length && !e.right.length);
+    const steps = at(k + 1).map(e => e.right[0].step - pos[1]);
+    assert.ok(steps[0] === 0 && steps.at(-1) === 7, 'it starts low and ends an octave up');
+    for (const j of [k + 2, k + 3]) {
+      const ev = at(j);
+      assert.equal(ev.filter(e => e.left.length).length, j === k + 2 ? 4 : 8);
+      for (const e of ev) assert.ok(e.right.length === 1 && !e.left.length === e.p % 4 > 0);
+    }
+  }));
+
 every('every bar adds up', [...ALL, ...lines], p => {
   const beats = round(p.ev.reduce((a, e) => a + e.d, 0) - p.pick),
     over = round(beats % p.bar),
@@ -206,7 +221,7 @@ for (const [width, height] of [
   every(`a reading line fills a screen ${width} wide with two lines`, lines, p => {
     const {svg, n, events, SH} = sheet(p, {width, height, full: true}),
       out = /NaN|undefined|Infinity/.test(svg) ? ['a number is missing in the drawing'] : [];
-    if (n > 2) out.push(`${n} lines`);
+    if (n > 2 && p.h.length < 5) out.push(`${n} lines`); // eight bars may turn the page
     if (events.some(e => !(e.top >= 0 && e.bottom <= SH && e.x > 0 && e.x < width))) out.push('a note is off the page');
     return out;
   });
