@@ -1,6 +1,6 @@
 // The picture on a lesson card: the new thing of the lesson, in notes.
 
-import {KS_DN, KS_UP, parse} from '../music.js';
+import {FLATS, KS_DN, KS_UP, SHARPS, parse} from '../music.js';
 import {keysSvg} from './art.js';
 
 // the new thing of a lesson, as a picture
@@ -8,22 +8,38 @@ const head = (x, y, h, open) =>
   `<ellipse cx="${x}" cy="${y}" rx="${h * 1.3}" ry="${h * 0.95}" transform="rotate(-20 ${x} ${y})" fill="${open ? 'none' : 'currentColor'}" stroke="currentColor" stroke-width="2.4"/>`;
 
 // Notes over the beats they last. Each text of the list is one picture: the lengths of its notes, joined by a tie where there is a ~.
+// Thirds of a beat get wider beats, and a block for each note in place of one for each beat.
+const size = s => {
+  const [a, b = 1] = s.split('/');
+  return a / b;
+};
 function beats(list) {
-  const B = 50,
+  const thirds = list.some(s => s.includes('/')),
+    B = thirds ? 84 : 50,
     most = innerWidth <= 560 ? 240 : 999;
   let x = 6,
     y = 0,
     wd = 0,
     s = '';
   for (const txt of list) {
-    const lens = txt.split(/[ ~]/).map(Number),
+    const lens = txt.split(/[ ~]/).map(size),
       n = lens.reduce((a, b) => a + b),
       w = n * B;
     if (x > 6 && x + w > most) {
       x = 6;
       y += 134;
     }
-    s += `<g transform="translate(${x} ${y})">${notes(lens, txt.includes('~'))}${Array.from({length: Math.ceil(n)}, (_, i) => `<rect x="${i * B + 2}" y="96" width="${Math.min(1, n - i) * B - 4}" height="24" rx="6" fill="#ffd05a" stroke="#35102e" stroke-width="2"/>`).join('')}</g>`;
+    const blocks = thirds ? lens : Array.from({length: Math.ceil(n)}, (_, i) => Math.min(1, n - i));
+    let at = 0;
+    s +=
+      `<g transform="translate(${x} ${y})">${thirds ? inThirds(lens, B) : notes(lens, txt.includes('~'))}` +
+      blocks
+        .map(b => {
+          at += b;
+          return `<rect x="${(at - b) * B + 2}" y="96" width="${b * B - 4}" height="24" rx="6" fill="#ffd05a" stroke="#35102e" stroke-width="2"/>`;
+        })
+        .join('') +
+      '</g>';
     x += w + 18;
     wd = Math.max(wd, x);
   }
@@ -45,6 +61,22 @@ function notes(lens, tied) {
   return s;
 }
 
+// The same for swing (2/3 1/3) and triplets: each note over its own block, with a beam from the first to the last of every beat.
+function inThirds(lens, B) {
+  let at = 0,
+    from = 0,
+    s = '';
+  for (const len of lens) {
+    const x = 14 + at * B;
+    if (Math.abs(at % 1) < 0.01) from = x;
+    s += head(x, 74, 9) + stick(x);
+    at += len;
+    if (len < 1 && Math.abs(at - Math.round(at)) < 0.01)
+      s += `<path d="M${from + 9.5} 20H${x + 12.5}v8H${from + 9.5}z" fill="currentColor"/>`;
+  }
+  return s;
+}
+
 // card.beats: rhythms, drawn over the beats. card.chords: chords, side by side. Otherwise the notes of card.keys, one by one, with their fingers.
 export function thing(l) {
   if (l.card.beats) return beats(l.card.beats);
@@ -62,6 +94,11 @@ export function thing(l) {
     x0 = 66 + Math.abs(k) * 14,
     gap = chords ? 70 : Math.min(50, 330 / cols.length),
     W = x0 + gap * cols.length + 10;
+  const inKey = n => {
+      const l = n.step % 7;
+      return k > 0 && SHARPS.indexOf(l) < k ? '#' : k < 0 && FLATS.indexOf(l) < -k ? 'b' : '';
+    },
+    leftHand = c => c.n[0].l ?? c.n[0].lh ?? bs;
   const bot = Math.max(y(lo), y(Math.min(...st))) + (chords ? 8 : 36),
     up = Math.min(-22, y(Math.max(...st)) - 14);
   let s = '';
@@ -84,7 +121,10 @@ export function thing(l) {
         g += `<path d="M${x - 15} ${y(q)}h30" stroke="currentColor" stroke-width="2"/>`;
       for (let q = lo + 10; q <= n.step; q += 2)
         g += `<path d="M${x - 15} ${y(q)}h30" stroke="currentColor" stroke-width="2"/>`;
-      g += head(x, y(n.step), h);
+      const near = c.n.some(o => o.step === n.step - 1); // it stands beside its neighbour, not on it
+      g += head(x + (near ? h * 2.4 : 0), y(n.step), h);
+      if (n.acc !== inKey(n))
+        g += `<text x="${x - 19}" y="${y(n.step) + 8}" text-anchor="middle" font-size="25" style="fill:#d61f5c">${{'#': '♯', b: '♭'}[n.acc] || '♮'}</text>`;
     }
     g += u
       ? `<path d="M${x + 8.5} ${y(lw) - 2}V${y(hi) - 42}" stroke="currentColor" stroke-width="2.200"/>`
@@ -92,7 +132,7 @@ export function thing(l) {
     // pink: the note the key signature changes, and the finger where the hand moves
     s += `<g${c.n[0].acc ? ' style="color:#d61f5c"' : ''}>${g}</g>`;
     if (c.f) {
-      const mv = a && (bs ? c.f > a.f : c.f < a.f);
+      const mv = a && leftHand(a) === leftHand(c) && (leftHand(c) ? c.f > a.f : c.f < a.f);
       s += `<circle cx="${x}" cy="${bot}" r="13" fill="#ffd05a"${mv ? ' stroke="#d61f5c" stroke-width="3.500"' : ''}/><text x="${x}" y="${bot + 6}" text-anchor="middle" font-size="17">${c.f}</text>`;
     }
   });
