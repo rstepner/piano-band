@@ -649,6 +649,27 @@ export const SCENARIOS = {
       await t.tap('play');
     },
   },
+  // both hands from a score with rests, ties and notes held across the staves
+  'song-satie': {
+    store: J(FULL),
+    async run(t) {
+      await choose(t, 'L21b');
+      await t.tap('play');
+      await t.play('L21b', {ledBeat: 909, slips: {6: 'short', 14: 'wrong'}});
+      await t.adv(300, 'result');
+    },
+  },
+  'gig-rehearsals': {
+    store: J(FULL),
+    async run(t) {
+      await t.tap(SEL.gig(4));
+      await t.tap('play');
+      await t.play('L20b', {ledBeat: 833, every: 40});
+      await t.adv(2000, 'second tune');
+      await t.play('L22b', {ledBeat: 1000, every: 40, slips: {20: 'wrong', 60: 'miss'}});
+      await t.adv(300, 'result');
+    },
+  },
   'member-joins': {
     store: J({...NEW, piece: 'L1b'}),
     async run(t) {

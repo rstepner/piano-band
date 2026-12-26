@@ -69,7 +69,7 @@ export const REHEARSALS = [
   {
     id: 'L21',
     t: '21. Seventh chords',
-    card: {big: 'Seventh chords', keys: {43: 5, 59: 5, 62: 3, 66: 1}, text: 'Low note first, then jump to the chord.'},
+    card: {big: 'Seventh chords', keys: {38: 5, 57: 5, 61: 3, 66: 1}, text: 'Low note first, then jump to the chord.'},
     parts: [
       tune({
         id: 'L21a',

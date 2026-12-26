@@ -1010,7 +1010,7 @@ tap #card [data-st="-1"]  (0.00 s)
   screen lesson card, band 3
   music  G3+B3+D4 G3+B3+D4+F#4 D3+F#3+A3 D3+F#3+A3+C#4
   said   Seventh chords
-  card   Seventh chords · Low note first, then jump to the chord. · 5 · 5 · middle C · 3 · 1 · 𝄞 · ♯ · ♯ · 5 · 5 · 3 · 1
+  card   Seventh chords · Low note first, then jump to the chord. · 5 · 5 · middle C · 3 · 1 · 𝄢 · ♯ · ♯ · 5 · 5 · 3 · 1
   saved  piece = "L21"
 
 tap homeBtn  (0.00 s)

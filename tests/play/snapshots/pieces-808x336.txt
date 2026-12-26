@@ -130,7 +130,7 @@ piece L20  (0.00 s)
 piece L21  (0.00 s)
   music  G3+B3+D4 G3+B3+D4+F#4 D3+F#3+A3 D3+F#3+A3+C#4
   said   Seventh chords
-  card   Seventh chords · Low note first, then jump to the chord. · 5 · 5 · middle C · 3 · 1 · 𝄞 · ♯ · ♯ · 5 · 5 · 3 · 1
+  card   Seventh chords · Low note first, then jump to the chord. · 5 · 5 · middle C · 3 · 1 · 𝄢 · ♯ · ♯ · 5 · 5 · 3 · 1
   saved  piece = "L21"
 
 piece L22  (0.00 s)
