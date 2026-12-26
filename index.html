@@ -44,6 +44,7 @@ header button{background:var(--plum);color:var(--ivory);font-size:15px}
 #setup select{background:var(--plum2);color:var(--ivory);flex:1.6}
 #play{background:var(--butter);flex:1}
 #card{position:absolute;inset:0;z-index:3;display:grid;grid-template-columns:1.2fr 1fr;gap:18px;align-items:center;padding:10px 18px;background:var(--ivory);color:var(--plum);cursor:pointer;-webkit-user-select:text;user-select:text}
+#ckeys .sk{display:grid;grid-template-columns:3.2em 1fr 84px;gap:8px;align-items:center;padding:4px 0;font-weight:700;font-size:14px;line-height:1.2}#ckeys .sk+.sk{border-top:1px solid #35102e33}#ckeys .sk b{font:400 22px/1 "Bowlby One",Impact,sans-serif;text-align:right}#ckeys .sk svg{background:none;border-radius:0;color:#c8324f}#ckeys .sk small{display:block;font-weight:600;font-size:11.5px;opacity:.8}#menu button+button{margin-top:6px}
 #card h2{font:400 22px/1.1 "Bowlby One",Impact,sans-serif;margin:0 0 6px}
 #card p{margin:0;font-weight:600;font-size:15px;line-height:1.35}
 #ckeys svg{display:block;width:100%;max-height:150px;background:var(--plum);border-radius:10px}
@@ -68,7 +69,7 @@ header button{background:var(--plum);color:var(--ivory);font-size:15px}
 </style></head><body>
 <div id="app">
 <header><h1>Pull in the band</h1><button id="hint">Names after</button><button id="gear" aria-label="Piano input" aria-expanded="false">⚙</button><button id="stop" hidden>Stop</button></header>
-<div id="menu" hidden><button id="ear">Press Play to find your piano</button></div>
+<div id="menu" hidden><button id="ear">Press Play to find your piano</button><button id="stats">Your three numbers</button></div>
 <section id="stage" data-n="3" aria-label="The stage">
 <svg viewBox="0 0 390 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
   <g id="rays" fill="#ff7b52"></g>
@@ -194,12 +195,14 @@ const ode=(a,b)=>`${a}E4 E4 F4 G4 ${a}G4 F4 E4 D4 ${a}C4 C4 D4 E4 ${b}`,sus='C3~
 const LESSONS=[
  {id:'L1',t:'1. C position, right hand',card:{big:'C position',keys:CPOS,text:'Right thumb on middle C, one finger on each key up to G. Middle C sits on a short line under the staff. The G under finger 5 sits on line 2. Next door on the page is next door on the keys: that is a step. Line to line, or space to space, skips a key.'},parts:[
   tune({id:'L1a',t:'Steps and skips',bar:4,bpm:60,pos:28,allF:true,hand:RH,h:'C C C G',x:'C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 F4 D4 C4:2'}),
+  {t:'Reading line',gen:()=>line(POS[0])},
   tune({id:'L1b',t:'Ode to Joy',bar:4,bpm:80,pos:28,hand:RH,h:'C C C G C C C C',x:ode('','E4:1.5 D4:.5 D4:2 ')+ode('','D4:1.5 C4:.5 C4:2')})]},
  {id:'L2',t:'2. Counting the beats',card:{big:'Count the beats',keys:CPOS,text:'The 4 on top at the start means 4 beats in a bar. A filled note with a stem lasts 1 beat, a hollow one 2. A dot adds half again. A hollow note with no stem lasts all 4. The band plays the beats, so hold each note until its beats are up.'},parts:[
   tune({id:'L2a',t:'Long and short notes',bar:4,bpm:70,pos:28,hand:RH,h:'C G C C G C C C',x:'C4 C4 C4:2 D4 D4 D4:2 E4:1.5 D4:.5 C4:2 E4:4 G4:2 G4:2 E4:1.5 F4:.5 G4:2 F4 E4 D4:2 C4:4'}),
   tune({id:'L2b',t:'Jingle Bells',bar:4,bpm:90,pos:28,hand:RH,h:'C C C C F C G G',x:'E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4:1.5 D4:.5 E4:4 F4 F4 F4:1.5 F4:.5 F4 E4 E4 E4:.5 E4:.5 E4 D4 D4 E4 D4:2 G4:2'})]},
  {id:'L3',t:'3. Left hand, then both hands',card:{big:'Left hand C position',keys:CPOSL,text:'Left little finger on the C below middle C, thumb on G. The bass staff reads differently: the two dots of its sign sit around the F line, and that F is under finger 2. Then both hands play Ode to Joy, and the left holds one long note in each bar.'},parts:[
   tune({id:'L3a',t:'Left hand steps and skips',bar:4,bpm:60,pos:21,lh:true,allF:true,hand:{keys:CPOSL,text:'Left hand in C position: little finger on C, thumb on G.'},h:'C C C G',x:'C3 D3 E3 F3 G3 F3 E3 D3 C3 E3 G3 E3 F3 D3 C3:2'}),
+  {t:'Reading line',gen:()=>line(POS[0],true)},
   tune({id:'L3b',t:'Ode to Joy, both hands',bar:4,bpm:70,pos:28,hand:{keys:{...CPOSL,...CPOS},text:'Both hands in C position. The left hand holds its note for the whole bar.'},h:'C C C G C C C C',
    x:ode('C3~4+','G3~4+E4:1.5 D4:.5 D4:2 ')+ode('C3~4+','G3~2+D4:1.5 C4:.5 C3~2+C4:2')})]},
  {id:'L4',t:'4. C major scale',card:{big:'C major scale',keys:{60:1,62:2,64:3,65:1,67:2,69:3,71:4,72:5},text:'Eight notes, C to C. After finger 3 the thumb passes under to F and the hand follows. Coming down, finger 3 crosses over the thumb. The gaps go whole, whole, half, whole, whole, whole, half. Every major scale uses that pattern.'},parts:[
@@ -213,7 +216,22 @@ const LESSONS=[
  {id:'L6',t:'6. Chords C, F and G',card:{big:'Chords C, F and G',keys:CCH,text:'A chord is three notes at once. C is built on note 1 of the scale, F on note 4 and G on note 5. Keep the hand close: C E G, then C F A, then B D G. Most songs in C need only these three.'},parts:[
   tune({id:'L6a',t:'Chord changes',bar:4,bpm:60,loop:true,lh:true,hand:{keys:CCH,text:'Left hand: C E G, then C F A, then B D G, then back to C E G.'},h:'C F G C',x:'C3+E3+G3:4 C3+F3+A3:4 B2+D3+G3:4 C3+E3+G3:4'}),
   tune({id:'L6b',t:'Oh! Susanna',bar:4,pick:1,bpm:80,f:'12 3445 4212 3321 212 3445 4212 3322 1',hand:{keys:{...CCH,...CPOS},text:'The left hand plays each chord on beat 1 and holds it. Right thumb starts on middle C.'},h:'C C C G C C G C',
-   x:`C4:.5 D4:.5 ${sus}E4 G4 G4:1.5 A4:.5 ${sus}G4 E4 C4:1.5 D4:.5 ${sus}E4 E4 D4 C4 B2~4+D3~4+G3~4+D4:3 C4:.5 D4:.5 ${sus}E4 G4 G4:1.5 A4:.5 ${sus}G4 E4 C4:1.5 D4:.5 C3~2+E3~2+G3~2+E4 E4 B2~2+D3~2+G3~2+D4 D4 C3~3+E3~3+G3~3+C4:3`})]}
+   x:`C4:.5 D4:.5 ${sus}E4 G4 G4:1.5 A4:.5 ${sus}G4 E4 C4:1.5 D4:.5 ${sus}E4 E4 D4 C4 B2~4+D3~4+G3~4+D4:3 C4:.5 D4:.5 ${sus}E4 G4 G4:1.5 A4:.5 ${sus}G4 E4 C4:1.5 D4:.5 C3~2+E3~2+G3~2+E4 E4 B2~2+D3~2+G3~2+D4 D4 C3~3+E3~3+G3~3+C4:3`})]},
+ {id:'L7',t:'7. G major and F sharp',card:{big:'G major',keys:{55:1,57:2,59:3,60:1,62:2,64:3,66:4,67:5},text:'Start the same pattern on G and one note has to change: F becomes F sharp, the black key to the right of F. The sharp sign on the top line at the start of each line means every F is sharp. The fingers are the same as in C major.'},parts:[
+  'G1',{t:'Reading line',gen:()=>line(POS[1])},
+  tune({id:'L7b',t:'Minuet in G',k:1,bar:3,bpm:90,def:.5,hand:{keys:{74:5,67:1},text:'Right hand. Finger 5 on the high D, thumb ready on the G below.'},h:'G G C G Am G D D',
+   x:'D5:1 G4 A4 B4 C5 D5:1 G4:1 G4:1 E5:1 C5 D5 E5 F#5 G5:1 G4:1 G4:1 C5:1 D5 C5 B4 A4 B4:1 C5 B4 A4 G4 F#4:1 G4 A4 B4 G4 A4:3'})]},
+ {id:'L8',t:'8. F major and B flat',card:{big:'F major',keys:{65:1,67:2,69:3,70:4,72:1,74:2,76:3,77:4},text:'Start the pattern on F and B becomes B flat, the black key to the left of B. The flat sign at the start of each line means every B is flat. The fingers change: 1 2 3 4, then the thumb passes under to C, and the top F takes finger 4.'},parts:[
+  'F1',{t:'Reading line',gen:()=>line(POS[2])},
+  tune({id:'L8b',t:'Auld Lang Syne',k:-1,bar:4,pick:1,bpm:80,f:'1 2224 3234 1124 55 5442 3234 2112 2',hand:{keys:{60:1,65:2,67:3,69:4,72:5},text:'Right hand, spread wide: thumb on middle C, finger 2 on F, finger 5 on the high C.'},h:'F C F Bb F C Bb F',
+   x:'C4 F4:1.5 F4:.5 F4 A4 G4:1.5 F4:.5 G4 A4 F4:1.5 F4:.5 A4 C5 D5:3 D5 C5:1.5 A4:.5 A4 F4 G4:1.5 F4:.5 G4 A4 F4:1.5 D4:.5 D4 C4 F4:3'})]},
+ {id:'L9',t:'9. A minor',card:{big:'A minor',keys:{57:1,59:2,60:3,62:1,64:2,65:3,67:4,69:5},text:'A minor uses the same white keys as C major but starts on A, so it sounds darker. It is the relative minor of C: no sharps or flats at the start of the line. The harmonic kind raises G to G sharp on the way to the top A. Für Elise is in this key.'},parts:[
+  tune({id:'L9a',t:'A natural minor scale',bar:4,bpm:60,def:.5,allF:true,loop:true,f:'12312345 4321321',h:'Am Am',x:'A3 B3 C4 D4 E4 F4 G4 A4 G4 F4 E4 D4 C4 B3 A3:1'}),
+  'Am1','elise']},
+ {id:'L10',t:'10. Broken chords',card:{big:'Broken chords',keys:{60:1,64:3,67:5},text:'A broken chord plays the notes of a chord one at a time. On the page it makes a shape: three lines in a row, or three spaces. Read the shape and the hand already knows it. Bach built a whole prelude from broken chords.'},parts:[
+  tune({id:'L10a',t:'Broken chords in the right hand',bar:4,bpm:70,def:.5,allF:true,loop:true,f:'13531353 13531353 12521252 13531',hand:{keys:{60:1,64:3,67:5},text:'Right hand. Thumb on middle C, finger 3 on E, finger 5 on G.'},h:'C F G C',
+   x:'C4 E4 G4 E4 C4 E4 G4 E4 C4 F4 A4 F4 C4 F4 A4 F4 B3 D4 G4 D4 B3 D4 G4 D4 C4 E4 G4 E4 C4:2'}),
+  'prelude']}
 ];
 const TUNES=LESSONS.flatMap(l=>l.parts).filter(p=>p.id);
 const ALL=[...SONGS,...SC1,...SC,...TUNES];
@@ -230,6 +248,30 @@ function drill(r){
   }
   const p={id:r.id,t:r.t,read:true,lowC:r.id==='r-bass',bar:4,q:1,pick:0,bpm:50,h:'C Am F G C G'.split(' '),ev};layout(p);return p;
 }
+// ---------- reading lines: four fresh bars inside one hand position, moving by step and skip. Each is read once, so the score is a first try. ----------
+// a position: name, staff step under the right thumb, staff step under the left little finger, key signature, chords, where the first finger sits on the page
+const POS=[
+ ['C position',28,21,0,'C C G C','Thumb on middle C, the short line under the staff.','Little finger on C, the second space of the bass staff.'],
+ ['G position',32,18,1,'G G D G','Thumb on G, the second line, where the treble sign curls.','Little finger on low G, the bottom line of the bass staff.'],
+ ['F position',31,17,-1,'F F C F','Thumb on F, the first space. Finger 4 is B flat.','Little finger on low F, just under the bass staff. Finger 2 is B flat.']];
+const keyNote=(st,k)=>{const l=LET[st%7],i='FCGDAEB'.indexOf(l);return note(l+(k>0&&i<k?'#':k<0&&6-i<-k?'b':'')+Math.floor(st/7))};
+function line(pos,lh){
+  const[name,r,l,k,h,tr,tl]=pos,base=lh?l:r,ev=[],keys={};let d=lh?4:0,dir=lh?-1:1; // start on the thumb
+  for(let i=0;i<5;i++)keys[keyNote(base+i,k).m]=lh?5-i:i+1;
+  for(let i=0;i<15;i++){
+    if(i===14)d=lh&&d>2?4:0; // end on the key note, or the left thumb when that is nearer
+    else if(i){
+      let o=[-2,-1,1,2].filter(x=>d+x>=0&&d+x<=4&&(i<13||[1,2,lh?3:9].includes(d+x)));
+      const w=o.map(x=>(Math.abs(x)===1?2:1)*(x*dir>0?2:1));let x=Math.random()*w.reduce((a,b)=>a+b),j=0;while((x-=w[j])>=0)j++;
+      dir=Math.sign(o[j]);d+=o[j];
+    }
+    const e={n:[keyNote(base+d,k)],d:i===14?2:1};if(lh)e.lh=true;ev.push(e);
+  }
+  const p={id:'line',t:'Read it once, slowly',read:true,line:true,k,bar:4,q:1,pick:0,bpm:60,h:h.split(' '),ev,
+    hand:{keys,text:`${lh?'Left':'Right'} hand, ${name}. ${lh?tl:tr}`}};
+  layout(p);return p;
+}
+const LINES=POS.flatMap((pos,i)=>[false,true].map(lh=>({id:`ln${i}${lh?'l':'r'}`,t:`${pos[0]}, ${lh?'left':'right'} hand`,gen:()=>line(pos,lh)})));
 // say where a note sits without giving its name away, as a whole phrase: "on line 2 of ...", "just below ..."
 function where(st){
   if(st===28)return'on one short line, just under the treble staff or just over the bass staff';
@@ -240,7 +282,7 @@ function where(st){
 }
 function layout(s){let p=-s.pick;for(const e of s.ev){e.p=p;p+=e.d}}
 for(const s of ALL){s.h=s.h.split(' ');layout(s)}
-for(const l of LESSONS)l.parts=l.parts.map(p=>p.id?p:ALL.find(s=>s.id===p));
+for(const l of LESSONS)l.parts=l.parts.map(p=>typeof p==='string'?ALL.find(s=>s.id===p):p);
 
 let save={piece:'r-treble',names:'after',best:{},read:{}};
 try{Object.assign(save,JSON.parse(localStorage.getItem('band-game-2')||'{}'))}catch(e){}
@@ -452,7 +494,7 @@ function onMidi(m,ts){
   // The same octave miss twice on the very first note of a reading drill: the keyboard is set an octave off, so follow it.
   if(oct&&g.p.read&&!g.i&&!g.skips&&d===g.off){readShift=shift=(shift||0)+d;return onMidi(m,ts)}
   g.off=oct?d:0;
-  g.wrong++;g.flow=Math.max(0,g.flow-2);g.miss++; // one slip costs two notes of progress toward the band, not all of it
+  g.wrong++;g.bad.add(g.i);g.flow=Math.max(0,g.flow-2);g.miss++; // one slip costs two notes of progress toward the band, not all of it
   if(oct&&g.miss<3)return say('Right note, wrong octave',`Play it ${n>1?n+' octaves':'one octave'} ${d<0?'higher':'lower'}.`);
   const not=oct?'Right note, wrong octave':`Not ${NN[(x%12+12)%12]}`;
   if(g.miss>2){evs()[g.i].classList.add('help');showKeys(want,e.f?{[w.m]:e.f}:{});say(not,`You need ${w.s}, the pink key${e.f?', with finger '+e.f:''}.`)}
@@ -653,7 +695,7 @@ const awake=async()=>{try{wl=await navigator.wakeLock?.request('screen')}catch(e
 const drowse=()=>{wl?.release().catch(()=>{});wl=null};
 let part=0,pending=''; // lesson part on the page; pending: what Next does after a finished part ('part' or 'lesson')
 const lesson=()=>LESSONS.find(l=>l.id===save.piece);
-const piece=()=>{const l=lesson();if(l)return l.parts[part];const r=reader();if(r)return drill(r);if(save.piece!=='?')return ALL.find(s=>s.id===save.piece)||ALL[0];return SC1[Math.random()*SC1.length|0]};
+const piece=()=>{const l=lesson();if(l){const p=l.parts[part];return p.gen?p.gen():p}const ln=LINES.find(x=>x.id===save.piece);if(ln)return ln.gen();const r=reader();if(r)return drill(r);if(save.piece!=='?')return ALL.find(s=>s.id===save.piece)||ALL[0];return SC1[Math.random()*SC1.length|0]};
 let cur=null;
 const reader=()=>READ.find(r=>r.id===save.piece);
 async function play(){
@@ -663,12 +705,12 @@ async function play(){
     if(!await connect())return;
     audio();await Promise.race([ctx.resume().catch(()=>{}),sleep(900)]);
     if(ctx.state!=='running')return say('Sound is asleep','Press Play once more to wake it up.');
-    if((save.piece==='?'||reader())&&played){cur=piece();draw(cur)}played=true;
+    if((save.piece==='?'||cur.read)&&played){cur=piece();draw(cur)}played=true;
     if(src==='mic'){say('One moment of quiet','Checking the room.');await sleep(500);floor=await roomNoise()}
     if(!src)return say('Lost the piano','Press Play to try again.'); // the input went away while we were starting
   }finally{busy=false}
   const p=cur;evs().forEach(e=>e.setAttribute('class','ev'));$('prog').style.width=0;
-  g={p,ev:p.ev,i:0,n:0,flow:0,wrong:0,skips:0,miss:0,per:60/p.bpm,last:0,grid:-99,r:[],stall:false,laps:[],lapR:0,lapMiss:0};awake();
+  g={p,ev:p.ev,i:0,n:0,flow:0,wrong:0,skips:0,miss:0,per:60/p.bpm,last:0,grid:-99,r:[],stall:false,laps:[],lapR:0,lapMiss:0,bad:new Set()};awake();
   shift=p.read?readShift:null;got.clear();lastName='';loud=0;
   $('setup').hidden=true;$('stop').hidden=false;show(0);mark();
   say(p.t.split(',')[0].split(' (')[0],'Start when you like.'+(navigator.wakeLock?'':' If the screen dims, set Auto-Lock to Never.'));startHand(p);if(src==='mic')aim(0);raf=requestAnimationFrame(frame);
@@ -717,7 +759,7 @@ function frame(){
   if(e){
     const over=ctx.currentTime-g.last;dance(e.p+Math.min(e.d,over/g.per),g.n);
     if(!g.stall&&over>e.d*g.per*2.5+1.5){
-      g.stall=true;g.flow=0;if(save.names!=='off')evs()[g.i].classList.add('help');
+      g.stall=true;g.bad.add(g.i);g.flow=0;if(save.names!=='off')evs()[g.i].classList.add('help');
       const w=save.names==='off'?where(top(g.ev[g.i]).step):g.ev[g.i].n.map(n=>n.s).join(' and ');
       if(g.n){g.n--;show(g.n);say(`${WHO[g.n]} walked off`,`Next note: ${w}. Stuck? Tap the music to skip it.`)}
       else say(`Next: ${w}`,'Stuck? Tap the music to skip a note.');
@@ -738,6 +780,7 @@ function finishLaps(){
   const p=g.p,N=g.laps.length,clean=g.laps.filter(l=>l.clean),best=Math.max(0,...clean.map(l=>l.bpm)),old=save.best[p.id]||0,n=g.n;
   let tip=!N?'No full lap yet.':clean.length?`Best clean lap: ${best} beats a minute.`:'No clean lap yet. Slow down until every note is right.';
   if(best>old){save.best[p.id]=best;tip+=old?` New best, up from ${old}.`:' That is your speed to beat.'}else if(old)tip+=` Your best: ${old}.`;
+  if(best&&(SC1.includes(p)||SC.includes(p)))tip+=skill('scale',best);
   store();crash(ctx.currentTime);end();show(n);say(`${N} lap${N===1?'':'s'}`,tip);if(N)done();
 }
 function finish(){
@@ -752,16 +795,36 @@ function finish(){
   store();
   if(p.read){
     const ids=[...new Set(p.ev.map(e=>e.n[0].id))].filter(i=>save.read[i]).sort((a,b)=>save.read[b]-save.read[a]).slice(0,3);
-    crash(ctx.currentTime);end();show(n);
-    say(`${med.toFixed(1)} seconds a note`,`${miss} slip${miss===1?'':'s'}.`+(ids.length?` Slowest to read: ${ids.join(', ')}. They will come up more next time.`:''));return done();
+    const N=p.ev.length,ok=N-g.bad.size;crash(ctx.currentTime);end();show(n);
+    if(p.line){const sc=Math.round(100*ok/N);say(`${sc}% right first time`,`${ok} of ${N} notes, at ${med.toFixed(1)} seconds a note.${skill('line',sc)}`);return done()}
+    tip=miss<=2?skill('read',+med.toFixed(1)):'';
+    say(`${med.toFixed(1)} seconds a note`,`${miss} slip${miss===1?'':'s'}.${tip}`+(ids.length?` Slowest to read: ${ids.join(', ')}. They will come up more next time.`:''));return done();
   }
   crash(ctx.currentTime);end();show(n);say(`${bpm} beats a minute`,`${steady}% steady, ${miss} slip${miss===1?'':'s'}. ${tip}`);done();
 }
 function end(){cancelAnimationFrame(raf);g=null;drowse();hideKeys();$('score').querySelectorAll('.bar.here').forEach(b=>b.classList.remove('here'));if(src==='mic')chip(micLabel());$('setup').hidden=false;$('stop').hidden=true;bobs.forEach((b,i)=>b.setAttribute('transform',base[i]))}
 
+// ---------- three skill numbers, one entry a day each: reading speed on random notes, cleanest scale speed, first-try reading ----------
+const SKILL={read:['Reading speed','seconds a note, lower is better',-1,'Play a Read the notes drill with 2 slips or fewer.'],scale:['Scale speed','beats a minute, cleanest lap',1,'Play a clean lap of any scale.'],line:['First-try reading','% of notes right first time',1,'Play a reading line.']};
+save.hist=save.hist||{};
+// keep the day's best, and say what the entry before today was
+function skill(k,v){
+  const h=save.hist[k]=save.hist[k]||[],day=new Date().toLocaleDateString('en-CA'),last=h[h.length-1];
+  if(last&&last[0]===day){if((v-last[1])*SKILL[k][2]>0)last[1]=v}else{h.push([day,v]);if(h.length>90)h.shift()}
+  store();const pv=h[h.length-2];return pv?` Last time: ${pv[1]}.`:'';
+}
+function progress(){
+  menu(false);$('card').hidden=false;$('cbig').textContent='Your three numbers';
+  $('ctext').textContent='Each keeps one entry a day, your best. They move when your playing and reading get better, not when you finish a lesson. Tap to close.';
+  $('ckeys').innerHTML=Object.entries(SKILL).map(([k,[t,unit,up,how]])=>{
+    const h=save.hist[k]||[],v=h.map(x=>x[1]),lo=Math.min(...v),hi=Math.max(...v),a=v[0],b=v[v.length-1];
+    const pts=v.map((y,i)=>`${v.length>1?4+i*92/(v.length-1):50},${hi>lo?26-(y-lo)*22/(hi-lo):15}`).join(' ');
+    const trend=v.length<2?'':(b-a)*up>0?`better than ${a} at the start`:b===a?'level with the start':`behind ${a} at the start`;
+    return`<div class="sk"><b>${v.length?b:'–'}</b><span>${t}<small>${v.length?unit+(trend?', '+trend:''):how}</small></span><svg viewBox="0 0 100 30">${v.length>1?`<polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`:v.length?'<circle cx="50" cy="15" r="3" fill="currentColor"/>':''}</svg></div>`}).join('');
+}
 // ---------- controls ----------
 const opt=(v,t)=>`<option value="${v}">${t}</option>`,grp=(l,a)=>`<optgroup label="${l}">${a.map(s=>opt(s.id,s.t)).join('')}</optgroup>`;
-$('piece').innerHTML=grp('Lessons',LESSONS)+grp('Read the notes',READ)+grp('Pieces',SONGS)+`<optgroup label="Scale game">${opt('?','Surprise scale')}</optgroup>`+grp('Major scales, one octave',SC1.slice(0,12))+grp('Harmonic minor scales, one octave',SC1.slice(12))+grp('Major scales, two octaves',SC.slice(0,12))+grp('Harmonic minor scales, two octaves',SC.slice(12));
+$('piece').innerHTML=grp('Lessons',LESSONS)+grp('Read the notes',READ)+grp('Reading lines, four fresh bars',LINES)+grp('Pieces',SONGS)+`<optgroup label="Scale game">${opt('?','Surprise scale')}</optgroup>`+grp('Major scales, one octave',SC1.slice(0,12))+grp('Harmonic minor scales, one octave',SC1.slice(12))+grp('Major scales, two octaves',SC.slice(0,12))+grp('Harmonic minor scales, two octaves',SC.slice(12));
 $('piece').value=save.piece;if(!$('piece').value)$('piece').value=save.piece='L1';
 const ticks=()=>[...$('piece').options].forEach(o=>{const l=LESSONS.find(x=>x.id===o.value);if(l)o.textContent=(save.done[l.id]?'✓ ':'')+l.t});
 const buttons=()=>{$('play').textContent=pending?'Next':'Play';$('again').hidden=!pending};
@@ -789,16 +852,16 @@ function next(){
 }
 // The Again button, or a key at the bottom of the keyboard.
 function again(){if(g||busy)return;pending='';buttons();play()}
-$('piece').onchange=e=>{save.piece=e.target.value;store();part=0;pick();if(lesson())return intro();const b=save.best[save.piece];say(save.piece==='?'?'A surprise scale':cur.t.split(' (')[0],cur.read?'24 notes to read. Names show after you play them.':(cur.allF?'Right hand. The numbers are fingers: 1 is the thumb. A circle means the hand moves. It goes round in laps. ':'')+(b?`Best clean speed: ${b} beats a minute.`:'Press Play, then start when you like.'))};
+$('piece').onchange=e=>{save.piece=e.target.value;store();part=0;pick();if(lesson())return intro();const b=save.best[save.piece];say(save.piece==='?'?'A surprise scale':cur.t.split(' (')[0],cur.line?'Four fresh bars in one hand position. Read them once, slowly enough to be right first time.':cur.read?'24 notes to read. Names show after you play them.':(cur.allF?'Right hand. The numbers are fingers: 1 is the thumb. A circle means the hand moves. It goes round in laps. ':'')+(b?`Best clean speed: ${b} beats a minute.`:'Press Play, then start when you like.'))};
 const names=()=>{$('hint').textContent='Names '+save.names;$('lane').dataset.names=save.names};
 $('hint').onclick=()=>{save.names={on:'after',after:'off',off:'on'}[save.names];store();names()};
 $('play').onclick=next;$('again').onclick=again;
 const menu=open=>{$('menu').hidden=!open;$('gear').setAttribute('aria-expanded',open)};
-$('gear').onclick=()=>menu($('menu').hidden);
+$('gear').onclick=()=>menu($('menu').hidden);$('stats').onclick=()=>{if(!g)progress()};
 function stop(){if(g&&g.p.loop&&g.laps.length&&ctx)return finish(); // laps already played still count
   end();closeMic();show(3);evs().forEach(e=>e.setAttribute('class','ev'));move(0);say('You set the speed','The notes wait for you. Play steadily and the band joins in. Stall and they walk off.')}
 $('stop').onclick=stop;
-$('lane').onclick=()=>{if(!g)return;evs()[g.i].setAttribute('class','ev skip');g.skips++;g.flow=0;say('Skipped','');advance(g.i+1,ctx.currentTime)};
+$('lane').onclick=()=>{if(!g)return;evs()[g.i].setAttribute('class','ev skip');g.skips++;g.bad.add(g.i);g.flow=0;say('Skipped','');advance(g.i+1,ctx.currentTime)};
 // A call, Siri or a locked screen pauses the sound on a phone. Any tap wakes it.
 const wake=()=>{if(ctx&&ctx.state!=='running'&&ctx.state!=='closed')ctx.resume().then(()=>{if(g){g.last=ctx.currentTime;say('Carry on','')}}).catch(()=>{})};
 addEventListener('pointerdown',wake);
