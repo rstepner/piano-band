@@ -4,11 +4,11 @@ opened  (0.00 s)
   screen home, band 3
   music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
   said   Counting the beats
-  card   <The Tests> · [Garage] · [level 1, C position, done] · [Play level 2, Beats] · [Steps of Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off]
+  card   <The Tests> · [Garage] · [level 1, C position, done] · [Play level 2, Beats] · [Steps of Beats] · [level 3, Both hands] · [Garage gig, 2 of 3 stars] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off]
 
 tap #card [data-stop="L1"]  (0.00 s)
   music  E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4
-  card   <The Tests> · [Garage] · [Play level 1, C position, done] · [Steps of C position] · [level 2, Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off]
+  card   <The Tests> · [Garage] · [Play level 1, C position, done] · [Steps of C position] · [level 2, Beats] · [level 3, Both hands] · [Garage gig, 2 of 3 stars] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off]
   saved  piece = "L1"
 
 tap more  (0.00 s)
@@ -42,9 +42,10 @@ play L1b 30  (25.80 s)
 play L1b end  (25.82 s)
   screen result, band 3
   said   80 beats a minute / 98% steady, 0 slips. Long notes held: 4 of 4. Best clean speed: 80. Lesson done. Next: Counting the beats.
-  res    [Beats a minute: 80] · [Steady: 98%] · [Slips: 0] · [Long notes held: 4/4]
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star]
   setup  [Again] · [Next]
   saved  mode.L1b = {"slips":[]}
+  saved  star.L1.2 = 3
   saved  mode removed
   sound  crash 0.24: 25.82
   event  screen may sleep
@@ -63,7 +64,7 @@ tap play  (26.12 s)
 tap homeBtn  (26.12 s)
   screen home, band 3
   music  C4 D4 E4 G4 F4 D4 E4 F4 E4 C4 D4 F4 G4 E4 C4
-  card   <The Tests> · [Garage] · [level 1, C position, done] · [Play level 2, Beats] · [Steps of Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off]
+  card   <The Tests> · [Garage] · [level 1, C position, done, 3 of 3 stars] · [Play level 2, Beats] · [Steps of Beats] · [level 3, Both hands] · [Garage gig, 2 of 3 stars] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [level 22, Ragtime] · [World tour send-off]
 
 key 96  (26.22 s)
   screen music, playing, your turn, keyboard, band 0
@@ -88,7 +89,7 @@ tap leave  (26.22 s)
 
 tap #card [data-stop="L22"]  (26.22 s)
   music  C3 E3+G3+C4 G2 E3+G3+C4 G2 F3+G3+B3 G2 F3+G3+B3 C3 E3+G3+C4 G2 E3+G3+C4 C3 E3+G3+C4
-  card   <The Tests> · [Garage] · [level 1, C position, done] · [level 2, Beats] · [level 3, Both hands] · [Garage gig, best crowd 7 of 12] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [Play level 22, Ragtime] · [Steps of Ragtime] · [World tour send-off]
+  card   <The Tests> · [Garage] · [level 1, C position, done, 3 of 3 stars] · [level 2, Beats] · [level 3, Both hands] · [Garage gig, 2 of 3 stars] · [Open mic] · [level 4, C scale] · [level 5, Scale, two hands] · [level 6, Chords] · [Open mic gig] · [Local bar tour] · [level 7, G major] · [level 8, F major] · [level 9, A minor] · [level 10, Broken chords] · [level 11, D major] · [level 12, B minor] · [level 13, Fast runs] · [Local bar tour gig] · [Studio] · [level 14, Rocking chord] · [level 15, Long runs] · [level 16, Chord shapes] · [level 17, Six eight] · [level 18, Chord names] · [level 19, Loud and soft] · [Record deal] · [Rehearsals] · [level 20, Faster runs] · [level 21, Seventh chords] · [Play level 22, Ragtime] · [Steps of Ragtime] · [World tour send-off]
   saved  piece = "L22"
 
 tap more  (26.22 s)
@@ -129,12 +130,12 @@ play drill 80  (55.07 s)
 play drill end  (61.54 s)
   screen result, band 3
   said   60 beats a minute / 95% steady, 0 slips. That is your speed to beat. Lesson done. That is the whole path so far.
-  res    [Beats a minute: 60] · [Steady: 95%] · [Slips: 0]
   saved  best.L22b = 60
   saved  done.L22 = 1
   saved  fin.L22b = 1
   saved  mode.L22b = {"slips":[]}
   saved  pd.L22 = {"2":1}
+  saved  star.L22.2 = 3
   sound  guitar 0.2: 55.52 C2+G2+C3+E3, 57.52 F2+C3+F3+A3, 59.52 G2+D3+F3+B3, 61.52 C2+G2+C3+E3
   sound  hat 0.14: 55.52, 56.52, 57.52, 58.52, 59.52, 60.52, 61.52
   sound  snare 0.3: 55.52, 57.52, 59.52, 61.52

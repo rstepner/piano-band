@@ -4,6 +4,8 @@ opened  (0.00 s)
   screen home, band 3
   music  C4 E4 D4 C4 E4 F4 E4 C4 E4 G4 F4 E4 G4 E4 C4
   said   Counting the beats
+  saved  open = 1
+  saved  star.gig0 = 2
 
 tap #card [data-stop="gig0"]  (0.00 s)
 

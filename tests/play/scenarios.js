@@ -2,6 +2,7 @@
 // store: the saved data to start with. size: the window (808 by 336 if left out). calm: the phone asks for no motion. cfg: what the fake phone has.
 // slow: ms before MIDI and the microphone answer. bleFails: how each try for a Bluetooth keyboard fails. iphone: write down the audio session.
 // road: write the stops of the road in the snapshot. full: only for npm run compare.
+import {VENUE} from '../../js/content/venues.js';
 import {SEL} from './selectors.js';
 const J = o => JSON.stringify(o),
   UP = {width: 390, height: 720},
@@ -30,7 +31,7 @@ const SEASONED = {
     line: [],
   },
 };
-const FULL = {...SEASONED, flag: {beat: 1, chords: 1, scales: 1}};
+const FULL = {...SEASONED, flag: {beat: 1, chords: 1, scales: 1}, star: {gig0: 2}, open: VENUE.length - 1};
 const choose = (t, id) => t.set('piece', id);
 // on the road: make a stop the big one if it is not, and play it, or one step of it
 const bigStop = async (t, id) => (await t.all(SEL.big, 'stop'))[0] === id || (await t.tap(SEL.stop(id)));
@@ -247,7 +248,7 @@ export const SCENARIOS = {
   // every stop of the road, and every step of the lessons, whatever they are
   road: {
     road: true,
-    store: J({...SEASONED, piece: 'L1'}),
+    store: J({...SEASONED, piece: 'L1', star: {}, open: VENUE.length - 1}),
     async run(t) {
       for (const id of await t.all('[data-stop]', 'stop')) {
         await bigStop(t, id);
@@ -802,6 +803,37 @@ export const SCENARIOS = {
       await t.adv(2500, 'from the top');
       await t.tap('music');
       await t.tap('leave');
+    },
+  },
+  // two stars at a gig open the next venue. Under two it stays closed, and home opens at the gig again.
+  'gig-opens-venue': {
+    road: true,
+    store: J({...FULL, piece: 'L3', gig: {}, star: {}, open: 0, done: {L1: 1, L2: 1}, pd: {L3: {0: 1, 1: 1}}}),
+    async run(t) {
+      const badly = Object.fromEntries(Array.from({length: 60}, (_, i) => [i, i % 2 ? 'miss' : 'short']));
+      const both = async slips => {
+        await t.play('L1b', {ledBeat: 750, slips});
+        await t.adv(2000, 'second tune');
+        await t.play('L2b', {ledBeat: 667, slips});
+        await t.adv(300, 'result');
+      };
+      await t.tap('big'); // the last lesson of the garage
+      await t.play('L3b', {ledBeat: 857});
+      await t.adv(300, 'lesson done');
+      await t.shot('lesson result');
+      await t.tap('play'); // the next lesson is closed, so this goes home, to the gig
+      await t.shot('home, closed');
+      await t.tap(SEL.stop('L5')); // closed: the gig stays the big one
+      await t.tap('big');
+      await both(badly);
+      await t.shot('not passed');
+      await t.tap('play');
+      await t.tap('big');
+      await both();
+      await t.shot('passed');
+      await t.tap('play');
+      await t.shot('home, open');
+      await t.reload();
     },
   },
   // wrong keys in both tunes, kept in time: right first time falls well under steady, so the weights of the crowd show

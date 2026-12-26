@@ -79,13 +79,9 @@ export const tableau = (n, {up, ghosts, extra = '', box} = {}) => {
 const IC = {
   bpm: '<path class="l" d="M8.500 3h7L19 21H5zM6.300 15.500h11.400M12 15.500L17.500 6"/>',
   even: '<path class="l" d="M3 7v10M9 7v10M15 7v10M21 7v10"/>',
-  no: '<path class="l" d="M5.500 5.500l13 13M18.500 5.500l-13 13"/>',
   ok: '<path class="l" d="M4 13l5 5L20 6"/>',
   long: '<ellipse class="l" cx="6" cy="17" rx="3.700" ry="2.800"/><path class="l" d="M9.700 17V4M14 17h8"/>',
-  crowd:
-    '<circle cx="8" cy="8" r="4"/><path d="M1 21q0-8 7-8t7 8z"/><circle cx="17" cy="9" r="3.200"/><path d="M16.500 13.500q6.500 0 6.500 7.500h-6q0-4.500-2.500-7z"/>',
   aim: '<circle class="l" cx="12" cy="12" r="9"/><circle class="l" cx="12" cy="12" r="4.500"/><circle cx="12" cy="12" r="1.500"/>',
-  time: '<circle class="l" cx="12" cy="13" r="8.500"/><path class="l" d="M12 8v5l3.500 2M9.500 2h5"/>',
   lap: '<path class="l" d="M4 11V9q0-3 3-3h12M16 2.500L19.500 6 16 9.500M20 13v2q0 3-3 3H5M8 14.500L4.500 18 8 21.500"/>',
   chords:
     '<ellipse cx="9" cy="19" rx="4.200" ry="2.900"/><ellipse cx="9" cy="13.500" rx="4.200" ry="2.900"/><ellipse cx="9" cy="8" rx="4.200" ry="2.900"/><path class="l" d="M13.200 19V2"/>',
@@ -96,6 +92,7 @@ const IC = {
   idea: '<path class="l" d="M9 18q0-3-1.500-4.500a6.500 6.500 0 1 1 9 0Q15 15 15 18zM10 21.500h4"/>',
   back: '<path class="l" d="M15 4l-8 8 8 8"/>',
   next: '<path class="l" d="M4 12h15M13 6l6 6-6 6"/>',
+  lock: '<path d="M5 10.500h14V21H5z"/><path class="l" d="M8 10V7.500a4 4 0 0 1 8 0V10"/>',
   home: '<path d="M12 2L1.500 11.500h3V21h5.500v-6h4v6h5.500v-9.500h3z"/>',
 };
 export const ic = k => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
@@ -132,10 +129,9 @@ export const PLACE = [
   c =>
     `<circle r="42" fill="${c}"/><path d="M-42 0h84M0-42V42M-34-22q34 16 68 0M-34 22q34-16 68 0M0-42q-34 42 0 84q34-42 0-84" fill="none" stroke="#fff6ea" stroke-width="3"/>`,
 ];
-export const STAR =
-  '<path d="M0-48L13-15 48-12 21 11 30 46 0 27-30 46-21 11-48-12-13-15z" fill="#ffd05a" stroke="#35102e" stroke-width="4" stroke-linejoin="round"/><g transform="translate(-14 -15) scale(1.150)">' +
-  IC.tune +
-  '</g>';
+// a star with a sign on it. label: what it is, for a screen reader. won: it is yours
+export const starPic = (icon, label, won) =>
+  `<svg class="star${won ? ' won' : ''}" viewBox="-52 -52 104 104" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><path d="M0-48L13-15 48-12 21 11 30 46 0 27-30 46-21 11-48-12-13-15z" fill="#ffd05a" stroke="#35102e" stroke-width="4" stroke-linejoin="round"/><g transform="translate(-14 -15) scale(1.150)">${IC[icon]}</g></svg>`;
 export const TICK =
   '<g transform="translate(24 22)"><circle r="12" fill="#35102e"/><path d="M-5 0l4 4 7-8" fill="none" stroke="#ffd05a" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></g>';
 export const esc = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);

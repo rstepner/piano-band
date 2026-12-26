@@ -85,7 +85,7 @@ play scale1 end  (24.45 s)
 key 84  (24.55 s)
   screen result, band 2
   said   1 lap / No clean lap yet. Slow down until every note is right.
-  res    [Laps: 1] · [Clean laps: 0/1]
+  res    [Right first time: star] · [Steady: no star] · [Long notes held: star]
   setup  [Play]
   sound  crash 0.24: 24.45
 

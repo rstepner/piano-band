@@ -8,19 +8,19 @@ Play it at https://rstepner.github.io/piano-band/
 
 Plain JavaScript modules, one stylesheet and one page. There is no build step: GitHub Pages serves the `main` branch as it is, so a merge to `main` is live a minute or two later.
 
-| Where | What |
-|---|---|
-| `index.html` | the page: header, stage, music, panels |
-| `style.css` | all styles |
-| `js/main.js` | the start of the game |
-| `js/state.js` | saved progress, and what is going on now |
-| `js/music.js` | notes as numbers |
-| `js/sound.js`, `js/samples.js` | the sound engine, and the recordings it plays from `sounds/` |
-| `js/content/` | lessons, songs, scales, reading lines, venues: data, no game code |
-| `js/piano/` | hearing the piano: MIDI, Bluetooth, microphone |
-| `js/play/` | one run of a piece: judging, the band leading, laps, gigs, the dream |
-| `js/draw/` | sheet music, stage, hands, icons and pictures |
-| `js/screens/` | home, lesson card, results, first run, menu, pause |
+| Where                          | What                                                                                                                               |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `index.html`                   | the page: header, stage, music, panels                                                                                             |
+| `style.css`                    | all styles                                                                                                                         |
+| `js/main.js`                   | the start of the game                                                                                                              |
+| `js/state.js`                  | saved progress, and what is going on now                                                                                           |
+| `js/music.js`                  | notes as numbers                                                                                                                   |
+| `js/sound.js`, `js/samples.js` | the sound engine, and the recordings it plays from `sounds/`                                                                       |
+| `js/content/`                  | lessons, songs, scales, reading lines, venues: data, no game code                                                                  |
+| `js/piano/`                    | hearing the piano: MIDI, Bluetooth, microphone                                                                                     |
+| `js/play/`                     | one run of a piece: judging, the band leading, laps, gigs, the dream, stars (`score.js`) and which venues are open (`progress.js`) |
+| `js/draw/`                     | sheet music, stage, hands, icons and pictures                                                                                      |
+| `js/screens/`                  | home, lesson card, results, first run, menu, pause                                                                                 |
 
 `content`, `music` and `state` know nothing about the screen or the piano. The files in `piano`, `play`, `draw` and `screens` call each other, so their top level may only define things and attach handlers.
 

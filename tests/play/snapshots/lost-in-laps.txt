@@ -58,7 +58,7 @@ unplugged  (7.75 s)
   screen result, band 3
   said   1 lap / Best clean lap: 86 beats a minute. New best, up from 80. Last time: 70.
   note   MIDI keyboard lost · Connect it again, then press Play.
-  res    [Laps: 1] · [Clean laps: 1/1] · [Beats a minute: 86]
+  res    [Right first time: star] · [Steady: star] · [Long notes held: star]
   setup  [Play]
   saved  best.C1 = 86
   saved  hist.scale = [["2026-01-12",70],["2026-01-15",86]]

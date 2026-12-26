@@ -8,7 +8,8 @@ import {seats} from '../draw/hall.js';
 import {draw} from '../draw/sheet.js';
 import {say, show} from '../draw/stage.js';
 import {end, gapT, play, setGapT} from './run.js';
-import {gigScore} from './score.js';
+import {PASS, earn, openTo} from './progress.js';
+import {count, gigScore, stars} from './score.js';
 import {well, woke} from './dream.js';
 import {buttons, card, result} from '../screens/cards.js';
 
@@ -92,9 +93,12 @@ function gigEnd(s) {
     {first, steady, held, share} = gigScore(s.res),
     crowd = Math.round(cap * share),
     old = save.gig[s.v] || 0,
+    won = stars({first, steady, held}),
+    n = count(won),
     pct = x => Math.round(x * 100) + '%';
   if (crowd > old) save.gig[s.v] = crowd;
-  store();
+  if (n >= PASS) openTo(s.v + 1);
+  earn('gig' + s.v, n);
   const best = old ? ` Best crowd at the ${name.toLowerCase()}: ${Math.max(old, crowd)}.` : '';
   say(
     `${crowd} of ${cap} stayed to the end`,
@@ -103,16 +107,7 @@ function gigEnd(s) {
   flow.pending = 'gig';
   flow.lastGig = s.v;
   buttons();
-  result(
-    [
-      ['crowd', `${crowd}/${cap}`, 'Stayed to the end', crowd > old],
-      ['aim', pct(first), 'Right first time'],
-      ['even', pct(steady), 'Steady'],
-      ['long', pct(held), 'Long notes held'],
-    ],
-    [crowd, cap],
-    s.v,
-  );
+  result(won, [crowd, cap], s.v);
 }
 
 // leaving a gig: back to the piece that is picked

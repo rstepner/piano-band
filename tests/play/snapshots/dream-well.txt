@@ -13,9 +13,11 @@ opened  (0.00 s)
   saved  hist = {}
   saved  mode = {}
   saved  names = "after"
+  saved  open = 0
   saved  pd = {}
   saved  piece = "L1"
   saved  read = {}
+  saved  star = {}
   saved  v2 = 1
 
 tap obPiano  (0.00 s)
@@ -234,6 +236,7 @@ play line end  (115.36 s)
   wk     [Next]
   saved  aud.play = "L11"
   saved  aud.rp = 2
+  saved  open = 2
   saved  piece = "L11"
   saved  rp = 2
   sound  woodwind 0.06: 110.86 F#5, 111.75 A5, 112.65 F#5, 113.55 G4, 114.45 B4, 115.35 D5
