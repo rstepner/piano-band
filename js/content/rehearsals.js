@@ -29,6 +29,7 @@ export const REHEARSALS = [
   {
     id: 'L20',
     t: '20. Fast runs',
+    nick: 'Faster runs',
     card: {big: 'Fast runs', keys: {69: 1, 71: 2, 72: 3, 74: 4, 76: 5}, text: 'Four quick notes share one beat.'},
     parts: [
       tune({
@@ -69,6 +70,7 @@ export const REHEARSALS = [
   {
     id: 'L21',
     t: '21. Seventh chords',
+    nick: 'Seventh chords',
     card: {big: 'Seventh chords', keys: {38: 5, 57: 5, 61: 3, 66: 1}, text: 'Low note first, then jump to the chord.'},
     parts: [
       tune({
@@ -126,6 +128,7 @@ export const REHEARSALS = [
   {
     id: 'L22',
     t: '22. Ragtime',
+    nick: 'Ragtime',
     card: {big: 'Ragtime left hand', keys: {48: 5, 52: 4, 55: 2, 60: 1}, text: 'Low note, chord, low note, chord.'},
     parts: [
       tune({

@@ -1,5 +1,5 @@
 // The lessons, in order: the first 13 here, then a file for each stretch of the road.
-// To add one: append it to its stretch and to NICK, and put its id in a venue (venues.js).
+// To add one: append it to its stretch, and put its id in a venue (venues.js).
 // Progress is saved by place, so add at the end and never in between.
 
 import {save} from '../state.js';
@@ -19,6 +19,7 @@ export const LESSONS = [
   {
     id: 'L1',
     t: '1. C position, right hand',
+    nick: 'C position',
     card: {big: 'C position', keys: CPOS, text: 'One finger for each key.'},
     parts: [
       tune({
@@ -49,6 +50,7 @@ export const LESSONS = [
   {
     id: 'L2',
     t: '2. Counting the beats',
+    nick: 'Beats',
     card: {big: 'Count the beats', keys: CPOS, text: 'Hold each note for all its beats.'},
     parts: [
       tune({
@@ -78,6 +80,7 @@ export const LESSONS = [
   {
     id: 'L3',
     t: '3. Left hand, then both hands',
+    nick: 'Both hands',
     card: {big: 'Left hand C position', keys: CPOSL, text: 'Little finger on low C.'},
     parts: [
       tune({
@@ -112,6 +115,7 @@ export const LESSONS = [
   {
     id: 'L4',
     t: '4. C major scale',
+    nick: 'C scale',
     card: {
       big: 'C major scale',
       keys: {60: 1, 62: 2, 64: 3, 65: 1, 67: 2, 69: 3, 71: 4, 72: 5},
@@ -138,6 +142,7 @@ export const LESSONS = [
   {
     id: 'L5',
     t: '5. The scale in both hands',
+    nick: 'Scale, two hands',
     card: {
       big: 'Scale, left hand',
       keys: {48: 5, 50: 4, 52: 3, 53: 2, 55: 1, 57: 3, 59: 2, 60: 1},
@@ -175,6 +180,7 @@ export const LESSONS = [
   {
     id: 'L6',
     t: '6. Chords C, F and G',
+    nick: 'Chords',
     card: {big: 'Chords C, F and G', keys: CCH, text: 'Three notes at once.'},
     parts: [
       tune({
@@ -207,6 +213,7 @@ export const LESSONS = [
   {
     id: 'L7',
     t: '7. G major and F sharp',
+    nick: 'G major',
     card: {big: 'G major', keys: {55: 1, 57: 2, 59: 3, 60: 1, 62: 2, 64: 3, 66: 4, 67: 5}, text: 'Every F is sharp.'},
     parts: [
       'G1',
@@ -228,6 +235,7 @@ export const LESSONS = [
   {
     id: 'L8',
     t: '8. F major and B flat',
+    nick: 'F major',
     card: {big: 'F major', keys: {65: 1, 67: 2, 69: 3, 70: 4, 72: 1, 74: 2, 76: 3, 77: 4}, text: 'Every B is flat.'},
     parts: [
       'F1',
@@ -252,6 +260,7 @@ export const LESSONS = [
   {
     id: 'L9',
     t: '9. A minor',
+    nick: 'A minor',
     card: {
       big: 'A minor',
       keys: {57: 1, 59: 2, 60: 3, 62: 1, 64: 2, 65: 3, 67: 4, 69: 5},
@@ -278,6 +287,7 @@ export const LESSONS = [
   {
     id: 'L10',
     t: '10. Broken chords',
+    nick: 'Broken chords',
     card: {big: 'Broken chords', keys: {60: 1, 64: 3, 67: 5}, text: 'A chord, one note at a time.'},
     parts: [
       tune({
@@ -299,6 +309,7 @@ export const LESSONS = [
   {
     id: 'L11',
     t: '11. D major: two sharps',
+    nick: 'D major',
     card: {
       big: 'D major',
       keys: {62: 1, 64: 2, 66: 3, 67: 1, 69: 2, 71: 3, 73: 4, 74: 5},
@@ -327,6 +338,7 @@ export const LESSONS = [
   {
     id: 'L12',
     t: '12. B minor',
+    nick: 'B minor',
     card: {
       big: 'B minor',
       keys: {59: 1, 61: 2, 62: 3, 64: 1, 66: 2, 67: 3, 69: 4, 71: 5},
@@ -354,6 +366,7 @@ export const LESSONS = [
   {
     id: 'L13',
     t: '13. Eighth-note runs',
+    nick: 'Fast runs',
     card: {big: 'Runs of eighth notes', keys: CPOS, text: 'Two joined notes share one beat.'},
     parts: [
       tune({
@@ -376,28 +389,4 @@ export const LESSONS = [
   ...REHEARSALS,
 ];
 export const lesson = () => LESSONS.find(l => l.id === save.piece);
-export const NICK = [
-  'C position',
-  'Beats',
-  'Both hands',
-  'C scale',
-  'Scale, two hands',
-  'Chords',
-  'G major',
-  'F major',
-  'A minor',
-  'Broken chords',
-  'D major',
-  'B minor',
-  'Fast runs',
-  'Rocking chord',
-  'Long runs',
-  'Chord shapes',
-  'Six eight',
-  'Chord names',
-  'Loud and soft',
-  'Faster runs',
-  'Seventh chords',
-  'Ragtime',
-];
-export const nick = l => NICK[LESSONS.indexOf(l)];
+export const nick = l => l.nick; // its short name, on the road

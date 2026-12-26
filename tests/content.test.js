@@ -6,7 +6,7 @@ import fs from 'node:fs';
 globalThis.localStorage = {getItem: () => null, setItem() {}};
 globalThis.matchMedia = () => ({matches: false});
 const {ALL, KEYTUNE, byId} = await import('../js/content/pieces.js');
-const {LESSONS, NICK} = await import('../js/content/lessons.js');
+const {LESSONS} = await import('../js/content/lessons.js');
 const {LINES, READ, drill} = await import('../js/content/reading.js');
 const {HUE, VENUE} = await import('../js/content/venues.js');
 const {left} = await import('../js/music.js');
@@ -30,9 +30,8 @@ test('ids are unique', () => {
     [],
   );
 });
-test('every lesson has a short name in NICK, and a card', () => {
-  assert.equal(NICK.length, LESSONS.length);
-  for (const l of LESSONS) assert.ok(l.card.big && l.card.text && Object.keys(l.card.keys).length, l.id);
+test('every lesson has a short name and a card', () => {
+  for (const l of LESSONS) assert.ok(l.nick && l.card.big && l.card.text && Object.keys(l.card.keys).length, l.id);
 });
 test('lessons are numbered in order', () =>
   LESSONS.forEach((l, i) => assert.ok(l.id === `L${i + 1}` && l.t.startsWith(`${i + 1}. `), `${l.id}: ${l.t}`)));

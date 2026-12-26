@@ -27,7 +27,7 @@ Plain JavaScript modules, one stylesheet and one page. There is no build step: G
 
 ## Common changes
 
-- **A lesson:** each stretch of the road has its own file, like `js/content/studio.js`. Add the lesson at the end of the last one, with a short name in `NICK` in `js/content/lessons.js`, and put its id in a venue in `js/content/venues.js`. `js/content/tune.js` tells how to write a tune.
+- **A lesson:** each stretch of the road has its own file, like `js/content/studio.js`. Add the lesson at the end of the last one, with its short name for the road (`nick`), and put its id in a venue in `js/content/venues.js`. `js/content/tune.js` tells how to write a tune.
 - **A stretch:** a new file in `js/content/`, added at the end of `LESSONS`.
 - **A song:** add it to `js/content/songs.js`.
 - **A venue:** add it at the end of `VENUE`, with its colour in `HUE`, its picture in `PLACE` (`js/draw/art.js`) and its stage colours in `style.css` (`#stage[data-place]`, by its number in `VENUE`). A name after its gig tunes is shown under the gig, in place of "(venue) gig".
