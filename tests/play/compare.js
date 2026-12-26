@@ -4,8 +4,7 @@ import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {SCENARIOS} from './scenarios.js';
-import {diff, eachJob, errorsOf, record} from './record.js';
+import {diff, eachJob, errorsOf, named, record} from './record.js';
 import {ROOT, serve} from '../serve.js';
 
 const [ref, ...only] = process.argv.slice(2);
@@ -20,9 +19,7 @@ execFileSync('tar', ['-x', '-C', dir], {
 const old = await serve(dir),
   now = await serve();
 const PARTS = {log: 'events', store: 'saved data', dom: 'page', shown: 'layout', audio: 'sound'};
-const names = Object.keys(SCENARIOS).filter(
-  n => !only.length || only.some(o => (o.endsWith('*') ? n.startsWith(o.slice(0, -1)) : n === o)),
-);
+const names = named(only);
 
 // How many pixels of two pictures differ by more than you could see. The browser reads the PNGs.
 async function pixels(browser, a, b) {

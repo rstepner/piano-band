@@ -58,13 +58,15 @@ The orchestra needs this credit to stay here: strings, flute, brass and timpani 
 ```
 npm ci                          once
 npm start                       play it on this computer
-npm test                        check the lessons, then play the game through (about 15 seconds)
-npm test -- --update            accept the changes, then read them in git diff
+npm test                        check the lessons, then play the game through (under 15 seconds)
+npm test -- gig 'copy*'         play only these scenarios
 npm run compare -- origin/main  for a change that should change nothing: compares every screen and sound
 npm run format                  tidy the code
 ```
 
 The page must be served, so opening `index.html` as a file does not work. The tests run on every pull request.
+
+Keep the tests few. `tests/content.test.js` checks every lesson, tune and venue by itself, so a new one needs no test. `tests/play/scenarios.js` plays the game through, one scenario for each thing a player would miss at once, and each says itself what must be so. A new feature gets one at most, and only when no other passes through it. Nothing is recorded in files: to see that a change changes nothing, use `npm run compare`.
 
 ## Credits
 
