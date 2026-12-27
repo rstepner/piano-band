@@ -43,6 +43,11 @@ const choose = async (t, id) => {
   await t.tap(SEL.group(groupOf(id)));
   await t.tap(SEL.song(id));
 };
+// from the first screen to the lesson of the rehearsal
+const lesson = async t => {
+  await t.enter('daily');
+  await t.tap('lesson');
+};
 // a choice on the pause panel
 const set = async (t, ...what) => {
   await t.tap('settings');
@@ -252,12 +257,12 @@ export const SCENARIOS = {
       await t.tap('orchestra');
       await skipScene(t);
       must('the first screen', (await screen(t)) === 'front');
-      await t.enter('daily');
-      await t.adv(2300, 'first the tune for the drummer');
+      await lesson(t);
+      await t.tap('warmGo');
       await t.play('drill', {ledBeat: 667, dur: lengths(byId('L8c')), every: 40});
       await t.adv(300, 'the drummer');
       await skipScene(t);
-      await t.adv(2300, 'then lesson 11');
+      await t.tap('warmGo');
       must('its new thing', (await stepNow(t)) === 'ear' && (await saved(t)).piece === 'L11');
       must('at the bar tour', (await saved(t)).open === 2);
       must('and harder reading', (await saved(t)).rp === 2);
@@ -269,14 +274,14 @@ export const SCENARIOS = {
     front: true,
     async run(t) {
       const laps = async (id, o) => {
-        await t.enter('daily');
-        await t.adv(2300, 'it begins');
+        await lesson(t);
+        await t.tap('warmGo');
         must(`with ${id}`, (await t.evalIn(async () => (await import('/js/state.js')).cur.id)) === id);
         await run(t, id, o);
         await t.adv(300, id);
         must('over after one good lap', await shown(t, SEL.warm));
       };
-      const home = () => t.evalIn(() => document.querySelector('#warm [data-w=home]').click());
+      const home = () => t.tap('warmBack').then(() => t.tap('#hm'));
       must(
         'six lessons to learn',
         (await t.evalIn(async () => (await import('/js/play/progress.js')).setFor(3).length)) === 6,
@@ -306,8 +311,8 @@ export const SCENARIOS = {
       await t.tap('orchestra');
       await skipScene(t);
       must('no harder reading', (await saved(t)).rp === 0);
-      await t.enter('daily');
-      await t.adv(2300, 'the first rehearsal');
+      await lesson(t);
+      await t.tap('warmGo');
       must('it begins with lesson 1', (await stepNow(t)) === 'ear' && (await saved(t)).piece === 'L1');
     },
   },
@@ -874,36 +879,46 @@ export const SCENARIOS = {
     }),
     async run(t) {
       const signs = () => t.evalIn(() => document.querySelectorAll('#warm .today > span').length);
-      await t.enter('daily');
+      await lesson(t);
       must('a scale, three steps, a tune: ' + (await signs()), (await signs()) === 5);
-      await t.adv(2300, 'the scale');
+      await t.tap('warmGo');
       await t.play('scale1', {beat: 800, max: 60});
-      await t.adv(2300, 'the new thing');
+      await t.tap('warmGo');
       must('hear it first', (await stepNow(t)) === 'ear');
       for (let i = 0; i < 2; i++) await t.tap('copyNext');
       await run(t, 'L3a', {beat: 900});
-      await t.adv(2300, 'the reading line');
+      await t.tap('warmGo');
       await t.play('line', {max: 2});
       await t.tap('pauseBtn');
       await t.tap('leave');
-      must('it can be left', (await screen(t)) === 'front' && !(await shown(t, SEL.warm)));
+      must('it can be left', (await screen(t)) === 'pick' && !(await shown(t, SEL.warm)));
       must('the step counts', (await saved(t)).pd.L3[0] === 1);
-      await t.enter('daily');
+      await t.tap('lesson');
       must('what is left: ' + (await signs()), (await signs()) === 3);
-      await t.adv(2300, 'the reading line again');
+      await t.tap('warmGo');
       await t.play('line');
-      await t.adv(2300, 'the tune');
+      await t.tap('warmGo');
       await t.play('L3b', {ledBeat: 857, every: 40});
-      await t.adv(2300, 'the old tune');
+      await t.tap('warmGo');
       await t.play('L1b', {ledBeat: 750});
-      await t.adv(4600, 'over');
+      await t.tap('warmGo');
       must(
         'the set is learnt',
-        (await screen(t)) === 'front' &&
+        (await screen(t)) === 'pick' &&
           (await t.evalIn(async () => !(await import('/js/play/progress.js')).lessonNow())),
       );
-      await t.enter('daily');
+      await t.tap('lesson');
       must('there is always something to rehearse', (await signs()) > 1);
+      // or a piece you choose: it says why, has its own result, and leads back to the list
+      await t.tap('warmBack');
+      await t.tap('[data-list=scales]');
+      await t.tap('[data-practise=G1]');
+      must('what it is', (await words(t, SEL.warm)).includes('G major scale'));
+      await t.tap('warmGo');
+      await t.play('scale1', {beat: 800, max: 60});
+      must('its result', (await screen(t)) === 'res');
+      await t.tap('play');
+      must('back to the list', (await screen(t)) === 'list');
     },
   },
   // the lock of a gig: it leads to the rehearsal, then to the bookings, the money buys what the gig asks for, and the gig is open
@@ -928,7 +943,7 @@ export const SCENARIOS = {
       );
       await t.tap('needed');
       must('its first line leads to the rehearsal', await shown(t, SEL.warm));
-      await t.evalIn(() => document.querySelector('#warm [data-w=home]').click());
+      await t.tap('warmBack');
       await t.evalIn(async () => {
         const {save, store} = await import('/js/state.js');
         save.pd.L6[2] = 1;

@@ -3,6 +3,8 @@
 // When the set of the next gig is learnt, it keeps you in form: a key, tunes by ear, a fresh reading line, and a tune of that gig.
 // Your own song is rehearsed here too, once in the style of each city.
 // Each part is a run like any other, and counts like any other. Only its result gives way to the row of signs.
+// Before each part a page says what it is and why you play it (content/why.js), and waits until you are ready.
+// You can also choose one piece yourself (screens/rehearse.js): then there is only that part, and its result is shown as always.
 
 import {$, cur, flow, g, save, store, today} from '../state.js';
 import {er} from '../content/ear.js';
@@ -10,35 +12,36 @@ import {LESSONS} from '../content/lessons.js';
 import {ALL, byId, kind, piece, short} from '../content/pieces.js';
 import {POS, rl} from '../content/reading.js';
 import {ROOM, VENUE} from '../content/venues.js';
+import {gigNow, ofNew, ofPiece, ofStep, titleOf} from '../content/why.js';
 import {KIC, ic, ringPic, starPic, tableau} from '../draw/art.js';
 import {MEMBERS} from '../draw/people.js';
 import {band} from '../draw/stage.js';
 import {connect} from '../piano/input.js';
-import {STARS, card, meet, pick} from '../screens/cards.js';
+import {STARS, buttons, card, meet, pick} from '../screens/cards.js';
 import {onTurn, win} from '../screens/edges.js';
-import {front} from '../screens/front.js';
+import {openList, openRehearsal} from '../screens/rehearse.js';
 import {rouse} from '../sound.js';
 import {copy, isNew} from './copy.js';
 import {finish, notDone} from './finish.js';
 import {offer} from './garage.js';
 import {dueKey, levelFor} from './keys.js';
-import {earn, lastDay, lastOpen, lessonNow, longestAgo, songNow, stepsDone} from './progress.js';
-import {end, gapT, play, setGapT} from './run.js';
+import {earn, lastDay, lastOpen, learnt, lessonNow, longestAgo, setFor, songNow, stepsDone} from './progress.js';
+import {end, play} from './run.js';
 import {count} from './score.js';
 import {putUp} from './sets.js';
 
 const LAPS = 3, // of the scale or the chords: when all are steady, their key grows
-  KNOWN = 3, // tunes you can play before old ones come back
-  SHOWN = 2200; // ms that the signs stay
+  KNOWN = 3; // tunes you can play before old ones come back
 
 // k: the part that is on, or comes next while the signs are up. ready: the piano is there, so the rehearsal has begun. just: the part played just now.
 // Each part has its sign, a name for a screen reader, and go() to play it. done: it was played to its end.
-// fresh(): its piece, when that is new every time. member: it can bring the next one. won: the stars of the step.
+// what, why: the lines that tell about it. fresh(): its piece, when that is new every time. member: it can bring the next one. won: the stars of the step.
+// lesson: the one of this rehearsal, if there is one. chosen: you chose the piece yourself.
 let now = null;
 
 document.body.insertAdjacentHTML(
   'beforeend',
-  `<section id="warm" hidden><button class="round" data-w="home" aria-label="Home">${ic('home')}</button><div class="rp"></div><div class="today" role="status"></div><button class="round skip" data-w="skip" aria-label="Skip this part">${ic('next')}</button></section>`,
+  `<section id="warm" hidden><button class="round" data-w="back" aria-label="Back">${ic('back')}</button><div class="rp"></div><div class="today"></div><div class="tell"><div role="status"></div><button class="skip" data-w="skip">Skip</button><button class="go" data-w="go"></button></div></section>`,
 );
 const box = $('warm');
 
@@ -55,13 +58,16 @@ const step = (l, k) => {
   return {
     step: true,
     go: () => start(l, k),
-    ...(!k && isNew(l) ? {sign: 'idea', name: l.card.big} : {sign: KIC[kind(p)], name: short(p)}),
+    ...(!k && isNew(l)
+      ? {sign: 'idea', name: l.card.big, ...ofNew(l)}
+      : {sign: KIC[kind(p)], name: titleOf(p), ...ofStep(l, p)}),
   };
 };
 // any other piece. make(): the piece
 const own = (sign, name, make, more) => ({
   sign,
   name,
+  ...ofPiece(make(), more?.laps),
   go() {
     flow.played = false;
     putUp(make());
@@ -74,7 +80,7 @@ const fresh = (sign, name, gen) => own(sign, name, gen, {fresh: gen});
 function key() {
   const p = byId(dueKey()),
     played = ALL.some(x => x.of === p.of && lastDay(x.id) === today()); // with either hand
-  return levelFor(p) && !played && own(KIC[kind(p)], short(p), () => p, {laps: LAPS});
+  return levelFor(p) && !played && own(KIC[kind(p)], titleOf(p), () => p, {laps: LAPS});
 }
 const tune = p => own('tune', short(p), () => p);
 
@@ -96,7 +102,10 @@ function plan() {
     old = longestAgo(known.filter(p => !l.parts.includes(p)));
   return [
     next && !l.parts.includes(next)
-      ? own(MEMBERS[band()].icon, short(next), () => next, {member: true})
+      ? own(MEMBERS[band()].icon, titleOf(next), () => next, {
+          member: true,
+          why: `Play it well, and it helps to bring a new player: the ${MEMBERS[band()].name.toLowerCase()}.`,
+        })
       : !l.parts.some(p => ['Scale', 'Chords'].includes(kind(p))) && key(),
     ...l.parts.map((_, k) => !done[k] && step(l, k)),
     known.length >= KNOWN && old && lastDay(old.id) !== today() && tune(old),
@@ -108,9 +117,20 @@ const after = k => {
   const next = now.parts.findIndex((p, i) => i > k && !p.done);
   return next < 0 ? now.parts.length : next;
 };
-// Its picture was tapped, or the lock of a gig.
+// The lesson was tapped, or the lock of a gig.
 export function rehearse() {
-  now = {parts: plan(), k: 0, just: -1, ready: false};
+  now = {parts: plan(), lesson: lessonNow(), k: 0, just: -1, ready: false};
+  begin();
+}
+// One piece that you chose, by its id. From then on it is the piece that is picked, like one out of the songbook.
+export function practise(id) {
+  save.piece = id;
+  store();
+  flow.part = 0;
+  const p = piece(),
+    laps = p.of ? LAPS : 0;
+  const part = own(KIC[kind(p)] || 'read', titleOf(p), piece, {laps});
+  now = {parts: [part], chosen: true, k: 0, just: -1, ready: false};
   begin();
 }
 async function begin() {
@@ -127,6 +147,9 @@ async function begin() {
 }
 
 export const rehearsing = () => !!now;
+export const choseIt = () => !!now?.chosen;
+// one step back from here: the page where you chose
+export const toChoice = () => (now?.chosen ? openList() : openRehearsal());
 export const between = () => !!now && (!now.ready || !box.hidden);
 export const freshPiece = () => now?.parts[now.k]?.fresh?.();
 // is this the piece for the next member of the band?
@@ -136,56 +159,68 @@ export const forMember = () => !!now?.parts[now.k]?.member;
 function signs() {
   drawSigns();
   box.hidden = false;
-  clearTimeout(gapT);
-  setGapT(setTimeout(soon, SHOWN));
   meet();
+}
+// what the page says when all is played
+function overWords({lesson, parts}) {
+  const left = setFor(lastOpen()).filter(l => !learnt(l)).length;
+  return {
+    head: '',
+    name: lesson && learnt(lesson) ? `Lesson ${parseInt(lesson.t)} learnt` : 'Well played',
+    what: left
+      ? `${left} more lesson${left > 1 ? 's' : ''} before your ${gigNow()}.`
+      : songNow() || !parts.length
+        ? 'Your own song is next.'
+        : `You are ready for your ${gigNow()}. It is in Career.`,
+    why: '',
+  };
 }
 // a road from sign to sign, coloured as far as you have come. The next one is the main button, with its ring.
 function drawSigns() {
-  const {parts, k, just} = now;
+  const {parts, k, just, lesson, chosen} = now,
+    all = k === parts.length,
+    {
+      head = lesson ? `Lesson ${lesson.t}` : chosen ? '' : `Warm up for your ${gigNow()}`,
+      name,
+      what,
+      why,
+    } = all ? overWords(now) : parts[k];
   box.querySelector('.today').innerHTML = parts
     .map(({sign, name, step, won, done}, i) => {
       const state = done ? 'done' : i === k ? 'now' : '',
         stars = won ? STARS.map(([icon], j) => starPic(icon, '', won[j])).join('') : '';
       return (
         `<span class="${state}${step ? ' step' : ''}${i === just ? ' fresh' : ''}" role="img" aria-label="${name}${done ? ', done' : i === k ? ', next' : ''}${won ? `, ${count(won)} of 3 stars` : ''}">` +
-        `${i === k ? ringPic([false]) : ''}<i class="${i === k ? 'go' : ''}">${ic(sign)}</i><b>${name}</b>${stars ? `<em>${stars}</em>` : ''}</span>`
+        `<i>${ic(sign)}</i>${stars ? `<em>${stars}</em>` : ''}</span>`
       );
     })
     .join('');
-  box.classList.toggle('over', k === parts.length);
-  box.classList.toggle('many', parts.length > 5); // held upright they are smaller then
-  if (k === parts.length)
-    box
-      .querySelector('.today')
-      .insertAdjacentHTML('beforeend', `<span class="now">${ringPic([true])}<i class="go">${ic('ok')}</i></span>`);
-  box.querySelector('.rp').innerHTML = tableau(ROOM, [win.w, win.h * 0.51], band(), {up: k === parts.length});
-  box.querySelector('.skip').hidden = k === parts.length;
+  box.querySelector('.today').hidden = parts.length < 2;
+  box.querySelector('.tell > div').innerHTML =
+    `${head ? `<small>${head}</small>` : ''}<h2>${name}</h2><p>${what}</p>${why ? `<p>${why}</p>` : ''}`;
+  const go = box.querySelector('.tell .go');
+  go.innerHTML = ic(all ? 'ok' : 'play');
+  go.setAttribute('aria-label', all ? 'Done' : `Start: ${name}`);
+  box.querySelector('.rp').innerHTML = tableau(ROOM, [win.w, win.h * (win.up ? 0.4 : 0.36)], band(), {up: all});
+  box.querySelector('.skip').hidden = all || !!chosen;
 }
 onTurn(() => now && !box.hidden && drawSigns());
-// a new member on the stage, or a phone put away: the music waits
-function soon() {
-  if ($('scene').hidden && $('way').hidden && !document.hidden) return goOn();
-  setGapT(setTimeout(soon, 500));
-}
 export function goOn() {
   if (!now.ready) return begin();
-  clearTimeout(gapT);
-  setGapT(0);
   box.hidden = true;
   const part = now.parts[now.k];
-  part ? part.go() : front();
+  part ? part.go() : openRehearsal();
 }
 function skip() {
   now.k = after(now.k);
   now.just = -1;
-  now.k < now.parts.length ? signs() : front();
+  now.k < now.parts.length ? signs() : openRehearsal();
 }
 box.onclick = e => {
   const what = e.target.closest('[data-w]')?.dataset.w;
-  if (what === 'home') front();
+  if (what === 'back') toChoice();
   else if (what === 'skip') skip();
-  else goOn();
+  else if (what === 'go') goOn();
 };
 
 // the same next sign in the pause panel
@@ -214,11 +249,15 @@ export function counted(won) {
     const k = l.parts.indexOf(cur);
     if (k >= 0 && save.pd[l.id]?.[k]) earn(`${l.id}.${k}`, count(won));
   }
+  if (now.chosen) {
+    flow.pending = 'chosen'; // Next leads back to the list
+    buttons();
+  }
   return true;
 }
 // In place of the result. False: no rehearsal is on.
 export function partOver() {
-  if (!now) return false;
+  if (!now || now.chosen) return false;
   now.just = now.k;
   now.k = after(now.k);
   signs();
@@ -229,8 +268,6 @@ export function partOver() {
 export function offRehearsal() {
   if (!now) return;
   now = null;
-  clearTimeout(gapT);
-  setGapT(0);
   box.hidden = true;
   putUp(piece());
 }

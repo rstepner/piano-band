@@ -14,7 +14,7 @@ import {begin} from '../play/copy.js';
 import {lifted} from '../play/keys.js';
 import {fixBars, how, pm, slipBars, tempo} from '../play/modes.js';
 import {play} from '../play/run.js';
-import {between, counted, goOn, offRehearsal, partOver} from '../play/rehearsal.js';
+import {between, counted, goOn, offRehearsal, partOver, rehearse} from '../play/rehearsal.js';
 import {joins, missedNotes} from '../play/finish.js';
 import {PASS, dotsOf, earn, gigPassed, near, stepsDone} from '../play/progress.js';
 import {finale} from '../play/finale.js';
@@ -30,6 +30,7 @@ import {onTurn, win} from './edges.js';
 import {enter, front} from './front.js';
 import {at, homeOn, path, setHomeOn, tapStop, view} from './home.js';
 import {asking, goFirst} from './needs.js';
+import {openList} from './rehearse.js';
 import {choosing, startSet} from './setlist.js';
 
 export const idle = () => say(short(cur));
@@ -221,13 +222,13 @@ export function ui() {
   const c = $('card'),
     h = c.dataset.home;
   const at = !c.hidden
-    ? {front: 'front', path: 'home', book: 'book', gigs: 'gigs', shop: 'shop'}[h] || 'keys'
+    ? {front: 'front', path: 'home', book: 'book', gigs: 'gigs', shop: 'shop', pick: 'pick', list: 'list'}[h] || 'keys'
     : $('res').hidden
       ? ''
       : 'res';
   document.body.dataset.at = at;
   document.body.classList.toggle('full', !!at);
-  const up = ['home', 'gigs'].includes(at); // the house leads to the first screen, the arrow back to where you were
+  const up = ['home', 'gigs', 'pick'].includes(at); // the house leads to the first screen, the arrow back to where you were
   if ($('hm').dataset.ic !== (up ? 'home' : 'back')) {
     $('hm').dataset.ic = up ? 'home' : 'back';
     $('hm').innerHTML = ic($('hm').dataset.ic);
@@ -283,9 +284,11 @@ export function next() {
   if (flow.pending === 'booking') return openBookings();
   if (flow.pending === 'gig') return path(); // see the road move on
   if (flow.pending === 'over') return front();
+  if (flow.pending === 'chosen') return openList();
   if (homeOn) {
     if (view === 'path') return tapStop(at);
-    if (highKey(view)) return;
+    if (view === 'pick') return rehearse();
+    if (view === 'list' || highKey(view)) return;
     card();
   }
   if (flow.pending === 'part') {
@@ -298,7 +301,7 @@ export function next() {
 
 // The Again button, or a key at the bottom of the keyboard.
 export function again() {
-  if (g || flow.busy || choosing() || asking() || (homeOn && ['front', 'path'].includes(view))) return;
+  if (g || flow.busy || choosing() || asking() || (homeOn && ['front', 'path', 'pick', 'list'].includes(view))) return;
   if (flow.pending === 'gig') {
     if (!takesLeft()) return;
     gig(flow.lastGig, true);

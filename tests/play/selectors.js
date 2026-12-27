@@ -23,8 +23,10 @@ export const SEL = {
   way: '#way', // what plays between it and the page behind it
   daily: '#card [data-door=rehearsal]',
   bookings: '#card [data-door=bookings]',
-  warm: '#warm .today',
-  warmSkip: '#warm .skip',
+  warm: '#warm .tell',
+  warmGo: '#warm .tell .go',
+  warmBack: '#warm [data-w=back]',
+  lesson: '#card [data-lesson]',
   note: '#note',
   noteGo: '#note .main',
   music: '#lane',

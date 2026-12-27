@@ -1,0 +1,90 @@
+// What a piece practises and why, in one or two short lines: they stand on the page before it starts (play/rehearsal.js) and on the page where you choose (screens/rehearse.js).
+
+import {save} from '../state.js';
+import {left} from '../music.js';
+import {LESSONS} from './lessons.js';
+import {KEYTUNE, byId, kind, short} from './pieces.js';
+import {VENUE, gigNameOf} from './venues.js';
+import {LEVELS, levelFor} from '../play/keys.js';
+import {lastDay, lastOpen} from '../play/progress.js';
+
+// The kinds of practice you can choose. what: what it is good for.
+export const KINDS = [
+  {id: 'scales', name: 'Scales', icon: 'scales', what: 'For quick, even fingers'},
+  {id: 'chords', name: 'Chords', icon: 'chords', what: 'To go with any tune'},
+  {id: 'read', name: 'Reading', icon: 'read', what: 'Music you have never seen'},
+  {id: 'ear', name: 'By ear', icon: 'ear', what: 'Hear a tune, then find it'},
+  {id: 'pieces', name: 'Pieces', icon: 'tune', what: 'Real music, start to end'},
+];
+
+const lower = s => s[0].toLowerCase() + s.slice(1);
+export const gigNow = () => lower(gigNameOf(lastOpen()));
+
+function handsOf(p) {
+  const sides = p.ev.flatMap(e => e.n.map(n => left(p, n)));
+  return sides.every(Boolean) ? 'your left hand' : sides.some(Boolean) ? 'both hands' : 'your right hand';
+}
+// its name on the page: 'G major' alone does not say that it is a scale
+export const titleOf = p =>
+  (kind(p) === 'Drill' ? p.t : short(p)) + (kind(p) === 'Scale' && !/scale/i.test(p.t) ? ' scale' : '');
+// p: the piece, or the step of a lesson. few: only the three rounds of play/rehearsal.js
+function what(p, few) {
+  const rounds = few ? ' Three rounds, and the band joins in.' : ' Round and round, and the band joins in.';
+  switch (kind(p)) {
+    case 'Scale':
+      return `Up and down with ${handsOf(p)}.${rounds}`;
+    case 'Read':
+      return 'A few new bars that you have never seen. Read them as you play.';
+    case 'Ear':
+      return 'The game plays a short tune. You find it on your piano.';
+  }
+  return p.hand?.text || `The whole piece, with ${handsOf(p)}.`;
+}
+const SKILL = {
+  Scale: 'Even fingers here make the runs in every piece easier.',
+  Chords: 'When your hand knows these, it can go with many songs.',
+  Drill: 'Small steps now make whole pieces easy later.',
+  Read: 'It is new each time, so you learn to read and not to remember.',
+  Ear: 'It teaches your ear which key a sound comes from.',
+};
+const inGig = p => VENUE[lastOpen()].gig.includes(p.id) || VENUE[lastOpen()].own === p.id;
+
+// the tune that a lesson works towards
+const goalOf = l => l.parts.findLast(x => kind(x) === 'Tune');
+// how a lesson begins
+export const ofNew = l => ({
+  what: l.learn,
+  why: `${goalOf(l) ? `You need it for ${short(goalOf(l))}. ` : ''}Hear it, find it on your piano, then read it.`,
+});
+// a step of lesson l
+export function ofStep(l, p) {
+  const goal = goalOf(l);
+  return {
+    what: what(p),
+    why:
+      p === goal
+        ? `Here you use it in real music: ${l.nick}.`
+        : ['Read', 'Ear'].includes(kind(p)) || !goal
+          ? SKILL[kind(p)]
+          : `It gets you ready for ${short(goal)}.`,
+  };
+}
+// any other piece
+export function ofPiece(p, laps) {
+  const k = kind(p),
+    from = LESSONS.find(l => l.parts.includes(p)),
+    tune = k === 'Scale' && KEYTUNE[p.of]?.map(byId).find(t => save.fin[t.id]),
+    level = p.of ? levelFor(p) : 0;
+  let why = SKILL[k];
+  if (tune) why = `${short(tune)} is in this key, so it gets easier too.`;
+  else if (level && level < LEVELS) why += ' Steady rounds bring something new next time.';
+  if (k === 'Tune')
+    why = inGig(p)
+      ? `You can play it at your ${gigNow()}.`
+      : lastDay(p.id)
+        ? 'You know this one. Playing it again keeps it in your fingers.'
+        : from
+          ? `It uses what lesson ${parseInt(from.t)} teaches: ${from.nick}.`
+          : 'Scales and chords are for this: a whole piece.';
+  return {what: what(p, laps), why};
+}
