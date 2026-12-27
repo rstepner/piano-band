@@ -45,4 +45,4 @@ pick();
 if (lesson()) intro();
 front();
 if (!save.ob) ob(0);
-import('./screens/fresh.js');
+import('./screens/account.js'); // and fresh.js with it

@@ -14,9 +14,12 @@ const TYPE = {
   '.png': 'image/png',
 };
 
-export async function serve(root = ROOT, port = 0) {
+// The tests never talk to Supabase: they get an empty js/supabase.js, or the one given.
+export const NO_CLOUD = `export const PROJECT = '', KEY = '';`;
+export async function serve(root = ROOT, port = 0, cloud = NO_CLOUD) {
   const server = http.createServer((ask, answer) => {
     const file = path.join(root, path.normalize(new URL(ask.url, 'http://x').pathname.replace(/\/$/, '/index.html')));
+    const own = cloud && file === path.join(root, 'js/supabase.js');
     fs.readFile(file, (err, body) => {
       if (err) return answer.writeHead(404).end();
       answer
@@ -24,7 +27,7 @@ export async function serve(root = ROOT, port = 0) {
           'content-type': `${TYPE[path.extname(file)] || 'application/octet-stream'}; charset=utf-8`,
           'cache-control': 'no-store',
         })
-        .end(body);
+        .end(own ? cloud : body);
     });
   });
   await new Promise((ok, fail) => server.once('error', fail).listen(port, '127.0.0.1', ok));
@@ -32,4 +35,4 @@ export async function serve(root = ROOT, port = 0) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url))
-  console.log(`The game is at ${(await serve(ROOT, +(process.env.PORT || 8000))).url}`);
+  console.log(`The game is at ${(await serve(ROOT, +(process.env.PORT || 8000), '')).url}`);

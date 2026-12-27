@@ -13,11 +13,11 @@ export let md = {hand: 'b', slip: false};
 export const setMd = x => {
   md = x;
 };
-const KEY = 'band-game-3'; // 3: the lessons moved to the rehearsal, and everybody starts anew
+export const SAVED = 'band-game-3'; // 3: the lessons moved to the rehearsal, and everybody starts anew
 // star: the most stars by step or gig. open: the last venue that is open. pd: the steps done of each lesson.
 export let save = {piece: 'L1', names: 'after', best: {}, read: {}, star: {}, open: 0};
 try {
-  Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}'));
+  Object.assign(save, JSON.parse(localStorage.getItem(SAVED) || '{}'));
 } catch (e) {}
 if (!['on', 'after', 'off'].includes(save.names)) save.names = 'after';
 save.fin = save.fin || {};
@@ -32,10 +32,22 @@ if (!save.slow) {
   save.slow = 1;
 }
 
+let stored = () => {},
+  closed = false;
+// f is called each time something was stored
+export const onStore = f => {
+  stored = f;
+};
+// The save in the browser was replaced and the page is about to load anew: what it remembers must not be stored over it.
+export const closeStore = () => {
+  closed = true;
+};
 export const store = () => {
+  if (closed) return;
   try {
-    localStorage.setItem(KEY, JSON.stringify(save));
+    localStorage.setItem(SAVED, JSON.stringify(save));
   } catch (e) {}
+  stored();
 };
 // the day it is where you are, as 2026-01-15
 export const today = () => new Date().toLocaleDateString('en-CA');
