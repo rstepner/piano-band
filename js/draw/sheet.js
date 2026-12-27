@@ -151,32 +151,33 @@ export function draw(p, keep) {
     high = win.h - edge.t - edge.b,
     wide = win.w - edge.l - edge.r,
     full = bare(p),
+    bar = p.loop && !seq ? 0 : BAR, // a scale has its rounds on the stage
     above = full && win.w < 560 ? 62 : 0, // the pause button stands over the music on a narrow page, beside it on any other
     width = full ? Math.min(1100, wide - (above ? 0 : 132)) : Math.max(300, lane.clientWidth || wide);
   let room = keep
-      ? lane.clientHeight - (full ? 0 : BAR)
+      ? lane.clientHeight - (full ? 0 : bar)
       : full
         ? Math.min(660, high - above)
-        : Math.max(170, high - strip()) - BAR,
+        : Math.max(170, high - strip()) - bar,
     hand = how(p).hand,
     names = save.names !== 'off', // without the names there is more room for the notes
     lay = (height, letters = names) => sheet(p, {width, height, names: letters, hand, full, many: !full});
   let s = lay(room);
   if (!full && !keep && (s.n > 1 || p.loop) && (s.K < 2 || s.h < 4.4)) {
-    const most = high - SLIM - BAR,
-      two = [names, false].map(letters => lay(most, letters)).find(o => o.K > 1); // the next line helps more than the letters
+    const most = high - SLIM - bar,
+      two = [names, !!p.loop && names].map(letters => lay(most, letters)).find(o => o.K > 1); // in a tune the next line helps more than the letters. Scales and chords keep them
     if (two && (two.K > s.K || two.h > s.h)) [s, room] = [two, most];
   }
   const {places} = s,
     height = full || keep ? room : Math.min(room, Math.ceil(places.at(-1).y + places.at(-1).high + places[0].y));
   // held upright the band gets a third of the screen, never more: then there is mostly floor. The lines of a short tune stand further apart.
-  const tall = full || keep || !win.up ? height : Math.max(height, Math.round(win.h * 0.64 - edge.b) - BAR),
+  const tall = full || keep || !win.up ? height : Math.max(height, Math.round(win.h * 0.64 - edge.b) - bar),
     alone = s.n <= s.K, // all of it is on the page
     gap = alone ? Math.min(44, (tall - height) / (s.K + 1)) : 0,
     rest = alone ? (tall - height - gap * (s.K + 1)) / 2 : 0;
   places.forEach((r, k) => (r.y += rest + gap * (k + 1)));
   s.rows.forEach((r, L) => (r.y = places[L % s.K].y));
-  lane.style.height = (full ? high : tall + BAR) + 'px';
+  lane.style.height = (full ? high : tall + bar) + 'px';
   page = {
     sheet: s,
     lineOf: s.events.map(e => e.system),
@@ -190,11 +191,11 @@ export function draw(p, keep) {
     grand: s.grand,
     bass: s.bass,
     full,
-    top: full ? Math.max(above, (high - height) / 2) : BAR,
+    top: full ? Math.max(above, (high - height) / 2) : bar,
     x: s.events.map(e => e.x),
     hd: hand,
     names,
-    slim: !full && win.h - edge.t - edge.b - tall - BAR < 90, // too little left of the stage for the keyboard
+    slim: !full && win.h - edge.t - edge.b - tall - bar < 90, // too little left of the stage for the keyboard
   };
   document.body.classList.toggle('slim', page.slim && running());
   const sv = $('score');

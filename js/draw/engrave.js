@@ -451,7 +451,7 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
             ),
             z,
           })),
-          highs = set.map(r => Math.ceil(head + r.span * h + r.foot + 5 + TICK));
+          highs = set.map(r => Math.ceil(head + r.span * h + r.foot + (z < 1 ? 0 : 5) + TICK));
         // the lines of a piece that goes round come in every place, and the one after its last is its first again
         const places = K =>
           Array.from({length: K}, (_, k) => Math.max(...highs.filter((_, L) => p.loop || L % K === k)));
@@ -477,7 +477,7 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
   const ruled = r => {
     ({high: SH, gap, dynRow, foot, nameRow, z} = r);
     const top = many || full ? TICK : 0;
-    y0 = Math.max(4, (SH - top - head - r.span * h - foot) / 2) + top;
+    y0 = Math.max(z < 1 ? 0 : 4, (SH - top - head - r.span * h - foot) / 2) + top;
     line0 = y0 + head + r.over * h;
     foot0 = y0 + head + r.span * h;
     r.foot = foot0 + foot; // the lowest it reaches
