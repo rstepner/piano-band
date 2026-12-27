@@ -44,6 +44,7 @@ export function sections(p) {
       part: name,
       why,
       one,
+      from: first - 1, // the bars of the song before it
       duo: one || p.duet ? false : undefined, // no other hand to choose
       t: name,
       ev,
