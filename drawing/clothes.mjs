@@ -21,11 +21,12 @@ const GOLD = '#ffc42e',
   CORAL = '#ff7448',
   GLASS = '#1d0719';
 
-export const star = (x, y, r, turn = 0) => {
+// r: how far its points go out, inner: the corners between them
+export const star = (x, y, r, turn = 0, inner = r * 0.46) => {
   const p = [];
   for (let i = 0; i < 10; i++) {
     const a = rad(i * 36 - 90 + turn),
-      k = i % 2 ? r * 0.46 : r;
+      k = i % 2 ? inner : r;
     p.push([x + k * Math.cos(a), y + k * Math.sin(a)]);
   }
   return {p, z: true};

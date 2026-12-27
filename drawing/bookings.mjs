@@ -2,21 +2,21 @@
 // room and guests: books party wedding lobby mall. stage: lights spots star, laid over any room, behind the band. 844 by 450, floor at y 238.
 import fs from 'node:fs';
 import {R, arc, chain, circ, curve, frame, ln, map, open, picture, rad, row, rpoly} from './lib.mjs';
+import {star} from './clothes.mjs';
 import {C, SET, W, kit} from './kit.mjs';
-const [name, what = 'room', out] = process.argv.slice(2);
+const [name, what, out] = process.argv.slice(2);
 const HH = 450,
   Y = 238;
 const pic = picture(W, HH),
   {S, L, F, flat} = pic,
   K = kit(pic);
-const GREEN = '#2f7d5a',
-  BRASS = '#e3a23c';
+const GREEN = '#2f7d5a';
 const poly = (r, ...p) => rpoly(p, r);
-const flags = (x0, y0, x1, y1, sag, k, cols, s = 1) => {
+const flags = (x0, y0, x1, y1, sag, k, cols) => {
   const q = K.rope(x0, y0, x1, y1, sag);
   for (let i = 0; i < k; i++) {
     const [a, b] = [q((i + 0.12) / k), q((i + 0.88) / k)];
-    S(poly(0.6, a, b, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 19 * s]), cols[i % cols.length], {lw: 0.7});
+    S(poly(0.6, a, b, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 19]), cols[i % cols.length], {lw: 0.7});
   }
   L(curve(row(13, i => q(i / 12))), {lw: 1});
 };
@@ -39,8 +39,8 @@ const books = (x0, x1, y, cols, h = 24, seed = 1) => {
     i++;
   }
 };
-const leaf = (x, y, a, l, w, col, s = 1, vein = true) => {
-  const m = frame([x, y], a, 1, s);
+const leaf = (x, y, a, l, w, col, vein = true) => {
+  const m = frame([x, y], a);
   S(
     map(
       curve(
@@ -62,7 +62,7 @@ const leaf = (x, y, a, l, w, col, s = 1, vein = true) => {
 const pot = (x, y, s, col) =>
   S(poly(1, [x - 10 * s, y - 17 * s], [x + 10 * s, y - 17 * s], [x + 7.5 * s, y], [x - 7.5 * s, y]), col, {lw: SET});
 // a palm: bent leaf stalks with fingers
-const palm = (x, y, h, s, col = GREEN) => {
+const palm = (x, y, h, s) => {
   S(
     chain(
       [
@@ -100,7 +100,7 @@ const palm = (x, y, h, s, col = GREEN) => {
         d = 13 * s * Math.sin((Math.PI * (i - 0.2)) / n) + 3;
       low.push([a0[0], a0[1] + d], [b0[0], b0[1] + d * 0.35]);
     }
-    S(poly(0.6, ...row(9, i => q(i / 8)), ...low), col, {lw: 0.75});
+    S(poly(0.6, ...row(9, i => q(i / 8)), ...low), '#69ad62', {lw: 0.75});
   }
 };
 const flower = (x, y, r, col, mid = C.BUTTER) => {
@@ -120,7 +120,7 @@ const flower = (x, y, r, col, mid = C.BUTTER) => {
   flat(circ(x - 0.8, y - 0.6, r * 0.32), mid);
 };
 const balloon = (x, y, r, col, end, bend = 0) => {
-  if (end) L(curve([[x, y + r * 1.2], [(x + end[0]) / 2 + bend, (y + end[1]) / 2], end]), {lw: 0.7});
+  L(curve([[x, y + r * 1.2], [(x + end[0]) / 2 + bend, (y + end[1]) / 2], end]), {lw: 0.7});
   S(poly(0.3, [x - 2.6, y + r * 1.34], [x + 2.6, y + r * 1.34], [x, y + r * 1.1]), col, {lw: 0.6});
   S(circ(x, y, r, r * 1.18), col, {lw: 0.95});
   flat(circ(x - r * 0.42, y - r * 0.5, r * 0.13, r * 0.26, 28), C.IVORY);
@@ -153,26 +153,25 @@ const cake = (x, y, layers, ice) => {
     const b = S(R(x - w, y - h, x + w, y, 1.6), col, {lw: 0.85});
     const n = Math.max(3, Math.round(w / 4.6)),
       d = (2 * w) / n;
-    if (ice)
-      S(
-        {
-          p: [
-            [x - w, y - h],
-            ...row(n, i => arc(x - w + d * (i + 0.5), y - h + 3, d / 2, 4.6 + ((i * 7) % 3), 180, 0, 8)).flat(),
-            [x + w, y - h],
-          ],
-          z: true,
-        },
-        ice,
-        {lw: 0.6, clip: b},
-      );
+    S(
+      {
+        p: [
+          [x - w, y - h],
+          ...row(n, i => arc(x - w + d * (i + 0.5), y - h + 3, d / 2, 4.6 + ((i * 7) % 3), 180, 0, 8)).flat(),
+          [x + w, y - h],
+        ],
+        z: true,
+      },
+      ice,
+      {lw: 0.6, clip: b},
+    );
     y -= h;
   }
   return y;
 };
-const hills = (pts, col, lw = 0.8) => {
+const hills = (pts, col) => {
   flat(curve([[-30, pts[0][1]], ...pts, [880, pts.at(-1)[1]], [880, 300], [-30, 300]], true), col);
-  L(curve([[-30, pts[0][1]], ...pts, [880, pts.at(-1)[1]]]), {lw});
+  L(curve([[-30, pts[0][1]], ...pts, [880, pts.at(-1)[1]]]), {lw: 0.8});
 };
 
 const rooms = {
@@ -433,7 +432,7 @@ const rooms = {
       C.IVORY,
       {clip: g},
     );
-    for (const x of [444]) S(R(x, 24, x + 7, 146, 0.4), C.IVORY, {lw: 0.8});
+    S(R(444, 24, 451, 146, 0.4), C.IVORY, {lw: 0.8});
     S(R(322, 148, 574, 156, 1), C.IVORY, {lw: 0.9});
     for (const d of [-1, 1]) {
       const x = v => 448 + d * v;
@@ -590,12 +589,11 @@ const rooms = {
       S(circ(x, y - 12 * s, 16 * s, 19 * s), c, {lw: 0.8});
     }
     // two posts with white cloth, and the bulbs between them
-    const posts = [166, 676];
     K.bulbs(-9, 40, 166, 52, 16, 7);
     K.bulbs(166, 52, 352, 60, 16, 7);
     K.bulbs(536, 60, 676, 52, 14, 6);
     K.bulbs(676, 52, W + 9, 40, 16, 7);
-    for (const x of posts) K.pole(x, 44, Y, 5, '#b9835a');
+    for (const x of [166, 676]) K.pole(x, 44, Y, 5, '#b9835a');
     for (const [x, d] of [
       [166, -1],
       [676, 1],
@@ -724,8 +722,8 @@ const rooms = {
     const on = curve(A).p;
     for (let i = 5; i < on.length - 5; i += 3) {
       const [x, y] = on[i];
-      leaf(x, y, (i * 67) % 360, 15, 7, i % 2 ? GREEN : '#5a9a6a', 1, false);
-      leaf(x, y, (i * 67 + 170) % 360, 14, 7, i % 2 ? '#5a9a6a' : GREEN, 1, false);
+      leaf(x, y, (i * 67) % 360, 15, 7, i % 2 ? GREEN : '#5a9a6a', false);
+      leaf(x, y, (i * 67 + 170) % 360, 14, 7, i % 2 ? '#5a9a6a' : GREEN, false);
     }
     for (let i = 6, k = 0; i < on.length - 6; i += 4, k++)
       flower(
@@ -796,7 +794,7 @@ const rooms = {
       {lw: 0.6, ink: '#b98f8a'},
     );
     S(circ(759, 184, 65, 4.6), cloth, {lw: 0.9});
-    S(circ(748, 180, 33, 3.6), BRASS, {lw: 0.8});
+    S(circ(748, 180, 33, 3.6), C.BRASS, {lw: 0.8});
     const t = cake(
       748,
       179,
@@ -872,7 +870,7 @@ const rooms = {
       [618, 664],
     ])
       S(R(a, 56, b, 176, 1), panel, {lw: 0.6, ink: '#1c4a33'});
-    S(R(-9, 10, W + 9, 20, 1), BRASS, {lw: 0.9});
+    S(R(-9, 10, W + 9, 20, 1), C.BRASS, {lw: 0.9});
     L(ln([-9, 28], [W + 9, 28]), {lw: 0.6, ink: '#1c4a33'});
     // tall windows with the street outside
     for (const x of [338, 550]) {
@@ -885,7 +883,7 @@ const rooms = {
         ],
         z: true,
       });
-      S(hole(-6), BRASS, {lw: 1});
+      S(hole(-6), C.BRASS, {lw: 1});
       const g = S(hole(0), lit, {lw: 0.8});
       flat(
         [
@@ -938,7 +936,7 @@ const rooms = {
     }
     // the great lamp
     L(ln([444, -9], [444, 42]), {lw: 1.8});
-    S(R(434, 36, 454, 43, 1.5), BRASS, {lw: 0.8});
+    S(R(434, 36, 454, 43, 1.5), C.BRASS, {lw: 0.8});
     for (const [y, w] of [
       [42, 24],
       [58, 40],
@@ -949,12 +947,12 @@ const rooms = {
         row(Math.round(w / 4), i => ln([444 - w + 5 + i * 8, y + 3], [444 - w + 5 + i * 8, y + 13])),
         {lw: 0.5, ink: '#c4853c'},
       );
-      S(R(444 - w - 2, y - 1, 444 + w + 2, y + 3, 1), BRASS, {lw: 0.7});
+      S(R(444 - w - 2, y - 1, 444 + w + 2, y + 3, 1), C.BRASS, {lw: 0.7});
     }
-    S(circ(444, 93, 4.4), BRASS, {lw: 0.7});
+    S(circ(444, 93, 4.4), C.BRASS, {lw: 0.7});
     // left: pigeonholes with keys and letters
     S(R(8, 40, 238, 146, 1.6), dark, {lw: 1});
-    S(R(0, 33, 246, 43, 1.6), BRASS, {lw: SET});
+    S(R(0, 33, 246, 43, 1.6), C.BRASS, {lw: SET});
     for (let r = 0; r < 4; r++)
       for (let c = 0; c < 9; c++) {
         const x = 15 + c * 24.4,
@@ -963,8 +961,8 @@ const rooms = {
         const k = (c * 5 + r * 7) % 6;
         if (k < 3) {
           flat(circ(x + 10, y + 5, 1.5), C.IVORY);
-          L(ln([x + 10, y + 5], [x + 10, y + 9]), {lw: 1, ink: BRASS});
-          S(R(x + 7, y + 8, x + 13, y + 17, 1.6), [BRASS, C.CURT_L, BRASS][k], {lw: 0.5});
+          L(ln([x + 10, y + 5], [x + 10, y + 9]), {lw: 1, ink: C.BRASS});
+          S(R(x + 7, y + 8, x + 13, y + 17, 1.6), [C.BRASS, C.CURT_L, C.BRASS][k], {lw: 0.5});
         } else if (k === 4)
           S(poly(0.4, [x + 4, y + 19], [x + 7, y + 6], [x + 17, y + 8], [x + 15, y + 19]), C.IVORY, {lw: 0.5});
       }
@@ -972,18 +970,18 @@ const rooms = {
     S(R(-9, 176, 152, Y, 1), dark, {lw: SET});
     for (const x of [6, 56, 106]) S(R(x, 186, x + 40, Y - 8, 1), '#8a3a2c', {lw: 0.7});
     S(R(-9, 168, 158, 178, 2), stone, {lw: SET});
-    S({p: [...arc(118, 164, 15, 14, 180, 360, 14)], z: true}, BRASS, {lw: 0.95});
+    S({p: [...arc(118, 164, 15, 14, 180, 360, 14)], z: true}, C.BRASS, {lw: 0.95});
     S(R(100, 163, 136, 168, 1.6), C.NIGHT, {lw: 0.7});
-    S(circ(118, 148.6, 3), BRASS, {lw: 0.8});
+    S(circ(118, 148.6, 3), C.BRASS, {lw: 0.8});
     flat(circ(111, 156, 1.6, 3.4, 24), C.IVORY);
     K.lamp(36, 168, 1.6);
     S(poly(1, [60, 168], [66, 159], [88, 159], [92, 168]), C.IVORY, {lw: 0.8});
     // right: palms, and the cart with the bags
-    palm(700, Y, 128, 1.05, '#69ad62');
+    palm(700, Y, 128, 1.05);
     pot(700, Y, 1.5, C.CURT_L);
-    palm(822, Y, 150, 1.25, '#69ad62');
+    palm(822, Y, 150, 1.25);
     pot(822, Y, 1.6, C.CURT_L);
-    const cart = {lw: 3.6, ink: BRASS};
+    const cart = {lw: 3.6, ink: C.BRASS};
     S(R(716, 214, 806, 222, 1.4), C.CURT, {lw: SET});
     S(R(724, 176, 778, 214, 3), C.OCHRE, {lw: SET});
     L([ln([736, 177], [736, 213]), ln([766, 177], [766, 213])], {lw: 0.9});
@@ -1000,15 +998,15 @@ const rooms = {
       ],
       {lw: 1.3},
     );
-    S(circ(752, 162, 3), BRASS, {lw: 0.6});
+    S(circ(752, 162, 3), C.BRASS, {lw: 0.6});
     K.hat(788, 165, C.IVORY, C.ROSE, 3);
     const hoop = {p: [[720, 216], [720, 128], ...arc(761, 128, 41, 34, 180, 360, 18), [802, 216]], z: false};
     L(hoop, {lw: 5.4});
     L(hoop, cart);
-    S(circ(761, 94, 4), BRASS, {lw: 0.8});
+    S(circ(761, 94, 4), C.BRASS, {lw: 0.8});
     [730, 792].forEach(x => {
       S(circ(x, Y - 7, 8), C.NIGHT, {lw: 0.8});
-      S(circ(x, Y - 7, 3), BRASS, {lw: 0.6});
+      S(circ(x, Y - 7, 3), C.BRASS, {lw: 0.6});
     });
     // a floor of stone, light and dark
     flat(R(-9, Y - 2, W + 9, HH + 9, 0), stone);
@@ -1034,7 +1032,7 @@ const rooms = {
       ink: '#8f9a78',
     });
     L(ln([-9, Y - 2], [W + 9, Y - 2]), {lw: 1.1});
-    K.rug(436, Y + 7, 292, 15, C.CURT, BRASS, C.CURT_L);
+    K.rug(436, Y + 7, 292, 15, C.CURT, C.BRASS, C.CURT_L);
   },
   mall() {
     const wall = '#cbb7e6',
@@ -1077,7 +1075,7 @@ const rooms = {
       clip: roof,
     });
     L(ln([-9, 47], [288, 47], [444, 15], [600, 47], [W + 9, 47]), {lw: 3.4});
-    const awning = (x0, x1, y, h, a, b) => {
+    const awning = (x0, x1, y, a) => {
       const n = Math.round((x1 - x0) / 15),
         d = (x1 - x0) / n;
       for (let i = 0; i < n; i++) {
@@ -1087,13 +1085,13 @@ const rooms = {
             p: [
               [x + 3, y],
               [x + d + 3 * (i === n - 1 ? -1 : 1), y],
-              [x + d, y + h],
-              ...arc(x + d / 2, y + h, d / 2, 6, 0, 180, 8),
-              [x, y + h],
+              [x + d, y + 20],
+              ...arc(x + d / 2, y + 20, d / 2, 6, 0, 180, 8),
+              [x, y + 20],
             ],
             z: true,
           },
-          i % 2 ? a : b,
+          i % 2 ? a : white,
           {lw: 0.7},
         );
       }
@@ -1122,7 +1120,7 @@ const rooms = {
     S(R(550, 186, 588, 214, 1), white, {lw: 0.8});
     S(R(556, 176, 582, 186, 1.4), C.PEACH, {lw: 0.8});
     K.hat(569, 174, '#5a63c4', C.IVORY, 0);
-    awning(276, 616, 66, 20, '#8f6cc4', white);
+    awning(276, 616, 66, '#8f6cc4');
     // left: a shop with two people of wood in the window
     S(R(-9, 56, 166, Y, 1), wall2, {lw: SET});
     const win = S(R(-2, 88, 156, 212, 1), C.PALE, {lw: 0.9});
@@ -1164,7 +1162,7 @@ const rooms = {
     body(118, C.PINK, '#5a63c4');
     K.hat(118, 101, C.BUTTER, C.ROSE, -5);
     S(R(76, 192, 92, 212, 1), C.ROSE, {lw: 0.8});
-    awning(-14, 170, 64, 20, C.TEAL_L, white);
+    awning(-14, 170, 64, C.TEAL_L);
     // the clock
     L(ln([226, 47], [226, 65]), {lw: 2.4});
     S(circ(226, 82, 18), '#5a3f8a', {lw: 1});
@@ -1282,7 +1280,7 @@ const guests = {
     ],
   ],
   lobby: [
-    BRASS,
+    C.BRASS,
     [
       [120, 398, 2, 1.7],
       [330, 390, 1, 1.5],
@@ -1353,13 +1351,8 @@ const stage = {
   },
   star() {
     // it stands on two legs behind the drummer
-    const [X, YY] = [444, 108],
-      spike = (R0, r0, k = 5) =>
-        row(k * 2, i => {
-          const a = ((i * 180) / k - 90) * (Math.PI / 180),
-            q = i % 2 ? r0 : R0;
-          return [X + q * Math.cos(a), YY + q * Math.sin(a)];
-        });
+    const X = 444,
+      spike = (out, inner) => star(X, 108, out, 0, inner).p;
     for (const d of [-1, 1])
       S(
         chain(

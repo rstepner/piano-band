@@ -13,7 +13,7 @@ export function uprights(pic) {
   const {S, L, F, flat, flipX} = pic;
   const both = fn => {
     fn();
-    flipX(0, fn);
+    flipX(fn);
   };
   // a flat flower with its heart
   const flower = (x, y, r, col, heart, o = {}) => {
@@ -49,17 +49,17 @@ export function uprights(pic) {
     }
     return {p, z: false};
   };
-  const carved = (list, col, sw, o = {}) => F(list, null, {stroke: col, sw, cap: 'round', ...o});
-  const vase = (x, y, col) =>
+  const carved = (list, col, sw) => F(list, null, {stroke: col, sw, cap: 'round'});
+  const vase = col =>
     S(
       rpoly(
         [
-          [x - 3, y],
-          [x - 5.4, y - 6, 3],
-          [x - 3, y - 10.6],
-          [x + 3, y - 10.6],
-          [x + 5.4, y - 6, 3],
-          [x + 3, y],
+          [-48, 25.6],
+          [-50.4, 19.6, 3],
+          [-48, 15],
+          [-42, 15],
+          [-39.6, 19.6, 3],
+          [-42, 25.6],
         ],
         1,
       ),
@@ -72,11 +72,11 @@ export function uprights(pic) {
     F(circ(x, y, r * 0.4), col);
     flat(circ(x, y, r * 0.27), heart);
   };
-  const stem = (x0, y0, x1, y1) =>
+  const stem = (x0, x1, y1) =>
     F(
       curve([
-        [x0, y0],
-        [(x0 + x1) / 2 + 1.4, (y0 + y1) / 2],
+        [x0, 16],
+        [(x0 + x1) / 2 + 1.4, (16 + y1) / 2],
         [x1, y1],
       ]),
       null,
@@ -122,13 +122,13 @@ export function uprights(pic) {
       );
     },
     top: () => {
-      stem(-46, 16, -52, 4);
-      stem(-45, 16, -45, 0);
-      stem(-44, 16, -37.6, 5);
+      stem(-46, -52, 4);
+      stem(-45, -45, 0);
+      stem(-44, -37.6, 5);
       bloom(-52.4, 5, 5.4, C.PINK, C.BUTTER);
       bloom(-37.4, 6, 5, C.IVORY, '#f08a2c');
       bloom(-45, -1.6, 5.8, CORAL, C.IVORY);
-      vase(-45, 25.6, C.TEAL);
+      vase(C.TEAL);
       F(ln([-49, 19.6], [-41, 19.6]), null, {stroke: C.IVORY, sw: 1.8});
     },
     clock: C.PINK,
@@ -202,12 +202,12 @@ export function uprights(pic) {
         GOLD,
       );
       F(circ(0, 24, 2.4), GOLD_D);
-      stem(-46, 16, -51.6, 7);
-      stem(-44.6, 16, -38.4, 8);
+      stem(-46, -51.6, 7);
+      stem(-44.6, -38.4, 8);
       bloom(-51.6, 7.6, 4.8, '#f7a3b5', C.BUTTER);
       bloom(-38.6, 8.6, 4.6, '#f7a3b5', C.BUTTER);
       bloom(-45, 3.4, 5.2, C.PINK, C.BUTTER);
-      vase(-45, 25.6, GOLD);
+      vase(GOLD);
     },
     clock: GOLD,
   };
@@ -215,30 +215,16 @@ export function uprights(pic) {
   const candles = () =>
     both(() => {
       // an arm from the upper case, a dish and a candle
-      carved(
-        [
-          curve([
-            [-55, 60],
-            [-62, 63],
-            [-66.6, 57],
-            [-66.4, 51],
-          ]),
-        ],
-        PLUM,
-        3.8,
-      );
-      carved(
-        [
-          curve([
-            [-55, 60],
-            [-62, 63],
-            [-66.6, 57],
-            [-66.4, 51],
-          ]),
-        ],
-        GOLD,
-        2.2,
-      );
+      const arm = [
+        curve([
+          [-55, 60],
+          [-62, 63],
+          [-66.6, 57],
+          [-66.4, 51],
+        ]),
+      ];
+      carved(arm, PLUM, 3.8);
+      carved(arm, GOLD, 2.2);
       S(circ(-55.6, 59.6, 3, 4.2), GOLD, {lw: 0.7});
       S(R(-68.6, 33.6, -64, 49.6), C.IVORY, {lw: 0.7});
       S(circ(-66.4, 50.4, 5.4, 1.9), GOLD, {lw: 0.75});

@@ -443,9 +443,23 @@ export function kit(pic) {
     );
   };
 
+  // the keys of every piano, down to y
+  K.keys = (y = 85.6, col = C.IVORY) => {
+    const mid = i => -55 + i * 5.5,
+      ks = row(19, i => i + 1);
+    S(R(-55, 72.4, 55, y, 0.6), col, {lw: SET});
+    L(
+      ks.map(i => ln([mid(i), 72.4], [mid(i), y])),
+      {lw: 0.5},
+    );
+    flat(
+      ks.filter(i => ![0, 3].includes(i % 7)).map(i => R(mid(i) - 1.6, 72.4, mid(i) + 1.6, 80, 0.3)),
+      PLUM,
+    );
+  };
   // the upright piano, seen from the player's side
   // look: one from the shop (uprights.mjs), or none for the old brown one
-  K.upright = (look = '') => {
+  K.upright = look => {
     const {
       body = C.PIANO,
       light = C.PIANO_L,
@@ -526,14 +540,7 @@ export function kit(pic) {
     S(R(-50, 65, 50, 68, 0.6), light, {lw: 0.6});
     // key bed and keys
     S(R(-63.6, 69, 63.6, 89.6, 2), light);
-    S(R(-55, 72.4, 55, 85.6, 0.6), C.IVORY, {lw: SET});
-    const ks = [];
-    for (let i = 1; i < 20; i++) ks.push(ln([-55 + i * 5.5, 72.4], [-55 + i * 5.5, 85.6]));
-    L(ks, {lw: 0.5});
-    const bl = [];
-    for (let i = 1; i < 20; i++)
-      if (![0, 3].includes(i % 7)) bl.push(R(-55 + i * 5.5 - 1.6, 72.4, -55 + i * 5.5 + 1.6, 80, 0.3));
-    flat(bl, PLUM);
+    K.keys();
     if (front) front();
     if (top) top();
     // on the lid: a glass half drunk and a metronome

@@ -318,7 +318,7 @@ G('id="room"', () =>
       );
       K.lamp(826, 229, 1);
       K.wineGlass(800, 229, C.CURT);
-      S(R(748, 214, 788, 300, 0.5), C.BROWN_D, {lw: SET, occ: true});
+      S(R(748, 214, 788, 300, 0.5), C.BROWN_D, {lw: SET});
     });
 
     // ----- curtain and stage front
@@ -381,11 +381,7 @@ G('id="room"', () =>
       ]);
       L(ln([250, 17], [620, 17.6]), {lw: 1.4});
       L(
-        [
-          [262, 0],
-          [434, 0],
-          [606, 0],
-        ].map(([x]) => ln([x, 8], [x, 17])),
+        [262, 434, 606].map(x => ln([x, 8], [x, 17])),
         {lw: 0.8},
       );
       [
@@ -539,7 +535,6 @@ G('id="room"', () =>
 // ----- on the stage, behind and between the band
 G('id="stage-things"', () =>
   at(0, UP, () => {
-    // a stool with a hat and a spare stand
     // cables over the boards
     L(
       [
