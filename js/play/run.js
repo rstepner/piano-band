@@ -132,9 +132,24 @@ function farKey(m) {
 
 const pitch = x => ((x % 12) + 12) % 12;
 
+// Two keys running the same octave off: your hand has moved, so follow it. The first key that fits where you were before brings you back.
+export function goAlong(octaves) {
+  g.home = shift || 0;
+  g.off = 0;
+  shift = g.home + octaves;
+}
+export function comeBack(m) {
+  if (g.home === undefined) return;
+  const fits = s => [g.ev[g.i], g.ev[g.i - 1]].some(e => e?.n.some(n => n.m === m - s));
+  if (!fits(g.home) || fits(shift)) return;
+  shift = g.home;
+  delete g.home;
+}
+
 // you lead: is this the key the music waits for?
 function judge(m, ts) {
   const e = g.ev[g.i];
+  comeBack(m);
   // Keyboard set to another octave: follow it. Not in reading practice, where the octave is part of the answer.
   if (shift === null && !g.p.read) shift = octaveOff(e, m) ?? null;
   const x = m - (shift || 0),
@@ -150,6 +165,7 @@ export function struckAt(ts) {
   return ctx.currentTime - (lag > 0 && lag < 0.1 ? lag : 0);
 }
 function rightKey(e, m, x, ts) {
+  g.off = 0;
   if (!got.size) got.from = struckAt(ts);
   if (!got.has(x)) struck(e, x);
   got.add(x);
@@ -163,9 +179,10 @@ function wrongKey(e, m, x, ts) {
     need = left.find(n => (n.m - x) % 12 === 0) || left[left.length - 1], // in a chord: the note still missing
     d = x - need.m,
     octaves = d % 12 ? 0 : d;
-  // The same octave miss twice on the very first note of a reading drill: the keyboard is set an octave off, so follow it.
-  if (octaves && g.p.read && !g.i && !g.skips && octaves === g.off) {
-    readShift = shift = (shift || 0) + octaves;
+  // In a reading drill only on the very first note: then the keyboard is set an octave off.
+  if (octaves && octaves === g.off && (!g.p.read || (!g.i && !g.skips))) {
+    goAlong(octaves);
+    if (g.p.read) readShift = shift;
     return judge(m, ts);
   }
   g.off = octaves;
@@ -359,6 +376,7 @@ function newRun(p, o) {
     have: {}, // keys of each chord that are down already
     err: [], // slips since the last count-in
     lost: new Set(), // the notes missed since then, without a wrong key: played after all, they are no slips
+    stops: 0, // how often the tune or scale stopped for such practice
     practised: new Set(), // events that had their practice after a few slips. Each has it once in a run
     hush: 0, // until then the game says what comes now, and no key counts, see turn() in lead.js
     sec: null, // the stretch being practised: events a to b, see stretch() in lead.js

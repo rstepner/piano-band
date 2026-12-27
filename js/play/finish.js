@@ -16,7 +16,7 @@ import {mostLaps} from './rehearsal.js';
 import {change, learnt} from './change.js';
 import {lapsOver} from './garage.js';
 import {climb, faster, length, players, tuneOver} from './ladder.js';
-import {drill, goRound} from './lead.js';
+import {STOPS, drill, goRound} from './lead.js';
 import {even, fair, gigScore, hard, lapNumbers, numbers, stars, tellApart, usual} from './score.js';
 import {seqNext} from './sets.js';
 import {solo} from './solo.js';
@@ -78,12 +78,13 @@ export function lap() {
   const stop = farKeys() && src !== 'mic' ? 'A top key ends it, or pause and leave.' : 'To end it, pause and leave.';
   say(`Lap ${g.laps.length + 1}`, `${news} Keep going. ${stop}`);
 }
-// The note of a scale that was hard in this lap and in the one before. Each has its practice once in a run. A steady lap needs none.
+// The note of a scale that was hard in this lap and in the one before. Each has its practice once in a run, and a run at most STOPS of them. A steady lap needs none.
 // Not with the microphone: it can't tell late from not heard.
 function weakSpot(steady) {
   const old = g.hard;
   g.hard = g.p.change ? [] : hard(g);
-  if (g.o.scale && !steady && src !== 'mic') return g.hard.find(i => old.includes(i) && !g.drilled.has(i));
+  if (g.o.scale && !steady && g.stops < STOPS && src !== 'mic')
+    return g.hard.find(i => old.includes(i) && !g.drilled.has(i));
 }
 
 function lapJoin() {
