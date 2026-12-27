@@ -4,7 +4,7 @@
 // Each of these turns has a moment of its own, in which nothing sounds and no key counts: turn() says what comes now.
 
 import {$, g, md, seq, setG, setPaused, src} from '../state.js';
-import {barNo, octaveOff, top} from '../music.js';
+import {barNo, judged, octaveOff, top} from '../music.js';
 import {click, ctx} from '../sound.js';
 import {ic} from '../draw/art.js';
 import {ahead, el, evs, feet, here, mark, move, page, pg, pinks, strayed, uncover} from '../draw/sheet.js';
@@ -195,7 +195,7 @@ function countAloud(pos) {
 // Go past the notes that were played and those that are too late now. True when that began a stretch to practise.
 function dropLate(now) {
   while (g.i < g.ev.length && (g.st[g.i] || now - lat() > dueAt(g.i) + late())) {
-    if (g.ev[g.i].jam) g.st[g.i] ||= 1; // in a solo nothing is missed
+    if (g.ev[g.i].jam || g.ev[g.i].land) g.st[g.i] ||= 1; // in a solo nothing is missed
     if (!g.st[g.i] && soonDone(g.i)) tooSoon(g.i);
     if (!g.st[g.i]) {
       g.st[g.i] = 2;
@@ -308,6 +308,7 @@ function around(x, t) {
     missed = -1,
     next = -1;
   for (let i = Math.max(0, g.i - 16); i < g.ev.length && dueAt(i) < t + g.per + w; i++) {
+    if (g.ev[i].open) continue;
     if (off(i) < off(near)) near = i;
     if (!g.ev[i].n.some(n => n.m === x)) continue;
     if (off(i) <= g.per + w) known = true;
@@ -316,7 +317,7 @@ function around(x, t) {
     if (g.st[i] || !inTime(i)) continue;
     if (match < 0 || off(i) < off(match)) match = i;
   }
-  const n = g.st.length ? g.ev.findIndex((e, i) => i >= g.i && !g.st[i] && dueAt(i) > t) : g.i;
+  const n = g.st.length ? g.ev.findIndex((e, i) => i >= g.i && !g.st[i] && !e.open && dueAt(i) > t) : g.i;
   if (!g.p.tap && g.ev[n]?.n.some(e => e.m === x) && dueAt(n) - t <= g.per + slack()) next = n;
   return {match, near, known, missed, next};
 }
@@ -352,6 +353,7 @@ function played(k, x, m, t) {
 // The right note at the wrong time: it gets a red mark, and the result counts it. No slip, since the note was right.
 // g.when: the beat it was played at, by event, for this lap. g.timing: early or late, by lap and event, each note once in a run.
 function outOfTime(k, t) {
+  if (!judged(g.ev[k])) return;
   g.when[k] = straight(g.p, (t - lat() - g.t0) / g.per);
   g.timing.set(g.laps.length + ':' + k, g.when[k] < g.ev[k].p ? 'early' : 'late');
   offTime(k, g.when[k], true);
@@ -397,6 +399,7 @@ function forgive(k) {
 // True when it began a stretch to practise: three notes within two bars, not all practised before in this run, and at most STOPS times: then the tune just goes on, and the result has the bit to fix. A gig is one take.
 export const STOPS = 2;
 function slip(k, tally) {
+  if (!judged(g.ev[k])) return false;
   if (g.err.includes(k)) return false;
   g.err.push(k);
   if (g.p.heart) uncover(page.barOf[pg(k)]);

@@ -1347,6 +1347,39 @@ export const SCENARIOS = {
       must('the big road, at the new venue', (await bigNow(t)) === 'at1');
     },
   },
+  // A key with three pieces: the tune ends in your own solo, where any key will do, and then one note to land on. None of it can cost a star.
+  'gig-solo': {
+    store: J({...FULL, piece: 'L3', gig: {}, star: {}, open: 0, ...doneTo(3), keys: {C: {level: 3}}}),
+    async run(t) {
+      const notes = [byId('L1b').ev.length, byId('L2b').ev.length];
+      await playStop(t, 0, 'gig0');
+      must('the tunes say so', (await t.all('#set .jam', 'class')).length === 3);
+      await t.tap('playSet');
+      await t.tap('warmSkip');
+      for (const [k, ms, last] of [
+        [0, 750, 60],
+        [1, 667, 0],
+      ]) {
+        await t.play(k ? 'L2b' : 'L1b', {ledBeat: ms, max: notes[k]});
+        must('your turn', await t.evalIn(() => robot.advance(4000, () => robot.has('#stage.jam'))));
+        await t.adv(300, 'solo');
+        must('the keys are lit', (await words(t, '#keys')).split('•').length === 15);
+        await t.evalIn(async half => {
+          for (let i = 0; robot.has('#stage.jam') && i < 200; i++) {
+            await robot.press([60, 64, 67, 66, 72, 61, 71][i % 7], 80, 100);
+            await robot.advance(half - 100);
+          }
+        }, ms / 2);
+        if (last) await t.press(last);
+        else await t.press(61);
+        await t.adv(2000, 'the tune is over');
+      }
+      const r = await resultOf(t),
+        [a, b] = await t.evalIn(async () => (await import('/js/play/score.js')).apart.notes[0].split(' of '));
+      must(`all three stars: ${J(r)}`, r.stars === 3);
+      must(`only the printed notes count: ${a} of ${b}`, a === b && +b === notes[0] + notes[1]);
+    },
+  },
   // the studio's gig brings the record deal, then the next place. Keys do what taps do.
   deal: {
     store: J({...FULL, ...doneTo(19), piece: 'L19', open: 3, gig: {0: 7, 1: 50, 2: 150}}),

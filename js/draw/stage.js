@@ -224,6 +224,7 @@ const SOLO = {c: 'Listen', y: 'Play it back', s: 'Make it up', a: 'Listen'}; // 
 function whose() {
   if (!g.p.calls && !g.p.jam) return '';
   const st = $('stage').classList;
+  if (g.p.gift && !st.contains('jam')) return ''; // a tune you know, with a solo at its end
   return `<b>${st.contains('call') ? 'Listen' : st.contains('jam') ? 'Make it up' : 'Read and play'}</b>`;
 }
 function rounds() {
