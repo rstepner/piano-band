@@ -80,12 +80,16 @@ const arm = (who, side, cls = '') =>
 const head = (key, cls = '') => turning('b-head ' + cls, key);
 
 const ART = {
-  drums: `${image('drums-back')}<g class="b-body">${image('drums-torso')}${head('drums-head')}${arm('drums', 'L', 'low')}${arm('drums-up', 'L', 'high')}${arm('drums', 'R')}</g>${image('drums-front')}`,
-  bass: `<g class="b-body">${image('bass-body')}${head('bass-head')}${image('bass-front')}${arm('bass', 'L')}</g>`,
-  guitar: `<g class="b-body"><g class="b-head" style="transform-origin:5.4px -108px" data-at="5.4 -108">${image('guitar-hair')}</g>${image('guitar-body')}${head('guitar-head')}${image('guitar-front')}${arm('guitar', 'L')}</g>`,
-  singer: `<g class="b-body">${image('singer-body')}${head('singer-head', 'b-open')}${head('singer-shut-head', 'b-shut')}${image('singer-front')}${arm('singer', 'R', 'low')}${arm('singer-up', 'R', 'high')}</g>`,
+  drums: () =>
+    `${image('drums-back')}<g class="b-body">${image('drums-torso')}${head('drums-head')}${arm('drums', 'L', 'low')}${arm('drums-up', 'L', 'high')}${arm('drums', 'R')}</g>${image('drums-front')}`,
+  bass: () =>
+    `<g class="b-body">${image('bass-body')}${head('bass-head')}${image('bass-front')}${arm('bass', 'L')}</g>`,
+  guitar: () =>
+    `<g class="b-body"><g class="b-head" style="transform-origin:5.4px -108px" data-at="5.4 -108">${image('guitar-hair')}</g>${image('guitar-body')}${head('guitar-head')}${image('guitar-front')}${arm('guitar', 'L')}</g>`,
+  singer: () =>
+    `<g class="b-body">${image('singer-body')}${head('singer-head', 'b-open')}${head('singer-shut-head', 'b-shut')}${image('singer-front')}${arm('singer', 'R', 'low')}${arm('singer-up', 'R', 'high')}</g>`,
 };
-export const member = i => ART[MEMBERS[i].art];
+export const member = i => ART[MEMBERS[i].art]();
 // somebody who is still to come: a dark shape
 export const shadow = i => image(MEMBERS[i].art);
 
