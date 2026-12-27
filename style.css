@@ -3169,13 +3169,15 @@ body[data-kind='step']:has(.nm) {
   width: calc(24 * var(--u));
 }
 .tell {
+  position: relative;
   flex: 1;
   display: flex;
   align-items: center;
   gap: calc(18 * var(--u));
   width: min(100%, calc(860 * var(--u)));
   margin: 0 auto;
-  padding: 0 max(var(--side-r), calc(24 * var(--u))) max(8px, var(--e-b)) max(var(--side-l), calc(24 * var(--u)));
+  padding: 0 max(var(--side-r), calc(24 * var(--u))) calc(max(8px, var(--e-b)) + 12 * var(--u))
+    max(var(--side-l), calc(24 * var(--u)));
 }
 .tell > div {
   flex: 1;
@@ -3238,16 +3240,24 @@ body[data-kind='step']:has(.nm) {
   }
 }
 /* and what those seconds are */
-.auto {
+.tell .auto {
   position: absolute;
-  left: 0;
-  right: 0;
+  right: max(var(--side-r), calc(24 * var(--u)));
   bottom: max(6px, var(--e-b));
-  margin: 0;
   font-size: max(13px, calc(15 * var(--u)));
   font-weight: 600;
-  text-align: center;
   pointer-events: none;
+}
+.upright .tell .auto {
+  left: 0;
+  right: 0;
+  text-align: center;
+}
+#teach .auto {
+  position: static;
+  margin-top: calc(8 * var(--u));
+  font-size: max(12px, calc(14 * var(--u)));
+  text-align: left;
 }
 .upright #warm > .rp {
   height: 40%;

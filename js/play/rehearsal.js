@@ -406,8 +406,8 @@ function countOn(what) {
   ring = what;
   if (ring.wait?.()) return (timer = setTimeout(countOn, 300, what));
   ring.button.insertAdjacentHTML('beforeend', ringOf(`animation-duration:${WAIT}s`));
-  ring.button
-    .closest('section, #teach')
+  document
+    .querySelector(telling() ? '#teach .words' : '#warm .tell')
     .insertAdjacentHTML('beforeend', '<p class="auto">Starts by itself. Tap the page to wait.</p>');
   timer = setTimeout(() => {
     if (!now) return hold();

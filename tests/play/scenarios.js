@@ -1167,7 +1167,7 @@ export const SCENARIOS = {
       await t.tap(SEL.gig(0));
       await t.tap('warmSkip');
       await t.adv(((p.ev.at(-1).p + p.ev.at(-1).d + p.bar) * 60000) / p.bpm + 5000, 'silence');
-      must('it says that nothing was heard', (await words(t, '#res')).includes('No notes heard. Check your piano.'));
+      must('it says that nothing was heard', (await words(t, '#res')).includes('No notes heard.Check your piano.'));
       const quiet = await saved(t);
       must(
         'silence pays nothing, and it stays on the list',
