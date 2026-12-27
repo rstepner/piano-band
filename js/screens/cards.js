@@ -182,9 +182,15 @@ export const meet = () => joins.splice(0).forEach(i => joined(i, venueOf(save.pi
 export function ui() {
   const c = $('card'),
     h = c.dataset.home;
-  const at = !c.hidden ? {path: 'home', book: 'book'}[h] || 'keys' : $('res').hidden ? '' : 'res';
+  const at = !c.hidden ? {front: 'front', path: 'home', book: 'book'}[h] || 'keys' : $('res').hidden ? '' : 'res';
   document.body.dataset.at = at;
   document.body.classList.toggle('full', !!at);
+  const up = at === 'home'; // the house leads to the first screen, the arrow back to where you were
+  if ($('hm').dataset.ic !== (up ? 'home' : 'back')) {
+    $('hm').dataset.ic = up ? 'home' : 'back';
+    $('hm').innerHTML = ic($('hm').dataset.ic);
+    $('hm').setAttribute('aria-label', up ? 'Home' : 'Back');
+  }
 }
 new MutationObserver(ui).observe($('card'), {
   attributes: true,
@@ -236,6 +242,7 @@ export function next() {
   if (g || flow.busy) return;
   if (between()) return goOn();
   if (choosing()) return startSet();
+  if (homeOn && view === 'front') return path();
   if (flow.pending === 'gig' && flow.lastGig === HALL && gigPassed(HALL)) {
     finale(); // the last concert went well
     return play();

@@ -18,7 +18,7 @@ import {handSign} from '../play/copy.js';
 import {finish, notDone} from '../play/finish.js';
 import {offRehearsal, rehearsing} from '../play/rehearsal.js';
 import {seqShow} from '../play/sets.js';
-import {path} from './home.js';
+import {wayOut} from './front.js';
 import {idle} from './cards.js';
 
 export function stop() {
@@ -149,11 +149,12 @@ $('pause').onclick = e => {
 };
 $('pgo').onclick = () => pause(false);
 
-// leave: what was played still counts, a dream or gig left early changes nothing, and you land on the road
+// leave: what was played still counts, a dream or gig left early changes nothing, and you land on the road, or on the first screen from a rehearsal
 $('pst').onclick = () => {
+  const to = wayOut();
   stop();
   $('res').hidden = true;
-  path();
+  to();
 };
 $('psk').onclick = () => {
   pause(false);

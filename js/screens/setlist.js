@@ -32,7 +32,7 @@ export function chooseSet(v) {
   let set = setOf(v);
   document.body.insertAdjacentHTML(
     'beforeend',
-    `<dialog id="set" aria-label="${gigName}: choose ${SET} tunes"><div class="strip">${tableau(v, [win.w, win.up ? 96 + edge.t : win.h * 0.27], band())}</div><button class="round" data-set="home" aria-label="Home">${ic('home')}</button><div class="cards">${all
+    `<dialog id="set" aria-label="${gigName}: choose ${SET} tunes"><div class="strip">${tableau(v, [win.w, win.up ? 96 + edge.t : win.h * 0.27], band())}</div><button class="round" data-set="home" aria-label="Back">${ic('back')}</button><div class="cards">${all
       .map(id => `<button data-set="${id}">${start(byId(id))}<b>${short(byId(id))}</b><i></i></button>`)
       .join('')}</div><button class="main" data-set="go" aria-label="Play">${ic('play')}</button></dialog>`,
   );

@@ -2,6 +2,7 @@
 // Keep it small: one scenario for each thing a player would miss at once. A new lesson, tune or venue needs none: tests/content.test.js checks those.
 // store: the saved data to start with. size: the window (808 by 336 if left out). calm: the phone asks for no motion. cfg: what the fake phone has.
 // bleFails: how each try for a Bluetooth keyboard fails.
+// front: it begins on the first screen, with the three doors. The others begin on the road.
 // full: only for npm run compare.
 import {KEY, PAGE, SEL} from './selectors.js';
 import {byId, GROUPS, groupOf, HALL, lengths, nextPart, PARTS, VENUE} from './content.js';
@@ -760,8 +761,9 @@ export const SCENARIOS = {
 
   // ---------- gigs, venues, scenes ----------
   // under two stars the next venue stays closed. With them the band drives there.
-  // the button of the daily rehearsal: a scale, the next step, a reading line, an older tune. Left in the middle, it goes on there. The big button is just the step.
+  // the door of the daily rehearsal: a scale, the next step, a reading line, an older tune. Left in the middle, it goes on there. The big button is just the step.
   rehearsal: {
+    front: true,
     store: J({
       ...FULL,
       piece: 'L3',
@@ -784,8 +786,7 @@ export const SCENARIOS = {
       await t.play('line', {max: 2});
       await t.tap('pauseBtn');
       await t.tap('leave');
-      await skipScene(t); // the next lesson is at another venue
-      must('it can be left', (await screen(t)) === 'home' && !(await shown(t, SEL.warm)));
+      must('it can be left', (await screen(t)) === 'front' && !(await shown(t, SEL.warm)));
       must('the step counts', (await saved(t)).done.L3 === 1);
       const parts = n => t.evalIn(([s, n]) => document.querySelectorAll(s).length === n, [SEL.daily + ' .on', n]);
       must('two of four are done', await parts(2));
@@ -795,7 +796,9 @@ export const SCENARIOS = {
       await t.adv(2300, 'the old tune');
       await t.play('L1b', {ledBeat: 750});
       await t.adv(2300, 'over');
-      must('all of it is done', (await screen(t)) === 'home' && (await parts(4)));
+      must('all of it is done', (await screen(t)) === 'front' && (await parts(4)));
+      await t.tap('career');
+      await skipScene(t); // the next lesson is at another venue
       await t.tap('big');
       must('the big button is the lesson', !(await shown(t, SEL.warm)));
     },

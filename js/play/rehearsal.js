@@ -1,4 +1,4 @@
-// The daily rehearsal: a button of its own on home, for about five minutes, one part after another.
+// The daily rehearsal: a door of its own on the first screen, for about five minutes, one part after another.
 // 1 a scale or the chords of a key you know, three laps. 2 the next step of the lesson you are at. 3 a fresh reading line. 4 a tune you finished before.
 // Each part is a run like any other, and counts like any other. Only its result gives way to the row of signs.
 
@@ -11,7 +11,8 @@ import {band} from '../draw/stage.js';
 import {connect} from '../piano/input.js';
 import {STARS, card, meet} from '../screens/cards.js';
 import {onTurn, win} from '../screens/edges.js';
-import {frac, path, start, toDo} from '../screens/home.js';
+import {front} from '../screens/front.js';
+import {frac, start, toDo} from '../screens/home.js';
 import {rouse} from '../sound.js';
 import {finish, notDone} from './finish.js';
 import {dueKey, levelFor} from './keys.js';
@@ -75,7 +76,7 @@ function partOf([what, id, k]) {
 const kept = () => (save.rehearsal?.day === today() ? save.rehearsal : null);
 const allDone = day => day.parts.every((_, i) => day.done[i]);
 const planned = l => ({day: today(), parts: plan(l), done: []});
-// for the button on home: for each part of today, is it done? Empty: there is no rehearsal yet.
+// for its door on the first screen: for each part of today, is it done? Empty: there is no rehearsal yet.
 export function partsDone(l) {
   const {parts, done} = kept() || planned(l);
   return parts.map((_, i) => !!done[i]);
@@ -86,7 +87,7 @@ const after = k => {
     next = parts.findIndex((_, i) => i > k && !done[i]);
   return next < 0 ? parts.length : next;
 };
-// The button was pressed, at venue place. Pressed again when all is done, it is another rehearsal, and today stays done.
+// The door was tapped. place: the venue you rehearse at. Pressed again when all is done, it is another rehearsal, and today stays done.
 export function rehearse(l, place) {
   let day = kept();
   if (!day || allDone(day)) day = planned(l);
@@ -156,16 +157,16 @@ export function goOn() {
   setGapT(0);
   box.hidden = true;
   const part = now.parts[now.k];
-  part ? part.go() : path();
+  part ? part.go() : front();
 }
 function skip() {
   now.k = after(now.k);
   now.just = -1;
-  now.k < now.parts.length ? signs() : path();
+  now.k < now.parts.length ? signs() : front();
 }
 box.onclick = e => {
   const what = e.target.closest('[data-w]')?.dataset.w;
-  if (what === 'home') path();
+  if (what === 'home') front();
   else if (what === 'skip') skip();
   else goOn();
 };

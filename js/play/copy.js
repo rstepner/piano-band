@@ -15,13 +15,13 @@ import {fingering} from '../draw/fingering.js';
 import {aim, hearMic} from '../piano/mic.js';
 import {onTurn} from '../screens/edges.js';
 import {menu} from '../screens/menu.js';
-import {path} from '../screens/home.js';
+import {wayOut} from '../screens/front.js';
 import {swung} from './feel.js';
 import {awake, end, getReady, play} from './run.js';
 
 document.body.insertAdjacentHTML(
   'beforeend',
-  `<section id="copy" hidden role="dialog"><button class="round" data-c="home" aria-label="Home">${ic('home')}</button>
+  `<section id="copy" hidden role="dialog"><button class="round" data-c="home" aria-label="Back">${ic('back')}</button>
   <div class="signs"><button data-c="ear" aria-label="Hear it again">${ic('ear')}</button><i data-c="hand">${ic('right')}</i><i data-c="page">${ic('page')}</i><div class="dots"></div></div>
   <div class="pic"></div><div class="low"></div><button class="round" data-c="next" aria-label="Next">${ic('next')}</button></section>`,
 );
@@ -329,7 +329,11 @@ export function leave() {
 box.onclick = e => {
   const what = e.target.closest('[data-c]')?.dataset.c;
   if (!c || !what) return;
-  if (what === 'home') return (leave(), path());
+  if (what === 'home') {
+    const to = wayOut();
+    leave();
+    return to();
+  }
   if (what === 'next') return c.step === 'page' ? c.after() : c.skip(c.p, c.tries);
   if (what === 'ear') again();
 };

@@ -721,7 +721,7 @@ body.nap #nap {
   color: var(--cream);
   border-color: var(--cream);
 }
-body[data-at='home'] #hm,
+body[data-at='front'] #hm,
 body:is(.run, :has(#copy:not([hidden]), #warm:not([hidden]))) :is(#hm, #gear) {
   display: none;
 }
@@ -813,7 +813,7 @@ body:is(.run, :has(#copy:not([hidden]), #warm:not([hidden]))) :is(#hm, #gear) {
   inset: calc(-16 * var(--u));
 }
 body:not([data-at='res']) #setup > button:not(#play),
-body:is([data-at='home'], [data-at='keys'], .run) #setup {
+body:is([data-at='front'], [data-at='home'], [data-at='keys'], .run) #setup {
   display: none;
 }
 /* the music between runs: one large button on the band */
@@ -843,7 +843,123 @@ body[data-at=''] #play .ring {
   height: 72px;
 }
 
-/* ---------- home: the band, and the road under it ---------- */
+/* ---------- the first screen: three doors ---------- */
+.front {
+  display: grid;
+  grid-template: 1fr 1fr / 1.5fr 1fr;
+  gap: 4px;
+  height: 100%;
+  background: var(--plum);
+}
+.door {
+  position: relative;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+}
+.door:focus-visible {
+  outline-offset: -6px;
+}
+.door.career {
+  grid-row: span 2;
+}
+.door .view {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.door.shut .view {
+  opacity: 0.45;
+}
+.door .plate {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: calc(56 * var(--u));
+  padding: 0 calc(20 * var(--u));
+  border-top: 4px solid var(--plum);
+  background: var(--cream);
+  font-size: calc(25 * var(--u));
+  font-weight: 800;
+}
+.door.rehearsal .plate {
+  padding-right: max(calc(20 * var(--u)), var(--e-r));
+}
+.door.career .plate {
+  height: calc(76 * var(--u) + var(--e-b));
+  padding-left: max(calc(28 * var(--u)), var(--e-l));
+  padding-bottom: var(--e-b);
+  font-size: calc(34 * var(--u));
+}
+.door.bookings .plate {
+  height: calc(56 * var(--u) + var(--e-b));
+  padding-right: max(calc(20 * var(--u)), var(--e-r));
+  padding-bottom: var(--e-b);
+}
+.door .go {
+  align-self: flex-end;
+  flex: none;
+  width: calc(104 * var(--u));
+  height: calc(104 * var(--u));
+  margin-bottom: calc(14 * var(--u));
+}
+.door .go .ic {
+  height: 48%;
+}
+.door .lock {
+  position: static;
+}
+.purse,
+.day-ring {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--u));
+  font-style: normal;
+}
+.purse .ic {
+  height: calc(30 * var(--u));
+}
+/* a piece of the ring for each part of today's rehearsal. Small, so its parts are plain and thick. */
+.day-ring {
+  position: relative;
+  justify-content: center;
+  width: calc(42 * var(--u));
+  height: calc(42 * var(--u));
+}
+.day-ring .ring {
+  position: absolute;
+  inset: 0;
+}
+.day-ring .ring :is(.rim, .under) {
+  display: none;
+}
+.day-ring .ring :is(.on, .off) {
+  stroke-width: 13;
+}
+.day-ring .ic {
+  height: 50%;
+}
+.day-ring.ok {
+  color: var(--coral);
+}
+.upright .front {
+  grid-template: 1.5fr 1fr 1fr / 1fr;
+}
+.upright .door.career {
+  grid-row: auto;
+}
+.upright .door.career .plate {
+  height: calc(76 * var(--u));
+  padding-bottom: 0;
+}
+
+/* ---------- the road: the band, and the road under it ---------- */
 .home {
   position: relative;
   display: flex;
@@ -1016,31 +1132,6 @@ body[data-at=''] #play .ring {
 }
 .road .tag .ic {
   height: calc(20 * var(--u));
-}
-/* the daily rehearsal: top left, the mirror of the settings */
-.daily > button {
-  position: absolute;
-  z-index: 2;
-  left: var(--side-l);
-  top: calc(16px + var(--e-t));
-}
-/* small, so its parts are plain and thick, inside the line of the button */
-.daily .ring {
-  position: absolute;
-  inset: -1px;
-}
-.daily .ring :is(.rim, .under) {
-  display: none;
-}
-.daily .ring :is(.on, .off) {
-  stroke-width: 11;
-}
-.daily .ic {
-  position: relative;
-  height: 22px;
-}
-.daily .ok {
-  color: var(--coral);
 }
 /* the steps of a lesson, to play one again */
 #steps {
