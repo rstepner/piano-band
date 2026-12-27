@@ -3,7 +3,7 @@
 import {$, dreaming, flow, g, save, seq, src, store, today} from '../state.js';
 import {barNo} from '../music.js';
 import {crash, ctx} from '../sound.js';
-import {POS, climbed} from '../content/reading.js';
+import {POS, climbed, readLine} from '../content/reading.js';
 import {kind} from '../content/pieces.js';
 import {MEMBERS, SINGER} from '../draw/people.js';
 import {mark, pg} from '../draw/sheet.js';
@@ -214,8 +214,9 @@ function finishLine(run) {
     ok = N - bad,
     score = Math.round((100 * ok) / N);
   curtain();
-  went(ok, N);
+  went(ok, N, p.real && `notes right in ${p.real.t}`);
   let up = '';
+  readLine(p);
   if (src !== 'mic') {
     // good: right and in time. poor: lost for much of it
     const by = climbed(won[0] && won[1], score < 60);
@@ -228,7 +229,10 @@ function finishLine(run) {
     up += proved();
   }
   const kept = src === 'mic' ? ' Not kept: the mic cannot hear wrong keys.' : skill('line', score);
-  say(`${score}% right first time`, `${ok} of ${N} notes, ${run.steady}% steady.${kept}${up}`);
+  say(
+    `${score}% right first time`,
+    `${p.real ? `That was ${p.real.t}. ` : ''}${ok} of ${N} notes, ${run.steady}% steady.${kept}${up}`,
+  );
   done(won);
   result(won);
 }

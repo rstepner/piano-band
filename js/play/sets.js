@@ -3,7 +3,7 @@
 import {$, cur, dreaming, flow, save, seq, setCur, setMd, setSeq} from '../state.js';
 import {ctx, orch} from '../sound.js';
 import {byId, piece, short} from '../content/pieces.js';
-import {rl} from '../content/reading.js';
+import {LINES} from '../content/reading.js';
 import {VENUE, gigNameOf} from '../content/venues.js';
 import {draw} from '../draw/sheet.js';
 import {guest, say, seats, show} from '../draw/stage.js';
@@ -87,7 +87,7 @@ const ITEMS = {
   audition: ps => [
     {p: byId(any(TESTED)), part: ['scales', 'Scale']},
     {p: ps[0], part: ['tune', 'Your piece']},
-    {p: rl(0).gen(), part: ['read', 'Reading']},
+    {p: LINES.find(l => l.id === 'ln0r').gen(), part: ['read', 'Reading']},
   ],
 };
 // The takes of a recording: the stars of each one, and the crowd. again: one more take of the same recording.

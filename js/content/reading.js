@@ -1,13 +1,17 @@
 // Reading practice: random notes, and four fresh bars in one hand position.
 
 import {save} from '../state.js';
-import {LET, keyNote, layout, note} from '../music.js';
+import {LET, keyNote, layout, note, parse} from '../music.js';
+import {UNSEEN} from './unseen.js';
 
 // a level's reading line: in the level's hand position, or an easier one while reading is still catching up (save.rp, set by the dream)
 export const rl = (i, lh) => ({
   t: 'Reading line',
   kind: 'Read',
-  gen: () => line(POS[Math.min(i, save.rp ?? 9)], lh, stepNow()),
+  gen() {
+    const at = Math.min(i, save.rp ?? 9);
+    return (!save.lines?.real && unseen(at, lh)) || line(POS[at], lh, stepNow());
+  },
 });
 
 // reading practice: random notes, with the ones you read slowly coming up more
@@ -91,6 +95,58 @@ function rhythm(step) {
   return [any(old), two, three, any(['1 1 2', '2 2'])].join(' ').split(' ').map(Number);
 }
 
+// A real tune you have not read yet, easy for your step, in one of the first keys of POS. None when you have read them all.
+// save.lines: {real: the last line was one, ids: the ones you have read}
+function unseen(keys, lh) {
+  const next = UNSEEN.find(
+    x => x.need <= stepNow() && (!lh || x.lh) && SIGNS.indexOf(x.k) <= keys && !(save.lines?.ids || []).includes(x.id),
+  );
+  return next && realTune(next);
+}
+export function realTune(u) {
+  const marks = [],
+    x = u.x.replace(/\S+/g, w => {
+      const [f, n] = w.split('=');
+      marks.push(n && +f);
+      return n || w;
+    }),
+    ev = parse(x, 1);
+  ev.forEach((e, i) => {
+    if (u.lh) e.lh = e.n[0].lh = true;
+    if (marks[i]) Object.assign(e, {f: marks[i], pf: true});
+  });
+  const f = marks[0],
+    moves = marks.filter(Boolean).length > 1,
+    p = {
+      id: 'line',
+      t: 'Read a real tune',
+      read: true,
+      line: true,
+      led: true,
+      real: u,
+      pi: SIGNS.indexOf(u.k),
+      k: u.k,
+      bar: u.bar,
+      q: 1,
+      pick: u.pick || 0,
+      bpm: 60,
+      h: u.h.split(' '),
+      hb: u.hb,
+      ev,
+      hand: {
+        keys: keysOf(ev[0].n[0].step - (u.lh ? 5 - f : f - 1), u.k, u.lh),
+        text: `${u.lh ? 'Left' : 'Right'} hand, ${f === 1 ? 'the thumb' : `finger ${f}`} on ${ev[0].n[0].s[0]}.${moves ? ' It moves where a finger number is printed.' : ''}`,
+      },
+    };
+  layout(p);
+  return p;
+}
+// a line was read to its end
+export function readLine({real}) {
+  const ids = save.lines?.ids || [];
+  save.lines = {real: !!real, ids: real ? [...ids, real.id] : ids};
+}
+
 // reading lines: fresh bars that move by step and skip, four of them, inside one hand position until the last steps. Each is read once, so the score is a first try.
 // Without a step, as in the dream: quarter notes, and you lead. With one the drummer leads, see how() in play/modes.js.
 // a position: name, staff step under the right thumb, staff step under the left little finger, key signature, chords, where the first finger sits on the page
@@ -132,6 +188,7 @@ export const POS = [
     'Little finger on D, the middle line of the bass staff. Finger 3 is F sharp.',
   ],
 ];
+const SIGNS = POS.map(p => p[3]);
 const keysOf = (base, k, lh) =>
   Object.fromEntries([0, 1, 2, 3, 4].map(i => [keyNote(base + i, k).m, lh ? 5 - i : i + 1]));
 export function line(pos, lh, step) {
@@ -213,11 +270,19 @@ export function line(pos, lh, step) {
   layout(p);
   return p;
 }
-export const LINES = POS.flatMap((pos, i) =>
-  [false, true].map(lh => ({
-    id: `ln${i}${lh ? 'l' : 'r'}`,
-    t: `${pos[0]}, ${lh ? 'left' : 'right'} hand`,
-    gen: () => line(pos, lh, stepNow()),
-  })),
-);
+export const LINES = [
+  // new bars, when no tune is left for your step
+  {
+    id: 'lnreal',
+    t: 'A real tune you have not seen',
+    gen: () => unseen(POS.length - 1) || line(POS[0], false, stepNow()),
+  },
+  ...POS.flatMap((pos, i) =>
+    [false, true].map(lh => ({
+      id: `ln${i}${lh ? 'l' : 'r'}`,
+      t: `${pos[0]}, ${lh ? 'left' : 'right'} hand`,
+      gen: () => line(pos, lh, stepNow()),
+    })),
+  ),
+];
 export const reader = () => READ.find(r => r.id === save.piece);
