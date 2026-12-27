@@ -6,7 +6,7 @@ import {crash, ctx} from '../sound.js';
 import {POS, climbed, readAt, readLine} from '../content/reading.js';
 import {kind, short} from '../content/pieces.js';
 import {MEMBERS, SOLOIST} from '../content/members.js';
-import {band} from '../draw/people.js';
+import {band, comeIn} from '../draw/people.js';
 import {clearPage, mark, pg} from '../draw/sheet.js';
 import {WHO, crew, say, show, spot as light} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
@@ -21,7 +21,7 @@ import {nextTune} from './after.js';
 import {putUp, seqNext} from './sets.js';
 import {closeRound, newRound} from './tale.js';
 import {touched} from './touch.js';
-import {counted, keepRung, lapsOver, mostLaps, onlySpot, steadyLaps, told, went, wentOn} from './part.js';
+import {counted, keepRung, lapsOver, mostLaps, now, onlySpot, steadyLaps, told, went, wentOn} from './part.js';
 import {end, keepSlips} from './clock.js';
 import {buttons} from '../screens/page.js';
 import {stopTeaching} from './teach.js';
@@ -37,22 +37,24 @@ const joins = [];
 // the microphone can't hear wrong keys, only that a note did not come
 const slipped = n => (src === 'mic' ? `${many(n, 'note')} not heard` : many(n, 'slip'));
 
-// note what a finished run proved, and say so when it brings a new member
+// Note what a finished run proved, and say so when it brings a new member. One at a time: whoever has a reason to come too waits for your next sitting.
+let greeted = null; // the rehearsal or the set that brought somebody
 function proved(what) {
-  const was = band();
+  const was = band(),
+    sitting = now || seq;
+  save.band = was; // what is proved now brings nobody by itself
   if (what) save.flag[what] = 1;
   MEMBERS.forEach(({flag, dots}, i) => {
     if (dotsOf(i) === dots && near(i)) save.flag[flag] = 1;
   });
+  if (!sitting || sitting !== greeted) comeIn();
   store();
   crew();
-  let out = '';
-  for (let i = was; i < band(); i++) {
-    joins.push(i);
-    out += ` The ${MEMBERS[i].name.toLowerCase()} joins your band for good: ${MEMBERS[i].why}.`;
-  }
-  if (out) show(band());
-  return out;
+  if (band() === was) return '';
+  greeted = sitting;
+  joins.push(was);
+  show(band());
+  return ` The ${MEMBERS[was].name.toLowerCase()} joins your band for good: ${MEMBERS[was].why}.`;
 }
 
 // A scale or drill with a repeat sign goes round in laps. The band stays, and one more player joins after each clean lap.

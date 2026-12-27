@@ -21,7 +21,7 @@ import {cut, inStep, tellPedal} from './pedal.js';
 import {strayKey} from './tale.js';
 import {notYet, shutStrip, teach, teachTick} from './teach.js';
 import {menu} from '../screens/menu.js';
-import {rungNow, seenIt} from './part.js';
+import {rehearsing, rungNow, seenIt} from './part.js';
 import {backing, ghosts, upTo} from './band.js';
 import {buttons, card} from '../screens/page.js';
 
@@ -213,7 +213,8 @@ function newRun(p, o) {
 // what the line under the music asks of your foot, for so many seconds
 const PEDAL = 'Foot down. At each notch, lift and press again.',
   TIP = 4.5,
-  NOW = 3.5; // and so long it says that a tune comes after the scale
+  NOW = 3.5, // and so long it says that a tune comes after the scale
+  LOOK = 3; // seconds between the page of a rehearsal and the sticks, to find the first note and put your hand there
 function begin() {
   if (cur.kind === 'Ear') return ear(cur);
   const p = cur,
@@ -239,7 +240,7 @@ function begin() {
     startHand(p);
     const keys = $('keys').hidden;
     const tip = p.after ? NOW : tellPedal(p) ? TIP : 0;
-    countIn(0, '', tip || undefined);
+    countIn(0, '', tip || (rehearsing() ? LOOK : undefined));
     if (tip) p.after ? turn('read', p.after, tip, p.t) : turn('ped', PEDAL, tip);
     $('keys').hidden = keys; // the count-in clears them, but now is when you need them
   } else if (g.bars) {

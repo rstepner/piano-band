@@ -3246,6 +3246,10 @@ body[data-kind='step']:has(.nm) {
   background: var(--teal);
   color: var(--cream);
 }
+/* how it went: the sign you have just played */
+.today .done.now i {
+  background: var(--coral);
+}
 /* the parts of a tune: small steps up to its sign */
 .today > .bit {
   flex-basis: calc(76 * var(--u));

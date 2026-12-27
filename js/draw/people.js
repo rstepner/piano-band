@@ -151,7 +151,13 @@ document.body.classList.add('drawing');
 ready.then(() => document.body.classList.remove('drawing'));
 
 // the story: band members join for good, each for a skill you have shown, and always in the same order. How many are in?
-export const band = () => {
+// save.flag: the skills you have shown. You can show one before it is that player's turn, so save.band says how many have come in. A save from before that has all of them in at once.
+const shown = () => {
   const next = MEMBERS.findIndex(m => !save.flag[m.flag]);
   return next < 0 ? MEMBERS.length : next;
+};
+export const band = () => Math.min(save.band ?? MEMBERS.length, shown());
+// The next one comes in, if that skill has been shown.
+export const comeIn = () => {
+  save.band = Math.min(band() + 1, shown());
 };

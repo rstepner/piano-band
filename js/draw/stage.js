@@ -210,7 +210,7 @@ function rounds() {
   const left = lapsLeft(g.laps.length),
     near =
       !g.sec && g.i > 0 && g.ev[g.ev.length - 1].p - (g.ev[g.i]?.p ?? Infinity) < g.p.bar && g.i >= g.ev.length / 2,
-    word = left < 2 ? 'Last time' : near ? 'Again' : NEW[g.p.change] || '';
+    word = left < 2 ? (g.laps.length ? 'Last time' : '') : near ? 'Again' : NEW[g.p.change] || '';
   $('lane').classList.toggle('back', near && left > 1);
   return (
     (word && `<b>${word}</b>`) +
