@@ -12,7 +12,7 @@ import {page, veil} from '../draw/sheet.js';
 import {band, say} from '../draw/stage.js';
 import {begin} from '../play/copy.js';
 import {lifted} from '../play/keys.js';
-import {fixBars, how, pm, slipBars, tempo} from '../play/modes.js';
+import {fixBars, how, pm, slipBars, slowed, tempo} from '../play/modes.js';
 import {play} from '../play/run.js';
 import {between, counted, goOn, offRehearsal, partOver, rehearse} from '../play/rehearsal.js';
 import {joins, missedNotes} from '../play/finish.js';
@@ -192,7 +192,7 @@ function put() {
     job = pay !== undefined,
     best = takes?.reduce((a, b) => (count(b) > count(a) ? b : a)),
     end = !!crowd && over(v, best || won),
-    more = !job && song(cur) && !crowd && well && how(cur).lead && lifted(cur) > tempo(cur);
+    more = !job && song(cur) && !crowd && well && how(cur).lead && !slowed(cur) && lifted(cur) > tempo(cur);
   // the buttons lie among them, where style.css puts them for this kind of result
   document.body.dataset.kind = job ? 'paid' : end ? 'end' : bars ? 'weak' : more ? 'faster' : well ? 'step' : 'again';
   res.innerHTML =

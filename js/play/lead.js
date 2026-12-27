@@ -11,7 +11,7 @@ import {ahead, el, evs, feet, here, mark, move, page, pg, pinks, strayed, uncove
 import {offTime, offTimes, onTime} from '../draw/timing.js';
 import {band, dance, hideKeys, say, show, showHand} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
-import {how, lineup} from './modes.js';
+import {how, lineup, partPace, well} from './modes.js';
 import {
   clearPage,
   end,
@@ -476,18 +476,16 @@ export function secGo(msg = FIX, sign = 'again') {
   upTo(a, secs);
 }
 // A part of a song (content/sections.js): all of it is a stretch at your own speed first. Then it goes by in time, without a stop: slowly, and up to the real speed.
-// When the slow round went well the real speed comes next, else there is one step in between. Only the last round counts for its stars.
-// The steps are shares of the printed speed. When you play the song slower than that, there are fewer of them, and none is faster than your speed.
-const STEPS = [0.6, 0.8, 1];
+// When the slow round went well the real speed comes next. When it did not, that is enough for today: nothing goes round again, and the next time starts at that speed.
+// Only the last round counts for its stars. The speed of the slow round is a share of the printed speed (partPace() in modes.js), and never faster than yours.
 function speedUp() {
   const last = g.ev.at(-1),
-    slips = g.wrong + g.skips,
-    printed = g.p.bpm / g.p.q / g.o.bpm,
+    full = g.o.bpm / (g.p.bpm / g.p.q), // your speed, as a share of the printed one
     first = !g.rate,
-    step = STEPS.map(x => Math.min(1, x * printed)).find(x => x > g.rate + 0.01) ?? 1,
     wait = Math.max(TURN, breath(last));
-  g.rate = !first && slips <= g.ev.length / 10 ? 1 : step;
-  const words = first ? 'Slowly, in time' : g.rate === 1 && printed <= 1 ? 'Full speed' : 'A little faster';
+  if (!first && !well(g.wrong + g.skips, g.ev)) return finish();
+  g.rate = first ? Math.min(1, partPace(g.p) / full) : 1;
+  const words = g.rate < 1 ? 'Slowly, in time' : full >= 1 ? 'Full speed' : first ? 'In time' : 'A little faster';
   g.tp = 60 / (g.o.bpm * g.p.q) / g.rate;
   g.wrong = g.skips = 0;
   g.bad.clear();

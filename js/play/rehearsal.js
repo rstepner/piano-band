@@ -350,11 +350,16 @@ $('pnx').onclick = () => {
 // how many laps of a scale one run has: the warm-up is over sooner
 export const mostLaps = () => now?.parts[now.k]?.laps ?? 6;
 
-// How the part went: ok of n notes were right, or laps. It counts either way, and then the page of the next one says so.
-export function went(ok, n, what = 'notes right') {
+// How the part went: ok of n notes were right, or laps. slow: it did not get to its full speed. It counts either way, and then the page of the next one says so.
+export function went(ok, n, what = 'notes right', slow) {
   const part = now?.parts[now.k];
   if (!part) return;
-  part.went = `${part.name}: ${ok} of ${n} ${what}.${part.bit && ok < 0.75 * n ? ' Fine for now. It comes back in the tune.' : ''}`;
+  const calm = slow
+    ? ' Slow is right for today.'
+    : part.bit && ok < 0.75 * n
+      ? ' Fine for now. It comes back in the tune.'
+      : '';
+  part.went = `${part.name}: ${ok} of ${n} ${what}.${calm}`;
 }
 
 // The part was played. True when it was not the step of the lesson: then it is only that piece that gets its stars.
