@@ -15,7 +15,6 @@ export const KINDS = [
   {id: 'read', name: 'Reading', icon: 'read', what: 'Music you have never seen'},
   {id: 'ear', name: 'By ear', icon: 'ear', what: 'Hear a tune, then find it'},
   {id: 'pieces', name: 'Songbook', icon: 'book', what: 'Real music, start to end'},
-  {id: 'lessons', name: 'Lessons', icon: 'page', what: 'Go back, or look ahead'},
 ];
 
 const lower = s => s[0].toLowerCase() + s.slice(1);
