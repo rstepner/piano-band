@@ -1,12 +1,13 @@
 // What playing is worth. Every number a run or a gig is scored by is worked out here, and nothing is saved or drawn.
 
-import {isLong} from '../music.js';
+import {isLong, judged} from '../music.js';
 
 // A run keeps a list r of its steps from one note to the next. q: seconds for each beat. per: the band's speed at that moment, when it led. gap: seconds from the first key of the note to the last.
 // held: how much of the step the note before was held, 1 at most. v: how hard this note was struck.
 // Your own speed is the step in the middle of the list, so a few slow ones do not change it.
 export const usual = r => [...r].sort((a, b) => a.q - b.q)[r.length >> 1]?.q || 1;
 
+const total = ev => ev.filter(judged).length;
 const longNotes = (p, ev) => ev.filter(e => isLong(p, e)).length;
 
 // How far your steps are from even, as a share of a step. 0: all just right.
@@ -75,7 +76,7 @@ export function hard({r, lapR, ev, bad}) {
 // The band keeps the beat for you when it leads, so there the notes you missed or played far too late count against steady.
 function steadiness({r, i, ev, o, st = []}) {
   const missed = o.lead ? st.filter(x => x > 1).length : 0;
-  return Math.max(0, Math.round((100 - (100 * spread(r) * i) / ev.length) * (1 - missed / ev.length)));
+  return Math.max(0, Math.round((100 - (100 * spread(r) * i) / ev.length) * (1 - missed / total(ev))));
 }
 
 // The numbers of a run. beat: seconds for each beat, at the slowest speed the band played when it led.
@@ -84,7 +85,7 @@ export function numbers(run) {
   const beat = run.o.lead ? Math.max(run.tp, ...r.map(a => a.per)) : usual(r);
   return {
     p,
-    N: ev.length,
+    N: total(ev),
     bad: run.bad.size,
     miss: run.wrong + run.skips,
     beat,
@@ -112,7 +113,7 @@ export function lapNumbers(run) {
 }
 
 // the numbers of a tune still to come, as if all of it goes well
-const perfect = p => ({N: p.ev.length, bad: 0, steady: 100, longs: longNotes(p, p.ev), cuts: 0});
+const perfect = p => ({N: total(p.ev), bad: 0, steady: 100, longs: longNotes(p, p.ev), cuts: 0});
 
 // The score of a gig, or of one tune, from the numbers of its tunes: notes right first time, steady time, long notes held.
 // share: how much of the crowd stays to the end.

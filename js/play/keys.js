@@ -54,8 +54,9 @@ export function dues(list) {
 }
 
 // The speed you are offered for a tune in a key you know: over the printed one, 4 beats a minute for each level of the key after the first.
-export function lifted(p) {
-  const minor = /m(?!aj)/.test(p.h[0]),
-    key = SC1.find(s => s.k === (p.k || 0) && s.of.endsWith('m') === minor);
-  return p.bpm / p.q + 4 * Math.max(0, levelFor(key) - 1);
+export const lifted = p => p.bpm / p.q + 4 * Math.max(0, levelFor(keyOf(p)) - 1);
+// the scale of the key that a tune is in
+export function keyOf(p) {
+  const minor = /m(?!aj)/.test(p.h[0]);
+  return SC1.find(s => s.k === (p.k || 0) && s.of.endsWith('m') === minor);
 }

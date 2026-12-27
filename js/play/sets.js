@@ -14,6 +14,7 @@ import {count, gigScore, stars, tellApart} from './score.js';
 import {following, woke} from './dream.js';
 import {bow} from './finale.js';
 import {well} from './placing.js';
+import {hasSolo, withSolo} from './gig-solo.js';
 import {offRehearsal} from './rehearsal.js';
 import {buttons, card, result} from '../screens/cards.js';
 import {setOf} from '../screens/setlist.js';
@@ -100,7 +101,7 @@ export const takesLeft = () => TAKES - takes.length;
 export function gig(v, again) {
   const kind = VENUE[v].kind,
     ps = setOf(v).map(byId),
-    items = (ITEMS[kind] || (ps => ps.map(p => ({p}))))(ps);
+    items = (ITEMS[kind] || (ps => ps.map(p => ({p: hasSolo(p, v) ? withSolo(p) : p}))))(ps);
   if (!again || !takesLeft()) takes = [];
   setSeq({
     v,

@@ -16,6 +16,7 @@ import {sharps} from '../draw/wheel.js';
 import {begin} from '../play/copy.js';
 import {LEVELS, grewToday, lifted} from '../play/keys.js';
 import {fixBars, how, pm, slipBars, slowed, tempo} from '../play/modes.js';
+import {soloTune} from '../play/gig-solo.js';
 import {play} from '../play/run.js';
 import {between, counted, goOn, offRehearsal, partOver, toChoice, warmup} from '../play/rehearsal.js';
 import {grown, joins, missedNotes} from '../play/finish.js';
@@ -191,15 +192,18 @@ function keyWords({p, was, level, steady, n, solo}) {
       .replace(/^Chords in (.*)/, '$1 chords'),
     grew = level > was,
     more = level < LEVELS,
-    words = grew
-      ? more || steady
-        ? `Next time: ${brings(p, level)}.`
-        : ''
-      : !more
-        ? 'All five pieces are yours.'
-        : grewToday(p)
-          ? `On another day: ${brings(p, level + 1)}.`
-          : `${steady} of ${n} round${n > 1 ? 's' : ''} steady. ${level ? 'Three make it grow.' : 'One makes it yours.'}`;
+    tune = soloTune(p, was, level),
+    words = tune
+      ? `At a gig, ${short(tune)} now ends in your own solo.`
+      : grew
+        ? more || steady
+          ? `Next time: ${brings(p, level)}.`
+          : ''
+        : !more
+          ? 'All five pieces are yours.'
+          : grewToday(p)
+            ? `On another day: ${brings(p, level + 1)}.`
+            : `${steady} of ${n} round${n > 1 ? 's' : ''} steady. ${level ? 'Three make it grow.' : 'One makes it yours.'}`;
   return `<div class="grown"><span role="img" aria-label="${level} of ${LEVELS}">${ringPic(
     Array.from({length: LEVELS}, (_, i) => i < level),
     grew ? level - 1 : -1,
