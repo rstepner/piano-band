@@ -1255,8 +1255,32 @@ body[data-at='res'] .retry #again:not([hidden]) + #play {
 body[data-at='res'] #again[hidden] + #play {
   background-image: var(--re);
 } /* nothing comes next: the one button plays it again */
-body.full:not([data-at='res']) #again {
+body.full:not([data-at='res']) #again,
+body:not([data-at='res']) #faster {
   display: none;
+}
+/* again, with a faster band: the metronome and its new speed */
+#faster:not([hidden]) {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 56px;
+  min-height: 0;
+  padding: 0 18px 0 14px;
+  border-radius: 28px;
+  color: var(--plum);
+  background: var(--ivory);
+  font-size: 20px;
+}
+#faster .ic {
+  width: 28px;
+  height: 28px;
+}
+@media (max-width: 560px) {
+  #setup:has(#faster:not([hidden])) {
+    gap: 24px;
+  }
 }
 
 /* home: the band on top, then the road. --c is the colour of the place, --s the size of everything on the road. */

@@ -17,7 +17,7 @@ const {sheet} = await import('../js/draw/engrave.js');
 const {bit} = await import('../js/content/hear.js');
 const {BEATS} = await import('./play/selectors.js');
 const {even, played} = await import('../js/play/score.js');
-const {dueKey, grow, levelOf} = await import('../js/play/keys.js');
+const {dueKey, grow, levelOf, lifted} = await import('../js/play/keys.js');
 
 const TIED = ['rag', 'L20b', 'L21b', 'L22b', 'L31b', 'L32b']; // tunes with notes that are meant to run over a bar line
 
@@ -342,6 +342,13 @@ test('a dream has 4 to 8 parts, none twice, of all four kinds, and a harder one 
     assert.equal(new Set(ids(res)).size, res.length, said);
     assert.equal(new Set(res.map(r => r.sec)).size, 4, said);
   }
+});
+test('a key you know well offers its tunes a little faster, major and minor apart', () => {
+  save.keys = {G: {level: 3}, Bm: {level: 1}, Em: {level: 5}};
+  assert.deepEqual(
+    ['minuet', 'king', 'L17b', 'elise'].map(id => lifted(byId(id)) - byId(id).bpm / byId(id).q),
+    [8, 0, 16, 0],
+  );
 });
 test('a lap knows short notes, a swell and a swing from an even one', () => {
   const {ev} = byId('C1'),
