@@ -28,6 +28,7 @@ const {bit} = await import('../js/content/hear.js');
 const {BEATS} = await import('./play/selectors.js');
 const {asked, struck, touched} = await import('../js/play/touch.js');
 const {even, played} = await import('../js/play/score.js');
+const {tempo} = await import('../js/play/modes.js');
 const {dueKey, grow, levelOf, lifted} = await import('../js/play/keys.js');
 
 const TIED = ['rag', 'L18b', 'L20b', 'L21b', 'L22b', 'L28b', 'L31b', 'L32b', 'bk5', 'bk6', 'bk7', 'bk11', 'bk12']; // tunes with notes that are meant to run over a bar line
@@ -47,6 +48,15 @@ const every = (what, list, check) =>
     const wrong = list.flatMap(p => (check(p) || []).map(w => `${p.id} (${p.t}): ${w}`));
     assert.deepEqual(wrong, []);
   });
+
+test('a new scale starts slowly, a known one near your best speed', () => {
+  const at = best => {
+    save.best = best ? {G1: best} : {};
+    return tempo(byId('G1'));
+  };
+  assert.deepEqual([0, 44, 72, 100].map(at), [40, 44, 70, 80]);
+  assert.equal(tempo(byId('L7b')), 90, 'a tune keeps its own speed');
+});
 
 test('a key grows once a day, and the one left longest is due', () => {
   save.best = {};
