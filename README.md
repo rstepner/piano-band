@@ -39,7 +39,7 @@ Plain JavaScript modules, one stylesheet and one page. There is no build step: G
 
 ## Keeping progress
 
-Everything is played from the save in the browser. A player who signed in with a code sent by email also has it in Supabase: it is sent a few seconds after something was stored, and taken in on the first screen or the road, never while you play. When two devices both went on, `merge()` in `js/sync.js` puts them together. While `KEY` in `js/supabase.js` is empty all of this is off, and the tests always have it off, except `tests/sync.test.js`.
+Everything is played from the save in the browser. A player who signed in with a code sent by email also has it in Supabase: it is sent a few seconds after something was stored, and taken in on the first screen or the road, never while you play. When two devices both went on, `merge()` in `js/sync.js` puts them together. Signing in with an email that has a save already asks first: load it, or start new and delete it. While `KEY` in `js/supabase.js` is empty all of this is off, and the tests always have it off, except `tests/sync.test.js`.
 
 A new Supabase project needs four things: `supabase/setup.sql` run once in its SQL editor, `{{ .Token }}` in both email templates ("Magic link or OTP" and "Confirm sign up") with the words "verification code" next to it, so that a phone has the best chance to see it is one, an email sender of your own (SMTP), as the built-in one only writes to your own team, and its URL and publishable key in `js/supabase.js`.
 
