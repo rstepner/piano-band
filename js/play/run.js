@@ -376,7 +376,7 @@ function newRun(p, o) {
     have: {}, // keys of each chord that are down already
     err: [], // slips since the last count-in
     lost: new Set(), // the notes missed since then, without a wrong key: played after all, they are no slips
-    stops: 0, // how often the tune stopped for such practice
+    stops: 0, // how often the tune or scale stopped for such practice
     practised: new Set(), // events that had their practice after a few slips. Each has it once in a run
     hush: 0, // until then the game says what comes now, and no key counts, see turn() in lead.js
     sec: null, // the stretch being practised: events a to b, see stretch() in lead.js

@@ -382,7 +382,7 @@ function forgive(k) {
 
 // Count a slip on event k in g.wrong or g.skips. A note counts once in a run, however often it went wrong.
 // True when it began a stretch to practise: three notes within two bars, not all practised before in this run, and at most STOPS times: then the tune just goes on, and the result has the bit to fix. A gig is one take.
-const STOPS = 2;
+export const STOPS = 2;
 function slip(k, tally) {
   if (g.err.includes(k)) return false;
   g.err.push(k);
@@ -440,6 +440,7 @@ export function drill(k) {
     whole = chords && g.ev[k].n.length > 1,
     a = Math.max(0, Math.min(chords ? k - (k % 4) : k - 2, g.ev.length - 4)); // chords go by four: in the same hand position
   for (let i = a; i < a + 4; i++) g.drilled.add(i);
+  g.stops++;
   g.bad.clear();
   clearPage();
   stretch(a, a + 3, [k], {even: 0, times: 0});
