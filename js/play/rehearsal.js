@@ -275,7 +275,38 @@ function signs() {
   drawSigns();
   box.hidden = false;
   meet();
+  countDown();
 }
+// The next part starts by itself, so your hands can stay on the keys. The ring of the button fills meanwhile, and a tap beside the buttons stops it.
+// Not the whole song of a booking: that is one take for money, and it waits for you.
+const WAIT = 5; // seconds
+let timer = 0;
+function countDown() {
+  hold();
+  if (now.k === now.parts.length || (now.job && now.k === now.parts.length - 1)) return;
+  // while you listen to it, the seconds have not begun
+  if (box.querySelector('[data-w=hear].on')) return (timer = setTimeout(countDown, 300));
+  const go = box.querySelector('.tell .go');
+  go.insertAdjacentHTML(
+    'beforeend',
+    `<svg class="wait" viewBox="-50 -50 100 100" aria-hidden="true"><circle r="43" pathLength="1" style="animation-duration:${WAIT}s"/></svg>`,
+  );
+  timer = setTimeout(() => {
+    if (!now || box.hidden) return hold();
+    $('scene').hidden ? goOn() : countDown(); // a new player may still be coming in
+  }, WAIT * 1000);
+}
+function hold() {
+  clearTimeout(timer);
+  timer = 0;
+  box.querySelector('.wait')?.remove();
+}
+// away in another app: the seconds begin again when you are back
+document.addEventListener('visibilitychange', () => {
+  if (!timer) return;
+  if (document.hidden) clearTimeout(timer);
+  else countDown();
+});
 // what the page says when all is played
 function overWords({lesson, parts}) {
   const left = setFor(lastOpen()).filter(l => !learnt(l)).length;
@@ -343,8 +374,13 @@ function drawSigns() {
   past.hidden = more ? false : all || (!!chosen && !parts[k].bit && !parts[k].mix) || (job && k === parts.length - 1);
   box.querySelector('.tell [data-w=hear]').hidden = all || !parts[k].hear;
 }
-onTurn(() => now && !box.hidden && drawSigns());
+onTurn(() => {
+  if (!now || box.hidden) return;
+  drawSigns();
+  if (timer) countDown();
+});
 export function goOn() {
+  hold();
   if (!now.ready) return begin();
   box.hidden = true;
   const part = now.parts[now.k];
@@ -360,11 +396,14 @@ box.onclick = e => {
     part = e.target.closest('[data-p]')?.dataset.p; // of a song: play this one, again or already
   if (what === 'hear') {
     const {hear} = now.parts[now.k];
-    return playPiece(hear, now.job ? hear.bpm / hear.q : tempo(hear), band(), e.target.closest('[data-w]'), box);
+    playPiece(hear, now.job ? hear.bpm / hear.q : tempo(hear), band(), e.target.closest('[data-w]'), box);
+    return countDown();
   }
   hush();
-  if (what === 'back') toChoice();
-  else if (what === 'again') {
+  if (what === 'back') {
+    hold();
+    toChoice();
+  } else if (what === 'again') {
     now.k = now.just;
     goOn();
   } else if (what === 'skip' && !now.job) skip();
@@ -372,6 +411,7 @@ box.onclick = e => {
     now.k = part ? +part : now.parts.length - 1;
     goOn();
   } else if (what === 'go') goOn();
+  else hold();
 };
 
 // the same next sign in the pause panel
@@ -468,6 +508,7 @@ export const onlySpot = () => !!now?.parts[now.k]?.spot;
 export function offRehearsal() {
   if (!now) return;
   now = null;
+  hold();
   box.hidden = true;
   putUp(piece());
 }

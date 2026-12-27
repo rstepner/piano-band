@@ -1035,7 +1035,10 @@ export const SCENARIOS = {
       const parts = sections(lessonTune);
       for (const [k, p] of parts.entries()) {
         const hand = p.one ? p.ev.filter(e => e.n.some(n => n.lh ?? n.step < 28)).length : p.ev.length;
-        await t.tap('warmGo');
+        // the first one after a tap, the others by themselves after five seconds
+        if (k) await t.adv(5200, 'it starts by itself');
+        else await t.tap('warmGo');
+        must('it is on', !(await shown(t, SEL.warm)));
         await t.play('booking', {beat: 1.4 * led, ledBeat: led, max: hand});
         await t.play('booking', {ledBeat: 60000 / 42, max: hand}); // slowly, at 60 percent of the printed speed
         await t.play('booking', {ledBeat: led, until: '#warm:not([hidden])'});
