@@ -1535,11 +1535,13 @@ export const SCENARIOS = {
     async run(t) {
       // every nth note is left out
       const miss = n => Object.fromEntries(Array.from({length: Math.floor(60 / n)}, (_, i) => [n * i + n - 1, 'miss']));
+      let short = false; // the long notes too
+      const letGo = id => Object.fromEntries(byId(id).ev.flatMap((e, i) => (e.d > 1 ? [[i, 'short']] : [])));
       const both = async (slips, ...ids) => {
         await playGig(t, 0, ...ids);
-        await t.play('L1b', {ledBeat: 750, slips});
+        await t.play('L1b', {ledBeat: 750, slips: {...slips, ...(short && letGo('L1b'))}});
         await t.adv(2000, 'second tune');
-        await t.play('L2b', {ledBeat: 667, slips});
+        await t.play('L2b', {ledBeat: 667, slips: {...slips, ...(short && letGo('L2b'))}});
         await t.adv(300, 'result');
       };
       await both(miss(3), 'star', 'L1b', 'L2b'); // the last two count, in this order
@@ -1549,6 +1551,13 @@ export const SCENARIOS = {
       await t.tap('play');
       must('home stays at the gig', (await bigNow(t)) === 'gig0');
       await both(miss(6));
+      must(
+        'nor do two without the one for the notes',
+        (await resultOf(t)).stars === 2 && (await saved(t)).open === 0 && /must be Notes/.test(await words(t, '#res')),
+      );
+      await t.tap('play');
+      short = true;
+      await both(miss(7));
       must('two stars pass', (await resultOf(t)).stars === 2 && (await saved(t)).open === 1);
       must('and then it does not ask for them', !/two stars/.test(await words(t, '#res')));
       await t.tap('play');

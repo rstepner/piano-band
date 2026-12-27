@@ -5,6 +5,8 @@ import {LESSONS} from '../content/lessons.js';
 import {SC, SC1} from '../content/scales.js';
 import {VENUE} from '../content/venues.js';
 import {MEMBERS} from '../content/members.js';
+import {kind} from '../content/pieces.js';
+import {count} from './score.js';
 
 // The most stars of one run. id: a step of a lesson, as 'L1.2', or the gig of a venue, as 'gig0'.
 export const starsOf = id => save.star[id] || 0;
@@ -13,9 +15,10 @@ export function earn(id, n) {
   store();
 }
 
-// The band moves on to the next venue with two stars at the gig.
+// The band moves on to the next venue with two stars at the gig, and one of them is for the notes. Without that one a gig counts as one star at most.
 // save.open: the last venue that is open. It goes past the end after the last gig, so a venue added later is open at once.
 export const PASS = 2;
+export const gigStars = won => Math.min(count(won), won[0] ? 3 : 1);
 export const gigPassed = v => starsOf('gig' + v) >= PASS;
 export const isOpen = v => v <= save.open;
 export const lastOpen = () => Math.min(save.open, VENUE.length - 1);

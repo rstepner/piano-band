@@ -134,8 +134,11 @@ export function tellApart(tunes = []) {
   };
 }
 
+// The line for the notes star, and for a tune to be yours (progress.js): this share of the notes right first time. needed: how many that is of n.
+const RIGHT = 0.85;
+export const needed = n => Math.ceil(RIGHT * n - 1e-9);
 // One star for each of the three, in the same order. A tune without long notes gives you that star, once half of the notes are right.
-export const stars = ({first, steady, held}) => [first >= 0.85, steady >= 0.75, held >= 0.75 && first >= 0.5];
+export const stars = ({first, steady, held}) => [first >= RIGHT, steady >= 0.75, held >= 0.75 && first >= 0.5];
 export const count = won => won.filter(Boolean).length;
 
 // Each star has the sign and the word of what it is for, so one that is missing says what to work on.
