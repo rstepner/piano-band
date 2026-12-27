@@ -26,6 +26,7 @@
       <section id="lane">
         <svg id="score"></svg>
         <div id="prog"></div>
+        <div id="turn" hidden aria-hidden="true"></div>
       </section>
     </main>
     <div id="nap" aria-hidden="true"><i class="go" data-ic="hear"></i><b>Tap for sound</b></div>
@@ -34,9 +35,9 @@
       <div id="ckeys"></div>
     </section>
     <div id="setup">
-      <button id="missed" aria-label="Play only these bars" hidden><i data-ic="bars"></i><i data-ic="play"></i></button
-      ><button id="faster" hidden></button><button id="again" aria-label="Again" data-ic="again" hidden></button
-      ><button id="play">Play</button>
+      <button id="missed" hidden>Fix this bit<i data-ic="play"></i></button
+      ><button id="faster" hidden></button
+      ><button id="again" aria-label="Again" data-ic="again" hidden></button><button id="play">Play</button>
     </div>
     <button id="hm" class="round" aria-label="Home" data-ic="home"></button>
     <button id="gear" class="round" aria-label="Settings" aria-expanded="false" data-ic="settings"></button>
@@ -47,6 +48,7 @@
       ><button id="hint" data-ic="names"><span id="hintt">Names after</span><i data-ic="ok"></i></button>
     </div>
     <button id="pz" class="round" aria-label="Pause" data-ic="pause"></button>
+    <button id="on" class="round" aria-label="Back to the tune" data-ic="skip"></button>
     <div id="pause" hidden role="dialog" aria-label="Paused">
       <div id="pbox">
         <button id="pgo" aria-label="Go on" data-ic="play"></button
@@ -83,7 +85,7 @@
           <b>Play</b>
           <div class="sg">
             <button id="pw" aria-label="The whole tune" data-ic="whole"></button
-            ><button id="psl" aria-label="Only the bars I missed" data-ic="missed"></button>
+            ><button id="psl" aria-label="Only the bit to fix" data-ic="missed"></button>
           </div>
         </div>
         <button id="phe" data-ic="hear"><span>Hear it</span></button

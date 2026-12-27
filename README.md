@@ -55,6 +55,7 @@ Plain JavaScript modules, one stylesheet and one page. There is no build step: G
 - **The pictures:** change a drawing in `drawing/`, then `node drawing/make.mjs` makes all of `art/` and `js/draw/parts.js` again. `rooms` or `people` after it makes only those. The band is in parts, so that it can move.
 - **The songbook:** `js/content/songbook.js` puts every piece in one of its groups. A test tells when one is missing.
 - **Sizes:** everything is laid out for a phone on its side, 932 by 430, in units of `--u`, and grows with the screen. Held upright, the page has the class `upright`, and the music gets three or four lines.
+- **Practice in the middle of a tune:** a few slips close together, and *Fix this bit* on the result, both play one unbroken stretch, slowly, twice at most, and then the tune goes on by itself. `turn()` in `js/play/lead.js` says in a few words what comes now, while no key counts. `fixBars()` in `js/play/modes.js` picks the stretch.
 - **Colours:** yellow is only for the one main button, coral is what you have earned, teal is where you are now, pink is a note to fix. The names are at the top of `style.css`.
 - **How the music is printed:** `js/draw/engrave.js` turns a tune into a page and knows nothing about the game. `js/draw/sheet.js` puts that page on the screen and marks it while you play. Reading lines and drills have no band, so there the music has the whole screen (`bare`).
 

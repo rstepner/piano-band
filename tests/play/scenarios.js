@@ -459,7 +459,7 @@ export const SCENARIOS = {
   },
 
   // ---------- a tune with the band ----------
-  // three misses in a row bring a stretch to practise, twice at most, however it goes, then the tune goes on to its end. After it, "my slips" plays only those bars.
+  // three misses in a row bring a stretch to practise, twice at most, however it goes, then the tune goes on to its end. After it, the bit to fix is played straight through, and the whole tune follows.
   practice: {
     store: J(FULL),
     async run(t) {
@@ -469,11 +469,11 @@ export const SCENARIOS = {
       await t.play('L1b', {ledBeat: 750, beat: 940, max: 14, slips: bad});
       const sounds = await t.evalIn(() => robot.sounds());
       must(`the band plays: ${sounds} sounds`, sounds > 60);
-      must('a stretch to practise', await shown(t, '#stage.dark'));
+      must('a stretch to practise', (await shown(t, '#on')) && !(await t.evalIn(() => robot.has('body.led'))));
       const allWrong = Object.fromEntries(Array(60).fill('wrong').entries());
       await t.play('L1b', {ledBeat: 750, beat: 940, max: 60, slips: allWrong, until: 'body.led'});
       await t.adv(100);
-      must('the band is back after two times', !(await shown(t, '#stage.dark')));
+      must('the band is back after two times', !(await shown(t, '#on')));
       await t.play('L1b', {ledBeat: 750, beat: 940});
       must('the tune is over', (await screen(t)) === 'res' && (await resultOf(t)).slips > 0);
       must('the slips are kept', (await slipsSaved(t, 'L1b')) > 0);
@@ -481,8 +481,19 @@ export const SCENARIOS = {
       await t.tap('music');
       await set(t, 'slips');
       await t.tap('resume');
-      await t.play('L1b', {ledBeat: 750, max: 14});
-      must('only those bars', (await running(t)) && (await t.evalIn(() => robot.at())) < 16);
+      const seen = [];
+      while (seen.length < 40 && seen.at(-1) !== 0) {
+        await t.play('L1b', {ledBeat: 750, max: 1});
+        const last = await t.evalIn(() => [...document.querySelectorAll('#score .ev.hit')].at(-1)?.dataset.i);
+        if (last) seen.push(+last);
+      }
+      must(
+        `the bit to fix has no gaps, then the whole tune: ${seen}`,
+        seen[0] > 0 &&
+          seen.length > 6 &&
+          seen.slice(1, -1).every((x, i) => x === seen[i] + 1) &&
+          !(await shown(t, '#on')),
+      );
     },
   },
   // just inside and just outside the time a note may be off, a right note that comes after it was given up, which is no slip, and the time a long note must be held
