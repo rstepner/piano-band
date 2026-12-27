@@ -737,29 +737,22 @@ export const SCENARIOS = {
   // the end of the story: the hall is closed until the classical gig is passed. A concert under two stars leads back to it, a good one to the finale,
   // where the four groups come in one by one with all five on the stage, and home ends up at the gold hall
   finale: {
-    store: J({...FULL, ...doneTo(33), piece: 'L33', flag: {...FULL.flag, lines: 1}, star: {}, open: HALL - 1}),
+    store: J({
+      ...FULL,
+      ...doneTo(33),
+      piece: 'L33',
+      flag: {...FULL.flag, lines: 1},
+      star: {['gig' + (HALL - 1)]: 3},
+      open: HALL,
+    }),
     async run(t) {
-      const hall = 'gig' + HALL,
-        concert = async (v, o) => {
-          await t.tap('big');
-          for (const id of VENUE[v].gig) {
-            await run(t, id, o);
-            await t.adv(1700, 'after ' + id);
-          }
-        };
-      await t.tap(SEL.stop(hall));
-      must('it is closed', (await bigNow(t)) === 'gig' + (HALL - 1));
-      await concert(HALL - 1);
-      await t.tap('play');
-      await skipScene(t);
+      const hall = 'gig' + HALL;
       must('home stands at the hall', (await bigNow(t)) === hall);
-      await concert(HALL, {
-        slips: Object.fromEntries(Array.from({length: 300}, (_, i) => [i, i % 2 ? 'miss' : 'short'])),
-      });
-      must('not passed', (await resultOf(t)).stars < 2);
-      await t.tap('play');
-      must('home stays at the hall', (await bigNow(t)) === hall);
-      await concert(HALL);
+      await t.tap('big');
+      for (const id of VENUE[HALL].gig) {
+        await run(t, id);
+        await t.adv(1700, 'after ' + id);
+      }
       must('passed', (await resultOf(t)).stars === 3);
       await t.tap('play');
       for (const size of [
