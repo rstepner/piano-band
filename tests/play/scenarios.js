@@ -6,7 +6,7 @@
 // full: only for npm run compare.
 import {KEY, PAGE, SEL} from './selectors.js';
 import {sections} from '../../js/content/sections.js';
-import {byId, GROUPS, groupOf, HALL, LESSONS, lengths, nextPart, PARTS, VENUE} from './content.js';
+import {byId, GROUPS, HALL, LESSONS, lengths, nextPart, PARTS, VENUE} from './content.js';
 const J = o => JSON.stringify(o),
   UP = {width: 390, height: 720},
   WIDE = {width: 1440, height: 900};
@@ -37,12 +37,10 @@ const SONG = {
   song: {h: ['C', 'F', 'G', 'C'], tune: Array.from({length: 16}, (_, i) => [2 * i, 2, [64, 67, 65, 62][i % 4]])},
   fin: {own: 1, 'own-jazz': 1, 'own-pop': 1, 'own-classical': 1, 'own-hall': 1},
 };
-// a piece from the songbook
+// a piece put on the page, with its Play button
 const choose = async (t, id) => {
-  await t.tap('gear');
-  await t.tap('menuSongs');
-  await t.tap(SEL.group(groupOf(id)));
-  await t.tap(SEL.song(id));
+  await t.evalIn(async id => (await import('/js/screens/cards.js')).choose(id), id);
+  await t.adv(100, 'choose ' + id);
 };
 // from the first screen to the lesson of the rehearsal
 const lesson = async t => {
@@ -887,9 +885,9 @@ export const SCENARIOS = {
       await t.tap('leave');
       must('back at the list', (await screen(t)) === 'gigs');
       await t.tap('gear');
-      await t.tap('menuSongs');
+      await t.tap('menuStats');
       await t.tap('homeBtn');
-      must('also from the songbook', (await screen(t)) === 'gigs');
+      must('also from the stats', (await screen(t)) === 'gigs');
       await t.tap('homeBtn');
       must('and to the first screen', (await screen(t)) === 'front');
       await t.evalIn(([k, s]) => (localStorage[k] = s), [KEY, J(NEW)]);
@@ -1353,13 +1351,28 @@ export const SCENARIOS = {
       await t.tap('gear');
       await t.tap('menuStats');
       must('stats', (await screen(t)) === 'keys');
-      await t.tap('gear');
-      await t.tap('menuSongs');
-      must('songbook', (await screen(t)) === 'book');
-      for (let k = 0; k < GROUPS.length; k++) await t.tap(SEL.group(k));
-      await t.tap(SEL.group(0));
-      await t.tap(SEL.song('L1b'));
-      must('the tune is chosen', (await saved(t)).piece === 'L1b' && (await shown(t, SEL.play)));
+      // the rehearsal has a list for each kind of practice, and the songbook is one of them
+      await t.evalIn(async () => (await import('/js/screens/rehearse.js')).openRehearsal());
+      const kinds = await t.all('[data-list]', 'list');
+      for (const k of kinds) {
+        await t.tap(`[data-list=${k}]`);
+        must('a list of ' + k, (await t.all('[data-practise]', 'practise')).length > 3);
+        await t.tap('homeBtn');
+      }
+      await t.tap('[data-list=lessons]');
+      await t.tap('[data-practise=L2]');
+      must(
+        'all of a lesson again',
+        (await t.evalIn(() => document.querySelectorAll('#warm .today > span').length)) >= 3,
+      );
+      await t.tap('warmBack');
+      must('back to the list', (await screen(t)) === 'list');
+      await t.tap('homeBtn');
+      await t.tap('[data-list=pieces]');
+      await t.tap('[data-practise=L1b]');
+      must('the tune is chosen', (await saved(t)).piece === 'L1b' && (await shown(t, SEL.warm)));
+      await t.tap('warmBack');
+      await t.tap('homeBtn');
       await t.tap('homeBtn');
       await t.tap('gear');
       await t.tap('menuNames');
@@ -1553,8 +1566,9 @@ for (const [n, size] of [
       await t.tap('#pback');
       await t.tap('menuStats');
       await t.shot('stats');
-      await t.tap('gear');
-      await t.tap('menuSongs');
+      await t.evalIn(async () => (await import('/js/screens/rehearse.js')).openRehearsal());
+      await t.shot('rehearsal');
+      await t.tap('[data-list=pieces]');
       await t.shot('songbook');
     },
   };
