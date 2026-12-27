@@ -53,7 +53,7 @@ const keySteps = k => {
   if (t) o.push([t.some(id => save.fin[id] || save.best[id]), t[0]]);
   return o;
 };
-function home() {
+function stats() {
   menu(false);
   const from = $('card').dataset.home; // also when it is closed by now
   if (from && from !== 'keys') cameFrom = {shop: 'gigs', list: 'pick'}[from] || from;
@@ -307,7 +307,7 @@ $('card').onclick = e => {
 
 // the page is laid out for the screen's width, so lay it out again when that changes
 onTurn(() => {
-  ({front: drawFront, path: show, place: show, keys: home, gigs, shop, pick: pickPage, list})[view()]?.();
+  ({front: drawFront, path: show, place: show, keys: stats, gigs, shop, pick: pickPage, list})[view()]?.();
 });
 export function choose(id) {
   if (id === 'own' && !save.song) return openWriting(front); // nothing to play yet
@@ -333,6 +333,6 @@ $('stats').onclick = () => {
     putUp(piece());
   }
   $('res').hidden = true;
-  home();
+  stats();
 };
 Object.assign(to, {path, bigRoad, openPlace});
