@@ -50,6 +50,15 @@ export function ob(k, failed) {
 }
 onTurn(() => flow.ob === DREAMING && $('ob').querySelector('[data-ob=aud]') && ob(flow.ob));
 
+// The setup and the warm-up page cover the game: Tab and a screen reader must not reach what is under them.
+// Not what can come over them, as #note. It follows the two pages themselves, so every way out of them undoes it.
+const covers = [$('ob'), $('warm')];
+const cover = () => {
+  const on = covers.some(e => !e.hidden);
+  for (const id of ['app', 'card', 'setup', 'hm', 'gear', 'menu', 'pz', 'on']) $(id).inert = on;
+};
+for (const e of covers) new MutationObserver(cover).observe(e, {attributeFilter: ['hidden']});
+
 $('ob').onclick = async e => {
   const b = e.target.closest('[data-ob]');
   if (!b) return;
