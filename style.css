@@ -856,14 +856,14 @@ body[data-at=''] #play .ring {
   border-bottom: 4px solid var(--plum);
 }
 .upright .hs {
-  height: 46%;
+  height: 44%;
 }
 .row {
   position: relative;
   flex: 1;
   min-height: 0;
   overflow: auto hidden;
-  scroll-padding: 0 calc(110px + var(--e-r));
+  scroll-padding: 0 calc(16px + var(--e-r));
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
 }
@@ -906,6 +906,7 @@ body[data-at=''] #play .ring {
 }
 .stop,
 .venue,
+.goal,
 .road .tag {
   left: var(--x);
   top: var(--y);
@@ -935,20 +936,13 @@ body[data-at=''] #play .ring {
 .lock .ic {
   height: 62%;
 }
-/* the hall sign: at the end of the road, and until that is in sight at the right edge of the screen */
-.road .goal {
-  position: sticky;
-  z-index: 2;
-  left: auto;
-  right: 0;
-  width: calc(104 * var(--u) + var(--e-r));
+/* the hall sign, at the end of the road */
+.goal {
+  width: calc(104 * var(--u));
   height: calc(104 * var(--u));
-  margin-left: auto;
-  padding: 0 var(--e-r) 0 0;
+  padding: 0;
   border: 0;
-  border-radius: 0;
-  background: var(--cream);
-  translate: 0 calc(var(--y) - 50%);
+  background: none;
 }
 .stop {
   width: calc(76 * var(--u));

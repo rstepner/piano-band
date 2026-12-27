@@ -186,9 +186,12 @@ const reached = () =>
 let begun = '',
   finished = '';
 
+// held upright there is more room under the band, so the road is larger there
+const unit = () => win.u * (win.up ? 1.35 : 1);
+
 // All stops keep their place whichever one is big, so nothing jumps when another one is picked.
 function road() {
-  const u = win.u,
+  const u = unit(),
     far = reached(),
     been = id => STOPS.indexOf(id) <= far;
   let end = Math.max(16, edge.l) + 10 * u, // of what is on the road so far
@@ -253,7 +256,7 @@ function road() {
       stop(id, [n >= PASS], gigName + won(n) + closed, gigName, starPic('tune', '', n >= PASS), n, shut),
     );
   });
-  // The concert hall of the dream, at the far end. Its sign is the stop, and stands at the right edge of the screen until you get there.
+  // The concert hall of the dream, at the far end of the road. Its sign is the stop.
   // Once you are there it stands on the road like any place, with its play sign after it.
   const id = 'gig' + HALL,
     {name} = VENUE[HALL],
@@ -266,9 +269,20 @@ function road() {
     put(136, true, stop(id, [n >= PASS], label, name, '', n));
     end += Math.max(0, win.w / 2 - 68 * u); // room after it, so that it can stand in the middle
   }
-  return `<div class="road" style="width:${end + (at === id ? 0 : Math.max(0, edge.r - 24 * u))}px"><svg class="line" width="${end}" height="1" aria-hidden="true">${roadPic(first, x, come, u, {bare: fills})}</svg>${stops}</div>`;
+  return `<div class="road" style="--u:${u.toFixed(3)}px;width:${end + (at === id ? 0 : Math.max(0, edge.r - 24 * u))}px"><svg class="line" width="${end}" height="1" aria-hidden="true">${roadPic(first, x, come, u, {bare: fills})}</svg>${stops}</div>`;
 }
 
+// When you looked along the road and stopped, it goes back by itself, so that home always has its play sign.
+let back = 0; // the timer of that
+const LOOK = 5000; // ms
+function watch(row, home) {
+  row.onscroll = () => {
+    clearTimeout(back);
+    const mid = row.querySelector('.big').offsetLeft - row.scrollLeft;
+    if (mid < 0 || mid > row.clientWidth) back = setTimeout(() => row.isConnected && homeOn && home(), LOOK);
+  };
+  row.onscroll();
+}
 let glide = 0; // the timer of the road that goes on
 const TICKED = 700; // ms that the tick of a finished lesson stands alone, as in style.css
 
@@ -311,6 +325,7 @@ function show(was) {
     go(from);
     glide = setTimeout(go, TICKED, big, true);
   } else go(big, picked);
+  watch(row, () => go(big, true));
   finished = '';
   begun = lessonOf(at) && frac(lessonOf(at)) < 1 ? at : '';
 }
