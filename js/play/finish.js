@@ -166,7 +166,6 @@ function finishLaps(tune) {
     tip += p.step
       ? ' Next time these chords ask for something new.'
       : ' The band will play more in this key next time.';
-  if (best && g.o.scale) learn(p);
   if (best > old) {
     save.best[p.id] = best;
     tip += old ? ` New best, up from ${old}.` : ' That is your speed to beat.';

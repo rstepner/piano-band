@@ -11,7 +11,7 @@ import {
   byId,
   CH,
   EARLINES,
-  proofOf,
+  tuneOf,
   HALL,
   LINES,
   READ,
@@ -202,7 +202,7 @@ const skipScene = async t => {
 // the lessons up to number n, all played and learned
 const doneTo = n => ({
   pd: Object.fromEntries(LESSONS.slice(0, n).map(l => [l.id, Object.fromEntries(l.parts.map((_, k) => [k, 1]))])),
-  mine: Object.fromEntries(LESSONS.slice(0, n).map(l => [proofOf(l).id, 1])),
+  mine: Object.fromEntries(LESSONS.slice(0, n).map(l => [tuneOf(l).id, 1])),
 });
 // how often the page is changed while nothing happens for a second
 const changes = async t => {

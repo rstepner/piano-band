@@ -7,7 +7,7 @@ export const {LINES, READ} = await import('../../js/content/reading.js');
 export const {EARLINES} = await import('../../js/content/ear.js');
 export const {HALL, VENUE} = await import('../../js/content/venues.js');
 export const {LESSONS} = await import('../../js/content/lessons.js');
-export const {proofOf} = await import('../../js/play/progress.js');
+export const {tuneOf} = await import('../../js/play/progress.js');
 export const {PARTS, nextPart} = await import('../../js/play/placing.js');
 
 // When each printed event sounds, and how long it is until the next one that is yours. In swing an off-beat eighth falls at 2/3 of the beat.

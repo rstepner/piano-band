@@ -71,7 +71,6 @@ export const played = l => stepsDone(l).every(Boolean);
 // Learned: its last tune is yours too. A tune is yours with the notes star, in time and at the speed of the band (finish.js).
 // save.mine keeps them by the id of the piece, and nothing takes one away.
 export const tuneOf = l => l.parts.findLast(p => !p.kind);
-export const proofOf = tuneOf; // its name in rehearsal.js and the tests
 export const goalFor = id => LESSONS.find(l => tuneOf(l).id === id); // the lesson that this piece is the goal of
 const isGoal = id => !!goalFor(id) || isAdded(id);
 export const yours = p => !isGoal(p?.id) || !!save.mine[p.id];
