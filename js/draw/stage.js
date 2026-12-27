@@ -13,13 +13,12 @@ import {DREAM, NIGHT, beam, frame, matOf, matYou, room, spotOf, standing, things
 import {bare, dots, draw, evs, fence, here, mark, page, pg, redraw} from './sheet.js';
 import {heard} from '../play/touch.js';
 import {edge, win} from '../screens/edges.js';
-import {barOf, soloComes} from '../play/ladder.js';
+import {tuneComes} from '../play/ladder.js';
 import {lapsLeft} from '../play/part.js';
 
 export function showKeys(want, lab) {
   $('keys').innerHTML = keysSvg(want, lab);
   $('keys').hidden = false;
-  $('keys').classList.toggle('low', !!g?.solo?.page);
   if (page?.full || page?.slim) beside();
 }
 // the drawn hand, or both, plays these notes over and over, until the keyboard goes
@@ -153,7 +152,7 @@ export const seats = () => {
 // the run is over: put away what belongs to playing, and give the page its size between runs. on: a set goes on, so the place stays
 export function strike(on) {
   $('stage').classList.remove('lit', 'count', 'nap', 'call', 'jam', 'over');
-  $('lane').classList.remove('yours', 'solo', 'back');
+  $('lane').classList.remove('yours', 'back');
   $('turn').hidden = true;
   document.body.classList.remove('hush', 'fix');
   bobs.forEach(b => put(b, 'transform', ''));
@@ -176,10 +175,8 @@ export function scene() {
   const st = $('stage'),
     now = ctx.currentTime,
     pos = g.lead ? (now - g.t0) / g.per : 0,
-    solo = !!g.solo,
-    count = !!g.lead && !g.hear && !solo && pos < g.from,
-    ln = $('lane').classList,
-    was = ln.contains('solo');
+    count = !!g.lead && !g.hear && pos < g.from,
+    ln = $('lane').classList;
   if (+st.dataset.n !== heard()) show(heard());
   const hush = now < g.hush;
   if ($('turn').hidden === hush) {
@@ -190,29 +187,11 @@ export function scene() {
   st.classList.toggle('lit', !g.sec && g.n >= band());
   st.classList.toggle('count', count);
   // your turn: the note that waits for you pulses until you play it
-  ln.toggle('yours', !g.lead && !solo && (g.stall || (!g.laps.length && g.i === (g.sec ? g.sec.a : 0))));
-  ln.toggle('solo', solo);
+  ln.toggle('yours', !g.lead && (g.stall || (!g.laps.length && g.i === (g.sec ? g.sec.a : 0))));
   if (count) {
     st.style.setProperty('--up', (calm ? 0 : 26 * Math.abs(Math.sin(Math.PI * pos))) + 'deg');
     dots(Math.ceil(g.from - g.c0 - 1e-6), Math.max(0, Math.floor(pos - g.c0) + 1));
-  } else if (solo) {
-    // your own bars, one dot each. In any other bar there is something to read, and the dots are its beats
-    const {bars, t0} = g.solo,
-      beat = (now - t0) / g.per,
-      k = Math.max(0, Math.min(bars.length - 1, Math.floor(beat / 4))),
-      read = bars[k] !== 's' || k === bars.length - 1,
-      first = bars.indexOf('s'),
-      own = bars.split('s').length - 1;
-    ln.toggle('read', read);
-    if (beat < 0) dots(0);
-    else if (read) dots(4, Math.floor(beat % 4) + 1);
-    else dots(own, k - first + 1, true);
   } else dots(0);
-  if (solo && !was) {
-    const lab = {};
-    for (let m = 60; m < 84; m++) if (g.solo.pcs.has(m % 12)) lab[m] = '•';
-    showKeys([], lab);
-  } else if (was && !solo) hideKeys(); // a solo: every lit key is right
   if (!dreaming()) row(g.p.loop && !seq && !g.hear ? rounds() : whose());
   if (!calm) hands();
 }
@@ -221,42 +200,28 @@ export function scene() {
 let was = {};
 // The rounds of a scale: a bead for each, those behind you and those to come. In the last bar of a round it says what follows, and the dots of the repeat sign light up.
 const NEW = {short: 'Short notes', swell: 'Soft, loud, soft', swing: 'Long, short'};
-const SOLO = {c: 'Listen', y: 'Play it back', s: 'Make it up', a: 'Listen'}; // the bars of a solo, see PLANS in play/solo.js
 // a tune in which the band has bars of its own, or you make some up
 function whose() {
   if (!g.p.calls && !g.p.jam) return '';
   const st = $('stage').classList;
-  if (g.p.gift && !st.contains('jam')) return ''; // a tune you know, with a solo at its end
   return `<b>${st.contains('call') ? 'Listen' : st.contains('jam') ? 'Make it up' : 'Read and play'}</b>`;
 }
 function rounds() {
   const left = lapsLeft(g.laps.length),
     near =
-      !g.sec &&
-      !g.solo &&
-      g.i > 0 &&
-      g.ev[g.ev.length - 1].p - (g.ev[g.i]?.p ?? Infinity) < g.p.bar &&
-      g.i >= g.ev.length / 2,
-    word = g.solo
-      ? SOLO[barOf(Math.max(0, (ctx.currentTime - g.solo.t0) / g.per))]
-      : left < 2
-        ? near && soloComes()
-          ? 'Your solo'
-          : 'Last time'
-        : near
-          ? 'Again'
-          : NEW[g.p.change] || '';
+      !g.sec && g.i > 0 && g.ev[g.ev.length - 1].p - (g.ev[g.i]?.p ?? Infinity) < g.p.bar && g.i >= g.ev.length / 2,
+    word = left < 2 ? 'Last time' : near ? 'Again' : NEW[g.p.change] || '';
   $('lane').classList.toggle('back', near && left > 1);
   return (
     (word && `<b>${word}</b>`) +
     g.laps.map(l => `<i${l.clean ? ' class="ok"' : ''}></i>`).join('') +
-    (g.solo?.last ? '' : '<i class="now"></i>') +
+    '<i class="now"></i>' +
     '<i class="to"></i>'.repeat(Math.max(0, left - 1)) +
-    (soloComes() || g.solo?.last ? `<s${g.solo ? ' class="now"' : ''}>${ic('tune')}</s>` : '')
+    (tuneComes() ? `<s>${ic('tune')}</s>` : '')
   );
 }
 function hands() {
-  const now = {g, i: g.i, lead: g.lead, hits: (g.solo || g).hits || 0};
+  const now = {g, i: g.i, lead: g.lead, hits: g.hits};
   if (was.g === g) {
     if (now.i > was.i) evs()[pg(now.i - 1)].classList.contains('hit') && press(now.i - 1);
     else if (now.i < was.i && !was.lead)

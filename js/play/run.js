@@ -1,7 +1,7 @@
 // One run of a piece: it starts, your keys are judged, the band follows you, it ends.
 
 import {$, cur, dreaming, flow, g, paused, save, seq, setG, src, to} from '../state.js';
-import {NN, isLong, judged, octaveOff, span, top} from '../music.js';
+import {NN, isLong, octaveOff, span, top} from '../music.js';
 import {crash, ctx, struckAt, vol} from '../sound.js';
 import {band} from '../draw/people.js';
 import {bare, clearPage, draw, el, evs, mark, oops, page, pg, strayed, uncover} from '../draw/sheet.js';
@@ -15,7 +15,6 @@ import {deaf, turns} from './feel.js';
 import {finish, lap, notDone, over, round, secEnd} from './finish.js';
 import {LEVELS, levelFor} from './keys.js';
 import {full, players} from './ladder.js';
-import {soloTick} from './solo.js';
 import {ear} from './ear.js';
 import {struck} from './touch.js';
 import {cut, inStep, tellPedal} from './pedal.js';
@@ -64,7 +63,7 @@ function wrongKey(e, m, x, ts) {
     return judge(m, ts);
   }
   g.off = octaves;
-  if (!g.miss && judged(e)) g.wrong++; // a note counts once, however often it goes wrong
+  if (!g.miss) g.wrong++; // a note counts once, however often it goes wrong
   g.miss++;
   wentWrong(g.i);
   strayKey(g, g.i, x);
@@ -100,7 +99,6 @@ function hint(e, need, x, octaves) {
 
 // what goes wrong while you practise a hard spot is not held against you
 export const wentWrong = i => {
-  if (!judged(g.ev[i])) return;
   (g.sec || g).bad.add(i);
 };
 
@@ -170,8 +168,6 @@ function newRun(p, o) {
     laps: [], // laps done: clean or not (a scale: steady too), and how fast
     lapR: 0, // where this lap starts in r
     lapMiss: 0, // slips before this lap
-    solo: null, // your solo, while it lasts
-    soloed: false, // you had it
     level: o.scale ? levelFor(p) : 0, // of its key, see keys.js
     rung: o.scale && levelFor(p) === LEVELS ? full() : Math.min(rungNow(), full()), // a scale: how far the groove is up its ladder, see ladder.js
     ragged: 0, // ragged laps in a row
@@ -216,7 +212,8 @@ function newRun(p, o) {
 }
 // what the line under the music asks of your foot, for so many seconds
 const PEDAL = 'Foot down. At each notch, lift and press again.',
-  TIP = 4.5;
+  TIP = 4.5,
+  NOW = 3.5; // and so long it says that a tune comes after the scale
 function begin() {
   if (cur.kind === 'Ear') return ear(cur);
   const p = cur,
@@ -241,9 +238,9 @@ function begin() {
   } else if (o.lead) {
     startHand(p);
     const keys = $('keys').hidden;
-    const tip = tellPedal(p) ? TIP : 0;
+    const tip = p.after ? NOW : tellPedal(p) ? TIP : 0;
     countIn(0, '', tip || undefined);
-    if (tip) turn('ped', PEDAL, tip);
+    if (tip) p.after ? turn('read', p.after, tip, p.t) : turn('ped', PEDAL, tip);
     $('keys').hidden = keys; // the count-in clears them, but now is when you need them
   } else if (g.bars) {
     secGo();
@@ -254,8 +251,8 @@ function begin() {
       'Start when you like.' + (navigator.wakeLock ? '' : ' If the screen dims, set Auto-Lock to Never.'),
     );
     startHand(p);
-    const tip = tellPedal(p) ? TIP : 0;
-    if (tip) turn('ped', PEDAL, tip);
+    const tip = p.after ? NOW : tellPedal(p) ? TIP : 0;
+    if (tip) p.after ? turn('read', p.after, tip, p.t) : turn('ped', PEDAL, tip);
     upTo(0, tip);
     if (src === 'mic') aim(0);
   }
@@ -280,8 +277,7 @@ function hit(k, t) {
       dt = Math.max(0.03, t - g.last),
       q = dt / (beats * g.per); // 1: as fast as you were playing
     if (inOrder && g.r.length > 2 && isLong(g.p, before) && q < 0.6) cut(g.i - 1); // the next note came before the long one was over
-    if (inOrder && judged(e))
-      (g.sec || g).r.push({q: dt / beats, p: e.p, gap: g.got.size ? t - g.got.from : 0, ...touch(dt)});
+    if (inOrder) (g.sec || g).r.push({q: dt / beats, p: e.p, gap: g.got.size ? t - g.got.from : 0, ...touch(dt)});
     if (inOrder && g.p.read && !dreaming()) remember(e.n[0].id, dt);
     follow(dt / beats, q);
     // A note counts toward the band when it is roughly in time. In reading practice it only has to come before the hint.
@@ -354,8 +350,7 @@ export function frame() {
   if (g.teach) teachTick();
   if (src === 'mic' && !g.hear && !deaf() && !notYet()) hearMic(hit);
   if (!g) return;
-  if (g.solo) soloTick() && finish();
-  else if (g.lead) clock() && over();
+  if (g.lead) clock() && over();
   else if (!notYet()) waitForYou();
   if (g) inBar();
   if (g && !paused) flow.raf = requestAnimationFrame(frame);
@@ -401,6 +396,6 @@ function pickUp() {
   g.last = ctx.currentTime;
   if (g.hear) return;
   say('Carry on', '');
-  if (g.lead && !g.solo) countIn(Math.min(g.i, g.ev.length - 1));
+  if (g.lead) countIn(Math.min(g.i, g.ev.length - 1));
 }
 to.play = play;

@@ -67,7 +67,7 @@ function read(p, full) {
   const all = p.ev.flatMap(e => e.n),
     two = all.some(n => n.lh ?? n.step < 25),
     lower = n => two && (n.lh ?? (n.step < 28 || (n.step === 28 && !!p.lowC)));
-  const bass = (!!full || p.side === 'l' || p.step > 0) && all.every(lower), // the left hand alone: one staff, with the bass clef
+  const bass = (!!full || p.side === 'l' || p.bass || p.step > 0) && all.every(lower), // the left hand alone: one staff, with the bass clef
     grand = two && !bass,
     low = n => grand && lower(n);
   const keyAt = b => (p.keyAt || []).reduce((k, [at, v]) => (at <= b ? v : k), p.k || 0);
@@ -89,7 +89,6 @@ function read(p, full) {
   // Notes of one staff that start and stop together are one chord. A chord that runs over a bar line, or has a length
   // that no single sign can say, is printed in pieces joined by ties. Such a piece is a seg.
   p.ev.forEach((e, i) => {
-    if (e.open) return; // a bar to make up yourself
     const chords = {};
     for (const n of e.n) {
       const staff = +low(n),
@@ -905,11 +904,6 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
       }
       beams += threes(b);
       marks.push(beams);
-      p.ev.forEach((e, i) => {
-        if (!e.open || barNo(p, e.p) !== b.b) return;
-        events[i] = {x: b.slots[0].x, system: L, bar: bar0 + j, top: line0, bottom: foot2};
-        marks.push(`<g class="ev" data-i="${i}"></g>`);
-      });
     });
     bar0 += row.length;
     const from = row[0].from,

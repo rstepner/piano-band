@@ -35,7 +35,7 @@ export function loose(m, t) {
   if (!jam && !calls) return false;
   const x = beatAt(t),
     turn = turnAt(x) || turnAt(x + 0.5),
-    due = e => e && !e.open && e.p - x <= 0.5 && e.n.some(n => n.m === m - (g.shift || 0));
+    due = e => e && e.p - x <= 0.5 && e.n.some(n => n.m === m - (g.shift || 0));
   if (!turn || due(g.ev[g.i]) || due(g.ev[g.i + 1])) return false;
   if (turn === 'jam' && jamKeys().has(m % 12)) g.hits++;
   return true;
@@ -46,9 +46,7 @@ const jamKeys = () => new Set(g.p.jam.notes.split(' ').map(n => (pc(n) + 12) % 1
 export function deaf() {
   if (src !== 'mic') return false;
   const x = beatAt(ctx.currentTime);
-  if (turnAt(x) === 'call') return true;
-  // in a solo with nothing printed it hears only the note you land on
-  return !!g.p.gift && (!!g.ev[g.i]?.open || (turnAt(x) === 'jam' && turnAt(x + 0.5) === 'jam'));
+  return turnAt(x) === 'call';
 }
 
 // Once a frame. The light is on whoever has the solo, the keys for your solo are lit, and the page is at the bar of the turn.
