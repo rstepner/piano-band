@@ -49,6 +49,16 @@ export const toBuy = v => {
   const x = gearOf(v);
   return x && !owns(x.id) ? x : null;
 };
+// What the gig of venue v asks for, one after another, and which of it is done. screens/needs.js puts it in words.
+export const needs = v => {
+  const set = setFor(v),
+    left = set.filter(l => !learnt(l)).length,
+    thing = gearOf(v);
+  return [
+    ...(set.length ? [{id: 'learn', v, left, done: !left}] : []),
+    ...(thing ? [{id: 'buy', thing, done: !toBuy(v)}] : []),
+  ];
+};
 // for the ring of its lock: each lesson, and what must be bought. Is it done?
 export const lockOf = v => [...setFor(v).map(learnt), ...(gearOf(v) ? [!toBuy(v)] : [])];
 // Only the newest venue can have a lock.

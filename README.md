@@ -7,8 +7,8 @@ Play it at https://rstepner.github.io/piano-band/
 ## The three parts
 
 - **Rehearsal** is where you learn. A rehearsal is one lesson, with a scale you know before it and an older tune after it. The lessons for a gig are its set.
-- **Bookings** are paid jobs: one take of a tune you never practised. The money buys what your own gigs ask for, and looks.
-- **Career** is the road: your own gigs, one venue after another. The newest one is locked until its set is learnt and its gear is bought. A lesson counts once it is played to its end, however it went. Two stars at the gig open the next venue.
+- **Bookings** are paid jobs: a tune you never practised, a few seconds to look it over, and one take. The money buys what your own gigs ask for, and looks.
+- **Career** is the road: your own gigs, one venue after another. The newest one is locked until its set is learnt and its gear is bought, and a tap on the lock lists what is missing, with a way to each (`js/screens/needs.js`). A lesson counts once it is played to its end, however it went. Two stars at the gig open the next venue.
 
 `nextWay()` in `js/play/progress.js` says which of the three brings you on now, and there is always one. Its name is the yellow button on the first screen.
 
@@ -61,7 +61,7 @@ Plain JavaScript modules, one stylesheet and one page. There is no build step: G
 - **How a tune is touched:** `js/play/touch.js` tells whether the tune was louder than the left hand, and loud and soft where `dyn` of the tune says so. The result has a sign for each, and while the left hand covers the tune the last member who joined stops playing.
 - **The pedal:** `pedal` of a tune prints its marks: `true` for every bar, or a list of beats. `js/play/pedal.js` hears the right pedal, lets a note it holds count as held, and lights a mark where the foot was in time. A piano without a pedal is never marked down.
 - **Something new near an edge of the screen:** in full screen a phone's camera and round corners cover the edges. Add `--e-l`, `--e-r`, `--e-t` or `--e-b` to its place in `style.css` (`js/screens/edges.js` sets them).
-- **The first screen:** you at the piano of the dream, with three thoughts over your head, in `js/screens/front.js`: career (the road), the rehearsal and the bookings. `js/screens/ways.js` moves from there into each: the band comes in, a lamp comes on, or the van (`art/bus.webp`) drives by. A tap ends it. The yellow name is what to do next. A lock stands in a ring that fills up with what opens it. The bookings open with the first gig, and until then a tap on them stays here. The house at the top left leads there, the arrow one step back: `wayOut()` says where to from a run.
+- **The first screen:** you at the piano of the dream, with three thoughts over your head, in `js/screens/front.js`: career (the road), the rehearsal and the bookings. `js/screens/ways.js` moves from there into each: the band comes in, a lamp comes on, or the van (`art/bus.webp`) drives by. A tap ends it. The yellow name is what to do next. A lock stands in a ring that fills up with what opens it. The bookings open with the first gig, and until then a tap on them says so (`needs.js`). The house at the top left leads there, the arrow one step back: `wayOut()` says where to from a run.
 - **A new version on a phone that has the game open:** `js/screens/fresh.js` sees it and loads it on the first screen or on the road. Progress is saved before that, as always.
 - **The pictures:** change a drawing in `drawing/`, then `node drawing/make.mjs` makes all of `art/` and `js/draw/parts.js` again. `rooms` or `people` after it makes only those. The band is in parts, so that it can move.
 - **The songbook:** `js/content/songbook.js` puts every piece in one of its groups. A test tells when one is missing.

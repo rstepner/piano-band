@@ -27,6 +27,7 @@ import {countUp, highKey, toGear} from './bookings.js';
 import {onTurn, win} from './edges.js';
 import {enter, front} from './front.js';
 import {at, homeOn, path, setHomeOn, tapStop, view} from './home.js';
+import {asking, goFirst} from './needs.js';
 import {choosing, startSet} from './setlist.js';
 
 export const idle = () => say(short(cur));
@@ -255,6 +256,7 @@ export function next() {
   if (g || flow.busy) return;
   if (between()) return goOn();
   if (choosing()) return startSet();
+  if (asking()) return goFirst();
   if (homeOn && view === 'front') return enter(nextWay());
   if (flow.pending === 'gig' && flow.lastGig === HALL && gigPassed(HALL)) {
     finale(); // the last concert went well
@@ -278,7 +280,7 @@ export function next() {
 
 // The Again button, or a key at the bottom of the keyboard.
 export function again() {
-  if (g || flow.busy || choosing() || (homeOn && ['front', 'path'].includes(view))) return;
+  if (g || flow.busy || choosing() || asking() || (homeOn && ['front', 'path'].includes(view))) return;
   if (flow.pending === 'gig') {
     gig(flow.lastGig);
     return play();

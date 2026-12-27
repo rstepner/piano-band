@@ -51,6 +51,7 @@ export const SEL = {
   card: '#card',
   stop: id => `#card [data-stop="${id}"]`, // gig0 for the first gig
   big: '#card .big',
+  needed: '#needs .first', // the list of what a locked gig waits for
   key: k => `#card [data-k="${k}"]`,
   result: '#res',
   tune: id => `#set [data-set="${id}"]`, // the three tunes of a gig

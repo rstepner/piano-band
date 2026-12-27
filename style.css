@@ -1269,6 +1269,113 @@ body[data-at=''] #play .ring {
   line-height: 1.3;
   white-space: nowrap;
 }
+.road .tag:has(small) {
+  translate: -50% calc(55 * var(--u));
+  line-height: 1.15;
+}
+.road .tag small {
+  display: block;
+  font-size: calc(17 * var(--u));
+  line-height: 1.1;
+  text-align: center;
+}
+/* ---------- why something is locked ---------- */
+#needs {
+  width: min(calc(560 * var(--u)), 100% - 32px);
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: calc(20 * var(--u));
+  border: var(--line);
+  border-radius: calc(28 * var(--u));
+  background: var(--cream);
+  color: var(--plum);
+}
+#needs[open] {
+  display: grid;
+  gap: calc(12 * var(--u));
+}
+#needs::backdrop {
+  background: #35102eb0;
+}
+#needs h2 {
+  margin: 0 56px calc(4 * var(--u)) 4px;
+  font-size: calc(27 * var(--u));
+  line-height: 1.15;
+}
+#needs > .round {
+  position: absolute;
+  right: calc(14 * var(--u));
+  top: calc(12 * var(--u));
+  width: 46px;
+  height: 46px;
+}
+#needs [data-need]:not(.round) {
+  display: grid;
+  grid-template-columns: calc(58 * var(--u)) 1fr auto calc(28 * var(--u));
+  align-items: center;
+  gap: calc(14 * var(--u));
+  min-height: calc(78 * var(--u));
+  padding: calc(8 * var(--u)) calc(16 * var(--u));
+  border-radius: calc(20 * var(--u));
+  background: var(--sand);
+  color: var(--plum);
+  font-size: calc(22 * var(--u));
+  text-align: left;
+}
+#needs .first:not(.round) {
+  background: var(--yellow);
+}
+#needs .done:not(.round) {
+  border-color: transparent;
+  background: none;
+  opacity: 1;
+}
+#needs .done > .ic {
+  color: var(--coral);
+}
+#needs em {
+  display: grid;
+  place-items: center;
+}
+#needs em > svg {
+  width: 100%;
+  height: calc(56 * var(--u));
+}
+#needs em > .ic {
+  height: calc(34 * var(--u));
+}
+#needs span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: calc(20 * var(--u));
+  font-weight: 700;
+  white-space: nowrap;
+}
+#needs button > .ic,
+#needs span .ic {
+  height: calc(24 * var(--u));
+}
+.upright #needs [data-need]:not(.round) {
+  grid-template-columns: calc(52 * var(--u)) 1fr calc(28 * var(--u));
+  row-gap: 0;
+}
+.upright #needs button > :is(em, .ic) {
+  grid-row: 1 / 3;
+}
+.upright #needs button > .ic {
+  grid-column: 3;
+}
+.upright #needs button > b {
+  grid-column: 2;
+}
+.upright #needs button > span {
+  grid-area: 2 / 2;
+}
+.upright #needs button > b:has(+ span:empty) {
+  grid-row: 1 / 3;
+}
 /* ---------- stats and the keys ---------- */
 body[data-at='keys'] #ckeys {
   display: flex;

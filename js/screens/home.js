@@ -1,26 +1,26 @@
 // The road, which is your career: your own gigs, one after another, and the stats page with your keys. The first screen is front.js.
 
 import {$, calm, flow, g, save} from '../state.js';
-import {nick} from '../content/lessons.js';
 import {CIRCLE, KEYTUNE, REL, byId} from '../content/pieces.js';
 import {HALL, VENUE} from '../content/venues.js';
-import {confetti, ic, placePic, ringPic, roadPic, roadY, starPic, tableau, thingPic} from '../draw/art.js';
+import {confetti, ic, placePic, ringPic, roadPic, roadY, starPic, tableau} from '../draw/art.js';
 import {frame} from '../draw/places.js';
 import {redraw} from '../draw/sheet.js';
 import {band} from '../draw/stage.js';
 import {nums} from '../play/finish.js';
 import {play} from '../play/run.js';
-import {offRehearsal, rehearse} from '../play/rehearsal.js';
-import {gigPassed, isOpen, lastOpen, lessonNow, lockOf, locked, starsOf, toBuy} from '../play/progress.js';
+import {offRehearsal} from '../play/rehearsal.js';
+import {gigPassed, isOpen, lastOpen, lockOf, locked, starsOf} from '../play/progress.js';
 import {ended, hallGig} from '../play/finale.js';
 import {LEVELS, due, levelOf} from '../play/keys.js';
 import {choose, meet, pick, ui} from './cards.js';
-import {gigs, openBookings, openShop, shop} from './bookings.js';
+import {gigs, openBookings, shop} from './bookings.js';
 import {edge, onTurn, win} from './edges.js';
 import {DREAMING, ob} from './first-run.js';
 import {drawFront, front, wayOut} from './front.js';
 import {book} from './songbook.js';
 import {menu} from './menu.js';
+import {askGig, missing} from './needs.js';
 import {chooseSet} from './setlist.js';
 import {standAt, travel} from '../scenes/scenes.js';
 import {rouse, tuneUp} from '../sound.js';
@@ -83,7 +83,7 @@ export function home() {
 
 // ---------- the road ----------
 // Your career: a sign for each place, and its gig. One gig is big, with a play sign, and a tap on a small one makes that the big one.
-// The big one can have a lock: a ring with a piece for each lesson of its set and one for what must be bought. The sign in it is what to do next, and a tap takes you there.
+// The big one can have a lock: a ring with a piece for each lesson of its set and one for what must be bought. Under its name stands what is missing, and a tap opens the list of it (needs.js).
 
 export let at = ''; // the big stop: 'gig0' for the gig of the first venue
 const gigOf = v => 'gig' + v,
@@ -95,7 +95,7 @@ export function tapStop(id) {
   if (shut) id = gigOf(lastOpen()); // it opens with this one
   const v = placeOf(id);
   if (id === at && !shut) {
-    if (locked(v)) return lessonNow() ? rehearse() : openShop(toBuy(v).id);
+    if (locked(v)) return askGig(v);
     if (v !== HALL) return chooseSet(v);
     hallGig();
     return play();
@@ -127,12 +127,10 @@ function road() {
     if (gigOf(v) !== at)
       return `<button class="stop${gigPassed(v) ? ' done' : ''}${isOpen(v) ? '' : ' shut'}" data-stop="${gigOf(v)}" aria-label="${label}" ${pos}>${small}</button>`;
     const shut = locked(v),
-      buy = toBuy(v),
-      l = lessonNow(),
-      does = !shut ? `Play ${label}` : l ? `Rehearse ${nick(l)} for ${label}` : `Buy ${buy.name} for ${label}`;
+      short = shut ? missing(v) : '';
     return (
-      `<button class="stop big" data-stop="${gigOf(v)}" aria-label="${does}" aria-current="true" ${pos}>${ringPic(shut ? lockOf(v) : [gigPassed(v)])}<i class="go">${!shut ? ic('play') : l ? ic('sun') : thingPic(buy.id)}</i>${shut ? lock : ''}</button>` +
-      `<div class="tag" ${pos}>${name}</div>`
+      `<button class="stop big" data-stop="${gigOf(v)}" aria-label="${shut ? `${label}, locked: ${short}` : `Play ${label}`}" aria-current="true" ${pos}>${ringPic(shut ? lockOf(v) : [gigPassed(v)])}<i class="go">${ic(shut ? 'lock' : 'play')}</i></button>` +
+      `<div class="tag" ${pos}>${name}${shut ? `<small>${short}</small>` : ''}</div>`
     );
   };
   const won = n => (n ? `, ${n} of 3 stars` : ''),

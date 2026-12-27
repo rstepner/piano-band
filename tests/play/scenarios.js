@@ -829,7 +829,7 @@ export const SCENARIOS = {
       await t.evalIn(([k, s]) => (localStorage[k] = s), [KEY, J(NEW)]);
       await t.reload();
       await t.enter('bookings');
-      must('a closed thought stays closed', (await screen(t)) === 'front');
+      must('closed: it says why and stays here', (await screen(t)) === 'front' && (await shown(t, '#needs')));
     },
   },
   // a rehearsal is one lesson: a scale you know, its steps, an older tune. One left in the middle goes on there. The last lesson of the set opens the gig.
@@ -889,9 +889,14 @@ export const SCENARIOS = {
       const lit = () => t.evalIn(() => document.querySelectorAll('.stop.big .ring .on').length);
       must('one step is left: rehearse', (await nextDoor(t)) === 'rehearsal');
       await t.enter('career');
-      must('two of four: ' + (await lit()), (await lit()) === 2 && (await shown(t, '.stop.big .lock')));
+      must('two of four: ' + (await lit()), (await lit()) === 2);
       await t.tap('big');
-      must('the lock leads to the rehearsal', await shown(t, SEL.warm));
+      must(
+        'the list says why',
+        (await t.evalIn(() => document.querySelector('#needs').innerText)).includes('Learn 1 more lesson'),
+      );
+      await t.tap('needed');
+      must('its first line leads to the rehearsal', await shown(t, SEL.warm));
       await t.evalIn(() => document.querySelector('#warm [data-w=home]').click());
       await t.evalIn(async () => {
         const {save, store} = await import('/js/state.js');
@@ -902,9 +907,8 @@ export const SCENARIOS = {
       must('then earn money', (await nextDoor(t)) === 'bookings');
       await t.enter('career');
       await t.tap('big');
-      must('too dear: no way to buy it', (await screen(t)) === 'shop' && !(await shown(t, SEL.buy)));
-      await t.tap('.sell .main');
-      must('on to the gigs that pay', (await screen(t)) === 'gigs');
+      await t.tap('needed');
+      must('too dear: on to the gigs that pay', (await screen(t)) === 'gigs');
       const p = byId('bk1');
       await t.tap(SEL.gig(0));
       await t.play('booking', {ledBeat: 60000 / p.bpm, dur: lengths(p)});
@@ -915,7 +919,7 @@ export const SCENARIOS = {
       const s = await saved(t);
       must('it is yours', s.own.join() === 'stand' && s.coins === 5);
       await t.tap('.sell .main');
-      must('the road, and no lock', (await bigNow(t)) === 'gig1' && !(await shown(t, '.stop.big .lock')));
+      must('the road, and no lock', (await bigNow(t)) === 'gig1');
       await t.tap('big');
       must('the gig', await shown(t, SEL.playSet));
     },

@@ -59,6 +59,8 @@ export const VENUE = [
 ];
 export const ROOM = 0; // you rehearse in the garage, wherever the road has come to
 export const HALL = VENUE.findIndex(v => !v.ids.length);
+// what its gig is called
+export const gigNameOf = v => VENUE[v].gigName || `${VENUE[v].name} gig`;
 export const venueOf = id =>
   Math.max(
     0,

@@ -3,7 +3,7 @@
 // A thought is a picture with its name and one sign of how it stands. Career is the large one in the middle.
 // The name of the one that brings you on now is the yellow button: nextWay() in play/progress.js. What is still locked has a lock in a ring, which fills up with what opens it.
 
-import {$, calm, flow, g, seq} from '../state.js';
+import {$, flow, g, seq} from '../state.js';
 import {ROOM} from '../content/venues.js';
 import {ic, ringPic, thingPic} from '../draw/art.js';
 import {DREAM, frame, room, scene, standing} from '../draw/places.js';
@@ -15,6 +15,7 @@ import {ui} from './cards.js';
 import {edge, win} from './edges.js';
 import {come, path, setView} from './home.js';
 import {menu} from './menu.js';
+import {askBookings} from './needs.js';
 import {toBookings, toRehearsal, toRoad} from './ways.js';
 
 // the part of its picture in a thought: you under the lamp, with the dark round you, and the whole van
@@ -164,20 +165,12 @@ export function drawFront() {
   ui();
 }
 
-// A closed thought shakes its head, and the one that leads there nods.
-function closed(el) {
-  if (calm) return;
-  el.animate({transform: ['none', 'translateX(-7px)', 'translateX(7px)', 'translateX(-4px)', 'none']}, 320);
-  $('ckeys')
-    .querySelector('.next')
-    .animate({transform: ['none', 'scale(1.07)', 'none']}, {delay: 260, duration: 420, easing: 'ease-in-out'});
-}
-
 $('card').addEventListener('click', e => {
   const el = e.target.closest('[data-door]'),
     id = el?.dataset.door;
   if (!id || g || flow.busy) return;
-  if (el.classList.contains('shut')) closed(el);
+  if (el.classList.contains('shut'))
+    askBookings(); // why it is closed, and the way to open it
   else enter(id);
 });
 export function enter(id) {
