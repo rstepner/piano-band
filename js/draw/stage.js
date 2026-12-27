@@ -10,6 +10,7 @@ import {GRAND, hall, hallLine, poster, sway} from './hall.js';
 import {BACK_TO_FRONT, MEMBERS, SINGER, YOU, lineUp, pianist, put, singer} from './people.js';
 import {bare, dots, draw, evs, fence, mark, page, pg, roomy, setFlat} from './sheet.js';
 import {gigSoFar} from '../play/score.js';
+import {heard} from '../play/touch.js';
 import {ui} from '../screens/cards.js';
 import {relay} from '../screens/home.js';
 
@@ -166,6 +167,7 @@ export function scene() {
     count = !!g.lead && !g.hear && !solo && pos < g.from,
     ln = $('lane').classList,
     was = ln.contains('solo');
+  if (+st.dataset.n !== heard()) show(heard());
   st.classList.toggle('dark', !!g.sec);
   st.classList.toggle('lit', !g.sec && g.n >= band());
   st.classList.toggle('count', count);

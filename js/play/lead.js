@@ -14,6 +14,7 @@ import {loose, other, span, straight, swung} from './feel.js';
 import {finish, lap} from './finish.js';
 import {length, players} from './ladder.js';
 import {even} from './score.js';
+import {struck} from './touch.js';
 import {pause} from '../screens/pause.js';
 
 const dueAt = i => g.t0 + swung(g.p, g.ev[i].p) * g.per;
@@ -243,6 +244,7 @@ function played(k, x, m, t) {
   const e = g.ev[k],
     have = (g.have[k] = g.have[k] || new Set());
   if (!have.size) have.from = t;
+  struck(e, x);
   have.add(x);
   if (!e.n.every(n => have.has(n.m))) return;
   g.st[k] = 1;

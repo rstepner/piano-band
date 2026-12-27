@@ -21,6 +21,7 @@ import {fill, full, players, rich} from './ladder.js';
 import {chords, soloKey, soloTick} from './solo.js';
 import {dream, onward} from './dream.js';
 import {ear} from './ear.js';
+import {heard, struck} from './touch.js';
 import {between, freshPiece} from './rehearsal.js';
 import {again, buttons, card, met, next} from '../screens/cards.js';
 import {restart} from '../screens/pause.js';
@@ -93,7 +94,7 @@ export function onMidi(m, ts, v) {
 
 // the band plays as loud as you do: its volume follows how hard the last few keys were struck
 function loudness(v) {
-  g.v = v;
+  g.press = v;
   g.vel = g.vel ? g.vel * 0.7 + v * 0.3 : v;
   vol.gain.setTargetAtTime(Math.max(0.3, Math.min(1, 0.25 + g.vel / 110)), ctx.currentTime, 0.25);
 }
@@ -102,7 +103,7 @@ function loudness(v) {
 export function touch(dt) {
   const held = Math.min(1, g.held / dt);
   g.held = Infinity;
-  return {held, v: g.v};
+  return {held, v: g.press};
 }
 
 function isFar(m) {
@@ -142,6 +143,7 @@ export function struckAt(ts) {
 }
 function rightKey(e, m, x, ts) {
   if (!got.size) got.from = struckAt(ts);
+  if (!got.has(x)) struck(e, x);
   got.add(x);
   if (!e.n.every(n => got.has(n.m))) return;
   const t = struckAt(ts);
@@ -291,8 +293,10 @@ function newRun(p, o) {
     last: 0, // when the last note was played
     hold: null, // the note held now, to see if a long one is let go too early
     held: Infinity, // seconds the last note was held, once it is let go
-    v: 0, // how hard the last key was struck
+    press: 0, // how hard the last key was struck
     vel: 0, // and the last few
+    keys: [], // and each key of a tune, see touch.js
+    covered: false, // the left hand is louder than the tune
 
     n: seq?.finale ? band() : 0, // how many of the band play
     flow: 0, // notes in time since somebody joined: enough of them and the next one joins
@@ -474,6 +478,7 @@ export function backing(e, t, free) {
 // what the band plays at half beat x of the tune
 export function slot(x, T, free) {
   const p = g.p,
+    n = heard(),
     hb = p.hb || p.bar,
     b = ((x % p.bar) + p.bar) % p.bar,
     on = b % 1 === 0,
@@ -486,7 +491,7 @@ export function slot(x, T, free) {
   seq?.beat?.(x);
   if (on) seq?.in?.forEach(k => orch(k, ch, T, g.per, b)); // the groups of the orchestra that are in, in the dream and in the finale
   if (dreaming()) return;
-  if (g.n > 0) {
+  if (n > 0) {
     if (!free) fill(x, T);
     if (feel(x, ch, T)) return;
     if (strong) kick(T);
@@ -494,12 +499,12 @@ export function slot(x, T, free) {
     hat(T, on ? 0.14 : 0.08);
     if (rich(x, ch, T)) return;
   }
-  if (g.n > 1 && (p.big ? beat : strong)) bass(root(ch), T, g.per * (p.big || p.bar === 3 ? 2 : 1.6));
-  if (g.n > 2 && chords(x) && on && b % (p.big || p.bar) !== 0) guitar(ch, T);
+  if (n > 1 && (p.big ? beat : strong)) bass(root(ch), T, g.per * (p.big || p.bar === 3 ? 2 : 1.6));
+  if (n > 2 && chords(x) && on && b % (p.big || p.bar) !== 0) guitar(ch, T);
   // The singer hums one long note on each chord of a tune, and leaves a bar alone in which somebody has a turn.
   const bar = barNo(p, x),
     turn = p.calls?.includes(bar) || p.jam?.bars.includes(bar);
-  if (g.n > SINGER && song(p) && !g.sec && !turn && x % hb === 0) hum(ch, T, Math.min(hb, rest) * g.per);
+  if (n > SINGER && song(p) && !g.sec && !turn && x % hb === 0) hum(ch, T, Math.min(hb, rest) * g.per);
 }
 
 // You lead: the other hand's notes from beat a up to beat b, with beat a at time t.

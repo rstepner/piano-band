@@ -9,7 +9,8 @@ const {ALL, KEYTUNE, byId, kind} = await import('../js/content/pieces.js');
 const {LESSONS} = await import('../js/content/lessons.js');
 const {LINES, POS, READ, STEPS, climbed, drill, line} = await import('../js/content/reading.js');
 const {EARS, earTune} = await import('../js/content/ear.js');
-const {save} = await import('../js/state.js');
+const run = await import('../js/state.js'); // run.g changes
+const {save, setG} = run;
 const {VENUE} = await import('../js/content/venues.js');
 const {LAPS, PARTS, nextPart, placeOf, won} = await import('../js/play/placing.js');
 const {barNo, chordOf, inHand, left} = await import('../js/music.js');
@@ -17,6 +18,7 @@ const {SETS} = await import('../js/samples.js');
 const {sheet} = await import('../js/draw/engrave.js');
 const {bit} = await import('../js/content/hear.js');
 const {BEATS} = await import('./play/selectors.js');
+const {asked, struck, touched} = await import('../js/play/touch.js');
 const {even, played} = await import('../js/play/score.js');
 const {dueKey, grow, levelOf, lifted} = await import('../js/play/keys.js');
 
@@ -198,6 +200,37 @@ test('a tune to play back stays under one hand, ends on a note of the chord and 
       );
       assert.ok(all === p.h.length * 4 && bars.includes(p.ev.map(e => String(e.d).replace('0.', '.')).join(' ')));
     }
+});
+
+test('a tune is touched well when it is over the left hand, and loud and soft as printed', () => {
+  const p = byId('L15b'),
+    signs = v => {
+      setG({p, keys: [], press: 0, covered: false});
+      p.ev.forEach((e, k) =>
+        e.n.forEach(n => {
+          run.g.press = v(n, asked(p.dyn, e.p));
+          struck({...e, k}, n.m);
+        }),
+      );
+      const seen = [touched(run.g).map(s => s[2]), run.g.covered];
+      setG(null);
+      return seen;
+    };
+  assert.equal(asked(p.dyn, 0), 1);
+  assert.equal(asked(p.dyn, 1.75), 2);
+  assert.equal(asked(p.dyn, 25), 4);
+  assert.deepEqual(
+    signs((n, want) => (left(p, n) ? 40 : 60) + 10 * want),
+    [[true, true], false],
+  );
+  assert.deepEqual(
+    signs((n, want) => (left(p, n) ? 90 : 60) - want),
+    [[false, false], true],
+  );
+  assert.deepEqual(
+    signs(() => 80),
+    [[], false],
+  );
 });
 
 every('every bar adds up', [...ALL, ...lines], p => {

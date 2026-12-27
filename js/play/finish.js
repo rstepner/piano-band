@@ -21,6 +21,7 @@ import {drill, goRound} from './lead.js';
 import {even, gigScore, hard, lapNumbers, numbers, stars, usual} from './score.js';
 import {seqNext} from './sets.js';
 import {solo} from './solo.js';
+import {touched} from './touch.js';
 import {buttons, done, result} from '../screens/cards.js';
 
 // a new member gets a moment of their own, once the tune or the set is over
@@ -233,7 +234,8 @@ function finishTune(run, old, best) {
     whole = o.hand === 'b', // one hand alone does not finish a lesson
     slow = r.reduce((a, b) => (b.q > a.q ? b : a), {q: 0, p: 0}),
     held = Math.max(0, longs - cuts),
-    won = stars(gigScore([run]));
+    won = stars(gigScore([run])),
+    signs = touched(g);
   let tip = longs ? ` Long notes held: ${held} of ${longs}. ` : ' ';
   if (slow.q > beat * 1.5 && !o.lead) tip += `Slowest spot: bar ${barNo(p, slow.p) + 1}. `;
   if (best) tip += old ? `New best speed, up from ${old}.` : 'That is your speed to beat.';
@@ -245,7 +247,7 @@ function finishTune(run, old, best) {
   say(`${bpm} beats a minute`, `${steady}% steady, ${count(miss, 'slip')}.${tip}`);
   if (whole) done(won);
   else notDone();
-  result(won);
+  result(won, null, undefined, signs);
 }
 
 // three skill numbers, one entry a day each: reading speed on random notes, fastest steady scale, first-try reading

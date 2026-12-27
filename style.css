@@ -1984,6 +1984,33 @@ body:not([data-at='res']) #faster {
   background: var(--butter);
   box-shadow: inset 0 0 0 2px var(--plum);
 }
+/* how the tune was touched, on the other side of the stars: gold when it was so */
+.touch {
+  position: absolute;
+  right: calc(50% + 1.5 * var(--star) + var(--gap) + 18px);
+  top: calc(14px + var(--star) / 2);
+  translate: 0 -50%;
+  display: flex;
+  gap: 10px;
+}
+.touch i {
+  display: grid;
+  place-items: center;
+  width: clamp(40px, calc(var(--star) * 0.5), 64px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: #35102ea0;
+  box-shadow: inset 0 0 0 2px #35102e59;
+}
+.touch i.ok {
+  color: var(--plum);
+  background: var(--butter);
+  box-shadow: inset 0 0 0 3px var(--plum);
+}
+.touch .ic {
+  width: 60%;
+  height: 60%;
+}
 .nm .ic {
   width: 62%;
   height: 62%;
@@ -2000,8 +2027,16 @@ body:not([data-at='res']) #faster {
 }
 /* none at all: under the stars */
 @media (max-width: 1100px) and (max-aspect-ratio: 5/4), (max-width: 760px) and (max-aspect-ratio: 3/2) {
-  #res:has(.nm) {
+  #res:has(.nm, .touch) {
     grid-template-rows: auto auto minmax(0, 1fr);
+  }
+  #res:has(.nm):has(.touch) {
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+  }
+  .touch {
+    position: static;
+    translate: none;
+    justify-self: center;
   }
   .nm {
     position: static;
