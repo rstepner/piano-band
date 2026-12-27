@@ -1,4 +1,4 @@
-// The rehearsal: what do you want to practise? The next lesson is the large card, and beside it are the kinds of practice, each with what it is good for.
+// The rehearsal: what do you want to practise? The next lesson is the large card, and under it is a sign for each kind of practice.
 // The songbook is one of them. A tap on a kind opens the list of it, and a tap there leads to the page that tells about the piece (play/rehearsal.js). Nothing here is locked.
 
 import {$, flow, g, save} from '../state.js';
@@ -11,7 +11,7 @@ import {GROUPS} from '../content/songbook.js';
 import {ROOM, VENUE} from '../content/venues.js';
 import {KINDS, gigNow} from '../content/why.js';
 import {esc, ic, tableau} from '../draw/art.js';
-import {band} from '../draw/stage.js';
+import {standing} from '../draw/places.js';
 import {due, levelFor} from '../play/keys.js';
 import {lastOpen, learnt, lessonNow, setFor, songNow} from '../play/progress.js';
 import {offRehearsal, practise, rehearse} from '../play/rehearsal.js';
@@ -43,36 +43,35 @@ export const openRehearsal = () => arrive(pickPage);
 export const openList = () => arrive(list);
 
 // ---------- what do you want to practise? ----------
-function lessonCard() {
+const lessonCard = () => ({
+  head: lessonNow() || songNow() ? `For your ${gigNow()}` : 'All lessons learnt',
+  name: lessonNow()?.t.replace(/^\d+\. /, '') || (songNow() ? 'Your own song' : 'Warm up'),
+});
+// a dot for each lesson of the set: learnt, the one that is next, and those to come
+function setDots() {
   const l = lessonNow(),
     set = setFor(lastOpen());
-  if (l)
-    return {
-      head: `For your ${gigNow()}, ${set.filter(learnt).length + 1} of ${set.length}`,
-      name: l.t.replace(/^\d+\. /, ''),
-      text: l.learn,
-    };
-  if (songNow())
-    return {
-      head: `For your ${gigNow()}`,
-      name: 'Your own song',
-      text: 'Play it once to its end, in the style of the place.',
-    };
-  return {
-    head: 'All lessons learnt',
-    name: 'Warm up',
-    text: `A bit of everything, to stay ready for your ${gigNow()}.`,
-  };
+  if (!l) return '';
+  return `<span class="dots" role="img" aria-label="${set.filter(learnt).length} of ${set.length} learnt">${set
+    .map(x => `<i class="${x === l ? 'now' : learnt(x) ? 'done' : ''}"></i>`)
+    .join('')}</span>`;
+}
+// you at the piano, near, in a window so many times wider than high
+function near(wide) {
+  const h = Math.min(236, 700 / wide),
+    w = h * wide;
+  return [Math.max(4, standing(ROOM, 2).you[0] - w / 2), 254 - h, w, h];
 }
 export function pickPage() {
-  const {head, name, text} = lessonCard();
+  const {head, name} = lessonCard();
   up(
     'pick',
-    `<div class="pick"><button class="next" data-lesson><em></em><span><small>${head}</small><b>${name}</b><span>${text}</span></span><i class="go">${ic('play')}</i></button>` +
-      `<div class="kinds">${KINDS.map(({id, name, icon, what}) => `<button data-list="${id}">${ic(icon)}<span><b>${name}</b><small>${what}</small></span></button>`).join('')}</div></div>`,
+    `<div class="pick"><button class="next" data-lesson><em></em><span><small>${head}</small><b>${name}</b>${setDots()}</span><i class="go">${ic('play')}</i></button>` +
+      `<div class="kinds">${KINDS.map(({id, name, icon}) => `<button data-list="${id}">${ic(icon)}<b>${name}</b></button>`).join('')}</div></div>`,
   );
-  const em = $('ckeys').querySelector('em'); // it takes the room that the words leave
-  em.innerHTML = tableau(ROOM, [em.clientWidth, em.clientHeight], band());
+  const em = $('ckeys').querySelector('em'),
+    size = [em.clientWidth, em.clientHeight];
+  em.innerHTML = tableau(ROOM, size, 0, {only: [-1], view: near(size[0] / size[1])});
 }
 
 // ---------- the list of one kind ----------
