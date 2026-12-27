@@ -98,7 +98,8 @@ function startRobot(cfg) {
         await hop();
         continue;
       }
-      if (at === frame) {
+      // no frame runs while another app is in front
+      if (at === frame && !hidden) {
         const fs = [...rafs.values()];
         rafs.clear();
         for (const f of fs) safe(() => f(now));
@@ -866,6 +867,11 @@ function startRobot(cfg) {
     read,
     at: is,
     sounds: () => sounds, // how many since the page opened
+    // how long each note of the made-up bass lasts, in seconds (sound.js)
+    bass: () =>
+      started
+        .filter(s => s.type === 'triangle' && s.to[0]?.frequency?.value === 500)
+        .map(s => +(s.t1 - s.t0 - 0.03).toFixed(2)),
     plug,
     has,
     press: async (m, v = 80, ms = 100) => {
