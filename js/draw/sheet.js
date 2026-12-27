@@ -159,11 +159,12 @@ export function draw(p, keep) {
         : Math.max(170, high - strip()) - BAR,
     hand = how(p).hand,
     names = save.names !== 'off', // without the names there is more room for the notes
-    lay = height => sheet(p, {width, height, names, hand, full, many: !full});
+    lay = (height, letters = names) => sheet(p, {width, height, names: letters, hand, full, many: !full});
   let s = lay(room);
   if (!full && !keep && s.n > 1 && (s.K < 2 || s.h < 4.4)) {
-    const more = lay(high - SLIM - BAR);
-    if (more.K > s.K || (more.K === s.K && s.K > 1 && more.h > s.h)) [s, room] = [more, high - SLIM - BAR];
+    const most = high - SLIM - BAR,
+      two = [names, false].map(letters => lay(most, letters)).find(o => o.K > 1); // the next line helps more than the letters
+    if (two && (two.K > s.K || two.h > s.h)) [s, room] = [two, most];
   }
   const height =
     full || keep ? room : Math.min(room, Math.ceil(Math.max(...s.rows.map(r => r.y + r.high)) + s.rows[0].y));
@@ -189,7 +190,9 @@ export function draw(p, keep) {
     x: s.events.map(e => e.x),
     hd: hand,
     names,
+    slim: !full && win.h - edge.t - edge.b - tall - BAR < 90, // too little left of the stage for the keyboard
   };
+  document.body.classList.toggle('slim', page.slim && running());
   const sv = $('score');
   sv.setAttribute('width', width);
   sv.setAttribute('height', tall);
@@ -295,7 +298,7 @@ export function move(i) {
       s.setAttribute('transform', `translate(0 ${y})`);
       if (calm || !running() || was?.[q % K] !== q - K) return;
       s.animate([{transform: `translate(${$('score').clientWidth}px, ${y}px)`}, {transform: `translate(0, ${y}px)`}], {
-        duration: 450,
+        duration: K > 1 ? 450 : 250,
         easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)',
       });
     });

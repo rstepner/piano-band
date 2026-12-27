@@ -5,6 +5,7 @@
 // opens   the venue your career must have reached, by its place in VENUE (venues.js)
 // gear    what you must own from the shop (shop.js). The first ones need nothing, so there are always coins to earn
 // places  where it suits, best first: 'books' (book store), 'party', 'wedding', 'lobby' (hotel), 'mall'
+// parts   for the short lesson before it: [name, first bar, last bar, beats that lead in], see sections.js
 // The rest is as in any tune (tune.js). Ids are saved with the player's progress, so they stay as they are.
 //
 // Fingers: no source prints any for these songs, so hand has only the ones to start on, chosen for the game.
@@ -82,6 +83,11 @@ export const BOOKINGS = [
     level: 1,
     opens: 1,
     places: ['books', 'lobby', 'wedding'],
+    parts: [
+      ['Main tune', 1, 4],
+      ['Middle', 5, 8],
+      ['Ending', 9, 12],
+    ],
     src: `ftp/DvorakA/O95/Sym9/Sym9-lys/woods.notesL.ily, the English horn tune, its first 12 bars (CC BY-SA 4.0, Keith OHara). Moved to C. ${LEFT}`,
     bar: 4,
     hb: 2,
@@ -110,6 +116,10 @@ export const BOOKINGS = [
     level: 1,
     opens: 1,
     places: ['party', 'mall', 'wedding'],
+    parts: [
+      ['Verse', 1, 8],
+      ['Chorus', 9, 16],
+    ],
     src: `"The Everyday Song Book", Chicago, 1927, no. 180, read from a typed copy (John Chambers). Moved from B flat to C, the fast part in notes twice as long. ${LEFT}`,
     bar: 4,
     bpm: 108,
@@ -131,6 +141,10 @@ export const BOOKINGS = [
     level: 1,
     opens: 1,
     places: ['mall', 'books', 'party'],
+    parts: [
+      ['Chorus', 1, 8, 1],
+      ['Two-key left hand', 9, 16, 1],
+    ],
     src: `Traditional. ftp/Traditional/its_me_oh_Lord/its_me_oh_Lord.ly, the top voice, twice. Moved from D to C. ${LEFT}`,
     swing: true,
     bar: 4,
@@ -163,6 +177,10 @@ export const BOOKINGS = [
     level: 2,
     opens: 2,
     places: ['party', 'lobby', 'wedding'],
+    parts: [
+      ['Verse', 1, 8, 1],
+      ['Chorus', 9, 16, 1],
+    ],
     src: `"The Everyday Song Book", Chicago, 1927, no. 197, read from a typed copy (John Chambers), in notes twice as long. ${LEFT}`,
     k: -1,
     bar: 4,
@@ -196,6 +214,12 @@ export const BOOKINGS = [
     opens: 2,
     gear: 'sun',
     places: ['mall', 'party', 'books'],
+    parts: [
+      ['First line', 1, 8],
+      ['Second line', 9, 16],
+      ['Third line', 17, 24, 2],
+      ['Last line', 25, 32, 1],
+    ],
     src: `Nottingham Music Database, "Daisy Daisy" (github.com/jukedeck/nottingham-dataset, waltzes), tune and chords. Moved from D to C. ${LEFT}`,
     bar: 3,
     bpm: 138,
@@ -217,6 +241,12 @@ export const BOOKINGS = [
     level: 2,
     opens: 2,
     places: ['wedding', 'lobby', 'party'],
+    parts: [
+      ['First line', 1, 8],
+      ['Second line', 9, 16],
+      ['Third line', 17, 24],
+      ['Last line', 25, 32],
+    ],
     src: `The chorus, 1910, tune and chords read from a typed copy (John Chambers, LetMeCallYouSweetheart_G.abc). An octave lower. ${LEFT}`,
     k: 1,
     bar: 3,
@@ -239,6 +269,12 @@ export const BOOKINGS = [
     opens: 2,
     gear: 'lights',
     places: ['party', 'mall', 'books'],
+    parts: [
+      ['Verse, start', 1, 8, 1.5],
+      ['Verse, end', 9, 16, 1.5],
+      ['Chorus, start', 17, 24, 3],
+      ['Chorus, end', 25, 32, 3],
+    ],
     src: `Traditional. Tune and chords from the German Wikibooks song book (Liederbuch), a typed copy. ${LEFT}`,
     swing: true,
     k: 1,
@@ -285,6 +321,12 @@ export const BOOKINGS = [
     level: 3,
     opens: 3,
     places: ['lobby', 'books', 'mall'],
+    parts: [
+      ['Main tune', 1, 4],
+      ['Down low', 5, 8],
+      ['Middle', 9, 12],
+      ['Ending', 13, 19],
+    ],
     src: 'ftp/ClementiM/O36/sonatina-1/sonatina-1.ly, first movement, bars 1 to 4 and 24 to 38',
     bar: 4,
     sig: [2, 2],
@@ -317,6 +359,11 @@ export const BOOKINGS = [
     opens: 3,
     gear: 'night',
     places: ['wedding', 'lobby', 'books'],
+    parts: [
+      ['Main tune', 1, 8],
+      ['Middle', 9, 14],
+      ['Ending', 15, 22],
+    ],
     src: 'ftp/BrahmsJ/O39/waltz-op39-15/waltz-op39-15.ly, bars 1 to 7 and 16 to 30. Moved from A flat to G and made easier',
     k: 1,
     bar: 3,
@@ -352,6 +399,11 @@ export const BOOKINGS = [
     opens: 4,
     gear: 'white',
     places: ['wedding', 'lobby', 'party'],
+    parts: [
+      ['Fanfare', 1, 4, 1],
+      ['March, start', 5, 8],
+      ['March, end', 9, 12, 1.5],
+    ],
     src: `ftp/Mendelssohn-BartholdyF/O61/Sommernachtstraum-wedding-march/Sommernachtstraum-wedding-march.ly, the start (CC BY-SA 4.0, Alexander Brock; printed by Durand, about 1909). Made easier. ${LEFT}`,
     bar: 4,
     pick: 1,
@@ -389,6 +441,11 @@ export const BOOKINGS = [
     opens: 5,
     gear: 'blue',
     places: ['mall', 'party', 'lobby'],
+    parts: [
+      ['Opening', 1, 4],
+      ['Climb', 5, 8],
+      ['Ending', 13, 16, 0.25],
+    ],
     src: 'ftp/JoplinS/maple/maple.ly, bars 1 to 16. Moved from A flat to G and made easier',
     k: 1,
     bar: 2,
@@ -433,6 +490,11 @@ export const BOOKINGS = [
     opens: 6,
     gear: 'spots',
     places: ['lobby', 'books', 'wedding'],
+    parts: [
+      ['First line', 1, 4],
+      ['Second line', 5, 8],
+      ['Ending', 13, 16],
+    ],
     src: 'ftp/JoplinS/solace/solace-lys/partFive.ly, bars 1 to 15 and the second ending. Made a little easier',
     k: -1,
     bar: 2,

@@ -18,7 +18,7 @@ import {goOn, stopped} from '../play/clock.js';
 import {countIn, hear, hearEnd, onward} from '../play/lead.js';
 import {handSign, leave} from '../play/copy.js';
 import {finish, notDone} from '../play/finish.js';
-import {offRehearsal, rehearsing} from '../play/rehearsal.js';
+import {choseIt, forBooking, offRehearsal, rehearsing} from '../play/rehearsal.js';
 import {seqShow} from '../play/sets.js';
 import {wayOut} from './front.js';
 import {idle} from './cards.js';
@@ -65,11 +65,13 @@ export function pause(on, gone = false) {
     $('pin').hidden = src !== 'mic'; // a keyboard that plays needs no words
     if (src === 'mic') $('pin').textContent = micLevel();
     $('psk').hidden = !!g.solo || !!g.lead;
-    $('pnx').hidden = !rehearsing();
+    $('pnx').hidden = !rehearsing() || choseIt();
     $('pst').innerHTML =
-      seq?.v === undefined
-        ? `${ic('home')}<span>Home</span>`
-        : `${ic('back')}<span>${seq.booking ? 'Bookings' : 'Career'}</span>`; // where wayOut() leads
+      seq?.v !== undefined || forBooking()
+        ? `${ic('back')}<span>${seq?.booking || forBooking() ? 'Bookings' : 'Career'}</span>` // where wayOut() leads
+        : rehearsing()
+          ? `${ic('back')}<span>Rehearsal</span>`
+          : `${ic('home')}<span>Home</span>`;
     keepSlips();
     side = g.p.side;
     handSign(!seq);

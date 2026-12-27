@@ -248,8 +248,8 @@ export function inBar() {
       ev.findLastIndex(e => e.p <= at + 1e-6),
     ),
     b = barNo(g.p, at);
-  // a note may be held into the next bar
-  here(page.barOf[k] + b - barNo(g.p, ev[k].p), bar, x < from - 1e-6 ? 0 : Math.floor(at - b * bar + 1e-6) + 1);
+  // a note may be held into the next bar. In the count-in, the dots at the clef are the only ones
+  here(page.barOf[k] + b - barNo(g.p, ev[k].p), x < from - 1e-6 ? 0 : bar, Math.floor(at - b * bar + 1e-6) + 1);
 }
 
 // what you hear is a little behind the clock, more so on a wireless speaker
@@ -461,7 +461,7 @@ function drillEnd(ok) {
   secOver();
 }
 const FIX = 'Fix this bit, slowly';
-export function secGo(msg = FIX) {
+export function secGo(msg = FIX, sign = 'again') {
   const a = g.sec?.a || 0; // without a stretch: from the top
   rewind(a);
   if (g.sec?.drill) pinks();
@@ -469,8 +469,17 @@ export function secGo(msg = FIX) {
   show(g.n);
   mark();
   const secs = g.sec?.times || g.sec?.drill?.times || (g.bars && g.laps.length) ? 1 : TURN;
-  turn('again', msg, secs);
+  turn(sign, msg, secs);
   upTo(a, secs);
+}
+// A part of a song (content/sections.js): all of it is a stretch at your own speed first, and then it goes by in time, once and without a stop.
+export function ownPace() {
+  g.stops = STOPS;
+  g.lead = false;
+  g.sec = {a: 0, b: g.ev.length - 1, w: 0, s: 0, bad: new Set(), r: [], times: 0};
+  g.per = g.tp * 1.25;
+  secGo('At your own pace', 'read');
+  if (src === 'mic') aim(0);
 }
 // The practice is over, or you had enough of it: back to the tune or the scale.
 function secOver() {
@@ -479,6 +488,7 @@ function secOver() {
   g.tint = g.bars && new Set(g.bars);
   if (g.o.lead) return inTime(drill ? 0 : a, g.ev[b]);
   secGo('Now from the top');
+  if (src === 'mic') aim(0, true);
 }
 // the button beside the pause: enough of these bars, on with the tune
 export function onward() {
@@ -499,7 +509,11 @@ export function secEnd() {
   g.skips = s.s;
   s.r = [];
   if (s.drill) return drillEnd(!slips && steady);
-  if (++s.times < TIMES && slips > (s.b - s.a + 1) / 5) return secGo('Once more');
+  if (++s.times < TIMES && slips > (s.b - s.a + 1) / 5) {
+    secGo('Once more');
+    if (src === 'mic') aim(s.a, true);
+    return;
+  }
   secOver();
 }
 

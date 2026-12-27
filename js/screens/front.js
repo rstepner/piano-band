@@ -1,5 +1,5 @@
 // The first screen: the stage you have come to, with everybody who is in the band moving gently (style.css), and three signs in front. Each is a way into one part of the game:
-// rehearsal is where you learn (play/rehearsal.js), bookings are the paid gigs (bookings.js), and career is the road, with your own gigs (home.js). ways.js takes you there.
+// rehearsal is where you learn and practise (rehearse.js), bookings are the paid gigs (bookings.js), and career is the road, with your own gigs (home.js). ways.js takes you there.
 // A sign is only a name. Career is the yellow one, always. Only the bookings can be shut, until the first gig: they have a lock.
 
 import {$, flow, g, seq} from '../state.js';
@@ -7,13 +7,14 @@ import {ic} from '../draw/art.js';
 import {frame, scene} from '../draw/places.js';
 import {band} from '../draw/stage.js';
 import {lastOpen} from '../play/progress.js';
-import {offRehearsal, rehearse} from '../play/rehearsal.js';
+import {forBooking, offRehearsal, rehearsing, toChoice} from '../play/rehearsal.js';
 import {bookingsOpen, openBookings} from './bookings.js';
 import {ui} from './cards.js';
 import {win} from './edges.js';
 import {path, setView} from './home.js';
 import {menu} from './menu.js';
 import {askBookings} from './needs.js';
+import {openRehearsal} from './rehearse.js';
 import {toBookings, toRehearsal, toRoad} from './ways.js';
 
 export function front() {
@@ -28,11 +29,13 @@ export function front() {
 
 // where the back button leads while something is played
 export const wayOut = () =>
-  seq?.booking || flow.pending === 'booking'
+  seq?.booking || forBooking() || flow.pending === 'booking'
     ? openBookings
     : seq?.v !== undefined || flow.pending === 'gig'
       ? path
-      : front;
+      : rehearsing()
+        ? toChoice
+        : front;
 
 // The stage fills the screen, and there is floor under the feet for the signs.
 function stageView(v) {
@@ -61,7 +64,7 @@ $('card').addEventListener('click', e => {
   else enter(id);
 });
 export function enter(id) {
-  if (id === 'rehearsal') toRehearsal(rehearse);
+  if (id === 'rehearsal') toRehearsal(openRehearsal);
   else if (id === 'bookings') toBookings(openBookings);
   else toRoad();
 }

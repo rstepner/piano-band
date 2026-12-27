@@ -429,7 +429,7 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
     const most = W < 500 ? 6.5 : 8,
       least = grand ? 4.4 : 5.2, // smaller only when two lines do not fit otherwise
       SMALL = 4.4,
-      LEAST = 3.5, // and never smaller than this for them
+      LEAST = 3.4, // and never smaller than this for them
       joined = h => (starts ? pre(bars[0], h, true) + barW(bars[0], h, 0) + barW(bars[1], h, 0) : 0),
       tight = bars.map((b, j) => h => pre(b, h, !j) + barW(b, h, 0)),
       fits = h => tight.every(w => w(h) <= W - 8) && joined(h) <= W - 8;

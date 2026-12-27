@@ -22,7 +22,7 @@ export function showKeys(want, lab) {
   $('keys').innerHTML = keysSvg(want, lab);
   $('keys').hidden = false;
   $('keys').classList.toggle('low', !!g?.solo?.page);
-  if (page?.full) beside();
+  if (page?.full || page?.slim) beside();
 }
 // the drawn hand, or both, plays these notes over and over, until the keyboard goes
 let drawn = [];
@@ -45,15 +45,17 @@ export function showHand(ev) {
     });
   drawn.forEach(h => h.play());
 }
-// The music has the whole screen: the keyboard lies on a line you are not on. With one line, it is at the end away from your note.
+// The music has the whole screen, or all but a slim strip: the keyboard lies on a line you are not on. With one line, it is at the end away from your note.
 function beside() {
   const {rows, top, lineOf, x} = page,
     i = pg(g.i),
     own = rows[lineOf[i]],
-    other = rows.find(r => r !== own && r.page === own.page),
+    other = rows[page.shown.find(q => q >= 0 && q !== lineOf[i])],
     {offsetWidth: w, offsetHeight: h, style} = $('keys');
   const left = other ? (win.w - w) / 2 : x[i] < $('score').clientWidth / 2 ? win.w - edge.r - w - 8 : edge.l + 8,
-    over = other ? edge.t + top + other.y + (other.high - h) / 2 : win.h - edge.b - h - 8;
+    over = other
+      ? $('lane').getBoundingClientRect().top + top + other.y + (other.high - h) / 2
+      : win.h - edge.b - h - 8;
   style.setProperty('--x', left + 'px');
   style.setProperty('--y', over + 'px');
 }
@@ -164,7 +166,7 @@ export function strike(on) {
   guest();
   $('laps').hidden = true;
   $('stage').classList.remove('dream');
-  document.body.classList.remove('bare');
+  document.body.classList.remove('bare', 'slim');
   relay();
 }
 
