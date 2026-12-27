@@ -2,9 +2,11 @@
 // Sizes are in units: one white key is U wide. Every pose is worked out for a right hand;
 // a left hand is the same hand in a mirror (side = -1), only the numbers stay readable.
 //
-// The hand is a copy of the jointed hand in github.com/V9011N/pygame-piano-animator, MIT License, Copyright (c) 2026 V9011N,
-// seen from straight above: its joints and bones, how the fingers bend, where they land, how the thumb crosses (hands.py),
-// and the skin over them (skins.py): palm, web, creases, knuckles and nails.
+// The hand moves like the jointed hand in github.com/V9011N/pygame-piano-animator, MIT License, Copyright (c) 2026 V9011N,
+// seen from straight above: its joints and bones, how the fingers bend, where they land and how the thumb crosses (hands.py).
+//
+// The picture is a print in few flat inks. The colours are printed a little beside the thin dark line, on the hand and on the keys, so on one side
+// a sliver of colour looks out and on the other a sliver of what is behind. Below the keys is a flat ground, so the line is seen all round.
 // The front of a white key is as long as on a real piano; the part between the black keys is cut short.
 //
 // Only a finger with a key of its own in this hand position has a number, and only those keys are bright.
@@ -21,32 +23,9 @@ const PLUM = '#35102e',
   BUTTER = '#ffd05a',
   PALE = '#ffecc2', // a key for later, when the hand has moved
   PINK = '#f2577f';
-const SKIN = '#c98360',
-  LIT = '#ffb48f',
-  SHADE = '#a5603f',
-  NAIL = '#f7d9c6';
 const REST = [0, 129, 81, 66, 74, 106]; // where each fingertip rests on a white key, thumb first: the thumb only just reaches the keys
 const KNUCKLE = [0, [-26, 102], [-32, 3], [0, 0], [31, 7], [58, 20]]; // where each finger starts, seen from the middle knuckle
 const BONES = [0, [67, 47, 36], [58, 33, 26], [65, 39, 28], [61, 38, 28], [48, 26, 25]]; // the three bones of each finger, from its root
-const WIDE = [0, [19.8, 16.2, 13.5], [15.1, 13.3, 11.8], [15.6, 13.7, 12], [14.6, 12.9, 11.5], [13, 11.8, 10.8]]; // half the width of each finger around each bone
-const PALM = [
-  [-38, 2],
-  [-21, -2],
-  [-5, -3],
-  [11, -3],
-  [27, 0],
-  [42, 5],
-  [57, 12],
-  [68, 23],
-  [68, 46],
-  [60, 75],
-  [52, 100],
-  [42, 119],
-  [18, 127],
-  [-12, 120],
-  [-33, 81],
-  [-43, 28],
-]; // the back of the hand
 const DROP = 48; // how high the knuckles stand over the fingertips
 const REACH = [0, 149, 116, 130, 124, 100]; // how far each finger reaches from its root
 const PULL = [0, 0.35, 1, 1, 1, 1.6]; // how much each finger draws the hand to its key: the thumb stretches most
@@ -154,6 +133,14 @@ function tucked(finger, thumb, f, over) {
   p[4] = thumb[4] - 3;
   p[5] = thumb[5] + 4;
   for (const i of [2, 3, 4, 5]) if (i !== f) p[x(i)] = p[x(f)] + (i - f) * 38;
+  // the thumb waits right under the finger above it, not between two fingers where its tip would look out: at most a quarter of a key aside
+  const g = [2, 3, 4, 5].reduce((a, b) => (Math.abs(p[x(b)] - p[4]) < Math.abs(p[x(a)] - p[4]) ? b : a)),
+    turn = (p[2] * Math.PI) / 180,
+    [kx, ky] = KNUCKLE[g],
+    root = [p[0] + kx * Math.cos(turn) - ky * Math.sin(turn), p[1] + kx * Math.sin(turn) + ky * Math.cos(turn)],
+    k = Math.min(1, Math.max(0, (p[5] - p[x(g) + 1]) / (root[1] - p[x(g) + 1] || 1))),
+    under = mix(p[x(g)], root[0], k);
+  p[4] += Math.max(-10, Math.min(10, under - p[4]));
   return p;
 }
 // astride: the thumb is on its key, the hand is on the far side of it, and finger f still reaches back.
@@ -343,7 +330,6 @@ function chain(f, a, c) {
     return [a[0] + dx * k, a[1] + dy * k];
   });
 }
-const poly = (p, s) => p.map(([x, y]) => `${n1(x * s)} ${n1(y)}`).join('L');
 
 function draw(host, keys, side, {turns, from, to}) {
   const all = Object.keys(keys).map(Number),
@@ -352,12 +338,14 @@ function draw(host, keys, side, {turns, from, to}) {
   const pad = Math.max(0.9, (8 - (wr - wl + 1)) / 2),
     x0 = Math.min((wl - pad) * U, from),
     W = Math.max((wr + 1 + pad) * U, to) - x0,
-    H = 246;
+    tall = host.clientHeight,
+    H = tall && tall < 120 ? 246 : 312; // in the small box while you play, the hand is larger and the sleeve is cut off
   const num = (x, y, n, size) => `<text x="${n1(x)}" y="${y}" font-size="${size}">${n}</text>`;
   // the keyboard runs on past both sides, so any box shape is filled
   let whites = '',
     blacks = '',
-    rings = '';
+    rings = '',
+    lines = '';
   for (let m = Math.max(0, 12 * Math.floor(all[0] / 12) - 24); m < Math.max(...all) + 36; m++) {
     const x = keyX(m),
       lab = keys[m] || '';
@@ -367,13 +355,19 @@ function draw(host, keys, side, {turns, from, to}) {
     if (turns.includes(m))
       rings +=
         `<circle cx="${nx}" cy="18" r="12" fill="${BUTTER}" stroke="${PINK}" stroke-width="4"/>` + num(nx, 24, lab, 17);
-    if (isBlack(m))
-      blacks += `<g data-m="${m}"><rect x="${x - 12}" y="-8" width="24" height="${BLACK + 8}" rx="4" fill="${lab ? BUTTER : PLUM}" stroke="${PLUM}" stroke-width="2"/>${lab && num(x, 24, lab, 17)}</g>`;
-    else
-      whites += `<g data-m="${m}"><rect x="${x - U / 2}" y="-8" width="${U}" height="${KEY + 8}" rx="5" fill="${lab ? BUTTER : IVORY}" stroke="${PLUM}" stroke-width="2"/>${lab && num(nx, 24, lab, 17)}</g>`;
+    // the colour of a key, and apart from it its line and its number
+    if (isBlack(m)) {
+      blacks += `<g data-m="${m}"><rect x="${x - 12}" y="-8" width="24" height="${BLACK + 8}" fill="${lab ? BUTTER : PLUM}"/></g>`;
+      lines += `<rect x="${x - 12}" y="-8" width="24" height="${BLACK + 8}" rx="3" fill="none"/>`;
+    } else {
+      whites += `<g data-m="${m}"><rect x="${x - U / 2}" y="-8" width="${U + 0.6}" height="${KEY + 8}" fill="${lab ? BUTTER : IVORY}"/></g>`;
+      lines += `<path d="M${x - U / 2} ${l ? BLACK : -8}V${KEY}" fill="none"/>`;
+    }
+    if (lab && !turns.includes(m)) lines += num(isBlack(m) ? nx : nx - 2.2, 23, lab, l && r ? 14 : 17);
   }
-  host.innerHTML = `<svg viewBox="${n1(x0)} 0 ${n1(W)} ${H}" preserveAspectRatio="xMidYMin meet" aria-hidden="true" style="display:block;width:100%;height:100%;overflow:hidden;background:${PLUM};font:800 17px Figtree,system-ui,sans-serif" text-anchor="middle" fill="${PLUM}">
-    ${whites}${blacks}<rect x="-999" y="-9" width="9999" height="14" fill="#4d1b43"/>
+  host.innerHTML = `<svg viewBox="${n1(x0)} 0 ${n1(W)} ${H}" preserveAspectRatio="xMidYMin meet" aria-hidden="true" style="display:block;width:100%;height:100%;overflow:hidden;background:${GROUND};font:800 17px Figtree,system-ui,sans-serif" text-anchor="middle" fill="${PLUM}">
+    <g transform="translate(${OFF})">${whites}${blacks}<rect x="-999" y="-20" width="9999" height="16" fill="#4d1b43"/></g>
+    <g stroke="${PLUM}" stroke-width="2" stroke-linecap="round"><g stroke-width="2">${lines.replace(/<text/g, '<text stroke="none"')}</g><path d="M-999 ${KEY}H9999" fill="none"/></g>
     ${rings}
     <g class="hand" stroke-linejoin="round" stroke-linecap="round"></g></svg>`;
   const svg = host.firstChild,
@@ -400,97 +394,133 @@ function draw(host, keys, side, {turns, from, to}) {
   };
 }
 
+// Slim fingers that get thinner to the tip, a long back, a wrist that narrows into a white cuff and a dark sleeve.
+// The thumb leaves the hand at the wrist and is nearly straight; a shallow bow joins it to the first finger.
+const GROUND = '#2ba99c',
+  PEACH = '#f2a37c',
+  OFF = [-4.5, 4.5]; // how far the colours are from the line
+const SLIM = [0, 16, 13.5, 14, 13.5, 12]; // half the width of each finger where it leaves the hand
+const ENDS = [0, 10.6, 10, 10.4, 10, 9.2]; // and at its tip
+const WEBS = [
+  [-16, -4],
+  [15.5, -2],
+  [44.5, 8],
+]; // the skin between two fingers
+const SLEEVE = 26; // half the width of the arm
+let serial = 0; // every picture needs a name of its own for its mask
+
 function handArt(p, lit, named, side) {
   const [mx, my, turn, up] = p,
     a = (turn * Math.PI) / 180;
-  const at = ([x, y], b = a) => [mx + x * Math.cos(b) - y * Math.sin(b), my + x * Math.sin(b) + y * Math.cos(b)]; // from the hand to the picture
+  const at = ([x, y]) => [mx + x * Math.cos(a) - y * Math.sin(a), my + x * Math.sin(a) + y * Math.cos(a)];
   const unit = (p, q) => {
     const d = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
     return [(q[0] - p[0]) / d, (q[1] - p[1]) / d];
   };
-  const go = ([x, y], [u, v], along, out = 0) => [x + u * along - v * out, y + v * along + u * out]; // from a point, along a direction and to the side of it
-  const line = (...q) => `M${poly(q, side)}`;
-  const curve = (a, b, c) => `M${poly([a], side)}Q${poly([b], side)} ${poly([c], side)}`;
+  const go = ([x, y], [u, v], along, out = 0) => [x + u * along - v * out, y + v * along + u * out];
+  const far = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1]);
+  const part = (p, q, k) => [mix(p[0], q[0], k), mix(p[1], q[1], k)];
+  const xy = ([x, y]) => `${n1(x * side)} ${n1(y)}`;
+  const line = (...q) => 'M' + q.map(xy).join('L');
+  const bow = (b, c, d) => `C${xy(b)} ${xy(c)} ${xy(d)}`;
   const joints = [0, 1, 2, 3, 4, 5].map(f => f && chain(f, at(KNUCKLE[f]), [p[2 + 2 * f], p[3 + 2 * f]]));
-  // a finger is a round bar around each bone, from bone i on; more: how much wider all of it is
-  const bars = (f, color, more = 0, i = 0) =>
-    [0, 1, 2]
-      .slice(i)
-      .map(
-        b =>
-          `<path d="${line(joints[f][b], joints[f][b + 1])}" stroke="${color}" stroke-width="${n1(2 * WIDE[f][b] + more)}"/>`,
-      )
-      .join('');
-  // the back of the hand, with soft corners
-  const back = PALM.map(q => at(q)),
-    half = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2],
-    palm = `M${poly([half(back.at(-1), back[0])], side)}${back.map((q, i) => `Q${poly([q], side)} ${poly([half(q, back[(i + 1) % back.length])], side)}`).join('')}Z`;
-  // the skin from the thumb to the first finger: it sags toward the wrist, less when the thumb is spread wide
-  const [root, low, mid] = joints[1],
-    out = unit(low, mid),
-    onThumb = go(low, out, 0.35 * Math.hypot(mid[0] - low[0], mid[1] - low[1]), 11),
-    onHand = at([-44, 6]),
-    span = Math.hypot(onHand[0] - onThumb[0], onHand[1] - onThumb[1]),
-    wrist = at([10, 125]),
-    dip = go(half(onThumb, onHand), unit(half(onThumb, onHand), wrist), span * (0.64 - 0.4 * Math.min(1, span / 82))),
-    web = `${line(root, go(low, out, 0, 13), onThumb)}Q${poly([dip], side)} ${poly([onHand, at([-20, 20]), at([-10, 97])], side)}Z`;
-  // the arm turns only half as far as the hand
-  const down = [-Math.sin(a * 0.45) + 0.03, Math.cos(a * 0.45)],
-    arm = line(wrist, go(wrist, down, 60)),
-    sleeve = line(go(wrist, down, 56), go(wrist, down, 600)),
-    cuff = line(go(wrist, down, 48), go(wrist, down, 64));
-  const beside = Math.min(1, Math.max(0, (joints[2][0][0] - joints[1][3][0] - 4) / 14)); // 0: the thumb is under the hand
-  const skin = (color, more) =>
-    `<path d="${arm}" stroke="${color}" stroke-width="${70 + more}"/><g fill="${color}" stroke="${color}" stroke-width="${more}"><path d="${palm}"/><path d="${web}"/></g>`;
-  const bright = (f, i) => (lit.includes(f) ? bars(f, LIT, 0, i) : '');
-  const detail = f => {
-    const [, b, c, d] = joints[f],
-      [, r1, r2] = WIDE[f],
-      u = f === 1 ? unit(c, d) : unit(joints[f][0], d),
-      thumb = f === 1;
-    // two short lines over each joint; on the thumb only on the side we see
-    const folds = [
-      [b, r1, thumb ? out : u],
-      [c, r2, u],
-    ]
-      .map(([q, r, v]) =>
-        [-0.17, 0.17]
-          .map(k => line(go(q, v, k * r, thumb ? -0.7 * r : -0.45 * r), go(q, v, k * r, thumb ? -0.05 * r : 0.45 * r)))
-          .join(''),
-      )
-      .join('');
-    // the nail sits at the round end of the finger; the thumb lies on its side, so its nail is narrow and near the edge
-    const [x, y] = thumb ? go(d, u, 1, -0.32 * r2) : go(d, u, 0.42 * r2),
-      [w, h] = thumb ? [0.62 * r2, 17] : [1.05 * r2, 0.8 * r2],
-      deg = (Math.atan2(u[0] * side, -u[1]) * 180) / Math.PI;
-    const nail = `<rect x="${n1(-w / 2)}" y="${n1(-h / 2)}" width="${n1(w)}" height="${n1(h)}" rx="${n1(Math.min(w, h) * 0.45)}" transform="translate(${n1(x * side)} ${n1(y)}) rotate(${n1(deg)})" fill="${NAIL}"/>`;
-    // the number stands between the last two joints
-    const [nx, ny] = thumb ? half(c, d) : half(b, c);
-    return (
-      `<path d="${folds}" fill="none" stroke="${SHADE}" stroke-width="1.5"/>${nail}` +
-      (named.includes(f) ? `<text x="${n1(nx * side)}" y="${n1(ny + 5.5)}" font-size="16">${f}</text>` : '')
+  // a thumb is never longer than its bones: for a wide chord its root swings out of the hand, and the web opens
+  const open = far(joints[1][0], joints[1][3]) / (0.96 * (BONES[1][0] + BONES[1][1] + BONES[1][2]));
+  if (open > 1)
+    joints[1] = chain(
+      1,
+      go(joints[1][3], unit(joints[1][3], joints[1][0]), far(joints[1][0], joints[1][3]) / open),
+      joints[1][3],
     );
+  // the thumb is two straight parts: its one joint is only a little off the straight way from root to tip
+  const [root, , bent, tip] = joints[1],
+    joint = part(part(root, tip, 0.58), bent, 0.3);
+  const way = f => (f === 1 ? unit(joint, tip) : unit(joints[f][0], joints[f][3])); // where the fingertip points
+  // the two ends of a side of a finger, out: -1 for the thumb's side
+  const edge = (f, out) => [go(joints[f][0], way(f), -12, out * SLIM[f]), go(joints[f][3], way(f), 0, out * ENDS[f])];
+  const round = (f, d = joints[f][3], u = way(f), v = ENDS[f]) =>
+    bow(go(d, u, 1.3 * v, -v), go(d, u, 1.3 * v, v), go(d, u, 0, v));
+
+  // the arm turns only half as far as the hand
+  const wrist = at([10, 100]),
+    down = [-Math.sin(a * 0.45) + 0.03, Math.cos(a * 0.45)],
+    arm = (along, out) => go(wrist, down, along, out * SLEEVE);
+  // where the edge of the hand ends on the outer side of the first and of the little finger, and the way that side runs there
+  const [b2, t2] = edge(2, -1),
+    [b5, t5] = edge(5, 1),
+    on2 = part(b2, t2, 18 / far(b2, t2)),
+    on5 = part(b5, t5, 18 / far(b5, t5)),
+    up2 = unit(b2, t2),
+    up5 = unit(b5, t5);
+  // a finger: two straight sides and a round tip. Its root goes on under the back of the hand, but an outer side starts where the edge of the hand ends on it
+  const finger = f =>
+    `${line(f === 2 ? on2 : edge(f, -1)[0], edge(f, -1)[1])}${round(f)}L${xy(f === 5 ? on5 : edge(f, 1)[0])}${f === 2 || f === 5 ? 'L' + xy(go(joints[f][0], way(f), -12)) : ''}Z`;
+  const palm = `M${xy(arm(4, 1))}${bow(go(arm(4, 1), down, -22), go(on2, up2, -30), on2)}L${WEBS.map(q => xy(at(q))).join('L')}L${xy(on5)}${bow(go(on5, up5, -58), go(arm(4, -1), down, -20), arm(4, -1))}L${xy(arm(600, -1))}L${xy(arm(600, 1))}Z`;
+  // the thumb with its web, in one shape: up its outer side from the wrist, round the tip, down its inner side, and over in a shallow bow to the first finger
+  const [u2, uj] = [unit(joint, tip), unit(root, tip)],
+    [wj, wt] = [12.6, ENDS[1]],
+    outer = go(joint, uj, 0, -wj),
+    inner = go(joint, uj, 0, wj),
+    endOut = go(tip, u2, 0, -wt),
+    from = inner,
+    to = on2,
+    deep = Math.min(46, Math.max(3, 0.36 * far(from, to))),
+    waist = go(part(arm(4, 1), outer, 0.5), unit(arm(4, 1), outer), 0, Math.max(0, open - 1) * 30), // spread wide, its outer side bows in
+    thumb = `M${xy(arm(4, 1))}Q${xy(waist)} ${xy(go(outer, unit(outer, waist), 9))}Q${xy(outer)} ${xy(go(outer, unit(outer, endOut), 9))}L${xy(endOut)}${round(1, tip, u2, wt)}L${xy(from)}${bow(go(from, uj, -deep), go(to, up2, -deep), to)}L${xy(at([-12, 26]))}L${xy(at([2, 92]))}Z`;
+  // a white cuff with a slight bow, and a dark sleeve with one button
+  const band = (s, w) => `${xy(go(wrist, down, s, w))}Q${xy(go(wrist, down, s - 5))} ${xy(go(wrist, down, s, -w))}`,
+    cuff = `M${band(9, 32)}L${xy(go(wrist, down, 24, -33))}Q${xy(go(wrist, down, 19))} ${xy(go(wrist, down, 24, 33))}Z`,
+    sleeve = `M${band(22, 37)}L${xy(go(wrist, down, 600, -42))}L${xy(go(wrist, down, 600, 42))}Z`,
+    [bx, by] = go(wrist, down, 36, -28);
+  const beside = Math.min(1, Math.max(0, (joints[2][0][0] - tip[0] - 4) / 14)); // 0: the thumb is under the hand
+  const plays = f => lit.includes(f),
+    shape = f => (f === 1 ? thumb : finger(f)),
+    seen = f => f > 1 || beside > 0.5;
+  // on a finger with a key: its number on the tip, and when it plays a round spot of yellow ink under the number, wider than the finger
+  const spot = f => {
+    const [x, y] = go(joints[f][3], way(f), -2);
+    return plays(f) ? `<circle cx="${n1(x * side)}" cy="${n1(y)}" r="16.5" fill="${BUTTER}"/>` : '';
   };
-  // a bow over each knuckle, and the fold where the web meets the hand
-  const knuckles = [2, 3, 4, 5]
-    .map(f => {
-      const [q, , , d] = joints[f],
-        u = unit(q, d),
-        r = WIDE[f][0];
-      return curve(go(q, u, 1, -0.5 * r), go(q, u, 0.5 * r), go(q, u, 1, 0.5 * r));
-    })
-    .join('');
-  const fold = half(half(onThumb, onHand), dip),
-    inward = unit(fold, wrist);
-  const fingers = [5, 4, 3, 2];
-  const whole = `<path d="${arm}" stroke-width="70"/><path d="${palm}"/><path d="${web}"/>${[1, ...fingers].map(f => bars(f, PLUM)).join('')}`;
-  // the thumb lies under everything else
-  return `${up > 0.01 ? `<g opacity=".22" stroke="${PLUM}" transform="translate(${n1(up * 12)} ${n1(up * 26)})">${whole}</g>` : ''}
-    <g transform="translate(${n1(mx * side)} ${n1(my)}) scale(${1 + up * 0.06}) translate(${n1(-mx * side)} ${n1(-my)})">
-    ${bars(1, PLUM, 5)}${skin(PLUM, 5)}${bars(1, SKIN)}${bright(1, 1)}${detail(1)}
-    ${fingers.map(f => bars(f, PLUM, 5) + bars(f, SKIN)).join('')}
-    ${skin(SKIN, 0)}<path d="${line(go(fold, inward, 5), go(fold, inward, 19))}" stroke="${SHADE}" stroke-width="1.8"/>${beside ? `<g opacity="${n1(beside)}">${bars(1, SKIN)}${bright(1, 1)}${detail(1)}</g>` : ''}
-    <path d="${knuckles}" fill="none" stroke="${SHADE}" stroke-width="1.8"/>
-    ${fingers.map(f => bright(f, 0) + detail(f)).join('')}
-    <g stroke-linecap="butt"><path d="${sleeve}" stroke="${PLUM}" stroke-width="97"/><path d="${sleeve}" stroke="#1f8f86" stroke-width="92"/><path d="${cuff}" stroke="${PLUM}" stroke-width="101"/><path d="${cuff}" stroke="#2ba99c" stroke-width="96"/></g></g>`;
+  const number = f => {
+    const [x, y] = go(joints[f][3], way(f), -2);
+    return `<text x="${n1(x * side)}" y="${n1(y + 6.5)}" font-size="19" fill="${PLUM}" stroke="none">${f}</text>`;
+  };
+  // a nail: a short bow, open to the tip
+  const nail = f => {
+    const d = joints[f][3],
+      u = way(f),
+      w = ENDS[f] * 0.55;
+    return `${line(go(d, u, 6, -w), go(d, u, 0, -w))}${bow(go(d, u, -7, -w), go(d, u, -7, w), go(d, u, 0, w))}L${xy(go(d, u, 6, w))}`;
+  };
+  // two short lines over the joint of the thumb
+  const folds = seen(1)
+    ? [-2, 3].map(k => line(go(joint, uj, k, -0.75 * wj), go(joint, uj, k, -0.1 * wj))).join('')
+    : '';
+  const order = [1, 5, 4, 3, 2],
+    id = 'hand' + ++serial,
+    fill = (d, color = PEACH) => `<path d="${d}" fill="${color}"/>`,
+    pen = d => `<path d="${d}" fill="none" stroke="#fff" stroke-width="4.8"/>`,
+    hole = d => `<path d="${d}" fill="#000"/>`;
+  const whole = [palm, ...order.map(shape)].map(d => `<path d="${d}"/>`).join('');
+  const shade =
+    up > 0.01
+      ? `<g opacity=".22" fill="${PLUM}" transform="translate(${n1(up * 12)} ${n1(up * 26)})">${whole}</g>`
+      : '';
+  const lift = `transform="translate(${n1(mx * side)} ${n1(my)}) scale(${1 + up * 0.06}) translate(${n1(-mx * side)} ${n1(-my)})"`;
+  // the colours, each part over the one before: thumb, fingers from the little one, the back of the hand over their roots, sleeve and cuff.
+  // Then the line: all edges that are in sight, cut out of a dark sheet in the same order
+  return `${shade}<g ${lift}>
+    <g transform="translate(${OFF})">${fill(thumb)}${spot(1)}${[5, 4, 3, 2].map(f => fill(finger(f)) + spot(f)).join('')}${fill(palm)}${fill(sleeve, PLUM)}${fill(cuff, IVORY)}<circle cx="${n1(bx * side)}" cy="${n1(by)}" r="3.2" fill="${IVORY}"/></g>
+    <mask id="${id}" maskUnits="userSpaceOnUse" x="-3000" y="-300" width="9000" height="1500">${pen(palm) + pen(thumb) + hole(thumb) + [5, 4, 3, 2].map(f => pen(finger(f)) + hole(finger(f))).join('') + hole(palm) + pen(sleeve) + hole(sleeve) + pen(cuff) + hole(cuff)}</mask>
+    <rect x="-3000" y="-300" width="9000" height="1500" fill="${PLUM}" mask="url(#${id})"/>
+    <path d="${
+      order
+        .filter(f => seen(f) && !named.includes(f))
+        .map(nail)
+        .join('') + folds
+    }" fill="none" stroke="${PLUM}" stroke-width="2.4"/>
+    ${order
+      .filter(f => seen(f) && named.includes(f))
+      .map(number)
+      .join('')}</g>`;
 }
