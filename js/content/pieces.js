@@ -23,6 +23,9 @@ const set = s => {
 ALL.forEach(set);
 for (const l of LESSONS) l.parts = l.parts.map(p => (typeof p === 'string' ? ALL.find(s => s.id === p) : p));
 
+// The tune of a lesson that is taught in parts first. Until you have played it once, it goes slower (play/modes.js).
+for (const p of LESSONS.flatMap(l => l.parts)) if (p.parts) p.taught = true;
+
 // Which hand a note is for: the staff it is printed on, except in the Prelude, where the left hand takes the first two notes of every eight.
 {
   const ev = SONGS[1].ev;

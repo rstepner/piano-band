@@ -121,6 +121,12 @@ export const JAZZ = [
       tune({
         id: 'L24b',
         t: 'When the Saints Go Marching In',
+        parts: [
+          ['Left hand', 1, 4, 1.5, 'Your shuffle alone: three bars on C, then one on G.', 'l'],
+          ['Right hand', 1, 4, 1.5, 'The tune alone. C, E, F and a long G, long and short like the shuffle.', 'r'],
+          ['Both hands', 1, 4, 1.5, 'Let the shuffle go by itself, and put the tune on top.'],
+          ['Ending', 13, 16, 1, 'The shuffle moves to F. Then C and G share one bar.'],
+        ],
         src: 'The tune as sung today, from two prints, moved to C: Edward Boatner, "Spirituals Triumphant, Old and New", 1927, no. 33 (pickup, bars 1, 2, 4 and the start of 5) and R. E. Winsett, "Soul Inspiring Songs", 1929, no. 183 (the rest). Left hand and chords written for the game',
         swing: true,
         bar: 4,
@@ -178,6 +184,11 @@ export const JAZZ = [
       tune({
         id: 'L25b',
         t: 'Blues in F',
+        parts: [
+          ['Ask and answer', 1, 4, 0, 'F, A flat, B flat, C goes up like a question. Then the answer comes down.'],
+          ['On B flat', 5, 8, 0, 'The same five keys. Your left hand moves its shape up, and then back.'],
+          ['From the top', 9, 12, 0, 'The tune starts high. The left hand goes C, B flat, and home to F.'],
+        ],
         src: SRC,
         calls: [16, 17, 18, 19],
         jam: {bars: [12, 13, 14, 15, 20, 21, 22, 23], notes: 'F Ab Bb B C Eb'},

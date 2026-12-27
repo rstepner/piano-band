@@ -85,6 +85,11 @@ export const STUDIO = [
       tune({
         id: 'L14b',
         t: 'Sonata in C, opening (Mozart)',
+        parts: [
+          ['Left hand', 1, 4, 0, 'Your rocking chord, one octave higher. Bottom, top, middle, top.', 'l'],
+          ['Right hand', 1, 4, 0, 'C, E, G: a broken C chord, one note at a time. Then a quick turn.', 'r'],
+          ['Both hands', 1, 2, 0, 'Put them together. The left hand just keeps rocking.'],
+        ],
         src: `${K545} bars 1-4`,
         bar: 4,
         hb: 1,
@@ -130,6 +135,12 @@ export const STUDIO = [
       tune({
         id: 'L15b',
         t: 'Sonata runs (Mozart)',
+        parts: [
+          ['Runs from A and G', 1, 2, 0, 'A scale up and down again. The next one does the same, one key lower.'],
+          ['Runs from F and E', 3, 4, 0, 'The same run, one key lower each time.'],
+          ['Up to high C', 5, 6, 0, 'The run from D has a C sharp in it. Then it climbs to the high C.'],
+          ['Ending', 7, 8, 0, 'The runs are over. The left hand plays broken chords, low to high.'],
+        ],
         src: `${K545} bars 5-12`,
         bar: 4,
         hb: 1,
@@ -141,6 +152,7 @@ export const STUDIO = [
       tune({
         id: 'L15c',
         t: 'Sonata in C, so far (Mozart)',
+        parts: [['The join', 4, 5, 0, 'You know both halves. This is where the opening goes on into the first run.']],
         src: `${K545} bars 1-12`,
         bar: 4,
         hb: 1,
@@ -213,6 +225,12 @@ export const STUDIO = [
       tune({
         id: 'L16b',
         t: 'Canon in D (Pachelbel)',
+        parts: [
+          ['Left hand', 1, 4, 0, 'The low notes from the chords of the Canon. These eight come round four times.', 'l'],
+          ['Down from D', 1, 4, 0, 'The right hand walks down the D scale over them.'],
+          ['In skips', 5, 8, 0, 'Now the tune takes notes out of each chord, one at a time.'],
+          ['Running notes', 13, 17, 0, 'Two notes on each beat, and the same low notes under them.'],
+        ],
         src: 'ftp/PachelbelJ/CanonInD/CanonInD.ly bars 1-17',
         k: 2,
         bar: 4,
@@ -261,6 +279,12 @@ export const STUDIO = [
       tune({
         id: 'L17b',
         t: 'Greensleeves',
+        parts: [
+          ['Right hand', 1, 4, 1, 'Long, short, long, short: the two big beats you just played.', 'r'],
+          ['Left hand', 1, 4, 1, 'One or two low notes on each big beat.', 'l'],
+          ['Both hands', 1, 4, 1, 'Both hands move on the same big beats.'],
+          ['Ending', 7, 8, 0, 'D sharp and C sharp come in, and the tune stops on E.'],
+        ],
         src: 'ftp/Traditional/greensleeves/greensleeves.ly bars 1-8 and the pickup, Soprano and Bass',
         k: 1,
         bar: 6,
@@ -318,6 +342,12 @@ export const STUDIO = [
       tune({
         id: 'L18b',
         t: 'Amazing Grace, from chord names',
+        parts: [
+          ['Right hand', 1, 4, 1, 'The tune alone. It begins on the notes of C: G, C and E.', 'r'],
+          ['Left hand', 1, 4, 1, 'The chords alone, by their names: the same four you just played.', 'l'],
+          ['Both hands', 1, 4, 1, 'Now together. Two of the bars have a second chord, on beat 3.'],
+          ['High line', 9, 12, 1, 'The tune starts on the high G, and F comes under it.'],
+        ],
         src: 'New Britain, set by E. O. Excell, 1900. "Joy to the World", 1915, no. 209, read from a typed copy (Open Hymnal Project). Printed in G, moved to C. Left hand written for the game, its chords after Excell',
         bar: 3,
         pick: 1,
@@ -391,6 +421,12 @@ export const STUDIO = [
       tune({
         id: 'L19b',
         t: 'Lullaby (Brahms)',
+        parts: [
+          ['Left hand', 1, 4, 1, 'One note on each beat: low F, a jump up, then C.', 'l'],
+          ['Right hand', 1, 4, 1, 'Short, short, long. Start soft, as you just practised.', 'r'],
+          ['Both hands', 1, 4, 1, 'Keep the left hand softer than the tune.'],
+          ['The big jump', 9, 12, 1, 'The tune jumps from F to the next F. Play a little louder there.'],
+        ],
         src: 'ftp/BrahmsJ/O49/Wiegenlied/Wiegenlied-lys/Wiegenlied.ly bars 3-18 and the pickup, melody and lower',
         k: -1,
         bar: 3,
