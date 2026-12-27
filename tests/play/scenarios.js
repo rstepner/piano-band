@@ -386,6 +386,29 @@ export const SCENARIOS = {
       must('the step is done', s.pd.L10[2] === 1);
     },
   },
+  // a left hand that covers the tune sends the last of the band away, a light one brings it back. The result says how it was
+  touch: {
+    store: J({...FULL, piece: 'L16', flag: {beat: 1, chords: 1}}),
+    async run(t) {
+      const inBand = () => t.evalIn(() => document.querySelectorAll('#stage .p.on').length),
+        sign = () => t.evalIn(() => document.querySelector('#res .touch i').getAttribute('aria-label').split(': ')[1]),
+        go = vel => run(t, 'L16b', {vel}),
+        start = async vel => {
+          await t.evalIn(o => robot.play(o), {dur: [1], beat: 1000, ledBeat: 1000, every: 1e9, max: 12, vel});
+          await t.adv(300);
+        };
+      await playStep(t, 'L16', 3);
+      await start([90, 50]);
+      must('the bass player listens', (await inBand()) === 1);
+      await start([50, 90]);
+      must('and is back', (await inBand()) === 2);
+      await go([50, 90]);
+      must('the tune was over the left hand', (await sign()) === 'yes');
+      await t.tap('again');
+      await go([90, 50]);
+      must('this time it was not', (await sign()) === 'not yet');
+    },
+  },
   // every step of lesson 1, right: stars, the drummer joins, the lesson is ticked off and home moves on to the next
   lesson: {
     store: J(NEW),

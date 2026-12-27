@@ -1,0 +1,69 @@
+// How a tune is touched: is it louder than the left hand under it, and does it get loud and soft where the page says so?
+// You are compared with yourself, as every keyboard has its own touch. The microphone tells none of this, nor does a keyboard that strikes every key alike.
+
+import {g} from '../state.js';
+import {left, song, top} from '../music.js';
+
+const mean = list => list.reduce((a, b) => a + b, 0) / list.length;
+
+// The right key for note m of event e went down. Only the tune and the left hand count, not the notes between them.
+export function struck(e, m) {
+  if (!song(g.p) || g.sec) return;
+  const n = e.n.find(n => n.m === m),
+    low = left(g.p, n);
+  if (!low && n !== top(e)) return;
+  g.keys.push({at: g.p.ev[e.k].p, low, v: g.press});
+  const by = over(g.keys, 6);
+  if (by) g.covered = by < (g.covered ? 1 : 0.95);
+}
+// How much louder the tune is than the left hand, where they strike together: 1.2 is a fifth louder. pairs: how many such places it takes, the last ones.
+// undefined: not enough of them yet, or a keyboard that can't tell.
+function over(keys, pairs, all) {
+  if (new Set(keys.map(a => a.v)).size < 3) return;
+  const both = [];
+  for (const at of new Set(keys.map(a => a.at))) {
+    const [low, high] = [true, false].map(h => keys.filter(a => a.at === at && a.low === h).map(a => a.v));
+    if (low.length && high.length) both.push([mean(high), mean(low)]);
+  }
+  if (both.length < pairs) return;
+  const some = all ? both : both.slice(-pairs);
+  return mean(some.map(b => b[0])) / mean(some.map(b => b[1]));
+}
+
+// how many of the band are heard: while the left hand covers the tune, the last one who joined stops to listen
+export const heard = () => (g.covered && g.n > 1 ? g.n - 1 : g.n);
+
+const LOUD = {pp: 0, p: 1, mp: 2, mf: 3, f: 4};
+// How loud the page asks for beat x, by its signs (dyn in draw/engrave.js). A sign that grows or fades goes to the next letter, or by one step when none stands at its end.
+export function asked(dyn, x) {
+  let now = LOUD.mf;
+  for (const [j, [t, m]] of dyn.entries()) {
+    if (t > x + 1e-6) break;
+    if (m in LOUD) now = LOUD[m];
+    if (m !== '<' && m !== '>') continue;
+    const [end, then] = dyn[j + 1],
+      to = LOUD[then] ?? now + (m === '<' ? 1 : -1);
+    now += (to - now) * Math.min(1, (x - t) / (end - t));
+  }
+  return now;
+}
+// How much louder the tune is where the page asks for the most than where it asks for the least. undefined: it asks for no change, or there are too few notes.
+function shades(dyn, keys) {
+  if (!dyn || new Set(keys.map(a => a.v)).size < 3) return;
+  const tune = keys.filter(a => !a.low).map(a => ({v: a.v, want: asked(dyn, a.at)})),
+    lo = Math.min(...tune.map(a => a.want)),
+    hi = Math.max(...tune.map(a => a.want)),
+    third = (hi - lo) / 3,
+    [loud, soft] = [a => a.want >= hi - third, a => a.want <= lo + third].map(f => tune.filter(f).map(a => a.v));
+  if (hi - lo > 0.9 && Math.min(loud.length, soft.length) >= 4) return mean(loud) / mean(soft);
+}
+
+// What came of it once the tune is over, as signs for the result: [sign, what, done]. A sign is left out when it can't be told.
+export function touched({p, keys}) {
+  return [
+    ['shade', 'Loud and soft', shades(p.dyn, keys), 1.15],
+    ['over', 'Tune over the left hand', over(keys, 6, true), 1.1],
+  ]
+    .filter(x => x[2])
+    .map(([sign, what, by, least]) => [sign, what, by >= least]);
+}

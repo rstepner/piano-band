@@ -31,6 +31,20 @@ const MOZ2 = {
   rf: `123 12345432 1432 123 12345432 1432 123 12345432 1432 123 12345432 1432
    123 12345 2341234 1232 1432 3454321 2 00312 000 002`,
   h: 'F F F F C C C C Dm Dm Dm G C C C C Dm Dm Dm Dm Dm Dm Dm D G C G C G G G G',
+  // the four runs grow to their top note and fade again
+  dyn: [
+    [0, 'p'],
+    ...[0, 4, 8, 12].flatMap(x => [
+      [x + 0.5, '<'],
+      [x + 1.75, ''],
+      [x + 2, '>'],
+      [x + 3.75, ''],
+    ]),
+    [16, 'p'],
+    [18, '<'],
+    [19.75, ''],
+    [24, 'f'],
+  ],
 };
 // the first tune counts in quarters and the second in sixteenths, so give the first its lengths in full
 const full = txt =>
@@ -142,6 +156,7 @@ export const STUDIO = [
         left: MOZ1.left + MOZ2.left,
         rf: MOZ1.rf + MOZ2.rf,
         h: MOZ1.h + ' ' + MOZ2.h,
+        dyn: MOZ2.dyn.map(([t, m]) => [t + 16, m]),
       }),
       er(2),
     ],

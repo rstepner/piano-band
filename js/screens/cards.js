@@ -94,7 +94,8 @@ function nextMember() {
 }
 
 // won: which of the three stars. crowd: [stayed, room], drawn as heads in front of the stage
-export function result(won, crowd, v = venueOf(save.piece)) {
+// signs: how the tune was touched, see touched() in touch.js
+export function result(won, crowd, v = venueOf(save.piece), signs = []) {
   if (partOver()) return;
   let heads = '';
   if (crowd) {
@@ -112,7 +113,11 @@ export function result(won, crowd, v = venueOf(save.piece)) {
   }
   $('res').style.setProperty('--c', VENUE[v].hue);
   $('res').innerHTML =
-    `<div class="won">${STARS.map(([icon, what], i) => starPic(icon, `${what}: ${won[i] ? 'star' : 'no star'}`, won[i])).join('')}</div>${nextMember()}` +
+    `<div class="won">${STARS.map(([icon, what], i) => starPic(icon, `${what}: ${won[i] ? 'star' : 'no star'}`, won[i])).join('')}</div>` +
+    (signs.length
+      ? `<div class="touch">${signs.map(([icon, what, ok]) => `<i class="${ok ? 'ok' : ''}" role="img" aria-label="${what}: ${ok ? 'yes' : 'not yet'}">${ic(icon)}</i>`).join('')}</div>`
+      : '') +
+    nextMember() +
     `<div class="rp">${tableau(band(), {up: true, extra: heads})}</div>`;
   $('setup').classList.toggle('retry', count(won) < PASS); // the big button is Again
   const more = song(cur) && !crowd && count(won) >= PASS && how(cur).lead && lifted(cur) > tempo(cur);

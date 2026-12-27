@@ -7,7 +7,7 @@
 //   bar, q, pick, sig:[top,bottom], big:3 (beats in one big beat, for 6/8), k, keyAt:[[bar,k],...], lclef:{bar:'treble'|'bass'}
 //   loop (repeat sign), swing, short (a dot at every note shorter than a beat: play it short), pedal, sym with h and hb (chord names), jam:{bars} (the upper staff stays empty there)
 //   calls:[bar,...] (the band plays them for you, so they are faint)
-//   dyn:[[beat,'pp'|'p'|'mf'|'f'|'<'|'>'],...], phr:[[beat of the first note, beat of the last note],...]
+//   dyn:[[beat,'pp'|'p'|'mf'|'f'|'<'|'>'|''],...], phr:[[beat of the first note, beat of the last note],...]
 // names: draw the letter under each event. hand: 'l' or 'r' makes the other hand faint.
 // full: the music has the page to itself: bigger, over two lines when they fit, and a left hand alone gets only its own staff.
 //
@@ -666,9 +666,9 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
           s += text(xAt(t) - 1.25 * h, y0 + 13, pretty(c), 15, 'text-anchor="start"');
       });
     if (p.swing && !L) s += swing(x0, y0 + 20);
-    // loud and soft: letters, and hairpins from one letter to the next
+    // loud and soft: letters, and hairpins up to the next entry. An empty one ends a hairpin without a letter.
     const row0 = y(-dynRow, 0),
-      wideOf = m => [...m].reduce((a, c) => a + WIDE[c], 0);
+      wideOf = m => [...m].reduce((a, c) => a + (WIDE[c] ?? 0), 0);
     dyn.forEach(([t, m], j) => {
       if (m !== '<' && m !== '>') {
         if (on(t)) {

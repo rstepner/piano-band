@@ -163,7 +163,16 @@ export const CLASSICAL = [
         pick: 1,
         bpm: 56,
         def: 0.5,
-        dyn: [[-1, 'p']],
+        dyn: [
+          [-1, 'p'],
+          [33, '<'],
+          [34, '>'],
+          [35.5, ''],
+          [45, '<'],
+          [46.5, ''],
+          [47, '>'],
+          [47 + 2 / 3, ''],
+        ],
         hand: {keys: {59: 1, 71: 5}, text: 'Right thumb on B, little finger on the next B.'},
         h: 'Em Em F#m B F Dm E Em C Am Am B D D Dm E Am Am B Am B Am B B',
         left:
