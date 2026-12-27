@@ -41,11 +41,19 @@
     <button id="hm" class="round" aria-label="Back"></button>
     <button id="gear" class="round" aria-label="Settings" aria-expanded="false" data-ic="settings"></button>
     <div id="menu" hidden>
-      <button id="ear" aria-label="Piano input" data-ic="piano"><span id="eart">Find my piano</span></button
+      <button id="pia" data-ic="piano"><span>Piano</span></button
       ><button id="stats" data-ic="stats"><span>Stats</span></button
       ><button id="sb" data-ic="book"><span>Songbook</span></button
-      ><button id="hint" data-ic="names"><span id="hintt">Names after</span><i data-ic="ok"></i></button
-      ><button id="own" data-ic="hear"><span id="ownt">My piano on</span><i data-ic="ok"></i></button>
+      ><button id="hint" data-ic="names"><span id="hintt">Names after</span><i data-ic="ok"></i></button>
+      <div id="mpia" hidden>
+        <button id="pback" aria-label="Back to the menu" data-ic="back"><span>Piano</span></button>
+        <div class="sg">
+          <button id="bykeys" aria-label="Keyboard" data-ic="piano"></button
+          ><button id="bymic" aria-label="Microphone" data-ic="mic"></button>
+        </div>
+        <p id="eart" aria-live="polite"></p>
+        <button id="own" data-ic="hear"><span id="ownt">Piano sound on</span><i data-ic="ok"></i></button>
+      </div>
     </div>
     <button id="pz" class="round" aria-label="Pause" data-ic="pause"></button>
     <button id="on" class="round" aria-label="Back to the tune" data-ic="skip"></button>

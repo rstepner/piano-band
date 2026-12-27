@@ -116,7 +116,7 @@ export function silence() {
 }
 
 export const ownSign = () => {
-  $('ownt').textContent = 'My piano ' + (save.mute ? 'off' : 'on');
+  $('ownt').textContent = 'Piano sound ' + (save.mute ? 'off' : 'on');
   $('own').setAttribute('aria-pressed', !save.mute);
 };
 $('own').onclick = () => {

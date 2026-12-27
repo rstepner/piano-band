@@ -19,7 +19,13 @@ $('hint').onclick = () => {
   store();
   names();
 };
+const pianoPage = open => {
+  for (const e of $('menu').children) e.hidden = (e.id === 'mpia') !== open;
+};
+$('pia').onclick = () => pianoPage(true);
+$('pback').onclick = () => pianoPage(false);
 export const menu = open => {
+  pianoPage(false);
   $('menu').hidden = !open;
   $('gear').setAttribute('aria-expanded', open);
 };
