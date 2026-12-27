@@ -7,7 +7,7 @@ import {earTune, heardWell} from '../content/ear.js';
 import {say} from '../draw/stage.js';
 import {done, result} from '../screens/cards.js';
 import {bring, leave, open} from './copy.js';
-import {gigScore, numbers, stars} from './score.js';
+import {gigScore, numbers, stars, tellApart} from './score.js';
 
 const TUNES = 4;
 
@@ -56,6 +56,7 @@ export function ear(piece) {
       up > 0 ? 'The tunes get longer.' : up < 0 ? 'The tunes get a little shorter.' : '',
     );
     done(won);
+    tellApart();
     result(won);
   };
   open({label: piece.t, copied: over, skip: over, guitar: true});

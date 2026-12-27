@@ -8,7 +8,7 @@ import {draw} from '../draw/sheet.js';
 import {say, seats, show} from '../draw/stage.js';
 import {end, gapT, play, setGapT} from './run.js';
 import {PASS, earn, openTo} from './progress.js';
-import {count, gigScore, stars} from './score.js';
+import {count, gigScore, stars, tellApart} from './score.js';
 import {following, woke} from './dream.js';
 import {bow} from './finale.js';
 import {well} from './placing.js';
@@ -70,6 +70,7 @@ export function seqNext(st, n) {
     return seqShow(true);
   }
   setSeq(null);
+  if (!s.aud) tellApart(s.res);
   if (s.aud) woke(s);
   else if (s.finale) bow();
   else gigEnd(s);

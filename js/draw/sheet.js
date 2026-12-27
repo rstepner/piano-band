@@ -5,6 +5,7 @@ import {how} from '../play/modes.js';
 import {edge, win} from '../screens/edges.js';
 import {sheet} from './engrave.js';
 import {ghost} from './ghost.js';
+import {offTimes} from './timing.js';
 
 const running = () => document.body.classList.contains('run');
 // how high the band is over the music, at least: a slim strip on a phone, more in a large window. What the music does not need goes to the band too.
@@ -107,7 +108,7 @@ const pen = (to, cls, d) => {
   to.append(p);
 };
 
-// a long note let go too soon: a line from the note as far as it should have been held
+// a long note let go too soon: a dotted line from the note as far as it should have been held. It is about the end of the note, so it is grey: red is for when a note starts (timing.js)
 export function holdBar(i) {
   const nx = heads(i + 1)[0],
     W = $('lane').clientWidth;
@@ -195,6 +196,7 @@ export function redraw() {
   const was = evs().map(e => e.getAttribute('class'));
   draw(g?.solo?.page || g?.p || cur, !!g?.solo?.page);
   evs().forEach((e, i) => e.setAttribute('class', was[i]));
+  offTimes();
   move(g ? pg(g.lead ? Math.max(0, g.v) : g.i) : 0);
 }
 // the names were switched off or on again: the page has another size with them
@@ -263,6 +265,18 @@ export function mark() {
   el(g.i)?.classList.add('now');
   move(pg(g.i));
 }
+// how far along its line of music that is: from event i of the printed piece, f of the way to the next one, or to the end of the line
+export function along(i, f) {
+  const at = page.sheet.events[i],
+    to = page.sheet.events[i + 1];
+  return at.x + ((to?.system === at.system ? to.x : ends(at.system)[1]) - at.x) * f;
+}
+// where the bars of line L start and end
+export const ends = L => {
+  const b = [...$('score').querySelectorAll('.sys')[L].querySelectorAll('.bar')],
+    at = (e, k) => +e.getAttribute(k);
+  return [at(b[0], 'x'), at(b.at(-1), 'x') + at(b.at(-1), 'width')];
+};
 // Where the music is: a thin line through the page. It goes with the beat of the band, and jumps back to the start with it. When you lead, it stands at the note that waits for you.
 // event i of the printed piece, and how far it is from there to the next one, 0 to 1. i below 0: no line.
 export function scan(i, f = 0) {
@@ -270,12 +284,9 @@ export function scan(i, f = 0) {
   const at = page.sheet.events[i];
   if (!at || g.p.ev.length !== page.lineOf.length) return l?.remove();
   const sys = $('score').querySelectorAll('.sys')[at.system],
-    to = page.sheet.events[i + 1],
-    bar = [...sys.querySelectorAll('.bar')].at(-1),
-    end = to?.system === at.system ? to.x : +bar.getAttribute('x') + +bar.getAttribute('width'),
     {staves} = page.rows[at.system],
     {h} = page.sheet,
-    x = (at.x + (end - at.x) * f).toFixed(1);
+    x = along(i, f).toFixed(1);
   if (l?.parentNode !== sys) {
     l?.remove();
     l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
