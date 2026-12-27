@@ -27,6 +27,9 @@ const {LAPS, PARTS, nextPart, placeOf, won} = await import('../js/play/placing.j
 const {barNo, chordOf, inHand, left, namesOf} = await import('../js/music.js');
 const {SETS} = await import('../js/samples.js');
 const {sheet} = await import('../js/draw/engrave.js');
+const {readFile} = await import('../js/content/musicxml.js');
+const {addSong, addedSong, build, dropSong} = await import('../js/content/added.js');
+const {SONG, back, low, n, score} = await import('./song.js');
 const {bit} = await import('../js/content/hear.js');
 const {BEATS} = await import('./play/selectors.js');
 const {asked, struck, touched} = await import('../js/play/touch.js');
@@ -548,6 +551,89 @@ test('with as many lines as fit, no note leaves its line or the page', () => {
         assert.ok(e.top >= 0 && e.bottom <= high && e.x > 0 && e.x < width, where);
       }
     }
+});
+
+// ---------- a song from a file ----------
+const open = txt => readFile(new TextEncoder().encode(txt).buffer, 'my_song.xml');
+const tie = (...types) => types.map(t => `<tie type="${t}"/>`).join('');
+// a zip with one file in it, as MuseScore packs a song
+async function pack(name, txt) {
+  const body = new Uint8Array(
+      await new Response(new Blob([txt]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer(),
+    ),
+    title = Buffer.from(name),
+    head = Buffer.alloc(30),
+    dir = Buffer.alloc(46),
+    end = Buffer.alloc(22);
+  head.writeUInt32LE(0x04034b50, 0);
+  head.writeUInt16LE(title.length, 26);
+  dir.writeUInt32LE(0x02014b50, 0);
+  dir.writeUInt16LE(8, 10);
+  dir.writeUInt32LE(body.length, 20);
+  dir.writeUInt16LE(title.length, 28);
+  end.writeUInt32LE(0x06054b50, 0);
+  end.writeUInt16LE(1, 10);
+  end.writeUInt32LE(30 + title.length + body.length, 16);
+  const all = Buffer.concat([head, title, body, dir, title, end]);
+  return all.buffer.slice(all.byteOffset, all.byteOffset + all.length);
+}
+test('a song from a file is read with its ties, repeats, triplets, clefs and chords, and printed in full', async () => {
+  const left = n('A2+E3', 48, 2),
+    end = (k, more = '') => `<barline location="left"><ending number="${k}" type="start"/></barline>${more}`,
+    {song, bars, lost} = await open(
+      score('Made &lt;i&gt;up, one', [
+        n('A4', 8) + n('B4', 4) + n('C#5', 36, 1, tie('start')) + back(48) + left,
+        n('C#5', 48, 1, tie('stop')) + back(48) + left,
+        end(1) + n('E5', 48) + back(48) + left +
+          '<barline location="right"><ending number="1" type="stop"/><repeat direction="backward"/></barline>',
+        end(2) + n('F#5', 48) + back(48) + n('D3+A3', 48, 2) +
+          '<barline location="right"><ending number="2" type="stop"/></barline>',
+        low + n('E3+A3+C#4', 48) + back(48) + n('A1+A2', 48, 2),
+      ]), // prettier-ignore
+    ),
+    p = build(song);
+  assert.deepEqual([bars, lost, song.t, song.bpm, song.k], [7, 0, 'Made iup one', 80, 3]);
+  assert.deepEqual(
+    p.ev.map(e => e.n.at(-1).id).join(' '),
+    'A4 B4 C#5 E3 E5 A4 B4 C#5 E3 F#5 C#4',
+    'bars 1 2 3, 1 2 4, 5',
+  );
+  assert.equal(p.ev[2].n.at(-1).len, 7, 'one long note over the bar line');
+  assert.deepEqual([song.lclef, song.rclef], [{0: 'bass', 6: 'bass8'}, {0: 'treble', 6: 'treble8'}]); // prettier-ignore
+  assert.equal(p.h[5], 'D');
+  const {svg, drawn} = sheet(p, {width: 808, height: 216});
+  assert.ok(!/NaN|undefined/.test(svg));
+  assert.deepEqual(
+    drawn.filter(s => !s.bar && !s.staff).map(s => +s.len.toFixed(2)),
+    [0.67, 0.33, 3],
+  );
+  assert.ok(svg.includes('data-g="t3"'), 'a 3 over a longer and a shorter note');
+});
+test('a packed file, a pickup and a rest are read, and a file that is no music says so', async () => {
+  const waltz = score('', [n('E4', 12), n('r', 12) + n('A4+C#5', 24), n('B4', 24)], {
+      time: [3, 4],
+      first: ' implicit="yes"',
+    }),
+    {song} = await readFile(await pack('score.xml', waltz), 'old_waltz.mxl');
+  assert.deepEqual([song.t, song.bar, song.pick], ['old waltz', 3, 1]);
+  assert.deepEqual(song.ev.map(e => e[0]), [2, 2, 3]); // prettier-ignore
+  await assert.rejects(open('%PDF-1.7'), /MuseScore/);
+  await assert.rejects(readFile(new Uint8Array([0x50, 0x4b, 3, 4]).buffer), /could not be read/);
+  await assert.rejects(open(score('Empty', [n('r', 48)])), /no notes/);
+});
+test('a song you added is kept, cut into parts that can all be drawn, and leaves nothing behind', async () => {
+  const {song} = await open(SONG),
+    id = addSong(song),
+    p = addedSong(id);
+  assert.equal(p.parts.length, 6);
+  assert.equal(sections(p).reduce((a, s) => a + s.ev.length, 0), p.ev.length); // prettier-ignore
+  for (const s of sections(p)) assert.ok(!/NaN|undefined/.test(sheet(s, {width: 390, height: 469}).svg), s.t);
+  assert.equal(addSong(song), id, 'the same song takes its own place again');
+  save.fin = {[id]: 1};
+  save.pace = {[id]: 0.7, [id + '/Bars 1 to 4']: 1};
+  dropSong(id);
+  assert.deepEqual([save.fin, save.pace, addedSong(id)], [{}, {}, undefined]);
+  save.fin = {};
 });
 
 // ---------- the dream ----------

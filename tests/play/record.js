@@ -103,6 +103,7 @@ export async function record(browser, name, {url, full = false}) {
       cp: n => ev(n => robot.cp(n), n),
       only: (n, s) => ev(([n, s]) => robot.cp(n, s), [n, s]),
       evalIn: ev,
+      settle,
       async tap(k, o) {
         await ev(([s, o]) => robot.tap(s, o), [sel(k), o]);
         await t.cp('tap ' + k);

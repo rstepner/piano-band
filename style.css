@@ -2752,6 +2752,47 @@ body[data-kind='step']:has(.nm) {
 .choose p {
   margin: 0;
 }
+.choose header button {
+  position: absolute;
+  right: calc(var(--side-r) + 64px);
+  top: calc(16px + var(--e-t));
+}
+.choose header:has(button) {
+  padding-right: calc(var(--side-r) + 264px);
+}
+.upright .choose header {
+  height: auto;
+  min-height: calc(80px + var(--e-t));
+  padding-block: calc(12px + var(--e-t)) 12px;
+}
+.upright .choose header:has(button) {
+  padding-right: calc(var(--side-r) + 132px);
+}
+.upright .choose header button {
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+}
+.upright .choose header button b {
+  display: none;
+}
+.songs .mine {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+}
+.songs .mine [data-going] {
+  justify-content: center;
+  width: 56px;
+  padding: 0;
+}
+.songs .mine:has([data-keep]) {
+  grid-template-columns: 1fr 1fr;
+}
+.songs .mine:has([data-keep]) button {
+  justify-content: center;
+}
 .choose .songs {
   padding: 0 var(--side-r) max(16px, var(--e-b)) calc(var(--side-l) + 72px);
 }

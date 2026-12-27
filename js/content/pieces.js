@@ -2,6 +2,7 @@
 
 import {flow, save} from '../state.js';
 import {layout, pass, top} from '../music.js';
+import {addedSong} from './added.js';
 import {BOOKINGS} from './bookings.js';
 import {EARLINES} from './ear.js';
 import {addFingers} from './fingers.js';
@@ -72,6 +73,8 @@ export const piece = () => {
   const ln = [...LINES, ...EARLINES].find(x => x.id === save.piece);
   if (ln) return ln.gen();
   if (STYLE[save.piece]) return ownSong(save.piece);
+  const added = addedSong(save.piece);
+  if (added) return added;
   const r = reader();
   if (r) return drill(r);
   return turn(
@@ -90,7 +93,7 @@ export const KEYTUNE = {
   Am: ['elise'],
   Bm: ['king'],
 };
-export const byId = id => (STYLE[id] ? ownSong(id) : ALL.find(x => x.id === id));
+export const byId = id => (STYLE[id] ? ownSong(id) : ALL.find(x => x.id === id) || addedSong(id));
 export const short = p => p.t.split(',')[0].split(' (')[0];
 
 // what kind of step a part of a lesson is, for its sign on home: Scale, Chords, Drill or Read. One that names none is a tune.

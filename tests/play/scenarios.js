@@ -6,6 +6,7 @@
 // full: only for npm run compare.
 import {KEY, PAGE, SEL} from './selectors.js';
 import {sections} from '../../js/content/sections.js';
+import {SONG as FILE} from '../song.js';
 import {byId, GROUPS, HALL, LESSONS, lengths, nextPart, PARTS, VENUE} from './content.js';
 const J = o => JSON.stringify(o),
   UP = {width: 390, height: 720},
@@ -1504,6 +1505,61 @@ export const SCENARIOS = {
       await t.tap('gear');
       await t.tap('menuNames');
       must('the names are kept', (await saved(t)).names !== 'after');
+    },
+  },
+  // a song from a file of your own: it is in the songbook, a sitting is four parts of it, and it can be taken out again
+  'own-file': {
+    store: J(NEW),
+    async run(t) {
+      await t.evalIn(async () => (await import('/js/screens/rehearse.js')).openRehearsal());
+      await t.tap('[data-list=pieces]');
+      const add = async (name, txt) => {
+        await t.evalIn(
+          ([name, txt]) => {
+            const files = new DataTransfer(),
+              box = document.querySelector('#file');
+            files.items.add(new File([txt], name));
+            box.files = files.files;
+            box.dispatchEvent(new Event('change'));
+          },
+          [name, txt],
+        );
+        await t.settle();
+        await t.adv(100);
+        return words(t, '#card .choose p');
+      };
+      must('what a wrong file says', (await add('a.pdf', '%PDF')).includes('MuseScore'));
+      must('the song is in', (await add('a.musicxml', FILE)).includes('24 bars, 6 parts'));
+      await t.reload();
+      await t.evalIn(async () => (await import('/js/screens/rehearse.js')).openRehearsal());
+      await t.tap('[data-list=pieces]');
+      const [id] = await t.all('.songs .mine [data-practise]', 'practise');
+      await t.tap(`[data-practise=${id}]`);
+      const signs = () => t.evalIn(() => document.querySelectorAll('#warm .today > span').length);
+      must('four parts today: ' + (await signs()), (await signs()) === 4);
+      await t.tap('warmGo');
+      await t.adv(1000);
+      must('it is played for you first', (await words(t, SEL.taught)).includes('Watch and listen'));
+      const first = {dur: [0.5]};
+      await t.play('drill', {...first, beat: 900, every: 40, max: 32});
+      await t.play('drill', {...first, ledBeat: 60000 / 48, every: 40, max: 32});
+      await t.play('drill', {...first, ledBeat: 60000 / 56, every: 40, until: SEL.told});
+      must(
+        'it says how it went: ' + (await words(t, SEL.taught)),
+        (await words(t, SEL.taught)).includes('Bars 1 to 4'),
+      );
+      must('the first part is learnt', (await saved(t)).parts[id].join() === 'Bars 1 to 4');
+      await t.tap('#teach [data-t=back]');
+      await t.tap(`[data-practise=${id}]`);
+      must('it goes on with the second', (await words(t, '#warm .tell')).includes('Part 2 of 6'));
+      await t.tap('warmSkip');
+      must('or the whole song', (await t.evalIn(async () => (await import('/js/state.js')).g?.p.ev.length)) === 192);
+      await t.tap('music');
+      await t.tap('leave');
+      await t.tap('[data-list=pieces]');
+      await t.tap('[data-going]');
+      await t.tap('[data-drop]');
+      must('taken out', !(await t.all('.songs .mine', 'x')).length && (await saved(t)).piece === 'L1');
     },
   },
   // read every tune from the page, by its place on the staff, clef and signs: it must say the keys the game waits for
