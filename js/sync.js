@@ -1,7 +1,7 @@
 // Progress is also kept in Supabase, for players who signed in with their email: Safari throws away what a page keeps after a week without a visit.
 // The browser's own copy is still the one that is played from, so everything works without a network. Nothing is drawn here, that is screens/account.js.
 
-import {SAVED, closeStore} from './state.js';
+import {SAVED, closeStore, to} from './state.js';
 import {SONGS} from './content/added.js';
 import {KEY, PROJECT} from './supabase.js';
 
@@ -63,6 +63,7 @@ function join(a, b, path = '') {
   if (Array.isArray(a) && Array.isArray(b)) {
     if (path === '.own' || path === '.unseen.ids' || path === '.lines.ids' || path.startsWith('.parts.'))
       return [...new Set([...b, ...a])];
+    if (path === '.rs' || path === '.ear') return a[0] > b[0] ? a : b; // the step and the run at it belong together
     if (path.startsWith('.hist.')) return [...new Map([...a, ...b])].sort(([x], [y]) => (x < y ? -1 : 1)).slice(-90);
   }
   return b;
@@ -71,6 +72,23 @@ export const merge = (mine, cloud) => ({
   save: join(mine.save, cloud.save),
   songs: [...(cloud.songs || []), ...mine.songs.filter(s => !(cloud.songs || []).some(c => c.id === s.id))],
 });
+// Two tabs of one browser. was: the save as this tab last knew it, mine: as it is in this tab, now: what another tab made of it. Here it is known who changed what,
+// so what is gone stays gone, and money is counted right.
+const same = (a, b) => JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
+export function carry(was, mine, now, path = '') {
+  if (same(mine, was)) return now;
+  if (same(now, was)) return mine;
+  if (path === '.coins') return Math.max(0, (now || 0) + (mine || 0) - (was || 0));
+  if (path !== '.song' && plain(mine) && plain(now))
+    return Object.fromEntries(
+      [...new Set([...Object.keys(now), ...Object.keys(mine)])].map(k => [
+        k,
+        carry(was?.[k], mine[k], now[k], `${path}.${k}`),
+      ]),
+    );
+  return join(mine, now, path);
+}
+to.carry = carry;
 
 // ---------- talking to Supabase ----------
 // An error has the status of the answer, or none when there was no network.
@@ -121,7 +139,8 @@ async function token() {
 export const pick = fresh => note({pick: fresh ? 'new' : '', rev: 0});
 export let waiting = false; // the cloud has something newer, and it could not be taken in yet
 
-// may(): can the page be loaded anew now? True when the cloud has all there is.
+// may(): can the page be loaded anew now? Left out when signing out: then something newer is put together with what is here and sent, and nothing changes in the browser.
+// True when the cloud has all there is.
 async function once(may) {
   waiting = false;
   const t = await token(),
@@ -140,7 +159,8 @@ async function once(may) {
       note({rev: 1, sum: sumOf(data), pick: ''});
       return true;
     }
-    let {rev, sum, pick} = me();
+    let {rev, sum, pick} = me(),
+      data = here();
     if (pick === 'new') [rev, sum] = [seen.rev, ''];
     else if (seen.rev !== rev) {
       const [cloud] = await get('rev,data'),
@@ -151,7 +171,7 @@ async function once(may) {
         note({pick: 'ask'});
         return false;
       }
-      if (sumOf(next) !== sumOf(mine)) {
+      if (may && sumOf(next) !== sumOf(mine)) {
         if (!may()) {
           waiting = true;
           return false;
@@ -161,10 +181,10 @@ async function once(may) {
         location.reload();
         return new Promise(() => {}); // nothing more from this page
       }
-      note(agreed);
+      if (may) note(agreed);
       ({rev, sum} = agreed);
+      data = next;
     }
-    const data = here();
     if (sumOf(data) === sum) return true;
     const saved = await ask(`${mineOnly}&rev=eq.${rev}&select=rev`, {
       method: 'PATCH',
@@ -173,7 +193,7 @@ async function once(may) {
       prefer: 'return=representation',
     });
     if (saved.length) {
-      note({rev: rev + 1, sum: sumOf(data), pick: ''});
+      if (may) note({rev: rev + 1, sum: sumOf(data), pick: ''});
       return true;
     } // else another device saved in between: look again
   }
@@ -196,7 +216,7 @@ export async function sync(may) {
 
 // The next one at this browser begins anew. False when not everything is safe in the cloud yet.
 export async function signOut() {
-  if (!(await sync(() => true))) return false;
+  if (!(await sync())) return false;
   await ask('/auth/v1/logout?scope=local', {token: me().token}).catch(() => {});
   closeStore();
   for (const key of [SAVED, SONGS, ME]) localStorage.removeItem(key);

@@ -14,6 +14,7 @@ import {hearEnd, pause, stop, wake} from './screens/pause.js';
 import {awake} from './play/clock.js';
 import {pick} from './play/sets.js';
 import {intro} from './screens/home.js';
+import './sync.js'; // store() needs it when two tabs are open
 
 addEventListener('pointerdown', wake);
 // a phone takes the end of a tap for a yes to sound, not its start

@@ -35,8 +35,10 @@ export const setMd = x => {
 export const SAVED = 'band-game-3'; // 3: the lessons moved to the rehearsal, and everybody starts anew
 // star: the most stars by step or gig. open: the last venue that is open. pd: the steps done of each lesson.
 export let save = {piece: 'L1', names: 'after', best: {}, read: {}, star: {}, open: 0};
+let known = null; // the save as this page last read or stored it
 try {
-  Object.assign(save, JSON.parse(localStorage.getItem(SAVED) || '{}'));
+  known = localStorage.getItem(SAVED);
+  Object.assign(save, JSON.parse(known || '{}'));
 } catch (e) {}
 if (!['on', 'after', 'off'].includes(save.names)) save.names = 'after';
 save.fin = save.fin || {};
@@ -63,16 +65,30 @@ let stored = () => {},
 export const onStore = f => {
   stored = f;
 };
-// The save in the browser was replaced and the page is about to load anew: what it remembers must not be stored over it.
+// The save in the browser was replaced or removed, and the page will load anew: what it remembers must not be stored over it.
 export const closeStore = () => {
   closed = true;
 };
 export const store = () => {
   if (closed) return;
   try {
-    localStorage.setItem(SAVED, JSON.stringify(save));
+    const now = localStorage.getItem(SAVED),
+      mine = JSON.stringify(save);
+    if (now === null && known !== null) return closeStore(); // signed out in another tab
+    // Another tab stored too: only what changed here goes on top. This page keeps its own save until it loads anew, so a run never sees it change.
+    const all = now === known ? mine : JSON.stringify(to.carry(JSON.parse(known || '{}'), save, JSON.parse(now)));
+    localStorage.setItem(SAVED, all);
+    known = mine;
   } catch (e) {}
   stored();
+};
+// Is there something in the browser that this page does not know?
+export const isOld = () => {
+  try {
+    return localStorage.getItem(SAVED) !== known;
+  } catch (e) {
+    return false;
+  }
 };
 // the day it is where you are, as 2026-01-15
 export const today = () => new Date().toLocaleDateString('en-CA');
