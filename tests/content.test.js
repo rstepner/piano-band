@@ -62,6 +62,36 @@ test('a key grows once a day, and the one left longest is due', () => {
   save.keys = {};
 });
 
+test('chords grow with what they ask for, and take turns with the scales', () => {
+  save.best = {chG: 60}; // from before there were levels
+  save.keys = {C: {level: 2, day: '2026-01-03'}, chC: {level: 2, day: '2026-01-02'}};
+  assert.equal(dueKey(), 'chG2');
+  save.best = {};
+  assert.equal(dueKey(), 'chC3');
+  assert.equal(grow(byId('chC2'), 3), false, 'an easier step does not count for a harder one');
+  save.keys.chC.day = '2026-01-02';
+  assert.equal(grow(byId('chC3'), 3), true);
+  assert.equal(levelOf('chC'), 3);
+  assert.equal(dueKey(), 'C1');
+  save.best = {};
+  save.keys = {};
+});
+every(
+  'the chords of a key stay under the hand: a finger for each note, and the next notes of a hand are not far',
+  ALL.filter(p => p.step >= 0),
+  p =>
+    [true, false].flatMap(lh => {
+      const own = p.ev.map(e => inHand(e, lh)).filter(Boolean),
+        low = own.map(e => e.n[0].m);
+      return own.flatMap((e, i) => [
+        ...(e.n.some((n, j) => !(n.f >= 1 && n.f <= 5) || (j && lh ? n.f >= e.n[j - 1].f : j && n.f <= e.n[j - 1].f))
+          ? [`fingers ${e.n.map(n => n.f)}`]
+          : []),
+        ...(i && Math.abs(low[i] - low[i - 1]) > 14 ? [`a jump to note ${i + 1}`] : []),
+      ]);
+    }),
+);
+
 every(
   'the fingers of a scale fit the hand: no thumb on a black key, and a new finger for each new note',
   ALL.filter(p => p.side && p.id !== p.of),

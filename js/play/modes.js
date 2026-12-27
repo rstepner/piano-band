@@ -8,7 +8,8 @@ export const pm = p => (save.mode[p.id] = save.mode[p.id] || {});
 // A scale you know from before starts a little under your best speed, so that the first laps can be steady ones.
 const start = p => Math.max(p.bpm / p.q, scale(p) ? Math.round(0.8 * (save.best[p.id] || 0)) : 0);
 export const tempo = p => (save.mode[p.id] || {}).bpm || start(p);
-export const scale = p => p.kind === 'Scale' && !!p.loop;
+// a scale, or chords that go on from the first step: the drummer leads, and the band has its ladder (ladder.js)
+export const scale = p => !!p.loop && (p.kind === 'Scale' || p.step > 0);
 export function how(p) {
   // A reading line: the drummer keeps the beat and does not wait. One take, so nothing is practised in between.
   if (p.led && src !== 'mic') return {line: true, lead: true, hand: 'b'};

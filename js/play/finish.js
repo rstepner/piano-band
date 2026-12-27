@@ -6,9 +6,9 @@ import {crash, ctx} from '../sound.js';
 import {SC, SC1} from '../content/scales.js';
 import {POS, climbed} from '../content/reading.js';
 import {kind} from '../content/pieces.js';
-import {MEMBERS} from '../draw/people.js';
+import {MEMBERS, SINGER} from '../draw/people.js';
 import {mark} from '../draw/sheet.js';
-import {WHO, band, crew, dance, say, show} from '../draw/stage.js';
+import {WHO, band, crew, dance, say, show, spot as light} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
 import {backing, clearPage, end, farKeys, keepSlips} from './run.js';
 import {dotsOf, near, playedToday, readWell} from './progress.js';
@@ -16,7 +16,7 @@ import {grow} from './keys.js';
 import {mostLaps} from './rehearsal.js';
 import {change, learnt} from './change.js';
 import {lapsOver} from './garage.js';
-import {climb, faster, length, players} from './ladder.js';
+import {climb, faster, length, players, tuneOver} from './ladder.js';
 import {drill, goRound} from './lead.js';
 import {even, gigScore, hard, lapNumbers, numbers, stars, usual} from './score.js';
 import {seqNext} from './sets.js';
@@ -59,6 +59,8 @@ export function lap() {
   g.lapMiss = g.wrong + g.skips;
   if (g.laps.length >= mostLaps() || lapsOver(g.laps)) return finish();
   const then = g.o.scale ? climb(clean, spot) : '';
+  $('stage').classList.toggle('over', tuneOver());
+  light(tuneOver() ? SINGER - 1 : -1);
   const fresh = g.o.scale && change(then === 'solo');
   if (spot >= 0) return drill(spot);
   if (then === 'solo' && g.p.solo && !g.soloed && src !== 'mic') return solo();
@@ -69,6 +71,7 @@ export function lap() {
       : 'Not steady yet.';
   if (then === 'slower') news += ' The band slows down a little.';
   news += clean ? lapJoin() : lapLeave();
+  if (tuneOver()) news += ' The guitarist plays a tune over your chords.';
   fromTop(fresh ? g.p.bar : 0);
   if (!g.lead) mark();
   if (src === 'mic') aim(0, true);
@@ -139,7 +142,10 @@ function finishLaps() {
     : 'No clean lap yet. Slow down until every note is right.';
   if (!N) tip = 'No full lap yet.';
   else if (best) tip = `Best ${good} lap: ${best} beats a minute.`;
-  if (g.o.scale && grow(p, clean.length)) tip += ' The band will play more in this key next time.';
+  if (p.of && grow(p, clean.length))
+    tip += p.step
+      ? ' Next time these chords ask for something new.'
+      : ' The band will play more in this key next time.';
   if (best > old) {
     save.best[p.id] = best;
     tip += old ? ` New best, up from ${old}.` : ' That is your speed to beat.';

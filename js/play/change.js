@@ -34,10 +34,10 @@ export function learnt() {
   store();
 }
 
-// on: the next lap has a change. Not in a key that is new to you, nor with the microphone, which hears none of this.
+// on: the next lap has a change. Not in chords, nor in a key that is new to you, nor with the microphone, which hears none of this.
 // True when the page is another one now, with something new to read.
 export function change(on) {
-  let next = on && g.level > 1 && src !== 'mic' ? CHANGES[save.change || 0] : null;
+  let next = on && g.p.side && g.level > 1 && src !== 'mic' ? CHANGES[save.change || 0] : null;
   if (next?.name === 'swell' && new Set(g.r.map(a => a.v)).size < 2) next = CHANGES[2]; // a keyboard that can't tell loud from soft
   if (next?.name === g.p.change) return false;
   g.p = next ? {...cur, ...next.print(cur), change: next.name} : cur;

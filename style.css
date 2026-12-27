@@ -756,10 +756,10 @@ body.run .dark #lamp {
   opacity: 0.22;
 }
 /* a solo: the light is on the one who plays it, a member of the band or you */
-body.run #stage:is(.call, .jam):not(.dark) #lamp {
+body.run #stage:is(.call, .jam, .over):not(.dark) #lamp {
   opacity: 0.5;
 }
-body.run #stage:is(.call, .jam):not(.dark) :is(.p:not(.solo), #rays, #amps) {
+body.run #stage:is(.call, .jam, .over):not(.dark) :is(.p:not(.solo), #rays, #amps) {
   opacity: 0.45;
 }
 body.run #stage.call:not(.dark) #you {
