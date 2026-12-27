@@ -191,7 +191,8 @@ button:disabled {
 .upright .beam {
   opacity: 0.8;
 }
-.b-shut,
+/* move() in js/draw/people.js opens and shuts the singer's mouth */
+.b-shut:not([visibility='inherit']),
 .up > g > .b-body > .low,
 .up .low {
   visibility: hidden;

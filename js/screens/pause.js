@@ -155,8 +155,9 @@ $('stage').onclick =
 $('nap').onclick = () => {
   if (waking) waking = false;
   else if (g?.copy) {
+    const to = wayOut();
     leave();
-    path();
+    to();
   } else pause(true);
 };
 $('on').onclick = () => {
