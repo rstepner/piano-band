@@ -119,17 +119,6 @@ const leaf = (x, y, a, l, w, col, s = 1, vein = true) => {
 };
 const pot = (x, y, s, col) =>
   S(poly(1, [x - 10 * s, y - 17 * s], [x + 10 * s, y - 17 * s], [x + 7.5 * s, y], [x - 7.5 * s, y]), col, {lw: SET});
-const plant = (x, y, s, col, green = GREEN) => {
-  for (const [a, l] of [
-    [-62, 30],
-    [-35, 34],
-    [-90, 40],
-    [-118, 34],
-    [-146, 30],
-  ])
-    leaf(x, y - 14 * s, a, l, 8, green, s);
-  pot(x, y, s, col);
-};
 // a palm: bent leaf stalks with fingers
 const palm = (x, y, h, s, col = GREEN) => {
   S(
