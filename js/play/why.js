@@ -90,13 +90,8 @@ export const ofNew = l => ({
 export function ofStep(l, p) {
   const goal = goalOf(l);
   return {
-    what: what(p),
-    why:
-      p === goal
-        ? `Here you use it in real music: ${l.nick}.`
-        : ['Read', 'Ear'].includes(kind(p)) || !goal
-          ? SKILL[kind(p)]
-          : `It gets you ready for ${short(goal)}.`,
+    what: what(p, 3),
+    why: p === goal ? `Here you use it in real music: ${l.nick}.` : p.why || SKILL[kind(p)],
   };
 }
 // any other piece. afterwards: when keys take turns, the last one, which a tune follows
@@ -115,7 +110,7 @@ export function ofPiece(p, laps, afterwards) {
       : lastDay(p.id)
         ? 'You know this one. Playing it again keeps it in your fingers.'
         : from
-          ? `It uses what lesson ${parseInt(from.t)} teaches: ${from.nick}.`
+          ? `It uses what you learned in: ${from.nick}.`
           : 'Scales and chords are for this: a whole piece.';
-  return {what: what(p, laps, !!p.of && (laps !== 1 || afterwards)), why};
+  return {what: what(p, laps, !!p.of && (afterwards ?? laps !== 1)), why};
 }
