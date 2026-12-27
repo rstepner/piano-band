@@ -45,9 +45,11 @@ import {
   starsOf,
   stepsDone,
 } from './progress.js';
+import {tempo} from './modes.js';
 import {end, play} from './run.js';
 import {count} from './score.js';
 import {putUp} from './sets.js';
+import {hush, playPiece} from './tape.js';
 import {openWriting} from './write.js';
 
 const LAPS = 3, // of the scale or the chords: when all are steady, their key grows
@@ -62,7 +64,7 @@ let now = null;
 
 document.body.insertAdjacentHTML(
   'beforeend',
-  `<section id="warm" hidden><button class="round" data-w="back" aria-label="Back">${ic('back')}</button><div class="rp"></div><div class="today"></div><div class="tell"><div role="status"></div><button class="skip" data-w="skip">Skip</button><button class="go" data-w="go"></button></div></section>`,
+  `<section id="warm" hidden><button class="round" data-w="back" aria-label="Back">${ic('back')}</button><div class="rp"></div><div class="today"></div><div class="tell"><div role="status"></div><button class="round" data-w="hear" aria-label="Hear it first">${ic('hear')}</button><button class="skip" data-w="skip">Skip</button><button class="go" data-w="go"></button></div></section>`,
 );
 const box = $('warm');
 
@@ -74,10 +76,13 @@ export function start(l, k) {
   pick();
   !k && isNew(l) ? copy(l) : play();
 }
+// the piece that the ear on the page plays. Not what you read or find by ear: there it would give the notes away.
+const tone = p => !['Read', 'Ear'].includes(kind(p)) && p;
 const step = (l, k) => {
   const p = l.parts[k];
   return {
     step: true,
+    hear: !(!k && isNew(l)) && tone(p), // a new thing has its own way to be heard (copy.js)
     go: () => start(l, k),
     ...(!k && isNew(l)
       ? {sign: 'idea', name: l.card.big, ...ofNew(l)}
@@ -89,6 +94,7 @@ const own = (sign, name, make, more) => ({
   sign,
   name,
   ...ofPiece(make(), more?.laps),
+  hear: !more?.fresh && tone(make()),
   go() {
     flow.played = false;
     putUp(make());
@@ -209,6 +215,7 @@ export function learnSong(o) {
       name: 'Full song',
       what: 'This is the gig: the whole song, one take, and then you are paid.',
       why: '',
+      hear: byId(o.id),
       go() {
         now = null;
         perform(o);
@@ -254,6 +261,8 @@ let timer = 0;
 function countDown() {
   hold();
   if (now.k === now.parts.length || (now.job && now.k === now.parts.length - 1)) return;
+  // while you listen to it, the seconds have not begun
+  if (box.querySelector('[data-w=hear].on')) return (timer = setTimeout(countDown, 300));
   const go = box.querySelector('.tell .go');
   go.insertAdjacentHTML(
     'beforeend',
@@ -339,6 +348,7 @@ function drawSigns() {
   past.dataset.w = more ? 'again' : 'skip';
   past.textContent = more ? 'Again' : job ? 'Full song' : 'Skip';
   past.hidden = more ? false : all || (!!chosen && !parts[k].bit) || (job && k === parts.length - 1);
+  box.querySelector('.tell [data-w=hear]').hidden = all || !parts[k].hear;
 }
 onTurn(() => {
   if (!now || box.hidden) return;
@@ -360,6 +370,12 @@ function skip() {
 box.onclick = e => {
   const what = e.target.closest('[data-w]')?.dataset.w,
     part = e.target.closest('[data-p]')?.dataset.p; // of a song: play this one, again or already
+  if (what === 'hear') {
+    const {hear} = now.parts[now.k];
+    playPiece(hear, now.job ? hear.bpm / hear.q : tempo(hear), band(), e.target.closest('[data-w]'), box);
+    return countDown();
+  }
+  hush();
   if (what === 'back') {
     hold();
     toChoice();

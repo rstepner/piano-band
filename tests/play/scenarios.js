@@ -970,6 +970,12 @@ export const SCENARIOS = {
         (await signs()) === 9,
       );
       must("yesterday's tune first", (await words(t, '#warm .tell')).includes('new last time'));
+      const sounding = () => t.evalIn(() => !!document.querySelector('#warm [data-w=hear].on'));
+      await t.tap('[data-w=hear]');
+      await t.adv(3000);
+      must('it can be heard first', await sounding());
+      await t.tap('[data-w=hear]');
+      must('and stopped', !(await sounding()));
       await t.tap('warmGo');
       await t.play('drill', {dur: lengths(byId('star')), ledBeat: 60000 / byId('star').bpm});
       must('and again in a week', (await saved(t)).back.star.join() === '2026-01-15,1');
