@@ -4,7 +4,8 @@
 import {save} from '../state.js';
 import {LESSONS} from '../content/lessons.js';
 import {byId, kind} from '../content/pieces.js';
-import {MEMBERS, band} from '../draw/people.js';
+import {MEMBERS} from '../content/members.js';
+import {band} from '../draw/people.js';
 import {LAPS} from './placing.js';
 import {dotsOf, lessonNow, stepsDone} from './progress.js';
 

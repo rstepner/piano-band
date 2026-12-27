@@ -3,7 +3,8 @@
 
 import {$, calm, save, store} from '../state.js';
 import {HALL, VENUE} from '../content/venues.js';
-import {MEMBERS, band} from '../draw/people.js';
+import {MEMBERS} from '../content/members.js';
+import {band} from '../draw/people.js';
 import {gigPassed} from '../play/progress.js';
 import {playScene} from './player.js';
 import {onTurn} from '../screens/edges.js';

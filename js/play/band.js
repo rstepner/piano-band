@@ -6,7 +6,7 @@ import {barFrom, barLen, barNo, inBar, song, span} from '../music.js';
 import {heard} from './touch.js';
 import {chords, fill, rich} from './ladder.js';
 import {feel} from './change.js';
-import {SOLOIST} from '../draw/people.js';
+import {SOLOIST} from '../content/members.js';
 // a note the band plays: the other hand, softly, its own turn, on the guitar, or the tune of the soloist you play for
 export const other = (h, T) =>
   g.p.duet && src !== 'mic'

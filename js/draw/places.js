@@ -3,7 +3,8 @@
 
 import {HALL} from '../content/venues.js';
 import {look} from '../play/shop.js';
-import {MEMBERS, image, member, you} from './people.js';
+import {MEMBERS} from '../content/members.js';
+import {image, member, you} from './people.js';
 
 // by their number in VENUE. wall and floor: the colours that go on where a tall screen shows more than the picture. mat: the shadow under everybody.
 const PLACES = [
