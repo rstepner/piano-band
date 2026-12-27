@@ -20,7 +20,7 @@ import {places} from '../content/fingers.js';
 import {sections} from '../content/sections.js';
 import {goalOf, refreshers} from '../content/refresh.js';
 import {ROOM, VENUE, gigNameOf, venueOf} from '../content/venues.js';
-import {gigNow, ofNew, ofPiece, ofStep, titleOf} from '../content/why.js';
+import {brings, gigNow, ofNew, ofPiece, ofStep, titleOf} from '../content/why.js';
 import {KIC, ic, starPic, tableau} from '../draw/art.js';
 import {fingering} from '../draw/fingering.js';
 import {MEMBERS} from '../draw/people.js';
@@ -392,14 +392,14 @@ document.addEventListener('visibilitychange', () => {
   else countOn(ring);
 });
 // what the page says when all is played
-function overWords({lesson, song}) {
+function overWords({lesson, song, grew}) {
   if (song) {
     const n = partsLeft(song).length;
     return {head: '', name: 'Well played', what: `${n} part${n > 1 ? 's' : ''} to go, then the whole song.`, why: ''};
   }
   const left = setFor(lastOpen()).filter(l => !learnt(l)).length;
   return {
-    head: '',
+    head: grew ? `${grew.join(' and ')} grew` : '',
     name: lesson && learnt(lesson) ? `Lesson ${parseInt(lesson.t)} learnt` : 'Well played',
     what: left
       ? `${left} more lesson${left > 1 ? 's' : ''} before your ${gigNow()}.`
@@ -547,9 +547,15 @@ export function steadyLaps(p, n) {
 }
 
 // How it went: ok of n notes were right, or laps. It counts either way, and then the page of the next one says so.
-export function went(ok, n, what = 'notes right') {
+// grown: the key of these laps (finish.js).
+export function went(ok, n, what = 'notes right', grown) {
   const part = now?.parts[now.k];
   if (!part) return;
+  if (grown?.level > grown?.was) {
+    (now.grew ||= []).push(part.name);
+    part.went = `${part.name} grew. ${brings(grown.p, grown.level)}.`.replace(/\. ./, x => x.toUpperCase());
+    return;
+  }
   part.went = part.mix
     ? `${part.name}: ${ok ? 'a steady round' : 'not steady yet'}.`
     : `${part.name}: ${ok} of ${n} ${what}.`;

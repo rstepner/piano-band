@@ -57,7 +57,7 @@ export function loose(m, t) {
   if (!jam && !calls) return false;
   const x = beatAt(t),
     turn = turnAt(x) || turnAt(x + 0.5),
-    due = e => e && e.p - x <= 0.5 && e.n.some(n => n.m === m - (shift || 0));
+    due = e => e && !e.open && e.p - x <= 0.5 && e.n.some(n => n.m === m - (shift || 0));
   if (!turn || due(g.ev[g.i]) || due(g.ev[g.i + 1])) return false;
   if (turn === 'jam' && jamKeys().has(m % 12)) g.hits++;
   return true;
@@ -73,7 +73,13 @@ export const other = (h, T) =>
       : pno(h.m, T, h.d * g.per, g.hear ? 0.3 : 0.17);
 
 // The mic would take the band's turn for yours.
-export const deaf = () => src === 'mic' && turnAt(beatAt(ctx.currentTime)) === 'call';
+export function deaf() {
+  if (src !== 'mic') return false;
+  const x = beatAt(ctx.currentTime);
+  if (turnAt(x) === 'call') return true;
+  // in a solo with nothing printed it hears only the note you land on
+  return !!g.p.gift && (!!g.ev[g.i]?.open || (turnAt(x) === 'jam' && turnAt(x + 0.5) === 'jam'));
+}
 
 // Once a frame. The light is on whoever has the solo, the keys for your solo are lit, and the page is at the bar of the turn.
 export function turns() {
@@ -90,6 +96,7 @@ export function turns() {
     show(g.n);
     spot(turn === 'call' ? Math.max(0, Math.min(band(), SINGER) - 1) : -1); // on the guitarist, or on who joined last
     if (was === 'jam') hideKeys();
+    if (turn === 'jam') g.lit = false; // the last note of the tune took the keys away
     if (was === 'call' && !g.hear) el(g.lead ? g.c : g.i).classList.add('now');
     if (was === 'call' && src === 'mic') aim(g.i);
   }

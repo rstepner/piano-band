@@ -88,6 +88,7 @@ function read(p, full) {
   // Notes of one staff that start and stop together are one chord. A chord that runs over a bar line, or has a length
   // that no single sign can say, is printed in pieces joined by ties. Such a piece is a seg.
   p.ev.forEach((e, i) => {
+    if (e.open) return; // a bar to make up yourself
     const chords = {};
     for (const n of e.n) {
       const staff = +low(n),
@@ -897,6 +898,11 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
       }
       beams += threes(b);
       marks.push(beams);
+      p.ev.forEach((e, i) => {
+        if (!e.open || barNo(p, e.p) !== b.b) return;
+        events[i] = {x: b.slots[0].x, system: L, bar: bar0 + j, top: line0, bottom: foot2};
+        marks.push(`<g class="ev" data-i="${i}"></g>`);
+      });
     });
     bar0 += row.length;
     const from = row[0].from,

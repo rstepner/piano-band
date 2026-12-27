@@ -8,6 +8,7 @@ import {confetti, ic, placePic, ringPic, roadPic, roadY, starPic, tableau} from 
 import {frame} from '../draw/places.js';
 import {redraw} from '../draw/sheet.js';
 import {band} from '../draw/stage.js';
+import {wheel} from '../draw/wheel.js';
 import {nums} from '../play/finish.js';
 import {play} from '../play/run.js';
 import {offRehearsal, refresh, rehearse, rehearseSong} from '../play/rehearsal.js';
@@ -25,7 +26,7 @@ import {
 } from '../play/progress.js';
 import {openWriting} from '../play/write.js';
 import {ended, finale, finaleLeft} from '../play/finale.js';
-import {LEVELS, due, levelOf} from '../play/keys.js';
+import {due, levelOf} from '../play/keys.js';
 import {choose, meet, pick, ui} from './cards.js';
 import {gigs, openBookings, shop} from './bookings.js';
 import {edge, onTurn, win} from './edges.js';
@@ -61,37 +62,9 @@ export function home() {
     begun = all.filter(k => keySteps(k).some(x => x[0])).length;
   $('ctext').textContent =
     `Each key fills in as you learn its scale, its three chords and its tune. Major keys are outside, their minor partners inside. A scale and its chords fill in ring by ring, one for each new day of steady laps. ${begun} of 24 begun. Tap a key to work on it.`;
-  const pt = (r, a) => `${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)}`,
-    sec = (r0, r1, a0, a1) =>
-      `M${pt(r0, a0)}L${pt(r1, a0)}A${r1} ${r1} 0 0 1 ${pt(r1, a1)}L${pt(r0, a1)}A${r0} ${r0} 0 0 0 ${pt(r0, a0)}z`;
-  // the scale and the chords of a key fill in ring by ring, from the inside, one for each level
-  const rings = (level, r0, r1, a0, a1) =>
-    Array.from({length: LEVELS}, (_, i) => {
-      const r = x => r0 + ((r1 - r0) * x) / LEVELS;
-      return `<path d="${sec(r(i), r(i + 1), a0, a1)}" class="${i < level ? 'ok' : ''}"/>`;
-    }).join('');
-  const ring = (keys, r0, r1, fs) =>
-    keys
-      .map((k, i) => {
-        const st = keySteps(k),
-          mid = ((i * 30 - 90) * Math.PI) / 180,
-          w = 30 / st.length,
-          a = j => ((i * 30 - 105 + j * w) * Math.PI) / 180;
-        return (
-          `<g data-k="${k}">` +
-          st
-            .map((x, j) =>
-              j > 1
-                ? `<path d="${sec(r0, r1, a(j), a(j + 1))}" class="${x[0] ? 'ok' : ''}"/>`
-                : rings(levelOf((j ? 'ch' : '') + k) || +!!x[0], r0, r1, a(j), a(j + 1)),
-            )
-            .join('') +
-          `<path class="rim" d="${sec(r0, r1, a(0), a(st.length))}"/><text x="${(((r0 + r1) / 2) * Math.cos(mid)).toFixed(1)}" y="${(((r0 + r1) / 2) * Math.sin(mid) + fs * 0.36).toFixed(1)}" text-anchor="middle" font-size="${fs}">${k.replace('#', '♯').replace(/(?<=^[A-G])b/, '♭')}</text></g>`
-        );
-      })
-      .join('');
+  const fields = k => keySteps(k).map((x, j) => (j > 1 ? !!x[0] : levelOf((j ? 'ch' : '') + k) || +!!x[0]));
   $('ckeys').innerHTML =
-    `<div class="nums">${nums()}</div><div class="wheel"><svg class="circle" viewBox="-101 -101 202 202">${ring(CIRCLE, 62, 99, 13) + ring(REL, 27, 62, 8.5)}</svg><button data-find>${ic('moon')}Find my level</button></div>`;
+    `<div class="nums">${nums()}</div><div class="wheel">${wheel(fields, k => `data-k="${k}"`)}<button data-find>${ic('moon')}Find my level</button></div>`;
 }
 
 // ---------- the road ----------

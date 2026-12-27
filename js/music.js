@@ -70,6 +70,9 @@ export function layout(s) {
   }
 }
 
+// The solo that a gig tune can end in (play/gig-solo.js) is a present. open: a bar of it, where nothing is printed. land: the note after it.
+export const judged = e => !e.open && !e.land;
+
 // how a tune is played: who leads, how fast, which hands, which bars
 // Only real tunes have these choices. Scales, drills and reading always wait for you.
 export const song = p => !!p.ev && !p.loop && !p.read && p.kind !== 'Drill';
@@ -152,7 +155,7 @@ export const octaveOff = (e, m) =>
     .sort((a, b) => Math.abs(a) - Math.abs(b))[0];
 
 // A long note is a dotted quarter or more. It is cut short when the key comes up, or the next note comes, before about half its length. In a solo it is up to you.
-export const isLong = (p, e) => !p.read && !e.jam && lasts(e) / p.q >= 1.5;
+export const isLong = (p, e) => !p.read && !e.jam && !e.land && lasts(e) / p.q >= 1.5;
 
 // How the hand reaches event i of a scale: the thumb passes 'under' going up, a finger crosses 'over' the thumb going down.
 export function pass(ev, i) {

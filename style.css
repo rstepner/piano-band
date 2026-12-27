@@ -1663,6 +1663,68 @@ body[data-at='keys'] #ckeys {
 .circle g path:is(.ok) {
   fill: var(--coral);
 }
+.circle .chosen {
+  fill: none;
+  stroke: var(--teal);
+  stroke-width: 4;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.keyring {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(48 * var(--u));
+  height: 100%;
+  padding: 12px calc(var(--side-r) + 64px) max(12px, var(--e-b)) calc(var(--side-l) + 64px);
+}
+.keyring .circle {
+  height: min(100%, 640px, 46vw);
+}
+.keyring > div {
+  width: calc(300 * var(--u));
+}
+.keyring h2 {
+  font-size: calc(32 * var(--u));
+}
+.keyring p {
+  min-height: 2.5em;
+  margin: calc(6 * var(--u)) 0 calc(18 * var(--u));
+  font-size: calc(19 * var(--u));
+  font-weight: 600;
+  line-height: 1.25;
+}
+.keyring .go {
+  width: calc(100 * var(--u));
+  height: calc(100 * var(--u));
+  padding: 0;
+  border-radius: 50%;
+  background: var(--yellow);
+}
+.keyring .go .ic {
+  height: 42%;
+}
+.keyring > div > span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: calc(20 * var(--u));
+}
+.keyring span button {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 99px;
+  font-size: max(15px, calc(16 * var(--u)));
+}
+.upright .keyring {
+  flex-direction: column;
+  padding: calc(72px + var(--e-t)) 16px max(16px, var(--e-b));
+}
+.upright .keyring .circle {
+  flex: none;
+  height: auto;
+  width: min(100%, 60vh);
+}
 .circle .rim {
   fill: none;
   stroke: var(--plum);
@@ -2118,6 +2180,78 @@ body[data-kind='step']:has(.nm) {
     --w: 118;
   }
 }
+/* the laps of a key: its ring and what it won */
+.grown {
+  left: calc((119 - 466) * var(--u));
+  top: calc((262 - 220) * var(--u));
+  display: flex;
+  align-items: center;
+  gap: calc(18 * var(--u));
+  width: calc(446 * var(--u));
+  height: calc(116 * var(--u));
+}
+.grown > span {
+  flex: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(116 * var(--u));
+  height: calc(116 * var(--u));
+}
+.grown .ring {
+  position: absolute;
+  inset: 0;
+}
+.grown > span b {
+  position: relative;
+  font-size: calc(36 * var(--u));
+  font-weight: 800;
+}
+.grown .round .ic {
+  width: calc(26 * var(--u));
+  height: calc(26 * var(--u));
+}
+.grown > div {
+  flex: 1;
+}
+.grown h2 {
+  font-size: calc(25 * var(--u));
+}
+.grown p {
+  margin: calc(4 * var(--u)) 0 0;
+  font-size: calc(18 * var(--u));
+  font-weight: 600;
+  line-height: 1.25;
+}
+.grown .round {
+  position: static;
+  flex: none;
+  width: calc(56 * var(--u));
+  height: calc(56 * var(--u));
+}
+[data-kind='key'] {
+  #again {
+    --x: 582;
+    --y: 290;
+    --w: 60;
+  }
+  #play {
+    --x: 664;
+    --y: 266;
+    --w: 108;
+  }
+}
+[data-kind='key']:has(.nm) {
+  .grown {
+    left: calc((59 - 466) * var(--u));
+  }
+  #again {
+    --x: 522;
+  }
+  #play {
+    --x: 604;
+  }
+}
 [data-kind='again'] {
   .won:is(div) {
     --x: 120;
@@ -2322,6 +2456,11 @@ body[data-kind='step']:has(.nm) {
   left: 0;
   top: calc(12 * var(--u));
   translate: -50%;
+}
+.upright .grown {
+  left: calc(-195 * var(--u));
+  top: calc(24 * var(--u));
+  width: calc(390 * var(--u));
 }
 .upright .won:is(div):has(.touch) {
   --star: 76;
@@ -3133,6 +3272,21 @@ body[data-kind='step']:has(.nm) {
   place-items: center;
   flex: none;
   min-height: 48px;
+}
+.cards .jam {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-left: 8px;
+  border: 3px solid var(--plum);
+  border-radius: 50%;
+  background: var(--teal);
+  vertical-align: middle;
+}
+.cards .jam .ic {
+  width: 16px;
+  height: 16px;
 }
 .cards i {
   position: absolute;

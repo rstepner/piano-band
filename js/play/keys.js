@@ -27,12 +27,15 @@ export function grow(p, steady, need = 3) {
   const key = p.of,
     level = levelFor(p),
     most = p.step === undefined ? LEVELS - (p.side !== 'b') : Math.min(LEVELS, p.step + 1); // the last level of a scale is for both hands
-  if (!key || steady < (level ? need : 1) || save.keys?.[key]?.day === today()) return false;
+  if (!key || steady < (level ? need : 1) || grewToday(p)) return false;
   save.keys = save.keys || {};
   save.keys[key] = {...save.keys[key], level: Math.max(level, Math.min(most, level + 1)), day: today()};
   store();
   return level > 0 && level < most;
 }
+
+// it has grown today, and does so once a day
+export const grewToday = p => save.keys?.[p.of]?.day === today();
 
 // From the second time that a hand has its turn, its scale has finger numbers only at the first note and where the hand moves.
 // all: you asked for every number of this key, on the pause panel.
@@ -51,8 +54,9 @@ export function dues(list) {
 }
 
 // The speed you are offered for a tune in a key you know: over the printed one, 4 beats a minute for each level of the key after the first.
-export function lifted(p) {
-  const minor = /m(?!aj)/.test(p.h[0]),
-    key = SC1.find(s => s.k === (p.k || 0) && s.of.endsWith('m') === minor);
-  return p.bpm / p.q + 4 * Math.max(0, levelFor(key) - 1);
+export const lifted = p => p.bpm / p.q + 4 * Math.max(0, levelFor(keyOf(p)) - 1);
+// the scale of the key that a tune is in
+export function keyOf(p) {
+  const minor = /m(?!aj)/.test(p.h[0]);
+  return SC1.find(s => s.k === (p.k || 0) && s.of.endsWith('m') === minor);
 }

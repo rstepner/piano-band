@@ -1,7 +1,7 @@
 // One run of a piece: it starts, your keys are judged, the band follows you, it ends.
 
 import {$, cur, dreaming, flow, g, paused, save, seq, setCur, setG, setPaused, sleep, src, store} from '../state.js';
-import {NN, barNo, isLong, lasts, octaveOff, reach, song, top} from '../music.js';
+import {NN, barNo, isLong, judged, lasts, octaveOff, reach, song, top} from '../music.js';
 import {audio, bass, crash, ctx, guitar, hat, hum, kick, orch, root, rouse, snare, tuneUp, vol} from '../sound.js';
 import {piece} from '../content/pieces.js';
 import {HALL} from '../content/venues.js';
@@ -205,7 +205,7 @@ function wrongKey(e, m, x, ts) {
     return judge(m, ts);
   }
   g.off = octaves;
-  if (!g.miss) g.wrong++; // a note counts once, however often it goes wrong
+  if (!g.miss && judged(e)) g.wrong++; // a note counts once, however often it goes wrong
   g.miss++;
   wentWrong(g.i);
   strayKey(g, g.i, x);
@@ -241,6 +241,7 @@ function hint(e, need, x, octaves) {
 
 // what goes wrong while you practise a hard spot is not held against you
 export const wentWrong = i => {
+  if (!judged(g.ev[i])) return;
   (g.sec || g).bad.add(i);
 };
 
@@ -478,7 +479,8 @@ export function hit(k, t) {
       dt = Math.max(0.03, t - g.last),
       q = dt / (beats * g.per); // 1: as fast as you were playing
     if (inOrder && g.r.length > 2 && isLong(g.p, before) && q < 0.6) cut(g.i - 1); // the next note came before the long one was over
-    if (inOrder) (g.sec || g).r.push({q: dt / beats, p: e.p, gap: got.size ? t - got.from : 0, ...touch(dt)});
+    if (inOrder && judged(e))
+      (g.sec || g).r.push({q: dt / beats, p: e.p, gap: got.size ? t - got.from : 0, ...touch(dt)});
     if (inOrder && g.p.read && !dreaming()) remember(e.n[0].id, dt);
     follow(dt / beats, q);
     // A note counts toward the band when it is roughly in time. In reading practice it only has to come before the hint.

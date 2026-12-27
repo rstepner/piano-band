@@ -65,6 +65,8 @@ const playStop = async (t, v, id) => {
   }
   await t.tap(SEL.stop(id));
 };
+// how many laps of the scale that is over were steady
+const steadyLaps = t => t.evalIn(async () => (await import('/js/play/finish.js')).grown.steady);
 // a gig: the two tunes that are chosen already, or those given
 const playGig = async (t, v, ...ids) => {
   await playStop(t, v, 'gig' + v);
@@ -748,7 +750,7 @@ export const SCENARIOS = {
       await t.play('scale1', {ledBeat: 857});
       const r = await resultOf(t),
         bpm = (await saved(t)).mode.C1.bpm;
-      must(`six laps, three stars: ${J(r)}`, r.laps === 6 && r.stars === 3);
+      must(`six steady laps: ${J(r)}`, r.laps === 6 && (await steadyLaps(t)) === 6);
       must('faster next time', bpm > 70);
       must('the key grew', (await saved(t)).keys.C?.level > 0);
       must('one entry for today', (await saved(t)).hist.scale.at(-1)[0] === '2026-01-15');
@@ -786,7 +788,10 @@ export const SCENARIOS = {
       await t.play('scale1', {ledBeat: 1500});
       const r = await resultOf(t),
         s = await saved(t);
-      must(`six steady laps: ${J(r)}`, r.laps === 6 && r.stars === 3 && s.keys.C.level === 5 && s.best.C1b);
+      must(
+        `six steady laps: ${J(r)}`,
+        r.laps === 6 && (await steadyLaps(t)) === 6 && s.keys.C.level === 5 && s.best.C1b,
+      );
       await t.tap('play');
       await t.tap('music');
       await set(t, 'left', 'everyNumber');
@@ -845,8 +850,7 @@ export const SCENARIOS = {
       await t.adv(200);
       must('then long and short', (await page()) === 'swing' && (await saved(t)).change === 1);
       await t.play('scale1', {ledBeat: 857});
-      const r = await resultOf(t);
-      must(`all laps steady: ${J(r)}`, r.stars === 3 && (await saved(t)).change === 0 && !(await page()));
+      must('all laps steady', (await steadyLaps(t)) === 6 && (await saved(t)).change === 0 && !(await page()));
     },
   },
   // a note that is late two laps running gets its own practice: four notes with the hand, twice even, and the band is back
@@ -1079,13 +1083,14 @@ export const SCENARIOS = {
       // or a piece you choose: it says why, has its own result, and leads back to the list
       await t.tap('warmBack');
       await t.tap('[data-list=scales]');
+      await t.tap('[data-key=G]');
       await t.tap('[data-practise=G1]');
       must('what it is', (await words(t, SEL.warm)).includes('G major scale'));
       await t.tap('warmGo');
       await t.play('scale1', {beat: 800, max: 60, until: PAGE.solo});
       must('it ends in your solo', await t.evalIn(() => robot.has('#lane.solo')));
       await t.play('scale1', {beat: 800, max: 60, until: '#res:not([hidden])'});
-      must('its result', (await screen(t)) === 'res');
+      must('its result: the key', (await screen(t)) === 'res' && (await shown(t, '#res .grown')));
       await t.tap('play');
       must('back to the list', (await screen(t)) === 'list');
     },
@@ -1342,6 +1347,39 @@ export const SCENARIOS = {
       must('the big road, at the new venue', (await bigNow(t)) === 'at1');
     },
   },
+  // A key with three pieces: the tune ends in your own solo, where any key will do, and then one note to land on. None of it can cost a star.
+  'gig-solo': {
+    store: J({...FULL, piece: 'L3', gig: {}, star: {}, open: 0, ...doneTo(3), keys: {C: {level: 3}}}),
+    async run(t) {
+      const notes = [byId('L1b').ev.length, byId('L2b').ev.length];
+      await playStop(t, 0, 'gig0');
+      must('the tunes say so', (await t.all('#set .jam', 'class')).length === 3);
+      await t.tap('playSet');
+      await t.tap('warmSkip');
+      for (const [k, ms, last] of [
+        [0, 750, 60],
+        [1, 667, 0],
+      ]) {
+        await t.play(k ? 'L2b' : 'L1b', {ledBeat: ms, max: notes[k]});
+        must('your turn', await t.evalIn(() => robot.advance(4000, () => robot.has('#stage.jam'))));
+        await t.adv(300, 'solo');
+        must('the keys are lit', (await words(t, '#keys')).split('•').length === 15);
+        await t.evalIn(async half => {
+          for (let i = 0; robot.has('#stage.jam') && i < 200; i++) {
+            await robot.press([60, 64, 67, 66, 72, 61, 71][i % 7], 80, 100);
+            await robot.advance(half - 100);
+          }
+        }, ms / 2);
+        if (last) await t.press(last);
+        else await t.press(61);
+        await t.adv(2000, 'the tune is over');
+      }
+      const r = await resultOf(t),
+        [a, b] = await t.evalIn(async () => (await import('/js/play/score.js')).apart.notes[0].split(' of '));
+      must(`all three stars: ${J(r)}`, r.stars === 3);
+      must(`only the printed notes count: ${a} of ${b}`, a === b && +b === notes[0] + notes[1]);
+    },
+  },
   // the studio's gig brings the record deal, then the next place. Keys do what taps do.
   deal: {
     store: J({...FULL, ...doneTo(19), piece: 'L19', open: 3, gig: {0: 7, 1: 50, 2: 150}}),
@@ -1513,7 +1551,7 @@ export const SCENARIOS = {
       const kinds = await t.all('[data-list]', 'list');
       for (const k of kinds) {
         await t.tap(`[data-list=${k}]`);
-        must('a list of ' + k, (await t.all('[data-practise]', 'practise')).length > 3);
+        must('a list of ' + k, (await t.all('[data-practise], [data-key]', 'practise')).length > 3);
         await t.tap('homeBtn');
       }
       await t.tap('[data-list=pieces]');

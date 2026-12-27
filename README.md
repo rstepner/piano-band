@@ -55,6 +55,7 @@ Plain JavaScript modules, one stylesheet and one page. There is no build step: G
 - **A song:** add it to `js/content/songs.js`.
 - **A song of the bookings:** add it at the end of `js/content/bookings.js`, with its style, its level and the places it suits. `parts` cuts it into verse, chorus and so on for the lesson before it (`js/content/sections.js`).
 - **How hard the reading lines get:** `STEPS` in `js/content/reading.js`, one entry for each step. Add at the end: the step a player is on is saved by its place.
+- **The solo in a gig:** `js/play/gig-solo.js`. A tune whose scale has three pieces ends in four chords to make something up over, and a note to land on. `SOLO` is the level, `ROUND` the chords. Nothing in it is scored: `judged()` in `js/music.js`.
 - **When a scale loses its finger numbers:** `FADE` in `js/play/keys.js`, the level of the key. From there on they stand only at the first note and where the thumb crosses.
 - **Real tunes to read unseen:** `js/content/unseen.js`, each with its printed source. Every other reading line is one of them, once, when its rhythm is easy for the player. An `id` stays with its tune: the ones a player has read are saved by it.
 - **The tunes to play back by ear:** `EARS` in `js/content/ear.js`, one entry for each step, also saved by place. `er(i)` in a lesson's steps is a round of four in hand position `i`. The round is in `js/play/ear.js`, on the screen of `js/play/copy.js`.

@@ -7,13 +7,14 @@ import {EARLINES} from '../content/ear.js';
 import {readFile} from '../content/musicxml.js';
 import {byId} from '../content/pieces.js';
 import {LINES, READ} from '../content/reading.js';
-import {CH, SC, SC1} from '../content/scales.js';
+import {CH, SC1} from '../content/scales.js';
 import {GROUPS} from '../content/songbook.js';
 import {ROOM, VENUE} from '../content/venues.js';
-import {KINDS, gigNow} from '../content/why.js';
+import {KINDS, brings, gigNow} from '../content/why.js';
 import {esc, ic, tableau} from '../draw/art.js';
 import {standing} from '../draw/places.js';
-import {due, levelFor} from '../play/keys.js';
+import {wheel} from '../draw/wheel.js';
+import {LEVELS, due, levelFor} from '../play/keys.js';
 import {lastOpen} from '../play/progress.js';
 import {canMix, mixKeys, offRehearsal, practise, warmup, warmupSays} from '../play/rehearsal.js';
 import {pick, ui} from './cards.js';
@@ -92,29 +93,10 @@ $('file').onchange = async () => {
 };
 
 // ---------- the list of one kind ----------
-// Each row: the id of a piece and its name. Groups without a row are left out.
-const KEY = p =>
-  p.t
-    .split(',')[0]
-    .replace(/ (harmonic )?(major|minor)( scale)?$/, (_, h, m) => ' ' + m)
-    .replace(/^Chords in /, '');
-function keys(pieces) {
-  const known = pieces.filter(levelFor),
-    first = due(pieces),
-    row = p => ({id: p.id, t: KEY(p)});
-  return [
-    ['Two or three keys in turn', canMix(pieces) ? [{id: 'mix', t: 'Mix the keys you know'}] : []],
-    ['Not played for the longest', first && known.length > 1 ? [row(first)] : []],
-    ['Keys you know', known.filter(p => known.length < 2 || p !== first).map(row)],
-    ['New keys', pieces.filter(p => !levelFor(p)).map(row)],
-  ];
-}
-const twoOctaves = SC.map(p => p.id);
+// Scales and chords have the wheel of keys. The others have rows: the id of a piece and its name. Groups without a row are left out.
 const group = name => GROUPS.find(x => x.name === name).all;
 const lines = (head, all) => [head, all.map(({id, t}) => ({id, t}))];
 const LISTS = {
-  scales: () => [...keys(SC1), ['Two octaves', group('Scales').filter(p => twoOctaves.includes(p.id))]],
-  chords: () => keys(CH),
   read: () => [lines('New bars to read', LINES), lines('One note at a time', READ)],
   ear: () => [lines('Where your hand is', EARLINES)],
   pieces() {
@@ -132,6 +114,7 @@ const LISTS = {
 };
 // news: in place of the line under the name
 export function list(news) {
+  if (WHEELS[on]) return keyPage();
   const {name, what} = KINDS.find(k => k.id === on);
   up(
     'list',
@@ -144,13 +127,41 @@ export function list(news) {
   );
 }
 
+// ---------- the wheel of keys ----------
+// It fills in as your keys grow. One key is chosen, at first the one you left longest, and beside it stands what it brings next.
+const WHEELS = {scales: SC1, chords: CH};
+let key = ''; // the chosen one, as 'Am'
+const keyOf = p => p.of.replace(/^ch/, '');
+function keyPage() {
+  const pieces = WHEELS[on],
+    at = k => pieces.find(p => keyOf(p) === k),
+    p = at(key) || due(pieces) || pieces[0],
+    level = levelFor(p),
+    name = p =>
+      p.t
+        .split(',')[0]
+        .replace(' harmonic', '')
+        .replace(/^Chords in (.*)/, '$1 chords');
+  key = keyOf(p);
+  up(
+    'list',
+    `<div class="keyring">${wheel(
+      k => [levelFor(at(k))],
+      k => `data-key="${k}" role="button" aria-label="${name(at(k))}, ${levelFor(at(k))} of ${LEVELS}"`,
+      key,
+    )}<div><h2>${name(p)}</h2><p>${level ? (level < LEVELS ? `Next: ${brings(p, level + 1)}.` : 'All five pieces are yours.') : 'New to you. One steady round makes it yours.'}</p>` +
+      `<button class="go" data-practise="${p.id}" aria-label="Practise ${name(p)}">${ic('play')}</button>` +
+      `<span>${canMix(pieces) ? '<button data-practise="mix">Mix the keys you know</button>' : ''}${on === 'scales' ? `<button data-practise="${key}">Two octaves</button>` : ''}</span></div></div>`,
+  );
+}
+
 $('card').addEventListener('click', e => {
   if (g || flow.busy) return;
   const hit = q => e.target.closest(q)?.dataset;
   if (hit('[data-warmup]')) return warmup();
   if (hit('[data-list]')) {
     on = hit('[data-list]').list;
-    going = '';
+    key = going = '';
     return list();
   }
   if (hit('[data-add]')) return $('file').click();
@@ -158,6 +169,10 @@ $('card').addEventListener('click', e => {
   if (hit('[data-going], [data-keep], [data-drop]')) {
     going = hit('[data-going]')?.going || '';
     return list();
+  }
+  if (hit('[data-key]')) {
+    key = hit('[data-key]').key;
+    return keyPage();
   }
   if (hit('[data-practise]')) {
     const id = hit('[data-practise]').practise;
