@@ -7,6 +7,7 @@ import {piece} from '../content/pieces.js';
 import {HALL} from '../content/venues.js';
 import {SINGER} from '../draw/people.js';
 import {bare, draw, el, evs, holdBar, mark, oops, page, strayed} from '../draw/sheet.js';
+import {allOnTime, barOff} from '../draw/timing.js';
 import {WHO, band, dance, hideKeys, say, scene, setStage, show, showKeys, strike, tell} from '../draw/stage.js';
 import {coach, startHand, where} from '../draw/hands.js';
 import {connect} from '../piano/input.js';
@@ -46,7 +47,11 @@ export const forgetOctave = () => {
 // the notes of a chord that are down already
 export let got = new Set();
 // all notes black again
-export const clearPage = () => evs().forEach(e => e.setAttribute('class', 'ev'));
+export const clearPage = () => {
+  evs().forEach(e => e.setAttribute('class', 'ev'));
+  allOnTime();
+  if (g) g.when = {};
+};
 export const farKeys = () => cur && reach(cur)[0] > 38 && reach(cur)[1] < 82;
 
 // a long note let go, or left, too early
@@ -348,6 +353,9 @@ function newRun(p, o) {
     v: -1, // the event the page shows
     st: [], // each event: 1 played, 2 missed, 3 played far too late
     at: [], // when each event was played
+    when: {}, // the events played too early or too late: at which beat
+    timing: new Map(), // the same for the whole run, early or late, as lap:event
+    soon: {}, // notes of an event that were struck too early
     have: {}, // keys of each chord that are down already
     err: [], // slips since the last count-in
     lost: new Set(), // the notes missed since then, without a wrong key: played after all, they are no slips
@@ -587,6 +595,7 @@ export function end(on) {
   cancelAnimationFrame(raf);
   keepSlips();
   setG(null);
+  barOff();
   forget();
   if (changed) draw(cur); // without the change of the last lap
   hold(!!on);
