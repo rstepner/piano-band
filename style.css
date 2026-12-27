@@ -1400,9 +1400,9 @@ body[data-at='shop'] #hm {
   overflow: hidden;
   text-align: left;
 }
-.offer .scn {
-  flex: 1 1 58%;
-  width: 100%;
+.offer > em {
+  position: relative;
+  flex: 1;
   min-height: 0;
   border-bottom: var(--line);
 }
@@ -1431,7 +1431,7 @@ body[data-at='shop'] #hm {
   width: 100%;
   max-width: 640px;
 }
-.upright .offer .scn {
+.upright .offer > em {
   flex: 0 0 57%;
   height: 100%;
   border: 0;
@@ -1470,8 +1470,8 @@ body[data-at='shop'] #hm {
   gap: 16px;
 }
 .sell nav .round {
-  width: 56px;
-  height: 56px;
+  width: max(52px, calc(56 * var(--u)));
+  height: max(52px, calc(56 * var(--u)));
 }
 .sell nav [aria-pressed='true'] {
   background: var(--teal);
@@ -1529,8 +1529,8 @@ body[data-at='shop'] #hm {
   flex: none;
   width: calc(212 * var(--u));
   height: max(48px, calc(56 * var(--u)));
-  border-radius: 34px;
-  font-size: 26px;
+  border-radius: calc(34 * var(--u));
+  font-size: calc(26 * var(--u));
 }
 .sell .main[hidden] {
   display: flex !important;

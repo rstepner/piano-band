@@ -47,7 +47,7 @@ export function gigs() {
     `<div class="gigs"><div class="top">${purse()}<button class="round" data-shop aria-label="Shop">${ic('shop')}</button></div>${offers()
       .map(({id, place}, k) => {
         const name = short(byId(id));
-        return `<button class="offer" data-gig="${k}" aria-label="${BOOKED[place]}: ${name}, ${fee(id)} coins">${tableau(place, win.up ? [1, 1] : [258, 190], 0)}<span><b>${name}</b><i class="coins">${coins(fee(id))}</i></span></button>`;
+        return `<button class="offer" data-gig="${k}" aria-label="${BOOKED[place]}: ${name}, ${fee(id)} coins"><em>${tableau(place, win.up ? [1, 1] : [258, 190], 0)}</em><span><b>${name}</b><i class="coins">${coins(fee(id))}</i></span></button>`;
       })
       .join('')}</div>`,
   );
@@ -76,9 +76,11 @@ export function shop(news) {
     v = Math.min(lastOpen(), HALL - 1), // the hall has a piano of its own
     size = win.up ? [win.w, win.h * 0.38] : [win.w * 0.45, win.h],
     wide = size[0] / size[1],
-    // for a new piano the picture comes close to you
-    view = frame(v, wide, shelf.id === 'piano' ? 0 : band()),
-    picture = () => scene(v, wide, band(), {view, up: news, extra: news && !calm ? confetti(40, view) : ''});
+    close = shelf.id === 'piano', // the picture comes to you
+    [x, y, w, h] = frame(v, wide, close ? 0 : band()),
+    view = [x, win.up ? y - h * 0.14 : y, w, h], // held upright, the money and the buttons lie over its top
+    picture = () =>
+      scene(v, wide, band(), {view, up: news, crowd: !close, extra: news && !calm ? confetti(40, view) : ''});
   up(
     'shop',
     `<div class="shop"><div class="see">${now ? wearing(shelf.id, swapped(shelf, tried), picture) : picture()}</div>` +
