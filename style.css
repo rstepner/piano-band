@@ -1682,6 +1682,33 @@ body:not([data-at='res']) #faster {
   height: 84px;
   background: var(--butter);
 }
+/* a round by ear: a dot for each tune in place of the page */
+.signs > .dots,
+.round [data-c='page'] {
+  display: none;
+}
+.round .signs > .dots {
+  display: flex;
+  gap: 7px;
+  width: auto;
+  height: auto;
+  background: none;
+}
+.dots i {
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--plum);
+  border-radius: 50%;
+}
+.dots .ok {
+  background: var(--butter);
+}
+.dots .late {
+  background: linear-gradient(90deg, var(--butter) 50%, transparent 50%);
+}
+.dots .no {
+  opacity: 0.35;
+}
 .signs .ic {
   width: 58%;
   height: 58%;
@@ -1736,7 +1763,7 @@ body:not([data-at='res']) #faster {
 }
 /* a bar is as wide as its note is long: --b times the shortest one */
 .pills {
-  --u: min(62px, (100cqw - 8px * 5) / var(--all));
+  --u: min(62px, (100cqw - 8px * (var(--n) - 1)) / var(--all));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1805,7 +1832,7 @@ body:not([data-at='res']) #faster {
     height: 130px;
   }
   .pills {
-    --u: min(96px, (100cqw - 8px * 5) / var(--all));
+    --u: min(96px, (100cqw - 8px * (var(--n) - 1)) / var(--all));
   }
   .pills i {
     height: 34px;

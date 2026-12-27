@@ -2,6 +2,7 @@
 //
 // Not used yet: pickLeft: hide the left-hand notes and take any notes of the named chord, in any pattern.
 
+import {er} from './ear.js';
 import {rl} from './reading.js';
 import {tune} from './tune.js';
 
@@ -142,6 +143,7 @@ export const STUDIO = [
         rf: MOZ1.rf + MOZ2.rf,
         h: MOZ1.h + ' ' + MOZ2.h,
       }),
+      er(2),
     ],
   },
 
@@ -314,6 +316,7 @@ export const STUDIO = [
     C4:.5 D4:.5 E4 G4 G4:1.5 A4:.5 G4 E4 C4:1.5 D4:.5 E4 E4 D4 D4 C4:3`,
         left: 'r C3+E3+G3:4 C3+E3+G3:4 C3+E3+G3:4 B2+D3+G3:4 C3+E3+G3:4 C3+E3+G3:4 C3+E3+G3:2 B2+D3+G3:2 C3+E3+G3:3',
       }),
+      er(1),
     ],
   },
 

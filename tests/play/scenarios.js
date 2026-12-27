@@ -342,6 +342,44 @@ export const SCENARIOS = {
       must('a lost piano ends it', (await stepNow(t)) === 'away');
     },
   },
+  // a round by ear, from a lesson: a tune played wrong comes again, one left out is lost, the others are right, and the tunes get longer
+  ear: {
+    store: J({...FULL, piece: 'L10', ear: [0, 0]}),
+    async run(t) {
+      const tune = () =>
+          t.evalIn(async () => (await import('/js/state.js')).g.ev.map(e => ({m: e.n[0].m, ms: (e.d * 60000) / 88}))),
+        playIt = async () => {
+          for (const {m, ms} of await tune()) {
+            await t.press(m);
+            await t.evalIn(ms => robot.advance(ms), ms);
+          }
+          await t.adv(900, 'played back');
+        };
+      await playStep(t, 'L10', 2);
+      await heardIt(t);
+      const [{m}] = await tune();
+      await notes(t, m, m + 1);
+      await t.adv(700, 'wrong');
+      must('the tune plays again', (await stepNow(t)) === 'ear');
+      await heardIt(t);
+      await playIt();
+      await t.tap('copyNext');
+      for (let i = 0; i < 2; i++) {
+        await heardIt(t);
+        await playIt();
+      }
+      must('the round is over', (await stepNow(t)) === 'away' && (await screen(t)) === 'res');
+      const s = await saved(t);
+      const won = await t.evalIn(() =>
+        [...document.querySelectorAll('#res .won [aria-label]')].map(e =>
+          e.getAttribute('aria-label').endsWith(': star'),
+        ),
+      );
+      must('steady, but not all right', J(won) === J([false, true, true]));
+      must('two right ones make the tunes longer', J(s.ear) === J([1, 0]));
+      must('the step is done', s.pd.L10[2] === 1);
+    },
+  },
   // every step of lesson 1, right: stars, the drummer joins, the lesson is ticked off and home moves on to the next
   lesson: {
     store: J(NEW),
