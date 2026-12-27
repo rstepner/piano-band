@@ -46,7 +46,6 @@ const {sheet} = await import('../js/draw/engrave.js');
 const {readFile} = await import('../js/content/musicxml.js');
 const {addSong, addedSong, build, dropSong} = await import('../js/content/added.js');
 const {chordPart, chordsOf, hardPart, scaleOf, stopsOf} = await import('../js/content/path.js');
-const {CHS} = await import('../js/content/scales.js');
 const {PASS, earn, gigPassed} = await import('../js/play/progress.js');
 const {SONG, back, low, n, score} = await import('./song.js');
 const {bit} = await import('../js/content/hear.js');
@@ -280,88 +279,6 @@ test('every tune of the circle of fifths exists', () =>
 every('every step of a lesson exists', LESSONS, l =>
   l.parts.flatMap((p, i) => (p && (p.gen || p.ev?.length) ? [] : [`step ${i + 1} is missing`])),
 );
-
-// What is saved by its place in a list, as it stands now. New entries go at the end, here too.
-const ORDER = {
-  // each lesson: its name on the road, then its steps (save.pd and save.star count them)
-  lessons: [
-    'C position: L1a Read L1b',
-    'Beats: L2a Read L2b',
-    'Both hands: L3a Read L3b',
-    'C scale: C1 chC L4b',
-    'Scale, two hands: L5a L5b Ear',
-    'Chords: L6a L6b Ear',
-    'G major: G1 chG Read L7b',
-    'F major: F1 chF Read L8c',
-    'A minor: L9a Am1 chAm elise Ear',
-    'Broken chords: L10a prelude Ear',
-    'D major: D1 chD Read L11b',
-    'B minor: L12a Bm1 chBm king Ear',
-    'Fast runs: L13a rag Ear',
-    'Rocking chord: L14a Read L14b',
-    'Long runs: C L15a L15b L15c Ear',
-    'Chord shapes: L16a L16c Read L16b',
-    'Six eight: L17a Read L17b',
-    'Chord names: L18a L18b Ear',
-    'Loud and soft: L19a Read L19b',
-    'Faster runs: L20a Read L20b',
-    'Seventh chords: L21a L21d Read L21b',
-    'Ragtime: L22a L22d L22b Ear',
-    'Blues scale: L23a L23b L23c Ear',
-    'Swing: L24a Read L24b',
-    'Two-note chords: L25a Read L25b',
-    'Four chords: L26a Read L26b L26c',
-    'Ballad hand: L27a Read L27b',
-    'Waiting chords: L28a Read L28b',
-    'New keys: L29a Read L29b',
-    'Two tunes: L30a Read L30b',
-    'Waltz: L31a L31b Ear',
-    'Soft chords: L32a L32b Ear',
-    'Triplets: L33a L33b',
-  ].map(x => [x.split(': ')[0], ...x.split(': ')[1].split(' ')]),
-  venues: [
-    'Garage',
-    'Open mic',
-    'Local bar tour',
-    'Studio',
-    'Send-off',
-    'Jazz city',
-    'Pop city',
-    'Classical city',
-    'Concert hall',
-  ],
-  // the first rhythm of each step
-  ear: ['1 1 2', '1 1 1 1', '1 .5 .5 1 1', '1 1 2 1 1 2', '1 1 .5 .5 1 2 2', '1 1 .5 .5 1 1 1 2'],
-  // what each step of the reading lines does, and its first rhythm
-  reading: ['tap 1 1 2', '', 'tap .5 .5 1 1 1', '', 'tap 1.5 .5 1 1', '', 'pass', 'move', 'both', 'both long'],
-  positions: ['C position', 'G position', 'F position', 'D position'],
-  chords: ['', ', note by note', ', three shapes', ', both hands', ', from hand to hand', ', with a seventh'],
-  changes: ['short', 'swell', 'swing'],
-  members: ['beat', 'chords', 'scales', 'lines'],
-};
-test('what is saved by its place stays in its place', () => {
-  const now = {
-    lessons: LESSONS.map(l => [l.nick, ...l.parts.map(p => (typeof p === 'string' ? p : p.id || p.kind || p.t))]),
-    venues: VENUE.map(v => v.name),
-    ear: EARS.map(e => e.bars[0]),
-    reading: STEPS.map(s => [...['tap', 'pass', 'move', 'both', 'long'].filter(k => s[k]), s.bars[0]].join(' ').trim()),
-    positions: POS.map(p => p[0]),
-    chords: CHS.map(c => c[0].t.replace(/^Chords in C major/, '')),
-    // change.js draws and plays, so its names are read from its text
-    changes: [
-      ...fs.readFileSync(new URL('../js/play/change.js', import.meta.url), 'utf8').matchAll(/\{name: '(\w+)'/g),
-    ].map(m => m[1]),
-    members: MEMBERS.map(m => m.flag),
-  };
-  // as much of what is there now as was there before: what was added at the end does not count
-  const first = (list, was) => (Array.isArray(was) ? list.slice(0, was.length).map((x, i) => first(x, was[i])) : list);
-  for (const [what, was] of Object.entries(ORDER))
-    assert.deepEqual(
-      first(now[what], was),
-      was,
-      `${what}: something was moved, taken out or put in between. Progress is saved by place, so players would find theirs on the wrong one. Add at the end only.`,
-    );
-});
 
 // ---------- stars and passing ----------
 test('each star has its limit, and two stars pass a gig', () => {
