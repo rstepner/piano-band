@@ -250,5 +250,7 @@ export function under(ch, t, len) {
   const r = (pc(ch) + 12) % 12,
     near = [0, chordOf(ch).mid, 7].map(x => 56 + ((r + x + 4) % 12)); // each between G sharp below and G above middle C
   near.sort((a, b) => Math.abs(a - 62) - Math.abs(b - 62));
-  soloist(near[0] + 12, t, Math.min(3, len), 0.14);
+  // the cello goes under your left hand, or its note is lost among yours, and has to be louder down there
+  const deep = solo === 'cello';
+  soloist(near[0] + (deep ? 0 : 12), t, Math.min(3, len), deep ? 0.9 : 0.6);
 }
