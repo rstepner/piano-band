@@ -1,4 +1,4 @@
-// The lessons, in order: the first 18 here, then a file for each stretch of the road.
+// The lessons, in order: the garage, the open mic and the bar tour here, then a file for each place after them.
 // To add one: put it where it belongs, and raise the count of its place (venues.js). Its number and its id come from where it stands in the list.
 // So nothing else may name a lesson by its number: find it by one of its pieces.
 // learn: one or two short lines that say what its first bit shows (see hear.js), for the start of the lesson.
@@ -29,6 +29,8 @@ const BOTH = {
   keys: {...CPOSL, ...CPOS},
   text: 'Both hands in C position. The left hand holds its note for the whole bar.',
 };
+// the step of the reading lines where the hand moves up to the top of the scale: that is where the sharps are (STEPS in reading.js)
+const UP = 7;
 const ode = (a, b) => `${a}E4 E4 F4 G4 ${a}G4 F4 E4 D4 ${a}C4 C4 D4 E4 ${b}`;
 const sus = 'C3~4+E3~4+G3~4+';
 const [C, F, G] = ['C3+E3+G3', 'C3+F3+A3', 'B2+D3+G3'];
@@ -42,7 +44,7 @@ export const LESSONS = [
     can: 'You can find C, D and E, and play a tune on them.',
     nick: 'First keys',
     card: {big: 'C, D and E', keys: {60: 1, 62: 2, 64: 3}},
-    hear: {n: 3},
+    hear: {n: 4}, // a full bar, so that it is printed in four
     intro: [
       {
         say: 'Black keys come in twos and threes. Find two black keys near the middle. Press the left one.',
@@ -481,7 +483,13 @@ export const LESSONS = [
         id: 'susannaChords',
         t: 'Oh! Susanna, the chords',
         parts: [
-          ['The verse', 1, 4, 1, 'C for three bars, then G, as in your chord changes. The flute plays the tune.'],
+          [
+            'The verse',
+            1,
+            4,
+            1,
+            'The flute starts, and you wait one beat: that sign is a rest. Then C for three bars, and G.',
+          ],
           ['Two chords in a bar', 5, 8, 1, 'It starts the same. Then one bar has two chords, C and G: two beats each.'],
           ['The chorus', 9, 12, 0, 'F comes in here, for two bars. Then C, then G.'],
         ],
@@ -605,7 +613,7 @@ export const LESSONS = [
         id: 'L4b',
         t: 'Joy to the World',
         parts: [
-          ['Down the scale', 1, 4, 0, 'The C scale you just played, from the top to the bottom.'],
+          ['Down the scale', 1, 4, 0, 'The C scale from the top to the bottom. Here each bar has two beats.'],
           ['Back up', 5, 7, 0.5, 'From G back up to the high C, one key at a time.'],
         ],
         bar: 2,
@@ -648,6 +656,7 @@ export const LESSONS = [
         id: 'L5b',
         kind: 'Drill',
         t: 'C major with the hands moving apart',
+        why: 'The thumbs share the first C. The left hand has a short rest there, and then goes down while the right goes up.',
         bar: 4,
         bpm: 60,
         def: 0.5,
@@ -659,17 +668,35 @@ export const LESSONS = [
         x: 'C4 B3+D4 A3+E4 G3+F4 F3+G4 E3+A4 D3+B4 C3+C5 D3+B4 E3+A4 F3+G4 G3+F4 A3+E4 B3+D4 C4:1',
       }),
       er(0),
+      tune({
+        id: 'joyLeft',
+        t: 'Joy to the World, left hand',
+        parts: [
+          ['Down the scale', 1, 4, 0, 'The scale you just played, from the top to the bottom.'],
+          ['Back up', 5, 7, 0.5, 'From G back up to middle C, one key at a time.'],
+        ],
+        src: 'The tune of L4b, one octave lower',
+        bar: 2,
+        bpm: 70,
+        lh: true,
+        f: '12312345 133221',
+        hand: {
+          keys: {60: 1, 59: 2, 57: 3, 55: 1, 53: 2},
+          text: 'Left hand. Thumb on middle C, then come down the whole scale.',
+        },
+        h: 'C C G C F G C',
+        x: 'C4 B3:.5 A3:.5 G3:1.5 F3:.5 E3 D3 C3:1.5 G3:.5 A3:1.5 A3:.5 B3:1.5 B3:.5 C4:2',
+      }),
     ],
   },
   {
     t: 'G major and F sharp',
-    learn: 'The G major scale. Every F is F sharp, a black key for finger 4.',
+    learn: 'The G major scale. A sharp is the next key to the right: here F sharp, for finger 4.',
     nick: 'G major',
     card: {big: 'G major', keys: {55: 1, 57: 2, 59: 3, 60: 1, 62: 2, 64: 3, 66: 4, 67: 5}},
     parts: [
       'G1',
-      'chG',
-      rl(1),
+      rl(1, false, UP),
       tune({
         id: 'L7b',
         t: 'Minuet in G',
@@ -679,14 +706,14 @@ export const LESSONS = [
             1,
             2,
             0,
-            'The first five notes of your G scale, one octave up. Little finger on D, thumb on G.',
+            'Three beats in each bar. The first five notes of your G scale, from D down to G and back.',
           ],
           [
             'Up to high G',
             3,
             4,
             0,
-            'The top of your G scale. C to G are five keys in a row, then you jump down to the low G.',
+            'Five keys up to G, then a jump down. The sharp at the start of a line is for every F in it.',
           ],
           ['Walking down', 5, 6, 0, 'One shape, two times: first from C, then one key lower, from B.'],
           ['Ending', 7, 8, 0, 'It starts on F sharp, the black key of your scale, and stops on a long A.'],
@@ -703,13 +730,12 @@ export const LESSONS = [
   },
   {
     t: 'F major and B flat',
-    learn: 'The F major scale. Every B is B flat, a black key for finger 4.',
+    learn: 'The F major scale. A flat is the next key to the left: here B flat, for finger 4.',
     nick: 'F major',
     card: {big: 'F major', keys: {65: 1, 67: 2, 69: 3, 70: 4, 72: 1, 74: 2, 76: 3, 77: 4}},
     parts: [
       'F1',
-      'chF',
-      rl(2),
+      rl(2, false, UP),
       tune({
         id: 'L8c',
         t: 'Frère Jacques',
@@ -733,58 +759,6 @@ export const LESSONS = [
     ],
   },
   {
-    t: 'A minor',
-    learn: 'The A minor scale. All white keys, from A to A. After finger 3, the thumb goes under.',
-    nick: 'A minor',
-    card: {
-      big: 'A minor',
-      keys: {57: 1, 59: 2, 60: 3, 62: 1, 64: 2, 65: 3, 67: 4, 69: 5},
-    },
-    parts: [
-      tune({
-        id: 'L9a',
-        kind: 'Scale',
-        t: 'A natural minor scale',
-        bar: 4,
-        bpm: 60,
-        def: 0.5,
-        allF: true,
-        loop: true,
-        f: '12312345 4321321',
-        h: 'Am Am',
-        x: 'A3 B3 C4 D4 E4 F4 G4 A4 G4 F4 E4 D4 C4 B3 A3:1',
-      }),
-      'Am1',
-      'chAm',
-      'elise',
-      er(0),
-    ],
-  },
-  {
-    t: 'Broken chords',
-    learn: 'A broken chord. The notes of C one after the other, with fingers 1, 3 and 5.',
-    nick: 'Broken chords',
-    card: {big: 'Broken chords', keys: {60: 1, 64: 3, 67: 5}},
-    parts: [
-      tune({
-        id: 'L10a',
-        kind: 'Drill',
-        t: 'Broken chords in the right hand',
-        bar: 4,
-        bpm: 70,
-        def: 0.5,
-        allF: true,
-        loop: true,
-        f: '13531353 13531353 12521252 13531',
-        hand: {keys: {60: 1, 64: 3, 67: 5}, text: 'Right hand. Thumb on middle C, finger 3 on E, finger 5 on G.'},
-        h: 'C F G C',
-        x: 'C4 E4 G4 E4 C4 E4 G4 E4 C4 F4 A4 F4 C4 F4 A4 F4 B3 D4 G4 D4 B3 D4 G4 D4 C4 E4 G4 E4 C4:2',
-      }),
-      'prelude',
-      er(0),
-    ],
-  },
-  {
     t: 'D major: two sharps',
     learn: 'The D major scale. It has two black keys: F sharp, and here C sharp for finger 4.',
     nick: 'D major',
@@ -794,8 +768,7 @@ export const LESSONS = [
     },
     parts: [
       'D1',
-      'chD',
-      rl(3),
+      rl(3, false, UP),
       tune({
         id: 'L11b',
         t: 'Ode to Joy in D',
@@ -814,62 +787,6 @@ export const LESSONS = [
         h: 'D D D A D D D D',
         x: 'F#4 F#4 G4 A4 A4 G4 F#4 E4 D4 D4 E4 F#4 F#4:1.5 E4:.5 E4:2 F#4 F#4 G4 A4 A4 G4 F#4 E4 D4 D4 E4 F#4 E4:1.5 D4:.5 D4:2',
       }),
-    ],
-  },
-  {
-    t: 'B minor',
-    learn: 'The B minor scale. F and C are sharp. After finger 3, the thumb goes under to E.',
-    nick: 'B minor',
-    card: {
-      big: 'B minor',
-      keys: {59: 1, 61: 2, 62: 3, 64: 1, 66: 2, 67: 3, 69: 4, 71: 5},
-    },
-    parts: [
-      tune({
-        id: 'L12a',
-        kind: 'Scale',
-        t: 'B natural minor scale',
-        k: 2,
-        bar: 4,
-        bpm: 60,
-        def: 0.5,
-        allF: true,
-        loop: true,
-        f: '12312345 4321321',
-        h: 'Bm Bm',
-        x: 'B3 C#4 D4 E4 F#4 G4 A4 B4 A4 G4 F#4 E4 D4 C#4 B3:1',
-      }),
-      'Bm1',
-      'chBm',
-      'king',
-      er(3),
-    ],
-  },
-  {
-    t: 'Eighth-note runs',
-    learn: 'Even runs. Two notes on each beat, one finger for each key.',
-    nick: 'Fast runs',
-    card: {
-      big: 'Runs of eighth notes',
-      keys: CPOS,
-    },
-    parts: [
-      tune({
-        id: 'L13a',
-        kind: 'Drill',
-        t: 'Five-finger runs',
-        bar: 4,
-        bpm: 70,
-        def: 0.5,
-        pos: 28,
-        allF: true,
-        loop: true,
-        hand: RH,
-        h: 'C G C C',
-        x: 'C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 D4 F4 E4 G4 F4 D4 C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 C4:2',
-      }),
-      'rag',
-      er(0),
     ],
   },
   ...STUDIO,

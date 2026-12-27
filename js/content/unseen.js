@@ -168,17 +168,6 @@ const TUNES = [
     src: WEDGE,
   },
   {
-    id: 'u16',
-    t: 'a chorale by Bach, Befiehl du deine Wege',
-    k: 0,
-    bar: 4,
-    pick: 1,
-    x: '2=E4 A4 G4 F4 E4 D4:2 E4 4=B4 C5 C5 B4:.5 A4:.5 B4 A4:3',
-    h: 'Am Am Dm E Am E Am Am',
-    hb: 2,
-    src: BACH,
-  },
-  {
     id: 'u17',
     t: 'Ach, englische Schäferin, a German folk song',
     k: -1,

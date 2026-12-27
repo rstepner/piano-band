@@ -334,7 +334,7 @@ export const SCENARIOS = {
   },
   // placed at the first lesson of the studio, with the drummer: each warm-up begins with one good lap for what the others need. Only the lessons from there on are asked for.
   garage: {
-    store: J({...NEW, from: at('L14a'), first: 'L7b', rp: 2, open: 3, flag: {beat: 1}}),
+    store: J({...NEW, from: at('L10a'), first: 'L7b', rp: 2, open: 3, flag: {beat: 1}}),
     front: true,
     async run(t) {
       const laps = async (id, o) => {
@@ -347,8 +347,8 @@ export const SCENARIOS = {
       };
       const home = () => t.tap('warmBack').then(() => t.tap('#hm'));
       must(
-        'six lessons to learn',
-        (await t.evalIn(async () => (await import('/js/play/progress.js')).setFor(3).length)) === 6,
+        'five lessons to learn',
+        (await t.evalIn(async () => (await import('/js/play/progress.js')).setFor(3).length)) === 5,
       );
       await laps('chG');
       must('the bass player joins', (await saved(t)).flag.chords === 1);
@@ -363,7 +363,7 @@ export const SCENARIOS = {
   },
   // the chords for the bass player were clean before the drummer came: they still come one at a time, and the next one in the next sitting
   'one-at-a-time': {
-    store: J({...NEW, from: at('L14a'), first: 'L7b', open: 3, flag: {chords: 1}, best: {chG: 60}}),
+    store: J({...NEW, from: at('L10a'), first: 'L7b', open: 3, flag: {chords: 1}, best: {chG: 60}}),
     front: true,
     async run(t) {
       const members = () => t.evalIn(async () => (await import('/js/draw/people.js')).band()),
@@ -472,7 +472,7 @@ export const SCENARIOS = {
           }
           await t.adv(900, 'played back');
         };
-      await playStep(t, at('L10a'), 2);
+      await playStep(t, at('L10a'), 1);
       await heardIt(t);
       const [{m}] = await tune();
       await notes(t, m + 1);
@@ -492,7 +492,7 @@ export const SCENARIOS = {
       );
       must('steady, but not all right', J(won) === J([false, true, true]));
       must('two right ones make the tunes longer', J(s.ear) === J([1, 0]));
-      must('the step is done', s.pd[at('L10a')][2] === 1);
+      must('the step is done', s.pd[at('L10a')][1] === 1);
     },
   },
   // a left hand that covers the tune sends the last of the band away, a light one brings it back. The result says how it was
@@ -891,9 +891,9 @@ export const SCENARIOS = {
   },
   // in a lesson no tune follows a scale, not even one that has its key on the circle: its rounds are over, and the next step is there
   'scale-in-lesson': {
-    store: J({...FULL, ...doneTo(upTo(2))}),
+    store: J({...FULL, ...doneTo(upTo(4))}),
     async run(t) {
-      await playStop(t, 2, at('L12a'));
+      await playStop(t, 4, at('L12a'));
       for (const id of ['L12a', 'Bm1', 'chBm']) {
         const page = await words(t, '#warm .tell');
         must(`no tune is promised before ${id}: ${page}`, !page.includes('tune in this key'));
