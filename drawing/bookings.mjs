@@ -2,67 +2,23 @@
 // room and guests: books party wedding lobby mall. stage: lights spots star, laid over any room, behind the band. 844 by 450, floor at y 238.
 import fs from 'node:fs';
 import {R, arc, chain, circ, curve, frame, ln, map, open, picture, rad, row, rpoly} from './lib.mjs';
-import {C, kit} from './kit.mjs';
+import {C, SET, W, kit} from './kit.mjs';
 const [name, what = 'room', out] = process.argv.slice(2);
-const W = 844,
-  HH = 450,
-  Y = 238,
-  SET = 0.95;
+const HH = 450,
+  Y = 238;
 const pic = picture(W, HH),
   {S, L, F, flat} = pic,
   K = kit(pic);
 const GREEN = '#2f7d5a',
   BRASS = '#e3a23c';
 const poly = (r, ...p) => rpoly(p, r);
-const pole = (x, y0, y1, w, col, lw = 0.8) =>
-  S(
-    chain(
-      [
-        [x, y0],
-        [x, y1],
-      ],
-      w,
-      'ff',
-    ),
-    col,
-    {lw},
-  );
-// a rope from one point to another, and where its points are
-const rope = (x0, y0, x1, y1, sag) => t => [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + sag * 4 * t * (1 - t)];
-const bulbs = (x0, y0, x1, y1, sag, k = 9, cols = [C.BUTTER, C.IVORY], s = 1) => {
-  const q = rope(x0, y0, x1, y1, sag);
-  L(curve(row(13, i => q(i / 12))), {lw: 0.9 * s});
-  for (let i = 0; i < k; i++) {
-    const p = q((i + 0.5) / k);
-    S(circ(p[0], p[1] + 4.6 * s, 3 * s, 3.7 * s), cols[i % cols.length], {lw: 0.55 * s});
-  }
-};
 const flags = (x0, y0, x1, y1, sag, k, cols, s = 1) => {
-  const q = rope(x0, y0, x1, y1, sag);
+  const q = K.rope(x0, y0, x1, y1, sag);
   for (let i = 0; i < k; i++) {
     const [a, b] = [q((i + 0.12) / k), q((i + 0.88) / k)];
     S(poly(0.6, a, b, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 19 * s]), cols[i % cols.length], {lw: 0.7});
   }
   L(curve(row(13, i => q(i / 12))), {lw: 1});
-};
-const boards = (y0, ys, col, dark, seed = 1) => {
-  flat(R(-9, y0, W + 9, HH + 9, 0), col);
-  L(
-    ys.map((y, i) => ln([-9, y], [W + 9, y + (i % 2 ? 0.8 : -0.6)])),
-    {lw: 0.55, ink: dark},
-  );
-  const js = [];
-  let v = seed * 77;
-  ys.forEach((y, i) => {
-    const t = i ? ys[i - 1] : y0;
-    for (let x = (v = (v * 31 + 17) % 150); x < W; x += 170 + ((v * 7) % 90)) js.push(ln([x, t], [x - 1, y]));
-  });
-  L(js, {lw: 0.55, ink: dark});
-};
-const rug = (x, y, rx, ry, a, b, c) => {
-  const r = S(circ(x, y, rx, ry), a, {lw: SET});
-  S(circ(x, y, rx * 0.8, ry * 0.76), b, {lw: 0.6, clip: r});
-  S(circ(x, y, rx * 0.52, ry * 0.46), c, {lw: 0.6, clip: r});
 };
 // a row of books, with a gap or a leaning one here and there
 const books = (x0, x1, y, cols, h = 24, seed = 1) => {
@@ -339,8 +295,8 @@ const rooms = {
     );
     // table, a pile of books, the cat on top, and a lamp bent over it
     pic.at(8, 0, () => {
-      pole(80, 206, Y, 4, C.BROWN);
-      pole(142, 206, Y, 4, C.BROWN);
+      K.pole(80, 206, Y, 4, C.BROWN);
+      K.pole(142, 206, Y, 4, C.BROWN);
       S(R(68, 200, 154, 207, 1.4), C.OCHRE, {lw: SET});
       [
         [82, 144, C.ROSE],
@@ -425,9 +381,10 @@ const rooms = {
     S(poly(4, [790, 176, 12], [W + 9, 172, 10], [W + 9, Y], [790, Y]), C.ROSE, {lw: SET});
     S(poly(3, [778, 198, 7], [800, 198, 7], [800, Y], [778, Y]), C.PINK, {lw: SET});
     L(ln([802, 214], [W, 214]), {lw: 0.8});
-    boards(Y - 2, [Y + 12, Y + 30, Y + 52, Y + 80, Y + 114, Y + 154, Y + 202], '#d49a62', '#8f5a35', 2);
+    flat(R(-9, Y - 2, W + 9, HH + 9, 0), '#d49a62');
+    K.boards(Y - 2, [Y + 12, Y + 30, Y + 52, Y + 80, Y + 114, Y + 154, Y + 202], '#8f5a35', 2);
     L(ln([-9, Y - 2], [W + 9, Y - 2]), {lw: 1.1});
-    rug(436, Y + 8, 296, 16, C.TEAL, C.PALE, '#7fc0b0');
+    K.rug(436, Y + 8, 296, 16, C.TEAL, C.PALE, '#7fc0b0');
     // a few left on the floor
     S(R(34, 292, 78, 301, 1), C.TEAL, {lw: 0.8});
     S(R(38, 283, 74, 292, 1), C.ROSE, {lw: 0.8});
@@ -558,9 +515,10 @@ const rooms = {
     balloon(782, 92, 21, '#5a63c4', [776, 180], 6);
     balloon(818, 114, 18, C.CURT_L, [790, 180], 6);
     // floor with a rug and paper snow
-    boards(Y - 6, [Y + 10, Y + 30, Y + 54, Y + 84, Y + 120, Y + 162], '#e88f80', '#b05a55', 3);
+    flat(R(-9, Y - 6, W + 9, HH + 9, 0), '#e88f80');
+    K.boards(Y - 6, [Y + 10, Y + 30, Y + 54, Y + 84, Y + 120, Y + 162], '#b05a55', 3);
     L(ln([-9, Y - 6], [W + 9, Y - 6]), {lw: 1.1});
-    rug(436, Y + 7, 300, 16, '#5a63c4', C.IVORY, C.PINK);
+    K.rug(436, Y + 7, 300, 16, '#5a63c4', C.IVORY, C.PINK);
     row(46, i => {
       const x = (i * 193) % 850,
         y = Y + 30 + ((i * 67) % 170);
@@ -628,16 +586,16 @@ const rooms = {
       [638, 148, 0.6, '#86b383'],
       [690, 148, 1, '#86b383'],
     ]) {
-      pole(x, y, y + 20 * s, 4 * s, C.BROWN, 0.7);
+      K.pole(x, y, y + 20 * s, 4 * s, C.BROWN, 0.7);
       S(circ(x, y - 12 * s, 16 * s, 19 * s), c, {lw: 0.8});
     }
     // two posts with white cloth, and the bulbs between them
     const posts = [166, 676];
-    bulbs(-9, 40, 166, 52, 16, 7);
-    bulbs(166, 52, 352, 60, 16, 7);
-    bulbs(536, 60, 676, 52, 14, 6);
-    bulbs(676, 52, W + 9, 40, 16, 7);
-    for (const x of posts) pole(x, 44, Y, 5, '#b9835a');
+    K.bulbs(-9, 40, 166, 52, 16, 7);
+    K.bulbs(166, 52, 352, 60, 16, 7);
+    K.bulbs(536, 60, 676, 52, 14, 6);
+    K.bulbs(676, 52, W + 9, 40, 16, 7);
+    for (const x of posts) K.pole(x, 44, Y, 5, '#b9835a');
     for (const [x, d] of [
       [166, -1],
       [676, 1],
@@ -1018,7 +976,7 @@ const rooms = {
     S(R(100, 163, 136, 168, 1.6), C.NIGHT, {lw: 0.7});
     S(circ(118, 148.6, 3), BRASS, {lw: 0.8});
     flat(circ(111, 156, 1.6, 3.4, 24), C.IVORY);
-    K.lamp(36, 168, 1.6, C.BUTTER);
+    K.lamp(36, 168, 1.6);
     S(poly(1, [60, 168], [66, 159], [88, 159], [92, 168]), C.IVORY, {lw: 0.8});
     // right: palms, and the cart with the bags
     palm(700, Y, 128, 1.05, '#69ad62');
@@ -1076,7 +1034,7 @@ const rooms = {
       ink: '#8f9a78',
     });
     L(ln([-9, Y - 2], [W + 9, Y - 2]), {lw: 1.1});
-    rug(436, Y + 7, 292, 15, C.CURT, BRASS, C.CURT_L);
+    K.rug(436, Y + 7, 292, 15, C.CURT, BRASS, C.CURT_L);
   },
   mall() {
     const wall = '#cbb7e6',
@@ -1160,7 +1118,7 @@ const rooms = {
       {lw: 1.6},
     );
     S(poly(1.6, [505, 149], [527, 149], [530, 168], [502, 168]), C.TEAL_L, {lw: 0.85});
-    K.lamp(330, 214, 2.6, C.BUTTER);
+    K.lamp(330, 214, 2.6);
     S(R(550, 186, 588, 214, 1), white, {lw: 0.8});
     S(R(556, 176, 582, 186, 1.4), C.PEACH, {lw: 0.8});
     K.hat(569, 174, '#5a63c4', C.IVORY, 0);
@@ -1171,7 +1129,7 @@ const rooms = {
     flat(R(-9, 186, 170, 220, 0), '#f3cf9a', {clip: win});
     const body = (x, coat, skirt) => {
       const m = '#e9b98f';
-      pole(x, 178, 212, 3, C.BROWN, 0.6);
+      K.pole(x, 178, 212, 3, C.BROWN, 0.6);
       S(circ(x, 212, 11, 2.6), C.BROWN, {lw: 0.6});
       S(poly(3, [x - 7, 148], [x + 7, 148], [x + 17, 190], [x - 17, 190]), skirt, {lw: 0.9});
       S(
@@ -1199,7 +1157,7 @@ const rooms = {
         {lw: 0.8},
       );
       S(poly(4, [x - 13, 122], [x + 13, 122], [x + 8, 150], [x - 8, 150]), coat, {lw: 0.95});
-      pole(x, 114, 123, 5, m, 0.7);
+      K.pole(x, 114, 123, 5, m, 0.7);
       S(circ(x, 107, 7.6, 9.4), m, {lw: 0.9});
     };
     body(48, C.TEAL_L, C.BUTTER);
@@ -1286,7 +1244,7 @@ const rooms = {
       {lw: 0.55, ink: '#b79fc4'},
     );
     L(ln([-9, Y - 4], [W + 9, Y - 4]), {lw: 1.1});
-    rug(436, Y + 6, 290, 14, '#8f6cc4', C.IVORY, C.PINK);
+    K.rug(436, Y + 6, 290, 14, '#8f6cc4', C.IVORY, C.PINK);
   },
 };
 
@@ -1356,12 +1314,12 @@ const stage = {
       ],
       cols = [C.PINK, C.BUTTER, C.TEAL_L, C.IVORY, '#5f8fe0'];
     for (const [x, y] of top) {
-      pole(x, y - 4, Y - 1, 3.4, C.OCHRE, 0.8);
+      K.pole(x, y - 4, Y - 1, 3.4, C.OCHRE, 0.8);
       S(circ(x, Y - 1, 11, 2.6), C.BROWN, {lw: 0.7});
     }
     const string = (a, b, sag, n) => {
-      F(curve(row(13, i => rope(...a, ...b, sag)(i / 12))), null, {stroke: C.PALE, sw: 1.8});
-      bulbs(...a, ...b, sag, n, cols, 1.5);
+      F(curve(row(13, i => K.rope(...a, ...b, sag)(i / 12))), null, {stroke: C.PALE, sw: 1.8});
+      K.bulbs(...a, ...b, sag, n, cols, 1.5);
     };
     string(top[0], top[1], 18, 7);
     string(top[1], top[2], 18, 11);
@@ -1382,7 +1340,7 @@ const stage = {
     }
     for (const x of [78, 782]) {
       L([ln([x, 200], [x - 22, Y - 1]), ln([x, 200], [x + 22, Y - 1])], {lw: 3});
-      pole(x, 60, 216, 5, '#8d86a8');
+      K.pole(x, 60, 216, 5, '#8d86a8');
       S(R(x - 4.6, 150, x + 4.6, 157, 1), C.NIGHT, {lw: 0.6});
       S(R(x < 400 ? 52 : 738, 56, x < 400 ? 114 : 802, 62, 1), '#8d86a8', {lw: 0.9});
     }

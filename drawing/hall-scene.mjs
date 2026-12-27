@@ -2,15 +2,14 @@
 // pale: the orchestra behind your music is only a shape. audience: the people in front alone, clap: with their hands up.
 import fs from 'node:fs';
 import {arc, box, chain, circ, curve, ln, picture, rad, row, rpoly} from './lib.mjs';
-import {C, kit} from './kit.mjs';
+import {C, W, kit} from './kit.mjs';
 import {H, hallKit, pale} from './hall.mjs';
 
 const [MODE, out] = process.argv.slice(2);
 const FRONT = MODE === 'audience' || MODE === 'clap';
 Object.assign(H, {GOLD: '#ffc42e', GOLD_D: '#e09a1c'});
 Object.assign(C, {LIT: '#fff3d8', BOARD: '#efcf97', BROWN: '#c98f55'});
-const W = 844,
-  HH = 390;
+const HH = 390;
 const pic = picture(W, HH),
   {S, L, flat, G, at} = pic,
   K = hallKit(pic, kit(pic));
@@ -329,13 +328,7 @@ if (!FRONT)
         const as = [-9, 8, 24, 40, 56, 72, 86];
         S(
           {
-            p: [
-              ...as.map(a => f(a, top(a))),
-              ...as
-                .slice()
-                .reverse()
-                .map(a => f(a, top(a) + dep(a))),
-            ],
+            p: [...as.map(a => f(a, top(a))), ...as.toReversed().map(a => f(a, top(a) + dep(a)))],
             z: true,
           },
           RED_D,
@@ -343,13 +336,7 @@ if (!FRONT)
         );
         S(
           {
-            p: [
-              ...as.map(a => f(a, top(a) - 2.6)),
-              ...as
-                .slice()
-                .reverse()
-                .map(a => f(a, top(a) + 3)),
-            ],
+            p: [...as.map(a => f(a, top(a) - 2.6)), ...as.toReversed().map(a => f(a, top(a) + 3))],
             z: true,
           },
           H.GOLD,
@@ -357,13 +344,7 @@ if (!FRONT)
         );
         S(
           {
-            p: [
-              ...as.map(a => f(a, top(a) + dep(a) - 4.6)),
-              ...as
-                .slice()
-                .reverse()
-                .map(a => f(a, top(a) + dep(a))),
-            ],
+            p: [...as.map(a => f(a, top(a) + dep(a) - 4.6)), ...as.toReversed().map(a => f(a, top(a) + dep(a)))],
             z: true,
           },
           H.GOLD,

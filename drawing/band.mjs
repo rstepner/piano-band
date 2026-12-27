@@ -195,7 +195,7 @@ export function band(pic, K) {
         ],
       },
       hands: {
-        L: wr => K.handOpen(frame(add(wr, [0.8, 0]), 6, 1), skin, {spread: 2, long: 0.86}),
+        L: wr => K.handOpen(frame(add(wr, [0.8, 0]), 6, 1), skin, 0.86),
         R: wr => S(circ(wr[0] - 0.4, wr[1] - 1.4, 3.9, 3.5, 5), skin, {lw: 0.75}),
       },
     };
@@ -303,7 +303,7 @@ export function band(pic, K) {
       'fR',
       'head',
       ['bass', [38, 163.4], () => K.doubleBass(m)],
-      ['armR-fore', s.arms.R[0], () => K.fretFingers(m, 110.5, skin, 1)],
+      ['armR-fore', s.arms.R[0], () => K.fretFingers(m, 110.5, skin)],
       'uL',
       'fL',
     ];
@@ -362,18 +362,7 @@ export function band(pic, K) {
     };
     s.hands = {L: () => K.fist(frame(hL, aL, up ? 1 : -1), skin), R: () => K.fist(frame(hR, aR, -1), skin)};
     s.legs = () => {
-      S(
-        chain(
-          [
-            [2, 106],
-            [2, 150],
-          ],
-          3,
-          'ff',
-        ),
-        C.NIGHT,
-        {lw: 0.8},
-      );
+      K.pole(2, 106, 150, 3, C.NIGHT);
       S(
         rpoly(
           [
@@ -576,7 +565,7 @@ export function band(pic, K) {
         ],
       },
       hands: {
-        L: wr => K.handOpen(frame(add(wr, [0.7, 0.5]), 30, 1), skin, {spread: 2, long: 0.86}),
+        L: wr => K.handOpen(frame(add(wr, [0.7, 0.5]), 30, 1), skin, 0.86),
         R: wr => S(circ(wr[0] + 0.6, wr[1] - 1.4, 3.8, 3.4, -36), skin, {lw: 0.75}),
       },
     };
@@ -725,7 +714,7 @@ export function band(pic, K) {
       'uR',
       'fR',
       ['guitar', o, () => K.guitar(m)],
-      ['armR-fore', s.arms.R[0], () => K.fretFingers(m1, 36, skin, 1)],
+      ['armR-fore', s.arms.R[0], () => K.fretFingers(m1, 36, skin)],
       'uL',
       'fL',
     ];
@@ -1121,9 +1110,8 @@ export function band(pic, K) {
         ],
       },
       hands: {
-        L: wr =>
-          K.handOpen(frame(add(wr, [-0.4, -0.9]), -84, -1), skin, {spread: 2, lw: 0.75, long: 0.42, thumb: false}),
-        R: wr => K.handOpen(frame(add(wr, [0.4, -0.9]), -96, 1), skin, {spread: 2, lw: 0.75, long: 0.42, thumb: false}),
+        L: wr => K.handOpen(frame(add(wr, [-0.4, -0.9]), -84, -1), skin, 0.42, false),
+        R: wr => K.handOpen(frame(add(wr, [0.4, -0.9]), -96, 1), skin, 0.42, false),
       },
     };
     const {col: cloth = C.BLUE, shoe = C.IVORY, shorts, fold, trim} = w.legs || {};
@@ -1370,12 +1358,7 @@ export function band(pic, K) {
         S(chain([add(wr, mul(d, -8.4)), add(wr, mul(d, -1.6))], [8, 7.8], 'ff'), C.IVORY, {lw: 0.75});
         S(chain([el, e], [9, 8], 'rf'), SUIT, {linePath: {p: chain([el, e], [9, 8], 'ff').p, z: false}});
         flat(circ(...add(wr, mul(d, -5)), 1.1), '#e09a1c');
-        K.handOpen(frame(add(wr, [r * 0.4, -0.9]), r < 0 ? -84 : -96, side), skin, {
-          spread: 2,
-          lw: 0.75,
-          long: 0.42,
-          thumb: false,
-        });
+        K.handOpen(frame(add(wr, [r * 0.4, -0.9]), r < 0 ? -84 : -96, side), skin, 0.42, false);
       };
       s.hands = {L: cuff(-1, -1), R: cuff(1, 1)};
       s.legs = () => {

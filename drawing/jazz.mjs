@@ -1,15 +1,13 @@
 // The jazz club, without the band. node jazz.mjs <file.svg>
 import fs from 'node:fs';
 import {PLUM, R, arc, box, chain, circ, curve, frame, ln, map, picture, rad, rpoly} from './lib.mjs';
-import {C, kit} from './kit.mjs';
+import {C, SET, W, kit} from './kit.mjs';
 
 const out = process.argv[2];
-const W = 844,
-  H = 450;
+const H = 450;
 const pic = picture(W, H),
   {S, L, F, flat, G, at} = pic,
   K = kit(pic);
-const SET = 0.95;
 const FLOORC = '#4a1a24',
   FLOOR_L = '#632629';
 

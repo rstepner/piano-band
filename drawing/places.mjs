@@ -2,12 +2,10 @@
 // place: garage openmic bar studio van jazz pop classical. 844 by 450, floor at y 238.
 import fs from 'node:fs';
 import {PLUM, R, arc, box, chain, circ, curve, frame, ln, map, open, picture, rad, row, rpoly} from './lib.mjs';
-import {C, kit} from './kit.mjs';
+import {C, SET, W, kit} from './kit.mjs';
 const [place, what = 'room', out] = process.argv.slice(2);
-const W = 844,
-  HH = 450,
-  Y = 238,
-  SET = 0.95;
+const HH = 450,
+  Y = 238;
 const pic = picture(W, HH),
   {S, L, flat} = pic,
   K = kit(pic);
@@ -80,33 +78,6 @@ const hang = (x, y, l, col = '#2f7d5a', pot = C.OCHRE) => {
     );
   }
   S({p: [[x - 10, y + l], [x + 10, y + l], ...arc(x, y + l, 10, 9, 0, 180)], z: true}, pot, {lw: 0.8});
-};
-const bulbs = (x0, y0, x1, y1, sag, k = 9, cols = [C.BUTTER, C.IVORY]) => {
-  const q = t => [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + sag * 4 * t * (1 - t)];
-  L(curve(row(13, i => q(i / 12))), {lw: 0.9});
-  for (let i = 0; i < k; i++) {
-    const p = q((i + 0.5) / k);
-    S(circ(p[0], p[1] + 4.6, 3, 3.7), cols[i % cols.length], {lw: 0.55});
-  }
-};
-const boards = (y0, ys, col, dark, x0 = -9, x1 = W + 9, seed = 1) => {
-  flat(box(x0, y0, x1, HH + 9), col);
-  L(
-    ys.map((y, i) => ln([x0, y], [x1, y + (i % 2 ? 0.8 : -0.6)])),
-    {lw: 0.55, ink: dark},
-  );
-  const js = [];
-  let v = seed * 77;
-  ys.forEach((y, i) => {
-    const t = i ? ys[i - 1] : y0;
-    for (let x = (v = (v * 31 + 17) % 150); x < W; x += 170 + ((v * 7) % 90)) js.push(ln([x, t], [x - 1, y]));
-  });
-  L(js, {lw: 0.55, ink: dark});
-};
-const rug = (x, y, rx, ry, a, b, c) => {
-  const r = S(circ(x, y, rx, ry), a, {lw: SET});
-  S(circ(x, y, rx * 0.8, ry * 0.76), b, {lw: 0.6, clip: r});
-  S(circ(x, y, rx * 0.52, ry * 0.46), c, {lw: 0.6, clip: r});
 };
 const books = (x, y, w, cols, h = 20) => {
   let u = x,
@@ -290,7 +261,7 @@ const things = {
       ],
       {lw: 0.6, ink: '#56292f'},
     );
-    rug(444, Y + 6, 150, 17, C.ROSE, '#e7b663', C.TEAL);
+    K.rug(444, Y + 6, 150, 17, C.ROSE, '#e7b663', C.TEAL);
   },
   openmic() {
     const w = '#25877d';
@@ -361,9 +332,9 @@ const things = {
     hang(222, 14, 34);
     hang(648, 14, 26);
     hang(60, 14, 44, '#2f7d5a', C.ROSE);
-    bulbs(-9, 18, 300, 24, 20, 9);
-    bulbs(300, 24, 590, 24, 14, 8);
-    bulbs(590, 24, W + 9, 18, 20, 9);
+    K.bulbs(-9, 18, 300, 24, 20, 9);
+    K.bulbs(300, 24, 590, 24, 14, 8);
+    K.bulbs(590, 24, W + 9, 18, 20, 9);
     K.picture(300, 116, 22, 28, -4, 1, {frameCol: C.BROWN_D, mat: C.PALE, art: C.ROSE});
     K.picture(602, 118, 26, 20, 5, 4, {frameCol: C.BROWN_D, mat: C.PALE, art: C.TEAL});
     // counter with the coffee machine, far left
@@ -374,21 +345,11 @@ const things = {
     L([ln([28, 156], [28, 163]), ln([48, 156], [48, 163])], {lw: 1.6});
     [24, 44].forEach(x => S(R(x, 164, x + 9, 172, 1), C.IVORY, {lw: 0.6}));
     S(R(778, 180, W + 9, 186, 1), '#c98a4e', {lw: SET});
-    S(
-      chain(
-        [
-          [812, 186],
-          [812, Y],
-        ],
-        5,
-        'ff',
-      ),
-      C.BROWN_D,
-      {lw: SET},
-    );
+    K.pole(812, 186, Y, 5, C.BROWN_D, SET);
     K.candle(800, 180);
     K.glass(820, 180, 0.5, C.WINE);
-    boards(Y, [Y + 14, Y + 32, Y + 54, Y + 80, Y + 112, Y + 150, Y + 200], '#8a4f33', '#5a2f22');
+    flat(box(-9, Y, W + 9, HH + 9), '#8a4f33');
+    K.boards(Y, [Y + 14, Y + 32, Y + 54, Y + 80, Y + 112, Y + 150, Y + 200], '#5a2f22');
     S(
       rpoly(
         [
@@ -513,7 +474,8 @@ const things = {
     K.glass(796, 170, 0.8, C.BRASS, 1.5);
     K.glass(814, 170, 0.3, C.BRASS, 1.5);
     K.lamp(836, 170, 1);
-    boards(Y, [Y + 12, Y + 28, Y + 48, Y + 72, Y + 102, Y + 140, Y + 190], '#5c281e', '#35131c', -9, W + 9, 2);
+    flat(box(-9, Y, W + 9, HH + 9), '#5c281e');
+    K.boards(Y, [Y + 12, Y + 28, Y + 48, Y + 72, Y + 102, Y + 140, Y + 190], '#35131c', 2);
     S(
       rpoly(
         [
@@ -528,7 +490,7 @@ const things = {
       {lw: SET},
     );
     S(R(86, Y + 10, 782, Y + 22, 1), '#4a2030', {lw: SET});
-    rug(444, Y + 1, 96, 7, C.WINE, C.OCHRE, C.WINE);
+    K.rug(444, Y + 1, 96, 7, C.WINE, C.OCHRE, C.WINE);
   },
   studio() {
     const w = '#5d6a86';
@@ -647,9 +609,10 @@ const things = {
       );
       L([ln([x, Y - 8], [x - 11, Y]), ln([x, Y - 8], [x + 11, Y])], {lw: 1.2});
     }
-    boards(Y - 8, [Y + 4, Y + 18, Y + 38, Y + 62, Y + 92, Y + 130, Y + 180], '#c08a5c', '#7d4a30', -9, W + 9, 3);
+    flat(box(-9, Y - 8, W + 9, HH + 9), '#c08a5c');
+    K.boards(Y - 8, [Y + 4, Y + 18, Y + 38, Y + 62, Y + 92, Y + 130, Y + 180], '#7d4a30', 3);
     L(ln([-9, Y - 8], [W + 9, Y - 8]), {lw: 1.1});
-    rug(430, Y + 4, 260, 14, C.WINE, '#d9a052', C.ROSE);
+    K.rug(430, Y + 4, 260, 14, C.WINE, '#d9a052', C.ROSE);
     L(
       [
         curve([
@@ -761,18 +724,7 @@ const things = {
       [828, 184, 0.9],
       [702, 164, 0.7],
     ]) {
-      S(
-        chain(
-          [
-            [x, y],
-            [x, y + 26 * s],
-          ],
-          5 * s,
-          'ff',
-        ),
-        C.BROWN,
-        {lw: 0.7},
-      );
+      K.pole(x, y, y + 26 * s, 5 * s, C.BROWN, 0.7);
       S(
         curve(
           [
@@ -789,8 +741,8 @@ const things = {
       );
     }
     bus();
-    bulbs(96, 60, vx + 6, 84, 14, 6);
-    bulbs(vx + 340, 92, 744, 60, 12, 5);
+    K.bulbs(96, 60, vx + 6, 84, 14, 6);
+    K.bulbs(vx + 340, 92, 744, 60, 12, 5);
     L([ln([96, 56], [96, Y]), ln([744, 56], [744, Y])], {lw: 2});
     // sign post
     L(ln([40, 130], [40, Y]), {lw: 2.4});
@@ -952,7 +904,8 @@ const things = {
       );
     oo(162, 90);
     oo(710, 90);
-    boards(Y - 8, [Y + 6, Y + 24, Y + 46], '#4a3a8c', '#2a1f58', -9, W + 9, 4);
+    flat(box(-9, Y - 8, W + 9, HH + 9), '#4a3a8c');
+    K.boards(Y - 8, [Y + 6, Y + 24, Y + 46], '#2a1f58', 4);
     L(ln([-9, Y - 8], [W + 9, Y - 8]), {lw: 1.1});
     S(R(300, 206, 590, Y, 2), '#6a55b8', {lw: SET});
     L([ln([300, 216], [590, 216])], {lw: 0.7});
@@ -1169,7 +1122,7 @@ const things = {
       row(17, i => ln([444 + (i - 8) * 58, Y - 8], [444 + (i - 8) * 140, HH])),
       {lw: 0.6, ink: '#a8926a'},
     );
-    rug(436, Y + 3, 290, 11, C.CURT, C.OCHRE, C.CURT);
+    K.rug(436, Y + 3, 290, 11, C.CURT, C.OCHRE, C.CURT);
   },
 };
 if (what === 'guests') guests();

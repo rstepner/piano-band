@@ -1,5 +1,5 @@
 // Hands, instruments and the things of the club, drawn with the kit of lib.mjs. kit(pic) gives the drawing words for one picture.
-import {PLUM, R, arc, box, chain, circ, curve, frame, ln, map, rad, rpoly} from './lib.mjs';
+import {PLUM, R, arc, box, chain, circ, curve, frame, ln, map, rad, row, rpoly} from './lib.mjs';
 import {uprights} from './uprights.mjs';
 
 export const C = {
@@ -36,8 +36,9 @@ export const C = {
   PIANO_L: '#6a2a3c',
   BRASS: '#e3a23c',
 };
-const THIN = 0.75,
-  SET = 0.95;
+const THIN = 0.75;
+export const SET = 0.95,
+  W = 844; // how wide a place is
 
 export function kit(pic) {
   const {S, L, F, flat} = pic;
@@ -46,7 +47,7 @@ export function kit(pic) {
 
   // ---------- hands ----------
   // m: a frame with the wrist at 0 0, the fingers along u, the thumb on the side of -v
-  K.handOpen = (m, skin, {spread = 9, long = 1, thumb = true, lw = THIN} = {}) => {
+  K.handOpen = (m, skin, long, thumb = true) => {
     const mg = pic.newMerge();
     if (thumb)
       S(
@@ -62,16 +63,19 @@ export function kit(pic) {
           m,
         ),
         skin,
-        {lw, merge: mg},
+        {lw: THIN, merge: mg},
       );
     const LEN = [6.4, 7.6, 7, 5.3],
       tips = [];
     for (let i = 3; i >= 0; i--) {
-      const a = (((i - 1.5) * spread) / 180) * Math.PI,
+      const a = rad((i - 1.5) * 2),
         b = [7, -2.85 + i * 1.9],
         t = [b[0] + Math.cos(a) * LEN[i] * long, b[1] + Math.sin(a) * LEN[i] * long];
       tips[i] = [b, t];
-      S(map(chain([[b[0] - 1.5 * Math.cos(a), b[1] - 1.5 * Math.sin(a)], t], [2.3, 1.9]), m), skin, {lw, merge: mg});
+      S(map(chain([[b[0] - 1.5 * Math.cos(a), b[1] - 1.5 * Math.sin(a)], t], [2.3, 1.9]), m), skin, {
+        lw: THIN,
+        merge: mg,
+      });
     }
     S(
       map(
@@ -87,26 +91,25 @@ export function kit(pic) {
         m,
       ),
       skin,
-      {lw, merge: mg},
+      {lw: THIN, merge: mg},
     );
-    if (spread < 5)
-      for (let i = 0; i < 3; i++) {
-        const [b0, t0] = tips[i],
-          [b1, t1] = tips[i + 1];
-        L(
-          map(
-            ln(
-              [(b0[0] + b1[0]) / 2 + 0.6, (b0[1] + b1[1]) / 2],
-              [(b0[0] + b1[0]) / 2 + (Math.min(t0[0], t1[0]) - 7) * 0.78, (t0[1] + t1[1]) / 2],
-            ),
-            m,
+    for (let i = 0; i < 3; i++) {
+      const [b0, t0] = tips[i],
+        [b1, t1] = tips[i + 1];
+      L(
+        map(
+          ln(
+            [(b0[0] + b1[0]) / 2 + 0.6, (b0[1] + b1[1]) / 2],
+            [(b0[0] + b1[0]) / 2 + (Math.min(t0[0], t1[0]) - 7) * 0.78, (t0[1] + t1[1]) / 2],
           ),
-          {lw: 0.55},
-        );
-      }
+          m,
+        ),
+        {lw: 0.55},
+      );
+    }
   };
   // a closed hand round something. The wrist is at -5 0, the thing it holds goes through 0 0 along v
-  K.fist = (m, skin, {lw = THIN} = {}) => {
+  K.fist = (m, skin) => {
     S(
       map(
         rpoly(
@@ -123,7 +126,7 @@ export function kit(pic) {
         m,
       ),
       skin,
-      {lw},
+      {lw: THIN},
     );
     L(
       [-1.6, 0.4, 2.4].map(v => map(ln([4.2, v], [1.7, v]), m)),
@@ -142,7 +145,7 @@ export function kit(pic) {
         m,
       ),
       skin,
-      {lw},
+      {lw: THIN},
     );
   };
   // short ink marks: hatching or wood grain inside a shape
@@ -245,15 +248,15 @@ export function kit(pic) {
       {lw: 0.5},
     );
   };
-  K.fretFingers = (m, u0, skin, under = 1) => {
+  K.fretFingers = (m, u0, skin) => {
     const mg = pic.newMerge();
     for (let k = 0; k < 4; k++)
       S(
         map(
           chain(
             [
-              [u0 + k * 2.55, under * 4],
-              [u0 + k * 2.55 + 0.5, under * -2 + (k === 3 ? under * 0.8 : 0)],
+              [u0 + k * 2.55, 4],
+              [u0 + k * 2.55 + 0.5, k === 3 ? -1.2 : -2],
             ],
             [2.3, 2],
           ),
@@ -307,22 +310,7 @@ export function kit(pic) {
       wood,
       {lw: SET},
     );
-    const body = S(
-      map(
-        curve(
-          [
-            ...hw.map(([u, w]) => [u, w]),
-            ...hw
-              .slice()
-              .reverse()
-              .map(([u, w]) => [u, -w]),
-          ],
-          true,
-        ),
-        m,
-      ),
-      wood,
-    );
+    S(map(curve([...hw, ...hw.toReversed().map(([u, w]) => [u, -w])], true), m), wood);
     L(
       [
         map(
@@ -453,11 +441,8 @@ export function kit(pic) {
       ].map(([u, s]) => map(ln([u, s * 2.4], [u + 0.6, s * 6]), m)),
       {lw: 1.3},
     );
-    return body;
   };
 
-  // ---------- the five ----------
-  // you: seen from behind at an upright piano, looking over to the band
   // the upright piano, seen from the player's side
   // look: one from the shop (uprights.mjs), or none for the old brown one
   K.upright = (look = '') => {
@@ -535,28 +520,9 @@ export function kit(pic) {
       light,
     );
     // loose sheets on the desk, one slipping
-    const sheet = (x, y, w, h, r) => {
-      const m = frame([x, y], r),
-        sh = S(map(R(0, 0, w, h, 0.4), m), C.PALE, {lw: 0.7});
-      L(
-        [0.2, 0.36, 0.52, 0.68, 0.84].map(k => map(ln([1.6, h * k], [w - 1.6, h * k]), m)),
-        {lw: 0.4},
-      );
-      flat(
-        [
-          [0.3, 0.24],
-          [0.62, 0.4],
-          [0.45, 0.56],
-          [0.75, 0.72],
-          [0.28, 0.76],
-        ].map(([a, b]) => map(circ(w * a, h * b, 0.9, 0.7), m)),
-        PLUM,
-      );
-      return sh;
-    };
-    sheet(-45, 42, 17, 23, -4);
-    sheet(-33, 45, 17, 23, 7);
-    sheet(27, 43.6, 18, 22.4, 3);
+    K.sheet(-45, 42, 17, 23, -4);
+    K.sheet(-33, 45, 17, 23, 7);
+    K.sheet(27, 43.6, 18, 22.4, 3);
     S(R(-50, 65, 50, 68, 0.6), light, {lw: 0.6});
     // key bed and keys
     S(R(-63.6, 69, 63.6, 89.6, 2), light);
@@ -590,9 +556,72 @@ export function kit(pic) {
     flat(circ(46.4, 17.6, 1.2), C.BRASS);
   };
 
+  // ---------- things of every place ----------
+  K.pole = (x, y0, y1, w, col, lw = 0.8) =>
+    S(
+      chain(
+        [
+          [x, y0],
+          [x, y1],
+        ],
+        w,
+        'ff',
+      ),
+      col,
+      {lw},
+    );
+  // a rope from one point to another, and where its points are
+  K.rope = (x0, y0, x1, y1, sag) => t => [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + sag * 4 * t * (1 - t)];
+  K.bulbs = (x0, y0, x1, y1, sag, k, cols = [C.BUTTER, C.IVORY], s = 1) => {
+    const q = K.rope(x0, y0, x1, y1, sag);
+    L(curve(row(13, i => q(i / 12))), {lw: 0.9 * s});
+    for (let i = 0; i < k; i++) {
+      const p = q((i + 0.5) / k);
+      S(circ(p[0], p[1] + 4.6 * s, 3 * s, 3.7 * s), cols[i % cols.length], {lw: 0.55 * s});
+    }
+  };
+  // the gaps and joints of a floor of boards. y0: where the floor begins, ys: where each board ends
+  K.boards = (y0, ys, ink, seed = 1) => {
+    L(
+      ys.map((y, i) => ln([-9, y], [W + 9, y + (i % 2 ? 0.8 : -0.6)])),
+      {lw: 0.55, ink},
+    );
+    const js = [];
+    let v = seed * 77;
+    ys.forEach((y, i) => {
+      const t = i ? ys[i - 1] : y0;
+      for (let x = (v = (v * 31 + 17) % 150); x < W; x += 170 + ((v * 7) % 90)) js.push(ln([x, t], [x - 1, y]));
+    });
+    L(js, {lw: 0.55, ink});
+  };
+  K.rug = (x, y, rx, ry, a, b, c) => {
+    const r = S(circ(x, y, rx, ry), a, {lw: SET});
+    S(circ(x, y, rx * 0.8, ry * 0.76), b, {lw: 0.6, clip: r});
+    S(circ(x, y, rx * 0.52, ry * 0.46), c, {lw: 0.6, clip: r});
+  };
+
   // ---------- things of the club ----------
+  // a sheet of music
+  K.sheet = (x, y, w, h, r) => {
+    const m = frame([x, y], r);
+    S(map(R(0, 0, w, h, 0.4), m), C.PALE, {lw: 0.7});
+    L(
+      [0.2, 0.36, 0.52, 0.68, 0.84].map(k => map(ln([1.6, h * k], [w - 1.6, h * k]), m)),
+      {lw: 0.4},
+    );
+    flat(
+      [
+        [0.3, 0.24],
+        [0.62, 0.4],
+        [0.45, 0.56],
+        [0.75, 0.72],
+        [0.28, 0.76],
+      ].map(([a, b]) => map(circ(w * a, h * b, 0.9, 0.7), m)),
+      PLUM,
+    );
+  };
   // a tumbler with something left in it. full: 0 to 1
-  K.glass = (x, y, full = 0.5, col = C.OCHRE, s = 1) => {
+  K.glass = (x, y, full, col = C.OCHRE, s = 1) => {
     const g = S(
       rpoly(
         [
@@ -608,19 +637,8 @@ export function kit(pic) {
     );
     F(box(x - 4 * s, y - 8 * s * full, x + 4 * s, y + 1), col, {clip: g});
   };
-  K.wineGlass = (x, y, col = C.ROSE) => {
-    S(
-      chain(
-        [
-          [x, y],
-          [x, y - 6],
-        ],
-        0.9,
-        'ff',
-      ),
-      C.PALE,
-      {lw: 0.5},
-    );
+  K.wineGlass = (x, y, col) => {
+    K.pole(x, y, y - 6, 0.9, C.PALE, 0.5);
     S(circ(x, y, 2.8, 0.9), C.PALE, {lw: 0.5});
     const b = S({p: [[x - 3.2, y - 13], [x + 3.2, y - 13], ...arc(x, y - 9.6, 3.2, 4, 0, 180)], z: true}, '#e8c9b0', {
       lw: 0.6,
@@ -678,19 +696,8 @@ export function kit(pic) {
     );
   };
   // a small lamp with a bright shade
-  K.lamp = (x, y, s = 1, shade = C.BUTTER) => {
-    S(
-      chain(
-        [
-          [x, y],
-          [x, y - 13 * s],
-        ],
-        2 * s,
-        'ff',
-      ),
-      C.NIGHT,
-      {lw: 0.6},
-    );
+  K.lamp = (x, y, s = 1) => {
+    K.pole(x, y, y - 13 * s, 2 * s, C.NIGHT, 0.6);
     S(circ(x, y, 4.6 * s, 1.5 * s), C.NIGHT, {lw: 0.6});
     S(
       rpoly(
@@ -702,11 +709,11 @@ export function kit(pic) {
         ],
         1.4,
       ),
-      shade,
+      C.BUTTER,
       {lw: SET},
     );
   };
-  K.hat = (x, y, col = C.DARK, band = C.OCHRE, r = 0) => {
+  K.hat = (x, y, col, band, r) => {
     const m = frame([x, y], r);
     S(map(circ(0, 0, 11.6, 2.6), m), col, {lw: SET});
     S(
@@ -821,7 +828,6 @@ export function kit(pic) {
         clip: inn,
       });
     }
-    return inn;
   };
   // a record on a nail
   K.record = (x, y, r, label = C.OCHRE) => {
@@ -838,7 +844,7 @@ export function kit(pic) {
     flat(circ(x, y, r * 0.07 + 0.4), PLUM);
   };
   // a poster stuck up with tape, one corner torn off, another curling. No words: only shapes and bars
-  K.poster = (x, y, w, h, r, {paper = '#c9a070', a = C.CURT, b = C.DARK} = {}) => {
+  K.poster = (x, y, w, h, r) => {
     const m = frame([x, y], r);
     const p = S(
       map(
@@ -858,7 +864,7 @@ export function kit(pic) {
         },
         m,
       ),
-      paper,
+      '#c9a070',
       {lw: 0.7},
     );
     S(
@@ -876,7 +882,7 @@ export function kit(pic) {
       '#a5804f',
       {lw: 0.5},
     );
-    F(map(circ(w * 0.5, h * 0.36, w * 0.3), m), a, {clip: p});
+    F(map(circ(w * 0.5, h * 0.36, w * 0.3), m), C.CURT, {clip: p});
     F(
       map(
         rpoly(
@@ -889,13 +895,13 @@ export function kit(pic) {
         ),
         m,
       ),
-      b,
+      C.DARK,
       {clip: p},
     );
     F(
       [0.72, 0.8, 0.88].map((k, i) => map(ln([w * 0.16, h * k], [w * (0.84 - i * 0.16), h * k]), m)),
       null,
-      {stroke: b, sw: 1.2, clip: p},
+      {stroke: C.DARK, sw: 1.2, clip: p},
     );
     for (const [u, v, t] of [
       [0.02, 0.02, 40],
@@ -904,7 +910,7 @@ export function kit(pic) {
       S(map(R(-2.6, -1.1, 2.6, 1.1, 0.2), frame(m(w * u + 1, h * v + 0.6), r + t)), '#e6cfa4', {lw: 0.4});
   };
   // a wall lamp: a bright shade on a bracket and one flat pool of light on the wall
-  K.wallLamp = (x, y, pool = '#8a2f3a') => {
+  K.wallLamp = (x, y, pool) => {
     flat(
       {
         p: [
@@ -982,18 +988,7 @@ export function kit(pic) {
       col,
       {lw: SET, eo: true, occ: false},
     );
-    S(
-      chain(
-        [
-          [x, y - 39 * s],
-          [x, y - 8 * s],
-        ],
-        2.6 * s,
-        'ff',
-      ),
-      col,
-      {lw: 0.7},
-    );
+    K.pole(x, y - 39 * s, y - 8 * s, 2.6 * s, col, 0.7);
     S(
       rpoly(
         [
@@ -1009,7 +1004,7 @@ export function kit(pic) {
     );
   };
   // a music stand with loose sheets
-  K.musicStand = (x, y, h = 60) => {
+  K.musicStand = (x, y, h) => {
     L([ln([x, y], [x, y - h]), ln([x, y - 6], [x - 9, y]), ln([x, y - 6], [x + 9, y])], {lw: 1.1});
     const m = frame([x, y - h], -8);
     S(map(R(-11, -12, 11, 3, 0.6), m), C.NIGHT, {lw: SET});
@@ -1026,8 +1021,8 @@ export function kit(pic) {
     }
   };
   // an amplifier with a cloth front
-  K.amp = (x, y, w, h, col = C.DARK) => {
-    S(R(x, y - h, x + w, y, 1.6), col);
+  K.amp = (x, y, w, h) => {
+    S(R(x, y - h, x + w, y, 1.6), C.DARK);
     const g = S(R(x + 3, y - h + 8, x + w - 3, y - 3, 1), C.BROWN_D, {lw: 0.6});
     K.hatch(g, [x, y - h, x + w, y], 45, 2.6, {lw: 0.4});
     flat(

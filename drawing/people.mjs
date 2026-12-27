@@ -23,8 +23,8 @@ const draw = {
   ...Object.fromEntries(['flute', 'violin', 'cello', 'sax'].map(plays => [plays, () => B.soloist(wear, plays)])),
 };
 const thing = {
-  amp: () => K.amp(150, 184, 34, 36, C.DARK),
-  amp2: () => K.amp(150, 184, 30, 30, C.DARK),
+  amp: () => K.amp(150, 184, 34, 36),
+  amp2: () => K.amp(150, 184, 30, 30),
   stand: () => K.musicStand(150, 184, 56),
   chair: () => K.chair(150, 184, C.DARK, 0.95),
 };

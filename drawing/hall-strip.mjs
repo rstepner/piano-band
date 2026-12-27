@@ -2,14 +2,13 @@
 // dream: the band is not there, so more strings are in sight.
 import fs from 'node:fs';
 import {R, box, circ, ln, picture, rpoly} from './lib.mjs';
-import {C, kit} from './kit.mjs';
+import {C, W, kit} from './kit.mjs';
 import {H, hallKit, pale} from './hall.mjs';
 
 const [MODE, out] = process.argv.slice(2);
 Object.assign(H, {GOLD: '#ffc42e', GOLD_D: '#e09a1c'});
 Object.assign(C, {LIT: '#fff3d8'});
-const W = 844,
-  HH = 120;
+const HH = 120;
 const pic = picture(W, HH),
   {S, L, flat, G, at} = pic,
   K = hallKit(pic, kit(pic));

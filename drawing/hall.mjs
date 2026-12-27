@@ -17,27 +17,6 @@ export const H = {
 
 export function hallKit(pic, K) {
   const {S, L, F, flat} = pic;
-  const sheet = (x, y, w, h, r, o = {}) => {
-    const m = frame([x, y], r),
-      sh = S(map(R(0, 0, w, h, 0.4), m), C.PALE, {lw: 0.7, ...o});
-    L(
-      [0.2, 0.36, 0.52, 0.68, 0.84].map(k => map(ln([1.6, h * k], [w - 1.6, h * k]), m)),
-      {lw: 0.4},
-    );
-    flat(
-      [
-        [0.3, 0.24],
-        [0.62, 0.4],
-        [0.45, 0.56],
-        [0.75, 0.72],
-        [0.28, 0.76],
-      ].map(([a, b]) => map(circ(w * a, h * b, 0.9, 0.7), m)),
-      PLUM,
-    );
-    return sh;
-  };
-  K.sheet = sheet;
-
   // the grand piano from the player's side: lid up, desk with sheets, keys, legs
   K.grand = () => {
     S(
@@ -102,9 +81,9 @@ export function hallKit(pic, K) {
       {lw: 0.95},
     );
     L([ln([-30, 41], [-30, 57]), ln([29, 41], [29, 57])], {lw: 0.5});
-    sheet(-34, 34, 17, 24, -5);
-    sheet(-20, 37.6, 17, 23, 5);
-    sheet(17, 36, 18, 23.6, 3);
+    K.sheet(-34, 34, 17, 24, -5);
+    K.sheet(-20, 37.6, 17, 23, 5);
+    K.sheet(17, 36, 18, 23.6, 3);
     for (const s of [-1, 1]) {
       S(
         chain(
@@ -265,9 +244,9 @@ export function hallKit(pic, K) {
       GD,
       {lw: 0.95},
     );
-    sheet(-34, 36, 17, 23, -5);
-    sheet(-20, 38.6, 17, 22, 5);
-    sheet(18, 37.6, 17, 22, 3);
+    K.sheet(-34, 36, 17, 23, -5);
+    K.sheet(-20, 38.6, 17, 22, 5);
+    K.sheet(18, 37.6, 17, 22, 3);
     // turned legs
     for (const q of [-1, 1]) {
       S(
@@ -342,18 +321,7 @@ export function hallKit(pic, K) {
       PLUM,
     );
     // the candlestick on the left end
-    S(
-      chain(
-        [
-          [-55, 60],
-          [-55, 44],
-        ],
-        [3, 2.4],
-        'ff',
-      ),
-      GD,
-      {lw: 0.7},
-    );
+    K.pole(-55, 60, 44, [3, 2.4], GD, 0.7);
     S(
       rpoly(
         [
@@ -382,18 +350,7 @@ export function hallKit(pic, K) {
       [-55, 43],
       [-47, 41],
     ]) {
-      S(
-        chain(
-          [
-            [x, y],
-            [x, y - 11],
-          ],
-          3,
-          'ff',
-        ),
-        IV,
-        {lw: 0.7},
-      );
+      K.pole(x, y, y - 11, 3, IV, 0.7);
       S(
         curve(
           [
@@ -537,23 +494,7 @@ export function hallKit(pic, K) {
       PLUM,
       {lw: 0.6},
     );
-    S(
-      map(
-        curve(
-          [
-            ...hw,
-            ...hw
-              .slice()
-              .reverse()
-              .map(([u, w]) => [u, -w]),
-          ],
-          true,
-        ),
-        m,
-      ),
-      H.WOODC,
-      {lw: 0.9},
-    );
+    S(map(curve([...hw, ...hw.toReversed().map(([u, w]) => [u, -w])], true), m), H.WOODC, {lw: 0.9});
     S(map(circ(31 * big, 0, 2.1), m), H.WOODC, {lw: 0.7});
     F(map(ln([3 * big, 0], [30 * big, 0]), m), null, {stroke: C.PALE, sw: 0.7});
   };
