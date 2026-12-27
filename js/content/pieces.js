@@ -2,6 +2,7 @@
 
 import {flow, save} from '../state.js';
 import {layout, pass, top} from '../music.js';
+import {BOOKINGS} from './bookings.js';
 import {EARLINES} from './ear.js';
 import {FINALE} from './finale.js';
 import {SONGS} from './songs.js';
@@ -11,7 +12,7 @@ import {LINES, drill, reader} from './reading.js';
 import {LESSONS, lesson} from './lessons.js';
 
 export const TUNES = LESSONS.flatMap(l => l.parts).filter(p => p.id);
-export const ALL = [...SONGS, ...SC1, ...SC, ...SCL, ...SCB, ...TUNES, ...CHS.flat(), FINALE];
+export const ALL = [...SONGS, ...SC1, ...SC, ...SCL, ...SCB, ...TUNES, ...CHS.flat(), FINALE, ...BOOKINGS];
 for (const s of ALL) {
   s.h = s.h.split(' ');
   layout(s);
