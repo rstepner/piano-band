@@ -26,7 +26,9 @@ import {ear} from './ear.js';
 import {heard, struck} from './touch.js';
 import {down, inStep, tellPedal} from './pedal.js';
 import {lifted, record} from './tape.js';
-import {between, freshPiece} from './rehearsal.js';
+import {strayKey} from './tale.js';
+import {firstKey, notYet, shutStrip, teach, teachTick} from './teach.js';
+import {between, freshPiece, seenIt} from './rehearsal.js';
 import {again, buttons, card, met, next, resting} from '../screens/cards.js';
 import {away, pause, restart} from '../screens/pause.js';
 import {DREAMING, obK} from '../screens/first-run.js';
@@ -105,6 +107,7 @@ export function onMidi(m, ts, v) {
   if (g?.hold?.m === m) g.hold.up = false;
   if (isFar(m)) return farKey(m);
   if (!g || ctx.currentTime < g.hush) return;
+  if (notYet() && !firstKey(m)) return;
   if (g.solo && soloKey(m)) return;
   if (g.lead) return key(m, ts);
   if (loose(m, ctx.currentTime)) return;
@@ -205,6 +208,7 @@ function wrongKey(e, m, x, ts) {
   if (!g.miss) g.wrong++; // a note counts once, however often it goes wrong
   g.miss++;
   wentWrong(g.i);
+  strayKey(g, g.i, x);
   g.flow = Math.max(0, g.flow - 2); // one slip costs two notes of progress toward the band, not all of it
   strayed(g.i, x, octaves);
   if (g.p.heart) uncover(page.barOf[g.ev[g.i].k]);
@@ -282,6 +286,7 @@ export async function play() {
   } finally {
     flow.busy = false;
     if (!ready) {
+      shutStrip();
       hold(false); // the message is for the screen between runs
       if (seq?.finale) strike(); // where the concert hall is not up yet
       notDone();
@@ -400,6 +405,8 @@ function newRun(p, o) {
     hush: 0, // until then the game says what comes now, and no key counts, see turn() in lead.js
     sec: null, // the stretch being practised: events a to b, see stretch() in lead.js
     tint: null, // the bars in colour: the stretch, or the bit to fix
+    teach: null, // a part is being shown, or played with the hand beside it, see teach.js
+    rounds: null, // and how each time through it went, see tale.js
   };
 }
 // what the line under the music asks of your foot, for so many seconds
@@ -424,8 +431,10 @@ function begin() {
   mark();
   setStage(p);
   if (p.part) {
-    ownPace();
-    startHand(p);
+    if (p.quick) {
+      ownPace(); // a refresher: you know it
+      startHand(p);
+    } else teach(seenIt());
   } else if (o.lead) {
     startHand(p);
     const keys = $('keys').hidden;
@@ -606,11 +615,12 @@ export function frame() {
   scene();
   turns();
   if (!g) return;
-  if (src === 'mic' && !g.hear && !deaf()) hearMic();
+  if (g.teach) teachTick();
+  if (src === 'mic' && !g.hear && !deaf() && !notYet()) hearMic();
   if (!g) return;
   if (g.solo) soloTick();
   else if (g.lead) clock();
-  else waitForYou();
+  else if (!notYet()) waitForYou();
   if (g) inBar();
   if (g && !paused) raf = requestAnimationFrame(frame);
 }
@@ -643,6 +653,7 @@ export function end(on) {
   keepSlips();
   setG(null);
   forget();
+  shutStrip();
   if (changed) draw(cur); // without the change of the last lap
   hold(!!on);
   document.body.classList.remove('led');

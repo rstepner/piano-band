@@ -13,7 +13,7 @@ import {clearPage, end, farKeys, keepSlips} from './run.js';
 import {dotsOf, keepComing, near, playedToday, readWell} from './progress.js';
 import {grow} from './keys.js';
 import {keepPace, pickUp, pm, well} from './modes.js';
-import {counted, mostLaps, steadyLaps, went} from './rehearsal.js';
+import {counted, mostLaps, steadyLaps, told, went} from './rehearsal.js';
 import {change, learnt} from './change.js';
 import {lapsOver} from './garage.js';
 import {climb, faster, length, players, tuneOver} from './ladder.js';
@@ -21,6 +21,7 @@ import {STOPS, drill, goRound} from './lead.js';
 import {even, fair, gigScore, hard, lapNumbers, numbers, stars, tellApart, usual} from './score.js';
 import {seqNext} from './sets.js';
 import {solo} from './solo.js';
+import {closeRound} from './tale.js';
 import {touched} from './touch.js';
 import {buttons, done, result} from '../screens/cards.js';
 
@@ -201,9 +202,9 @@ function finishPart(run) {
     good = well(g.wrong + g.skips, g.ev);
   if (g.lead && !g.p.quick) keepPace(g.p, good || g.rate < 1 ? share : Math.max(0.6, share - 0.2)); // where its next lesson starts
   store();
-  const slower = g.lead && g.rate < 1;
+  closeRound(g);
+  told(g, run);
   curtain();
-  went(run.N - run.bad, run.N, undefined, slower);
   counted(won);
   result(won);
 }

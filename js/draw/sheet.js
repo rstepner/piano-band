@@ -14,6 +14,10 @@ const running = () => document.body.classList.contains('run');
 const BAR = 8; // the line over the music that shows how far you are
 const strip = () =>
   win.low ? Math.min(118, win.h * 0.33) : win.w < 560 ? 96 : Math.min(300, Math.max(150, win.h * 0.24));
+// while a part is taught, the strip over the music has words and a hand, or both hands (play/teach.js)
+const TAUGHT = () =>
+  win.low ? Math.min(200, win.h * 0.46) : win.up ? Math.min(400, win.h * 0.4) : Math.min(330, win.h * 0.34);
+const teaching = () => document.body.classList.contains('teach');
 const SLIM = 56; // of the band, where two lines of music need the room
 
 // Reading lines and drills have no band, so they have no stage either: while you play one, the music fills the screen.
@@ -159,13 +163,13 @@ export function draw(p, keep) {
       ? lane.clientHeight - (full ? 0 : bar)
       : full
         ? Math.min(660, high - above)
-        : Math.max(170, high - strip()) - bar,
+        : Math.max(170, high - (teaching() ? TAUGHT() : strip())) - bar,
     hand = how(p).hand,
     names = save.names !== 'off', // without the names there is more room for the notes
     lay = (height, letters = names) =>
       sheet(p, {width, height, names: letters, hand, full, many: !full, few: faded(p)});
   let s = lay(room);
-  if (!full && !keep && (s.n > 1 || p.loop) && (s.K < 2 || s.h < 4.4)) {
+  if (!full && !keep && !teaching() && (s.n > 1 || p.loop) && (s.K < 2 || s.h < 4.4)) {
     const most = high - SLIM - bar,
       two = [names, !!p.loop && names].map(letters => lay(most, letters)).find(o => o.K > 1); // in a tune the next line helps more than the letters. Scales and chords keep them
     if (two && (two.K > s.K || two.h > s.h)) [s, room] = [two, most];

@@ -15,6 +15,9 @@
 //   keys   {midi note: finger}. hand: 'left' or 'right'.
 //   steps  the notes in playing order, a list of midi notes for each step. Without it: the keys from low to high, or all at once (chord).
 //   times  when each step goes down, in seconds after play(), so that the sound can go with it
+// follow(host, {hand, steps, fingers, when}) draws a hand that goes along with music, and gives {at}: at(t) shows it at t seconds, quiet: with no key down.
+//   fingers  for each step the finger of each of its notes, so a key may have another one the next time. null: they are not known, and only the keys are shown
+//   when     when each step goes down, in seconds
 const U = 40,
   KEY = 142,
   BLACK = 50; // width of a white key, length of a white and a black key
@@ -44,11 +47,11 @@ export function fingering(host, {keys, hand, steps, chord, loop}) {
       .map(Number)
       .sort((a, b) => a - b);
   if (!steps) steps = chord ? [notes] : notes.map(m => [m]);
-  const line = timeline(steps, keys, side),
+  const line = timeline(steps, (_, m) => keys[m], side),
     art = draw(host, keys, side, line);
   let raf = 0,
     t0 = 0;
-  const still = () => art({...line.at(0.5), down: steps[0]});
+  const still = () => art({...line.at(0.5), down: steps[0], lit: steps[0].map(m => keys[m])});
   const frame = now => {
     if (!host.isConnected) return;
     t0 = t0 || now;
@@ -71,6 +74,29 @@ export function fingering(host, {keys, hand, steps, chord, loop}) {
     },
     stop,
     times: line.times,
+  };
+}
+
+export function follow(host, {hand, steps, fingers, when}) {
+  const side = hand === 'left' ? -1 : 1,
+    keys = {};
+  steps.forEach((s, i) => s.forEach((m, j) => (keys[m] ||= fingers ? fingers[i][j] : '')));
+  const line = fingers ? timeline(steps, (i, m) => fingers[i][steps[i].indexOf(m)], side, when) : noHand(steps, when),
+    art = draw(host, keys, side, line);
+  return {at: (t, quiet) => art({...line.at(t), ...(quiet && {down: [], lit: []})})};
+}
+// the keys go down, and there is no hand to see
+function noHand(steps, when) {
+  const x = steps.flat().map(keyX);
+  return {
+    from: Math.min(...x),
+    to: Math.max(...x),
+    turns: [],
+    bare: true,
+    at(t) {
+      const k = when.findLastIndex(w => w <= t);
+      return {down: k < 0 || when[k + 1] - t < 0.06 ? [] : steps[k], near: []};
+    },
   };
 }
 
@@ -159,14 +185,15 @@ const far = (pose, h) => {
 };
 
 // Which fingers can wait on their keys together, and what happens in between.
-function timeline(steps, keys, side) {
+// fingerOf(i, m): the finger of note m in step i. when: the time of each step, or it goes at a speed of its own.
+function timeline(steps, fingerOf, side, when) {
   const X = m => keyX(m) * side,
     places = [];
   let at = {};
-  const fits = (at, s) => {
+  const fits = (at, s, i) => {
     const all = {...at};
     for (const m of s) {
-      const f = keys[m];
+      const f = fingerOf(i, m);
       if (all[f] && all[f].m !== m) return false;
       all[f] = {m, side};
     }
@@ -180,8 +207,8 @@ function timeline(steps, keys, side) {
     );
   };
   steps.forEach((s, i) => {
-    if (i && !fits(at, s)) at = {};
-    for (const m of s) at[keys[m]] = {m, side};
+    if (i && !fits(at, s, i)) at = {};
+    for (const m of s) at[fingerOf(i, m)] = {m, side};
     places[i] = at;
   });
   const pose = steps.map((_, i) => poseOf(places[i]));
@@ -189,8 +216,8 @@ function timeline(steps, keys, side) {
     if (!i || places[i] === places[i - 1] || s.length > 1 || steps[i - 1].length > 1) return '';
     const m = s[0],
       w = steps[i - 1][0],
-      f = keys[m],
-      e = keys[w];
+      f = fingerOf(i, m),
+      e = fingerOf(i - 1, w);
     if (Math.abs(X(m) - X(w)) > 3 * U) return ''; // too far to cross: the hand jumps
     return X(m) > X(w) && f === 1 && e > 1 ? 'under' : X(m) < X(w) && e === 1 && f > 1 ? 'over' : '';
   });
@@ -205,26 +232,52 @@ function timeline(steps, keys, side) {
     names = [{t: 0, place: places[0]}]; // from when on which position counts
   const mark = (t, p, how) => marks.push({t: Math.max(t, marks[marks.length - 1].t + 0.01), p, ...how}); // never before the move that came first
   let t = 0.6;
+  // in time with music: a crossing is ready just before its note, and the hand follows after it
+  const inTime = (s, i) => {
+    const T = when[i],
+      gap = i ? T - when[i - 1] : 1,
+      after = T + Math.min(0.35, ((when[i + 1] ?? T + 1) - T) / 2);
+    if (cross[i]) {
+      const under = cross[i] === 'under',
+        f = under ? fingerOf(i - 1, steps[i - 1][0]) : fingerOf(i, s[0]);
+      mark(T - Math.min(0.9, gap * 0.8), pose[i - 1]);
+      mark(T - Math.min(0.3, gap * 0.3), under ? tucked(pose[i - 1], pose[i], f) : astride(pose[i - 1], f));
+      press.push({t: T - gap * 0.2, s: []});
+      names.push({t: T - gap * 0.2, place: places[i]});
+      mark(T, under ? astride(pose[i], f) : tucked(pose[i], pose[i - 1], f, true));
+      mark(after, pose[i]);
+    } else if (i && places[i] !== places[i - 1]) {
+      const hop = Math.abs(pose[i][0] - pose[i - 1][0]) > 2.5 * U,
+        trip = Math.min(0.5, gap * 0.7);
+      press.push({t: T - trip, s: []});
+      names.push({t: T - trip, place: places[i]});
+      mark(T - trip, pose[i - 1]);
+      mark(T - 0.04, pose[i], {hop: hop ? 1 : 0.35});
+    }
+    press.push({t: T, s, i});
+    t = T + 1;
+  };
   steps.forEach((s, i) => {
+    if (when) return inTime(s, i);
     const moved = i && places[i] !== places[i - 1];
     if (cross[i]) {
       if (cross[i] === 'under') {
-        const f = keys[steps[i - 1][0]],
+        const f = fingerOf(i - 1, steps[i - 1][0]),
           under = tucked(pose[i - 1], pose[i], f);
         mark(t - beat * 0.4, pose[i - 1]);
         mark(t + 0.05, under);
         mark(t + 0.4, under);
-        press.push({t: t + 0.42, s: []}, {t: t + 0.75, s});
+        press.push({t: t + 0.42, s: []}, {t: t + 0.75, s, i});
         names.push({t: t + 0.45, place: places[i]});
         mark(t + 0.75, astride(pose[i], f));
         mark(t + 1.05, astride(pose[i], f));
       } else {
-        const f = keys[s[0]],
+        const f = fingerOf(i, s[0]),
           under = tucked(pose[i], pose[i - 1], f, true);
         mark(t - beat * 0.4, pose[i - 1]);
         mark(t + 0.1, astride(pose[i - 1], f));
         mark(t + 0.2, astride(pose[i - 1], f));
-        press.push({t: t + 0.55, s});
+        press.push({t: t + 0.55, s, i});
         names.push({t: t + 0.45, place: places[i]});
         mark(t + 0.55, under);
         mark(t + 0.9, under);
@@ -242,7 +295,7 @@ function timeline(steps, keys, side) {
       mark(t - trip, pose[i - 1]);
       mark(t - 0.04, pose[i], {hop: hop ? 1 : 0.35});
     }
-    press.push({t, s});
+    press.push({t, s, i});
     t += beat;
   });
   const rest = t + 0.35;
@@ -273,13 +326,16 @@ function timeline(steps, keys, side) {
       // the finger lifts a little just before it plays
       if (next) {
         const up = Math.sin(Math.PI * Math.min(1, Math.max(0, 1 - (next.t - now) / 0.2)));
-        for (const m of next.s) p[3 + 2 * keys[m]] += up * 7;
+        for (const m of next.s) p[3 + 2 * fingerOf(next.i, m)] += up * 7;
       }
       // a key comes up just before the next one, so a repeated note is seen as two
-      const {place} = names.filter(x => x.t <= now).pop();
+      const {place} = names.filter(x => x.t <= now).pop(),
+        down = n && !(next && next.t - now < 0.06) ? n.s : [];
       return {
         pose: p,
-        down: n && !(next && next.t - now < 0.06) ? n.s : [],
+        down,
+        lit: down.map(m => fingerOf(n.i, m)),
+        place,
         near: Object.values(place).map(x => x.m),
         named: Object.keys(place).map(Number),
       };
@@ -331,7 +387,7 @@ function chain(f, a, c) {
   });
 }
 
-function draw(host, keys, side, {turns, from, to}) {
+function draw(host, keys, side, {turns, from, to, bare}) {
   const all = Object.keys(keys).map(Number),
     wl = Math.min(...all.map(white)),
     wr = Math.max(...all.map(m => white(m) + (isBlack(m) ? 1 : 0)));
@@ -340,7 +396,7 @@ function draw(host, keys, side, {turns, from, to}) {
     W = Math.max((wr + 1 + pad) * U, to) - x0,
     tall = host.clientHeight,
     small = tall && tall < 120,
-    H = small ? 150 : 312; // in the small box while you play there is only room for the keys and the fingers
+    H = small || bare ? 150 : 312; // in the small box while you play there is only room for the keys and the fingers
   // over the keys: which one is middle C, or on which side it is
   const top = small ? 0 : 36,
     wide = Math.max(W, ((H + top) * host.clientWidth) / (tall || 1)),
@@ -352,7 +408,7 @@ function draw(host, keys, side, {turns, from, to}) {
   const middle =
     top &&
     `<rect x="-999" y="-60" width="9999" height="60" fill="${GROUND}"/><text x="${n1(at)}" y="${off ? -8 : -14}" fill="${IVORY}">middle C</text><path d="${tip}" fill="${IVORY}"/><path d="M-999 0H9999" stroke="${PLUM}" stroke-width="2"/>`;
-  const num = (x, y, n, size) => `<text x="${n1(x)}" y="${y}" font-size="${size}">${n}</text>`;
+  const num = (x, y, n, size, m) => `<text data-n="${m}" x="${n1(x)}" y="${y}" font-size="${size}">${n}</text>`;
   // the keyboard runs on past both sides, so any box shape is filled
   let whites = '',
     blacks = '',
@@ -366,7 +422,8 @@ function draw(host, keys, side, {turns, from, to}) {
       nx = isBlack(m) ? x : x + (l - r) / 2; // the number stands where the key shows between the black keys
     if (turns.includes(m))
       rings +=
-        `<circle cx="${nx}" cy="18" r="12" fill="${LIGHT}" stroke="${TEAL}" stroke-width="4"/>` + num(nx, 24, lab, 17);
+        `<circle cx="${nx}" cy="18" r="12" fill="${LIGHT}" stroke="${TEAL}" stroke-width="4"/>` +
+        num(nx, 24, lab, 17, m);
     // the colour of a key, and apart from it its line and its number
     if (isBlack(m)) {
       blacks += `<g data-m="${m}"><rect x="${x - 12}" y="-8" width="24" height="${BLACK + 8}" fill="${lab ? LIGHT : PLUM}"/></g>`;
@@ -375,7 +432,7 @@ function draw(host, keys, side, {turns, from, to}) {
       whites += `<g data-m="${m}"><rect x="${x - U / 2}" y="-8" width="${U + 0.6}" height="${KEY + 8}" fill="${lab ? LIGHT : IVORY}"/></g>`;
       lines += `<path d="M${x - U / 2} ${l ? BLACK : -8}V${KEY}" fill="none"/>`;
     }
-    if (lab && !turns.includes(m)) lines += num(isBlack(m) ? nx : nx - 2.2, 23, lab, l && r ? 14 : 17);
+    if (lab && !turns.includes(m)) lines += num(isBlack(m) ? nx : nx - 2.2, 23, lab, l && r ? 14 : 17, m);
   }
   host.innerHTML = `<svg viewBox="${n1(x0)} ${-top} ${n1(W)} ${H + top}" preserveAspectRatio="xMidYMin meet" aria-hidden="true" style="display:block;width:100%;height:100%;overflow:hidden;background:${GROUND};font:800 17px Figtree,system-ui,sans-serif" text-anchor="middle" fill="${PLUM}">
     <g transform="translate(${OFF})">${whites}${blacks}<rect x="-999" y="-20" width="9999" height="16" fill="#4d1b43"/></g>
@@ -384,25 +441,22 @@ function draw(host, keys, side, {turns, from, to}) {
     <g class="hand" stroke-linejoin="round" stroke-linecap="round"></g></svg>`;
   const svg = host.firstChild,
     box = svg.querySelector('.hand');
-  let lit = '';
-  return ({pose, down, near, named}) => {
-    const now = down + ' ' + near;
-    if (lit !== now) {
-      lit = now;
+  let shown = '';
+  return ({pose, down, near, named, lit, place = {}}) => {
+    const now = down + ' ' + near + ' ' + Object.keys(place);
+    if (shown !== now) {
+      shown = now;
+      for (const [f, {m}] of Object.entries(place)) svg.querySelector(`[data-n="${m}"]`).textContent = f; // it may have had another one
       for (const g of svg.querySelectorAll('[data-m]')) {
         const m = +g.dataset.m;
-        if (keys[m]) {
-          g.firstChild.setAttribute('fill', down.includes(m) ? TEAL : near.includes(m) ? LIGHT : PALE);
+        if (m in keys) {
+          const rest = bare ? (isBlack(m) ? PLUM : IVORY) : near.includes(m) ? LIGHT : PALE;
+          g.firstChild.setAttribute('fill', down.includes(m) ? TEAL : rest);
           g.setAttribute('transform', `translate(0 ${down.includes(m) ? 3 : 0})`);
         }
       }
     }
-    box.innerHTML = handArt(
-      pose,
-      down.map(m => keys[m]),
-      named,
-      side,
-    );
+    if (pose) box.innerHTML = handArt(pose, lit, named, side);
   };
 }
 

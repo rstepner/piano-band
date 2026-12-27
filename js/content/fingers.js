@@ -81,14 +81,17 @@ export function chord(notes, lh) {
 // Where the hands are when p begins: {hand, keys: {midi note: finger}, steps} for each hand that plays, as draw/fingering.js wants it.
 // It goes on until a hand has to move. A hand whose fingers are not known is left out.
 export const places = p => [true, false].filter(lh => !p.one || (p.one === 'l') === lh).flatMap(lh => place(p, lh));
-function place(p, lh) {
-  const list = p.ev
-    .map(e => ({e, n: e.n.filter(n => left(p, n) === lh).sort((a, b) => a.m - b.m)}))
+// Every time one hand plays: i: the event, n: its notes from the lowest up, f: their fingers, or nothing when they are not known.
+export const plays = (p, lh) =>
+  p.ev
+    .map((e, i) => ({e, i, n: e.n.filter(n => left(p, n) === lh).sort((a, b) => a.m - b.m)}))
     .filter(x => x.n.length)
-    .map(({e, n}) => {
+    .map(({e, i, n}) => {
       const f = lh ? (e.lf ?? (e.lh && e.f)) : e.f;
-      return {n, f: n.length > 1 ? (n[0].f ? n.map(x => x.f) : chord(n, lh)) : f && [f]};
+      return {i, n, f: n.length > 1 ? (n[0].f ? n.map(x => x.f) : chord(n, lh)) : f && [f]};
     });
+function place(p, lh) {
+  const list = plays(p, lh);
   // the keys under the hand from event k on, and how many events that is
   const from = k => {
     let keys = {},
