@@ -7,10 +7,12 @@ import {barNo, duo, mine, song, top} from '../music.js';
 export const pm = p => (save.mode[p.id] = save.mode[p.id] || {});
 // A scale you have not played steadily yet starts slowly, and gets faster as you do (ladder.js). Until your best is at the printed speed, it starts at your best.
 // After that it starts a little under your best speed, so that the first laps can be steady ones.
-const SLOW = 40;
+const SLOW = 40,
+  FIRST = 0.7; // of the printed speed: the tune of a lesson, and its parts, until it was played to its end once
 function start(p) {
   const printed = p.bpm / p.q,
     best = save.best[p.id];
+  if (p.taught && !save.fin[p.id]) return Math.round(FIRST * printed);
   if (!scale(p)) return printed;
   if (!best) return Math.min(SLOW, printed);
   return Math.max(Math.min(best, printed), Math.round(0.8 * best));
@@ -26,7 +28,7 @@ export function how(p) {
   const lead = src !== 'mic',
     m = save.mode[p.id] || {};
   if (scale(p)) return {scale: true, lead: lead && (!!seq || !m.me), hand: 'b', bpm: tempo(p)};
-  const own = p.sung ? 'l' : 'b'; // a singer has the tune, and you have the chords
+  const own = p.one || (p.sung ? 'l' : 'b'); // a singer has the tune, and you have the chords
   if (seq) return {song: true, lead, hand: own, bpm: p.bpm / p.q};
   const o = {song: true, lead: lead && !m.me, hand: duo(p) ? md.hand : own, bpm: tempo(p)};
   if (md.slip && slipBars(p, o.hand).length) Object.assign(o, {slip: true, lead: false}); // the bit to fix is played slowly, and the band waits for you

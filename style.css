@@ -2695,6 +2695,25 @@ body[data-kind='step']:has(.nm) {
   background: var(--teal);
   color: var(--cream);
 }
+/* the parts of a tune: small steps up to its sign */
+.today > .bit {
+  flex-basis: calc(76 * var(--u));
+}
+/* the road reaches from the middle of one sign to the middle of the one before, and the two are not equally wide */
+.today > span:not(.bit) + .bit::before {
+  width: 135.5%;
+}
+.today > .bit + span:not(.bit)::before {
+  width: 79.2%;
+}
+.today .bit i {
+  width: calc(26 * var(--u));
+  height: calc(26 * var(--u));
+}
+.today .bit.now i {
+  width: calc(40 * var(--u));
+  height: calc(40 * var(--u));
+}
 .today em {
   z-index: 2;
   top: calc(50% + 32 * var(--u));
