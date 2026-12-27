@@ -1,4 +1,4 @@
-// Sheet music, drawn as SVG. One function: sheet(piece, {width, height, names, hand, full}). It reads nothing but its arguments, so it also runs in the tests.
+// Sheet music, drawn as SVG. One function: sheet(piece, {width, height, names, hand, full}). few: finger numbers only at the start and where the hand moves. It reads nothing but its arguments, so it also runs in the tests.
 //
 // piece: as tune() makes it, with e.p set on every event (layout()). What decides the page:
 //   ev         events {n:[{step,acc,s,len?,lh?,l?}],d,p,f,pf}. A note lasts n.len beats, or the whole event. The rests come from what is left.
@@ -255,7 +255,7 @@ function sides(s) {
   return [Math.min(...s.heads.map(h => h.off)), Math.max(...s.heads.map(h => h.off))];
 }
 
-export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = false, many = false}) {
+export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = false, many = false, few = false}) {
   const {q, bars, grand, bass, staves, start, end} = read(p, full),
     sig = p.sig || [p.bar, 4 * q],
     sounds = s => !s.rest;
@@ -769,8 +769,10 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
             (pass(ev, +i)
               ? `<circle cx="${f(own[0].x)}" cy="${f(v - 4.5 * z)}" r="${f(8.5 * z)}" fill="none" stroke="#d61f5c" stroke-width="1.8"/>`
               : ''); // circled: the hand moves here
-          if (e.pf && nm === top(e)) g += finger(p.ev, over && !e.lh ? y0 + head - 5 : foot0 + foot - 4 * z);
-          if (lefts?.[i]?.f && e.pl !== false) g += finger(lefts, foot0 + foot - 4 * z);
+          const told = ev => !few || !+i || pass(ev, +i);
+          if (e.pf && nm === top(e) && told(p.ev))
+            g += finger(p.ev, over && !e.lh ? y0 + head - 5 : foot0 + foot - 4 * z);
+          if (lefts?.[i]?.f && e.pl !== false && told(lefts)) g += finger(lefts, foot0 + foot - 4 * z);
         }
         marks.push(`<g class="ev" data-i="${i}">${g}</g>`);
       }

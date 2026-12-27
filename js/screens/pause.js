@@ -11,7 +11,7 @@ import {band, say, show} from '../draw/stage.js';
 import {closeMic} from '../piano/input.js';
 import {micLevel} from '../piano/mic.js';
 import {LIMIT, STEP} from '../play/ladder.js';
-import {forHand} from '../play/keys.js';
+import {allNumbers, canFade, faded, forHand} from '../play/keys.js';
 import {how, okey, pm, slipBars, tempo} from '../play/modes.js';
 import {advance, clearPage, end, frame, gapT, keepSlips, play, raf, setGapT, setRaf, wentWrong} from '../play/run.js';
 import {goOn, stopped} from '../play/clock.js';
@@ -74,13 +74,14 @@ export function pause(on, gone = false) {
           : `${ic('home')}<span>Home</span>`;
     keepSlips();
     side = g.p.side;
+    few = faded(g.p);
     handSign(!seq);
     panel();
   } else {
     if (ctx) ctx.resume().catch(() => {});
     if (!g) return;
-    if (side !== g.p.side) {
-      const p = forHand(g.p, side);
+    if (side !== g.p.side || few !== faded(g.p)) {
+      const p = side === g.p.side ? g.p : forHand(g.p, side);
       end();
       setCur(p);
       draw(p);
@@ -99,7 +100,7 @@ export function pause(on, gone = false) {
   }
 }
 // The hand for a scale of one octave. Each hand has its own piece, so another one is loaded when the music goes on.
-let side;
+let side, few; // its finger numbers when you paused
 // the choices for a tune, as they stand. They take effect when the music goes on.
 function panel() {
   const p = g.p,
@@ -117,6 +118,7 @@ function panel() {
   $('psp').hidden = !on;
   $('ple').hidden = !on || !!o.slip;
   $('phd').hidden = !on || (!duo(p) && !hands);
+  $('pfs').hidden = !canFade(p);
   $('phe').disabled = shut;
   $('pse').hidden = !on && $('psk').hidden && src !== 'mic'; // nothing to set
   if (!on) return;
@@ -129,6 +131,10 @@ function panel() {
   set('phl', hand === 'l');
   set('phb', hand === 'b');
   set('phr', hand === 'r');
+  if (canFade(p)) {
+    set('pf0', faded(p));
+    set('pf1', !faded(p));
+  }
   set('pw', !o.slip);
   set('psl', o.slip, !slipBars(p, o.hand).length);
 }
@@ -150,6 +156,8 @@ tap('pl0', m => (m.me = 1));
 tap('pb0', m => (m.bpm = tempo(g.p) - STEP));
 tap('pb1', m => (m.bpm = tempo(g.p) + STEP));
 for (const h of ['l', 'b', 'r']) tap('ph' + h, () => (g.p.side ? (side = h) : (md.hand = h)));
+tap('pf0', () => allNumbers(g.p, false));
+tap('pf1', () => allNumbers(g.p, true));
 tap('pw', () => (md.slip = false));
 tap('psl', () => (md.slip = true));
 $('phe').onclick = hear;

@@ -14,7 +14,7 @@ import {esc, ic, tableau} from '../draw/art.js';
 import {standing} from '../draw/places.js';
 import {due, levelFor} from '../play/keys.js';
 import {lastOpen, learnt, lessonNow, setFor, songNow} from '../play/progress.js';
-import {offRehearsal, practise, rehearse} from '../play/rehearsal.js';
+import {canMix, mixKeys, offRehearsal, practise, rehearse} from '../play/rehearsal.js';
 import {pick, ui} from './cards.js';
 import {win} from './edges.js';
 import {setView} from './home.js';
@@ -86,6 +86,7 @@ function keys(pieces) {
     first = due(pieces),
     row = p => ({id: p.id, t: KEY(p)});
   return [
+    ['Two or three keys in turn', canMix(pieces) ? [{id: 'mix', t: 'Mix the keys you know'}] : []],
     ['Not played for the longest', first && known.length > 1 ? [row(first)] : []],
     ['Keys you know', known.filter(p => known.length < 2 || p !== first).map(row)],
     ['New keys', pieces.filter(p => !levelFor(p)).map(row)],
@@ -141,6 +142,7 @@ $('card').addEventListener('click', e => {
   if (hit('[data-practise]')) {
     const id = hit('[data-practise]').practise,
       l = LESSONS.find(l => l.id === id);
+    if (id === 'mix') return mixKeys(on === 'chords' ? CH : SC1);
     l ? rehearse(l) : practise(id);
   }
 });
