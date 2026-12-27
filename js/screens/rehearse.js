@@ -24,8 +24,8 @@ import {many} from '../util.js';
 
 let on = 'scales'; // the list that is open, or was last
 
-// from anywhere: whatever was played is put away first
-function arrive(show) {
+// from anywhere: whatever was played is put away first. The bookings open this way too.
+export function arrive(show) {
   if (g || flow.busy) return;
   putAway();
   show();
