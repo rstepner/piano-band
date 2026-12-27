@@ -47,7 +47,6 @@ export function offers() {
   store();
   return b.offer;
 }
-export const nextPlace = () => offers()[0].place;
 
 // o: a gig on the list, or the one you played just now
 export function perform(o) {

@@ -16,7 +16,7 @@ import {pick, ui} from './cards.js';
 import {win} from './edges.js';
 import {setView} from './home.js';
 import {menu} from './menu.js';
-export {bookingsOpen, nextPlace} from '../play/bookings.js';
+export {bookingsOpen} from '../play/bookings.js';
 export {money} from '../play/shop.js';
 
 const coins = n => `${ic('coin')}<b>${n}</b>`,

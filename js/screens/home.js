@@ -276,6 +276,9 @@ function road() {
 // for the first screen: the lesson you are at, if you are at one, and the place the road stands at
 export const lessonNow = () => lessonOf(nextStop(-1));
 export const placeNow = () => placeOf(at);
+export const come = () => Math.max(0, reached()) / (STOPS.length - 1); // how much of the road you have come, 0 to 1
+// what leads out of the garage: is each lesson done, and is its gig passed?
+export const garageDone = () => [...VENUE[0].ids.map(id => frac(lessonOf(id)) === 1), starsOf('gig0') >= PASS];
 
 // When you looked along the road and stopped, it goes back by itself, so that home always has its play sign.
 let back = 0; // the timer of that
