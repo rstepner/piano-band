@@ -2,6 +2,7 @@
 
 import {$, calm, cur, g, save, seq} from '../state.js';
 import {lapsLeft} from '../play/garage.js';
+import {faded} from '../play/keys.js';
 import {how} from '../play/modes.js';
 import {edge, win} from '../screens/edges.js';
 import {sheet} from './engrave.js';
@@ -161,7 +162,8 @@ export function draw(p, keep) {
         : Math.max(170, high - strip()) - bar,
     hand = how(p).hand,
     names = save.names !== 'off', // without the names there is more room for the notes
-    lay = (height, letters = names) => sheet(p, {width, height, names: letters, hand, full, many: !full});
+    lay = (height, letters = names) =>
+      sheet(p, {width, height, names: letters, hand, full, many: !full, few: faded(p)});
   let s = lay(room);
   if (!full && !keep && (s.n > 1 || p.loop) && (s.K < 2 || s.h < 4.4)) {
     const most = high - SLIM - bar,

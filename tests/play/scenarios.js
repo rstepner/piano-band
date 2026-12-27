@@ -758,13 +758,19 @@ export const SCENARIOS = {
       must(`40, then 44: ${J([best, mode])}`, best.G1 === 40 && mode.G1.bpm === 44 && mode.L3b.bpm === 62);
     },
   },
-  // both hands together at the top of a key. From the pause panel the left hand alone, which starts from the top
+  // both hands together at the top of a key, with few finger numbers. From the pause panel the left hand alone with every number, which starts from the top
   'scale-hands': {
     store: J({...FULL, keys: {C: {level: 4}}}),
     async run(t) {
       const low = () => t.evalIn(() => robot.read(0).join());
       await choose(t, 'C1');
+      const numbers = () =>
+        t.evalIn(() => {
+          const all = [...document.querySelectorAll('#lane .ev[data-i]')].filter(e => +e.dataset.i < 15);
+          return all.flatMap(e => [...e.querySelectorAll('text:not(.name)')]).length;
+        });
       must('both hands', (await low()) === '48,60');
+      must('numbers at the start and where a thumb crosses: ' + (await numbers()), (await numbers()) === 6);
       await t.tap('play');
       await t.play('scale1', {ledBeat: 1500});
       const r = await resultOf(t),
@@ -772,9 +778,10 @@ export const SCENARIOS = {
       must(`six steady laps: ${J(r)}`, r.laps === 6 && r.stars === 3 && s.keys.C.level === 5 && s.best.C1b);
       await t.tap('play');
       await t.tap('music');
-      await set(t, 'left');
+      await set(t, 'left', 'everyNumber');
       await t.tap('resume');
       must('the left hand', (await low()) === '48');
+      must('every number: ' + (await numbers()), (await numbers()) === 15);
       await t.play('scale1', {ledBeat: 1500, max: 30});
       await t.press(84);
       must('its own best speed', (await saved(t)).best.C1l === 40);
