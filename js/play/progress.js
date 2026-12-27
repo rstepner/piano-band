@@ -66,12 +66,6 @@ export const lockOf = v => [
 ];
 // Only the newest venue can have a lock.
 export const locked = v => v === save.open && lockOf(v).includes(false);
-// Which of the three parts of the game brings you on now: there is always one.
-const WAY = {learn: 'rehearsal', song: 'rehearsal'};
-export const nextWay = () => {
-  const n = needs(lastOpen()).find(n => !n.done);
-  return (n?.written !== false && WAY[n?.id]) || 'career'; // a song is written on the road
-};
 
 // What brings the members of the band. The drummer and the bass player come after one run each, which finish.js looks at. The others come bit by bit:
 // the guitarist after a clean lap of a scale in so many keys, the singer after a reading line read well in so many hand positions.

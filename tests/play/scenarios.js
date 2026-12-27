@@ -77,8 +77,6 @@ const playStep = async (t, id, k) => {
   );
   await t.adv(50, `step ${k} of ${id}`);
 };
-// on the first screen: the sign that leads on now
-const nextDoor = async t => (await t.all('#card .ways .next', 'door')).join();
 
 const OFF = Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map(n => [n, 'wrong'])); // some are lost where the key above is the note before
 const toTheDream = async t => {
@@ -253,7 +251,7 @@ export const SCENARIOS = {
       await t.adv(900);
       await t.tap('orchestra');
       await skipScene(t);
-      must('the first screen says where to go', (await nextDoor(t)) === 'rehearsal');
+      must('the first screen', (await screen(t)) === 'front');
       await t.enter('daily');
       await t.adv(2300, 'first the tune for the drummer');
       await t.play('drill', {ledBeat: 667, dur: lengths(byId('L8c')), every: 40});
@@ -271,7 +269,6 @@ export const SCENARIOS = {
     front: true,
     async run(t) {
       const laps = async (id, o) => {
-        must('to the rehearsal', (await nextDoor(t)) === 'rehearsal');
         await t.enter('daily');
         await t.adv(2300, 'it begins');
         must(`with ${id}`, (await t.evalIn(async () => (await import('/js/state.js')).cur.id)) === id);
@@ -280,7 +277,10 @@ export const SCENARIOS = {
         must('over after one good lap', await shown(t, SEL.warm));
       };
       const home = () => t.evalIn(() => document.querySelector('#warm [data-w=home]').click());
-      must('six lessons to learn', (await t.all('.rehearsal .ring .off', 'x')).length === 6);
+      must(
+        'six lessons to learn',
+        (await t.evalIn(async () => (await import('/js/play/progress.js')).setFor(3).length)) === 6,
+      );
       await laps('chG');
       must('the bass player joins', (await saved(t)).flag.chords === 1);
       await skipScene(t);
@@ -470,7 +470,7 @@ export const SCENARIOS = {
       const ring = () => t.evalIn(() => document.querySelectorAll('#play .on').length);
       must('the ring round Next is full', (await ring()) === 3);
       await t.tap('play');
-      must('one of three lessons', (await t.all('.rehearsal .ring .on', 'x')).length === 1);
+      must('then the first screen', (await screen(t)) === 'front');
     },
   },
   // every way to be wrong while you lead: it waits, helps, and counts the slips
@@ -874,7 +874,11 @@ export const SCENARIOS = {
       await t.adv(2300, 'the old tune');
       await t.play('L1b', {ledBeat: 750});
       await t.adv(4600, 'over');
-      must('the set is learnt, so now the gig', (await screen(t)) === 'front' && (await nextDoor(t)) === 'career');
+      must(
+        'the set is learnt',
+        (await screen(t)) === 'front' &&
+          (await t.evalIn(async () => !(await import('/js/play/progress.js')).lessonNow())),
+      );
       await t.enter('daily');
       must('there is always something to rehearse', (await signs()) > 1);
     },
@@ -892,7 +896,6 @@ export const SCENARIOS = {
     }),
     async run(t) {
       const lit = () => t.evalIn(() => document.querySelectorAll('.stop.big .ring .on').length);
-      must('one step is left: rehearse', (await nextDoor(t)) === 'rehearsal');
       await t.enter('career');
       must('two of four: ' + (await lit()), (await lit()) === 2);
       await t.tap('big');
@@ -909,7 +912,6 @@ export const SCENARIOS = {
         store();
       });
       await t.reload();
-      must('nothing to buy: career is next', (await nextDoor(t)) === 'career');
       await t.enter('career');
       must('the road, and no lock', (await bigNow(t)) === 'gig1');
       await t.tap('big');
