@@ -27,12 +27,15 @@ export function grow(p, steady, need = 3) {
   const key = p.of,
     level = levelFor(p),
     most = p.step === undefined ? LEVELS - (p.side !== 'b') : Math.min(LEVELS, p.step + 1); // the last level of a scale is for both hands
-  if (!key || steady < (level ? need : 1) || save.keys?.[key]?.day === today()) return false;
+  if (!key || steady < (level ? need : 1) || grewToday(p)) return false;
   save.keys = save.keys || {};
   save.keys[key] = {...save.keys[key], level: Math.max(level, Math.min(most, level + 1)), day: today()};
   store();
   return level > 0 && level < most;
 }
+
+// it has grown today, and does so once a day
+export const grewToday = p => save.keys?.[p.of]?.day === today();
 
 // From the second time that a hand has its turn, its scale has finger numbers only at the first note and where the hand moves.
 // all: you asked for every number of this key, on the pause panel.

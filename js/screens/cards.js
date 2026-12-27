@@ -7,16 +7,18 @@ import {piece, short} from '../content/pieces.js';
 import {isAdded} from '../content/added.js';
 import {groupOf} from '../content/songbook.js';
 import {HALL, ROOM, VENUE} from '../content/venues.js';
+import {brings} from '../content/why.js';
 import {ic, placePic, ringPic, roadPic, roadY, starPic, tableau} from '../draw/art.js';
 import {MEMBERS, member, shadow} from '../draw/people.js';
 import {page, veil} from '../draw/sheet.js';
 import {band, say} from '../draw/stage.js';
+import {sharps} from '../draw/wheel.js';
 import {begin} from '../play/copy.js';
-import {lifted} from '../play/keys.js';
+import {LEVELS, grewToday, lifted} from '../play/keys.js';
 import {fixBars, how, pm, slipBars, slowed, tempo} from '../play/modes.js';
 import {play} from '../play/run.js';
 import {between, counted, goOn, offRehearsal, partOver, toChoice, warmup} from '../play/rehearsal.js';
-import {joins, missedNotes} from '../play/finish.js';
+import {grown, joins, missedNotes} from '../play/finish.js';
 import {PASS, dotsOf, earn, gigPassed, near, stepsDone} from '../play/progress.js';
 import {finale} from '../play/finale.js';
 import {apart, count} from '../play/score.js';
@@ -160,7 +162,8 @@ let last = null; // what is up, to draw it again when the phone is turned
 export function result(won, crowd, v, signs, pay, takes) {
   if (partOver()) return;
   const bars = song(cur) && !crowd && pay === undefined && count(won) < PASS ? missed() : '';
-  last = {won, crowd, v: v ?? ROOM, signs, bars, pay, takes, next: pay === undefined ? nextMember() : ''};
+  const key = cur.of && cur.loop && !crowd && pay === undefined && grown;
+  last = {key, won, crowd, v: v ?? ROOM, signs, bars, pay, takes, next: pay === undefined ? nextMember() : ''};
   put();
   if (pay) countUp($('res').querySelector('.pay b'), pay);
   $('res').hidden = false;
@@ -181,8 +184,29 @@ const chips = ({crowd, signs, takes}, best) =>
       ? `<div class="chips">${signs.map(([, what, ok]) => `<span class="${ok ? 'ok' : 'no'}" aria-label="${what}: ${ok ? 'good' : 'not yet'}">${ic(ok ? 'ok' : 'close')}${what}</span>`).join('')}</div>`
       : '';
 $('res').addEventListener('click', e => e.target.closest('[data-tape]') && playTape());
+// after the laps of a key: its ring, what it won or needs, and your solo to hear again
+function keyWords({p, was, level, steady, n, solo}) {
+  const name = short(p)
+      .replace(' harmonic', '')
+      .replace(/^Chords in (.*)/, '$1 chords'),
+    grew = level > was,
+    more = level < LEVELS,
+    words = grew
+      ? more || steady
+        ? `Next time: ${brings(p, level)}.`
+        : ''
+      : !more
+        ? 'All five pieces are yours.'
+        : grewToday(p)
+          ? `On another day: ${brings(p, level + 1)}.`
+          : `${steady} of ${n} round${n > 1 ? 's' : ''} steady. ${level ? 'Three make it grow.' : 'One makes it yours.'}`;
+  return `<div class="grown"><span role="img" aria-label="${level} of ${LEVELS}">${ringPic(
+    Array.from({length: LEVELS}, (_, i) => i < level),
+    grew ? level - 1 : -1,
+  )}<b>${sharps(p.of.replace(/^ch/, ''))}</b></span><div><h2>${name}${grew ? ' grew' : ''}</h2><p>${words}</p></div>${solo ? `<button class="round" data-tape aria-label="Hear your solo">${ic('hear')}</button>` : ''}</div>`;
+}
 function put() {
-  const {won, crowd, v, bars, pay, next, takes} = last,
+  const {key, won, crowd, v, bars, pay, next, takes} = last,
     signs = crowd ? [] : last.signs,
     res = $('res'),
     n = count(won),
@@ -194,17 +218,33 @@ function put() {
     end = !!crowd && over(v, best || won),
     more = !job && song(cur) && !crowd && well && how(cur).lead && !slowed(cur) && lifted(cur) > tempo(cur);
   // the buttons lie among them, where style.css puts them for this kind of result
-  document.body.dataset.kind = job ? 'paid' : end ? 'end' : bars ? 'weak' : more ? 'faster' : well ? 'step' : 'again';
+  document.body.dataset.kind = key
+    ? 'key'
+    : job
+      ? 'paid'
+      : end
+        ? 'end'
+        : bars
+          ? 'weak'
+          : more
+            ? 'faster'
+            : well
+              ? 'step'
+              : 'again';
   res.innerHTML =
     `<div class="rp">${tableau(v, [win.w, win.h * 0.51], band(), {up: well, dim: !well && !job, crowd: job})}${chips(last, best)}</div>` +
-    `<div class="under">${end ? little(end, !!next) : ''}${bars}<div class="won">${STARS.map(([icon, what, word], i) => starPic(icon, `${[what, ...under[i]].join(', ')}: ${won[i] ? 'star' : 'no star'}`, won[i], word, under[i])).join('')}${(
-      signs || []
-    )
-      .map(
-        ([icon, what, ok]) =>
-          `<span class="touch">${starPic(icon, `${what}: ${ok ? 'yes' : 'not yet'}`, ok, WORD[icon])}</span>`,
-      )
-      .join('')}</div>${pay ? `<div class="pay">${ic('coin')}<b>+${pay}</b></div>` : ''}${next}</div>`;
+    `<div class="under">${end ? little(end, !!next) : ''}${bars}${
+      key
+        ? keyWords(key)
+        : `<div class="won">${STARS.map(([icon, what, word], i) => starPic(icon, `${[what, ...under[i]].join(', ')}: ${won[i] ? 'star' : 'no star'}`, won[i], word, under[i])).join('')}${(
+            signs || []
+          )
+            .map(
+              ([icon, what, ok]) =>
+                `<span class="touch">${starPic(icon, `${what}: ${ok ? 'yes' : 'not yet'}`, ok, WORD[icon])}</span>`,
+            )
+            .join('')}</div>`
+    }${pay ? `<div class="pay">${ic('coin')}<b>+${pay}</b></div>` : ''}${next}</div>`;
   $('faster').hidden = !more || !!end;
   if (more) {
     $('faster').innerHTML = `${ic('bpm')}${tempo(cur)} to ${lifted(cur)}`;

@@ -11,7 +11,7 @@ import {WHO, band, crew, say, show, spot as light} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
 import {clearPage, end, farKeys, keepSlips} from './run.js';
 import {dotsOf, keepComing, near, playedToday, readWell} from './progress.js';
-import {grow} from './keys.js';
+import {grow, levelFor} from './keys.js';
 import {keepPace, pickUp, pm, well} from './modes.js';
 import {counted, keepRung, mostLaps, steadyLaps, told, went} from './rehearsal.js';
 import {change, learnt} from './change.js';
@@ -22,6 +22,7 @@ import {even, fair, gigScore, hard, lapNumbers, numbers, stars, tellApart, usual
 import {seqNext} from './sets.js';
 import {solo, soloComes} from './solo.js';
 import {closeRound} from './tale.js';
+import {soloTaped} from './tape.js';
 import {touched} from './touch.js';
 import {buttons, done, result} from '../screens/cards.js';
 
@@ -122,6 +123,8 @@ export function fromTop(wait) {
   $('prog').style.width = 0;
 }
 
+// the key of the laps that are just over: its level before and now, how many were steady, and whether there is a solo to hear
+export let grown = null;
 export let missedNotes = new Set(); // the notes on the page that went wrong in the last run, for the result
 // the run is over: a last crash, and the band stays on the stage as it was
 function curtain() {
@@ -154,6 +157,7 @@ function finishLaps() {
     : 'No clean lap yet. Slow down until every note is right.';
   if (!N) tip = 'No full lap yet.';
   else if (best) tip = `Best ${good} lap: ${best} beats a minute.`;
+  const was = levelFor(p);
   if (p.of && grow(p, ...steadyLaps(p, clean.length)))
     tip += p.step
       ? ' Next time these chords ask for something new.'
@@ -165,8 +169,9 @@ function finishLaps() {
   if (g.o.scale && faster()) tip += ' The band starts a little faster next time.';
   if (best && p.side === 'r') tip += skill('scale', best);
   tip += proved(best && kind(p) === 'Chords' ? 'chords' : '');
+  grown = p.of && N ? {p, was, level: levelFor(p), steady: clean.length, n: N, solo: soloTaped()} : null;
   curtain();
-  went(clean.length, N, `laps ${good}`);
+  went(clean.length, N, `laps ${good}`, grown);
   say(count(N, 'lap'), tip);
   if (N) done(won);
   else notDone();

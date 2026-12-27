@@ -17,6 +17,13 @@ export const KINDS = [
   {id: 'pieces', name: 'Songbook', icon: 'book', what: 'Real music, start to end'},
 ];
 
+// what a key brings when it grows to this level (play/keys.js): a scale in the hand that comes next and what the band plays with it, chords with a new thing to do
+const BRINGS = {
+  scale: ['', 'your left hand', 'a walking bass', 'a solo twice as long', 'both hands together', 'the longest solo'],
+  chords: ['', 'note by note', 'three shapes', 'both hands', 'from hand to hand', 'with a seventh'],
+};
+export const brings = (p, level) => BRINGS[p.of.startsWith('ch') ? 'chords' : 'scale'][level];
+
 const lower = s => s[0].toLowerCase() + s.slice(1);
 export const gigNow = () => lower(gigNameOf(lastOpen()));
 
