@@ -3,7 +3,7 @@
 import {cur, flow, save, seq, src, to} from '../state.js';
 import {brings, levelledUp} from './why.js';
 import {tale} from './tale.js';
-import {LESSONS} from '../content/lessons.js';
+import {LESSONS, lesson} from '../content/lessons.js';
 import {earn} from './progress.js';
 import {count} from './score.js';
 import {buttons} from '../screens/page.js';
@@ -53,8 +53,10 @@ export const mostLaps = () => now?.parts[now.k]?.laps ?? 6;
 const mixing = () => !!now?.parts[now.k]?.mix;
 // how many rounds the band has to come in: those of the run, or of all the keys that take turns
 export const rounds = () => (mixing() ? now.parts.filter(p => p.mix).length : mostLaps());
-// Does a tune follow the scale? When keys take turns, only the last one has it.
-export const tuneLast = () => !mixing() || !!now.parts[now.k].tune;
+// A step of a lesson. The warm-up has none, though a lesson stays picked meanwhile.
+const inLesson = () => (now ? !!now.parts[now.k]?.step : !!lesson());
+// Does a tune follow the scale? Not in a lesson, where the next step comes. When keys take turns, only the last one has it.
+export const tuneLast = () => !inLesson() && (!mixing() || !!now.parts[now.k].tune);
 // The band stays on from one key to the next: how far it is up its ladder.
 export const keepRung = rung => {
   if (mixing()) now.rung = rung;

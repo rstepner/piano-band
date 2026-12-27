@@ -880,6 +880,24 @@ export const SCENARIOS = {
       must('slower after two ragged laps', (await saved(t)).mode.C1.bpm < bpm);
     },
   },
+  // in a lesson no tune follows a scale, not even one that has its key on the circle: its rounds are over, and the next step is there
+  'scale-in-lesson': {
+    store: J({...FULL, ...doneTo(12)}),
+    async run(t) {
+      await playStop(t, 2, 'L12');
+      for (const id of ['L12a', 'Bm1']) {
+        const page = await words(t, '#warm .tell');
+        must(`no tune is promised before ${id}: ${page}`, !page.includes('tune in this key'));
+        await t.tap('warmGo');
+        must(id, (await t.evalIn(async () => (await import('/js/state.js')).cur.id)) === id);
+        await t.play('scale1', {ledBeat: 1500, max: 20});
+        must('nor beside its rounds', await t.evalIn(() => robot.has('#laps .now') && !robot.has('#laps s')));
+        await t.play('scale1', {ledBeat: 1500, until: '#warm:not([hidden])'});
+        must(`six rounds, and on: ${id}`, /6 of 6 laps|levelled up/.test(await words(t, '#warm .tell')));
+        await toNext(t);
+      }
+    },
+  },
   // a scale that is new starts slowly, whatever speed was kept for it before, and the band is a little faster after steady laps
   'scale-new': {
     store: J({...FULL, slow: undefined, best: {C1: 80}, mode: {G1: {bpm: 66}, L3b: {bpm: 62}}}),
