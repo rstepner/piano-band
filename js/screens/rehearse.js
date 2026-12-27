@@ -133,7 +133,7 @@ function keyPage() {
     'list',
     `<div class="keyring">${wheel(
       k => [levelFor(at(k))],
-      k => `data-key="${k}" role="button" aria-label="${name(at(k))}, ${levelFor(at(k))} of ${LEVELS}"`,
+      k => `data-key="${k}" aria-pressed="${k === key}" aria-label="${name(at(k))}, ${levelFor(at(k))} of ${LEVELS}"`,
       key,
     )}<div><h2>${name(p)}</h2><p>${level ? (level < LEVELS ? `Next: ${brings(p, level + 1)}.` : 'All five pieces are yours.') : 'New to you. One steady round makes it yours.'}</p>` +
       `<button class="go" data-practise="${p.id}" aria-label="Practise ${name(p)}">${ic('play')}</button>` +
@@ -165,5 +165,15 @@ $('card').addEventListener('click', e => {
     if (id === 'mix') return mixKeys(on === 'chords' ? CH : SC1);
     isAdded(id) ? to.openPlace(id) : practise(id); // a song you added has a road of its own
   }
+});
+// Enter or Space on a key of a wheel, here and on the stats page, is a tap on it
+$('card').addEventListener('keydown', e => {
+  const k = e.target.closest('.circle g');
+  if (!k || (e.key !== 'Enter' && e.key !== ' ')) return;
+  e.preventDefault();
+  if (e.repeat) return;
+  k.dispatchEvent(new MouseEvent('click', {bubbles: true}));
+  // the wheel of the rehearsal is drawn anew: stay on the key
+  if (k.dataset.key) $('ckeys').querySelector(`[data-key="${key}"]`)?.focus();
 });
 Object.assign(to, {openRehearsal, openList});

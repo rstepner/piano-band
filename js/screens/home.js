@@ -61,9 +61,13 @@ function home() {
     begun = all.filter(k => keySteps(k).some(x => x[0])).length;
   const text = `Each key fills in as you learn its scale, its three chords and its tune. Major keys are outside, their minor partners inside. A scale and its chords fill in ring by ring, one for each new day of steady laps. ${begun} of 24 begun. Tap a key to work on it.`;
   const fields = k => keySteps(k).map((x, j) => (j > 1 ? !!x[0] : levelOf((j ? 'ch' : '') + k) || +!!x[0]));
+  const label = k => {
+    const steps = keySteps(k);
+    return `${byId(k + '1').t.replace(' harmonic', '')}, ${steps.filter(x => x[0]).length} of ${steps.length} begun`;
+  };
   openPage(
     'keys',
-    `<div class="nums">${nums()}</div><div class="wheel">${wheel(fields, k => `data-k="${k}"`)}<button data-find>${ic('moon')}Find my level</button></div>`,
+    `<div class="nums">${nums()}</div><div class="wheel">${wheel(fields, k => `data-k="${k}" aria-label="${label(k)}"`)}<button data-find>${ic('moon')}Find my level</button></div>`,
     text,
   );
 }

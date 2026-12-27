@@ -1770,6 +1770,15 @@ body[data-at='keys'] #ckeys {
 .circle g {
   cursor: pointer;
 }
+/* an outline would be a box round the piece of the wheel, so its rim is the ring: dashed, to be told from the chosen key */
+.circle g:focus-visible {
+  outline: none;
+}
+.circle g:focus-visible .rim {
+  stroke: var(--teal);
+  stroke-width: 8;
+  stroke-dasharray: 4 3;
+}
 .circle path {
   fill: var(--cream);
 }
