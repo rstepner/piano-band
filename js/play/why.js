@@ -2,11 +2,12 @@
 
 import {save} from '../state.js';
 import {left} from '../music.js';
-import {LESSONS} from './lessons.js';
-import {KEYTUNE, byId, kind, short} from './pieces.js';
-import {VENUE, gigNameOf} from './venues.js';
-import {LEVELS, levelFor} from '../play/keys.js';
-import {lastDay, lastOpen} from '../play/progress.js';
+import {LESSONS} from '../content/lessons.js';
+import {KEYTUNE, byId, kind, short} from '../content/pieces.js';
+import {VENUE, gigNameOf} from '../content/venues.js';
+import {LEVELS, levelFor} from './keys.js';
+import {lastDay, lastOpen} from './progress.js';
+import {lower} from '../util.js';
 
 // The kinds of practice you can choose. what: what it is good for.
 export const KINDS = [
@@ -24,7 +25,6 @@ const BRINGS = {
 };
 export const brings = (p, level) => BRINGS[p.of.startsWith('ch') ? 'chords' : 'scale'][level];
 
-const lower = s => s[0].toLowerCase() + s.slice(1);
 export const gigNow = () => lower(gigNameOf(lastOpen()));
 
 function handsOf(p) {

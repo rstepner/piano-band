@@ -1,39 +1,18 @@
 // One set for each place, without the band: js/draw/people.js puts them in. node places.mjs <place> [room | guests] <file.svg>, and van bus for the van alone
 // place: garage openmic bar studio van jazz pop classical. 844 by 450, floor at y 238.
 import fs from 'node:fs';
-import {PLUM, arc, chain, circ, curve, frame, map, open, picture, rpoly} from './lib.mjs';
-import {C, kit} from './kit.mjs';
-import {H, hallKit} from './hall.mjs';
-const [place, what = 'room', out] = process.argv.slice(2);
-const W = 844,
-  HH = 450,
-  Y = 238,
-  SET = 0.95;
+import {PLUM, R, arc, box, chain, circ, curve, frame, ln, map, open, picture, rad, row, rpoly} from './lib.mjs';
+import {star} from './clothes.mjs';
+import {C, SET, W, kit} from './kit.mjs';
+const [place, what, out] = process.argv.slice(2);
+const HH = 450,
+  Y = 238;
 const pic = picture(W, HH),
-  {S, L, F, G, at} = pic,
+  {S, L, flat} = pic,
   K = kit(pic);
-const R = (x0, y0, x1, y1, r = 0.8) =>
-  rpoly(
-    [
-      [x0, y0],
-      [x1, y0],
-      [x1, y1],
-      [x0, y1],
-    ],
-    r,
-  );
-const box = (x0, y0, x1, y1) =>
-  open([
-    [x0, y0],
-    [x1, y0],
-    [x1, y1],
-    [x0, y1],
-  ]);
-const ln = (...p) => open(p);
-const flat = (p, c, o = {}) => F(p, c, {still: true, ...o});
-const calm = false;
+const GREEN = '#2f7d5a';
 const vx = 246; // where the van stands
-const plant = (x, y, s = 1, pot = C.OCHRE, col = '#2f7d5a') => {
+const plant = (x, y, s, pot) => {
   // a pot plant
   for (const [a, l, w] of [
     [-62, 30, 7],
@@ -56,7 +35,7 @@ const plant = (x, y, s = 1, pot = C.OCHRE, col = '#2f7d5a') => {
         ),
         m,
       ),
-      col,
+      GREEN,
       {lw: 0.7},
     );
     L(map(ln([2, 0], [l * 0.8, 0]), m), {lw: 0.4});
@@ -75,7 +54,7 @@ const plant = (x, y, s = 1, pot = C.OCHRE, col = '#2f7d5a') => {
     {lw: SET},
   );
 };
-const hang = (x, y, l, col = '#2f7d5a', pot = C.OCHRE) => {
+const hang = (x, y, l, pot = C.OCHRE) => {
   // a hanging plant
   L([ln([x, y], [x - 8, y + l]), ln([x, y], [x + 8, y + l])], {lw: 0.5});
   for (const [dx, h] of [
@@ -97,37 +76,10 @@ const hang = (x, y, l, col = '#2f7d5a', pot = C.OCHRE) => {
         circ(x + dx * 1.2 - 2.6, y + l + h * k, 2.8, 1.7),
         circ(x + dx * 1.2 + 2.6, y + l + h * k + 2, 2.8, 1.7),
       ]),
-      col,
+      GREEN,
     );
   }
   S({p: [[x - 10, y + l], [x + 10, y + l], ...arc(x, y + l, 10, 9, 0, 180)], z: true}, pot, {lw: 0.8});
-};
-const bulbs = (x0, y0, x1, y1, sag, k = 9, cols = [C.BUTTER, C.IVORY]) => {
-  const q = t => [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + sag * 4 * t * (1 - t)];
-  L(curve(Array.from({length: 13}, (_, i) => q(i / 12))), {lw: 0.9});
-  for (let i = 0; i < k; i++) {
-    const p = q((i + 0.5) / k);
-    S(circ(p[0], p[1] + 4.6, 3, 3.7), cols[i % cols.length], {lw: 0.55});
-  }
-};
-const boards = (y0, ys, col, dark, x0 = -9, x1 = W + 9, seed = 1) => {
-  flat(box(x0, y0, x1, HH + 9), col);
-  L(
-    ys.map((y, i) => ln([x0, y], [x1, y + (i % 2 ? 0.8 : -0.6)])),
-    {lw: 0.55, ink: dark},
-  );
-  const js = [];
-  let v = seed * 77;
-  ys.forEach((y, i) => {
-    const t = i ? ys[i - 1] : y0;
-    for (let x = (v = (v * 31 + 17) % 150); x < W; x += 170 + ((v * 7) % 90)) js.push(ln([x, t], [x - 1, y]));
-  });
-  L(js, {lw: 0.55, ink: dark});
-};
-const rug = (x, y, rx, ry, a, b, c) => {
-  const r = S(circ(x, y, rx, ry), a, {lw: SET});
-  S(circ(x, y, rx * 0.8, ry * 0.76), b, {lw: 0.6, clip: r});
-  S(circ(x, y, rx * 0.52, ry * 0.46), c, {lw: 0.6, clip: r});
 };
 const books = (x, y, w, cols, h = 20) => {
   let u = x,
@@ -139,17 +91,16 @@ const books = (x, y, w, cols, h = 20) => {
     u += bw + 0.5;
   }
 };
-const spk = (x, y, w, h, col = C.NIGHT, cone = C.WINE) => {
-  S(R(x, y - h, x + w, y, 1.5), col, {lw: SET});
+const spk = (x, y, w, h) => {
+  S(R(x, y - h, x + w, y, 1.5), C.NIGHT, {lw: SET});
   const r = w * 0.32;
-  S(circ(x + w / 2, y - r - 6, r), cone, {lw: 0.7});
-  S(circ(x + w / 2, y - r - 6, r * 0.4), col, {lw: 0.6});
-  if (h > w * 1.25) S(circ(x + w / 2, y - 2 * r - 14 - r * 0.3, r * 0.5), cone, {lw: 0.6});
+  S(circ(x + w / 2, y - r - 6, r), C.WINE, {lw: 0.7});
+  S(circ(x + w / 2, y - r - 6, r * 0.4), C.NIGHT, {lw: 0.6});
+  if (h > w * 1.25) S(circ(x + w / 2, y - 2 * r - 14 - r * 0.3, r * 0.5), C.WINE, {lw: 0.6});
 };
 const things = {
   garage() {
-    const w = calm ? '#8f4a36' : '#cf7043',
-      d = '#b3552f';
+    const w = '#cf7043';
     flat(box(-9, -9, W + 9, Y - 8), w);
     K.patch(
       [
@@ -175,14 +126,14 @@ const things = {
       1,
     );
     // the roll door, half its panels with a small window row
-    S(R(238, 26, 640, Y - 8, 1), calm ? '#a98a72' : '#f0d3a6', {lw: 1});
+    S(R(238, 26, 640, Y - 8, 1), '#f0d3a6', {lw: 1});
     L(
       [62, 98, 134, 170, 206].map(y => ln([240, y], [638, y])),
       {lw: 0.8, ink: '#a8703f'},
     );
     for (let i = 0; i < 5; i++) {
       const x = 258 + i * 77;
-      S(R(x, 70, x + 56, 91, 1.5), calm ? '#3d3f63' : '#2f3f7e', {lw: 0.8});
+      S(R(x, 70, x + 56, 91, 1.5), '#2f3f7e', {lw: 0.8});
       L([ln([x + 10, 88], [x + 22, 73]), ln([x + 16, 88], [x + 28, 73])], {lw: 0.6, ink: '#6f86c4'});
     }
     L([ln([232, 24], [232, Y - 8]), ln([646, 24], [646, Y - 8])], {lw: 2.2});
@@ -203,7 +154,7 @@ const things = {
     // tools on a board
     S(R(662, 60, 770, 128, 1.5), '#e3b277', {lw: SET});
     flat(
-      Array.from({length: 40}, (_, i) => circ(670 + (i % 10) * 10.4, 70 + Math.floor(i / 10) * 15, 0.7)),
+      row(40, i => circ(670 + (i % 10) * 10.4, 70 + Math.floor(i / 10) * 15, 0.7)),
       '#a8703f',
     );
     S(
@@ -252,7 +203,7 @@ const things = {
       L(circ(x, y, r), {lw: 1.7});
       L(
         [0, 45, 90, 135].map(a => {
-          const q = (a * Math.PI) / 180;
+          const q = rad(a);
           return ln([x - r * Math.cos(q), y - r * Math.sin(q)], [x + r * Math.cos(q), y + r * Math.sin(q)]);
         }),
         {lw: 0.4},
@@ -291,7 +242,7 @@ const things = {
     for (const x of [300, 560]) {
       L(ln([x, 27], [x, 46]), {lw: 0.9});
       S(R(x - 3, 44, x + 3, 50, 0.6), C.NIGHT, {lw: 0.6});
-      S(circ(x, 55, 5.6, 6.4), calm ? C.OCHRE : C.BUTTER, {lw: 0.8});
+      S(circ(x, 55, 5.6, 6.4), C.BUTTER, {lw: 0.8});
     }
     flat(box(-9, Y - 8, W + 9, HH + 9), '#7d4a48');
     L(ln([-9, Y - 8], [W + 9, Y - 8]), {lw: 1.1});
@@ -312,19 +263,19 @@ const things = {
       ],
       {lw: 0.6, ink: '#56292f'},
     );
-    rug(444, Y + 6, 150, 17, C.ROSE, '#e7b663', C.TEAL);
+    K.rug(444, Y + 6, 150, 17, C.ROSE, '#e7b663', C.TEAL);
   },
   openmic() {
-    const w = calm ? '#1c5553' : '#25877d';
+    const w = '#25877d';
     flat(box(-9, -9, W + 9, Y), w);
     flat(box(-9, 172, W + 9, Y), '#7b4630');
     L(ln([-9, 172], [W + 9, 172]), {lw: 0.9});
     S(R(-9, 167, W + 9, 174, 1), '#96573a', {lw: SET});
     L(
-      Array.from({length: 24}, (_, i) => ln([i * 37 + 8, 176], [i * 37 + 8.6, Y])),
+      row(24, i => ln([i * 37 + 8, 176], [i * 37 + 8.6, Y])),
       {lw: 0.5},
     );
-    flat([circ(350, 134, 150, 112), circ(530, 134, 150, 112)], calm ? '#236662' : '#4fa892');
+    flat([circ(350, 134, 150, 112), circ(530, 134, 150, 112)], '#4fa892');
     // a round window with the night outside
     S(circ(444, 72, 44), '#96573a', {lw: 1});
     const wn = S(circ(444, 72, 37), '#27325f', {lw: 0.8});
@@ -378,14 +329,14 @@ const things = {
     });
     S(R(684, 126, 782, 131, 0.8), '#96573a', {lw: 0.9});
     K.bottle(694, 126, 9, 20, C.WINE_D, C.PALE);
-    K.bottle(708, 126, 9, 15, '#2f7d5a');
+    K.bottle(708, 126, 9, 15, GREEN);
     books(726, 126, 48, [C.TEAL_L, C.ROSE, C.PALE, C.BROWN_D], 18);
     hang(222, 14, 34);
     hang(648, 14, 26);
-    hang(60, 14, 44, '#2f7d5a', C.ROSE);
-    bulbs(-9, 18, 300, 24, 20, 9);
-    bulbs(300, 24, 590, 24, 14, 8);
-    bulbs(590, 24, W + 9, 18, 20, 9);
+    hang(60, 14, 44, C.ROSE);
+    K.bulbs(-9, 18, 300, 24, 20, 9);
+    K.bulbs(300, 24, 590, 24, 14, 8);
+    K.bulbs(590, 24, W + 9, 18, 20, 9);
     K.picture(300, 116, 22, 28, -4, 1, {frameCol: C.BROWN_D, mat: C.PALE, art: C.ROSE});
     K.picture(602, 118, 26, 20, 5, 4, {frameCol: C.BROWN_D, mat: C.PALE, art: C.TEAL});
     // counter with the coffee machine, far left
@@ -396,21 +347,11 @@ const things = {
     L([ln([28, 156], [28, 163]), ln([48, 156], [48, 163])], {lw: 1.6});
     [24, 44].forEach(x => S(R(x, 164, x + 9, 172, 1), C.IVORY, {lw: 0.6}));
     S(R(778, 180, W + 9, 186, 1), '#c98a4e', {lw: SET});
-    S(
-      chain(
-        [
-          [812, 186],
-          [812, Y],
-        ],
-        5,
-        'ff',
-      ),
-      C.BROWN_D,
-      {lw: SET},
-    );
+    K.pole(812, 186, Y, 5, C.BROWN_D, SET);
     K.candle(800, 180);
     K.glass(820, 180, 0.5, C.WINE);
-    boards(Y, [Y + 14, Y + 32, Y + 54, Y + 80, Y + 112, Y + 150, Y + 200], '#8a4f33', '#5a2f22');
+    flat(box(-9, Y, W + 9, HH + 9), '#8a4f33');
+    K.boards(Y, [Y + 14, Y + 32, Y + 54, Y + 80, Y + 112, Y + 150, Y + 200], '#5a2f22');
     S(
       rpoly(
         [
@@ -421,22 +362,22 @@ const things = {
         ],
         1,
       ),
-      calm ? '#93603f' : '#c98a4e',
+      '#c98a4e',
       {lw: SET},
     );
     L([ln([97, Y - 1], [773, Y - 1])], {lw: 0.5, ink: C.BROWN});
     S(R(86, Y + 9, 782, Y + 20, 1), '#7b4630', {lw: SET});
   },
   bar() {
-    const w = calm ? '#1f2a52' : '#2c4a96';
+    const w = '#2c4a96';
     flat(box(-9, -9, W + 9, Y), w);
-    flat([circ(444, 150, 260, 120)], calm ? '#273765' : '#4166b8');
+    flat([circ(444, 150, 260, 120)], '#4166b8');
     // the back bar
     S(R(236, 34, 632, 152, 1.5), '#6b3324', {lw: 1});
     flat(R(244, 42, 624, 146), '#4a2030');
     S(R(228, 26, 640, 38, 2), '#8c4a2c', {lw: SET});
     for (const y of [76, 112, 146]) S(R(242, y, 626, y + 4.5, 0.6), '#a35c36', {lw: 0.8});
-    const bc = [C.TEAL, C.OCHRE, C.ROSE, C.PALE, '#2f7d5a', C.CURT, C.BLUE, C.BRASS];
+    const bc = [C.TEAL, C.OCHRE, C.ROSE, C.PALE, GREEN, C.CURT, C.BLUE, C.BRASS];
     let i = 0;
     for (const y of [76, 112, 146])
       for (let x = 254; x < 620; x += 13 + ((i * 13) % 7)) {
@@ -453,18 +394,7 @@ const things = {
     S(circ(160, 82, 3), C.ROSE, {lw: 0.5});
     L([ln([160, 82], [174, 70]), ln([152, 88], [140, 100])], {lw: 1.3});
     S(R(672, 52, 756, 112, 8), C.NIGHT, {lw: SET});
-    L(
-      rpoly(
-        [
-          [677, 57],
-          [751, 57],
-          [751, 107],
-          [677, 107],
-        ],
-        6,
-      ),
-      {lw: 1.8, ink: C.PINK},
-    );
+    L(R(677, 57, 751, 107, 6), {lw: 1.8, ink: C.PINK});
     L(
       [
         ln([700, 68], [728, 68], [714, 86], [700, 68]),
@@ -472,7 +402,7 @@ const things = {
         ln([704, 100], [724, 100]),
         ln([716, 80], [736, 60]),
       ],
-      {lw: 2, ink: calm ? C.OCHRE : C.BUTTER},
+      {lw: 2, ink: C.BUTTER},
     );
     const pn = (x0, x1, y) => {
       L(
@@ -540,13 +470,14 @@ const things = {
     K.picture(692, 150, 26, 32, -4, 1, {frameCol: C.BROWN_D, mat: C.PALE, art: C.BLUE});
     K.picture(738, 146, 30, 22, 4, 3, {frameCol: C.BROWN_D, mat: C.PALE, art: C.ROSE});
     K.picture(800, 92, 26, 34, 3, 0, {frameCol: C.BROWN_D, mat: C.PALE, art: C.OCHRE});
-    K.wallLamp(204, 134, calm ? '#273765' : '#5b7cc7');
+    K.wallLamp(204, 134, '#5b7cc7');
     S(R(786, 178, W + 9, Y, 1), '#6b3324', {lw: SET});
     S(R(778, 170, W + 9, 180, 2), '#a35c36', {lw: SET});
     K.glass(796, 170, 0.8, C.BRASS, 1.5);
     K.glass(814, 170, 0.3, C.BRASS, 1.5);
     K.lamp(836, 170, 1);
-    boards(Y, [Y + 12, Y + 28, Y + 48, Y + 72, Y + 102, Y + 140, Y + 190], '#5c281e', '#35131c', -9, W + 9, 2);
+    flat(box(-9, Y, W + 9, HH + 9), '#5c281e');
+    K.boards(Y, [Y + 12, Y + 28, Y + 48, Y + 72, Y + 102, Y + 140, Y + 190], '#35131c', 2);
     S(
       rpoly(
         [
@@ -557,14 +488,14 @@ const things = {
         ],
         1,
       ),
-      calm ? '#7a4030' : '#a35c36',
+      '#a35c36',
       {lw: SET},
     );
     S(R(86, Y + 10, 782, Y + 22, 1), '#4a2030', {lw: SET});
-    rug(444, Y + 1, 96, 7, C.WINE, C.OCHRE, C.WINE);
+    K.rug(444, Y + 1, 96, 7, C.WINE, C.OCHRE, C.WINE);
   },
   studio() {
-    const w = calm ? '#3a3f54' : '#5d6a86';
+    const w = '#5d6a86';
     flat(box(-9, -9, W + 9, Y), w);
     // foam squares
     for (const [x0, y0, a, b] of [
@@ -585,10 +516,10 @@ const things = {
         }
     // the window to the control room, someone at the desk
     S(R(232, 32, 636, 144, 2), '#c98a4e', {lw: 1});
-    const g = S(R(241, 41, 627, 135, 1), calm ? '#4b3a4e' : '#f0c77e', {lw: 0.8});
-    flat(box(241, 41, 627, 58), calm ? '#3c2c42' : '#d9a052', {clip: g});
-    spk(258, 116, 30, 44, C.NIGHT, C.WINE);
-    spk(580, 116, 30, 44, C.NIGHT, C.WINE);
+    const g = S(R(241, 41, 627, 135, 1), '#f0c77e', {lw: 0.8});
+    flat(box(241, 41, 627, 58), '#d9a052', {clip: g});
+    spk(258, 116, 30, 44);
+    spk(580, 116, 30, 44);
     K.guest(400, 128, 3, C.PALE, {s: 0.95, col: '#6b2338'});
     K.guest(470, 128, 2, C.PALE, {s: 0.95, col: '#3b2b55', lean: 4});
     S(
@@ -605,7 +536,7 @@ const things = {
       {lw: 0.9, clip: g},
     );
     flat(
-      Array.from({length: 36}, (_, i) => circ(304 + (i % 18) * 15.4, 120 + Math.floor(i / 18) * 7, 1.6)),
+      row(36, i => circ(304 + (i % 18) * 15.4, 120 + Math.floor(i / 18) * 7, 1.6)),
       C.IVORY,
       {clip: g},
     );
@@ -616,7 +547,7 @@ const things = {
     );
     // the red lamp over the window
     S(R(410, 12, 466, 28, 4), C.NIGHT, {lw: SET});
-    S(R(416, 16, 460, 24, 3), calm ? C.WINE : C.PINK, {lw: 0.7});
+    S(R(416, 16, 460, 24, 3), C.PINK, {lw: 0.7});
     // rack with tapes and a guitar on the wall, left; sofa right
     S(R(14, 96, 84, Y, 1), '#8c4a2c', {lw: SET});
     for (const y of [130, 164, 198]) L(ln([14, y], [84, y]), {lw: 0.9});
@@ -680,17 +611,10 @@ const things = {
       );
       L([ln([x, Y - 8], [x - 11, Y]), ln([x, Y - 8], [x + 11, Y])], {lw: 1.2});
     }
-    boards(
-      Y - 8,
-      [Y + 4, Y + 18, Y + 38, Y + 62, Y + 92, Y + 130, Y + 180],
-      calm ? '#7a5140' : '#c08a5c',
-      '#7d4a30',
-      -9,
-      W + 9,
-      3,
-    );
+    flat(box(-9, Y - 8, W + 9, HH + 9), '#c08a5c');
+    K.boards(Y - 8, [Y + 4, Y + 18, Y + 38, Y + 62, Y + 92, Y + 130, Y + 180], '#7d4a30', 3);
     L(ln([-9, Y - 8], [W + 9, Y - 8]), {lw: 1.1});
-    rug(430, Y + 4, 260, 14, C.WINE, '#d9a052', C.ROSE);
+    K.rug(430, Y + 4, 260, 14, C.WINE, '#d9a052', C.ROSE);
     L(
       [
         curve([
@@ -710,7 +634,7 @@ const things = {
     );
   },
   van() {
-    flat(box(-9, -9, W + 9, HH), calm ? '#6f7fa8' : '#8fd0e6'); // evening light, open sky
+    flat(box(-9, -9, W + 9, HH), '#8fd0e6'); // evening light, open sky
     flat(circ(668, 60, 27), C.BUTTER);
     flat(
       [
@@ -802,18 +726,7 @@ const things = {
       [828, 184, 0.9],
       [702, 164, 0.7],
     ]) {
-      S(
-        chain(
-          [
-            [x, y],
-            [x, y + 26 * s],
-          ],
-          5 * s,
-          'ff',
-        ),
-        C.BROWN,
-        {lw: 0.7},
-      );
+      K.pole(x, y, y + 26 * s, 5 * s, C.BROWN, 0.7);
       S(
         curve(
           [
@@ -825,13 +738,13 @@ const things = {
           ],
           true,
         ),
-        '#2f7d5a',
+        GREEN,
         {lw: 0.85},
       );
     }
     bus();
-    bulbs(96, 60, vx + 6, 84, 14, 6);
-    bulbs(vx + 340, 92, 744, 60, 12, 5);
+    K.bulbs(96, 60, vx + 6, 84, 14, 6);
+    K.bulbs(vx + 340, 92, 744, 60, 12, 5);
     L([ln([96, 56], [96, Y]), ln([744, 56], [744, Y])], {lw: 2});
     // sign post
     L(ln([40, 130], [40, Y]), {lw: 2.4});
@@ -876,7 +789,7 @@ const things = {
         ],
         true,
       ),
-      calm ? '#5b8a63' : '#86bd72',
+      '#86bd72',
     );
     L(
       curve([
@@ -887,9 +800,9 @@ const things = {
       ]),
       {lw: 1},
     );
-    flat([circ(440, Y + 4, 300, 13)], calm ? '#8a7a52' : '#d9b574');
+    flat([circ(440, Y + 4, 300, 13)], '#d9b574');
     L(
-      Array.from({length: 40}, (_, i) => {
+      row(40, i => {
         const x = (i * 137) % 850,
           y = Y + 20 + ((i * 53) % 150);
         return ln([x, y], [x + 2, y - 7], [x + 4, y]);
@@ -897,7 +810,7 @@ const things = {
       {lw: 0.6, ink: '#3f7d50'},
     );
     flat(
-      Array.from({length: 16}, (_, i) => circ((i * 211) % 850, Y + 30 + ((i * 71) % 140), 2.2)),
+      row(16, i => circ((i * 211) % 850, Y + 30 + ((i * 71) % 140), 2.2)),
       C.IVORY,
     );
     S(R(780, 206, 826, Y, 1), C.OCHRE, {lw: SET});
@@ -905,10 +818,10 @@ const things = {
     K.hat(803, 206, C.PINK, C.BUTTER, -3);
   },
   pop() {
-    flat(box(-9, -9, W + 9, Y), calm ? '#231a52' : '#33277a');
+    flat(box(-9, -9, W + 9, Y), '#33277a');
     // the wall of light: a star on squares
     const wl = S(R(214, 28, 674, 196, 2), '#1b1440', {lw: 1});
-    const cs = calm ? ['#3a2a78', '#4a3390'] : ['#e8447a', '#2b7fd0', '#5a3fb8', '#27a7a0'];
+    const cs = ['#e8447a', '#2b7fd0', '#5a3fb8', '#27a7a0'];
     for (let i = 0; i < 20; i++)
       for (let j = 0; j < 7; j++)
         flat(
@@ -916,18 +829,7 @@ const things = {
           cs[(i * 3 + j * 5 + ((i * j) % 3)) % cs.length],
           {clip: wl},
         );
-    S(
-      {
-        p: Array.from({length: 10}, (_, i) => {
-          const a = -90 + i * 36,
-            r = i % 2 ? 38 : 86;
-          return [444 + r * Math.cos((a * Math.PI) / 180), 112 + r * Math.sin((a * Math.PI) / 180)];
-        }),
-        z: true,
-      },
-      calm ? C.OCHRE : C.IVORY,
-      {lw: 1.2},
-    );
+    S(star(444, 112, 86, 0, 38), C.IVORY, {lw: 1.2});
     // truss with lamps and hard beams
     const tr = (x0, y, x1) => {
       L([ln([x0, y], [x1, y]), ln([x0, y + 11], [x1, y + 11])], {lw: 1.8, ink: '#a99cc9'});
@@ -935,22 +837,21 @@ const things = {
       for (let x = x0, i = 0; x <= x1; x += 13, i++) z.push([x, y + (i % 2 ? 11 : 0)]);
       L(open(z), {lw: 1, ink: '#a99cc9'});
     };
-    if (!calm)
-      flat(
-        [
-          [150, 20, 60, 236, 140],
-          [730, 20, 700, 236, 800],
-        ].map(([x, y, a, b, c]) => ({
-          p: [
-            [x - 4, y],
-            [x + 4, y],
-            [c, b],
-            [a, b],
-          ],
-          z: true,
-        })),
-        '#5a4ab0',
-      );
+    flat(
+      [
+        [150, 20, 60, 236, 140],
+        [730, 20, 700, 236, 800],
+      ].map(([x, y, a, b, c]) => ({
+        p: [
+          [x - 4, y],
+          [x + 4, y],
+          [c, b],
+          [a, b],
+        ],
+        z: true,
+      })),
+      '#5a4ab0',
+    );
     tr(-9, 10, W + 9);
     [70, 150, 250, 340, 548, 640, 730, 800].forEach((x, i) => {
       S(
@@ -976,39 +877,26 @@ const things = {
     }
     // screens at the sides show the band's sign
     S(R(120, 60, 204, 120, 2), C.NIGHT, {lw: SET});
-    S(R(126, 66, 198, 114, 1), calm ? '#4a3390' : C.TEAL, {lw: 0.6});
+    S(R(126, 66, 198, 114, 1), C.TEAL, {lw: 0.6});
     S(R(684, 60, 736, 120, 2), C.NIGHT, {lw: SET});
-    S(R(689, 66, 731, 114, 1), calm ? '#4a3390' : C.PINK, {lw: 0.6});
-    const oo = (x, y) =>
-      S(
-        {
-          p: Array.from({length: 10}, (_, i) => {
-            const a = -90 + i * 36,
-              q = i % 2 ? 7 : 16;
-            return [x + q * Math.cos((a * Math.PI) / 180), y + q * Math.sin((a * Math.PI) / 180)];
-          }),
-          z: true,
-        },
-        C.IVORY,
-        {lw: 0.8},
-      );
-    oo(162, 90);
-    oo(710, 90);
-    boards(Y - 8, [Y + 6, Y + 24, Y + 46], '#4a3a8c', '#2a1f58', -9, W + 9, 4);
+    S(R(689, 66, 731, 114, 1), C.PINK, {lw: 0.6});
+    for (const x of [162, 710]) S(star(x, 90, 16, 0, 7), C.IVORY, {lw: 0.8});
+    flat(box(-9, Y - 8, W + 9, HH + 9), '#4a3a8c');
+    K.boards(Y - 8, [Y + 6, Y + 24, Y + 46], '#2a1f58', 4);
     L(ln([-9, Y - 8], [W + 9, Y - 8]), {lw: 1.1});
     S(R(300, 206, 590, Y, 2), '#6a55b8', {lw: SET});
     L([ln([300, 216], [590, 216])], {lw: 0.7});
-    flat(R(304, 220, 586, 226), calm ? '#8a5a7a' : C.PINK);
+    flat(R(304, 220, 586, 226), C.PINK);
     S(R(-9, Y + 50, W + 9, HH + 9, 0), '#1b1440', {lw: 1});
     flat(
-      Array.from({length: 22}, (_, i) => circ(20 + i * 39, Y + 60, 3)),
-      calm ? '#8a6a9a' : C.BUTTER,
+      row(22, i => circ(20 + i * 39, Y + 60, 3)),
+      C.BUTTER,
     );
   },
   classical() {
-    const st = calm ? '#a39a86' : '#f0e4c4',
-      sh = calm ? '#8a8272' : '#d6c49a',
-      gr = calm ? '#6d8573' : '#8fb79c';
+    const st = '#f0e4c4',
+      sh = '#d6c49a',
+      gr = '#8fb79c';
     flat(box(-9, -9, W + 9, Y), gr); // an old court with arches, green evening
     flat(
       curve(
@@ -1025,7 +913,7 @@ const things = {
         ],
         true,
       ),
-      calm ? '#4f6b5a' : '#5f9478',
+      '#5f9478',
     );
     // houses far away
     for (const [x, w0, h, c] of [
@@ -1034,7 +922,7 @@ const things = {
       [470, 54, 56, '#e0b088'],
       [560, 38, 72, C.PEACH],
     ]) {
-      S(R(x, 150 - h, x + w0, 200, 0.6), calm ? '#8a7360' : c, {lw: 0.8});
+      S(R(x, 150 - h, x + w0, 200, 0.6), c, {lw: 0.8});
       S(
         rpoly(
           [
@@ -1056,7 +944,6 @@ const things = {
           );
     }
     // the arcade: arches cut from a stone wall
-    const ar = [];
     const xs = [
       [-20, 74],
       [108, 218],
@@ -1101,7 +988,7 @@ const things = {
     }
     S(R(-9, 18, W + 9, 28, 1), sh, {lw: 0.9});
     L(
-      Array.from({length: 30}, (_, i) => ln([i * 29, 19], [i * 29, 27])),
+      row(30, i => ln([i * 29, 19], [i * 29, 27])),
       {lw: 0.5, ink: '#a8926a'},
     );
     L(
@@ -1138,16 +1025,12 @@ const things = {
         {lw: 0.9, ink: '#2b5c45'},
       );
       flat(
-        Array.from({length: Math.round(l / 6)}, (_, i) =>
-          circ(x + (i % 2 ? 4 : -3), y + 5 + i * 6, 4, 3, i % 2 ? 30 : -30),
-        ),
+        row(Math.round(l / 6), i => circ(x + (i % 2 ? 4 : -3), y + 5 + i * 6, 4, 3, i % 2 ? 30 : -30)),
         i => '#2f7d5a',
       );
       flat(
-        Array.from({length: Math.round(l / 6)}, (_, i) =>
-          circ(x + (i % 2 ? 4.6 : -3.6), y + 5 + i * 6, 4.2, 3, i % 2 ? 30 : -30),
-        ),
-        '#2f7d5a',
+        row(Math.round(l / 6), i => circ(x + (i % 2 ? 4.6 : -3.6), y + 5 + i * 6, 4.2, 3, i % 2 ? 30 : -30)),
+        GREEN,
       );
     }
     for (const x of [343, 545]) {
@@ -1164,7 +1047,7 @@ const things = {
           ],
           0.8,
         ),
-        calm ? C.OCHRE : C.BUTTER,
+        C.BUTTER,
         {lw: 0.9},
       );
       L([ln([x, 52], [x, 72])], {lw: 0.6});
@@ -1207,16 +1090,16 @@ const things = {
     plant(816, Y - 2, 1.5, C.ROSE);
     flat([circ(806, 188, 4), circ(824, 180, 4), circ(832, 196, 4)], C.BUTTER);
     // stone floor
-    flat(box(-9, Y - 8, W + 9, HH + 9), calm ? '#8f8570' : '#e0cfa4');
+    flat(box(-9, Y - 8, W + 9, HH + 9), '#e0cfa4');
     L(
       [ln([-9, Y - 8], [W + 9, Y - 8]), ...[Y + 8, Y + 30, Y + 60, Y + 100, Y + 150].map(y => ln([-9, y], [W + 9, y]))],
       {lw: 0.7, ink: '#a8926a'},
     );
     L(
-      Array.from({length: 17}, (_, i) => ln([444 + (i - 8) * 58, Y - 8], [444 + (i - 8) * 140, HH])),
+      row(17, i => ln([444 + (i - 8) * 58, Y - 8], [444 + (i - 8) * 140, HH])),
       {lw: 0.6, ink: '#a8926a'},
     );
-    rug(436, Y + 3, 290, 11, C.CURT, C.OCHRE, C.CURT);
+    K.rug(436, Y + 3, 290, 11, C.CURT, C.OCHRE, C.CURT);
   },
 };
 if (what === 'guests') guests();
@@ -1265,27 +1148,10 @@ function bus() {
     C.BUTTER,
     {lw: 0.8},
   );
-  [
-    [14, 60],
-    [82, 60],
-    [150, 60],
-    [218, 60],
-  ].forEach(([a, b], i) => {
-    const q = S(
-      rpoly(
-        [
-          [vx + a, 90],
-          [vx + a + b, 90],
-          [vx + a + b, 130],
-          [vx + a, 130],
-        ],
-        5,
-      ),
-      '#27325f',
-      {lw: 0.9},
-    );
+  [14, 82, 150, 218].forEach((a, i) => {
+    const q = S(R(vx + a, 90, vx + a + 60, 130, 5), '#27325f', {lw: 0.9});
     if (i % 2) flat(R(vx + a, 90, vx + a + 14, 130), C.ROSE, {clip: q});
-    else flat(R(vx + a + b - 14, 90, vx + a + b, 130), C.ROSE, {clip: q});
+    else flat(R(vx + a + 46, 90, vx + a + 60, 130), C.ROSE, {clip: q});
     L(ln([vx + a + 24, 126], [vx + a + 40, 94]), {lw: 0.7, ink: '#6f86c4'});
   });
   S(
@@ -1333,7 +1199,6 @@ function guests() {
     openmic: C.OCHRE,
     jazz: C.OCHRE,
     bar: C.PINK,
-    studio: C.PALE,
     van: C.IVORY,
     pop: C.PINK,
     classical: C.IVORY,
@@ -1354,7 +1219,6 @@ function guests() {
       [560, 404, 1, 1.8],
       [720, 396, 0, 1.7],
     ],
-    studio: [],
     jazz: [
       [100, 398, 1, 1.8],
       [205, 386, 3, 1.5],
@@ -1369,12 +1233,7 @@ function guests() {
       [600, 396, 4, 1.6],
       [730, 400, 0, 1.7],
     ],
-    pop: Array.from({length: 17}, (_, i) => [
-      90 + i * 44 + ((i * 17) % 13),
-      392 - ((i * 29) % 22),
-      (i * 3) % 5,
-      1.2 + (i % 3) * 0.12,
-    ]),
+    pop: row(17, i => [90 + i * 44 + ((i * 17) % 13), 392 - ((i * 29) % 22), (i * 3) % 5, 1.2 + (i % 3) * 0.12]),
     classical: [
       [110, 396, 1, 1.7],
       [214, 388, 0, 1.5],

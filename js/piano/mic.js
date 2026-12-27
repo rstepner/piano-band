@@ -3,7 +3,6 @@
 import {g, sleep, src} from '../state.js';
 import {top} from '../music.js';
 import {ctx, hz} from '../sound.js';
-import {hit, lastName} from '../play/run.js';
 
 let analyser;
 let td; // the last moment of sound, as samples
@@ -77,7 +76,8 @@ export function aim(k, wrap) {
     cand.push({k: i, m, ref: null, open: t + (rel ? settle(m) : 0.015), run: 0});
   }
 }
-export function hearMic() {
+// hit(k, t): event k was heard at time t
+export function hearMic(hit) {
   analyser.getFloatTimeDomainData(td);
   const t = ctx.currentTime;
   let ahead = null;
@@ -112,5 +112,5 @@ export function micLevel() {
   for (let i = td.length - 2048; i < td.length; i++) e += td[i] ** 2;
   const db = 10 * Math.log10(e / 2048 + 1e-10),
     n = Math.max(0, Math.min(5, Math.round((db + 62) / 8)));
-  return 'Mic ' + '●'.repeat(n) + '○'.repeat(5 - n) + (lastName ? '  heard ' + lastName : '');
+  return 'Mic ' + '●'.repeat(n) + '○'.repeat(5 - n) + (g.lastName ? '  heard ' + g.lastName : '');
 }

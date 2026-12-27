@@ -4,6 +4,7 @@ import {g} from '../state.js';
 import {inHand, pass, top} from '../music.js';
 import {bare, page} from './sheet.js';
 import {say, showKeys} from './stage.js';
+import {upper} from '../util.js';
 
 // say where a note sits without giving its name away, as a whole phrase: "on line 2 of ...", "just below ..."
 export function where(st) {
@@ -40,7 +41,7 @@ function handStart(p) {
     lab = {};
   first.forEach(e => (lab[e.n[0].m] = e.f));
   showKeys([ev[0].n[0].m], lab);
-  const cap = FING[ev[0].f][0].toUpperCase() + FING[ev[0].f].slice(1);
+  const cap = upper(FING[ev[0].f]);
   say(
     p.t.split(',')[0],
     `${ev[0].lh ? 'Left' : 'Right'} hand. ${cap} on ${ev[0].n[0].s}${

@@ -4,6 +4,7 @@
 import {save, store} from '../state.js';
 import {findFingers} from './findfingers.js';
 import {barFrom, barNo, layout, note} from '../music.js';
+import {upper} from '../util.js';
 
 export const SONGS = 'band-game-songs';
 let kept = [];
@@ -122,7 +123,7 @@ export function cut(p) {
     const where = to === b + 1 ? `bar ${b + 1}` : `bars ${b + 1} to ${to}`,
       name = marks.get(b);
     out.push([
-      name ? `${name}: ${where}` : where[0].toUpperCase() + where.slice(1),
+      name ? `${name}: ${where}` : upper(where),
       b + 1,
       to,
       b ? 0 : Math.max(0, p.pick), // what leads in to the first bar

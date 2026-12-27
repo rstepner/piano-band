@@ -1,7 +1,7 @@
 // How a tune is played: who leads, how fast, which hand, which bars.
 
-import {dreaming, md, save, seq, src} from '../state.js';
-import {barFrom, barNo, duo, mine, song, top} from '../music.js';
+import {cur, dreaming, md, save, seq, src} from '../state.js';
+import {barFrom, barNo, duo, mine, reach, song, top} from '../music.js';
 
 // in quarter notes a minute, like the best speeds
 export const pm = p => (save.mode[p.id] = save.mode[p.id] || {});
@@ -102,3 +102,4 @@ export const okey = p => {
   const o = how(p);
   return [o.lead, o.hand, o.slip].join();
 };
+export const farKeys = () => cur && reach(cur)[0] > 38 && reach(cur)[1] < 82;

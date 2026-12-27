@@ -1,17 +1,14 @@
 // Why something is still locked: a short list of what opens it, each line with how far you are, and a way there.
 // The next line to do is the yellow one. What is done has a tick.
 
-import {$, flow, g} from '../state.js';
+import {$, flow, g, to} from '../state.js';
 import {STYLE} from '../content/own.js';
 import {gigNameOf} from '../content/venues.js';
 import {ic, ringPic} from '../draw/art.js';
 import {lastOpen, learnt, lessonNow, needs, setFor} from '../play/progress.js';
 import {rehearse, rehearseSong} from '../play/rehearsal.js';
-import {path} from './home.js';
 import {openWriting} from '../play/write.js';
-
-const some = (n, what) => `${n} ${what}${n === 1 ? '' : 's'}`;
-const lower = s => s[0].toLowerCase() + s.slice(1);
+import {lower, many} from '../util.js';
 
 // Of each need: its picture, what it says, how far you are, and where a tap leads.
 const LINE = {
@@ -20,7 +17,7 @@ const LINE = {
       more = left < set.length ? 'more ' : '';
     return {
       pic: `<i class="day-ring">${ringPic(set.map(learnt))}${ic('sun')}</i>`,
-      text: left ? `Learn ${some(left, more + 'lesson')}` : some(set.length, 'lesson') + ' learnt',
+      text: left ? `Learn ${many(left, more + 'lesson')}` : many(set.length, 'lesson') + ' learnt',
       far: left ? `${set.length - left} of ${set.length}` : '',
       go: () => rehearse(lessonNow()),
     };
@@ -32,14 +29,14 @@ const LINE = {
       pic: ic(written ? 'tune' : 'pen'),
       text,
       far: '',
-      go: written ? () => rehearseSong(lastOpen()) : () => openWriting(path),
+      go: written ? () => rehearseSong(lastOpen()) : () => openWriting(to.path),
     };
   },
   play: ({v}) => ({
     pic: ic('play'),
     text: `Play your ${lower(gigNameOf(v))}`,
     far: '',
-    go: path,
+    go: to.path,
   }),
 };
 const line = n => LINE[n.id](n);

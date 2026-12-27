@@ -16,13 +16,14 @@ const {LINES, POS, READ, STEPS, climbed, drill, line, readLine, realTune, rl} =
 const {EARS, earTune} = await import('../js/content/ear.js');
 const run = await import('../js/state.js'); // run.g changes
 const {save, setG} = run;
+const {dotsOf, readWell} = await import('../js/play/progress.js');
+const {MEMBERS} = await import('../js/draw/people.js');
 const {HALL, VENUE} = await import('../js/content/venues.js');
 const {SHELVES} = await import('../js/content/shop.js');
 const {BOOKINGS} = await import('../js/content/bookings.js');
 const {FINGERS, places, plays} = await import('../js/content/fingers.js');
 const {fingered} = await import('../js/content/findfingers.js');
 const {sections} = await import('../js/content/sections.js');
-const {GROUPS} = await import('../js/content/songbook.js');
 const {DREAM, placeFile, scene} = await import('../js/draw/places.js');
 const {LAPS, PARTS, nextPart, placeOf, won} = await import('../js/play/placing.js');
 const {barFrom, barLen, barNo, chordName, chordOf, inBar, inHand, left, namesOf} = await import('../js/music.js');
@@ -283,6 +284,28 @@ test('reading lines go up a step after two good ones in a row, and down after tw
   assert.equal(climbed(true, false), 0);
   delete save.rs;
 });
+test('the soloist gets a dot for each hand position read well, not for each line', () => {
+  const dots = () => dotsOf(MEMBERS.findIndex(m => m.flag === 'lines'));
+  // as at the end of a run: every line is read, and a good one counts for its position
+  const read = pos => {
+    readLine({});
+    if (pos !== undefined) readWell(pos);
+    return dots();
+  };
+  assert.deepEqual([read(), read(0), read(), read(0), read(1), read(2)], [0, 1, 1, 1, 2, 3]);
+  delete save.lines;
+  delete save.unseen;
+});
+test('the real tunes of an old save move out of the hand positions', async () => {
+  const old = {lines: {0: 1, real: true, ids: ['a', 'b']}, unseen: {real: false, ids: ['b', 'c']}, flag: {lines: 1}};
+  const {getItem} = localStorage;
+  localStorage.getItem = () => JSON.stringify(old);
+  const moved = (await import('../js/state.js?old')).save; // it reads the save when it is loaded
+  localStorage.getItem = getItem;
+  assert.deepEqual(moved.lines, {0: 1});
+  assert.deepEqual(moved.unseen, {real: false, ids: ['b', 'c', 'a']});
+  assert.equal(moved.flag.lines, 1);
+});
 test('a real tune comes every other time, each of them once, and fits its bars and its step', () => {
   save.rs = [STEPS.length - 1, 0];
   const met = [];
@@ -293,7 +316,7 @@ test('a real tune comes every other time, each of them once, and fits its bars a
     if (i === 1) assert.ok(!p.real);
   }
   assert.deepEqual(met.sort(), UNSEEN.map(u => u.id).sort());
-  save.lines = undefined;
+  save.unseen = undefined;
   save.rs = [0, 0];
   assert.ok(!rl(3).gen().real); // a beginner has only made-up lines
   save.rs = undefined;
@@ -542,10 +565,26 @@ test('every venue has its picture, and every picture the game asks for is there'
         for (const [, file] of scene(v, w, 4, how).matchAll(/href="([^"]*)"/g))
           assert.ok(fs.existsSync(new URL('../' + file, import.meta.url)), file);
 });
-test('every piece is in the songbook, once', () => {
-  const all = GROUPS.flatMap(x => x.all).flatMap(p => p.id ?? []);
-  assert.equal(new Set(all).size, all.length);
-  for (const l of LESSONS) assert.ok(all.includes(l.id), l.id);
+test('no file imports itself, not even by way of others', () => {
+  // what lies higher up is called through `to` in js/state.js
+  const root = new URL('../js/', import.meta.url),
+    seen = new Map(), // false while its own imports are looked at
+    walk = (file, way) => {
+      assert.notEqual(seen.get(file.href), false, [...way, file.href.slice(root.href.length)].join(' > '));
+      if (seen.has(file.href)) return;
+      seen.set(file.href, false);
+      for (const [, path] of fs
+        .readFileSync(file, 'utf8')
+        .matchAll(/^(?:import |(?:import|export|\}) ?.*from )'(\.[^']+)';$/gm))
+        walk(new URL(path, file), [...way, file.href.slice(root.href.length)]);
+      seen.set(file.href, true);
+    };
+  walk(new URL('main.js', root), []);
+  assert.ok(seen.size > 80, `${seen.size} files`);
+});
+test('no two pieces have the same id', () => {
+  const ids = [...LESSONS, ...ALL].map(p => p.id);
+  assert.equal(new Set(ids).size, ids.length);
 });
 test('with as many lines as fit, no note leaves its line or the page', () => {
   for (const p of ALL)

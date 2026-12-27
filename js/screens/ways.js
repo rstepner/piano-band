@@ -1,15 +1,14 @@
 // The ways from the first screen into the three parts of the game. Each one begins on the stage that stands there,
 // and lies over the page it leads to, which is already there under it. A tap ends it at once.
 
-import {$, calm} from '../state.js';
+import {$, calm, to} from '../state.js';
 import {ctx} from '../sound.js';
 import {NIGHT, beam, standing} from '../draw/places.js';
-import {band} from '../draw/stage.js';
 import {onTurn} from './edges.js';
 import {lastOpen} from '../play/progress.js';
-import {bigRoad} from './home.js';
 import {FADE_IN, FADE_OUT} from '../scenes/set.js';
 import {chord, sweep, switchOn, wheels} from '../scenes/sounds.js';
+import {band} from '../draw/people.js';
 
 document.body.insertAdjacentHTML('beforeend', '<section id="way" aria-hidden="true" hidden></section>');
 const box = $('way');
@@ -57,7 +56,7 @@ function way(name, go, length, act) {
 }
 // Career: the stage moves up to where it stands over the road, and the road comes up under it.
 export const toRoad = () =>
-  way('road', bigRoad, 1150, (move, cue) => {
+  way('road', to.bigRoad, 1150, (move, cue) => {
     const page = $('ckeys').querySelector('.hs'),
       stage = box.querySelector('.scn'),
       all = document.createElementNS('http://www.w3.org/2000/svg', 'g'),

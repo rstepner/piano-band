@@ -1,0 +1,65 @@
+// What a key of your piano does, wherever you are: it is judged, or it starts, goes on or goes back.
+
+import {cur, flow, g, paused, seq, src, to} from '../state.js';
+import {met} from '../scenes/scenes.js';
+import {away, pause, restart} from './pause.js';
+import {goOn, stopped} from '../play/clock.js';
+import {DREAMING, dream, onward} from '../play/dream.js';
+import {record} from '../play/tape.js';
+import {ctx, struckAt, vol} from '../sound.js';
+import {firstKey, notYet} from '../play/teach.js';
+import {soloKey} from '../play/solo.js';
+import {key} from '../play/lead.js';
+import {loose} from '../play/feel.js';
+import {farKeys} from '../play/modes.js';
+import {judge} from '../play/run.js';
+import {reach, top} from '../music.js';
+import {between} from '../play/rehearsal.js';
+import {again, next, resting} from './cards.js';
+import {finish} from '../play/finish.js';
+
+// a key goes down: m the key, ts when, v how hard
+to.onKey = function (m, ts, v) {
+  if (!g && (met() || onward())) return; // a scene is on, or the orchestra plays: any key moves on
+  if (paused) return away ? pause(false) : undefined;
+  if (g && stopped()) return goOn(); // the sound sleeps, and this key wakes it
+  if (g?.hear) return;
+  if (src !== 'midi' && src !== 'ble') return;
+  if (g?.copy) return g.copy.key(m, ts); // hear it, copy it, read it (copy.js)
+  if (flow.ob >= 0) {
+    if (flow.ob === DREAMING && !flow.busy) dream(); // the hall is waiting: any key starts it
+    return;
+  }
+  if (g) loudness(v);
+  if (g) record(m, struckAt(ts), v);
+  if (g?.hold?.m === m) g.hold.up = false;
+  if (isFar(m)) return farKey(m);
+  if (!g || ctx.currentTime < g.hush) return;
+  if (notYet() && !firstKey(m)) return;
+  if (g.solo && soloKey(m)) return;
+  if (g.lead) return key(m, ts);
+  if (loose(m, ctx.currentTime)) return;
+  judge(m, ts);
+};
+// the band plays as loud as you do: its volume follows how hard the last few keys were struck
+function loudness(v) {
+  g.press = v;
+  g.vel = g.vel ? g.vel * 0.7 + v * 0.3 : v;
+  vol.gain.setTargetAtTime(Math.max(0.3, Math.min(1, 0.25 + g.vel / 110)), ctx.currentTime, 0.25);
+}
+function isFar(m) {
+  if (!farKeys() || (m > 36 && m < 84)) return false;
+  if (!g) return true;
+  // not a far key when it is a note of the piece in the octave the player is using
+  if (g.shift === null) return (m - top(g.ev[g.i]).m) % 12 !== 0;
+  const [lo, hi] = reach(cur);
+  return m < lo + g.shift || m > hi + g.shift;
+}
+function farKey(m) {
+  const low = m <= 36;
+  if (!g && between()) return next();
+  if (resting()) return;
+  if (!g && !flow.gapT) return low ? again() : next();
+  if (low) return restart();
+  if (g?.p.loop && !seq) finish(); // a set is not cut short by a stray key
+}

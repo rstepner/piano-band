@@ -1,43 +1,31 @@
 // The rehearsal: what do you want to practise? The warm-up is the large card, and under it is a sign for each kind of practice.
 // The songbook is one of them, and there you can add songs from your own files (content/musicxml.js). A tap on a kind opens the list of it, and a tap there leads to the page that tells about the piece (play/rehearsal.js). Nothing here is locked.
 
-import {$, flow, g, save} from '../state.js';
+import {$, flow, g, save, to} from '../state.js';
 import {addSong, addedSong, addedSongs, dropSong, isAdded} from '../content/added.js';
 import {EARLINES} from '../content/ear.js';
 import {readFile} from '../content/musicxml.js';
 import {byId} from '../content/pieces.js';
 import {LINES, READ} from '../content/reading.js';
 import {CH, SC1} from '../content/scales.js';
-import {GROUPS} from '../content/songbook.js';
+import {SONGBOOK} from '../content/pieces.js';
 import {ROOM, VENUE} from '../content/venues.js';
-import {KINDS, brings, gigNow} from '../content/why.js';
+import {KINDS, brings, gigNow} from '../play/why.js';
 import {esc, ic, tableau} from '../draw/art.js';
 import {standing} from '../draw/places.js';
 import {wheel} from '../draw/wheel.js';
 import {LEVELS, due, levelFor} from '../play/keys.js';
 import {lastOpen} from '../play/progress.js';
-import {canMix, mixKeys, offRehearsal, practise, warmup, warmupSays} from '../play/rehearsal.js';
-import {pick, ui} from './cards.js';
-import {openPlace, setView} from './home.js';
-import {menu} from './menu.js';
+import {canMix, mixKeys, practise, putAway, warmup, warmupSays} from '../play/rehearsal.js';
+import {openPage, view} from './page.js';
+import {many} from '../util.js';
 
 let on = 'scales'; // the list that is open, or was last
 
-function up(name, html) {
-  setView(name);
-  $('card').hidden = false;
-  $('card').dataset.home = name;
-  $('ctext').textContent = '';
-  $('ckeys').innerHTML = html;
-  ui();
-}
 // from anywhere: whatever was played is put away first
 function arrive(show) {
   if (g || flow.busy) return;
-  menu(false);
-  offRehearsal();
-  $('res').hidden = true;
-  pick();
+  putAway();
   show();
 }
 export const openRehearsal = () => arrive(pickPage);
@@ -51,7 +39,7 @@ function near(wide) {
   return [Math.max(4, standing(ROOM, 2).you[0] - w / 2), 254 - h, w, h];
 }
 export function pickPage() {
-  up(
+  openPage(
     'pick',
     `<div class="pick"><button class="next" data-warmup><em></em><span><b>Warm up</b><small>${warmupSays()}</small></span><i class="go">${ic('play')}</i></button>` +
       `<div class="kinds">${KINDS.map(({id, name, icon}) => `<button data-list="${id}">${ic(icon)}<b>${name}</b></button>`).join('')}</div></div>`,
@@ -81,20 +69,19 @@ $('file').onchange = async () => {
       id = addSong(song);
     if (id) {
       const n = addedSong(id).parts.length;
-      news = `${song.t} is in: ${bars} bars, ${n} part${n > 1 ? 's' : ''} to learn.`;
-      if (lost) news += ` ${lost} very fast note${lost > 1 ? 's' : ''} left out.`;
-      if (odd) news += ` ${odd} short bar${odd > 1 ? 's' : ''} filled up.`;
+      news = `${song.t} is in: ${bars} bars, ${many(n, 'part')} to learn.`;
+      if (lost) news += ` ${many(lost, 'very fast note')} left out.`;
+      if (odd) news += ` ${many(odd, 'short bar')} filled up.`;
     } else news = 'There is no room for this song. Delete one you added.';
   } catch (e) {
     news = e.constructor === Error ? e.message : 'This file could not be read.';
   }
   $('file').value = ''; // the same file can be chosen again
-  if ($('card').dataset.home === 'list' && on === 'pieces' && !g && !flow.busy) list(news);
+  if (view() === 'list' && on === 'pieces' && !g && !flow.busy) list(news);
 };
 
 // ---------- the list of one kind ----------
-// Scales and chords have the wheel of keys. The others have rows: the id of a piece and its name. Groups without a row are left out.
-const group = name => GROUPS.find(x => x.name === name).all;
+// Scales and chords have the wheel of keys. The others have rows: the id of a piece and its name. Heads without a row are left out.
 const lines = (head, all) => [head, all.map(({id, t}) => ({id, t}))];
 const LISTS = {
   read: () => [lines('New bars to read', LINES), lines('One note at a time', READ)],
@@ -102,11 +89,10 @@ const LISTS = {
   pieces() {
     const {gig, own} = VENUE[lastOpen()],
       ids = [...gig, ...(own && save.song ? [own] : [])],
-      all = group('Tunes'),
-      rest = all.filter(p => !ids.includes(p.id));
+      rest = SONGBOOK.filter(p => !ids.includes(p.id));
     return [
       ['Songs you added', addedSongs().map(p => ({...p, added: true}))],
-      [`For your ${gigNow()}`, ids.map(id => all.find(p => p.id === id) || byId(id))],
+      [`For your ${gigNow()}`, ids.map(id => SONGBOOK.find(p => p.id === id) || byId(id))],
       ['Songs you know', rest.filter(p => save.fin[p.id])],
       ['New songs', rest.filter(p => !save.fin[p.id])],
     ];
@@ -116,7 +102,7 @@ const LISTS = {
 export function list(news) {
   if (WHEELS[on]) return keyPage();
   const {name, what} = KINDS.find(k => k.id === on);
-  up(
+  openPage(
     'list',
     `<div class="choose"><header><h2>${name}</h2><p role="status">${esc(news || what)}</p>${on === 'pieces' ? `<button data-add aria-label="Add a song">${ic('plus')}<b>Add a song</b></button>` : ''}</header><div class="songs">${LISTS[
       on
@@ -143,7 +129,7 @@ function keyPage() {
         .replace(' harmonic', '')
         .replace(/^Chords in (.*)/, '$1 chords');
   key = keyOf(p);
-  up(
+  openPage(
     'list',
     `<div class="keyring">${wheel(
       k => [levelFor(at(k))],
@@ -177,6 +163,7 @@ $('card').addEventListener('click', e => {
   if (hit('[data-practise]')) {
     const id = hit('[data-practise]').practise;
     if (id === 'mix') return mixKeys(on === 'chords' ? CH : SC1);
-    isAdded(id) ? openPlace(id) : practise(id); // a song you added has a road of its own
+    isAdded(id) ? to.openPlace(id) : practise(id); // a song you added has a road of its own
   }
 });
+Object.assign(to, {openRehearsal, openList});

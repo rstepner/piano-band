@@ -2,40 +2,26 @@
 // rehearsal is where you learn and practise (rehearse.js), bookings are the paid gigs (bookings.js), and career is the road, with your own gigs (home.js). ways.js takes you there.
 // A sign is a name, and a small line that says what it is for. Career is the yellow one, always. Only the bookings can be shut, until the first gig: they have a lock.
 
-import {$, flow, g, seq} from '../state.js';
+import {$, flow, g, to} from '../state.js';
 import {ic} from '../draw/art.js';
 import {frame, scene} from '../draw/places.js';
-import {band} from '../draw/stage.js';
 import {lastOpen} from '../play/progress.js';
-import {forBooking, offRehearsal, rehearsing, wayBack} from '../play/rehearsal.js';
+import {offRehearsal} from '../play/rehearsal.js';
 import {bookingsOpen, openBookings} from './bookings.js';
-import {ui} from './cards.js';
 import {win} from './edges.js';
-import {path, setView} from './home.js';
 import {menu} from './menu.js';
 import {askBookings} from './needs.js';
 import {openRehearsal} from './rehearse.js';
 import {toBookings, toRehearsal, toRoad} from './ways.js';
+import {band} from '../draw/people.js';
+import {openPage} from './page.js';
 
 export function front() {
   offRehearsal();
   menu(false);
   $('res').hidden = true;
-  setView('front');
-  $('card').hidden = false;
-  $('card').dataset.home = 'front';
   drawFront();
 }
-
-// where the back button leads while something is played
-export const wayOut = () =>
-  seq?.booking || forBooking() || flow.pending === 'booking'
-    ? openBookings
-    : seq?.v !== undefined || flow.pending === 'gig'
-      ? path
-      : rehearsing()
-        ? wayBack()
-        : front;
 
 // The stage fills the screen, and there is floor under the feet for the signs.
 function stageView(v) {
@@ -50,9 +36,10 @@ const sign = (id, name, line, shut) =>
 
 export function drawFront() {
   const v = lastOpen();
-  $('ckeys').innerHTML =
-    `<div class="front">${scene(v, win.w / win.h, band(), {view: stageView(v)})}<div class="ways">${sign('rehearsal', 'Rehearsal', 'Warm up and practise')}${sign('career', 'Career', 'Lessons and gigs')}${sign('bookings', 'Bookings', 'Play songs for coins', !bookingsOpen())}</div></div>`;
-  ui();
+  openPage(
+    'front',
+    `<div class="front">${scene(v, win.w / win.h, band(), {view: stageView(v)})}<div class="ways">${sign('rehearsal', 'Rehearsal', 'Warm up and practise')}${sign('career', 'Career', 'Lessons and gigs')}${sign('bookings', 'Bookings', 'Play songs for coins', !bookingsOpen())}</div></div>`,
+  );
 }
 
 $('card').addEventListener('click', e => {
@@ -68,3 +55,4 @@ export function enter(id) {
   else if (id === 'bookings') toBookings(openBookings);
   else toRoad();
 }
+to.front = front;

@@ -14,23 +14,17 @@ const [who, pose, ...more] = process.argv.slice(2),
 const pic = picture(300, 220),
   K = hallKit(pic, kit(pic)),
   B = band(pic, K),
-  size = {bass: 1.05, guitar: 0.97}[who] || 1,
-  grand = pose === 'hall' || pose === 'gala';
+  size = {bass: 1.05, guitar: 0.97}[who] || 1;
 const draw = {
-  you: () => B.you('you', {face: 1, hall: grand, grand, gala: pose === 'gala', wear, piano}),
-  drums: () => B.drummer('drums', {pose, look: [-1, 0], wear}),
-  bass: () => B.bassist('bass', {look: [1, 0], wear}),
-  guitar: () => B.guitarist('guitar', {look: [1, 0], wear}),
-  ...Object.fromEntries(
-    ['flute', 'violin', 'cello', 'sax'].map(plays => [
-      plays,
-      () => B.soloist(plays, {plays, look: [plays === 'flute' || plays === 'sax' ? -1 : 1, 0], wear}),
-    ]),
-  ),
+  you: () => B.you(wear, pose, piano),
+  drums: () => B.drummer(wear, pose),
+  bass: () => B.bassist(wear),
+  guitar: () => B.guitarist(wear),
+  ...Object.fromEntries(['flute', 'violin', 'cello', 'sax'].map(plays => [plays, () => B.soloist(wear, plays)])),
 };
 const thing = {
-  amp: () => K.amp(150, 184, 34, 36, C.DARK),
-  amp2: () => K.amp(150, 184, 30, 30, C.DARK),
+  amp: () => K.amp(150, 184, 34, 36),
+  amp2: () => K.amp(150, 184, 30, 30),
   stand: () => K.musicStand(150, 184, 56),
   chair: () => K.chair(150, 184, C.DARK, 0.95),
 };

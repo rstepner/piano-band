@@ -1,0 +1,117 @@
+// The part of the rehearsal that is on, as the runs and the screens see it: how long it is, whether the band stays, how it went, and where the way back leads. rehearsal.js makes the parts and shows them.
+
+import {cur, flow, save, seq, src, to} from '../state.js';
+import {brings} from './why.js';
+import {tale} from './tale.js';
+import {LESSONS} from '../content/lessons.js';
+import {earn} from './progress.js';
+import {count} from './score.js';
+import {buttons} from '../screens/page.js';
+
+// k: the part that is on, or comes next while the signs are up. ready: the piano is there, so the rehearsal has begun. just: the part played just now.
+// Each part has its sign, a name for a screen reader, and go() to play it. done: it was played to its end.
+// what, why: the lines that tell about it. fresh(): its piece, when that is new every time. member: it can bring the next one. won: the stars of the step. bit: a part of the tune that comes after it.
+// lesson: the one that is on, if there is one. place: the venue, or the id of the song you added, whose road it was tapped on, and where it leads back to. chosen: you chose the piece yourself. job: the booking this is the lesson for. gig: the venue whose gig comes last. Either of them waits for a tap.
+// hands: where the hands go at its start (content/fingers.js). went: how it went, as a line of words. story: the same for a part of a tune (tale.js). seen: it was shown and played already. taught: a part of a tune.
+export let now = null;
+export const setNow = x => {
+  now = x;
+};
+export const rehearsing = () => !!now;
+export const forBooking = () => !!now?.job;
+export const forGig = () => now?.gig !== undefined;
+export const toShow = () => forBooking() || forGig(); // the last part is the real thing
+// the piece you chose itself, not a part of it
+export const choseIt = () => !!now?.chosen && now.k === now.parts.length - 1 && !now.parts[now.k].bit;
+// One step back from here: the page where you chose, or the road. A function that goes there, also when the rehearsal is over by then.
+export function wayBack() {
+  const {gig, job, place = gig, chosen} = now || {};
+  if (job) return to.openBookings;
+  if (place !== undefined) return () => to.openPlace(place);
+  return chosen ? to.openList : to.openRehearsal;
+}
+// what the way back is called: your career, or the road of the song
+export const wayName = () =>
+  now?.place === undefined ? 'Rehearsal' : typeof now.place === 'string' ? 'Song' : 'Career';
+export const seenIt = () => !!now?.parts[now.k]?.seen;
+export const freshPiece = () => now?.parts[now.k]?.fresh?.();
+// is this the piece for the next member of the band?
+const forMember = () => !!now?.parts[now.k]?.member;
+// where the back button leads while something is played
+export const wayOut = () =>
+  seq?.booking || forBooking() || flow.pending === 'booking'
+    ? to.openBookings
+    : seq?.v !== undefined || flow.pending === 'gig'
+      ? to.path
+      : rehearsing()
+        ? wayBack()
+        : to.front;
+
+// ---------- its laps ----------
+// how many laps of a scale one run has: the warm-up is over sooner
+export const mostLaps = () => now?.parts[now.k]?.laps ?? 6;
+const mixing = () => !!now?.parts[now.k]?.mix;
+// how many rounds the band has to come in: those of the run, or of all the keys that take turns
+export const rounds = () => (mixing() ? now.parts.filter(p => p.mix).length : mostLaps());
+// Does the run end in your solo? When keys take turns, only the last one does.
+export const soloLast = () => !mixing() || !!now.parts[now.k].solo;
+// The band stays on from one key to the next: how far it is up its ladder.
+export const keepRung = rung => {
+  if (mixing()) now.rung = rung;
+};
+export const rungNow = () => (mixing() && now.rung) || 0;
+// So many steady laps of this key, and how many it needs to grow. Rounds with another key between them add up, and two are enough.
+export function steadyLaps(p, n) {
+  if (!mixing()) return [n];
+  now.steady ||= {};
+  now.steady[p.of] = (now.steady[p.of] || 0) + n;
+  return [now.steady[p.of], 2];
+}
+// Laps for a new member are over after the first good one, or after three.
+export const lapsOver = laps => forMember() && (laps.at(-1).clean || laps.length > 2);
+// how many there are at the most
+export const lapsLeft = done => (forMember() ? 3 : mostLaps()) - done;
+
+// ---------- how it went ----------
+// How it went: ok of n notes were right, or laps. It counts either way, and then the page of the next one says so.
+// grown: the key of these laps (finish.js).
+export function went(ok, n, what = 'notes right', grown) {
+  const part = now?.parts[now.k];
+  if (!part) return;
+  if (src === 'mic') what = what.replace(/right|clean/, 'heard'); // it can't hear wrong keys
+  if (grown?.level > grown?.was) {
+    (now.grew ||= []).push(part.name);
+    part.went = `${part.name} grew. ${brings(grown.p, grown.level)}.`.replace(/\. ./, x => x.toUpperCase());
+    return;
+  }
+  part.went = part.mix
+    ? `${part.name}: ${ok ? 'a steady round' : 'not steady yet'}.`
+    : `${part.name}: ${ok} of ${n} ${what}.`;
+}
+// The same for a part of a tune: it has a page of its own.
+export function told(run, numbers) {
+  const part = now?.parts[now.k];
+  if (part?.taught) part.story = tale(run, numbers, {again: part.seen, comesBack: part.bit, mic: src === 'mic'});
+}
+// The part was played. True when it was not the step of the lesson: then it is only that piece that gets its stars.
+export function counted(won) {
+  if (!now) return false;
+  const part = now.parts[now.k];
+  part.done = true;
+  part.learns?.();
+  if (part.spot) return true;
+  if (part.step) {
+    part.won = won;
+    return false;
+  }
+  for (const l of LESSONS) {
+    const k = l.parts.indexOf(cur);
+    if (k >= 0 && save.pd[l.id]?.[k]) earn(`${l.id}.${k}`, count(won));
+  }
+  if (choseIt()) {
+    flow.pending = 'chosen'; // Next leads back to where you chose it
+    buttons();
+  }
+  return true;
+}
+export const onlySpot = () => !!now?.parts[now.k]?.spot;

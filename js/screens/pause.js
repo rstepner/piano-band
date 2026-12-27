@@ -1,28 +1,29 @@
 // The pause panel and the controls while you play.
 
-import {$, cur, dreaming, flow, g, md, paused, seq, setCur, setPaused, setSeq, src, store} from '../state.js';
+import {$, cur, dreaming, flow, g, md, paused, seq, setCur, setG, setPaused, setSeq, src, store, to} from '../state.js';
 import {duo} from '../music.js';
 import {lesson} from '../content/lessons.js';
 import {ctx} from '../sound.js';
-import {piece} from '../content/pieces.js';
+import {piece, short} from '../content/pieces.js';
 import {ic} from '../draw/art.js';
-import {draw, el, move} from '../draw/sheet.js';
-import {band, say, show} from '../draw/stage.js';
+import {clearPage, draw, el, evs, feet, move, offTimes, pg} from '../draw/sheet.js';
+import {hideKeys, say, show, tell} from '../draw/stage.js';
 import {closeMic} from '../piano/input.js';
 import {micLevel} from '../piano/mic.js';
 import {LIMIT, STEP} from '../play/ladder.js';
 import {allNumbers, canFade, faded, forHand} from '../play/keys.js';
-import {how, okey, pm, slipBars, tempo} from '../play/modes.js';
-import {advance, clearPage, end, frame, gapT, keepSlips, play, raf, setGapT, setRaf, wentWrong} from '../play/run.js';
-import {goOn, stopped} from '../play/clock.js';
-import {countIn, hear, hearEnd, onward} from '../play/lead.js';
+import {how, lineup, okey, pm, slipBars, tempo} from '../play/modes.js';
+import {advance, frame, play, wentWrong} from '../play/run.js';
+import {end, goOn, keepSlips, stopped} from '../play/clock.js';
+import {countIn, roll} from '../play/lead.js';
 import {handSign, leave} from '../play/copy.js';
-import {finish, notDone} from '../play/finish.js';
-import {choseIt, forBooking, offRehearsal, rehearsing, wayName} from '../play/rehearsal.js';
+import {finish, notDone, onward} from '../play/finish.js';
+import {offRehearsal} from '../play/rehearsal.js';
 import {seqShow} from '../play/sets.js';
 import {notYet} from '../play/teach.js';
-import {wayOut} from './front.js';
-import {idle} from './cards.js';
+import {resting} from './cards.js';
+import {band} from '../draw/people.js';
+import {choseIt, forBooking, rehearsing, wayName, wayOut} from '../play/part.js';
 
 export function stop() {
   md.slip = false; // the next time is the whole tune
@@ -33,8 +34,8 @@ export function stop() {
   } // laps already played still count
   const s = seq;
   setSeq(null);
-  clearTimeout(gapT);
-  setGapT(0);
+  clearTimeout(flow.gapT);
+  flow.gapT = 0;
   end();
   closeMic();
   if (s) {
@@ -46,21 +47,21 @@ export function stop() {
   show(Math.max(3, band())); // all who are in have their colours
   clearPage();
   move(0);
-  idle();
+  say(short(cur));
 }
 
 // A tap while playing pauses: the clock stops, keys are ignored, and the controls drop in from the top.
 // gone: the page went out of sight. Then a piano key goes on too; else you may want to try something on the piano first.
 export let away = false;
 export function pause(on, gone = false) {
-  if (on && !g && gapT && !flow.busy) return play().then(() => pause(true)); // between two tunes of a set: go to the next one and stop there
+  if (on && !g && flow.gapT && !flow.busy) return play().then(() => pause(true)); // between two tunes of a set: go to the next one and stop there
   if (on === paused || (on && (!g || flow.busy))) return;
   setPaused(on);
   away = on && gone;
   $('pause').hidden = !on;
   $('ptag').innerHTML = `Paused${away ? '<small>Press any piano key to go on</small>' : ''}`;
   if (on) {
-    cancelAnimationFrame(raf);
+    cancelAnimationFrame(flow.raf);
     if (ctx) ctx.suspend().catch(() => {});
     settings(false);
     $('pin').hidden = src !== 'mic'; // a keyboard that plays needs no words
@@ -98,7 +99,7 @@ export function pause(on, gone = false) {
       g.tp = 60 / (g.o.bpm * g.p.q) / (g.rate || 1);
     }
     if (g.lead && !g.solo) countIn(Math.min(g.i, g.ev.length - 1)); // your hands were on the screen: count in again from this bar
-    setRaf(requestAnimationFrame(frame));
+    flow.raf = requestAnimationFrame(frame);
   }
 }
 // The hand for a scale of one octave. Each hand has its own piece, so another one is loaded when the music goes on.
@@ -223,11 +224,14 @@ function fromFirst(s, go) {
   seqShow(go);
 }
 // The piano is gone. A gig waits at its first tune, so that Play starts the gig again and not some other piece.
-export function pianoGone() {
+to.pianoLost = (what, next) => {
+  if (resting()) return; // nothing is being played: it is only switched off
+  tell(what, next, 'lost'); // before stop(), which may show a result: a message after it would take that down
+  if (!g && !flow.gapT) return;
   const s = seq;
   stop();
   if (s) fromFirst(s);
-}
+};
 $('pre').onclick = restart;
 
 // A call, Siri or a locked screen pauses the sound on a phone. Any tap wakes it, and does nothing else.
@@ -240,3 +244,39 @@ export function wake(tap) {
   if (waking) sleptAt = ctx.currentTime;
   goOn(tap); // ticking() in play/clock.js sees when it does
 }
+
+// Hear it: the band and a piano play the tune. The run you paused is put aside and comes back, still paused.
+function hear() {
+  const held = g,
+    cls = evs().map(e => e.getAttribute('class')),
+    p = g.p,
+    o = how(p),
+    q = 60 / (o.bpm * p.q);
+  if (!o.song || seq) return;
+  setPaused(false);
+  $('pause').hidden = true;
+  ctx.resume().catch(() => {});
+  setG({p, o, hear: hearEnd, held, cls, t: ctx.currentTime, ...lineup(p, o, true), tp: q, laps: [], n: band()});
+  clearPage();
+  hideKeys();
+  say('');
+  show(g.n);
+  const P = g.p0;
+  roll(P, Math.floor(P), 0.3);
+  flow.raf = requestAnimationFrame(frame);
+}
+export function hearEnd() {
+  const h = g;
+  cancelAnimationFrame(flow.raf);
+  setG(h.held);
+  g.last += ctx.currentTime - h.t;
+  const E = evs();
+  h.cls.forEach((c, i) => E[i].setAttribute('class', c));
+  feet();
+  offTimes();
+  document.body.classList.toggle('led', !!g.lead);
+  show(g.n);
+  move(pg(g.lead ? Math.max(0, g.v) : g.i));
+  pause(true);
+}
+to.pause = pause;

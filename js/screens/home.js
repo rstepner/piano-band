@@ -1,18 +1,16 @@
 // The road, which is your career: its places, and in each one a small road with the lessons and the gig. Also the stats page with your keys. The first screen is front.js.
 
-import {$, calm, flow, g, save, seq} from '../state.js';
-import {LESSONS} from '../content/lessons.js';
-import {CIRCLE, KEYTUNE, REL, byId, short} from '../content/pieces.js';
+import {$, calm, cur, flow, g, save, seq, setSeq, store, to} from '../state.js';
+import {LESSONS, lesson} from '../content/lessons.js';
+import {CIRCLE, KEYTUNE, REL, byId, piece, short} from '../content/pieces.js';
 import {stopsOf} from '../content/path.js';
 import {HALL, ROOM, VENUE, gigNameOf} from '../content/venues.js';
 import {confetti, esc, ic, placePic, ringPic, roadPic, roadY, starPic, tableau} from '../draw/art.js';
 import {frame} from '../draw/places.js';
-import {redraw} from '../draw/sheet.js';
-import {band} from '../draw/stage.js';
 import {wheel} from '../draw/wheel.js';
-import {nums} from '../play/finish.js';
+import {meet, nums} from '../play/finish.js';
 import {play} from '../play/run.js';
-import {learnStop, offRehearsal, refresh, rehearse, rehearseSong} from '../play/rehearsal.js';
+import {learnStop, offRehearsal, putAway, refresh, rehearse, rehearseSong} from '../play/rehearsal.js';
 import {
   gigPassed,
   isOpen,
@@ -28,17 +26,22 @@ import {
 import {openWriting} from '../play/write.js';
 import {ended, finale, finaleLeft} from '../play/finale.js';
 import {due, levelOf} from '../play/keys.js';
-import {choose, meet, pick, ui} from './cards.js';
 import {gigs, openBookings, shop} from './bookings.js';
 import {edge, onTurn, win} from './edges.js';
-import {DREAMING, ob} from './first-run.js';
-import {drawFront, front, wayOut} from './front.js';
+import {ob} from './first-run.js';
+import {drawFront, front} from './front.js';
 import {list, openList, openRehearsal, pickPage} from './rehearse.js';
 import {menu} from './menu.js';
 import {askGig} from './needs.js';
 import {chooseSet} from './setlist.js';
 import {standAt, travel} from '../scenes/scenes.js';
 import {rouse, tuneUp} from '../sound.js';
+import {band} from '../draw/people.js';
+import {wayOut} from '../play/part.js';
+import {pick, putUp} from '../play/sets.js';
+import {DREAMING} from '../play/dream.js';
+import {openPage, view} from './page.js';
+import {say} from '../draw/stage.js';
 
 // what is done in a key, in the order it is learned, each with the piece that does it
 const keySteps = k => {
@@ -50,22 +53,19 @@ const keySteps = k => {
   if (t) o.push([t.some(id => save.fin[id] || save.best[id]), t[0]]);
   return o;
 };
-export let homeOn = false;
-export const setHomeOn = x => {
-  homeOn = x;
-};
-export function home() {
+function home() {
   menu(false);
-  setView('keys');
-  $('card').hidden = false;
-  $('card').dataset.home = 1;
+  const from = $('card').dataset.home; // also when it is closed by now
+  if (from && from !== 'keys') cameFrom = {shop: 'gigs', list: 'pick'}[from] || from;
   const all = [...CIRCLE, ...REL],
     begun = all.filter(k => keySteps(k).some(x => x[0])).length;
-  $('ctext').textContent =
-    `Each key fills in as you learn its scale, its three chords and its tune. Major keys are outside, their minor partners inside. A scale and its chords fill in ring by ring, one for each new day of steady laps. ${begun} of 24 begun. Tap a key to work on it.`;
+  const text = `Each key fills in as you learn its scale, its three chords and its tune. Major keys are outside, their minor partners inside. A scale and its chords fill in ring by ring, one for each new day of steady laps. ${begun} of 24 begun. Tap a key to work on it.`;
   const fields = k => keySteps(k).map((x, j) => (j > 1 ? !!x[0] : levelOf((j ? 'ch' : '') + k) || +!!x[0]));
-  $('ckeys').innerHTML =
-    `<div class="nums">${nums()}</div><div class="wheel">${wheel(fields, k => `data-k="${k}"`)}<button data-find>${ic('moon')}Find my level</button></div>`;
+  openPage(
+    'keys',
+    `<div class="nums">${nums()}</div><div class="wheel">${wheel(fields, k => `data-k="${k}"`)}<button data-find>${ic('moon')}Find my level</button></div>`,
+    text,
+  );
 }
 
 // ---------- the road ----------
@@ -209,7 +209,7 @@ function watch(row, home) {
   row.onscroll = () => {
     clearTimeout(back);
     const mid = row.querySelector('.big').offsetLeft - row.scrollLeft;
-    if (mid < 0 || mid > row.clientWidth) back = setTimeout(() => row.isConnected && homeOn && home(), LOOK);
+    if (mid < 0 || mid > row.clientWidth) back = setTimeout(() => row.isConnected && view() && home(), LOOK);
   };
   row.onscroll();
 }
@@ -217,15 +217,15 @@ function watch(row, home) {
 function show() {
   const small = here !== -1,
     v = song() ? ROOM : small ? here : placeOf(at);
-  setView(small ? 'place' : 'path');
-  $('card').hidden = false;
-  $('card').dataset.home = view;
-  const box = $('ckeys');
   if (isOpen(v)) standAt(v);
   if (v === HALL && isOpen(v)) tuneUp(); // the orchestra is large: fetch it now
-  box.innerHTML = `<div class="home${Object.keys(save.pd).length ? '' : ' new'}"><div class="hs"></div>${small ? `<h2>${song() ? esc(short(song())) : VENUE[v].name}</h2>` : ''}<div class="row">${road()}</div></div>`; // new: nothing done yet, the big sign beats
-  const row = box.querySelector('.row');
-  ui(); // the page takes its new shape now, or the row could not be scrolled yet
+  // new: nothing done yet, the big sign beats
+  openPage(
+    small ? 'place' : 'path',
+    `<div class="home${Object.keys(save.pd).length ? '' : ' new'}"><div class="hs"></div>${small ? `<h2>${song() ? esc(short(song())) : VENUE[v].name}</h2>` : ''}<div class="row">${road()}</div></div>`,
+  );
+  const box = $('ckeys'),
+    row = box.querySelector('.row');
   // the band where it plays now. After the last concert there is still paper in the air.
   const hs = box.querySelector('.hs'),
     size = [hs.clientWidth, hs.clientHeight],
@@ -243,40 +243,30 @@ function show() {
 let cameFrom = 'path';
 $('hm').onclick = () => {
   if (g || flow.busy) return;
-  const page = homeOn && view === 'keys';
-  if (homeOn && view === 'place') song() ? openList() : bigRoad();
-  else if (homeOn && ['path', 'gigs', 'pick'].includes(view)) front();
-  else if (homeOn && view === 'list') openRehearsal();
+  const page = view();
+  if (page === 'place') song() ? openList() : bigRoad();
+  else if (['path', 'gigs', 'pick'].includes(page)) front();
+  else if (page === 'list') openRehearsal();
   else
-    (page
+    (page === 'keys'
       ? {front, path: bigRoad, place: () => openPlace(here), gigs: openBookings, pick: openRehearsal}[cameFrom]
       : wayOut())();
 };
-export let view = '';
-export const setView = x => {
-  if (x === 'keys' && ['front', 'path', 'place', 'gigs', 'shop', 'pick', 'list'].includes(view))
-    cameFrom = {shop: 'gigs', list: 'pick'}[view] || view;
-  view = x;
-  homeOn = true;
-};
 // Whatever was played is put away, and the band goes to venue v. played: the venue whose gig was played just now, or -1
 function arrive(v, played = -1) {
-  offRehearsal();
-  menu(false);
-  $('res').hidden = true;
-  pick(); // out of a gig: back to the piece you were at
+  putAway();
   meet();
   if (isOpen(v)) travel(v, played);
 }
 // The big road, at the newest place: Career opens here.
-export function bigRoad(played) {
+function bigRoad(played) {
   arrive(lastOpen(), played);
   here = -1;
   at = 'at' + lastOpen();
   show();
 }
 // the small road of venue v, or of a song you added, by its id
-export function openPlace(v, played) {
+function openPlace(v, played) {
   arrive(v, played);
   here = v;
   at = nextAt(v);
@@ -297,10 +287,10 @@ function go(k) {
 }
 $('card').onclick = e => {
   e.stopPropagation();
-  const on = q => homeOn && e.target.closest(q);
-  if (['gigs', 'shop', 'pick', 'list'].includes(view)) return;
+  const on = q => e.target.closest(q);
+  if (['gigs', 'shop', 'pick', 'list'].includes(view())) return;
   if (on('[data-k]')) return go(on('[data-k]').dataset.k);
-  if (homeOn && ['path', 'place'].includes(view)) {
+  if (['path', 'place'].includes(view())) {
     if (on('[data-stop]')) tapStop(on('[data-stop]').dataset.stop);
     return;
   }
@@ -311,9 +301,34 @@ $('card').onclick = e => {
   }
 };
 
-// the page is laid out for the screen's width, so lay it out again when that changes, and keep what was played
-export const relay = () => {
-  redraw();
-  if (homeOn) ({front: drawFront, path: show, place: show, keys: home, gigs, shop, pick: pickPage, list})[view]?.();
+// the page is laid out for the screen's width, so lay it out again when that changes
+onTurn(() => {
+  ({front: drawFront, path: show, place: show, keys: home, gigs, shop, pick: pickPage, list})[view()]?.();
+});
+export function choose(id) {
+  if (id === 'own' && !save.song) return openWriting(front); // nothing to play yet
+  offRehearsal();
+  save.piece = id;
+  store();
+  flow.part = 0;
+  pick();
+  if (lesson()) return intro();
+  const b = save.piece !== '?' && save.best[cur.id];
+  say(save.piece === '?' ? 'A surprise scale' : short(cur), b ? `♩ ${b}` : '');
+}
+export const intro = () => {
+  const l = lesson();
+  say(l.t.replace(/^\d+\. /, ''));
 };
-onTurn(relay);
+$('stats').onclick = () => {
+  if (g || flow.busy) return;
+  // out of a gig or the rehearsal: back to the piece that is picked
+  offRehearsal();
+  if (seq || flow.pending === 'gig') {
+    setSeq(null);
+    putUp(piece());
+  }
+  $('res').hidden = true;
+  home();
+};
+Object.assign(to, {path, bigRoad, openPlace});

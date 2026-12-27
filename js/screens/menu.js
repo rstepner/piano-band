@@ -1,9 +1,7 @@
 // The menu behind the gear.
 
-import {$, flow, g, save, store} from '../state.js';
-import {offSet} from '../play/sets.js';
+import {$, save, store} from '../state.js';
 import {ic} from '../draw/art.js';
-import {home} from './home.js';
 
 // the signs of the buttons in index.html
 for (const e of document.querySelectorAll('[data-ic]')) e.insertAdjacentHTML('afterbegin', ic(e.dataset.ic));
@@ -29,12 +27,6 @@ export const menu = open => {
   $('gear').setAttribute('aria-expanded', open);
 };
 $('gear').onclick = () => menu($('menu').hidden);
-$('stats').onclick = () => {
-  if (g || flow.busy) return;
-  offSet(); // out of a gig, as home does
-  $('res').hidden = true;
-  home();
-};
 document.addEventListener(
   'click',
   e => {

@@ -7,7 +7,7 @@ const TUNES = {
   cello: 'elise prelude king moonEasy L19b L21b L32b L33b bk1 own-hall',
 };
 const STYLES = {jazz: 'sax', classical: 'violin'};
-export const soloFor = p =>
+const soloFor = p =>
   Object.keys(TUNES).find(k => TUNES[k].split(' ').includes(p.id)) ||
   STYLES[p.style || p.id?.match(/^own-(.*)/)?.[1]] ||
   'flute';

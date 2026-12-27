@@ -61,7 +61,8 @@ function join(a, b, path = '') {
   if (typeof a === 'number' && typeof b === 'number') return Math.max(a, b);
   if (isDay(a) && isDay(b)) return a > b ? a : b;
   if (Array.isArray(a) && Array.isArray(b)) {
-    if (path === '.own' || path === '.lines.ids' || path.startsWith('.parts.')) return [...new Set([...b, ...a])];
+    if (path === '.own' || path === '.unseen.ids' || path === '.lines.ids' || path.startsWith('.parts.'))
+      return [...new Set([...b, ...a])];
     if (path.startsWith('.hist.')) return [...new Map([...a, ...b])].sort(([x], [y]) => (x < y ? -1 : 1)).slice(-90);
   }
   return b;

@@ -4,8 +4,8 @@
 // The ear round (ear.js) uses the same screen for its tunes, without the staff.
 // It looks like a run to the rest of the game: g is set, and g.copy takes the keys. A lost piano or a closed microphone ends it like any other run.
 
-import {$, calm, flow, g, save, seq, setG, src} from '../state.js';
-import {chordOf, octaveOff} from '../music.js';
+import {$, calm, flow, g, save, seq, setG, src, to} from '../state.js';
+import {chordOf, octaveOff, swung} from '../music.js';
 import {crash, ctx, guitar, pluck, pno, vol} from '../sound.js';
 import {bit} from '../content/hear.js';
 import {lesson} from '../content/lessons.js';
@@ -16,10 +16,8 @@ import {fingering} from '../draw/fingering.js';
 import {aim, hearMic} from '../piano/mic.js';
 import {onTurn} from '../screens/edges.js';
 import {menu} from '../screens/menu.js';
-import {wayOut} from '../screens/front.js';
-import {ticking} from './clock.js';
-import {swung} from './feel.js';
-import {awake, end, getReady, play} from './run.js';
+import {awake, end, getReady, ticking} from './clock.js';
+import {wayOut} from './part.js';
 
 document.body.insertAdjacentHTML(
   'beforeend',
@@ -36,7 +34,7 @@ const heard = new Set(); // the lessons shown to the end since the page was open
 export const isNew = l => !save.pd[l.id] && !heard.has(l.id);
 
 // what Play starts: this, for a lesson that is new, or the step on the page
-export const begin = () => (!seq && lesson() && !flow.part && isNew(lesson()) ? copy(lesson()) : play()); // a set that waits for a piano goes on as it was
+export const begin = () => (!seq && lesson() && !flow.part && isNew(lesson()) ? copy(lesson()) : to.play()); // a set that waits for a piano goes on as it was
 
 // c: what is on the screen now. step: 'ear' the game plays, 'hand' you play by ear, 'page' you read.
 // tries: how many notes went wrong. miss: how often the note you are on did.
@@ -62,7 +60,7 @@ export async function copy(l) {
     after() {
       heard.add(l.id);
       leave();
-      play();
+      to.play();
     },
   });
   bring(p, {hand});
@@ -70,7 +68,7 @@ export async function copy(l) {
 // the screen, before there is anything on it
 export function open(use) {
   c = {...use, run: {o: {}, laps: [], bad: new Set()}};
-  c.run.copy = {key, heard: k => right(k), move};
+  c.run.copy = {key, move};
   setG(c.run);
   vol.gain.setTargetAtTime(0.8, ctx.currentTime, 0.05);
   awake();
@@ -237,7 +235,7 @@ function mic(now) {
     aim(c.run.i);
   }
   if (c.open) return;
-  hearMic();
+  hearMic(right);
   if (c && !c.wait && now - c.since > 7) wrong();
 }
 const later = (s, then) => {

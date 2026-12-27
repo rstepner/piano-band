@@ -142,7 +142,7 @@ export const placeFile = v => `art/${placeAt(v).art}.webp`;
 const far = (y, h, fill) => `<path d="M-4000 ${y}h9000v${h}h-9000z" fill="${fill}"/>`;
 // The room without anybody. quiet: behind the music, where the orchestra of the hall is only a pale shape. guests: the people in front of the stage.
 // What you bought for the stage stands behind the band, everywhere but in the hall.
-export const STAGE = ['star', 'spots', 'lights']; // from the back to the front
+const STAGE = ['star', 'spots', 'lights']; // from the back to the front
 export function room(v, wide, {quiet} = {}) {
   const s = standing(v, wide),
     {art, wall, floor} = placeAt(v),

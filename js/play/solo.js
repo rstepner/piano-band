@@ -1,17 +1,17 @@
 // The solo of a scale: at the top of its ladder, and at the latest after the last round, however that went. You trade bars with the guitarist: hear a short lick in this scale, copy it, make up bars of your own,
 // and then the guitarist answers with what you played last. It grows with the level of the key.
 
-import {$, g, src} from '../state.js';
-import {layout} from '../music.js';
+import {$, g} from '../state.js';
+import {layout, swung} from '../music.js';
 import {crash, ctx, pluck} from '../sound.js';
-import {SOLOIST} from '../draw/people.js';
+import {SOLOIST, band} from '../draw/people.js';
 import {draw, evs, mark} from '../draw/sheet.js';
-import {band, dance, say, show, spot} from '../draw/stage.js';
-import {swung} from './feel.js';
-import {finish, fromTop} from './finish.js';
-import {soloLast} from './rehearsal.js';
-import {backing, shift} from './run.js';
+import {dance, say, show, spot} from '../draw/stage.js';
 import {soloNote} from './tape.js';
+import {barOf} from './ladder.js';
+import {backing} from './band.js';
+import {fromTop} from './lead.js';
+import {any, many} from '../util.js';
 
 // One letter for each bar. c: the lick. y: you copy it. s: your own. a: the answer.
 // Without a guitarist, all four bars are yours.
@@ -24,19 +24,18 @@ const RHYTHMS = [
   ['1 .5 .5 2', '.5 .5 1 2', '1 1 .5 .5 1'],
   ['.5 .5 .5 .5 2', '1.5 .5 2', '.5 .5 1 .5 .5 1'],
 ];
-const pick = list => list[Math.floor(Math.random() * list.length)];
 
 // A bar of music that stays under one hand: five notes of the scale next to each other, in small steps, to a note of the first chord.
 function lick() {
   const {k, side} = g.p,
     hard = Math.min(2, (g.level > 2 ? 1 : 0) + g.solo.copied),
     up = g.ev.slice(0, 8).map(e => e.n.at(-1)), // the right hand's notes, or the only ones
-    low = pick([0, 3]), // the hand lies on notes 1 to 5 of the scale, or on 4 to 8
-    beats = pick(RHYTHMS[hard]).split(' ').map(Number);
-  let at = pick([0, 2, 4]);
+    low = any([0, 3]), // the hand lies on notes 1 to 5 of the scale, or on 4 to 8
+    beats = any(RHYTHMS[hard]).split(' ').map(Number);
+  let at = any([0, 2, 4]);
   const ev = beats.map((d, i) => {
-    if (i) at += pick([-2, -1, -1, 1, 1, 2].filter(s => at + s >= 0 && at + s <= 4));
-    if (i === beats.length - 1) at = low ? pick([1, 4]) : pick([0, 2, 4]);
+    if (i) at += any([-2, -1, -1, 1, 1, 2].filter(s => at + s >= 0 && at + s <= 4));
+    if (i === beats.length - 1) at = low ? any([1, 4]) : any([0, 2, 4]);
     return {n: [up[low + at]], d, lh: side === 'l'};
   });
   const p = {id: 'lick', t: '', k, side: side === 'l' ? 'l' : 'r', bar: 4, q: 1, pick: 0, bpm: g.p.bpm, h: g.p.h, ev};
@@ -46,8 +45,6 @@ function lick() {
 
 // EARLY: when the band leads, a key in this last part of a beat is the first note of the next lap, a little early.
 const EARLY = 0.4;
-// Is there one still to come in this run? Not with the microphone, which would hear the band.
-export const soloComes = () => !!g.o.scale && !!g.p.solo && !g.soloed && src !== 'mic' && soloLast();
 // last: the run is over after it
 export function solo(last = false) {
   fromTop();
@@ -90,10 +87,8 @@ export function solo(last = false) {
 }
 
 const beatNow = () => (ctx.currentTime - g.solo.t0) / g.per;
-// the bar you are in: 'c', 'y', 's' or 'a'
-export const barOf = beat => g.solo.bars[Math.max(0, Math.min(g.solo.bars.length - 1, Math.floor(beat / 4)))];
-export const chords = x => !g.solo || 'ys'.includes(barOf(x)); // the guitarist plays the chords, but not while a lick is on
 
+// Once a frame. True when the run is over with it.
 export function soloTick() {
   const s = g.solo,
     end = s.bars.length * 4,
@@ -119,7 +114,7 @@ export function soloTick() {
       E = evs();
     s.lick.ev.forEach((e, i) => E[i].setAttribute('class', e.p <= x && x < e.p + e.d ? 'ev now' : 'ev')); // the note you hear
   }
-  if (beat >= end - (g.lead && !s.last ? EARLY : 0)) soloEnd(ctx.currentTime);
+  if (beat >= end - (g.lead && !s.last ? EARLY : 0)) return soloEnd(ctx.currentTime);
 }
 const theirs = (m, T, len) => {
   pluck(m, T, len);
@@ -150,7 +145,7 @@ function light(now) {
 
 // Any note of the scale counts. false: this key is not part of the solo any more
 export function soloKey(m) {
-  const x = m - (shift || 0),
+  const x = m - (g.shift || 0),
     s = g.solo,
     beat = beatNow();
   if (!s.last && beat >= s.bars.length * 4 - (g.lead ? EARLY : 1) && g.ev[0].n.some(n => n.m === x)) {
@@ -184,13 +179,13 @@ function answer(x, beat) {
   theirs(x, s.t0 + swung(g.p, q + 4) * g.per, g.per / 2);
 }
 
-export function soloEnd(t) {
+function soloEnd(t) {
   const {hits: n, last} = g.solo;
   light();
-  if (last) return finish();
+  if (last) return true;
   g.solo = null;
   g.grid = -99;
   g.last = t;
   if (!g.lead) mark();
-  say(`Lap ${g.laps.length + 1}`, `${n} note${n === 1 ? '' : 's'} in your solo. Now the scale again.`);
+  say(`Lap ${g.laps.length + 1}`, `${many(n, 'note')} in your solo. Now the scale again.`);
 }

@@ -200,3 +200,26 @@ export const FLATS = [6, 2, 5, 1, 4, 0, 3];
 // where each sharp or flat sits on the treble staff
 export const KS_UP = [38, 35, 39, 36, 33, 37, 34];
 export const KS_DN = [34, 37, 33, 36, 32, 35, 31];
+
+// Printed as two even eighths, played long and short: the second one falls two thirds into the beat.
+// swung: from the beats as printed to the beats as they sound. straight: the way back. span: how long it sounds from beat a to beat b.
+const bend = (x, from, to) => {
+  const i = Math.floor(x),
+    f = x - i;
+  return i + (f < from ? (f * to) / from : to + ((f - from) * (1 - to)) / (1 - from));
+};
+export const swung = (p, x) => held(p, p.swing ? bend(x, 1 / 2, 2 / 3) : x);
+export const straight = (p, x) => ((x = freed(p, x)), p.swing ? bend(x, 2 / 3, 1 / 2) : x);
+// holds: the soloist stays on a beat, so it sounds longer than it is printed, and all that comes after it is later (content/duets.js)
+const held = (p, x) => (p.holds || []).reduce((y, [b, more]) => y + more * Math.max(0, Math.min(1, x - b)), x);
+function freed(p, y) {
+  let late = 0;
+  for (const [b, more] of p.holds || []) {
+    const from = b + late;
+    if (y <= from) break;
+    if (y < from + 1 + more) return b + (y - from) / (1 + more);
+    late += more;
+  }
+  return y - late;
+}
+export const span = (p, a, b) => swung(p, b) - swung(p, a);

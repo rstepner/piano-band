@@ -6,13 +6,14 @@ import {lesson} from './content/lessons.js';
 import {crew} from './draw/stage.js';
 import {again, closeMic, greet} from './piano/input.js';
 import {ownSign, silence, tuneKeys, wakeKeys} from './piano/own.js';
-import {awake} from './play/run.js';
-import {hearEnd} from './play/lead.js';
 import {front} from './screens/front.js';
-import {intro, pick} from './screens/cards.js';
 import {ob} from './screens/first-run.js';
+import './screens/onkey.js';
 import {names} from './screens/menu.js';
-import {pause, stop, wake} from './screens/pause.js';
+import {hearEnd, pause, stop, wake} from './screens/pause.js';
+import {awake} from './play/clock.js';
+import {pick} from './play/sets.js';
+import {intro} from './screens/home.js';
 
 addEventListener('pointerdown', wake);
 // a phone takes the end of a tap for a yes to sound, not its start

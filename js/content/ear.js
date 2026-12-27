@@ -3,6 +3,7 @@
 import {save} from '../state.js';
 import {keyNote, layout} from '../music.js';
 import {POS} from './reading.js';
+import {any} from '../util.js';
 
 // The steps they climb. bars: the rhythms in beats, most of them a note longer than at the step before. leap: the widest step from note to note. minor: some are in minor.
 // Add at the end: the step you are on is saved by its place.
@@ -27,7 +28,6 @@ export function heardWell(good, poor) {
   return to - step;
 }
 
-const any = a => a[Math.floor(Math.random() * a.length)];
 const events = (list, base, k) =>
   list.map(([d, beats]) => {
     const n = keyNote(base + d, k);

@@ -7,7 +7,21 @@
 import {KEY, PAGE, SEL} from './selectors.js';
 import {sections} from '../../js/content/sections.js';
 import {SONG as FILE} from '../song.js';
-import {byId, GROUPS, HALL, LESSONS, lengths, nextPart, PARTS, VENUE} from './content.js';
+import {
+  byId,
+  CH,
+  EARLINES,
+  HALL,
+  LINES,
+  READ,
+  SC1,
+  SONGBOOK,
+  LESSONS,
+  lengths,
+  nextPart,
+  PARTS,
+  VENUE,
+} from './content.js';
 const J = o => JSON.stringify(o),
   UP = {width: 390, height: 720},
   WIDE = {width: 1440, height: 900};
@@ -40,7 +54,7 @@ const SONG = {
 };
 // a piece put on the page, with its Play button
 const choose = async (t, id) => {
-  await t.evalIn(async id => (await import('/js/screens/cards.js')).choose(id), id);
+  await t.evalIn(async id => (await import('/js/screens/home.js')).choose(id), id);
   await t.adv(100, 'choose ' + id);
 };
 // from the first screen to the warm-up of the rehearsal, and to the lesson that comes next on the road
@@ -742,6 +756,38 @@ export const SCENARIOS = {
     },
   },
 
+  // the bit to fix ends in a solo bar, and you leave out its last note: the whole tune follows
+  jamToFix: {
+    store: J({...FULL, mode: {L23c: {slips: [3]}}}),
+    async run(t) {
+      await choose(t, 'L23c');
+      await t.evalIn(async () => ((await import('/js/state.js')).md.slip = true));
+      const bars = () => t.evalIn(async () => !!(await import('/js/state.js')).g?.bars);
+      await t.tap('play');
+      must('only the bars to fix', await bars());
+      await t.play('L23c', {max: 1});
+      await t.adv(6000, 'the last note goes by');
+      must('then the whole tune', (await running(t)) && !(await bars()));
+    },
+  },
+  // the phone is turned while a part is shown: the hands are drawn for the room there is now
+  turnTaught: {
+    store: J({...FULL, piece: '?', open: 2, book: {offer: [{id: 'bk2', place: 'party'}], played: []}, ...doneTo(8)}),
+    size: {width: 390, height: 720},
+    async run(t) {
+      await t.evalIn(async () => (await import('/js/screens/bookings.js')).openBookings());
+      await t.tap(SEL.gig(0));
+      await t.tap('warmGo');
+      await t.adv(1000, 'the verse');
+      const boxes = () =>
+        t.evalIn(() => [...document.querySelectorAll('#teach .pic svg')].map(e => e.getAttribute('viewBox')));
+      await t.resize(808, 336);
+      const turned = await boxes();
+      await t.resize(809, 336); // the stage has its height already, so this one is right
+      must('hands: ' + turned, turned.length && J(turned) === J(await boxes()));
+    },
+  },
+
   // ---------- scales and reading ----------
   // steady laps bring the solo and a faster band next time, ragged ones a slower band
   scale: {
@@ -933,7 +979,7 @@ export const SCENARIOS = {
       await t.tap('play');
       await t.play('line', {dur: ev});
       must('its name', (await t.evalIn(() => document.body.innerText)).includes(real.t));
-      must('it is not new any more', (await saved(t)).lines.ids.includes(real.id));
+      must('it is not new any more', (await saved(t)).unseen.ids.includes(real.id));
     },
   },
   // a drill finds out in which octave the keyboard is set, helps with a hard note, and remembers how long each one took
@@ -1141,6 +1187,32 @@ export const SCENARIOS = {
       must('the road, and no lock', (await bigNow(t)) === 'gig1');
       await t.tap('big');
       must('the gig', await shown(t, SEL.playSet));
+    },
+  },
+  // every note right, but uneven and the long ones let go: under two stars there is still a bit to fix
+  bookingUneven: {
+    store: J({...FULL, piece: 'L8', open: 2, book: {offer: [{id: 'bk1', place: 'books'}], played: []}, ...doneTo(8)}),
+    async run(t) {
+      const p = byId('bk1');
+      await t.evalIn(async () => (await import('/js/screens/bookings.js')).openBookings());
+      await t.tap(SEL.gig(0));
+      await t.tap('warmSkip');
+      const slips = Object.fromEntries(
+        p.ev.map((e, i) => [i, e.d / p.q >= 1.5 ? 'short' : e.d < 0.75 ? '' : 'late:450']),
+      );
+      slips[46] = 'late:800'; // beyond the window, in a bar without a long note
+      await t.play('booking', {ledBeat: 60000 / p.bpm, dur: lengths(p), slips});
+      await t.adv(1500, 'uneven');
+      const {stars} = await resultOf(t);
+      must('under two stars: ' + stars, stars < 2);
+      must('it can be fixed', await shown(t, '#missed'));
+      const said = await words(t, '#res');
+      must('no note was wrong: ' + said, / of \d+ bars good/.test(said));
+      const bars = J((await saved(t)).mode.bk1.slips);
+      must('the bars let go or late: ' + bars, bars === '[1,3,5,7,8,9]');
+      await t.tap('#missed');
+      await t.play('booking', {beat: 1100, until: '#warm:not([hidden])'});
+      must('then the full song again', (await words(t, SEL.warm)).includes('Full song'));
     },
   },
   // a booking from the list: one take, paid, gone from the list, and the money buys something that the band then wears
@@ -1800,8 +1872,8 @@ for (const [n, size] of [
     store: J({...FULL, names: 'on'}),
     size,
     async run(t) {
-      for (const {id} of GROUPS.flatMap(x => x.all).filter(p => p.id)) {
-        await t.evalIn(async id => (await import('/js/screens/cards.js')).choose(id), id);
+      for (const {id} of [...LESSONS, ...SONGBOOK, ...SC1, ...CH, ...READ, ...LINES, ...EARLINES]) {
+        await t.evalIn(async id => (await import('/js/screens/home.js')).choose(id), id);
         await t.only('piece ' + id, ['#score', '#say']);
       }
     },

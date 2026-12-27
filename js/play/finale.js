@@ -1,13 +1,11 @@
 // The end of the story: you play the dream's theme in its concert hall, with your band beside you and the orchestra behind.
 // It is a celebration: the four groups of the orchestra come in however you play, nobody walks off, and there are no stars.
 
-import {flow, save, setSeq, store} from '../state.js';
+import {flow, save, setSeq, store, to} from '../state.js';
 import {FINALE} from '../content/finale.js';
 import {HALL} from '../content/venues.js';
-import {place} from '../draw/stage.js';
+import {hold, place} from '../draw/stage.js';
 import {theEnd} from '../scenes/scenes.js';
-import {path} from '../screens/home.js';
-import {hold} from './run.js';
 import {gigPassed} from './progress.js';
 import {seqShow} from './sets.js';
 
@@ -20,7 +18,7 @@ export const ended = () => !!save.fin.finale;
 export const finaleLeft = () => gigPassed(HALL) && !ended();
 
 export function finale() {
-  const seq = {v: HALL, finale: true, k: 0, res: [], joined: '', in: [], items: [{p: FINALE}]};
+  const seq = {v: HALL, finale: true, over: bow, k: 0, res: [], joined: '', in: [], items: [{p: FINALE}]};
   // half beat x of the tune is about to sound, see slot() in run.js
   seq.beat = x => ENTER.forEach((at, k) => x >= at && !seq.in.includes(k) && seq.in.push(k));
   setSeq(seq);
@@ -30,10 +28,10 @@ export function finale() {
 }
 
 // The last note is played: the scene of the end, and home at the hall underneath.
-export function bow() {
+function bow() {
   store();
   flow.pending = 'gig';
   flow.lastGig = HALL;
   theEnd();
-  path();
+  to.path();
 }

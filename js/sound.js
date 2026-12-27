@@ -254,3 +254,9 @@ export function under(ch, t, len) {
   const deep = solo === 'cello';
   soloist(near[0] + (deep ? 0 : 12), t, Math.min(3, len), deep ? 0.9 : 0.6);
 }
+
+// when a key was struck, on the clock of the sound engine: the message took a moment to get here
+export function struckAt(ts) {
+  const lag = (performance.now() - ts) / 1000;
+  return ctx.currentTime - (lag > 0 && lag < 0.1 ? lag : 0);
+}
