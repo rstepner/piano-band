@@ -18,6 +18,7 @@ import {POS, rl} from '../content/reading.js';
 import {CH, SC1} from '../content/scales.js';
 import {places} from '../content/fingers.js';
 import {chordPart, had, hardPart, scaleOf, stopsOf} from '../content/path.js';
+import {fingered} from '../content/findfingers.js';
 import {sections} from '../content/sections.js';
 import {goalOf, refreshers} from '../content/refresh.js';
 import {ROOM, VENUE, gigNameOf, venueOf} from '../content/venues.js';
@@ -34,7 +35,7 @@ import {openBookings} from '../screens/bookings.js';
 import {openPlace} from '../screens/home.js';
 import {openList, openRehearsal} from '../screens/rehearse.js';
 import {rouse} from '../sound.js';
-import {perform} from './bookings.js';
+import {perform, tip} from './bookings.js';
 import {copy, isNew} from './copy.js';
 import {finish, notDone} from './finish.js';
 import {offer} from './garage.js';
@@ -52,7 +53,7 @@ import {
   starsOf,
   stepsDone,
 } from './progress.js';
-import {fixBars, tempo} from './modes.js';
+import {fixBars, pm, tempo} from './modes.js';
 import {end, play} from './run.js';
 import {count} from './score.js';
 import {drawScale, gig, putUp} from './sets.js';
@@ -268,30 +269,50 @@ export function practise(id) {
   const part = own(KIC[kind(p)] || 'read', titleOf(p), piece, {laps});
   starts({parts: [...(p.added || playsWell(p) ? [] : buildUp(p)), part], chosen: true, ...(p.added && {place: p.id})});
 }
+// the last part of the lesson for booking o: the booking itself
+const fullSong = o => ({
+  sign: 'coin',
+  name: 'Full song',
+  what: 'This is the gig: the whole song, one take, and then you are paid.',
+  why: `Each star adds ${tip(o.id)} coins.`,
+  hear: byId(o.id),
+  go() {
+    now = null;
+    perform(o);
+  },
+});
 // o: a booking from the list. First its song in parts, each at your own pace and then in time.
 export function learnSong(o) {
-  const parts = sections(byId(o.id)).map(p =>
-      own('tune', p.t, () => p, {
-        step: true,
-        taught: true,
-        hands: places(p),
-        hear: false,
-        what: STEPS,
-        why: '',
-      }),
-    ),
-    whole = {
-      sign: 'coin',
-      name: 'Full song',
-      what: 'This is the gig: the whole song, one take, and then you are paid.',
+  const parts = sections(fingered(byId(o.id))).map(p =>
+    own('tune', p.t, () => p, {
+      step: true,
+      taught: true,
+      hands: places(p),
+      hear: false,
+      what: STEPS,
       why: '',
-      hear: byId(o.id),
+    }),
+  );
+  starts({parts: [...parts, fullSong(o)], job: o});
+}
+// Booking o went badly: the bars that went wrong, slowly, and then the full song is offered again.
+export function fixSong(o) {
+  const p = byId(o.id),
+    {slips} = pm(p),
+    fix = {
+      sign: 'missed',
+      name: 'Fix this bit',
+      spot: true,
       go() {
-        now = null;
-        perform(o);
+        flow.played = false;
+        putUp(p);
+        pm(p).slips = slips; // also when you tap its sign to play it once more
+        md.slip = true;
+        play();
       },
     };
-  starts({parts: [...parts, whole], job: o});
+  now = {k: 0, just: -1, ready: true, parts: [fix, fullSong(o)], job: o};
+  fix.go();
 }
 // Before the gig of venue v: a reminder of what it tests. A lesson for it that was never opened is taught first.
 export function refresh(v) {
@@ -385,6 +406,9 @@ function countOn(what) {
   ring = what;
   if (ring.wait?.()) return (timer = setTimeout(countOn, 300, what));
   ring.button.insertAdjacentHTML('beforeend', ringOf(`animation-duration:${WAIT}s`));
+  ring.button
+    .closest('section, #teach')
+    .insertAdjacentHTML('beforeend', '<p class="auto">Starts by itself. Tap the page to wait.</p>');
   timer = setTimeout(() => {
     if (!now) return hold();
     if (!$('scene').hidden) return countOn(what); // a new player may still be coming in
@@ -396,6 +420,7 @@ function hold() {
   clearTimeout(timer);
   timer = 0;
   ring?.button.querySelector('.wait')?.remove();
+  document.querySelector('.auto')?.remove();
 }
 // away in another app: the seconds begin again when you are back
 document.addEventListener('visibilitychange', () => {

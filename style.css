@@ -2356,6 +2356,31 @@ body[data-kind='step']:has(.nm) {
     display: none;
   }
 }
+/* a booking that went badly: its coins stand at the end of the line over the music */
+[data-kind='weak'] .pay {
+  left: auto;
+  right: calc((466 - 511) * var(--u));
+  top: calc((229 - 220) * var(--u));
+  height: calc(40 * var(--u));
+  gap: calc(8 * var(--u));
+  font-size: calc(30 * var(--u));
+  .ic {
+    height: calc(34 * var(--u));
+  }
+}
+/* and one in which nothing was heard */
+.unheard {
+  left: calc((120 - 466) * var(--u));
+  top: calc((284 - 220) * var(--u));
+  width: calc(300 * var(--u));
+}
+.unheard h2 {
+  font-size: calc(30 * var(--u));
+}
+.unheard p {
+  margin: calc(4 * var(--u)) 0 0;
+  font-size: calc(22 * var(--u));
+}
 [data-kind='end'] {
   .won:is(div) {
     --x: 60;
@@ -2504,6 +2529,21 @@ body[data-kind='step']:has(.nm) {
   top: calc(166 * var(--u));
   translate: -50%;
 }
+.upright body[data-kind='weak'][data-at='res'] .won:has(~ .pay) {
+  left: calc(-60 * var(--u));
+}
+.upright [data-kind='weak'] .pay {
+  left: calc(60 * var(--u));
+  right: auto;
+  top: calc(28 * var(--u));
+  translate: none;
+}
+.upright .unheard {
+  left: calc(-195 * var(--u));
+  top: calc(120 * var(--u));
+  width: calc(390 * var(--u));
+  text-align: center;
+}
 .upright body[data-kind='paid'][data-at='res'] {
   #again {
     --x: 90;
@@ -2571,6 +2611,7 @@ body[data-kind='step']:has(.nm) {
   #play {
     --x: 330;
     --y: 328;
+    --w: 56;
   }
 }
 .upright body[data-kind='end'][data-at='res'] {
@@ -3195,6 +3236,18 @@ body[data-kind='step']:has(.nm) {
   to {
     stroke-dashoffset: 0;
   }
+}
+/* and what those seconds are */
+.auto {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(6px, var(--e-b));
+  margin: 0;
+  font-size: max(13px, calc(15 * var(--u)));
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
 }
 .upright #warm > .rp {
   height: 40%;

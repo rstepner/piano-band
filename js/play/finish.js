@@ -204,6 +204,7 @@ const provedBeat = ({p, steady, miss}) => proved(p.ev.length >= 20 && steady >= 
 function finishInSet(run) {
   keepComing(run.p);
   save.fin[run.p.id] = 1;
+  missedNotes = new Set([...g.bad].map(pg));
   seq.joined += provedBeat(run);
   crash(ctx.currentTime);
   seqNext(run, g.n);

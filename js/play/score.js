@@ -94,6 +94,7 @@ export function numbers(run) {
     longs: longNotes(p, ev),
     cuts: run.cut.size,
     timing: [...(run.timing?.values() || [])], // the ear rounds have none
+    silent: !run.vel && run.skips >= total(ev), // no key at all, or nothing the microphone could hear
   };
 }
 
