@@ -1,7 +1,7 @@
 // Progress is also kept in Supabase, for players who signed in with their email: Safari throws away what a page keeps after a week without a visit.
 // The browser's own copy is still the one that is played from, so everything works without a network. Nothing is drawn here, that is screens/account.js.
 
-import {SAVED, closeStore} from './state.js';
+import {SAVED, closeStore, to} from './state.js';
 import {SONGS} from './content/added.js';
 import {KEY, PROJECT} from './supabase.js';
 
@@ -72,6 +72,23 @@ export const merge = (mine, cloud) => ({
   save: join(mine.save, cloud.save),
   songs: [...(cloud.songs || []), ...mine.songs.filter(s => !(cloud.songs || []).some(c => c.id === s.id))],
 });
+// Two tabs of one browser. was: the save as this tab last knew it, mine: as it is in this tab, now: what another tab made of it. Here it is known who changed what,
+// so what is gone stays gone, and money is counted right.
+const same = (a, b) => JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
+export function carry(was, mine, now, path = '') {
+  if (same(mine, was)) return now;
+  if (same(now, was)) return mine;
+  if (path === '.coins') return Math.max(0, (now || 0) + (mine || 0) - (was || 0));
+  if (path !== '.song' && plain(mine) && plain(now))
+    return Object.fromEntries(
+      [...new Set([...Object.keys(now), ...Object.keys(mine)])].map(k => [
+        k,
+        carry(was?.[k], mine[k], now[k], `${path}.${k}`),
+      ]),
+    );
+  return join(mine, now, path);
+}
+to.carry = carry;
 
 // ---------- talking to Supabase ----------
 // An error has the status of the answer, or none when there was no network.

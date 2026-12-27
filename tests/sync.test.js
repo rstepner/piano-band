@@ -8,7 +8,7 @@ import {serve} from './serve.js';
 
 globalThis.localStorage ??= {getItem: () => null, setItem() {}};
 globalThis.matchMedia ??= () => ({matches: false});
-const {merge, sumOf} = await import('../js/sync.js');
+const {carry, merge, sumOf} = await import('../js/sync.js');
 const both = (mine, cloud) => merge({save: mine, songs: []}, {save: cloud, songs: []}).save;
 
 test('two saves that both went on: nothing earned gets lost', () => {
@@ -75,6 +75,21 @@ test('an almost empty browser takes the place and the song of the cloud', () => 
 });
 test('the reading and the ear level keep the higher step, with the run that belongs to it', () => {
   assert.deepEqual(both({rs: [5, 0], ear: [1, 2]}, {rs: [2, 1], ear: [3, -1]}), {rs: [5, 0], ear: [3, -1]});
+});
+test('two tabs: only what this one changed goes on top of what the other stored', () => {
+  const was = {coins: 90, own: ['hat'], star: {gig0: 1}, back: {L1b: ['2026-01-11', 0]}, best: {C1: 60}, piece: 'L1'},
+    mine = {...was, coins: 100, star: {gig0: 3}, piece: 'L2'},
+    now = {...was, coins: 40, own: ['hat', 'lamp'], star: {gig0: 2, gig1: 1}, back: {}};
+  assert.deepEqual(carry(was, mine, now), {
+    coins: 50,
+    own: ['hat', 'lamp'],
+    star: {gig0: 3, gig1: 1},
+    back: {},
+    best: {C1: 60},
+    piece: 'L2',
+  });
+  // begun anew on another device: only what was earned since is added
+  assert.deepEqual(JSON.parse(JSON.stringify(carry(was, mine, {star: {}}))), {coins: 10, star: {gig0: 3}, piece: 'L2'});
 });
 test('songs of both, each once', () => {
   const list = (...ids) => ids.map(id => ({id}));
@@ -156,12 +171,14 @@ after(async () => {
 });
 
 const LEARNT = {ob: 1, piece: 'L1', from: 'L1', pd: {L1: Object.fromEntries([...Array(9).keys()].map(k => [k, 1]))}};
-async function device(save) {
-  const context = await browser.newContext(),
-    page = await context.newPage(),
+async function device(save, context) {
+  context ||= await browser.newContext();
+  const page = await context.newPage(),
     errors = [];
+  let loads = 0;
   page.setDefaultTimeout(8000);
   page.on('pageerror', e => errors.push(e.message));
+  page.on('load', () => loads++);
   await page.goto(game.url);
   if (save) {
     await page.evaluate(s => localStorage.setItem('band-game-3', s), JSON.stringify(save));
@@ -176,6 +193,16 @@ async function device(save) {
     me: () => get('band-game-sync'),
     // as the game does it: the save in memory changes and is stored
     earn: (id, n) => page.evaluate(async ([id, n]) => (await import('/js/play/progress.js')).earn(id, n), [id, n]),
+    loads: () => loads,
+    // account.js is there, it comes last
+    ready: () => page.waitForSelector('#keepb', {state: 'attached'}),
+    // a run is on, or over
+    playing: is => page.evaluate(async is => (await import('/js/state.js')).setG(is ? {} : null), is),
+    // back from another app: it syncs at once
+    look: () => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))),
+    addSong: t =>
+      page.evaluate(async t => (await import('/js/content/added.js')).addSong({t, h: ['C'], ev: [[4, 'C4~4']]}), t),
+    songs: async () => ((await get('band-game-songs')) || []).map(s => s.t).sort(),
     async signIn(email) {
       await page.fill('#keep [name=email]', email);
       await page.click('#keep .main');
@@ -308,6 +335,70 @@ test('a refused way in keeps the game, and signing out clears it', async () => {
   await until('nothing is left here', async () => !(await a.save()) && !(await a.me())?.user);
   assert.equal(rows['c@x.test'].data.save.star.one, 1);
   assert.deepEqual(a.errors, []);
+  await a.context.close();
+});
+
+test('two tabs: what one stores reaches the other, and a run is never cut off', async () => {
+  const a = await device({ob: 1, coins: 50, star: {one: 1}}),
+    b = await device(null, a.context);
+  await Promise.all([a, b].map(x => x.ready()));
+  await Promise.all([a.playing(true), b.playing(true)]);
+  await a.earn('gig0', 2);
+  await a.addSong('From a');
+  await b.addSong('From b');
+  await b.earn('gig1', 3);
+  assert.deepEqual((await b.save()).star, {one: 1, gig0: 2, gig1: 3});
+  assert.deepEqual(await b.songs(), ['From a', 'From b']);
+  assert.deepEqual([a.loads(), b.loads()], [2, 1]); // device() loads a twice
+
+  await Promise.all([a.playing(false), b.playing(false)]);
+  await Promise.all([a.look(), b.look()]);
+  await until('both loaded anew', async () => a.loads() === 3 && b.loads() === 2);
+  await b.ready();
+  await a.ready();
+  await a.earn('gig2', 1);
+  await until('the other one follows by itself', async () => b.loads() === 3);
+  await a.look();
+  await b.page.waitForTimeout(2500); // and that is all: they do not go on loading each other
+  assert.deepEqual([a.loads(), b.loads()], [3, 3]);
+  assert.deepEqual((await a.save()).star, {one: 1, gig0: 2, gig1: 3, gig2: 1});
+  assert.deepEqual([...a.errors, ...b.errors], []);
+  await a.context.close();
+});
+
+test('two tabs with an account: newer progress stays, and signing out in one ends the other', async () => {
+  const a = await device({ob: 1, star: {one: 1, old: 3}});
+  await a.menu();
+  await a.signIn('e@x.test');
+  await a.page.getByText('Your progress is kept').waitFor();
+  await a.page.click('#keep .round');
+  const b = await device(null, a.context);
+  await b.ready();
+  await b.playing(true);
+
+  // another device began anew
+  rows['e@x.test'] = {...rows['e@x.test'], data: {save: {ob: 1, star: {two: 2}}, songs: []}, rev: 7};
+  await a.look();
+  await until('a takes it in', async () => (await a.save()).star.two === 2 && a.loads() === 3);
+  await b.earn('three', 3);
+  assert.deepEqual((await b.save()).star, {two: 2, three: 3});
+  await until('the cloud has it', async () => rows['e@x.test'].data.save.star.three === 3);
+  assert.deepEqual(rows['e@x.test'].data.save.star, {two: 2, three: 3});
+
+  await until('a has it', async () => a.loads() === 4);
+  await a.menu();
+  await a.page.getByText('Sign out').click();
+  await until('signed out', async () => !(await a.save()) && a.loads() === 5);
+  await a.ready();
+  await a.earn('new', 1); // somebody else plays on
+  await b.earn('four', 1);
+  assert.deepEqual((await a.save()).star, {new: 1});
+  assert.equal(b.loads(), 1);
+  // the save is gone, and this tab was not told yet
+  await a.page.evaluate(() => localStorage.removeItem('band-game-3'));
+  await a.earn('more', 1);
+  assert.equal(await a.save(), null);
+  assert.deepEqual([...a.errors, ...b.errors], []);
   await a.context.close();
 });
 
