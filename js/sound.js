@@ -156,7 +156,15 @@ export const click = (t, hi, v) => {
 export const pno = (m, t, len, v) => {
   const l = Math.max(0.45, Math.min(3, len * 1.15));
   tone(src === 'mic' ? 'sine' : 'triangle', hz(m), hz(m), t, l, v, 2400);
-  if (src !== 'mic') tone('sine', hz(m) * 2, hz(m) * 2, t, l * 0.5, v * 0.3);
+  if (src === 'mic') return;
+  tone('sine', hz(m) * 2, hz(m) * 2, t, l * 0.5, v * 0.3);
+  // A phone hardly sounds the lowest part of a low note. With the octave alone left it seems an octave too high; the next two parts bring it down.
+  if (m < 60)
+    for (const [k, x] of [
+      [3, 0.4],
+      [4, 0.15],
+    ])
+      tone('sine', hz(m) * k, hz(m) * k, t, l * 0.5, v * x);
 };
 export const root = ch => {
   const m = 36 + chordOf(ch).bass;

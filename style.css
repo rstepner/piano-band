@@ -625,7 +625,7 @@ body.nap #nap {
   white-space: nowrap;
 }
 
-/* ---------- pause: four large buttons, the rest behind settings ---------- */
+/* ---------- pause: play on, home in a colour of its own, the rest behind settings. A word under each sign ---------- */
 #pause {
   position: fixed;
   inset: 0;
@@ -660,19 +660,24 @@ body.nap #nap {
   background: var(--plum);
 }
 #pbox button {
-  flex: 0 1 136px;
+  flex: 0 1 128px;
+  flex-direction: column;
+  gap: 3px;
   height: 80px;
   padding: 0;
   border-radius: 22px;
+  font-size: 14px;
+  line-height: 1.1;
+  white-space: nowrap;
 }
 #pbox #pgo {
   flex: 1 1 200px;
   background: var(--yellow);
 }
 #pbox .ic {
-  height: 36px;
+  height: 32px;
 }
-#pgo .ic {
+#pbox #pgo .ic {
   height: 42px;
 }
 #pse[aria-expanded='true'] {
@@ -681,10 +686,8 @@ body.nap #nap {
   color: var(--cream);
 }
 #pbox #pst {
-  order: 1;
-}
-#pbox #pse {
-  order: 2;
+  background: var(--teal);
+  color: var(--cream);
 }
 #pm {
   position: absolute;
@@ -752,7 +755,7 @@ body.nap #nap {
 }
 @media (max-width: 760px) and (min-aspect-ratio: 1) {
   #pbox button {
-    flex-basis: 100px;
+    flex-basis: 96px;
   }
   #pm {
     gap: 12px 24px;
@@ -761,17 +764,23 @@ body.nap #nap {
 }
 .upright #pbox {
   flex-wrap: wrap;
+  gap: 12px 8px;
 }
 .upright #pbox button {
   flex: 1 1 60px;
-  height: 64px;
+  height: 68px;
 }
+/* the top row: three quarters to play on, one to start over */
 .upright #pbox #pgo {
-  flex-basis: 100%;
+  flex: 3 1 66%;
+  height: 80px;
+}
+.upright #pbox #pre {
+  flex: 1 1 22%;
   height: 80px;
 }
 .upright #pm {
-  top: calc(204px + var(--e-t));
+  top: calc(208px + var(--e-t));
 }
 #fingers {
   position: fixed;
