@@ -105,5 +105,41 @@ export const SONGS = [
     h: 'C C F C F C G C C F C G C F C G C C F C F C G C',
     x: twinkle + twinkle2 + twinkle2 + twinkle,
   }),
+  // Three notes to a beat: the right hand plays them first, then hands them to the left and sings the tune.
+  tune({
+    id: 'moonEasy',
+    t: 'Moonlight Sonata, easy (Beethoven)',
+    src: 'Op. 27 no. 2, first movement, bars 1 to 9. Durand, Paris, 1915, page 244 (github.com/craigsapp/beethoven-piano-sonatas). Moved from C sharp minor to E minor, and made easier for the game: single bass notes, and from bar 5 the three-note groups in the left hand',
+    k: 1,
+    bar: 4,
+    sig: [2, 2],
+    hb: 1,
+    bpm: 50,
+    def: 1 / 3,
+    dyn: [[0, 'pp']],
+    rf: '135'.repeat(12) + '125 135 134 135 125' + '33 333 34 325 1',
+    hand: {
+      keys: {45: 5, 47: 4, 48: 3, 50: 2, 52: 1, 59: 1, 64: 3, 67: 5},
+      text: 'Right thumb on B, left thumb on E. In bar 5 the left hand takes over the groups of three.',
+    },
+    h:
+      'Em Em Em Em Em/D Em/D Em/D Em/D C C F/A F/A B7 Em/B Bsus4 B7 ' +
+      'Em Em Em Em B7/D# B7/D# B7/D# B7/D# Em Em Am Am G/D G/D D7 D7 G G G G',
+    left:
+      'E3:4 D3:4 C3:2 A2:2 B2:2 B2:2 E3:1 ' +
+      'B2 E3 G3 '.repeat(3) +
+      'B2 F#3 A3 '.repeat(4) +
+      'B2 E3 G3 '.repeat(2) +
+      'C3 E3 A3 '.repeat(2) +
+      'B2 D3 G3 '.repeat(2) +
+      'C3 D3 F#3 '.repeat(2) +
+      'B2 D3 G3 '.repeat(4),
+    right:
+      'B3 E4 G4 '.repeat(8) +
+      'C4 E4 G4 '.repeat(2) +
+      'C4 F4 A4 '.repeat(2) +
+      'B3 D#4 A4 B3 E4 G4 B3 E4 F#4 A3 D#4 F#4 G3 B3 E4 ' +
+      'r:2 B4:.75 B4:.25 B4:3 B4:.75 B4:.25 B4:2 C5:2 B4:2 A4:1 D5:1 G4:1 r:3',
+  }),
 ];
 SONGS.forEach(s => (s.ev ??= parse(s.x, s.def)));
