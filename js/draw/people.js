@@ -217,7 +217,7 @@ export function lineUp(n, wide) {
       you: [-127, 0],
       aside: [0, -17, 16, 30],
       amps: [-262, 528],
-      poster: [-38, 98, 0.8],
+      poster: [-38, 98, 0.65],
     };
   if (wide)
     return {
@@ -225,7 +225,7 @@ export function lineUp(n, wide) {
       you: [n < 2 ? 14 : -190, 0],
       aside: [0, -70, 70, 0],
       amps: [-98, 436],
-      poster: [-92, 98, 0.8],
+      poster: [-92, 98, 0.65],
     };
   if (!n) return {...alone, box: [0, 62, 390, 192], you: [195, 0]};
   if (n < 2) return {...alone, box: [-42, 60, 432, 290], you: [50, 90], poster: [345, 92, 0.6]};

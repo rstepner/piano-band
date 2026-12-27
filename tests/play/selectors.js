@@ -40,7 +40,6 @@ export const SEL = {
   slips: '#psl',
   hand: '#pfi',
   handShown: '#fingers',
-  pauseNames: '#pn',
   copyEar: '#copy [data-c=ear]',
   copyNext: '#copy [data-c=next]',
   copyHome: '#copy [data-c=home]',
