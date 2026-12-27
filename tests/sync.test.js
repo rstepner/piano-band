@@ -1,6 +1,6 @@
 // Keeping progress in Supabase (js/sync.js): what happens to two saves that both went on, and the way from signing in to a wiped browser that gets all back.
 // Supabase itself is made up here: a code that is always 123456, and one row for each email.
-import test, {after, before} from 'node:test';
+import test, {after, before, beforeEach} from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import {chromium} from 'playwright';
@@ -107,6 +107,8 @@ test('the order of names does not make a save another one', () => {
 const rows = {};
 let refuse = false, // refresh tokens
   late = 0, // how long the answer to a save takes
+  expired = false, // the next look at the save is refused
+  meanwhile = null, // what another device does just before the next save comes in
   cloud,
   game,
   browser;
@@ -133,6 +135,14 @@ function answer(req, body) {
   if (at === '/auth/v1/logout') return [204];
   assert.equal(at, '/rest/v1/progress');
   if (!who) return [401, {}];
+  if (expired) {
+    expired = false;
+    return [401, {}];
+  }
+  if (req.method !== 'GET') {
+    meanwhile?.();
+    meanwhile = null;
+  }
   const row = rows[who];
   if (req.method === 'POST') {
     if (row) return [409, {}];
@@ -162,6 +172,12 @@ before(async () => {
   const url = `http://127.0.0.1:${cloud.address().port}`;
   game = await serve(undefined, 0, `export const PROJECT = '${url}', KEY = 'key';`);
   browser = await chromium.launch();
+});
+// what a test that broke left behind
+beforeEach(() => {
+  refuse = expired = false;
+  late = 0;
+  meanwhile = null;
 });
 after(async () => {
   await browser?.close();
@@ -248,8 +264,10 @@ test('asked once after a lesson, kept, wiped, and back again', async () => {
 test('closed without an answer, it does not ask again', async () => {
   const a = await device(LEARNT);
   await a.page.click('#keep .round');
+  await a.page.clock.install();
   await a.page.reload();
-  await a.page.waitForTimeout(2500);
+  await a.ready();
+  await a.page.clock.runFor(5000);
   assert.equal(await a.page.locator('#keep').count(), 0);
   await a.context.close();
 });
@@ -266,9 +284,9 @@ test('two devices that both went on, one without a network, end up with everythi
   assert.equal(rows['b@x.test'].data.save.star.one, 1);
   await a.page.click('#keep .round');
   await a.context.setOffline(true);
+  const failed = a.page.waitForEvent('requestfailed');
   await a.earn('three', 3);
-  await a.page.waitForTimeout(3500);
-  assert.equal(rows['b@x.test'].data.save.star.three, undefined);
+  await failed; // it was tried, and that must not lose it
   await a.context.setOffline(false);
   await until('a has all', async () => (await a.save()).star.two === 1);
   await until('the cloud has all', async () => rows['b@x.test'].data.save.star.three === 3);
@@ -422,4 +440,77 @@ test('signing out needs everything in the cloud, and takes one press when that h
   assert.deepEqual(rows['f@x.test'].data.save.star, {one: 1, two: 2, far: 3});
   assert.deepEqual(a.errors, []);
   await a.context.close();
+});
+
+test('newer progress waits for the end of the song', async () => {
+  const a = await device({ob: 1, star: {one: 1}});
+  await a.menu();
+  await a.signIn('g@x.test');
+  await a.page.getByText('Your progress is kept').waitFor();
+  await a.page.click('#keep .round');
+  await a.playing(true);
+  rows['g@x.test'].data.save.star.far = 3;
+  rows['g@x.test'].rev = 5;
+  const seen = a.page.waitForResponse(r => r.url().includes('select=rev,data'));
+  await a.look();
+  await seen;
+  await a.earn('two', 2);
+  assert.deepEqual((await a.save()).star, {one: 1, two: 2});
+  assert.equal(a.loads(), 2);
+  await a.playing(false);
+  await a.look();
+  await until('it is taken in', async () => (await a.save()).star.far === 3);
+  await until('and what was played meanwhile is sent', async () => rows['g@x.test'].data.save.star.two === 2);
+  assert.deepEqual(rows['g@x.test'].data.save.star, {one: 1, two: 2, far: 3});
+  assert.deepEqual(a.errors, []);
+  await a.context.close();
+});
+
+test('two devices that save at the same moment, and a way in that ran out: nothing gets lost', async () => {
+  const other = star => ({user_id: 'h@x.test', data: {save: {ob: 1, star}, songs: []}, rev: 1}),
+    a = await device({ob: 1, star: {one: 1}});
+  await a.menu();
+  meanwhile = () => (rows['h@x.test'] = other({first: 1})); // both send their first save
+  await a.signIn('h@x.test');
+  await a.page.click('text=Load saved progress', {timeout: 4000}); // at once, not with the next try after 5 s
+  await until('both are there', async () => rows['h@x.test'].data.save.star.one === 1);
+  await until('a has both', async () => (await a.save()).star.first === 1);
+  await a.ready();
+
+  let {rev} = rows['h@x.test'];
+  meanwhile = () =>
+    (rows['h@x.test'] = {...other({...rows['h@x.test'].data.save.star, second: 1}), rev: rows['h@x.test'].rev + 1});
+  await a.earn('two', 2);
+  await until('both went on', async () => rows['h@x.test'].data.save.star.two === 2);
+  assert.deepEqual(rows['h@x.test'].data.save.star, {one: 1, first: 1, second: 1, two: 2});
+  assert.equal(rows['h@x.test'].rev, rev + 2);
+
+  await until('a has all', async () => (await a.save()).star.second === 1);
+  await a.ready();
+  expired = true;
+  await a.earn('three', 3);
+  await until('it comes in with a new pass', async () => rows['h@x.test'].data.save.star.three === 3);
+  assert.equal(expired, false);
+  assert.deepEqual(a.errors, []);
+  await a.context.close();
+});
+
+test('songs you added come along to another device', async () => {
+  const a = await device({ob: 1}),
+    b = await device({ob: 1});
+  await a.addSong('From a');
+  await b.addSong('From b');
+  await a.menu();
+  await a.signIn('i@x.test');
+  await a.page.getByText('Your progress is kept').waitFor();
+  await b.menu();
+  await b.signIn('i@x.test');
+  await b.page.click('text=Load saved progress');
+  await until('b has both', async () => (await b.songs()).join() === 'From a,From b');
+  await until('so has the cloud', async () => rows['i@x.test'].data.songs.length === 2);
+  await a.page.click('#keep .round');
+  await a.look();
+  await until('and a', async () => (await a.songs()).join() === 'From a,From b');
+  assert.deepEqual([...a.errors, ...b.errors], []);
+  await Promise.all([a.context.close(), b.context.close()]);
 });
