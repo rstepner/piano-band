@@ -5,7 +5,7 @@
 import {$, g, seq, setG, setPaused, src} from '../state.js';
 import {barNo, octaveOff, top} from '../music.js';
 import {click, ctx} from '../sound.js';
-import {el, evs, mark, move, page, pg, pinks} from '../draw/sheet.js';
+import {ahead, el, evs, mark, move, page, pg, pinks} from '../draw/sheet.js';
 import {band, dance, hideKeys, say, show, showHand} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
 import {how, lineup} from './modes.js';
@@ -199,11 +199,11 @@ function clockMark(pos) {
   move(pg(v));
 }
 
-// One line on the page: turn to the next line as soon as the last note of this one is played, so you can read ahead.
+// The next line is not in sight yet: turn the page as soon as the last note of this one is played, so you can read ahead.
 function turnsAt(c, pos) {
   const e = g.ev[c],
     L = page.lineOf;
-  if (page.K !== 1 || !g.ev[c + 1] || L[pg(c + 1)] === L[pg(c)]) return false;
+  if (!g.ev[c + 1] || L[pg(c + 1)] === L[pg(c)] || ahead(pg(c))) return false;
   return (g.st && g.st[c] === 1) || pos > e.p + e.d / 2;
 }
 

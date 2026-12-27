@@ -1,16 +1,25 @@
+/* The look of the whole game. One family of type, one yellow button on a screen, and these colours, each for one thing:
+   plum lines and night, cream paper, coral what you earned, teal where you are now, pink a note to fix, sand still to come. */
 :root {
   color-scheme: light;
   --plum: #35102e;
-  --plum2: #4d1b43;
-  --coral: #f0613f;
-  --shade: #cf4a2d;
-  --butter: #ffd05a;
-  --ivory: #fff6ea;
-  /* how far to keep from each edge of the screen: js/screens/edges.js */
+  --plum2: #5a2a50;
+  --cream: #fff6ea;
+  --sand: #e3d2c6;
+  --coral: #d9482b;
+  --teal: #12857b;
+  --mint: #bfe3dc;
+  --pink: #d13d66;
+  --yellow: #ffd05a;
+  --line: 3px solid var(--plum);
+  /* from js/screens/edges.js: how far to keep from each edge of the screen, and the unit of the screens drawn as one picture */
   --e-l: 0px;
   --e-r: 0px;
   --e-t: 0px;
   --e-b: 0px;
+  --u: 1px;
+  --side-l: max(16px, var(--e-l));
+  --side-r: max(16px, var(--e-r));
 }
 * {
   box-sizing: border-box;
@@ -22,10 +31,10 @@ body {
 }
 body {
   margin: 0;
-  background: var(--plum);
-  color: var(--ivory);
+  background: var(--cream);
+  color: var(--plum);
   font:
-    500 16px/1.4 Figtree,
+    600 17px/1.35 Figtree,
     system-ui,
     sans-serif;
   overflow: hidden;
@@ -34,427 +43,245 @@ body {
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
 }
-#app {
-  height: 100%;
-  height: 100dvh;
-  padding-top: var(--e-t);
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-}
-button,
-select {
-  font:
-    700 16px Figtree,
-    system-ui,
-    sans-serif;
-  min-height: 44px;
-  border-radius: 12px;
-  border: 0;
-  padding: 0 14px;
-  color: var(--plum);
-  background: var(--ivory);
-  cursor: pointer;
-  touch-action: manipulation;
-}
-button:focus-visible,
-select:focus-visible {
-  outline: 3px solid var(--butter);
-  outline-offset: 2px;
-}
 [hidden] {
   display: none !important;
 }
-
-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px calc(16px + var(--e-r)) 6px calc(16px + var(--e-l));
-  background: var(--coral);
-  color: var(--plum);
-}
 h1 {
-  font:
-    400 21px/1.05 'Bowlby One',
-    Impact,
-    sans-serif;
+  position: absolute;
+  width: 1px;
+  height: 1px;
   margin: 0;
-  flex: 1;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
-header button {
-  background: var(--plum);
-  color: var(--ivory);
-  font-size: 15px;
+h2,
+h3 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.2;
+  font-weight: 800;
 }
 
-#stage {
-  position: relative;
-  overflow: hidden;
-  background: var(--coral);
-  transition: background 0.5s;
-}
-#stage[data-n='0'] {
-  background: #dd5535;
-}
-#stage svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-#rays {
-  fill: #ff7b52;
-  opacity: 0;
-  transition: opacity 0.5s;
-}
-#stage:is([data-n='3'], [data-n='4']) #rays {
-  opacity: 1;
-}
-.p {
-  transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
-}
-.p:not(.on) {
-  transform: translateY(12px);
-}
-.p:not(.on) *:not(.a) {
-  fill: var(--shade);
-  stroke: none;
-}
-.p:not(.on) .a {
-  stroke: var(--shade);
-}
-.p:not(.on) .face {
-  display: none;
-}
-.p.no {
-  display: none;
-}
-/* while you play, the screen is the band and the music. A tap pauses, and the controls drop in from the top. */
-body.run #hint,
-body.run #gear {
-  display: none;
-}
-#pz {
-  display: none;
-  position: fixed;
-  z-index: 4;
-  top: 6px;
-  right: 12px;
-  width: 38px;
-  min-height: 38px;
-  padding: 0;
-  border-radius: 50%;
-  background: #35102ecc;
-  gap: 5px;
+/* ---------- buttons, icons, stars, rings ---------- */
+button {
+  display: flex;
   align-items: center;
   justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: var(--line);
+  border-radius: 24px;
+  background: var(--cream);
+  color: var(--plum);
+  font:
+    700 20px/1.2 Figtree,
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
 }
-body.run #pz {
-  display: flex;
+button:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
 }
-#pz i {
-  width: 5px;
-  height: 15px;
-  border-radius: 2px;
-  background: var(--ivory);
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
-#pause {
-  position: fixed;
-  inset: 0;
-  z-index: 8;
-  background: #1d071999;
+.round {
+  width: 48px;
+  height: 48px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
 }
-#pbox {
-  background: var(--plum);
-  padding: calc(10px + var(--e-t)) calc(16px + var(--e-r)) 14px calc(16px + var(--e-l));
-  border-radius: 0 0 20px 20px;
-  box-shadow: 0 8px 24px #0008;
-  animation: drop 0.2s ease-out;
+.main,
+.go {
+  background: var(--yellow);
+  color: var(--plum);
 }
-@keyframes drop {
-  from {
-    transform: translateY(-100%);
-  }
+.go {
+  display: grid;
+  place-items: center;
+  border: var(--line);
+  border-radius: 50%;
 }
-.pr {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-.pr + .pr {
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid #fff6ea33;
-}
-.pr button {
-  flex: 1 1 48px;
-  padding: 0 10px;
-}
-#pgo {
-  background: var(--butter);
-  flex: 2 1 72px;
-}
-#pbox svg {
+.ic {
   display: block;
-  height: 24px;
-  margin: auto;
+  flex: none;
+  width: auto;
+  height: 26px;
   fill: currentColor;
 }
-#pbox svg .l {
+.ic .l,
+.star .l {
   fill: none;
   stroke: currentColor;
   stroke-width: 2.6;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-/* how the tune is played: each group is one choice, the lit icon is the one that is on */
-#pm {
-  justify-content: space-between;
-}
-.sg {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 2px;
-  border-radius: 14px;
-  background: var(--plum2);
-}
-#pbox .sg button {
-  flex: 0 0 48px;
-  min-height: 42px;
-  padding: 0;
-  background: none;
-  color: var(--ivory);
-}
-#pbox #pwh button {
-  flex-basis: 60px;
-}
-#pbox .sg button[aria-pressed='true'] {
-  background: var(--butter);
-  color: var(--plum);
-}
-#pbox button:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-#pb {
-  min-width: 42px;
-  text-align: center;
-  font:
-    400 20px/1 'Bowlby One',
-    Impact,
-    sans-serif;
-}
-#pin:not([hidden]) {
+.star {
   display: block;
-  font-size: 13px;
-  font-weight: 600;
+  width: 80px;
+  overflow: visible;
+  color: var(--plum);
+  fill: currentColor;
+}
+.star > path {
+  fill: var(--cream);
+  stroke: var(--plum);
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+.star.won {
+  color: var(--cream);
+}
+.star.won > path {
+  fill: var(--coral);
+}
+.tick,
+.stop.done > i {
+  display: grid;
+  place-items: center;
+  border: var(--line);
+  border-radius: 50%;
+  background: var(--coral);
+  color: var(--cream);
+}
+.tick .l,
+.done > i .l {
+  stroke-width: 4;
+}
+.ring {
+  overflow: visible;
+  fill: none;
+}
+.ring .rim {
+  fill: var(--cream);
+  stroke: var(--plum);
+  stroke-width: 3;
+}
+.ring .under {
+  stroke: var(--plum);
+  stroke-width: 11;
+}
+.ring .off {
+  stroke: var(--sand);
+  stroke-width: 6;
+}
+.ring .on {
+  stroke: var(--coral);
+  stroke-width: 6;
+}
+.scn {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.dim {
+  opacity: 0.45;
+}
+.night {
+  opacity: 0.62;
+}
+.upright .beam {
   opacity: 0.8;
 }
-/* the input menu behind the gear: what is listening, and the swap between keyboard and mic */
-#menu {
+.b-shut,
+.up > g > .b-body > .low,
+.up .low {
+  visibility: hidden;
+}
+.high {
+  visibility: hidden;
+}
+.up .high {
+  visibility: visible;
+}
+
+/* ---------- playing: the band in a strip, the music under it ---------- */
+#app {
+  height: 100%;
+  padding-top: var(--e-t);
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  width: min(320px, calc(100% - 32px));
-  position: fixed;
-  z-index: 5;
-  top: calc(52px + var(--e-t));
-  right: calc(16px + var(--e-r));
-  padding: 8px;
-  border-radius: 14px;
+  grid-template-rows: minmax(0, 1fr) auto;
   background: var(--plum);
-  box-shadow: 0 6px 20px #0006;
 }
-#ear {
-  background: var(--ivory);
-  text-align: left;
-  min-height: 44px;
+#stage {
+  position: relative;
+  border-bottom: 4px solid var(--plum);
 }
-#gear {
-  padding: 0 12px;
-  font-size: 17px;
+#stage > svg {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: calc(100% + var(--e-t)); /* the room goes on under the camera */
 }
 #say {
   position: absolute;
-  inset: 10px 16px auto;
-  text-align: center;
-  color: var(--plum);
-  pointer-events: none;
-}
-#keys {
-  position: absolute;
-  z-index: 2;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: min(100%, 96px);
-  background: var(--plum);
-}
-#big {
-  font:
-    400 clamp(24px, 7vw, 40px)/1.05 'Bowlby One',
-    Impact,
-    sans-serif;
-  margin: 0;
-  text-wrap: balance;
-}
-#small {
-  margin: 4px auto 0;
-  font-weight: 700;
-  font-size: 16px;
-  line-height: 1.3;
-  max-width: 34em;
-  text-wrap: balance;
-}
-#small:not(:empty) {
-  width: fit-content;
-  padding: 3px 10px;
-  border-radius: 10px;
-  background: #fff6eacc;
-}
-#say[data-long*='b'] #small {
-  font-size: 14px;
-  line-height: 1.25;
-}
-
-#deck {
-  background: var(--plum);
-  display: grid;
-  align-items: center;
+  width: 1px;
+  height: 1px;
   overflow: hidden;
+  clip-path: inset(50%);
 }
-#setup {
-  display: flex;
-  gap: 10px;
-  padding: 10px 16px;
-  width: 100%;
-  max-width: 640px;
-  margin: auto;
+#stage .p {
+  transition: opacity 0.3s;
 }
-#setup select {
-  background: var(--plum2);
-  color: var(--ivory);
-  flex: 1.6;
+.p.no {
+  display: none;
 }
-#play {
-  background: var(--butter);
-  flex: 1;
+/* somebody stopped playing: they are still there, in the shade */
+.p:not(.on) {
+  opacity: 0.55;
 }
-#card {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 18px;
-  align-items: center;
-  padding: 10px 18px;
-  background: var(--ivory);
-  color: var(--plum);
-  cursor: pointer;
-  -webkit-user-select: text;
-  user-select: text;
+#stage .night {
+  opacity: 0;
+  transition: opacity 0.5s;
 }
-#ckeys .sk {
-  display: grid;
-  grid-template-columns: 3.2em 1fr 84px;
-  gap: 8px;
-  align-items: center;
-  padding: 4px 0;
-  font-weight: 700;
-  font-size: 14px;
-  line-height: 1.2;
+#lamp {
+  opacity: 0;
+  transition: opacity 0.5s;
 }
-#ckeys .sk + .sk {
-  border-top: 1px solid #35102e33;
+/* a few slips: the lights go down, and only the drummer and you under your lamp stay lit */
+#stage.dark .night {
+  opacity: 0.62;
 }
-#ckeys .sk b {
-  font:
-    400 22px/1 'Bowlby One',
-    Impact,
-    sans-serif;
-  text-align: right;
-}
-
-#ckeys svg.circle {
-  background: none;
-  max-height: none;
-  width: auto;
-  margin: auto;
-}
-@media (max-width: 560px) {
-  #card[data-home] p {
-    display: none;
-  }
-  #card[data-home] {
-    gap: 2px;
-  }
-}
-#ckeys svg.circle g {
-  cursor: pointer;
-}
-#ckeys .sk svg {
-  background: none;
-  border-radius: 0;
-  color: #c8324f;
-}
-#ckeys .sk small {
-  display: block;
-  font-weight: 600;
-  font-size: 11.5px;
+#stage.dark #lamp {
   opacity: 0.8;
 }
-#card h2 {
-  font:
-    400 22px/1.1 'Bowlby One',
-    Impact,
-    sans-serif;
-  margin: 0 0 6px;
+#stage.dark .p:not(#p0) {
+  opacity: 0.3;
 }
-#card p {
-  margin: 0;
-  font-weight: 600;
-  font-size: 15px;
-  line-height: 1.35;
+/* a solo: the light is on the one who plays it, a member of the band or you */
+#stage:is(.call, .jam, .over):not(.dark) .night {
+  opacity: 0.62;
 }
-#ckeys svg {
-  display: block;
-  width: 100%;
-  max-height: 150px;
-  background: var(--plum);
-  border-radius: 10px;
+#stage:is(.call, .jam, .over):not(.dark) #lamp {
+  opacity: 1;
 }
-@media (max-width: 560px) {
-  #card {
-    grid-template-columns: 1fr;
-    align-content: center;
-    gap: 10px;
-  }
-  #card p {
-    font-size: 14px;
-  }
+#stage:is(.call, .jam, .over):not(.dark) .p:not(.solo),
+#stage.call:not(.dark) #you {
+  opacity: 0.4;
 }
-#prog {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  z-index: 2;
-  height: 4px;
-  width: 0;
-  background: var(--butter);
+/* counting in: the drummer's sticks are up, and meet on each beat */
+#stage.count #p0 .b-armL {
+  transform: rotate(calc(0.35 * var(--up, 26deg)));
+}
+#stage.count #p0 .b-foreR {
+  transform: rotate(calc(-1 * var(--up, 26deg)));
 }
 
 #lane {
-  box-sizing: content-box;
-  border: solid var(--ivory);
-  border-width: 0 var(--e-r) var(--e-b) var(--e-l);
   position: relative;
-  height: 216px;
-  background: var(--ivory);
-  overflow: hidden;
+  box-sizing: content-box;
+  border: solid var(--cream);
+  border-width: 0 var(--e-r) var(--e-b) var(--e-l);
+  background: var(--cream);
   cursor: pointer;
 }
 #score {
@@ -466,38 +293,75 @@ body.run #pz {
 #copy .page text {
   font-family: Figtree, system-ui, sans-serif;
   font-weight: 800;
-  fill: #35102e;
+  fill: var(--plum);
 }
-/* place marking, kept light: played notes fade, the bar you are in is tinted, and a note turns pink only after misses */
+/* how far into the tune you are, along the top of the music */
+#prog {
+  position: absolute;
+  z-index: 1;
+  left: calc(-1 * var(--e-l));
+  top: 0;
+  width: 0;
+  height: 8px;
+  background: var(--teal);
+}
+body.run #lane::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(-1 * var(--e-r)) auto calc(-1 * var(--e-l));
+  height: 8px;
+  background: var(--sand);
+}
+body.bare #prog,
+body.run.bare #lane::before {
+  display: none;
+}
+#pz {
+  display: none;
+  position: fixed;
+  z-index: 4;
+  left: var(--side-l);
+  top: calc(14px + var(--e-t));
+  width: 56px;
+  height: 56px;
+}
+body.run #pz {
+  display: flex;
+}
+.upright #pz {
+  width: 48px;
+  height: 48px;
+}
+
+/* the page: played notes fade, the bar you are in is tinted, and a note turns pink only after misses */
 .ev {
-  color: #35102e;
+  color: var(--plum);
 }
 .ev.hit {
-  color: #a892a3;
+  color: #735c6d;
 }
 .ev.skip {
-  color: #d3c3cc;
+  color: #b9a6b0;
 }
-.ev.help {
-  color: #d61f5c;
+.ev:is(.help, .slip) {
+  color: var(--pink);
 }
 .ev.cut {
-  color: #e0661f;
+  color: var(--coral);
 }
-/* the band leads: the note the clock is on is green until you play it, and the bars to practise are tinted green */
+.ev.out {
+  opacity: 0.2;
+}
+/* the band leads: the note the clock is on is teal until you play it */
 .led .ev.now:not(.hit) {
-  color: #12857b;
+  color: var(--teal);
 }
 .bar {
   fill: none;
 }
-.bar.sec {
-  fill: #1f8f86;
-  fill-opacity: 0.17;
-}
 .bar.here {
-  fill: #ffd05a;
-  fill-opacity: 0.34;
+  fill: var(--mint);
+  fill-opacity: 0.55;
 }
 .ev .name {
   fill: currentColor !important;
@@ -505,536 +369,14 @@ body.run #pz {
 #lane[data-names='after'] .ev:not(.hit):not(.skip):not(.help) .name {
   display: none;
 }
-/* phone on its side: the piece picker moves up into the header so the messages keep their room */
-@media (max-height: 480px) {
-  header {
-    padding: 2px calc(16px + var(--e-r)) 2px calc(16px + var(--e-l));
-    min-height: 42px;
-  }
-  body.run header {
-    min-height: 0;
-    height: 0;
-    padding: 0;
-    overflow: hidden;
-  }
-  #pbox {
-    padding: 6px calc(16px + var(--e-r)) 10px calc(16px + var(--e-l));
-  }
-  .pr button {
-    min-height: 42px;
-  }
-  h1 {
-    visibility: hidden;
-  }
-  header button {
-    min-height: 38px;
-  }
-  #big {
-    font-size: 22px;
-  }
-  #small {
-    font-size: 14px;
-  }
-  /* message on the left, band on the right, chip between them, keyboard picture over the right half */
-  #say {
-    inset: 2px 50% auto calc(16px + var(--e-l));
-    text-align: left;
-  }
-  #small {
-    margin-left: 0;
-  }
-  #small:not(:empty) {
-    padding: 0;
-    background: none;
-  }
-  #stage > svg {
-    left: auto;
-    right: 0;
-    width: 300px;
-    z-index: 1;
-  }
-  #rays {
-    display: none;
-  }
-  #stage::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 4px;
-    background: #35102e;
-  }
-  #say[data-long*='a'] #big {
-    font-size: 17px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  #say[data-long*='b'] #small {
-    font-size: 12px;
-    line-height: 1.2;
-  }
-  #say[data-long*='c'] #small {
-    font-size: 11px;
-    line-height: 1.15;
-  }
-  #menu {
-    top: 44px;
-  }
-  #keys {
-    left: 50%;
-    right: 118px;
-    border-radius: 10px 10px 0 0;
-  }
-  #setup {
-    position: fixed;
-    z-index: 3;
-    left: calc(16px + var(--e-l));
-    top: 2px;
-    width: calc(100% - 226px - var(--e-l) - var(--e-r));
-    max-width: none;
-    margin: 0;
-    padding: 0;
-  }
-  #setup select,
-  #setup button {
-    min-height: 38px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  #pbox {
-    animation: none;
-  }
-  .p,
-  #stage,
-  #rays {
-    transition: none;
-  }
-}
-/* redesign A: play screen */
-/* the place you play in: stage, rays, sun, sun lower half, floor, a member not in yet / practice: stage, sun, silhouettes.
-   Each venue has its own colours: data-place is its number in VENUE, --st is its hue there. */
-#stage,
-#stage[data-place='0'] {
-  --st: #f0613f;
-  --ray: #ff7b52;
-  --sun: #ffd05a;
-  --sun2: #ffb84a;
-  --fl: #35102e;
-  --out: #cf4a2d;
-  --ps: #4d1b43;
-  --psun: #7a2c5e;
-  --sil: #35102e;
-} /* garage */
-#stage[data-place='1'] {
-  --st: #1f8f86;
-  --ray: #2aa79c;
-  --sun: #ffd05a;
-  --sun2: #ffb84a;
-  --fl: #0f3d39;
-  --out: #187a72;
-  --ps: #0f3d39;
-  --psun: #1a5a54;
-  --sil: #082523;
-} /* open mic */
-#stage[data-place='2'] {
-  --st: #27409a;
-  --ray: #3454bd;
-  --sun: #fca311;
-  --sun2: #e08e0b;
-  --fl: #0a1128;
-  --out: #1d3180;
-  --ps: #070b1a;
-  --psun: #161f3d;
-  --sil: #000;
-} /* local bar tour */
-#stage[data-place='3'] {
-  --st: #4a5063;
-  --ray: #5a6178;
-  --sun: #ff5a5f;
-  --sun2: #e04449;
-  --fl: #1e2129;
-  --out: #3a4051;
-  --ps: #1e2129;
-  --psun: #343949;
-  --sil: #0d0f14;
-} /* studio */
-#stage[data-place='4'] {
-  --st: #4aa3df;
-  --ray: #6bb8ea;
-  --sun: #ffe066;
-  --sun2: #ffd23f;
-  --fl: #1b2a4a;
-  --out: #3a8cc0;
-  --ps: #1b2a4a;
-  --psun: #2c3f6b;
-  --sil: #0f182c;
-} /* tour rehearsals */
-#stage[data-place='5'] {
-  --st: #2c3e9e;
-  --ray: #3a50be;
-  --sun: #fca311;
-  --sun2: #e08e0b;
-  --fl: #0d1233;
-  --out: #223183;
-  --ps: #0a0e24;
-  --psun: #1a2350;
-  --sil: #000;
-} /* jazz city */
-#stage[data-place='6'] {
-  --st: #3b97dd;
-  --ray: #5cb0ee;
-  --sun: #fff0a8;
-  --sun2: #ffe066;
-  --fl: #17356b;
-  --out: #2f80c0;
-  --ps: #15284d;
-  --psun: #27457a;
-  --sil: #0b1730;
-} /* pop city */
-#stage[data-place='7'],
-#stage.dream {
-  --st: #8a2233;
-  --ray: #a02c3f;
-  --sun: #f3c969;
-  --sun2: #e0b24f;
-  --fl: #3a0d16;
-  --out: #6f1a29;
-  --ps: #3a0d16;
-  --psun: #5a1723;
-  --sil: #1f060b;
-} /* classical city, and the hall of the dream, whatever the place */
-#stage[data-place='8'] {
-  --st: #c4861d;
-  --ray: #dba23c;
-  --sun: #f3c969;
-  --sun2: #e0b24f;
-  --fl: #3a0d16;
-  --out: #6f1a29;
-  --ps: #1f060b;
-  --psun: #5a1723;
-  --sil: #1f060b;
-} /* concert hall: gold on the road, burgundy inside, with a picture of its own (hallBand and setHall) */
-/* only while playing: the messages between runs are written for the coral stage */
-body.run #stage {
-  background: var(--st);
-}
-body.run #stage #rays {
-  display: block;
-  fill: var(--ray);
-  opacity: 0;
-}
-body.run #stage.lit #rays {
-  opacity: 1;
-}
-body.run #stage .sun {
-  fill: var(--sun);
-  transition: fill 0.5s;
-}
-body.run #stage .sun2 {
-  fill: var(--sun2);
-  transition: fill 0.5s;
-}
-body.run #stage :is(.floor, .edge) {
-  fill: var(--fl);
-}
-body.run #stage::after {
-  display: none;
-}
-body.run .p:not(.on) *:not(.a) {
-  fill: var(--out);
-}
-body.run .p:not(.on) .a {
-  stroke: var(--out);
-}
-/* a few slips: the lights go down, and only the drummer and you under your lamp stay lit */
-#lamp {
-  opacity: 0;
-  transition: opacity 0.5s;
-}
-/* in the concert hall your keyboard is the grand piano: of the keyboard only the keys that go down are left */
-.soloist .b-board > :not([class^='b-key']) {
-  display: none;
-}
-body.run .dark #poster {
-  opacity: 0.25;
-}
-body.run .dark #lamp {
-  opacity: 0.22;
-}
-/* a solo: the light is on the one who plays it, a member of the band or you */
-body.run #stage:is(.call, .jam, .over):not(.dark) #lamp {
-  opacity: 0.5;
-}
-body.run #stage:is(.call, .jam, .over):not(.dark) :is(.p:not(.solo), #rays, #amps) {
-  opacity: 0.45;
-}
-body.run #stage.call:not(.dark) #you {
-  opacity: 0.45;
-}
-body.run #stage.dark {
-  background: var(--ps);
-}
-body.run #stage.dark .sun {
-  fill: var(--psun);
-}
-body.run #stage.dark .sun2 {
-  fill: var(--ps);
-  fill-opacity: 0.3;
-}
-body.run .dark .p:not(#p0) *:not(.a) {
-  fill: var(--sil);
-}
-body.run .dark .p:not(#p0) .a {
-  stroke: var(--sil);
-}
-.dark .p:not(#p0) .face {
-  display: none;
-}
-/* counting in: the drummer's sticks are up, and meet on each beat */
-#stage.count .b-armL {
-  transform: rotate(var(--up, 72deg));
-  transform-origin: 172px 156px;
-}
-#stage.count .b-armR {
-  transform: rotate(calc(-1 * var(--up, 72deg)));
-  transform-origin: 218px 156px;
-}
-/* layout: nothing but the band, the music and the pause button. Messages are still read out by a screen reader. */
-body.run header {
-  min-height: 0;
-  height: 0;
-  padding: 0;
-  overflow: hidden;
-}
-body.run #say {
-  inset: 0 auto auto 0;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-body.run #pz {
-  top: calc(10px + var(--e-t));
-  left: calc(12px + var(--e-l));
-  right: auto;
-  width: 44px;
-  height: 44px;
-  background: var(--ivory);
-}
-body.run #pz i {
-  background: var(--plum);
-}
-body.run #stage > svg {
-  inset: 0;
-  width: 100%;
-  height: calc(100% + 8px);
-}
-/* the keyboard picture stands beside the band (upright: above it, and the band makes room), with the hand that plays */
-body.run #keys {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 8px;
-  left: 66px;
-  right: 8px;
-  top: 6px;
-  bottom: auto;
-  height: 98px;
-  max-width: 330px;
-  border-radius: 12px;
-  background: var(--plum);
-}
-#stage #keys svg {
-  position: static;
-  flex: 1;
-  height: 100%;
-  width: 0;
-}
-#stage #keys > div {
-  flex: 1;
-  height: 100%;
-}
-#stage #keys .hd {
-  flex: 0 0 22px;
-  color: var(--butter);
-  fill: currentColor;
-}
-#keys .hd .l {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-@media (min-height: 481px) {
-  body.run #stage > svg {
-    top: auto;
-    bottom: -8px;
-    transition: height 0.3s;
-  }
-  body.run #stage:has(#keys:not([hidden])) > svg {
-    bottom: -3.4px;
-    height: calc(100% - 98.6px);
-  }
-}
-/* reading lines and drills: no band, so no stage. Two lines of music and the pause button, nothing else. */
-body.bare #stage {
-  height: 0;
-  overflow: visible;
-}
-body.bare :is(#stage > svg, #prog) {
-  display: none;
-}
-body.run.bare #pz {
-  background: var(--plum);
-}
-body.run.bare #pz i {
-  background: var(--ivory);
-}
-/* the keyboard picture, after three wrong tries: stage.js finds it a place clear of the note you are on */
-body.run.bare #keys {
-  position: fixed;
-  z-index: 4;
-  left: var(--x);
-  right: auto;
-  top: var(--y);
-  bottom: auto;
-  width: min(330px, calc(100% - 16px));
-  height: 98px;
-}
-/* laps: one dot for each time round, full when it was clean */
-#laps {
-  position: absolute;
-  z-index: 1;
-  left: 28px;
-  top: 64px;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-#laps i {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  border: 2.5px solid var(--ivory);
-}
-#laps i.ok {
-  background: var(--ivory);
-}
-#laps i.now {
-  border-color: var(--butter);
-  background: none;
-}
-/* the crowd at a gig, along the front of the stage. People who leave sink out of sight. */
-#crowd {
-  position: absolute;
-  z-index: 1;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 34px;
-  display: flex;
-  justify-content: space-around;
-  overflow: hidden;
-  pointer-events: none;
-}
-/* upright there is a deep floor behind them, as dark as they are: there they catch some of the light */
-@media (min-height: 481px) {
-  #crowd {
-    --sil: color-mix(in srgb, var(--fl) 60%, var(--st));
-  }
-  .inhall #crowd {
-    --sil: #7a2030;
-  }
-}
-#crowd i {
-  position: relative;
-  flex: 0 0 26px;
-  margin: 0 -8px;
-  transition: transform 0.7s ease-in;
-}
-#crowd i::before {
-  content: '';
-  position: absolute;
-  left: 6px;
-  top: 7px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--sil);
-}
-#crowd i::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 22px;
-  width: 26px;
-  height: 20px;
-  border-radius: 13px 13px 0 0;
-  background: var(--sil);
-}
-#crowd i:nth-child(3n + 2) b {
-  position: absolute;
-  left: 1px;
-  top: 1px;
-  width: 5px;
-  height: 28px;
-  border-radius: 3px;
-  background: var(--sil);
-  transform: rotate(-8deg);
-}
-#crowd i:nth-child(even) {
-  margin-top: 3px;
-}
-#crowd i.gone {
-  transform: translateY(44px);
-}
-#nap {
-  display: none;
-  position: absolute;
-  z-index: 3;
-  left: calc(50% - 36px);
-  top: calc(50% - 36px);
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  background: var(--ivory);
-  box-shadow: 0 0 0 6px #35102e55;
-  pointer-events: none;
-}
-body.run #stage.nap #nap {
-  display: block;
-}
-#stage #nap svg {
-  position: static;
-  width: 44px;
-  height: 44px;
-  margin: 14px;
-  fill: var(--plum);
-}
-/* on the page: brackets close round the bars to fix and the rest fades; slipped notes are pink; an orange line says how long to hold */
-body.run .bar.sec:not(.here) {
-  fill: none;
-}
-body.run .bar.sec.here {
-  fill: #ffd05a;
-  fill-opacity: 0.34;
-}
-.ev.out {
-  opacity: 0.2;
-}
-.ev.slip {
-  color: #d61f5c;
-}
+/* brackets close round the bars to fix and the rest fades, and a line says how long to hold */
 .fence rect {
-  fill: var(--ivory);
+  fill: var(--cream);
   opacity: 0.74;
 }
 .fence path {
   fill: none;
-  stroke: #f0613f;
+  stroke: var(--pink);
   stroke-width: 6;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -1044,323 +386,484 @@ body.run .bar.sec.here {
   display: none;
 }
 .hold {
-  stroke: #e0661f;
+  stroke: var(--coral);
   stroke-width: 5;
   stroke-linecap: round;
   opacity: 0.6;
 }
 .oct {
   fill: none;
-  stroke: #d61f5c;
+  stroke: var(--pink);
   stroke-width: 3.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.ev.no {
-  animation: no 0.3s;
-}
-@keyframes no {
-  25% {
-    transform: translateX(-4px);
-  }
-  75% {
-    transform: translateX(4px);
-  }
-}
-#lane.yours .ev.now:not(.no) {
-  animation: yours 0.7s infinite alternate;
-}
-@keyframes yours {
-  to {
-    color: #12857b;
-  }
-}
 .ev.now circle[stroke] {
   stroke-width: 3.5;
+}
+#lane.yours .ev.now:not(.hit) {
+  color: var(--teal);
 }
 #lane.solo:not(.read) .sys {
   opacity: 0.2;
 }
 #dots circle {
-  fill: var(--ivory);
+  fill: var(--cream);
   stroke: var(--plum);
 }
 #dots circle.on {
   fill: var(--plum);
 }
 #dots rect {
-  fill: var(--ivory);
+  fill: var(--cream);
 }
-@media (max-height: 480px) {
-  body.run #stage > svg {
-    top: auto;
-    bottom: 3.8px;
-    height: 116.4px;
-  }
-  body.run #keys {
-    left: calc(50% + 180px);
-    right: calc(8px + var(--e-r));
-    top: auto;
-    bottom: 10px;
-    height: 82px;
-  }
-  #laps {
-    left: auto;
-    right: calc(12px + var(--e-r));
-    top: 9px;
-    flex-direction: row;
-  }
-  #crowd {
-    height: 32px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  #crowd i,
-  body.run #stage > svg {
-    transition: none;
-  }
-  .ev.no,
-  #lane.yours .ev.now:not(.no) {
-    animation: none;
-  }
-  #lane.yours .ev.now:not(.hit) {
-    color: #12857b;
-  }
-  body.run #stage :is(.sun, .sun2),
-  #lamp {
-    transition: none;
-  }
-}
-/* redesign B: around the playing */
-/* home, your keys, result: each fills the page. body.full and body[data-at] are set in ui(). Play, Again and the road button are the same three buttons everywhere. */
-.ic {
-  display: block;
-  width: 24px;
-  height: 24px;
-  fill: currentColor;
-}
-.ic .l {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.scn {
-  display: block;
-  width: 100%;
-  height: 100%;
-  --sil: #000;
-  --so: 0.2;
-}
-.who.off *:not(.a) {
-  fill: var(--sil);
-}
-.who.off .a {
-  stroke: var(--sil);
-}
-.who.off .face {
-  display: none;
-}
-.who.off {
-  opacity: var(--so, 1);
-}
-#card {
+
+/* the keys to press, or the hand that plays them: beside the band */
+#keys {
+  position: absolute;
   z-index: 3;
-}
-body.full #card {
-  position: fixed;
-}
-body.full header {
-  position: relative;
-  z-index: 5;
-  background: none;
-  pointer-events: none;
-}
-body.full header > * {
-  pointer-events: auto;
-}
-body.full header h1 {
-  visibility: hidden;
-}
-body.full #menu {
-  z-index: 7;
-}
-/* the buttons: round, a picture each. The words stay for screen readers. */
-body.full #setup {
-  position: fixed;
-  z-index: 5;
-  margin: 0;
-  padding: 0;
-  max-width: none;
-  pointer-events: none;
-  gap: 44px;
-  align-items: center;
-  justify-content: center;
-  left: var(--e-l);
-  right: var(--e-r);
-  top: auto;
-  bottom: var(--e-b);
-  width: auto;
-  height: 92px;
-}
-body.full #setup > * {
-  position: relative;
-  pointer-events: auto;
-}
-body.full #piece {
-  display: none;
-}
-body.full :is(#play, #again) {
-  flex: none;
-  width: 68px;
-  height: 68px;
-  min-height: 0;
-  padding: 0;
-  border-radius: 50%;
-  font-size: 0;
-  background: var(--butter) center/30px no-repeat;
-}
-#play {
-  --go: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 3.500l14 8.500-14 8.500z' fill='%2335102e'/%3E%3C/svg%3E");
-}
-#play,
-#again {
-  --re: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2335102e' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12a8 8 0 1 0 2.600-5.900M4 3.500v5h5'/%3E%3C/svg%3E");
-  --nx: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2335102e' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h15M13 6l6 6-6 6'/%3E%3C/svg%3E");
-}
-body.full #play {
-  background-image: var(--go);
-}
-body[data-at='res'] #play {
-  background-image: var(--nx);
-}
-body[data-at='res'] #again {
-  width: 56px;
-  height: 56px;
-  background-color: var(--ivory);
-  background-image: var(--re);
-}
-/* under two stars Again is the big gold one */
-body[data-at='res'] .retry #again:not([hidden]) {
-  width: 68px;
-  height: 68px;
-  background-color: var(--butter);
-}
-body[data-at='res'] .retry #again:not([hidden]) + #play {
-  width: 56px;
-  height: 56px;
-  background-color: var(--ivory);
-}
-body[data-at='res'] #again[hidden] + #play {
-  background-image: var(--re);
-} /* nothing comes next: the one button plays it again */
-body.full:not([data-at='res']) #again,
-body:not([data-at='res']) #faster {
-  display: none;
-}
-/* again, with a faster band: the metronome, the speed you just had and the one on offer */
-#faster:not([hidden]) {
-  flex: none;
+  right: var(--side-r);
+  top: 8px;
   display: flex;
   align-items: center;
   gap: 6px;
-  height: 56px;
-  min-height: 0;
-  padding: 0 18px 0 14px;
-  border-radius: 28px;
-  color: var(--plum);
-  background: var(--ivory);
-  font-size: 20px;
+  width: 241px;
+  height: 102px;
+  padding: 6px;
+  border-radius: 16px;
+  background: var(--plum);
 }
-#faster .ic {
-  width: 28px;
-  height: 28px;
-}
-#faster .ic ~ .ic {
-  width: 18px;
-  height: 18px;
-}
-#faster s {
-  font-weight: 500;
-  text-decoration: none;
-}
-@media (max-width: 560px) {
-  #setup:has(#faster:not([hidden])) {
-    gap: 24px;
-  }
-}
-
-/* home: the band on top, then the road. --c is the colour of the place, --s the size of everything on the road. */
-#card[data-home='path'] {
-  display: block;
-  padding: 0;
-  cursor: default;
-  -webkit-user-select: none;
-  user-select: none;
-}
-#card[data-home='path'] > div:first-child {
-  display: none;
-}
-#card[data-home='path'] #ckeys,
-.home {
+#keys > svg {
+  width: 100%;
   height: 100%;
 }
+#keys > div {
+  flex: 1;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 11px;
+  background: var(--plum2);
+}
+.upright #keys {
+  top: auto;
+  bottom: 8px;
+  height: 84px;
+}
+/* one bar to play back leaves room beside it: larger, on the page */
+#stage #keys.low {
+  position: fixed;
+  top: auto;
+  bottom: calc(24px + var(--e-b));
+  width: min(330px, 36vw);
+  height: 122px;
+}
+/* the music has the whole screen: stage.js finds the keyboard a place clear of the note you are on */
+body.bare #app {
+  background: var(--cream);
+}
+body.bare #stage {
+  height: 0;
+  border: 0;
+}
+body.bare #stage > svg {
+  display: none;
+}
+body.run.bare #keys {
+  position: fixed;
+  z-index: 4;
+  left: var(--x);
+  right: auto;
+  top: var(--y);
+  bottom: auto;
+  width: min(340px, calc(100% - 16px));
+  height: 98px;
+}
+/* a bead for each time round, full when it was clean */
+#laps {
+  position: absolute;
+  z-index: 2;
+  right: var(--side-r);
+  top: 20px;
+  display: flex;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 20px;
+  background: var(--plum);
+}
+#laps i,
+.dots i {
+  width: 16px;
+  height: 16px;
+  border: 2.5px solid var(--cream);
+  border-radius: 50%;
+}
+#laps i.ok,
+.dots i.ok {
+  background: var(--coral);
+}
+#laps i.now {
+  background: var(--mint);
+}
+#stage:has(#keys:not([hidden], .low)) #laps {
+  right: calc(var(--side-r) + 253px);
+}
+.upright #stage:has(#keys:not([hidden])) #laps {
+  right: var(--side-r);
+  top: 12px;
+}
+/* the phone keeps the sound asleep: any tap wakes it */
+#nap {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  background: #35102e99;
+  pointer-events: none;
+}
+body.nap #nap {
+  display: grid;
+}
+#nap .go {
+  width: 130px;
+  height: 130px;
+}
+#nap .ic {
+  height: 68px;
+}
+#nap b,
+.tag:is(h2) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  padding: 0 24px;
+  border: var(--line);
+  border-radius: 28px;
+  background: var(--cream);
+  color: var(--plum);
+  font-size: 26px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* ---------- pause: four large buttons, the rest behind settings ---------- */
+#pause {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+}
+#pbox {
+  display: flex;
+  gap: 12px;
+  padding: calc(24px + var(--e-t)) var(--side-r) 24px var(--side-l);
+  background: var(--plum);
+}
+#pbox button {
+  flex: 0 1 136px;
+  height: 80px;
+  padding: 0;
+  border-radius: 22px;
+}
+#pbox #pgo {
+  flex: 1 1 200px;
+  background: var(--yellow);
+}
+#pbox .ic {
+  height: 36px;
+}
+#pgo .ic {
+  height: 42px;
+}
+#pse[aria-expanded='true'] {
+  background: var(--plum2);
+  border-color: var(--cream);
+  color: var(--cream);
+}
+#pbox #pst {
+  order: 1;
+}
+#pbox #pse {
+  order: 2;
+}
+#pm {
+  position: absolute;
+  inset: calc(128px + var(--e-t)) 0 0;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+  align-content: start;
+  gap: 24px 60px;
+  padding: 12px var(--side-r) calc(16px + var(--e-b)) var(--side-l);
+  background: var(--plum);
+  color: var(--cream);
+}
+.set {
+  display: flex;
+  align-items: center;
+}
+.set > b {
+  width: 106px;
+  font-size: 20px;
+  font-weight: 700;
+}
+.sg {
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: 20px;
+  background: var(--plum2);
+}
+#pm button {
+  border: 0;
+  background: var(--plum2);
+  color: var(--cream);
+}
+#pm .sg button {
+  width: 72px;
+  height: 56px;
+  padding: 0;
+  border-radius: 16px;
+}
+#pm .ic {
+  height: 30px;
+}
+#pm #phb .ic {
+  height: 28px;
+}
+#pm button[aria-pressed='true'] {
+  background: var(--cream);
+  color: var(--plum);
+}
+#pb {
+  width: 72px;
+  text-align: center;
+  font-size: 26px;
+  font-weight: 800;
+}
+#pm > button {
+  max-width: 362px;
+  height: 64px;
+  border-radius: 20px;
+}
+#pin {
+  margin: 0;
+  align-self: center;
+}
+@media (max-width: 760px) and (min-aspect-ratio: 1) {
+  #pbox button {
+    flex-basis: 100px;
+  }
+  #pm {
+    gap: 12px 24px;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  }
+}
+.upright #pbox {
+  flex-wrap: wrap;
+}
+.upright #pbox button {
+  flex: 1 1 60px;
+  height: 64px;
+}
+.upright #pbox #pgo {
+  flex-basis: 100%;
+  height: 80px;
+}
+.upright #pm {
+  top: calc(204px + var(--e-t));
+}
+#fingers {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  display: grid;
+  place-items: center;
+  padding: calc(20px + var(--e-t)) var(--side-r) max(20px, var(--e-b)) var(--side-l);
+  background: var(--plum);
+  cursor: pointer;
+}
+#fingers > div {
+  width: 100%;
+  max-width: 1100px;
+  height: 100%;
+  max-height: 560px;
+  overflow: hidden;
+  border: 3px solid var(--cream);
+  border-radius: 28px;
+  background: var(--plum2);
+}
+#fingers > button {
+  position: absolute;
+  top: calc(36px + var(--e-t));
+  right: calc(16px + var(--side-r));
+  width: 56px;
+  height: 56px;
+}
+
+/* ---------- the same on every screen between runs ---------- */
+#hm,
+#gear {
+  position: fixed;
+  z-index: 7;
+  top: calc(16px + var(--e-t));
+}
+#hm {
+  left: var(--side-l);
+}
+#gear {
+  right: var(--side-r);
+}
+#gear[aria-expanded='true'] {
+  background: var(--plum2);
+  color: var(--cream);
+  border-color: var(--cream);
+}
+body[data-at='home'] #hm,
+body:is(.run, :has(#copy:not([hidden]), #warm:not([hidden]))) :is(#hm, #gear) {
+  display: none;
+}
+#menu {
+  position: fixed;
+  z-index: 8;
+  top: calc(74px + var(--e-t));
+  right: var(--side-r);
+  display: grid;
+  gap: 4px;
+  width: 290px;
+  padding: 10px;
+  border-radius: 24px;
+  background: var(--plum);
+}
+#menu button {
+  justify-content: flex-start;
+  height: 58px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--plum2);
+  color: var(--cream);
+}
+#menu .ic {
+  height: 30px;
+}
+#menu i {
+  display: none;
+  margin-left: auto;
+}
+#menu button[aria-pressed='true'] {
+  background: var(--cream);
+  color: var(--plum);
+}
+#menu button[aria-pressed='true'] i {
+  display: block;
+}
+/* what is over the music */
+#card {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  background: var(--cream);
+}
+#ctext {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#ckeys {
+  height: 100%;
+}
+/* Play, Again and what else goes on: the same buttons everywhere, each at its place in the picture under them */
+#setup {
+  position: fixed;
+  z-index: 5;
+  left: 50%;
+  top: 51%;
+  width: 0;
+  height: 0;
+}
+#setup > button {
+  position: absolute;
+  left: calc((var(--x) - 466) * var(--u));
+  top: calc((var(--y) - 220) * var(--u));
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h, var(--w)) * var(--u));
+  min-height: 0;
+  padding: 0;
+  border-radius: calc(var(--h, var(--w)) / 2 * var(--u));
+}
+#setup .ic {
+  height: calc(var(--h, var(--w)) * 0.5 * var(--u));
+}
+#play {
+  border: 0;
+  background: none;
+}
+#play .go {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+#play .ring {
+  position: absolute;
+  inset: calc(-16 * var(--u));
+}
+body:not([data-at='res']) #setup > button:not(#play),
+body:is([data-at='home'], [data-at='keys'], .run) #setup {
+  display: none;
+}
+/* the music between runs: one large button on the band */
+body[data-at=''] #setup {
+  left: auto;
+  right: calc(var(--side-r) + 84px + 72px);
+  top: calc(16px + var(--e-t));
+}
+body[data-at=''] #play {
+  left: 0;
+  top: 0;
+  width: 84px;
+  height: 84px;
+}
+body[data-at=''] #play .ic {
+  height: 40px;
+}
+body[data-at=''] #play .ring {
+  display: none;
+}
+.upright body[data-at=''] #setup {
+  right: calc(var(--side-r) + 72px + 64px);
+  top: calc(12px + var(--e-t));
+}
+.upright body[data-at=''] #play {
+  width: 72px;
+  height: 72px;
+}
+
+/* ---------- home: the band, and the road under it ---------- */
 .home {
   display: flex;
   flex-direction: column;
+  height: 100%;
 }
 .hs {
+  position: relative;
   flex: none;
-  height: 42%;
-  padding: calc(10px + var(--e-t)) 0 5px;
-  overflow: hidden;
-  background: linear-gradient(#0000 calc(100% - 10px), var(--plum) 0) var(--c);
-  transition: background-color 0.5s;
+  height: 55%;
+  border-bottom: 4px solid var(--plum);
 }
-#ckeys .home svg {
-  background: none;
-  border-radius: 0;
-  max-height: none;
-}
-.hs .scn {
-  overflow: visible;
-}
-#bn {
-  position: absolute;
-  left: calc(10px + var(--e-l));
-  top: calc(4px + var(--e-t));
-  width: min(270px, 60vw);
-  height: 44px;
-  padding: 0 8px;
-  border: 0;
-  border-radius: 10px;
-  background: none;
-  color: var(--ivory);
-  font:
-    400 20px/1.1 'Bowlby One',
-    Impact,
-    sans-serif;
-  text-overflow: ellipsis;
-  text-shadow: 0 1px 0 #35102e55;
-  -webkit-user-select: text;
-  user-select: text;
-}
-#bn:focus {
-  outline: 3px solid var(--butter);
-}
-#bn::placeholder {
-  color: #fff6eab3;
+.upright .hs {
+  height: 46%;
 }
 .row {
   position: relative;
   flex: 1;
   min-height: 0;
   overflow: auto hidden;
-  /* the road fades out before it gets under the camera */
-  -webkit-mask-image: linear-gradient(90deg, #0000 var(--e-l), #000 calc(var(--e-l) * 1.25));
-  mask-image: linear-gradient(90deg, #0000 var(--e-l), #000 calc(var(--e-l) * 1.25));
-  scroll-padding: 0 calc(110px + var(--e-r)); /* a stop picked with the keyboard does not end up behind the hall sign */
+  scroll-padding: 0 calc(110px + var(--e-r));
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
 }
@@ -1369,340 +872,923 @@ body:not([data-at='res']) #faster {
 }
 .road {
   position: relative;
-  top: 40%;
+  top: calc(50% - 16 * var(--u));
 }
 .road > * {
   position: absolute;
 }
-#ckeys .road .line {
+.line {
   left: 0;
   top: 0;
-  width: auto;
   overflow: visible;
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.line .rim {
+  stroke: var(--plum);
+  stroke-width: calc(20 * var(--u));
+}
+.line .to-come {
+  stroke: var(--sand);
+  stroke-width: calc(14 * var(--u));
+}
+.line .been {
+  stroke: var(--coral);
+  stroke-width: calc(14 * var(--u));
+}
+.line .fills {
+  stroke: var(--sand);
+  stroke-width: calc(14 * var(--u));
+  stroke-linecap: butt;
+  stroke-dasharray: 1;
+  stroke-dashoffset: -1;
+}
 .stop,
 .venue,
-.tag {
+.road .tag {
   left: var(--x);
   top: var(--y);
   translate: -50% -50%;
 }
-#ckeys .road .venue {
-  width: calc(64px * var(--s));
-}
-/* the hall sign: in its place at the end of the road, and until that is in sight at the right edge, where the road fades out before it */
-.road .goal {
+.venue > svg,
+.goal svg {
   display: block;
+  width: calc(97 * var(--u));
+  overflow: visible;
+}
+.there > svg {
+  width: calc(130 * var(--u));
+}
+.lock {
+  position: absolute;
+  right: calc(4 * var(--u));
+  bottom: calc(4 * var(--u));
+  display: grid;
+  place-items: center;
+  width: calc(28 * var(--u));
+  height: calc(28 * var(--u));
+  border-radius: 50%;
+  background: var(--plum);
+  color: var(--cream);
+}
+.lock .ic {
+  height: 62%;
+}
+/* the hall sign: at the end of the road, and until that is in sight at the right edge of the screen */
+.road .goal {
   position: sticky;
   z-index: 2;
   left: auto;
-  right: var(--e-r);
-  width: calc(82px * var(--s));
-  height: calc(76px * var(--s));
-  min-height: 0;
-  padding: 0;
+  right: 0;
+  width: calc(104 * var(--u) + var(--e-r));
+  height: calc(104 * var(--u));
+  margin-left: auto;
+  padding: 0 var(--e-r) 0 0;
+  border: 0;
   border-radius: 0;
-  margin: 0 var(--e-r) 0 auto;
+  background: var(--cream);
   translate: 0 calc(var(--y) - 50%);
-  background: var(--ivory);
-  box-shadow: var(--e-r) 0 var(--ivory); /* the road does not come out again on its other side */
-}
-/* you are there: the sign stands on the road like the other places, only larger */
-#ckeys .road .there {
-  width: calc(112px * var(--s));
-  overflow: visible;
-}
-.goal:focus-visible {
-  outline: 3px solid var(--plum);
-  outline-offset: -3px;
-}
-.goal::before {
-  content: '';
-  position: absolute;
-  inset: 0 100% 0 auto;
-  width: calc(26px * var(--s));
-  background: linear-gradient(90deg, #fff6ea00, var(--ivory));
-}
-#ckeys .goal svg {
-  width: calc(76px * var(--s));
-  height: 100%;
-  overflow: visible;
 }
 .stop {
-  display: grid;
-  place-items: center;
-  width: calc(76px * var(--s));
-  height: calc(64px * var(--s));
+  width: calc(76 * var(--u));
+  height: calc(64 * var(--u));
   padding: 0;
-  border-radius: 50%;
+  border: 0;
   background: none;
 }
-.stop > i {
+.stop > i:not(.go) {
   display: grid;
   place-items: center;
-  width: calc(26px * var(--s));
-  height: calc(26px * var(--s));
+  width: calc(33 * var(--u));
+  height: calc(33 * var(--u));
+  border: var(--line);
   border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 0 calc(3.5px * var(--s)) color-mix(in srgb, var(--plum) 60%, #fff);
+  background: var(--cream);
 }
-.stop.done > i {
-  background: var(--c);
-  color: #fff;
-  box-shadow: 0 0 0 calc(3.5px * var(--s)) var(--ivory);
+.stop.done > i:not(.go) {
+  width: calc(37 * var(--u));
+  height: calc(37 * var(--u));
+  background: var(--coral);
 }
-.stop.gold > i {
-  background: #ffd05a;
-  color: var(--plum);
-}
-/* the road went past it, but it was not played to its end: only a dot in the colour of the road */
+/* the road went past it, but it was not played to its end */
 .stop.past > i {
-  width: calc(14px * var(--s));
-  height: calc(14px * var(--s));
-  background: var(--c);
-  box-shadow: 0 0 0 calc(3.5px * var(--s)) var(--ivory);
+  width: calc(22 * var(--u));
+  height: calc(22 * var(--u));
 }
-#ckeys .stop > i .ic {
-  width: 66%;
-  height: auto;
+.stop > i:not(.go) .ic {
+  height: 66%;
 }
-.stop > i .l {
-  stroke-width: 4;
-}
-#ckeys .stop .star {
-  width: calc(40px * var(--s));
-}
-.star:not(.won) > path {
-  fill: #fff;
-}
-/* a venue that is not open yet */
-.shut {
-  opacity: 0.45;
-}
-/* its empty stops stay clear to see: only a lighter ring, or a lighter star */
-.stop.shut:not(.done) {
-  opacity: 1;
-}
-.stop.shut:not(.done) > i {
-  box-shadow: 0 0 0 calc(3.5px * var(--s)) color-mix(in srgb, var(--plum) 50%, #fff);
-}
-.stop.shut:not(.done) > .star {
-  opacity: 0.6;
-}
-#ckeys .road .lock {
-  left: var(--x);
-  top: var(--y);
-  translate: -50% -50%;
-  display: grid;
-  place-items: center;
-  width: calc(30px * var(--s));
-  height: calc(30px * var(--s));
-  border-radius: 50%;
-  background: var(--plum);
-  color: var(--ivory);
-}
-#ckeys .road .lock .ic {
-  width: 60%;
-  height: auto;
-}
-.star .l {
-  fill: none;
-  stroke: var(--plum);
-  stroke-width: 2.6;
+.stop > .star {
+  width: calc(58 * var(--u));
 }
 .stop:focus-visible {
   outline: none;
 }
 .stop:focus-visible > :is(i, .star) {
-  outline: 3px solid var(--plum);
-  outline-offset: 5px;
+  outline: 3px solid var(--teal);
+  outline-offset: 4px;
   border-radius: 50%;
 }
 .stop.big {
   z-index: 1;
-  width: calc(96px * var(--s));
-  height: calc(96px * var(--s));
-  background: radial-gradient(var(--butter) 57%, var(--ivory) 58%);
-  color: var(--plum);
+  width: calc(120 * var(--u));
+  height: calc(120 * var(--u));
 }
-.stop.big:focus-visible {
-  outline: 3px solid var(--plum);
-}
-#ckeys .stop.big > .ic {
-  width: 44%;
-  height: auto;
-}
-#ckeys .stop.big > .ring {
+.stop.big .ring {
   position: absolute;
   inset: 0;
 }
-.ring {
-  fill: none;
-  stroke: #eadbd0;
-  stroke-width: 9;
+.stop.big .go {
+  position: relative;
+  width: calc(84 * var(--u));
+  height: calc(84 * var(--u));
 }
-.ring .on {
-  stroke: var(--c);
+.stop.big .go .ic {
+  height: calc(40 * var(--u));
 }
-/* on the result it goes round Next, on the dark floor */
-#play .ring {
-  display: none;
-}
-body[data-at='res'] #play .ring {
-  display: block;
-  position: absolute;
-  inset: -11px;
-  stroke: #fff6ea40;
-  stroke-width: 7;
-  overflow: visible;
-}
-#play .ring .on {
-  stroke: var(--butter);
-}
-/* a lesson was finished just now: see the end of this file */
-.bare {
-  stroke-linecap: butt;
-  stroke-dasharray: 1;
-  stroke-dashoffset: -1;
-}
-.tag {
+.road .tag {
   z-index: 1;
-  translate: -50% calc(53px * var(--s));
+  translate: -50% calc(60 * var(--u));
   min-height: 0;
-  padding: 0 14px 12px;
+  padding: 0 14px 6px;
+  border: 0;
   background: none;
-  color: var(--plum);
-  font:
-    400 calc(17px * var(--s)) / 1.2 'Bowlby One',
-    Impact,
-    sans-serif;
+  font-size: calc(24 * var(--u));
+  font-weight: 800;
+  line-height: 1.3;
   white-space: nowrap;
 }
-/* there is more under it: the steps of this lesson */
-#ckeys .tag .ic {
-  width: calc(16px * var(--s));
-  height: calc(16px * var(--s));
-  margin: 3px auto 0;
+.road .tag .ic {
+  height: calc(20 * var(--u));
 }
-/* the steps of a lesson, to play one again: a sheet of signs */
+/* the steps of a lesson, to play one again */
 #steps {
   width: fit-content;
   max-width: calc(100% - var(--e-l) - var(--e-r));
+  min-width: min(540px, 100%);
   margin: auto auto 0;
-  padding: 0;
-  border: 0;
-  border-radius: 24px 24px 0 0;
+  padding: 16px 24px calc(20px + var(--e-b));
+  border: var(--line);
+  border-bottom: 0;
+  border-radius: 28px 28px 0 0;
   outline: none;
-  background: var(--ivory);
+  background: var(--cream);
   color: var(--plum);
+  text-align: center;
 }
 #steps::backdrop {
-  background: #1d071999;
+  background: #35102eb8;
+}
+#steps h2 {
+  padding: 0 44px;
+}
+#steps > [data-shut] {
+  position: absolute;
+  right: 10px;
+  top: 8px;
+  width: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
 }
 #steps > div {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 14px 10px;
-  padding: 20px 20px calc(22px + var(--e-b));
+  gap: 12px 8px;
+  margin-top: 16px;
 }
-#steps button {
-  display: flex;
+#steps [data-step] {
   flex-direction: column;
-  align-items: center;
+  justify-content: flex-start;
   gap: 8px;
-  width: 104px;
+  width: 114px;
   padding: 0;
+  border: 0;
+  border-radius: 12px;
   background: none;
-  font-size: 14px;
-  line-height: 1.15;
+  font-size: 18px;
 }
 #steps span {
   position: relative;
   display: grid;
   place-items: center;
-  width: 68px;
-  height: 68px;
+  width: 80px;
+  height: 80px;
+  border: var(--line);
   border-radius: 50%;
-  background: var(--butter);
+}
+#steps span .ic {
+  height: 40px;
 }
 #steps i {
   position: absolute;
-  right: -4px;
-  bottom: -2px;
+  right: -10px;
+  top: -8px;
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  width: 31px;
+  height: 31px;
+  border: var(--line);
   border-radius: 50%;
-  background: var(--plum);
-  color: var(--butter);
-}
-#steps .ic {
-  width: 34px;
-  height: 34px;
-  max-height: none;
-  border-radius: 0;
-  background: none;
+  background: var(--coral);
+  color: var(--cream);
 }
 #steps i .ic {
-  width: 14px;
-  height: 14px;
-}
-#steps i .l {
-  stroke-width: 4;
-}
-@media (min-height: 481px) {
-  .road {
-    top: 45%;
-  }
+  height: 18px;
 }
 @media (min-width: 700px) and (min-height: 481px) {
   #steps {
     margin-bottom: auto;
-    border-radius: 24px;
+    border: var(--line);
+    border-radius: 28px;
   }
 }
 
-/* hear it, copy it, read it: three signs, the picture of the step, and what you have played so far under it */
+/* ---------- stats and the keys ---------- */
+body[data-at='keys'] #ckeys {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  max-width: 1200px;
+  margin: auto;
+  padding: calc(12px + var(--e-t)) calc(56px + var(--side-r)) calc(12px + var(--e-b)) var(--side-l);
+}
+.nums {
+  flex: 1;
+  max-width: 460px;
+  padding-top: 60px;
+}
+.sk {
+  display: grid;
+  grid-template-columns: 96px 1fr 72px;
+  align-items: center;
+  gap: 16px;
+  min-height: 78px;
+}
+.sk b {
+  text-align: right;
+  font-size: 46px;
+  line-height: 1;
+}
+.sk span {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.sk small {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+}
+.sk svg {
+  width: 100%;
+  color: var(--coral);
+  overflow: visible;
+}
+.nums [data-find] {
+  height: 56px;
+  margin-top: 8px;
+}
+.circle {
+  flex: none;
+  height: min(100%, 560px, 46vw);
+}
+.circle g {
+  cursor: pointer;
+}
+.circle path {
+  fill: var(--cream);
+}
+.circle g path:is(.ok) {
+  fill: var(--coral);
+}
+.circle .rim {
+  fill: none;
+  stroke: var(--plum);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.circle text {
+  fill: var(--plum);
+  font-weight: 800;
+}
+@media (max-width: 860px) and (min-aspect-ratio: 1) {
+  .sk {
+    grid-template-columns: 76px 1fr;
+    min-height: 66px;
+  }
+  .sk b {
+    font-size: 36px;
+  }
+  .sk span {
+    font-size: 17px;
+  }
+  .sk small {
+    font-size: 15px;
+  }
+  .sk svg {
+    display: none;
+  }
+  .nums {
+    padding-top: 52px;
+  }
+}
+.upright body[data-at='keys'] #ckeys {
+  flex-direction: column;
+  gap: 12px;
+  padding: calc(64px + var(--e-t)) 16px calc(12px + var(--e-b));
+}
+.upright .nums {
+  flex: none;
+  width: 100%;
+  padding: 0;
+}
+.upright .circle {
+  height: auto;
+  width: min(100%, 560px, 44vh);
+}
+
+/* ---------- the songbook ---------- */
+.book {
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / calc(213px + var(--side-l)) minmax(0, 1fr);
+  height: 100%;
+}
+.book nav {
+  grid-row: 1 / 3;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: calc(80px + var(--e-t)) 12px var(--e-b) var(--side-l);
+  background: var(--plum);
+  overflow: auto;
+}
+.book nav button {
+  flex: 0 1 52px;
+  min-height: 40px;
+  justify-content: flex-start;
+  border: 0;
+  border-radius: 14px;
+  background: var(--plum2);
+  color: var(--cream);
+}
+.book nav [aria-pressed='true'] {
+  background: var(--cream);
+  color: var(--plum);
+}
+.songs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  grid-auto-rows: min-content;
+  gap: 8px 10px;
+  padding: calc(18px + var(--e-t)) calc(64px + var(--side-r)) 14px 20px;
+  overflow: auto;
+  touch-action: pan-y;
+}
+.songs button {
+  justify-content: space-between;
+  min-height: 56px;
+  padding: 4px 16px;
+  border-radius: 14px;
+  text-align: left;
+  line-height: 1.15;
+}
+.songs button .ic {
+  color: var(--coral);
+}
+.songs [aria-pressed='true'] {
+  background: var(--teal);
+  color: var(--cream);
+}
+.songs [aria-pressed='true'] .ic {
+  color: inherit;
+}
+.songs h3 {
+  grid-column: 1 / -1;
+  margin-top: 8px;
+  font-size: 20px;
+}
+.book h2 {
+  display: flex;
+  align-items: center;
+  min-height: 86px;
+  margin: 0 var(--side-r) var(--e-b) 20px;
+  padding-right: 140px;
+  border-top: 3px solid var(--sand);
+}
+body[data-at='book'] #setup {
+  left: auto;
+  top: auto;
+  right: calc(var(--side-r) + 120px);
+  bottom: calc(77px + var(--e-b));
+}
+body[data-at='book'] #play {
+  left: 0;
+  top: 0;
+  width: 120px;
+  height: 68px;
+}
+body[data-at='book'] #play .go {
+  border-radius: 34px;
+}
+body[data-at='book'] #play .ring {
+  display: none;
+}
+body[data-at='book'] #play .ic {
+  height: 36px;
+}
+.upright .book {
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+}
+.upright .book nav {
+  grid-row: auto;
+  flex-direction: row;
+  padding: calc(76px + var(--e-t)) 12px 12px;
+}
+.upright .book nav button {
+  flex: 1 1 0;
+  height: 52px;
+  min-height: 52px;
+  padding: 0;
+  justify-content: center;
+}
+.upright .book nav span {
+  display: none;
+}
+.upright .songs {
+  padding: 14px 16px;
+}
+.upright .book h2 {
+  margin-left: 16px;
+}
+
+/* ---------- the result ---------- */
+#res {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  background: var(--cream);
+}
+.rp {
+  position: relative;
+  height: 51%;
+  border-bottom: 4px solid var(--plum);
+}
+/* everything under the picture has its place, on a page 932 wide with the picture 220 high: .under starts where that ends */
+.under {
+  position: absolute;
+  left: 50%;
+  top: 51%;
+  width: 0;
+  height: 0;
+}
+.under > * {
+  position: absolute;
+}
+.won:is(div) {
+  --star: 80;
+  left: calc((var(--x) - 466) * var(--u));
+  top: calc((var(--y) - 220) * var(--u));
+  display: flex;
+  gap: calc(4 * var(--u));
+}
+.won > .star,
+.touch .star {
+  width: calc(var(--star) * var(--u));
+}
+.touch {
+  display: flex;
+}
+.missed {
+  left: calc((55 - 466) * var(--u));
+  top: calc((231 - 220) * var(--u));
+  width: calc(456 * var(--u));
+  height: calc(178 * var(--u));
+}
+.missed > path {
+  fill: none;
+  stroke: var(--pink);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.missed .ev:not(.slip) {
+  color: var(--plum);
+}
+.nm {
+  left: calc((741 - 466) * var(--u));
+  top: calc((238 - 220) * var(--u));
+  width: calc(132 * var(--u));
+  height: calc(172 * var(--u));
+  padding: calc(4 * var(--u));
+  border: var(--line);
+  border-radius: 16px;
+  background: var(--cream);
+  text-align: center;
+}
+.nm > svg {
+  height: calc(118 * var(--u));
+}
+.nm > div {
+  display: flex;
+  justify-content: center;
+  gap: calc(4 * var(--u));
+}
+.nm i {
+  display: grid;
+  place-items: center;
+  width: calc(36 * var(--u));
+  height: calc(36 * var(--u));
+  border: var(--line);
+  border-radius: 50%;
+}
+.nm i.ok {
+  background: var(--coral);
+  color: var(--cream);
+}
+.nm .ic {
+  height: calc(20 * var(--u));
+}
+[data-kind='step'] {
+  .won:is(div) {
+    --x: 190;
+    --y: 284;
+  }
+  .won:is(div):has(.touch) {
+    --x: 140;
+  }
+  #again {
+    --x: 99;
+    --y: 294;
+    --w: 60;
+  }
+  #play {
+    --x: 636;
+    --y: 266;
+    --w: 108;
+  }
+}
+/* the card of who comes next needs the end of the line */
+body[data-kind='step']:has(.nm) {
+  .won:is(div) {
+    --x: 150;
+  }
+  #again {
+    --x: 59;
+  }
+  #play {
+    --x: 548;
+  }
+}
+[data-kind='step']:has(.touch) {
+  .won:is(div) {
+    --x: 140;
+  }
+  #again {
+    --x: 59;
+  }
+}
+[data-kind='step']:has(.touch):has(.nm) .won:is(div) {
+  --star: 68;
+}
+[data-kind='again'] {
+  .won:is(div) {
+    --x: 120;
+    --y: 284;
+  }
+  #again {
+    --x: 440;
+    --y: 270;
+    --w: 104;
+    background: var(--yellow);
+  }
+  #play {
+    --x: 600;
+    --y: 292;
+    --w: 60;
+  }
+}
+:is([data-kind='again'], [data-kind='weak'], [data-kind='faster']) #play {
+  .go {
+    background: var(--cream);
+  }
+  .ring {
+    display: none;
+  }
+}
+[data-kind='faster'] {
+  .won:is(div) {
+    --x: 59;
+    --y: 284;
+    --star: 76;
+  }
+  #faster {
+    --x: 320;
+    --y: 274;
+    --w: 240;
+    --h: 96;
+    gap: calc(10 * var(--u));
+    background: var(--yellow);
+    font-size: calc(28 * var(--u));
+    font-weight: 800;
+  }
+  #again {
+    --x: 580;
+    --y: 294;
+    --w: 60;
+  }
+  #play {
+    --x: 656;
+    --y: 294;
+    --w: 60;
+  }
+}
+[data-kind='faster']:has(.touch) .won:is(div) {
+  --star: 60;
+  --y: 294;
+}
+[data-kind='weak'] {
+  .won:is(div) {
+    --x: 628;
+    --y: 236;
+    --star: 56;
+  }
+  #missed {
+    --x: 632;
+    --y: 308;
+    --w: 170;
+    --h: 96;
+    gap: calc(12 * var(--u));
+    background: var(--yellow);
+    border-radius: calc(30 * var(--u));
+  }
+  #missed i:last-child .ic {
+    height: calc(20 * var(--u));
+  }
+  #again {
+    --x: 560;
+    --y: 328;
+    --w: 56;
+  }
+  #play {
+    --x: 817;
+    --y: 328;
+    --w: 56;
+  }
+  .nm {
+    display: none;
+  }
+}
+[data-kind='end'] {
+  .won:is(div) {
+    --x: 232;
+    --y: 362;
+    --star: 54;
+  }
+  #again {
+    --x: 160;
+    --y: 356;
+    --w: 56;
+  }
+  #play {
+    --x: 544;
+    --y: 240;
+    --w: 92;
+  }
+  #play .ring {
+    inset: calc(-19 * var(--u));
+  }
+  .nm {
+    scale: 0.8;
+    transform-origin: 100% 0;
+  }
+}
+/* nothing comes next: the one button takes the place of Again */
+[data-kind='again'] #again[hidden] ~ #play {
+  --x: 440;
+  --y: 270;
+  --w: 104;
+  .go {
+    background: var(--yellow);
+  }
+}
+[data-kind='weak'] #again[hidden] ~ #play {
+  --x: 560;
+}
+[data-kind='faster'] #again[hidden] ~ #play {
+  --x: 580;
+}
+/* the end of a level: the piece of the road you just went */
+.little {
+  left: calc(-466 * var(--u));
+  top: calc(66 * var(--u));
+}
+.little > * {
+  position: absolute;
+}
+.little .line {
+  width: calc(932 * var(--u));
+}
+.little .rim {
+  stroke-width: 20;
+}
+.little :is(.been, .to-come) {
+  stroke-width: 14;
+}
+.little > div {
+  translate: -50% -50%;
+}
+.little .small .tick {
+  width: calc(37 * var(--u));
+  height: calc(37 * var(--u));
+}
+.little .large .tick {
+  width: calc(85 * var(--u));
+  height: calc(85 * var(--u));
+}
+.little .large .star {
+  width: calc(104 * var(--u));
+}
+.little .tick .ic {
+  height: 62%;
+}
+.little .small svg:not(.ic) {
+  display: block;
+  width: calc(97 * var(--u));
+  overflow: visible;
+}
+.open {
+  display: block;
+  width: calc(33 * var(--u));
+  height: calc(33 * var(--u));
+  border: var(--line);
+  border-radius: 50%;
+  background: var(--cream);
+}
+.little :is(h2, h3) {
+  translate: -50% 0;
+  width: calc(240 * var(--u));
+  text-align: center;
+  font-size: calc(24 * var(--u));
+}
+.little h2 {
+  top: calc(46 * var(--u));
+}
+.little h3 {
+  top: calc(76 * var(--u));
+}
+/* held upright: one under the other, on a page 430 wide with the picture 388 high */
+.upright .rp {
+  height: 42%;
+}
+.upright :is(.under, #setup) {
+  top: 42%;
+}
+.upright .won:is(div) {
+  --star: 84;
+  left: 0;
+  top: calc(24 * var(--u));
+  translate: -50%;
+}
+.upright .won:is(div):has(.touch) {
+  --star: 76;
+}
+.upright .nm {
+  left: calc(-66 * var(--u));
+  top: calc(128 * var(--u));
+}
+.upright body[data-at='res'] {
+  #setup > button {
+    left: calc((var(--x) - 215) * var(--u));
+    top: calc(var(--y) * var(--u));
+  }
+  #again {
+    --x: 90;
+    --y: 340;
+    --w: 60;
+  }
+  #play {
+    --x: 230;
+    --y: 316;
+    --w: 108;
+  }
+}
+.upright body[data-kind='again'][data-at='res'] {
+  #again {
+    --x: 120;
+    --y: 318;
+    --w: 104;
+  }
+  #play {
+    --x: 270;
+    --y: 340;
+    --w: 60;
+  }
+}
+.upright body[data-kind='faster'][data-at='res'] {
+  #faster {
+    --x: 95;
+    --y: 306;
+  }
+  #again {
+    --x: 135;
+    --y: 416;
+    --w: 60;
+    --h: 60;
+  }
+  #play {
+    --x: 235;
+    --y: 416;
+    --w: 60;
+  }
+}
+.upright body[data-kind='weak'][data-at='res'] {
+  .missed {
+    left: calc(-199 * var(--u));
+    top: calc(110 * var(--u));
+    width: calc(398 * var(--u));
+  }
+  #missed {
+    --x: 130;
+    --y: 306;
+  }
+  #again {
+    --x: 50;
+    --y: 326;
+  }
+  #play {
+    --x: 324;
+    --y: 326;
+  }
+}
+.upright body[data-kind='end'][data-at='res'] {
+  .little {
+    left: calc(-215 * var(--u));
+    top: calc(80 * var(--u));
+  }
+  .little .line {
+    overflow: visible;
+  }
+  .little :is(h2, h3) {
+    width: calc(180 * var(--u));
+    font-size: calc(21 * var(--u));
+  }
+  .little h2 {
+    top: calc(54 * var(--u));
+  }
+  .little h3 {
+    top: calc(82 * var(--u));
+  }
+  .won:is(div) {
+    --star: 60;
+    top: calc(204 * var(--u));
+    left: calc(-95 * var(--u));
+  }
+  .won:is(div):has(.touch) {
+    --star: 46;
+  }
+  .nm {
+    scale: 1;
+    left: calc(40 * var(--u));
+    top: calc(210 * var(--u));
+  }
+  #again {
+    --x: 92;
+    --y: 290;
+    --w: 60;
+  }
+  #play {
+    --x: 254;
+    --y: 34;
+    --w: 92;
+  }
+}
+
+/* ---------- the start of a lesson: hear it, copy it, read it ---------- */
 #copy {
   position: fixed;
   inset: 0;
   z-index: 6;
   display: grid;
-  grid-template: minmax(0, 1fr) 84px / 92px minmax(0, 1fr);
-  gap: 8px 14px;
-  padding: 12px 16px 8px 12px;
-  background: var(--c);
-  color: var(--plum);
+  grid-template: minmax(0, 1fr) 68px / calc(91px + var(--side-l)) minmax(0, 1fr);
+  background: var(--cream);
 }
 #copy > button {
   position: absolute;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  min-height: 0;
-  padding: 0;
-  border-radius: 50%;
-  background: var(--butter);
+  width: 56px;
+  height: 56px;
 }
 #copy > [data-c='home'] {
-  left: 16px;
-  top: 6px;
+  left: calc(13px + var(--side-l));
+  top: calc(16px + var(--e-t));
 }
 #copy > [data-c='next'] {
-  right: 18px;
-  bottom: 14px;
-  width: 64px;
-  height: 64px;
-}
-#copy > [data-c='next'] .ic {
-  width: 30px;
-  height: 30px;
+  right: var(--side-r);
+  bottom: calc(max(8px, var(--e-b) - 3px));
 }
 .signs {
   grid-row: 1 / 3;
@@ -1710,79 +1796,70 @@ body[data-at='res'] #play .ring {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  padding-top: 46px;
+  gap: 14px;
+  padding: calc(76px + var(--e-t)) 9px var(--e-b) var(--side-l);
+  background: var(--plum);
 }
 .signs > * {
   flex: none;
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
-  min-height: 0;
+  width: 60px;
+  height: 60px;
   padding: 0;
+  border: 0;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--ivory) 45%, var(--c));
-  color: var(--plum);
+  background: var(--plum2);
+  color: var(--cream);
 }
 #copy[data-step='ear'] [data-c='ear'],
 #copy[data-step='hand'] [data-c='hand'],
 #copy[data-step='page'] [data-c='page'] {
-  width: 84px;
-  height: 84px;
-  background: var(--butter);
+  width: 82px;
+  height: 82px;
+  background: var(--teal);
 }
-/* a round by ear: a dot for each tune in place of the page */
+.signs .ic {
+  height: 52%;
+}
+/* a round by ear: a bead for each tune in place of the page */
 .signs > .dots,
-.round [data-c='page'] {
+#copy.by-ear [data-c='page'] {
   display: none;
 }
-.round .signs > .dots {
+#copy.by-ear .signs > .dots {
   display: flex;
-  gap: 7px;
+  gap: 6px;
   width: auto;
   height: auto;
   background: none;
 }
-.dots i {
-  width: 13px;
-  height: 13px;
-  border: 2px solid var(--plum);
-  border-radius: 50%;
-}
-.dots .ok {
-  background: var(--butter);
-}
 .dots .late {
-  background: linear-gradient(90deg, var(--butter) 50%, transparent 50%);
+  background: linear-gradient(90deg, var(--coral) 50%, transparent 50%);
 }
 .dots .no {
-  opacity: 0.35;
+  opacity: 0.4;
 }
-.signs .ic {
-  width: 58%;
-  height: 58%;
-}
-.pic,
-.low {
-  min-width: 0;
+.pic {
   min-height: 0;
-  display: grid;
-  place-items: center;
+  padding: calc(16px + var(--e-t)) var(--side-r) 8px 20px;
 }
 .pic > * {
-  overflow: hidden;
+  position: relative;
   width: 100%;
   height: 100%;
-  border-radius: 18px;
+  max-width: 1200px;
+  margin: auto;
+  overflow: hidden;
 }
-.pic > .hand,
-#fingers > div {
-  max-width: calc(1.75 * var(--tall, 200px));
-  background: var(--plum);
+.pic > .hand {
+  border: var(--line);
+  border-radius: 24px;
+  background: var(--plum2);
 }
-.page {
-  background: var(--ivory);
+.pic > .page {
+  height: calc(100% - 60 * var(--u)); /* the keyboard that helps comes under it */
+  margin-top: 0;
 }
 .page svg {
   display: block;
@@ -1792,6 +1869,7 @@ body[data-at='res'] #play .ring {
 .keys {
   display: grid;
   place-items: center;
+  border-radius: 16px;
   background: var(--plum);
 }
 .keys svg {
@@ -1800,500 +1878,484 @@ body[data-at='res'] #play .ring {
   height: 100%;
   padding: 12px 16px 6px;
 }
+.low {
+  container-type: inline-size;
+  display: grid;
+  place-items: center;
+  margin: 0 calc(72px + var(--side-r)) var(--e-b) 76px;
+}
 .low .keys {
-  width: min(340px, 100%);
-  height: 84px;
-  border-radius: 12px;
+  position: absolute;
+  bottom: calc(10px + var(--e-b));
+  width: min(360px, 60vw);
+  height: min(134px, 28vh - 14px); /* a low screen: clear of the finger numbers */
 }
 .low .keys svg {
-  padding: 5px 10px 0;
-}
-.low {
-  padding: 0 76px;
+  padding: 8px 10px 0;
 }
 /* a bar is as wide as its note is long: --b times the shortest one */
 .pills {
-  --u: min(62px, (100cqw - 8px * (var(--n) - 1)) / var(--all));
+  --one: min(62px, (100cqw - 10px * (var(--n) - 1)) / var(--all));
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 10px;
   width: 100%;
-}
-.low {
-  container-type: inline-size;
 }
 .pills span {
   display: grid;
   gap: 4px;
-  width: calc(var(--b) * var(--u));
+  width: calc(var(--b) * var(--one));
 }
 .pills i {
-  height: 26px;
-  border-radius: 13px;
-  background: color-mix(in srgb, var(--ivory) 45%, var(--c));
+  height: 24px;
+  border: var(--line);
+  border-radius: 12px;
+  background: var(--sand);
 }
 .pills span:has(i + i) i {
-  height: 16px;
-}
-.pills .on i {
-  background: var(--ivory);
+  height: 18px;
+  border-radius: 9px;
 }
 .pills .ok i {
-  background: var(--butter);
+  background: #735c6d;
 }
-.pills .on {
-  transform: scale(1.12);
+.pills .on i {
+  background: var(--teal);
 }
-#copy .ev.now:not(.no) {
-  color: #12857b;
+#copy .ev.now {
+  color: var(--teal);
 }
 #copy .ev.now.help {
-  color: #d61f5c;
+  color: var(--pink);
 }
-@media (min-height: 481px) {
-  #copy {
-    grid-template: minmax(0, 460px) 150px / 150px minmax(0, 1fr);
-    align-content: center;
-    padding: 24px 32px 24px 16px;
-  }
-  #copy > [data-c='home'] {
-    top: 16px;
-  }
-  .pic > * {
-    max-width: 900px;
-  }
-  .signs > * {
-    width: 72px;
-    height: 72px;
-  }
-  #copy[data-step='ear'] [data-c='ear'],
-  #copy[data-step='hand'] [data-c='hand'],
-  #copy[data-step='page'] [data-c='page'] {
-    width: 112px;
-    height: 112px;
-  }
-  .pic > .hand,
-  #fingers > div {
-    --tall: 460px;
-  }
-  .low .keys {
-    width: min(520px, 100%);
-    height: 130px;
-  }
-  .pills {
-    --u: min(96px, (100cqw - 8px * (var(--n) - 1)) / var(--all));
-  }
-  .pills i {
-    height: 34px;
-    border-radius: 17px;
-  }
+.upright #copy {
+  grid-template: calc(108px + var(--e-t)) minmax(0, 1fr) 200px / minmax(0, 1fr);
 }
-@media (max-width: 560px) {
-  #copy {
-    grid-template: 96px minmax(0, 1fr) 130px 76px / minmax(0, 1fr);
-    gap: 14px;
-    padding: 12px 14px;
-  }
-  .signs {
-    grid-row: 1;
-    flex-direction: row;
-    padding: 0 0 0 40px;
-  }
-  .signs > * {
-    width: 52px;
-    height: 52px;
-  }
-  #copy[data-step='ear'] [data-c='ear'],
-  #copy[data-step='hand'] [data-c='hand'],
-  #copy[data-step='page'] [data-c='page'] {
-    width: 84px;
-    height: 84px;
-  }
-  .low {
-    padding: 0;
-  }
-  .pic > * {
-    max-height: 320px;
-  }
-  .pic > .keys {
-    height: 200px;
-  }
-  .pic > .page {
-    height: 240px;
-  }
+.upright .signs {
+  grid-row: 1;
+  flex-direction: row;
+  padding: calc(8px + var(--e-t)) 16px 8px 72px;
 }
-/* the hand again, over the pause panel */
-#fingers {
-  position: fixed;
-  inset: 0;
-  z-index: 9;
-  display: grid;
-  place-items: center;
-  padding: 16px;
-  background: #1d0719cc;
-  cursor: pointer;
+.upright #copy > [data-c='home'] {
+  left: 16px;
+  top: calc(26px + var(--e-t));
 }
-#fingers > div {
-  overflow: hidden;
+.upright .pic {
+  align-self: center;
   width: 100%;
-  height: min(100%, 460px);
-  --tall: min(460px, 100vh - 32px - var(--e-t) - var(--e-b));
-  border-radius: 18px;
+  height: min(100%, 78vw);
+  padding: 16px;
 }
-@media (prefers-reduced-motion: no-preference) {
-  #copy[data-step='hand'] [data-c='hand'],
-  #copy[data-step='ear'] [data-c='ear'] {
-    animation: beat 0.8s infinite alternate ease-in-out;
-  }
-  #copy.no .low {
-    animation: no 0.3s;
-  }
-  #copy .ev.now:not(.no) {
-    animation: yours 0.7s infinite alternate;
-    color: var(--plum);
-  }
-  .pills span {
-    transition: transform 0.12s;
-  }
+.upright .low {
+  margin: 0 16px calc(80px + var(--e-b));
 }
-/* the result. --star: how wide a star is, --gap: between two */
-#res {
-  --star: clamp(76px, min(24vw, 25vh), 190px);
-  --gap: clamp(10px, 3vw, 32px);
-  position: fixed;
-  inset: 0;
-  z-index: 3;
-  display: grid;
-  grid-template: auto minmax(0, 1fr) / 1fr;
-  gap: 6px;
-  padding: 14px 18px 92px;
-  color: var(--plum);
-  background:
-    linear-gradient(#0000 calc(100% - 92px - var(--e-b)), var(--plum) 0),
-    repeating-conic-gradient(from 8deg at 50% 60%, #ffffff1f 0 14deg, #0000 0 30deg), var(--c);
+.upright .low .keys {
+  bottom: calc(84px + var(--e-b));
+  width: calc(100% - 32px);
 }
-.rp {
-  align-self: end;
-  height: 100%;
-  min-height: 0;
-  overflow: visible;
+.upright #copy > [data-c='next'] {
+  bottom: calc(12px + var(--e-b));
 }
-.rp .scn {
-  overflow: visible;
-}
-/* the three stars: gold with its sign, or in a dark shade of the place, with the sign of what to work on in light */
-.won {
-  display: flex;
-  justify-content: center;
-  gap: var(--gap);
-}
-.won .star {
-  width: var(--star);
-  overflow: visible;
-}
-.won .star:not(.won) > path {
-  fill: color-mix(in srgb, var(--plum) 50%, var(--c));
-  stroke: none;
-}
-.won .star:not(.won) > g {
-  fill: var(--ivory);
-}
-.won .star:not(.won) > g .l {
-  stroke: var(--ivory);
-}
-/* who comes next, right beside the stars: a shadow, and a dot for each thing that brings them */
-.nm {
-  position: absolute;
-  left: calc(50% + 1.5 * var(--star) + var(--gap) + 14px);
-  top: 14px;
-  width: min(var(--star) + 24px, 140px);
-  padding: 6px 8px 8px;
-  border-radius: 14px;
-  background: var(--ivory);
-  --sil: var(--plum);
-}
-.nm > svg {
-  display: block;
-  width: 60%;
-  margin: 0 auto 5px;
-}
-.nm > div {
-  display: flex;
-  justify-content: center;
-  gap: 5%;
-}
-.nm i {
-  flex: 0 0 30%;
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  color: #35102ea0;
-  box-shadow: inset 0 0 0 2px #35102ea0;
-}
-.nm i.ok {
-  color: var(--plum);
-  background: var(--butter);
-  box-shadow: inset 0 0 0 2px var(--plum);
-}
-/* how the tune was touched, on the other side of the stars: gold when it was so */
-.touch {
-  position: absolute;
-  right: calc(50% + 1.5 * var(--star) + var(--gap) + 18px);
-  top: calc(14px + var(--star) / 2);
-  translate: 0 -50%;
-  display: flex;
-  gap: 10px;
-}
-.touch i {
-  display: grid;
-  place-items: center;
-  width: clamp(40px, calc(var(--star) * 0.5), 64px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  color: #35102ea0;
-  box-shadow: inset 0 0 0 2px #35102e59;
-}
-.touch i.ok {
-  color: var(--plum);
-  background: var(--butter);
-  box-shadow: inset 0 0 0 3px var(--plum);
-}
-.touch .ic {
-  width: 60%;
-  height: 60%;
-}
-.nm .ic {
-  width: 62%;
-  height: 62%;
-}
-/* less room there: further down, clear of the gear */
-@media (max-width: 1100px) and (max-aspect-ratio: 8/5),
-  (max-width: 900px) and (max-aspect-ratio: 19/10),
-  (max-width: 620px) {
-  .nm {
-    left: auto;
-    right: 10px;
-    top: 54px;
-  }
-}
-/* none at all: under the stars */
-@media (max-width: 1100px) and (max-aspect-ratio: 5/4), (max-width: 760px) and (max-aspect-ratio: 3/2) {
-  #res:has(.nm, .touch) {
-    grid-template-rows: auto auto minmax(0, 1fr);
-  }
-  #res:has(.nm):has(.touch) {
-    grid-template-rows: auto auto auto minmax(0, 1fr);
-  }
-  .touch {
-    position: static;
-    translate: none;
-    justify-self: center;
-  }
-  .nm {
-    position: static;
-    justify-self: center;
-  }
-}
-.hed {
-  fill: color-mix(in srgb, var(--plum) 60%, var(--c));
-}
-.hed.gone {
-  fill: none;
-  stroke: #fff6ea66;
-  stroke-width: 1.5;
-  stroke-dasharray: 3 3;
-}
-/* the daily rehearsal, between two parts: a sign for each part. The step you came for is the big one, with its stars under it. */
+
+/* ---------- the daily rehearsal: a small road with a sign for each part ---------- */
 #warm {
   position: fixed;
   inset: 0;
   z-index: 6;
-  display: grid;
-  grid-template: auto minmax(0, 1fr) / 1fr;
-  gap: calc(var(--z) * 0.36); /* room for the stars */
-  padding: 10px 18px 0;
-  color: var(--plum);
-  background: linear-gradient(#0000 calc(100% - 12px - var(--e-b)), var(--plum) 0) var(--c);
+  background: var(--cream);
   cursor: pointer;
-  --z: clamp(58px, min(16vw, 18vh), 170px);
 }
-#warm [data-w='home'] {
+#warm > [data-w='home'] {
   position: absolute;
-  left: 12px;
-  top: 10px;
-  min-height: 44px;
-  background: none;
-  color: var(--ivory);
+  z-index: 1;
+  left: var(--side-l);
+  top: calc(16px + var(--e-t));
+}
+#warm > .skip {
+  position: absolute;
+  right: var(--side-r);
+  bottom: calc(18px + var(--e-b));
+  width: 56px;
+  height: 56px;
 }
 .today {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(51% + 92 * var(--u));
   display: flex;
   justify-content: center;
-  align-items: center;
-  gap: calc(var(--z) * 0.34);
 }
-.today span {
+.today > span {
   position: relative;
-  display: grid;
-  justify-items: center;
+  flex: 0 1 calc(190 * var(--u));
+  height: 0;
 }
-.today i {
-  display: grid;
-  place-items: center;
-  width: var(--z);
-  height: var(--z);
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--plum) 40%, var(--c));
-  color: color-mix(in srgb, var(--ivory) 65%, var(--c));
-}
-.today .step i {
-  width: calc(var(--z) * 1.3);
-  height: calc(var(--z) * 1.3);
-}
-.today .ic {
-  width: 52%;
-  height: 52%;
-}
-.today .now i {
-  background: var(--ivory);
-  color: var(--plum);
-}
-.today .done i {
-  background: var(--butter);
-  color: var(--plum);
+.over .today > span {
+  flex-basis: calc(160 * var(--u));
 }
 /* the road from sign to sign */
-.today span + span::before {
+.today > span + span::before {
   content: '';
   position: absolute;
-  z-index: -1;
   right: 50%;
-  top: calc(50% - 5px);
-  width: calc(var(--z) * 1.4);
-  height: 10px;
-  background: color-mix(in srgb, var(--plum) 40%, var(--c));
+  top: calc(-10 * var(--u));
+  width: 100%;
+  height: calc(20 * var(--u));
+  border: solid var(--plum);
+  border-width: 3px 0;
+  background: var(--sand);
 }
-.today .done + span::before {
-  background: var(--butter);
+.today > .done + span::before {
+  background: var(--coral);
+}
+.today > span > * {
+  position: absolute;
+  left: 50%;
+  translate: -50% -50%;
+}
+.today i {
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: calc(68 * var(--u));
+  height: calc(68 * var(--u));
+  border: var(--line);
+  border-radius: 50%;
+  background: var(--cream);
+}
+.today .done i {
+  background: var(--coral);
+  color: var(--cream);
+}
+.today i .ic {
+  height: 58%;
+}
+.today .now i {
+  width: calc(96 * var(--u));
+  height: calc(96 * var(--u));
+  background: var(--yellow);
+}
+.today .ring {
+  z-index: 1;
+  width: calc(137 * var(--u));
 }
 .today b {
-  position: absolute;
-  top: calc(100% - var(--z) * 0.22);
+  top: calc(56 * var(--u));
+  width: calc(180 * var(--u));
+  text-align: center;
+  font-size: calc(20 * var(--u));
+  font-weight: 700;
+  line-height: 1.15;
+}
+.today .now b {
+  top: calc(80 * var(--u));
+}
+.today em {
+  top: calc(-56 * var(--u));
   display: flex;
 }
-.today .star {
-  width: calc(var(--z) * 0.52);
+.today em .star {
+  width: calc(34 * var(--u));
 }
-.today .star:not(.won) > path {
-  fill: color-mix(in srgb, var(--plum) 40%, var(--c));
+.upright .today {
+  top: calc(51% + 130 * var(--u));
+  padding: 0 calc(16 * var(--u));
 }
-@media (max-aspect-ratio: 6/5) {
-  #warm {
-    padding-top: 16vh; /* clear of the home button, in the middle of the sky */
-  }
+.upright .today b {
+  width: calc(100 * var(--u));
+  font-size: calc(16 * var(--u));
 }
-/* the three tunes of a gig: the two you play are gold, and say which comes first */
+.upright .over .today b {
+  display: none;
+}
+.upright .today > span:not(.now) i {
+  width: calc(56 * var(--u));
+  height: calc(56 * var(--u));
+}
+.upright .today .now i {
+  width: calc(76 * var(--u));
+  height: calc(76 * var(--u));
+}
+.upright .today .ring {
+  width: calc(110 * var(--u));
+}
+
+/* ---------- the tunes of a gig ---------- */
 #set {
   width: 100%;
   height: 100%;
   max-width: none;
   max-height: none;
-  padding: 62px 18px 22px;
+  padding: 0;
+  border: 0;
+  background: var(--cream);
   color: var(--plum);
-  background: linear-gradient(#0000 calc(100% - 12px - var(--e-b)), var(--plum) 0) var(--c);
 }
 #set[open] {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 18px;
+  gap: calc(20 * var(--u));
+  padding: calc(27vh + 14px) var(--side-r) max(10px, var(--e-b)) var(--side-l);
 }
-#set > [data-set='home'] {
+.strip {
   position: absolute;
-  left: 12px;
-  top: 10px;
-  min-height: 44px;
-  background: none;
-  color: var(--ivory);
+  inset: 0 0 auto;
+  height: 27vh;
+  border-bottom: 4px solid var(--plum);
 }
-#set > div {
-  flex: 1;
+#set > .round {
+  position: absolute;
+  left: var(--side-l);
+  top: calc(14px + var(--e-t));
+  width: 56px;
+  height: 56px;
+}
+.cards {
   display: flex;
-  gap: 14px;
-  max-width: 1100px;
-  min-height: 0;
+  align-items: flex-end;
+  gap: calc(16 * var(--u));
   height: 100%;
-  max-height: 340px;
+  max-height: calc(266 * var(--u));
 }
-#set > div button {
+.cards button {
   position: relative;
-  flex: 1;
-  min-width: 0;
-  min-height: 0;
-  display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 12px;
-  padding: 12px;
+  gap: 0;
+  width: calc(206 * var(--u));
+  height: calc(100% - 14px);
+  padding: 8px;
   border-radius: 18px;
-  background: color-mix(in srgb, var(--ivory) 60%, var(--c));
-  font-size: 18px;
-  line-height: 1.15;
+  background: var(--sand);
+  font-weight: 800;
 }
-#set > div button[aria-pressed='true'] {
-  background: var(--butter);
+.cards [aria-pressed='true'] {
+  border-width: 5px;
+  background: #fffdf9;
+  transform: translateY(-14px);
 }
-#set > div svg {
+.cards svg {
+  flex: 1;
   width: 100%;
   min-height: 0;
-  max-height: 68%;
-  border-radius: 8px;
-  background: var(--ivory);
 }
-/* the first line only: they all lie in one place */
-#set .sys + .sys {
+.cards .sys ~ .sys {
   display: none;
 }
-#set i {
-  position: absolute;
-  right: -8px;
-  top: -10px;
+.cards svg text {
+  font-weight: 700;
+}
+.cards b {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  flex: none;
+  min-height: 48px;
+}
+.cards i {
+  position: absolute;
+  right: -10px;
+  top: -18px;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: var(--line);
   border-radius: 50%;
-  background: var(--plum);
-  color: var(--butter);
-  font: 700 20px/1 inherit;
+  background: var(--coral);
+  color: var(--cream);
+  font-size: 26px;
   font-style: normal;
 }
-#set i:empty {
+.cards i:empty {
   display: none;
 }
-#set .next {
-  position: static;
+#set > .main {
   flex: none;
-  width: 84px;
-  height: 84px;
+  width: calc(108 * var(--u));
+  height: calc(108 * var(--u));
+  padding: 0;
+  border-radius: 50%;
 }
-#set .next .ic {
-  width: 44px;
+#set > .main .ic {
+  height: 48%;
+}
+.upright .strip {
+  height: calc(96px + var(--e-t));
+}
+.upright #set[open] {
+  flex-direction: column;
+  padding: calc(120px + var(--e-t)) 20px calc(16px + var(--e-b));
+}
+.upright .cards {
+  flex: 1;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  max-height: 640px;
+  min-height: 0;
+}
+.upright .cards button {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  height: auto;
+}
+.upright .cards [aria-pressed='true'] {
+  transform: none;
+}
+.upright .cards i {
+  top: -10px;
+}
+
+/* ---------- something is wrong, and you can put it right ---------- */
+#note {
+  position: fixed;
+  inset: 0;
+  z-index: 12;
+  display: grid;
+  place-items: center;
+  padding: var(--e-t) var(--side-r) var(--e-b) var(--side-l);
+  background: #35102eb0;
+  text-align: center;
+}
+#note[data-kind='none'] {
+  background: var(--cream);
+}
+#note > .round {
+  position: absolute;
+  left: var(--side-l);
+  top: calc(16px + var(--e-t));
+}
+#note > div {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  width: min(560px, 100%);
+}
+#note[data-kind='lost'] > div {
+  width: min(500px, 100%);
+  padding: 24px;
+  border: var(--line);
+  border-radius: 28px;
+  background: var(--cream);
+}
+#note p {
+  margin: 0 0 10px;
+  font-size: 20px;
+}
+#note h2:not(.tag) {
+  font-size: 30px;
+}
+#note .main {
+  width: 200px;
+  height: 80px;
+  border-radius: 40px;
+}
+#note .main .ic {
+  height: 40px;
+}
+#note[data-kind='sound'] .main {
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+}
+#note[data-kind='sound'] .main .ic {
+  height: 68px;
+}
+.pianopic {
+  width: min(400px, 90%, 90vh);
+}
+
+/* ---------- the first start, and the dream ---------- */
+#ob {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  display: grid;
+  place-items: center;
+  background: var(--cream);
+  text-align: center;
+}
+#ob > .round {
+  position: absolute;
+  right: var(--side-r);
+  top: calc(16px + var(--e-t));
+  width: 56px;
+  height: 56px;
+}
+.find {
+  display: grid;
+  justify-items: center;
+  gap: 22px;
+  width: 100%;
+}
+.find .pianopic {
+  width: min(600px, 86%, 140vh);
+}
+.find h2 {
+  font-size: 30px;
+}
+.find .main {
+  width: 100px;
+  height: 92px;
+  padding: 0;
+  border-radius: 46px;
+}
+.find .main .ic {
   height: 44px;
 }
-@media (max-aspect-ratio: 6/5) {
-  #set[open] {
-    flex-direction: column;
-  }
-  #set > div {
-    flex-direction: column;
-    width: 100%;
-    max-width: 560px;
-    max-height: 760px;
-  }
+#ob .hall {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--plum);
+  overflow: hidden;
 }
-/* an animated scene (js/scenes) lies over everything until its next button. at: a group with the colours of a venue */
+.hall > div {
+  position: absolute;
+  inset: 0;
+}
+.hall .hit {
+  position: absolute;
+  left: 50%;
+  bottom: max(8px, var(--e-b) - 13px);
+  translate: -50%;
+  width: calc(360 * var(--u));
+  height: auto;
+}
+.upright .hall .hit {
+  bottom: 14vh;
+}
+.hall .hk {
+  fill: var(--teal);
+}
+/* the orchestra takes on its colours as its groups come in */
+.hall > .lit {
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.hall > .crowd {
+  opacity: 0;
+  transform: translateY(30px);
+  transition:
+    opacity 0.3s,
+    transform 0.3s;
+}
+.hall > .crowd.on {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- the scenes of the story ---------- */
+/* over everything until its next button. What stands in the markup is the end of the scene; layers that are there only while it moves are hidden */
 #scene {
   position: fixed;
   inset: 0;
@@ -2301,112 +2363,215 @@ body[data-at='res'] #play .ring {
   overflow: hidden;
   background: var(--plum);
   cursor: pointer;
-  --sil: #000;
 }
-#scene > div,
-#scene > svg,
-#scene > div > svg {
+#scene > .next {
+  position: absolute;
+  right: var(--side-r);
+  bottom: calc(14px + var(--e-b));
+  width: 80px;
+  height: 80px;
+  padding: 0;
+  border-radius: 50%;
+}
+#scene > .next .ic {
+  height: 42px;
+}
+#scene > .tag {
+  position: absolute;
+  left: clamp(140px + var(--e-l), var(--at), 100% - 250px);
+  bottom: calc(26px + var(--e-b));
+  translate: -50%;
+}
+#scene > .tag .ic {
+  height: 32px;
+  color: var(--coral);
+}
+.upright #scene > .tag {
+  left: 50%;
+  bottom: calc(120px + var(--e-b));
+}
+.w-dream,
+.v-map {
   position: absolute;
   inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.w-dream .w-crowd {
+  position: absolute;
+  inset: 0;
+}
+.w-bubble {
+  position: absolute;
+  left: 41%;
+  top: calc(6% + var(--e-t));
+  width: 46%;
+  height: 52%;
+  border: 4px solid var(--cream);
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--plum);
+}
+.w-thought i {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--cream);
+}
+.w-thought i:nth-child(1) {
+  left: 39%;
+  top: 48%;
+  width: 34px;
+  height: 34px;
+}
+.w-thought i:nth-child(2) {
+  left: 35.5%;
+  top: 53%;
+  width: 22px;
+  height: 22px;
+}
+.w-thought i:nth-child(3) {
+  left: 33%;
+  top: 57%;
+  width: 14px;
+  height: 14px;
+}
+.upright .w-bubble {
+  left: 10%;
+  top: calc(2% + var(--e-t));
+  width: 80%;
+  height: 21%;
+}
+.upright .w-thought i:nth-child(1) {
+  left: 40%;
+  top: 32%;
+}
+.upright .w-thought i:nth-child(2) {
+  left: 38%;
+  top: 36.5%;
+}
+.upright .w-thought i:nth-child(3) {
+  left: 37%;
+  top: 39.5%;
+}
+.paper {
+  position: absolute;
+  right: calc(104px + var(--side-r));
+  bottom: calc(14px + var(--e-b));
+  width: 320px;
+  padding: 16px 22px;
+  border: var(--line);
+  border-radius: 6px;
+  background: #fffdf9;
+  color: var(--plum);
+  transform: rotate(-3deg);
+}
+.paper h2 {
+  text-align: center;
+  font-size: 26px;
+}
+.paper .words {
+  display: block;
+  height: 23px;
+  margin: 10px 8px;
+  border: solid var(--sand);
+  border-width: 7px 0;
+}
+.paper > div {
+  display: flex;
+  justify-content: space-around;
+}
+.d-sign > .ic {
+  width: 48px;
+  height: 48px;
+  margin: auto;
+  padding: 9px;
+  border: var(--line);
+  border-radius: 50%;
+  background: var(--coral);
+  color: var(--cream);
+}
+.d-sign > svg:last-child {
+  display: block;
+  width: 50px;
+  fill: none;
+  stroke: var(--plum);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.upright .paper {
+  right: 50%;
+  translate: 50%;
+  bottom: calc(116px + var(--e-b));
+}
+.v-map {
+  background: #f7dfae;
+}
+.v-map > svg {
   width: 100%;
   height: 100%;
   overflow: visible;
 }
-#scene text {
-  font-family: 'Bowlby One', Impact, sans-serif;
+.v-map .rim,
+.v-map .to-come,
+.v-map .been {
+  fill: none;
+  stroke-width: 18;
+  stroke-linecap: round;
 }
-.at .sun {
-  fill: var(--sun);
+.v-map .rim {
+  stroke: var(--plum);
+  stroke-width: 26;
 }
-.at .sun2 {
-  fill: var(--sun2);
+.v-map .to-come {
+  stroke: var(--cream);
 }
-.at .rays {
-  fill: var(--ray);
+.v-map .been {
+  stroke: var(--coral);
 }
-.next {
-  position: absolute;
-  right: calc(18px + var(--e-r));
-  bottom: calc(14px + var(--e-b));
-  width: 64px;
-  height: 64px;
-  padding: 0;
-  border-radius: 50%;
-  background: var(--butter);
-  box-shadow: 0 2px 0 #35102e55;
+.v-tick {
+  color: var(--cream);
 }
-.next .ic {
-  margin: auto;
-  width: 30px;
-  height: 30px;
+.v-tick circle {
+  fill: var(--coral);
+  stroke: var(--plum);
+  stroke-width: 3;
 }
-/* layers that are there only while the scene moves */
-.w-dream,
-.v-front {
-  visibility: hidden;
-  pointer-events: none;
+.v-hall {
+  transform-box: fill-box;
+  transform-origin: center;
 }
-.v-sky {
-  background: var(--ivory);
-}
-/* the whole way at once: the garage and the hall stand at its ends */
-#scene :is(.v-sky, .v-front) > svg {
-  padding: var(--e-t) var(--e-r) var(--e-b) var(--e-l);
-}
-.v-fill {
-  position: absolute;
-  inset: 0;
-}
-/* the hall as a small picture stands still */
-:is(#scene, #poster, .goal, .there, .hs) .gr {
-  animation: none;
-  transition: none;
-}
-/* the key map and the three numbers fill the page too */
-:is(body[data-at='keys'], body[data-at='num']) #ctext {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-:is(body[data-at='keys'], body[data-at='num']) #card {
-  padding: 48px 24px 16px 76px;
-}
-:is(body[data-at='keys'], body[data-at='num']) #setup {
-  justify-content: flex-start;
-  padding-left: 16px;
-}
-:is(body[data-at='keys'], body[data-at='num']) #play {
-  display: none;
-}
-@media (max-width: 560px) {
-  #res {
-    gap: 16px;
-    padding-top: 60px;
-    padding-bottom: 116px;
-    background:
-      linear-gradient(#0000 calc(100% - 100px - var(--e-b)), var(--plum) 0),
-      repeating-conic-gradient(from 8deg at 50% 35%, #ffffff1f 0 14deg, #0000 0 30deg), var(--c);
-  }
-  :is(body[data-at='keys'], body[data-at='num']) #card {
-    padding: 56px 20px 90px;
-  }
-}
+
+/* ---------- what moves by itself ---------- */
 @media (prefers-reduced-motion: no-preference) {
-  .big {
+  .ev.no {
+    animation: no 0.3s;
+  }
+  #copy.no .low {
+    animation: no 0.3s;
+  }
+  #lane.yours .ev.now:not(.no),
+  #copy .ev.now:not(.no) {
+    animation: yours 0.7s infinite alternate;
+  }
+  .stop.big {
     animation: pop 0.25s cubic-bezier(0.3, 1.5, 0.5, 1);
   }
-  /* The lesson is finished: its tick stands there alone, as large as the play sign was, and takes its place on the road.
-     Then the road fills up to the next stop, and that comes up. The road moves after 0.7 s, TICKED in home.js. */
+  .new .big .go,
+  .today .now i {
+    animation: beat 0.7s infinite alternate ease-in-out;
+  }
+  #copy[data-step='hand'] [data-c='hand'],
+  #copy[data-step='ear'] [data-c='ear'] {
+    animation: beat 0.8s infinite alternate ease-in-out;
+  }
+  /* The lesson is finished: its tick stands there alone, large, and takes its place on the road. Then the road fills up to the next stop, and that comes up. The road moves after 0.7 s, TICKED in home.js. */
   .on .finished {
     z-index: 2;
   }
   .on .finished > i {
     animation: ticked 1s backwards;
   }
-  .on .bare {
+  .on .fills {
     animation: fillup 0.4s 0.8s backwards;
   }
   .on .big {
@@ -2418,15 +2583,7 @@ body[data-at='res'] #play .ring {
   #play .fresh {
     animation: undone 0.3s 0.7s backwards;
   }
-  .new .big {
-    animation: beat 0.8s infinite alternate ease-in-out;
-  }
-  .today .fresh i {
-    animation: pop 0.35s backwards cubic-bezier(0.3, 1.6, 0.5, 1);
-  }
-  .today .now i {
-    animation: beat 0.55s 0.5s infinite alternate ease-in-out;
-  }
+  .today .fresh i,
   .won .won {
     animation: pop 0.35s 0.1s backwards cubic-bezier(0.3, 1.6, 0.5, 1);
   }
@@ -2437,7 +2594,32 @@ body[data-at='res'] #play .ring {
     animation-delay: 0.5s;
   }
   .nm .pop {
-    animation: fill 0.5s 0.9s backwards;
+    animation: pop 0.4s 0.9s backwards cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .busy .ic {
+    animation: seek 1s linear infinite;
+  }
+  .hall .hk {
+    animation: hk 0.6s infinite alternate;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before {
+    transition: none !important;
+  }
+}
+@keyframes no {
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+@keyframes yours {
+  from {
+    color: var(--plum);
   }
 }
 @keyframes pop {
@@ -2448,11 +2630,11 @@ body[data-at='res'] #play .ring {
 }
 @keyframes ticked {
   from {
-    transform: scale(2.2);
+    transform: scale(1.8);
   }
   15%,
   65% {
-    transform: scale(3.1);
+    transform: scale(2.4);
   }
 }
 @keyframes fillup {
@@ -2467,17 +2649,7 @@ body[data-at='res'] #play .ring {
 }
 @keyframes undone {
   from {
-    stroke: #fff6ea40;
-  }
-}
-@keyframes fill {
-  from {
-    color: #35102ea0;
-    background: none;
-    box-shadow: inset 0 0 0 2px #35102e59;
-  }
-  50% {
-    transform: scale(1.5);
+    stroke: var(--sand);
   }
 }
 @keyframes beat {
@@ -2485,492 +2657,13 @@ body[data-at='res'] #play .ring {
     transform: scale(1.08);
   }
 }
-/* the dream: a concert hall in place of the stage. gr: a group of the orchestra, gold like the light until it plays (in), and forward a little while you play for it (lean) */
-#hall {
-  display: none;
-}
-body.run #stage.dream #hall {
-  display: block;
-  position: absolute;
-  inset: 0;
-}
-body.run #stage.dream > svg {
-  display: none;
-}
-.hal {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.gr {
-  color: #dcae48;
-  --iv: #dcae48;
-  transition:
-    color 0.5s,
-    transform 0.5s;
-}
-.gr.lean {
-  color: #c08a35;
-  --iv: #c08a35;
-  transform: translateY(-5px);
-}
-.gr.in {
-  color: #3a0d16;
-  --iv: #fff6ea;
-}
-.gr .bw {
-  fill: none;
-  stroke: var(--iv);
-  stroke-width: 2.5;
-  stroke-linecap: round;
-}
-.gr .bw .f {
-  fill: var(--iv);
-}
-.dream #laps i {
-  border-color: #fff6ea73;
-}
-.dream #laps i.ok {
-  background: var(--sun);
-  border-color: var(--sun);
-}
-.dream #laps i.now {
-  border-color: var(--ivory);
-}
-@media (max-height: 480px) {
-  .dream #laps {
-    left: calc(68px + var(--e-l));
-    right: auto;
-    top: 26px;
-  }
-}
-@media (max-width: 560px) {
-  .cl {
-    transform: translate(56px);
-  }
-  .cr {
-    transform: translate(-56px);
-  }
-}
-/* its opening: the whole page is the button */
-#ob button.obh {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  padding: 0;
-  border-radius: 0;
-  background: #8a2233;
-  overflow: hidden;
-}
-.obh::before {
-  content: '';
-  position: absolute;
-  z-index: 1;
-  inset: 0 0 auto;
-  height: 18px;
-  border-radius: 0 0 10px 10px;
-  background: #e0b24f;
-  box-shadow: 0 4px 0 #6f1a29;
-}
-.obh .hit {
-  position: absolute;
-  left: 50%;
-  bottom: max(1.6vh, var(--e-b));
-  translate: -50%;
-  width: min(51vh, 400px);
-  height: auto;
-  overflow: visible;
-}
-#ob .obh + .obx {
-  top: calc(34px + var(--e-t));
-  color: #fff6ea;
-  box-shadow: inset 0 0 0 2px #fff6ea66;
-}
-@media (max-width: 560px) {
-  .obh .hit {
-    bottom: 14vh;
-    width: 78vw;
-  }
-}
-/* the end of the dream: the audience comes up in front, and claps. The scene of waking up goes on from this picture. */
-.obh:has(.crowd)::before {
-  display: none;
-}
-.crowd {
-  opacity: 0;
-  transform: translateY(40px);
-  transition:
-    opacity 0.3s,
-    transform 0.3s;
-}
-.crowd.on {
-  opacity: 1;
-  transform: none;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .gr.in {
-    animation: up 0.6s;
-  }
-  .crowd.on .w-hand1 {
-    animation: clap 0.23s infinite alternate;
-  }
-  .crowd.on .w-hand-1 {
-    animation: clap 0.23s infinite alternate-reverse;
-  }
-  .obh .ring {
-    transform-origin: center;
-    transform-box: fill-box;
-    animation: ring 1.2s infinite;
-  }
-  .obh .hk {
-    animation: hk 0.6s infinite alternate;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .gr {
-    transition: none;
-  }
-}
-@keyframes clap {
-  from {
-    transform: rotate(16deg);
-  }
-  to {
-    transform: rotate(-4deg);
-  }
-}
-@keyframes up {
-  40% {
-    transform: translateY(-12px);
-  }
-}
-@keyframes ring {
-  from {
-    transform: scale(0.8);
-    opacity: 0.9;
-  }
-  to {
-    transform: scale(1.3);
-    opacity: 0;
-  }
-}
-@keyframes hk {
-  from {
-    fill: #fff6ea;
-  }
-}
-/* first run and backup: one thing a screen, over everything */
-#ob {
-  position: fixed;
-  inset: 0;
-  z-index: 9;
-  display: grid;
-  grid-template-rows: 1fr auto;
-  justify-items: center;
-  align-items: center;
-  gap: 8px;
-  padding: calc(14px + var(--e-t)) calc(16px + var(--e-r)) calc(14px + var(--e-b)) calc(16px + var(--e-l));
-  background: var(--ivory);
-  color: var(--plum);
-  text-align: center;
-  overflow: auto;
-}
-.obm {
-  display: grid;
-  justify-items: center;
-  gap: 12px;
-  width: 100%;
-  max-width: 440px;
-}
-.obm h2 {
-  margin: 0;
-  font:
-    400 26px/1.1 'Bowlby One',
-    Impact,
-    sans-serif;
-}
-.obm > svg {
-  width: 150px;
-  height: 96px;
-}
-.obm .scn {
-  width: 230px;
-  height: 148px;
-  border-radius: 18px;
-  background: var(--coral);
-}
-.obr {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  width: 100%;
-}
-#ob button {
-  display: grid;
-  place-items: center;
-  min-width: 56px;
-  min-height: 56px;
-  padding: 0 16px;
-  border-radius: 28px;
-  background: var(--plum);
-  color: var(--ivory);
-}
-#ob button.go {
-  background: var(--butter);
-  color: var(--plum);
-  min-width: 96px;
-}
-#ob button.q {
-  background: none;
-  color: var(--plum);
-  box-shadow: inset 0 0 0 2px #35102e44;
-}
-#ob button .ic {
-  width: 28px;
-  height: 28px;
-}
-#ob input[type='text'] {
-  width: 100%;
-  min-height: 52px;
-  padding: 8px 14px;
-  border: 0;
-  border-radius: 14px;
-  background: #fff;
-  color: var(--plum);
-  box-shadow: inset 0 0 0 2px #35102e44;
-  font:
-    400 22px/1.2 'Bowlby One',
-    Impact,
-    sans-serif;
-  text-align: center;
-  -webkit-user-select: text;
-  user-select: text;
-}
-.obd {
-  display: flex;
-  gap: 8px;
-}
-.obd i {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #35102e33;
-}
-.obd i.on {
-  background: var(--plum);
-}
-.obx {
-  position: absolute;
-  right: calc(12px + var(--e-r));
-  top: calc(10px + var(--e-t));
-}
-@media (max-height: 480px) {
-  #ob {
-    padding: 8px calc(16px + var(--e-r)) calc(8px + var(--e-b)) calc(16px + var(--e-l));
-  }
-  .obm {
-    gap: 8px;
-  }
-  .obm > svg {
-    width: 110px;
-    height: 70px;
-  }
-  .obm .scn {
-    width: 180px;
-    height: 116px;
-  }
-  .obm h2 {
-    font-size: 22px;
-  }
-  #ob button {
-    min-height: 48px;
-  }
-}
-/* the gear menu: a sheet of signs. The piano on top says what is listening; a tap finds it, or swaps keyboard and microphone. */
-#menu[hidden] {
-  display: none;
-}
-#menu button {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  min-height: 62px;
-  margin: 0;
-  padding: 8px 4px;
-  font-size: 12.5px;
-  line-height: 1.15;
-}
-#menu #ear {
-  grid-column: 1/-1;
-  flex-direction: row;
-  gap: 10px;
-  min-height: 48px;
-  padding: 6px 12px;
-  font-size: 14px;
-  background: var(--butter);
-}
-#ear .mc,
-#ear[data-src='mic'] .kb {
-  display: none;
-}
-#ear[data-src='mic'] .mc {
-  display: inline;
-}
-#menu svg {
-  flex: none;
-}
-/* home: one bright button, top left, on every screen but the road. While playing it is in the pause sheet, in the same corner. */
-#hm {
-  flex: 0 0 44px;
-  width: 44px;
-  height: 44px;
-  min-height: 0;
-  margin-right: 12px;
-  padding: 0;
-  border-radius: 50%;
-  background: var(--butter);
-  color: var(--plum);
-  box-shadow: 0 2px 0 #35102e55;
-}
-#hm .ic {
-  margin: auto;
-}
-body[data-at='home'] #setup,
-body[data-at='home'] #hm,
-body.run #hm {
-  display: none;
-}
-#pst {
-  order: -1;
-  flex: 0 0 44px;
-  width: 44px;
-  height: 44px;
-  min-height: 0;
-  padding: 0;
-  border-radius: 50%;
-  background: var(--butter);
-  color: var(--plum);
-}
-/* a word that must be seen wherever you are: no piano, no microphone */
-#note {
-  position: fixed;
-  z-index: 12;
-  left: 50%;
-  bottom: calc(14px + var(--e-b));
-  translate: -50% 0;
-  width: max-content;
-  max-width: min(520px, calc(100% - 24px - var(--e-l) - var(--e-r)));
-  padding: 10px 16px;
-  border-radius: 16px;
-  background: var(--plum);
-  color: var(--ivory);
-  box-shadow:
-    0 0 0 3px var(--butter),
-    0 8px 24px #0008;
-  text-align: center;
-  font-size: 14px;
-  line-height: 1.3;
-  cursor: pointer;
-}
-#note b {
-  display: block;
-  font:
-    400 18px/1.2 'Bowlby One',
-    Impact,
-    sans-serif;
-  color: var(--butter);
-}
-
-@media (max-height: 480px) {
-  #hm {
-    flex-basis: 40px;
-    width: 40px;
-    height: 40px;
-  }
-  body:not(.full) #setup {
-    left: calc(68px + var(--e-l));
-    width: calc(100% - 278px - var(--e-l) - var(--e-r));
-  }
-}
-#ob button.busy {
-  pointer-events: none;
-}
-#ob button.busy .ic {
-  animation: seek 1s linear infinite;
-}
 @keyframes seek {
   to {
     rotate: 360deg;
   }
 }
-body[data-at='keys'] #ckeys {
-  display: flex;
-  gap: 28px;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-}
-body[data-at='keys'] .nums {
-  flex: 0 1 340px;
-  min-width: 200px;
-}
-[data-find] {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  margin: 14px auto 0;
-  padding: 0 18px;
-  background: var(--butter);
-  white-space: nowrap;
-}
-#ckeys [data-find] svg {
-  flex: none;
-  width: 22px;
-  height: 22px;
-  background: none;
-  border-radius: 0;
-}
-body[data-at='keys'] #ckeys .circle {
-  flex: none;
-  width: auto;
-  height: min(76vh, 48vw, 520px);
-}
-body[data-at='keys'] #card {
-  padding: 48px 24px 12px;
-  grid-template-columns: minmax(0, 1fr);
-}
-body[data-at='keys'] #card > div:first-child {
-  display: none;
-}
-
-@media (max-width: 560px) {
-  body[data-at='keys'] #ckeys {
-    flex-direction: column-reverse;
-    gap: 14px;
+@keyframes hk {
+  from {
+    fill: #3fb0a2;
   }
-  body[data-at='keys'] .nums {
-    flex: none;
-    width: 100%;
-  }
-  body[data-at='keys'] #ckeys .circle {
-    width: min(100%, 340px);
-    height: auto;
-  }
-  body[data-at='keys'] #card {
-    padding: 56px 20px 20px;
-  }
-}
-/* the screens that cover everything: their colour goes on under this border, to the edges, and what they hold stays inside it */
-:is(#copy, #fingers, #res, #warm, #set),
-body.full #card:not([data-home='path']) {
-  border: solid transparent;
-  border-width: var(--e-t) var(--e-r) var(--e-b) var(--e-l);
-  background-origin: border-box;
 }

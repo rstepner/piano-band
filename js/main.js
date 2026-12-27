@@ -7,9 +7,9 @@ import {crew} from './draw/stage.js';
 import {closeMic} from './piano/input.js';
 import {awake} from './play/run.js';
 import {hearEnd} from './play/lead.js';
-import {homeOn, path, view} from './screens/home.js';
-import {intro, pick, ticks} from './screens/cards.js';
-import {NIGHT, ob} from './screens/first-run.js';
+import {path} from './screens/home.js';
+import {intro, pick} from './screens/cards.js';
+import {ob} from './screens/first-run.js';
 import {names} from './screens/menu.js';
 import {pause, stop, wake} from './screens/pause.js';
 
@@ -27,19 +27,13 @@ document.addEventListener('visibilitychange', () => {
     wake();
   }
 });
-ticks();
 names();
 crew();
 pick();
 if (lesson()) intro();
 path();
-if (save.ob && !save.band) {
-  save.band = NIGHT;
-  store();
-  if (view === 'path' && homeOn) path();
-}
 if (!save.ob) {
-  if (save.band && save.aud) {
+  if (save.aud) {
     save.ob = 1;
     store();
   } else ob(0);

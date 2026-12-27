@@ -3,14 +3,13 @@
 import {$, dreaming, flow, g, save, seq, src, store, today} from '../state.js';
 import {barNo} from '../music.js';
 import {crash, ctx} from '../sound.js';
-import {SC, SC1} from '../content/scales.js';
 import {POS, climbed} from '../content/reading.js';
 import {kind} from '../content/pieces.js';
 import {MEMBERS, SINGER} from '../draw/people.js';
-import {mark} from '../draw/sheet.js';
-import {WHO, band, crew, dance, say, show, spot as light} from '../draw/stage.js';
+import {mark, pg} from '../draw/sheet.js';
+import {WHO, band, crew, say, show, spot as light} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
-import {backing, clearPage, end, farKeys, keepSlips} from './run.js';
+import {clearPage, end, farKeys, keepSlips} from './run.js';
 import {dotsOf, near, playedToday, readWell} from './progress.js';
 import {grow} from './keys.js';
 import {mostLaps} from './rehearsal.js';
@@ -113,8 +112,10 @@ export function fromTop(wait) {
   $('prog').style.width = 0;
 }
 
+export let missedNotes = new Set(); // the notes on the page that went wrong in the last run, for the result
 // the run is over: a last crash, and the band stays on the stage as it was
 function curtain() {
+  missedNotes = new Set([...g.bad].map(pg));
   const n = g.n;
   crash(ctx.currentTime);
   end();
@@ -252,9 +253,9 @@ function finishTune(run, old, best) {
 
 // three skill numbers, one entry a day each: reading speed on random notes, fastest steady scale, first-try reading
 const SKILL = {
-  read: ['Reading speed', 'seconds a note, lower is better', -1, 'Play a Read the notes drill with 2 slips or fewer.'],
-  scale: ['Scale speed', 'beats a minute, fastest steady lap', 1, 'Play a steady lap of any scale.'],
-  line: ['First-try reading', '% of notes right first time', 1, 'Play a reading line.'],
+  read: ['Reading speed', 'seconds a note', -1, 'Play a Read the notes drill with 2 slips or fewer.'],
+  scale: ['Scale speed', 'beats a minute', 1, 'Play a steady lap of any scale.'],
+  line: ['Right first time', 'of 100 notes read', 1, 'Play a reading line.'],
 };
 
 // keep the day's best, and say what the entry before today was
@@ -278,23 +279,17 @@ export const nums = () =>
     .map(k => {
       const [title, unit, , how] = SKILL[k],
         v = (save.hist[k] || []).map(x => x[1]);
-      const words = v.length ? unit + trend(k, v) : how;
+      const words = v.length ? unit + trend(v) : how;
       return `<div class="sk"><b>${v.length ? v.at(-1) : '–'}</b><span>${title}<small>${words}</small></span><svg viewBox="0 0 100 30">${curve(v)}</svg></div>`;
     })
     .join('');
-function trend(k, v) {
-  const from = v[0],
-    gain = (v.at(-1) - from) * SKILL[k][2];
-  if (v.length < 2) return '';
-  if (gain > 0) return `, better than ${from} at the start`;
-  return gain ? `, behind ${from} at the start` : ', level with the start';
-}
+const trend = v => (v.length < 2 || v[0] === v.at(-1) ? '' : `, was ${v[0]}`);
 function curve(v) {
   if (!v.length) return '';
-  if (v.length < 2) return '<circle cx="50" cy="15" r="3" fill="currentColor"/>';
+  if (v.length < 2) return '<circle cx="50" cy="15" r="6" fill="currentColor"/>';
   const lo = Math.min(...v),
     hi = Math.max(...v),
     x = i => 4 + (i * 92) / (v.length - 1),
     y = n => (hi > lo ? 26 - ((n - lo) * 22) / (hi - lo) : 15);
-  return `<polyline points="${v.map((n, i) => `${x(i)},${y(n)}`).join(' ')}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return `<polyline points="${v.map((n, i) => `${x(i)},${y(n)}`).join(' ')}" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
 }

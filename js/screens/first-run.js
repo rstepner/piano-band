@@ -1,22 +1,30 @@
-// First run: your piano, the name of the band, the dream.
+// First run: your piano, then the dream.
 
 import {$, save, src, store} from '../state.js';
 import {rouse, tuneUp} from '../sound.js';
-import {PIANO, esc, ic, tableau} from '../draw/art.js';
-import {wholeHall} from '../draw/hall.js';
+import {ic, pianoPic, tableau} from '../draw/art.js';
+import {DREAM} from '../draw/places.js';
 import {connect, wantMic, wire} from '../piano/input.js';
 import {dream, onward} from '../play/dream.js';
-import {upright} from '../scenes/set.js';
+import {onTurn, win} from './edges.js';
 import {path} from './home.js';
 import {menu} from './menu.js';
 
-export let obK = -1;
+export const DREAMING = 1; // the number of its screen
+export let obK = -1; // the screen that is up, or -1
 
-// a wide keyboard with one key to press. It is low enough to lie on the floor of the hall, clear of the grand piano.
-const PRESS = `<svg class="hit" viewBox="0 0 224 70" aria-hidden="true"><rect class="ring" x="2" y="2" width="220" height="66" rx="13" fill="none" stroke="#fff6ea" stroke-width="3"/><rect x="2" y="2" width="220" height="66" rx="13" fill="#35102e" stroke="#fff6ea" stroke-width="3"/><path d="M12 12h200v46H12z" fill="#fff6ea"/><path class="hk" d="M92 12h20v46H92z" fill="#f2577f"/><path d="${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `M${12 + 20 * i} 12v46`).join('')}" stroke="#35102e" stroke-width="2"/><path d="${[1, 2, 4, 5, 6, 8, 9].map(i => `M${6 + 20 * i} 12h12v27h-12z`).join('')}" fill="#35102e"/></svg>`;
+// two octaves of a keyboard, with one key to press
+const KEYS = Array.from({length: 14}, (_, i) => i);
+const PRESS = `<svg class="hit" viewBox="0 0 412 142" aria-hidden="true"><rect width="412" height="142" rx="16" fill="#35102e"/>${KEYS.map(
+  i =>
+    `<rect class="${i === 7 ? 'hk' : ''}" x="${10 + i * 28}" y="8" width="28" height="126" rx="3" fill="#fff6ea" stroke="#35102e" stroke-width="2"/>`,
+).join(
+  '',
+)}${KEYS.map(i => (i === 13 || [2, 6].includes(i % 7) ? '' : `<rect x="${29 + i * 28}" y="6" width="18" height="78" rx="2" fill="#35102e"/>`)).join('')}</svg>`;
 
-// the band's name until you give it one
-export const NIGHT = 'The Night Owls';
+// the whole concert hall of the dream. more: as scene() in draw/places.js takes it
+export const dreamHall = more => tableau(DREAM, [win.w, win.h], 0, more);
+
 export const obEnd = () => {
   obK = -1;
   $('ob').hidden = true;
@@ -32,25 +40,22 @@ export function ob(k) {
   o.hidden = false;
   menu(false);
   tuneUp(); // the orchestra plays as soon as the dream begins
-  if (k === 2 && !save.band) {
-    save.band = NIGHT;
-    store();
-  }
-  const dots = `<div class="obd">${[0, 1, 2].map(i => `<i class="${i === k ? 'on' : ''}"></i>`).join('')}</div>`,
-    skip = `<button class="q obx" data-ob="skip" aria-label="Skip">${ic('next')}</button>`;
-  if (k === 0)
-    o.innerHTML = `<div class="obm">${PIANO}<h2>Your piano</h2><div class="obr"><button class="go" data-ob="piano" aria-label="Connect your piano">${ic(src ? 'ok' : 'play')}</button></div></div>${dots}${skip}`;
-  else if (k === 1)
-    o.innerHTML = `<div class="obm">${tableau(3, {ghosts: true})}<input type="text" id="obn" maxlength="24" autocomplete="off" aria-label="Band name" placeholder="${NIGHT}" value="${esc(save.band || '')}"><div class="obr"><button class="go" data-ob="name" aria-label="Next">${ic('next')}</button></div></div>${dots}${skip}`;
-  else if (k === 2) {
+  const skip = `<button class="round" data-ob="skip" aria-label="Skip">${ic('next')}</button>`;
+  if (k === 0) {
+    // the hall comes next: fetch its pictures now
+    for (const [, file] of dreamHall().matchAll(/href="([^"]*)"/g)) new Image().src = file;
+    o.innerHTML = `<div class="find">${pianoPic()}<h2>Your piano</h2><button class="main" data-ob="piano" aria-label="Find my piano">${ic(src ? 'ok' : 'play')}</button></div>${skip}`;
+  } else if (k === DREAMING) {
     // the hall, and one key of the piano to press. The piano is asked for now, so that its keys start it.
-    o.innerHTML = `<button class="obh" data-ob="aud" aria-label="Play the piano">${wholeHall(upright(), [0, 1, 2, 3])}${PRESS}</button>${skip}`;
+    o.innerHTML = `<button class="hall" data-ob="aud" aria-label="Play the piano">${dreamHall()}${PRESS}</button>${skip}`;
     if (!src && !wantMic) wire();
   } else {
     obEnd();
     path();
   }
 }
+onTurn(() => obK === DREAMING && $('ob').querySelector('[data-ob=aud]') && ob(obK));
+
 $('ob').onclick = async e => {
   const b = e.target.closest('[data-ob]');
   if (!b) return;
@@ -70,13 +75,7 @@ $('ob').onclick = async e => {
       } catch (e) {}
       if (obK !== 0) return;
     }
-    return ob(src ? 1 : 0);
-  }
-  if (a === 'name') {
-    rouse();
-    save.band = $('obn').value.trim().slice(0, 24) || NIGHT;
-    store();
-    return ob(2);
+    return ob(src ? DREAMING : 0);
   }
   if (a === 'aud') {
     rouse();
@@ -84,6 +83,3 @@ $('ob').onclick = async e => {
   }
   if (a === 'on') return onward();
 };
-$('ob').addEventListener('keydown', e => {
-  if (e.key === 'Enter' && e.target.id === 'obn') $('ob').querySelector('[data-ob=name]').click();
-});

@@ -12,8 +12,11 @@
 // names: draw the letter under each event. hand: 'l' or 'r' makes the other hand faint.
 // full: the music has the page to itself: bigger, over two lines when they fit, and a left hand alone gets only its own staff.
 //
-// Gives {svg, K, SH, n, grand, bass, events, drawn}. grand: two staves. bass: one staff, for the left hand.
-//   svg     one <g class="sys"> for each line of music, each drawn from its own 0,0. n of them, each SH high. K (1 or 2) fit in the height.
+// many: as many lines as fit, each only as high as its own notes need, with the notes no smaller than you can read.
+//
+// Gives {svg, K, SH, n, rows, grand, bass, events, drawn}. grand: two staves. bass: one staff, for the left hand.
+//   svg     one <g class="sys"> for each line of music, each drawn from its own 0,0. n of them, none higher than SH. No more than K fit in the height.
+//   rows    for each line: y (where it goes), high, foot (the lowest it reaches), page (the lines of one page are seen together)
 //   events  for each event: x, system, bar (counted on the page from 0), top and bottom (y in its line)
 //   drawn   every printed note, chord and rest with the length its shape says, for tests/content.test.js
 // Inside a line: .bar (tint, one a bar), .ev with data-i (all that belongs to one event).
@@ -246,38 +249,43 @@ function sides(s) {
   return [Math.min(...s.heads.map(h => h.off)), Math.max(...s.heads.map(h => h.off))];
 }
 
-export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = false}) {
+export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = false, many = false}) {
   const {q, bars, grand, bass, staves, start, end} = read(p, full),
     sig = p.sig || [p.bar, 4 * q],
     sounds = s => !s.rest;
   // ---------- up and down, in staff steps ----------
   // On two staves there is a gap between them, as in printed music, wide enough for what hangs into it.
-  const segs = bars.flatMap(b => b.segs),
-    reach = (list, staff, k) =>
+  const reach = (list, staff, k) =>
       max(
         list.filter(s => s.staff === staff),
         s => (s.reach ? (k ? s.reach[1] - 8 : -s.reach[0]) : s.shift ? (k ? s.shift - 1 : -s.shift - 1) : 0),
         0,
-      );
-  const dyn = p.dyn || [],
-    loud = dyn.length
-      ? bars.filter(b => b.to > dyn[0][0] + EPS && b.at <= dyn[dyn.length - 1][0] + EPS).flatMap(b => b.segs)
-      : [],
-    dynRow = reach(loud, 0, 0) + 3;
-  const over = Math.max(3, reach(segs, 0, 1) + (p.phr ? 4 : 0)); // the treble sign itself needs 3
-  const gap = grand
-    ? Math.max(
-        9,
-        max(bars, b => reach(b.segs, 0, 0) + reach(b.segs, 1, 1)) + 1.5,
-        dyn.length ? dynRow + 3 + reach(loud, 1, 1) : 0,
-      )
-    : 0;
-  const under =
-    Math.max(
-      bars.some(b => grand && b.clefs[1] === 'bass') && !p.lclef ? 1 : 3.4,
-      grand ? reach(segs, 1, 0) : Math.max(reach(segs, 0, 0), dyn.length ? dynRow + 2.5 : 0),
-    ) + (p.pedal ? 5 : 0);
-  const span = over + (grand ? 16 + gap : 8) + under;
+      ),
+    dyn = p.dyn || [];
+  // the room these bars need: over the staff, between the two, under them, in all, and how far down the loud and soft signs are
+  const room = some => {
+    const segs = some.flatMap(b => b.segs),
+      loud = dyn.length
+        ? some.filter(b => b.to > dyn[0][0] + EPS && b.at <= dyn[dyn.length - 1][0] + EPS).flatMap(b => b.segs)
+        : [],
+      dynRow = reach(loud, 0, 0) + 3,
+      over = Math.max(3, reach(segs, 0, 1) + (p.phr ? 4 : 0)), // the treble sign itself needs 3
+      gap = grand
+        ? Math.max(
+            9,
+            max(some, b => reach(b.segs, 0, 0) + reach(b.segs, 1, 1)) + 1.5,
+            dyn.length ? dynRow + 3 + reach(loud, 1, 1) : 0,
+          )
+        : 0,
+      under =
+        Math.max(
+          some.some(b => grand && b.clefs[1] === 'bass') && !p.lclef ? 1 : 3.4,
+          grand ? reach(segs, 1, 0) : Math.max(reach(segs, 0, 0), dyn.length ? dynRow + 2.5 : 0),
+        ) + (p.pedal ? 5 : 0);
+    return {over, gap, span: over + (grand ? 16 + gap : 8) + under, dynRow};
+  };
+  const all = room(bars),
+    {span} = all;
   const fingers = p.ev.some(e => e.pf),
     twice = p.ev.some(e => e.lf), // both hands have fingers: the right ones go over the music
     head = (p.swing ? 24 : p.sym ? 18 : 0) + (twice ? 18 : 0),
@@ -340,22 +348,18 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
     while (h > 3 && bars.some((b, j) => pre(b, h, !j) + barW(b, h, 0) > W - 8)) h *= 0.97;
     return h;
   }; // the fullest bar has to fit on one line
-  const h1 = fit(size(1)),
-    h2 = fit(size(2)),
-    long = full ? bars.length > 1 : bars.reduce((a, b) => a + barW(b, h2, 1), 0) > W - 110,
-    K = (size(2) >= 5.2 || h2 > h1 * 0.9) && long ? 2 : 1,
-    // a full page shares the bars out over both lines, and sets them a little closer when that saves turning the page
-    inRow = full && K === 2 ? Math.min(4, Math.ceil(bars.length / 2)) : 4,
-    close = !full ? 1 : W < 500 ? 0.1 : 0.6;
-  let h = K === 2 ? h2 : h1;
-  const lines = [];
-  const share = () => {
-    lines.splice(0, lines.length, []);
+  const starts = !full && bars.length > 1 && bars[0].b < 0; // an opening half bar shares its line with the first full one
+  const share = (h, close, inRow) => {
+    const lines = [[]];
     let sum = 0;
     for (const b of bars) {
       const row = lines[lines.length - 1],
         w = barW(b, h, close);
-      if (row.length && (sum + w > W - pre(row[0], h, lines.length === 1) - 8 || row.length >= inRow)) {
+      if (
+        row.length &&
+        !(starts && b === bars[1]) &&
+        (sum + w > W - pre(row[0], h, lines.length === 1) - 8 || row.length >= inRow + (starts && lines.length === 1))
+      ) {
         lines.push([b]);
         sum = w;
       } else {
@@ -363,27 +367,97 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
         sum += w;
       }
     }
+    const [lastRow, prevRow] = [lines[lines.length - 1], lines[lines.length - 2]];
+    if (
+      lastRow.length === 1 &&
+      prevRow?.length > 2 &&
+      barW(prevRow[prevRow.length - 1], h, 0.8) + barW(lastRow[0], h, 0.8) < W - pre(lastRow[0], h) - 8
+    )
+      lastRow.unshift(prevRow.pop()); // no bar alone at the end
+    return lines;
   };
-  share();
-  // four bars on a full page stay on its two lines: smaller notes, so that no page has to turn
-  while (full && K === 2 && bars.length <= 4 && lines.length > 2 && h > 5) {
-    h *= 0.97;
-    share();
+  const plan = many ? pages() : two();
+  const {h, lines, K} = plan;
+
+  // One size for every line, and one or two lines on the page.
+  function two() {
+    const h1 = fit(size(1)),
+      h2 = fit(size(2)),
+      long = full ? bars.length > 1 : bars.reduce((a, b) => a + barW(b, h2, 1), 0) > W - 110,
+      K = (size(2) >= 5.2 || h2 > h1 * 0.9) && long ? 2 : 1,
+      // a full page shares the bars out over both lines, and sets them a little closer when that saves turning the page
+      inRow = full && K === 2 ? Math.min(4, Math.ceil(bars.length / 2)) : 4,
+      close = !full ? 1 : W < 500 ? 0.1 : 0.6;
+    let h = K === 2 ? h2 : h1,
+      lines = share(h, close, inRow);
+    // four bars on a full page stay on its two lines: smaller notes, so that no page has to turn
+    while (full && K === 2 && bars.length <= 4 && lines.length > 2 && h > 5) {
+      h *= 0.97;
+      lines = share(h, close, inRow);
+    }
+    return {
+      h,
+      lines,
+      K,
+      set: lines.map((_, L) => ({...all, high: H / K, y: ((L % K) * H) / K, page: Math.floor(L / K)})),
+    };
   }
-  const [lastRow, prevRow] = [lines[lines.length - 1], lines[lines.length - 2]];
-  if (
-    lastRow.length === 1 &&
-    prevRow?.length > 2 &&
-    barW(prevRow[prevRow.length - 1], h, 0.8) + barW(lastRow[0], h, 0.8) < W - pre(lastRow[0], h) - 8
-  )
-    lastRow.unshift(prevRow.pop()); // no bar alone at the end
+  // As many lines as the page holds, each as high as its own notes need, like print. First of all few pages to turn, then
+  // large notes, then room between them.
+  function pages() {
+    const most = W < 500 ? 6.5 : 8,
+      least = grand ? 4.4 : 5.2, // smaller only when one line does not fit otherwise
+      joined = h => (starts ? pre(bars[0], h, true) + barW(bars[0], h, 0) + barW(bars[1], h, 0) : 0),
+      tight = bars.map((b, j) => h => pre(b, h, !j) + barW(b, h, 0)),
+      fits = h => tight.every(w => w(h) <= W - 8) && joined(h) <= W - 8;
+    let best = null;
+    for (let h = most; h > 2; h -= 0.15) {
+      if (best && h < Math.min(least, best.first * 0.9) - EPS) break;
+      if (!fits(h)) continue;
+      for (const close of [1, 0.5, 0]) {
+        const lines = share(h, close, 4),
+          set = lines.map(room),
+          highs = set.map(r => Math.ceil(head + r.span * h + foot + 5));
+        if (Math.max(...highs) > H) continue;
+        let page = 0,
+          y = 0;
+        set.forEach((r, L) => {
+          if (y + highs[L] > H) {
+            page++;
+            y = 0;
+          }
+          Object.assign(r, {high: highs[L], y, page});
+          y += highs[L];
+        });
+        // a piece that has to turn: rather one line more to read ahead than larger notes
+        const seen = page ? set.filter(r => !r.page).length : 0;
+        if (!best || page < best.last || (page === best.last && seen > best.seen))
+          best = {h, lines, set, last: page, seen, first: best?.first ?? h};
+      }
+    }
+    // what is left over goes between the lines
+    const {lines, set, last} = best;
+    let K = 1;
+    for (let page = 0; page <= last; page++) {
+      const own = set.filter(r => r.page === page),
+        left = H - own.reduce((a, r) => a + r.high, 0),
+        gap = Math.min(24, left / (own.length + 1));
+      own.forEach((r, k) => (r.y += (k + 1) * gap));
+      K = Math.max(K, own.length);
+    }
+    return {h: best.h, lines, K, set};
+  }
 
   // ---------- pens ----------
-  const SH = H / K,
-    used = head + span * h + foot,
-    y0 = Math.max(4, (SH - used) / 2),
-    line0 = y0 + head + over * h,
-    foot0 = y0 + head + span * h; // line0: the top line of the upper staff
+  // where the line that is being drawn has its parts. line0: the top line of the upper staff. foot0: under the lowest note
+  let SH, y0, line0, foot0, gap, dynRow;
+  const ruled = r => {
+    ({high: SH, gap, dynRow} = r);
+    y0 = Math.max(4, (SH - head - r.span * h - foot) / 2);
+    line0 = y0 + head + r.over * h;
+    foot0 = y0 + head + r.span * h;
+    r.foot = foot0 + foot; // the lowest it reaches
+  };
   const y = (pos, staff) => line0 + (8 - pos + (staff ? 16 + gap - 8 : 0)) * h,
     f = v => +v.toFixed(1);
   const glyph = (g, x, y, s = h, ink = ' fill="currentColor"') =>
@@ -546,6 +620,7 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
   let html = '',
     bar0 = 0;
   lines.forEach((row, L) => {
+    ruled(plan.set[L]);
     const x0 = pre(row[0], h, !L),
       last = L === lines.length - 1,
       total = k => x0 + row.reduce((a, b) => a + barW(b, h, k), 0);
@@ -733,8 +808,8 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
   return {
     svg: html,
     K,
-    SH,
-    foot: y0 + used, // the lowest a line of music reaches
+    SH: Math.max(...plan.set.map(r => r.high)),
+    rows: plan.set.map(({y, high, foot, page}) => ({y, high, foot, page})),
     n: lines.length,
     grand,
     bass,

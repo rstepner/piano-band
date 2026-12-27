@@ -5,11 +5,13 @@ import {$, save, store} from '../state.js';
 import {ctx, pno, rouse, vol} from '../sound.js';
 import {byId, short} from '../content/pieces.js';
 import {HALL, VENUE} from '../content/venues.js';
-import {ic} from '../draw/art.js';
+import {ic, tableau} from '../draw/art.js';
+import {band} from '../draw/stage.js';
 import {sheet} from '../draw/engrave.js';
 import {swung} from '../play/feel.js';
 import {play} from '../play/run.js';
 import {gig} from '../play/sets.js';
+import {edge, win} from './edges.js';
 
 const SET = 2, // tunes in a gig
   HEARD = 6; // seconds of a tune
@@ -26,13 +28,13 @@ export const choosing = () => !!on;
 export const startSet = () => on.go();
 
 export function chooseSet(v) {
-  const {gig: all, hue, name, gigName = `${name} gig`} = VENUE[v];
+  const {gig: all, name, gigName = `${name} gig`} = VENUE[v];
   let set = setOf(v);
   document.body.insertAdjacentHTML(
     'beforeend',
-    `<dialog id="set" aria-label="${gigName}: choose ${SET} tunes" style="--c:${hue}"><button data-set="home" aria-label="Home">${ic('home')}</button><div>${all
+    `<dialog id="set" aria-label="${gigName}: choose ${SET} tunes"><div class="strip">${tableau(v, [win.w, win.up ? 96 + edge.t : win.h * 0.27], band())}</div><button class="round" data-set="home" aria-label="Home">${ic('home')}</button><div class="cards">${all
       .map(id => `<button data-set="${id}">${start(byId(id))}<b>${short(byId(id))}</b><i></i></button>`)
-      .join('')}</div><button class="next" data-set="go" aria-label="Play">${ic('play')}</button></dialog>`,
+      .join('')}</div><button class="main" data-set="go" aria-label="Play">${ic('play')}</button></dialog>`,
   );
   const box = $('set');
   const mark = () =>
@@ -69,14 +71,14 @@ export function chooseSet(v) {
     },
   };
   box.showModal();
-  box.querySelector('.next').focus();
+  box.querySelector('.main').focus();
 }
 
-// the first line of its page, as a picture
+// the first bars of its page, as a picture: as many as stand in the box
 function start(p) {
-  const width = 320,
-    {svg, SH} = sheet(p, {width, height: 200, names: false});
-  return `<svg viewBox="0 0 ${width} ${SH}" aria-hidden="true">${svg}</svg>`;
+  const wide = win.up ? 640 : 300, // the cards are wide and low when the screen is held upright
+    {svg, rows} = sheet(p, {width: wide + 20, height: 200, names: false});
+  return `<svg viewBox="0 ${rows[0].y} ${wide} ${rows[0].high}" preserveAspectRatio="xMinYMid ${win.up ? 'meet' : 'slice'}" aria-hidden="true">${svg}</svg>`;
 }
 
 // Its first bars, at its own speed. The notes are given out one by one, so that it can stop at once.

@@ -7,7 +7,7 @@ import {piece} from '../content/pieces.js';
 import {HALL} from '../content/venues.js';
 import {SINGER} from '../draw/people.js';
 import {bare, draw, el, evs, holdBar, mark, oops, page} from '../draw/sheet.js';
-import {WHO, band, dance, hideKeys, say, scene, setStage, show, showKeys, strike} from '../draw/stage.js';
+import {WHO, band, dance, hideKeys, say, scene, setStage, show, showKeys, strike, tell} from '../draw/stage.js';
 import {coach, startHand, where} from '../draw/hands.js';
 import {connect} from '../piano/input.js';
 import {aim, hearMic, roomNoise} from '../piano/mic.js';
@@ -25,7 +25,7 @@ import {heard, struck} from './touch.js';
 import {between, freshPiece} from './rehearsal.js';
 import {again, buttons, card, met, next} from '../screens/cards.js';
 import {restart} from '../screens/pause.js';
-import {obK} from '../screens/first-run.js';
+import {DREAMING, obK} from '../screens/first-run.js';
 import {menu} from '../screens/menu.js';
 
 export let lastName = '';
@@ -80,7 +80,7 @@ export function onMidi(m, ts, v) {
   if (src !== 'midi' && src !== 'ble') return;
   if (g?.copy) return g.copy.key(m); // hear it, copy it, read it (copy.js)
   if (obK >= 0) {
-    if (obK === 2 && !flow.busy) dream(); // the hall is waiting: any key starts it
+    if (obK === DREAMING && !flow.busy) dream(); // the hall is waiting: any key starts it
     return;
   }
   if (g) loudness(v);
@@ -255,7 +255,7 @@ export async function wired() {
   if (seq?.v === HALL) tuneUp(); // the orchestra is wanted after the concert
   await Promise.race([ctx.resume().catch(() => {}), sleep(900)]);
   if (ctx.state === 'running') return true;
-  say('Sound is asleep', 'Press Play once more to wake it up.');
+  tell('Sound is asleep', 'Tap for sound', 'sound');
   return false;
 }
 
@@ -274,7 +274,7 @@ export async function getReady() {
     await roomNoise();
   }
   if (src) return true;
-  say('Lost the piano', 'Press Play to try again.'); // the input went away while we were starting
+  tell('Lost the piano', 'Connect it again, then play on.', 'lost'); // the input went away while we were starting
   return false;
 }
 

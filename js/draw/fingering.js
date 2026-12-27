@@ -20,9 +20,9 @@ const U = 40,
   BLACK = 50; // width of a white key, length of a white and a black key
 const PLUM = '#35102e',
   IVORY = '#fff6ea',
-  BUTTER = '#ffd05a',
-  PALE = '#ffecc2', // a key for later, when the hand has moved
-  PINK = '#f2577f';
+  LIGHT = '#bfe3dc',
+  PALE = '#e6efe4', // a key for later, when the hand has moved
+  TEAL = '#3fb0a2';
 const REST = [0, 129, 81, 66, 74, 106]; // where each fingertip rests on a white key, thumb first: the thumb only just reaches the keys
 const KNUCKLE = [0, [-26, 102], [-32, 3], [0, 0], [31, 7], [58, 20]]; // where each finger starts, seen from the middle knuckle
 const BONES = [0, [67, 47, 36], [58, 33, 26], [65, 39, 28], [61, 38, 28], [48, 26, 25]]; // the three bones of each finger, from its root
@@ -339,7 +339,7 @@ function draw(host, keys, side, {turns, from, to}) {
     x0 = Math.min((wl - pad) * U, from),
     W = Math.max((wr + 1 + pad) * U, to) - x0,
     tall = host.clientHeight,
-    H = tall && tall < 120 ? 246 : 312; // in the small box while you play, the hand is larger and the sleeve is cut off
+    H = tall && tall < 120 ? 150 : 312; // in the small box while you play there is only room for the keys and the fingers
   const num = (x, y, n, size) => `<text x="${n1(x)}" y="${y}" font-size="${size}">${n}</text>`;
   // the keyboard runs on past both sides, so any box shape is filled
   let whites = '',
@@ -354,13 +354,13 @@ function draw(host, keys, side, {turns, from, to}) {
       nx = isBlack(m) ? x : x + (l - r) / 2; // the number stands where the key shows between the black keys
     if (turns.includes(m))
       rings +=
-        `<circle cx="${nx}" cy="18" r="12" fill="${BUTTER}" stroke="${PINK}" stroke-width="4"/>` + num(nx, 24, lab, 17);
+        `<circle cx="${nx}" cy="18" r="12" fill="${LIGHT}" stroke="${TEAL}" stroke-width="4"/>` + num(nx, 24, lab, 17);
     // the colour of a key, and apart from it its line and its number
     if (isBlack(m)) {
-      blacks += `<g data-m="${m}"><rect x="${x - 12}" y="-8" width="24" height="${BLACK + 8}" fill="${lab ? BUTTER : PLUM}"/></g>`;
+      blacks += `<g data-m="${m}"><rect x="${x - 12}" y="-8" width="24" height="${BLACK + 8}" fill="${lab ? LIGHT : PLUM}"/></g>`;
       lines += `<rect x="${x - 12}" y="-8" width="24" height="${BLACK + 8}" rx="3" fill="none"/>`;
     } else {
-      whites += `<g data-m="${m}"><rect x="${x - U / 2}" y="-8" width="${U + 0.6}" height="${KEY + 8}" fill="${lab ? BUTTER : IVORY}"/></g>`;
+      whites += `<g data-m="${m}"><rect x="${x - U / 2}" y="-8" width="${U + 0.6}" height="${KEY + 8}" fill="${lab ? LIGHT : IVORY}"/></g>`;
       lines += `<path d="M${x - U / 2} ${l ? BLACK : -8}V${KEY}" fill="none"/>`;
     }
     if (lab && !turns.includes(m)) lines += num(isBlack(m) ? nx : nx - 2.2, 23, lab, l && r ? 14 : 17);
@@ -380,7 +380,7 @@ function draw(host, keys, side, {turns, from, to}) {
       for (const g of svg.querySelectorAll('[data-m]')) {
         const m = +g.dataset.m;
         if (keys[m]) {
-          g.firstChild.setAttribute('fill', down.includes(m) ? PINK : near.includes(m) ? BUTTER : PALE);
+          g.firstChild.setAttribute('fill', down.includes(m) ? TEAL : near.includes(m) ? LIGHT : PALE);
           g.setAttribute('transform', `translate(0 ${down.includes(m) ? 3 : 0})`);
         }
       }
@@ -396,7 +396,7 @@ function draw(host, keys, side, {turns, from, to}) {
 
 // Slim fingers that get thinner to the tip, a long back, a wrist that narrows into a white cuff and a dark sleeve.
 // The thumb leaves the hand at the wrist and is nearly straight; a shallow bow joins it to the first finger.
-const GROUND = '#2ba99c',
+const GROUND = '#5a2a50',
   PEACH = '#f2a37c',
   OFF = [-4.5, 4.5]; // how far the colours are from the line
 const SLIM = [0, 16, 13.5, 14, 13.5, 12]; // half the width of each finger where it leaves the hand
@@ -479,7 +479,7 @@ function handArt(p, lit, named, side) {
   // on a finger with a key: its number on the tip, and when it plays a round spot of yellow ink under the number, wider than the finger
   const spot = f => {
     const [x, y] = go(joints[f][3], way(f), -2);
-    return plays(f) ? `<circle cx="${n1(x * side)}" cy="${n1(y)}" r="16.5" fill="${BUTTER}"/>` : '';
+    return plays(f) ? `<circle cx="${n1(x * side)}" cy="${n1(y)}" r="16.5" fill="${LIGHT}"/>` : '';
   };
   const number = f => {
     const [x, y] = go(joints[f][3], way(f), -2);

@@ -4,28 +4,29 @@ export const SEL = {
   play: '#play',
   again: '#again',
   homeBtn: '#hm',
-  piece: '#piece',
   gear: '#gear',
   menuEar: '#ear',
   menuStats: '#stats',
   menuSongs: '#sb',
   menuNames: '#hint',
+  group: k => `.book [data-group="${k}"]`, // of the songbook
+  song: id => `.book [data-song="${id}"]`,
   findLevel: '#card [data-find]',
   obPiano: '#ob [data-ob=piano]',
   obSkip: '#ob [data-ob=skip]',
-  obNameField: '#obn',
-  obName: '#ob [data-ob=name]',
   obDream: '#ob [data-ob=aud]',
   orchestra: '#ob [data-ob=on]', // it plays, and a tap goes on
   scene: '#scene',
   sceneNext: '#scene .next',
   warm: '#warm .today',
-  warmSkip: '#warm .next',
+  warmSkip: '#warm .skip',
   note: '#note',
+  noteGo: '#note .main',
   music: '#lane',
   pauseBtn: '#pz',
   resume: '#pgo',
   restart: '#pre',
+  settings: '#pse', // of the pause: what stands from here to slips and hear is behind it
   skip: '#psk',
   hear: '#phe',
   leave: '#pst',
@@ -50,10 +51,9 @@ export const SEL = {
   steps: '#steps',
   step: k => `#steps [data-step="${k}"]`,
   key: k => `#card [data-k="${k}"]`,
-  homeName: '#bn',
   result: '#res',
   tune: id => `#set [data-set="${id}"]`, // the three tunes of a gig
-  playSet: '#set .next',
+  playSet: '#set .main',
 };
 // What the player inside the page reads while a tune runs.
 export const PAGE = {

@@ -9,25 +9,21 @@ import {chordOf, octaveOff} from '../music.js';
 import {crash, ctx, guitar, pluck, pno, vol} from '../sound.js';
 import {bit} from '../content/hear.js';
 import {lesson} from '../content/lessons.js';
-import {VENUE, venueOf} from '../content/venues.js';
-import {HAND, ic, keysSvg} from '../draw/art.js';
+import {ic, keysSvg} from '../draw/art.js';
 import {sheet} from '../draw/engrave.js';
 import {fingering} from '../draw/fingering.js';
 import {aim, hearMic} from '../piano/mic.js';
+import {onTurn} from '../screens/edges.js';
 import {menu} from '../screens/menu.js';
 import {path} from '../screens/home.js';
 import {swung} from './feel.js';
 import {awake, end, getReady, play} from './run.js';
 
-const PAGE =
-    '<path class="l" d="M4.500 2.500h15v19h-15z"/><ellipse cx="10" cy="16.200" rx="3" ry="2.300" transform="rotate(-18 10 16.200)"/><path class="l" d="M12.600 15.500V6.500"/>',
-  svg = art => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${art}</svg>`;
-
 document.body.insertAdjacentHTML(
   'beforeend',
-  `<section id="copy" hidden role="dialog"><button data-c="home" aria-label="Home">${ic('home')}</button>
-  <div class="signs"><button data-c="ear" aria-label="Hear it again">${ic('ear')}</button><i data-c="hand">${svg(HAND)}</i><i data-c="page">${svg(PAGE)}</i><div class="dots"></div></div>
-  <div class="pic"></div><div class="low"></div><button data-c="next" aria-label="Next">${ic('next')}</button></section>`,
+  `<section id="copy" hidden role="dialog"><button class="round" data-c="home" aria-label="Home">${ic('home')}</button>
+  <div class="signs"><button data-c="ear" aria-label="Hear it again">${ic('ear')}</button><i data-c="hand">${ic('right')}</i><i data-c="page">${ic('page')}</i><div class="dots"></div></div>
+  <div class="pic"></div><div class="low"></div><button class="round" data-c="next" aria-label="Next">${ic('next')}</button></section>`,
 );
 const box = $('copy'),
   pic = box.querySelector('.pic'),
@@ -55,7 +51,6 @@ export async function copy(l) {
   }
   const {p, hand} = bit(l);
   open({
-    hue: VENUE[venueOf(l.id)].hue,
     label: l.card.big,
     copied: read,
     skip: read,
@@ -75,7 +70,6 @@ export function open(use) {
   setG(c.run);
   vol.gain.setTargetAtTime(0.8, ctx.currentTime, 0.05);
   awake();
-  box.style.setProperty('--c', c.hue);
   box.setAttribute('aria-label', c.label);
   box.hidden = false;
   requestAnimationFrame(frame);
@@ -86,7 +80,7 @@ export function bring(p, {hand, plays = 1, dots = []}) {
   Object.assign(c, {p, ev: p.ev, tries: 0, miss: 0, plays, strum: c.guitar, got: new Set(), at: []});
   Object.assign(c.run, {p, ev: p.ev, i: 0});
   box.classList.remove('no');
-  box.classList.toggle('round', !!dots.length);
+  box.classList.toggle('by-ear', !!dots.length);
   box.querySelector('.dots').innerHTML = dots.map(x => `<i class="${x}"></i>`).join('');
   low.innerHTML = pills();
   if (hand) {
@@ -339,19 +333,14 @@ box.onclick = e => {
   if (what === 'next') return c.step === 'page' ? c.after() : c.skip(c.p, c.tries);
   if (what === 'ear') again();
 };
-let size = 0;
-addEventListener('resize', () => {
-  clearTimeout(size);
-  size = setTimeout(() => c?.step === 'page' && page(), 120);
-});
+onTurn(() => c?.step === 'page' && page());
 
 // ---------- the hand again, from the pause panel ----------
 const handFor = l => (l ? bit(l).hand : null);
-$('pfi').innerHTML = `<svg viewBox="0 0 24 24">${HAND}</svg>`;
 $('pfi').onclick = () => {
   document.body.insertAdjacentHTML(
     'beforeend',
-    '<div id="fingers" role="dialog" aria-label="The hand"><div></div></div>',
+    `<div id="fingers" role="dialog" aria-label="The hand"><div></div><button class="round" aria-label="Close">${ic('close')}</button></div>`,
   );
   const o = $('fingers');
   o.onclick = () => o.remove();

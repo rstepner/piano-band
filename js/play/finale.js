@@ -1,7 +1,7 @@
 // The end of the story: you play the dream's theme in its concert hall, with your band beside you and the orchestra behind.
 // It is a celebration: the four groups of the orchestra come in however you play, nobody walks off, and there are no stars.
 
-import {$, flow, save, setSeq, store} from '../state.js';
+import {flow, save, setSeq, store} from '../state.js';
 import {FINALE} from '../content/finale.js';
 import {HALL} from '../content/venues.js';
 import {place} from '../draw/stage.js';
@@ -22,12 +22,7 @@ export const hallGig = () => (gigPassed(HALL) && !ended() ? finale() : gig(HALL)
 export function finale() {
   const seq = {v: HALL, finale: true, k: 0, res: [], joined: '', in: [], items: [{p: FINALE}]};
   // half beat x of the tune is about to sound, see slot() in run.js
-  seq.beat = x =>
-    ENTER.forEach((at, k) => {
-      if (x < at || seq.in.includes(k)) return;
-      seq.in.push(k);
-      $('grandhall').querySelectorAll('.gr')[k]?.classList.add('in');
-    });
+  seq.beat = x => ENTER.forEach((at, k) => x >= at && !seq.in.includes(k) && seq.in.push(k));
   setSeq(seq);
   hold(true); // the hall is there at once, not only when the sound is ready
   place(HALL);

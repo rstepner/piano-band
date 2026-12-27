@@ -5,7 +5,6 @@ import {duo} from '../music.js';
 import {lesson} from '../content/lessons.js';
 import {ctx} from '../sound.js';
 import {piece} from '../content/pieces.js';
-import {FLIP, HAND} from '../draw/art.js';
 import {draw, el, move} from '../draw/sheet.js';
 import {band, say, show} from '../draw/stage.js';
 import {closeMic} from '../piano/input.js';
@@ -55,6 +54,7 @@ export function pause(on) {
   if (on) {
     cancelAnimationFrame(raf);
     if (ctx) ctx.suspend().catch(() => {});
+    settings(false);
     $('pin').hidden = src !== 'mic'; // a keyboard that plays needs no words
     if (src === 'mic') $('pin').textContent = micLevel();
     $('psk').hidden = !!g.solo || !!g.lead;
@@ -82,10 +82,6 @@ export function pause(on) {
     setRaf(requestAnimationFrame(frame));
   }
 }
-$('phr').innerHTML = `<svg viewBox="0 0 24 24">${HAND}</svg>`;
-$('phl').innerHTML = `<svg viewBox="0 0 24 24">${FLIP}</svg>`;
-$('phb').innerHTML = `<svg viewBox="0 0 48 24">${FLIP}<g transform="translate(24 0)">${HAND}</g></svg>`;
-
 // The hand for a scale of one octave. Each hand has its own piece, so another one is loaded when the music goes on.
 let side;
 // the choices for a tune, as they stand. They take effect when the music goes on.
@@ -101,23 +97,30 @@ function panel() {
     hands = !!p.side && p.id !== p.of && !lesson(), // of one octave, and not the step of a lesson
     hand = hands ? side : o.hand,
     most = o.scale ? LIMIT[1] : p.bpm / p.q + 16;
-  $('pm').hidden = !on;
   $('phe').hidden = $('pwh').hidden = !o.song;
-  if (!on) return;
+  $('ple').hidden = $('psp').hidden = !on;
+  $('phd').hidden = !on || (!duo(p) && !hands);
   $('phe').disabled = shut;
+  $('pse').hidden = !on && $('psk').hidden && src !== 'mic'; // nothing to set
+  if (!on) return;
   set('pl1', o.lead, src === 'mic');
   set('pl0', !o.lead);
-  $('psp').style.visibility = o.lead ? '' : 'hidden';
+  $('psp').hidden = !o.lead;
   $('pb').textContent = o.bpm;
   $('pb0').disabled = shut || o.bpm - STEP < LIMIT[0];
   $('pb1').disabled = shut || o.bpm + STEP > most;
-  $('phd').hidden = !duo(p) && !hands;
   set('phl', hand === 'l');
   set('phb', hand === 'b');
   set('phr', hand === 'r');
   set('pw', !o.slip);
   set('psl', o.slip, !slipBars(p, o.hand).length);
 }
+// the choices open over the music
+const settings = open => {
+  $('pm').hidden = !open;
+  $('pse').setAttribute('aria-expanded', open);
+};
+$('pse').onclick = () => settings($('pm').hidden);
 const tap = (id, f) =>
   ($(id).onclick = () => {
     if (!g || seq) return;

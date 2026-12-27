@@ -76,7 +76,7 @@ export async function record(browser, name, {url, full = false}) {
       seed: 12345,
       midi: true,
       page: PAGE,
-      sel: {music: SEL.music, skip: SEL.skip},
+      sel: {music: SEL.music, settings: SEL.settings, skip: SEL.skip},
       full,
       ...sc.cfg,
     };

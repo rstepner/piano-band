@@ -4,7 +4,6 @@
 import {save, src, store} from '../state.js';
 import {LESSONS} from '../content/lessons.js';
 import {earTune, heardWell} from '../content/ear.js';
-import {VENUE, venueOf} from '../content/venues.js';
 import {say} from '../draw/stage.js';
 import {done, result} from '../screens/cards.js';
 import {bring, leave, open} from './copy.js';
@@ -59,6 +58,6 @@ export function ear(piece) {
     done(won);
     result(won);
   };
-  open({hue: VENUE[venueOf(save.piece)].hue, label: piece.t, copied: over, skip: over, guitar: true});
+  open({label: piece.t, copied: over, skip: over, guitar: true});
   next();
 }

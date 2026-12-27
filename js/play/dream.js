@@ -1,16 +1,13 @@
 // The dream that opens the game and sets your level, and waking up from it.
 
-import {$, calm, dreaming, flow, g, save, setSeq, src, store} from '../state.js';
+import {$, dreaming, flow, g, save, setSeq, src, store} from '../state.js';
 import {ctx, tuneUp} from '../sound.js';
 import {POS, line} from '../content/reading.js';
 import {LESSONS, nick} from '../content/lessons.js';
 import {byId} from '../content/pieces.js';
 import {venueOf} from '../content/venues.js';
 import {wakeUp} from '../scenes/scenes.js';
-import {upright} from '../scenes/set.js';
 import {claps} from '../scenes/sounds.js';
-import {audience} from '../scenes/wake.js';
-import {sway, wholeHall} from '../draw/hall.js';
 import {say} from '../draw/stage.js';
 import {hold, play, wired} from './run.js';
 import {PARTS, nextPart, placeOf, won} from './placing.js';
@@ -19,7 +16,7 @@ import {seqShow} from './sets.js';
 import {BARS, playTheme} from './theme.js';
 import {offerFirst, path} from '../screens/home.js';
 import {pick} from '../screens/cards.js';
-import {ob, obEnd, obK} from '../screens/first-run.js';
+import {DREAMING, dreamHall, ob, obEnd, obK} from '../screens/first-run.js';
 
 // The dream: you are the soloist, and each group of the orchestra comes in when you play its part well.
 // What you play is decided as you go, in placing.js. It sets where you start on the road and in reading, nothing else.
@@ -29,7 +26,7 @@ export async function dream() {
   let ready = false;
   try {
     ready = await wired(); // first, while your tap still counts as one: a browser asks for the piano only then
-    if (obK !== 2) return; // skipped meanwhile
+    if (obK !== DREAMING) return; // skipped meanwhile
     // The phone keeps the sound asleep until a tap: stay here, where a tap is what comes next
     if (!ready && src) return;
     if (ready) {
@@ -47,7 +44,7 @@ export async function dream() {
   await play();
   if (!g && dreaming() && src && ctx.state !== 'running') {
     setSeq(null);
-    ob(2);
+    ob(DREAMING);
   }
 }
 
@@ -73,9 +70,10 @@ function inHall({clap, ...how}) {
         leave = null;
         go();
       };
-    o.innerHTML = `<button class="obh" data-ob="on" aria-label="Go on">${wholeHall(upright(), [], clap ? `<g class="crowd">${audience}</g>` : '')}</button>`;
+    // the orchestra stands there pale, and takes on its colours group by group
+    o.innerHTML = `<button class="hall" data-ob="on" aria-label="Go on">${dreamHall({quiet: true})}<div class="lit">${dreamHall()}</div>${clap ? `<div class="crowd">${dreamHall({crowd: true, clap: true})}</div>` : ''}</button>`;
     o.hidden = false;
-    const all = o.querySelectorAll('.gr');
+    const lit = o.querySelector('.lit');
     const applaud = () => {
       o.querySelector('.crowd').classList.add('on');
       const beat = k => {
@@ -91,8 +89,7 @@ function inHall({clap, ...how}) {
       ...how,
       tick(beats, bar) {
         const ins = how.groups(bar);
-        all.forEach((e, k) => e.classList.toggle('in', ins.includes(k)));
-        if (!calm) sway(beats, o, ins);
+        lit.style.opacity = ins.length / 4;
       },
       done: clap ? applaud : over,
     });
@@ -114,7 +111,7 @@ export async function woke({res}) {
   save.rp = won(res, 3);
   openTo(venueOf(lesson));
   save.aud = {play: lesson, rp: save.rp};
-  save.piece = $('piece').value = lesson;
+  save.piece = lesson;
   offerFirst(first);
   store();
   flow.part = 0;
