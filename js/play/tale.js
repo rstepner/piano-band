@@ -3,6 +3,7 @@
 
 import {LET, barNo, left, spell} from '../music.js';
 import {plays} from '../content/fingers.js';
+import {list} from '../util.js';
 
 // g.rounds: one for each time through the part: at your own pace, then in time. bad: the events that went wrong. keys: the wrong key struck at an event, the last one.
 // off: the events that came early or late. slow: it was a slow one.
@@ -18,7 +19,6 @@ export function closeRound(g) {
 }
 
 const WEAK = 0.75; // under three notes in four right
-const list = a => (a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a.at(-1)}` : `${a[0]}`);
 
 // mic: played by microphone, which can't hear a wrong key: then a note was only heard, not right.
 // run: its numbers (score.js). again: it was played once more already, so now it is good enough.

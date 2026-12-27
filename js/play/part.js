@@ -1,12 +1,11 @@
 // The part of the rehearsal that is on, as the runs and the screens see it: how long it is, whether the band stays, how it went, and where the way back leads. rehearsal.js makes the parts and shows them.
 
 import {cur, flow, save, seq, src, to} from '../state.js';
-import {brings} from './why.js';
+import {brings, levelledUp} from './why.js';
 import {tale} from './tale.js';
 import {LESSONS} from '../content/lessons.js';
 import {earn} from './progress.js';
 import {count} from './score.js';
-import {upper} from '../util.js';
 import {buttons} from '../screens/page.js';
 
 // k: the part that is on, or comes next while the signs are up. ready: the piano is there, so the rehearsal has begun. just: the part played just now.
@@ -81,8 +80,8 @@ export function went(ok, n, what = 'notes right', grown) {
   if (!part) return;
   if (src === 'mic') what = what.replace(/right|clean/, 'heard'); // it can't hear wrong keys
   if (grown?.level > grown?.was) {
-    (now.grew ||= []).push(part.name);
-    part.went = {head: `${part.name} grew`, how: upper(brings(grown.p, grown.level))};
+    (now.grew ||= []).push(grown.p);
+    part.went = {head: levelledUp([grown.p]), how: `Next time: ${brings(grown.p, grown.level)}`};
     return;
   }
   part.went = {

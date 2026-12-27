@@ -145,7 +145,7 @@ function stopsAt(v) {
     ...ids.map(lessonOf).map(l => ({
       id: l.id,
       name: l.nick,
-      label: learnt(l) ? ', learnt' : '',
+      label: learnt(l) ? ', done' : '',
       pic: starPic(learnt(l) ? 'ok' : '', '', learnt(l)),
       ring: () => stepsDone(l),
       inside: ic('play'),
