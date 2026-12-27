@@ -942,6 +942,7 @@ export const SCENARIOS = {
         const hand = p.one ? p.ev.filter(e => e.n.some(n => n.lh ?? n.step < 28)).length : p.ev.length;
         await t.tap('warmGo');
         await t.play('booking', {beat: 1.4 * led, ledBeat: led, max: hand});
+        await t.play('booking', {ledBeat: 60000 / 42, max: hand}); // slowly, at 60 percent of the printed speed
         await t.play('booking', {ledBeat: led, until: '#warm:not([hidden])'});
         must(
           `part ${k + 1} is over`,
