@@ -3,7 +3,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-globalThis.localStorage = {getItem: () => null, setItem() {}};
+const disk = new Map();
+globalThis.localStorage = {getItem: k => disk.get(k) ?? null, setItem: (k, v) => disk.set(k, String(v))};
+// the made-up lines and tunes come out the same again with the same seed
+const SEED = Number(process.env.SEED ?? Math.floor(Math.random() * 1e9)) >>> 0;
+let chance = SEED;
+Math.random = () => {
+  chance = (chance + 0x6d2b79f5) >>> 0;
+  let t = Math.imul(chance ^ (chance >>> 15), 1 | chance);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+process.on(
+  'exit',
+  code => code && console.log(`The same made-up lines: SEED=${SEED} node --test tests/content.test.js`),
+);
 globalThis.matchMedia = () => ({matches: false});
 globalThis.Image = class {
   decode = async () => {};
@@ -32,11 +46,13 @@ const {sheet} = await import('../js/draw/engrave.js');
 const {readFile} = await import('../js/content/musicxml.js');
 const {addSong, addedSong, build, dropSong} = await import('../js/content/added.js');
 const {chordPart, chordsOf, hardPart, scaleOf, stopsOf} = await import('../js/content/path.js');
+const {CHS} = await import('../js/content/scales.js');
+const {PASS, earn, gigPassed} = await import('../js/play/progress.js');
 const {SONG, back, low, n, score} = await import('./song.js');
 const {bit} = await import('../js/content/hear.js');
 const {asked, struck, touched} = await import('../js/play/touch.js');
-const {even, played} = await import('../js/play/score.js');
-const {tempo} = await import('../js/play/modes.js');
+const {count, even, gigScore, played, stars} = await import('../js/play/score.js');
+const {tempo, well} = await import('../js/play/modes.js');
 const {due, grow, levelOf, lifted, turn} = await import('../js/play/keys.js');
 const {CH, SC1} = await import('../js/content/scales.js');
 const dueKey = () => turn(due([...SC1, ...CH]) || SC1[0]).id;
@@ -264,6 +280,107 @@ test('every tune of the circle of fifths exists', () =>
 every('every step of a lesson exists', LESSONS, l =>
   l.parts.flatMap((p, i) => (p && (p.gen || p.ev?.length) ? [] : [`step ${i + 1} is missing`])),
 );
+
+// What is saved by its place in a list, as it stands now. New entries go at the end, here too.
+const ORDER = {
+  // each lesson: its name on the road, then its steps (save.pd and save.star count them)
+  lessons: [
+    'C position: L1a Read L1b',
+    'Beats: L2a Read L2b',
+    'Both hands: L3a Read L3b',
+    'C scale: C1 chC L4b',
+    'Scale, two hands: L5a L5b Ear',
+    'Chords: L6a L6b Ear',
+    'G major: G1 chG Read L7b',
+    'F major: F1 chF Read L8c',
+    'A minor: L9a Am1 chAm elise Ear',
+    'Broken chords: L10a prelude Ear',
+    'D major: D1 chD Read L11b',
+    'B minor: L12a Bm1 chBm king Ear',
+    'Fast runs: L13a rag Ear',
+    'Rocking chord: L14a Read L14b',
+    'Long runs: C L15a L15b L15c Ear',
+    'Chord shapes: L16a L16c Read L16b',
+    'Six eight: L17a Read L17b',
+    'Chord names: L18a L18b Ear',
+    'Loud and soft: L19a Read L19b',
+    'Faster runs: L20a Read L20b',
+    'Seventh chords: L21a L21d Read L21b',
+    'Ragtime: L22a L22d L22b Ear',
+    'Blues scale: L23a L23b L23c Ear',
+    'Swing: L24a Read L24b',
+    'Two-note chords: L25a Read L25b',
+    'Four chords: L26a Read L26b L26c',
+    'Ballad hand: L27a Read L27b',
+    'Waiting chords: L28a Read L28b',
+    'New keys: L29a Read L29b',
+    'Two tunes: L30a Read L30b',
+    'Waltz: L31a L31b Ear',
+    'Soft chords: L32a L32b Ear',
+    'Triplets: L33a L33b',
+  ].map(x => [x.split(': ')[0], ...x.split(': ')[1].split(' ')]),
+  venues: [
+    'Garage',
+    'Open mic',
+    'Local bar tour',
+    'Studio',
+    'Send-off',
+    'Jazz city',
+    'Pop city',
+    'Classical city',
+    'Concert hall',
+  ],
+  // the first rhythm of each step
+  ear: ['1 1 2', '1 1 1 1', '1 .5 .5 1 1', '1 1 2 1 1 2', '1 1 .5 .5 1 2 2', '1 1 .5 .5 1 1 1 2'],
+  // what each step of the reading lines does, and its first rhythm
+  reading: ['tap 1 1 2', '', 'tap .5 .5 1 1 1', '', 'tap 1.5 .5 1 1', '', 'pass', 'move', 'both', 'both long'],
+  positions: ['C position', 'G position', 'F position', 'D position'],
+  chords: ['', ', note by note', ', three shapes', ', both hands', ', from hand to hand', ', with a seventh'],
+  changes: ['short', 'swell', 'swing'],
+  members: ['beat', 'chords', 'scales', 'lines'],
+};
+test('what is saved by its place stays in its place', () => {
+  const now = {
+    lessons: LESSONS.map(l => [l.nick, ...l.parts.map(p => (typeof p === 'string' ? p : p.id || p.kind || p.t))]),
+    venues: VENUE.map(v => v.name),
+    ear: EARS.map(e => e.bars[0]),
+    reading: STEPS.map(s => [...['tap', 'pass', 'move', 'both', 'long'].filter(k => s[k]), s.bars[0]].join(' ').trim()),
+    positions: POS.map(p => p[0]),
+    chords: CHS.map(c => c[0].t.replace(/^Chords in C major/, '')),
+    // change.js draws and plays, so its names are read from its text
+    changes: [
+      ...fs.readFileSync(new URL('../js/play/change.js', import.meta.url), 'utf8').matchAll(/\{name: '(\w+)'/g),
+    ].map(m => m[1]),
+    members: MEMBERS.map(m => m.flag),
+  };
+  // as much of what is there now as was there before: what was added at the end does not count
+  const first = (list, was) => (Array.isArray(was) ? list.slice(0, was.length).map((x, i) => first(x, was[i])) : list);
+  for (const [what, was] of Object.entries(ORDER))
+    assert.deepEqual(
+      first(now[what], was),
+      was,
+      `${what}: something was moved, taken out or put in between. Progress is saved by place, so players would find theirs on the wrong one. Add at the end only.`,
+    );
+});
+
+// ---------- stars and passing ----------
+test('each star has its limit, and two stars pass a gig', () => {
+  const won = (N, bad, steady, longs, cuts) => stars(gigScore([{N, bad, steady, longs, cuts}]));
+  assert.deepEqual(won(20, 3, 75, 4, 1), [true, true, true], '85% right, 75% steady, 75% held');
+  assert.deepEqual(won(100, 16, 74, 100, 26), [false, false, false]);
+  assert.equal(won(20, 10, 0, 0, 0)[2], true, 'no long notes, half of the notes right');
+  assert.equal(won(100, 51, 0, 0, 0)[2], false);
+  assert.equal(won(100, 51, 0, 4, 0)[2], false, 'every long note held, but under half right');
+  assert.equal(count([true, false, false]), 1);
+  save.star = {};
+  earn('gig0', 1);
+  assert.equal(gigPassed(0), false);
+  earn('gig0', 2);
+  assert.deepEqual([gigPassed(0), PASS], [true, 2]);
+  save.star = {};
+  const ev = Array(100);
+  assert.deepEqual([well(10, ev), well(11, ev)], [true, false], 'one slip in ten is still playing well');
+});
 
 test('reading lines go up a step after two good ones in a row, and down after two poor ones', () => {
   save.rs = [2, 0];
@@ -682,10 +799,12 @@ test('a song you added is kept, cut into parts that can all be drawn, and leaves
   assert.equal(sections(p).reduce((a, s) => a + s.ev.length, 0), p.ev.length); // prettier-ignore
   for (const s of sections(p)) assert.ok(!/NaN|undefined/.test(sheet(s, {width: 390, height: 469}).svg), s.t);
   assert.equal(addSong(song), id, 'the same song takes its own place again');
+  const later = await import('../js/content/added.js?later'); // it reads what is kept when it is loaded
+  assert.equal(later.addedSong(id).parts.length, 6, 'it is there when the game is opened again');
   save.fin = {[id]: 1};
   save.pace = {[id]: 0.7, [id + '/Bars 1 to 4']: 1};
   dropSong(id);
-  assert.deepEqual([save.fin, save.pace, addedSong(id)], [{}, {}, undefined]);
+  assert.deepEqual([save.fin, save.pace, addedSong(id), disk.get('band-game-songs')], [{}, {}, undefined, '[]']);
   save.fin = {};
 });
 
@@ -758,6 +877,51 @@ test('the road of a song: the scale of its key, its main chords in the left hand
   for (const {of, k} of SC1) assert.equal(scaleOf({...p, k, h: [of, of]}).of, of);
 });
 
+// one bar with each of these notes, and what else stands in it
+const marked = (...bars) => bars.map(([note, more = '']) => more + n(note, 48));
+const sound = attr => `<direction><sound ${attr}="yes"/></direction>`;
+const keys = song => build(song).ev.map(e => e.n.map(x => (x.lh ? '<' : '') + x.id).join('+'));
+test('da capo and dal segno are played out, up to fine or on to the coda', async () => {
+  const capo = await open(score('Capo', marked(['C4'], ['D4', sound('fine')], ['E4', sound('dacapo')])));
+  assert.deepEqual(keys(capo.song), ['C4', 'D4', 'E4', 'C4', 'D4']);
+  const segno = await open(
+    score(
+      'Segno',
+      marked(['C4'], ['D4', sound('segno')], ['E4', sound('tocoda')], ['F4', sound('dalsegno')], ['G4', sound('coda')]),
+    ),
+  );
+  assert.deepEqual(keys(segno.song), ['C4', 'D4', 'E4', 'F4', 'D4', 'E4', 'G4']);
+});
+// a piano written as two parts, maybe under a voice: [name, clef, bars...]
+const inParts = (...list) =>
+  `<score-partwise><part-list>${list
+    .map(([name], i) => `<score-part id="P${i}"><part-name>${name}</part-name></score-part>`)
+    .join('')}</part-list>${list
+    .map(
+      ([, clef, ...bars], i) =>
+        `<part id="P${i}">${bars
+          .map(
+            (b, k) =>
+              `<measure number="${k + 1}">${k ? '' : `<attributes><divisions>12</divisions><clef><sign>${clef}</sign></clef></attributes>`}${b}</measure>`,
+          )
+          .join('')}</part>`,
+    )
+    .join('')}</score-partwise>`;
+test('a piano written as two parts has a hand in each, and a voice over it is left out', async () => {
+  const low = ['F', n('C3', 48), n('G2', 48)],
+    high = ['G', n('E4', 48), n('D4', 48)];
+  for (const xml of [
+    inParts(['Voice', 'G', n('A5', 48), n('A5', 48)], ['Piano', ...high], ['Piano', ...low]),
+    inParts(['Right', ...high], ['Left', ...low]),
+  ])
+    assert.deepEqual(keys((await open(xml)).song), ['<C3+E4', '<G2+D4']);
+});
+test('flats stay flats, in the notes, the key and the chords', async () => {
+  const bar = (top, low) => n(top, 48) + back(48) + n(low, 48, 2),
+    {song} = await open(score('Flats', [bar('Bb4', 'Eb3+G3'), bar('C5', 'Ab2+Eb3')], {key: -3}));
+  assert.deepEqual([song.k, song.h], [-3, ['Eb', 'Ab']]);
+  assert.deepEqual(keys(song), ['<Eb3+<G3+Bb4', '<Ab2+<Eb3+C5']);
+});
 // a chord symbol, at its note or some ticks later (offset)
 const named = (root, kind = 'major', {bass, offset} = {}) => {
   const step = (tag, x) =>
@@ -783,6 +947,13 @@ test('a chord named on a pickup or over a rest does not take the place of the fi
     score('Rest', bars(named('G') + n('r', 48))),
   ])
     assert.deepEqual((await open(xml)).song.h, ['C', 'F']);
+});
+test('a song in 6/8 is counted in eighths, three to a beat', async () => {
+  const bar = n('A4', 6) + n('B4', 6) + n('C#5', 6) + n('E5', 18) + back(36) + n('A2+E3', 36, 2),
+    {song} = await open(score('Jig', [bar, bar], {time: [6, 8]}));
+  assert.deepEqual([song.bar, song.q, song.big, song.sig, song.bpm, song.hb], [6, 2, 3, [6, 8], 160, 6]);
+  assert.deepEqual(song.ev.map(e => e[0]), [1, 1, 1, 3, 1, 1, 1, 3]); // prettier-ignore
+  assert.ok(!/NaN|undefined/.test(sheet(build(song), {width: 808, height: 216}).svg));
 });
 test('a long title or part name is cut between characters, not inside one', async () => {
   const mark =
