@@ -114,7 +114,9 @@ export const KIC = {Scale: 'scales', Chords: 'chords', Read: 'read', Ear: 'ear',
 
 // the road
 // Every stop draws its own piece of the road, so the pieces join up whatever is on them. Returns the piece and the height of the road at the stop.
-export const tall = () => innerHeight > 480;
+// As style.css asks it. innerHeight is still the old one for a moment after the phone is turned, in an app like MIDIWeb Browser.
+const high = matchMedia('(min-height: 481px)');
+export const tall = () => high.matches;
 export function road(x, w, col) {
   const A = tall() ? 62 : 26,
     f = x => A * Math.sin(x / 88 - 0.6),
