@@ -65,6 +65,8 @@ const playStop = async (t, v, id) => {
   }
   await t.tap(SEL.stop(id));
 };
+// how many laps of the scale that is over were steady
+const steadyLaps = t => t.evalIn(async () => (await import('/js/play/finish.js')).grown.steady);
 // a gig: the two tunes that are chosen already, or those given
 const playGig = async (t, v, ...ids) => {
   await playStop(t, v, 'gig' + v);
@@ -748,7 +750,7 @@ export const SCENARIOS = {
       await t.play('scale1', {ledBeat: 857});
       const r = await resultOf(t),
         bpm = (await saved(t)).mode.C1.bpm;
-      must(`six laps, three stars: ${J(r)}`, r.laps === 6 && r.stars === 3);
+      must(`six steady laps: ${J(r)}`, r.laps === 6 && (await steadyLaps(t)) === 6);
       must('faster next time', bpm > 70);
       must('the key grew', (await saved(t)).keys.C?.level > 0);
       must('one entry for today', (await saved(t)).hist.scale.at(-1)[0] === '2026-01-15');
@@ -786,7 +788,10 @@ export const SCENARIOS = {
       await t.play('scale1', {ledBeat: 1500});
       const r = await resultOf(t),
         s = await saved(t);
-      must(`six steady laps: ${J(r)}`, r.laps === 6 && r.stars === 3 && s.keys.C.level === 5 && s.best.C1b);
+      must(
+        `six steady laps: ${J(r)}`,
+        r.laps === 6 && (await steadyLaps(t)) === 6 && s.keys.C.level === 5 && s.best.C1b,
+      );
       await t.tap('play');
       await t.tap('music');
       await set(t, 'left', 'everyNumber');
@@ -845,8 +850,7 @@ export const SCENARIOS = {
       await t.adv(200);
       must('then long and short', (await page()) === 'swing' && (await saved(t)).change === 1);
       await t.play('scale1', {ledBeat: 857});
-      const r = await resultOf(t);
-      must(`all laps steady: ${J(r)}`, r.stars === 3 && (await saved(t)).change === 0 && !(await page()));
+      must('all laps steady', (await steadyLaps(t)) === 6 && (await saved(t)).change === 0 && !(await page()));
     },
   },
   // a note that is late two laps running gets its own practice: four notes with the hand, twice even, and the band is back
@@ -1079,13 +1083,14 @@ export const SCENARIOS = {
       // or a piece you choose: it says why, has its own result, and leads back to the list
       await t.tap('warmBack');
       await t.tap('[data-list=scales]');
+      await t.tap('[data-key=G]');
       await t.tap('[data-practise=G1]');
       must('what it is', (await words(t, SEL.warm)).includes('G major scale'));
       await t.tap('warmGo');
       await t.play('scale1', {beat: 800, max: 60, until: PAGE.solo});
       must('it ends in your solo', await t.evalIn(() => robot.has('#lane.solo')));
       await t.play('scale1', {beat: 800, max: 60, until: '#res:not([hidden])'});
-      must('its result', (await screen(t)) === 'res');
+      must('its result: the key', (await screen(t)) === 'res' && (await shown(t, '#res .grown')));
       await t.tap('play');
       must('back to the list', (await screen(t)) === 'list');
     },
@@ -1513,7 +1518,7 @@ export const SCENARIOS = {
       const kinds = await t.all('[data-list]', 'list');
       for (const k of kinds) {
         await t.tap(`[data-list=${k}]`);
-        must('a list of ' + k, (await t.all('[data-practise]', 'practise')).length > 3);
+        must('a list of ' + k, (await t.all('[data-practise], [data-key]', 'practise')).length > 3);
         await t.tap('homeBtn');
       }
       await t.tap('[data-list=pieces]');

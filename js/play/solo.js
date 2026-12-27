@@ -11,6 +11,7 @@ import {swung} from './feel.js';
 import {finish, fromTop} from './finish.js';
 import {soloLast} from './rehearsal.js';
 import {backing, shift} from './run.js';
+import {soloNote} from './tape.js';
 
 // One letter for each bar. c: the lick. y: you copy it. s: your own. a: the answer.
 // Without a guitarist, all four bars are yours.
@@ -120,7 +121,11 @@ export function soloTick() {
   }
   if (beat >= end - (g.lead && !s.last ? EARLY : 0)) soloEnd(ctx.currentTime);
 }
-const play = (ev, T) => ev.forEach(e => pluck(e.n[0].m, T + swung(g.p, e.p) * g.per, e.d * g.per));
+const theirs = (m, T, len) => {
+  pluck(m, T, len);
+  soloNote(m, T, len, 90, true);
+};
+const play = (ev, T) => ev.forEach(e => theirs(e.n[0].m, T + swung(g.p, e.p) * g.per, e.d * g.per));
 
 // A new bar: the light goes to whose it is, and the music to what there is to read. In the last bar that is the scale, which comes next.
 function turn(bar) {
@@ -136,11 +141,11 @@ function turn(bar) {
   if (bar === s.bars.length - 1 && !s.last) say('Last solo bar', 'Then start the scale again from its first note.');
 }
 function light(now) {
-  const theirs = now === 'c' || now === 'a';
-  $('stage').classList.toggle('call', theirs);
-  $('stage').classList.toggle('jam', !!now && !theirs);
+  const hers = now === 'c' || now === 'a';
+  $('stage').classList.toggle('call', hers);
+  $('stage').classList.toggle('jam', !!now && !hers);
   spot(-1);
-  if (theirs) spot(SINGER - 1);
+  if (hers) spot(SINGER - 1);
 }
 
 // Any note of the scale counts. false: this key is not part of the solo any more
@@ -176,7 +181,7 @@ function answer(x, beat) {
     q = Math.round(beat * 2) / 2;
   if (barOf(q) !== 's' || s.bars[Math.floor(q / 4) + 1] !== 'a') return;
   s.mine = true;
-  pluck(x, s.t0 + swung(g.p, q + 4) * g.per, g.per / 2);
+  theirs(x, s.t0 + swung(g.p, q + 4) * g.per, g.per / 2);
 }
 
 export function soloEnd(t) {
