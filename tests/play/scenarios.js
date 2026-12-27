@@ -31,6 +31,11 @@ const SEASONED = {
   },
 };
 const FULL = {...SEASONED, flag: {beat: 1, chords: 1, scales: 1}, star: {gig0: 2}, open: VENUE.length - 1};
+// a song of your own, written and rehearsed in every style
+const SONG = {
+  song: {h: ['C', 'F', 'G', 'C'], tune: Array.from({length: 16}, (_, i) => [2 * i, 2, [64, 67, 65, 62][i % 4]])},
+  fin: {own: 1, 'own-jazz': 1, 'own-pop': 1, 'own-classical': 1, 'own-hall': 1},
+};
 // a piece from the songbook
 const choose = async (t, id) => {
   await t.tap('gear');
@@ -908,19 +913,6 @@ export const SCENARIOS = {
       });
       await t.reload();
       await t.enter('career');
-      await t.tap('big');
-      await t.tap('needed');
-      must('too dear: on to the gigs that pay', (await screen(t)) === 'gigs');
-      const p = byId('bk1');
-      await t.tap(SEL.gig(0));
-      await t.play('booking', {ledBeat: 60000 / p.bpm, dur: lengths(p)});
-      await t.adv(1500, 'paid');
-      await t.tap('play');
-      must('now it can be bought', (await screen(t)) === 'shop' && (await shown(t, SEL.buy)));
-      await t.tap('buy');
-      const s = await saved(t);
-      must('it is yours', s.own.join() === 'stand' && s.coins === 5);
-      await t.tap('.sell .main');
       must('the road, and no lock', (await bigNow(t)) === 'gig1');
       await t.tap('big');
       must('the gig', await shown(t, SEL.playSet));
@@ -932,7 +924,6 @@ export const SCENARIOS = {
       ...FULL,
       piece: 'L8',
       open: 2,
-      own: ['amp'],
       coins: 130,
       book: {offer: [{id: 'bk1', place: 'books'}], played: []},
       ...doneTo(8),
@@ -942,7 +933,7 @@ export const SCENARIOS = {
         {piece} = await saved(t),
         well = {ledBeat: 60000 / p.bpm, dur: lengths(p)};
       await t.evalIn(async () => (await import('/js/screens/bookings.js')).openBookings());
-      const list = () => t.all('.offer', 'gig');
+      const list = () => t.all('.offer:not(.closed)', 'gig');
       must('three gigs on the list', (await list()).length === 3);
       await t.tap(SEL.gig(0));
       await t.play('booking', {...well, max: 6});
@@ -962,14 +953,75 @@ export const SCENARIOS = {
       await t.tap('play');
       must('next goes to the list, full again', (await list()).length === 3);
       must('without the tune just played', !(await saved(t)).book.offer.some(o => o.id === 'bk1'));
-      await t.tap('shop');
+      // the coins buy clothes: they open a booking that asks for them, and every booking pays more
+      await t.tap('.offer.closed');
+      must('a closed one leads to what it needs', await shown(t, SEL.thing('lights')));
       await t.tap(SEL.shelf(1));
       await t.tap(SEL.thing('sun'));
       await t.tap('buy');
       const mine = await saved(t);
-      must('bought and in use', mine.coins === 15 && mine.own.join() === 'amp,sun' && mine.look.clothes === 'sun');
+      must('bought and in use', mine.coins === 15 && mine.own.join() === 'sun' && mine.look.clothes === 'sun');
       must('the band wears it', await shown(t, '.see [href$="-sun.webp"]'));
+      await t.tap('.sell .main');
+      const now = (await saved(t)).book.offer.map(o => o.id);
+      must('it opened a booking: ' + now, now.includes('bk5'));
+      const pay = await t.evalIn(async () => (await import('/js/play/bookings.js')).fee('bk5'));
+      must('that pays more', pay === 50);
       must('your own lesson is still yours', mine.piece === piece);
+    },
+  },
+  // the audition: a scale, a piece and a line at sight, each judged
+  audition: {
+    store: J({...FULL, ...doneTo(13), open: 2}),
+    async run(t) {
+      await playGig(t, 2, 'L8c');
+      await t.play('scale1', {ledBeat: 1000});
+      await t.adv(1900, 'the piece');
+      await run(t, 'L8c');
+      await t.adv(1900, 'the line');
+      await t.play('line', {ledBeat: 1000, dur: undefined});
+      await t.adv(300, 'result');
+      must('three opinions', (await t.evalIn(() => document.querySelectorAll('.chips .ok, .chips .no').length)) === 3);
+      must('the tour is open', (await saved(t)).open === 3);
+    },
+  },
+  // for a singer you play only the chords
+  sing: {
+    store: J({...NEW, ...doneTo(6), open: 1, star: {gig0: 2}}),
+    async run(t) {
+      await playGig(t, 1);
+      const hands = await t.evalIn(async () => {
+        const {g} = await import('/js/state.js');
+        return [g.ev.every(e => e.n.every(n => n.lh)), g.gh.length > 40];
+      });
+      must('the left hand is yours, the tune is sung', hands.every(Boolean));
+      must('the singer is there', await shown(t, '#p3'));
+    },
+  },
+  // your own song: four chords, a tune you play, and it stands on the page
+  write: {
+    store: J({...FULL, ...doneTo(22), open: 4}),
+    async run(t) {
+      await t.tap('big');
+      await t.tap('needed');
+      for (const c of ['C', 'F', 'G', 'Am']) await t.tap(`#write [data-chord="${c}"]`);
+      await t.tap('#write [data-wr=next]');
+      await t.tap('#write [data-wr=rec]');
+      await t.adv(400 + (4 * 60000) / 84);
+      for (let i = 0; i < 16; i++) {
+        await t.evalIn(m => robot.press(m), [60, 64, 67, 65][i % 4]);
+        await t.adv(120000 / 84 - 100); // a key stays down for a tenth of a second
+      }
+      await t.adv(1500, 'written down');
+      must('it is yours to keep', await shown(t, '#write [data-wr=keep]'));
+      await t.tap('#write [data-wr=keep]');
+      const {song} = await saved(t);
+      must(
+        'as it was played: ' + J(song.tune),
+        song.h.join() === 'C,F,G,Am' &&
+          song.tune.map(n => n[0]).join() === Array.from({length: 16}, (_, i) => 2 * i).join(),
+      );
+      must('and now to rehearse it', (await words(t, '#needs .first')).includes('Rehearse your song'));
     },
   },
   gig: {
@@ -1000,14 +1052,21 @@ export const SCENARIOS = {
   },
   // the studio's gig brings the record deal, then the next place. Keys do what taps do.
   deal: {
-    store: J({...FULL, ...doneTo(19), piece: 'L19', open: 3, own: ['phones'], gig: {0: 7, 1: 50, 2: 150}}),
+    store: J({...FULL, ...doneTo(19), piece: 'L19', open: 3, gig: {0: 7, 1: 50, 2: 150}}),
     size: UP,
     async run(t) {
       await playGig(t, 3);
+      await t.play('drill', {
+        ledBeat: 500,
+        slips: Object.fromEntries(Array.from({length: 40}, (_, i) => [i * 2, 'miss'])),
+      });
+      await t.adv(300, 'first take');
+      must('not passed, and another take', (await saved(t)).open === 3 && (await shown(t, SEL.again)));
+      await t.tap('again');
       await t.play('drill', {ledBeat: 500});
-      await t.adv(2000);
-      await t.play('drill', {ledBeat: 500});
-      await t.adv(300, 'result');
+      await t.adv(300, 'second take');
+      must('the best take counts', (await words(t, '.chips .ok')).startsWith('Take 2') && (await saved(t)).open === 4);
+      must('you can hear it', await shown(t, '[data-tape]'));
       await t.tap('play');
       for (const what of ['signed', 'there']) {
         must('a scene before ' + what, await shown(t, SEL.scene));
@@ -1024,6 +1083,7 @@ export const SCENARIOS = {
       ...FULL,
       ...doneTo(LESSONS.length),
       piece: 'L33',
+      ...SONG,
       flag: {...FULL.flag, lines: 1},
       star: {['gig' + (HALL - 1)]: 3},
       open: HALL,
@@ -1032,7 +1092,9 @@ export const SCENARIOS = {
       const hall = 'gig' + HALL;
       must('home stands at the hall', (await bigNow(t)) === hall);
       await t.tap('big');
-      for (const id of VENUE[HALL].gig) {
+      for (const id of [...VENUE[HALL].gig.slice(0, 2), 'own-hall']) {
+        if (id === 'own-hall')
+          must('half of it by heart', (await t.evalIn(() => document.querySelectorAll('.heart').length)) === 8);
         await run(t, id);
         await t.adv(1700, 'after ' + id);
       }
@@ -1058,7 +1120,7 @@ export const SCENARIOS = {
   },
   // a phone that asks for no motion gets the last picture of a scene, and no hand moves
   calm: {
-    store: J({...SEASONED, ...doneTo(6), open: 1, own: ['stand'], mode: {C1: {me: 1}}}),
+    store: J({...SEASONED, ...doneTo(6), open: 1, mode: {C1: {me: 1}}}),
     calm: true,
     async run(t) {
       await playGig(t, 1);

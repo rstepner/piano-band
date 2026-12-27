@@ -5,18 +5,22 @@ import {layout, pass, top} from '../music.js';
 import {BOOKINGS} from './bookings.js';
 import {EARLINES} from './ear.js';
 import {FINALE} from './finale.js';
+import {STYLE, own} from './own.js';
 import {SONGS} from './songs.js';
+import {SUNG} from './sung.js';
 import {CHS, SC, SC1, SCB, SCL} from './scales.js';
 import {turn} from '../play/keys.js';
 import {LINES, drill, reader} from './reading.js';
 import {LESSONS, lesson} from './lessons.js';
 
 export const TUNES = LESSONS.flatMap(l => l.parts).filter(p => p.id);
-export const ALL = [...SONGS, ...SC1, ...SC, ...SCL, ...SCB, ...TUNES, ...CHS.flat(), FINALE, ...BOOKINGS];
-for (const s of ALL) {
+export const ALL = [...SONGS, ...SC1, ...SC, ...SCL, ...SCB, ...TUNES, ...CHS.flat(), FINALE, ...BOOKINGS, ...SUNG];
+const set = s => {
   s.h = s.h.split(' ');
   layout(s);
-}
+  return s;
+};
+ALL.forEach(set);
 for (const l of LESSONS) l.parts = l.parts.map(p => (typeof p === 'string' ? ALL.find(s => s.id === p) : p));
 
 // Which hand a note is for: the staff it is printed on, except in the Prelude, where the left hand takes the first two notes of every eight.
@@ -32,6 +36,13 @@ for (const p of ALL)
     if (!e.f) return;
     e.pf = p.allF || !a || !a.f || !!pass(p.ev, i) || (e.lh ? a.f - e.f : e.f - a.f) !== top(e).step - top(a).step;
   });
+// your own song in one of its styles, as you have written it by now (own.js)
+let mine = {};
+export function ownSong(id) {
+  const now = JSON.stringify(save.song || '');
+  if (mine.now !== now) mine = {now};
+  return (mine[id] ||= set(own(id)));
+}
 export const piece = () => {
   const l = lesson();
   if (l) {
@@ -40,6 +51,7 @@ export const piece = () => {
   }
   const ln = [...LINES, ...EARLINES].find(x => x.id === save.piece);
   if (ln) return ln.gen();
+  if (STYLE[save.piece]) return ownSong(save.piece);
   const r = reader();
   if (r) return drill(r);
   return turn(
@@ -58,7 +70,7 @@ export const KEYTUNE = {
   Am: ['elise'],
   Bm: ['king'],
 };
-export const byId = id => ALL.find(x => x.id === id);
+export const byId = id => (STYLE[id] ? ownSong(id) : ALL.find(x => x.id === id));
 export const short = p => p.t.split(',')[0].split(' (')[0];
 
 // what kind of step a part of a lesson is, for its sign on home: Scale, Chords, Drill or Read. One that names none is a tune.

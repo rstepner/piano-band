@@ -3,10 +3,8 @@
 import {save, store, today} from '../state.js';
 import {LESSONS} from '../content/lessons.js';
 import {SC, SC1} from '../content/scales.js';
-import {gearOf} from '../content/shop.js';
 import {VENUE} from '../content/venues.js';
 import {MEMBERS} from '../draw/people.js';
-import {owns} from './shop.js';
 
 // The most stars of one run. id: a step of a lesson, as 'L1.2', or the gig of a venue, as 'gig0'.
 export const starsOf = id => save.star[id] || 0;
@@ -33,7 +31,7 @@ export const playedToday = id => {
 export const longestAgo = ps => ps.reduce((a, b) => (a && lastDay(a.id) <= lastDay(b.id) ? a : b), null);
 
 // ---------- what opens the gig of a venue ----------
-// Its set is learnt in the rehearsal, and what it needs is bought with the money of the bookings. Then you can play it, and two stars open the next venue.
+// Its set is learnt in the rehearsal, and from the send-off on your own song is written and rehearsed. Then you can play it, whatever you own, and two stars open the next venue.
 
 // save.from: the lesson the dream put you at. What comes before it is never asked for.
 const first = () => LESSONS.findIndex(l => l.id === save.from);
@@ -44,23 +42,28 @@ export const learnt = l => stepsDone(l).every(Boolean);
 export const setFor = v => LESSONS.filter((l, i) => VENUE[v].ids.includes(l.id) && i >= first());
 // the lesson you are at, or none when the set is learnt
 export const lessonNow = () => setFor(lastOpen()).find(l => !learnt(l));
-// what the gig of venue v still asks you to buy
-export const toBuy = v => {
-  const x = gearOf(v);
-  return x && !owns(x.id) ? x : null;
-};
 // What the gig of venue v asks for, one after another, and which of it is done. screens/needs.js puts it in words.
 export const needs = v => {
   const set = setFor(v),
-    left = set.filter(l => !learnt(l)).length,
-    thing = gearOf(v);
+    left = set.filter(l => !learnt(l)).length;
   return [
     ...(set.length ? [{id: 'learn', v, left, done: !left}] : []),
-    ...(thing ? [{id: 'buy', thing, done: !toBuy(v)}] : []),
+    // written first, and then played to its end once, in the style of the place
+    ...(VENUE[v].own
+      ? [{id: 'song', own: VENUE[v].own, written: !!save.song, done: !!save.song && !!save.fin[VENUE[v].own]}]
+      : []),
   ];
 };
-// for the ring of its lock: each lesson, and what must be bought. Is it done?
-export const lockOf = v => [...setFor(v).map(learnt), ...(gearOf(v) ? [!toBuy(v)] : [])];
+// your own song, in the style of the newest venue, while you have not rehearsed it yet
+export const songNow = () =>
+  needs(lastOpen()).some(n => n.id === 'song' && !n.done) && save.song ? VENUE[lastOpen()].own : '';
+// for the ring of its lock: each lesson, and each other thing it asks for. Is it done?
+export const lockOf = v => [
+  ...setFor(v).map(learnt),
+  ...needs(v)
+    .filter(n => n.id !== 'learn')
+    .map(n => n.done),
+];
 // Only the newest venue can have a lock.
 export const locked = v => v === save.open && lockOf(v).includes(false);
 

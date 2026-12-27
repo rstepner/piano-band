@@ -19,11 +19,13 @@ import {joins, missedNotes} from '../play/finish.js';
 import {PASS, dotsOf, earn, gigPassed, near, stepsDone} from '../play/progress.js';
 import {finale} from '../play/finale.js';
 import {apart, count} from '../play/score.js';
-import {gig, putUp} from '../play/sets.js';
+import {openWriting} from '../play/write.js';
+import {gig, putUp, takesLeft} from '../play/sets.js';
 import {joined} from '../scenes/scenes.js';
 export {met} from '../scenes/scenes.js';
+import {playTape, taped} from '../play/tape.js';
 import {performAgain} from '../play/bookings.js';
-import {countUp, highKey, toGear} from './bookings.js';
+import {countUp, highKey, openBookings} from './bookings.js';
 import {onTurn, win} from './edges.js';
 import {enter, front} from './front.js';
 import {at, homeOn, path, setHomeOn, tapStop, view} from './home.js';
@@ -45,7 +47,7 @@ export const buttons = () => {
     'aria-label',
     (flow.pending ? 'Next' : 'Play') + (steps ? `, ${count(steps)} of ${steps.length} steps done` : ''),
   );
-  $('again').hidden = !flow.pending;
+  $('again').hidden = !flow.pending || (flow.pending === 'gig' && !takesLeft());
 };
 
 // what covers the music goes: home, the keys, the result
@@ -153,10 +155,11 @@ function over(v, won) {
 // signs: how the tune was touched, see touched() in touch.js
 let last = null; // what is up, to draw it again when the phone is turned
 // pay: a booking, the coins it brought
-export function result(won, crowd, v, signs, pay) {
+// takes: the stars of each take of a recording so far
+export function result(won, crowd, v, signs, pay, takes) {
   if (partOver()) return;
   const bars = song(cur) && !crowd && pay === undefined && count(won) < PASS ? missed() : '';
-  last = {won, crowd, v: v ?? ROOM, signs, bars, pay, next: pay === undefined ? nextMember() : ''};
+  last = {won, crowd, v: v ?? ROOM, signs, bars, pay, takes, next: pay === undefined ? nextMember() : ''};
   put();
   if (pay) countUp($('res').querySelector('.pay b'), pay);
   $('res').hidden = false;
@@ -164,20 +167,35 @@ export function result(won, crowd, v, signs, pay) {
   ui();
   meet();
 }
+// On the picture: what they thought of each part of an audition, or the takes of a recording, the best one marked, and a button to hear the last one.
+const chips = ({crowd, signs, takes}, best) =>
+  takes
+    ? `<div class="chips">${takes
+        .map(
+          (t, k) =>
+            `<span class="${t === best ? 'ok' : ''}" aria-label="Take ${k + 1}: ${count(t)} of 3 stars${t === best ? ', the best' : ''}">Take ${k + 1}<b>${'★'.repeat(count(t)) || '–'}</b></span>`,
+        )
+        .join('')}${taped() ? `<button data-tape aria-label="Hear this take">${ic('hear')}Hear it</button>` : ''}</div>`
+    : crowd && signs?.length
+      ? `<div class="chips">${signs.map(([, what, ok]) => `<span class="${ok ? 'ok' : 'no'}" aria-label="${what}: ${ok ? 'good' : 'not yet'}">${ic(ok ? 'ok' : 'close')}${what}</span>`).join('')}</div>`
+      : '';
+$('res').addEventListener('click', e => e.target.closest('[data-tape]') && playTape());
 function put() {
-  const {won, crowd, v, signs, bars, pay, next} = last,
+  const {won, crowd, v, bars, pay, next, takes} = last,
+    signs = crowd ? [] : last.signs,
     res = $('res'),
     n = count(won),
     // no star, though nothing was far off the beat: it was uneven
     under = [apart.notes, apart.timing.length || won[1] || !apart.notes.length ? apart.timing : ['uneven'], []],
     well = n >= PASS,
     job = pay !== undefined,
-    end = !!crowd && over(v, won),
+    best = takes?.reduce((a, b) => (count(b) > count(a) ? b : a)),
+    end = !!crowd && over(v, best || won),
     more = !job && song(cur) && !crowd && well && how(cur).lead && lifted(cur) > tempo(cur);
   // the buttons lie among them, where style.css puts them for this kind of result
   document.body.dataset.kind = job ? 'paid' : end ? 'end' : bars ? 'weak' : more ? 'faster' : well ? 'step' : 'again';
   res.innerHTML =
-    `<div class="rp">${tableau(v, [win.w, win.h * 0.51], band(), {up: well, dim: !well && !job, crowd: job})}</div>` +
+    `<div class="rp">${tableau(v, [win.w, win.h * 0.51], band(), {up: well, dim: !well && !job, crowd: job})}${chips(last, best)}</div>` +
     `<div class="under">${end ? little(end, !!next) : ''}${bars}<div class="won">${STARS.map(([icon, what, word], i) => starPic(icon, `${[what, ...under[i]].join(', ')}: ${won[i] ? 'star' : 'no star'}`, won[i], word, under[i])).join('')}${(
       signs || []
     )
@@ -262,7 +280,7 @@ export function next() {
     finale(); // the last concert went well
     return play();
   }
-  if (flow.pending === 'booking') return toGear();
+  if (flow.pending === 'booking') return openBookings();
   if (flow.pending === 'gig') return path(); // see the road move on
   if (flow.pending === 'over') return front();
   if (homeOn) {
@@ -282,7 +300,8 @@ export function next() {
 export function again() {
   if (g || flow.busy || choosing() || asking() || (homeOn && ['front', 'path'].includes(view))) return;
   if (flow.pending === 'gig') {
-    gig(flow.lastGig);
+    if (!takesLeft()) return;
+    gig(flow.lastGig, true);
     return play();
   }
   if (flow.pending === 'booking') return performAgain();
@@ -303,6 +322,7 @@ $('faster').onclick = () => {
   again();
 };
 export function choose(id) {
+  if (id === 'own' && !save.song) return openWriting(front); // nothing to play yet
   offRehearsal();
   save.piece = id;
   store();

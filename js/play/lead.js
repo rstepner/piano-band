@@ -7,7 +7,7 @@ import {$, calm, g, md, seq, setG, setPaused, src} from '../state.js';
 import {barNo, octaveOff, top} from '../music.js';
 import {click, ctx} from '../sound.js';
 import {ic} from '../draw/art.js';
-import {ahead, el, evs, feet, mark, move, page, pg, pinks, scan, strayed} from '../draw/sheet.js';
+import {ahead, el, evs, feet, mark, move, page, pg, pinks, scan, strayed, uncover} from '../draw/sheet.js';
 import {barOff, fillBar, offTime, offTimes, onTime} from '../draw/timing.js';
 import {band, dance, hideKeys, say, show, showHand} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
@@ -144,7 +144,7 @@ export function clock() {
   fillBar(pos, Math.max(0, g.c)); // below 0: the last note of the lap before still sounds
   if (g.hear) {
     const e = g.ev.at(-1);
-    if (now > g.t0 + (e.p + e.d) * g.per) hearEnd();
+    if (now > g.t0 + swung(g.p, e.p + e.d) * g.per) hearEnd();
     return;
   }
   if (dropLate(now)) return;
@@ -218,6 +218,7 @@ function clockMark(pos) {
       if (g.hear) o.classList.add('hit');
     }
     g.c = c;
+    if (g.p.heart) uncover(page.barOf[pg(c)] - 1, true);
     el(c).classList.add('now');
   }
   const v = turnsAt(c, pos) ? c + 1 : c;
@@ -388,6 +389,7 @@ export const STOPS = 2;
 function slip(k, tally) {
   if (g.err.includes(k)) return false;
   g.err.push(k);
+  if (g.p.heart) uncover(page.barOf[pg(k)]);
   if (!g.bad.has(k)) g[tally]++;
   g.bad.add(k);
   if (seq || g.o.line || g.stops >= STOPS || g.err.length < 3) return false;

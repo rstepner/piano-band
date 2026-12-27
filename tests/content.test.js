@@ -16,7 +16,8 @@ const {EARS, earTune} = await import('../js/content/ear.js');
 const run = await import('../js/state.js'); // run.g changes
 const {save, setG} = run;
 const {HALL, VENUE} = await import('../js/content/venues.js');
-const {SHELVES, gearOf} = await import('../js/content/shop.js');
+const {SHELVES} = await import('../js/content/shop.js');
+const {BOOKINGS} = await import('../js/content/bookings.js');
 const {GROUPS} = await import('../js/content/songbook.js');
 const {DREAM, placeFile, scene} = await import('../js/draw/places.js');
 const {LAPS, PARTS, nextPart, placeOf, won} = await import('../js/play/placing.js');
@@ -147,10 +148,14 @@ test('every venue has room for a crowd and a gig of real tunes', () =>
     assert.equal(new Set(gig).size, 3, name);
     for (const id of gig) assert.ok(byId(id) && !byId(id).loop, `${name}: no tune ${id}`);
   }));
-test('each gig between the first and the last asks for one thing of the shop, and nothing is sold twice', () => {
-  VENUE.forEach(({name}, v) => assert.equal(!!gearOf(v), v > 0 && v < HALL, name));
+test('nothing is sold twice, and the first bookings ask for nothing from the shop', () => {
   const ids = SHELVES.flatMap(s => s.items).map(x => x.id);
   assert.equal(new Set(ids).size, ids.length);
+  for (const {id, opens, gear} of BOOKINGS) {
+    assert.ok(opens > 0 && opens < HALL, id);
+    if (gear) assert.ok(ids.includes(gear), id);
+  }
+  assert.ok(BOOKINGS.filter(p => p.opens === 1 && !p.gear).length >= 3);
 });
 test('every tune of the circle of fifths exists', () =>
   Object.values(KEYTUNE)

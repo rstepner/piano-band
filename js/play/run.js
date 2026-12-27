@@ -6,7 +6,7 @@ import {audio, bass, crash, ctx, guitar, hat, hum, kick, orch, root, rouse, snar
 import {piece} from '../content/pieces.js';
 import {HALL} from '../content/venues.js';
 import {SINGER} from '../draw/people.js';
-import {bare, draw, el, evs, feet, holdBar, mark, oops, page, strayed} from '../draw/sheet.js';
+import {bare, draw, el, evs, feet, holdBar, mark, oops, page, strayed, uncover} from '../draw/sheet.js';
 import {allOnTime, barOff} from '../draw/timing.js';
 import {WHO, band, dance, hideKeys, say, scene, setStage, show, showKeys, strike, tell} from '../draw/stage.js';
 import {coach, startHand, where} from '../draw/hands.js';
@@ -25,6 +25,7 @@ import {dream, onward} from './dream.js';
 import {ear} from './ear.js';
 import {heard, struck} from './touch.js';
 import {down, inStep, tellPedal} from './pedal.js';
+import {lifted, record} from './tape.js';
 import {between, freshPiece} from './rehearsal.js';
 import {again, buttons, card, met, next} from '../screens/cards.js';
 import {away, pause, restart} from '../screens/pause.js';
@@ -72,6 +73,7 @@ function cut(i) {
   );
 }
 export function onOff(m) {
+  if (ctx) lifted(m, ctx.currentTime);
   if (paused || !g || !g.hold || g.hold.m !== m) return;
   if (down) g.hold.up = true;
   else released();
@@ -93,12 +95,13 @@ export function onMidi(m, ts, v) {
   if (g && stopped()) return goOn(); // the sound sleeps, and this key wakes it
   if (g?.hear) return;
   if (src !== 'midi' && src !== 'ble') return;
-  if (g?.copy) return g.copy.key(m); // hear it, copy it, read it (copy.js)
+  if (g?.copy) return g.copy.key(m, ts); // hear it, copy it, read it (copy.js)
   if (obK >= 0) {
     if (obK === DREAMING && !flow.busy) dream(); // the hall is waiting: any key starts it
     return;
   }
   if (g) loudness(v);
+  if (g) record(m, struckAt(ts), v);
   if (g?.hold?.m === m) g.hold.up = false;
   if (isFar(m)) return farKey(m);
   if (!g || ctx.currentTime < g.hush) return;
@@ -200,6 +203,7 @@ function wrongKey(e, m, x, ts) {
   wentWrong(g.i);
   g.flow = Math.max(0, g.flow - 2); // one slip costs two notes of progress toward the band, not all of it
   strayed(g.i, x, octaves);
+  if (g.p.heart) uncover(page.barOf[g.ev[g.i].k]);
   oops(octaves);
   hint(e, need, x, octaves);
 }

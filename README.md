@@ -7,8 +7,8 @@ Play it at https://rstepner.github.io/piano-band/
 ## The three parts
 
 - **Rehearsal** is where you learn. A rehearsal is one lesson, with a scale you know before it and an older tune after it. The lessons for a gig are its set.
-- **Bookings** are paid jobs: a tune you never practised, a few seconds to look it over, and one take. The money buys what your own gigs ask for, and looks.
-- **Career** is the road: your own gigs, one venue after another. The newest one is locked until its set is learnt and its gear is bought, and a tap on the lock lists what is missing, with a way to each (`js/screens/needs.js`). A lesson counts once it is played to its end, however it went. Two stars at the gig open the next venue.
+- **Bookings** are paid jobs: a tune you never practised, a few seconds to look it over, and one take. The money buys clothes, pianos and lights. They open better bookings, and every booking pays more while they are in use. The band has them at its own gigs too, but none of those ever asks for one. A booking also waits until your career is far enough.
+- **Career** is the road: your own gigs, one venue after another. The newest one is locked until its set is learnt, and from the send-off on until your own song is rehearsed, and a tap on the lock lists what is missing, with a way to each (`js/screens/needs.js`). A lesson counts once it is played to its end, however it went. Two stars at the gig open the next venue. The gigs follow the life of a pianist: friends in the garage, a night with a singer, an audition, a recording in three takes, then a tour with your own song in the style of each city, and half of it by heart in the hall.
 
 ## How it is built
 
@@ -41,7 +41,10 @@ Plain JavaScript modules, one stylesheet and one page. There is no build step: G
 - **A lesson:** each stretch has its own file, like `js/content/studio.js`. Add the lesson at the end of the last one, with its short name for the road (`nick`), and put its id in a venue in `js/content/venues.js`: it is then rehearsed for the gig of that venue. `js/content/tune.js` tells how to write a tune.
 - **How a new lesson starts:** the game plays a short bit, you find it by ear, then you read the same notes (`js/play/copy.js`). `js/content/hear.js` picks the bit from the lesson's first piece. `hear: {part, from, n}` in the lesson picks another: which step, its first event, how many events. The hand is shown when the bit has a fingering no lesson before began with.
 - **A stretch:** a new file in `js/content/`, added at the end of `LESSONS`.
-- **The tunes of a gig:** `gig` of a venue: three to choose from (`js/screens/setlist.js`), and you play two. A new one that no lesson teaches goes in `js/content/songs.js`.
+- **The kind of a gig:** `kind` of a venue, one of `EVENT` in `js/content/venues.js`, with the line that says what happens. `gig` of a venue is always three tunes to choose from (`js/screens/setlist.js`); `set` of the kind says how many you play. `ITEMS` in `js/play/sets.js` puts the evening together. A new tune that no lesson teaches goes in `js/content/songs.js`.
+- **A tune with the singer:** in `js/content/sung.js`. A voice sings the right hand and you play the left. `holds` are the beats where the singer waits: they get a pause sign, and the band waits too (`js/play/feel.js`).
+- **Your own song:** `js/play/write.js` is where you write it, four chords and then a tune you play. It is kept in `save.song`. `STYLE` in `js/content/own.js` turns it into a piece for each city. `heart` lists the bars that are covered until you played them.
+- **The recording:** `js/play/tape.js` keeps the last take while the game is open, and plays it back.
 - **A song:** add it to `js/content/songs.js`.
 - **A song of the bookings:** add it at the end of `js/content/bookings.js`, with its style, its level and the places it suits.
 - **How hard the reading lines get:** `STEPS` in `js/content/reading.js`, one entry for each step. Add at the end: the step a player is on is saved by its place.
@@ -52,7 +55,7 @@ Plain JavaScript modules, one stylesheet and one page. There is no build step: G
 - **A venue:** add it at the end of `VENUE`. Draw it in `drawing/places.mjs`, and add its picture, its colours and where everybody stands in `js/draw/places.js`. The scene of arriving there needs nothing more. The concert hall (`HALL`) is the one venue without lessons: the last concert, then the finale (`js/play/finale.js`).
 - **A booking:** a tune in `js/content/bookings.js`, with its level and the places it suits. `js/play/bookings.js` deals them, with no tune twice until all were played, and says what each level pays. The list and the shop are in `js/screens/bookings.js`.
 - **A place for bookings:** its name in `BOOKED` in `js/content/venues.js`, its drawing in `drawing/bookings.mjs`, its colours in `DAY` in `js/draw/places.js`.
-- **What a gig asks for:** `NEED` in `js/content/shop.js`, one thing for each venue. The ones the band does not wear are on the shelf `gear`, with their pictures in `THING` in `js/draw/art.js`.
+- **What opens a booking:** `opens` of a tune in `js/content/bookings.js` is the venue your career must have reached, `gear` a thing from the shop. The last card of the list shows the next one that is closed, and what it needs. `pays` of a thing in `js/content/shop.js` is what it adds to every booking while it is in use.
 - **Something for the shop:** `js/content/shop.js`. Clothes and pianos are other drawings of the same parts (`drawing/clothes.mjs`, `drawing/uprights.mjs`), saved with the id of the look at the end of their name, and every picture of the band shows them by itself. `node drawing/make.mjs looks` makes only those, `bookings` only the places and the stage.
 - **Who is in the band:** `MEMBERS` in `js/draw/people.js`, one entry each: name, saved flag, sign, dots, drawing, place. What brings them is in `js/play/progress.js` (`dotsOf`) and `proved()` in `js/play/finish.js`; the dots on the result count the same thing. Add at the end.
 - **The dream:** its parts, which one comes next, and where each result puts you are in `js/play/placing.js`, with the first tune of each place. `js/play/theme.js` plays the orchestra's theme.

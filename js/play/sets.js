@@ -3,9 +3,10 @@
 import {$, cur, dreaming, flow, save, seq, setCur, setMd, setSeq} from '../state.js';
 import {ctx, orch} from '../sound.js';
 import {byId, piece, short} from '../content/pieces.js';
-import {VENUE} from '../content/venues.js';
+import {rl} from '../content/reading.js';
+import {VENUE, gigNameOf} from '../content/venues.js';
 import {draw} from '../draw/sheet.js';
-import {say, seats, show} from '../draw/stage.js';
+import {guest, say, seats, show} from '../draw/stage.js';
 import {paid} from './bookings.js';
 import {end, gapT, play, setGapT} from './run.js';
 import {PASS, earn, openTo} from './progress.js';
@@ -78,19 +79,43 @@ export function seqNext(st, n) {
   else gigEnd(s);
 }
 
-export function gig(v) {
-  const {name, gigName = `${name} gig`} = VENUE[v],
-    ps = setOf(v).map(byId);
+// ---------- your own gigs ----------
+// Each venue has its kind of evening (EVENT in content/venues.js): what is played, one item after another.
+const any = list => list[Math.floor(Math.random() * list.length)];
+const TESTED = ['G1', 'F1', 'D1']; // the scales they ask for at the audition: the ones you just learnt
+const ITEMS = {
+  audition: ps => [
+    {p: byId(any(TESTED)), part: ['scales', 'Scale']},
+    {p: ps[0], part: ['tune', 'Your piece']},
+    {p: rl(0).gen(), part: ['read', 'Reading']},
+  ],
+};
+// The takes of a recording: the stars of each one, and the crowd. again: one more take of the same recording.
+const TAKES = 3;
+let takes = [];
+export const takesLeft = () => TAKES - takes.length;
+
+export function gig(v, again) {
+  const kind = VENUE[v].kind,
+    ps = setOf(v).map(byId),
+    items = (ITEMS[kind] || (ps => ps.map(p => ({p}))))(ps);
+  if (!again || !takesLeft()) takes = [];
   setSeq({
     v,
     k: 0,
     res: [],
     joined: '',
-    items: ps.map((p, i) => ({
-      p,
-      say: i ? [`Next: ${short(p)}`, ''] : [gigName, ps.map(short).join(' + ')],
+    takes: kind === 'takes',
+    items: items.map((it, i) => ({
+      ...it,
+      say: i
+        ? [`Next: ${short(it.p)}`, '']
+        : kind === 'takes'
+          ? [`Take ${takes.length + 1}`, short(it.p)]
+          : [gigNameOf(v), items.map(x => short(x.p)).join(' + ')],
     })),
   });
+  guest(v);
   seqShow();
 }
 
@@ -106,15 +131,20 @@ function gigEnd(s) {
   if (crowd > old) save.gig[s.v] = crowd;
   if (n >= PASS) openTo(s.v + 1);
   earn('gig' + s.v, n);
+  if (s.takes) takes.push(won);
   const best = old ? ` Best crowd at the ${name.toLowerCase()}: ${Math.max(old, crowd)}.` : '';
   say(
-    `${crowd} of ${cap} stayed to the end`,
+    s.takes ? `Take ${takes.length} is on tape` : `${crowd} of ${cap} stayed to the end`,
     `Right first time ${pct(first)}, steady ${pct(steady)}, long notes held ${pct(held)}.${best}${s.joined}`,
   );
   flow.pending = 'gig';
   flow.lastGig = s.v;
   buttons();
-  result(won, [crowd, cap], s.v);
+  // what they thought of each part of the audition
+  const signs = s.items
+    .map(({part}, i) => part && [...part, count(stars(gigScore([s.res[i]]))) >= PASS])
+    .filter(Boolean);
+  result(won, [crowd, cap], s.v, signs, undefined, s.takes ? takes : undefined);
 }
 
 // leaving a gig or the rehearsal: back to the piece that is picked

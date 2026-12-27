@@ -3,7 +3,7 @@
 
 import {$, g, src} from '../state.js';
 import {barNo, pc} from '../music.js';
-import {ctx, pluck, pno} from '../sound.js';
+import {ctx, pluck, pno, voice} from '../sound.js';
 import {SINGER} from '../draw/people.js';
 import {el, evs, move, pg} from '../draw/sheet.js';
 import {band, hideKeys, show, showKeys, spot} from '../draw/stage.js';
@@ -18,8 +18,20 @@ const bend = (x, from, to) => {
     f = x - i;
   return i + (f < from ? (f * to) / from : to + ((f - from) * (1 - to)) / (1 - from));
 };
-export const swung = (p, x) => (p.swing ? bend(x, 1 / 2, 2 / 3) : x);
-export const straight = (p, x) => (p.swing ? bend(x, 2 / 3, 1 / 2) : x);
+export const swung = (p, x) => held(p, p.swing ? bend(x, 1 / 2, 2 / 3) : x);
+export const straight = (p, x) => ((x = freed(p, x)), p.swing ? bend(x, 2 / 3, 1 / 2) : x);
+// holds: a singer stays on a beat, so it sounds longer than it is printed, and all that comes after it is later (content/sung.js)
+const held = (p, x) => (p.holds || []).reduce((y, [b, more]) => y + more * Math.max(0, Math.min(1, x - b)), x);
+function freed(p, y) {
+  let late = 0;
+  for (const [b, more] of p.holds || []) {
+    const from = b + late;
+    if (y <= from) break;
+    if (y < from + 1 + more) return b + (y - from) / (1 + more);
+    late += more;
+  }
+  return y - late;
+}
 export const span = (p, a, b) => swung(p, b) - swung(p, a);
 
 // ---------- whose turn it is ----------
@@ -52,8 +64,13 @@ export function loose(m, t) {
 }
 const jamKeys = () => new Set(g.p.jam.notes.split(' ').map(n => (pc(n) + 12) % 12));
 
-// a note the band plays: the other hand, softly, or its own turn, on the guitar
-export const other = (h, T) => (h.call ? pluck(h.m, T, h.d * g.per) : pno(h.m, T, h.d * g.per, g.hear ? 0.3 : 0.17));
+// a note the band plays: the other hand, softly, its own turn, on the guitar, or the tune of the singer you play for
+export const other = (h, T) =>
+  g.p.sung && src !== 'mic'
+    ? voice(h.m, T, span(g.p, h.p, h.p + h.d) * g.per * 0.96, 0.1, true)
+    : h.call
+      ? pluck(h.m, T, h.d * g.per)
+      : pno(h.m, T, h.d * g.per, g.hear ? 0.3 : 0.17);
 
 // The mic would take the band's turn for yours.
 export const deaf = () => src === 'mic' && turnAt(beatAt(ctx.currentTime)) === 'call';

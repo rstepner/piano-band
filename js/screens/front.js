@@ -8,7 +8,7 @@ import {frame, scene} from '../draw/places.js';
 import {band} from '../draw/stage.js';
 import {lastOpen} from '../play/progress.js';
 import {offRehearsal, rehearse} from '../play/rehearsal.js';
-import {bookingsOpen, openBookings, toGear} from './bookings.js';
+import {bookingsOpen, openBookings} from './bookings.js';
 import {ui} from './cards.js';
 import {win} from './edges.js';
 import {path, setView} from './home.js';
@@ -62,6 +62,6 @@ $('card').addEventListener('click', e => {
 });
 export function enter(id) {
   if (id === 'rehearsal') toRehearsal(rehearse);
-  else if (id === 'bookings') toBookings(toGear);
+  else if (id === 'bookings') toBookings(openBookings);
   else toRoad();
 }

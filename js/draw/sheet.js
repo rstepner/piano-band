@@ -189,8 +189,26 @@ export function draw(p, keep) {
   sv.style.left = (full ? (wide - width) / 2 : 0) + 'px';
   sv.style.top = page.top + 'px';
   sv.innerHTML = s.svg;
+  if (p.heart) cover(p.heart);
   move(0);
 }
+// Bars to play by heart (heart in content/own.js) are empty until you have played them, or until a note in them goes wrong.
+function cover(bars) {
+  $('score')
+    .querySelectorAll('.bar')
+    .forEach((b, q) => {
+      if (!bars.includes(q)) return;
+      const c = b.cloneNode();
+      c.setAttribute('class', 'heart');
+      c.dataset.b = q;
+      b.closest('.sys').append(c);
+    });
+}
+// b: this bar. past: and all before it
+export const uncover = (b, past) =>
+  $('score')
+    .querySelectorAll('.heart')
+    .forEach(c => (+c.dataset.b === b || (past && +c.dataset.b < b)) && c.remove());
 // the pedal marks where your foot was in time (play/pedal.js)
 export const feet = () =>
   $('score')
