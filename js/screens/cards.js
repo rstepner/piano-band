@@ -341,7 +341,7 @@ export const resting = () => !g && homeOn && !choosing() && !asking() && !betwee
 
 // The Play button, or a key at the top of the keyboard.
 export function next() {
-  if (g || flow.busy) return;
+  if (g || flow.busy || $('keep')) return;
   if (between()) return goOn();
   if (choosing()) return startSet();
   if (asking()) return goFirst();
@@ -370,7 +370,14 @@ export function next() {
 
 // The Again button, or a key at the bottom of the keyboard.
 export function again() {
-  if (g || flow.busy || choosing() || asking() || (homeOn && ['front', 'path', 'place', 'pick', 'list'].includes(view)))
+  if (
+    g ||
+    flow.busy ||
+    $('keep') ||
+    choosing() ||
+    asking() ||
+    (homeOn && ['front', 'path', 'place', 'pick', 'list'].includes(view))
+  )
     return;
   if (flow.pending === 'gig') {
     if (!takesLeft()) return;

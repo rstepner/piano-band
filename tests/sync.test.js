@@ -1,0 +1,270 @@
+// Keeping progress in Supabase (js/sync.js): what happens to two saves that both went on, and the way from signing in to a wiped browser that gets all back.
+// Supabase itself is made up here: a code that is always 123456, and one row for each email.
+import test, {after, before} from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import {chromium} from 'playwright';
+import {serve} from './serve.js';
+
+globalThis.localStorage ??= {getItem: () => null, setItem() {}};
+globalThis.matchMedia ??= () => ({matches: false});
+const {merge, sumOf} = await import('../js/sync.js');
+const both = (mine, cloud) => merge({save: mine, songs: []}, {save: cloud, songs: []}).save;
+
+test('two saves that both went on: nothing earned gets lost', () => {
+  const mine = {
+    star: {gig0: 3, 'L1.0': 1},
+    open: 1,
+    fin: {L1b: 1},
+    coins: 40,
+    own: ['hat'],
+    last: {L1b: '2026-01-12'},
+    back: {L1b: ['2026-01-12', 0]},
+    parts: {my1: ['a', 'b']},
+    hist: {
+      read: [
+        ['2026-01-10', 3],
+        ['2026-01-12', 2],
+      ],
+    },
+  };
+  const cloud = {
+    star: {gig0: 2, 'L2.0': 2},
+    open: 2,
+    fin: {L2b: 1},
+    coins: 90,
+    own: ['lamp'],
+    last: {L1b: '2026-01-11'},
+    back: {L1b: ['2026-01-11', 1]},
+    parts: {my1: ['b', 'c']},
+    hist: {
+      read: [
+        ['2026-01-10', 4],
+        ['2026-01-11', 5],
+      ],
+    },
+  };
+  assert.deepEqual(both(mine, cloud), {
+    star: {gig0: 3, 'L1.0': 1, 'L2.0': 2},
+    open: 2,
+    fin: {L1b: 1, L2b: 1},
+    coins: 90,
+    own: ['lamp', 'hat'],
+    last: {L1b: '2026-01-12'},
+    back: {L1b: ['2026-01-11', 1]},
+    parts: {my1: ['b', 'c', 'a']},
+    hist: {
+      read: [
+        ['2026-01-10', 4],
+        ['2026-01-11', 5],
+        ['2026-01-12', 2],
+      ],
+    },
+  });
+});
+test('an almost empty browser takes the place and the song of the cloud', () => {
+  const song = {h: ['C'], tune: [[0, 2, 64]]};
+  assert.deepEqual(both({piece: 'L1', open: 0, song: {h: ['G'], tune: [], x: 1}}, {piece: 'L9', open: 3, song}), {
+    piece: 'L9',
+    open: 3,
+    song,
+  });
+});
+test('songs of both, each once', () => {
+  const list = (...ids) => ids.map(id => ({id}));
+  assert.deepEqual(
+    merge({save: {}, songs: list('a', 'b')}, {save: {}, songs: list('b', 'c')}).songs.map(s => s.id),
+    ['b', 'c', 'a'],
+  );
+});
+test('the order of names does not make a save another one', () => {
+  assert.equal(sumOf({a: 1, b: {c: 2, d: [1, 2]}}), sumOf({b: {d: [1, 2], c: 2}, a: 1}));
+  assert.notEqual(sumOf({a: [1, 2]}), sumOf({a: [2, 1]}));
+});
+
+// ---------- in the browser ----------
+const rows = {};
+let refuse = false, // refresh tokens
+  cloud,
+  game,
+  browser;
+// jsonb gives names back in its own order: here the other way round
+const turned = x =>
+  Array.isArray(x)
+    ? x.map(turned)
+    : x && typeof x === 'object'
+      ? Object.fromEntries(
+          Object.entries(x)
+            .reverse()
+            .map(([k, v]) => [k, turned(v)]),
+        )
+      : x;
+function answer(req, body) {
+  const url = new URL(req.url, 'http://x'),
+    at = url.pathname + (url.searchParams.get('grant_type') || ''),
+    who = (req.headers.authorization || '').replace('Bearer ', ''),
+    pass = email => ({access_token: email, refresh_token: email, expires_in: 3600, user: {id: email, email}});
+  assert.equal(req.headers.apikey, 'key');
+  if (at === '/auth/v1/otp') return [200, {}];
+  if (at === '/auth/v1/verify') return body.token === '123456' ? [200, pass(body.email)] : [403, {}];
+  if (at === '/auth/v1/tokenrefresh_token') return refuse ? [400, {}] : [200, pass(body.refresh_token)];
+  if (at === '/auth/v1/logout') return [204];
+  assert.equal(at, '/rest/v1/progress');
+  if (!who) return [401, {}];
+  const row = rows[who];
+  if (req.method === 'POST') {
+    if (row) return [409, {}];
+    rows[who] = body;
+    return [201];
+  }
+  assert.equal(url.searchParams.get('user_id'), 'eq.' + who);
+  if (req.method === 'GET') return [200, row ? [turned(row)] : []];
+  if (!row || url.searchParams.get('rev') !== 'eq.' + row.rev) return [200, []];
+  Object.assign(row, body);
+  return [200, [{rev: row.rev}]];
+}
+before(async () => {
+  cloud = http.createServer(async (req, res) => {
+    let text = '';
+    for await (const part of req) text += part;
+    const [status, out] = req.method === 'OPTIONS' ? [204] : answer(req, text && JSON.parse(text));
+    res.writeHead(status, {
+      'access-control-allow-origin': '*',
+      'access-control-allow-headers': '*, authorization',
+      'access-control-allow-methods': '*',
+    });
+    res.end(out && JSON.stringify(out));
+  });
+  await new Promise(ok => cloud.listen(0, '127.0.0.1', ok));
+  const url = `http://127.0.0.1:${cloud.address().port}`;
+  game = await serve(undefined, 0, `export const PROJECT = '${url}', KEY = 'key';`);
+  browser = await chromium.launch();
+});
+after(async () => {
+  await browser?.close();
+  game?.close();
+  cloud?.closeAllConnections();
+  cloud?.close();
+});
+
+const LEARNT = {ob: 1, piece: 'L1', from: 'L1', pd: {L1: Object.fromEntries([...Array(9).keys()].map(k => [k, 1]))}};
+async function device(save) {
+  const context = await browser.newContext(),
+    page = await context.newPage(),
+    errors = [];
+  page.setDefaultTimeout(8000);
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto(game.url);
+  if (save) {
+    await page.evaluate(s => localStorage.setItem('band-game-3', s), JSON.stringify(save));
+    await page.reload();
+  }
+  const get = key => page.evaluate(k => JSON.parse(localStorage.getItem(k)), key);
+  return {
+    page,
+    context,
+    errors,
+    save: () => get('band-game-3'),
+    me: () => get('band-game-sync'),
+    // as the game does it: the save in memory changes and is stored
+    earn: (id, n) => page.evaluate(async ([id, n]) => (await import('/js/play/progress.js')).earn(id, n), [id, n]),
+    async signIn(email) {
+      await page.fill('#keep [name=email]', email);
+      await page.click('#keep .main');
+      await page.fill('#keep [name=code]', '123456');
+      await page.click('#keep .main');
+    },
+    async menu() {
+      await page.click('#gear');
+      await page.click('#keepb');
+    },
+  };
+}
+async function until(what, f) {
+  for (const end = Date.now() + 9000; Date.now() < end; await new Promise(z => setTimeout(z, 100)))
+    if (await f().catch(() => false)) return;
+  assert.fail('never: ' + what);
+}
+
+test('asked once after a lesson, kept, wiped, and back again', async () => {
+  const a = await device(LEARNT);
+  await a.page.waitForSelector('#keep');
+  await a.signIn('a@x.test');
+  await until('the first save is there', async () => rows['a@x.test']?.data.save.pd.L1[0] === 1);
+  await a.page.click('#keep .round');
+  await a.earn('gig0', 2);
+  await until('it saves by itself', async () => rows['a@x.test'].data.save.star.gig0 === 2);
+
+  await a.page.evaluate(() => localStorage.clear());
+  await a.page.evaluate(() => localStorage.setItem('band-game-3', '{"ob":1}'));
+  await a.page.reload();
+  await a.menu();
+  await a.signIn('a@x.test');
+  await until('all is back', async () => (await a.save()).star.gig0 === 2 && (await a.save()).pd.L1[0] === 1);
+  assert.equal(rows['a@x.test'].data.save.star.gig0, 2);
+  assert.deepEqual(a.errors, []);
+  await a.context.close();
+});
+
+test('closed without an answer, it does not ask again', async () => {
+  const a = await device(LEARNT);
+  await a.page.click('#keep .round');
+  await a.page.reload();
+  await a.page.waitForTimeout(2500);
+  assert.equal(await a.page.locator('#keep').count(), 0);
+  await a.context.close();
+});
+
+test('two devices that both went on, one without a network, end up with everything', async () => {
+  const [a, b] = await Promise.all([device({ob: 1, star: {one: 1}}), device({ob: 1, star: {two: 1}})]);
+  await a.menu();
+  await a.signIn('b@x.test');
+  await until('a is saved', async () => rows['b@x.test']);
+  await b.menu();
+  await b.signIn('b@x.test');
+  await until('b joins them', async () => rows['b@x.test'].data.save.star.two === 1);
+  assert.equal(rows['b@x.test'].data.save.star.one, 1);
+  await a.page.click('#keep .round');
+  await a.context.setOffline(true);
+  await a.earn('three', 3);
+  await a.page.waitForTimeout(3500);
+  assert.equal(rows['b@x.test'].data.save.star.three, undefined);
+  await a.context.setOffline(false);
+  await until('a has all', async () => (await a.save()).star.two === 1);
+  await until('the cloud has all', async () => rows['b@x.test'].data.save.star.three === 3);
+  assert.deepEqual([...a.errors, ...b.errors], []);
+  await Promise.all([a.context.close(), b.context.close()]);
+});
+
+test('a refused way in keeps the game, and signing out clears it', async () => {
+  const a = await device({ob: 1, star: {one: 1}});
+  await a.menu();
+  await a.page.fill('#keep [name=email]', 'c@x.test');
+  await a.page.click('#keep .main');
+  await a.page.fill('#keep [name=code]', '999999');
+  await a.page.click('#keep .main');
+  await a.page.getByText('That code is wrong or too old.').waitFor();
+  await a.page.fill('#keep [name=code]', '123456');
+  await a.page.click('#keep .main');
+  await a.page.getByText('Your progress is kept').waitFor();
+
+  refuse = true;
+  await a.page.evaluate(() => {
+    const me = JSON.parse(localStorage['band-game-sync']);
+    localStorage['band-game-sync'] = JSON.stringify({...me, until: 0});
+  });
+  await a.page.reload();
+  await until('it says so', async () => (await a.page.textContent('#keepb')).includes('Sign in again'));
+  assert.equal((await a.save()).star.one, 1);
+  refuse = false;
+  await a.menu();
+  assert.equal(await a.page.inputValue('#keep [name=email]'), 'c@x.test');
+  await a.page.click('#keep .main');
+  await a.page.fill('#keep [name=code]', '123456');
+  await a.page.click('#keep .main');
+  await a.page.getByText('Sign out').click();
+  await until('nothing is left here', async () => !(await a.save()) && !(await a.me())?.user);
+  assert.equal(rows['c@x.test'].data.save.star.one, 1);
+  assert.deepEqual(a.errors, []);
+  await a.context.close();
+});

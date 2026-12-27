@@ -1,0 +1,193 @@
+// Progress is also kept in Supabase, for players who signed in with their email: Safari throws away what a page keeps after a week without a visit.
+// The browser's own copy is still the one that is played from, so everything works without a network. Nothing is drawn here, that is screens/account.js.
+
+import {SAVED, closeStore} from './state.js';
+import {SONGS} from './content/added.js';
+import {KEY, PROJECT} from './supabase.js';
+
+export const on = !!(PROJECT && KEY);
+
+const read = (key, none) => {
+  try {
+    return JSON.parse(localStorage.getItem(key)) ?? none;
+  } catch (e) {
+    return none;
+  }
+};
+// Who is signed in, read anew each time, as another tab may have changed it. email, user: whose it is. token, refresh, until: the way in. refresh is '' when it was refused.
+// rev, sum: the save this browser and the cloud last agreed on. sent: when a code was sent. asked: the question was shown.
+const ME = 'band-game-sync';
+export const me = () => read(ME, {});
+export const note = x => localStorage.setItem(ME, JSON.stringify({...me(), ...x}));
+
+const here = () => ({save: read(SAVED, {}), songs: read(SONGS, [])});
+function put({save, songs}) {
+  localStorage.setItem(SONGS, JSON.stringify(songs || []));
+  localStorage.setItem(SAVED, JSON.stringify(save));
+  closeStore(); // what this page still remembers is older
+}
+
+// Two saves are the same when their sums are. The database gives the names inside back in another order, so they are sorted first.
+const sorted = x =>
+  Array.isArray(x)
+    ? x.map(sorted)
+    : x && typeof x === 'object'
+      ? Object.fromEntries(
+          Object.keys(x)
+            .sort()
+            .map(k => [k, sorted(x[k])]),
+        )
+      : x;
+export function sumOf(x) {
+  const text = JSON.stringify(sorted(x));
+  let h = 0;
+  for (let i = 0; i < text.length; i++) h = (Math.imul(h, 31) + text.charCodeAt(i)) | 0;
+  return `${text.length}:${h}`;
+}
+
+// Both were played on since they last agreed. Nothing that was earned may get lost: of two numbers or days the larger counts, and lists of things you have are put together.
+// For the rest the cloud is right. So money spent on one device only can come back.
+const isDay = x => /^\d{4}-\d\d-\d\d$/.test(x);
+const plain = x => !!x && typeof x === 'object' && !Array.isArray(x);
+function join(a, b, path = '') {
+  if (b === undefined || b === null) return a;
+  if (a === undefined || a === null) return b;
+  if (path === '.song') return b; // its chords and its tune belong together
+  if (plain(a) && plain(b))
+    return Object.fromEntries(
+      [...new Set([...Object.keys(b), ...Object.keys(a)])].map(k => [k, join(a[k], b[k], `${path}.${k}`)]),
+    );
+  if (typeof a === 'number' && typeof b === 'number') return Math.max(a, b);
+  if (isDay(a) && isDay(b)) return a > b ? a : b;
+  if (Array.isArray(a) && Array.isArray(b)) {
+    if (path === '.own' || path === '.lines.ids' || path.startsWith('.parts.')) return [...new Set([...b, ...a])];
+    if (path.startsWith('.hist.')) return [...new Map([...a, ...b])].sort(([x], [y]) => (x < y ? -1 : 1)).slice(-90);
+  }
+  return b;
+}
+export const merge = (mine, cloud) => ({
+  save: join(mine.save, cloud.save),
+  songs: [...(cloud.songs || []), ...mine.songs.filter(s => !(cloud.songs || []).some(c => c.id === s.id))],
+});
+
+// ---------- talking to Supabase ----------
+// An error has the status of the answer, or none when there was no network.
+async function ask(path, {method = 'POST', body, token, prefer} = {}) {
+  const answer = await fetch(PROJECT + path, {
+      method,
+      cache: 'no-store',
+      signal: AbortSignal.timeout?.(20000),
+      headers: {
+        apikey: KEY,
+        'content-type': 'application/json',
+        ...(token && {authorization: `Bearer ${token}`}),
+        ...(prefer && {prefer}),
+      },
+      body: body && JSON.stringify(body),
+    }),
+    text = await answer.text();
+  if (!answer.ok) throw Object.assign(new Error(text), {status: answer.status});
+  return text ? JSON.parse(text) : null;
+}
+
+export async function sendCode(email) {
+  await ask('/auth/v1/otp', {body: {email, create_user: true}});
+  note({email, sent: Date.now()});
+}
+const wayIn = s => ({token: s.access_token, refresh: s.refresh_token, until: Date.now() + (s.expires_in - 60) * 1000});
+export async function signIn(code) {
+  const s = await ask('/auth/v1/verify', {body: {type: 'email', email: me().email, token: code}});
+  note({...wayIn(s), user: s.user.id, sent: 0});
+}
+async function token() {
+  const {token, until, refresh} = me();
+  if (Date.now() < until) return token;
+  try {
+    const s = await ask('/auth/v1/token?grant_type=refresh_token', {body: {refresh_token: refresh}});
+    note(wayIn(s));
+    return s.access_token;
+  } catch (e) {
+    if ([400, 403].includes(e.status)) note({refresh: ''}); // the only way back is a new code
+    throw e;
+  }
+}
+
+// ---------- one save for all devices ----------
+export let waiting = false; // the cloud has something newer, and it could not be taken in yet
+
+// may(): can the page be loaded anew now? True when the cloud has all there is.
+async function once(may) {
+  waiting = false;
+  const t = await token(),
+    mineOnly = `/rest/v1/progress?user_id=eq.${me().user}`,
+    get = what => ask(`${mineOnly}&select=${what}`, {method: 'GET', token: t});
+  for (let tries = 0; tries < 3; tries++) {
+    const [seen] = await get('rev');
+    if (!seen) {
+      const data = here();
+      try {
+        await ask('/rest/v1/progress', {body: {user_id: me().user, data, rev: 1}, token: t, prefer: 'return=minimal'});
+      } catch (e) {
+        if (e.status === 409) continue; // another device was first
+        throw e;
+      }
+      note({rev: 1, sum: sumOf(data)});
+      return true;
+    }
+    if (seen.rev !== me().rev) {
+      const [cloud] = await get('rev,data'),
+        mine = here(),
+        next = sumOf(mine) === me().sum ? cloud.data : merge(mine, cloud.data),
+        agreed = {rev: cloud.rev, sum: sumOf(cloud.data)};
+      if (sumOf(next) !== sumOf(mine)) {
+        if (!may()) {
+          waiting = true;
+          return false;
+        }
+        put(next);
+        note(agreed);
+        location.reload();
+        return new Promise(() => {}); // nothing more from this page
+      }
+      note(agreed);
+    }
+    const data = here(),
+      {rev, sum} = me();
+    if (sumOf(data) === sum) return true;
+    const saved = await ask(`${mineOnly}&rev=eq.${rev}&select=rev`, {
+      method: 'PATCH',
+      body: {data, rev: rev + 1},
+      token: t,
+      prefer: 'return=representation',
+    });
+    if (saved.length) {
+      note({rev: rev + 1, sum: sumOf(data)});
+      return true;
+    } // else another device saved in between: look again
+  }
+  return false;
+}
+// one at a time, over all tabs. Never throws: what could not be sent goes with the next one.
+export async function sync(may) {
+  const run = async () => {
+    if (!on || !me().refresh) return false;
+    try {
+      return await once(may);
+    } catch (e) {
+      if (e.status !== 401) return false;
+      note({until: 0}); // the clock of the device was wrong about it
+      return once(may).catch(() => false);
+    }
+  };
+  return navigator.locks ? navigator.locks.request(ME, run) : run();
+}
+
+// The next one at this browser begins anew. False when not everything is safe in the cloud yet.
+export async function signOut() {
+  if (!(await sync(() => true))) return false;
+  await ask('/auth/v1/logout?scope=local', {token: me().token}).catch(() => {});
+  closeStore();
+  for (const key of [SAVED, SONGS, ME]) localStorage.removeItem(key);
+  location.reload();
+  return true;
+}

@@ -8,7 +8,7 @@ const mine = Date.parse(document.lastModified),
   TRIED = 'band-game-fresh'; // the version loaded last, so that a page the browser keeps handing out again is not loaded for ever
 let looked = 0;
 
-const idle = () =>
+export const idle = () =>
   homeOn &&
   ['front', 'path', 'place'].includes(view) &&
   !g &&
