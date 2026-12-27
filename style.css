@@ -1949,7 +1949,7 @@ body:not([data-at='res']) #faster {
 .rp .scn {
   overflow: visible;
 }
-/* the three stars: gold with its sign, or dark with the sign of what to work on in light */
+/* the three stars: gold with its sign, or in a dark shade of the place, with the sign of what to work on in light */
 .won {
   display: flex;
   justify-content: center;
@@ -1960,8 +1960,8 @@ body:not([data-at='res']) #faster {
   overflow: visible;
 }
 .won .star:not(.won) > path {
-  fill: var(--plum);
-  stroke: var(--ivory);
+  fill: color-mix(in srgb, var(--plum) 50%, var(--c));
+  stroke: none;
 }
 .won .star:not(.won) > g {
   fill: var(--ivory);
