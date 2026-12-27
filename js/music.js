@@ -101,8 +101,8 @@ export function pass(ev, i) {
 // In the chords of a key each note has its own finger.
 export function inHand(e, lh) {
   if (e.n[0].f) {
-    const n = e.n.filter(n => n.lh === lh);
-    return n.length ? {n, lh} : null;
+    const n = e.n.filter(n => !!n.lh === lh);
+    return n.length ? {n, f: e.f, lh} : null;
   }
   if (e.lf) return lh ? {n: [e.n[0]], f: e.lf, lh} : {n: [e.n[1]], f: e.f};
   return !!e.lh === lh ? e : null;

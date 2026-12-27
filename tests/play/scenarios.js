@@ -674,7 +674,7 @@ export const SCENARIOS = {
       await t.play('scale1', {ledBeat: 857, max: 30, slips: {3: 'late:250', 18: 'late:250'}});
       await t.adv(1500, 'the spot');
       const led = () => t.evalIn(() => robot.has('body.led'));
-      must('the band stops and the hand shows', !(await led()) && (await shown(t, '#keys')));
+      must('the band stops and the hand shows', !(await led()) && (await shown(t, '#keys .hand')));
       await t.play('drill', {dur: [0.5], beat: 1070, max: 12});
       must('the band is back', await led());
     },
@@ -688,7 +688,10 @@ export const SCENARIOS = {
       await t.tap('play');
       await t.play('drill', {...beat, max: 26, slips: {2: 'late:380', 7: 'late:380', 15: 'late:380', 20: 'late:380'}});
       await t.adv(1500, 'the spot');
-      must('the hand shows the chord', !(await t.evalIn(() => robot.has('body.led'))) && (await shown(t, '#keys')));
+      must(
+        'the hand shows the chord',
+        !(await t.evalIn(() => robot.has('body.led'))) && (await shown(t, '#keys .hand')),
+      );
       await t.play('drill', {dur: [1], beat: 1500, max: 12});
       await t.play('drill', {...beat, max: 40});
       must('the guitarist has the light', await t.evalIn(() => robot.has('#stage.over #p2.solo')));
