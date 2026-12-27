@@ -1,4 +1,4 @@
-// Home: the road with one big stop to play, the button of the daily rehearsal under it, and the stats page with your keys.
+// Home: the road with one big stop to play, the button of the daily rehearsal, and the stats page with your keys.
 
 import {$, calm, flow, g, save, store} from '../state.js';
 import {LESSONS, lesson, nick} from '../content/lessons.js';
@@ -277,7 +277,7 @@ function daily() {
     n = parts.filter(Boolean).length,
     ok = n === parts.length;
   return parts.length
-    ? `<button class="${ok ? 'ok' : ''}" data-daily aria-label="Daily rehearsal, ${ok ? 'done' : `${n} of ${parts.length} parts done`}">${ringPic(parts)}${ic('sun')}</button>`
+    ? `<button class="round${ok ? ' ok' : ''}" data-daily aria-label="Daily rehearsal, ${ok ? 'done' : `${n} of ${parts.length} parts done`}">${ringPic(parts)}${ic('sun')}</button>`
     : '';
 }
 

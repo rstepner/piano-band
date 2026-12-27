@@ -760,7 +760,7 @@ export const SCENARIOS = {
 
   // ---------- gigs, venues, scenes ----------
   // under two stars the next venue stays closed. With them the band drives there.
-  // the button under the road: a scale, the next step, a reading line, an older tune. Left in the middle, it goes on there. The big button is just the step.
+  // the button of the daily rehearsal: a scale, the next step, a reading line, an older tune. Left in the middle, it goes on there. The big button is just the step.
   rehearsal: {
     store: J({
       ...FULL,
