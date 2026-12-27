@@ -2,6 +2,7 @@
 
 import {$, cur, g, save, seq} from '../state.js';
 import {how} from '../play/modes.js';
+import {edge} from '../screens/edges.js';
 import {sheet} from './engrave.js';
 
 // Upright, a tune gets a tall page with two lines on it while you play. flat: a piece that turned out to need one line only.
@@ -139,20 +140,22 @@ export let page = null;
 // keep: as high as it is now, for a page that comes in the middle of a run
 export function draw(p, keep) {
   const lane = $('lane'),
+    high = innerHeight - edge.t - edge.b,
+    wide = innerWidth - edge.l - edge.r,
     short = innerHeight <= 480,
     full = bare(p),
     above = full && innerWidth < 560 ? 62 : 0, // the pause button stands over the music on a narrow page, beside it on any other
-    width = full ? Math.min(1100, innerWidth - (above ? 0 : 132)) : Math.max(300, lane.clientWidth || innerWidth);
+    width = full ? Math.min(1100, wide - (above ? 0 : 132)) : Math.max(300, lane.clientWidth || wide);
   const height = keep
     ? lane.clientHeight
     : full
-      ? Math.min(660, innerHeight - above)
+      ? Math.min(660, high - above)
       : short
-        ? Math.max(170, innerHeight - 120)
+        ? Math.max(170, high - 120)
         : roomy(p)
-          ? Math.min(480, innerHeight - 251)
+          ? Math.min(480, high - 251)
           : Math.round(Math.min(340, Math.max(216, innerHeight * 0.42)));
-  lane.style.height = (full ? innerHeight : height) + 'px';
+  lane.style.height = (full ? high : height) + 'px';
   const hand = how(p).hand,
     names = save.names !== 'off', // without the names there is more room for the notes
     s = sheet(p, {width, height, names, hand, full});
@@ -166,7 +169,7 @@ export function draw(p, keep) {
     grand: s.grand,
     bass: s.bass,
     full,
-    top: full ? Math.max(above, (innerHeight - height) / 2) : 0,
+    top: full ? Math.max(above, (high - height) / 2) : 0,
     x: s.events.map(e => e.x),
     hd: hand,
     names,
@@ -178,7 +181,7 @@ export function draw(p, keep) {
   const sv = $('score');
   sv.setAttribute('width', width);
   sv.setAttribute('height', height);
-  sv.style.left = (full ? (innerWidth - width) / 2 : 0) + 'px';
+  sv.style.left = (full ? (wide - width) / 2 : 0) + 'px';
   sv.style.top = page.top + 'px';
   sv.innerHTML = s.svg;
   move(0);

@@ -12,6 +12,7 @@ import {bare, dots, draw, evs, fence, mark, page, pg, roomy, setFlat} from './sh
 import {gigSoFar} from '../play/score.js';
 import {heard} from '../play/touch.js';
 import {ui} from '../screens/cards.js';
+import {edge} from '../screens/edges.js';
 import {relay} from '../screens/home.js';
 
 export function showKeys(want, lab, side) {
@@ -45,8 +46,9 @@ function beside() {
   const {K, SH, top, lineOf, x} = page,
     i = pg(g.i),
     {offsetWidth: w, offsetHeight: h, style} = $('keys');
-  const left = K === 2 ? (innerWidth - w) / 2 : x[i] < $('score').clientWidth / 2 ? innerWidth - w - 8 : 8,
-    over = K === 2 ? top + (1 - (lineOf[i] % 2)) * SH + (SH - h) / 2 : innerHeight - h - 8;
+  const left =
+      K === 2 ? (innerWidth - w) / 2 : x[i] < $('score').clientWidth / 2 ? innerWidth - edge.r - w - 8 : edge.l + 8,
+    over = K === 2 ? edge.t + top + (1 - (lineOf[i] % 2)) * SH + (SH - h) / 2 : innerHeight - edge.b - h - 8;
   style.setProperty('--x', left + 'px');
   style.setProperty('--y', over + 'px');
 }

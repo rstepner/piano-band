@@ -18,6 +18,7 @@ import {ended, hallGig} from '../play/finale.js';
 import {LEVELS, due, levelOf} from '../play/keys.js';
 import {offer} from '../play/garage.js';
 import {choose, meet, pick, ui} from './cards.js';
+import {edge} from './edges.js';
 import {NIGHT, ob} from './first-run.js';
 import {menu} from './menu.js';
 import {chooseSet} from './setlist.js';
@@ -191,7 +192,7 @@ function road() {
       for (let q = 0; q <= w; q += 8) d += `${q ? 'L' : 'M'}${x + q} ${y(x + q)}`;
       return `<path d="${d}" stroke="${col}"/>`;
     };
-  let x = 16,
+  let x = 16 + edge.l,
     lines = '',
     stops = '';
   // on: the road is coloured up to here
@@ -277,7 +278,7 @@ function road() {
     put(84, true, hue, stop(id, n / 3, label, name, '', n));
     x += Math.max(0, innerWidth / 2 - 100 * s); // room after it, so that the two stand in the middle
   }
-  return `<div class="road" style="--s:${s};width:${x}px"><svg class="line" width="${x}" height="1" aria-hidden="true" style="stroke-width:${12 * s}">${lines}</svg>${stops}</div>`;
+  return `<div class="road" style="--s:${s};width:${x + edge.r}px"><svg class="line" width="${x}" height="1" aria-hidden="true" style="stroke-width:${12 * s}">${lines}</svg>${stops}</div>`;
 }
 
 // draw home as it stands. was: another stop was picked with the road here, so only the road and the colour change, and the road glides to it.
