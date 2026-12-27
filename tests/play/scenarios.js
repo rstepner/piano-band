@@ -506,7 +506,9 @@ export const SCENARIOS = {
         ledBeat: 750,
         slips: {2: 'late:400', 5: 'miss', 12: 'late:480', 18: 'early:220', 24: 'early:290'},
       });
-      must('missed or too early is a slip, late is not', (await resultOf(t)).slips === 2);
+      must('missed is a slip, late or early is not', (await resultOf(t)).slips === 1);
+      const stars = await words(t, '#res .won');
+      must('the result tells notes and timing apart: ' + stars, /29 of 30.*1 early/.test(stars) && !/late/.test(stars));
       await choose(t, 'L2b');
       await t.tap('play');
       await t.play('L2b', {ledBeat: 667, slips: {2: 'hold:700', 5: 'hold:760', 10: 'hold:1430', 17: 'hold:1500'}});

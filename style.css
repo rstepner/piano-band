@@ -1,5 +1,5 @@
 /* The look of the whole game. One family of type, one yellow button on a screen, and these colours, each for one thing:
-   plum lines and night, cream paper, coral what you earned, teal where you are now, pink a note to fix, sand still to come. */
+   plum lines and night, cream paper, coral what you earned, teal where you are now, pink a note to fix, red a note at the wrong time, sand still to come. */
 :root {
   color-scheme: light;
   --plum: #35102e;
@@ -10,6 +10,7 @@
   --teal: #12857b;
   --mint: #bfe3dc;
   --pink: #d13d66;
+  --red: #e0202b;
   --yellow: #ffd05a;
   --line: 3px solid var(--plum);
   /* from js/screens/edges.js: how far to keep from each edge of the screen, and the unit of the screens drawn as one picture */
@@ -388,9 +389,6 @@ body.hush #dots {
 .ev:is(.help, .slip) {
   color: var(--pink);
 }
-.ev.cut {
-  color: var(--coral);
-}
 .ev.out {
   opacity: 0.2;
 }
@@ -452,10 +450,35 @@ body.hush #dots {
   display: none;
 }
 .hold {
-  stroke: var(--coral);
-  stroke-width: 5;
+  stroke: #a7a4ab;
+  stroke-width: 4;
   stroke-linecap: round;
-  opacity: 0.6;
+  stroke-dasharray: 0.1 9;
+}
+/* the timing bar (timing.js): full when the note is due, red when the note came too early or too late */
+.track {
+  fill: var(--sand);
+}
+.due .fill {
+  fill: var(--teal);
+  opacity: 0.75;
+}
+.offtime .red {
+  fill: var(--red);
+}
+#score .when {
+  font:
+    800 15px Figtree,
+    system-ui,
+    sans-serif;
+  fill: var(--red);
+  stroke: var(--cream);
+  stroke-width: 5;
+  paint-order: stroke;
+  animation: ghost 1.5s forwards;
+}
+.missed :is(.offtime, .when) {
+  display: none;
 }
 .oct {
   fill: none;
@@ -1721,6 +1744,10 @@ body[data-at='shop'] #hm {
 .won text {
   font-size: 27px;
 }
+.won .more {
+  font-size: 22px;
+  font-weight: 600;
+}
 .missed .ev:not(.slip) {
   color: var(--plum);
 }
@@ -1889,14 +1916,14 @@ body[data-kind='step']:has(.nm) {
 [data-kind='weak'] {
   .won:is(div) {
     --x: 628;
-    --y: 236;
+    --y: 229;
     --star: 56;
   }
   #missed {
     --x: 612;
-    --y: 318;
+    --y: 334;
     --w: 194;
-    --h: 88;
+    --h: 80;
     gap: calc(10 * var(--u));
     font-size: calc(26 * var(--u));
     font-weight: 800;
@@ -1908,12 +1935,12 @@ body[data-kind='step']:has(.nm) {
   }
   #again {
     --x: 542;
-    --y: 334;
+    --y: 346;
     --w: 56;
   }
   #play {
     --x: 820;
-    --y: 334;
+    --y: 346;
     --w: 56;
   }
   .nm {
@@ -1922,13 +1949,17 @@ body[data-kind='step']:has(.nm) {
 }
 [data-kind='end'] {
   .won:is(div) {
-    --x: 232;
-    --y: 358;
+    --x: 60;
+    --y: 316;
     --star: 50;
   }
+  .won:is(div):has(.touch) {
+    --x: 22;
+    --star: 40;
+  }
   #again {
-    --x: 160;
-    --y: 356;
+    --x: 292;
+    --y: 366;
     --w: 56;
   }
   #play {
@@ -2036,7 +2067,7 @@ body[data-kind='step']:has(.nm) {
 }
 .upright .nm {
   left: calc(-66 * var(--u));
-  top: calc(128 * var(--u));
+  top: calc(158 * var(--u));
 }
 .upright body[data-at='res'] {
   #setup > button {
@@ -2045,58 +2076,58 @@ body[data-kind='step']:has(.nm) {
   }
   #again {
     --x: 90;
-    --y: 340;
+    --y: 380;
     --w: 60;
   }
   #play {
     --x: 230;
-    --y: 316;
+    --y: 356;
     --w: 108;
   }
 }
 .upright .pay {
   left: 0;
-  top: calc(130 * var(--u));
+  top: calc(166 * var(--u));
   translate: -50%;
 }
 .upright body[data-kind='paid'][data-at='res'] {
   #again {
     --x: 90;
-    --y: 250;
+    --y: 286;
     --w: 72;
   }
   #play {
     --x: 200;
-    --y: 226;
+    --y: 262;
     --w: 118;
   }
 }
 .upright body[data-kind='again'][data-at='res'] {
   #again {
     --x: 120;
-    --y: 318;
+    --y: 344;
     --w: 104;
   }
   #play {
     --x: 270;
-    --y: 340;
+    --y: 366;
     --w: 60;
   }
 }
 .upright body[data-kind='faster'][data-at='res'] {
   #faster {
     --x: 95;
-    --y: 306;
+    --y: 340;
   }
   #again {
     --x: 135;
-    --y: 416;
+    --y: 428;
     --w: 60;
     --h: 60;
   }
   #play {
     --x: 235;
-    --y: 416;
+    --y: 428;
     --w: 60;
   }
 }
@@ -2107,7 +2138,7 @@ body[data-kind='step']:has(.nm) {
   }
   .missed {
     left: calc(-199 * var(--u));
-    top: calc(100 * var(--u));
+    top: calc(116 * var(--u));
     width: calc(398 * var(--u));
     text-align: center;
   }
@@ -2116,16 +2147,16 @@ body[data-kind='step']:has(.nm) {
   }
   #missed {
     --x: 118;
-    --y: 304;
+    --y: 318;
     --h: 76;
   }
   #again {
     --x: 44;
-    --y: 314;
+    --y: 328;
   }
   #play {
     --x: 330;
-    --y: 314;
+    --y: 328;
   }
 }
 .upright body[data-kind='end'][data-at='res'] {

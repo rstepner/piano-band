@@ -17,7 +17,7 @@ import {change, learnt} from './change.js';
 import {lapsOver} from './garage.js';
 import {climb, faster, length, players, tuneOver} from './ladder.js';
 import {drill, goRound} from './lead.js';
-import {even, fair, gigScore, hard, lapNumbers, numbers, stars, usual} from './score.js';
+import {even, fair, gigScore, hard, lapNumbers, numbers, stars, tellApart, usual} from './score.js';
 import {seqNext} from './sets.js';
 import {solo} from './solo.js';
 import {touched} from './touch.js';
@@ -172,6 +172,7 @@ export function finish() {
   if (best) save.best[run.p.id] = run.bpm;
   keepSlips(true);
   store();
+  tellApart([run]);
   if (seq) finishInSet(run);
   else if (run.p.line) finishLine(run);
   else if (run.p.read) finishDrill(run);
