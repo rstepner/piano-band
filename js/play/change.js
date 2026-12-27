@@ -7,6 +7,7 @@ import {brush, guitar, hat, kick, bass, snare} from '../sound.js';
 import {draw} from '../draw/sheet.js';
 import {bassNote} from './ladder.js';
 import {played} from './score.js';
+import {chords} from './solo.js';
 
 const swell = ({ev}) => {
   const top = ev[ev.length >> 1].p,
@@ -33,10 +34,10 @@ export function learnt() {
   store();
 }
 
-// on: the next lap has a change. Not in a key that is new to you, nor with the microphone, which hears none of this.
+// on: the next lap has a change. Not in chords, nor in a key that is new to you, nor with the microphone, which hears none of this.
 // True when the page is another one now, with something new to read.
 export function change(on) {
-  let next = on && g.level > 1 && src !== 'mic' ? CHANGES[save.change || 0] : null;
+  let next = on && g.p.side && g.level > 1 && src !== 'mic' ? CHANGES[save.change || 0] : null;
   if (next?.name === 'swell' && new Set(g.r.map(a => a.v)).size < 2) next = CHANGES[2]; // a keyboard that can't tell loud from soft
   if (next?.name === g.p.change) return false;
   g.p = next ? {...cur, ...next.print(cur), change: next.name} : cur;
@@ -51,7 +52,7 @@ export function feel(x, ch, T) {
     back = b % 2 === 1; // beats 2 and 4
   if (!g.p.change) return false;
   const low = long => g.n > 1 && bassNote(x, ch) && bass(bassNote(x, ch), T, g.per * long),
-    strum = len => g.n > 2 && guitar(ch, T, len);
+    strum = len => g.n > 2 && chords(x) && guitar(ch, T, len);
   if (g.p.change === 'swell') {
     // brushes, and chords that ring
     if (on) brush(T, back ? 0.16 : 0.09, g.per * 0.8);

@@ -2,6 +2,7 @@
 //
 // The Blue Danube here is made from a file by Nikos Kouremenos for the Mutopia Project, under CC BY-SA 4.0, and stays under that licence.
 
+import {er} from './ear.js';
 import {rl} from './reading.js';
 import {tune} from './tune.js';
 
@@ -119,6 +120,7 @@ export const CLASSICAL = [
     C4 E4 G4 C5:2 A5+C6 A5+C6:2 F5+A5 F5+A5:2 D4 D4 F4 A4 A4:4 F#4 G4 E5:4 C5 E4
     E4:2 D4 A4:2 G4 C4:1.5 C5:.5 C5 C5 r:2`,
       }),
+      er(2),
     ],
   },
 
@@ -161,7 +163,16 @@ export const CLASSICAL = [
         pick: 1,
         bpm: 56,
         def: 0.5,
-        dyn: [[-1, 'p']],
+        dyn: [
+          [-1, 'p'],
+          [33, '<'],
+          [34, '>'],
+          [35.5, ''],
+          [45, '<'],
+          [46.5, ''],
+          [47, '>'],
+          [47 + 2 / 3, ''],
+        ],
         hand: {keys: {59: 1, 71: 5}, text: 'Right thumb on B, little finger on the next B.'},
         h: 'Em Em F#m B F Dm E Em C Am Am B D D Dm E Am Am B Am B Am B B',
         left:
@@ -181,6 +192,7 @@ export const CLASSICAL = [
     A4:3 B4:1 A4:3 B4:1 A4:3 B4:.75 A4:.25 A4:3 G#4:2
     A4 B4 D5 C5 E4 A4 F#4:3 A4:1 F#4:3 A4:1 G4 F#4 C4 B3 D#4 F#4 D5:${1 / 3} C5:${1 / 3} B4:${1 / 3}`,
       }),
+      er(1),
     ],
   },
 

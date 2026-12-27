@@ -1,5 +1,6 @@
 // Lessons 20 to 22, the rehearsals before the world tour.
 
+import {er} from './ear.js';
 import {rl} from './reading.js';
 import {tune} from './tune.js';
 
@@ -111,7 +112,13 @@ export const REHEARSALS = [
         k: 2,
         bar: 3,
         bpm: 66,
-        dyn: [[0, 'pp']],
+        dyn: [
+          [0, 'pp'],
+          [13, '<'],
+          [19, ''],
+          [20, '>'],
+          [24, ''],
+        ],
         pedal: true,
         src: 'ftp/SatieE/gymnopedie_1/gymnopedie_1.ly, bars 1 to 12',
         hand: {
@@ -173,7 +180,19 @@ export const REHEARSALS = [
         pick: 0.5,
         bpm: 60,
         def: 0.25,
-        dyn: [[-0.5, 'p']],
+        dyn: [
+          [-0.5, 'p'],
+          [3, '<'],
+          [4, 'f'],
+          [7, '>'],
+          [8, 'p'],
+          [11, '<'],
+          [12, 'f'],
+          [15, '>'],
+          [16, 'p'],
+          [19, '<'],
+          [20, 'f'],
+        ],
         src: 'ftp/JoplinS/entertainer/entertainer.ly, bars 5 to 19 and 21, with the pickup from bar 4',
         hand: {keys: {48: 5, 52: 5, 55: 3, 60: 1}, text: 'Right hand starts on D. Left little finger goes to low C.'},
         h: 'C F G7 C C F D7 G C F G7 C C F G7 C',
@@ -209,6 +228,7 @@ export const REHEARSALS = [
           ragClose +
           'C5:1.25 r:.75',
       }),
+      er(0),
     ],
   },
 ];

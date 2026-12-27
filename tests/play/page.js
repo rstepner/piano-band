@@ -735,6 +735,7 @@ function startRobot(cfg) {
   /* Play what the page shows until the run ends, or max notes.
    beat: ms a beat when you lead. ledBeat: ms a beat for holding notes when the band leads. dur: beats per printed event.
    slips: {n: kind} for the nth note of this call: wrong, wrong3, octave, octave3, stall, skip, miss, short, or late:ms, early:ms, hold:ms.
+   vel: how hard the keys are struck, or [below middle C, from there up], a little uneven as hands are.
    every: a checkpoint each so many notes. */
   async function play({
     tag,
@@ -755,6 +756,7 @@ function startRobot(cfg) {
       guard = 0,
       gone = 0;
     const lenOf = i => dur[i % dur.length],
+      strike = m => (vel.length ? vel[+(m > 59)] + (m % 3) : vel),
       keys = [];
     if (!has(P.running)) throw new Error('the run did not start');
     await advance(FRAME); // the page shows a count-in from its first frame on
@@ -769,7 +771,7 @@ function startRobot(cfg) {
         await cp(tag + ' solo');
         while (has(P.solo) && q < 60) {
           const m = [62, 64, 67, 61, 69][q++ % 5];
-          down(m, vel);
+          down(m, strike(m));
           await advance(beat * 0.5, () => !has(P.solo));
           lift(m);
         }
@@ -814,7 +816,7 @@ function startRobot(cfg) {
       at = kind === 'early' ? now + +ms : now;
       keys.push(want.join('+'));
       const bad = async m => {
-        down(m, vel);
+        down(m, strike(m));
         await advance(60);
         lift(m);
         await cp(`${tag} ${n} ${kind}`);
@@ -844,7 +846,7 @@ function startRobot(cfg) {
         continue;
       }
       for (const m of want) {
-        down(m, vel);
+        down(m, strike(m));
         if (want.length > 1) await advance(10);
       }
       const hold = kind === 'short' ? 80 : kind === 'hold' ? +ms : lenOf(i) * b * 0.9;

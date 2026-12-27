@@ -3,6 +3,10 @@ on:
   pull_request:
   push:
     branches: [main]
+# a new push to a pull request stops the check of the old one
+concurrency:
+  group: test-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -16,5 +20,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps --only-shell chromium
+      # without --with-deps: the machine has what Chromium needs, and installing it again takes 10 seconds
+      - run: npx playwright install --only-shell chromium
       - run: npm test

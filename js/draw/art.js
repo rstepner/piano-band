@@ -99,6 +99,9 @@ const IC = {
     '<ellipse cx="4" cy="19" rx="3" ry="2.300"/><ellipse cx="9.500" cy="14.500" rx="3" ry="2.300"/><ellipse cx="15" cy="10" rx="3" ry="2.300"/><ellipse cx="20.500" cy="5.500" rx="3" ry="2.300"/>',
   tune: '<path class="l" d="M9 18V5.500L20 3v13"/><ellipse cx="6" cy="18" rx="3.500" ry="2.700"/><ellipse cx="17" cy="16" rx="3.500" ry="2.700"/>',
   read: '<path class="l" d="M1.500 12q10.500-14 21 0q-10.500 14-21 0z"/><circle cx="12" cy="12" r="3.500"/>',
+  ear: '<path class="l" d="M6 9.500a6.300 6.300 0 0 1 12.600 0c0 4.300-4.300 5-4.300 9a3.500 3.500 0 0 1-6.600 1.600M9.600 9.700a2.700 2.700 0 0 1 5.400 0c0 2-2.400 2.300-2.400 4.300"/>',
+  shade: '<path class="l" d="M10.500 5.500L1.500 12l9 6.500M13.500 5.500l9 6.500-9 6.500"/>',
+  over: '<ellipse cx="12" cy="7.500" rx="8" ry="5.500"/><ellipse class="l" cx="12" cy="19" rx="4" ry="2.600"/>',
   idea: '<path class="l" d="M9 18q0-3-1.500-4.500a6.500 6.500 0 1 1 9 0Q15 15 15 18zM10 21.500h4"/>',
   back: '<path class="l" d="M15 4l-8 8 8 8"/>',
   next: '<path class="l" d="M4 12h15M13 6l6 6-6 6"/>',
@@ -106,7 +109,7 @@ const IC = {
   home: '<path d="M12 2L1.500 11.500h3V21h5.500v-6h4v6h5.500v-9.500h3z"/>',
 };
 export const ic = k => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
-export const KIC = {Scale: 'scales', Chords: 'chords', Read: 'read', Drill: 'lap', Tune: 'tune'};
+export const KIC = {Scale: 'scales', Chords: 'chords', Read: 'read', Ear: 'ear', Drill: 'lap', Tune: 'tune'};
 
 // the road
 // Every stop draws its own piece of the road, so the pieces join up whatever is on them. Returns the piece and the height of the road at the stop.

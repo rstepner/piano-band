@@ -7,7 +7,7 @@
 //   bar, q, pick, sig:[top,bottom], big:3 (beats in one big beat, for 6/8), k, keyAt:[[bar,k],...], lclef:{bar:'treble'|'bass'}
 //   loop (repeat sign), swing, short (a dot at every note shorter than a beat: play it short), pedal, sym with h and hb (chord names), jam:{bars} (the upper staff stays empty there)
 //   calls:[bar,...] (the band plays them for you, so they are faint)
-//   dyn:[[beat,'pp'|'p'|'mf'|'f'|'<'|'>'],...], phr:[[beat of the first note, beat of the last note],...]
+//   dyn:[[beat,'pp'|'p'|'mf'|'f'|'<'|'>'|''],...], phr:[[beat of the first note, beat of the last note],...]
 // names: draw the letter under each event. hand: 'l' or 'r' makes the other hand faint.
 // full: the music has the page to itself: bigger, over two lines when they fit, and a left hand alone gets only its own staff.
 //
@@ -49,9 +49,9 @@ function read(p, full) {
     start = -(p.pick || 0),
     end = last.p + last.d;
   const all = p.ev.flatMap(e => e.n),
-    two = all.some(n => n.lh) || Math.min(...all.map(n => n.step)) < 25,
+    two = all.some(n => n.lh ?? n.step < 25),
     lower = n => two && (n.lh ?? (n.step < 28 || (n.step === 28 && !!p.lowC)));
-  const bass = (!!full || p.side === 'l') && all.every(lower), // the left hand alone: one staff, with the bass clef
+  const bass = (!!full || p.side === 'l' || p.step > 0) && all.every(lower), // the left hand alone: one staff, with the bass clef
     grand = two && !bass,
     low = n => grand && lower(n);
   const keyAt = b => (p.keyAt || []).reduce((k, [at, v]) => (at <= b ? v : k), p.k || 0);
@@ -280,7 +280,8 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
     twice = p.ev.some(e => e.lf), // both hands have fingers: the right ones go over the music
     head = (p.swing ? 24 : p.sym ? 18 : 0) + (twice ? 18 : 0),
     z = full ? Math.min(1.5, Math.max(1, H / 440)) : 1, // letters and finger numbers grow with a big page
-    foot = (names ? 20 * z : 4) + (fingers ? 16 * z : 0);
+    stack = Math.max(1, ...p.ev.filter(e => e.pf).map(e => (e.n[0].f ? e.n.length : 1))), // the fingers of a chord stand over each other
+    foot = (names ? 20 * z : 4) + (fingers ? (3 + 13 * stack) * z : 0);
   // ---------- sizes ----------
   // One line or two on the page, and the size of a staff step (h). Two lines only when they stay readable.
   const wide = L => 16 + 26 * L ** 0.6,
@@ -643,7 +644,9 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
           if (names && nm)
             g += `<text class="name" x="${f(own[0].x)}" y="${f(foot0 + 15 * z)}" text-anchor="middle" font-size="${f(14 * z)}">${pretty(nm.s)}</text>`;
           const finger = (ev, v) =>
-            text(own[0].x, v, ev[i].f, f(13 * z)) +
+            (stack > 1
+              ? ev[i].n.map((n, j) => text(own[0].x, v - 13 * z * j, n.f, f(13 * z))).join('')
+              : text(own[0].x, v, ev[i].f, f(13 * z))) +
             (pass(ev, +i)
               ? `<circle cx="${f(own[0].x)}" cy="${f(v - 4.5 * z)}" r="${f(8.5 * z)}" fill="none" stroke="#d61f5c" stroke-width="1.8"/>`
               : ''); // circled: the hand moves here
@@ -666,9 +669,9 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
           s += text(xAt(t) - 1.25 * h, y0 + 13, pretty(c), 15, 'text-anchor="start"');
       });
     if (p.swing && !L) s += swing(x0, y0 + 20);
-    // loud and soft: letters, and hairpins from one letter to the next
+    // loud and soft: letters, and hairpins up to the next entry. An empty one ends a hairpin without a letter.
     const row0 = y(-dynRow, 0),
-      wideOf = m => [...m].reduce((a, c) => a + WIDE[c], 0);
+      wideOf = m => [...m].reduce((a, c) => a + (WIDE[c] ?? 0), 0);
     dyn.forEach(([t, m], j) => {
       if (m !== '<' && m !== '>') {
         if (on(t)) {

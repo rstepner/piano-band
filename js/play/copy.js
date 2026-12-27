@@ -1,10 +1,11 @@
 // Hear it, copy it, then read it: how a lesson shows its new thing, before its first step.
 // The game plays a short bit (content/hear.js), you find it on the piano by ear, then the same notes stand on the staff and you read them.
+// The ear round (ear.js) uses the same screen for its tunes, without the staff.
 // It looks like a run to the rest of the game: g is set, and g.copy takes the keys. A lost piano or a closed microphone ends it like any other run.
 
 import {$, calm, flow, g, save, seq, setG, src} from '../state.js';
-import {octaveOff} from '../music.js';
-import {crash, ctx, pno, vol} from '../sound.js';
+import {chordOf, octaveOff} from '../music.js';
+import {crash, ctx, guitar, pluck, pno, vol} from '../sound.js';
 import {bit} from '../content/hear.js';
 import {lesson} from '../content/lessons.js';
 import {VENUE, venueOf} from '../content/venues.js';
@@ -17,16 +18,14 @@ import {path} from '../screens/home.js';
 import {swung} from './feel.js';
 import {awake, end, getReady, play} from './run.js';
 
-const EAR =
-    '<path class="l" d="M6 9.500a6.300 6.300 0 0 1 12.600 0c0 4.300-4.300 5-4.300 9a3.500 3.500 0 0 1-6.600 1.600M9.600 9.700a2.700 2.700 0 0 1 5.400 0c0 2-2.400 2.300-2.400 4.300"/>',
-  PAGE =
+const PAGE =
     '<path class="l" d="M4.500 2.500h15v19h-15z"/><ellipse cx="10" cy="16.200" rx="3" ry="2.300" transform="rotate(-18 10 16.200)"/><path class="l" d="M12.600 15.500V6.500"/>',
   svg = art => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${art}</svg>`;
 
 document.body.insertAdjacentHTML(
   'beforeend',
   `<section id="copy" hidden role="dialog"><button data-c="home" aria-label="Home">${ic('home')}</button>
-  <div class="signs"><button data-c="ear" aria-label="Hear it again">${svg(EAR)}</button><i data-c="hand">${svg(HAND)}</i><i data-c="page">${svg(PAGE)}</i></div>
+  <div class="signs"><button data-c="ear" aria-label="Hear it again">${ic('ear')}</button><i data-c="hand">${svg(HAND)}</i><i data-c="page">${svg(PAGE)}</i><div class="dots"></div></div>
   <div class="pic"></div><div class="low"></div><button data-c="next" aria-label="Next">${ic('next')}</button></section>`,
 );
 const box = $('copy'),
@@ -40,6 +39,7 @@ export const isNew = l => !save.done[l.id] && !save.pd[l.id] && !heard.has(l.id)
 export const begin = () => (!seq && lesson() && !flow.part && isNew(lesson()) ? copy(lesson()) : play()); // a set that waits for a piano goes on as it was
 
 // c: what is on the screen now. step: 'ear' the game plays, 'hand' you play by ear, 'page' you read.
+// What it is used for says what comes next: copied(p, tries, at) when you have played it back, skip(p, tries) after a tap on the arrow, after() when you have read it.
 let c = null;
 
 export async function copy(l) {
@@ -52,29 +52,49 @@ export async function copy(l) {
     flow.busy = false;
   }
   const {p, hand} = bit(l);
-  c = {
-    l,
-    p,
-    ev: p.ev,
-    tries: 0,
-    shift: null,
-    got: new Set(),
-    run: {p, ev: p.ev, i: 0, o: {}, laps: [], bad: new Set()},
-  };
+  open({
+    hue: VENUE[venueOf(l.id)].hue,
+    label: l.card.big,
+    copied: read,
+    skip: read,
+    // on to the first step of the lesson
+    after() {
+      heard.add(l.id);
+      leave();
+      play();
+    },
+  });
+  bring(p, {hand});
+}
+// the screen, before there is anything on it
+export function open(use) {
+  c = {...use, run: {o: {}, laps: [], bad: new Set()}};
   c.run.copy = {key, heard: k => right(k)};
   setG(c.run);
   vol.gain.setTargetAtTime(0.8, ctx.currentTime, 0.05);
   awake();
-  box.style.setProperty('--c', VENUE[venueOf(l.id)].hue);
-  box.setAttribute('aria-label', l.card.big);
+  box.style.setProperty('--c', c.hue);
+  box.setAttribute('aria-label', c.label);
   box.hidden = false;
+  requestAnimationFrame(frame);
+}
+// A bit to play back, ready for beat 0 like the one of bit(). hand: the picture of its fingers. plays: how often it is heard before it is your turn.
+// dots: one for each bit of a round, with what came of it
+export function bring(p, {hand, plays = 1, dots = []}) {
+  Object.assign(c, {p, ev: p.ev, tries: 0, plays, strum: c.guitar, slip: false, got: new Set(), at: []});
+  Object.assign(c.run, {p, ev: p.ev, i: 0});
+  box.classList.remove('no');
+  box.classList.toggle('round', !!dots.length);
+  box.querySelector('.dots').innerHTML = dots.map(x => `<i class="${x}"></i>`).join('');
   low.innerHTML = pills();
   if (hand) {
     pic.innerHTML = '<div class="hand"></div>';
     c.hand = fingering(pic.firstChild, {...hand, loop: true});
-  } else keyboard();
+  } else {
+    c.step = 'ear';
+    keyboard();
+  }
   listen();
-  requestAnimationFrame(frame);
 }
 
 // ---------- the picture ----------
@@ -86,7 +106,7 @@ const show = step => {
 function pills() {
   const least = Math.min(...c.ev.map(e => e.d)),
     all = c.ev.reduce((a, e) => a + e.d, 0);
-  return `<div class="pills" style="--all:${all / least}">${c.ev
+  return `<div class="pills" style="--all:${all / least};--n:${c.ev.length}">${c.ev
     .map(e => `<span style="--b:${e.d / least}">${'<i></i>'.repeat(e.n.length)}</span>`)
     .join('')}</div>`;
 }
@@ -140,6 +160,12 @@ function listen() {
   c.wait = 0;
   c.next = 0;
   c.t0 = ctx.currentTime + (byHand ? 0 : 0.6);
+  if (c.strum) {
+    // the chord of the key first
+    chord(c.p.h[0], c.t0);
+    c.strum = false;
+    c.t0 += 2 * per;
+  }
   c.times = byHand ? c.hand.times : c.ev.map(e => swung(c.p, e.p) * per);
   const last = c.ev.length - 1;
   c.lens = c.ev.map((e, k) =>
@@ -148,8 +174,15 @@ function listen() {
   c.end = c.t0 + c.times[last] + c.lens[last];
   c.hand?.play();
 }
+// over the microphone the guitar only scratches, so there the piano plays the chord
+function chord(ch, t) {
+  if (src !== 'mic') return guitar(ch, t, 1.2);
+  const {mid, bass} = chordOf(ch);
+  for (const x of [0, mid, 7]) pno(48 + bass + x, t, 1.2, LOUD.mf);
+}
 function restart() {
   c.run.i = 0;
+  c.at = [];
   c.got.clear();
   c.shift = null;
   clear();
@@ -170,11 +203,13 @@ function frame() {
   else if (c.step === 'ear') {
     for (; c.next < c.ev.length && now >= c.t0 + c.times[c.next] - 0.02; c.next++) {
       const e = c.ev[c.next];
-      for (const n of e.n) pno(n.m, now, Math.min(c.lens[c.next], (n.len / e.d) * c.lens[c.next]), loud(e.p));
+      for (const n of e.n)
+        if (c.guitar) pluck(n.m, now, c.lens[c.next]);
+        else pno(n.m, now, Math.min(c.lens[c.next], (n.len / e.d) * c.lens[c.next]), loud(e.p));
       pill(c.next - 1, 'on', false);
       pill(c.next, 'on');
     }
-    if (now > c.end) yours();
+    if (now > c.end) --c.plays > 0 ? listen() : yours();
   } else if (src === 'mic' && !c.wait) mic(now);
   requestAnimationFrame(frame);
 }
@@ -223,6 +258,7 @@ function right(k) {
     dropHand(); // it has shown the way
     keyboard();
   }
+  c.at[k] = ctx.currentTime;
   for (let j = c.run.i; j <= k; j++) c.step === 'page' ? mark(j, 'hit') : pill(j, 'ok');
   c.run.i = k + 1;
   c.got.clear();
@@ -231,7 +267,7 @@ function right(k) {
   if (c.run.i === c.ev.length) {
     c.run.i--; // the keys still coming in are for no note
     crash(ctx.currentTime);
-    return later(0.9, c.step === 'page' ? go : read);
+    return later(0.9, () => (c.step === 'page' ? c.after() : c.copied(c.p, c.tries, c.at)));
   }
   if (c.step === 'page') mark(c.run.i, 'now');
   if (c.tries > 2 || c.step === 'page') keyboard();
@@ -276,12 +312,6 @@ function read() {
   c.since = ctx.currentTime;
   if (src === 'mic') aim(0);
 }
-// on to the first step of the lesson
-function go() {
-  heard.add(c.l.id);
-  leave();
-  play();
-}
 
 function shut() {
   c = null;
@@ -289,7 +319,7 @@ function shut() {
   box.classList.remove('no');
   pic.innerHTML = low.innerHTML = '';
 }
-function leave() {
+export function leave() {
   shut();
   end();
 }
@@ -297,7 +327,7 @@ box.onclick = e => {
   const what = e.target.closest('[data-c]')?.dataset.c;
   if (!c || !what) return;
   if (what === 'home') return (leave(), path());
-  if (what === 'next') return c.step === 'page' ? go() : read();
+  if (what === 'next') return c.step === 'page' ? c.after() : c.skip(c.p, c.tries);
   if (what === 'ear') again();
 };
 let size = 0;

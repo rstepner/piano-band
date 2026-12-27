@@ -2,6 +2,7 @@
 //
 // Not used yet: pickLeft: hide the left-hand notes and take any notes of the named chord, in any pattern.
 
+import {er} from './ear.js';
 import {rl} from './reading.js';
 import {tune} from './tune.js';
 
@@ -30,6 +31,20 @@ const MOZ2 = {
   rf: `123 12345432 1432 123 12345432 1432 123 12345432 1432 123 12345432 1432
    123 12345 2341234 1232 1432 3454321 2 00312 000 002`,
   h: 'F F F F C C C C Dm Dm Dm G C C C C Dm Dm Dm Dm Dm Dm Dm D G C G C G G G G',
+  // the four runs grow to their top note and fade again
+  dyn: [
+    [0, 'p'],
+    ...[0, 4, 8, 12].flatMap(x => [
+      [x + 0.5, '<'],
+      [x + 1.75, ''],
+      [x + 2, '>'],
+      [x + 3.75, ''],
+    ]),
+    [16, 'p'],
+    [18, '<'],
+    [19.75, ''],
+    [24, 'f'],
+  ],
 };
 // the first tune counts in quarters and the second in sixteenths, so give the first its lengths in full
 const full = txt =>
@@ -141,7 +156,9 @@ export const STUDIO = [
         left: MOZ1.left + MOZ2.left,
         rf: MOZ1.rf + MOZ2.rf,
         h: MOZ1.h + ' ' + MOZ2.h,
+        dyn: MOZ2.dyn.map(([t, m]) => [t + 16, m]),
       }),
+      er(2),
     ],
   },
 
@@ -314,6 +331,7 @@ export const STUDIO = [
     C4:.5 D4:.5 E4 G4 G4:1.5 A4:.5 G4 E4 C4:1.5 D4:.5 E4 E4 D4 D4 C4:3`,
         left: 'r C3+E3+G3:4 C3+E3+G3:4 C3+E3+G3:4 B2+D3+G3:4 C3+E3+G3:4 C3+E3+G3:4 C3+E3+G3:2 B2+D3+G3:2 C3+E3+G3:3',
       }),
+      er(1),
     ],
   },
 

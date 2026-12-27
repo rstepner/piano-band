@@ -3,10 +3,11 @@
 
 import {g, seq, src, store} from '../state.js';
 import {chordOf} from '../music.js';
-import {bass, crash, guitar, hat, root, snare} from '../sound.js';
+import {bass, crash, guitar, hat, pluck, root, snare} from '../sound.js';
 import {SINGER} from '../draw/people.js';
 import {band} from '../draw/stage.js';
 import {pm, tempo} from './modes.js';
+import {chords} from './solo.js';
 
 export const STEP = 4;
 export const LIMIT = [40, 176]; // beats a minute
@@ -59,21 +60,40 @@ export function fill(x, T) {
 export function rich(x, ch, T) {
   const b = x % g.p.bar,
     m = bassNote(x, ch);
+  if (tuneOver()) {
+    if (m) bass(m, T, g.per * 0.95);
+    tune(x, ch, T);
+    return true;
+  }
   if ((g.level < 2 && !yours(x)) || src === 'mic') return false;
   if (g.n > 1 && m) bass(m, T, g.per * (yours(x) ? 0.48 : 0.95));
   if (g.level > 2) hat(T + g.per / 4, 0.05);
-  if (g.n > 2 && (g.level > 2 ? [1, 1.5, 2.5, 3] : [1, 2, 3]).includes(b)) guitar(ch, T);
+  if (g.n > 2 && chords(x) && (g.level > 2 ? [1, 1.5, 2.5, 3] : [1, 2, 3]).includes(b)) guitar(ch, T);
   return true;
 }
 // The note of the bass on half beat x, if it has one: it walks along the chord, and when your left hand plays it plays those notes with you.
-const yours = x => g.p.side !== 'r' && !g.solo && g.ev.find(e => e.p === x)?.n[0].m;
+const yours = x => /[lb]/.test(g.p.side || '') && !g.solo && g.ev.find(e => e.p === x)?.n[0].m;
 export const bassNote = (x, ch) => {
   const b = x % g.p.bar;
   if (yours(x)) return yours(x) - 12;
   return b % 1 === 0 && root(ch) + [0, chordOf(ch).mid, 0, 7][b % 4];
 };
-// From level 4 your solo is twice as long, and at the last level the whole band plays from the first note.
-export const soloBars = () => (g.level > 3 ? 8 : 4);
+
+// Your chords carry a tune: with everybody in, the guitarist plays one over them for as long as your laps are steady.
+export const tuneOver = () =>
+  g.p.step > 0 && !seq && src !== 'mic' && band() >= SINGER && g.rung === full() && !!g.laps.at(-1)?.clean;
+let last = 72; // the last note of it
+// On the beats, and between them more often as the level of the chords goes up: a note of the chord near the last one. It breathes at the end of a lap.
+function tune(x, ch, T) {
+  if (x > length() - 2 || (x % 1 && Math.random() > g.level / 8)) return;
+  const {mid} = chordOf(ch),
+    near = [0, mid, 7]
+      .flatMap(d => [60, 72].map(o => o + ((root(ch) + d) % 12)))
+      .filter(m => m !== last)
+      .sort((a, b) => Math.abs(a - last) - Math.abs(b - last));
+  last = near[Math.floor(Math.random() * 2)];
+  pluck(last, T, g.per * 0.9);
+}
 
 // the beats of one lap, with the last note held to its end
 export const length = () => g.ev.at(-1).p + g.ev.at(-1).d;

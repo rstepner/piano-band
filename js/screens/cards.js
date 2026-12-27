@@ -1,6 +1,8 @@
 // The result, and the Play, Next and Again buttons.
 
 import {$, cur, flow, g, save, setSeq, store} from '../state.js';
+import {song} from '../music.js';
+import {EARLINES} from '../content/ear.js';
 import {SONGS} from '../content/songs.js';
 import {CH, SC, SC1} from '../content/scales.js';
 import {LINES, READ} from '../content/reading.js';
@@ -11,6 +13,8 @@ import {ic, starPic, tableau, who} from '../draw/art.js';
 import {MEMBERS, SINGER} from '../draw/people.js';
 import {band, fit, say} from '../draw/stage.js';
 import {begin} from '../play/copy.js';
+import {lifted} from '../play/keys.js';
+import {how, pm, tempo} from '../play/modes.js';
 import {play} from '../play/run.js';
 import {between, counted, goOn, offRehearsal, partOver} from '../play/rehearsal.js';
 import {joins} from '../play/finish.js';
@@ -21,6 +25,7 @@ import {gig, putUp} from '../play/sets.js';
 import {joined} from '../scenes/scenes.js';
 export {met} from '../scenes/scenes.js';
 import {FIRST, at, garageNext, homeOn, path, tapStop, setHomeOn, view} from './home.js';
+import {choosing, startSet} from './setlist.js';
 
 export const idle = () => say(short(cur));
 
@@ -31,13 +36,14 @@ $('piece').innerHTML =
   grp('Lessons', LESSONS) +
   grp('Read the notes', READ) +
   grp('Reading lines, fresh each time', LINES) +
+  grp('Play it back by ear', EARLINES) +
   grp('Pieces', SONGS) +
   `<optgroup label="Scale game">${opt('?', 'Surprise scale')}</optgroup>` +
   grp(
     'Tunes from the lessons',
     TUNES.filter(t => !t.loop && /[bc]$/.test(t.id)),
   ) +
-  grp('Chords, left hand', CH) +
+  grp('Chords', CH) +
   grp('Major scales, one octave', SC1.slice(0, 12)) +
   grp('Harmonic minor scales, one octave', SC1.slice(12)) +
   grp('Major scales, two octaves', SC.slice(0, 12)) +
@@ -88,7 +94,8 @@ function nextMember() {
 }
 
 // won: which of the three stars. crowd: [stayed, room], drawn as heads in front of the stage
-export function result(won, crowd, v = venueOf(save.piece)) {
+// signs: how the tune was touched, see touched() in touch.js
+export function result(won, crowd, v = venueOf(save.piece), signs = []) {
   if (partOver()) return;
   let heads = '';
   if (crowd) {
@@ -106,9 +113,19 @@ export function result(won, crowd, v = venueOf(save.piece)) {
   }
   $('res').style.setProperty('--c', VENUE[v].hue);
   $('res').innerHTML =
-    `<div class="won">${STARS.map(([icon, what], i) => starPic(icon, `${what}: ${won[i] ? 'star' : 'no star'}`, won[i])).join('')}</div>${nextMember()}` +
+    `<div class="won">${STARS.map(([icon, what], i) => starPic(icon, `${what}: ${won[i] ? 'star' : 'no star'}`, won[i])).join('')}</div>` +
+    (signs.length
+      ? `<div class="touch">${signs.map(([icon, what, ok]) => `<i class="${ok ? 'ok' : ''}" role="img" aria-label="${what}: ${ok ? 'yes' : 'not yet'}">${ic(icon)}</i>`).join('')}</div>`
+      : '') +
+    nextMember() +
     `<div class="rp">${tableau(band(), {up: true, extra: heads})}</div>`;
   $('setup').classList.toggle('retry', count(won) < PASS); // the big button is Again
+  const more = song(cur) && !crowd && count(won) >= PASS && how(cur).lead && lifted(cur) > tempo(cur);
+  $('faster').hidden = !more;
+  if (more) {
+    $('faster').innerHTML = ic('bpm') + lifted(cur);
+    $('faster').setAttribute('aria-label', `Again, faster: ${lifted(cur)} beats a minute`);
+  }
   $('res').hidden = false;
   ui();
   meet();
@@ -175,6 +192,7 @@ export function done(won) {
 export function next() {
   if (g || flow.busy) return;
   if (between()) return goOn();
+  if (choosing()) return startSet();
   if (flow.pending === 'gig' && flow.lastGig === HALL && gigPassed(HALL)) {
     finale(); // the last concert went well
     return play();
@@ -204,7 +222,7 @@ export function next() {
 
 // The Again button, or a key at the bottom of the keyboard.
 export function again() {
-  if (g || flow.busy) return;
+  if (g || flow.busy || choosing()) return;
   if (flow.pending === 'gig') {
     gig(flow.lastGig);
     return play();
@@ -212,6 +230,13 @@ export function again() {
   flow.redo = flow.pending;
   play();
 }
+// You know the scale of this key well, so the band can take the tune faster. It stays that way until you change it on the pause panel.
+$('faster').onclick = () => {
+  if (g || flow.busy) return;
+  pm(cur).bpm = lifted(cur);
+  store();
+  again();
+};
 export function choose(id) {
   offRehearsal();
   save.piece = $('piece').value = id;

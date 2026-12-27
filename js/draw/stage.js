@@ -10,6 +10,7 @@ import {GRAND, hall, hallLine, poster, sway} from './hall.js';
 import {BACK_TO_FRONT, MEMBERS, SINGER, YOU, lineUp, pianist, put, singer} from './people.js';
 import {bare, dots, draw, evs, fence, mark, page, pg, roomy, setFlat} from './sheet.js';
 import {gigSoFar} from '../play/score.js';
+import {heard} from '../play/touch.js';
 import {ui} from '../screens/cards.js';
 import {relay} from '../screens/home.js';
 
@@ -25,11 +26,17 @@ export function showHand(ev) {
   $('keys').innerHTML = '';
   drawn = [true, false]
     .map(lh => ev.map(e => inHand(e, lh)))
+    .map(own => own.filter(Boolean))
     .filter(own => own[0])
     .map(own => {
-      const keys = Object.fromEntries(own.map(e => [e.n[0].m, e.f])),
+      const keys = Object.fromEntries(own.flatMap(e => e.n.map(n => [n.m, n.f ?? e.f]))),
         host = $('keys').appendChild(document.createElement('div'));
-      return fingering(host, {keys, hand: own[0].lh ? 'left' : 'right', steps: own.map(e => [e.n[0].m]), loop: true});
+      return fingering(host, {
+        keys,
+        hand: own[0].lh ? 'left' : 'right',
+        steps: own.map(e => e.n.map(n => n.m)),
+        loop: true,
+      });
     });
   drawn.forEach(h => h.play());
 }
@@ -135,7 +142,7 @@ export function setStage(p) {
 
 // the run is over: put away what belongs to playing, and give the page its size between runs. on: a set goes on, so the crowd and the hall stay
 export function strike(on) {
-  $('stage').classList.remove('dark', 'lit', 'count', 'nap', 'call', 'jam');
+  $('stage').classList.remove('dark', 'lit', 'count', 'nap', 'call', 'jam', 'over');
   $('lane').classList.remove('yours', 'solo');
   bobs.forEach(b => put(b, 'transform', ''));
   voice.move(0);
@@ -160,6 +167,7 @@ export function scene() {
     count = !!g.lead && !g.hear && !solo && pos < g.from,
     ln = $('lane').classList,
     was = ln.contains('solo');
+  if (+st.dataset.n !== heard()) show(heard());
   st.classList.toggle('dark', !!g.sec);
   st.classList.toggle('lit', !g.sec && g.n >= band());
   st.classList.toggle('count', count);
@@ -170,13 +178,17 @@ export function scene() {
     st.style.setProperty('--up', (calm ? 72 : 72 - 14 * Math.abs(Math.sin(Math.PI * pos))) + 'deg');
     dots(Math.ceil(g.from - g.c0 - 1e-6), Math.max(0, Math.floor(pos - g.c0) + 1));
   } else if (solo) {
-    // the bars of your solo, and in the last one its beats: the page is back, so you can read ahead
+    // your own bars, one dot each. In any other bar there is something to read, and the dots are its beats
     const {bars, t0} = g.solo,
-      beat = Math.max(0, (now - t0) / g.per),
-      last = beat >= (bars - 1) * 4;
-    ln.toggle('ahead', last);
-    if (last) dots(4, Math.floor(beat % 4) + 1);
-    else dots(bars, Math.floor(beat / 4) + 1, true);
+      beat = (now - t0) / g.per,
+      k = Math.max(0, Math.min(bars.length - 1, Math.floor(beat / 4))),
+      read = bars[k] !== 's' || k === bars.length - 1,
+      first = bars.indexOf('s'),
+      own = bars.split('s').length - 1;
+    ln.toggle('read', read);
+    if (beat < 0) dots(0);
+    else if (read) dots(4, Math.floor(beat % 4) + 1);
+    else dots(own, k - first + 1, true);
   } else dots(0);
   if (solo && !was) {
     const lab = {};

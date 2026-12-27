@@ -6,21 +6,22 @@ import {crash, ctx} from '../sound.js';
 import {SC, SC1} from '../content/scales.js';
 import {POS, climbed} from '../content/reading.js';
 import {kind} from '../content/pieces.js';
-import {MEMBERS} from '../draw/people.js';
+import {MEMBERS, SINGER} from '../draw/people.js';
 import {mark} from '../draw/sheet.js';
-import {WHO, band, crew, dance, say, show} from '../draw/stage.js';
+import {WHO, band, crew, dance, say, show, spot as light} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
 import {backing, clearPage, end, farKeys, keepSlips} from './run.js';
 import {dotsOf, near, playedToday, readWell} from './progress.js';
 import {grow} from './keys.js';
 import {mostLaps} from './rehearsal.js';
 import {change, learnt} from './change.js';
-import {swung} from './feel.js';
 import {lapsOver} from './garage.js';
-import {climb, faster, length, players, soloBars} from './ladder.js';
+import {climb, faster, length, players, tuneOver} from './ladder.js';
 import {drill, goRound} from './lead.js';
 import {even, gigScore, hard, lapNumbers, numbers, stars, usual} from './score.js';
 import {seqNext} from './sets.js';
+import {solo} from './solo.js';
+import {touched} from './touch.js';
 import {buttons, done, result} from '../screens/cards.js';
 
 // a new member gets a moment of their own, once the tune or the set is over
@@ -59,6 +60,8 @@ export function lap() {
   g.lapMiss = g.wrong + g.skips;
   if (g.laps.length >= mostLaps() || lapsOver(g.laps)) return finish();
   const then = g.o.scale ? climb(clean, spot) : '';
+  $('stage').classList.toggle('over', tuneOver());
+  light(tuneOver() ? SINGER - 1 : -1);
   const fresh = g.o.scale && change(then === 'solo');
   if (spot >= 0) return drill(spot);
   if (then === 'solo' && g.p.solo && !g.soloed && src !== 'mic') return solo();
@@ -69,6 +72,7 @@ export function lap() {
       : 'Not steady yet.';
   if (then === 'slower') news += ' The band slows down a little.';
   news += clean ? lapJoin() : lapLeave();
+  if (tuneOver()) news += ' The guitarist plays a tune over your chords.';
   fromTop(fresh ? g.p.bar : 0);
   if (!g.lead) mark();
   if (src === 'mic') aim(0, true);
@@ -100,7 +104,7 @@ function lapLeave() {
 }
 
 // back to the first note, with no marks on the page. wait: beats for the band alone
-function fromTop(wait) {
+export function fromTop(wait) {
   clearPage();
   g.bad.clear();
   if (g.lead) goRound(wait);
@@ -109,52 +113,6 @@ function fromTop(wait) {
   $('prog').style.width = 0;
 }
 
-// At the top of the ladder: bars where any note of the scale counts, with the whole band keeping the beat.
-// EARLY: when the band leads, a key in this last part of a beat is the first note of the next lap, a little early.
-export const EARLY = 0.4;
-function solo() {
-  fromTop();
-  const bars = soloBars(),
-    t0 = g.lead ? g.t0 : g.last + g.ev[g.ev.length - 1].d * g.per;
-  if (g.lead) {
-    g.t0 += bars * 4 * g.per;
-    g.nx = 0;
-    g.from = 0;
-    g.c0 = -4;
-  }
-  g.solo = {t0, bars, next: 0, hits: 0, pcs: new Set(g.ev.map(e => e.n[0].m % 12))};
-  g.soloed = true;
-  if (g.n < band()) {
-    g.n = band();
-    show(g.n);
-  }
-  crash(t0);
-  say('Your solo', `${bars} bars. Play any notes of this scale, in any order. Then the scale comes back.`);
-}
-export function soloTick() {
-  const s = g.solo,
-    now = ctx.currentTime,
-    end = s.bars * 4,
-    beat = (now - s.t0) / g.per;
-  while (s.next < end && s.t0 + s.next * g.per < now + 0.15) {
-    backing({p: s.next, d: 0.5}, s.t0 + swung(g.p, s.next) * g.per, true);
-    s.next += 0.5;
-  }
-  dance(Math.max(0, beat), g.n);
-  if (beat >= end - 4 && !s.told) {
-    s.told = true;
-    say('Last solo bar', 'Then start the scale again from its first note.');
-  }
-  if (beat >= end - (g.lead ? EARLY : 0)) soloEnd(now);
-}
-export function soloEnd(t) {
-  const n = g.solo.hits;
-  g.solo = null;
-  g.grid = -99;
-  g.last = t;
-  if (!g.lead) mark();
-  say(`Lap ${g.laps.length + 1}`, `${count(n, 'note')} in your solo. Now the scale again.`);
-}
 // the run is over: a last crash, and the band stays on the stage as it was
 function curtain() {
   const n = g.n;
@@ -185,7 +143,10 @@ function finishLaps() {
     : 'No clean lap yet. Slow down until every note is right.';
   if (!N) tip = 'No full lap yet.';
   else if (best) tip = `Best ${good} lap: ${best} beats a minute.`;
-  if (g.o.scale && grow(p, clean.length)) tip += ' The band will play more in this key next time.';
+  if (p.of && grow(p, clean.length))
+    tip += p.step
+      ? ' Next time these chords ask for something new.'
+      : ' The band will play more in this key next time.';
   if (best > old) {
     save.best[p.id] = best;
     tip += old ? ` New best, up from ${old}.` : ' That is your speed to beat.';
@@ -273,7 +234,8 @@ function finishTune(run, old, best) {
     whole = o.hand === 'b', // one hand alone does not finish a lesson
     slow = r.reduce((a, b) => (b.q > a.q ? b : a), {q: 0, p: 0}),
     held = Math.max(0, longs - cuts),
-    won = stars(gigScore([run]));
+    won = stars(gigScore([run])),
+    signs = touched(g);
   let tip = longs ? ` Long notes held: ${held} of ${longs}. ` : ' ';
   if (slow.q > beat * 1.5 && !o.lead) tip += `Slowest spot: bar ${barNo(p, slow.p) + 1}. `;
   if (best) tip += old ? `New best speed, up from ${old}.` : 'That is your speed to beat.';
@@ -285,7 +247,7 @@ function finishTune(run, old, best) {
   say(`${bpm} beats a minute`, `${steady}% steady, ${count(miss, 'slip')}.${tip}`);
   if (whole) done(won);
   else notDone();
-  result(won);
+  result(won, null, undefined, signs);
 }
 
 // three skill numbers, one entry a day each: reading speed on random notes, fastest steady scale, first-try reading

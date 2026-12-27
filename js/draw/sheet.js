@@ -137,19 +137,22 @@ export function oops(d) {
 // The piece is laid out in lines of bars, like print (engrave.js). Notes never move: your eyes do.
 // When two lines fit, both show, and the one you are not on swaps to the line after it ahead of time.
 export let page = null;
-export function draw(p) {
+// keep: as high as it is now, for a page that comes in the middle of a run
+export function draw(p, keep) {
   const lane = $('lane'),
     short = innerHeight <= 480,
     full = bare(p),
     above = full && innerWidth < 560 ? 62 : 0, // the pause button stands over the music on a narrow page, beside it on any other
     width = full ? Math.min(1100, innerWidth - (above ? 0 : 132)) : Math.max(300, lane.clientWidth || innerWidth);
-  const height = full
-    ? Math.min(660, innerHeight - above)
-    : short
-      ? Math.max(170, innerHeight - 120)
-      : roomy(p)
-        ? Math.min(480, innerHeight - 251)
-        : Math.round(Math.min(340, Math.max(216, innerHeight * 0.42)));
+  const height = keep
+    ? lane.clientHeight
+    : full
+      ? Math.min(660, innerHeight - above)
+      : short
+        ? Math.max(170, innerHeight - 120)
+        : roomy(p)
+          ? Math.min(480, innerHeight - 251)
+          : Math.round(Math.min(340, Math.max(216, innerHeight * 0.42)));
   lane.style.height = (full ? innerHeight : height) + 'px';
   const hand = how(p).hand,
     names = save.names !== 'off', // without the names there is more room for the notes
@@ -168,7 +171,7 @@ export function draw(p) {
     hd: hand,
     names,
   };
-  if (s.K === 1 && !full && roomy(p)) {
+  if (s.K === 1 && !full && !keep && roomy(p)) {
     flat = p;
     return draw(p);
   } // one line only: it does not need the tall page
@@ -183,7 +186,7 @@ export function draw(p) {
 // draw the page again, and keep what was played
 export function redraw() {
   const was = evs().map(e => e.getAttribute('class'));
-  draw(g?.p || cur);
+  draw(g?.solo?.page || g?.p || cur, !!g?.solo?.page);
   evs().forEach((e, i) => e.setAttribute('class', was[i]));
   move(g ? pg(g.lead ? Math.max(0, g.v) : g.i) : 0);
 }

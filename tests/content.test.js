@@ -8,7 +8,9 @@ globalThis.matchMedia = () => ({matches: false});
 const {ALL, KEYTUNE, byId, kind} = await import('../js/content/pieces.js');
 const {LESSONS} = await import('../js/content/lessons.js');
 const {LINES, POS, READ, STEPS, climbed, drill, line} = await import('../js/content/reading.js');
-const {save} = await import('../js/state.js');
+const {EARS, earTune} = await import('../js/content/ear.js');
+const run = await import('../js/state.js'); // run.g changes
+const {save, setG} = run;
 const {VENUE} = await import('../js/content/venues.js');
 const {LAPS, PARTS, nextPart, placeOf, won} = await import('../js/play/placing.js');
 const {barNo, chordOf, inHand, left} = await import('../js/music.js');
@@ -16,8 +18,9 @@ const {SETS} = await import('../js/samples.js');
 const {sheet} = await import('../js/draw/engrave.js');
 const {bit} = await import('../js/content/hear.js');
 const {BEATS} = await import('./play/selectors.js');
+const {asked, struck, touched} = await import('../js/play/touch.js');
 const {even, played} = await import('../js/play/score.js');
-const {dueKey, grow, levelOf} = await import('../js/play/keys.js');
+const {dueKey, grow, levelOf, lifted} = await import('../js/play/keys.js');
 
 const TIED = ['rag', 'L20b', 'L21b', 'L22b', 'L31b', 'L32b']; // tunes with notes that are meant to run over a bar line
 
@@ -61,6 +64,36 @@ test('a key grows once a day, and the one left longest is due', () => {
   save.keys = {};
 });
 
+test('chords grow with what they ask for, and take turns with the scales', () => {
+  save.best = {chG: 60}; // from before there were levels
+  save.keys = {C: {level: 2, day: '2026-01-03'}, chC: {level: 2, day: '2026-01-02'}};
+  assert.equal(dueKey(), 'chG2');
+  save.best = {};
+  assert.equal(dueKey(), 'chC3');
+  assert.equal(grow(byId('chC2'), 3), false, 'an easier step does not count for a harder one');
+  save.keys.chC.day = '2026-01-02';
+  assert.equal(grow(byId('chC3'), 3), true);
+  assert.equal(levelOf('chC'), 3);
+  assert.equal(dueKey(), 'C1');
+  save.best = {};
+  save.keys = {};
+});
+every(
+  'the chords of a key stay under the hand: a finger for each note, and the next notes of a hand are not far',
+  ALL.filter(p => p.step >= 0),
+  p =>
+    [true, false].flatMap(lh => {
+      const own = p.ev.map(e => inHand(e, lh)).filter(Boolean),
+        low = own.map(e => e.n[0].m);
+      return own.flatMap((e, i) => [
+        ...(e.n.some((n, j) => !(n.f >= 1 && n.f <= 5) || (j && lh ? n.f >= e.n[j - 1].f : j && n.f <= e.n[j - 1].f))
+          ? [`fingers ${e.n.map(n => n.f)}`]
+          : []),
+        ...(i && Math.abs(low[i] - low[i - 1]) > 14 ? [`a jump to note ${i + 1}`] : []),
+      ]);
+    }),
+);
+
 every(
   'the fingers of a scale fit the hand: no thumb on a black key, and a new finger for each new note',
   ALL.filter(p => p.side && p.id !== p.of),
@@ -103,7 +136,7 @@ test('every lesson is in exactly one venue, in order', () =>
 test('every venue has a colour, a stage, room for a crowd and a gig of real tunes', () =>
   VENUE.forEach(({name, cap, gig, hue}) => {
     assert.ok(hue && cap > 0, name);
-    assert.ok(gig.length, name);
+    assert.equal(new Set(gig).size, 3, name);
     for (const id of gig) assert.ok(byId(id) && !byId(id).loop, `${name}: no tune ${id}`);
   }));
 test('every tune of the circle of fifths exists', () =>
@@ -153,6 +186,52 @@ test('the later steps pass the tune on, move the hand, and use both hands', () =
       for (const e of ev) assert.ok(e.right.length === 1 && !e.left.length === e.p % 4 > 0);
     }
   }));
+
+test('a tune to play back stays under one hand, ends on a note of the chord and fits its step', () => {
+  for (const [k, {bars, leap}] of EARS.entries())
+    for (let q = 0; q < 200; q++) {
+      const p = earTune(q % 4, k),
+        d = p.ev.map(e => e.n[0].step - POS[q % 4][1]),
+        all = p.ev.reduce((a, e) => a + e.d, 0);
+      assert.ok(Math.min(...d) >= 0 && Math.max(...d) <= 4 && [0, 2, 4].includes(d.at(-1)), d.join());
+      assert.ok(
+        d.every((x, i) => !i || (x !== d[i - 1] && Math.abs(x - d[i - 1]) <= leap)),
+        d.join(),
+      );
+      assert.ok(all === p.h.length * 4 && bars.includes(p.ev.map(e => String(e.d).replace('0.', '.')).join(' ')));
+    }
+});
+
+test('a tune is touched well when it is over the left hand, and loud and soft as printed', () => {
+  const p = byId('L15b'),
+    signs = v => {
+      setG({p, keys: [], press: 0, covered: false});
+      p.ev.forEach((e, k) =>
+        e.n.forEach(n => {
+          run.g.press = v(n, asked(p.dyn, e.p));
+          struck({...e, k}, n.m);
+        }),
+      );
+      const seen = [touched(run.g).map(s => s[2]), run.g.covered];
+      setG(null);
+      return seen;
+    };
+  assert.equal(asked(p.dyn, 0), 1);
+  assert.equal(asked(p.dyn, 1.75), 2);
+  assert.equal(asked(p.dyn, 25), 4);
+  assert.deepEqual(
+    signs((n, want) => (left(p, n) ? 40 : 60) + 10 * want),
+    [[true, true], false],
+  );
+  assert.deepEqual(
+    signs((n, want) => (left(p, n) ? 90 : 60) - want),
+    [[false, false], true],
+  );
+  assert.deepEqual(
+    signs(() => 80),
+    [[], false],
+  );
+});
 
 every('every bar adds up', [...ALL, ...lines], p => {
   const beats = round(p.ev.reduce((a, e) => a + e.d, 0) - p.pick),
@@ -342,6 +421,13 @@ test('a dream has 4 to 8 parts, none twice, of all four kinds, and a harder one 
     assert.equal(new Set(ids(res)).size, res.length, said);
     assert.equal(new Set(res.map(r => r.sec)).size, 4, said);
   }
+});
+test('a key you know well offers its tunes a little faster, major and minor apart', () => {
+  save.keys = {G: {level: 3}, Bm: {level: 1}, Em: {level: 5}};
+  assert.deepEqual(
+    ['minuet', 'king', 'L17b', 'elise'].map(id => lifted(byId(id)) - byId(id).bpm / byId(id).q),
+    [8, 0, 16, 0],
+  );
 });
 test('a lap knows short notes, a swell and a swing from an even one', () => {
   const {ev} = byId('C1'),
