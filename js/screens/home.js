@@ -7,7 +7,6 @@ import {stopsOf} from '../content/path.js';
 import {HALL, ROOM, VENUE, gigNameOf} from '../content/venues.js';
 import {confetti, esc, ic, placePic, ringPic, roadPic, roadY, starPic, tableau} from '../draw/art.js';
 import {frame} from '../draw/places.js';
-import {redraw} from '../draw/sheet.js';
 import {wheel} from '../draw/wheel.js';
 import {meet, nums} from '../play/finish.js';
 import {play} from '../play/run.js';
@@ -302,9 +301,8 @@ $('card').onclick = e => {
   }
 };
 
-// the page is laid out for the screen's width, so lay it out again when that changes, and keep what was played
+// the page is laid out for the screen's width, so lay it out again when that changes
 onTurn(() => {
-  redraw();
   ({front: drawFront, path: show, place: show, keys: home, gigs, shop, pick: pickPage, list})[view()]?.();
 });
 export function choose(id) {

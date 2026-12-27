@@ -756,6 +756,38 @@ export const SCENARIOS = {
     },
   },
 
+  // the bit to fix ends in a solo bar, and you leave out its last note: the whole tune follows
+  jamToFix: {
+    store: J({...FULL, mode: {L23c: {slips: [3]}}}),
+    async run(t) {
+      await choose(t, 'L23c');
+      await t.evalIn(async () => ((await import('/js/state.js')).md.slip = true));
+      const bars = () => t.evalIn(async () => !!(await import('/js/state.js')).g?.bars);
+      await t.tap('play');
+      must('only the bars to fix', await bars());
+      await t.play('L23c', {max: 1});
+      await t.adv(6000, 'the last note goes by');
+      must('then the whole tune', (await running(t)) && !(await bars()));
+    },
+  },
+  // the phone is turned while a part is shown: the hands are drawn for the room there is now
+  turnTaught: {
+    store: J({...FULL, piece: '?', open: 2, book: {offer: [{id: 'bk2', place: 'party'}], played: []}, ...doneTo(8)}),
+    size: {width: 390, height: 720},
+    async run(t) {
+      await t.evalIn(async () => (await import('/js/screens/bookings.js')).openBookings());
+      await t.tap(SEL.gig(0));
+      await t.tap('warmGo');
+      await t.adv(1000, 'the verse');
+      const boxes = () =>
+        t.evalIn(() => [...document.querySelectorAll('#teach .pic svg')].map(e => e.getAttribute('viewBox')));
+      await t.resize(808, 336);
+      const turned = await boxes();
+      await t.resize(809, 336); // the stage has its height already, so this one is right
+      must('hands: ' + turned, turned.length && J(turned) === J(await boxes()));
+    },
+  },
+
   // ---------- scales and reading ----------
   // steady laps bring the solo and a faster band next time, ragged ones a slower band
   scale: {

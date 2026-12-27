@@ -350,6 +350,7 @@ export function frame() {
   scene();
   turns();
   carryOn();
+  if (!g) return; // the last note of a bit to fix went by
   if (g.teach) teachTick();
   if (src === 'mic' && !g.hear && !deaf() && !notYet()) hearMic(hit);
   if (!g) return;

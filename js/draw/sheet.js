@@ -3,7 +3,7 @@
 import {$, calm, cur, g, save, seq} from '../state.js';
 import {faded} from '../play/keys.js';
 import {how} from '../play/modes.js';
-import {edge, win} from '../screens/edges.js';
+import {edge, onTurn, win} from '../screens/edges.js';
 import {sheet} from './engrave.js';
 import {ghost} from './ghost.js';
 import {lapsLeft} from '../play/part.js';
@@ -263,6 +263,8 @@ export function redraw() {
   offTimes();
   move(g ? pg(g.lead ? Math.max(0, g.v) : g.i) : 0);
 }
+// here and not on a page: it comes before all that is laid out in the room the music leaves
+onTurn(redraw);
 // the names were switched off or on again: the page has another size with them
 new MutationObserver(() => {
   if (page && page.names !== (save.names !== 'off')) redraw();
