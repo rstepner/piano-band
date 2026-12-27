@@ -845,6 +845,7 @@ body[data-at=''] #play .ring {
 
 /* ---------- home: the band, and the road under it ---------- */
 .home {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -1015,6 +1016,31 @@ body[data-at=''] #play .ring {
 }
 .road .tag .ic {
   height: calc(20 * var(--u));
+}
+/* the daily rehearsal: top left, the mirror of the settings */
+.daily > button {
+  position: absolute;
+  z-index: 2;
+  left: var(--side-l);
+  top: calc(16px + var(--e-t));
+}
+/* small, so its parts are plain and thick, inside the line of the button */
+.daily .ring {
+  position: absolute;
+  inset: -1px;
+}
+.daily .ring :is(.rim, .under) {
+  display: none;
+}
+.daily .ring :is(.on, .off) {
+  stroke-width: 11;
+}
+.daily .ic {
+  position: relative;
+  height: 22px;
+}
+.daily .ok {
+  color: var(--coral);
 }
 /* the steps of a lesson, to play one again */
 #steps {
