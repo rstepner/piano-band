@@ -29,7 +29,8 @@ export function tale(g, run, {again, comesBack, mic} = {}) {
     right = mic ? 'heard' : 'right',
     none = mic ? 'Nothing was missed.' : 'Nothing to fix.',
     weak = !again && ok < WEAK * run.N,
-    bar = k => Math.max(0, barNo(p, ev[k].p)) + 1, // the notes that lead in belong to bar 1
+    // the notes that lead in belong to bar 1. In a song you added, a part says the bars of the song, as its name does
+    bar = k => Math.max(0, barNo(p, ev[k].p)) + 1 + (p.added ? p.from : 0),
     bars = [...new Set(ev.map((_, k) => bar(k)))],
     inBar = (b, set) => [...set.keys()].filter(k => bar(k) === b).length;
   return {

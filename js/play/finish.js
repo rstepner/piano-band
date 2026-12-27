@@ -139,6 +139,13 @@ export function notDone() {
 
 const NONE = [false, false, false];
 
+// The song of the stop Hear it was heard, or you had enough of it.
+export function heard() {
+  curtain();
+  counted(NONE);
+  to.result(NONE);
+}
+
 let afterTune = null; // the result of the scale, while the tune after it is played
 // tune: one follows. What the laps proved is saved before it, and the result comes when it is over.
 function finishLaps(tune) {

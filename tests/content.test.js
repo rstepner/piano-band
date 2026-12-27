@@ -47,7 +47,7 @@ const {SETS} = await import('../js/samples.js');
 const {sheet} = await import('../js/draw/engrave.js');
 const {readFile} = await import('../js/content/musicxml.js');
 const {addSong, addedSong, build, dropSong} = await import('../js/content/added.js');
-const {chordPart, chordsOf, hardPart, scaleOf, stopsOf} = await import('../js/content/path.js');
+const {ahead, chordPart, chordsOf, rounds, scaleOf, stopsOf} = await import('../js/content/path.js');
 const {PASS, earn, gigPassed, gigStars, tuneOf} = await import('../js/play/progress.js');
 const {SONG, back, low, n, score} = await import('./song.js');
 const {bit} = await import('../js/content/hear.js');
@@ -806,17 +806,39 @@ test('a song whose beat changes on the way keeps its bars, its rests and its cho
   const [part] = sections({...p, parts: [['Middle', 3, 5]]});
   assert.deepEqual([part.bar, part.sig, part.meters], [3, [3, 4], [[2, 6, 4, 4, 4]]]);
 });
-test('the road of a song: the scale of its key, its main chords in the left hand, its hardest bars, and its parts', async () => {
+test('the road of a song: you hear it, each part goes right, left and both, its hardest bars come after their part, and two warm-ups stand beside it', async () => {
   const {song} = await open(SONG),
     p = build({...song, id: 'my1'}),
     chords = chordPart(p),
-    hard = hardPart(p);
+    parts = rounds(p),
+    hard = parts.flat().find(x => x.why);
   assert.equal(scaleOf(p).of, 'A');
   assert.deepEqual([...chordsOf(p)].sort(), ['A', 'D', 'E']);
   assert.ok(chords.ev.every(e => e.n.every(x => x.lh && x.finger)));
   assert.deepEqual(chords.ev.slice(0, 3).map(e => chordName(chords, e.n, e.p)), chordsOf(p)); // prettier-ignore
-  assert.ok(hard.ev.length && hard.why);
-  assert.deepEqual(stopsOf(p).map(s => s.id), ['scale', 'chords', 'hard', 'part0', 'part4', 'whole']); // prettier-ignore
+  assert.deepEqual(stopsOf(p).map(s => s.id), ['hear', 'part0', 'part4', 'whole', 'scale', 'chords']); // prettier-ignore
+  assert.deepEqual(stopsOf(p).filter(s => s.side).map(s => s.name), ['Warm-up: A major', 'Warm-up: main chords']); // prettier-ignore
+  // these names are the keys of save.parts
+  for (const [k, [bars]] of p.parts.entries())
+    assert.deepEqual(
+      parts[k].slice(0, 3).map(x => x.t),
+      [`${bars}, right hand`, `${bars}, left hand`, bars],
+    );
+  assert.ok(hard.ev.length && /^Hardest bars, \d+ and \d+$/.test(hard.t), hard.t);
+  assert.ok(parts.at(-1).at(-1) === hard, 'bars 23 and 24, after the last part');
+  // one hand alone has nothing to take apart
+  const {song: solo} = await open(score('Solo', Array(8).fill(n('A4', 12) + n('B4', 12) + n('C#5', 24)))),
+    one = build({...solo, id: 'my2'});
+  assert.deepEqual(
+    rounds(one)
+      .flat()
+      .map(x => x.t),
+    one.parts.map(x => x[0]),
+  );
+  // far ahead: two new things or more
+  assert.equal(ahead(p, []), 'This song uses both hands, three sharps and quick notes. You can start with one hand.');
+  assert.equal(ahead(one, []), '', 'three sharps are one new thing');
+  assert.equal(ahead(p, [p]), '');
   // one sharp less, and the chords of its minor partner: the other scale
   const minor = {...p, k: 2, h: 'Bm Em F# Bm'.split(' ').flatMap(c => [c, c])};
   assert.equal(scaleOf(minor).of, 'Bm');

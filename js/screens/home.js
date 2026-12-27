@@ -87,7 +87,7 @@ const lessonOf = id => LESSONS.find(l => l.id === id);
 
 // what comes next at venue v. A place you have not come to has nothing that is next.
 function nextAt(v) {
-  if (song()) return stopsOf(song()).find(s => !s.done.every(Boolean))?.id || 'whole';
+  if (song()) return stopsOf(song()).find(s => !s.side && !s.done.every(Boolean))?.id || 'whole';
   if (!isOpen(v)) return '';
   if (!locked(v)) return 'gig' + v;
   return lessonNow()?.id || 'song' + v;
@@ -128,12 +128,15 @@ const places = () =>
     open: isOpen(v),
   }));
 const songStops = () =>
-  stopsOf(song()).map(({id, name, icon, done}) => {
-    const all = done.every(Boolean);
+  stopsOf(song()).map(({id, name, icon, done, side}) => {
+    const all = done.every(Boolean),
+      hollow = id === 'whole' && done[0] && !all; // played, and not yours yet
     return {
       id,
       name,
-      label: all ? ', done' : '',
+      side,
+      hollow,
+      label: all ? ', done' : hollow ? ', played' : '',
       pic: starPic(all ? 'ok' : icon, '', all),
       ring: () => done,
       inside: ic(icon),
@@ -205,7 +208,7 @@ function road() {
       ? `<button class="stop big${kind}" data-stop="${id}" aria-label="${name}${label}, next" aria-current="true" ${pos}>${ringPic(ring())}<i class="go">${inside}</i></button><div class="tag${gig && slot < TIGHT * u ? ' two' : ''}" ${pos}>${name}</div>`
       : `<button class="stop${kind}" data-stop="${id}" aria-label="${name}${label}" ${pos}>${pic}<span class="nick">${name}</span></button>`;
   });
-  return `<div class="road" style="--u:${u.toFixed(3)}px;--slot:${slot.toFixed(1)}px;width:${end}px"><svg class="line" width="${end}" height="1" aria-hidden="true">${roadPic(mid(0), mid(n - 1), come, u)}</svg>${html.join('')}</div>`;
+  return `<div class="road" style="--u:${u.toFixed(3)}px;--slot:${slot.toFixed(1)}px;width:${end}px"><svg class="line" width="${end}" height="1" aria-hidden="true">${roadPic(mid(0), mid(stops.findLastIndex(s => !s.side)), come, u)}</svg>${html.join('')}</div>`;
 }
 
 // When you looked along the road and stopped, it goes back by itself, so that home always has its play sign.
