@@ -21,7 +21,7 @@ const {BOOKINGS} = await import('../js/content/bookings.js');
 const {GROUPS} = await import('../js/content/songbook.js');
 const {DREAM, placeFile, scene} = await import('../js/draw/places.js');
 const {LAPS, PARTS, nextPart, placeOf, won} = await import('../js/play/placing.js');
-const {barNo, chordOf, inHand, left} = await import('../js/music.js');
+const {barNo, chordOf, inHand, left, namesOf} = await import('../js/music.js');
 const {SETS} = await import('../js/samples.js');
 const {sheet} = await import('../js/draw/engrave.js');
 const {bit} = await import('../js/content/hear.js');
@@ -48,6 +48,17 @@ const every = (what, list, check) =>
     const wrong = list.flatMap(p => (check(p) || []).map(w => `${p.id} (${p.t}): ${w}`));
     assert.deepEqual(wrong, []);
   });
+
+test('a chord is written by its name, with the tune over it', () => {
+  const names = id => byId(id).ev.map(e => namesOf(byId(id), e.n, e.p));
+  assert.deepEqual(
+    names('chG').map(a => a.chord),
+    ['G', 'C', 'D', 'G'],
+  );
+  assert.ok(names('chG').every(a => !a.note));
+  assert.deepEqual(names('L6b')[2], {chord: 'C', note: 'E'});
+  assert.equal(names('L21d')[1].chord, 'Gmaj7', 'without its root, which is in the bass');
+});
 
 test('a new scale starts slowly, a known one near your best speed', () => {
   const at = best => {

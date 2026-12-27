@@ -95,6 +95,46 @@ export const chordOf = ch => {
   };
 };
 
+// Chords by their notes, in half steps over the root. The plain ones come first. A seventh chord may leave out its fifth.
+const CHORDS = {
+  '': [0, 4, 7],
+  m: [0, 3, 7],
+  dim: [0, 3, 6],
+  aug: [0, 4, 8],
+  sus4: [0, 5, 7],
+  7: [0, 4, 7, 10],
+  maj7: [0, 4, 7, 11],
+  m7: [0, 3, 7, 10],
+  m7b5: [0, 3, 6, 10],
+  dim7: [0, 3, 6, 9],
+};
+// The name of the chord that notes n make in piece p at beat x. It is the chord the piece itself names there, when they belong to it:
+// the hand often leaves the root to the bass. If not, it is read from the notes. undefined: no chord with a plain name.
+export function chordName(p, n, x) {
+  const from = root => n.map(a => (a.m - root + 120) % 12),
+    full = p.h?.[Math.floor(x / (p.hb || p.bar) + 1e-6)];
+  if (full) {
+    const [own, bass] = full.split('/'),
+      all = CHORDS[own.replace(/^[A-G][#b]?/, '')] || [],
+      rest = from(pc(own)).filter(i => !all.includes(i));
+    if (!rest.length) return own;
+    if (bass && rest.every(i => i === (pc(bass) - pc(own) + 12) % 12)) return full; // a bass from outside the chord
+  }
+  for (const [kind, all] of Object.entries(CHORDS))
+    for (const r of n) {
+      const has = new Set(from(r.m));
+      if ([...has].every(i => all.includes(i)) && all.every((i, j) => has.has(i) || (all[3] && j === 2)))
+        return r.s + kind;
+    }
+}
+// What is written under notes n, struck together at beat x: the chord, when one hand has three notes or more, and the note on top, unless it is in that hand.
+export function namesOf(p, n, x) {
+  const high = n[n.length - 1],
+    hands = [true, false].map(lh => n.filter(a => left(p, a) === lh)).filter(a => a.length > 2),
+    chord = hands.length ? chordName(p, hands[0], x) : undefined;
+  return {chord, note: chord && hands.some(a => a.includes(high)) ? undefined : high?.s};
+}
+
 // Hands stay on the piano: when the piece keeps to the middle of the keyboard, a key at the bottom (C2 or lower)
 // means "again" and a key at the top (C6 or higher) means "next".
 export const reach = p =>
