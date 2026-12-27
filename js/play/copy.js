@@ -175,7 +175,7 @@ function pills() {
 const pill = (k, cls, on = true) => low.querySelectorAll('.pills span')[k]?.classList.toggle(cls, on);
 const clear = () => low.querySelectorAll('.pills span').forEach(s => (s.className = ''));
 
-// The keyboard. At first it shows only where to start: the lowest note of each hand. After a second miss on a note it lights the keys, the next ones pink.
+// The keyboard. At first it shows only where to start: the lowest note of each hand. After a second miss on a note it lights the keys, the next ones darker.
 function keyboard() {
   const lost = c.miss > 1,
     ev = c.ev[c.run.i],

@@ -79,19 +79,21 @@ export function lap() {
   light(tuneOver() ? SOLOIST - 1 : -1);
   const fresh = g.o.scale && change(then === 'change' || (clean && left === 1)); // the last round has one too
   if (spot >= 0) return drill(spot);
-  let news = clean
-    ? `${g.o.scale ? 'Steady' : 'Clean'} lap at ${bpm}.`
+  // the short line first: it is all there is time to read between two rounds
+  const how = clean
+    ? `${g.o.scale ? 'steady' : 'clean'} lap at ${bpm}`
     : slips
-      ? `${slipped(slips)} last lap.`
-      : 'Not steady yet.';
-  if (then === 'slower') news += ' The band slows down a little.';
+      ? slipped(slips)
+      : 'not steady yet';
+  let news = '';
+  if (then === 'slower') news += 'The band slows down a little.';
   news += clean ? lapJoin() : lapLeave();
   if (tuneOver()) news += ' The guitarist plays a tune over your chords.';
   fromTop(fresh ? g.p.bar : 0);
   if (!g.lead) mark();
   if (src === 'mic') aim(0, true);
   const stop = farKeys() && src !== 'mic' ? 'A top key ends it, or pause and leave.' : 'To end it, pause and leave.';
-  say(`Lap ${g.laps.length + 1}`, `${news} Keep going. ${stop}`);
+  say(`Lap ${g.laps.length}: ${how}.`, `${news} Keep going. ${stop}`.trim());
 }
 // The note of a scale that was hard in this lap and in the one before. Each has its practice once in a run, and a run at most STOPS of them. A steady lap needs none.
 // Not with the microphone: it can't tell late from not heard.

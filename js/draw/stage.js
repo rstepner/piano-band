@@ -185,11 +185,10 @@ export function scene() {
     document.body.classList.toggle('hush', hush);
   }
   document.body.classList.toggle('fix', !!g.sec || !!g.bars);
-  const waits = !g.lead || (g.round && pos < 0);
-  document.body.classList.toggle(
-    'words',
-    waits && !hush && !seq && !g.teach && !g.hear && !g.p.read && said === g.i && !!$('big').textContent,
-  );
+  const waits = !g.lead || (g.round && pos < 0),
+    words = waits && !hush && !seq && !g.teach && !g.hear && !g.p.read && said === g.i && !!$('big').textContent;
+  document.body.classList.toggle('words', words);
+  if (words) wordsClear();
   st.classList.toggle('lit', !g.sec && g.n >= band());
   st.classList.toggle('count', count);
   // your turn: the note that waits for you pulses until you play it
@@ -200,6 +199,15 @@ export function scene() {
   } else dots(0);
   if (!dreaming()) row(g.p.loop && !seq && !g.hear ? rounds() : whose());
   if (!calm) hands();
+}
+
+// Where the music needs the room, or on a phone held upright, the words lie at the foot of the screen, over a line you are not on.
+// On the last line they lie at the top of the music, below the pause button.
+function wordsClear() {
+  const {shown, lineOf} = page,
+    {classList, style} = $('say');
+  classList.toggle('up', !(shown[shown.indexOf(lineOf[pg(g.i)]) + 1] >= 0));
+  style.setProperty('--y', Math.max($('lane').getBoundingClientRect().top, win.up ? edge.t + 64 : 0) + 6 + 'px');
 }
 
 // Your hands on the stage go down with each right key. The run says how far it is: every step on is a note you played or one that was skipped.

@@ -242,7 +242,7 @@ body.words #say {
   border-radius: 14px;
   background: var(--cream);
   clip-path: none;
-  translate: -50%;
+  transform: translateX(-50%);
   font-size: calc(16 * var(--u));
   line-height: 1.25;
   text-align: center;
@@ -254,6 +254,31 @@ body.words #say {
 }
 #big {
   font-weight: 800;
+}
+/* on the left of the keyboard */
+body.words:not(.bare, .slim, .upright *) #stage:has(#keys:not([hidden])) #say {
+  left: calc(var(--side-l) + 64px);
+  max-width: calc(100% - var(--side-l) - var(--side-r) - 326px);
+  transform: none;
+}
+/* no room on the stage: stage.js finds a line you are not on, and the keyboard there makes room */
+body.words:is(.bare, .slim, .upright *) #say {
+  position: fixed;
+  z-index: 5;
+  left: 50%;
+  bottom: calc(6px + var(--e-b));
+  max-width: min(calc(560 * var(--u)), 100% - 2 * var(--side-l));
+  transform: translateX(-50%);
+}
+body.words:is(.bare, .slim, .upright *) #say.up {
+  top: var(--y);
+  bottom: auto;
+}
+body.words:is(.bare, .slim) #keys {
+  translate: 0 -28px;
+}
+body.words:is(.bare, .slim):has(#say.up) #keys {
+  translate: 0 28px;
 }
 /* between two rounds there is only time for the short line */
 body.words.led #small {
