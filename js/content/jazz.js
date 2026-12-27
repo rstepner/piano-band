@@ -1,4 +1,4 @@
-// Lessons 23 to 25, the jazz city: the blues scale, swing, two-note chords. All music here was written for the game.
+// Lessons 23 to 25, the jazz city: the blues scale, swing, two-note chords. When the Saints is from printed music, the rest was written for the game.
 
 import {er} from './ear.js';
 import {rl} from './reading.js';
@@ -8,12 +8,14 @@ const SRC = 'Written for the game';
 // The blues scale of C. The thumb goes under after finger 4.
 const BLUES = {60: 1, 63: 2, 65: 3, 66: 4, 67: 1, 70: 2, 72: 3};
 
-// Lesson 24: one bar of the shuffle on each chord, and the two bars that make up most of the tune.
+// Lesson 24: one bar of the shuffle on each chord, and When the Saints.
 const shC = 'C3+G3 C3+G3 C3+A3 C3+A3 C3+G3 C3+G3 C3+A3 C3+A3 ',
   shF = 'F2+C3 F2+C3 F2+D3 F2+D3 F2+C3 F2+C3 F2+D3 F2+D3 ',
   shG = 'G2+D3 G2+D3 G2+E3 G2+E3 G2+D3 G2+D3 G2+E3 G2+E3 ',
-  up = 'C4 Eb4 F4 F#4 G4:2 ',
-  down = 'Bb4 G4 F4 Eb4 C4:2 ';
+  half = 'C3+G3 C3+G3 C3+A3 C3+A3 G2+D3 G2+D3 G2+E3 G2+E3 ', // half a bar of C, half a bar of G
+  // all but the last note
+  saints = `C4 E4 F4 G4:2.5 C4 E4 F4 G4:2.5 C4 E4 F4 G4:2.5 E4 C4 E4 D4:3
+    E4 D4 C4:1.5 C4 E4:1 G4 G4 G4 F4:2.5 E4 F4 G4:1.5 E4 C4:1 D4:1 `;
 
 // Lesson 25: two notes a chord, and two bars that come back.
 const F7 = 'F2+Eb3 ',
@@ -116,28 +118,22 @@ export const JAZZ = [
       rl(0),
       tune({
         id: 'L24b',
-        t: 'Shuffle blues in C',
-        src: SRC,
+        t: 'When the Saints Go Marching In',
+        src: 'The tune as sung today, from two prints, moved to C: Edward Boatner, "Spirituals Triumphant, Old and New", 1927, no. 33 (pickup, bars 1, 2, 4 and the start of 5) and R. E. Winsett, "Soul Inspiring Songs", 1929, no. 183 (the rest). Left hand and chords written for the game',
         swing: true,
         bar: 4,
+        pick: 1.5,
+        hb: 2,
         bpm: 84,
         def: 0.5,
-        rf: '12341 21321 12341 123 12343 21321 12341 21321 1121 3321 1234134 321',
+        rf: '134 5134 5134 5313 232 11355 5434 5312 1'.repeat(2),
         hand: {
-          keys: {48: 5, 55: 2, 57: 1, ...BLUES},
-          text: 'The left hand keeps the shuffle going. Right thumb on middle C.',
+          keys: {48: 5, 55: 2, 57: 1, 60: 1, 62: 2, 64: 3, 65: 4, 67: 5},
+          text: 'The left hand keeps the shuffle going. Right thumb on middle C: one finger for each key.',
         },
-        h: 'C7 C7 C7 C7 F7 F7 C7 C7 G7 F7 C7 C7',
-        left: shC.repeat(4) + shF.repeat(2) + shC.repeat(2) + shG + shF + shC + 'C3+G3 C3+G3 C3+A3 C3+A3 C3+G3:2',
-        right:
-          up +
-          down +
-          up +
-          'G4 Bb4 C5:3 C4 Eb4 F4 F#4 F4:2 ' +
-          down +
-          up +
-          down +
-          'G4:1 G4 Bb4 G4:2 F4:1 F4 Eb4 C4:2 C4 Eb4 F4 F#4 G4 Bb4 C5:1 Bb4 G4 C4:3',
+        h: 'C C C C C C G7 G7 C7 C7 F7 F7 C G7 C C C C C C C C G7 G7 C7 C7 F7 F7 C G7 C C',
+        left: `r:1.5 ${shC.repeat(3)}${shG}${shC}${shF}${half}${shC}${shC.repeat(3)}${shG}${shC}${shF}${half}C3+G3 C3+G3 C3+A3 C3+A3 C3+G3`,
+        right: saints + 'C4:2.5 ' + saints + 'C4:2.5',
       }),
     ],
   },

@@ -9,6 +9,9 @@ import {tune} from './tune.js';
 const waltz = (n, low, chord) => `${low} ${chord} ${chord} `.repeat(n); // a bass note, then the chord twice
 const four = (...chords) => chords.map(c => `${c} `.repeat(4)).join('');
 
+// Moonlight Sonata: three notes to a beat, for some beats
+const moon = (three, beats = 1) => `${three} `.repeat(beats).replace(/ /g, `:${1 / 3} `);
+
 export const CLASSICAL = [
   {
     id: 'L30',
@@ -196,7 +199,6 @@ export const CLASSICAL = [
     ],
   },
 
-  // The plan has the opening of the Moonlight Sonata after this drill. No printed source of it could be read yet.
   {
     id: 'L33',
     t: '33. Triplets',
@@ -226,6 +228,48 @@ export const CLASSICAL = [
         h: 'E C#m A B',
         left: 'E3:4 C#3:4 A2:4 B2:4',
         right: four('G#4 B4 E5', 'E4 G#4 C#5', 'C#4 E4 A4', 'D#4 F#4 B4'),
+      }),
+      // The triplets are alone for four bars. Then the tune comes in above them, in the same hand.
+      tune({
+        id: 'L33b',
+        t: 'Moonlight Sonata (Beethoven)',
+        src: 'Op. 27 no. 2, first movement, bars 1 to 9. Durand, Paris, 1915, edited by Paul Dukas, page 244 (github.com/craigsapp/beethoven-piano-sonatas). The same notes as ftp/BeethovenLv/O27/moonlight',
+        k: 4,
+        bar: 4,
+        sig: [2, 2],
+        hb: 1,
+        bpm: 50,
+        dyn: [[0, 'pp']],
+        phr: [[24, 32]],
+        rf: '124'.repeat(10) + '135135 125 135 134 135' + '0'.repeat(62),
+        hand: {
+          keys: {37: 5, 49: 1, 56: 1, 61: 2, 64: 4},
+          text: 'Left hand: octaves, little finger and thumb. Later the little finger of the right hand sings the tune.',
+        },
+        h:
+          'C#m C#m C#m C#m C#m/B C#m/B C#m/B C#m/B A A D/F# D/F# G#7 C#m/G# G#sus4 G#7 C#m C#m C#m C#m ' +
+          'G#7/B# G#7/B# G#7/B# G#7/B# C#m C#m F#m F#m E/B E/B B7 B7 E E E E',
+        left: `C#2+C#3:4 B1+B2:4 A1+A2:2 F#1+F#2:2 G#1+G#2:2 G#1+G#2:2 C#2+G#2+C#3:4 B#1+G#2+B#2:4
+          C#2+C#3:2 F#1+F#2:2 B1+B2:2 B1+B2:2 E2+E3:4`,
+        right:
+          moon('G#3 C#4 E4', 8) +
+          moon('A3 C#4 E4', 2) +
+          moon('A3 D4 F#4', 2) +
+          moon('G#3 B#3 F#4') +
+          moon('G#3 C#4 E4') +
+          moon('G#3 C#4 D#4') +
+          moon('F#3 B#3 D#4') +
+          'r:3 G#4:.75 G#4:.25 G#4:3 G#4:.75 G#4:.25 G#4:2 A4:2 G#4:2 F#4 B4 E4 r:3',
+        inner:
+          'r:16 ' +
+          moon('E3 G#3 C#4') +
+          moon('G#3 C#4 E4', 3) +
+          moon('G#3 D#4 F#4', 4) +
+          moon('G#3 C#4 E4', 2) +
+          moon('A3 C#4 F#4', 2) +
+          moon('G#3 B3 E4', 2) +
+          moon('A3 B3 D#4', 2) +
+          moon('G#3 B3 E4', 4),
       }),
     ],
   },

@@ -312,24 +312,29 @@ export const STUDIO = [
         x: 'C3+E3+G3:2 C3 G3 E3 G3 C3+E3+A3:2 C3 A3 E3 A3 C3+F3+A3:2 C3 A3 F3 A3 B2+D3+G3:2 B2 G3 D3 G3',
       }),
       // the same notes as lesson 6. Until pickLeft works, the left hand has the plain chords to play
+      // Until pickLeft works, the left hand has the plain chords to play
       tune({
         id: 'L18b',
-        t: 'Oh! Susanna, from chord names',
-        bar: 4,
+        t: 'Amazing Grace, from chord names',
+        src: 'New Britain, set by E. O. Excell, 1900. "Joy to the World", 1915, no. 209, read from a typed copy (Open Hymnal Project). Printed in G, moved to C. Left hand written for the game, its chords after Excell',
+        bar: 3,
         pick: 1,
-        hb: 2,
-        bpm: 84,
+        hb: 1,
+        bpm: 76,
         sym: true,
         pickLeft: true,
-        rf: '12 3445 4212 3321 212 3445 4212 3322 1',
+        rf: '1 353 54 31 21 353 52 5 3 5353 11 2442 11 353 54 3',
         hand: {
-          keys: {48: 5, 52: 3, 55: 1, 60: 1, 62: 2, 64: 3, 65: 4, 67: 5},
-          text: 'Read the chord names. Your left hand can hold the chord or rock it.',
+          keys: {48: 5, 52: 3, 55: 1, 67: 1, 72: 3, 74: 4, 76: 5},
+          text: 'Read the chord names. Right thumb on the G above middle C.',
         },
-        h: 'C C C C C C G G C C C C C G C C',
-        right: `C4:.5 D4:.5 E4 G4 G4:1.5 A4:.5 G4 E4 C4:1.5 D4:.5 E4 E4 D4 C4 D4:3
-    C4:.5 D4:.5 E4 G4 G4:1.5 A4:.5 G4 E4 C4:1.5 D4:.5 E4 E4 D4 D4 C4:3`,
-        left: 'r C3+E3+G3:4 C3+E3+G3:4 C3+E3+G3:4 B2+D3+G3:4 C3+E3+G3:4 C3+E3+G3:4 C3+E3+G3:2 B2+D3+G3:2 C3+E3+G3:3',
+        h: 'C C C C C G Am Am F C C C C C C C C G C C C C C C C C C C C C F F F C C C Am Am Am C C G C C C C C',
+        right: `G4 C5:2 E5:.5 C5:.5 E5:2 D5 C5:2 A4 G4:2 G4 C5:2 E5:.5 C5:.5 E5:2 D5 G5:5 E5
+          G5:1.5 E5:.5 G5:.5 E5:.5 C5:2 G4 A4:1.5 C5:.5 C5:.5 A4:.5 G4:2 G4 C5:2 E5:.5 C5:.5 E5:2 D5 C5:5`,
+        left: `r C3+E3+G3:3 C3+E3+G3:2 B2+D3+G3 C3+E3+A3:2 C3+F3+A3 C3+E3+G3:3
+          C3+E3+G3:3 C3+E3+G3:2 B2+D3+G3 C3+E3+G3:3 C3+E3+G3:3
+          C3+E3+G3:3 C3+E3+G3:3 C3+F3+A3:3 C3+E3+G3:3
+          C3+E3+A3:3 C3+E3+G3:2 B2+D3+G3 C3+E3+G3:3 C3+E3+G3:2`,
       }),
       er(1),
     ],

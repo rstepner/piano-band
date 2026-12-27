@@ -4,6 +4,7 @@
 // x            both hands in one line, as parse() in music.js reads it
 // left, right  or each hand alone, when they move at different times. r is a rest.
 //              ^ before a left-hand chord: it is printed on the upper staff.
+// inner        a second voice in the right hand, below the tune: its stems go down
 // def          beats of a note that names none. q: beats in a quarter note. big: beats in one big beat (3 in 6/8).
 // f            one finger digit per event, 0 for none. rf: the same, one per note or chord of the right hand.
 // pos          the staff step under finger 1 (right hand) or finger 5 (left hand) of a five-finger position
@@ -14,7 +15,8 @@
 //              with a rest over it, and end on a bar that is no solo, to land on.
 // What the page prints from sym, dyn, phr, pedal, lclef, swing and keyAt is told in draw/engrave.js.
 //
-// Kept with the music: src, the printed source: a file of the Mutopia Project (github.com/MutopiaProject/MutopiaProject) and the bars used.
+// Kept with the music: src, the printed source: a file of the Mutopia Project (github.com/MutopiaProject/MutopiaProject) and the bars used,
+// or the book. It says so when the book was read from a typed copy, and which hand was written for the game.
 // Trills, grace notes, staccato dots and accents are left out everywhere.
 
 import {parse, top} from '../music.js';
@@ -40,7 +42,7 @@ export function tune(o) {
 }
 
 // One hand: its notes and chords, each with the beat it starts on. Beats are kept to 48 parts, so that thirds and quarters add up exactly.
-function hand(txt, def, lh) {
+function hand(txt, def, lh, inner) {
   let p = 0;
   return (txt || '')
     .split(/\s+/)
@@ -53,6 +55,7 @@ function hand(txt, def, lh) {
       for (const n of e.n) {
         n.len ??= e.d;
         n.lh = lh && !up; // the staff it is printed on
+        if (inner) n.inner = true;
         if (up) n.l = true; // and the hand that plays it
       }
       return e;
@@ -62,7 +65,11 @@ function hand(txt, def, lh) {
 // Two hands as one list of events. The left hand comes first in each, so the last note is always the tune.
 // A note that is longer or shorter than its event keeps its own length, n.len.
 function join(o) {
-  const all = [...hand(o.left, o.def || 1, true), ...hand(o.right, o.def || 1, false)],
+  const all = [
+      ...hand(o.left, o.def || 1, true),
+      ...hand(o.inner, o.def || 1, false, true),
+      ...hand(o.right, o.def || 1, false),
+    ],
     end = Math.max(...all.map(e => e.end)),
     starts = [...new Set(all.filter(e => e.n.length).map(e => e.p))].sort((a, b) => a - b);
   return starts.map((p, i) => {
