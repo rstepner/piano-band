@@ -189,14 +189,22 @@ export function restart() {
   end(!!s);
   clearPage();
   move(0);
-  if (s) {
-    setSeq(s);
-    s.k = 0;
-    s.res = [];
-    s.in = [];
-    s.joined = '';
-    seqShow(true);
-  } else play();
+  if (s) fromFirst(s, true);
+  else play();
+}
+function fromFirst(s, go) {
+  setSeq(s);
+  s.k = 0;
+  s.res = [];
+  s.in = [];
+  s.joined = '';
+  seqShow(go);
+}
+// The piano is gone. A gig waits at its first tune, so that Play starts the gig again and not some other piece.
+export function pianoGone() {
+  const s = seq;
+  stop();
+  if (s) fromFirst(s);
 }
 $('pre').onclick = restart;
 

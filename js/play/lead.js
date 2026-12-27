@@ -23,6 +23,8 @@ import {
   setRaf,
   setShift,
   shift,
+  goAlong,
+  comeBack,
   slot,
   struckAt,
   touch,
@@ -255,8 +257,10 @@ export function key(m, ts) {
   if (heard < g.t0 + g.from * g.per - slack()) return; // finding the keys during the count-in
   if (loose(m, heard)) return;
   if (shift === null) setShift(octaveOff(g.ev[g.i], m) ?? null);
+  comeBack(m);
   const x = m - (shift || 0),
     {match, near, known, missed, next} = around(x, heard);
+  if (match >= 0 || missed >= 0) g.off = 0;
   if (match >= 0) return played(match, x, m, t);
   if (missed >= 0) return played(missed, x, m, t);
   if (heard < g.t0 + g.from * g.per - 0.05) return; // still the count-in, or the end of your solo
@@ -267,8 +271,14 @@ export function key(m, ts) {
     slip(near, 'wrong');
     return;
   }
+  const octaves = (!g.p.read && octaveOff(g.ev[near], x)) || 0;
+  if (octaves && octaves === g.off) {
+    goAlong(octaves);
+    return key(m, ts);
+  }
+  g.off = octaves;
   if (!g.st[near]) el(near).classList.add('help');
-  if (!known) strayed(near, x);
+  strayed(near, x);
   slip(near, 'wrong');
 }
 
@@ -371,15 +381,17 @@ function forgive(k) {
 }
 
 // Count a slip on event k in g.wrong or g.skips. A note counts once in a run, however often it went wrong.
-// True when it began a stretch to practise: three notes within two bars, not all practised before in this run. A gig is one take.
+// True when it began a stretch to practise: three notes within two bars, not all practised before in this run, and at most STOPS times: then the tune just goes on, and the result has the bit to fix. A gig is one take.
+const STOPS = 2;
 function slip(k, tally) {
   if (g.err.includes(k)) return false;
   g.err.push(k);
   if (!g.bad.has(k)) g[tally]++;
   g.bad.add(k);
-  if (seq || g.o.line || g.err.length < 3) return false;
+  if (seq || g.o.line || g.stops >= STOPS || g.err.length < 3) return false;
   const [a, , b] = g.err.slice(-3).sort((x, y) => x - y);
   if (g.ev[b].p - g.ev[a].p >= 2 * g.p.bar || (g.practised.has(a) && g.practised.has(b))) return false;
+  g.stops++;
   practise(a, b);
   return true;
 }
