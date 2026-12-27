@@ -3,12 +3,12 @@
 // A few slips close together: the band stops, you go back a bar and play that stretch at your own speed (g.sec), once or twice. Then in time again.
 // Each of these turns has a moment of its own, in which nothing sounds and no key counts: turn() says what comes now.
 
-import {$, calm, g, md, seq, setG, setPaused, src} from '../state.js';
+import {$, g, md, seq, setG, setPaused, src} from '../state.js';
 import {barNo, octaveOff, top} from '../music.js';
 import {click, ctx} from '../sound.js';
 import {ic} from '../draw/art.js';
-import {ahead, el, evs, feet, mark, move, page, pg, pinks, scan, strayed, uncover} from '../draw/sheet.js';
-import {barOff, fillBar, offTime, offTimes, onTime} from '../draw/timing.js';
+import {ahead, el, evs, feet, here, mark, move, page, pg, pinks, strayed, uncover} from '../draw/sheet.js';
+import {offTime, offTimes, onTime} from '../draw/timing.js';
 import {band, dance, hideKeys, say, show, showHand} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
 import {how, lineup} from './modes.js';
@@ -141,7 +141,6 @@ export function clock() {
   dance(pos, g.n);
   if (!g.hear) countAloud(pos);
   clockMark(pos);
-  fillBar(pos, Math.max(0, g.c)); // below 0: the last note of the lap before still sounds
   if (g.hear) {
     const e = g.ev.at(-1);
     if (now > g.t0 + swung(g.p, e.p + e.d) * g.per) hearEnd();
@@ -235,18 +234,22 @@ function turnsAt(c, pos) {
   return (g.st && g.st[c] === 1) || pos > e.p + e.d / 2;
 }
 
-// The line through the page: see scan() in draw/sheet.js. Once a frame, after everything else.
-export function line() {
-  if (g.solo || ctx.currentTime < g.hush) return scan(-1);
-  if (!g.lead) return scan(pg(Math.min(g.i, g.ev.length - 1)));
-  const E = g.p.ev;
-  let x = straight(g.p, (ctx.currentTime - g.t0) / g.per);
-  if (g.round && x < -g.wait) x += length() + g.wait; // the last note of the lap before still sounds
-  x = Math.max(x, g.round ? 0 : g.from);
-  let i = E.findLastIndex(e => e.p <= x + 1e-6);
-  if (i < 0) i = 0;
-  const to = E[i + 1]?.p ?? E[i].p + E[i].d;
-  scan(i, calm ? 0 : Math.max(0, Math.min(1, (x - E[i].p) / (to - E[i].p))));
+// The bar you are in, and its beats: see here() in draw/sheet.js. Once a frame, after everything else.
+export function inBar() {
+  if (g.solo || ctx.currentTime < g.hush || g.p.ev.length !== page.lineOf.length) return here(-1);
+  if (!g.lead) return here(page.barOf[pg(Math.min(g.i, g.ev.length - 1))]);
+  const {ev, bar} = g.p,
+    now = straight(g.p, (ctx.currentTime - g.t0) / g.per),
+    x = g.round && now < -g.wait ? now + length() + g.wait : now, // the last note of the lap before still sounds
+    from = g.round ? 0 : g.from,
+    at = Math.max(from, Math.min(x, ev.at(-1).p + ev.at(-1).d - 0.01)),
+    k = Math.max(
+      0,
+      ev.findLastIndex(e => e.p <= at + 1e-6),
+    ),
+    b = barNo(g.p, at);
+  // a note may be held into the next bar
+  here(page.barOf[k] + b - barNo(g.p, ev[k].p), bar, x < from - 1e-6 ? 0 : Math.floor(at - b * bar + 1e-6) + 1);
 }
 
 // what you hear is a little behind the clock, more so on a wireless speaker
@@ -339,7 +342,7 @@ function played(k, x, m, t) {
   g.r.push({q: dt / beats, p: e.p, per: g.per, gap: t - have.from, ...touch(dt)});
 }
 
-// The right note at the wrong time: its bar goes red, and the result counts it. No slip, since the note was right.
+// The right note at the wrong time: it gets a red mark, and the result counts it. No slip, since the note was right.
 // g.when: the beat it was played at, by event, for this lap. g.timing: early or late, by lap and event, each note once in a run.
 function outOfTime(k, t) {
   g.when[k] = straight(g.p, (t - lat() - g.t0) / g.per);
@@ -429,7 +432,6 @@ function practise(a, b) {
 // bad: the pink notes. The stretch has its own copy, and its own r, so that nothing in here is held against you.
 function stretch(a, b, bad, drill) {
   g.lead = false;
-  barOff();
   document.body.classList.remove('led');
   g.sec = {a, b, w: g.wrong, s: g.skips, bad: new Set(bad), r: [], times: 0, drill};
   g.tint = barsOf(a, b);

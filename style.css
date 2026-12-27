@@ -412,12 +412,21 @@ body.hush #dots {
 .bar {
   fill: none;
 }
-/* where the music is now: it goes with the beat and jumps back when a scale goes round */
-#scan {
+/* where the music is now: the bar you are in, its beats, and the bar where the next line begins (here() in sheet.js) */
+.bar.here {
+  fill: var(--teal);
+  fill-opacity: 0.16;
+}
+.bar.next {
   stroke: var(--teal);
-  stroke-width: 4;
-  stroke-linecap: round;
-  opacity: 0.45;
+  stroke-width: 3;
+  stroke-opacity: 0.5;
+}
+#beats circle {
+  fill: #c9c0c6;
+}
+#beats .on {
+  fill: var(--teal);
 }
 .back .rep {
   fill: var(--teal);
@@ -468,15 +477,8 @@ body.hush #dots {
   stroke-linecap: round;
   stroke-dasharray: 0.1 9;
 }
-/* the timing bar (timing.js): full when the note is due, red when the note came too early or too late */
-.track {
-  fill: var(--sand);
-}
-.due .fill {
-  fill: var(--teal);
-  opacity: 0.75;
-}
-.offtime .red {
+/* the note came too early or too late (timing.js) */
+.offtime {
   fill: var(--red);
 }
 #score .when {

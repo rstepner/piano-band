@@ -1,6 +1,6 @@
 // The sheet music: a still page, laid out in lines of bars, and the marks on it.
 
-import {$, cur, g, save, seq} from '../state.js';
+import {$, calm, cur, g, save, seq} from '../state.js';
 import {how} from '../play/modes.js';
 import {edge, win} from '../screens/edges.js';
 import {sheet} from './engrave.js';
@@ -12,6 +12,7 @@ const running = () => document.body.classList.contains('run');
 const BAR = 8; // the line over the music that shows how far you are
 const strip = () =>
   win.low ? Math.min(118, win.h * 0.33) : win.w < 560 ? 96 : Math.min(300, Math.max(150, win.h * 0.24));
+const SLIM = 56; // of the band, where two lines of music need the room
 
 // Reading lines and drills have no band, so they have no stage either: while you play one, the music fills the screen.
 // Laps keep their band, and so does a set.
@@ -141,7 +142,7 @@ export const strayed = (i, x, octave) => seq || ghost($('score'), page.sheet, g.
 
 // the page
 // The piece is laid out in lines of bars, like print (engrave.js). Notes never move: your eyes do.
-// As many lines show as fit. On the last of them, the lines of the next page are over it already, so you can read ahead.
+// As many lines show as fit, two at least where that can be: for two hands on a phone the band gets a slimmer strip. So you can always read ahead: see lineAt().
 export let page = null;
 // keep: as high as it is now, for a page that comes in the middle of a run
 export function draw(p, keep) {
@@ -151,15 +152,21 @@ export function draw(p, keep) {
     full = bare(p),
     above = full && win.w < 560 ? 62 : 0, // the pause button stands over the music on a narrow page, beside it on any other
     width = full ? Math.min(1100, wide - (above ? 0 : 132)) : Math.max(300, lane.clientWidth || wide);
-  const room = keep
+  let room = keep
       ? lane.clientHeight - (full ? 0 : BAR)
       : full
         ? Math.min(660, high - above)
         : Math.max(170, high - strip()) - BAR,
     hand = how(p).hand,
     names = save.names !== 'off', // without the names there is more room for the notes
-    s = sheet(p, {width, height: room, names, hand, full, many: !full}),
-    height = full || keep ? room : Math.min(room, Math.ceil(Math.max(...s.rows.map(r => r.y + r.high)) + s.rows[0].y));
+    lay = height => sheet(p, {width, height, names, hand, full, many: !full});
+  let s = lay(room);
+  if (!full && !keep && s.n > 1 && (s.K < 2 || s.h < 4.4)) {
+    const more = lay(high - SLIM - BAR);
+    if (more.K > s.K || (more.K === s.K && s.K > 1 && more.h > s.h)) [s, room] = [more, high - SLIM - BAR];
+  }
+  const height =
+    full || keep ? room : Math.min(room, Math.ceil(Math.max(...s.rows.map(r => r.y + r.high)) + s.rows[0].y));
   // held upright the band gets a third of the screen, never more: then there is mostly floor. The lines of a short tune stand further apart.
   const tall = full || keep || !win.up ? height : Math.max(height, Math.round(win.h * 0.64 - edge.b) - BAR),
     alone = s.rows.at(-1).page === s.rows[0].page, // one page is all there is
@@ -258,25 +265,39 @@ class Ev {
   }
 }
 
-// Show the lines of the page that holds event i, and mark the bar being played. On the last line, what fits over it is already the next page.
+// The line in place k, of the places the page has, while you play event i. The line you play never moves. In the places after it are the next ones,
+// so a place gets its new line when the old one is played: not at once, as your eyes jump then, but when you are in the second bar of the new line.
+// The last lines have none after them: over them stay those you played, and under them it is empty.
+function lineAt(k, i) {
+  const {lineOf, barOf, K, n} = page,
+    L = lineOf[i],
+    away = (k - (L % K) + K) % K,
+    justHere = barOf[i] === barOf[lineOf.indexOf(L)] && barOf[lineOf.lastIndexOf(L)] !== barOf[i];
+  if (K > 1 && L && away === K - 1 && justHere) return L - 1;
+  if (L + away < n) return L + away;
+  return k < L % K ? L + away - K : -1;
+}
+// Show the lines around event i. A line that comes into the place of one that is played slides in from the right.
 export function move(i) {
   if (!page) return;
-  const {lineOf, barOf, rows} = page,
-    j = Math.min(i, lineOf.length - 1),
-    L = lineOf[j],
-    here = rows[L],
-    ends = rows[L + 1]?.page !== here.page,
-    shown = (r, q) =>
-      r.page === here.page
-        ? q >= L || !ends || !rows[L + 1]
-        : ends && r.page === here.page + 1 && r.y + r.high <= here.y + 1;
+  const {lineOf, rows, K} = page,
+    at = Math.min(i, lineOf.length - 1),
+    now = Array.from({length: K}, (_, k) => lineAt(k, at)),
+    was = page.shown;
+  page.shown = now;
   $('score')
     .querySelectorAll('.sys')
     .forEach((s, q) => {
-      const r = rows[q],
-        on = shown(r, q);
+      const {y} = rows[q],
+        on = now.includes(q);
       s.style.display = on ? '' : 'none';
-      if (on) s.setAttribute('transform', `translate(0 ${r.y})`);
+      if (!on) return;
+      s.setAttribute('transform', `translate(0 ${y})`);
+      if (calm || !running() || was?.[q % K] !== q - K) return;
+      s.animate([{transform: `translate(${$('score').clientWidth}px, ${y}px)`}, {transform: `translate(0, ${y}px)`}], {
+        duration: 450,
+        easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)',
+      });
     });
   $('score')
     .querySelectorAll('.bar')
@@ -289,44 +310,41 @@ export function mark() {
   el(g.i)?.classList.add('now');
   move(pg(g.i));
 }
-// how far along its line of music that is: from event i of the printed piece, f of the way to the next one, or to the end of the line
-export function along(i, f) {
-  const at = page.sheet.events[i],
-    to = page.sheet.events[i + 1];
-  return at.x + ((to?.system === at.system ? to.x : ends(at.system)[1]) - at.x) * f;
-}
-// where the bars of line L start and end
-export const ends = L => {
-  const b = [...$('score').querySelectorAll('.sys')[L].querySelectorAll('.bar')],
-    at = (e, k) => +e.getAttribute(k);
-  return [at(b[0], 'x'), at(b.at(-1), 'x') + at(b.at(-1), 'width')];
-};
-// Where the music is: a thin line through the page. It goes with the beat of the band, and jumps back to the start with it. When you lead, it stands at the note that waits for you.
-// event i of the printed piece, and how far it is from there to the next one, 0 to 1. i below 0: no line.
-export function scan(i, f = 0) {
-  let l = $('scan');
-  const at = page.sheet.events[i];
-  if (!at || g.p.ev.length !== page.lineOf.length) return l?.remove();
-  const sys = $('score').querySelectorAll('.sys')[at.system],
-    {staves} = page.rows[at.system],
-    {h} = page.sheet,
-    x = along(i, f).toFixed(1);
-  if (l?.parentNode !== sys) {
-    l?.remove();
-    l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-    l.id = 'scan';
-    l.setAttribute('y1', staves[0] - 3 * h);
-    l.setAttribute('y2', staves[page.grand ? 1 : 0] + 10 * h);
-    sys.insertBefore(l, sys.querySelector('.ev'));
+// Where the music is: the bar you are in is tinted, and over it is a dot for each beat, all at the same distance, as beats are. They light up in time, one after the other.
+// b: the bar, counted on the page from 0, or -1 for none. n: its beats, or 0 when the band does not lead: then there is no clock. x: how many of them have begun.
+// In the last bar of a line, the bar where the next line begins has an edge: your eyes go there next.
+export function here(b, n = 0, x = 0) {
+  const key = [b, n, x].join();
+  if (page.here === key) return;
+  page.here = key;
+  const bars = [...$('score').querySelectorAll('.bar')],
+    bar = bars[b],
+    next = bars[b + 1],
+    turns = bar && next && next.parentNode !== bar.parentNode && (!g.tint || g.tint.has(b + 1));
+  bars.forEach((e, q) => {
+    e.classList.toggle('here', q === b);
+    e.classList.toggle('next', !!turns && q === b + 1);
+  });
+  let t = $('beats');
+  if (!bar || !n) return t?.remove();
+  if (t?.dataset.key !== b + ',' + n) {
+    t?.remove();
+    t = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    t.id = 'beats';
+    t.dataset.key = b + ',' + n;
+    const w = +bar.getAttribute('width'),
+      gap = Math.min(18, (w - 16) / n),
+      x0 = +bar.getAttribute('x') + (w - (n - 1) * gap) / 2;
+    t.innerHTML = Array.from(
+      {length: n},
+      (_, k) => `<circle cx="${(x0 + k * gap).toFixed(1)}" cy="7.5" r="3.5"/>`,
+    ).join('');
+    bar.parentNode.append(t);
   }
-  if (l.getAttribute('x1') === x) return;
-  l.setAttribute('x1', x);
-  l.setAttribute('x2', x);
+  [...t.children].forEach((c, k) => c.classList.toggle('on', k < x));
 }
 // is the line after the one with event i in sight, while you play that one?
 export const ahead = i => {
-  const {rows, lineOf} = page,
-    a = rows[lineOf[i]],
-    b = rows[lineOf[i] + 1];
-  return !b || b.page === a.page || b.y + b.high <= a.y + 1;
+  const {K, n, lineOf} = page;
+  return K > 1 || lineOf[i] + 1 === n;
 };

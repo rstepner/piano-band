@@ -8,7 +8,7 @@ import {esc, ic, keysSvg, pianoPic} from './art.js';
 import {fingering} from './fingering.js';
 import {MEMBERS, SINGER, dress, member, parts, pianist, put, singer, turnBy, you} from './people.js';
 import {DREAM, NIGHT, beam, frame, matOf, matYou, room, spotOf, standing, things} from './places.js';
-import {bare, dots, draw, evs, fence, mark, page, pg} from './sheet.js';
+import {bare, dots, draw, evs, fence, here, mark, page, pg} from './sheet.js';
 import {lapsLeft} from '../play/garage.js';
 import {barOf} from '../play/solo.js';
 import {heard} from '../play/touch.js';
@@ -158,6 +158,7 @@ export function strike(on) {
   me?.rest();
   spot(-1);
   dots(0);
+  here(-1);
   fence();
   if (on) return;
   guest();
