@@ -22,11 +22,12 @@ export function turn(p) {
 
 // A scale or chords are over, with so many steady laps. One brings a new key to its first level, three on a new day bring any other key further.
 // Call it before the best speed is saved. Returns true when the band has more to play in this key from now on.
-export function grow(p, steady) {
+// need: fewer laps are enough when other keys came between them.
+export function grow(p, steady, need = 3) {
   const key = p.of,
     level = levelFor(p),
     most = p.step === undefined ? LEVELS - (p.side !== 'b') : Math.min(LEVELS, p.step + 1); // the last level of a scale is for both hands
-  if (!key || steady < (level ? 3 : 1) || save.keys?.[key]?.day === today()) return false;
+  if (!key || steady < (level ? need : 1) || save.keys?.[key]?.day === today()) return false;
   save.keys = save.keys || {};
   save.keys[key] = {level: Math.max(level, Math.min(most, level + 1)), day: today()};
   store();
@@ -34,10 +35,10 @@ export function grow(p, steady) {
 }
 
 // The scale or the chords to play today: those you know that were left longest. The weakest of those come first.
-export const dueKey = () => turn(due([...SC1, ...CH]) || SC1[0]).id;
-export function due(list) {
+export const due = list => dues(list)[0];
+export function dues(list) {
   const last = p => save.keys?.[p.of]?.day || '';
-  return list.filter(levelFor).sort((a, b) => last(a).localeCompare(last(b)) || levelFor(a) - levelFor(b))[0];
+  return list.filter(levelFor).sort((a, b) => last(a).localeCompare(last(b)) || levelFor(a) - levelFor(b));
 }
 
 // The speed you are offered for a tune in a key you know: over the printed one, 4 beats a minute for each level of the key after the first.

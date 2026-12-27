@@ -28,9 +28,11 @@ function handsOf(p) {
 // its name on the page: 'G major' alone does not say that it is a scale
 export const titleOf = p =>
   (kind(p) === 'Drill' ? p.t : short(p)) + (kind(p) === 'Scale' && !/scale/i.test(p.t) ? ' scale' : '');
-// p: the piece, or the step of a lesson. few: only the three rounds of play/rehearsal.js
-function what(p, few) {
-  const rounds = few ? ' Three rounds, and the band joins in.' : ' Round and round, and the band joins in.';
+// p: the piece, or the step of a lesson. laps: how many rounds, when the rehearsal says so
+function what(p, laps) {
+  const rounds =
+    {1: ' One round, then something else.', 3: ' Three rounds, and the band joins in.'}[laps] ||
+    ' Round and round, and the band joins in.';
   switch (kind(p)) {
     case 'Scale':
       return `Up and down with ${handsOf(p)}.${rounds}`;
@@ -78,7 +80,8 @@ export function ofPiece(p, laps) {
     tune = k === 'Scale' && KEYTUNE[p.of]?.map(byId).find(t => save.fin[t.id]),
     level = p.of ? levelFor(p) : 0;
   let why = SKILL[k];
-  if (tune) why = `${short(tune)} is in this key, so it gets easier too.`;
+  if (laps === 1) why = 'Keys take turns: it is harder than one key in a row, and it stays with you longer.';
+  else if (tune) why = `${short(tune)} is in this key, so it gets easier too.`;
   else if (level && level < LEVELS) why += ' Steady rounds bring something new next time.';
   if (k === 'Tune')
     why = inGig(p)

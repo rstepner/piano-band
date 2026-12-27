@@ -32,7 +32,9 @@ const {BEATS} = await import('./play/selectors.js');
 const {asked, struck, touched} = await import('../js/play/touch.js');
 const {even, played} = await import('../js/play/score.js');
 const {tempo} = await import('../js/play/modes.js');
-const {dueKey, grow, levelOf, lifted} = await import('../js/play/keys.js');
+const {due, grow, levelOf, lifted, turn} = await import('../js/play/keys.js');
+const {CH, SC1} = await import('../js/content/scales.js');
+const dueKey = () => turn(due([...SC1, ...CH]) || SC1[0]).id;
 
 const TIED = ['rag', 'L18b', 'L20b', 'L21b', 'L22b', 'L28b', 'L31b', 'L32b', 'bk5', 'bk6', 'bk7', 'bk11', 'bk12']; // tunes with notes that are meant to run over a bar line
 
