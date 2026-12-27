@@ -20,6 +20,7 @@ import {feel} from './change.js';
 import {fill, full, players, rich} from './ladder.js';
 import {chords, soloKey, soloTick} from './solo.js';
 import {dream, onward} from './dream.js';
+import {ear} from './ear.js';
 import {between, freshPiece} from './rehearsal.js';
 import {again, buttons, card, met, next} from '../screens/cards.js';
 import {restart} from '../screens/pause.js';
@@ -346,6 +347,7 @@ function newRun(p, o) {
   };
 }
 function begin() {
+  if (cur.kind === 'Ear') return ear(cur);
   const p = cur,
     o = how(p);
   if (page.hd !== o.hand) draw(p);

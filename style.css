@@ -1682,6 +1682,33 @@ body:not([data-at='res']) #faster {
   height: 84px;
   background: var(--butter);
 }
+/* a round by ear: a dot for each tune in place of the page */
+.signs > .dots,
+.round [data-c='page'] {
+  display: none;
+}
+.round .signs > .dots {
+  display: flex;
+  gap: 7px;
+  width: auto;
+  height: auto;
+  background: none;
+}
+.dots i {
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--plum);
+  border-radius: 50%;
+}
+.dots .ok {
+  background: var(--butter);
+}
+.dots .late {
+  background: linear-gradient(90deg, var(--butter) 50%, transparent 50%);
+}
+.dots .no {
+  opacity: 0.35;
+}
 .signs .ic {
   width: 58%;
   height: 58%;
@@ -1736,7 +1763,7 @@ body:not([data-at='res']) #faster {
 }
 /* a bar is as wide as its note is long: --b times the shortest one */
 .pills {
-  --u: min(62px, (100cqw - 8px * 5) / var(--all));
+  --u: min(62px, (100cqw - 8px * (var(--n) - 1)) / var(--all));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1805,7 +1832,7 @@ body:not([data-at='res']) #faster {
     height: 130px;
   }
   .pills {
-    --u: min(96px, (100cqw - 8px * 5) / var(--all));
+    --u: min(96px, (100cqw - 8px * (var(--n) - 1)) / var(--all));
   }
   .pills i {
     height: 34px;
@@ -2076,6 +2103,107 @@ body:not([data-at='res']) #faster {
 @media (max-aspect-ratio: 6/5) {
   #warm {
     padding-top: 16vh; /* clear of the home button, in the middle of the sky */
+  }
+}
+/* the three tunes of a gig: the two you play are gold, and say which comes first */
+#set {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 62px 18px 22px;
+  border: 0;
+  color: var(--plum);
+  background: linear-gradient(#0000 calc(100% - 12px), var(--plum) 0) var(--c);
+}
+#set[open] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+#set > [data-set='home'] {
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  min-height: 44px;
+  background: none;
+  color: var(--ivory);
+}
+#set > div {
+  flex: 1;
+  display: flex;
+  gap: 14px;
+  max-width: 1100px;
+  min-height: 0;
+  height: 100%;
+  max-height: 340px;
+}
+#set > div button {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--ivory) 60%, var(--c));
+  font-size: 18px;
+  line-height: 1.15;
+}
+#set > div button[aria-pressed='true'] {
+  background: var(--butter);
+}
+#set > div svg {
+  width: 100%;
+  min-height: 0;
+  max-height: 68%;
+  border-radius: 8px;
+  background: var(--ivory);
+}
+/* the first line only: they all lie in one place */
+#set .sys + .sys {
+  display: none;
+}
+#set i {
+  position: absolute;
+  right: -8px;
+  top: -10px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--plum);
+  color: var(--butter);
+  font: 700 20px/1 inherit;
+  font-style: normal;
+}
+#set i:empty {
+  display: none;
+}
+#set .next {
+  position: static;
+  flex: none;
+  width: 84px;
+  height: 84px;
+}
+#set .next .ic {
+  width: 44px;
+  height: 44px;
+}
+@media (max-aspect-ratio: 6/5) {
+  #set[open] {
+    flex-direction: column;
+  }
+  #set > div {
+    flex-direction: column;
+    width: 100%;
+    max-width: 560px;
+    max-height: 760px;
   }
 }
 /* an animated scene (js/scenes) lies over everything until its next button. at: a group with the colours of a venue */

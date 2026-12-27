@@ -16,11 +16,11 @@ import {copy, isNew} from '../play/copy.js';
 import {PASS, gigPassed, isOpen, lastOpen, starsOf} from '../play/progress.js';
 import {ended, hallGig} from '../play/finale.js';
 import {LEVELS, due, levelOf} from '../play/keys.js';
-import {gig} from '../play/sets.js';
 import {offer} from '../play/garage.js';
 import {choose, meet, pick, ui} from './cards.js';
 import {NIGHT, ob} from './first-run.js';
 import {menu} from './menu.js';
+import {chooseSet} from './setlist.js';
 import {standAt, travel} from '../scenes/scenes.js';
 import {rouse, tuneUp} from '../sound.js';
 
@@ -169,7 +169,7 @@ export function tapStop(id) {
     if (l) return (id === own && rehearse(l)) || start(l, toDo(l));
     if (id === FIRST) loadFirst();
     else if (id === 'gig' + HALL) hallGig();
-    else gig(+id.slice(3));
+    else return chooseSet(+id.slice(3));
     return play();
   }
   if (id === 'gig' + HALL) travel(HALL, -1); // the band arrives there also when a tap takes you, with lessons left out on the way

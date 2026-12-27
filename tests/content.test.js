@@ -8,6 +8,7 @@ globalThis.matchMedia = () => ({matches: false});
 const {ALL, KEYTUNE, byId, kind} = await import('../js/content/pieces.js');
 const {LESSONS} = await import('../js/content/lessons.js');
 const {LINES, POS, READ, STEPS, climbed, drill, line} = await import('../js/content/reading.js');
+const {EARS, earTune} = await import('../js/content/ear.js');
 const {save} = await import('../js/state.js');
 const {VENUE} = await import('../js/content/venues.js');
 const {LAPS, PARTS, nextPart, placeOf, won} = await import('../js/play/placing.js');
@@ -133,7 +134,7 @@ test('every lesson is in exactly one venue, in order', () =>
 test('every venue has a colour, a stage, room for a crowd and a gig of real tunes', () =>
   VENUE.forEach(({name, cap, gig, hue}) => {
     assert.ok(hue && cap > 0, name);
-    assert.ok(gig.length, name);
+    assert.equal(new Set(gig).size, 3, name);
     for (const id of gig) assert.ok(byId(id) && !byId(id).loop, `${name}: no tune ${id}`);
   }));
 test('every tune of the circle of fifths exists', () =>
@@ -183,6 +184,21 @@ test('the later steps pass the tune on, move the hand, and use both hands', () =
       for (const e of ev) assert.ok(e.right.length === 1 && !e.left.length === e.p % 4 > 0);
     }
   }));
+
+test('a tune to play back stays under one hand, ends on a note of the chord and fits its step', () => {
+  for (const [k, {bars, leap}] of EARS.entries())
+    for (let q = 0; q < 200; q++) {
+      const p = earTune(q % 4, k),
+        d = p.ev.map(e => e.n[0].step - POS[q % 4][1]),
+        all = p.ev.reduce((a, e) => a + e.d, 0);
+      assert.ok(Math.min(...d) >= 0 && Math.max(...d) <= 4 && [0, 2, 4].includes(d.at(-1)), d.join());
+      assert.ok(
+        d.every((x, i) => !i || (x !== d[i - 1] && Math.abs(x - d[i - 1]) <= leap)),
+        d.join(),
+      );
+      assert.ok(all === p.h.length * 4 && bars.includes(p.ev.map(e => String(e.d).replace('0.', '.')).join(' ')));
+    }
+});
 
 every('every bar adds up', [...ALL, ...lines], p => {
   const beats = round(p.ev.reduce((a, e) => a + e.d, 0) - p.pick),

@@ -8,6 +8,7 @@ import {save} from '../state.js';
 import {CLASSICAL} from './classical.js';
 import {JAZZ} from './jazz.js';
 import {POP} from './pop.js';
+import {er} from './ear.js';
 import {POS, line, rl} from './reading.js';
 import {REHEARSALS} from './rehearsals.js';
 import {STUDIO} from './studio.js';
@@ -183,6 +184,7 @@ export const LESSONS = [
         h: 'C C',
         x: 'C4 B3+D4 A3+E4 G3+F4 F3+G4 E3+A4 D3+B4 C3+C5 D3+B4 E3+A4 F3+G4 G3+F4 A3+E4 B3+D4 C4:1',
       }),
+      er(0),
     ],
   },
   {
@@ -220,6 +222,7 @@ export const LESSONS = [
         h: 'C C C G C C G C',
         x: `C4:.5 D4:.5 ${sus}E4 G4 G4:1.5 A4:.5 ${sus}G4 E4 C4:1.5 D4:.5 ${sus}E4 E4 D4 C4 B2~4+D3~4+G3~4+D4:3 C4:.5 D4:.5 ${sus}E4 G4 G4:1.5 A4:.5 ${sus}G4 E4 C4:1.5 D4:.5 C3~2+E3~2+G3~2+E4 E4 B2~2+D3~2+G3~2+D4 D4 C3~3+E3~3+G3~3+C4:3`,
       }),
+      er(0),
     ],
   },
   {
@@ -294,6 +297,7 @@ export const LESSONS = [
       'Am1',
       'chAm',
       'elise',
+      er(0),
     ],
   },
   {
@@ -317,6 +321,7 @@ export const LESSONS = [
         x: 'C4 E4 G4 E4 C4 E4 G4 E4 C4 F4 A4 F4 C4 F4 A4 F4 B3 D4 G4 D4 B3 D4 G4 D4 C4 E4 G4 E4 C4:2',
       }),
       'prelude',
+      er(0),
     ],
   },
   {
@@ -373,6 +378,7 @@ export const LESSONS = [
       'Bm1',
       'chBm',
       'king',
+      er(3),
     ],
   },
   {
@@ -399,6 +405,7 @@ export const LESSONS = [
         x: 'C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 D4 F4 E4 G4 F4 D4 C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 C4:2',
       }),
       'rag',
+      er(0),
     ],
   },
   ...STUDIO,

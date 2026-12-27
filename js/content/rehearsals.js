@@ -1,5 +1,6 @@
 // Lessons 20 to 22, the rehearsals before the world tour.
 
+import {er} from './ear.js';
 import {rl} from './reading.js';
 import {tune} from './tune.js';
 
@@ -209,6 +210,7 @@ export const REHEARSALS = [
           ragClose +
           'C5:1.25 r:.75',
       }),
+      er(0),
     ],
   },
 ];
