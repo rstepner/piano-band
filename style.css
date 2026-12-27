@@ -890,6 +890,26 @@ body:is(.run, :has(#copy:not([hidden]), #warm:not([hidden]))) :is(#hm, #gear) {
   background: var(--plum2);
   color: var(--cream);
 }
+#mpia {
+  display: grid;
+  gap: 4px;
+}
+#menu #pback {
+  background: none;
+}
+#menu .sg button {
+  flex: 1;
+  justify-content: center;
+}
+#eart {
+  margin: 0;
+  padding: 4px 12px 8px;
+  overflow: hidden;
+  color: var(--cream);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 #menu .ic {
   height: 30px;
 }
