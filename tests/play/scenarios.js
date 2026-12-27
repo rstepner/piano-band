@@ -1883,6 +1883,34 @@ export const SCENARIOS = {
       must('and only once', !(await back(false)));
     },
   },
+  // a page left open on a phone: a newer game is loaded once at home, never in a run, and never again for the same one
+  'new-version': {
+    store: J(FULL),
+    async run(t) {
+      // the player comes back to the page a while later
+      const back = loads =>
+        t.loadsAfter(async () => {
+          await t.adv(61000); // it does not look twice in a minute
+          await t.evalIn(() => document.dispatchEvent(new Event('visibilitychange')));
+        }, loads);
+      await t.publish('Sat, 01 Jan 2000 00:00:00 GMT');
+      must('an older one is left alone', !(await back(false)));
+      await t.publish('Fri, 01 Jan 2100 00:00:00 GMT');
+      await playStep(t, 'L1', 0);
+      must('not in a run', !(await back(false)) && (await running(t)));
+      await t.tap('pauseBtn');
+      await t.tap('leave');
+      // a run that starts while the new files are on their way
+      const go = await t.hold('**/style.css');
+      await back(false);
+      await playStep(t, 'L1', 0);
+      must('not in a run that began meanwhile', !(await t.loadsAfter(go, false)) && (await running(t)));
+      await t.tap('pauseBtn');
+      await t.tap('leave');
+      must('at home it is loaded', await back(true));
+      must('and only once', !(await back(false)));
+    },
+  },
   // the phone keeps the sound asleep, or puts it to sleep in the middle of a tune
   'sound-sleeps': {
     store: J(FULL),
