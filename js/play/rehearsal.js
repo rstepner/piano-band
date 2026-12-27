@@ -168,6 +168,7 @@ taughtPart(icon, x, {bit: parts.length > 1, learns: learns(parts[k]), ...more}),
     scale = () =>
       own(icon, titleOf(scaleOf(p)), () => turn(scaleOf(p)), {
         laps: LAPS,
+        tune: false,
         why: 'The notes of this song come from it.',
         learns: learns(id),
       }),
