@@ -18,7 +18,7 @@ import {between, counted, goOn, offRehearsal, partOver} from '../play/rehearsal.
 import {joins, missedNotes} from '../play/finish.js';
 import {PASS, dotsOf, earn, gigPassed, isOpen, near} from '../play/progress.js';
 import {finale} from '../play/finale.js';
-import {count} from '../play/score.js';
+import {apart, count} from '../play/score.js';
 import {gig, putUp} from '../play/sets.js';
 import {joined} from '../scenes/scenes.js';
 export {met} from '../scenes/scenes.js';
@@ -56,8 +56,8 @@ export function card() {
 document.body.insertAdjacentHTML('beforeend', '<section id="res" hidden aria-label="Result"></section>');
 // Each star has the sign and the word of what it is for, so one that is missing says what to work on.
 export const STARS = [
-  ['aim', 'Right first time', 'Right'],
-  ['even', 'Steady', 'Steady'],
+  ['aim', 'Notes right first time', 'Notes'],
+  ['even', 'Steady timing', 'Timing'],
   ['long', 'Long notes held', 'Held'],
 ];
 const WORD = {shade: 'Shades', over: 'Tune'};
@@ -169,6 +169,8 @@ function put() {
   const {won, crowd, v, signs, bars, next} = last,
     res = $('res'),
     n = count(won),
+    // no star, though nothing was far off the beat: it was uneven
+    under = [apart.notes, apart.timing.length || won[1] || !apart.notes.length ? apart.timing : ['uneven'], []],
     well = n >= PASS,
     end = !bars && over(v, crowd, won),
     more = song(cur) && !crowd && well && how(cur).lead && lifted(cur) > tempo(cur);
@@ -176,7 +178,7 @@ function put() {
   document.body.dataset.kind = end ? 'end' : bars ? 'weak' : more ? 'faster' : well ? 'step' : 'again';
   res.innerHTML =
     `<div class="rp">${tableau(v, [win.w, win.h * 0.51], band(), {up: well, dim: !well})}</div>` +
-    `<div class="under">${end ? little(end, !!next) : ''}${bars}<div class="won">${STARS.map(([icon, what, word], i) => starPic(icon, `${what}: ${won[i] ? 'star' : 'no star'}`, won[i], word)).join('')}${(
+    `<div class="under">${end ? little(end, !!next) : ''}${bars}<div class="won">${STARS.map(([icon, what, word], i) => starPic(icon, `${[what, ...under[i]].join(', ')}: ${won[i] ? 'star' : 'no star'}`, won[i], word, under[i])).join('')}${(
       signs || []
     )
       .map(
