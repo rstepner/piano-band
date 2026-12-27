@@ -394,6 +394,11 @@ test('two tabs with an account: newer progress stays, and signing out in one end
   await b.ready();
   await b.playing(true);
 
+  // account.js comes late, so b stores something before a listens
+  await a.page.route('**/screens/account.js', async r => {
+    await new Promise(z => setTimeout(z, 700));
+    await r.continue();
+  });
   // another device began anew
   rows['e@x.test'] = {...rows['e@x.test'], data: {save: {ob: 1, star: {two: 2}}, songs: []}, rev: 7};
   await a.look();

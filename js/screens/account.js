@@ -154,6 +154,7 @@ addEventListener('storage', e => {
   renew();
 });
 document.addEventListener('visibilitychange', renew);
+renew(); // this file comes last, and another tab may have stored something before it did
 new MutationObserver(() => setTimeout(renew, 1500)).observe(document.body, {attributeFilter: ['data-at']});
 
 if (on) {
