@@ -17,6 +17,7 @@ import {aim, hearMic} from '../piano/mic.js';
 import {onTurn} from '../screens/edges.js';
 import {menu} from '../screens/menu.js';
 import {path} from '../screens/home.js';
+import {ticking} from './clock.js';
 import {swung} from './feel.js';
 import {awake, end, getReady, play} from './run.js';
 
@@ -67,7 +68,7 @@ export async function copy(l) {
 // the screen, before there is anything on it
 export function open(use) {
   c = {...use, run: {o: {}, laps: [], bad: new Set()}};
-  c.run.copy = {key, heard: k => right(k)};
+  c.run.copy = {key, heard: k => right(k), move};
   setG(c.run);
   vol.gain.setTargetAtTime(0.8, ctx.currentTime, 0.05);
   awake();
@@ -197,6 +198,7 @@ function yours() {
 function frame() {
   if (!c) return;
   if (g !== c.run) return shut(); // something else ended it: the piano is gone
+  if (!ticking()) return requestAnimationFrame(frame);
   const now = ctx.currentTime;
   if (c.wait && now > c.wait) c.then();
   else if (c.step === 'ear') {
@@ -211,6 +213,11 @@ function frame() {
     if (now > c.end) --c.plays > 0 ? listen() : yours();
   } else if (src === 'mic' && !c.wait) mic(now);
   requestAnimationFrame(frame);
+}
+// the clock is another one now, see clock.js
+function move(by) {
+  for (const k of ['t0', 'end', 'wait', 'since', 'open']) if (c[k]) c[k] += by;
+  c.at = c.at.map(t => t + by);
 }
 // The microphone hears the right note and never a wrong one, so a long silence counts as a wrong try.
 function mic(now) {

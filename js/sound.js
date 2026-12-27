@@ -1,8 +1,7 @@
 // The sound engine: drums, bass, guitar, piano and the orchestra of the dream.
 
-import {dreaming, g, paused, src} from './state.js';
+import {dreaming, sleep, src} from './state.js';
 import {chordOf, pc} from './music.js';
-import {nap, say} from './draw/stage.js';
 import * as rec from './samples.js';
 
 // sound
@@ -17,20 +16,43 @@ let buf = {};
 
 // a phone lets sound start only from a tap, so every tap that leads to music does this
 export const rouse = () => {
-  if (src !== 'mic') {
-    audio();
-    ctx.resume().catch(() => {});
+  if (src === 'mic') return;
+  if (dead) {
+    ctx.close().catch(() => {});
+    ctx = null;
   }
+  audio();
+  ctx.resume().catch(() => {});
 };
+
+// After another app was in front, an iPhone may say that the sound is running while its clock stands still. The whole game goes by that clock.
+// So nobody asks for ctx.state alone: moving() watches the clock from frame to frame, and nudge() waits until it moves.
+let dead = false; // it says it runs, and it does not: only a new sound engine helps, made in a tap
+let last = {}; // the clock as it was when it moved last, and when the page looked
+// Ask it to go on without a tap: often enough. When it says it runs already, it has to stop first.
+export async function nudge() {
+  const it = ctx;
+  try {
+    if (it.state === 'running') await Promise.race([it.suspend(), sleep(300)]);
+    await Promise.race([it.resume(), sleep(900)]);
+  } catch (e) {}
+  const from = it.currentTime;
+  await sleep(300);
+  if (it === ctx) dead = it.state === 'running' && it.currentTime === from;
+}
+const STILL = 600; // ms
+export function moving() {
+  const now = performance.now(),
+    t = ctx.currentTime;
+  if (ctx !== last.ctx || t !== last.t || now - last.seen > STILL / 2) last = {ctx, t, since: now};
+  last.seen = now;
+  return now - last.since < STILL;
+}
 export function audio() {
   if (ctx) return dreaming() && tuneUp();
   buf = {};
+  dead = false;
   ctx = new (window.AudioContext || window.webkitAudioContext)({latencyHint: 'interactive'});
-  ctx.onstatechange = () => {
-    if (g && !paused && ctx && ctx.state !== 'running' && ctx.state !== 'closed')
-      say('Sound paused', 'Tap the stage to carry on.');
-  };
-  ctx.addEventListener('statechange', nap);
   out = ctx.createDynamicsCompressor();
   out.threshold.value = -14;
   out.ratio.value = 5;

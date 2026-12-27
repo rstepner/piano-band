@@ -1,6 +1,6 @@
 // The stage: the band, the lights, the crowd and the messages.
 
-import {$, calm, dreaming, g, paused, save, seq} from '../state.js';
+import {$, calm, dreaming, g, save, seq} from '../state.js';
 import {inHand, left, song} from '../music.js';
 import {ctx} from '../sound.js';
 import {HALL, venueOf} from '../content/venues.js';
@@ -238,8 +238,7 @@ export const row = L => {
 };
 
 // the phone stopped the sound: a play sign over the band, any tap carries on
-export const nap = () =>
-  document.body.classList.toggle('nap', !!g && !paused && !!ctx && ctx.state !== 'running' && ctx.state !== 'closed');
+export const nap = on => document.body.classList.toggle('nap', on);
 
 // the story: band members join for good, each for a skill you have shown, and always in the same order. How many are in?
 export const band = () => {
