@@ -2194,18 +2194,18 @@ body[data-kind='step']:has(.nm) {
 }
 .upright .pay {
   left: 0;
-  top: calc(130 * var(--u));
+  top: calc(166 * var(--u));
   translate: -50%;
 }
 .upright body[data-kind='paid'][data-at='res'] {
   #again {
     --x: 90;
-    --y: 250;
+    --y: 286;
     --w: 72;
   }
   #play {
     --x: 200;
-    --y: 226;
+    --y: 262;
     --w: 118;
   }
 }
