@@ -63,8 +63,6 @@ export const needs = v => {
 export const lockOf = v => [...setFor(v).map(learnt), ...(gearOf(v) ? [!toBuy(v)] : [])];
 // Only the newest venue can have a lock.
 export const locked = v => v === save.open && lockOf(v).includes(false);
-// Which of the three parts of the game brings you on now: there is always one.
-export const nextWay = () => (lessonNow() ? 'rehearsal' : toBuy(lastOpen()) ? 'bookings' : 'career');
 
 // What brings the members of the band. The drummer and the bass player come after one run each, which finish.js looks at. The others come bit by bit:
 // the guitarist after a clean lap of a scale in so many keys, the singer after a reading line read well in so many hand positions.

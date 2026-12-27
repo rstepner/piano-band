@@ -16,7 +16,7 @@ import {fixBars, how, pm, slipBars, tempo} from '../play/modes.js';
 import {play} from '../play/run.js';
 import {between, counted, goOn, offRehearsal, partOver} from '../play/rehearsal.js';
 import {joins, missedNotes} from '../play/finish.js';
-import {PASS, dotsOf, earn, gigPassed, near, nextWay, stepsDone} from '../play/progress.js';
+import {PASS, dotsOf, earn, gigPassed, near, stepsDone} from '../play/progress.js';
 import {finale} from '../play/finale.js';
 import {apart, count} from '../play/score.js';
 import {gig, putUp} from '../play/sets.js';
@@ -257,7 +257,7 @@ export function next() {
   if (between()) return goOn();
   if (choosing()) return startSet();
   if (asking()) return goFirst();
-  if (homeOn && view === 'front') return enter(nextWay());
+  if (homeOn && view === 'front') return enter('career');
   if (flow.pending === 'gig' && flow.lastGig === HALL && gigPassed(HALL)) {
     finale(); // the last concert went well
     return play();
