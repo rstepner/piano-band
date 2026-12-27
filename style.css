@@ -3132,7 +3132,7 @@ body[data-kind='step']:has(.nm) {
 .choose header {
   display: grid;
   align-content: center;
-  height: calc(80px + var(--e-t));
+  min-height: calc(80px + var(--e-t));
   padding: var(--e-t) calc(var(--side-r) + 64px) 0 calc(var(--side-l) + 72px);
 }
 .choose p {

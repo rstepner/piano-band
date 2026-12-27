@@ -16,7 +16,7 @@ import {buttons} from '../screens/page.js';
 // Each part has its sign, a name for a screen reader, and go() to play it. done: it was played to its end.
 // what, why: the lines that tell about it. fresh(): its piece, when that is new every time. member: it can bring the next one. won: the stars of the step. bit: a part of the tune that comes after it.
 // lesson: the one that is on, if there is one. place: the venue, or the id of the song you added, whose road it was tapped on, and where it leads back to. chosen: you chose the piece yourself. job: the booking this is the lesson for. gig: the venue whose gig comes last. Either of them waits for a tap.
-// hands: where the hands go at its start (content/fingers.js). went: how it went, {head: which part, how: in a few words}. over: the page says that now, before it shows what comes next. story: the same for a part of a tune (tale.js). seen: it was shown and played already. tried: a try at a tune that was not yours yet, {ok: notes right, again: it comes once more now}. taught: a part of a tune.
+// hands: where the hands go at its start (content/fingers.js). went: how it went, {head: which part, how: in a few words}. over: the page says that now, before it shows what comes next. story: the same for a part of a tune (tale.js). seen: it was shown and played already. listen: the band plays it, and you listen. tried: a try at a tune that was not yours yet, {ok: notes right, again: it comes once more now}. taught: a part of a tune.
 export let now = null;
 export const setNow = x => {
   now = x;
@@ -38,6 +38,7 @@ export function wayBack() {
 export const wayName = () =>
   now?.place === undefined ? 'Rehearsal' : typeof now.place === 'string' ? 'Song' : 'Career';
 export const seenIt = () => !!now?.parts[now.k]?.seen;
+export const listening = () => !!now?.parts[now.k]?.listen;
 export const freshPiece = () => now?.parts[now.k]?.fresh?.();
 // is this the piece for the next member of the band?
 const forMember = () => !!now?.parts[now.k]?.member;
