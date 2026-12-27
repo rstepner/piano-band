@@ -1267,7 +1267,7 @@ export const SCENARIOS = {
   // the tune of a lesson has two tries in a sitting, and then it comes first another day. Played and learned are two marks on the road
   'two-tries': {
     front: true,
-    store: J({...NEW, pd: doneTo(2).pd}),
+    store: J({...NEW, pd: doneTo(3).pd, learned: doneTo(1).learned}),
     async run(t) {
       const page = () => words(t, '#warm .tell'),
         slips = (...at) => Object.fromEntries(at.map(i => [i, 'wrong'])),
@@ -1275,48 +1275,48 @@ export const SCENARIOS = {
           const all = await page();
           for (const x of what) must(`"${x}" in: ${all}`, all.includes(x));
         },
-        L1b = {ledBeat: 60000 / 56, until: '#warm:not([hidden])'}; // a new tune is slower than printed
+        slow = {ledBeat: 60000 / 56, until: '#warm:not([hidden])'}; // a new tune is slower than printed
       await t.enter('career');
       await t.tap('big');
       const label = id => t.evalIn(s => document.querySelector(s).getAttribute('aria-label'), SEL.stop(id));
-      must('played: ' + (await label('L2')), (await label('L2')) === 'Beats, played');
+      must('played: ' + (await label('L3')), (await label('L3')) === 'Long and short, played');
       await t.tap('big');
       must('only the tune is left', (await signs(t)) === 1);
       await t.tap('warmGo');
-      await t.play('L1b', {...L1b, slips: slips(2, 8, 11, 19, 22, 28)});
-      await says('24 of 30 notes right. 26 makes it yours.', 'Bar 3 slipped the most. We play it slowly');
+      await t.play('odeEven', {...slow, slips: slips(2, 8, 11, 16, 19, 26)});
+      await says('22 of 28 notes right. 24 makes it yours.', 'Bar 3 slipped the most. We play it slowly');
       await t.adv(10500, 'by itself');
       const at = () => t.evalIn(async () => (await import('/js/state.js')).g?.bars);
       must('the worst bars, slowly: ' + (await at()), (await at()).includes(2) && (await at()).length < 6);
-      await t.play('L1b', {beat: 900, until: 'body.led'});
+      await t.play('odeEven', {beat: 900, until: 'body.led'});
       must('then the whole tune', !(await at()));
-      await t.play('L1b', {...L1b, slips: slips(2, 8, 11, 19, 28)});
+      await t.play('odeEven', {...slow, slips: slips(2, 8, 11, 19, 26)});
       await says(
-        '25 of 30. Closer. That is enough for today.',
+        '23 of 28. Closer. That is enough for today.',
         'Ode to Joy comes first next time. The next lesson is open.',
       );
       await toNext(t);
-      await says('Lesson 1 played');
+      await says('Lesson 2 played');
       await t.tap('warmGo');
-      must('the next lesson comes first today', (await bigNow(t)) === 'L2' && !(await saved(t)).learned.L1b);
+      must('the next lesson comes first today', (await bigNow(t)) === 'L3' && !(await saved(t)).learned.odeEven);
       // the day after
       await t.evalIn(async () => {
         const {save, store} = await import('/js/state.js');
-        save.back.L1b[0] = save.last.L1b = '2026-01-14';
+        save.back.odeEven[0] = save.last.odeEven = '2026-01-14';
         store();
       });
       await t.reload();
       await warmUp(t);
-      await says('Ode to Joy', 'It is not yours yet. 26 of its 30 notes make it yours.');
+      await says('Ode to Joy', 'It is not yours yet. 24 of its 28 notes make it yours.');
       await t.tap('warmGo');
-      await t.play('L1b', {...L1b, slips: slips(2, 8, 11, 19)});
-      await says('26 of 30. Ode to Joy is yours.', 'C position');
-      must('it is kept', (await saved(t)).learned.L1b === 1);
+      await t.play('odeEven', {...slow, slips: slips(2, 8, 11, 19)});
+      await says('24 of 28. Ode to Joy is yours.', 'Five keys');
+      must('it is kept', (await saved(t)).learned.odeEven === 1);
       await t.tap('warmBack');
       await t.tap('homeBtn');
       await t.enter('career');
       await t.tap('big');
-      must('learned: ' + (await label('L1')), (await label('L1')) === 'C position, learned');
+      must('learned: ' + (await label('L2')), (await label('L2')) === 'Five keys, learned');
     },
   },
   // the lock of a gig: it leads to the lesson that is missing, and then the gig is open
@@ -1324,37 +1324,37 @@ export const SCENARIOS = {
     front: true,
     store: J({
       ...FULL,
-      ...doneTo(5),
+      ...doneTo(upTo(1) - 1),
       open: 1,
       coins: 20,
-      pd: {...doneTo(5).pd, L6: {0: 1, 1: 1}},
+      pd: {...doneTo(upTo(1) - 1).pd, [at('L6b')]: {0: 1}},
       book: {offer: [{id: 'bk1', place: 'books'}], played: []},
     }),
     async run(t) {
       const lit = () => t.evalIn(() => document.querySelectorAll('.stop.big .ring .on').length);
       await t.enter('career');
       await t.tap('big');
-      must('two of three steps: ' + (await lit()), (await bigNow(t)) === 'L6' && (await lit()) === 2);
+      must('one of two steps: ' + (await lit()), (await bigNow(t)) === at('L6b') && (await lit()) === 1);
       await t.tap(SEL.stop('gig1'));
       must(
         'the list says why',
-        (await t.evalIn(() => document.querySelector('#needs').innerText)).includes('Learn Chords'),
+        (await t.evalIn(() => document.querySelector('#needs').innerText)).includes('Learn Chords and tune'),
       );
       await t.tap('needed');
-      must('its first line leads to the lesson', (await words(t, SEL.warm)).includes('Lesson 6'));
+      must('its first line leads to the lesson', (await words(t, SEL.warm)).includes('Chords under a tune'));
       await t.tap('warmBack');
-      const change = async f => {
-        await t.evalIn(f);
+      const change = async (f, id) => {
+        await t.evalIn(f, id);
         await t.reload();
         await t.enter('career');
         await t.tap('big');
       };
-      await change(async () => {
+      await change(async id => {
         const {save, store} = await import('/js/state.js');
-        save.pd.L6[2] = 1;
+        save.pd[id][1] = 1;
         store();
-      });
-      must('played is not learned', (await bigNow(t)) === 'L6');
+      }, at('L6b'));
+      must('played is not learned', (await bigNow(t)) === at('L6b'));
       await t.tap(SEL.stop('gig1'));
       const need = await t.evalIn(() => document.querySelector('#needs').innerText);
       must('it says what the tune still takes: ' + need, need.includes('needs 26 of 30 notes'));
@@ -1624,7 +1624,7 @@ export const SCENARIOS = {
     },
   },
   gig: {
-    store: J({...FULL, piece: 'L3', gig: {}, star: {}, open: 0, ...doneTo(3)}),
+    store: J({...FULL, piece: at('L1b'), gig: {}, star: {}, open: 0, ...doneTo(upTo(0))}),
     async run(t) {
       // every nth note is left out
       const miss = n => Object.fromEntries(Array.from({length: Math.floor(60 / n)}, (_, i) => [n * i + n - 1, 'miss']));
@@ -1632,13 +1632,13 @@ export const SCENARIOS = {
       const letGo = id => Object.fromEntries(byId(id).ev.flatMap((e, i) => (e.d > 1 ? [[i, 'short']] : [])));
       const both = async (slips, ...ids) => {
         await playGig(t, 0, ...ids);
-        await t.play('L1b', {ledBeat: 750, slips: {...slips, ...(short && letGo('L1b'))}});
-        await t.adv(2000, 'second tune');
         await t.play('L2b', {ledBeat: 667, slips: {...slips, ...(short && letGo('L2b'))}});
+        await t.adv(2000, 'second tune');
+        await t.play('L1b', {ledBeat: 750, slips: {...slips, ...(short && letGo('L1b'))}});
         await t.adv(300, 'result');
       };
-      await both(miss(3), 'star', 'L1b', 'L2b'); // the last two count, in this order
-      must('the choice is kept', (await saved(t)).sets[0].join() === 'L1b,L2b');
+      await both(miss(3), 'L2b', 'L1b'); // the last two count, in this order
+      must('the choice is kept', (await saved(t)).sets[0].join() === 'L2b,L1b');
       must('one star does not pass', (await resultOf(t)).stars === 1 && (await saved(t)).open === 0);
       must('it says what does', /two stars/.test(await words(t, '#res')));
       await t.tap('play');
