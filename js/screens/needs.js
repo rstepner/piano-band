@@ -16,13 +16,13 @@ const LINE = {
   // the star it has on the road, and what one that was played still takes
   learn({l}) {
     const tune = tuneOf(l),
-      n = tune?.ev.length,
+      n = tune.ev.length,
       had = played(l);
     return {
       pic: starPic('', ''),
       hollow: had,
       text: `Learn ${l.nick}`,
-      far: !had ? '' : tune ? `needs ${needed(n)} of ${n} notes` : 'needs one steady lap',
+      far: had ? `needs ${needed(n)} of ${n} notes` : '',
       go: () => rehearse(l),
     };
   },

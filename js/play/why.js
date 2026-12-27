@@ -82,7 +82,7 @@ const inGig = p => VENUE[lastOpen()].gig.includes(p.id) || VENUE[lastOpen()].own
 // how a lesson begins
 export const ofNew = l => ({
   what: l.learn,
-  why: `${tuneOf(l) ? `You need it for ${short(tuneOf(l))}. ` : ''}Hear it, find it on your piano, then read it.`,
+  why: `You need it for ${short(tuneOf(l))}. Hear it, find it on your piano, then read it.`,
 });
 // a step of lesson l
 export function ofStep(l, p) {
