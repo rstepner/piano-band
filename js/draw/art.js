@@ -103,6 +103,7 @@ const IC = {
   shade: '<path class="l" d="M10.500 5.500L1.500 12l9 6.500M13.500 5.500l9 6.500-9 6.500"/>',
   over: '<ellipse cx="12" cy="7.500" rx="8" ry="5.500"/><ellipse class="l" cx="12" cy="19" rx="4" ry="2.600"/>',
   idea: '<path class="l" d="M9 18q0-3-1.500-4.500a6.500 6.500 0 1 1 9 0Q15 15 15 18zM10 21.500h4"/>',
+  more: '<path class="l" d="M5 9l7 7 7-7"/>',
   back: '<path class="l" d="M15 4l-8 8 8 8"/>',
   next: '<path class="l" d="M4 12h15M13 6l6 6-6 6"/>',
   lock: '<path d="M5 10.500h14V21H5z"/><path class="l" d="M8 10V7.500a4 4 0 0 1 8 0V10"/>',
@@ -150,6 +151,15 @@ export const PLACE = [
   (c, done, won) => hallSign(won),
 ];
 export const placePic = (v, done = [1], won = 1) => PLACE[v](VENUE[v].hue, done, won);
+// How far through something you are: a ring with a piece for each part of it, full once the part is done. The only sign for that, on the road and on the result.
+// done: for each part, is it? fresh: the one that was done just now
+export function ringPic(done, fresh = -1) {
+  const n = done.length,
+    gap = n > 1 ? 5 : 0, // all of it is 100 round
+    piece = (ok, k) =>
+      `<circle r="45" pathLength="100" stroke-dasharray="${(100 / n - gap).toFixed(2)} 100" transform="rotate(${((k * 100) / n + gap / 2) * 3.6 - 90})" class="${ok ? 'on' : ''}${k === fresh ? ' fresh' : ''}"/>`;
+  return `<svg class="ring" viewBox="-50 -50 100 100" aria-hidden="true">${done.map(piece).join('')}</svg>`;
+}
 // a star with a sign on it. label: what it is, for a screen reader. won: it is yours
 export const starPic = (icon, label, won) =>
   `<svg class="star${won ? ' won' : ''}" viewBox="-52 -52 104 104" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><path d="M0-48L13-15 48-12 21 11 30 46 0 27-30 46-21 11-48-12-13-15z" fill="#ffd05a" stroke="#35102e" stroke-width="4" stroke-linejoin="round"/><g transform="translate(-14 -15) scale(1.150)">${IC[icon]}</g></svg>`;
