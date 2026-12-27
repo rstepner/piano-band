@@ -488,7 +488,8 @@ export function readScore(xml, name = '') {
       keyAt: keys.length > 1 ? keys.slice(1) : undefined,
       rclef: clefsOf(clefs[1], 'treble'),
       lclef: clefsOf(clefs[2], 'bass'),
-      bpm: Math.round(Math.min(240, Math.max(30, tempo || 90)) * q),
+      // 120 is what MuseScore plays when a file names no speed
+      bpm: Math.round(Math.min(240, Math.max(30, tempo || 120)) * q),
       pick: beat(skip * bar - starts[0]),
       hb: beat(hb),
       h,
