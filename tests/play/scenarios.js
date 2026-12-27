@@ -940,6 +940,7 @@ export const SCENARIOS = {
         const hand = p.one ? p.ev.filter(e => e.n.some(n => n.lh ?? n.step < 28)).length : p.ev.length;
         await t.tap('warmGo');
         await t.play('booking', {beat: 1.4 * led, ledBeat: led, max: hand});
+        await t.play('booking', {ledBeat: 60000 / 42, max: hand}); // slowly, at 60 percent of the printed speed
         await t.play('booking', {ledBeat: led, until: '#warm:not([hidden])'});
         must(
           `part ${k + 1} is over`,
@@ -1074,7 +1075,7 @@ export const SCENARIOS = {
         state = () =>
           t.evalIn(async () => {
             const {g, cur} = await import('/js/state.js');
-            return {led: g?.lead, sec: !!g?.sec, name: cur.part, notes: g?.ev.length};
+            return {led: g?.lead, sec: !!g?.sec, name: cur.part, notes: g?.ev.length, rate: g?.rate};
           });
       await t.evalIn(async () => (await import('/js/screens/bookings.js')).openBookings());
       await t.tap(SEL.gig(0));
@@ -1092,12 +1093,20 @@ export const SCENARIOS = {
       await t.play('booking', {...slow, dur: lengths(parts[0]), max: parts[0].ev.length});
       await t.adv(300);
       const then = await state();
-      must('then in time: ' + J(then), then.name === 'Verse' && !then.sec && then.led);
+      must('then slowly in time: ' + J(then), then.name === 'Verse' && !then.sec && then.led && then.rate === 0.6);
+      await t.play('booking', {...slow, dur: lengths(parts[0]), max: parts[0].ev.length});
+      await t.adv(4000);
+      const real = await state();
+      must('played well, the real speed is next: ' + J(real), real.led && real.rate === 1);
       await t.play('booking', {...slow, dur: lengths(parts[0])});
       must('one part done, with its stars', (await done()) === 1 && (await shown(t, '#warm .done .star')));
       await t.tap('warmGo');
       // poor playing goes round once more, and never longer than that
-      const wrong = Object.fromEntries(Array.from({length: 60}, (_, i) => [i, 'wrong']));
+      const wrong = Object.fromEntries(Array.from({length: 100}, (_, i) => [i, 'wrong']));
+      const n = parts[1].ev.length;
+      await t.play('booking', {...slow, dur: lengths(parts[1]), slips: wrong, max: 3 * n});
+      await t.adv(4000);
+      must('played badly, there is a step in between', (await state()).rate === 0.8);
       await t.play('booking', {...slow, dur: lengths(parts[1]), slips: wrong});
       must('played badly it still goes on', (await done()) === 2);
       const kept = await saved(t);
