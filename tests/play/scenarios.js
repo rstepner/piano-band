@@ -1804,6 +1804,27 @@ export const SCENARIOS = {
       await t.play('L1b', {beat: 750, slips: {12: 'short'}});
       const said = await words(t, '#small');
       must('keys going up are heard: ' + said, / 0 slips.*held: 3 of 4/.test(said));
+      await t.evalIn(() => (robot.zeroUp = true));
+      await t.tap('play');
+      await t.play('L1b', {beat: 750, slips: {12: 'short'}});
+      const again = await words(t, '#small');
+      must('also as a press of no strength: ' + again, / 0 slips.*held: 3 of 4/.test(again));
+      // chords, each in one packet: the status is said once, with a time again before the second key
+      await choose(t, 'L6a');
+      await t.tap('play');
+      await t.adv(1000);
+      let packets = 0;
+      for (; packets < 30 && (await running(t)); packets++)
+        await t.evalIn(async () => {
+          const [a, b, ...more] = robot.read(robot.at());
+          await robot.raw([0x90, a, 80, 0x81, b, 80, ...more.flatMap(m => [m, 80])]);
+          await robot.advance(400);
+          await robot.raw([0x90, ...[a, b, ...more].flatMap(m => [m, 0])]);
+          await robot.advance(800);
+        });
+      // 6 laps of 4 chords: a key that is lost would ask for its chord again
+      const {laps} = await resultOf(t);
+      must(`every key of every chord was heard: ${packets} packets, ${laps} laps`, packets === 24 && laps === 6);
       await t.tap('play');
       await t.call('bleDrop');
       must('a lost keyboard stops it', !(await running(t)));
