@@ -13,7 +13,7 @@ import {LIMIT, STEP} from '../play/ladder.js';
 import {forHand} from '../play/keys.js';
 import {how, okey, pm, slipBars, tempo} from '../play/modes.js';
 import {advance, clearPage, end, frame, gapT, keepSlips, play, raf, setGapT, setRaf, wentWrong} from '../play/run.js';
-import {countIn, hear, hearEnd} from '../play/lead.js';
+import {countIn, hear, hearEnd, onward} from '../play/lead.js';
 import {handSign} from '../play/copy.js';
 import {finish, notDone} from '../play/finish.js';
 import {offRehearsal, rehearsing} from '../play/rehearsal.js';
@@ -22,6 +22,7 @@ import {path} from './home.js';
 import {idle} from './cards.js';
 
 export function stop() {
+  md.slip = false; // the next time is the whole tune
   if (g && g.p.loop && g.laps.length && ctx) {
     finish();
     offRehearsal();
@@ -98,7 +99,8 @@ function panel() {
     hand = hands ? side : o.hand,
     most = o.scale ? LIMIT[1] : p.bpm / p.q + 16;
   $('phe').hidden = $('pwh').hidden = !o.song;
-  $('ple').hidden = $('psp').hidden = !on;
+  $('psp').hidden = !on;
+  $('ple').hidden = !on || !!o.slip;
   $('phd').hidden = !on || (!duo(p) && !hands);
   $('phe').disabled = shut;
   $('pse').hidden = !on && $('psk').hidden && src !== 'mic'; // nothing to set
@@ -144,6 +146,9 @@ $('stage').onclick =
       else if (g?.hear) hearEnd();
       else pause(true);
     };
+$('on').onclick = () => {
+  if (g && !paused && ctx.currentTime >= g.hush) onward();
+};
 $('pause').onclick = e => {
   if (e.target.id === 'pause') pause(false);
 };

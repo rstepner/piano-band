@@ -1,15 +1,32 @@
 // The band leads: the tune goes by at its speed and you keep up. Also practice stretches after a few slips, and Hear it.
 // g.t0 is when beat 0 falls, on the sound engine's clock, so a pause stops it. g.st: 1 played, 2 missed, 3 the right note but far too late. g.err: slips since the last count-in.
 // A few slips close together: the band stops, you go back a bar and play that stretch at your own speed (g.sec), once or twice. Then in time again.
+// Each of these turns has a moment of its own, in which nothing sounds and no key counts: turn() says what comes now.
 
-import {$, g, seq, setG, setPaused, src} from '../state.js';
+import {$, g, md, seq, setG, setPaused, src} from '../state.js';
 import {barNo, octaveOff, top} from '../music.js';
 import {click, ctx} from '../sound.js';
+import {ic} from '../draw/art.js';
 import {ahead, el, evs, mark, move, page, pg, pinks} from '../draw/sheet.js';
 import {band, dance, hideKeys, say, show, showHand} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
 import {how, lineup} from './modes.js';
-import {clearPage, frame, got, raf, setLastName, setRaf, setShift, shift, slot, struckAt, touch, upTo} from './run.js';
+import {
+  clearPage,
+  end,
+  frame,
+  got,
+  play,
+  raf,
+  setLastName,
+  setRaf,
+  setShift,
+  shift,
+  slot,
+  struckAt,
+  touch,
+  upTo,
+} from './run.js';
 import {loose, other, span, straight, swung} from './feel.js';
 import {finish, lap} from './finish.js';
 import {length, players} from './ladder.js';
@@ -49,6 +66,7 @@ function rewind(k) {
   g.miss = 0;
   got.clear();
   hideKeys();
+  g.hush = 0;
   g.i = k;
   $('prog').style.width = (k / g.ev.length) * 100 + '%';
 }
@@ -122,8 +140,7 @@ export function clock() {
   }
   if (dropLate(now)) return;
   if (g.i < g.ev.length) return;
-  if (g.o.slip) round();
-  else if (g.p.loop && !seq) lap();
+  if (g.p.loop && !seq) lap();
   else finish();
 }
 
@@ -294,6 +311,21 @@ function slip(k, tally) {
   return true;
 }
 
+// What comes now, in a few words over the music, for so many seconds. The music is faint until then.
+function turn(sign, words, secs) {
+  g.hush = ctx.currentTime + secs;
+  $('turn').innerHTML = `${ic(sign)}<b>${words}</b>`;
+  say(words);
+}
+const TURN = 1.8; // seconds: long enough to read, and to take your hands back
+// in time again from event k, after the last note, which event e is
+function inTime(k, e) {
+  const wait = Math.max(TURN, breath(e)),
+    words = band() ? 'Now with the band' : 'Now in time';
+  countIn(k, words, wait);
+  turn(band() ? 'drum' : 'bpm', words, wait);
+}
+
 // The band stops. You play from the bar before event a to the end of the bar of event b, at your own speed.
 function practise(a, b) {
   const p = g.p,
@@ -312,7 +344,7 @@ function stretch(a, b, bad, drill) {
   g.sec = {a, b, w: g.wrong, s: g.skips, bad: new Set(bad), r: [], times: 0, drill};
   g.tint = barsOf(a, b);
   g.per = g.tp * 1.25;
-  secGo('Slow it down');
+  secGo(FIX);
 }
 // A scale or chords went round twice with note k late or wrong. The band stops, and you play the four notes around it, up to two even times.
 const EVEN = 2,
@@ -329,25 +361,38 @@ export function drill(k) {
 }
 // one time through the four notes is over
 function drillEnd(ok) {
-  const {drill: d, b} = g.sec;
+  const {drill: d} = g.sec;
   d.times++;
   if (ok) d.even++;
-  if (d.even < EVEN && d.times < ENOUGH) return secGo(ok ? `Even. ${EVEN - d.even} more` : 'Once more, evenly');
-  g.sec = g.tint = null;
-  const msg = band() ? 'Again, with the band' : 'Again, in time';
-  if (g.o.lead) return countIn(0, msg, breath(g.ev[b]));
-  secGo(msg);
+  if (d.even < EVEN && d.times < ENOUGH) return secGo('Once more');
+  secOver();
 }
-function secGo(msg) {
+const FIX = 'Fix this bit, slowly';
+export function secGo(msg = FIX) {
   const a = g.sec?.a || 0; // without a stretch: from the top
   rewind(a);
-  if (g.sec) pinks();
-  if (g.sec && !g.sec.drill) g.sec.bad = new Set(); // next time round only the slips of this time are pink
+  if (g.sec?.drill) pinks();
   g.n = players();
   show(g.n);
   mark();
-  say(msg);
-  upTo(a);
+  const secs = g.sec?.times || g.sec?.drill?.times || (g.bars && g.laps.length) ? 1 : TURN;
+  turn('again', msg, secs);
+  upTo(a, secs);
+}
+// The practice is over, or you had enough of it: back to the tune or the scale.
+function secOver() {
+  const {a, b, drill} = g.sec;
+  g.sec = null;
+  g.tint = g.bars && new Set(g.bars);
+  if (g.o.lead) return inTime(drill ? 0 : a, g.ev[b]);
+  secGo('Now from the top');
+}
+// the button beside the pause: enough of these bars, on with the tune
+export function onward() {
+  if (!g.sec) return whole();
+  g.wrong = g.sec.w;
+  g.skips = g.sec.s;
+  secOver();
 }
 
 // Slips in the practice stretch do not count in the result, they only decide whether it goes round again.
@@ -362,19 +407,28 @@ export function secEnd() {
   s.r = [];
   if (s.drill) return drillEnd(!slips && steady);
   if (++s.times < TIMES && slips > (s.b - s.a + 1) / 5) return secGo('Once more');
-  const e = g.ev[s.b];
-  g.sec = null;
-  g.tint = g.o.slip ? barsOf(0, g.ev.length - 1) : null;
-  countIn(s.a, band() ? 'Again, with the band' : 'Again, in time', breath(e));
+  secOver();
 }
 
-// the slips go round and round until you stop
+// The bit to fix is over: as good as a practice stretch has to be, or twice, and the whole tune follows.
 export function round() {
-  if (g.lead) return countIn(0, '', breath(g.ev.at(-1)));
-  rewind(0);
-  mark();
-  upTo(0);
+  const slips = g.wrong + g.skips - g.lapMiss;
+  g.laps.push({clean: !slips});
+  if (g.laps.length >= TIMES || slips <= g.ev.length / 5) return whole();
+  g.lapMiss = g.wrong + g.skips;
+  g.bad.clear(); // a slip in the second round counts again
+  secGo('Once more');
   if (src === 'mic') aim(0, true);
+}
+async function whole() {
+  md.slip = false;
+  end();
+  clearPage();
+  await play();
+  if (!g) return; // no piano, and the player knows
+  if (g.lead) countIn(0, '', TURN);
+  else upTo(0, TURN);
+  turn('whole', 'Now the whole tune', TURN);
 }
 
 // Hear it: the band and a piano play the tune. The run you paused is put aside and comes back, still paused.

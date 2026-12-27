@@ -23,7 +23,7 @@ export const straight = (p, x) => (p.swing ? bend(x, 2 / 3, 1 / 2) : x);
 export const span = (p, a, b) => swung(p, b) - swung(p, a);
 
 // ---------- whose turn it is ----------
-const barAt = x => (g.bm ? g.bm[Math.min(g.bm.length - 1, barNo(g.p, x))] : barNo(g.p, x));
+const barAt = x => barNo(g.p, x);
 const turnAt = x => {
   const {jam, calls} = g.p,
     b = barAt(x);

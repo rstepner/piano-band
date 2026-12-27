@@ -247,25 +247,15 @@ button:disabled {
   opacity: 0;
   transition: opacity 0.5s;
 }
-/* a few slips: the lights go down, and only the drummer and you under your lamp stay lit */
-#stage.dark .night {
-  opacity: 0.62;
-}
-#stage.dark #lamp {
-  opacity: 0.8;
-}
-#stage.dark .p:not(#p0) {
-  opacity: 0.3;
-}
 /* a solo: the light is on the one who plays it, a member of the band or you */
-#stage:is(.call, .jam, .over):not(.dark) .night {
+#stage:is(.call, .jam, .over) .night {
   opacity: 0.62;
 }
-#stage:is(.call, .jam, .over):not(.dark) #lamp {
+#stage:is(.call, .jam, .over) #lamp {
   opacity: 1;
 }
-#stage:is(.call, .jam, .over):not(.dark) .p:not(.solo),
-#stage.call:not(.dark) #you {
+#stage:is(.call, .jam, .over) .p:not(.solo),
+#stage.call #you {
   opacity: 0.4;
 }
 /* counting in: the drummer's sticks are up, and meet on each beat */
@@ -328,9 +318,58 @@ body.run.bare #lane::before {
 body.run #pz {
   display: flex;
 }
-.upright #pz {
+/* while you fix some bars: on with the tune */
+#on {
+  display: none;
+  position: fixed;
+  z-index: 4;
+  right: var(--side-r);
+  top: calc(14px + var(--e-t));
+  width: 56px;
+  height: 56px;
+}
+body.run.fix:not(.hush) #on {
+  display: flex;
+}
+body.fix #keys {
+  right: calc(var(--side-r) + 66px);
+}
+body.fix #prog,
+body.run.fix #lane::before {
+  display: none;
+}
+.upright :is(#pz, #on) {
   width: 48px;
   height: 48px;
+}
+/* a turn in the run: what comes now, alone over the faint music */
+#score {
+  transition: opacity 0.3s;
+}
+body.hush :is(#score, #keys) {
+  opacity: 0.12;
+}
+body.hush #dots {
+  display: none;
+}
+#turn {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(18 * var(--u));
+  font-size: calc(38 * var(--u));
+  line-height: 1.1;
+  font-weight: 800;
+}
+#turn .ic {
+  height: calc(52 * var(--u));
+}
+.upright #turn {
+  flex-direction: column;
+  font-size: calc(34 * var(--u));
 }
 
 /* the page: played notes fade, the bar you are in is tinted, and a note turns pink only after misses */
@@ -369,17 +408,10 @@ body.run #pz {
 #lane[data-names='after'] .ev:not(.hit):not(.skip):not(.help) .name {
   display: none;
 }
-/* brackets close round the bars to fix and the rest fades, and a line says how long to hold */
+/* the bars to fix stay clear and the rest fades, and a line says how long to hold */
 .fence rect {
   fill: var(--cream);
-  opacity: 0.74;
-}
-.fence path {
-  fill: none;
-  stroke: var(--pink);
-  stroke-width: 6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  opacity: 0.78;
 }
 .ev:not(.cut) .hold,
 .ev:not(.no) .oct {
@@ -1387,14 +1419,27 @@ body[data-at='book'] #play .ic {
   left: calc((55 - 466) * var(--u));
   top: calc((231 - 220) * var(--u));
   width: calc(456 * var(--u));
-  height: calc(178 * var(--u));
+  color: var(--plum);
 }
-.missed > path {
-  fill: none;
-  stroke: var(--pink);
-  stroke-width: 6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.missed h2 {
+  font-size: calc(28 * var(--u));
+}
+.missed svg {
+  display: block;
+  width: 100%;
+  height: calc(134 * var(--u));
+  margin-top: calc(6 * var(--u));
+}
+.missed text,
+.won text {
+  font:
+    800 16px Figtree,
+    system-ui,
+    sans-serif;
+  fill: var(--plum);
+}
+.won text {
+  font-size: 27px;
 }
 .missed .ev:not(.slip) {
   color: var(--plum);
@@ -1538,25 +1583,27 @@ body[data-kind='step']:has(.nm) {
     --star: 56;
   }
   #missed {
-    --x: 632;
-    --y: 308;
-    --w: 170;
-    --h: 96;
-    gap: calc(12 * var(--u));
+    --x: 612;
+    --y: 318;
+    --w: 194;
+    --h: 88;
+    gap: calc(10 * var(--u));
+    font-size: calc(26 * var(--u));
+    font-weight: 800;
     background: var(--yellow);
     border-radius: calc(30 * var(--u));
   }
-  #missed i:last-child .ic {
+  #missed .ic {
     height: calc(20 * var(--u));
   }
   #again {
-    --x: 560;
-    --y: 328;
+    --x: 542;
+    --y: 334;
     --w: 56;
   }
   #play {
-    --x: 817;
-    --y: 328;
+    --x: 820;
+    --y: 334;
     --w: 56;
   }
   .nm {
@@ -1566,8 +1613,8 @@ body[data-kind='step']:has(.nm) {
 [data-kind='end'] {
   .won:is(div) {
     --x: 232;
-    --y: 362;
-    --star: 54;
+    --y: 358;
+    --star: 50;
   }
   #again {
     --x: 160;
@@ -1597,7 +1644,7 @@ body[data-kind='step']:has(.nm) {
   }
 }
 [data-kind='weak'] #again[hidden] ~ #play {
-  --x: 560;
+  --x: 542;
 }
 [data-kind='faster'] #again[hidden] ~ #play {
   --x: 580;
@@ -1671,7 +1718,7 @@ body[data-kind='step']:has(.nm) {
 .upright .won:is(div) {
   --star: 84;
   left: 0;
-  top: calc(24 * var(--u));
+  top: calc(12 * var(--u));
   translate: -50%;
 }
 .upright .won:is(div):has(.touch) {
@@ -1727,22 +1774,31 @@ body[data-kind='step']:has(.nm) {
   }
 }
 .upright body[data-kind='weak'][data-at='res'] {
+  .won:is(div) {
+    --star: 60;
+    top: calc(12 * var(--u));
+  }
   .missed {
     left: calc(-199 * var(--u));
-    top: calc(110 * var(--u));
+    top: calc(100 * var(--u));
     width: calc(398 * var(--u));
+    text-align: center;
+  }
+  .missed svg {
+    height: calc(150 * var(--u));
   }
   #missed {
-    --x: 130;
-    --y: 306;
+    --x: 118;
+    --y: 304;
+    --h: 76;
   }
   #again {
-    --x: 50;
-    --y: 326;
+    --x: 44;
+    --y: 314;
   }
   #play {
-    --x: 324;
-    --y: 326;
+    --x: 330;
+    --y: 314;
   }
 }
 .upright body[data-kind='end'][data-at='res'] {
