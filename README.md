@@ -45,6 +45,7 @@ Plain JavaScript modules, one stylesheet and one page. There is no build step: G
 - **The dream:** its parts, which one comes next, and where each result puts you are in `js/play/placing.js`, with the first tune of each place. `js/play/theme.js` plays the orchestra's theme.
 - **How a tune is touched:** `js/play/touch.js` tells whether the tune was louder than the left hand, and loud and soft where `dyn` of the tune says so. The result has a sign for each, and while the left hand covers the tune the last member who joined stops playing.
 - **Something new near an edge of the screen:** in full screen a phone's camera and round corners cover the edges. Add `--e-l`, `--e-r`, `--e-t` or `--e-b` to its place in `style.css` (`js/screens/edges.js` sets them).
+- **A new version on a phone that has the game open:** `js/screens/fresh.js` sees it and loads it at home. Progress is saved before that, as always.
 - **How the music is printed:** `js/draw/engrave.js` turns a tune into a page and knows nothing about the game. `js/draw/sheet.js` puts that page on the screen and marks it while you play. Reading lines and drills have no band, so there the music has the whole screen (`bare`).
 
 Progress is saved in the browser under `band-game-2`, by place in these lists. Add at the end, never in between, or players' progress moves to the wrong lesson.
