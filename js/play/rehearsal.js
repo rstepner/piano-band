@@ -148,7 +148,7 @@ function drawSigns() {
 onTurn(() => now && !box.hidden && drawSigns());
 // a new member on the stage, or a phone put away: the music waits
 function soon() {
-  if ($('scene').hidden && !document.hidden) return goOn();
+  if ($('scene').hidden && $('way').hidden && !document.hidden) return goOn();
   setGapT(setTimeout(soon, 500));
 }
 export function goOn() {

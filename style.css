@@ -974,94 +974,102 @@ body[data-at=''] #play .ring {
   height: 72px;
 }
 
-/* ---------- the first screen: three doors ---------- */
-.front {
-  display: grid;
-  grid-template: 1fr 1fr / 1.5fr 1fr;
-  gap: 4px;
-  height: 100%;
-  background: var(--plum);
+/* ---------- the first screen: the piano of the dream, and three thoughts over it ---------- */
+.front,
+#way {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #f3e2bd;
 }
-.door {
-  position: relative;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0;
+.hall > .scn,
+.front > .hall {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.dots {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: var(--cream);
+  stroke: var(--plum);
+  stroke-width: 3px;
+}
+.thought {
+  position: absolute;
   padding: 0;
   border: 0;
-  border-radius: 0;
+  border-radius: 50%;
+  background: none;
+}
+.thought .view {
+  position: absolute;
+  inset: 0;
+  border: 4px solid var(--plum);
+  border-radius: 50%;
   overflow: hidden;
+  background: var(--cream);
 }
-.door:focus-visible {
-  outline-offset: -6px;
+.thought .view::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: calc(6 * var(--u)) solid var(--cream);
+  border-radius: 50%;
 }
-.door.career {
-  grid-row: span 2;
+.thought.shut .view .scn {
+  opacity: 0.4;
 }
-.door .view {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-}
-.door.shut .view {
-  opacity: 0.45;
-}
-.door .plate {
-  position: relative;
-  flex: none;
+.thought .plate {
+  position: absolute;
+  left: 50%;
+  bottom: calc(-16 * var(--u));
+  translate: -50%;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  height: calc(56 * var(--u));
-  padding: 0 calc(20 * var(--u));
-  border-top: 4px solid var(--plum);
+  gap: calc(9 * var(--u));
+  height: calc(46 * var(--u));
+  padding: 0 calc(16 * var(--u));
+  border: var(--line);
+  border-radius: calc(23 * var(--u));
   background: var(--cream);
-  font-size: calc(25 * var(--u));
+  font-size: calc(21 * var(--u));
   font-weight: 800;
+  white-space: nowrap;
 }
-.door.rehearsal .plate {
-  padding-right: max(calc(20 * var(--u)), var(--e-r));
+.thought .go {
+  position: absolute;
+  right: calc(-26 * var(--u));
+  top: 50%;
+  translate: 0 -50%;
+  width: calc(76 * var(--u));
+  height: calc(76 * var(--u));
 }
-.door.career .plate {
-  height: calc(76 * var(--u) + var(--e-b));
-  padding-left: max(calc(28 * var(--u)), var(--e-l));
-  padding-bottom: var(--e-b);
-  font-size: calc(34 * var(--u));
-}
-.door.bookings .plate {
-  height: calc(56 * var(--u) + var(--e-b));
-  padding-right: max(calc(20 * var(--u)), var(--e-r));
-  padding-bottom: var(--e-b);
-}
-.door .go {
-  align-self: flex-end;
-  flex: none;
-  width: calc(104 * var(--u));
-  height: calc(104 * var(--u));
-  margin-bottom: calc(14 * var(--u));
-}
-.door .go .ic {
+.thought .go .ic {
   height: 48%;
 }
-.door .lock {
+.thought .lock {
   position: static;
 }
 .till,
 .day-ring {
   display: flex;
   align-items: center;
-  gap: calc(8 * var(--u));
+  gap: calc(6 * var(--u));
   font-style: normal;
 }
 .till .ic {
-  height: calc(30 * var(--u));
+  height: calc(25 * var(--u));
 }
 /* a piece of the ring for each part of today's rehearsal. Small, so its parts are plain and thick. */
 .day-ring {
   position: relative;
   justify-content: center;
-  width: calc(42 * var(--u));
-  height: calc(42 * var(--u));
+  width: calc(34 * var(--u));
+  height: calc(34 * var(--u));
 }
 .day-ring .ring {
   position: absolute;
@@ -1079,15 +1087,22 @@ body[data-at=''] #play .ring {
 .day-ring.ok {
   color: var(--coral);
 }
-.upright .front {
-  grid-template: 1.5fr 1fr 1fr / 1fr;
+/* the ways from there to the three parts: js/screens/ways.js */
+#way {
+  position: fixed;
+  z-index: 9;
+  background: none;
 }
-.upright .door.career {
-  grid-row: auto;
+.bus {
+  position: absolute;
+  left: 0;
+  bottom: 4%;
+  height: 80%;
 }
-.upright .door.career .plate {
-  height: calc(76 * var(--u));
-  padding-bottom: 0;
+.upright .bus {
+  bottom: 22%;
+  width: 130%;
+  height: auto;
 }
 
 /* ---------- the road: the band, and the road under it ---------- */
