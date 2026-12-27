@@ -4,7 +4,7 @@
 // What it does with what the game has no way to show:
 //   repeats, endings, da capo and dal segno are written out. Tied notes become one long note. The notes of a rolled chord are struck together.
 //   grace notes, notes shorter than a sixteenth, words, loud and soft, and the pedal are left out. A third voice in a hand gives way.
-//   A bar of another length is filled up with a rest. When many are, the song can't be loaded.
+//   The beat may change on the way (meters). A bar that is shorter than its own beat says is filled up with a rest. When many are, the song can't be loaded.
 
 const MARKS = {lt: '<', gt: '>', amp: '&', quot: '"', apos: "'"};
 const plain = s =>
@@ -314,13 +314,23 @@ export function readScore(xml, name = '') {
       .split('/')
       .map(Number),
     full = (beats * 4) / unit, // quarter notes in a bar
-    q = unit === 8 ? 2 : 1;
+    q = unit === 8 ? 2 : 1,
+    // how long a bar of this time is, in quarter notes, and what stands at its start. One the game can't count is taken for a usual one.
+    timed = ([top, bottom]) => {
+      const len = (top * 4) / bottom;
+      return [2, 4, 8].includes(bottom) && top < 10 && len * q >= 1 && (len * q) % 1 === 0
+        ? {len, sig: [top, bottom]}
+        : {len: full, sig: [beats, unit]};
+    };
   if (![2, 4, 8].includes(unit) || !(full * q >= 1)) throw Error(`The game can't count ${beats}/${unit} yet.`);
   const notes = [],
     chords = [],
     keyAt = [],
     clefs = {1: [], 2: []},
     cuts = [];
+  const line = [], // the bars as they are counted: where each starts, its length and its time
+    upTo = (at, time) => line.push({...time, at}),
+    ends = () => (line.length ? line.at(-1).at + line.at(-1).len : 0);
   let pos = 0,
     odd = 0,
     tempo;
@@ -330,13 +340,16 @@ export function readScore(xml, name = '') {
       long = (ms[0].time[0] * 4) / ms[0].time[1],
       real = Math.max(...ms.map(m => m.len)),
       len = !k || ms[0].implicit || real > long ? real || long : long,
-      in0 = ((pos % full) + full) % full;
-    if (!k && seq.length > 1 && len < full - EPS) pos = -len;
-    else if (in0 > EPS && in0 + len > full + EPS) {
-      pos += full - in0;
-      odd++;
+      time = timed(ms[0].time);
+    if (!k && seq.length > 1 && len < time.len - EPS) pos = -len;
+    else {
+      if (pos < ends() - EPS && pos + len > ends() + EPS) {
+        pos = ends();
+        odd++;
+      }
+      if (pos > ends() - EPS) upTo(ends(), time);
     }
-    const bar = Math.round((pos - (((pos % full) + full) % full)) / full);
+    const bar = line.length - 1;
     for (const m of ms) {
       for (const n of m.notes) notes.push({...n, on: pos + n.on});
       for (const [at, c] of m.chords) chords.push([pos + at, c]);
@@ -347,7 +360,9 @@ export function readScore(xml, name = '') {
     if (s.name || (k && signs[seq[k - 1]].cut)) cuts.push([bar, s.name || '']);
     tempo ??= s.tempo ?? s.mark;
     pos += len;
+    while (line.length && pos > ends() + EPS) upTo(ends(), time);
   });
+  if (!line.length) upTo(0, timed(printed[0][0].time));
   if (odd > Math.max(2, seq.length / 10))
     throw Error(`The beat of this song changes too often: most bars are ${beats}/${unit}, and ${odd} do not fit.`);
   if (!notes.length) throw Error('There are no notes in this file.');
@@ -432,10 +447,16 @@ export function readScore(xml, name = '') {
       }),
     );
   const starts = Object.keys(at).map(Number).sort((a, b) => a - b), // prettier-ignore
-    bar = full * TICKS,
-    skip = Math.max(0, Math.floor(starts[0] / bar)), // bars of rest before the first note
-    last = Math.max(...starts.flatMap(p => at[p].map(n => p + n.len))),
-    end = Math.ceil(last / bar - EPS) * bar,
+    last = Math.max(...starts.flatMap(p => at[p].map(n => p + n.len)));
+  while (ends() * TICKS < last - EPS) upTo(ends(), line.at(-1));
+  const barAt = t =>
+      Math.max(
+        0,
+        line.findLastIndex(b => b.at * TICKS <= t + EPS),
+      ),
+    skip = barAt(starts[0]), // bars of rest before the first note
+    played = line.slice(skip, barAt(last - 1) + 1).map(b => ({...b, at: b.at * TICKS, len: b.len * TICKS})),
+    end = played.at(-1).at + played.at(-1).len,
     beat = t => +((t / TICKS) * q).toFixed(6),
     ev = starts.map((p, i) => [
       beat((starts[i + 1] ?? end) - p),
@@ -454,7 +475,7 @@ export function readScore(xml, name = '') {
         )
         .join(' '),
     ]),
-    bars = Math.round(end / bar) - skip;
+    bars = played.length;
   const changes = list => {
     const out = [];
     for (const [b, x] of list) if (x !== undefined && out.at(-1)?.[1] !== x) out.push([Math.max(0, b - skip), x]);
@@ -468,29 +489,31 @@ export function readScore(xml, name = '') {
   const keys = changes(keyAt),
     k = keys[0]?.[1] || 0,
     big = unit === 8 && beats % 3 === 0 && beats > 3 ? 3 : undefined,
-    [hb, h] = harmonies({at, starts, bar, skip, bars, big, k, chords});
+    [hb, h] = harmonies({at, starts, played, big, k, chords}),
+    from = played[0].at,
+    same = (a, b) => a.sig.join() === b.sig.join(),
+    meters = played.flatMap((b, i) =>
+      i && !same(b, played[i - 1]) ? [[i, beat(b.at - from), beat(b.len), ...b.sig]] : [],
+    );
   const clean = s => s.replace(/[<>"]/g, '').replace(/,/g, '').replace(/\s+/g, ' ').trim(),
     title =
-      words(root, 'work', 'work-title') ||
-      words(root, 'movement-title') ||
-      deep(root, 'credit')
-        .find(c => words(c, 'credit-type') === 'title')
-        ?.c.find(x => x.n === 'credit-words')?.t ||
+      [printedTitle(root), words(root, 'work', 'work-title'), words(root, 'movement-title'), name].find(isTitle) ||
       name;
   return {
     song: {
       t: clean(title).slice(0, 60) || 'My song',
-      bar: full * q,
+      bar: (played[0].len / TICKS) * q,
       q,
       big,
-      sig: [beats, unit],
+      sig: played[0].sig,
+      meters: meters.length ? meters : undefined,
       k,
       keyAt: keys.length > 1 ? keys.slice(1) : undefined,
       rclef: clefsOf(clefs[1], 'treble'),
       lclef: clefsOf(clefs[2], 'bass'),
       // 120 is what MuseScore plays when a file names no speed
       bpm: Math.round(Math.min(240, Math.max(30, tempo || 120)) * q),
-      pick: beat(skip * bar - starts[0]),
+      pick: beat(from - starts[0]),
       hb: beat(hb),
       h,
       ev,
@@ -501,6 +524,19 @@ export function readScore(xml, name = '') {
     odd,
   };
 }
+// The title over the music: the one that says so, or else the largest words in the middle of the top.
+function printedTitle(root) {
+  const all = deep(root, 'credit'),
+    said = all.find(c => words(c, 'credit-type') === 'title'),
+    top = (said ? [said] : all.filter(c => (c.a.page || '1') === '1'))
+      .flatMap(c => kids(c, 'credit-words'))
+      .filter(w => said || (w.a.justify === 'center' && w.a.valign === 'top'))
+      .sort((a, b) => (+b.a['font-size'] || 0) - (+a.a['font-size'] || 0));
+  return top[0]?.t.trim() || '';
+}
+// not what a program writes when nobody gave a title, and not the name of a sound file
+const isTitle = s =>
+  !!s && !/^(untitled|partitura sin t|sans titre|unbenannt|senza titolo|title$|titel$)|\.\w{3,4}$/i.test(s.trim());
 // a sharp or flat that the page has a sign for
 function respell(n) {
   let {step, alter} = n;
@@ -515,11 +551,22 @@ function respell(n) {
 // ---------- chords for the band ----------
 // The file may name them. If not, each bar, or half of it, gets the plain chord that fits its notes best, the bass above all.
 const ROOTS = {'#': 'C C# D Eb E F F# G G# A Bb B'.split(' '), b: 'C Db D Eb E F Gb G Ab A Bb B'.split(' ')};
-function harmonies({at, starts, bar, skip, bars, big, k, chords}) {
-  const half = big ? (bar % (1.5 * TICKS * 2) ? bar : bar / 2) : bar % (2 * TICKS) ? bar : bar / 2,
-    n = (bars * bar) / half,
-    from = skip * bar,
-    slot = t => Math.min(n - 1, Math.max(0, Math.floor((t - from) / half + EPS))),
+// played: the bars. Gives how long one chord name holds, and the names.
+function harmonies({at, starts, played, big, k, chords}) {
+  const spans = played.flatMap(({at, len}) => {
+      const half = len % ((big ? 3 : 2) * TICKS) ? len : len / 2;
+      return half < len ? [{a: at, half}, {a: at + half, half}] : [{a: at, half}]; // prettier-ignore
+    }),
+    n = spans.length,
+    slot = t => {
+      let [lo, hi] = [0, n - 1];
+      while (lo < hi) {
+        const mid = Math.ceil((lo + hi) / 2);
+        if (spans[mid].a <= t + EPS) lo = mid;
+        else hi = mid - 1;
+      }
+      return lo;
+    },
     named = [];
   for (const [t, c] of chords) if (c) named[slot(t * TICKS)] ??= c;
   const heard = Array.from({length: n}, () => ({w: Array(12).fill(0), low: null}));
@@ -528,15 +575,19 @@ function harmonies({at, starts, bar, skip, bars, big, k, chords}) {
       for (const x of at[p])
         for (let i = slot(p); i <= slot(p + x.len - 1); i++) {
           const s = heard[i],
-            a = from + i * half;
+            {a, half} = spans[i];
           s.w[x.m % 12] += Math.min(p + x.len, a + half) - Math.max(p, a);
           if (!s.low || x.m < s.low) s.low = x.m;
         }
   let was = named.find(Boolean) || ROOTS[k < 0 ? 'b' : '#'][(((k * 7) % 12) + 12) % 12];
   const h = heard.map(({w, low}, i) => (was = named[i] || (low && best(w, low % 12, k)) || was));
-  const even = h.every((c, i) => i % 2 === 0 || c === h[i - 1]);
-  return half < bar && even ? [bar, h.filter((_, i) => i % 2 === 0)] : [half, h];
+  // bars of different lengths: a name for each stretch that goes into all of them
+  const unit = spans.map(s => s.half).reduce(common);
+  if (spans.some(s => s.half !== unit)) return [unit, h.flatMap((c, i) => Array(spans[i].half / unit).fill(c))];
+  const even = n === 2 * played.length && h.every((c, i) => i % 2 === 0 || c === h[i - 1]);
+  return even ? [2 * unit, h.filter((_, i) => i % 2 === 0)] : [unit, h];
 }
+const common = (a, b) => (b ? common(b, a % b) : a);
 function best(w, bass, k) {
   const all = w.reduce((a, b) => a + b, 0);
   let top = -Infinity,

@@ -83,9 +83,24 @@ export const duo = p =>
 // The beats where the pedal goes down anew: the list a piece gives, or the start of every bar.
 export const pedals = p =>
   p.pedal === true
-    ? Array.from({length: Math.ceil((p.ev.at(-1).p + p.ev.at(-1).d) / p.bar - 1e-6)}, (_, b) => b * p.bar)
+    ? Array.from({length: barNo(p, p.ev.at(-1).p + p.ev.at(-1).d - 1e-3) + 1}, (_, b) => barFrom(p, b))
     : p.pedal || [];
-export const barNo = (p, x) => Math.floor(x / p.bar + 1e-6);
+// Every bar has the same length, but not in a song whose beat changes on the way.
+// p.meters: [[bar, the beat it starts on, its length, top, bottom],...]: so it is from that bar on. Before the first of them p.bar and p.sig hold.
+const meterOf = (p, b) => p.meters?.findLast(m => m[0] <= b) || [0, 0, p.bar];
+export const barLen = (p, b) => meterOf(p, b)[2];
+// the beat that bar b starts on
+export const barFrom = (p, b) => {
+  const [first, from, len] = meterOf(p, b);
+  return from + (b - first) * len;
+};
+// the bar that beat x is in
+export const barNo = (p, x) => {
+  const [first, from, len] = p.meters?.findLast(m => m[1] < x + 1e-6) || [0, 0, p.bar];
+  return first + Math.floor((x - from) / len + 1e-6);
+};
+// how far into its bar beat x is
+export const inBar = (p, x) => x - barFrom(p, barNo(p, x));
 export const mine = (p, n, hand) => hand === 'b' || left(p, n) === (hand === 'l');
 export const pc = ch => SEMI[ch[0]] + (ch[1] === '#' ? 1 : ch[1] === 'b' ? -1 : 0);
 // The chord a name asks for: its middle and top note, in half steps over the root, and the note for the bass, which may be named after a slash.

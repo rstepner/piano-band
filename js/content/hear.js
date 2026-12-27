@@ -3,7 +3,7 @@
 // The bit is picked from the first piece of the lesson: the place with its new thing, 2 to 4 notes, one bar, or one chord.
 // A lesson picks another place with hear: {part, from, n}: which step of the lesson (0 when left out), its first event, how many events.
 
-import {FLATS, SHARPS, barNo, left, pass, top} from '../music.js';
+import {FLATS, SHARPS, barLen, barNo, left, pass, top} from '../music.js';
 import './pieces.js'; // gives every event its beat, e.p
 import {LESSONS} from './lessons.js';
 
@@ -101,7 +101,7 @@ export function bit(l) {
       sym: p.sym,
       bpm: p.bpm,
       pick: 0,
-      bar: short ? end : p.bar,
+      bar: short ? end : barLen(p, barNo(p, at)),
       hb,
       h: Array.from({length: Math.ceil(end / hb)}, (_, j) => p.h[Math.floor((at + j * hb) / hb)]),
       // a sign that grows or fades needs the one it leads to

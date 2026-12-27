@@ -3,7 +3,7 @@
 
 import {save, store} from '../state.js';
 import {findFingers} from './findfingers.js';
-import {layout, note} from '../music.js';
+import {barFrom, barNo, layout, note} from '../music.js';
 
 const KEY = 'band-game-songs';
 let kept = [];
@@ -72,17 +72,17 @@ export function build(s) {
 const FEW = 24;
 export function cut(p) {
   const last = p.ev.at(-1),
-    n = Math.round((last.p + last.d) / p.bar),
+    n = barNo(p, last.p + last.d - 1e-3) + 1,
     bars = Array.from({length: n}, () => []),
     held = Array(n + 1).fill(false); // a note sounds on over the start of this bar
   for (const e of p.ev) {
-    const b = Math.max(0, Math.floor(e.p / p.bar + 1e-6));
+    const b = Math.max(0, barNo(p, e.p));
     bars[b].push(e);
-    for (const x of e.n) for (let j = b + 1; j < n && j * p.bar < e.p + (x.len ?? e.d) - 1e-6; j++) held[j] = true;
+    for (const x of e.n) for (let j = b + 1; j < n && barFrom(p, j) < e.p + (x.len ?? e.d) - 1e-6; j++) held[j] = true;
   }
   const same = bars.map((ev, b) =>
       ev
-        .map(e => [(e.p - b * p.bar).toFixed(2), ...e.n.map(x => x.m + ':' + (x.len ?? e.d).toFixed(2))].join())
+        .map(e => [(e.p - barFrom(p, b)).toFixed(2), ...e.n.map(x => x.m + ':' + (x.len ?? e.d).toFixed(2))].join())
         .join(' '),
     ),
     marks = new Map(p.cuts || []),

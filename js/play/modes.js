@@ -1,7 +1,7 @@
 // How a tune is played: who leads, how fast, which hand, which bars.
 
 import {dreaming, md, save, seq, src} from '../state.js';
-import {barNo, duo, mine, song, top} from '../music.js';
+import {barFrom, barNo, duo, mine, song, top} from '../music.js';
 
 // in quarter notes a minute, like the best speeds
 export const pm = p => (save.mode[p.id] = save.mode[p.id] || {});
@@ -79,7 +79,7 @@ export function lineup(p, o, all) {
     gh = [];
   let ev = p.ev.map((e, k) => ({...e, k}));
   if (bars) ev = ev.filter(e => bars.includes(barNo(p, e.p)));
-  const p0 = bars ? Math.max(p.ev[0].p, bars[0] * p.bar) : ev[0].p,
+  const p0 = bars ? Math.max(p.ev[0].p, barFrom(p, bars[0])) : ev[0].p,
     yours = (n, e) => !all && !e.call && mine(p, n, o.hand); // in a call, the band plays every note
   for (const e of ev) for (const n of e.n) if (!yours(n, e)) gh.push({p: e.p, m: n.m, d: n.len ?? e.d, call: e.call});
   if (!all && (o.hand !== 'b' || p.calls)) ev = ev.filter(e => oneHand(e, yours));

@@ -5,7 +5,7 @@
 //   n.lh       true: on the lower staff. false: on the upper one. Not set: by pitch, as the scales and the first songs do.
 //   n.inner    true for the lower of two voices in one hand: its stems go down
 //   n.l        true or false where the hand is not the one of the staff (Satie: left-hand chords on the upper staff)
-//   bar, q, pick, sig:[top,bottom], big:3 (beats in one big beat, for 6/8), k, keyAt:[[bar,k],...], lclef:{bar:'treble'|'bass'} and rclef, the same for the upper staff. treble8 and bass8: the clef with an 8 under it
+//   bar, q, pick, sig:[top,bottom], big:3 (beats in one big beat, for 6/8), meters (where the beat changes: barNo() in music.js), k, keyAt:[[bar,k],...], lclef:{bar:'treble'|'bass'} and rclef, the same for the upper staff. treble8 and bass8: the clef with an 8 under it
 //   loop (repeat sign), swing, short (a dot at every note shorter than a beat: play it short), pedal (true: down anew at every bar. [beat,...]: at these beats), sym with h and hb (chord names), jam:{bars} (the upper staff stays empty there)
 //   holds:[[beat,more],...] (a pause sign over that beat: the singer stays on it)
 //   calls:[bar,...] (the band plays them for you, so they are faint)
@@ -27,7 +27,7 @@
 // In it <ellipse> is a note head: .low on the lower staff, .tied when it only carries on a note that was struck before. .name is the letter, .name.chord the chord.
 // Every sign says what it is in data-g, by its name in glyphs.js.
 
-import {FLATS, KS_DN, KS_UP, SHARPS, barNo, inHand, namesOf, pass, pedals, top} from '../music.js';
+import {FLATS, KS_DN, KS_UP, SHARPS, barFrom, barLen, barNo, inHand, namesOf, pass, pedals, top} from '../music.js';
 import {GLYPH} from './glyphs.js';
 
 const INK = '#35102e';
@@ -60,9 +60,9 @@ const lengthOf = s => s.whole ?? s.base * (s.dots ? 1.5 : 1) * (s.trip ? 2 / 3 :
 // The piece as print sees it: bars, and in each bar the notes and rests of each staff. Times are in beats.
 function read(p, full) {
   const q = p.q || 1,
-    barOf = t => Math.floor(t / p.bar + EPS),
+    barOf = t => barNo(p, t + EPS / 2),
     last = p.ev[p.ev.length - 1],
-    start = p.pick < 0 ? barOf(-p.pick) * p.bar : -(p.pick || 0), // below 0: its first bar begins with a rest
+    start = p.pick < 0 ? barFrom(p, barOf(-p.pick)) : -(p.pick || 0), // below 0: its first bar begins with a rest
     end = last.p + last.d;
   const all = p.ev.flatMap(e => e.n),
     two = all.some(n => n.lh ?? n.step < 25),
@@ -75,12 +75,13 @@ function read(p, full) {
     Object.entries(list || {}).reduce((c, [at, v]) => (+at <= Math.max(b, 0) ? v : c), first);
   const bars = [],
     staves = grand ? [0, 1] : [0];
-  for (let b = barOf(start); b * p.bar < end - EPS; b++)
+  for (let b = barOf(start); barFrom(p, b) < end - EPS; b++)
     bars.push({
       b,
-      at: b * p.bar,
-      from: Math.max(b * p.bar, start),
-      to: Math.min((b + 1) * p.bar, end),
+      at: barFrom(p, b),
+      from: Math.max(barFrom(p, b), start),
+      to: Math.min(barFrom(p, b + 1), end),
+      sig: p.meters?.find(m => m[0] === b)?.slice(3), // the beat changes here
       key: keyAt(b),
       clefs: [...(bass ? [] : [clefAt(b, p.rclef, 'treble')]), clefAt(b, p.lclef, 'bass')],
       segs: [],
@@ -148,7 +149,7 @@ function read(p, full) {
           s.voice = voice;
           s.two = two;
         });
-        group(line, p, bar.at, two && (voice ? -1 : 1));
+        group(line, p, bar, two && (voice ? -1 : 1));
         for (const s of [...line, {t: bar.to, d: 0}]) {
           out.push(...restsOf(t, s.t, bar, p, q).map(r => ({...r, staff, voice, left: s.left ?? !!staff})));
           t = s.t + s.d;
@@ -196,7 +197,7 @@ function restsOf(a, b, bar, p, q) {
             (p.big
               ? onto(v === 1 ? at / beat : at, v === 1 ? 1 : v)
               : v === 2
-                ? q === 1 && onto(p.bar, 2) && onto(at, 2)
+                ? q === 1 && onto(barLen(p, bar.b), 2) && onto(at, 2)
                 : v <= Math.max(beat, 0.25) && onto(at, v)),
         );
     if (!L) throw Error(`${p.id}: no rest fits at beat ${a}`);
@@ -207,7 +208,7 @@ function restsOf(a, b, bar, p, q) {
 }
 // Beam groups: eighths in 4/4 go in fours, unless that half bar has shorter notes. 6/8 goes in threes, a 3/8 bar is one group,
 // the rest goes by the beat. The note furthest from the middle line turns the stems of its whole group.
-function group(line, p, at, up) {
+function group(line, p, {at, b}, up) {
   const half = s => Math.floor((s.t - at) / 2 + EPS),
     small = s => s.trip && s.base < 0.5, // six of them in a beat go in threes
     busy = new Set(line.filter(s => s.base < 0.5 || s.trip).map(half));
@@ -218,7 +219,7 @@ function group(line, p, at, up) {
         ? Math.floor((s.t - at) / p.big + EPS)
         : p.q === 2
           ? 0
-          : p.bar === 4 && !busy.has(half(s))
+          : barLen(p, b) === 4 && !busy.has(half(s))
             ? 'h' + half(s)
             : Math.floor(s.t - at + EPS);
   line.forEach((s, j) => {
@@ -375,7 +376,7 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
         : null; // the old signs the new key takes away
     b.newClefs = nx ? staves.filter(st => nx.clefs[st] !== b.clefs[st]).map(st => [nx.clefs[st], st]) : [];
     b.tail = b.newClefs.length ? 6 : 0;
-    b.after = b.cancel ? b.cancel.length * 1.6 + signs(nx.key) + 2 : 0;
+    b.after = (b.cancel ? b.cancel.length * 1.6 + signs(nx.key) + 2 : 0) + (nx?.sig ? 5.2 : 0);
     // Every moment where a note or a rest starts is one place in the bar, the same for both hands.
     b.slots = [b.from, ...b.segs.filter(s => !s.whole && !s.hidden).map(s => s.t)]
       .sort((a, c) => a - c)
@@ -412,7 +413,7 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
     4 * k +
     (b.tail + b.after) * h;
   const X0 = grand ? 13 : 6,
-    pre = (row, h, first) => X0 + (7.4 + signs(row.key) + (first ? (wideSig ? 8.8 : 5.4) : 1.4)) * h;
+    pre = (row, h, first) => X0 + (7.4 + signs(row.key) + (first ? (wideSig ? 8.8 : 5.4) : row.sig ? 5.4 : 1.4)) * h;
   const fit = h => {
     while (h > 3 && bars.some((b, j) => pre(b, h, !j) + barW(b, h, 0) > W - 8)) h *= 0.97;
     return h;
@@ -776,15 +777,17 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
         `<path transform="translate(${X0 - 9} ${f(foot2)}) scale(13 ${f((foot2 - line0) / 8)})" d="${GLYPH.brace}" fill="${INK}"/>`;
     staves.forEach(st => (s += clef(row[0].clefs[st], st, X0 + h)));
     s += keySigns(row[0].key, X0 + 7.4 * h, row[0]);
-    if (!L)
+    const timeSign = (sig, X, wide) =>
       staves.forEach(st =>
         sig.forEach((d, j) =>
           [...String(d)].forEach((c, i, all) => {
-            const from = 4.7 + (wideSig ? 1.7 : 0) + 1.7 * (all.length - 1); // one digit stands in the middle under two
-            s += glyph('d' + c, x0 - (from - 3.4 * i) * h, y(6 - 4 * j, st), h, black);
+            const from = 4.7 + (wide ? 1.7 : 0) + 1.7 * (all.length - 1); // one digit stands in the middle under two
+            s += glyph('d' + c, X - (from - 3.4 * i) * h, y(6 - 4 * j, st), h, black);
           }),
         ),
       );
+    if (!L) timeSign(sig, x0, wideSig);
+    else if (row[0].sig) timeSign(row[0].sig, x0);
     const times = []; // [beat, x] all along the line, for the signs that are tied to a beat and not to a note
     const barLine = (X, w = 1, o = 1) => (s += rule(`M${f(X)} ${f(line0)}V${f(foot2)}`, w, o));
     for (const b of row) {
@@ -807,14 +810,16 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
             for (const v of [3, 5])
               s += `<circle class="rep" cx="${f(x - 12)}" cy="${f(y(v, st))}" r="${f(h * 0.4)}" fill="${INK}"/>`;
       } // repeat sign
-      else barLine(x, 1, b.cancel ? 1 : 0.55);
+      else barLine(x, 1, b.after ? 1 : 0.55);
       tint += `<rect class="bar" x="${f(bx + 2)}" y="2" width="${f(x - bx - 4)}" height="${f(SH - 4)}" rx="8"/>`;
       b.xEnd = x;
-      if (b.cancel) {
+      if (b.after) {
         barLine(x - 3);
         const nx = bars[bars.indexOf(b) + 1];
-        s += keySigns(b.key, x + h, b, b.cancel) + keySigns(nx.key, x + (1.4 + b.cancel.length * 1.6) * h, nx);
+        if (b.cancel)
+          s += keySigns(b.key, x + h, b, b.cancel) + keySigns(nx.key, x + (1.4 + b.cancel.length * 1.6) * h, nx);
         x += b.after * h;
+        if (nx.sig) timeSign(nx.sig, x + 0.4 * h);
       }
       for (const o of b.segs) {
         o.L = L;
