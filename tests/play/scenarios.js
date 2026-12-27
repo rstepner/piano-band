@@ -428,8 +428,11 @@ export const SCENARIOS = {
         [0, 1, 2].every(k => s.star['L1.' + k] === 3),
       );
       must('the lesson is done', s.done.L1 === 1 && s.best.L1b === 80);
-      await t.tap('homeBtn');
-      must('home moves on', (await bigNow(t)) === 'L2');
+      const ring = () => t.evalIn(() => document.querySelectorAll('#play .on').length);
+      must('the ring round Next is full', (await ring()) === 3);
+      await t.tap('play');
+      must('the road moves on', (await bigNow(t)) === 'L2' && !(await running(t)));
+      must('and lesson 1 has its tick', await t.evalIn(() => robot.has('[data-stop=L1].done.finished')));
       await t.reload();
       must('and stays there', (await bigNow(t)) === 'L2');
     },

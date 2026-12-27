@@ -9,7 +9,7 @@ import {LINES, READ} from '../content/reading.js';
 import {LESSONS, lesson} from '../content/lessons.js';
 import {TUNES, piece, short} from '../content/pieces.js';
 import {HALL, VENUE, venueOf} from '../content/venues.js';
-import {ic, starPic, tableau, who} from '../draw/art.js';
+import {ic, ringPic, starPic, tableau, who} from '../draw/art.js';
 import {MEMBERS, SINGER} from '../draw/people.js';
 import {band, fit, say} from '../draw/stage.js';
 import {begin} from '../play/copy.js';
@@ -24,7 +24,7 @@ import {count} from '../play/score.js';
 import {gig, putUp} from '../play/sets.js';
 import {joined} from '../scenes/scenes.js';
 export {met} from '../scenes/scenes.js';
-import {FIRST, at, garageNext, homeOn, path, tapStop, setHomeOn, view} from './home.js';
+import {FIRST, at, garageNext, homeOn, path, stepsDone, tapStop, setHomeOn, view} from './home.js';
 import {choosing, startSet} from './setlist.js';
 
 export const idle = () => say(short(cur));
@@ -56,7 +56,13 @@ export const ticks = () =>
     if (l) o.textContent = (save.done[l.id] ? '✓ ' : '') + l.t;
   });
 export const buttons = () => {
-  $('play').textContent = flow.pending ? 'Next' : 'Play';
+  const l = ['part', 'lesson', 'first'].includes(flow.pending) && lesson(),
+    steps = l && stepsDone(l);
+  $('play').innerHTML = (flow.pending ? 'Next' : 'Play') + (steps ? ringPic(steps, flow.part) : ''); // the steps of the lesson so far
+  $('play').setAttribute(
+    'aria-label',
+    $('play').textContent + (steps ? `, ${count(steps)} of ${steps.length} steps done` : ''),
+  );
   $('again').hidden = !flow.pending;
 };
 
@@ -203,7 +209,7 @@ export function next() {
     finale(); // the last concert went well
     return play();
   }
-  if (flow.pending === 'gig' || flow.pending === 'road') return path();
+  if (['gig', 'road', 'lesson', 'first'].includes(flow.pending)) return path(); // a lesson is over: see the road move on
   if (homeOn) {
     if (view === 'path') return tapStop(at);
     card();
@@ -212,16 +218,6 @@ export function next() {
     flow.part++;
     pick();
     return play();
-  }
-  if (flow.pending === 'first') return path();
-  if (flow.pending === 'lesson') {
-    const nx = LESSONS[LESSONS.indexOf(lesson()) + 1];
-    if (!isOpen(venueOf(nx.id))) return path(); // the gig comes first
-    save.piece = $('piece').value = nx.id;
-    store();
-    flow.part = 0;
-    pick();
-    return begin();
   }
   begin();
 }

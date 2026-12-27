@@ -4,7 +4,7 @@ import {$, calm, cur, flow, g, save, store} from '../state.js';
 import {LESSONS, lesson, nick} from '../content/lessons.js';
 import {CIRCLE, KEYTUNE, REL, byId, kind, short} from '../content/pieces.js';
 import {HALL, VENUE, venueOf} from '../content/venues.js';
-import {KIC, SAND, esc, ic, placePic, starPic, tableau, tall} from '../draw/art.js';
+import {KIC, SAND, esc, ic, placePic, ringPic, starPic, tableau, tall} from '../draw/art.js';
 import {hallBand, hallSign} from '../draw/hall.js';
 import {MEMBERS} from '../draw/people.js';
 import {draw, redraw} from '../draw/sheet.js';
@@ -119,9 +119,10 @@ function loadFirst() {
   pick();
 }
 export const stepDone = (l, k) => !!(save.pd[l.id] && save.pd[l.id][k]);
-// how much of a lesson is done, 0 to 1. Progress saved before there were steps only says that the whole lesson is done.
-export const frac = l =>
-  save.done[l.id] && !save.pd[l.id] ? 1 : l.parts.filter((_, k) => stepDone(l, k)).length / l.parts.length;
+// For each step of a lesson, is it done? Progress saved before there were steps only says that the whole lesson is done.
+export const stepsDone = l => l.parts.map((_, k) => stepDone(l, k) || !!(save.done[l.id] && !save.pd[l.id]));
+// how much of a lesson is done, 0 to 1
+export const frac = l => stepsDone(l).filter(Boolean).length / l.parts.length;
 
 // the step that sums a lesson up: its tune. The stars of the lesson are the stars of that step.
 function tuneOf(l) {
@@ -182,19 +183,37 @@ export function tapStop(id) {
   show(was);
 }
 
+// How far along the road you are: the place in STOPS of the last one you came to, by playing or because the dream set you down there.
+// The road is coloured up to it, also past what the dream left out.
+const STOPS = VENUE.flatMap(({ids}, v) => [...ids, 'gig' + v]);
+const reached = () =>
+  STOPS.findLastIndex(id => {
+    const l = lessonOf(id);
+    return isOpen(placeOf(id)) && (id === own || id === save.aud?.play || (l ? frac(l) : starsOf(id)) > 0);
+  });
+
+// The lesson home stood at, while it was not finished. Once it is, home comes back to it: its stop gets the tick, and the road goes on to the next one.
+// finished: that lesson, while the road is drawn this one time.
+let begun = '',
+  finished = '';
+
 // All stops keep their place whichever one is big, so nothing jumps when another one is picked.
 function road() {
   const s = tall() ? Math.max(1.3, Math.min(2.1, innerWidth / 600)) : 1, // the size of everything on it
     A = tall() ? 18 * s : 10,
     y = x => +(A * Math.sin(x / (66 * s) - 0.6)).toFixed(1),
-    line = (x, w, col) => {
+    along = (x, w) => {
       let d = '';
       for (let q = 0; q <= w; q += 8) d += `${q ? 'L' : 'M'}${x + q} ${y(x + q)}`;
-      return `<path d="${d}" stroke="${col}"/>`;
-    };
+      return d;
+    },
+    line = (x, w, col) => `<path d="${along(x, w)}" stroke="${col}"/>`;
+  const far = reached(),
+    been = id => STOPS.indexOf(id) <= far;
   let x = 16 + edge.l,
     lines = '',
-    stops = '';
+    stops = '',
+    left = 0; // where the lesson finished just now stands
   // on: the road is coloured up to here
   const put = (w, on, c, html) => {
     const cut = stops ? 0 : (w * s) / 2; // the road starts at the garage
@@ -202,17 +221,19 @@ function road() {
     stops += html(`style="--x:${x + (w * s) / 2}px;--y:${y(x + (w * s) / 2)}px;--c:${c}"`);
     x += w * s;
   };
-  // part: how far it is done, 0 to 1. n: its stars. shut: the venue is not open yet. more: it has steps to pick from
-  const stop = (id, part, label, name, small, n, shut, more) => pos => {
-    if (id !== at)
-      return `<button class="stop${part >= 1 ? ' done' : ''}${n >= PASS ? ' gold' : ''}${n > PASS ? ' shine' : ''}${shut ? ' shut' : ''}" data-stop="${id}" aria-label="${label}" ${pos}>${small}</button>`;
-    const ring = part
-      ? `<circle r="45" pathLength="100" stroke-dasharray="${Math.min(100, part * 100)} 100" transform="rotate(-90)"/>`
-      : '';
+  // parts: for each part of it, is it done? n: its stars. shut: the venue is not open yet. more: it has steps to pick from
+  // Small, it is a tick once it is done, a dot when the road went past it, and white when it is still to come.
+  const stop = (id, parts, label, name, small, n, shut, more) => pos => {
+    if (id !== at) {
+      const state = parts.every(Boolean) ? ' done' : id !== FIRST && STOPS.indexOf(id) < far ? ' past' : '';
+      return `<button class="stop${state}${n >= PASS ? ' gold' : ''}${shut ? ' shut' : ''}${id === finished ? ' finished' : ''}" data-stop="${id}" aria-label="${label}" ${pos}>${small}</button>`;
+    }
+    // the road from the lesson finished just now is still bare, and fills up
+    if (left) lines += `<path class="bare" pathLength="1" d="${along(left, x + 88 * s - left)}" stroke="${SAND}"/>`;
     return (
-      `<button class="stop big" data-stop="${id}" aria-label="Play ${label}" aria-current="true" ${pos}><svg class="ring" viewBox="-50 -50 100 100" aria-hidden="true"><circle r="45" class="all"/>${ring}</svg>${ic('play')}</button>` +
+      `<button class="stop big" data-stop="${id}" aria-label="Play ${label}" aria-current="true" ${pos}>${ringPic(parts)}${ic('play')}</button>` +
       (more
-        ? `<button class="tag" data-more="1" aria-label="Steps of ${name}" aria-haspopup="dialog" ${pos}>${name}<i></i></button>`
+        ? `<button class="tag" data-more="1" aria-label="Steps of ${name}" aria-haspopup="dialog" ${pos}>${name}${ic('more')}</button>`
         : `<div class="tag" ${pos}>${name}</div>`)
     );
   };
@@ -220,12 +241,11 @@ function road() {
   VENUE.forEach(({name, ids, hue: c, gigName = name + ' gig'}, v) => {
     if (v === HALL) return;
     const ls = ids.map(lessonOf),
-      reached = l => frac(l) > 0 || l.id === at,
       shut = !isOpen(v),
       closed = shut ? ', closed' : '';
     put(
       96,
-      ls.some(reached),
+      been(ids[0]),
       c,
       pos =>
         `<svg class="venue${shut ? ' shut' : ''}" viewBox="-50 -50 100 100" role="img" aria-label="${name}${closed}" ${pos}>${placePic(
@@ -236,21 +256,23 @@ function road() {
     );
     if (!v && offer()) {
       const name = short(offer());
-      put(80, at === FIRST, c, stop(FIRST, 0, name, name, `<i>${ic(MEMBERS[band()].icon)}</i>`));
+      put(80, true, c, stop(FIRST, [false], name, name, `<i>${ic(MEMBERS[band()].icon)}</i>`));
     }
     for (const l of ls) {
-      const f = frac(l),
+      const parts = stepsDone(l),
+        ok = parts.every(Boolean),
         n = starsOf(`${l.id}.${tuneOf(l)}`),
-        label = `level ${LESSONS.indexOf(l) + 1}, ${nick(l)}${f >= 1 ? ', done' : ''}${won(n)}${closed}`;
-      put(80, reached(l), c, stop(l.id, f, label, nick(l), `<i>${f >= 1 ? ic('ok') : ''}</i>`, n, shut, true));
+        label = `level ${LESSONS.indexOf(l) + 1}, ${nick(l)}${ok ? ', done' : ''}${won(n)}${closed}`;
+      if (l.id === finished) left = x + 40 * s;
+      put(80, been(l.id), c, stop(l.id, parts, label, nick(l), `<i>${ok ? ic('ok') : ''}</i>`, n, shut, true));
     }
     const id = 'gig' + v,
       n = starsOf(id);
     put(
       80,
-      n || at === id,
+      been(id),
       c,
-      stop(id, n / 3, gigName + won(n) + closed, gigName, starPic('tune', '', n >= PASS), n, shut),
+      stop(id, [n >= PASS], gigName + won(n) + closed, gigName, starPic('tune', '', n >= PASS), n, shut),
     );
   });
   // The concert hall of the dream, at the far end. Its sign is the stop, and stands at the right edge of the screen until you get there.
@@ -275,11 +297,14 @@ function road() {
       hue,
       pos => `<svg class="venue there" ${sign} role="img" aria-label="${name}" ${pos}>${hallSign(ended())}</svg>`,
     );
-    put(84, true, hue, stop(id, n / 3, label, name, '', n));
+    put(84, true, hue, stop(id, [n >= PASS], label, name, '', n));
     x += Math.max(0, innerWidth / 2 - 100 * s); // room after it, so that the two stand in the middle
   }
   return `<div class="road" style="--s:${s};width:${x + edge.r}px"><svg class="line" width="${x}" height="1" aria-hidden="true" style="stroke-width:${12 * s}">${lines}</svg>${stops}</div>`;
 }
+
+let glide = 0; // the timer of the road that goes on
+const TICKED = 700; // ms that the tick of a finished lesson stands alone, as in style.css
 
 // draw home as it stands. was: another stop was picked with the road here, so only the road and the colour change, and the road glides to it.
 function show(was) {
@@ -288,9 +313,9 @@ function show(was) {
   $('card').hidden = false;
   $('card').dataset.home = 'path';
   const box = $('ckeys');
-  const glide = was !== undefined;
+  const picked = was !== undefined;
   // load() may have put the card of a new lesson here
-  if (!glide || !box.querySelector('.row'))
+  if (!picked || !box.querySelector('.row'))
     box.innerHTML = `<div class="home"><div class="hs"></div><input id="bn" maxlength="24" autocomplete="off" aria-label="Band name" placeholder="Band name" value="${esc(save.band || '')}"><div class="row"></div></div>`;
   const row = box.querySelector('.row');
   const v = placeOf(at);
@@ -303,14 +328,24 @@ function show(was) {
   row.innerHTML = road();
   ui(); // the page takes its new shape now, or the row could not be scrolled yet
   const big = row.querySelector('.big');
-  if (glide) {
+  if (picked) {
     row.scrollLeft = was;
     big.focus({preventScroll: true});
   }
-  row.scrollTo({
-    left: big.offsetLeft - row.clientWidth / 2 - (v === HALL ? row.querySelector('.there').clientWidth / 2 : 0),
-    behavior: glide && !calm ? 'smooth' : 'auto',
-  });
+  const go = (to, smooth) =>
+    row.scrollTo({
+      left: to.offsetLeft - row.clientWidth / 2 - (v === HALL ? row.querySelector('.there').clientWidth / 2 : 0),
+      behavior: smooth && !calm ? 'smooth' : 'auto',
+    });
+  clearTimeout(glide);
+  const from = !calm && row.querySelector('.finished');
+  row.firstChild.classList.toggle('on', !!from);
+  if (from) {
+    go(from);
+    glide = setTimeout(go, TICKED, big, true);
+  } else go(big, picked);
+  finished = '';
+  begun = lessonOf(at) && frac(lessonOf(at)) < 1 ? at : '';
 }
 
 // the steps of the big lesson, to play one again
@@ -379,6 +414,7 @@ export function path() {
   const played = flow.pending === 'gig' ? flow.lastGig : -1; // load() forgets it
   if (flow.played && save.piece === offer()?.id) tried = true; // still on offer, so it brought nothing
   at = own = nextStop(played);
+  finished = begun && begun !== at && frac(lessonOf(begun)) === 1 ? begun : '';
   const l = lessonOf(at);
   if (l) load(l, toDo(l));
   else if (at === FIRST) loadFirst();

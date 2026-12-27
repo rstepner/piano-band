@@ -1205,6 +1205,7 @@ body.full #setup {
   height: 92px;
 }
 body.full #setup > * {
+  position: relative;
   pointer-events: auto;
 }
 body.full #piece {
@@ -1457,8 +1458,12 @@ body:not([data-at='res']) #faster {
   background: #ffd05a;
   color: var(--plum);
 }
-.stop.shine > :is(i, .star) {
-  filter: drop-shadow(0 0 calc(5px * var(--s)) #ffb800);
+/* the road went past it, but it was not played to its end: only a dot in the colour of the road */
+.stop.past > i {
+  width: calc(14px * var(--s));
+  height: calc(14px * var(--s));
+  background: var(--c);
+  box-shadow: 0 0 0 calc(3.5px * var(--s)) var(--ivory);
 }
 #ckeys .stop > i .ic {
   width: 66%;
@@ -1533,13 +1538,35 @@ body:not([data-at='res']) #faster {
 #ckeys .stop.big > .ring {
   position: absolute;
   inset: 0;
-  fill: none;
-  stroke: var(--c);
-  stroke-width: 9;
-  stroke-linecap: round;
 }
-.ring .all {
+.ring {
+  fill: none;
   stroke: #eadbd0;
+  stroke-width: 9;
+}
+.ring .on {
+  stroke: var(--c);
+}
+/* on the result it goes round Next, on the dark floor */
+#play .ring {
+  display: none;
+}
+body[data-at='res'] #play .ring {
+  display: block;
+  position: absolute;
+  inset: -11px;
+  stroke: #fff6ea40;
+  stroke-width: 7;
+  overflow: visible;
+}
+#play .ring .on {
+  stroke: var(--butter);
+}
+/* a lesson was finished just now: see the end of this file */
+.bare {
+  stroke-linecap: butt;
+  stroke-dasharray: 1;
+  stroke-dashoffset: -1;
 }
 .tag {
   z-index: 1;
@@ -1554,18 +1581,11 @@ body:not([data-at='res']) #faster {
     sans-serif;
   white-space: nowrap;
 }
-/* three small dots: there is more, the steps of this lesson */
-.tag i {
-  display: block;
-  width: 5px;
-  height: 5px;
-  margin: 8px auto 0;
-  border-radius: 50%;
-  background: currentColor;
-  box-shadow:
-    -10px 0,
-    10px 0;
-  opacity: 0.8;
+/* there is more under it: the steps of this lesson */
+#ckeys .tag .ic {
+  width: calc(16px * var(--s));
+  height: calc(16px * var(--s));
+  margin: 3px auto 0;
 }
 /* the steps of a lesson, to play one again: a sheet of signs */
 #steps {
@@ -2378,6 +2398,26 @@ body:not([data-at='res']) #faster {
   .big {
     animation: pop 0.25s cubic-bezier(0.3, 1.5, 0.5, 1);
   }
+  /* The lesson is finished: its tick stands there alone, as large as the play sign was, and takes its place on the road.
+     Then the road fills up to the next stop, and that comes up. The road moves after 0.7 s, TICKED in home.js. */
+  .on .finished {
+    z-index: 2;
+  }
+  .on .finished > i {
+    animation: ticked 1s backwards;
+  }
+  .on .bare {
+    animation: fillup 0.4s 0.8s backwards;
+  }
+  .on .big {
+    animation: pop 0.25s 1.1s backwards cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+  .on .tag {
+    animation: appear 0.2s 1.2s backwards;
+  }
+  #play .fresh {
+    animation: undone 0.3s 0.7s backwards;
+  }
   .new .big {
     animation: beat 0.8s infinite alternate ease-in-out;
   }
@@ -2404,6 +2444,30 @@ body:not([data-at='res']) #faster {
   from {
     transform: scale(0.4);
     opacity: 0;
+  }
+}
+@keyframes ticked {
+  from {
+    transform: scale(2.2);
+  }
+  15%,
+  65% {
+    transform: scale(3.1);
+  }
+}
+@keyframes fillup {
+  from {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes undone {
+  from {
+    stroke: #fff6ea40;
   }
 }
 @keyframes fill {
