@@ -1846,6 +1846,41 @@ export const SCENARIOS = {
       await t.play('L1a', {beat: 900});
       must('a whole step heard', (await screen(t)) === 'res' && (await saved(t)).star['L1.0'] === 3);
       must('heard, not right', /15 of 15 heard/.test(await words(t, '#res .won')));
+      // one note that is not caught: the game goes on with you, and the piece still ends
+      await t.tap('again');
+      await t.adv(1600, 'quiet again');
+      await notes(t, ...byId('L1a').ev.flatMap((e, i) => (i === 1 ? [] : [e.n[0].m])));
+      await t.adv(2000, 'one missed');
+      const heard = await words(t, '#res .won');
+      must('it ends without the missed note: ' + heard, (await screen(t)) === 'res' && /14 of 15 heard/.test(heard));
+    },
+  },
+  // a page left open on a phone: a newer game is loaded once at home, never in a run, and never again for the same one
+  'new-version': {
+    store: J(FULL),
+    async run(t) {
+      // the player comes back to the page a while later
+      const back = loads =>
+        t.loadsAfter(async () => {
+          await t.adv(61000); // it does not look twice in a minute
+          await t.evalIn(() => document.dispatchEvent(new Event('visibilitychange')));
+        }, loads);
+      await t.publish('Sat, 01 Jan 2000 00:00:00 GMT');
+      must('an older one is left alone', !(await back(false)));
+      await t.publish('Fri, 01 Jan 2100 00:00:00 GMT');
+      await playStep(t, 'L1', 0);
+      must('not in a run', !(await back(false)) && (await running(t)));
+      await t.tap('pauseBtn');
+      await t.tap('leave');
+      // a run that starts while the new files are on their way
+      const go = await t.hold('**/style.css');
+      await back(false);
+      await playStep(t, 'L1', 0);
+      must('not in a run that began meanwhile', !(await t.loadsAfter(go, false)) && (await running(t)));
+      await t.tap('pauseBtn');
+      await t.tap('leave');
+      must('at home it is loaded', await back(true));
+      must('and only once', !(await back(false)));
     },
   },
   // the phone keeps the sound asleep, or puts it to sleep in the middle of a tune
