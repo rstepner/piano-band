@@ -6,7 +6,7 @@ export const {HALL, VENUE} = await import('../../js/content/venues.js');
 export const {PARTS, nextPart} = await import('../../js/play/placing.js');
 
 // When each printed event sounds, and how long it is until the next one that is yours. In swing an off-beat eighth falls at 2/3 of the beat.
-const at = (p, x) => (p.swing && x % 1 === 0.5 ? x + 1 / 6 : x);
+const at = (p, x) => (p.swing && Math.abs(x % 1) === 0.5 ? x + 1 / 6 : x);
 export const lengths = p =>
   p.ev.map((e, i) => {
     const next = p.ev.slice(i + 1).find(e => !p.calls?.includes(Math.floor(e.p / p.bar)));

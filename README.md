@@ -77,6 +77,6 @@ Keep the tests few. `tests/content.test.js` checks every lesson, tune and venue 
 
 ## Credits
 
-- The tunes are old enough to be free for all. Many were checked against, or taken from, the [Mutopia Project](https://github.com/MutopiaProject/MutopiaProject). Each tune names its file in `src`. Pachelbel's Canon in D is from a file under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), here shortened and with a new left hand.
+- The tunes are old enough to be free for all. Many were checked against, or taken from, the [Mutopia Project](https://github.com/MutopiaProject/MutopiaProject). Each tune names its file or book in `src`. The Moonlight Sonata is from the 1915 Durand print, When the Saints from songbooks of 1927 and 1929, and Amazing Grace and Happy Birthday from typed copies of books of 1915 and 1927. Pachelbel's Canon in D is from a file under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), here shortened and with a new left hand.
 - The Blue Danube (`js/content/classical.js`) was typeset by Nikos Kouremenos for the [Mutopia Project](https://www.mutopiaproject.org/) and is under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Two notes of the left hand are left out here, and it stays under that licence.
 - Clefs, rests and other music signs are outlines from the Bravura font, SIL Open Font License 1.1.

@@ -3,6 +3,7 @@
 // piece: as tune() makes it, with e.p set on every event (layout()). What decides the page:
 //   ev         events {n:[{step,acc,s,len?,lh?,l?}],d,p,f,pf}. A note lasts n.len beats, or the whole event. The rests come from what is left.
 //   n.lh       true: on the lower staff. false: on the upper one. Not set: by pitch, as the scales and the first songs do.
+//   n.inner    true for the lower of two voices in one hand: its stems go down
 //   n.l        true or false where the hand is not the one of the staff (Satie: left-hand chords on the upper staff)
 //   bar, q, pick, sig:[top,bottom], big:3 (beats in one big beat, for 6/8), k, keyAt:[[bar,k],...], lclef:{bar:'treble'|'bass'}
 //   loop (repeat sign), swing, short (a dot at every note shorter than a beat: play it short), pedal, sym with h and hb (chord names), jam:{bars} (the upper staff stays empty there)
@@ -76,7 +77,7 @@ function read(p, full) {
       const staff = +low(n),
         left = n.l ?? (bass || !!staff),
         len = n.len ?? e.d;
-      (chords[[1 - staff, len, left]] ??= {staff, left, len, n: []}).n.push(n);
+      (chords[[1 - staff, len, left, !n.inner]] ??= {staff, left, inner: !!n.inner, len, n: []}).n.push(n);
     }
     for (const k of Object.keys(chords).sort()) {
       const c = chords[k];
@@ -97,6 +98,7 @@ function read(p, full) {
           i,
           staff: c.staff,
           left: c.left,
+          inner: c.inner,
           t,
           d: d * q,
           ...shape(d),
@@ -118,7 +120,7 @@ function read(p, full) {
       // Two voices only where notes overlap: the hand of the staff has its stems up, the visitor down.
       const two = own.some((s, j) => own.some((o, k) => k > j && o.t < s.t + s.d - EPS));
       const rests = (two ? [0, 1] : [0]).map(voice => {
-        const line = two ? own.filter(s => (s.left !== !!staff) === !!voice) : own,
+        const line = two ? own.filter(s => (s.inner || s.left !== !!staff) === !!voice) : own,
           out = [];
         let t = bar.from;
         line.forEach(s => {
@@ -694,7 +696,9 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
     });
     // phrases: an arc over the right hand, high enough to clear every stem under it
     (p.phr || []).forEach(([a, b]) => {
-      const list = row.flatMap(b => b.segs).filter(o => sounds(o) && !o.staff && o.t >= a - EPS && o.t <= b + EPS);
+      const list = row
+        .flatMap(b => b.segs)
+        .filter(o => sounds(o) && !o.staff && !o.inner && o.t >= a - EPS && o.t <= b + EPS);
       if (!list.length) return;
       const A = list[0],
         Z = list[list.length - 1],

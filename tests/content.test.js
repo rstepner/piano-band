@@ -22,7 +22,7 @@ const {asked, struck, touched} = await import('../js/play/touch.js');
 const {even, played} = await import('../js/play/score.js');
 const {dueKey, grow, levelOf, lifted} = await import('../js/play/keys.js');
 
-const TIED = ['rag', 'L20b', 'L21b', 'L22b', 'L31b', 'L32b']; // tunes with notes that are meant to run over a bar line
+const TIED = ['rag', 'L18b', 'L20b', 'L21b', 'L22b', 'L28b', 'L31b', 'L32b']; // tunes with notes that are meant to run over a bar line
 
 const round = x => Math.round(x * 1000) / 1000;
 const lines = [

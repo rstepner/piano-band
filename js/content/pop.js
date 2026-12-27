@@ -1,7 +1,6 @@
 // Lessons 26 to 29, the pop city: the four-chord loop, a ballad left hand, waiting chords, changing key.
 //
-// The tunes are from printed music, their left hands were written for the game. Two stand in for tunes without a printed source
-// that could be read: the Canon for Amazing Grace (lesson 28), and Ode to Joy in three keys for Happy Birthday (lesson 29).
+// The tunes are from printed music, their left hands were written for the game.
 
 import {rl} from './reading.js';
 import {tune} from './tune.js';
@@ -21,15 +20,15 @@ const CANON = 'ftp/PachelbelJ/CanonInD/CanonInD.ly, bars 9 to 17 (melody)';
 const melody =
   'F#5:2 E5:2 D5:2 C#5:2 B4:2 A4:2 B4:2 C#5:1 C#5:1 D5 C#5 D5 D4 C#4 A4 E4 F#4 D4 D5 C#5 B4 C#5 F#4 A4 B4 ' +
   'G4 F#4 E4 G4 F#4 E4 D4 C#5 B4 A4 G4 F#4 E4 G4 F#4 E4 D4:1 r:3';
-const roll = 'D2 A2 D3:1 A2 E3 A3:1 B2 F#3 B3:1 F#2 C#3 F#3:1 G2 D3 G3:1 D2 A2 D3:1 G2 D3 G3:1 A2 E3 A3:1 ',
-  walk = 'D3+A3 C#3+A3 B2+F#3 A2+F#3 G2+D3 F#2+D3 B2+G3 '.replace(/ /g, ':2 ');
+const roll = 'D2 A2 D3:1 A2 E3 A3:1 B2 F#3 B3:1 F#2 C#3 F#3:1 G2 D3 G3:1 D2 A2 D3:1 G2 D3 G3:1 A2 E3 A3:1 ';
 
-// ---------- Ode to Joy, the first eight bars, on any five keys. one, five: the left-hand chords ----------
-const odeR = ([d, r, m, f, s]) => {
-  const half = `${m} ${m} ${f} ${s} ${s} ${f} ${m} ${r} ${d} ${d} ${r} ${m} `;
-  return half + `${m}:1.5 ${r}:.5 ${r}:2 ` + half + `${r}:1.5 ${d}:.5 ${d}:2 `;
+// ---------- Happy Birthday, from the eight notes it needs, low to high. The left hand from its chords, all but the last ----------
+const birthR = notes => {
+  const [c, d, e, f, g, a, b, high] = notes.split(' '),
+    you = `${c}:.5 ${c}:.5 ${d} ${c} `;
+  return `${you}${f} ${e}:2 ${you}${g} ${f}:2 ${c}:.5 ${c}:.5 ${high} ${a} ${f} ${e} ${d} ${b}:.5 ${b}:.5 ${a} ${f} ${g} ${f}:2 `;
 };
-const odeL = (one, five) => `${one}:4 `.repeat(3) + `${five}:4 ` + `${one}:4 `.repeat(3) + `${five}:2 ${one}:2 `;
+const birthL = (one, five, four) => `${one}:3 ${five}:3 ${five}:3 ${one}:3 ${one}:3 ${four}:3 ${one}:2 ${five}:1 `;
 
 export const POP = [
   {
@@ -181,20 +180,26 @@ export const POP = [
       rl(3),
       tune({
         id: 'L28b',
-        t: 'Canon in D, richer chords (Pachelbel)',
-        src: CANON,
+        t: 'Amazing Grace, richer chords',
+        src: 'New Britain, set by E. O. Excell, 1900. "Joy to the World", 1915, no. 209, read from a typed copy (Open Hymnal Project). Left hand written for the game: chords after Excell, the waiting chords are new',
         sym: true,
-        k: 2,
-        bar: 4,
+        k: 1,
+        bar: 3,
+        pick: 1,
         hb: 1,
-        bpm: 66,
-        def: 0.5,
-        hand: {keys: {50: 5, 57: 1}, text: 'Left hand on D and A. Then the little finger walks down.'},
-        h:
-          'D D A/C# A/C# Bm Bm F#m/A F#m/A G G D/F# D/F# G/B G/B A A ' +
-          'D D A/C# A/C# Bm Bm F#m/A F#m/A G G D/F# D/F# G/B G/B Asus4 A Dsus4 D D D',
-        left: walk + 'A2+E3:2 ' + walk + 'A2+D3:1 A2+C#3:1 D3+G3+A3:1 D3+F#3+A3:3',
-        right: melody,
+        bpm: 72,
+        rf: '1 353 54 31 21 353 52 5 3 5353 11 2442 11 353 54 3',
+        hand: {
+          keys: {43: 5, 50: 1, 62: 1, 67: 3, 69: 4, 71: 5},
+          text: 'Left hand on low G and D. Right thumb on D.',
+        },
+        h: 'G G G G/D G/D D Em Em C G G G G G G G/D G/D D Dsus4 Dsus4 Dsus4 D D G/B G G G G/B G/B G/B C C C G G G Em Em G/D G/D G/D D Gsus4 Gsus4 Gsus4 G G',
+        right: `D4 G4:2 B4:.5 G4:.5 B4:2 A4 G4:2 E4 D4:2 D4 G4:2 B4:.5 G4:.5 B4:2 A4 D5:5 B4
+          D5:1.5 B4:.5 D5:.5 B4:.5 G4:2 D4 E4:1.5 G4:.5 G4:.5 E4:.5 D4:2 D4 G4:2 B4:.5 G4:.5 B4:2 A4 G4:5`,
+        left: `r G2+D3:3 D3+G3+B3:2 D3+F#3+A3 E3+G3+B3:2 C3+E3+G3 G2+D3:3
+          G2+D3:3 D3+G3+B3:2 D3+F#3+A3 D3+G3+A3:3 D3+F#3+A3:2 B2+G3
+          G2+D3:3 B2+G3:3 C3+E3+G3:3 G2+D3:3
+          E3+G3+B3:2 D3+G3+B3 D3+G3+B3:2 D3+F#3+A3 G2+C3+D3:3 G2+B2+D3:2`,
       }),
     ],
   },
@@ -235,26 +240,30 @@ export const POP = [
       rl(2),
       tune({
         id: 'L29b',
-        t: 'Ode to Joy in three keys (Beethoven)',
-        src: 'ftp/BeethovenLv/ode/ode.ly, bars 1 to 8 (sop), printed in G, moved to C and F',
+        t: 'Happy Birthday in two keys',
+        src: 'Mildred and Patty Hill. "The Everyday Song Book", Chicago, 1927, no. 16, read from a typed copy (John Chambers). Printed in A flat, moved to F and G. Left hand and chords written for the game',
         keyAt: [
-          [0, 0],
-          [8, -1],
-          [16, 1],
+          [0, -1],
+          [8, 1],
         ],
-        bar: 4,
-        bpm: 84,
-        rf: '3345 5432 1123 322 3345 5432 1123 211'.repeat(3),
+        k: -1,
+        bar: 3,
+        pick: 1,
+        hb: 1,
+        bpm: 88,
+        rf: '112143 112154 1153121 443121'.repeat(2),
         hand: {
-          keys: {48: 5, 52: 3, 55: 1, 60: 1, 62: 2, 64: 3, 65: 4, 67: 5},
-          text: 'Both hands in C. After eight bars, move both hands to F, then to G.',
+          keys: {48: 5, 53: 2, 57: 1, 60: 1, 62: 2, 64: 3, 65: 4},
+          text: 'First in F. Then move both hands up one key, to G.',
         },
-        h: 'C C C G C C C C F F F C F F F F G G G D G G G G',
-        left: odeL('C3+E3+G3', 'B2+D3+G3') + odeL('F2+A2+C3', 'E2+G2+C3') + odeL('G2+B2+D3', 'F#2+A2+D3'),
-        right:
-          odeR(['C4', 'D4', 'E4', 'F4', 'G4']) +
-          odeR(['F4', 'G4', 'A4', 'Bb4', 'C5']) +
-          odeR(['G4', 'A4', 'B4', 'C5', 'D5']),
+        h: 'F F F C C C C C C F F F F F F Bb Bb Bb F F C F F F G G G D D D D D D G G G G G G C C C G G D G G',
+        left:
+          'r ' +
+          birthL('C3+F3+A3', 'C3+E3+G3', 'D3+F3+Bb3') +
+          'C3+F3+A3:3 ' +
+          birthL('D3+G3+B3', 'D3+F#3+A3', 'E3+G3+C4') +
+          'D3+G3+B3:2',
+        right: birthR('C4 D4 E4 F4 G4 A4 Bb4 C5') + birthR('D4 E4 F#4 G4 A4 B4 C5 D5'),
       }),
     ],
   },
