@@ -93,7 +93,7 @@ function hint(e, need, x, octaves) {
       finger ? {[need.m]: finger} : {},
     );
   if (g.sec) return say(not);
-  if (g.miss > 2) return say(not, `You need ${need.s}, the pink key${finger ? ', with finger ' + finger : ''}.`);
+  if (g.miss > 2) return say(not, `You need ${need.s}, the lit key${finger ? ', with finger ' + finger : ''}.`);
   say(not, named ? `You need ${need.s}.` : `Look again. It is ${where(need.step)}.`);
 }
 
