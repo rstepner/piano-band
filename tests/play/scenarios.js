@@ -128,29 +128,38 @@ const saved = t => t.evalIn(k => JSON.parse(localStorage[k]), KEY);
 const words = (t, s) => t.evalIn(s => document.querySelector(s).textContent, s);
 const shown = (t, s) => t.evalIn(s => !!document.querySelector(s)?.checkVisibility(), s);
 const screen = t => t.evalIn(() => document.body.dataset.at); // home, res, keys, or nothing: the music
+const signs = t => t.evalIn(() => document.querySelectorAll('#warm .today > span').length); // of the sitting that is up
 const running = t => t.evalIn(() => document.body.classList.contains('run'));
 const bigNow = async t => (await t.all(SEL.big, 'stop'))[0];
 const slipsSaved = async (t, id) => (await saved(t)).mode[id]?.slips?.length;
 const handsDown = t => t.evalIn(() => document.querySelectorAll('#you [class^=b-key]:not([visibility=hidden])').length);
-// the faces of everybody who joined, and yours, on the stage and clear of the pause button; the others not shown. In the slim strip over two lines of music, hair and chin may be cut a little
+// on every shape of screen: the faces of everybody who joined, and yours, on the stage and clear of the pause button; the others not shown. In the slim strip over two lines of music, hair and chin may be cut a little
 const allInSight = async (t, joined) => {
-  const out = await t.evalIn(() => {
-    const box = s => document.querySelector(s).getBoundingClientRect(),
-      st = box('#stage'),
-      over = [box('#pz')],
-      cut = document.body.classList.contains('slim') ? 10 : 0;
-    return ['you', 'p0', 'p1', 'p2', 'p3'].map(id => {
-      const b = box(`#${id} .b-head`);
-      if (!b.width) return 'away';
-      const inside =
-        b.left >= st.left && b.right <= st.right && b.top >= st.top - 1 - cut && b.bottom <= st.bottom + 6 + cut;
-      return inside && !over.some(o => o.left < b.right && o.right > b.left && o.top < b.bottom && o.bottom > b.top);
+  for (const size of [
+    [390, 720],
+    [667, 331],
+    [1325, 1214],
+    [808, 336],
+  ]) {
+    await t.resize(...size);
+    const out = await t.evalIn(() => {
+      const box = s => document.querySelector(s).getBoundingClientRect(),
+        st = box('#stage'),
+        over = [box('#pz')],
+        cut = document.body.classList.contains('slim') ? 10 : 0;
+      return ['you', 'p0', 'p1', 'p2', 'p3'].map(id => {
+        const b = box(`#${id} .b-head`);
+        if (!b.width) return 'away';
+        const inside =
+          b.left >= st.left && b.right <= st.right && b.top >= st.top - 1 - cut && b.bottom <= st.bottom + 6 + cut;
+        return inside && !over.some(o => o.left < b.right && o.right > b.left && o.top < b.bottom && o.bottom > b.top);
+      });
     });
-  });
-  must(
-    `in sight ${out}, joined ${joined}`,
-    out.every((x, i) => (i <= joined ? x === true : x === 'away')),
-  );
+    must(
+      `in sight ${out}, joined ${joined}`,
+      out.every((x, i) => (i <= joined ? x === true : x === 'away')),
+    );
+  }
 };
 // a tap ends a scene on its last picture, and then nothing moves or sounds any more. Its next button closes it.
 const skipScene = async t => {
@@ -478,10 +487,9 @@ export const SCENARIOS = {
       };
       await t.tap('gear');
       await t.tap('gear');
-      const at = () => t.evalIn(() => document.body.dataset.at),
-        home = await at();
+      const home = await screen(t);
       must('a key sounds at home', (await sounds(() => t.press(96))) === 1);
-      must(`and starts nothing: ${home} then ${await at()}`, (await at()) === home);
+      must(`and starts nothing: ${home} then ${await screen(t)}`, (await screen(t)) === home);
       await choose(t, 'L3b');
       await t.tap('play');
       must('a key sounds', (await sounds(() => t.press(52))) > 0);
@@ -932,7 +940,7 @@ export const SCENARIOS = {
     async run(t) {
       await choose(t, 'r-treble');
       await t.tap('play');
-      await t.notes('first note twice an octave low', 2);
+      for (let i = 0; i < 2; i++) await t.press(await t.evalIn(() => robot.read(robot.at())[0] - 12));
       await t.play('drill', {beat: 900, shift: -12, max: 4});
       const next = await t.evalIn(() => robot.read(robot.at())[0]);
       await notes(t, next - 11, next - 11, next - 11);
@@ -998,9 +1006,8 @@ export const SCENARIOS = {
       back: {star: ['2026-01-14', 0]}, // new yesterday
     }),
     async run(t) {
-      const signs = () => t.evalIn(() => document.querySelectorAll('#warm .today > span').length);
       await warmUp(t);
-      must("yesterday's tune, two scales in turn, a line, an old tune: " + (await signs()), (await signs()) === 6);
+      must("yesterday's tune, two scales in turn, a line, an old tune: " + (await signs(t)), (await signs(t)) === 6);
       must("yesterday's tune first", (await words(t, '#warm .tell')).includes('new last time'));
       const sounding = () => t.evalIn(() => !!document.querySelector('#warm [data-w=hear].on'));
       await t.tap('[data-w=hear]');
@@ -1016,7 +1023,7 @@ export const SCENARIOS = {
       });
       must('and again in a week', (await saved(t)).back.star.join() === '2026-01-15,1');
       await t.tap('warmGo');
-      must('the bar that went wrong will come back: ' + (await signs()), (await signs()) === 7);
+      must('the bar that went wrong will come back: ' + (await signs(t)), (await signs(t)) === 7);
       await t.play('scale1', {ledBeat: 1500, until: '#warm:not([hidden])'});
       must('only those bars', (await words(t, '#warm .tell')).includes('where it went wrong'));
       await t.tap('warmGo');
@@ -1030,7 +1037,7 @@ export const SCENARIOS = {
       await t.tap('warmBack');
       await t.tap('homeBtn');
       await lesson(t);
-      must('two steps, the tune in three parts and whole: ' + (await signs()), (await signs()) === 6);
+      must('two steps, the tune in three parts and whole: ' + (await signs(t)), (await signs(t)) === 6);
       await t.tap('warmGo');
       must('hear it first', (await stepNow(t)) === 'ear');
       for (let i = 0; i < 2; i++) await t.tap('copyNext');
@@ -1042,7 +1049,7 @@ export const SCENARIOS = {
       must('it can be left', (await screen(t)) === 'home' && (await bigNow(t)) === 'L3' && !(await shown(t, SEL.warm)));
       must('the step counts', (await saved(t)).pd.L3[0] === 1);
       await t.tap('big');
-      must('what is left: ' + (await signs()), (await signs()) === 5);
+      must('what is left: ' + (await signs(t)), (await signs(t)) === 5);
       await t.tap('warmGo');
       await t.play('line');
       const lessonTune = byId('L3b'),
@@ -1079,7 +1086,7 @@ export const SCENARIOS = {
       await t.tap('homeBtn');
       await t.tap('homeBtn');
       await warmUp(t);
-      must('there is always something to rehearse', (await signs()) > 1);
+      must('there is always something to rehearse', (await signs(t)) > 1);
       // or a piece you choose: it says why, has its own result, and leads back to the list
       await t.tap('warmBack');
       await t.tap('[data-list=scales]');
@@ -1431,14 +1438,7 @@ export const SCENARIOS = {
       }
       must('passed', (await resultOf(t)).stars === 3);
       await t.tap('play');
-      for (const size of [
-        [390, 720],
-        [1325, 1214],
-        [808, 336],
-      ]) {
-        await t.resize(...size);
-        await allInSight(t, 4);
-      }
+      await allInSight(t, 4);
       await t.evalIn(async () => (window.__set = (await import('/js/state.js')).seq));
       await run(t, 'finale');
       const seen = await t.evalIn(() => window.__set.in.join());
@@ -1474,15 +1474,7 @@ export const SCENARIOS = {
     async run(t) {
       await choose(t, 'C1');
       await t.tap('play');
-      for (const size of [
-        [390, 720],
-        [667, 331],
-        [1325, 1214],
-        [808, 336],
-      ]) {
-        await t.resize(...size);
-        await allInSight(t, 3);
-      }
+      await allInSight(t, 3);
       must('nothing changes while the game waits for you', (await changes(t)) === 0);
       await t.press(62);
       await t.adv(40);
@@ -1505,15 +1497,7 @@ export const SCENARIOS = {
       await skipScene(t);
       await choose(t, 'L1b');
       await t.tap('play');
-      for (const size of [
-        [390, 720],
-        [667, 331],
-        [1325, 1214],
-        [808, 336],
-      ]) {
-        await t.resize(...size);
-        await allInSight(t, 4);
-      }
+      await allInSight(t, 4);
     },
   },
 
@@ -1597,11 +1581,10 @@ export const SCENARIOS = {
       const stops = () => t.all('.road [data-stop]', 'stop');
       must('its road: ' + (await stops()), (await stops()).join() === 'scale,chords,hard,part0,part4,whole');
       must('the scale is first', (await bigNow(t)) === 'scale' && /A major/.test(await words(t, '.road .tag')));
-      const signs = () => t.evalIn(() => document.querySelectorAll('#warm .today > span').length),
-        back = async () => {
-          if (await shown(t, SEL.taught)) await t.tap('#teach [data-t=back]');
-          else await t.tap('#warm [data-w=back]');
-        };
+      const back = async () => {
+        if (await shown(t, SEL.taught)) await t.tap('#teach [data-t=back]');
+        else await t.tap('#warm [data-w=back]');
+      };
       await t.tap('[data-stop=scale]');
       must('why this scale', (await words(t, '#warm .tell')).includes('come from it'));
       await back();
@@ -1617,7 +1600,7 @@ export const SCENARIOS = {
       must('the chords are learnt', (await saved(t)).parts[id].join() === 'chords');
       await back();
       await t.tap('[data-stop=part0]');
-      must('four parts today: ' + (await signs()), (await signs()) === 4);
+      must('four parts today: ' + (await signs(t)), (await signs(t)) === 4);
       await t.tap('warmGo');
       await t.adv(1000);
       must('it is played for you first', (await words(t, SEL.taught)).includes('Watch and listen'));
@@ -1772,16 +1755,18 @@ export const SCENARIOS = {
     },
   },
 };
-// Every piece in the picker, drawn once in each window.
+// the pictures hold still, so what only moves or shows under a finger is seen here alone
+SCENARIOS.styles = {full: true, store: J(NEW), run: t => t.css()};
 for (const [n, size] of [
   ['390x720', UP],
-  ['808x336', null],
+  ['808x336', {width: 808, height: 336}],
   ['1440x900', WIDE],
-])
+]) {
+  // every piece in the picker, drawn once
   SCENARIOS['pieces-' + n] = {
     full: true,
     store: J({...FULL, names: 'on'}),
-    ...(size ? {size} : {}),
+    size,
     async run(t) {
       for (const {id} of GROUPS.flatMap(x => x.all).filter(p => p.id)) {
         await t.evalIn(async id => (await import('/js/screens/cards.js')).choose(id), id);
@@ -1789,12 +1774,7 @@ for (const [n, size] of [
       }
     },
   };
-// Key screens, as pictures.
-for (const [n, size] of [
-  ['390x720', UP],
-  ['808x336', {width: 808, height: 336}],
-  ['1440x900', WIDE],
-]) {
+  // key screens, as pictures
   SCENARIOS['pictures-start-' + n] = {
     full: true,
     size,
@@ -1802,17 +1782,15 @@ for (const [n, size] of [
       await t.shot('first run piano');
       await t.tap('obPiano');
       await t.shot('dream opening');
-      await t.tap('obDream');
-      await t.play('L1b', {beat: 750});
-      await t.adv(1300);
-      await t.shot('dream, strings in');
+      await toTheDream(t);
+      await t.play('L1b', {beat: 750, max: 8});
+      await t.shot('dream');
       await t.tap('music');
       await t.shot('dream paused');
       await t.tap('resume');
-      for (const k of ['L3b', 'chords', 'scale1', 'line']) {
-        await t.play(k, {slips: OFF});
-        await t.adv(1300);
-      }
+      await dream(t, () => false);
+      await t.adv(5500);
+      await t.tap('orchestra');
       await t.tap('scene');
       await t.shot('awake');
       await t.tap('sceneNext');

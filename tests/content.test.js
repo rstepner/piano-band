@@ -32,7 +32,6 @@ const {addSong, addedSong, build, dropSong} = await import('../js/content/added.
 const {chordPart, chordsOf, hardPart, scaleOf, stopsOf} = await import('../js/content/path.js');
 const {SONG, back, low, n, score} = await import('./song.js');
 const {bit} = await import('../js/content/hear.js');
-const {BEATS} = await import('./play/selectors.js');
 const {asked, struck, touched} = await import('../js/play/touch.js');
 const {even, played} = await import('../js/play/score.js');
 const {tempo} = await import('../js/play/modes.js');
@@ -474,15 +473,6 @@ every('every note is on the piano and under the hand', [...ALL, ...lines], p => 
     }
   });
   return out;
-});
-test('the lengths the robot plays (BEATS in tests/play/selectors.js) are those of the tunes', () => {
-  const list = s => s.split(' ').flatMap(x => Array(+(x.split('*')[1] || 1)).fill(+x.split('*')[0]));
-  for (const id of Object.keys(BEATS).filter(byId))
-    assert.deepEqual(
-      list(BEATS[id]),
-      byId(id).ev.map(e => e.d),
-      id,
-    );
 });
 every('the chords cover every bar', [...ALL, ...lines], p => {
   const last = p.ev.at(-1),

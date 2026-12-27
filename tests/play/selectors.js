@@ -35,36 +35,21 @@ export const SEL = {
   music: '#lane',
   pauseBtn: '#pz',
   resume: '#pgo',
-  restart: '#pre',
   settings: '#pse', // of the pause: what stands from here to slips and hear is behind it
   skip: '#psk',
   hear: '#phe',
   leave: '#pst',
-  bandLeads: '#pl1',
-  youLead: '#pl0',
   slower: '#pb0',
-  faster: '#pb1',
   left: '#phl',
-  both: '#phb',
-  right: '#phr',
   everyNumber: '#pf1',
-  whole: '#pw',
   slips: '#psl',
-  hand: '#pfi',
-  handShown: '#fingers',
-  copyEar: '#copy [data-c=ear]',
   copyNext: '#copy [data-c=next]',
-  copyHome: '#copy [data-c=home]',
-  card: '#card',
   stop: id => `#card [data-stop="${id}"]`, // at0 for the first place, gig0 for its gig, song4 for your song at the fifth, L1 for a lesson
   big: '#card .big',
   needed: '#needs .first', // the list of what a locked gig waits for
-  key: k => `#card [data-k="${k}"]`,
-  result: '#res',
   tune: id => `#set [data-set="${id}"]`, // the three tunes of a gig
   playSet: '#set .main',
   gig: k => `#card [data-gig="${k}"]`, // of the bookings
-  shop: '#card [data-shop]',
   shelf: k => `#card [data-shelf="${k}"]`,
   thing: id => `#card [data-thing="${id}"]`,
   buy: '#card [data-buy]',
@@ -88,15 +73,9 @@ export const PAGE = {
   sign: '[data-g]', // clefs, sharps, flats and all other signs. data-g: which one, as in js/draw/glyphs.js
   faint: '[opacity]',
 };
-// Beats of each printed event, for the tunes the test plays. Written "beats*count". One number means they are all alike.
+// Beats of each printed event, for what the test plays without a tune of its own. Not here and no tune: one beat each.
 export const BEATS = {
-  L1a: '1*14 2',
-  L1b: '1*12 1.5 .5 2 1*12 1.5 .5 2',
-  L2b: '1 1 2 1 1 2 1 1 1.5 .5 4 1 1 1.5 .5 1 1 1 .5 .5 1 1 1 1 2 2',
-  L3b: '1*12 1.5 .5 2 1*12 1.5 .5 2',
-  scale1: '.5*14 1',
-  chords: '4',
-  line: '1*14 2',
-  drill: '1',
-  booking: '1', // the test gives its own
+  scale1: [...Array(14).fill(0.5), 1],
+  chords: [4],
+  line: [...Array(14).fill(1), 2],
 };
