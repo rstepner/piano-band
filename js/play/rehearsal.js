@@ -1,5 +1,6 @@
 // The rehearsal: one of the three signs on the first screen, and where every lesson is learnt. One rehearsal is one lesson: the steps of it that are still to do, one after another.
-// Before them comes a piece for the next member of the band, or a scale or the chords of a key you know. After them comes a tune you have not played for a while.
+// First of all comes a tune that was new last time, or a week ago (dueBack() in progress.js).
+// Before the steps comes a piece for the next member of the band, or a scale or the chords of a key you know. After them comes a tune you have not played for a while.
 // When the set of the next gig is learnt, it keeps you in form: a key, tunes by ear, a fresh reading line, and a tune of that gig.
 // Your own song is rehearsed here too, once in the style of each city.
 // The short lesson before a booking has the same row of signs: the parts of its song, one after another, and then the whole song, which is the booking itself.
@@ -30,6 +31,7 @@ import {finish, notDone} from './finish.js';
 import {offer} from './garage.js';
 import {dueKey, levelFor} from './keys.js';
 import {
+  dueBack,
   earn,
   lastDay,
   lastOpen,
@@ -98,7 +100,17 @@ function key() {
     played = ALL.some(x => x.of === p.of && lastDay(x.id) === today()); // with either hand
   return levelFor(p) && !played && own(KIC[kind(p)], titleOf(p), () => p, {laps: LAPS});
 }
-const tune = p => own('tune', short(p), () => p);
+const tune = (p, more) => own('tune', short(p), () => p, {id: p.id, ...more});
+// the tune that was new last time, or a week ago
+function comeBack() {
+  const back = dueBack();
+  return (
+    back &&
+    tune(byId(back.id), {
+      why: `${back.week ? 'You learnt it a week or more ago.' : 'It was new last time.'} Play it once more, so that it stays.`,
+    })
+  );
+}
 
 // The tune of a lesson comes after its parts (content/sections.js), so that nothing in it is new. Each says what it takes from the steps before.
 const buildUp = p =>
@@ -108,7 +120,14 @@ const buildUp = p =>
 // two stars for the tune of a lesson: when you choose it, it needs no parts any more
 const playsWell = p => LESSONS.some(l => starsOf(`${l.id}.${l.parts.indexOf(p)}`) > 1);
 
+// What was new comes back first, before you are warm. Then the rest.
 function plan() {
+  const back = comeBack(),
+    rest = theRest(),
+    same = x => back && x.id === back.id;
+  return rest.some(x => x.member && same(x)) || !back ? rest : [back, ...rest.filter(x => !same(x))];
+}
+function theRest() {
   const l = lessonNow(),
     mine = songNow();
   if (!l && mine) return [key(), tune(byId(mine))].filter(Boolean);
@@ -128,6 +147,7 @@ function plan() {
     next && !l.parts.includes(next)
       ? own(MEMBERS[band()].icon, titleOf(next), () => next, {
           member: true,
+          id: next.id,
           why: `Play it well, and it helps to bring a new player: the ${MEMBERS[band()].name.toLowerCase()}.`,
         })
       : !l.parts.some(p => ['Scale', 'Chords'].includes(kind(p))) && key(),

@@ -907,14 +907,19 @@ export const SCENARIOS = {
       best: {G1: 60},
       mode: {G1: {me: 1}},
       last: {L1b: '2026-01-11', L2b: '2026-01-13', star: '2026-01-14'},
+      back: {star: ['2026-01-14', 0]}, // new yesterday
     }),
     async run(t) {
       const signs = () => t.evalIn(() => document.querySelectorAll('#warm .today > span').length);
       await lesson(t);
       must(
-        'a scale, two steps, the tune in three parts and whole, an old tune: ' + (await signs()),
-        (await signs()) === 8,
+        "yesterday's tune, a scale, two steps, the tune in three parts and whole, an old tune: " + (await signs()),
+        (await signs()) === 9,
       );
+      must("yesterday's tune first", (await words(t, '#warm .tell')).includes('new last time'));
+      await t.tap('warmGo');
+      await t.play('drill', {dur: lengths(byId('star')), ledBeat: 60000 / byId('star').bpm});
+      must('and again in a week', (await saved(t)).back.star.join() === '2026-01-15,1');
       await t.tap('warmGo');
       await t.play('scale1', {beat: 800, max: 60});
       await t.tap('warmGo');
@@ -950,6 +955,7 @@ export const SCENARIOS = {
       must('nothing is kept of the parts', !(await saved(t)).fin.L3b);
       await t.tap('warmGo');
       await t.play('L3b', {ledBeat: led, every: 40});
+      must('the new tune will come back', (await saved(t)).back.L3b.join() === '2026-01-15,0');
       await t.tap('warmGo');
       await t.play('L1b', {ledBeat: 750});
       await t.tap('warmGo');

@@ -10,7 +10,7 @@ import {mark, pg} from '../draw/sheet.js';
 import {WHO, band, crew, say, show, spot as light} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
 import {clearPage, end, farKeys, keepSlips} from './run.js';
-import {dotsOf, near, playedToday, readWell} from './progress.js';
+import {dotsOf, keepComing, near, playedToday, readWell} from './progress.js';
 import {grow} from './keys.js';
 import {counted, mostLaps} from './rehearsal.js';
 import {change, learnt} from './change.js';
@@ -185,6 +185,7 @@ export function finish() {
 const provedBeat = ({p, steady, miss}) => proved(p.ev.length >= 20 && steady >= 75 && miss <= 2 ? 'beat' : '');
 
 function finishInSet(run) {
+  keepComing(run.p);
   save.fin[run.p.id] = 1;
   seq.joined += provedBeat(run);
   crash(ctx.currentTime);
@@ -252,7 +253,10 @@ function finishTune(run, old, best) {
   if (slow.q > beat * 1.5 && !o.lead) tip += `Slowest spot: bar ${barNo(p, slow.p) + 1}. `;
   if (best) tip += old ? `New best speed, up from ${old}.` : 'That is your speed to beat.';
   else if (old) tip += `Best clean speed: ${old}.`;
-  if (whole) save.fin[p.id] = 1;
+  if (whole) {
+    keepComing(p);
+    save.fin[p.id] = 1;
+  }
   store();
   curtain();
   if (whole) tip += provedBeat(run);
