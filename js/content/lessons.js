@@ -4,7 +4,7 @@
 // learn: one or two short lines that say what its first bit shows (see hear.js), for the start of the lesson.
 // card: its new thing. big names it, keys has the finger of each key, shapes more ways to hold the hand.
 // can: what you can do once you have learned it, in one line.
-// intro: the short steps that explain it, each ending with a key: {say, press: the key, keys: {key: finger} for the hand to draw, left: it is the left one, look: the keys to light when no hand is drawn}.
+// intro: the short steps that explain it, each ending with a key: {say, press: the key, keys: {key: finger} for the hand to draw, left: it is the left one, look: the keys to light when no hand is drawn, page: music to print over the keyboard, as in tune()}.
 // why, on a step that is no tune: what it is good for (play/why.js).
 // hear.js picks the short bit a lesson starts with; hear: {part, from, n} picks another.
 // Progress is saved by that id, so a lesson put in between moves the ones after it.
@@ -117,6 +117,7 @@ export const LESSONS = [
       {
         say: 'The five lines of music are the staff. Each line and each space is one key. Press E: it is the lowest line.',
         press: 64,
+        page: {x: 'E4'},
       },
     ],
     parts: [
@@ -162,10 +163,22 @@ export const LESSONS = [
     hear: {from: 7, n: 3},
     intro: [
       {say: 'Music has a steady pulse, like steps when you walk. Each step is a beat. Press C.', press: 60},
-      {say: 'A filled note is a quarter note. It lasts one beat. Press C and say: 1.', press: 60},
-      {say: 'An open note with a stem is a half note: two beats. Press D and count: 1, 2.', press: 62},
-      {say: 'An open note with no stem is a whole note: four beats. Press E and count: 1, 2, 3, 4.', press: 64},
-      {say: 'Thin lines cut the music into bars. Here each bar has four beats. Press G.', press: 67},
+      {say: 'A filled note is a quarter note. It lasts one beat. Press C and say: 1.', press: 60, page: {x: 'C4'}},
+      {
+        say: 'An open note with a stem is a half note: two beats. Press D and count: 1, 2.',
+        press: 62,
+        page: {x: 'D4:2'},
+      },
+      {
+        say: 'An open note with no stem is a whole note: four beats. Press E and count: 1, 2, 3, 4.',
+        press: 64,
+        page: {x: 'E4:4'},
+      },
+      {
+        say: 'Thin lines cut the music into bars. Here each bar has four beats. Press G.',
+        press: 67,
+        page: {x: 'G4 G4 G4 G4 G4:4'},
+      },
     ],
     parts: [
       tune({
@@ -207,9 +220,17 @@ export const LESSONS = [
     nick: 'Eighth notes',
     card: {big: 'Two notes on a beat', keys: CPOS},
     intro: [
-      {say: 'An eighth note is half a beat. Two of them share one beat. Press C.', press: 60},
-      {say: 'Count: 1 and 2 and. The second note comes on the and. Press D.', press: 62},
-      {say: 'On the page two eighth notes are joined by a thick line, the beam. Press E.', press: 64},
+      {say: 'An eighth note is half a beat. Two of them share one beat. Press C.', press: 60, page: {x: 'C4:.5 C4:.5'}},
+      {
+        say: 'Count: 1 and 2 and. The second note comes on the and. Press D.',
+        press: 62,
+        page: {x: 'D4:.5 D4:.5 D4:.5 D4:.5'},
+      },
+      {
+        say: 'On the page two eighth notes are joined by a thick line, the beam. Press E.',
+        press: 64,
+        page: {x: 'E4:.5 E4:.5'},
+      },
     ],
     parts: [
       tune({
@@ -255,11 +276,13 @@ export const LESSONS = [
       {
         say: 'A dot after a note makes it half as long again. A quarter note with a dot lasts one and a half beats. Press C.',
         press: 60,
+        page: {x: 'C4:1.5'},
       },
-      {say: 'Count: 1, 2 and. The quick note comes on the and. Press D.', press: 62},
+      {say: 'Count: 1, 2 and. The quick note comes on the and. Press D.', press: 62, page: {x: 'D4:1.5 D4:.5'}},
       {
         say: 'You know Ode to Joy with even notes. Now it gets its dot, as it is printed. Press E.',
         press: 64,
+        page: {x: 'E4:1.5 D4:.5 D4:2'},
       },
     ],
     parts: [
@@ -318,6 +341,7 @@ export const LESSONS = [
       {
         say: 'The sign in front of a staff is its clef. This hand reads the bass clef, for low notes. Press C again.',
         press: 48,
+        page: {x: 'C3:4'},
       },
       {
         say: 'The tune is Mary Had a Little Lamb again. It starts with finger 3, on E. Press it.',
@@ -378,8 +402,7 @@ export const LESSONS = [
       {
         say: 'Two staffs are read together. Notes above each other are played at the same time. Press G with your left thumb.',
         press: 55,
-        keys: CPOSL,
-        left: true,
+        page: {x: 'G3+E4:4'},
       },
     ],
     parts: [
@@ -437,8 +460,7 @@ export const LESSONS = [
       {
         say: 'The letter over the music names the chord: C, F or G. Press C.',
         press: 48,
-        keys: CCH,
-        left: true,
+        page: {x: 'C3+E3+G3:4', h: 'C', sym: true},
       },
     ],
     parts: [
@@ -503,6 +525,7 @@ export const LESSONS = [
       {
         say: 'Some tunes begin before beat 1. Those first notes are the pickup. Oh! Susanna starts that way. Press D.',
         press: 62,
+        page: {x: 'C4:.5 D4:.5 E4 G4 G4:1.5 A4:.5', pick: 1},
       },
     ],
     parts: [

@@ -202,7 +202,7 @@ const skipScene = async t => {
 // the lessons up to number n, all played and learned
 const doneTo = n => ({
   pd: Object.fromEntries(LESSONS.slice(0, n).map(l => [l.id, Object.fromEntries(l.parts.map((_, k) => [k, 1]))])),
-  learned: Object.fromEntries(LESSONS.slice(0, n).map(l => [proofOf(l).id, 1])),
+  mine: Object.fromEntries(LESSONS.slice(0, n).map(l => [proofOf(l).id, 1])),
 });
 // how often the page is changed while nothing happens for a second
 const changes = async t => {
@@ -899,10 +899,10 @@ export const SCENARIOS = {
         must(`no tune is promised before ${id}: ${page}`, !page.includes('tune in this key'));
         await t.tap('warmGo');
         must(id, (await t.evalIn(async () => (await import('/js/state.js')).cur.id)) === id);
-        await t.play('scale1', {ledBeat: 1500, max: 20});
+        await t.play('scale1', {ledBeat: 1500, max: 4});
         must('nor beside its rounds', await t.evalIn(() => robot.has('#laps .now') && !robot.has('#laps s')));
         await t.play('scale1', {ledBeat: 1500, until: '#warm:not([hidden])'});
-        must(`six rounds, and on: ${id}`, /6 of 6 laps|levelled up/.test(await words(t, '#warm .tell')));
+        must(`three rounds, and on: ${id}`, /3 of 3 laps|levelled up/.test(await words(t, '#warm .tell')));
         await toNext(t);
       }
     },
@@ -1267,7 +1267,7 @@ export const SCENARIOS = {
   // the tune of a lesson has two tries in a sitting, and then it comes first another day. Played and learned are two marks on the road
   'two-tries': {
     front: true,
-    store: J({...NEW, pd: doneTo(3).pd, learned: doneTo(1).learned}),
+    store: J({...NEW, pd: doneTo(3).pd, mine: doneTo(1).mine}),
     async run(t) {
       const page = () => words(t, '#warm .tell'),
         slips = (...at) => Object.fromEntries(at.map(i => [i, 'wrong'])),
@@ -1298,7 +1298,7 @@ export const SCENARIOS = {
       await toNext(t);
       await says('Lesson 2 played');
       await t.tap('warmGo');
-      must('the next lesson comes first today', (await bigNow(t)) === 'L3' && !(await saved(t)).learned.odeEven);
+      must('the next lesson comes first today', (await bigNow(t)) === 'L3' && !(await saved(t)).mine.odeEven);
       // the day after
       await t.evalIn(async () => {
         const {save, store} = await import('/js/state.js');
@@ -1310,8 +1310,8 @@ export const SCENARIOS = {
       await says('Ode to Joy', 'It is not yours yet. 24 of its 28 notes make it yours.');
       await t.tap('warmGo');
       await t.play('odeEven', {...slow, slips: slips(2, 8, 11, 19)});
-      await says('24 of 28. Ode to Joy is yours.', 'Five keys');
-      must('it is kept', (await saved(t)).learned.odeEven === 1);
+      await says('24 of 28. Ode to Joy is yours.', 'You can read five notes and play them in time.');
+      must('it is kept', (await saved(t)).mine.odeEven === 1);
       await t.tap('warmBack');
       await t.tap('homeBtn');
       await t.enter('career');
@@ -1361,7 +1361,7 @@ export const SCENARIOS = {
       await t.tap('#needs .round');
       await change(async () => {
         const {save, store} = await import('/js/state.js');
-        save.learned.L6b = 1;
+        save.mine.L6b = 1;
         store();
       });
       must('the road, and no lock', (await bigNow(t)) === 'gig1');

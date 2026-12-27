@@ -59,8 +59,8 @@ const mixing = () => !!now?.parts[now.k]?.mix;
 export const rounds = () => (mixing() ? now.parts.filter(p => p.mix).length : mostLaps());
 // A step of a lesson. The warm-up has none, though a lesson stays picked meanwhile.
 const inLesson = () => (now ? !!now.parts[now.k]?.step : !!lesson());
-// Does a tune follow the scale? Not in a lesson, where the next step comes. When keys take turns, only the last one has it.
-export const tuneLast = () => !inLesson() && (!mixing() || !!now.parts[now.k].tune);
+// Does a tune follow the scale? Not in a lesson, where the next step comes, nor on the road of a song you added. When keys take turns, only the last one has it.
+export const tuneLast = () => !inLesson() && !now?.song && (!mixing() || !!now.parts[now.k].tune);
 // The band stays on from one key to the next: how far it is up its ladder.
 export const keepRung = rung => {
   if (mixing()) now.rung = rung;
@@ -126,7 +126,7 @@ export function tried(run, counts) {
       from: some[0] + 1,
       to: some.at(-1) + 1,
       most,
-      can: l ? `You can use this in real music now: ${l.nick}.` : 'You can play it from start to end.',
+      can: l ? l.can || `You used it in real music: ${l.nick}.` : 'You can play it from start to end.',
       more: !!l && l !== LESSONS.at(-1),
       mic: src === 'mic',
     }),
