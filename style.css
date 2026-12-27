@@ -4038,11 +4038,6 @@ body[data-kind='step']:has(.nm) {
     opacity: 0;
   }
 }
-@keyframes appear {
-  from {
-    opacity: 0;
-  }
-}
 @keyframes undone {
   from {
     stroke: var(--sand);
