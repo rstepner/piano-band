@@ -632,9 +632,9 @@ export const LESSONS = [
     ],
   },
   {
-    t: 'The scale in both hands',
+    t: 'C major scale in the left hand',
     learn: 'The C major scale in the left hand. After the thumb, finger 3 goes over to A.',
-    nick: 'Scale, two hands',
+    nick: 'Left hand scale',
     card: {
       big: 'Scale, left hand',
       keys: {48: 5, 50: 4, 52: 3, 53: 2, 55: 1, 57: 3, 59: 2, 60: 1},
@@ -653,21 +653,6 @@ export const LESSONS = [
         f: '54321321 2312345',
         h: 'C C',
         x: 'C3 D3 E3 F3 G3 A3 B3 C4 B3 A3 G3 F3 E3 D3 C3:1',
-      }),
-      tune({
-        id: 'L5b',
-        kind: 'Drill',
-        t: 'C major with the hands moving apart',
-        why: 'The thumbs share the first C. The left hand has a short rest there, and then goes down while the right goes up.',
-        bar: 4,
-        bpm: 60,
-        def: 0.5,
-        allF: true,
-        loop: true,
-        f: '12312345 4321321',
-        hand: {keys: {60: 1}, text: 'Both thumbs on middle C. The hands move apart, then come back.'},
-        h: 'C C',
-        x: 'C4 B3+D4 A3+E4 G3+F4 F3+G4 E3+A4 D3+B4 C3+C5 D3+B4 E3+A4 F3+G4 G3+F4 A3+E4 B3+D4 C4:1',
       }),
       er(0),
       tune({
