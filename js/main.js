@@ -5,6 +5,7 @@ import {g, save, src} from './state.js';
 import {lesson} from './content/lessons.js';
 import {crew} from './draw/stage.js';
 import {again, closeMic} from './piano/input.js';
+import {ownSign} from './piano/own.js';
 import {awake} from './play/run.js';
 import {hearEnd} from './play/lead.js';
 import {front} from './screens/front.js';
@@ -32,6 +33,7 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 names();
+ownSign();
 crew();
 pick();
 if (lesson()) intro();

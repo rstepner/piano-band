@@ -448,6 +448,29 @@ export const SCENARIOS = {
       must(`the marks light up: ${lit}`, lit === 7);
     },
   },
+  // your keys sound, unless the menu says no, and a stray key an octave off does not make the right ones wrong
+  'own-keys': {
+    store: J({...FULL, mode: {L3b: {me: 1}}}),
+    async run(t) {
+      const sounds = async f => {
+        const before = await t.evalIn(() => robot.sounds());
+        await f();
+        return (await t.evalIn(() => robot.sounds())) - before;
+      };
+      await choose(t, 'L3b');
+      await t.tap('play');
+      must('a key sounds', (await sounds(() => t.press(52))) > 0);
+      await t.play('L3b', {beat: 750});
+      const {slips} = await resultOf(t);
+      must(`no slips after a stray E: ${slips}`, slips === 0);
+      await t.tap('homeBtn');
+      const on = await sounds(() => t.press(61));
+      await t.tap('gear');
+      await t.tap('menuOwn');
+      const off = await sounds(() => t.press(61));
+      must(`the switch: ${on} then ${off}`, on === 1 && off === 0 && (await saved(t)).mute === 1);
+    },
+  },
   // every step of lesson 1, right: stars, the drummer joins, the lesson is done and leads to the first screen
   lesson: {
     store: J({...NEW, pd: {L1: {}}}),

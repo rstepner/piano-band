@@ -8,8 +8,10 @@ const STRINGS = [46, 48, 51, 54, 57, 60, 63, 66, 69, 72, 76, 79];
 const FLUTE = [60, 63, 66, 69, 72, 75, 78, 81];
 const BRASS = [48, 51, 54, 57, 60, 63, 66, 69];
 const TIMPANI = [36, 41, 45];
+const PIANO = Array.from({length: 27}, (_, k) => 27 + 3 * k);
 const files = (name, notes) => notes.map(m => `${name}-${m}`);
 export const SETS = {
+  piano: files('piano', PIANO),
   band: ['kick', 'snare', 'hat', 'crash', ...files('bass', BASS), ...files('guitar', GUITAR)],
   orchestra: [
     ...files('strings', STRINGS),
@@ -19,6 +21,7 @@ export const SETS = {
   ],
 };
 const sounds = {}; // name -> sound
+const starts = {}; // name -> seconds of silence before it. Some browsers put a little there, and your own key has to sound at once
 const loading = {};
 const done = {};
 export const ready = set => !!done[set];
@@ -28,6 +31,10 @@ export function load(ctx, set) {
       const r = await fetch(new URL(`../sounds/${f}.mp3`, import.meta.url));
       if (!r.ok) throw new Error(`${f}: ${r.status}`);
       sounds[f] = await ctx.decodeAudioData(await r.arrayBuffer());
+      if (set === 'piano') {
+        const at = sounds[f].getChannelData(0).findIndex(x => Math.abs(x) > 0.01);
+        starts[f] = Math.max(0, at / sounds[f].sampleRate - 0.001);
+      }
     }),
   )
     .then(() => {
@@ -48,15 +55,15 @@ function play(out, name, t, v, {rate = 1, len = 0, rise = 0, fade = 0.09} = {}) 
   g.gain.setValueAtTime(rise ? 0 : v, t);
   if (rise) g.gain.linearRampToValueAtTime(v, t + rise);
   s.connect(g).connect(out);
-  s.start(t);
-  if (!len) return;
+  s.start(t, starts[name] || 0);
+  if (!len) return {s, g};
   g.gain.setValueAtTime(v, t + len);
   g.gain.linearRampToValueAtTime(0, t + len + fade);
   s.stop(t + len + fade);
 }
 const tuned = (out, name, notes, m, t, v, how) => {
   const n = notes.reduce((a, b) => (Math.abs(b - m) < Math.abs(a - m) ? b : a));
-  play(out, `${name}-${n}`, t, v, {rate: 2 ** ((m - n) / 12), ...how});
+  return play(out, `${name}-${n}`, t, v, {rate: 2 ** ((m - n) / 12), ...how});
 };
 
 // The levels put each recording as loud as the made sound it stands in for.
@@ -73,3 +80,6 @@ export const strings = (out, m, t, len, v) => tuned(out, 'strings', STRINGS, m, 
 export const flute = (out, m, t, len) => tuned(out, 'flute', FLUTE, m, t, 0.41, held(len));
 export const brass = (out, m, t, len) => tuned(out, 'brass', BRASS, m, t, 0.37, held(len));
 export const timpani = (out, m, t, v) => tuned(out, 'timpani', TIMPANI, m, t, v);
+
+// The piano. Without len it rings until its string is still, or until whoever struck it ends it.
+export const piano = (out, m, t, v, len) => tuned(out, 'piano', PIANO, m, t, v, {len, fade: 0.18});

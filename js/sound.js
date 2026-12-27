@@ -60,6 +60,7 @@ export function audio() {
   vol.gain.value = 0.8;
   out.connect(vol).connect(ctx.destination);
   rec.load(ctx, 'band');
+  rec.load(ctx, 'piano');
   if (dreaming()) tuneUp();
   noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
   const d = noise.getChannelData(0);
@@ -152,9 +153,10 @@ export const click = (t, hi, v) => {
   tone('triangle', hi ? 1900 : 1300, hi ? 1900 : 1300, t, 0.05, v * 0.5);
 };
 
-// a plain soft piano for the hand you leave out and for "hear it"
+// the piano for the hand you leave out and for "hear it"
 export const pno = (m, t, len, v) => {
   const l = Math.max(0.45, Math.min(3, len * 1.15));
+  if (real('piano')) return rec.piano(out, m, t, v * 2, l * 0.9);
   tone(src === 'mic' ? 'sine' : 'triangle', hz(m), hz(m), t, l, v, 2400);
   if (src === 'mic') return;
   tone('sine', hz(m) * 2, hz(m) * 2, t, l * 0.5, v * 0.3);
@@ -166,6 +168,43 @@ export const pno = (m, t, len, v) => {
     ])
       tone('sine', hz(m) * k, hz(m) * k, t, l * 0.5, v * x);
 };
+// Your own key, as hard as you struck it (v, 0 to 127). It goes past the band's volume, which follows your touch by itself. Returns what lets it go.
+let own; // the way out for it, one for each sound engine
+export function strike(m, v) {
+  if (own?.context !== ctx) {
+    own = ctx.createDynamicsCompressor(); // many keys at once do not crackle
+    own.threshold.value = -8;
+    own.ratio.value = 8;
+    own.connect(ctx.destination);
+  }
+  const t = ctx.currentTime,
+    x = v / 127,
+    hard = 0.25 + 0.95 * x ** 1.5,
+    soft = ctx.createBiquadFilter(); // a soft touch is a darker sound
+  soft.type = 'lowpass';
+  soft.frequency.value = 1200 * 16 ** x;
+  soft.connect(own);
+  let s, g;
+  if (rec.ready('piano')) ({s, g} = rec.piano(soft, m, t, hard));
+  else {
+    s = ctx.createOscillator();
+    g = ctx.createGain();
+    s.type = 'triangle';
+    s.frequency.value = hz(m);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(hard * 0.4, t + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 4);
+    s.connect(g).connect(soft);
+    s.start(t);
+    s.stop(t + 4);
+  }
+  return () => {
+    const now = ctx.currentTime;
+    if (soft.context !== ctx) return; // that engine is gone, and the note with it
+    g.gain.setTargetAtTime(0, now, 0.06);
+    s.stop(now + 0.5);
+  };
+}
 export const root = ch => {
   const m = 36 + chordOf(ch).bass;
   return m > 45 ? m - 12 : m;
