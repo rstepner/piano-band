@@ -67,7 +67,11 @@ test('a new scale starts slowly, a known one near your best speed', () => {
     return tempo(byId('G1'));
   };
   assert.deepEqual([0, 44, 72, 100].map(at), [40, 44, 70, 80]);
-  assert.equal(tempo(byId('L7b')), 90, 'a tune keeps its own speed');
+  save.fin = {};
+  assert.equal(tempo(byId('L7b')), 63, 'the tune of a lesson goes slower the first time');
+  save.fin = {L7b: 1};
+  assert.equal(tempo(byId('L7b')), 90, 'and then at its own speed');
+  save.fin = {};
 });
 
 test('a key grows once a day, and the one left longest is due', () => {
@@ -179,7 +183,13 @@ test('nothing is sold twice, and the first bookings ask for nothing from the sho
   }
   assert.ok(BOOKINGS.filter(p => p.opens === 1 && !p.gear).length >= 3);
 });
-every('the parts of a booking are short, in order, begin on a note and hold what the song has there', BOOKINGS, p =>
+test('every tune of a lesson is taught in parts, each with what it takes from before', () => {
+  const alone = ['L23b', 'L23c']; // the band plays each bar first, and your own solo
+  for (const p of LESSONS.flatMap(l => l.parts).filter(p => p.id && kind(p) === 'Tune'))
+    assert.ok(alone.includes(p.id) || p.parts?.every(([name, , , , why]) => name && why && why.length < 110), p.id);
+});
+const TAUGHT = [...BOOKINGS, ...ALL.filter(p => p.taught)];
+every('the parts of a song are short, in order, begin on a note and hold what the song has there', TAUGHT, p =>
   sections(p).flatMap((s, k) => {
     const [name, first, last, up = 0] = p.parts[k],
       from = (first - 1) * p.bar,
@@ -187,7 +197,7 @@ every('the parts of a booking are short, in order, begin on a note and hold what
       now = p.parts[k + 1],
       notes = e => e.n.map(n => n.id).join('+');
     return [
-      ...(now && now[1] <= last ? [`${name} runs into ${now[0]}`] : []),
+      ...(now && !p.taught && now[1] <= last ? [`${name} runs into ${now[0]}`] : []),
       ...(Math.abs(s.pick - up) > 1e-6 ? [`${name} leads in with ${s.pick} beats, not ${up}`] : []),
       ...(end > (last - first + 1) * p.bar + 1e-6 ? [`${name} is too long`] : []),
       ...((end * 60) / p.bpm > 22 ? [`${name} lasts ${(end * 60) / p.bpm} seconds`] : []),

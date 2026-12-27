@@ -495,7 +495,7 @@ export const SCENARIOS = {
       await t.tap('play');
       await t.play('line', {beat: 900});
       await t.tap('play');
-      await t.play('L1b', {beat: 750});
+      await t.play('L1b', {beat: 1071});
       await t.adv(1000, 'the drummer');
       await skipScene(t);
       const s = await saved(t);
@@ -504,7 +504,7 @@ export const SCENARIOS = {
         'three stars for each step',
         [0, 1, 2].every(k => s.star['L1.' + k] === 3),
       );
-      must('the lesson is done', Object.keys(s.pd.L1).length === 3 && s.best.L1b === 80);
+      must('the lesson is done', Object.keys(s.pd.L1).length === 3 && s.best.L1b === 56);
       const ring = () => t.evalIn(() => document.querySelectorAll('#play .on').length);
       must('the ring round Next is full', (await ring()) === 3);
       await t.tap('play');
@@ -568,7 +568,7 @@ export const SCENARIOS = {
   },
   // just inside and just outside the time a note may be off, a right note that comes after it was given up, which is no slip, and the time a long note must be held
   edges: {
-    store: J(FULL),
+    store: J({...FULL, fin: {L1b: 1, L2b: 1}}),
     async run(t) {
       await choose(t, 'L1b');
       await t.tap('play');
@@ -593,17 +593,17 @@ export const SCENARIOS = {
     async run(t) {
       await choose(t, 'L3b');
       await t.tap('play');
-      await t.play('L3b', {ledBeat: 857, max: 5});
+      await t.play('L3b', {ledBeat: 1224, max: 5});
       await t.tap('music');
       must('nothing moves in a pause', (await changes(t)) === 0);
-      await set(t, 'hear');
+      await set(t, 'hear'); // 49 a minute, slower than printed, as it is new
       await t.adv(60000, 'heard it all');
       must('back in the pause after hearing it', await shown(t, SEL.resume));
       await set(t, 'slower', 'slower', 'left');
       await t.tap('resume');
-      await t.play('L3b', {ledBeat: 968, dur: [4]});
+      await t.play('L3b', {ledBeat: 1463, dur: [4]});
       const s = await saved(t);
-      must('slower', s.mode.L3b.bpm === 62 && /^62 /.test(await words(t, '#big')));
+      must('slower', s.mode.L3b.bpm === 41 && /^41 /.test(await words(t, '#big')));
       must('one hand alone does not finish a lesson', !s.fin.L3b && !s.best.L3b);
     },
   },
@@ -902,7 +902,10 @@ export const SCENARIOS = {
     async run(t) {
       const signs = () => t.evalIn(() => document.querySelectorAll('#warm .today > span').length);
       await lesson(t);
-      must('a scale, three steps, a tune: ' + (await signs()), (await signs()) === 5);
+      must(
+        'a scale, two steps, the tune in three parts and whole, an old tune: ' + (await signs()),
+        (await signs()) === 8,
+      );
       await t.tap('warmGo');
       await t.play('scale1', {beat: 800, max: 60});
       await t.tap('warmGo');
@@ -916,11 +919,27 @@ export const SCENARIOS = {
       must('it can be left', (await screen(t)) === 'pick' && !(await shown(t, SEL.warm)));
       must('the step counts', (await saved(t)).pd.L3[0] === 1);
       await t.tap('lesson');
-      must('what is left: ' + (await signs()), (await signs()) === 3);
+      must('what is left: ' + (await signs()), (await signs()) === 6);
       await t.tap('warmGo');
       await t.play('line');
+      const lessonTune = byId('L3b'),
+        led = 60000 / 49, // the first time, slower than printed
+        why = await words(t, '#warm .tell');
+      must('what the first part takes from before: ' + why, why.includes('The left hand alone'));
+      const parts = sections(lessonTune);
+      for (const [k, p] of parts.entries()) {
+        const hand = p.one ? p.ev.filter(e => e.n.some(n => n.lh ?? n.step < 28)).length : p.ev.length;
+        await t.tap('warmGo');
+        await t.play('booking', {beat: 1.4 * led, ledBeat: led, max: hand});
+        await t.play('booking', {ledBeat: led, until: '#warm:not([hidden])'});
+        must(
+          `part ${k + 1} is over`,
+          (await t.evalIn(() => document.querySelectorAll('#warm .bit.done').length)) === k + 1,
+        );
+      }
+      must('nothing is kept of the parts', !(await saved(t)).fin.L3b);
       await t.tap('warmGo');
-      await t.play('L3b', {ledBeat: 857, every: 40});
+      await t.play('L3b', {ledBeat: led, every: 40});
       await t.tap('warmGo');
       await t.play('L1b', {ledBeat: 750});
       await t.tap('warmGo');

@@ -24,6 +24,17 @@ export const SONGS = [
   {
     id: 'elise',
     t: 'Für Elise, opening (Beethoven)',
+    parts: [
+      [
+        'The first turn',
+        1,
+        2,
+        1,
+        'E and D sharp take turns. Then the A minor chord, one note at a time, from left hand to right.',
+      ],
+      ['The answer', 3, 4, 0, 'The same move on E major, with G sharp, and back to A minor.'],
+      ['Ending', 7, 8, 0, 'The bar on E major again. Then C, B, and home to A.'],
+    ],
     bar: 3,
     q: 2,
     pick: 1,
@@ -35,6 +46,17 @@ export const SONGS = [
   {
     id: 'prelude',
     t: 'Prelude in C, first part (Bach)',
+    parts: [
+      [
+        'First shapes',
+        1,
+        4,
+        0,
+        'A broken chord in every bar, as you just played. Two notes in the left hand, three in the right.',
+      ],
+      ['Higher shapes', 5, 8, 0, 'The same pattern. The right hand goes up to the high A, and F sharp comes in.'],
+      ['Low notes', 9, 12, 0, 'The left hand goes down to A, then D, then G, and home to C.'],
+    ],
     bar: 4,
     q: 1,
     pick: 0,
@@ -63,6 +85,11 @@ export const SONGS = [
   {
     id: 'rag',
     t: 'The Entertainer, right hand (Joplin)',
+    parts: [
+      ['First line', 1, 4, 0.5, 'E and C take turns, and C comes between the beats. Then a quick run up to E.'],
+      ['Second line', 5, 8, 0.5, 'The same start. Then from F sharp up in skips, and a stop on D.'],
+      ['Round and round', 13, 16, 0.5, 'E, C, D, E goes round two times. Then the ending you know.'],
+    ],
     bar: 2,
     q: 1,
     pick: 0.5,
@@ -84,6 +111,11 @@ export const SONGS = [
   {
     id: 'king',
     t: 'Mountain King (Grieg)',
+    parts: [
+      ['Up the scale', 1, 2, 0, 'The first five notes of your B minor scale. Then it slips down to E sharp, and to E.'],
+      ['The top', 3, 4, 0, 'The same start, then up to B and back through the notes of a D chord.'],
+      ['One octave up', 5, 8, 0, 'All of it again, one octave higher.'],
+    ],
     k: 2,
     bar: 4,
     q: 1,
