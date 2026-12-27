@@ -1,6 +1,7 @@
 // The concert pieces, as text.
 
 import {parse} from '../music.js';
+import {tune} from './tune.js';
 
 const arp = s =>
   s
@@ -17,6 +18,8 @@ const up8 = s => s.replace(/([A-G]#?)(\d)/g, (_, l, o) => l + (+o + 1));
 const rag = 'E4 C5:.5 E4 C5:.5 E4 ';
 const rag2 = rag + 'C5:1.5 C5 D5 D#5 E5 C5 D5 E5:.5 B4 D5:.5 ';
 const rag3 = 'E5 C5 D5 E5:.5 C5 D5 C5 ';
+const twinkle = 'C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2 ';
+const twinkle2 = 'G4 G4 F4 F4 E4 E4 D4:2 ';
 export const SONGS = [
   {
     id: 'elise',
@@ -90,5 +93,17 @@ export const SONGS = [
     h: 'Bm Bm Bm D Bm Bm Bm D',
     x: king + up8(king),
   },
+  tune({
+    id: 'star',
+    t: 'Twinkle Twinkle Little Star',
+    // As it is sung: one long note where Mozart prints two short ones, and without the small E before the last C of a line.
+    src: 'ftp/MozartWA/KV265/guitar-duo-complete/guitar-duo-complete-lys/guitar-duo-complete.ly, the theme, bars 1 to 24',
+    bar: 4,
+    hb: 2,
+    bpm: 90,
+    pos: 28,
+    h: 'C C F C F C G C C F C G C F C G C C F C F C G C',
+    x: twinkle + twinkle2 + twinkle2 + twinkle,
+  }),
 ];
-SONGS.forEach(s => (s.ev = parse(s.x, s.def)));
+SONGS.forEach(s => (s.ev ??= parse(s.x, s.def)));

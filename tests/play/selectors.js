@@ -53,6 +53,8 @@ export const SEL = {
   key: k => `#card [data-k="${k}"]`,
   homeName: '#bn',
   result: '#res',
+  tune: id => `#set [data-set="${id}"]`, // the three tunes of a gig
+  playSet: '#set .next',
 };
 // What the player inside the page reads while a tune runs.
 export const PAGE = {

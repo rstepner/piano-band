@@ -15,6 +15,7 @@ import {bow} from './finale.js';
 import {well} from './placing.js';
 import {offRehearsal} from './rehearsal.js';
 import {buttons, card, result} from '../screens/cards.js';
+import {setOf} from '../screens/setlist.js';
 
 // Put a piece on the page, ready to play from the top as it is written. Nothing is left of the piece before it.
 export function putUp(p) {
@@ -76,8 +77,8 @@ export function seqNext(st, n) {
 }
 
 export function gig(v) {
-  const {name, gig: ids, gigName = `${name} gig`} = VENUE[v],
-    ps = ids.map(byId),
+  const {name, gigName = `${name} gig`} = VENUE[v],
+    ps = setOf(v).map(byId),
     title = save.band ? `${save.band} at the ${name.toLowerCase()}` : gigName;
   setSeq({
     v,
