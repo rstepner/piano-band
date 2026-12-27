@@ -2,14 +2,14 @@
 
 import {$, calm, flow, g} from '../state.js';
 import {ctx, pno, rouse} from '../sound.js';
-import {BOOKED, HALL} from '../content/venues.js';
+import {BOOKED, HALL, gigNameOf} from '../content/venues.js';
 import {SHELVES} from '../content/shop.js';
-import {confetti, ic, tableau, thingPic} from '../draw/art.js';
+import {confetti, ic, tableau} from '../draw/art.js';
 import {allLooks, image, member} from '../draw/people.js';
 import {frame, scene} from '../draw/places.js';
 import {band, dressUp} from '../draw/stage.js';
-import {fee, offers, perform, titleOf} from '../play/bookings.js';
-import {lastOpen, toBuy} from '../play/progress.js';
+import {fee, offers, opened, perform, shut, titleOf} from '../play/bookings.js';
+import {lastOpen} from '../play/progress.js';
 import {offRehearsal} from '../play/rehearsal.js';
 import {buy, inUse, money, owns, swapped, use, wearing} from '../play/shop.js';
 import {pick, ui} from './cards.js';
@@ -48,15 +48,18 @@ export function gigs() {
         const name = titleOf(id);
         return `<button class="offer" data-gig="${k}" aria-label="${BOOKED[place]}: ${name}, ${fee(id)} coins"><em>${tableau(place, win.up ? [1, 1] : [258, 190], 0)}</em><span><b>${name}</b><i class="coins">${coins(fee(id))}</i></span></button>`;
       })
-      .join('')}</div>`,
+      .join('')}${closed()}</div>`,
   );
 }
-
-// The first thing you see here, also after a gig: the list, or the thing your next gig asks for once you can pay for it.
-export function toGear() {
-  const x = toBuy(lastOpen());
-  openBookings();
-  if (x && x.price <= money()) openShop(x.id);
+// The last card: the next booking that is still closed, and what opens it. It leads to that thing in the shop, or to the road.
+function closed() {
+  const x = shut();
+  if (!x) return '';
+  const {id, place, thing, after} = x,
+    gig = after !== undefined && gigNameOf(after),
+    why = thing ? `Needs ${thing.name.toLowerCase()}` : `After your ${gig[0].toLowerCase()}${gig.slice(1)}`,
+    name = titleOf(id);
+  return `<button class="offer closed" ${thing ? `data-want="${thing.id}"` : 'data-road'} aria-label="${name}, closed. ${why}"><em>${tableau(place, win.up ? [1, 1] : [258, 190], 0)}<i>${ic('lock')}</i></em><span><b>${name}</b><small>${why}</small></span></button>`;
 }
 
 // ---------- the shop ----------
@@ -76,24 +79,24 @@ const PICTURE = {
   piano: id => `<svg viewBox="-68 -186 136 192">${wearing('piano', id, () => image('you-piano'))}</svg>`,
   clothes: id =>
     `<svg viewBox="-60 -172 120 178">${wearing('clothes', id, () => member(Math.max(0, band() - 1)))}</svg>`,
-  gear: thingPic,
   stage: id =>
     `<svg viewBox="${{lights: '100 40 250 200', spots: '60 40 200 200', star: '340 30 208 214'}[id]}"><image href="art/stage-${id}.webp" width="844" height="450"/></svg>`,
 };
-// The one button: buy what you try on. What your gig asks for but you cannot pay yet leads to the list, and once you have it, to the gig.
-function button(now, need, news) {
+// What a thing is good for: more coins for each booking, and one that it opens.
+function perk({id, pays}) {
+  const p = opened(id);
+  return `<p class="perk">+${pays} coins a booking${p ? `, opens ${titleOf(p.id)}` : ''}</p>`;
+}
+// The one button: buy what you try on, or see the bookings that pay for it. Once it is yours it leads back to them.
+function button(now, news) {
   if (now && now.price <= money())
     return `<button class="main" data-buy aria-label="Buy ${now.name}">${coins(now.price)}</button>`;
-  if (now && now === need)
-    return `<button class="main" data-back aria-label="Earn coins for ${now.name}: ${money()} of ${now.price}">${ic('coin')}${ic('next')}</button>`;
-  if (news === 'need') return `<button class="main" data-road aria-label="To the gig">${ic('next')}</button>`;
+  if (now || news) return `<button class="main" data-back aria-label="To the bookings">${ic('next')}</button>`;
   return '<button class="main" hidden></button>';
 }
-// news: something was bought just now. 'need': it was what your gig asks for
+// news: something was bought just now
 export function shop(news) {
   const shelf = SHELVES[on],
-    need = toBuy(lastOpen()),
-    onSale = s => s.items.filter(x => !s.gear || owns(x.id) || x === need),
     now = shelf.items.find(x => x.id === tried),
     v = Math.min(lastOpen(), HALL - 1), // the hall has a piano of its own
     size = win.up ? [win.w, win.h * 0.38] : [win.w * 0.45, win.h],
@@ -107,15 +110,16 @@ export function shop(news) {
     'shop',
     `<div class="shop"><div class="see">${now ? wearing(shelf.id, swapped(shelf, tried), picture) : picture()}</div>` +
       `<button class="round back" data-back aria-label="Back to the bookings">${ic('back')}</button>${purse()}` +
-      `<div class="sell"><nav>${SHELVES.map(({name, icon}, k) => (!onSale(SHELVES[k]).length ? '' : `<button class="round" data-shelf="${k}" aria-label="${name}" aria-pressed="${k === on}">${ic(icon)}</button>`)).join('')}</nav>` +
-      `<div class="shelf">${onSale(shelf)
+      `<div class="sell"><nav>${SHELVES.map(({name, icon}, k) => `<button class="round" data-shelf="${k}" aria-label="${name}" aria-pressed="${k === on}">${ic(icon)}</button>`).join('')}</nav>` +
+      `<div class="shelf">${shelf.items
         .map(({id, name, price}) => {
           const own = owns(id),
             used = own && inUse(shelf, id);
           return `<button data-thing="${id}" aria-pressed="${id === tried || used}" aria-label="${name}, ${own ? (used ? 'in use' : 'yours') : price + ' coins'}" class="${own ? 'own' : ''}${!own && price > money() ? ' dear' : ''}${id === tried ? ' try' : ''}">${PICTURE[shelf.id](id)}<span class="${own ? 'tick' + (used ? ' on' : '') : 'coins'}">${own ? ic('ok') : coins(price)}</span></button>`;
         })
         .join('')}</div>` +
-      button(now, need, news) +
+      (now ? perk(now) : '') +
+      button(now, news) +
       `</div></div>`,
   );
 }
@@ -125,8 +129,10 @@ $('card').addEventListener('click', e => {
   const hit = q => e.target.closest(q)?.dataset;
   const gig = hit('[data-gig]'),
     at = hit('[data-shelf]'),
-    item = hit('[data-thing]');
+    item = hit('[data-thing]'),
+    want = hit('[data-want]');
   if (gig) return perform(offers()[gig.gig]);
+  if (want) return openShop(want.want);
   if (hit('[data-shop]')) return openShop();
   if (hit('[data-back]')) return gigs();
   if (hit('[data-road]')) return path();
@@ -144,8 +150,7 @@ $('card').addEventListener('click', e => {
     return shop();
   }
   if (hit('[data-buy]')) {
-    const shelf = SHELVES[on],
-      need = toBuy(lastOpen())?.id === tried;
+    const shelf = SHELVES[on];
     if (
       !buy(
         shelf,
@@ -157,7 +162,7 @@ $('card').addEventListener('click', e => {
     dressUp();
     rouse();
     ring(4);
-    shop(need ? 'need' : 'more');
+    shop(true);
   }
 });
 

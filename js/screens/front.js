@@ -3,12 +3,12 @@
 // A sign is a name and how that part stands. The one that brings you on now is the large yellow button: nextWay() in play/progress.js. The ring of the career fills up with what the next gig asks for. Only the bookings can be shut, until the first gig: they have a lock in their ring.
 
 import {$, flow, g, seq} from '../state.js';
-import {ic, ringPic, thingPic} from '../draw/art.js';
+import {ic, ringPic} from '../draw/art.js';
 import {frame, scene} from '../draw/places.js';
 import {band} from '../draw/stage.js';
-import {learnt, lastOpen, lockOf, locked, nextWay, setFor, toBuy} from '../play/progress.js';
+import {learnt, lastOpen, lockOf, locked, nextWay, setFor} from '../play/progress.js';
 import {offRehearsal, rehearse} from '../play/rehearsal.js';
-import {bookingsOpen, money, openBookings, toGear} from './bookings.js';
+import {bookingsOpen, money, openBookings} from './bookings.js';
 import {ui} from './cards.js';
 import {win} from './edges.js';
 import {path, setView} from './home.js';
@@ -52,7 +52,6 @@ export function drawFront() {
     set = setFor(v).map(learnt), // the lessons for the next gig
     n = set.filter(Boolean).length,
     pay = bookingsOpen(),
-    buy = toBuy(v),
     lock = lockOf(v);
   $('ckeys').innerHTML =
     `<div class="front">${scene(v, win.w / win.h, band(), {view: stageView(v)})}<div class="ways">` +
@@ -71,14 +70,12 @@ export function drawFront() {
     sign(
       'bookings',
       'Bookings',
-      !pay ? ', closed' : `, ${money()} coins${buy ? `, ${buy.name} costs ${buy.price}` : ''}`,
+      !pay ? ', closed' : `, ${money()} coins`,
       !pay
         ? small([...lock, false], 'lock') // the first gig opens them
-        : buy
-          ? `<i class="till">${thingPic(buy.id)}${Math.min(money(), buy.price)}/${buy.price}</i>`
-          : money()
-            ? `<i class="till">${ic('coin')}${money()}</i>`
-            : '',
+        : money()
+          ? `<i class="till">${ic('coin')}${money()}</i>`
+          : '',
       !pay,
     ) +
     `</div></div>`;
@@ -95,6 +92,6 @@ $('card').addEventListener('click', e => {
 });
 export function enter(id) {
   if (id === 'rehearsal') toRehearsal(rehearse);
-  else if (id === 'bookings') toBookings(toGear);
+  else if (id === 'bookings') toBookings(openBookings);
   else toRoad();
 }

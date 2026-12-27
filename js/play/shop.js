@@ -2,6 +2,7 @@
 // save.coins: the money. save.own: ids of what you bought. save.look: what is in use on each shelf: an id, or a list of them on the stage.
 
 import {save, store} from '../state.js';
+import {SHELVES} from '../content/shop.js';
 
 export const money = () => save.coins || 0;
 export function earnCoins(n) {
@@ -27,9 +28,11 @@ export function swapped({id: shelf, many}, id) {
   if (many) return now.includes(id) ? now.filter(x => x !== id) : [...now, id];
   return now === id ? '' : id;
 }
-export const inUse = (shelf, id) => (shelf.gear ? owns(id) : [look(shelf.id)].flat().includes(id));
+export const inUse = (shelf, id) => [look(shelf.id)].flat().includes(id);
+// what a booking pays more for all that is in use
+export const bonus = () =>
+  SHELVES.flatMap(s => s.items.filter(x => inUse(s, x.id))).reduce((sum, x) => sum + x.pays, 0);
 export function use(shelf, id) {
-  if (shelf.gear) return;
   (save.look ||= {})[shelf.id] = swapped(shelf, id);
   store();
 }

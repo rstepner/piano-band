@@ -909,21 +909,8 @@ export const SCENARIOS = {
         store();
       });
       await t.reload();
-      must('then earn money', (await nextDoor(t)) === 'bookings');
+      must('nothing to buy: career is next', (await nextDoor(t)) === 'career');
       await t.enter('career');
-      await t.tap('big');
-      await t.tap('needed');
-      must('too dear: on to the gigs that pay', (await screen(t)) === 'gigs');
-      const p = byId('bk1');
-      await t.tap(SEL.gig(0));
-      await t.play('booking', {ledBeat: 60000 / p.bpm, dur: lengths(p)});
-      await t.adv(1500, 'paid');
-      await t.tap('play');
-      must('now it can be bought', (await screen(t)) === 'shop' && (await shown(t, SEL.buy)));
-      await t.tap('buy');
-      const s = await saved(t);
-      must('it is yours', s.own.join() === 'stand' && s.coins === 5);
-      await t.tap('.sell .main');
       must('the road, and no lock', (await bigNow(t)) === 'gig1');
       await t.tap('big');
       must('the gig', await shown(t, SEL.playSet));
@@ -935,7 +922,6 @@ export const SCENARIOS = {
       ...FULL,
       piece: 'L8',
       open: 2,
-      own: ['amp'],
       coins: 130,
       book: {offer: [{id: 'bk1', place: 'books'}], played: []},
       ...doneTo(8),
@@ -945,7 +931,7 @@ export const SCENARIOS = {
         {piece} = await saved(t),
         well = {ledBeat: 60000 / p.bpm, dur: lengths(p)};
       await t.evalIn(async () => (await import('/js/screens/bookings.js')).openBookings());
-      const list = () => t.all('.offer', 'gig');
+      const list = () => t.all('.offer:not(.closed)', 'gig');
       must('three gigs on the list', (await list()).length === 3);
       await t.tap(SEL.gig(0));
       await t.play('booking', {...well, max: 6});
@@ -965,19 +951,26 @@ export const SCENARIOS = {
       await t.tap('play');
       must('next goes to the list, full again', (await list()).length === 3);
       must('without the tune just played', !(await saved(t)).book.offer.some(o => o.id === 'bk1'));
-      await t.tap('shop');
+      // the coins buy clothes: they open a booking that asks for them, and every booking pays more
+      await t.tap('.offer.closed');
+      must('a closed one leads to what it needs', await shown(t, SEL.thing('lights')));
       await t.tap(SEL.shelf(1));
       await t.tap(SEL.thing('sun'));
       await t.tap('buy');
       const mine = await saved(t);
-      must('bought and in use', mine.coins === 15 && mine.own.join() === 'amp,sun' && mine.look.clothes === 'sun');
+      must('bought and in use', mine.coins === 15 && mine.own.join() === 'sun' && mine.look.clothes === 'sun');
       must('the band wears it', await shown(t, '.see [href$="-sun.webp"]'));
+      await t.tap('.sell .main');
+      const now = (await saved(t)).book.offer.map(o => o.id);
+      must('it opened a booking: ' + now, now.includes('bk5'));
+      const pay = await t.evalIn(async () => (await import('/js/play/bookings.js')).fee('bk5'));
+      must('that pays more', pay === 50);
       must('your own lesson is still yours', mine.piece === piece);
     },
   },
   // the audition: a scale, a piece and a line at sight, each judged
   audition: {
-    store: J({...FULL, ...doneTo(13), open: 2, own: ['amp']}),
+    store: J({...FULL, ...doneTo(13), open: 2}),
     async run(t) {
       await playGig(t, 2, 'L8c');
       await t.play('scale1', {ledBeat: 1000});
@@ -992,7 +985,7 @@ export const SCENARIOS = {
   },
   // for a singer you play only the chords
   sing: {
-    store: J({...NEW, ...doneTo(6), open: 1, own: ['stand'], star: {gig0: 2}}),
+    store: J({...NEW, ...doneTo(6), open: 1, star: {gig0: 2}}),
     async run(t) {
       await playGig(t, 1);
       const hands = await t.evalIn(async () => {
@@ -1005,7 +998,7 @@ export const SCENARIOS = {
   },
   // your own song: four chords, a tune you play, and it stands on the page
   write: {
-    store: J({...FULL, ...doneTo(22), open: 4, own: ['cases']}),
+    store: J({...FULL, ...doneTo(22), open: 4}),
     async run(t) {
       await t.tap('big');
       await t.tap('needed');
@@ -1057,7 +1050,7 @@ export const SCENARIOS = {
   },
   // the studio's gig brings the record deal, then the next place. Keys do what taps do.
   deal: {
-    store: J({...FULL, ...doneTo(19), piece: 'L19', open: 3, own: ['phones'], gig: {0: 7, 1: 50, 2: 150}}),
+    store: J({...FULL, ...doneTo(19), piece: 'L19', open: 3, gig: {0: 7, 1: 50, 2: 150}}),
     size: UP,
     async run(t) {
       await playGig(t, 3);
@@ -1125,7 +1118,7 @@ export const SCENARIOS = {
   },
   // a phone that asks for no motion gets the last picture of a scene, and no hand moves
   calm: {
-    store: J({...SEASONED, ...doneTo(6), open: 1, own: ['stand'], mode: {C1: {me: 1}}}),
+    store: J({...SEASONED, ...doneTo(6), open: 1, mode: {C1: {me: 1}}}),
     calm: true,
     async run(t) {
       await playGig(t, 1);

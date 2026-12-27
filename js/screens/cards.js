@@ -25,7 +25,7 @@ import {joined} from '../scenes/scenes.js';
 export {met} from '../scenes/scenes.js';
 import {playTape, taped} from '../play/tape.js';
 import {performAgain} from '../play/bookings.js';
-import {countUp, highKey, toGear} from './bookings.js';
+import {countUp, highKey, openBookings} from './bookings.js';
 import {onTurn, win} from './edges.js';
 import {enter, front} from './front.js';
 import {at, homeOn, path, setHomeOn, tapStop, view} from './home.js';
@@ -280,7 +280,7 @@ export function next() {
     finale(); // the last concert went well
     return play();
   }
-  if (flow.pending === 'booking') return toGear();
+  if (flow.pending === 'booking') return openBookings();
   if (flow.pending === 'gig') return path(); // see the road move on
   if (flow.pending === 'over') return front();
   if (homeOn) {

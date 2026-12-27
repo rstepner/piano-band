@@ -134,19 +134,6 @@ const PLACE = [
   `<path d="M-38 34V-4A38 34 0 0 1 38-4V34z" fill="${CREAM}" ${LINED}/><path d="M-28 24V-2A28 25 0 0 1 28-2V24z" fill="#9a2a3d" stroke="${PLUM}" stroke-width="2.500" stroke-linejoin="round"/><path d="M-14 12h22q8 0 8-6 0-5-8-6-6-1-8-6L-14 0zM-11 12v9M12 12v9" fill="${PLUM}" stroke="${PLUM}" stroke-width="2.500" stroke-linejoin="round"/><path d="M-10-2L10-14" stroke="${PLUM}" stroke-width="3"/><path d="M-43 34H43" stroke="${PLUM}" stroke-width="6" stroke-linecap="round"/>`,
 ];
 export const placePic = v => PLACE[v];
-// what a gig asks you to buy, about 76 by 76, round its middle
-const HANDLE = `fill="none" stroke="${PLUM}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"`;
-const THING = {
-  stand: `<path d="M0 6V32M0 24L-18 36M0 24L18 36" ${HANDLE}/><path d="M-32-30L-4-24V10L-36 4zM32-30L4-24V10L36 4z" fill="${CREAM}" ${LINED}/><path d="M-4-24H4V10H-4z" fill="#2b8f7f" ${LINED}/><path d="M-26-17l15 3M-27-7l16 3M11-14l15-3M11-4l16-3" stroke="${PLUM}" stroke-width="2.500"/>`,
-  amp: `<path d="M-14-30q0-7 14-7t14 7" ${HANDLE}/><rect x="-34" y="-30" width="68" height="64" rx="8" fill="#2f4aa8" ${LINED}/><rect x="-26" y="-10" width="52" height="36" rx="5" fill="${CREAM}" ${LINED}/><circle cy="8" r="13" fill="${PLUM}"/><circle cy="8" r="5" fill="#f2577f"/><circle cx="-20" cy="-20" r="4" fill="${CREAM}"/><circle cx="-6" cy="-20" r="4" fill="${CREAM}"/><circle cx="20" cy="-20" r="4" fill="#f2577f"/>`,
-  phones: `<path d="M-27 6V-4a27 27 0 0 1 54 0V6" fill="none" stroke="${PLUM}" stroke-width="13"/><path d="M-27 6V-4a27 27 0 0 1 54 0V6" fill="none" stroke="#5b6885" stroke-width="7"/><rect x="-37" y="0" width="19" height="32" rx="8" fill="#f2577f" ${LINED}/><rect x="18" y="0" width="19" height="32" rx="8" fill="#f2577f" ${LINED}/>`,
-  cases: `<path d="M-11-26v-8H11v8" ${HANDLE}/><rect x="-37" y="-26" width="74" height="27" rx="4" fill="#5b6885" ${LINED}/><rect x="-37" y="1" width="74" height="31" rx="4" fill="#e0713c" ${LINED}/><path d="M-20-26V32M20-26V32" stroke="${CREAM}" stroke-width="4"/><path d="M-6-13H6M-6 14H6" stroke="${PLUM}" stroke-width="6" stroke-linecap="round"/>`,
-  stool: `<path d="M-24-8L-28 34M24-8L28 34M-26 18H26" ${HANDLE}/><path d="M-34-8V-16q0-8 8-8H26q8 0 8 8v8z" fill="#8a2338" ${LINED}/><circle cx="-12" cy="-16" r="2.500" fill="${CREAM}"/><circle cx="12" cy="-16" r="2.500" fill="${CREAM}"/>`,
-};
-export const thingPic = id =>
-  THING[id]
-    ? `<svg class="thing" viewBox="-40 -40 80 80" aria-hidden="true">${THING[id]}</svg>`
-    : ic({night: 'shirt', spots: 'idea'}[id]);
 // How far through something you are: a ring with a piece for each part of it, full once the part is done. The only sign for that, on the road and on the result.
 // done: for each part, is it? fresh: the one that was done just now
 export function ringPic(done, fresh = -1) {

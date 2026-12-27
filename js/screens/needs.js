@@ -4,11 +4,9 @@
 import {$, flow, g, save} from '../state.js';
 import {STYLE} from '../content/own.js';
 import {gigNameOf} from '../content/venues.js';
-import {ic, ringPic, thingPic} from '../draw/art.js';
+import {ic, ringPic} from '../draw/art.js';
 import {lastOpen, learnt, locked, needs, setFor} from '../play/progress.js';
 import {rehearse} from '../play/rehearsal.js';
-import {money} from '../play/shop.js';
-import {openBookings, openShop} from './bookings.js';
 import {path} from './home.js';
 import {openWriting} from '../play/write.js';
 
@@ -20,8 +18,6 @@ const write = () =>
   });
 
 const some = (n, what) => `${n} ${what}${n === 1 ? '' : 's'}`;
-// 'an amplifier', 'headphones'
-const a = ({name}) => (name.endsWith('s') ? '' : /^[aeiou]/i.test(name) ? 'an ' : 'a ') + name.toLowerCase();
 const lower = s => s[0].toLowerCase() + s.slice(1);
 
 // Of each need: its picture, what it says, how far you are, and where a tap leads. brief: the same for the road.
@@ -37,13 +33,6 @@ const LINE = {
       go: rehearse,
     };
   },
-  buy: ({thing, done}) => ({
-    pic: thingPic(thing.id),
-    text: done ? thing.name : `${money() < thing.price ? 'Earn coins for' : 'Buy'} ${a(thing)}`,
-    far: done ? '' : `${ic('coin')}${Math.min(money(), thing.price)} of ${thing.price}`,
-    brief: lower(thing.name),
-    go: () => (money() < thing.price ? openBookings() : openShop(thing.id)),
-  }),
   song({own, written, done}) {
     const {name} = STYLE[own],
       text = !written ? 'Write your own song' : (done ? 'Your song' : 'Rehearse your song') + (name && `, ${name}`);
@@ -59,7 +48,7 @@ const LINE = {
 };
 const line = n => LINE[n.id](n);
 
-// what is missing for the gig of venue v, in a few words: '2 lessons + amplifier'
+// what is missing for the gig of venue v, in a few words: '2 lessons + your song'
 export const missing = v =>
   needs(v)
     .filter(n => !n.done)
