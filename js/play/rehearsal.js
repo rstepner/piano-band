@@ -7,6 +7,7 @@
 // The refresher before a gig of your own too: what the evening tests (content/refresh.js), and then the gig.
 // Each part is a run like any other, and counts like any other. Only its result gives way to the row of signs.
 // Before each part a page says what it is and why you play it (content/why.js), and waits until you are ready. The parts of a tune show themselves instead, and say how they went (teach.js).
+// A song you added yourself (content/added.js) is long: each time you get the next few parts of it, and all of it once you have had them all.
 // You can also choose one piece yourself (screens/rehearse.js): then there is only that part, and its result is shown as always.
 
 import {$, cur, flow, g, md, save, store, today} from '../state.js';
@@ -59,7 +60,8 @@ import {hush, playPiece} from './tape.js';
 import {WAIT, ringOf, stopTelling, tell, telling} from './teach.js';
 import {openWriting} from './write.js';
 
-const LAPS = 3, // of the scale or the chords: when all are steady, their key grows
+const SITTING = 4, // parts of a song you added, in one go
+  LAPS = 3, // of the scale or the chords: when all are steady, their key grows
   KNOWN = 3; // tunes you can play before old ones come back
 
 // k: the part that is on, or comes next while the signs are up. ready: the piano is there, so the rehearsal has begun. just: the part played just now.
@@ -136,6 +138,7 @@ function comeBack() {
   const back = dueBack();
   return (
     back &&
+    byId(back.id) &&
     tune(byId(back.id), {
       why: `${back.week ? 'You learnt it a week or more ago.' : 'It was new last time.'} Play it once more, so that it stays.`,
     })
@@ -155,6 +158,27 @@ const buildUp = p =>
       why: STEPS,
     }),
   );
+// The parts of a song you added that you have not had yet, and which of all its parts each is
+function partsLeft(p) {
+  const had = save.parts?.[p.id] || [],
+    all = sections(p);
+  return all
+    .map((x, i) =>
+      own('tune', x.t, () => x, {
+        bit: true,
+        taught: true,
+        hands: places(x),
+        hear: false,
+        what: `Part ${i + 1} of ${all.length}.`,
+        why: STEPS,
+        learns() {
+          (save.parts ||= {})[p.id] = [...new Set([...had, ...(save.parts[p.id] || []), x.t])];
+          store();
+        },
+      }),
+    )
+    .filter(x => !had.includes(x.name));
+}
 // two stars for the tune of a lesson: when you choose it, it needs no parts any more
 const playsWell = p => LESSONS.some(l => starsOf(`${l.id}.${l.parts.indexOf(p)}`) > 1);
 
@@ -227,7 +251,9 @@ export function practise(id) {
   const p = piece(),
     laps = p.of ? LAPS : 0;
   const part = own(KIC[kind(p)] || 'read', titleOf(p), piece, {laps});
-  starts({parts: [...(playsWell(p) ? [] : buildUp(p)), part], chosen: true});
+  const left = p.added ? partsLeft(p) : playsWell(p) ? [] : buildUp(p),
+    parts = p.added && left.length > SITTING ? left.slice(0, SITTING) : [...left, part];
+  starts({parts, whole: p.added && part, song: p.added && p, chosen: true});
 }
 // o: a booking from the list. First its song in parts, each at your own pace and then in time.
 export function learnSong(o) {
@@ -302,7 +328,8 @@ export const rehearsing = () => !!now;
 export const forBooking = () => !!now?.job;
 export const forGig = () => now?.gig !== undefined;
 const toShow = () => forBooking() || forGig(); // the last part is the real thing
-export const choseIt = () => !!now?.chosen && now.k === now.parts.length - 1; // the piece itself, not a part before it
+// the piece you chose itself, not a part of it
+export const choseIt = () => !!now?.chosen && now.k === now.parts.length - 1 && !now.parts[now.k].bit;
 // One step back from here: the page where you chose, or the road. A function that goes there, also when the rehearsal is over by then.
 export function wayBack() {
   const {gig, job, place = gig, chosen} = now || {};
@@ -362,7 +389,11 @@ document.addEventListener('visibilitychange', () => {
   else countOn(ring);
 });
 // what the page says when all is played
-function overWords({lesson}) {
+function overWords({lesson, song}) {
+  if (song) {
+    const n = partsLeft(song).length;
+    return {head: '', name: 'Well played', what: `${n} part${n > 1 ? 's' : ''} to go, then the whole song.`, why: ''};
+  }
   const left = setFor(lastOpen()).filter(l => !learnt(l)).length;
   return {
     head: '',
@@ -377,7 +408,7 @@ function overWords({lesson}) {
 }
 // a road from sign to sign, coloured as far as you have come. The next one is the main button, with its ring.
 function drawSigns() {
-  const {parts, k, just, lesson, chosen, job, gig} = now,
+  const {parts, k, just, lesson, chosen, job, gig, song} = now,
     show = toShow(),
     all = k === parts.length,
     last = parts[just], // you come from it: how it went says why the next one is open
@@ -392,7 +423,9 @@ function drawSigns() {
             : forGig()
               ? k < parts.length - 1 && gigNameOf(gig)
               : chosen
-                ? ''
+                ? song && parts[k]?.bit
+                  ? titleOf(song)
+                  : ''
                 : `Warm up for your ${gigNow()}`,
       name,
       what,
@@ -430,7 +463,7 @@ function drawSigns() {
   // straight after a refresher, you can have it once more. A part of a tune asks that on its own page. The lesson before a booking can be left out
   const more = !!last && !last.taught && forGig() && k === parts.length - 1;
   past.dataset.w = more ? 'again' : 'skip';
-  past.textContent = more ? 'Again' : job ? 'Full song' : show ? 'Play the gig' : 'Skip';
+  past.textContent = more ? 'Again' : job || song ? 'Full song' : show ? 'Play the gig' : 'Skip';
   past.hidden = more ? false : all || (!!chosen && !parts[k].bit && !parts[k].mix) || (show && k === parts.length - 1);
   box.querySelector('.tell [data-w=hear]').hidden = all || !parts[k].hear;
 }
@@ -466,6 +499,10 @@ box.onclick = e => {
     toChoice();
   } else if (what === 'again') {
     now.k = now.just;
+    goOn();
+  } else if (what === 'skip' && now.song) {
+    if (now.parts.at(-1) !== now.whole) now.parts.push(now.whole);
+    now.k = now.parts.length - 1;
     goOn();
   } else if (what === 'skip' && !toShow()) skip();
   else if (what === 'skip' || part) {
@@ -515,6 +552,7 @@ export function counted(won) {
   if (!now) return false;
   const part = now.parts[now.k];
   part.done = true;
+  part.learns?.();
   if (part.spot) return true;
   if (part.step) {
     part.won = won;
@@ -524,7 +562,7 @@ export function counted(won) {
     const k = l.parts.indexOf(cur);
     if (k >= 0 && save.pd[l.id]?.[k]) earn(`${l.id}.${k}`, count(won));
   }
-  if (now.chosen && now.k === now.parts.length - 1) {
+  if (choseIt()) {
     flow.pending = 'chosen'; // Next leads back to where you chose it
     buttons();
   }
@@ -532,7 +570,7 @@ export function counted(won) {
 }
 // In place of the result. False: no rehearsal is on.
 export function partOver() {
-  if (!now || (now.chosen && now.k === now.parts.length - 1)) return false;
+  if (!now || choseIt()) return false;
   later();
   now.just = now.k;
   now.k = after(now.k);

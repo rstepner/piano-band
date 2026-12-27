@@ -4,6 +4,7 @@ import {$, cur, flow, g, md, save, setSeq, store} from '../state.js';
 import {song} from '../music.js';
 import {lesson} from '../content/lessons.js';
 import {piece, short} from '../content/pieces.js';
+import {isAdded} from '../content/added.js';
 import {groupOf} from '../content/songbook.js';
 import {HALL, ROOM, VENUE} from '../content/venues.js';
 import {ic, placePic, ringPic, roadPic, roadY, starPic, tableau} from '../draw/art.js';
@@ -35,7 +36,7 @@ import {choosing, startSet} from './setlist.js';
 export const idle = () => say(short(cur));
 
 // a piece that is no longer there
-if (groupOf(save.piece) < 0) save.piece = 'L1';
+if (groupOf(save.piece) < 0 && !isAdded(save.piece)) save.piece = 'L1';
 
 export const buttons = () => {
   const l = ['part', 'over'].includes(flow.pending) && lesson(),

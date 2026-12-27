@@ -56,6 +56,7 @@ export function sections(p) {
       // what the page prints at a bar or a beat, counted from the start of the part
       k: (p.keyAt || []).reduce((now, [bar, k]) => (bar < first ? k : now), p.k),
       keyAt: p.keyAt?.map(([bar, k]) => [bar - first + 1, k]).filter(([bar]) => bar > 0),
+      rclef: p.rclef && clefs(p.rclef, first - 1),
       lclef: p.lclef && clefs(p.lclef, first - 1),
       pedal: Array.isArray(p.pedal) ? p.pedal.filter(x => x > from - EPS && x < to - EPS).map(x => x - start) : p.pedal,
       phr: p.phr?.filter(([a, b]) => a > from - EPS && b < to - EPS).map(([a, b]) => [a - start, b - start]),
