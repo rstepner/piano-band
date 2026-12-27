@@ -75,7 +75,7 @@ export const PAGE = {
   now: '#score .ev.now',
   done: ['hit', 'skip'],
   index: 'i', // index: data-i
-  name: 'text.name',
+  name: 'text.name:not(.chord)',
   head: '#score ellipse:not(.tied)', // a tied head is not struck again
   low: '.low', // on the lower staff
   bar: '.bar',
