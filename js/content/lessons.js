@@ -177,7 +177,7 @@ export const LESSONS = [
         page: {x: 'E4:4'},
       },
       {
-        say: 'Thin lines cut the music into bars. Here each bar has four beats. Press G.',
+        say: 'Thin lines cut the music into bars. The 4 on top means four beats in each bar. Press G.',
         press: 67,
         page: {x: 'G4 G4 G4 G4 G4:4'},
       },
