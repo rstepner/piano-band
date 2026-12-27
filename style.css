@@ -447,14 +447,14 @@ body.hush #dots {
   fill: var(--cream);
   opacity: 0.78;
 }
-/* the wrong key you struck, beside the note that was due (ghost.js) */
+/* the wrong key you struck, beside the note that was due (ghost.js). A deep pink: easy to read on the paper, and not the colour of a note you got right */
 .ghost {
-  fill: #a7a4ab;
+  fill: #a82d52;
   animation: ghost 1.5s forwards;
 }
 .ghost path:not(.sign) {
   fill: none;
-  stroke: #a7a4ab;
+  stroke: #a82d52;
   stroke-width: 1.6;
 }
 .ghost .far {
