@@ -1,8 +1,7 @@
-// The rehearsal: what do you want to practise? The next lesson is the large card, and under it is a sign for each kind of practice.
+// The rehearsal: what do you want to practise? The warm-up is the large card, and under it is a sign for each kind of practice.
 // The songbook is one of them. A tap on a kind opens the list of it, and a tap there leads to the page that tells about the piece (play/rehearsal.js). Nothing here is locked.
 
 import {$, flow, g, save} from '../state.js';
-import {LESSONS} from '../content/lessons.js';
 import {EARLINES} from '../content/ear.js';
 import {byId} from '../content/pieces.js';
 import {LINES, READ} from '../content/reading.js';
@@ -13,10 +12,9 @@ import {KINDS, gigNow} from '../content/why.js';
 import {esc, ic, tableau} from '../draw/art.js';
 import {standing} from '../draw/places.js';
 import {due, levelFor} from '../play/keys.js';
-import {lastOpen, learnt, lessonNow, setFor, songNow} from '../play/progress.js';
-import {canMix, mixKeys, offRehearsal, practise, rehearse} from '../play/rehearsal.js';
+import {lastOpen} from '../play/progress.js';
+import {canMix, mixKeys, offRehearsal, practise, warmup, warmupSays} from '../play/rehearsal.js';
 import {pick, ui} from './cards.js';
-import {win} from './edges.js';
 import {setView} from './home.js';
 import {menu} from './menu.js';
 
@@ -43,19 +41,6 @@ export const openRehearsal = () => arrive(pickPage);
 export const openList = () => arrive(list);
 
 // ---------- what do you want to practise? ----------
-const lessonCard = () => ({
-  head: lessonNow() || songNow() ? `For your ${gigNow()}` : 'All lessons learnt',
-  name: lessonNow()?.t.replace(/^\d+\. /, '') || (songNow() ? 'Your own song' : 'Warm up'),
-});
-// a dot for each lesson of the set: learnt, the one that is next, and those to come
-function setDots() {
-  const l = lessonNow(),
-    set = setFor(lastOpen());
-  if (!l) return '';
-  return `<span class="dots" role="img" aria-label="${set.filter(learnt).length} of ${set.length} learnt">${set
-    .map(x => `<i class="${x === l ? 'now' : learnt(x) ? 'done' : ''}"></i>`)
-    .join('')}</span>`;
-}
 // you at the piano, near, in a window so many times wider than high
 function near(wide) {
   const h = Math.min(236, 700 / wide),
@@ -63,10 +48,9 @@ function near(wide) {
   return [Math.max(4, standing(ROOM, 2).you[0] - w / 2), 254 - h, w, h];
 }
 export function pickPage() {
-  const {head, name} = lessonCard();
   up(
     'pick',
-    `<div class="pick"><button class="next" data-lesson><em></em><span><small>${head}</small><b>${name}</b>${setDots()}</span><i class="go">${ic('play')}</i></button>` +
+    `<div class="pick"><button class="next" data-warmup><em></em><span><b>Warm up</b><small>${warmupSays()}</small></span><i class="go">${ic('play')}</i></button>` +
       `<div class="kinds">${KINDS.map(({id, name, icon}) => `<button data-list="${id}">${ic(icon)}<b>${name}</b></button>`).join('')}</div></div>`,
   );
   const em = $('ckeys').querySelector('em'),
@@ -111,10 +95,6 @@ const LISTS = {
       ['New songs', rest.filter(p => !save.fin[p.id])],
     ];
   },
-  lessons: () => [
-    ['Lessons you know', LESSONS.filter(learnt)],
-    ['New lessons', LESSONS.filter(l => !learnt(l))],
-  ],
 };
 export function list() {
   const {name, what} = KINDS.find(k => k.id === on);
@@ -134,15 +114,14 @@ export function list() {
 $('card').addEventListener('click', e => {
   if (g || flow.busy) return;
   const hit = q => e.target.closest(q)?.dataset;
-  if (hit('[data-lesson]')) return rehearse();
+  if (hit('[data-warmup]')) return warmup();
   if (hit('[data-list]')) {
     on = hit('[data-list]').list;
     return list();
   }
   if (hit('[data-practise]')) {
-    const id = hit('[data-practise]').practise,
-      l = LESSONS.find(l => l.id === id);
+    const id = hit('[data-practise]').practise;
     if (id === 'mix') return mixKeys(on === 'chords' ? CH : SC1);
-    l ? rehearse(l) : practise(id);
+    practise(id);
   }
 });

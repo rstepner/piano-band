@@ -18,7 +18,7 @@ import {goOn, stopped} from '../play/clock.js';
 import {countIn, hear, hearEnd, onward} from '../play/lead.js';
 import {handSign, leave} from '../play/copy.js';
 import {finish, notDone} from '../play/finish.js';
-import {choseIt, forBooking, offRehearsal, rehearsing} from '../play/rehearsal.js';
+import {choseIt, forBooking, offRehearsal, onRoad, rehearsing} from '../play/rehearsal.js';
 import {seqShow} from '../play/sets.js';
 import {wayOut} from './front.js';
 import {idle} from './cards.js';
@@ -70,7 +70,7 @@ export function pause(on, gone = false) {
       seq?.v !== undefined || forBooking()
         ? `${ic('back')}<span>${seq?.booking || forBooking() ? 'Bookings' : 'Career'}</span>` // where wayOut() leads
         : rehearsing()
-          ? `${ic('back')}<span>Rehearsal</span>`
+          ? `${ic('back')}<span>${onRoad() ? 'Career' : 'Rehearsal'}</span>`
           : `${ic('home')}<span>Home</span>`;
     keepSlips();
     side = g.p.side;

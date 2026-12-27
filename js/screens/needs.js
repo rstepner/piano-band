@@ -1,26 +1,19 @@
 // Why something is still locked: a short list of what opens it, each line with how far you are, and a way there.
 // The next line to do is the yellow one. What is done has a tick.
 
-import {$, flow, g, save} from '../state.js';
+import {$, flow, g} from '../state.js';
 import {STYLE} from '../content/own.js';
 import {gigNameOf} from '../content/venues.js';
 import {ic, ringPic} from '../draw/art.js';
-import {lastOpen, learnt, locked, needs, setFor} from '../play/progress.js';
-import {rehearse} from '../play/rehearsal.js';
+import {lastOpen, learnt, lessonNow, needs, setFor} from '../play/progress.js';
+import {rehearse, rehearseSong} from '../play/rehearsal.js';
 import {path} from './home.js';
 import {openWriting} from '../play/write.js';
-
-// your song is written: back to the road, and to what is still missing
-const write = () =>
-  openWriting(() => {
-    path();
-    if (save.song && locked(lastOpen())) askGig(lastOpen());
-  });
 
 const some = (n, what) => `${n} ${what}${n === 1 ? '' : 's'}`;
 const lower = s => s[0].toLowerCase() + s.slice(1);
 
-// Of each need: its picture, what it says, how far you are, and where a tap leads. brief: the same for the road.
+// Of each need: its picture, what it says, how far you are, and where a tap leads.
 const LINE = {
   learn({v, left}) {
     const set = setFor(v),
@@ -29,8 +22,7 @@ const LINE = {
       pic: `<i class="day-ring">${ringPic(set.map(learnt))}${ic('sun')}</i>`,
       text: left ? `Learn ${some(left, more + 'lesson')}` : some(set.length, 'lesson') + ' learnt',
       far: left ? `${set.length - left} of ${set.length}` : '',
-      brief: some(left, 'lesson'),
-      go: () => rehearse(),
+      go: () => rehearse(lessonNow()),
     };
   },
   song({own, written, done}) {
@@ -40,26 +32,17 @@ const LINE = {
       pic: ic(written ? 'tune' : 'pen'),
       text,
       far: '',
-      brief: 'your song',
-      go: written ? () => rehearse() : write,
+      go: written ? () => rehearseSong(lastOpen()) : () => openWriting(path),
     };
   },
   play: ({v}) => ({
     pic: ic('play'),
     text: `Play your ${lower(gigNameOf(v))}`,
     far: '',
-    brief: lower(gigNameOf(v)),
     go: path,
   }),
 };
 const line = n => LINE[n.id](n);
-
-// what is missing for the gig of venue v, in a few words: '2 lessons + your song'
-export const missing = v =>
-  needs(v)
-    .filter(n => !n.done)
-    .map(n => line(n).brief)
-    .join(' + ');
 
 let go = null; // the way of the first line that is not done, while the list is up
 export const asking = () => !!go;

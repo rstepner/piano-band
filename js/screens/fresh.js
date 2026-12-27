@@ -10,7 +10,7 @@ let looked = 0;
 
 const idle = () =>
   homeOn &&
-  ['front', 'path'].includes(view) &&
+  ['front', 'path', 'place'].includes(view) &&
   !g &&
   !document.hidden &&
   $('ob').hidden &&
