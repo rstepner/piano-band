@@ -7,11 +7,8 @@ export const SEL = {
   gear: '#gear',
   menuEar: '#ear',
   menuStats: '#stats',
-  menuSongs: '#sb',
   menuNames: '#hint',
   menuOwn: '#own',
-  group: k => `.book [data-group="${k}"]`, // of the songbook
-  song: id => `.book [data-song="${id}"]`,
   findLevel: '#card [data-find]',
   obPiano: '#ob [data-ob=piano]',
   obSkip: '#ob [data-ob=skip]',

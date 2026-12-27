@@ -33,6 +33,7 @@ import {earn, lastDay, lastOpen, learnt, lessonNow, longestAgo, setFor, songNow,
 import {end, play} from './run.js';
 import {count} from './score.js';
 import {putUp} from './sets.js';
+import {openWriting} from './write.js';
 
 const LAPS = 3, // of the scale or the chords: when all are steady, their key grows
   KNOWN = 3; // tunes you can play before old ones come back
@@ -121,13 +122,21 @@ const after = k => {
   const next = now.parts.findIndex((p, i) => i > k && !p.done);
   return next < 0 ? now.parts.length : next;
 };
-// The lesson was tapped, or the lock of a gig.
-export function rehearse() {
-  now = {parts: plan(), lesson: lessonNow(), k: 0, just: -1, ready: false};
+// The lesson was tapped, or the lock of a gig. again: a lesson out of the list, with all its steps.
+export function rehearse(again) {
+  now = {
+    parts: again ? again.parts.map((_, k) => step(again, k)) : plan(),
+    lesson: again || lessonNow(),
+    listed: !!again,
+    k: 0,
+    just: -1,
+    ready: false,
+  };
   begin();
 }
-// One piece that you chose, by its id. From then on it is the piece that is picked, like one out of the songbook.
+// One piece that you chose, by its id. From then on it is the piece that is picked.
 export function practise(id) {
+  if (id === 'own' && !save.song) return openWriting(openList); // nothing to play yet
   save.piece = id;
   store();
   flow.part = 0;
@@ -172,7 +181,7 @@ export const rehearsing = () => !!now;
 export const forBooking = () => !!now?.job;
 export const choseIt = () => !!now?.chosen;
 // one step back from here: the page where you chose
-export const toChoice = () => (now?.job ? openBookings() : now?.chosen ? openList() : openRehearsal());
+export const toChoice = () => (now?.job ? openBookings() : now?.chosen || now?.listed ? openList() : openRehearsal());
 export const between = () => !!now && (!now.ready || !box.hidden);
 export const freshPiece = () => now?.parts[now.k]?.fresh?.();
 // is this the piece for the next member of the band?
@@ -236,12 +245,12 @@ export function goOn() {
   if (!now.ready) return begin();
   box.hidden = true;
   const part = now.parts[now.k];
-  part ? part.go() : openRehearsal();
+  part ? part.go() : toChoice();
 }
 function skip() {
   now.k = after(now.k);
   now.just = -1;
-  now.k < now.parts.length ? signs() : openRehearsal();
+  now.k < now.parts.length ? signs() : toChoice();
 }
 box.onclick = e => {
   const what = e.target.closest('[data-w]')?.dataset.w,

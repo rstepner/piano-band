@@ -1,14 +1,13 @@
 // The rehearsal: what do you want to practise? The next lesson is the large card, and beside it are the kinds of practice, each with what it is good for.
-// A tap on a kind opens the list of it, and a tap there leads to the page that tells about the piece (play/rehearsal.js). Nothing here is locked.
+// The songbook is one of them. A tap on a kind opens the list of it, and a tap there leads to the page that tells about the piece (play/rehearsal.js). Nothing here is locked.
 
 import {$, flow, g, save} from '../state.js';
-import {FINALE} from '../content/finale.js';
+import {LESSONS} from '../content/lessons.js';
 import {EARLINES} from '../content/ear.js';
-import {ALL, byId, kind} from '../content/pieces.js';
-import {BOOKINGS} from '../content/bookings.js';
+import {byId} from '../content/pieces.js';
 import {LINES, READ} from '../content/reading.js';
-import {CH, SC1} from '../content/scales.js';
-import {named} from '../content/songbook.js';
+import {CH, SC, SC1} from '../content/scales.js';
+import {GROUPS} from '../content/songbook.js';
 import {ROOM, VENUE} from '../content/venues.js';
 import {KINDS, gigNow} from '../content/why.js';
 import {esc, ic, tableau} from '../draw/art.js';
@@ -93,27 +92,29 @@ function keys(pieces) {
     ['New keys', pieces.filter(p => !levelFor(p)).map(row)],
   ];
 }
+const twoOctaves = SC.map(p => p.id);
+const group = name => GROUPS.find(x => x.name === name).all;
 const lines = (head, all) => [head, all.map(({id, t}) => ({id, t}))];
 const LISTS = {
-  scales: () => keys(SC1),
+  scales: () => [...keys(SC1), ['Two octaves', group('Scales').filter(p => twoOctaves.includes(p.id))]],
   chords: () => keys(CH),
   read: () => [lines('New bars to read', LINES), lines('One note at a time', READ)],
   ear: () => [lines('Where your hand is', EARLINES)],
   pieces() {
     const {gig, own} = VENUE[lastOpen()],
       ids = [...gig, ...(own && save.song ? [own] : [])],
-      all = named([
-        ...ids.map(byId),
-        ...ALL.filter(
-          p => kind(p) === 'Tune' && !p.loop && p !== FINALE && !ids.includes(p.id) && !BOOKINGS.includes(p),
-        ),
-      ]);
+      all = group('Tunes'),
+      rest = all.filter(p => !ids.includes(p.id));
     return [
-      [`For your ${gigNow()}`, all.slice(0, ids.length)],
-      ['Pieces you know', all.slice(ids.length).filter(p => save.fin[p.id])],
-      ['New pieces', all.slice(ids.length).filter(p => !save.fin[p.id])],
+      [`For your ${gigNow()}`, ids.map(id => all.find(p => p.id === id) || byId(id))],
+      ['Songs you know', rest.filter(p => save.fin[p.id])],
+      ['New songs', rest.filter(p => !save.fin[p.id])],
     ];
   },
+  lessons: () => [
+    ['Lessons you know', LESSONS.filter(learnt)],
+    ['New lessons', LESSONS.filter(l => !learnt(l))],
+  ],
 };
 export function list() {
   const {name, what} = KINDS.find(k => k.id === on);
@@ -138,5 +139,9 @@ $('card').addEventListener('click', e => {
     on = hit('[data-list]').list;
     return list();
   }
-  if (hit('[data-practise]')) practise(hit('[data-practise]').practise);
+  if (hit('[data-practise]')) {
+    const id = hit('[data-practise]').practise,
+      l = LESSONS.find(l => l.id === id);
+    l ? rehearse(l) : practise(id);
+  }
 });

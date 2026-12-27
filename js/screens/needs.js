@@ -30,13 +30,19 @@ const LINE = {
       text: left ? `Learn ${some(left, more + 'lesson')}` : some(set.length, 'lesson') + ' learnt',
       far: left ? `${set.length - left} of ${set.length}` : '',
       brief: some(left, 'lesson'),
-      go: rehearse,
+      go: () => rehearse(),
     };
   },
   song({own, written, done}) {
     const {name} = STYLE[own],
       text = !written ? 'Write your own song' : (done ? 'Your song' : 'Rehearse your song') + (name && `, ${name}`);
-    return {pic: ic(written ? 'tune' : 'pen'), text, far: '', brief: 'your song', go: written ? rehearse : write};
+    return {
+      pic: ic(written ? 'tune' : 'pen'),
+      text,
+      far: '',
+      brief: 'your song',
+      go: written ? () => rehearse() : write,
+    };
   },
   play: ({v}) => ({
     pic: ic('play'),
