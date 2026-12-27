@@ -50,44 +50,41 @@ export function dots(n, c, mid) {
   $('score').append(d);
 }
 
-// the bars to fix (g.tint): brackets where they start and end, and a veil over every other bar. The clef stays clear: you still need it.
+// A veil over the bars of line s that are not the ones to fix. The clef stays clear: you still need it. on: is this bar, by its number in the tune, one to fix?
+export function veil(s, high, first, on) {
+  const f = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  f.setAttribute('class', 'fence');
+  f.innerHTML = [...s.querySelectorAll('.bar')]
+    .map((b, k) =>
+      on(first + k)
+        ? ''
+        : `<rect x="${+b.getAttribute('x') - 2}" y="0" width="${+b.getAttribute('width') + 4}" height="${high}"/>`,
+    )
+    .join('');
+  s.append(f);
+}
+// the bars to fix (g.tint) stay clear
 export function fence() {
   $('score')
     .querySelectorAll('.fence')
     .forEach(e => e.remove());
   if (!g || !g.tint) return;
   let q = 0;
-  const on = i => g.tint.has(i);
   $('score')
     .querySelectorAll('.sys')
     .forEach((s, L) => {
-      const {high} = page.rows[L],
-        h = high - 10;
-      let o = '';
-      s.querySelectorAll('.bar').forEach(b => {
-        const x = +b.getAttribute('x') - 2,
-          w = +b.getAttribute('width') + 4;
-        if (!on(q)) o += `<rect x="${x}" y="0" width="${w}" height="${high}"/>`;
-        else
-          o +=
-            (on(q - 1) ? '' : `<path d="M${x + 10} 5h-12v${h}h12"/>`) +
-            (on(q + 1) ? '' : `<path d="M${x + w - 10} 5h12v${h}h-12"/>`);
-        q++;
-      });
-      const f = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-      f.setAttribute('class', 'fence');
-      f.innerHTML = o.replace(/(<path.*?\/>)/g, '') + (o.match(/<path.*?\/>/g) || []).join('');
-      s.append(f);
+      veil(s, page.rows[L].high, q, i => g.tint.has(i));
+      q += s.querySelectorAll('.bar').length;
     });
 }
 
-// In the stretch to practise, the notes that slipped are pink until you play them. In a drill the notes that are not in it are faint.
+// Four notes of a scale to practise: the one that was hard is pink until you play it, and the notes that are not in it are faint.
 export function pinks() {
-  const {a, b, bad, drill} = g.sec;
+  const {a, b, bad} = g.sec;
   g.ev.forEach((_, i) => {
     const out = i < a || i > b;
     if (!out && bad.has(i)) el(i).classList.add('slip');
-    if (out && drill) el(i).classList.add('out');
+    if (out) el(i).classList.add('out');
   });
 }
 

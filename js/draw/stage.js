@@ -146,8 +146,10 @@ export const seats = () => {
 
 // the run is over: put away what belongs to playing, and give the page its size between runs. on: a set goes on, so the place stays
 export function strike(on) {
-  $('stage').classList.remove('dark', 'lit', 'count', 'nap', 'call', 'jam', 'over');
+  $('stage').classList.remove('lit', 'count', 'nap', 'call', 'jam', 'over');
   $('lane').classList.remove('yours', 'solo');
+  $('turn').hidden = true;
+  document.body.classList.remove('hush', 'fix');
   bobs.forEach(b => put(b, 'transform', ''));
   voice.move(0);
   [...heads, ...strums, sticks].forEach(l => turnBy(l, 0));
@@ -172,7 +174,12 @@ export function scene() {
     ln = $('lane').classList,
     was = ln.contains('solo');
   if (+st.dataset.n !== heard()) show(heard());
-  st.classList.toggle('dark', !!g.sec);
+  const hush = now < g.hush;
+  if ($('turn').hidden === hush) {
+    $('turn').hidden = !hush;
+    document.body.classList.toggle('hush', hush);
+  }
+  document.body.classList.toggle('fix', !!g.sec || !!g.bars);
   st.classList.toggle('lit', !g.sec && g.n >= band());
   st.classList.toggle('count', count);
   // your turn: the note that waits for you pulses until you play it

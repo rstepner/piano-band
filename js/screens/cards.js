@@ -8,10 +8,11 @@ import {groupOf} from '../content/songbook.js';
 import {HALL, VENUE, venueOf} from '../content/venues.js';
 import {ic, placePic, ringPic, roadPic, roadY, starPic, tableau} from '../draw/art.js';
 import {MEMBERS, member, shadow} from '../draw/people.js';
+import {page, veil} from '../draw/sheet.js';
 import {band, say} from '../draw/stage.js';
 import {begin} from '../play/copy.js';
 import {lifted} from '../play/keys.js';
-import {how, pm, slipBars, tempo} from '../play/modes.js';
+import {fixBars, how, pm, slipBars, tempo} from '../play/modes.js';
 import {play} from '../play/run.js';
 import {between, counted, goOn, offRehearsal, partOver} from '../play/rehearsal.js';
 import {joins, missedNotes} from '../play/finish.js';
@@ -55,12 +56,13 @@ export function card() {
 
 // the result: your stars over the band, Again and Next
 document.body.insertAdjacentHTML('beforeend', '<section id="res" hidden aria-label="Result"></section>');
-// Each star has the sign of what it is for, so one that is missing says what to work on.
+// Each star has the sign and the word of what it is for, so one that is missing says what to work on.
 export const STARS = [
-  ['aim', 'Right first time'],
-  ['even', 'Steady'],
-  ['long', 'Long notes held'],
+  ['aim', 'Right first time', 'Right'],
+  ['even', 'Steady', 'Steady'],
+  ['long', 'Long notes held', 'Held'],
 ];
+const WORD = {shade: 'Shades', over: 'Tune'};
 
 // Who comes next: a shadow that takes on its colours from the feet up, with a dot for each thing that brings them: the sign of the skill, gold once it is done. What this run did pops in.
 // Nobody is shown when all are in, or when the next one cannot be found yet.
@@ -84,25 +86,40 @@ function nextMember() {
   );
 }
 
-// The bars to work on, cut out of the page you just played: from the first one that went wrong as far as they stand together on its line.
+// The bit to fix, on its lines of the page, as you will see it when you play it: its bars are clear, the wrong notes pink, and the rest is faint. Over it, how much of the tune went well.
 function missed() {
-  const bars = slipBars(cur, how(cur).hand),
-    all = [...$('score').querySelectorAll('.bar')],
-    line = b => all[b]?.closest('.sys');
-  if (!all[bars[0]] || how(cur).slip) return '';
-  let last = bars[0];
-  while (bars.includes(last + 1) && line(last + 1) === line(last)) last++;
-  const num = (b, k) => +all[b].getAttribute(k),
-    sys = line(last).cloneNode(true),
-    x = num(bars[0], 'x'),
-    w = num(last, 'x') + num(last, 'width') - x,
-    y = num(last, 'y') - 14,
-    h = num(last, 'height') + 28;
-  sys.removeAttribute('transform');
-  sys.style.display = '';
-  sys.querySelectorAll('.bar, .fence').forEach(e => e.remove());
-  sys.querySelectorAll('.ev').forEach(e => e.classList.toggle('slip', missedNotes.has(+e.dataset.i)));
-  return `<svg class="missed" viewBox="${x - 22} ${y} ${w + 44} ${h}" role="img" aria-label="Bars to work on: ${bars.map(b => b + 1).join(', ')}"><svg x="${x - 1}" y="${y}" width="${w + 2}" height="${h}" viewBox="${x - 1} ${y} ${w + 2} ${h}">${sys.outerHTML}</svg><path d="M${x - 4} ${y + 5}h-12v${h - 10}h12M${x + w + 4} ${y + 5}h12v${h - 10}h-12"/></svg>`;
+  const {hand, slip} = how(cur),
+    bars = fixBars(cur, hand),
+    all = $('score').querySelectorAll('.bar').length;
+  if (!bars.length || bars.at(-1) >= all || slip) return '';
+  const wrong = slipBars(cur, hand),
+    wide = +$('score').getAttribute('width'),
+    lines = [];
+  let first = 0;
+  $('score')
+    .querySelectorAll('.sys')
+    .forEach((s, L) => {
+      const from = first;
+      first += s.querySelectorAll('.bar').length;
+      if (bars.some(b => wrong.includes(b) && b >= from && b < first)) lines.push([s, page.rows[L].high, from]);
+    });
+  // the lines with something wrong, as many as can still be read in the room there is for them in style.css
+  const most = Math.max(1, Math.floor((wide * (win.up ? 0.68 : 0.53)) / lines[0][1]));
+  let high = 0,
+    music = '';
+  for (const [s, h, from] of lines.slice(0, most)) {
+    const line = s.cloneNode(true);
+    line.style.display = '';
+    line.setAttribute('transform', `translate(0 ${high})`);
+    line.querySelectorAll('.fence, .name').forEach(e => e.remove());
+    line.querySelectorAll('.ev').forEach(e => e.classList.toggle('slip', missedNotes.has(+e.dataset.i)));
+    veil(line, h, from, b => bars.includes(b));
+    line.querySelectorAll('.bar').forEach(e => e.remove());
+    music += line.outerHTML;
+    high += h;
+  }
+  const well = all - wrong.length;
+  return `<div class="missed"><h2>${well ? `${well} of ${all} bars right` : 'A tricky one'}</h2><svg viewBox="0 0 ${wide} ${high}" preserveAspectRatio="${win.up ? 'xMidYMin' : 'xMinYMin'}" role="img" aria-label="To fix: bars ${bars[0] + 1} to ${bars.at(-1) + 1}">${music}</svg></div>`;
 }
 
 // A piece of the road under the picture, at the end of a level or a gig: what you just finished, large and with its stars under it, and what comes next, under the Next button.
@@ -164,11 +181,12 @@ function put() {
   document.body.dataset.kind = job ? 'paid' : end ? 'end' : bars ? 'weak' : more ? 'faster' : well ? 'step' : 'again';
   res.innerHTML =
     `<div class="rp">${tableau(v, [win.w, win.h * 0.51], band(), {up: well, dim: !well && !job, crowd: job})}</div>` +
-    `<div class="under">${end ? little(end, !!next) : ''}${bars}<div class="won">${STARS.map(([icon, what], i) => starPic(icon, `${what}: ${won[i] ? 'star' : 'no star'}`, won[i])).join('')}${(
+    `<div class="under">${end ? little(end, !!next) : ''}${bars}<div class="won">${STARS.map(([icon, what, word], i) => starPic(icon, `${what}: ${won[i] ? 'star' : 'no star'}`, won[i], word)).join('')}${(
       signs || []
     )
       .map(
-        ([icon, what, ok]) => `<span class="touch">${starPic(icon, `${what}: ${ok ? 'yes' : 'not yet'}`, ok)}</span>`,
+        ([icon, what, ok]) =>
+          `<span class="touch">${starPic(icon, `${what}: ${ok ? 'yes' : 'not yet'}`, ok, WORD[icon])}</span>`,
       )
       .join('')}</div>${pay ? `<div class="pay">${ic('coin')}<b>+${pay}</b></div>` : ''}${next}</div>`;
   $('faster').hidden = !more || !!end;
@@ -282,7 +300,7 @@ export function again() {
   flow.redo = flow.pending;
   play();
 }
-// only the bars that went wrong
+// the bit that went wrong
 $('missed').onclick = () => {
   if (g || flow.busy) return;
   md.slip = true;
