@@ -13,10 +13,12 @@ import {er} from '../content/ear.js';
 import {LESSONS} from '../content/lessons.js';
 import {ALL, byId, kind, piece, short} from '../content/pieces.js';
 import {POS, rl} from '../content/reading.js';
+import {places} from '../content/fingers.js';
 import {sections} from '../content/sections.js';
 import {ROOM, VENUE} from '../content/venues.js';
 import {gigNow, ofNew, ofPiece, ofStep, titleOf} from '../content/why.js';
 import {KIC, ic, starPic, tableau} from '../draw/art.js';
+import {fingering} from '../draw/fingering.js';
 import {MEMBERS} from '../draw/people.js';
 import {band} from '../draw/stage.js';
 import {connect} from '../piano/input.js';
@@ -55,6 +57,7 @@ const LAPS = 3, // of the scale or the chords: when all are steady, their key gr
 // Each part has its sign, a name for a screen reader, and go() to play it. done: it was played to its end.
 // what, why: the lines that tell about it. fresh(): its piece, when that is new every time. member: it can bring the next one. won: the stars of the step. bit: a part of the tune that comes after it.
 // lesson: the one of this rehearsal, if there is one. chosen: you chose the piece yourself. job: the booking this is the lesson for.
+// hands: where the hands go at its start (content/fingers.js). went: how it went, as a line of words. poor: many notes were wrong.
 let now = null;
 
 document.body.insertAdjacentHTML(
@@ -113,9 +116,15 @@ function comeBack() {
 }
 
 // The tune of a lesson comes after its parts (content/sections.js), so that nothing in it is new. Each says what it takes from the steps before.
+const COUNTS = 'Reach the end to pass.';
 const buildUp = p =>
   (p.taught ? sections(p) : []).map(x =>
-    own('tune', x.t, () => x, {bit: true, what: x.why, why: 'First at your own pace, then in time.'}),
+    own('tune', x.t, () => x, {
+      bit: true,
+      hands: places(x),
+      what: x.why,
+      why: `At your own pace, then in time. ${COUNTS}`,
+    }),
   );
 // two stars for the tune of a lesson: when you choose it, it needs no parts any more
 const playsWell = p => LESSONS.some(l => starsOf(`${l.id}.${l.parts.indexOf(p)}`) > 1);
@@ -188,7 +197,12 @@ export function practise(id) {
 // o: a booking from the list. First its song in parts, each at your own pace and then in time.
 export function learnSong(o) {
   const parts = sections(byId(o.id)).map(p =>
-      own('tune', p.t, () => p, {step: true, what: 'First at your own pace, then in time with the band.', why: ''}),
+      own('tune', p.t, () => p, {
+        step: true,
+        hands: places(p),
+        what: 'At your own pace, then in time with the band.',
+        why: COUNTS,
+      }),
     ),
     whole = {
       sign: 'coin',
@@ -250,8 +264,18 @@ function overWords({lesson, parts}) {
 function drawSigns() {
   const {parts, k, just, lesson, chosen, job} = now,
     all = k === parts.length,
+    last = parts[just], // you come from it: how it went says why the next one is open
+    hands = (!all && parts[k].hands) || [],
     {
-      head = lesson ? `Lesson ${lesson.t}` : job ? titleOf(byId(job.id)) : chosen ? '' : `Warm up for your ${gigNow()}`,
+      head = last?.went
+        ? last.went
+        : lesson
+          ? `Lesson ${lesson.t}`
+          : job
+            ? titleOf(byId(job.id))
+            : chosen
+              ? ''
+              : `Warm up for your ${gigNow()}`,
       name,
       what,
       why,
@@ -268,36 +292,45 @@ function drawSigns() {
     .join('');
   box.querySelector('.today').hidden = parts.length < 2;
   box.querySelector('.tell > div').innerHTML =
-    `${now.note || head ? `<small>${now.note || head}</small>` : ''}<h2>${name}</h2><p>${what}</p>${why ? `<p>${why}</p>` : ''}`;
+    `${head ? `<small>${head}</small>` : ''}<h2>${name}</h2><p>${what}</p>${why ? `<p>${why}</p>` : ''}`;
   const go = box.querySelector('.tell .go'),
     past = box.querySelector('.skip');
   go.innerHTML = ic(all ? 'ok' : 'play');
   go.setAttribute('aria-label', all ? 'Done' : `Start: ${name}`);
-  box.querySelector('.rp').innerHTML = tableau(job ? job.place : ROOM, [win.w, win.h * (win.up ? 0.4 : 0.36)], band(), {
-    up: all,
-  });
-  past.textContent = job ? 'Full song' : 'Skip'; // the lesson before a booking can be left out
-  past.hidden = all || (!!chosen && !parts[k].bit) || (job && k === parts.length - 1);
+  const place = box.querySelector('.rp');
+  place.className = hands.length ? 'rp hands' : 'rp';
+  place.innerHTML = hands.length
+    ? ''
+    : tableau(job ? job.place : ROOM, [win.w, win.h * (win.up ? 0.4 : 0.36)], band(), {
+        up: all,
+      });
+  hands.forEach(x => fingering(place.appendChild(document.createElement('div')), x));
+  // straight after a part, you can have it once more. The lesson before a booking can be left out
+  const more = !!last?.bit;
+  past.dataset.w = more ? 'again' : 'skip';
+  past.textContent = more ? 'Again' : job ? 'Full song' : 'Skip';
+  past.hidden = more ? false : all || (!!chosen && !parts[k].bit) || (job && k === parts.length - 1);
 }
 onTurn(() => now && !box.hidden && drawSigns());
 export function goOn() {
   if (!now.ready) return begin();
   box.hidden = true;
   const part = now.parts[now.k];
-  now.note = '';
   part ? part.go() : toChoice();
 }
 function skip() {
   now.k = after(now.k);
   now.just = -1;
-  now.note = '';
   now.k < now.parts.length ? signs() : toChoice();
 }
 box.onclick = e => {
   const what = e.target.closest('[data-w]')?.dataset.w,
     part = e.target.closest('[data-p]')?.dataset.p; // of a song: play this one, again or already
   if (what === 'back') toChoice();
-  else if (what === 'skip' && !now.job) skip();
+  else if (what === 'again') {
+    now.k = now.just;
+    goOn();
+  } else if (what === 'skip' && !now.job) skip();
   else if (what === 'skip' || part) {
     now.k = part ? +part : now.parts.length - 1;
     goOn();
@@ -317,11 +350,21 @@ $('pnx').onclick = () => {
 // how many laps of a scale one run has: the warm-up is over sooner
 export const mostLaps = () => now?.parts[now.k]?.laps ?? 6;
 
-// note: a line about it for the page with the signs, in place of the name of the lesson.
+// How the part went: ok of n notes were right, or laps. slow: it did not get to its full speed. It counts either way, and then the page of the next one says so.
+export function went(ok, n, what = 'notes right', slow) {
+  const part = now?.parts[now.k];
+  if (!part) return;
+  const calm = slow
+    ? ' Slow is right for today.'
+    : part.bit && ok < 0.75 * n
+      ? ' Fine for now. It comes back in the tune.'
+      : '';
+  part.went = `${part.name}: ${ok} of ${n} ${what}.${calm}`;
+}
+
 // The part was played. True when it was not the step of the lesson: then it is only that piece that gets its stars.
-export function counted(won, note) {
+export function counted(won) {
   if (!now) return false;
-  now.note = note;
   const part = now.parts[now.k];
   part.done = true;
   if (part.step) {

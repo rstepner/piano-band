@@ -158,7 +158,7 @@ export const isLong = (p, e) => !p.read && !e.jam && lasts(e) / p.q >= 1.5;
 export function pass(ev, i) {
   const a = ev[i - 1],
     b = ev[i];
-  if (!a || !a.f || !b.f || top(a).m === top(b).m) return '';
+  if (!a?.f || !b?.f || top(a).m === top(b).m) return '';
   const up = top(b).m > top(a).m,
     fwd = b.lh ? !up : up; // fwd: the direction in which this hand's finger numbers rise
   return fwd && b.f === 1 && a.f > 1 ? 'under' : !fwd && a.f === 1 && b.f > 1 ? 'over' : '';
@@ -170,7 +170,10 @@ export function inHand(e, lh) {
     const n = e.n.filter(n => !!n.lh === lh);
     return n.length ? {n, f: e.f, lh} : null;
   }
-  if (e.lf) return lh ? {n: [e.n[0]], f: e.lf, lh} : {n: [e.n[1]], f: e.f};
+  if (e.lf) {
+    const n = e.n.filter(n => !!(n.l ?? n.lh) === lh);
+    return n.length ? {n, f: lh ? e.lf : e.f, lh} : null;
+  }
   return !!e.lh === lh ? e : null;
 }
 export const SHARPS = [3, 0, 4, 1, 5, 2, 6];
