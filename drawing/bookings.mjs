@@ -1,7 +1,7 @@
 // The rooms of the paid gigs, their guests, and what the band can put on its stage. node bookings.mjs <name> <room | guests | stage> <file.svg>
 // room and guests: books party wedding lobby mall. stage: lights spots star, laid over any room, behind the band. 844 by 450, floor at y 238.
 import fs from 'node:fs';
-import {PLUM, arc, chain, circ, curve, frame, map, open, picture, rpoly} from './lib.mjs';
+import {R, arc, chain, circ, curve, frame, ln, map, open, picture, rad, row, rpoly} from './lib.mjs';
 import {C, kit} from './kit.mjs';
 const [name, what = 'room', out] = process.argv.slice(2);
 const W = 844,
@@ -9,25 +9,11 @@ const W = 844,
   Y = 238,
   SET = 0.95;
 const pic = picture(W, HH),
-  {S, L, F} = pic,
+  {S, L, F, flat} = pic,
   K = kit(pic);
 const GREEN = '#2f7d5a',
   BRASS = '#e3a23c';
-const R = (x0, y0, x1, y1, r = 0.8) =>
-  rpoly(
-    [
-      [x0, y0],
-      [x1, y0],
-      [x1, y1],
-      [x0, y1],
-    ],
-    r,
-  );
-const box = (x0, y0, x1, y1) => R(x0, y0, x1, y1, 0);
-const ln = (...p) => open(p);
 const poly = (r, ...p) => rpoly(p, r);
-const flat = (p, c, o = {}) => F(p, c, {still: true, ...o});
-const row = (n, f) => Array.from({length: n}, (_, i) => f(i));
 const pole = (x, y0, y1, w, col, lw = 0.8) =>
   S(
     chain(
@@ -60,7 +46,7 @@ const flags = (x0, y0, x1, y1, sag, k, cols, s = 1) => {
   L(curve(row(13, i => q(i / 12))), {lw: 1});
 };
 const boards = (y0, ys, col, dark, seed = 1) => {
-  flat(box(-9, y0, W + 9, HH + 9), col);
+  flat(R(-9, y0, W + 9, HH + 9, 0), col);
   L(
     ys.map((y, i) => ln([-9, y], [W + 9, y + (i % 2 ? 0.8 : -0.6)])),
     {lw: 0.55, ink: dark},
@@ -146,7 +132,7 @@ const palm = (x, y, h, s, col = GREEN) => {
     [-112, 42],
     [-68, 42],
   ]) {
-    const e = (a * Math.PI) / 180,
+    const e = rad(a),
       tip = [x + Math.cos(e) * l * s, y - h + Math.sin(e) * l * s + 20 * s * Math.abs(Math.cos(e))],
       mid = [x + Math.cos(e) * l * 0.55 * s, y - h + Math.sin(e) * l * 0.9 * s - 3 * s],
       q = t => [0, 1].map(d => (1 - t) ** 2 * [x, y - h][d] + 2 * t * (1 - t) * mid[d] + t * t * tip[d]);
@@ -241,7 +227,7 @@ const rooms = {
       back = '#3f8f86',
       cols = [C.TEAL, C.IVORY, C.ROSE, C.BUTTER, '#1c5b63', C.PEACH, C.PALE, C.OCHRE],
       soft = ['#5fae9f', C.IVORY, '#7fc0b0', C.PALE, '#3f8f86', '#f3cf9a'];
-    flat(box(-9, -9, W + 9, Y), wall);
+    flat(R(-9, -9, W + 9, Y, 0), wall);
     flat([circ(400, 176, 150, 72), circ(560, 176, 150, 72)], '#bde3d6');
     // high along the wall: two long shelves
     for (const [y, x0, x1, s] of [
@@ -451,7 +437,7 @@ const rooms = {
   party() {
     const wall = '#f8c64f',
       five = [C.PINK, C.TEAL_L, C.IVORY, '#5a63c4', C.PEACH];
-    flat(box(-9, -9, W + 9, Y), wall);
+    flat(R(-9, -9, W + 9, Y, 0), wall);
     flat(
       row(60, i => circ(((i * 71) % 860) - 4, 18 + ((i * 43) % 190), 2.4)),
       '#fbd674',
@@ -587,9 +573,8 @@ const rooms = {
   wedding() {
     const sky = '#fadfd8',
       cloth = '#fffaf2',
-      fold = '#e9cfc6',
       blooms = [C.PINK, C.IVORY, C.PEACH, C.IVORY, C.ROSE];
-    flat(box(-9, -9, W + 9, HH), sky);
+    flat(R(-9, -9, W + 9, HH, 0), sky);
     flat(circ(236, 74, 20), '#fff1c4');
     flat(
       [
@@ -923,7 +908,7 @@ const rooms = {
       dark = '#6b2a24',
       stone = '#f3e6c8',
       lit = '#ffe9b0';
-    flat(box(-9, -9, W + 9, Y), wall);
+    flat(R(-9, -9, W + 9, Y, 0), wall);
     for (const [a, b] of [
       [250, 272],
       [618, 664],
@@ -1068,7 +1053,7 @@ const rooms = {
       S(circ(x, Y - 7, 3), BRASS, {lw: 0.6});
     });
     // a floor of stone, light and dark
-    flat(box(-9, Y - 2, W + 9, HH + 9), stone);
+    flat(R(-9, Y - 2, W + 9, HH + 9, 0), stone);
     const ys = [Y - 2, Y + 14, Y + 36, Y + 66, Y + 106, Y + 158, Y + 222],
       px = (i, y) => 444 + (i - 9) * (66 + (y - Y) * 0.42);
     for (let r = 0; r < 6; r++)
@@ -1099,7 +1084,7 @@ const rooms = {
       white = '#fbf5ff',
       glass = '#bfe6ee',
       steel = '#8d7fb5';
-    flat(box(-9, -9, W + 9, Y), wall);
+    flat(R(-9, -9, W + 9, Y, 0), wall);
     // glass roof
     const roof = S(poly(0.6, [-9, -9], [W + 9, -9], [W + 9, 46], [600, 46], [444, 14], [288, 46], [-9, 46]), glass, {
       lw: 1,
@@ -1159,7 +1144,7 @@ const rooms = {
     // the wide shop behind the band, quiet
     S(R(280, 60, 612, Y, 1), wall2, {lw: SET});
     const mid = S(R(292, 92, 600, 214, 1), '#efe6fa', {lw: 0.9});
-    flat(box(280, 170, 620, 220), '#ddcff0', {clip: mid});
+    flat(R(280, 170, 620, 220, 0), '#ddcff0', {clip: mid});
     L([ln([395, 96], [395, 212]), ln([498, 96], [498, 212])], {lw: 1.2});
     L([ln([410, 150], [440, 104]), ln([300, 160], [318, 132]), ln([574, 130], [592, 104])], {lw: 0.8, ink: wall2});
     // a shoe and a bag on their blocks
@@ -1183,7 +1168,7 @@ const rooms = {
     // left: a shop with two people of wood in the window
     S(R(-9, 56, 166, Y, 1), wall2, {lw: SET});
     const win = S(R(-2, 88, 156, 212, 1), C.PALE, {lw: 0.9});
-    flat(box(-9, 186, 170, 220), '#f3cf9a', {clip: win});
+    flat(R(-9, 186, 170, 220, 0), '#f3cf9a', {clip: win});
     const body = (x, coat, skirt) => {
       const m = '#e9b98f';
       pole(x, 178, 212, 3, C.BROWN, 0.6);
@@ -1236,7 +1221,7 @@ const rooms = {
     );
     // right: the floor above, and the moving stairs that go up to it
     S(R(790, 116, W + 9, 130, 1), white, {lw: SET});
-    flat(box(794, 131, W + 9, Y), wall2);
+    flat(R(794, 131, W + 9, Y, 0), wall2);
     const up = (x, dy = 0) => [x, 226 - (x - 632) * 0.71 + dy]; // the slope
     S(poly(4, [600, Y], [622, 226], [632, 226], up(782), [W + 9, 119], [W + 9, 136], up(796, 26), [676, Y]), white, {
       lw: 1,
@@ -1279,7 +1264,7 @@ const rooms = {
     S(R(698, 210, 838, Y + 2, 3), C.PEACH, {lw: SET});
     L(ln([700, 217], [836, 217]), {lw: 0.7});
     // shining floor
-    flat(box(-9, Y - 4, W + 9, HH + 9), '#efe1ee');
+    flat(R(-9, Y - 4, W + 9, HH + 9, 0), '#efe1ee');
     const ys = [Y + 12, Y + 34, Y + 64, Y + 104, Y + 156];
     flat(
       row(5, i => ({
@@ -1460,6 +1445,6 @@ const stage = {
 };
 if (what === 'guests') {
   const [rim, list] = guests[name];
-  list.forEach(([x, y, k, s], i) => K.guest(x, y, k, rim, {s, lean: (x % 9) - 4}));
+  list.forEach(([x, y, k, s]) => K.guest(x, y, k, rim, {s, lean: (x % 9) - 4}));
 } else (what === 'stage' ? stage : rooms)[name]();
 fs.writeFileSync(out, pic.svg());

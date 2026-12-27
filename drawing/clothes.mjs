@@ -1,7 +1,7 @@
 // The clothes from the shop: three sets for all five, worn over the same figures as the everyday ones in band.mjs.
 // sun: holiday shirts and straw. night: plum and midnight blue with butter yellow. show: pink and gold with stars.
 // A person in a set has: body (what the figure in band.mjs wears: top, sleeves, what is on the front), legs, and for the head hat, shades, cap, phones.
-import {PLUM, arc, chain, circ, curve, map, frame, open, rpoly} from './lib.mjs';
+import {PLUM, add, arc, chain, circ, curve, frame, ln, map, rad, rpoly} from './lib.mjs';
 import {C} from './kit.mjs';
 
 const GOLD = '#ffc42e',
@@ -24,7 +24,7 @@ const GOLD = '#ffc42e',
 export const star = (x, y, r, turn = 0) => {
   const p = [];
   for (let i = 0; i < 10; i++) {
-    const a = ((i * 36 - 90 + turn) * Math.PI) / 180,
+    const a = rad(i * 36 - 90 + turn),
       k = i % 2 ? r * 0.46 : r;
     p.push([x + k * Math.cos(a), y + k * Math.sin(a)]);
   }
@@ -33,7 +33,7 @@ export const star = (x, y, r, turn = 0) => {
 // five round petals
 export const petals = (x, y, r, turn = 0) =>
   [0, 1, 2, 3, 4].map(i => {
-    const a = ((i * 72 - 90 + turn) * Math.PI) / 180;
+    const a = rad(i * 72 - 90 + turn);
     return circ(x + r * 0.55 * Math.cos(a), y + r * 0.55 * Math.sin(a), r * 0.48, r * 0.4, (a * 180) / Math.PI);
   });
 export const leaf = (x, y, l, turn) =>
@@ -51,7 +51,7 @@ export const leaf = (x, y, l, turn) =>
   );
 
 export function clothes(pic) {
-  const {S, L, F} = pic;
+  const {S, L, F, flat} = pic;
 
   // ---------- prints: flat shapes that end where the cloth ends ----------
   // list: [x, y, size, turn], each put in its place by to
@@ -152,7 +152,7 @@ export function clothes(pic) {
         {lw: 0.8},
       );
       if (shine)
-        F([open([q(k * 9.4, 4), q(k * 9.8, 8)]), open([q(k * 7.4, 13.4), q(k * 4, 20)])], null, {
+        F([ln(q(k * 9.4, 4), q(k * 9.8, 8)), ln(q(k * 7.4, 13.4), q(k * 4, 20))], null, {
           stroke: shine,
           sw: 1.5,
           cap: 'round',
@@ -160,7 +160,7 @@ export function clothes(pic) {
         });
     }
     if (bowTie) bow(q(0, 2.6), bowTie, g.tilt);
-    if (buttons) F([circ(...q(0.6, deep + 6), 1.3), circ(...q(0.6, deep + 11.4), 1.3)], buttons, {still: true});
+    if (buttons) flat([circ(...q(0.6, deep + 6), 1.3), circ(...q(0.6, deep + 11.4), 1.3)], buttons);
   };
 
   // ---------- hats ----------
@@ -185,68 +185,31 @@ export function clothes(pic) {
             [w * 0.86, -h, 7],
           ];
     const crown = S(map(rpoly([[-w, 0.6, 0.4], ...top, [w, 0.6, 0.4], [0, 2.2, 6]], 1), m), col, {lw: 0.95});
-    F(
-      map(
-        open([
-          [-w - 2, -1.4],
-          [0, -0.4],
-          [w + 2, -1.4],
-        ]),
-        m,
-      ),
-      null,
-      {stroke: band, sw: 3.6, clip: crown},
-    );
-    if (weave)
-      L(
-        [
-          map(
-            open([
-              [-w * 0.66, -h * 0.62],
-              [w * 0.3, -h * 0.66],
-            ]),
-            m,
-          ),
-        ],
-        {lw: 0.5, ink: weave},
-      );
+    F(map(ln([-w - 2, -1.4], [0, -0.4], [w + 2, -1.4]), m), null, {stroke: band, sw: 3.6, clip: crown});
+    if (weave) L([map(ln([-w * 0.66, -h * 0.62], [w * 0.3, -h * 0.66]), m)], {lw: 0.5, ink: weave});
     return m;
   };
   const blossom = (x, y, r, col, heart = C.BUTTER, turn = 0) => {
     const mg = pic.newMerge();
     for (const p of petals(x, y, r, turn)) S(p, col, {lw: 0.65, merge: mg});
     F(circ(x, y, r * 0.42), col);
-    F(circ(x, y, r * 0.28), heart, {still: true});
+    flat(circ(x, y, r * 0.28), heart);
   };
   // glasses for the bass player, who looks to the right. starry: in the shape of stars
   const glasses = (rim, starry) => {
     const y = 32;
-    L(
-      open([
-        [0.1, y - 0.6],
-        [3.9, y - 0.6],
-      ]),
-      {lw: 1.4},
-    );
+    L(ln([0.1, y - 0.6], [3.9, y - 0.6]), {lw: 1.4});
     for (const x of [-2.9, 6.9]) {
       if (starry) {
         S(star(x, y, 6.6), rim, {lw: 0.75});
-        F(star(x, y, 3.6), GLASS, {still: true});
+        flat(star(x, y, 3.6), GLASS);
       } else {
         S(circ(x, y, 5, 4.7), rim, {lw: 0.75});
-        F(circ(x - 0.5, y - 0.4, 3.9, 3.6), GLASS, {still: true});
-        F(
-          open([
-            [x - 2.4, y + 0.8],
-            [x + 0.6, y - 2.2],
-          ]),
-          null,
-          {stroke: C.WINE, sw: 1.2, cap: 'round', still: true},
-        );
+        flat(circ(x - 0.5, y - 0.4, 3.9, 3.6), GLASS);
+        flat(ln([x - 2.4, y + 0.8], [x + 0.6, y - 2.2]), null, {stroke: C.WINE, sw: 1.2, cap: 'round'});
       }
     }
   };
-  const add2 = (a, b) => [a[0] + b[0], a[1] + b[1]];
   // a gold shoulder with a fringe
   const epaulette = (sj, side) => {
     const x = sj[0] + side * 1.6,
@@ -275,11 +238,11 @@ export function clothes(pic) {
     col =>
     (t, [a, b, c], w, side) =>
       F(
-        open([
+        ln(
           [a[0] + side * (w / 2 - 2.6), a[1]],
           [b[0] + side * (w / 2 - 2.8), b[1]],
           [c[0] + side * (w / 2 - 4), c[1] + 3],
-        ]),
+        ),
         null,
         {
           stroke: col,
@@ -318,22 +281,9 @@ export function clothes(pic) {
       cap: () => {
         hat(0.4, 28, {r: 21, w: 11.8, h: 12.4, band: C.PINK, turn: 3});
         S(circ(7.6, 35, 4.2, 4), CORAL, {lw: 0.7});
-        F(circ(7.2, 34.6, 3.1, 2.9), GLASS, {still: true});
-        F(
-          open([
-            [5.6, 35.4],
-            [7.8, 33],
-          ]),
-          null,
-          {stroke: C.WINE, sw: 1.1, cap: 'round', still: true},
-        );
-        L(
-          open([
-            [4, 34.6],
-            [-1.4, 34.8],
-          ]),
-          {lw: 1.2},
-        );
+        flat(circ(7.2, 34.6, 3.1, 2.9), GLASS);
+        flat(ln([5.6, 35.4], [7.8, 33]), null, {stroke: C.WINE, sw: 1.1, cap: 'round'});
+        L(ln([4, 34.6], [-1.4, 34.8]), {lw: 1.2});
       },
     },
     drums: {
@@ -454,7 +404,7 @@ export function clothes(pic) {
             C.IVORY,
             C.BUTTER,
           )(t, g.q);
-          F(open([g.q(-20, 36), g.q(20, 36)]), null, {stroke: SEA, sw: 5, clip: t});
+          F(ln(g.q(-20, 36), g.q(20, 36)), null, {stroke: SEA, sw: 5, clip: t});
           S(rpoly([g.q(-7, -1), g.q(7, -1), g.q(5, 8, 3), g.q(-5, 8, 3)], 2), '#e3b083', {lw: 0.75});
         },
       },
@@ -490,7 +440,7 @@ export function clothes(pic) {
             C.IVORY,
             C.BUTTER,
           )(d, m);
-          F(open([m(-26, 37), m(-9, 41.4), m(9, 41.8), m(27, 38.4)]), null, {stroke: C.BUTTER, sw: 3, clip: d});
+          F(ln(m(-26, 37), m(-9, 41.4), m(9, 41.8), m(27, 38.4)), null, {stroke: C.BUTTER, sw: 3, clip: d});
         },
       },
       hat: () => {
@@ -510,10 +460,10 @@ export function clothes(pic) {
         button: GOLD_D,
         torso: (t, g) => {
           const {q} = g;
-          L(open([q(0, 5), q(0, 42)]), {lw: 0.8, ink: MID_L});
-          F([open([q(-20, 27), q(-4, 28.6)]), open([q(4, 28.6), q(20, 27)])], null, {stroke: C.BUTTER, sw: 3, clip: t});
+          L(ln(q(0, 5), q(0, 42)), {lw: 0.8, ink: MID_L});
+          F([ln(q(-20, 27), q(-4, 28.6)), ln(q(4, 28.6), q(20, 27))], null, {stroke: C.BUTTER, sw: 3, clip: t});
           S(rpoly([q(-4.4, 25.6), q(4.4, 25.6), q(4.4, 31.6), q(-4.4, 31.6)], 1), C.BUTTER, {lw: 0.8});
-          F(rpoly([q(-2, 27.4), q(2, 27.4), q(2, 29.8), q(-2, 29.8)], 0.4), MID, {still: true});
+          flat(rpoly([q(-2, 27.4), q(2, 27.4), q(2, 29.8), q(-2, 29.8)], 0.4), MID);
           L([curve([q(-12, 14), q(-9.6, 20), q(-11, 24)]), curve([q(12, 14), q(9.8, 20)])], {lw: 0.6, ink: MID_L});
         },
         collar: g => {
@@ -525,7 +475,7 @@ export function clothes(pic) {
             c = [a[0] + d[0], a[1] + d[1]],
             n = Math.hypot(...d),
             v = [(-d[1] / n) * 9, (d[0] / n) * 9];
-          F(open([add2(c, v), add2(c, [-v[0], -v[1]])]), null, {stroke: C.BUTTER, sw: 3, clip: t});
+          F(ln(add(c, v), add(c, [-v[0], -v[1]])), null, {stroke: C.BUTTER, sw: 3, clip: t});
         },
       },
       legs: {col: MID, shoe: PLUM, fold: MID_L},
@@ -581,17 +531,16 @@ export function clothes(pic) {
         torso: (t, g) => {
           const {q} = g;
           S(rpoly([q(-8, -1), q(8, -1), q(6.4, 6), q(0.4, 13), q(-5.6, 6)], 1.6), '#e3b083', {lw: 0.75});
-          F(open([g.q(-20, 36), g.q(20, 36)]), null, {stroke: C.BUTTER, sw: 5, clip: t});
+          F(ln(g.q(-20, 36), g.q(20, 36)), null, {stroke: C.BUTTER, sw: 5, clip: t});
           L([curve([q(-9, 24), q(-2, 27), q(9, 25)]), curve([q(-8, 29), q(0, 32), q(8, 30)])], {lw: 0.7, ink: MID_L});
         },
         collar: g => {
           const b = [-5.4, -3.2, -1, 1.2, 3.4, 5.4].map((x, i) =>
             g.q(x, 1.6 + 2.6 * Math.sin(((i + 0.5) / 6) * Math.PI)),
           );
-          F(
+          flat(
             b.map(p => circ(...p, 1.4)),
             C.BUTTER,
-            {still: true},
           );
         },
       },
@@ -629,7 +578,7 @@ export function clothes(pic) {
             ],
             {lw: 0.9, ink: MID_L},
           );
-          F(
+          flat(
             [
               [-9, 20],
               [6, 24],
@@ -643,12 +592,12 @@ export function clothes(pic) {
               [-20, 63],
             ].map(([x, y]) => star(...m(x, y), 2.3, x * 9)),
             C.BUTTER,
-            {clip: d, still: true},
+            {clip: d},
           );
         },
       },
       hat: () => {
-        F([circ(-10.8, 39.6, 1.6, 2.6)], C.BUTTER, {still: true});
+        flat([circ(-10.8, 39.6, 1.6, 2.6)], C.BUTTER);
         S(star(7.4, 17.4, 4.6, 12), C.BUTTER, {lw: 0.65});
       },
     },
@@ -665,7 +614,7 @@ export function clothes(pic) {
         torso: (t, g) => {
           const {q} = g;
           S(star(...q(0, 23), 13, g.tilt), GOLD, {lw: 0.95});
-          F(open([q(-4.4, 21), q(-1.6, 15.6)]), null, {stroke: SHINE, sw: 2, cap: 'round'});
+          F(ln(q(-4.4, 21), q(-1.6, 15.6)), null, {stroke: SHINE, sw: 2, cap: 'round'});
           stars(
             [
               [-13, 37, 3.6, 10],
@@ -673,12 +622,12 @@ export function clothes(pic) {
             ],
             GOLD,
           )(t, q);
-          F(open([q(-18, 43.4), q(18, 43.4)]), null, {stroke: GOLD, sw: 4.4, clip: t});
+          F(ln(q(-18, 43.4), q(18, 43.4)), null, {stroke: GOLD, sw: 4.4, clip: t});
         },
         collar: g => {
           const {q} = g;
           S(rpoly([q(-7.4, -6), q(7.4, -6), q(11, 4.6), q(0, 10), q(-11, 4.6)], 1.4), GOLD, {lw: 0.8});
-          F(open([q(-7, -0.6), q(-3, 0.8)]), null, {stroke: SHINE, sw: 1.6, cap: 'round'});
+          F(ln(q(-7, -0.6), q(-3, 0.8)), null, {stroke: SHINE, sw: 1.6, cap: 'round'});
         },
         shoulder: epaulette,
       },
@@ -707,14 +656,7 @@ export function clothes(pic) {
       band: HOT,
       hat: () => {
         S(star(-1, 24.6, 9.4, -8), GOLD, {lw: 0.85});
-        F(
-          open([
-            [-4.4, 23],
-            [-2, 19.6],
-          ]),
-          null,
-          {stroke: SHINE, sw: 1.6, cap: 'round'},
-        );
+        F(ln([-4.4, 23], [-2, 19.6]), null, {stroke: SHINE, sw: 1.6, cap: 'round'});
       },
     },
     bass: {
@@ -790,15 +732,7 @@ export function clothes(pic) {
           HOT,
           {lw: 0.95},
         );
-        F(
-          open([
-            [-17.4, 25],
-            [-9, 28.2],
-            [0, 28.6],
-          ]),
-          null,
-          {stroke: HOT_L, sw: 1.5, cap: 'round'},
-        );
+        F(ln([-17.4, 25], [-9, 28.2], [0, 28.6]), null, {stroke: HOT_L, sw: 1.5, cap: 'round'});
         S(star(0.6, 20.4, 5.2, 4), GOLD, {lw: 0.65});
       },
     },
@@ -818,12 +752,12 @@ export function clothes(pic) {
           S(rpoly([q(-7, -1), q(7, -1), q(0, 15, 2)], 1), '#e3b083', {lw: 0.75});
           for (const k of [-1, 1])
             S(rpoly([q(k * 5.6, -2.6), q(k * 13, 1), q(k * 9.6, 9), q(k * 0.4, 18), q(k * 5, 5)], 1), HOT, {lw: 0.8});
-          F([open([q(-9.4, 3), q(-7.4, 7.6)]), open([q(9.4, 3), q(7.4, 7.6)])], null, {
+          F([ln(q(-9.4, 3), q(-7.4, 7.6)), ln(q(9.4, 3), q(7.4, 7.6))], null, {
             stroke: HOT_L,
             sw: 1.6,
             cap: 'round',
           });
-          F(open([q(-20, 35.6), q(20, 35.6)]), null, {stroke: HOT, sw: 6.4, clip: t});
+          F(ln(q(-20, 35.6), q(20, 35.6)), null, {stroke: HOT, sw: 6.4, clip: t});
           S(star(...q(0, 35), 5.4, 6), C.IVORY, {lw: 0.65});
         },
         cuff: HOT,

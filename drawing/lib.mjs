@@ -2,12 +2,13 @@
 // Every path is a list of points, so it can be turned, mirrored and measured without a browser.
 export const PLUM = '#35102e';
 export const OFF = [-1.3, -0.9]; // the colour is printed up and to the left of the line
-const rad = a => (a * Math.PI) / 180;
-const sub = (a, b) => [a[0] - b[0], a[1] - b[1]],
+export const rad = a => (a * Math.PI) / 180;
+export const sub = (a, b) => [a[0] - b[0], a[1] - b[1]],
   add = (a, b) => [a[0] + b[0], a[1] + b[1]],
   mul = (a, k) => [a[0] * k, a[1] * k],
   len = a => Math.hypot(a[0], a[1]),
-  unit = a => mul(a, 1 / (len(a) || 1));
+  unit = a => mul(a, 1 / (len(a) || 1)),
+  lerp = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
 
 export const arc = (cx, cy, rx, ry, a0, a1, n) => {
   n = n || Math.max(6, Math.ceil((Math.abs(a1 - a0) / 360) * (10 + Math.max(rx, ry) * 2.2)));
@@ -61,6 +62,18 @@ export const rpoly = (pts, r = 2, closed = true) => {
   return {p: out, z: closed};
 };
 export const open = (pts, r = 0) => (r ? rpoly(pts, r, false) : {p: pts.map(p => [p[0], p[1]]), z: false});
+// straight lines from point to point
+export const ln = (...pts) => open(pts);
+// a box from its corners: with round corners, or as a plain patch of colour
+const corners = (x0, y0, x1, y1) => [
+  [x0, y0],
+  [x1, y0],
+  [x1, y1],
+  [x0, y1],
+];
+export const R = (x0, y0, x1, y1, r = 0.8) => rpoly(corners(x0, y0, x1, y1), r);
+export const box = (...at) => open(corners(...at));
+export const row = (n, f) => Array.from({length: n}, (_, i) => f(i));
 // a smooth open curve through points (Catmull-Rom)
 export const curve = (pts, closed = false, k = 8) => {
   const out = [],
@@ -133,8 +146,8 @@ export const chain = (pts, ws, caps = 'rr') => {
     o.push(add(pts[n - 1], mul(nr[n - 2], (s * ws[n - 1]) / 2)));
     return o;
   };
-  const cap = (c, dir, h, from) => {
-    // half a circle round c, from the point `from`, over the direction dir
+  const cap = (c, h, from) => {
+    // half a circle round c, from the point `from`
     const o = [],
       a0 = Math.atan2(from[1] - c[1], from[0] - c[0]);
     for (let i = 1; i < 8; i++) {
@@ -146,9 +159,9 @@ export const chain = (pts, ws, caps = 'rr') => {
   const L = side(1),
     R = side(-1).reverse();
   let p = [...L];
-  if (caps[1] === 'r') p.push(...cap(pts[n - 1], d[n - 2], ws[n - 1] / 2, L[L.length - 1]));
+  if (caps[1] === 'r') p.push(...cap(pts[n - 1], ws[n - 1] / 2, L[L.length - 1]));
   p.push(...R);
-  if (caps[0] === 'r') p.push(...cap(pts[0], mul(d[0], -1), ws[0] / 2, R[R.length - 1]));
+  if (caps[0] === 'r') p.push(...cap(pts[0], ws[0] / 2, R[R.length - 1]));
   return {p, z: true};
 };
 // a frame: origin, the way u points (degrees, 0 is right, 90 is down), and flip for a mirror
@@ -373,8 +386,8 @@ export function picture(W, H, {wobble = 1} = {}) {
     },
     at: (dx, dy, fn, sc = 1) => withT([sc, 0, 0, sc, dx, dy], fn),
     rot(cx, cy, deg, fn) {
-      const c = Math.cos((deg * Math.PI) / 180),
-        s = Math.sin((deg * Math.PI) / 180);
+      const c = Math.cos(rad(deg)),
+        s = Math.sin(rad(deg));
       withT([c, s, -s, c, cx - c * cx + s * cy, cy - s * cx - c * cy], fn);
     },
     flipX: (cx, fn) => withT([-1, 0, 0, 1, 2 * cx, 0], fn),
@@ -401,6 +414,8 @@ export function picture(W, H, {wobble = 1} = {}) {
     S: (path, fill, o = {}) => put({kind: 'S', path, fill, lw: 1.2, line: true, occ: true, ...o}),
     L: (path, o = {}) => put({kind: 'L', path, lw: 0.8, ...o}),
     F: (path, fill, o = {}) => put({kind: 'F', path, fill, ...o}),
+    // colour that is not printed beside its line
+    flat: (path, fill, o) => api.F(path, fill, {still: true, ...o}),
     svg() {
       const dOf = it => it.subs.map(s => emit(s.p, s.z)).join('');
       const hit = (a, b, pad) => a[0] - pad < b[2] && a[2] + pad > b[0] && a[1] - pad < b[3] && a[3] + pad > b[1];

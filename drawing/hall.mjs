@@ -1,7 +1,7 @@
 // What the concert hall needs on top of kit.mjs: the grand piano, the orchestra, the conductor, heads of the audience.
 // An orchestra player is drawn like the band, round x 0 with the floor at y 164 (seat at 100), and placed small with at(x, y, fn, scale).
 // They are a calm drawing: brown ink, two close pale colours, and only the instruments in gold and warm wood.
-import {PLUM, arc, chain, circ, curve, frame, map, open, rpoly} from './lib.mjs';
+import {PLUM, R, arc, chain, circ, curve, frame, ln, map, row, rpoly} from './lib.mjs';
 import {C} from './kit.mjs';
 
 export const H = {
@@ -16,38 +16,15 @@ export const H = {
 };
 
 export function hallKit(pic, K) {
-  const {S, L, F, G, at} = pic;
+  const {S, L, F, flat} = pic;
   const sheet = (x, y, w, h, r, o = {}) => {
     const m = frame([x, y], r),
-      sh = S(
-        map(
-          rpoly(
-            [
-              [0, 0],
-              [w, 0],
-              [w, h],
-              [0, h],
-            ],
-            0.4,
-          ),
-          m,
-        ),
-        C.PALE,
-        {lw: 0.7, ...o},
-      );
+      sh = S(map(R(0, 0, w, h, 0.4), m), C.PALE, {lw: 0.7, ...o});
     L(
-      [0.2, 0.36, 0.52, 0.68, 0.84].map(k =>
-        map(
-          open([
-            [1.6, h * k],
-            [w - 1.6, h * k],
-          ]),
-          m,
-        ),
-      ),
+      [0.2, 0.36, 0.52, 0.68, 0.84].map(k => map(ln([1.6, h * k], [w - 1.6, h * k]), m)),
       {lw: 0.4},
     );
-    F(
+    flat(
       [
         [0.3, 0.24],
         [0.62, 0.4],
@@ -56,7 +33,6 @@ export function hallKit(pic, K) {
         [0.28, 0.76],
       ].map(([a, b]) => map(circ(w * a, h * b, 0.9, 0.7), m)),
       PLUM,
-      {still: true},
     );
     return sh;
   };
@@ -64,7 +40,7 @@ export function hallKit(pic, K) {
 
   // the grand piano from the player's side: lid up, desk with sheets, keys, legs
   K.grand = () => {
-    const lid = S(
+    S(
       rpoly(
         [
           [-63, 64],
@@ -86,10 +62,7 @@ export function hallKit(pic, K) {
           [-8, 15],
           [56, 8],
         ]),
-        open([
-          [60, 12],
-          [61, 58],
-        ]),
+        ln([60, 12], [61, 58]),
       ],
       {lw: 0.6},
     );
@@ -114,18 +87,7 @@ export function hallKit(pic, K) {
       C.PIANO_L,
       {lw: 0.6},
     );
-    S(
-      rpoly(
-        [
-          [-64.6, 59],
-          [64.6, 59],
-          [64.6, 70],
-          [-64.6, 70],
-        ],
-        1.6,
-      ),
-      C.PIANO_L,
-    );
+    S(R(-64.6, 59, 64.6, 70, 1.6), C.PIANO_L);
     S(
       rpoly(
         [
@@ -139,19 +101,7 @@ export function hallKit(pic, K) {
       C.PIANO_L,
       {lw: 0.95},
     );
-    L(
-      [
-        open([
-          [-30, 41],
-          [-30, 57],
-        ]),
-        open([
-          [29, 41],
-          [29, 57],
-        ]),
-      ],
-      {lw: 0.5},
-    );
+    L([ln([-30, 41], [-30, 57]), ln([29, 41], [29, 57])], {lw: 0.5});
     sheet(-34, 34, 17, 24, -5);
     sheet(-20, 37.6, 17, 23, 5);
     sheet(17, 36, 18, 23.6, 3);
@@ -196,55 +146,15 @@ export function hallKit(pic, K) {
       ),
       C.BRASS,
     );
-    S(
-      rpoly(
-        [
-          [-65.6, 69],
-          [65.6, 69],
-          [65.6, 89.6],
-          [-65.6, 89.6],
-        ],
-        2,
-      ),
-      C.PIANO_L,
-    );
-    S(
-      rpoly(
-        [
-          [-55, 72.4],
-          [55, 72.4],
-          [55, 85.6],
-          [-55, 85.6],
-        ],
-        0.6,
-      ),
-      C.IVORY,
-      {lw: 0.95},
-    );
+    S(R(-65.6, 69, 65.6, 89.6, 2), C.PIANO_L);
+    S(R(-55, 72.4, 55, 85.6, 0.6), C.IVORY, {lw: 0.95});
     const ks = [];
-    for (let i = 1; i < 20; i++)
-      ks.push(
-        open([
-          [-55 + i * 5.5, 72.4],
-          [-55 + i * 5.5, 85.6],
-        ]),
-      );
+    for (let i = 1; i < 20; i++) ks.push(ln([-55 + i * 5.5, 72.4], [-55 + i * 5.5, 85.6]));
     L(ks, {lw: 0.5});
     const bl = [];
     for (let i = 1; i < 20; i++)
-      if (![0, 3].includes(i % 7))
-        bl.push(
-          rpoly(
-            [
-              [-55 + i * 5.5 - 1.6, 72.4],
-              [-55 + i * 5.5 + 1.6, 72.4],
-              [-55 + i * 5.5 + 1.6, 80],
-              [-55 + i * 5.5 - 1.6, 80],
-            ],
-            0.3,
-          ),
-        );
-    F(bl, PLUM, {still: true});
+      if (![0, 3].includes(i % 7)) bl.push(R(-55 + i * 5.5 - 1.6, 72.4, -55 + i * 5.5 + 1.6, 80, 0.3));
+    flat(bl, PLUM);
   };
 
   // the piano of the dream: ivory and gold, a red lid with a gold scroll, turned legs, a candlestick
@@ -267,7 +177,7 @@ export function hallKit(pic, K) {
       ),
       GD,
     );
-    const lid = S(
+    S(
       rpoly(
         [
           [-60, 64],
@@ -322,9 +232,7 @@ export function hallKit(pic, K) {
       ],
       {lw: 1.5, ink: GD},
     );
-    F([circ(-25, 17.6, 1.8), circ(17.6, 24, 1.8), circ(-39, 41.4, 1.8), circ(-5, 27, 1.8), circ(31, 17.4, 1.8)], GD, {
-      still: true,
-    });
+    flat([circ(-25, 17.6, 1.8), circ(17.6, 24, 1.8), circ(-39, 41.4, 1.8), circ(-5, 27, 1.8), circ(31, 17.4, 1.8)], GD);
     S(
       chain(
         [
@@ -337,18 +245,7 @@ export function hallKit(pic, K) {
       GD,
       {lw: 0.7},
     );
-    S(
-      rpoly(
-        [
-          [-66, 59],
-          [66, 59],
-          [66, 70],
-          [-66, 70],
-        ],
-        1.6,
-      ),
-      IV,
-    );
+    S(R(-66, 59, 66, 70, 1.6), IV);
     // the desk: a gilt frame with a curl at each end
     S(
       curve(
@@ -429,77 +326,20 @@ export function hallKit(pic, K) {
       ),
       GD2,
     );
-    S(
-      rpoly(
-        [
-          [-67, 69],
-          [67, 69],
-          [67, 90],
-          [-67, 90],
-        ],
-        2,
-      ),
-      IV,
-    );
-    F(
-      rpoly(
-        [
-          [-66, 86.6],
-          [66, 86.6],
-          [66, 89.4],
-          [-66, 89.4],
-        ],
-        0.6,
-      ),
-      GD,
-      {still: true},
-    );
+    S(R(-67, 69, 67, 90, 2), IV);
+    flat(R(-66, 86.6, 66, 89.4, 0.6), GD);
+    L(ln([-65, 86.4], [65, 86.4]), {lw: 0.5});
+    flat([circ(-61, 78.4, 2.6), circ(61, 78.4, 2.6)], GD);
+    S(R(-55, 72.4, 55, 85.4, 0.6), '#ffffff', {lw: 0.95});
     L(
-      open([
-        [-65, 86.4],
-        [65, 86.4],
-      ]),
+      row(19, i => ln([-49.5 + i * 5.5, 72.4], [-49.5 + i * 5.5, 85.4])),
       {lw: 0.5},
     );
-    F([circ(-61, 78.4, 2.6), circ(61, 78.4, 2.6)], GD, {still: true});
-    S(
-      rpoly(
-        [
-          [-55, 72.4],
-          [55, 72.4],
-          [55, 85.4],
-          [-55, 85.4],
-        ],
-        0.6,
-      ),
-      '#ffffff',
-      {lw: 0.95},
-    );
-    L(
-      Array.from({length: 19}, (_, i) =>
-        open([
-          [-49.5 + i * 5.5, 72.4],
-          [-49.5 + i * 5.5, 85.4],
-        ]),
-      ),
-      {lw: 0.5},
-    );
-    F(
-      Array.from({length: 19}, (_, i) => i + 1)
+    flat(
+      row(19, i => i + 1)
         .filter(i => ![0, 3].includes(i % 7))
-        .map(i =>
-          rpoly(
-            [
-              [-55 + i * 5.5 - 1.6, 72.4],
-              [-55 + i * 5.5 + 1.6, 72.4],
-              [-55 + i * 5.5 + 1.6, 80],
-              [-55 + i * 5.5 - 1.6, 80],
-            ],
-            0.3,
-          ),
-        ),
+        .map(i => R(-55 + i * 5.5 - 1.6, 72.4, -55 + i * 5.5 + 1.6, 80, 0.3)),
       PLUM,
-      {still: true},
     );
     // the candlestick on the left end
     S(
@@ -660,19 +500,8 @@ export function hallKit(pic, K) {
         {lw: 0.8},
       );
     if (h === 6) S({p: [...arc(0, 38.6, 9.4, 8, 10, 170)], z: true}, hc, {lw: 0.7});
-    if (o.glasses)
-      L(
-        [
-          circ(-4.4, 35.4, 2.7),
-          circ(4.4, 35.4, 2.7),
-          open([
-            [-1.7, 35.4],
-            [1.7, 35.4],
-          ]),
-        ],
-        {lw: 0.6},
-      );
-    else F([circ(-4.2 + (o.look || 0), 35.6, 1.3), circ(4.2 + (o.look || 0), 35.6, 1.3)], H.INK, {still: true});
+    if (o.glasses) L([circ(-4.4, 35.4, 2.7), circ(4.4, 35.4, 2.7), ln([-1.7, 35.4], [1.7, 35.4])], {lw: 0.6});
+    else flat([circ(-4.2 + (o.look || 0), 35.6, 1.3), circ(4.2 + (o.look || 0), 35.6, 1.3)], H.INK);
     if (h !== 6)
       L(
         curve([
@@ -726,28 +555,11 @@ export function hallKit(pic, K) {
       {lw: 0.9},
     );
     S(map(circ(31 * big, 0, 2.1), m), H.WOODC, {lw: 0.7});
-    F(
-      map(
-        open([
-          [3 * big, 0],
-          [30 * big, 0],
-        ]),
-        m,
-      ),
-      null,
-      {stroke: C.PALE, sw: 0.7},
-    );
+    F(map(ln([3 * big, 0], [30 * big, 0]), m), null, {stroke: C.PALE, sw: 0.7});
   };
   const bow = (a, b) => {
-    L(open([a, b]), {lw: 1.1});
-    F(
-      open([
-        [a[0] + 0.3, a[1] + 1.3],
-        [b[0] + 0.2, b[1] + 1],
-      ]),
-      null,
-      {stroke: C.PALE, sw: 0.6},
-    );
+    L(ln(a, b), {lw: 1.1});
+    F(ln([a[0] + 0.3, a[1] + 1.3], [b[0] + 0.2, b[1] + 1]), null, {stroke: C.PALE, sw: 0.6});
   };
   const gold = (path, o = {}) => S(path, H.GOLD, {lw: 0.9, ...o});
 
@@ -761,19 +573,7 @@ export function hallKit(pic, K) {
     pic.ink(H.INK, 1, () => {
       // chair and legs
       if (!stand) {
-        L(
-          [
-            open([
-              [-11, 102],
-              [-12.6, 162],
-            ]),
-            open([
-              [11, 102],
-              [12.6, 162],
-            ]),
-          ],
-          {lw: 1},
-        );
+        L([ln([-11, 102], [-12.6, 162]), ln([11, 102], [12.6, 162])], {lw: 1});
         if (o.dress)
           S(
             rpoly(
@@ -872,7 +672,7 @@ export function hallKit(pic, K) {
           C.IVORY,
           {lw: 0.5},
         );
-        F(
+        flat(
           rpoly(
             [
               [-4, 54],
@@ -885,7 +685,6 @@ export function hallKit(pic, K) {
             0.4,
           ),
           H.INK,
-          {still: true},
         );
       } else
         S(
@@ -968,10 +767,9 @@ export function hallKit(pic, K) {
           ),
           {lw: 0.6},
         );
-        F(
+        flat(
           [52, 64, 76].map(y => circ(0.6, y, 0.9)),
           H.GOLD,
-          {still: true},
         );
         limb([14, 57], [17.6, 75], [3, 70], suit);
         limb([-14, 57], [-17.6, 73], [-2, 59], suit);
@@ -1038,18 +836,7 @@ export function hallKit(pic, K) {
             0.6,
           ),
         );
-        gold(
-          rpoly(
-            [
-              [9, 43],
-              [18, 43],
-              [18, 50],
-              [9, 50],
-            ],
-            1.2,
-          ),
-          {lw: 0.7},
-        );
+        gold(R(9, 43, 18, 50, 1.2), {lw: 0.7});
         hand([14, 49], skin);
       } else if (type === 'horn') {
         L(
@@ -1079,23 +866,7 @@ export function hallKit(pic, K) {
             0.6,
           ),
         );
-        L(
-          [
-            open([
-              [-8, 42],
-              [40, 64],
-            ]),
-            open([
-              [4, 51],
-              [38, 67.6],
-            ]),
-            open([
-              [40, 64],
-              [38, 67.6],
-            ]),
-          ],
-          {lw: 1.5, ink: H.GOLD_D},
-        );
+        L([ln([-8, 42], [40, 64]), ln([4, 51], [38, 67.6]), ln([40, 64], [38, 67.6])], {lw: 1.5, ink: H.GOLD_D});
         limb([14, 57], [28, 66], [25, 58.6], suit);
         limb([-14, 57], [-7, 68], [5, 49.6], suit);
         hand([25, 58], skin);
@@ -1146,40 +917,12 @@ export function hallKit(pic, K) {
       } else if (type === 'timpani') {
         limb([14, 57], [30, 66], [34, 80], suit);
         limb([-14, 57], [-29, 62], [-33, 46], suit);
-        L(
-          [
-            open([
-              [34, 80],
-              [42, 97],
-            ]),
-            open([
-              [-33, 46],
-              [-45, 28],
-            ]),
-          ],
-          {lw: 1},
-        );
+        L([ln([34, 80], [42, 97]), ln([-33, 46], [-45, 28])], {lw: 1});
         F([circ(42.6, 98, 2.6), circ(-45.6, 27, 2.6)], C.PALE);
         hand([34, 80], skin);
         hand([-33, 46.6], skin);
         for (const x of [-34, 28]) {
-          L(
-            [
-              open([
-                [x - 14, 122],
-                [x - 20, 162],
-              ]),
-              open([
-                [x + 14, 122],
-                [x + 20, 162],
-              ]),
-              open([
-                [x, 132],
-                [x, 162],
-              ]),
-            ],
-            {lw: 1},
-          );
+          L([ln([x - 14, 122], [x - 20, 162]), ln([x + 14, 122], [x + 20, 162]), ln([x, 132], [x, 162])], {lw: 1});
           S({p: [[x - 28, 102], [x + 28, 102], ...arc(x, 102, 28, 30, 0, 180)], z: true}, H.WOODC, {lw: 1});
           S(circ(x, 102, 28, 5.4), C.PALE, {lw: 0.9});
           L(
@@ -1203,13 +946,7 @@ export function hallKit(pic, K) {
         const top = x => 30 + (x + 30) * 0.42 - 9 * Math.sin(((x + 30) / 58) * Math.PI),
           bot = x => 156 - (x + 30) * 1.86;
         const st = [];
-        for (let x = -25; x < 24; x += 4.4)
-          st.push(
-            open([
-              [x, top(x) + 2],
-              [x, Math.min(156, bot(x))],
-            ]),
-          );
+        for (let x = -25; x < 24; x += 4.4) st.push(ln([x, top(x) + 2], [x, Math.min(156, bot(x))]));
         L(st, {lw: 0.45, ink: H.GOLD_D});
         gold(
           chain(
@@ -1260,7 +997,7 @@ export function hallKit(pic, K) {
             1.2,
           ),
         );
-        F(circ(-31, 21, 2), H.GOLD_D, {still: true});
+        flat(circ(-31, 21, 2), H.GOLD_D);
         hand([-4, 74], skin);
         hand([-14, 94], skin);
       }
@@ -1269,23 +1006,7 @@ export function hallKit(pic, K) {
   // a music stand for the orchestra, with its sheets. turn: a page half turned
   K.desk = (turn = false) => {
     pic.ink(H.INK, 1, () => {
-      L(
-        [
-          open([
-            [0, 104],
-            [0, 160],
-          ]),
-          open([
-            [0, 150],
-            [-10, 162],
-          ]),
-          open([
-            [0, 150],
-            [10, 162],
-          ]),
-        ],
-        {lw: 1.1},
-      );
+      L([ln([0, 104], [0, 160]), ln([0, 150], [-10, 162]), ln([0, 150], [10, 162])], {lw: 1.1});
       S(
         rpoly(
           [
@@ -1336,20 +1057,7 @@ export function hallKit(pic, K) {
         {lw: 0.6},
       );
       L(
-        [82, 87, 92].flatMap(y => [
-          open([
-            [-13, y],
-            [-3, y],
-          ]),
-          ...(turn
-            ? []
-            : [
-                open([
-                  [3, y],
-                  [13, y],
-                ]),
-              ]),
-        ]),
+        [82, 87, 92].flatMap(y => [ln([-13, y], [-3, y]), ...(turn ? [] : [ln([3, y], [13, y])])]),
         {lw: 0.4},
       );
     });
@@ -1427,13 +1135,7 @@ export function hallKit(pic, K) {
         coat,
         {lw: 1},
       );
-      L(
-        open([
-          [0, 60],
-          [0, 98],
-        ]),
-        {lw: 0.5, ink: '#5a2348'},
-      );
+      L(ln([0, 60], [0, 98]), {lw: 0.5, ink: '#5a2348'});
       S(
         chain(
           [
@@ -1469,13 +1171,7 @@ export function hallKit(pic, K) {
         '#d8c4ad',
         {lw: 0.9},
       );
-      L(
-        open([
-          [42, 34],
-          [56, 17],
-        ]),
-        {lw: 1},
-      );
+      L(ln([42, 34], [56, 17]), {lw: 1});
       hand([-39.6, 39], skin);
       hand([40.6, 36], skin);
     });
@@ -1563,8 +1259,8 @@ export function hallKit(pic, K) {
         ),
       );
     for (const p of parts) F(p, rim, {off: [-1.5 * Math.min(1, s), -1.2 * Math.min(1, s)]});
-    for (const p of parts) F(p, col, {still: true});
-    if (kind === 6) F(map(circ(0, -47, 7.6, 7), m), rim === C.OCHRE ? '#3d1528' : '#3d1528', {still: true});
+    for (const p of parts) flat(p, col);
+    if (kind === 6) flat(map(circ(0, -47, 7.6, 7), m), rim === C.OCHRE ? '#3d1528' : '#3d1528');
   };
   return K;
 }

@@ -1,7 +1,7 @@
 // One set for each place, without the band: js/draw/people.js puts them in. node places.mjs <place> [room | guests] <file.svg>, and van bus for the van alone
 // place: garage openmic bar studio van jazz pop classical. 844 by 450, floor at y 238.
 import fs from 'node:fs';
-import {PLUM, arc, chain, circ, curve, frame, map, open, picture, rpoly} from './lib.mjs';
+import {PLUM, R, arc, box, chain, circ, curve, frame, ln, map, open, picture, rad, row, rpoly} from './lib.mjs';
 import {C, kit} from './kit.mjs';
 const [place, what = 'room', out] = process.argv.slice(2);
 const W = 844,
@@ -9,27 +9,8 @@ const W = 844,
   Y = 238,
   SET = 0.95;
 const pic = picture(W, HH),
-  {S, L, F} = pic,
+  {S, L, flat} = pic,
   K = kit(pic);
-const R = (x0, y0, x1, y1, r = 0.8) =>
-  rpoly(
-    [
-      [x0, y0],
-      [x1, y0],
-      [x1, y1],
-      [x0, y1],
-    ],
-    r,
-  );
-const box = (x0, y0, x1, y1) =>
-  open([
-    [x0, y0],
-    [x1, y0],
-    [x1, y1],
-    [x0, y1],
-  ]);
-const ln = (...p) => open(p);
-const flat = (p, c, o = {}) => F(p, c, {still: true, ...o});
 const vx = 246; // where the van stands
 const plant = (x, y, s = 1, pot = C.OCHRE, col = '#2f7d5a') => {
   // a pot plant
@@ -102,7 +83,7 @@ const hang = (x, y, l, col = '#2f7d5a', pot = C.OCHRE) => {
 };
 const bulbs = (x0, y0, x1, y1, sag, k = 9, cols = [C.BUTTER, C.IVORY]) => {
   const q = t => [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + sag * 4 * t * (1 - t)];
-  L(curve(Array.from({length: 13}, (_, i) => q(i / 12))), {lw: 0.9});
+  L(curve(row(13, i => q(i / 12))), {lw: 0.9});
   for (let i = 0; i < k; i++) {
     const p = q((i + 0.5) / k);
     S(circ(p[0], p[1] + 4.6, 3, 3.7), cols[i % cols.length], {lw: 0.55});
@@ -146,8 +127,7 @@ const spk = (x, y, w, h, col = C.NIGHT, cone = C.WINE) => {
 };
 const things = {
   garage() {
-    const w = '#cf7043',
-      d = '#b3552f';
+    const w = '#cf7043';
     flat(box(-9, -9, W + 9, Y - 8), w);
     K.patch(
       [
@@ -201,7 +181,7 @@ const things = {
     // tools on a board
     S(R(662, 60, 770, 128, 1.5), '#e3b277', {lw: SET});
     flat(
-      Array.from({length: 40}, (_, i) => circ(670 + (i % 10) * 10.4, 70 + Math.floor(i / 10) * 15, 0.7)),
+      row(40, i => circ(670 + (i % 10) * 10.4, 70 + Math.floor(i / 10) * 15, 0.7)),
       '#a8703f',
     );
     S(
@@ -250,7 +230,7 @@ const things = {
       L(circ(x, y, r), {lw: 1.7});
       L(
         [0, 45, 90, 135].map(a => {
-          const q = (a * Math.PI) / 180;
+          const q = rad(a);
           return ln([x - r * Math.cos(q), y - r * Math.sin(q)], [x + r * Math.cos(q), y + r * Math.sin(q)]);
         }),
         {lw: 0.4},
@@ -319,7 +299,7 @@ const things = {
     L(ln([-9, 172], [W + 9, 172]), {lw: 0.9});
     S(R(-9, 167, W + 9, 174, 1), '#96573a', {lw: SET});
     L(
-      Array.from({length: 24}, (_, i) => ln([i * 37 + 8, 176], [i * 37 + 8.6, Y])),
+      row(24, i => ln([i * 37 + 8, 176], [i * 37 + 8.6, Y])),
       {lw: 0.5},
     );
     flat([circ(350, 134, 150, 112), circ(530, 134, 150, 112)], '#4fa892');
@@ -451,18 +431,7 @@ const things = {
     S(circ(160, 82, 3), C.ROSE, {lw: 0.5});
     L([ln([160, 82], [174, 70]), ln([152, 88], [140, 100])], {lw: 1.3});
     S(R(672, 52, 756, 112, 8), C.NIGHT, {lw: SET});
-    L(
-      rpoly(
-        [
-          [677, 57],
-          [751, 57],
-          [751, 107],
-          [677, 107],
-        ],
-        6,
-      ),
-      {lw: 1.8, ink: C.PINK},
-    );
+    L(R(677, 57, 751, 107, 6), {lw: 1.8, ink: C.PINK});
     L(
       [
         ln([700, 68], [728, 68], [714, 86], [700, 68]),
@@ -603,7 +572,7 @@ const things = {
       {lw: 0.9, clip: g},
     );
     flat(
-      Array.from({length: 36}, (_, i) => circ(304 + (i % 18) * 15.4, 120 + Math.floor(i / 18) * 7, 1.6)),
+      row(36, i => circ(304 + (i % 18) * 15.4, 120 + Math.floor(i / 18) * 7, 1.6)),
       C.IVORY,
       {clip: g},
     );
@@ -879,7 +848,7 @@ const things = {
     );
     flat([circ(440, Y + 4, 300, 13)], '#d9b574');
     L(
-      Array.from({length: 40}, (_, i) => {
+      row(40, i => {
         const x = (i * 137) % 850,
           y = Y + 20 + ((i * 53) % 150);
         return ln([x, y], [x + 2, y - 7], [x + 4, y]);
@@ -887,7 +856,7 @@ const things = {
       {lw: 0.6, ink: '#3f7d50'},
     );
     flat(
-      Array.from({length: 16}, (_, i) => circ((i * 211) % 850, Y + 30 + ((i * 71) % 140), 2.2)),
+      row(16, i => circ((i * 211) % 850, Y + 30 + ((i * 71) % 140), 2.2)),
       C.IVORY,
     );
     S(R(780, 206, 826, Y, 1), C.OCHRE, {lw: SET});
@@ -908,10 +877,10 @@ const things = {
         );
     S(
       {
-        p: Array.from({length: 10}, (_, i) => {
+        p: row(10, i => {
           const a = -90 + i * 36,
             r = i % 2 ? 38 : 86;
-          return [444 + r * Math.cos((a * Math.PI) / 180), 112 + r * Math.sin((a * Math.PI) / 180)];
+          return [444 + r * Math.cos(rad(a)), 112 + r * Math.sin(rad(a))];
         }),
         z: true,
       },
@@ -971,10 +940,10 @@ const things = {
     const oo = (x, y) =>
       S(
         {
-          p: Array.from({length: 10}, (_, i) => {
+          p: row(10, i => {
             const a = -90 + i * 36,
               q = i % 2 ? 7 : 16;
-            return [x + q * Math.cos((a * Math.PI) / 180), y + q * Math.sin((a * Math.PI) / 180)];
+            return [x + q * Math.cos(rad(a)), y + q * Math.sin(rad(a))];
           }),
           z: true,
         },
@@ -990,7 +959,7 @@ const things = {
     flat(R(304, 220, 586, 226), C.PINK);
     S(R(-9, Y + 50, W + 9, HH + 9, 0), '#1b1440', {lw: 1});
     flat(
-      Array.from({length: 22}, (_, i) => circ(20 + i * 39, Y + 60, 3)),
+      row(22, i => circ(20 + i * 39, Y + 60, 3)),
       C.BUTTER,
     );
   },
@@ -1045,7 +1014,6 @@ const things = {
           );
     }
     // the arcade: arches cut from a stone wall
-    const ar = [];
     const xs = [
       [-20, 74],
       [108, 218],
@@ -1090,7 +1058,7 @@ const things = {
     }
     S(R(-9, 18, W + 9, 28, 1), sh, {lw: 0.9});
     L(
-      Array.from({length: 30}, (_, i) => ln([i * 29, 19], [i * 29, 27])),
+      row(30, i => ln([i * 29, 19], [i * 29, 27])),
       {lw: 0.5, ink: '#a8926a'},
     );
     L(
@@ -1127,15 +1095,11 @@ const things = {
         {lw: 0.9, ink: '#2b5c45'},
       );
       flat(
-        Array.from({length: Math.round(l / 6)}, (_, i) =>
-          circ(x + (i % 2 ? 4 : -3), y + 5 + i * 6, 4, 3, i % 2 ? 30 : -30),
-        ),
+        row(Math.round(l / 6), i => circ(x + (i % 2 ? 4 : -3), y + 5 + i * 6, 4, 3, i % 2 ? 30 : -30)),
         i => '#2f7d5a',
       );
       flat(
-        Array.from({length: Math.round(l / 6)}, (_, i) =>
-          circ(x + (i % 2 ? 4.6 : -3.6), y + 5 + i * 6, 4.2, 3, i % 2 ? 30 : -30),
-        ),
+        row(Math.round(l / 6), i => circ(x + (i % 2 ? 4.6 : -3.6), y + 5 + i * 6, 4.2, 3, i % 2 ? 30 : -30)),
         '#2f7d5a',
       );
     }
@@ -1202,7 +1166,7 @@ const things = {
       {lw: 0.7, ink: '#a8926a'},
     );
     L(
-      Array.from({length: 17}, (_, i) => ln([444 + (i - 8) * 58, Y - 8], [444 + (i - 8) * 140, HH])),
+      row(17, i => ln([444 + (i - 8) * 58, Y - 8], [444 + (i - 8) * 140, HH])),
       {lw: 0.6, ink: '#a8926a'},
     );
     rug(436, Y + 3, 290, 11, C.CURT, C.OCHRE, C.CURT);
@@ -1260,19 +1224,7 @@ function bus() {
     [150, 60],
     [218, 60],
   ].forEach(([a, b], i) => {
-    const q = S(
-      rpoly(
-        [
-          [vx + a, 90],
-          [vx + a + b, 90],
-          [vx + a + b, 130],
-          [vx + a, 130],
-        ],
-        5,
-      ),
-      '#27325f',
-      {lw: 0.9},
-    );
+    const q = S(R(vx + a, 90, vx + a + b, 130, 5), '#27325f', {lw: 0.9});
     if (i % 2) flat(R(vx + a, 90, vx + a + 14, 130), C.ROSE, {clip: q});
     else flat(R(vx + a + b - 14, 90, vx + a + b, 130), C.ROSE, {clip: q});
     L(ln([vx + a + 24, 126], [vx + a + 40, 94]), {lw: 0.7, ink: '#6f86c4'});
@@ -1358,12 +1310,7 @@ function guests() {
       [600, 396, 4, 1.6],
       [730, 400, 0, 1.7],
     ],
-    pop: Array.from({length: 17}, (_, i) => [
-      90 + i * 44 + ((i * 17) % 13),
-      392 - ((i * 29) % 22),
-      (i * 3) % 5,
-      1.2 + (i % 3) * 0.12,
-    ]),
+    pop: row(17, i => [90 + i * 44 + ((i * 17) % 13), 392 - ((i * 29) % 22), (i * 3) % 5, 1.2 + (i % 3) * 0.12]),
     classical: [
       [110, 396, 1, 1.7],
       [214, 388, 0, 1.5],

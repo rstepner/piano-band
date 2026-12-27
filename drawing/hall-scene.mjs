@@ -1,7 +1,7 @@
 // The concert hall, the whole of it, 844 by 390, without the band. node hall-scene.mjs room|pale|audience|clap <file.svg>
 // pale: the orchestra behind your music is only a shape. audience: the people in front alone, clap: with their hands up.
 import fs from 'node:fs';
-import {PLUM, arc, chain, circ, curve, frame, map, open, picture, rpoly} from './lib.mjs';
+import {arc, box, chain, circ, curve, ln, picture, rad, row, rpoly} from './lib.mjs';
 import {C, kit} from './kit.mjs';
 import {H, hallKit, pale} from './hall.mjs';
 
@@ -12,19 +12,12 @@ Object.assign(C, {LIT: '#fff3d8', BOARD: '#efcf97', BROWN: '#c98f55'});
 const W = 844,
   HH = 390;
 const pic = picture(W, HH),
-  {S, L, F, G, at} = pic,
+  {S, L, flat, G, at} = pic,
   K = hallKit(pic, kit(pic));
 const RED = '#f3e2bd',
   RED_D = '#fffaf0',
   RED_N = '#a32a42';
 const CX = 422;
-const box = (x0, y0, x1, y1) =>
-  open([
-    [x0, y0],
-    [x1, y0],
-    [x1, y1],
-    [x0, y1],
-  ]);
 // a row of the orchestra bends: its ends come forward, so they sit lower in the picture
 const bend = x => 17 * ((x - CX) / 300) ** 2;
 const archPts = (x0, x1, ytop, ybot, ry) => [
@@ -37,15 +30,9 @@ const archPts = (x0, x1, ytop, ybot, ry) => [
 let shell;
 if (!FRONT)
   G('id="hall"', () => {
-    F(box(-9, -9, W + 9, HH + 9), RED, {still: true, rigid: true});
-    F(box(-9, -9, W + 9, 16), '#e6cd98', {still: true});
-    L(
-      open([
-        [0, 16],
-        [W, 16.6],
-      ]),
-      {lw: 0.9},
-    );
+    flat(box(-9, -9, W + 9, HH + 9), RED, {rigid: true});
+    flat(box(-9, -9, W + 9, 16), '#e6cd98');
+    L(ln([0, 16], [W, 16.6]), {lw: 0.9});
     // the stage opening: a gilded arch, the lit wooden shell inside
     S({p: archPts(84, 760, 14, 330, 78), z: true}, H.GOLD, {lw: 1});
     shell = S({p: archPts(98, 746, 26, 330, 72), z: true}, C.LIT, {lw: 0.95});
@@ -85,28 +72,13 @@ if (!FRONT)
     // gilding: joints, and where it has worn off
     const jo = [];
     for (let a = 186; a < 358; a += 7) {
-      const c = Math.cos((a * Math.PI) / 180),
-        s = Math.sin((a * Math.PI) / 180);
-      jo.push(
-        open([
-          [CX + 325 * c, 98 + 73 * s],
-          [CX + 337 * c, 92 + 77 * s],
-        ]),
-      );
+      const c = Math.cos(rad(a)),
+        s = Math.sin(rad(a));
+      jo.push(ln([CX + 325 * c, 98 + 73 * s], [CX + 337 * c, 92 + 77 * s]));
     }
-    for (let y = 112; y < 300; y += 15)
-      jo.push(
-        open([
-          [85, y],
-          [97, y + 0.6],
-        ]),
-        open([
-          [747, y],
-          [759, y - 0.6],
-        ]),
-      );
+    for (let y = 112; y < 300; y += 15) jo.push(ln([85, y], [97, y + 0.6]), ln([747, y], [759, y - 0.6]));
     L(jo, {lw: 0.55});
-    F(
+    flat(
       [
         [91, 150, 3, 8],
         [753, 200, 3, 7],
@@ -116,16 +88,10 @@ if (!FRONT)
         [90, 250, 3, 9],
       ].map(([x, y, a, b]) => circ(x, y, a, b)),
       H.GOLD_D,
-      {still: true},
     );
     // panels of the shell and the organ pipes at the top
     L(
-      [150, 206, 262, 318, 374, 470, 526, 582, 638, 694].map((x, i) =>
-        open([
-          [x, 30],
-          [x + (x - CX) * 0.03, 236],
-        ]),
-      ),
+      [150, 206, 262, 318, 374, 470, 526, 582, 638, 694].map(x => ln([x, 30], [x + (x - CX) * 0.03, 236])),
       {lw: 0.55, ink: '#dcbd82', clip: shell},
     );
     G('id="organ"', () => {
@@ -147,12 +113,7 @@ if (!FRONT)
         );
       }
       L(
-        Array.from({length: 27}, (_, i) =>
-          open([
-            [266 + i * 12 - 2.4, 56],
-            [266 + i * 12 + 2.4, 56],
-          ]),
-        ),
+        row(27, i => ln([266 + i * 12 - 2.4, 56], [266 + i * 12 + 2.4, 56])),
         {lw: 0.6, ink: H.INK},
       );
       S(
@@ -202,7 +163,7 @@ const riser = r => {
   const [y, sc] = ROWS[r],
     top = [];
   for (let x = 90; x <= 754; x += 12) top.push([x, y + 76 * sc + bend(x)]);
-  F({p: [...top, [760, 340], [84, 340]], z: true}, r % 2 ? '#f3d9a0' : '#f9e6bb', {still: true, clip: shell});
+  flat({p: [...top, [760, 340], [84, 340]], z: true}, r % 2 ? '#f3d9a0' : '#f9e6bb', {clip: shell});
   L({p: top, z: false}, {lw: 0.6, ink: '#c79a55', clip: shell});
 };
 const desk = (r, x, turn) => {
@@ -285,30 +246,18 @@ if (!FRONT)
 if (!FRONT)
   G('id="boards"', () => {
     const edge = [];
-    for (let a = 0; a <= 180; a += 4)
-      edge.push([CX + 372 * Math.cos((a * Math.PI) / 180), 262 + 58 * Math.sin((a * Math.PI) / 180)]);
+    for (let a = 0; a <= 180; a += 4) edge.push([CX + 372 * Math.cos(rad(a)), 262 + 58 * Math.sin(rad(a))]);
     // the round front of the stage and its edge
     const apron = S({p: [[CX + 372, 250], ...edge.map(([x, y]) => [x, y + 46]), [CX - 372, 250]], z: true}, C.BROWN, {
       lw: 1,
     });
     L(
-      Array.from({length: 19}, (_, i) =>
-        open([
-          [70 + i * 39, 262],
-          [70 + i * 39 + (i % 2 ? 1 : -1), 372],
-        ]),
-      ),
+      row(19, i => ln([70 + i * 39, 262], [70 + i * 39 + (i % 2 ? 1 : -1), 372])),
       {lw: 0.5, clip: apron},
     );
     const top = S({p: [[CX + 372, 236], ...edge, [CX - 372, 236]], z: true}, C.BOARD, {lw: 1});
     const ls = [];
-    for (let x = 70; x < 780; x += 34)
-      ls.push(
-        open([
-          [CX + (x - CX) * 0.86, 236],
-          [CX + (x - CX) * 1.06, 324],
-        ]),
-      );
+    for (let x = 70; x < 780; x += 34) ls.push(ln([CX + (x - CX) * 0.86, 236], [CX + (x - CX) * 1.06, 324]));
     L(ls, {lw: 0.5, ink: '#c79a55', clip: top});
     K.grain(
       [
@@ -322,7 +271,7 @@ if (!FRONT)
       {ink: '#c79a55'},
     );
     // scuffs where people have stood for years
-    F([circ(350, 300, 24, 3.6), circ(540, 304, 20, 3), circ(214, 284, 16, 2.6)], '#f8e0b4', {still: true, clip: top});
+    flat([circ(350, 300, 24, 3.6), circ(540, 304, 20, 3), circ(214, 284, 16, 2.6)], '#f8e0b4', {clip: top});
     // gilt rail along the edge
     L({p: edge.map(([x, y]) => [x, y + 8]), z: false}, {lw: 0.8, ink: H.GOLD});
     // a sheet somebody dropped
@@ -335,7 +284,7 @@ if (!FRONT)
     for (const s of [-1, 1]) {
       const f = (a, b) => [s < 0 ? a : W - a, b];
       // the dark under the lower balcony
-      F({p: [f(-9, 236), f(86, 196), f(86, 336), f(-9, 336)], z: true}, RED_N, {still: true});
+      flat({p: [f(-9, 236), f(86, 196), f(86, 336), f(-9, 336)], z: true}, RED_N);
       [
         [
           66,
@@ -426,10 +375,9 @@ if (!FRONT)
           ),
           {lw: 0.7, ink: H.GOLD},
         );
-        F(
+        flat(
           [f(20, top(20) + 0.4), f(62, top(62) + dep(62) - 2.2)].map(([x, yy]) => circ(x, yy, 5, 1.5)),
           H.GOLD_D,
-          {still: true},
         );
         // a coat over the rail
         if (s < 0 && t === 1) {
@@ -462,7 +410,7 @@ if (!FRONT)
 // ----- the audience: rows of heads from behind, dark with a rim, bigger the nearer they are
 if (FRONT)
   G('id="audience"', () => {
-    F(box(-9, 334, W + 9, HH + 9), '#8b2036', {still: true});
+    flat(box(-9, 334, W + 9, HH + 9), '#8b2036');
     const RIM = [C.OCHRE, C.CURT_L, C.PEACH, C.OCHRE, H.GOLD];
     const rowsA = [
       [350, 0.56, 33, 9, 12],
@@ -475,7 +423,7 @@ if (FRONT)
       const yy = x => y - dip * ((x - CX) / 422) ** 2;
       const back = [];
       for (let x = -10; x <= W + 10; x += 16) back.push([x, yy(x) - 8 * sc]);
-      F({p: [...back, [W + 10, HH + 20], [-10, HH + 20]], z: true}, r % 2 ? '#8b2036' : '#a32a42', {still: true});
+      flat({p: [...back, [W + 10, HH + 20], [-10, HH + 20]], z: true}, r % 2 ? '#8b2036' : '#a32a42');
       L({p: back, z: false}, {lw: 0.8});
       for (let x = x0, i = 0; x < W + 20; x += step * (0.9 + 0.22 * Math.abs(Math.sin(k * 1.7))), i++) {
         k++;
