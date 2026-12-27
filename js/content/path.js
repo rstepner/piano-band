@@ -7,6 +7,7 @@ import {barFrom, barLen, barNo, chordOf, duo, left, note, pc} from '../music.js'
 import {findFingers} from './findfingers.js';
 import {SC1} from './scales.js';
 import {sections} from './sections.js';
+import {list, many} from '../util.js';
 
 const SITTING = 4; // parts of the song, in one go
 const add = (o, x, n) => (o[x] = (o[x] || 0) + n);
@@ -235,4 +236,27 @@ export function stopsOf(p) {
     // the whole song: played, and yours
     done: s.id === 'whole' ? [!!save.fin[p.id], !!save.mine[p.id]] : s.parts.map(x => had(p).includes(x)),
   }));
+}
+
+// ---------- far ahead ----------
+const NUMBER = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'];
+// the most sharps, or flats below 0, that it has at once
+const signsOf = p =>
+  [p.k || 0, ...(p.keyAt || []).map(x => x[1])].reduce((a, b) => (Math.abs(b) > Math.abs(a) ? b : a));
+// its shortest note, in quarter notes
+const quickest = p => Math.min(...p.ev.map(e => e.d)) / p.q;
+// An honest line for a song with two new things or more. known: the tunes you can play. A quarter note is never quick.
+export function ahead(p, known) {
+  const signs = signsOf(p),
+    n = Math.abs(signs),
+    both = duo(p),
+    fresh = [
+      both && !known.some(duo) && 'both hands',
+      known.every(x => Math.abs(signsOf(x)) < n) &&
+        n &&
+        many(n, signs > 0 ? 'sharp' : 'flat').replace(/\d/, x => NUMBER[x]),
+      quickest(p) < Math.min(1, ...known.map(quickest)) - 1e-3 && 'quick notes',
+    ].filter(Boolean);
+  if (fresh.length < 2) return '';
+  return `This song uses ${list(fresh)}. ${both ? 'You can start with one hand.' : 'Take it one part at a time.'}`;
 }

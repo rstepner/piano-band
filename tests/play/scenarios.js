@@ -1854,7 +1854,7 @@ export const SCENARIOS = {
       };
       must('what a wrong file says', (await add('a.pdf', '%PDF')).includes('MuseScore'));
       const news = await add('a.musicxml', FILE);
-      must('the song is in: ' + news, /24 bars, 6 parts/.test(news));
+      must('the song is in: ' + news, /24 bars, 6 parts.*uses both hands, three sharps and quick notes/.test(news));
       await t.reload();
       await t.evalIn(async () => (await import('/js/screens/rehearse.js')).openRehearsal());
       await t.tap('[data-list=pieces]');

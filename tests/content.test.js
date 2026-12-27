@@ -47,7 +47,7 @@ const {SETS} = await import('../js/samples.js');
 const {sheet} = await import('../js/draw/engrave.js');
 const {readFile} = await import('../js/content/musicxml.js');
 const {addSong, addedSong, build, dropSong} = await import('../js/content/added.js');
-const {chordPart, chordsOf, rounds, scaleOf, stopsOf} = await import('../js/content/path.js');
+const {ahead, chordPart, chordsOf, rounds, scaleOf, stopsOf} = await import('../js/content/path.js');
 const {PASS, earn, gigPassed, gigStars} = await import('../js/play/progress.js');
 const {SONG, back, low, n, score} = await import('./song.js');
 const {bit} = await import('../js/content/hear.js');
@@ -826,6 +826,10 @@ test('the road of a song: you hear it, each part goes right, left and both, its 
       .map(x => x.t),
     one.parts.map(x => x[0]),
   );
+  // far ahead: two new things or more
+  assert.equal(ahead(p, []), 'This song uses both hands, three sharps and quick notes. You can start with one hand.');
+  assert.equal(ahead(one, []), '', 'three sharps are one new thing');
+  assert.equal(ahead(p, [p]), '');
   // one sharp less, and the chords of its minor partner: the other scale
   const minor = {...p, k: 2, h: 'Bm Em F# Bm'.split(' ').flatMap(c => [c, c])};
   assert.equal(scaleOf(minor).of, 'Bm');
