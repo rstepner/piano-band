@@ -369,11 +369,16 @@ body.hush #dots {
   line-height: 1.1;
   font-weight: 800;
 }
+#turn b {
+  max-width: min(calc(620 * var(--u)), 90vw);
+  text-wrap: balance;
+}
 #turn .ic {
   height: calc(52 * var(--u));
 }
 .upright #turn {
   flex-direction: column;
+  text-align: center;
   font-size: calc(34 * var(--u));
 }
 
@@ -392,6 +397,14 @@ body.hush #dots {
 }
 .ev.out {
   opacity: 0.2;
+}
+/* the pedal: its sign is teal while your foot is down, and a mark where it was in time is yours */
+.foot [data-g='ped'] {
+  fill: var(--teal);
+}
+.ped.ok path {
+  stroke: var(--coral);
+  stroke-width: 3;
 }
 /* the band leads: the note the clock is on is teal until you play it */
 .led .ev.now:not(.hit) {

@@ -7,7 +7,7 @@ import {$, calm, g, md, seq, setG, setPaused, src} from '../state.js';
 import {barNo, octaveOff, top} from '../music.js';
 import {click, ctx} from '../sound.js';
 import {ic} from '../draw/art.js';
-import {ahead, el, evs, mark, move, page, pg, pinks, scan, strayed} from '../draw/sheet.js';
+import {ahead, el, evs, feet, mark, move, page, pg, pinks, scan, strayed} from '../draw/sheet.js';
 import {barOff, fillBar, offTime, offTimes, onTime} from '../draw/timing.js';
 import {band, dance, hideKeys, say, show, showHand} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
@@ -34,6 +34,7 @@ import {loose, other, span, straight, swung} from './feel.js';
 import {finish, lap} from './finish.js';
 import {length, players} from './ladder.js';
 import {even} from './score.js';
+import {inStep} from './pedal.js';
 import {struck} from './touch.js';
 import {pause} from '../screens/pause.js';
 
@@ -315,7 +316,8 @@ function played(k, x, m, t) {
   const e = g.ev[k],
     have = (g.have[k] = g.have[k] || new Set());
   if (!have.size) have.from = t;
-  struck(e, x);
+  struck(e, x, t);
+  inStep(t);
   have.add(x);
   if (!e.n.every(n => have.has(n.m))) return;
   if (g.st[k] === 2) {
@@ -397,7 +399,7 @@ function slip(k, tally) {
 }
 
 // What comes now, in a few words over the music, for so many seconds. The music is faint until then.
-function turn(sign, words, secs) {
+export function turn(sign, words, secs) {
   g.hush = ctx.currentTime + secs;
   $('turn').innerHTML = `${ic(sign)}<b>${words}</b>`;
   say(words);
@@ -545,6 +547,7 @@ export function hearEnd() {
   g.last += ctx.currentTime - h.t;
   const E = evs();
   h.cls.forEach((c, i) => E[i].setAttribute('class', c));
+  feet();
   offTimes();
   document.body.classList.toggle('led', !!g.lead);
   show(g.n);

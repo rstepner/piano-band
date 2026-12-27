@@ -6,14 +6,14 @@ import {audio, bass, crash, ctx, guitar, hat, hum, kick, orch, root, rouse, snar
 import {piece} from '../content/pieces.js';
 import {HALL} from '../content/venues.js';
 import {SINGER} from '../draw/people.js';
-import {bare, draw, el, evs, holdBar, mark, oops, page, strayed} from '../draw/sheet.js';
+import {bare, draw, el, evs, feet, holdBar, mark, oops, page, strayed} from '../draw/sheet.js';
 import {allOnTime, barOff} from '../draw/timing.js';
 import {WHO, band, dance, hideKeys, say, scene, setStage, show, showKeys, strike, tell} from '../draw/stage.js';
 import {coach, startHand, where} from '../draw/hands.js';
 import {connect} from '../piano/input.js';
 import {aim, hearMic, roomNoise} from '../piano/mic.js';
 import {how, lineup, okey, pm} from './modes.js';
-import {clock, countIn, key, line, round, secEnd, secGo, startOf} from './lead.js';
+import {clock, countIn, key, line, round, secEnd, secGo, startOf, turn} from './lead.js';
 import {forget, goOn, stopped, ticking} from './clock.js';
 import {deaf, loose, other, span, turns} from './feel.js';
 import {finish, lap, notDone} from './finish.js';
@@ -24,6 +24,7 @@ import {chords, soloKey, soloTick} from './solo.js';
 import {dream, onward} from './dream.js';
 import {ear} from './ear.js';
 import {heard, struck} from './touch.js';
+import {down, inStep, tellPedal} from './pedal.js';
 import {between, freshPiece} from './rehearsal.js';
 import {again, buttons, card, met, next} from '../screens/cards.js';
 import {away, pause, restart} from '../screens/pause.js';
@@ -49,6 +50,7 @@ export let got = new Set();
 // all notes black again
 export const clearPage = () => {
   evs().forEach(e => e.setAttribute('class', 'ev'));
+  feet();
   allOnTime();
   if (g) g.when = {};
 };
@@ -71,6 +73,11 @@ function cut(i) {
 }
 export function onOff(m) {
   if (paused || !g || !g.hold || g.hold.m !== m) return;
+  if (down) g.hold.up = true;
+  else released();
+}
+// the held note stops: its key came up, or the pedal that still held it did
+export function released() {
   const h = g.hold;
   g.hold = null;
   g.held = ctx.currentTime - h.t;
@@ -92,6 +99,7 @@ export function onMidi(m, ts, v) {
     return;
   }
   if (g) loudness(v);
+  if (g?.hold?.m === m) g.hold.up = false;
   if (isFar(m)) return farKey(m);
   if (!g || ctx.currentTime < g.hush) return;
   if (g.solo && soloKey(m)) return;
@@ -166,11 +174,12 @@ export function struckAt(ts) {
 }
 function rightKey(e, m, x, ts) {
   g.off = 0;
-  if (!got.size) got.from = struckAt(ts);
-  if (!got.has(x)) struck(e, x);
+  const t = struckAt(ts);
+  if (!got.size) got.from = t;
+  if (!got.has(x)) struck(e, x, t);
+  inStep(t);
   got.add(x);
   if (!e.n.every(n => got.has(n.m))) return;
-  const t = struckAt(ts);
   g.hold = {k: g.i, lap: g.laps.length, t, m};
   hit(g.i, t);
 }
@@ -322,6 +331,7 @@ function newRun(p, o) {
     press: 0, // how hard the last key was struck
     vel: 0, // and the last few
     keys: [], // and each key of a tune, see touch.js
+    foot: {used: false, ok: new Set()}, // the pedal in this run, and the marks where it was in time, see pedal.js
     covered: false, // the left hand is louder than the tune
 
     n: seq?.finale ? band() : 0, // how many of the band play
@@ -383,6 +393,9 @@ function newRun(p, o) {
     tint: null, // the bars in colour: the stretch, or the bit to fix
   };
 }
+// what the line under the music asks of your foot, for so many seconds
+const PEDAL = 'Foot down. At each notch, lift and press again.',
+  TIP = 4.5;
 function begin() {
   if (cur.kind === 'Ear') return ear(cur);
   const p = cur,
@@ -404,7 +417,9 @@ function begin() {
   if (o.lead) {
     startHand(p);
     const keys = $('keys').hidden;
-    countIn(0);
+    const tip = tellPedal(p) ? TIP : 0;
+    countIn(0, '', tip || undefined);
+    if (tip) turn('ped', PEDAL, tip);
     $('keys').hidden = keys; // the count-in clears them, but now is when you need them
   } else if (g.bars) {
     secGo();
@@ -415,7 +430,9 @@ function begin() {
       'Start when you like.' + (navigator.wakeLock ? '' : ' If the screen dims, set Auto-Lock to Never.'),
     );
     startHand(p);
-    upTo(0);
+    const tip = tellPedal(p) ? TIP : 0;
+    if (tip) turn('ped', PEDAL, tip);
+    upTo(0, tip);
     if (src === 'mic') aim(0);
   }
   raf = requestAnimationFrame(frame);

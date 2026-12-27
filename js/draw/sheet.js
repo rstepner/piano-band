@@ -191,11 +191,17 @@ export function draw(p, keep) {
   sv.innerHTML = s.svg;
   move(0);
 }
+// the pedal marks where your foot was in time (play/pedal.js)
+export const feet = () =>
+  $('score')
+    .querySelectorAll('.ped')
+    .forEach(e => e.classList.toggle('ok', !!g?.foot?.ok.has(+e.dataset.k)));
 // draw the page again, and keep what was played
 export function redraw() {
   const was = evs().map(e => e.getAttribute('class'));
   draw(g?.solo?.page || g?.p || cur, !!g?.solo?.page);
   evs().forEach((e, i) => e.setAttribute('class', was[i]));
+  feet();
   offTimes();
   move(g ? pg(g.lead ? Math.max(0, g.v) : g.i) : 0);
 }

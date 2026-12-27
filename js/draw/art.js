@@ -1,5 +1,6 @@
 // Pictures as strings: icons, the signs of the places, marks on the road, the keyboard.
 
+import {GLYPH} from './glyphs.js';
 import {scene} from './places.js';
 
 const PLUM = '#35102e',
@@ -65,6 +66,7 @@ const IC = {
   ear: '<path class="l" d="M6 9.500a6.300 6.300 0 0 1 12.600 0c0 4.300-4.300 5-4.300 9a3.500 3.500 0 0 1-6.600 1.600M9.600 9.700a2.700 2.700 0 0 1 5.400 0c0 2-2.400 2.300-2.400 4.300"/>',
   shade: '<path class="l" d="M10.500 5.500L1.500 12l9 6.500M13.500 5.500l9 6.500-9 6.500"/>',
   over: '<ellipse cx="12" cy="7.500" rx="8" ry="5.500"/><ellipse class="l" cx="12" cy="19" rx="4" ry="2.600"/>',
+  ped: `<path transform="translate(.8 18) scale(2.7)" d="${GLYPH.ped}"/>`,
   idea: '<path class="l" d="M9 18q0-3-1.500-4.500a6.500 6.500 0 1 1 9 0Q15 15 15 18zM10 21.500h4"/>',
   more: '<path class="l" d="M5 9l7 7 7-7"/>',
   back: '<path class="l" d="M15 4l-8 8 8 8"/>',

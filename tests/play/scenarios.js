@@ -414,6 +414,39 @@ export const SCENARIOS = {
       must('this time it was not', (await sign()) === 'not yet');
     },
   },
+  // a note let go counts as held while the pedal is down, and as cut once the pedal is up. In a tune with pedal marks the foot is told about, and the marks light up
+  pedal: {
+    store: J(FULL),
+    async run(t) {
+      const foot = v => t.evalIn(v => robot.raw([0xb0, 64, v]), v),
+        held = async (slips, ...pedal) => {
+          await choose(t, 'L2b');
+          await t.tap('play');
+          for (const v of pedal) await foot(v);
+          await t.play('L2b', {ledBeat: 667, slips});
+          return (await words(t, '#small')).match(/held: (.*?)\./)[1];
+        };
+      must('held by the pedal', (await held({5: 'hold:300', 10: 'hold:300'}, 70, 50)) === '7 of 7');
+      must('not held by a pedal that is up', (await held({5: 'hold:300', 10: 'hold:300'}, 20)) === '5 of 7');
+      await choose(t, 'moonEasy');
+      await t.tap('play');
+      must('what the marks mean', /Foot down/.test(await words(t, '#turn')));
+      await t.evalIn(async () => {
+        // the pedal comes up with each mark and goes down again a little later
+        const marks = [0, 12, 24, 30, 36, 42, 48],
+          opts = {dur: [1 / 3], beat: 1500, ledBeat: 1200, every: 1e9, tag: 'moon'};
+        for (const [k, from] of marks.entries()) {
+          await robot.play({...opts, max: 1});
+          await robot.raw([0xb0, 64, 0]);
+          await robot.advance(80);
+          await robot.raw([0xb0, 64, 127]);
+          if (marks[k + 1]) await robot.play({...opts, max: marks[k + 1] - from - 1});
+        }
+      });
+      const lit = await t.evalIn(() => new Set([...document.querySelectorAll('.ped.ok')].map(e => e.dataset.k)).size);
+      must(`the marks light up: ${lit}`, lit === 7);
+    },
+  },
   // every step of lesson 1, right: stars, the drummer joins, the lesson is ticked off and home moves on to the next
   lesson: {
     store: J(NEW),
