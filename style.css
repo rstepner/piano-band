@@ -2801,6 +2801,22 @@ body[data-kind='step']:has(.nm) {
 .signs .ic {
   height: 52%;
 }
+/* what the lesson is about: a bead for each step, and no signs yet of what comes after */
+#copy[data-step='show'] .signs > i {
+  display: none;
+}
+#copy[data-step='show'] .signs > .dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  width: 60px;
+  height: auto;
+  background: none;
+}
+.dots .now {
+  background: var(--mint);
+}
 /* a round by ear: a bead for each tune in place of the page */
 .signs > .dots,
 #copy.by-ear [data-c='page'] {
@@ -3903,7 +3919,8 @@ body[data-kind='step']:has(.nm) {
   .ev.no {
     animation: no 0.3s;
   }
-  #copy.no .low {
+  #copy.no .low,
+  #copy[data-step='show'].no .pic {
     animation: no 0.3s;
   }
   #lane.yours .ev.now:not(.no),
