@@ -3,8 +3,8 @@
 
 import {$, g, src} from '../state.js';
 import {barNo, pc} from '../music.js';
-import {ctx, pluck, pno, voice} from '../sound.js';
-import {SINGER} from '../draw/people.js';
+import {ctx, soloist, pluck, pno} from '../sound.js';
+import {SOLOIST} from '../draw/people.js';
 import {el, evs, move, pg} from '../draw/sheet.js';
 import {band, hideKeys, show, showKeys, spot} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
@@ -20,7 +20,7 @@ const bend = (x, from, to) => {
 };
 export const swung = (p, x) => held(p, p.swing ? bend(x, 1 / 2, 2 / 3) : x);
 export const straight = (p, x) => ((x = freed(p, x)), p.swing ? bend(x, 2 / 3, 1 / 2) : x);
-// holds: a singer stays on a beat, so it sounds longer than it is printed, and all that comes after it is later (content/sung.js)
+// holds: the soloist stays on a beat, so it sounds longer than it is printed, and all that comes after it is later (content/duets.js)
 const held = (p, x) => (p.holds || []).reduce((y, [b, more]) => y + more * Math.max(0, Math.min(1, x - b)), x);
 function freed(p, y) {
   let late = 0;
@@ -64,10 +64,10 @@ export function loose(m, t) {
 }
 const jamKeys = () => new Set(g.p.jam.notes.split(' ').map(n => (pc(n) + 12) % 12));
 
-// a note the band plays: the other hand, softly, its own turn, on the guitar, or the tune of the singer you play for
+// a note the band plays: the other hand, softly, its own turn, on the guitar, or the tune of the soloist you play for
 export const other = (h, T) =>
-  g.p.sung && src !== 'mic'
-    ? voice(h.m, T, span(g.p, h.p, h.p + h.d) * g.per * 0.96, 0.1, true)
+  g.p.duet && src !== 'mic'
+    ? soloist(h.m + 12, T, span(g.p, h.p, h.p + h.d) * g.per, 0.41)
     : h.call
       ? pluck(h.m, T, h.d * g.per)
       : pno(h.m, T, h.d * g.per, g.hear ? 0.3 : 0.17);
@@ -94,7 +94,7 @@ export function turns() {
     st.toggle('jam', turn === 'jam');
     if (turn === 'jam') g.n = band(); // nobody makes up a solo in silence
     show(g.n);
-    spot(turn === 'call' ? Math.max(0, Math.min(band(), SINGER) - 1) : -1); // on the guitarist, or on who joined last
+    spot(turn === 'call' ? Math.max(0, Math.min(band(), SOLOIST) - 1) : -1); // on the guitarist, or on who joined last
     if (was === 'jam') hideKeys();
     if (turn === 'jam') g.lit = false; // the last note of the tune took the keys away
     if (was === 'call' && !g.hear) el(g.lead ? g.c : g.i).classList.add('now');

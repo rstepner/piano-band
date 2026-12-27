@@ -447,7 +447,7 @@ export function clothes(pic) {
         blossom(8, 21.6, 4.6, C.PINK);
       },
     },
-    singer: {
+    flute: {
       body: {
         top: CORAL,
         torso: (t, g) => {
@@ -579,7 +579,7 @@ export function clothes(pic) {
       legs: {col: NIGHT, shoe: PLUM, fold: NIGHT_L},
       hat: () => bow([9.4, 20.6], C.BUTTER, 24, 0.95),
     },
-    singer: {
+    flute: {
       glove: C.BUTTER,
       body: {
         top: MID,
@@ -809,7 +809,7 @@ export function clothes(pic) {
         S(star(0.6, 20.4, 5.2, 4), GOLD, {lw: 0.65});
       },
     },
-    singer: {
+    flute: {
       body: {
         top: GOLD,
         torso: (t, g) => {

@@ -44,7 +44,7 @@ export function sections(p) {
       part: name,
       why,
       one,
-      duo: one || p.sung ? false : undefined, // no other hand to choose
+      duo: one || p.duet ? false : undefined, // no other hand to choose
       t: name,
       ev,
       pick: start - ev[0].p,

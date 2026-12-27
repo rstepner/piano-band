@@ -92,7 +92,7 @@ export const lockOf = v => [
 export const locked = v => v === save.open && lockOf(v).includes(false);
 
 // What brings the members of the band. The drummer and the bass player come after one run each, which finish.js looks at. The others come bit by bit:
-// the guitarist after a clean lap of a scale in so many keys, the singer after a reading line read well in so many hand positions.
+// the guitarist after a clean lap of a scale in so many keys, the soloist after a reading line read well in so many hand positions.
 const PROOF = {
   scales: () => SC1.filter((sc, i) => save.best[sc.id] || save.best[SC[i].id]).length,
   lines: () => Object.keys(save.lines || {}).length,
