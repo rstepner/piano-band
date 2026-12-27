@@ -1,4 +1,4 @@
-// Lessons 23 to 25, the jazz city: the blues scale, swing, two-note chords. When the Saints is from printed music, the rest was written for the game.
+// The lessons of the jazz city: the blues scale, swing, two-note chords. When the Saints is from printed music, the rest was written for the game.
 
 import {er} from './ear.js';
 import {rl} from './reading.js';
@@ -8,7 +8,7 @@ const SRC = 'Written for the game';
 // The blues scale of C. The thumb goes under after finger 4.
 const BLUES = {60: 1, 63: 2, 65: 3, 66: 4, 67: 1, 70: 2, 72: 3};
 
-// Lesson 24: one bar of the shuffle on each chord, and When the Saints.
+// Swing: one bar of the shuffle on each chord, and When the Saints.
 const shC = 'C3+G3 C3+G3 C3+A3 C3+A3 C3+G3 C3+G3 C3+A3 C3+A3 ',
   shF = 'F2+C3 F2+C3 F2+D3 F2+D3 F2+C3 F2+C3 F2+D3 F2+D3 ',
   shG = 'G2+D3 G2+D3 G2+E3 G2+E3 G2+D3 G2+D3 G2+E3 G2+E3 ',
@@ -17,7 +17,7 @@ const shC = 'C3+G3 C3+G3 C3+A3 C3+A3 C3+G3 C3+G3 C3+A3 C3+A3 ',
   saints = `C4 E4 F4 G4:2.5 C4 E4 F4 G4:2.5 C4 E4 F4 G4:2.5 E4 C4 E4 D4:3
     E4 D4 C4:1.5 C4 E4:1 G4 G4 G4 F4:2.5 E4 F4 G4:1.5 E4 C4:1 D4:1 `;
 
-// Lesson 25: two notes a chord, and two bars that come back.
+// Two-note chords: two notes a chord, and two bars that come back.
 const F7 = 'F2+Eb3 ',
   Bb7 = 'Bb2+Ab3 ',
   C7 = 'C3+Bb3 ',

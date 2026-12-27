@@ -1,4 +1,4 @@
-// Lessons 26 to 29, the pop city: the four-chord loop, a ballad left hand, waiting chords, changing key.
+// The lessons of the pop city: the four-chord loop, a ballad left hand, waiting chords, changing key.
 //
 // The tunes are from printed music, their left hands were written for the game.
 
@@ -192,7 +192,7 @@ export const POP = [
         id: 'L28b',
         t: 'Amazing Grace, richer chords',
         parts: [
-          ['Right hand', 1, 4, 1, 'You know this tune from lesson 18. Now it is in G.', 'r'],
+          ['Right hand', 1, 4, 1, 'You know this tune. Now it is in G.', 'r'],
           ['Left hand', 1, 4, 1, 'The chords alone, one or two in each bar.', 'l'],
           ['The waiting chord', 5, 8, 1, 'D waits, with a G in it, and then goes home. You just played this.'],
           ['Ending', 13, 16, 1, 'The last G chord waits too, with a C in it.'],

@@ -1,4 +1,4 @@
-// Lessons 20 to 22, the rehearsals before the world tour.
+// The lessons of the send-off, the rehearsals before the world tour.
 
 import {er} from './ear.js';
 import {rl} from './reading.js';
@@ -180,7 +180,7 @@ export const REHEARSALS = [
         left: 'C3 E3+G3+C4 G2 E3+G3+C4 C3 E3+G3+C4 C3:1',
         right: 'G4:.25 C5 G4:.25 G4:.25 C5 G4:.25 G4:.25 C5 G4:.25 C5:1',
       }),
-      // Left out: in the right hand, all but the lowest note of each octave or chord, which leaves the tune of lesson 13.
+      // Left out: in the right hand, all but the lowest note of each octave or chord, which leaves the tune of rag (songs.js).
       // In the left hand, the upper note of each octave, the low D of the chord in bar 11, and the pickup chord.
       // Also the three notes at the end that lead on to the next part of the piece.
       tune({
@@ -188,7 +188,7 @@ export const REHEARSALS = [
         t: 'The Entertainer (Joplin)',
         parts: [
           ['Left hand', 1, 4, 0.5, 'Low note, then chord, as you just played. Only the low note moves more.', 'l'],
-          ['Both hands', 1, 4, 0.5, 'The right hand is the tune of lesson 13.'],
+          ['Both hands', 1, 4, 0.5, 'The right hand is The Entertainer you know.'],
           ['Second line', 5, 8, 0.5, 'The left hand steps down here: F, E, E flat, D.'],
           ['Round and round', 13, 16, 0.5, 'The tune goes round, and the left hand steps down from C to G.'],
         ],

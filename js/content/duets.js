@@ -2,7 +2,7 @@
 //
 // duet   the right hand is the soloist's: it is printed faint, and the flute, the violin or the sax plays it (soloist.js). You play the left hand.
 // holds  [[beat, more], ...] the soloist stays on this beat, for so many beats more. It is printed as a pause sign, and the band waits too.
-// The chords are the three of lesson 6. The tunes stand in the game already: Oh! Susanna in lesson 6, Jingle Bells in lesson 2, the Saints in lesson 24.
+// The chords are the three of L6a. The tunes stand in the game already: Oh! Susanna is L6b, Jingle Bells L2b, the Saints L24b.
 
 import {tune} from './tune.js';
 

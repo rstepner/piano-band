@@ -1,4 +1,4 @@
-// Lessons 30 to 33, the classical city: two voices, a waltz, a tune over soft chords, triplets.
+// The lessons of the classical city: two voices, a waltz, a tune over soft chords, triplets.
 //
 // The Blue Danube here is made from a file by Nikos Kouremenos for the Mutopia Project, under CC BY-SA 4.0, and stays under that licence.
 
@@ -46,7 +46,7 @@ export const CLASSICAL = [
         t: 'Minuet in G, both hands (Petzold)',
         parts: [
           ['Left hand', 1, 4, 0, 'This hand is new. It holds one long note in most bars.', 'l'],
-          ['Both hands', 1, 4, 0, 'The right hand is the Minuet from lesson 7. The left hand holds, as in your drill.'],
+          ['Both hands', 1, 4, 0, 'The right hand is the Minuet you know. The left hand holds, as in your drill.'],
           ['Second line', 5, 8, 0, 'At the end the left hand moves too, and leads you back to the start.'],
           ['Ending', 13, 16, 0, 'Both hands move more here, and they stop on G.'],
         ],

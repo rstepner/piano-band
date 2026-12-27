@@ -1,4 +1,4 @@
-// Lessons 14 to 19, in the studio.
+// The lessons of the studio.
 
 import {er} from './ear.js';
 import {rl} from './reading.js';
@@ -331,7 +331,7 @@ export const STUDIO = [
         h: 'C Am F G',
         x: 'C3+E3+G3:2 C3 G3 E3 G3 C3+E3+A3:2 C3 A3 E3 A3 C3+F3+A3:2 C3 A3 F3 A3 B2+D3+G3:2 B2 G3 D3 G3',
       }),
-      // the same notes as lesson 6, over plain chords
+      // the tune, over plain chords
       tune({
         id: 'L18b',
         t: 'Amazing Grace, from chord names',

@@ -35,7 +35,7 @@ export const MAJOR = [
     x: 'E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4:1.5 C4:.5 C4:2',
     h: 'C C C G C C G C',
     hb: 2,
-    src: 'The tune of lesson 1, bars 5 to 8',
+    src: 'The tune of L1b, bars 5 to 8',
   },
   {
     t: 'Frère Jacques',
@@ -45,7 +45,7 @@ export const MAJOR = [
     bpm: 90,
     x: 'C4 D4 E4 C4 E4 F4 G4:2 G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 C4 G3 C4:2',
     h: 'C C C C',
-    src: 'The tune of lesson 8, without its repeats',
+    src: 'The tune of L8c, without its repeats',
   },
   {
     t: 'Jingle Bells',
@@ -66,7 +66,7 @@ export const MAJOR = [
     bpm: 80,
     x: 'C4:.5 D4:.5 E4 G4 G4:1.5 A4:.5 G4 E4 C4:1.5 D4:.5 E4 E4 D4 C4 D4:3 C4:.5 D4:.5 E4 G4 G4:1.5 A4:.5 G4 E4 C4:1.5 D4:.5 E4 E4 D4 D4 C4:3',
     h: 'C C C G C C G C',
-    src: 'The tune of lesson 6, bars 1 to 8',
+    src: 'The tune of L6b, bars 1 to 8',
   },
   {
     t: 'Joy to the World',
@@ -76,7 +76,7 @@ export const MAJOR = [
     bpm: 70,
     x: 'C5 B4:.75 A4:.25 G4:1.5 F4:.5 E4 D4 C4:1.5 G4:.5 A4:1.5 A4:.5 B4:1.5 B4:.5 C5:2',
     h: 'C C G C F G C',
-    src: 'The tune of lesson 4',
+    src: 'The tune of L4b, with the dot of bar 1 as it is printed',
   },
   {
     t: 'Auld Lang Syne',
@@ -171,7 +171,7 @@ export const MINOR = [
     x: 'E4 G4:2 A4 B4:1.5 C5:.5 B4 A4:2 F#4 D4:1.5 E4:.5 F#4 G4:2 E4 E4:1.5 D#4:.5 E4 F#4:3 B3:2 E4 G4:2 A4 B4:1.5 C5:.5 B4 A4:2 F#4 D4:1.5 E4:.5 F#4 G4:1.5 F#4:.5 E4 D#4:1.5 C#4:.5 D#4 E4:5',
     h: 'Em G D D Em Am B B Em G D D Em B Em Em',
     hb: 3,
-    src: 'The tune of lesson 17, bars 1 to 8',
+    src: 'The tune of L17b, bars 1 to 8',
   },
   {
     t: 'Mountain King',
