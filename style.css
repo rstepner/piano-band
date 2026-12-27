@@ -1,5 +1,5 @@
 /* The look of the whole game. One family of type, one yellow button on a screen, and these colours, each for one thing:
-   plum lines and night, cream paper, coral what you earned, teal where you are now, pink a note to fix, red a note at the wrong time, sand still to come. */
+   plum lines and night, cream paper, coral what you earned, green what you played right, teal where you are now, pink a note to fix, red a note at the wrong time, sand still to come. */
 :root {
   color-scheme: light;
   --plum: #35102e;
@@ -7,6 +7,7 @@
   --cream: #fff6ea;
   --sand: #e3d2c6;
   --coral: #d9482b;
+  --green: #43931f;
   --teal: #12857b;
   --mint: #bfe3dc;
   --pink: #d13d66;
@@ -402,12 +403,12 @@ body.hush #dots {
 .ev.out {
   opacity: 0.2;
 }
-/* the pedal: its sign is teal while your foot is down, and a mark where it was in time is yours */
+/* the pedal: its sign is teal while your foot is down, and a mark where it was in time is green */
 .foot [data-g='ped'] {
   fill: var(--teal);
 }
 .ped.ok path {
-  stroke: var(--coral);
+  stroke: var(--green);
   stroke-width: 3;
 }
 /* the note the clock is on, or the one that waits for you, is teal until you play it */
@@ -635,7 +636,7 @@ body.run:is(.bare, .slim) #keys {
   width: calc(22 * var(--u));
   height: calc(22 * var(--u));
   border-radius: 50%;
-  background: var(--coral);
+  background: var(--green);
 }
 .line .fix {
   background: var(--pink);
@@ -791,7 +792,7 @@ body.teach:has([data-step='told']) .ev.slip .name {
 }
 #laps i.ok,
 .dots i.ok {
-  background: var(--coral);
+  background: var(--green);
 }
 #laps i.now {
   background: var(--mint);
@@ -4111,6 +4112,10 @@ body[data-kind='step']:has(.nm) {
 .chips .ok {
   background: var(--coral);
   color: var(--cream);
+}
+/* a part played well, not the best take */
+.chips .ok:has(.ic) {
+  background: var(--green);
 }
 .chips .ic {
   height: 18px;
