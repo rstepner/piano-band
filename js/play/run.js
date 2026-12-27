@@ -9,10 +9,10 @@ import {WHO, dance, hideKeys, hold, say, scene, setStage, show, showKeys, strike
 import {coach, startHand, where} from '../draw/hands.js';
 import {aim, hearMic} from '../piano/mic.js';
 import {how, lineup, okey} from './modes.js';
-import {clock, comeBack, countIn, goAlong, inBar, ownPace, secGo, touch, turn} from './lead.js';
+import {clock, comeBack, countIn, goAlong, inBar, ownPace, roll, secGo, touch, turn} from './lead.js';
 import {awake, getReady, ticking} from './clock.js';
 import {deaf, turns} from './feel.js';
-import {finish, lap, notDone, over, round, secEnd} from './finish.js';
+import {finish, heard, lap, notDone, over, round, secEnd} from './finish.js';
 import {LEVELS, levelFor} from './keys.js';
 import {full, players} from './ladder.js';
 import {ear} from './ear.js';
@@ -21,7 +21,7 @@ import {cut, inStep, tellPedal} from './pedal.js';
 import {strayKey} from './tale.js';
 import {notYet, shutStrip, teach, teachTick} from './teach.js';
 import {menu} from '../screens/menu.js';
-import {rehearsing, rungNow, seenIt} from './part.js';
+import {listening, rehearsing, rungNow, seenIt} from './part.js';
 import {backing, ghosts, upTo} from './band.js';
 import {buttons, card} from '../screens/page.js';
 
@@ -180,7 +180,7 @@ function newRun(p, o) {
 
     // the band leads, see lead.js
     lead: false, // the clock runs, and does not wait for you
-    hear: false, // Hear it: the band plays the whole tune
+    hear: false, // Hear it: the band plays the whole tune. Then what is called when it is over
     t0: 0, // when beat 0 falls
     c0: 0, // the beat the count-in starts on
     from: 0, // the beat the music starts on after the count-in
@@ -218,7 +218,7 @@ const PEDAL = 'Foot down. At each notch, lift and press again.',
 function begin() {
   if (cur.kind === 'Ear') return ear(cur);
   const p = cur,
-    o = how(p);
+    o = listening() ? {song: true, hand: 'b', bpm: p.bpm / p.q} : how(p);
   if (page.hd !== o.hand) draw(p);
   clearPage();
   $('prog').style.width = 0;
@@ -231,7 +231,12 @@ function begin() {
   show(g.n);
   mark();
   setStage(p);
-  if (p.part) {
+  if (listening()) {
+    Object.assign(g, {hear: heard, ...lineup(p, o, true), n: band()});
+    show(g.n);
+    say(p.t, 'Tap the music when you have heard enough.');
+    roll(g.p0, Math.floor(g.p0), 1);
+  } else if (p.part) {
     if (p.quick) {
       ownPace(); // a refresher: you know it
       startHand(p);

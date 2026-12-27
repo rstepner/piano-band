@@ -169,7 +169,7 @@ $('stage').onclick =
   $('pz').onclick =
     () => {
       if (waking) waking = false;
-      else if (g?.hear) hearEnd();
+      else if (g?.hear) g.hear();
       else pause(true);
     };
 // the tap that wakes the sound does nothing else. If it stays asleep, the next one lets you out.
@@ -265,7 +265,7 @@ function hear() {
   roll(P, Math.floor(P), 0.3);
   flow.raf = requestAnimationFrame(frame);
 }
-export function hearEnd() {
+function hearEnd() {
   const h = g;
   cancelAnimationFrame(flow.raf);
   setG(h.held);
