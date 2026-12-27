@@ -758,6 +758,32 @@ test('the road of a song: the scale of its key, its main chords in the left hand
   for (const {of, k} of SC1) assert.equal(scaleOf({...p, k, h: [of, of]}).of, of);
 });
 
+// a chord symbol, at its note or some ticks later (offset)
+const named = (root, kind = 'major', {bass, offset} = {}) => {
+  const step = (tag, x) =>
+    `<${tag}><${tag}-step>${x[0]}</${tag}-step>${x[1] ? `<${tag}-alter>${x[1] === '#' ? 1 : -1}</${tag}-alter>` : ''}</${tag}>`;
+  return `<harmony>${step('root', root)}<kind>${kind}</kind>${bass ? step('bass', bass) : ''}${offset ? `<offset>${offset}</offset>` : ''}</harmony>`;
+};
+test('chords named in the file are the ones the band plays', async () => {
+  const later = {offset: 24},
+    {song} = await open(
+      score('Named', [
+        named('Bb') + named('F#', 'minor-seventh', later) + n('C4', 48),
+        named('G', 'major-seventh') + n('C4', 24) + named('C', 'suspended-fourth') + n('C4', 24),
+        named('D', 'dominant', {bass: 'F#'}) + named('C', 'none', later) + n('C4', 48),
+        named('A', 'half-diminished') + named('E', 'dominant-ninth', later) + n('C4', 48),
+      ]),
+    );
+  assert.deepEqual([song.hb, song.h], [2, ['Bb', 'F#m7', 'Gmaj7', 'Csus4', 'D7/F#', 'D7/F#', 'Am', 'E7']]);
+});
+test('a chord named on a pickup or over a rest does not take the place of the first bar', async () => {
+  const bars = first => [first, named('C') + n('C4', 48), named('F') + n('F4', 48)];
+  for (const xml of [
+    score('Pickup', bars(named('G') + n('G4', 12)), {first: ' implicit="yes"'}),
+    score('Rest', bars(named('G') + n('r', 48))),
+  ])
+    assert.deepEqual((await open(xml)).song.h, ['C', 'F']);
+});
 test('a long title or part name is cut between characters, not inside one', async () => {
   const mark =
       '<direction><direction-type><rehearsal>' + 'b'.repeat(19) + '🎹x</rehearsal></direction-type></direction>',

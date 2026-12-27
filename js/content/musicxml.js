@@ -184,7 +184,7 @@ function measure(m, st, staffOf) {
       if (!out.notes.length) Object.assign(clefNow, st.clef);
     } else if (e.n === 'backup') at = Math.max(0, at - (num(e, 'duration') || 0) / st.div);
     else if (e.n === 'forward') at += (num(e, 'duration') || 0) / st.div;
-    else if (e.n === 'harmony') out.chords.push([at, harmony(e)]);
+    else if (e.n === 'harmony') out.chords.push([at + (num(e, 'offset') || 0) / st.div, harmony(e)]);
     else if (e.n === 'note' && !get(e, 'grace') && !get(e, 'cue')) {
       const len = (num(e, 'duration') || 0) / st.div,
         p = get(e, 'pitch'),
@@ -570,7 +570,10 @@ function harmonies({at, starts, played, big, k, chords}) {
       return lo;
     },
     named = [];
-  for (const [t, c] of chords) if (c) named[slot(t * TICKS)] ??= c;
+  let lead; // named on a pickup or a rest before the first bar: it must not take that bar's place
+  for (const [t, c] of chords)
+    if (c && t * TICKS < spans[0].a - EPS) lead = c;
+    else if (c) named[slot(t * TICKS)] ??= c;
   const heard = Array.from({length: n}, () => ({w: Array(12).fill(0), low: null}));
   if (!named.length)
     for (const p of starts)
@@ -581,7 +584,7 @@ function harmonies({at, starts, played, big, k, chords}) {
           s.w[x.m % 12] += Math.min(p + x.len, a + half) - Math.max(p, a);
           if (!s.low || x.m < s.low) s.low = x.m;
         }
-  let was = named.find(Boolean) || ROOTS[k < 0 ? 'b' : '#'][(((k * 7) % 12) + 12) % 12];
+  let was = lead || named.find(Boolean) || ROOTS[k < 0 ? 'b' : '#'][(((k * 7) % 12) + 12) % 12];
   const h = heard.map(({w, low}, i) => (was = named[i] || (low && best(w, low % 12, k)) || was));
   // bars of different lengths: a name for each stretch that goes into all of them
   const unit = spans.map(s => s.half).reduce(common);
