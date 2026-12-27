@@ -33,19 +33,27 @@ for (const p of LESSONS.flatMap(l => l.parts)) if (p.parts) p.taught = true;
   ev.slice(0, -1).forEach((e, i) => e.n.forEach(n => (n.l = i % 8 < 2)));
 }
 
-// Print a finger number where print would: at the start, where the hand moves, and on every note of a scale or first drill.
+// Print a finger number where print would: at the start, where the hand moves, after a skip, and on every note of a scale or first drill.
+// So only steps and repeated notes under one hand go without, and a broken chord always has all its numbers.
+const skip = (a, b) => Math.abs(a.step - b.step) > 1;
 // The parts of a tune have them all (sections.js). pf: the right hand, or the only one. pl: the left hand under it.
 for (const p of ALL) {
   addFingers(p);
   let was = null;
   for (const e of p.ev.filter(e => e.lf && !p.kind)) {
-    e.pl = !was || was.lf - e.lf !== e.n[0].step - was.n[0].step;
+    e.pl = !was || was.lf - e.lf !== e.n[0].step - was.n[0].step || skip(e.n[0], was.n[0]);
     was = e;
   }
   p.ev.forEach((e, i) => {
     const a = p.ev[i - 1];
     if (!e.f) return;
-    e.pf = p.allF || !a || !a.f || !!pass(p.ev, i) || (e.lh ? a.f - e.f : e.f - a.f) !== top(e).step - top(a).step;
+    e.pf =
+      p.allF ||
+      !a ||
+      !a.f ||
+      !!pass(p.ev, i) ||
+      (e.lh ? a.f - e.f : e.f - a.f) !== top(e).step - top(a).step ||
+      skip(top(e), top(a));
   });
 }
 // your own song in one of its styles, as you have written it by now (own.js)
