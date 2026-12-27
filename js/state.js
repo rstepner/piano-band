@@ -50,6 +50,12 @@ if (!save.slow) {
   for (const id in save.mode) if (/^(ch)?[A-G][#b]?m?\d?[lb]?$/.test(id) && !save.best[id]) delete save.mode[id].bpm;
   save.slow = 1;
 }
+// The real tunes read were once kept in save.lines, where they counted as hand positions. A save put together with an old one has both.
+if (save.lines && ('ids' in save.lines || 'real' in save.lines)) {
+  const {ids = [], real, ...positions} = save.lines;
+  save.unseen = {real, ...save.unseen, ids: [...new Set([...(save.unseen?.ids || []), ...ids])]};
+  save.lines = positions;
+}
 
 let stored = () => {},
   closed = false;

@@ -16,6 +16,8 @@ const {LINES, POS, READ, STEPS, climbed, drill, line, readLine, realTune, rl} =
 const {EARS, earTune} = await import('../js/content/ear.js');
 const run = await import('../js/state.js'); // run.g changes
 const {save, setG} = run;
+const {dotsOf, readWell} = await import('../js/play/progress.js');
+const {MEMBERS} = await import('../js/draw/people.js');
 const {HALL, VENUE} = await import('../js/content/venues.js');
 const {SHELVES} = await import('../js/content/shop.js');
 const {BOOKINGS} = await import('../js/content/bookings.js');
@@ -282,6 +284,28 @@ test('reading lines go up a step after two good ones in a row, and down after tw
   assert.equal(climbed(true, false), 0);
   delete save.rs;
 });
+test('the soloist gets a dot for each hand position read well, not for each line', () => {
+  const dots = () => dotsOf(MEMBERS.findIndex(m => m.flag === 'lines'));
+  // as at the end of a run: every line is read, and a good one counts for its position
+  const read = pos => {
+    readLine({});
+    if (pos !== undefined) readWell(pos);
+    return dots();
+  };
+  assert.deepEqual([read(), read(0), read(), read(0), read(1), read(2)], [0, 1, 1, 1, 2, 3]);
+  delete save.lines;
+  delete save.unseen;
+});
+test('the real tunes of an old save move out of the hand positions', async () => {
+  const old = {lines: {0: 1, real: true, ids: ['a', 'b']}, unseen: {real: false, ids: ['b', 'c']}, flag: {lines: 1}};
+  const {getItem} = localStorage;
+  localStorage.getItem = () => JSON.stringify(old);
+  const moved = (await import('../js/state.js?old')).save; // it reads the save when it is loaded
+  localStorage.getItem = getItem;
+  assert.deepEqual(moved.lines, {0: 1});
+  assert.deepEqual(moved.unseen, {real: false, ids: ['b', 'c', 'a']});
+  assert.equal(moved.flag.lines, 1);
+});
 test('a real tune comes every other time, each of them once, and fits its bars and its step', () => {
   save.rs = [STEPS.length - 1, 0];
   const met = [];
@@ -292,7 +316,7 @@ test('a real tune comes every other time, each of them once, and fits its bars a
     if (i === 1) assert.ok(!p.real);
   }
   assert.deepEqual(met.sort(), UNSEEN.map(u => u.id).sort());
-  save.lines = undefined;
+  save.unseen = undefined;
   save.rs = [0, 0];
   assert.ok(!rl(3).gen().real); // a beginner has only made-up lines
   save.rs = undefined;

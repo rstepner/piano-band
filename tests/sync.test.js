@@ -21,6 +21,7 @@ test('two saves that both went on: nothing earned gets lost', () => {
     last: {L1b: '2026-01-12'},
     back: {L1b: ['2026-01-12', 0]},
     parts: {my1: ['a', 'b']},
+    unseen: {ids: ['u1']},
     hist: {
       read: [
         ['2026-01-10', 3],
@@ -37,6 +38,7 @@ test('two saves that both went on: nothing earned gets lost', () => {
     last: {L1b: '2026-01-11'},
     back: {L1b: ['2026-01-11', 1]},
     parts: {my1: ['b', 'c']},
+    unseen: {ids: ['u2']},
     hist: {
       read: [
         ['2026-01-10', 4],
@@ -53,6 +55,7 @@ test('two saves that both went on: nothing earned gets lost', () => {
     last: {L1b: '2026-01-12'},
     back: {L1b: ['2026-01-11', 1]},
     parts: {my1: ['b', 'c', 'a']},
+    unseen: {ids: ['u2', 'u1']},
     hist: {
       read: [
         ['2026-01-10', 4],

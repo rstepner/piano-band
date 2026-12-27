@@ -11,7 +11,7 @@ export const rl = (i, lh) => ({
   kind: 'Read',
   gen() {
     const at = Math.min(i, save.rp ?? 9);
-    return (!save.lines?.real && unseen(at, lh)) || line(POS[at], lh, stepNow());
+    return (!save.unseen?.real && unseen(at, lh)) || line(POS[at], lh, stepNow());
   },
 });
 
@@ -96,10 +96,10 @@ function rhythm(step) {
 }
 
 // A real tune you have not read yet, easy for your step, in one of the first keys of POS. None when you have read them all.
-// save.lines: {real: the last line was one, ids: the ones you have read}
+// save.unseen: {real: the last line was one, ids: the ones you have read}
 function unseen(keys, lh) {
   const next = UNSEEN.find(
-    x => x.need <= stepNow() && (!lh || x.lh) && SIGNS.indexOf(x.k) <= keys && !(save.lines?.ids || []).includes(x.id),
+    x => x.need <= stepNow() && (!lh || x.lh) && SIGNS.indexOf(x.k) <= keys && !(save.unseen?.ids || []).includes(x.id),
   );
   return next && realTune(next);
 }
@@ -143,8 +143,8 @@ export function realTune(u) {
 }
 // a line was read to its end
 export function readLine({real}) {
-  const ids = save.lines?.ids || [];
-  save.lines = {real: !!real, ids: real ? [...ids, real.id] : ids};
+  const ids = save.unseen?.ids || [];
+  save.unseen = {real: !!real, ids: real ? [...ids, real.id] : ids};
 }
 
 // reading lines: fresh bars that move by step and skip, four of them, inside one hand position until the last steps. Each is read once, so the score is a first try.
