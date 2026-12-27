@@ -25,7 +25,7 @@ export const CLASSICAL = [
       tune({
         id: 'L30a',
         kind: 'Drill',
-        t: 'One hand moves, one hand holds',
+        t: 'One hand moves and one holds',
         src: 'Written for the game',
         k: 1,
         bar: 3,
@@ -170,7 +170,7 @@ export const CLASSICAL = [
       tune({
         id: 'L31a',
         kind: 'Drill',
-        t: 'Low, chord, chord',
+        t: 'Low note and two chords',
         src: 'Written for the game',
         bar: 3,
         bpm: 80,

@@ -41,7 +41,7 @@ export const JAZZ = [
       tune({
         id: 'offBeat',
         kind: 'Drill',
-        t: 'Short, long, short',
+        t: 'Long between two short ones',
         why: 'The Entertainer starts with this rhythm.',
         src: SRC,
         bar: 2,
@@ -72,7 +72,7 @@ export const JAZZ = [
       tune({
         id: 'L22a',
         kind: 'Drill',
-        t: 'Low note, then chord',
+        t: 'Low note then chord',
         bar: 2,
         bpm: 60,
         def: 0.5,

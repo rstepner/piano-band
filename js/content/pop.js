@@ -121,7 +121,7 @@ export const POP = [
       tune({
         id: 'L28a',
         kind: 'Chords',
-        t: 'Wait, then home',
+        t: 'Wait then home',
         why: 'sus4 in a name means that the chord waits. G/B is a G chord with a B at the bottom.',
         src: SRC,
         sym: true,

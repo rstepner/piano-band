@@ -111,7 +111,7 @@ export const BOOKINGS = [
   // The low G of the tune is under the left thumb, so neither hand has to move.
   tune({
     id: 'bk2',
-    t: 'Good Night, Ladies',
+    t: 'Good Night Ladies',
     style: 'pop',
     level: 1,
     opens: 1,

@@ -114,7 +114,7 @@ export const MINOR = [
     src: `An old English round, ${SIGHT}. No print is named`,
   },
   {
-    t: 'Go Down, Moses',
+    t: 'Go Down Moses',
     on: 'G',
     k: -2,
     bar: 4,
@@ -138,7 +138,7 @@ export const MINOR = [
     src: `Nun sich der Tag geendet hat. The Bach chorales of CCARH, on CPDL, the last four bars, ${SIGHT}`,
   },
   {
-    t: 'En avant, grenadiers!',
+    t: 'En avant grenadiers!',
     on: 'Eb',
     k: -6,
     bar: 4,

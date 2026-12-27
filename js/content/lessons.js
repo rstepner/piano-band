@@ -186,7 +186,7 @@ export const LESSONS = [
       tune({
         id: 'beats',
         kind: 'Drill',
-        t: 'One, two and four beats',
+        t: 'From one beat to four',
         why: 'Jingle Bells is made of these same long and short notes.',
         src: 'Written for the game',
         bar: 4,
@@ -291,7 +291,7 @@ export const LESSONS = [
       tune({
         id: 'dots',
         kind: 'Drill',
-        t: 'Long, then quick',
+        t: 'Long then quick',
         why: 'The ending of Ode to Joy has this same rhythm.',
         src: 'Written for the game',
         bar: 4,
