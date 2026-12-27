@@ -169,13 +169,6 @@ function road() {
   return `<div class="road" style="--u:${u.toFixed(3)}px;width:${end + (at === id ? 0 : Math.max(0, edge.r - 24 * u))}px"><svg class="line" width="${end}" height="1" aria-hidden="true">${roadPic(first, x, come, u)}</svg>${stops}</div>`;
 }
 
-// for the first screen: how much of the road you have come, 0 to 1. What is done for the next gig counts too.
-export const come = () => {
-  const v = lastOpen(),
-    done = [...lockOf(v), gigPassed(v)];
-  return (v + done.filter(Boolean).length / done.length) / VENUE.length;
-};
-
 // When you looked along the road and stopped, it goes back by itself, so that home always has its play sign.
 let back = 0; // the timer of that
 const LOOK = 5000; // ms

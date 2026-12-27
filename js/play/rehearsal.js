@@ -1,4 +1,4 @@
-// The rehearsal: one of the three thoughts on the first screen, and where every lesson is learnt. One rehearsal is one lesson: the steps of it that are still to do, one after another.
+// The rehearsal: one of the three signs on the first screen, and where every lesson is learnt. One rehearsal is one lesson: the steps of it that are still to do, one after another.
 // Before them comes a piece for the next member of the band, or a scale or the chords of a key you know. After them comes a tune you have not played for a while.
 // When the set of the next gig is learnt, it keeps you in form: a key, tunes by ear, a fresh reading line, and a tune of that gig.
 // Each part is a run like any other, and counts like any other. Only its result gives way to the row of signs.

@@ -986,88 +986,62 @@ body[data-at=''] #play .ring {
   height: 72px;
 }
 
-/* ---------- the first screen: the piano of the dream, and three thoughts over it ---------- */
+/* ---------- the first screen: your stage, and three signs in front of it ---------- */
 .front,
 #way {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: #f3e2bd;
 }
-.hall > .scn,
-.front > .hall {
+.ways {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.dots {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  fill: var(--cream);
-  stroke: var(--plum);
-  stroke-width: 3px;
-}
-.thought {
-  position: absolute;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-}
-.thought .view {
-  position: absolute;
-  inset: 0;
-  border: 4px solid var(--plum);
-  border-radius: 50%;
-  overflow: hidden;
-  background: var(--cream);
-}
-.thought .view::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border: calc(6 * var(--u)) solid var(--cream);
-  border-radius: 50%;
-}
-.thought.shut .view .scn {
-  opacity: 0.4;
-}
-.thought .plate {
-  position: absolute;
-  left: 50%;
-  bottom: calc(-16 * var(--u));
-  translate: -50%;
+  inset: auto 0 calc(12 * var(--u) + var(--e-b));
   display: flex;
   align-items: center;
-  gap: calc(9 * var(--u));
-  height: calc(46 * var(--u));
-  padding: 0 calc(16 * var(--u));
+  justify-content: center;
+  gap: calc(22 * var(--u));
+}
+.ways button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(10 * var(--u));
+  height: calc(56 * var(--u));
+  padding: 0 calc(22 * var(--u));
   border: var(--line);
-  border-radius: calc(23 * var(--u));
+  border-radius: calc(38 * var(--u));
   background: var(--cream);
-  font-size: calc(21 * var(--u));
+  font-size: calc(23 * var(--u));
   font-weight: 800;
   white-space: nowrap;
 }
-.career .plate {
-  bottom: calc(-14 * var(--u));
-  height: calc(52 * var(--u));
-  padding: 0 calc(20 * var(--u));
-  border-radius: calc(26 * var(--u));
-  font-size: calc(24 * var(--u));
+.ways button > .ic {
+  height: calc(28 * var(--u));
+}
+.ways .shut b {
+  opacity: 0.55;
 }
 /* the one that brings you on now */
-.thought.next .plate {
+.ways .next {
+  height: calc(74 * var(--u));
+  padding: 0 calc(30 * var(--u));
   background: var(--yellow);
+  font-size: calc(30 * var(--u));
 }
-.career .plate > .ic {
-  height: calc(26 * var(--u));
+/* what is still to do must show on the yellow */
+.ways .next .day-ring .off {
+  stroke: var(--cream);
 }
-.rehearsal .night {
-  opacity: 0.86;
+.upright .ways {
+  bottom: calc(24 * var(--u) + var(--e-b));
+  flex-direction: column;
+  gap: calc(14 * var(--u));
+}
+.upright .ways button {
+  width: calc(340 * var(--u));
+}
+.upright .ways .next {
+  font-size: calc(27 * var(--u));
 }
 .till,
 .day-ring {
@@ -1078,6 +1052,7 @@ body[data-at=''] #play .ring {
 }
 .till .ic,
 .till .thing {
+  flex: none;
   height: calc(27 * var(--u));
 }
 /* a piece of the ring for each lesson, or each thing a lock waits for. Small, so its parts are plain and thick. */
@@ -1107,7 +1082,6 @@ body[data-at=''] #play .ring {
 #way {
   position: fixed;
   z-index: 9;
-  background: none;
 }
 .bus {
   position: absolute;
@@ -3125,6 +3099,34 @@ body[data-kind='step']:has(.nm) {
 
 /* ---------- what moves by itself ---------- */
 @media (prefers-reduced-motion: no-preference) {
+  /* The band on the first screen plays quietly to itself, one beat a second. Each part turns round its own point: draw/people.js. */
+  .front .b-body {
+    animation: breathe 1s infinite alternate ease-in-out;
+  }
+  .front .b-head {
+    animation: nod 1s infinite alternate ease-in-out;
+  }
+  .front .me .b-handL {
+    animation: press 1s infinite ease-in-out;
+  }
+  .front .me .b-handR {
+    animation: press 1s -0.5s infinite ease-in-out;
+  }
+  .front .m0 :is(.b-foreL, .b-foreR) {
+    animation: tap 1s infinite ease-in-out;
+  }
+  .front .m0 .b-foreR {
+    animation-delay: -0.5s;
+  }
+  .front :is(.m1, .m2) .b-foreL {
+    animation: strum 1s infinite alternate ease-in-out;
+  }
+  .front .m3 .b-body {
+    animation: sway 2s infinite alternate ease-in-out;
+  }
+  .front .m3 .b-foreR {
+    animation: strum 2s infinite alternate ease-in-out;
+  }
   .ev.no {
     animation: no 0.3s;
   }
@@ -3173,6 +3175,42 @@ body[data-kind='step']:has(.nm) {
   *,
   *::before {
     transition: none !important;
+  }
+}
+@keyframes breathe {
+  to {
+    transform: translateY(-1.6px);
+  }
+}
+@keyframes nod {
+  from {
+    transform: rotate(-2deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+@keyframes press {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes tap {
+  50% {
+    transform: rotate(16deg);
+  }
+}
+@keyframes strum {
+  to {
+    transform: rotate(9deg);
+  }
+}
+@keyframes sway {
+  from {
+    transform: skewX(1.6deg);
+  }
+  to {
+    transform: skewX(-1.6deg);
   }
 }
 @keyframes no {

@@ -2,7 +2,7 @@
 // Keep it small: one scenario for each thing a player would miss at once. A new lesson, tune or venue needs none: tests/content.test.js checks those.
 // store: the saved data to start with. size: the window (808 by 336 if left out). calm: the phone asks for no motion. cfg: what the fake phone has.
 // bleFails: how each try for a Bluetooth keyboard fails.
-// front: it begins on the first screen, with the three thoughts. The others begin on the road.
+// front: it begins on the first screen, with the three signs. The others begin on the road.
 // full: only for npm run compare.
 import {KEY, PAGE, SEL} from './selectors.js';
 import {byId, GROUPS, groupOf, HALL, LESSONS, lengths, nextPart, PARTS, VENUE} from './content.js';
@@ -72,8 +72,8 @@ const playStep = async (t, id, k) => {
   );
   await t.adv(50, `step ${k} of ${id}`);
 };
-// on the first screen: the thought that leads on now
-const nextDoor = async t => (await t.all('#card .thought.next', 'door')).join();
+// on the first screen: the sign that leads on now
+const nextDoor = async t => (await t.all('#card .ways .next', 'door')).join();
 
 const OFF = Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map(n => [n, 'wrong'])); // some are lost where the key above is the note before
 const toTheDream = async t => {
@@ -801,7 +801,7 @@ export const SCENARIOS = {
 
   // ---------- gigs, venues, scenes ----------
   // under two stars the next venue stays closed. With them the band drives there.
-  // the first screen and its three ways: the house leads back to it, and a gig left early leads to the list. A thought that is not open yet stays closed.
+  // the first screen and its three ways: the house leads back to it, and a gig left early leads to the list. A sign that is not open yet stays closed.
   doors: {
     store: J({...FULL, piece: 'L4', open: 1}),
     front: true,
