@@ -200,6 +200,7 @@ test('asked once after a lesson, kept, wiped, and back again', async () => {
   await a.page.reload();
   await a.menu();
   await a.signIn('a@x.test');
+  await a.page.click('text=Load saved progress');
   await until('all is back', async () => (await a.save()).star.gig0 === 2 && (await a.save()).pd.L1[0] === 1);
   assert.equal(rows['a@x.test'].data.save.star.gig0, 2);
   assert.deepEqual(a.errors, []);
@@ -222,6 +223,7 @@ test('two devices that both went on, one without a network, end up with everythi
   await until('a is saved', async () => rows['b@x.test']);
   await b.menu();
   await b.signIn('b@x.test');
+  await b.page.click('text=Load saved progress');
   await until('b joins them', async () => rows['b@x.test'].data.save.star.two === 1);
   assert.equal(rows['b@x.test'].data.save.star.one, 1);
   await a.page.click('#keep .round');
@@ -234,6 +236,35 @@ test('two devices that both went on, one without a network, end up with everythi
   await until('the cloud has all', async () => rows['b@x.test'].data.save.star.three === 3);
   assert.deepEqual([...a.errors, ...b.errors], []);
   await Promise.all([a.context.close(), b.context.close()]);
+});
+
+test('an email that was used before: nothing changes until you choose, and starting new replaces what was saved', async () => {
+  rows['d@x.test'] = {user_id: 'd@x.test', data: {save: {ob: 1, star: {old: 3}}, songs: []}, rev: 4};
+  const a = await device({ob: 1, star: {mine: 1}});
+  await a.menu();
+  await a.page.route('**/rest/v1/**', r => r.abort()); // signed in, but the save cannot be looked at yet
+  await a.signIn('d@x.test');
+  await a.page.getByText('is not saved yet').waitFor();
+  await a.page.unroute('**/rest/v1/**');
+  await a.page.getByText('You have saved progress').waitFor();
+  await a.page.reload();
+  await a.page.getByText('You have saved progress').waitFor(); // it asks again by itself
+  await a.page.click('#keep .other');
+  await a.page.click('text=Go back');
+  assert.equal(rows['d@x.test'].rev, 4);
+  assert.deepEqual((await a.save()).star, {mine: 1});
+
+  await a.page.click('#keep .other');
+  rows['d@x.test'].rev = 5; // another device saves meanwhile: its progress goes too
+  await a.page.click('text=Delete it and start new');
+  await a.page.getByText('Your progress is kept').waitFor();
+  assert.deepEqual(rows['d@x.test'].data.save.star, {mine: 1});
+  assert.equal(rows['d@x.test'].rev, 6);
+  await a.earn('gig0', 2);
+  await until('it goes on saving', async () => rows['d@x.test'].data.save.star.gig0 === 2);
+  assert.deepEqual((await a.save()).star, {mine: 1, gig0: 2});
+  assert.deepEqual(a.errors, []);
+  await a.context.close();
 });
 
 test('a refused way in keeps the game, and signing out clears it', async () => {
