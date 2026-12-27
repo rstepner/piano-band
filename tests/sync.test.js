@@ -85,6 +85,7 @@ test('the order of names does not make a save another one', () => {
 // ---------- in the browser ----------
 const rows = {};
 let refuse = false, // refresh tokens
+  late = 0, // how long the answer to a save takes
   cloud,
   game,
   browser;
@@ -128,6 +129,7 @@ before(async () => {
     let text = '';
     for await (const part of req) text += part;
     const [status, out] = req.method === 'OPTIONS' ? [204] : answer(req, text && JSON.parse(text));
+    if (late && req.method === 'PATCH') await new Promise(z => setTimeout(z, late));
     res.writeHead(status, {
       'access-control-allow-origin': '*',
       'access-control-allow-headers': '*, authorization',
@@ -192,11 +194,14 @@ test('asked once after a lesson, kept, wiped, and back again', async () => {
   await a.signIn('a@x.test');
   await until('the first save is there', async () => rows['a@x.test']?.data.save.pd.L1[0] === 1);
   await a.page.click('#keep .round');
+  late = 400;
   await a.earn('gig0', 2);
   await until('it saves by itself', async () => rows['a@x.test'].data.save.star.gig0 === 2);
 
   await a.page.evaluate(() => localStorage.clear());
   await a.page.evaluate(() => localStorage.setItem('band-game-3', '{"ob":1}'));
+  await until('the answer comes after the wipe', async () => (await a.me())?.rev === 2);
+  late = 0;
   await a.page.reload();
   await a.menu();
   await a.signIn('a@x.test');
