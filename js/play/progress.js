@@ -6,7 +6,6 @@ import {SC, SC1} from '../content/scales.js';
 import {VENUE} from '../content/venues.js';
 import {isAdded} from '../content/added.js';
 import {MEMBERS} from '../content/members.js';
-import {kind} from '../content/pieces.js';
 import {count} from './score.js';
 
 // The most stars of one run. id: a step of a lesson, as 'L1.2', or the gig of a venue, as 'gig0'.
@@ -40,7 +39,7 @@ export const longestAgo = ps => ps.reduce((a, b) => (a && lastDay(a.id) <= lastD
 // A later day is as good: nothing is lost. save.back: for each tune on its way, the day it was played and which of the waits it is in.
 const WAITS = [1, 7]; // days
 const waited = ([day, k]) => Math.round((Date.parse(today()) - Date.parse(day)) / 864e5) - WAITS[k];
-const missed = id => isGoal(id) && !save.learned[id];
+const missed = id => isGoal(id) && !save.mine[id];
 // the tune that is due, the one that waited longest first. week: it is there for the second time. missed: it is not yours yet.
 export function dueBack() {
   const [id, back] =
@@ -70,15 +69,15 @@ const first = () => LESSONS.findIndex(l => l.id === save.from);
 export const stepsDone = l => l.parts.map((_, k) => !!save.pd[l.id]?.[k]);
 export const played = l => stepsDone(l).every(Boolean);
 // Learned: its tune is yours too, or its scale when it has no tune. A tune is yours with the notes star, in time and at the speed of the band (finish.js), a scale with one steady lap.
-// save.learned keeps them by the id of the piece, and nothing takes one away. A lesson with neither is learned once it is played.
-export const tuneOf = l => l.parts.findLast(p => kind(p) === 'Tune');
-export const proofOf = l => tuneOf(l) || l.parts.findLast(p => kind(p) === 'Scale');
+// save.mine keeps them by the id of the piece, and nothing takes one away. A lesson with neither is learned once it is played.
+export const tuneOf = l => l.parts.findLast(p => !p.kind);
+export const proofOf = l => tuneOf(l) || l.parts.findLast(p => p.kind === 'Scale');
 export const goalFor = id => LESSONS.find(l => proofOf(l)?.id === id); // the lesson that this piece is the goal of
 const isGoal = id => !!goalFor(id) || isAdded(id);
-export const yours = p => !isGoal(p?.id) || !!save.learned[p.id];
+export const yours = p => !isGoal(p?.id) || !!save.mine[p.id];
 export const learned = l => played(l) && yours(proofOf(l));
 export const learn = p => {
-  if (isGoal(p.id)) save.learned[p.id] = 1;
+  if (isGoal(p.id)) save.mine[p.id] = 1;
 };
 // the lessons to rehearse for the gig of venue v
 export const setFor = v => LESSONS.filter((l, i) => VENUE[v].ids.includes(l.id) && i >= first());
