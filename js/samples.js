@@ -8,7 +8,7 @@ const STRINGS = [46, 48, 51, 54, 57, 60, 63, 66, 69, 72, 76, 79];
 const SOLO = {
   flute: [60, 63, 66, 69, 72, 75, 78, 81],
   violin: [68, 72, 76, 80, 84],
-  cello: [48, 52, 55, 60, 64, 68, 72],
+  cello: [47, 50, 53, 57, 60, 64, 71], // a group of them
   sax: [56, 60, 64, 68, 72],
 };
 const BRASS = [48, 51, 54, 57, 60, 63, 66, 69];
@@ -79,7 +79,8 @@ export const guitar = (out, m, t, v = 0.245, len = 0.63) => tuned(out, 'guitar',
 // The orchestra, with the balance of the clip Rob chose, not that of the made one.
 const held = len => ({len: Math.max(0.06, len * 0.93), rise: 0.05, fade: 0.24});
 export const strings = (out, m, t, len, v) => tuned(out, 'strings', STRINGS, m, t, v, held(len));
-export const soloist = (out, name, m, t, len, v) => tuned(out, name, SOLO[name], m, t, v, held(len));
+export const soloist = (out, name, m, t, len, v) =>
+  tuned(out, name, SOLO[name], m, t, v, name === 'cello' ? {len, rise: 0.09, fade: 0.3} : held(len)); // cellos are bowed more softly
 export const flute = (out, ...how) => soloist(out, 'flute', ...how);
 export const brass = (out, m, t, len) => tuned(out, 'brass', BRASS, m, t, 0.37, held(len));
 export const timpani = (out, m, t, v) => tuned(out, 'timpani', TIMPANI, m, t, v);
