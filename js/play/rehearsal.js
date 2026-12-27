@@ -563,11 +563,11 @@ function later() {
   const bars = fixBars(p, 'b');
   if (!bars.length) return;
   const from = bars[0] + 1,
-    to = bars.at(-1) + 1;
+    last = bars.at(-1) + 1;
   parts.splice(next + 1, 0, {
     sign: 'tune',
     name: `${short(p)}, once more`,
-    what: `Only ${from === to ? `bar ${from}` : `bars ${from} to ${to}`}, where it went wrong. The band waits for you.`,
+    what: `Only ${from === last ? `bar ${from}` : `bars ${from} to ${last}`}, where it went wrong. The band waits for you.`,
     why: 'After something else in between, it stays with you longer.',
     again: true,
     spot: true,
