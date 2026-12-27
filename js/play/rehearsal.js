@@ -60,7 +60,9 @@ import {menu} from '../screens/menu.js';
 import {lower, many, upper} from '../util.js';
 
 const LAPS = 3, // of the scale or the chords: when all are steady, their key grows
-  KNOWN = 3; // tunes you can play before old ones come back
+  KNOWN = 3, // tunes you can play before old ones come back
+  WENT = 4, // seconds to see how a part went
+  READ = 10; // seconds to read what comes next
 
 document.body.insertAdjacentHTML(
   'beforeend',
@@ -329,21 +331,30 @@ export const toChoice = () => wayBack()();
 export const between = () => !!now && (!now.ready || !box.hidden || telling());
 
 // ---------- between two parts ----------
-function signs() {
+// First how the part before went, by itself, and then what comes next. A part of a tune has said how it went already (howItWent()).
+function signs(over) {
+  now.over = !!over && !!now.parts[now.just].went;
   drawSigns();
   box.hidden = false;
   meet();
   countDown();
 }
+function showNext() {
+  now.over = false;
+  drawSigns();
+  countDown();
+}
 // The next part starts by itself, so your hands can stay on the keys. The ring of the button fills meanwhile, and a tap beside the buttons stops it.
 // Not the first page: you have just tapped, and there is much to read. Not the whole song of a booking, or a gig: that is the real thing, and it waits for you.
 let timer = 0,
-  ring = null; // button: the one with the ring. then(): what it does by itself. wait(): not yet
+  ring = null; // button: the one with the ring. secs: how long it takes. then(): what it does by itself. wait(): not yet. quiet: no words about it
 function countDown() {
   hold();
+  if (now.over) return countOn({button: box.querySelector('.tell .go'), secs: WENT, quiet: true, then: showNext});
   if (now.just < 0 || now.k === now.parts.length || (toShow() && now.k === now.parts.length - 1)) return;
   countOn({
     button: box.querySelector('.tell .go'),
+    secs: READ,
     then: () => !box.hidden && goOn(),
     wait: () => !!box.querySelector('[data-w=hear].on'), // while you listen to it, the seconds have not begun
   });
@@ -351,17 +362,19 @@ function countDown() {
 function countOn(what) {
   hold();
   ring = what;
-  if (ring.wait?.()) return (timer = setTimeout(countOn, 300, what));
-  ring.button.insertAdjacentHTML('beforeend', ringOf(`animation-duration:${WAIT}s`));
-  document
-    .querySelector(telling() ? '#teach .words' : '#warm .tell')
-    .insertAdjacentHTML('beforeend', '<p class="auto">Starts by itself. Tap the page to wait.</p>');
+  // while a new player comes in, the page under it has not been seen yet
+  if (!$('scene').hidden || ring.wait?.()) return (timer = setTimeout(countOn, 300, what));
+  const {button, secs = WAIT, quiet} = ring;
+  button.insertAdjacentHTML('beforeend', ringOf(`animation-duration:${secs}s`));
+  if (!quiet)
+    document
+      .querySelector(telling() ? '#teach .words' : '#warm .tell')
+      .insertAdjacentHTML('beforeend', '<p class="auto">Starts by itself. Tap the page to wait.</p>');
   timer = setTimeout(() => {
     if (!now) return hold();
-    if (!$('scene').hidden) return countOn(what); // a new player may still be coming in
     hold();
     what.then();
-  }, WAIT * 1000);
+  }, secs * 1000);
 }
 function hold() {
   clearTimeout(timer);
@@ -374,6 +387,13 @@ document.addEventListener('visibilitychange', () => {
   if (!timer) return;
   if (document.hidden) clearTimeout(timer);
   else countOn(ring);
+});
+// what the page says right after a part, about how it went. next: the one that follows, if there is one
+const wentWords = ({went: {head, how}}, next) => ({
+  head,
+  name: how,
+  what: next ? `Next: ${next.name}` : '',
+  why: '',
 });
 // what the page says when all is played
 function overWords({lesson, song, stop, grew}) {
@@ -402,14 +422,14 @@ function overWords({lesson, song, stop, grew}) {
 }
 // a road from sign to sign, coloured as far as you have come. The next one is the main button, with its ring.
 function drawSigns() {
-  const {parts, k, just, lesson, chosen, job, gig, song} = now,
+  const {parts, k, just, over, lesson, chosen, job, gig, song} = now,
     show = toShow(),
     all = k === parts.length,
-    last = parts[just], // you come from it: how it went says why the next one is open
-    hands = (!all && parts[k].hands) || [],
+    last = parts[just], // you come from it
+    hands = (!all && !over && parts[k].hands) || [],
     {
-      head = last?.went
-        ? last.went
+      head = k
+        ? `Next, ${k + 1} of ${parts.length}`
         : lesson
           ? `Lesson ${lesson.t}`
           : job
@@ -424,10 +444,10 @@ function drawSigns() {
       name,
       what,
       why,
-    } = all ? overWords(now) : parts[k];
+    } = over ? wentWords(last, parts[k]) : all ? overWords(now) : parts[k];
   box.querySelector('.today').innerHTML = parts
     .map(({sign, name, step, bit, again, won, done}, i) => {
-      const state = done ? 'done' : i === k ? 'now' : '',
+      const state = over && i === just ? 'done now' : done ? 'done' : i === k && !over ? 'now' : '',
         stars = won ? STARS.map(([icon], j) => starPic(icon, '', won[j])).join('') : '';
       return (
         `<span class="${state}${step ? ' step' : ''}${bit || again ? ' bit' : ''}${i === just ? ' fresh' : ''}" ${show ? `role="button" data-p="${i}"` : 'role="img"'} aria-label="${name}${done ? ', done' : i === k ? ', next' : ''}${won ? `, ${count(won)} of 3 stars` : ''}">` +
@@ -441,14 +461,14 @@ function drawSigns() {
     `${head ? `<small>${head}</small>` : ''}<h2>${name}</h2><p>${what}</p>${why ? `<p>${why}</p>` : ''}`;
   const go = box.querySelector('.tell .go'),
     past = box.querySelector('.skip');
-  go.innerHTML = ic(all ? 'ok' : 'play');
-  go.setAttribute('aria-label', all ? 'Done' : `Start: ${name}`);
+  go.innerHTML = ic(over ? 'next' : all ? 'ok' : 'play');
+  go.setAttribute('aria-label', over ? 'Go on' : all ? 'Done' : `Start: ${name}`);
   const place = box.querySelector('.rp');
   place.className = hands.length ? 'rp hands' : 'rp';
   place.innerHTML = hands.length
     ? ''
     : tableau(job ? job.place : (gig ?? ROOM), [win.w, win.h * (win.up ? 0.4 : 0.36)], band(), {
-        up: all,
+        up: all || over,
       });
   hands.forEach(x => {
     fingering(place.appendChild(document.createElement('div')), x);
@@ -458,13 +478,15 @@ function drawSigns() {
   const more = !!last && !last.taught && forGig() && k === parts.length - 1;
   past.dataset.w = more ? 'again' : 'skip';
   past.textContent = more ? 'Again' : job ? 'Full song' : show ? 'Play the gig' : 'Skip';
-  past.hidden = more
-    ? false
-    : all ||
-      (!!song && parts.length < 2) ||
-      (!!chosen && !parts[k].bit && !parts[k].mix) ||
-      (show && k === parts.length - 1);
-  box.querySelector('.tell [data-w=hear]').hidden = all || !parts[k].hear;
+  past.hidden = over
+    ? true
+    : more
+      ? false
+      : all ||
+        (!!song && parts.length < 2) ||
+        (!!chosen && !parts[k].bit && !parts[k].mix) ||
+        (show && k === parts.length - 1);
+  box.querySelector('.tell [data-w=hear]').hidden = over || all || !parts[k].hear;
 }
 onTurn(() => {
   if (!now || box.hidden) return;
@@ -475,6 +497,7 @@ export function goOn() {
   hold();
   if (telling()) return goFromTale();
   if (!now.ready) return begin();
+  if (now.over) return showNext();
   box.hidden = true;
   const part = now.parts[now.k];
   part ? part.go() : toChoice();
@@ -493,6 +516,7 @@ box.onclick = e => {
     return countDown();
   }
   hush();
+  if (part) now.over = false;
   if (what === 'back') {
     hold();
     toChoice();
@@ -524,7 +548,7 @@ export function partOver() {
   later();
   now.just = now.k;
   now.k = after(now.k);
-  now.parts[now.just].story ? howItWent() : signs();
+  now.parts[now.just].story ? howItWent() : signs(true);
   return true;
 }
 // How a part of a tune went, for a few seconds. Then the next one shows itself, so there is no page between two parts. A weak one comes once more first, but only once.
