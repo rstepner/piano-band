@@ -1,6 +1,6 @@
 // The band leads: the tune goes by at its speed and you keep up. Also practice stretches after a few slips, and Hear it.
-// g.t0 is when beat 0 falls, on the sound engine's clock, so a pause stops it. g.st: 1 played, 2 missed. g.err: slips since the last count-in.
-// A few slips close together: the band stops, you go back a bar and play that stretch at your own speed (g.sec). Once it is clean, in time again.
+// g.t0 is when beat 0 falls, on the sound engine's clock, so a pause stops it. g.st: 1 played, 2 missed, 3 the right note but far too late. g.err: slips since the last count-in.
+// A few slips close together: the band stops, you go back a bar and play that stretch at your own speed (g.sec), once or twice. Then in time again.
 
 import {$, g, seq, setG, setPaused, src} from '../state.js';
 import {barNo, octaveOff, top} from '../music.js';
@@ -19,8 +19,10 @@ import {pause} from '../screens/pause.js';
 
 const dueAt = i => g.t0 + swung(g.p, g.ev[i].p) * g.per;
 
-// how early or late a note may be, in seconds
+// How early a note may be, in seconds, and how late. The right note a little late is still the right note: only steady time tells the difference.
+// On one key the rhythm is all there is to get right, so there late is as strict as early.
 const slack = () => Math.max(0.16, Math.min(0.4, 0.4 * g.per));
+const late = () => slack() * (g.p.tap ? 1 : 1.5);
 export const barsOf = (a, b) => new Set(g.ev.slice(a, b + 1).map(e => page.barOf[e.k]));
 
 // the beat where the bar of event k starts, but not before the tune does
@@ -39,6 +41,7 @@ function rewind(k) {
   g.at = [];
   g.have = {};
   g.err = [];
+  g.lost.clear();
   g.r = g.r.filter((a, i) => i < g.lapR || a.p < x);
   g.hold = null;
   g.grid = -99;
@@ -98,6 +101,7 @@ export function goRound(wait = 0) {
   g.at = [];
   g.have = {};
   g.err = [];
+  g.lost.clear();
   move(pg(0));
 }
 // once a frame while the band leads
@@ -160,10 +164,11 @@ function countAloud(pos) {
 
 // Go past the notes that were played and those that are too late now. True when that began a stretch to practise.
 function dropLate(now) {
-  while (g.i < g.ev.length && (g.st[g.i] || now - lat() > dueAt(g.i) + slack())) {
+  while (g.i < g.ev.length && (g.st[g.i] || now - lat() > dueAt(g.i) + late())) {
     if (g.ev[g.i].jam) g.st[g.i] ||= 1; // in a solo nothing is missed
     if (!g.st[g.i]) {
       g.st[g.i] = 2;
+      if (!g.bad.has(g.i)) g.lost.add(g.i);
       el(g.i).setAttribute('class', 'ev skip');
       if (slip(g.i, 'skips')) return true;
     }
@@ -213,8 +218,9 @@ export function key(m, ts) {
   if (loose(m, heard)) return;
   if (shift === null) setShift(octaveOff(g.ev[g.i], m) ?? null);
   const x = m - (shift || 0),
-    {match, near, known} = around(x, heard);
+    {match, near, known, missed} = around(x, heard);
   if (match >= 0) return played(match, x, m, t);
+  if (missed >= 0) return played(missed, x, m, t);
   if (heard < g.t0 + g.from * g.per - 0.05) return; // still the count-in, or the end of your solo
   if (known && !g.p.tap) return; // on one key, a tap too many is a wrong rhythm
   if (!g.st[near]) el(near).classList.add('help');
@@ -223,23 +229,29 @@ export function key(m, ts) {
 
 // The events near time t, for a key that plays note x. match: the closest one that still waits for x, or -1. near: the closest of all.
 // known: x is a note near here, but too early or too late. It is counted once, as the note you missed.
+// missed: the last one that waited for x and was given up less than a beat ago, or -1.
 function around(x, t) {
-  const w = slack(),
-    off = i => Math.abs(t - dueAt(i));
+  const w = late(),
+    off = i => Math.abs(t - dueAt(i)),
+    inTime = i => off(i) <= (t < dueAt(i) ? slack() : w);
   let match = -1,
     near = g.i,
-    known = false;
+    known = false,
+    missed = -1;
   for (let i = Math.max(0, g.i - 16); i < g.ev.length && dueAt(i) < t + g.per + w; i++) {
     if (off(i) < off(near)) near = i;
     if (!g.ev[i].n.some(n => n.m === x)) continue;
     if (off(i) <= g.per + w) known = true;
-    if (g.st[i] || off(i) > w || g.have[i]?.has(x)) continue;
+    if (g.have[i]?.has(x)) continue;
+    if (g.st[i] === 2 && off(i) <= g.per + w && !g.p.tap) missed = i;
+    if (g.st[i] || !inTime(i)) continue;
     if (match < 0 || off(i) < off(match)) match = i;
   }
-  return {match, near, known};
+  return {match, near, known, missed};
 }
 
-// note x of event k was played in time, with key m at time t. A chord counts once all of it is there.
+// Note x of event k was played, with key m at time t. A chord counts once all of it is there.
+// One that was given up already is no slip any more, but it was not in time.
 function played(k, x, m, t) {
   const e = g.ev[k],
     have = (g.have[k] = g.have[k] || new Set());
@@ -247,7 +259,8 @@ function played(k, x, m, t) {
   struck(e, x);
   have.add(x);
   if (!e.n.every(n => have.has(n.m))) return;
-  g.st[k] = 1;
+  if (g.st[k] === 2) forgive(k);
+  else g.st[k] = 1;
   g.at[k] = t;
   g.hold = {k, lap: g.laps.length, t, m};
   setLastName(top(e).s);
@@ -259,8 +272,16 @@ function played(k, x, m, t) {
   g.r.push({q: dt / beats, p: e.p, per: g.per, gap: t - have.from, ...touch(dt)});
 }
 
+function forgive(k) {
+  g.st[k] = 3;
+  if (!g.lost.delete(k)) return; // it had a wrong key too
+  g.skips--;
+  g.bad.delete(k);
+  g.err = g.err.filter(i => i !== k);
+}
+
 // Count a slip on event k in g.wrong or g.skips. A note counts once in a run, however often it went wrong.
-// True when it began a stretch to practise: three notes within two bars. A gig is one take.
+// True when it began a stretch to practise: three notes within two bars, not all practised before in this run. A gig is one take.
 function slip(k, tally) {
   if (g.err.includes(k)) return false;
   g.err.push(k);
@@ -268,7 +289,7 @@ function slip(k, tally) {
   g.bad.add(k);
   if (seq || g.o.line || g.err.length < 3) return false;
   const [a, , b] = g.err.slice(-3).sort((x, y) => x - y);
-  if (g.ev[b].p - g.ev[a].p >= 2 * g.p.bar) return false;
+  if (g.ev[b].p - g.ev[a].p >= 2 * g.p.bar || (g.practised.has(a) && g.practised.has(b))) return false;
   practise(a, b);
   return true;
 }
@@ -281,20 +302,21 @@ function practise(a, b) {
     to = bar(b);
   while (a && bar(a - 1) >= from) a--;
   while (b + 1 < g.ev.length && bar(b + 1) === to) b++;
+  for (let i = a; i <= b; i++) g.practised.add(i);
   stretch(a, b, g.bad);
 }
 // bad: the pink notes. The stretch has its own copy, and its own r, so that nothing in here is held against you.
 function stretch(a, b, bad, drill) {
   g.lead = false;
   document.body.classList.remove('led');
-  g.sec = {a, b, w: g.wrong, s: g.skips, bad: new Set(bad), r: [], drill};
+  g.sec = {a, b, w: g.wrong, s: g.skips, bad: new Set(bad), r: [], times: 0, drill};
   g.tint = barsOf(a, b);
   g.per = g.tp * 1.25;
   secGo('Slow it down');
 }
-// A scale or chords went round twice with note k late or wrong. The band stops, and you play the four notes around it, up to three even times.
-const EVEN = 3,
-  ENOUGH = 8; // even or not, after so many times the scale comes back
+// A scale or chords went round twice with note k late or wrong. The band stops, and you play the four notes around it, up to two even times.
+const EVEN = 2,
+  ENOUGH = 4; // even or not, after so many times the scale comes back
 export function drill(k) {
   const chords = g.p.kind === 'Chords',
     whole = chords && g.ev[k].n.length > 1,
@@ -320,6 +342,7 @@ function secGo(msg) {
   const a = g.sec?.a || 0; // without a stretch: from the top
   rewind(a);
   if (g.sec) pinks();
+  if (g.sec && !g.sec.drill) g.sec.bad = new Set(); // next time round only the slips of this time are pink
   g.n = players();
   show(g.n);
   mark();
@@ -328,15 +351,17 @@ function secGo(msg) {
 }
 
 // Slips in the practice stretch do not count in the result, they only decide whether it goes round again.
+// It need not be perfect: four notes in five right is good enough, and after the second time you go on anyway.
+const TIMES = 2;
 export function secEnd() {
   const s = g.sec,
-    clean = g.wrong === s.w && g.skips === s.s,
+    slips = g.wrong - s.w + g.skips - s.s,
     steady = even({r: s.r, lapR: 0, ev: g.ev});
   g.wrong = s.w;
   g.skips = s.s;
   s.r = [];
-  if (s.drill) return drillEnd(clean && steady);
-  if (!clean) return secGo('Once more');
+  if (s.drill) return drillEnd(!slips && steady);
+  if (++s.times < TIMES && slips > (s.b - s.a + 1) / 5) return secGo('Once more');
   const e = g.ev[s.b];
   g.sec = null;
   g.tint = g.o.slip ? barsOf(0, g.ev.length - 1) : null;

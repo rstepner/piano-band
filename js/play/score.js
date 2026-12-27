@@ -15,14 +15,17 @@ function spread(r) {
   return Math.sqrt(r.reduce((sum, a) => sum + Math.log(a.q / (a.per || own)) ** 2, 0) / (r.length || 1));
 }
 
-// Is this lap of a scale steady? A step may be off by 15 percent, or by 50 milliseconds when you play fast, as a wireless piano is not exact.
+// Is a lap good enough to count? One slip in ten notes is.
+export const fair = (slips, ev) => slips <= ev.length / 10;
+
+// Is this lap of a scale steady? A step may be off by 22 percent, or by 75 milliseconds when you play fast, as a wireless piano is not exact.
 // With both hands, one may come up to 80 milliseconds after the other.
 // Long and short: only the beats have to be even, how long and how short is up to you.
 export function even({p, r, lapR, ev}) {
   const lap = p?.swing ? beats(r.slice(lapR)) : r.slice(lapR);
   return (
     middle(r.slice(lapR).map(a => a.gap || 0)) <= 0.08 &&
-    spread(lap) <= Math.max(0.15, 0.05 / (usual(lap) * (p?.swing ? 1 : ev[0].sp)))
+    spread(lap) <= Math.max(0.22, 0.075 / (usual(lap) * (p?.swing ? 1 : ev[0].sp)))
   );
 }
 const middle = list => [...list].sort((a, b) => a - b)[list.length >> 1] ?? 0;
@@ -57,21 +60,21 @@ export const played = {
 };
 
 // The notes of this lap that were hard, the hardest first: those that went wrong, and those that came late.
-// Late: the step to it took a quarter longer than your steps do, or 80 milliseconds when you play fast.
+// Late: the step to it took two fifths longer than your steps do, or 120 milliseconds when you play fast.
 export function hard({r, lapR, ev, bad}) {
   const lap = r.slice(lapR),
     own = usual(lap),
     late = lap
       .map(a => ({i: ev.findIndex(e => e.p === a.p), by: a.q / own - 1}))
-      .filter(a => a.by > Math.max(0.25, 0.08 / (own * ev[0].sp)))
+      .filter(a => a.by > Math.max(0.4, 0.12 / (own * ev[0].sp)))
       .sort((a, b) => b.by - a.by);
   return [...new Set([...bad, ...late.map(a => a.i)])];
 }
 
 // How steady a run is, 0 to 100. While it lasts, as if the rest goes well.
-// The band keeps the beat for you when it leads, so there the notes you missed count against steady.
+// The band keeps the beat for you when it leads, so there the notes you missed or played far too late count against steady.
 function steadiness({r, i, ev, o, st = []}) {
-  const missed = o.lead ? st.filter(x => x === 2).length : 0;
+  const missed = o.lead ? st.filter(x => x > 1).length : 0;
   return Math.max(0, Math.round((100 - (100 * spread(r) * i) / ev.length) * (1 - missed / ev.length)));
 }
 

@@ -18,7 +18,7 @@ import {change, learnt} from './change.js';
 import {lapsOver} from './garage.js';
 import {climb, faster, length, players, tuneOver} from './ladder.js';
 import {drill, goRound} from './lead.js';
-import {even, gigScore, hard, lapNumbers, numbers, stars, usual} from './score.js';
+import {even, fair, gigScore, hard, lapNumbers, numbers, stars, usual} from './score.js';
 import {seqNext} from './sets.js';
 import {solo} from './solo.js';
 import {touched} from './touch.js';
@@ -52,7 +52,7 @@ function proved(what) {
 export function lap() {
   const slips = g.wrong + g.skips - g.lapMiss,
     bpm = Math.round(60 / ((g.lead ? g.per : usual(g.r.slice(g.lapR))) * g.p.q)),
-    clean = !slips && (!g.o.scale || even(g)),
+    clean = fair(slips, g.ev) && (!g.o.scale || even(g)),
     spot = weakSpot(clean);
   if (clean) learnt();
   g.laps.push({clean, bpm});
