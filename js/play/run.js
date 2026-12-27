@@ -27,7 +27,7 @@ import {heard, struck} from './touch.js';
 import {down, inStep, tellPedal} from './pedal.js';
 import {lifted, record} from './tape.js';
 import {between, freshPiece} from './rehearsal.js';
-import {again, buttons, card, met, next} from '../screens/cards.js';
+import {again, buttons, card, met, next, resting} from '../screens/cards.js';
 import {away, pause, restart} from '../screens/pause.js';
 import {DREAMING, obK} from '../screens/first-run.js';
 import {menu} from '../screens/menu.js';
@@ -136,6 +136,7 @@ function isFar(m) {
 function farKey(m) {
   const low = m <= 36;
   if (!g && between()) return next();
+  if (resting()) return;
   if (!g && !gapT) return low ? again() : next();
   if (low) return restart();
   if (g?.p.loop && !seq) finish(); // a set is not cut short by a stray key

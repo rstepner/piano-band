@@ -4,8 +4,8 @@ import './screens/edges.js';
 import {g, save, src} from './state.js';
 import {lesson} from './content/lessons.js';
 import {crew} from './draw/stage.js';
-import {again, closeMic} from './piano/input.js';
-import {ownSign} from './piano/own.js';
+import {again, closeMic, greet} from './piano/input.js';
+import {ownSign, silence, tuneKeys, wakeKeys} from './piano/own.js';
 import {awake} from './play/run.js';
 import {hearEnd} from './play/lead.js';
 import {front} from './screens/front.js';
@@ -15,8 +15,11 @@ import {names} from './screens/menu.js';
 import {pause, stop, wake} from './screens/pause.js';
 
 addEventListener('pointerdown', wake);
+// a phone takes the end of a tap for a yes to sound, not its start
+for (const e of ['pointerup', 'click']) addEventListener(e, tuneKeys, true);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
+    silence();
     if (src === 'mic') {
       if (g) stop();
       else closeMic();
@@ -27,6 +30,7 @@ document.addEventListener('visibilitychange', () => {
     return;
   }
   again();
+  wakeKeys();
   if (g) {
     awake();
     wake();
@@ -34,6 +38,8 @@ document.addEventListener('visibilitychange', () => {
 });
 names();
 ownSign();
+tuneKeys();
+if (save.ob) greet(); // the first time, the first screen asks for the piano
 crew();
 pick();
 if (lesson()) intro();
