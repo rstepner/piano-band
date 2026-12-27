@@ -1144,6 +1144,8 @@ export const SCENARIOS = {
         await t.tap('warmGo');
         await t.play('scale1', {ledBeat: 1500, until: '#warm:not([hidden])'});
       }
+      const tune = await page();
+      must('the tune after the last key: ' + tune, /Star: 14 of 14 notes right\./.test(tune));
       const {keys} = await saved(t);
       must('two steady rounds with another key between: ' + J(keys), keys.G.level === 2 && keys.D.level === 1);
       // who never took the dream reads in C position, and a good line moves them on
