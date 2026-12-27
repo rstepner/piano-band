@@ -805,6 +805,19 @@ body.teach:has([data-step='told']) .ev.slip .name {
 #laps i.to {
   opacity: 0.4;
 }
+/* your solo, after the rounds */
+#laps s {
+  height: 20px;
+  margin: -2px 0;
+  color: var(--cream);
+}
+#laps s.now {
+  color: var(--mint);
+}
+#laps s .ic {
+  width: 20px;
+  height: 20px;
+}
 #laps b {
   margin: 0 4px;
   color: var(--cream);
@@ -812,7 +825,7 @@ body.teach:has([data-step='told']) .ev.slip .name {
   line-height: 16px;
   font-weight: 800;
 }
-body:not(.slim) #stage:has(#keys:not([hidden], .low)) #laps {
+:root:not(.upright) body:not(.slim) #stage:has(#keys:not([hidden], .low)) #laps {
   right: calc(var(--side-r) + 253px);
 }
 .upright #stage:has(#keys:not([hidden])) #laps {

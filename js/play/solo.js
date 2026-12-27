@@ -1,14 +1,15 @@
-// The solo at the top of the ladder of a scale. You trade bars with the guitarist: hear a short lick in this scale, copy it, make up bars of your own,
+// The solo of a scale: at the top of its ladder, and at the latest after the last round, however that went. You trade bars with the guitarist: hear a short lick in this scale, copy it, make up bars of your own,
 // and then the guitarist answers with what you played last. It grows with the level of the key.
 
-import {$, g} from '../state.js';
+import {$, g, src} from '../state.js';
 import {layout} from '../music.js';
 import {crash, ctx, pluck} from '../sound.js';
 import {SINGER} from '../draw/people.js';
 import {draw, evs, mark} from '../draw/sheet.js';
 import {band, dance, say, show, spot} from '../draw/stage.js';
 import {swung} from './feel.js';
-import {fromTop} from './finish.js';
+import {finish, fromTop} from './finish.js';
+import {soloLast} from './rehearsal.js';
 import {backing, shift} from './run.js';
 
 // One letter for each bar. c: the lick. y: you copy it. s: your own. a: the answer.
@@ -44,7 +45,10 @@ function lick() {
 
 // EARLY: when the band leads, a key in this last part of a beat is the first note of the next lap, a little early.
 const EARLY = 0.4;
-export function solo() {
+// Is there one still to come in this run? Not with the microphone, which would hear the band.
+export const soloComes = () => !!g.o.scale && !!g.p.solo && !g.soloed && src !== 'mic' && soloLast();
+// last: the run is over after it
+export function solo(last = false) {
   fromTop();
   const bars = plan(),
     t0 = g.lead ? g.t0 : g.last + g.ev[g.ev.length - 1].d * g.per;
@@ -57,6 +61,7 @@ export function solo() {
   g.solo = {
     t0,
     bars,
+    last,
     bar: -1, // the one that is on
     next: 0, // the next half beat to sound
     hits: 0, // notes of the scale you played
@@ -79,7 +84,7 @@ export function solo() {
     'Your solo',
     bars[0] === 'c'
       ? 'The guitarist plays a bar. Copy it, then play your own from the notes of this scale.'
-      : `${bars.length} bars. Play any notes of this scale, in any order. Then the scale comes back.`,
+      : `${bars.length} bars. Play any notes of this scale, in any order.${last ? '' : ' Then the scale comes back.'}`,
   );
 }
 
@@ -113,7 +118,7 @@ export function soloTick() {
       E = evs();
     s.lick.ev.forEach((e, i) => E[i].setAttribute('class', e.p <= x && x < e.p + e.d ? 'ev now' : 'ev')); // the note you hear
   }
-  if (beat >= end - (g.lead ? EARLY : 0)) soloEnd(ctx.currentTime);
+  if (beat >= end - (g.lead && !s.last ? EARLY : 0)) soloEnd(ctx.currentTime);
 }
 const play = (ev, T) => ev.forEach(e => pluck(e.n[0].m, T + swung(g.p, e.p) * g.per, e.d * g.per));
 
@@ -128,7 +133,7 @@ function turn(bar) {
   if (now === 'c') draw(s.page, true);
   if (now === 'y') evs().forEach(e => e.classList.remove('now'));
   if (was === 'y' && !s.page) draw(g.p, true);
-  if (bar === s.bars.length - 1) say('Last solo bar', 'Then start the scale again from its first note.');
+  if (bar === s.bars.length - 1 && !s.last) say('Last solo bar', 'Then start the scale again from its first note.');
 }
 function light(now) {
   const theirs = now === 'c' || now === 'a';
@@ -143,7 +148,7 @@ export function soloKey(m) {
   const x = m - (shift || 0),
     s = g.solo,
     beat = beatNow();
-  if (beat >= s.bars.length * 4 - (g.lead ? EARLY : 1) && g.ev[0].n.some(n => n.m === x)) {
+  if (!s.last && beat >= s.bars.length * 4 - (g.lead ? EARLY : 1) && g.ev[0].n.some(n => n.m === x)) {
     soloEnd(ctx.currentTime); // the scale started a touch early: take it
     return false;
   }
@@ -175,8 +180,9 @@ function answer(x, beat) {
 }
 
 export function soloEnd(t) {
-  const n = g.solo.hits;
+  const {hits: n, last} = g.solo;
   light();
+  if (last) return finish();
   g.solo = null;
   g.grid = -99;
   g.last = t;
