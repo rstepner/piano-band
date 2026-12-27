@@ -16,6 +16,7 @@ const rings = (level, r0, r1, a0, a1) =>
 export const sharps = k => k.replace('#', '♯').replace(/(?<=^[A-G])b/, '♭');
 
 // parts(k): what key k is made of, side by side: a level, or true or false. attr(k): what its field says to a tap and to a screen reader. now: the key that is chosen.
+// Each key is a button. screens/rehearse.js makes Enter and Space tap it, as a group of a drawing does not by itself.
 export function wheel(parts, attr, now) {
   const rim = (i, r0, r1) => sec(r0, r1, ((i * 30 - 105) * Math.PI) / 180, ((i * 30 - 75) * Math.PI) / 180),
     ring = (keys, r0, r1, fs) =>
@@ -26,7 +27,7 @@ export function wheel(parts, attr, now) {
             r = (r0 + r1) / 2,
             a = j => ((i * 30 - 105 + (j * 30) / list.length) * Math.PI) / 180;
           return (
-            `<g ${attr(k)}>` +
+            `<g role="button" tabindex="0" ${attr(k)}>` +
             list
               .map((x, j) =>
                 typeof x === 'number' ? rings(x, r0, r1, a(j), a(j + 1)) : field(sec(r0, r1, a(j), a(j + 1)), x),

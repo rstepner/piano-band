@@ -31,7 +31,7 @@ export function keysSvg(want, lab = {}) {
         `<rect x="${x}" width="${W}" height="${H}" fill="${lit(m) || '#fff6ea'}" stroke="#35102e"/>` +
         num(m, x + W / 2, H - 6, '#35102e');
       if (m === 60)
-        white += `<text x="${x + W / 2}" y="${H + 10}" text-anchor="middle" font-size="8" font-weight="700" fill="#fff6ea">middle C</text>`;
+        white += `<text x="${x + W / 2}" y="${H + 10}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff6ea">middle C</text>`;
       if (k !== 4 && k !== 11)
         black +=
           `<rect x="${x + W - 4.5}" width="9" height="${H * 0.62}" rx="1.5" fill="${lit(m + 1) || '#35102e'}" stroke="#35102e"/>` +

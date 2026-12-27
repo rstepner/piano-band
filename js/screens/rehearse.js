@@ -3,9 +3,11 @@
 
 import {$, flow, g, save, to} from '../state.js';
 import {addSong, addedSong, addedSongs, dropSong, isAdded} from '../content/added.js';
+import {BOOKINGS} from '../content/bookings.js';
 import {EARLINES} from '../content/ear.js';
+import {LESSONS} from '../content/lessons.js';
 import {readFile} from '../content/musicxml.js';
-import {byId} from '../content/pieces.js';
+import {byId, short} from '../content/pieces.js';
 import {LINES, READ} from '../content/reading.js';
 import {CH, SC1} from '../content/scales.js';
 import {SONGBOOK} from '../content/pieces.js';
@@ -22,8 +24,8 @@ import {many} from '../util.js';
 
 let on = 'scales'; // the list that is open, or was last
 
-// from anywhere: whatever was played is put away first
-function arrive(show) {
+// from anywhere: whatever was played is put away first. The bookings open this way too.
+export function arrive(show) {
   if (g || flow.busy) return;
   putAway();
   show();
@@ -81,6 +83,23 @@ $('file').onchange = async () => {
 };
 
 // ---------- the list of one kind ----------
+// The songbook shows no grade, so the new songs stand in the order of the lessons: this is the place of the one that teaches the song.
+// One that no lesson has goes by the venue whose gig it is in, a booking by its level (content/bookings.js), and any other by the lesson with the tune of its name.
+function taughtAt(id) {
+  const lessonWith = f => LESSONS.find(l => l.parts.some(f))?.id,
+    venue = VENUE.find(v => v.gig.includes(id) || v.own === id),
+    job = BOOKINGS.find(p => p.id === id),
+    at =
+      lessonWith(p => p.id === id) ||
+      venue?.ids.at(-1) || // known by the last lesson of the set
+      (job
+        ? job.level < 3
+          ? VENUE[job.level].ids.at(-1) // level 1 ends with the second venue, level 2 with the third
+          : VENUE[job.opens].ids[0] // level 3 is all the rest, so by where your career must be
+        : lessonWith(p => p.t && short(p) === short(byId(id))));
+  return LESSONS.findIndex(l => l.id === at);
+}
+
 // Scales and chords have the wheel of keys. The others have rows: the id of a piece and its name. Heads without a row are left out.
 const lines = (head, all) => [head, all.map(({id, t}) => ({id, t}))];
 const LISTS = {
@@ -94,7 +113,7 @@ const LISTS = {
       ['Songs you added', addedSongs().map(p => ({...p, added: true}))],
       [`For your ${gigNow()}`, ids.map(id => SONGBOOK.find(p => p.id === id) || byId(id))],
       ['Songs you know', rest.filter(p => save.fin[p.id])],
-      ['New songs', rest.filter(p => !save.fin[p.id])],
+      ['New songs', rest.filter(p => !save.fin[p.id]).sort((a, b) => taughtAt(a.id) - taughtAt(b.id))],
     ];
   },
 };
@@ -133,7 +152,7 @@ function keyPage() {
     'list',
     `<div class="keyring">${wheel(
       k => [levelFor(at(k))],
-      k => `data-key="${k}" role="button" aria-label="${name(at(k))}, ${levelFor(at(k))} of ${LEVELS}"`,
+      k => `data-key="${k}" aria-pressed="${k === key}" aria-label="${name(at(k))}, ${levelFor(at(k))} of ${LEVELS}"`,
       key,
     )}<div><h2>${name(p)}</h2><p>${level ? (level < LEVELS ? `Next: ${brings(p, level + 1)}.` : 'All five pieces are yours.') : 'New to you. One steady round makes it yours.'}</p>` +
       `<button class="go" data-practise="${p.id}" aria-label="Practise ${name(p)}">${ic('play')}</button>` +
@@ -165,5 +184,15 @@ $('card').addEventListener('click', e => {
     if (id === 'mix') return mixKeys(on === 'chords' ? CH : SC1);
     isAdded(id) ? to.openPlace(id) : practise(id); // a song you added has a road of its own
   }
+});
+// Enter or Space on a key of a wheel, here and on the stats page, is a tap on it
+$('card').addEventListener('keydown', e => {
+  const k = e.target.closest('.circle g');
+  if (!k || (e.key !== 'Enter' && e.key !== ' ')) return;
+  e.preventDefault();
+  if (e.repeat) return;
+  k.dispatchEvent(new MouseEvent('click', {bubbles: true}));
+  // the wheel of the rehearsal is drawn anew: stay on the key
+  if (k.dataset.key) $('ckeys').querySelector(`[data-key="${key}"]`)?.focus();
 });
 Object.assign(to, {openRehearsal, openList});
