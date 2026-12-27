@@ -1,4 +1,5 @@
 // The places on the road, each with its lessons and its gig. Crowds are saved by place, so add at the end.
+// The last one is the concert hall of the dream. It has no lessons, only the last concert and the finale after it (play/finale.js).
 
 // a venue: its name, its lessons (ids), how many people fit in (cap), the tunes of its gig, and its colour on the road and on the stage (hue).
 // Its stage colours are in style.css (data-place), its picture in PLACE (draw/art.js). gigName: what its gig is called when that is not "(name) gig".
@@ -28,7 +29,7 @@ export const VENUE = [
     hue: '#4aa3df',
     gigName: 'World tour send-off',
   },
-  // the world tour: one city for each style. The concert hall of the dream comes after the last one.
+  // the world tour: one city for each style
   {
     name: 'Jazz city',
     ids: ['L23', 'L24', 'L25'],
@@ -53,7 +54,16 @@ export const VENUE = [
     hue: '#8a2233',
     gigName: 'Classical gig',
   },
+  {
+    name: 'Concert hall',
+    ids: [],
+    cap: 3000,
+    gig: ['L22b', 'L32b', 'L16b'],
+    hue: '#c4861d',
+    gigName: 'Concert hall',
+  },
 ];
+export const HALL = VENUE.findIndex(v => !v.ids.length);
 export const venueOf = id =>
   Math.max(
     0,
