@@ -8,8 +8,12 @@ import {upper} from '../util.js';
 
 // say where a note sits without giving its name away, as a whole phrase: "on line 2 of ...", "just below ..."
 export function where(st) {
-  if (st === 28) return 'on one short line, just under the treble staff or just over the bass staff';
-  if (st < 28 && page && !page.grand && !page.bass)
+  const one = page && !page.grand && !page.bass; // the right hand alone: its staff needs no name, and the first lessons have not said it yet
+  if (st === 28)
+    return one
+      ? 'on one short line below the staff'
+      : 'on one short line, just under the treble staff or just over the bass staff';
+  if (st < 28 && one)
     return st === 27
       ? 'hanging under one short line below the staff'
       : st === 26
@@ -18,10 +22,10 @@ export function where(st) {
   const tr = st > 28,
     b = tr ? 30 : 18,
     k = st - b,
-    name = tr ? 'treble' : 'bass';
-  if (k < 0) return `${k === -1 ? 'just' : 'on a short line'} below the ${name} staff`;
-  if (k > 8) return `${k === 9 ? 'just' : 'on a short line'} above the ${name} staff`;
-  return `${k % 2 ? 'in space' : 'on line'} ${(k >> 1) + 1} of the ${name} staff, counting up`;
+    staff = one ? 'staff' : tr ? 'treble staff' : 'bass staff';
+  if (k < 0) return `${k === -1 ? 'just' : 'on a short line'} below the ${staff}`;
+  if (k > 8) return `${k === 9 ? 'just' : 'on a short line'} above the ${staff}`;
+  return `${k % 2 ? 'in space' : 'on line'} ${(k >> 1) + 1} of the ${staff}, counting up`;
 }
 
 // fingering
