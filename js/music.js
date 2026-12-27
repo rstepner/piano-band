@@ -77,6 +77,11 @@ export const left = (p, n) =>
   n.l ?? n.lh ?? ((p.low ?? (p.low = p.ev.some(e => e.n.some(n => n.step < 25)))) && n.step < 28);
 export const duo = p =>
   p.duo ?? (p.duo = song(p) && [true, false].every(h => p.ev.some(e => e.n.some(n => left(p, n) === h))));
+// The beats where the pedal goes down anew: the list a piece gives, or the start of every bar.
+export const pedals = p =>
+  p.pedal === true
+    ? Array.from({length: Math.ceil((p.ev.at(-1).p + p.ev.at(-1).d) / p.bar - 1e-6)}, (_, b) => b * p.bar)
+    : p.pedal || [];
 export const barNo = (p, x) => Math.floor(x / p.bar + 1e-6);
 export const mine = (p, n, hand) => hand === 'b' || left(p, n) === (hand === 'l');
 export const pc = ch => SEMI[ch[0]] + (ch[1] === '#' ? 1 : ch[1] === 'b' ? -1 : 0);

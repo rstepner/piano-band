@@ -2,17 +2,17 @@
 // You are compared with yourself, as every keyboard has its own touch. The microphone tells none of this, nor does a keyboard that strikes every key alike.
 
 import {g} from '../state.js';
-import {left, song, top} from '../music.js';
+import {left, pedals, song, top} from '../music.js';
 
 const mean = list => list.reduce((a, b) => a + b, 0) / list.length;
 
-// The right key for note m of event e went down. Only the tune and the left hand count, not the notes between them.
-export function struck(e, m) {
+// The right key for note m of event e went down, at time t. Only the tune and the left hand count, not the notes between them.
+export function struck(e, m, t) {
   if (!song(g.p) || g.sec) return;
   const n = e.n.find(n => n.m === m),
     low = left(g.p, n);
   if (!low && n !== top(e)) return;
-  g.keys.push({at: g.p.ev[e.k].p, low, v: g.press});
+  g.keys.push({at: g.p.ev[e.k].p, low, v: g.press, t});
   const by = over(g.keys, 6);
   if (by) g.covered = by < (g.covered ? 1 : 0.95);
 }
@@ -59,11 +59,14 @@ function shades(dyn, keys) {
 }
 
 // What came of it once the tune is over, as signs for the result: [sign, what, done]. A sign is left out when it can't be told.
-export function touched({p, keys}) {
+export function touched({p, keys, foot}) {
+  const marks = pedals(p).filter(x => keys.some(a => Math.abs(a.at - x) < 0.01)).length;
   return [
     ['shade', 'Loud and soft', shades(p.dyn, keys), 1.15],
     ['over', 'Tune over the left hand', over(keys, 6, true), 1.1],
+    ['ped', 'Pedal', foot?.used && foot.ok.size / marks, 0.6],
   ]
     .filter(x => x[2])
+    .slice(-2) // there is room for two beside the stars
     .map(([sign, what, by, least]) => [sign, what, by >= least]);
 }
