@@ -67,6 +67,10 @@ export const POP = [
       tune({
         id: 'L26b',
         t: 'Four-chord jam in C',
+        parts: [
+          ['Left hand', 1, 4, 0, 'The same note twice, low and high: C, G, A, F.', 'l'],
+          ['Both hands', 1, 4, 0, 'The four chords you just played, now one on every beat.'],
+        ],
         src: SRC,
         jam: {bars: JAM, notes: 'C D E G A'},
         bar: 4,
@@ -82,6 +86,7 @@ export const POP = [
       tune({
         id: 'L26c',
         t: 'Four-chord jam in G',
+        parts: [['The loop in G', 1, 4, 0, 'The same four steps, starting on G: G, D, E minor, C.']],
         src: SRC,
         jam: {bars: JAM, notes: 'G A B D E'},
         k: 1,
@@ -127,6 +132,11 @@ export const POP = [
       tune({
         id: 'L27b',
         t: 'Canon in D, pop style (Pachelbel)',
+        parts: [
+          ['Left hand', 1, 4, 0, 'The rolling hand you just played, with the same eight chords.', 'l'],
+          ['Slow tune', 1, 4, 0, 'One long note over each chord, mostly one key down at a time.'],
+          ['Moving tune', 5, 9, 0, 'Now the tune moves with the left hand, two notes on a beat.'],
+        ],
         src: CANON,
         k: 2,
         bar: 4,
@@ -184,6 +194,12 @@ export const POP = [
       tune({
         id: 'L28b',
         t: 'Amazing Grace, richer chords',
+        parts: [
+          ['Right hand', 1, 4, 1, 'You know this tune from lesson 18. Now it is in G.', 'r'],
+          ['Left hand', 1, 4, 1, 'The chords alone, one or two in each bar.', 'l'],
+          ['The waiting chord', 5, 8, 1, 'D waits, with a G in it, and then goes home. You just played this.'],
+          ['Ending', 13, 16, 1, 'The last G chord waits too, with a C in it.'],
+        ],
         src: 'New Britain, set by E. O. Excell, 1900. "Joy to the World", 1915, no. 209, read from a typed copy (Open Hymnal Project). Left hand written for the game: chords after Excell, the waiting chords are new',
         sym: true,
         k: 1,
@@ -245,6 +261,12 @@ export const POP = [
       tune({
         id: 'L29b',
         t: 'Happy Birthday in two keys',
+        parts: [
+          ['In F', 1, 4, 1, 'Your first place: thumb on C.'],
+          ['The high C', 5, 8, 1, 'A jump up to C, and then down to F.'],
+          ['In G', 9, 12, 1, 'The same song with the thumb on D. Now F is sharp.'],
+          ['Ending in G', 13, 16, 1, 'The jump goes up to D now.'],
+        ],
         src: 'Mildred and Patty Hill. "The Everyday Song Book", Chicago, 1927, no. 16, read from a typed copy (John Chambers). Printed in A flat, moved to F and G. Left hand and chords written for the game',
         keyAt: [
           [0, -1],

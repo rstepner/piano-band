@@ -6,7 +6,7 @@
 // full: only for npm run compare.
 import {KEY, PAGE, SEL} from './selectors.js';
 import {sections} from '../../js/content/sections.js';
-import {byId, GROUPS, groupOf, HALL, LESSONS, lengths, nextPart, PARTS, VENUE} from './content.js';
+import {byId, GROUPS, HALL, LESSONS, lengths, nextPart, PARTS, VENUE} from './content.js';
 const J = o => JSON.stringify(o),
   UP = {width: 390, height: 720},
   WIDE = {width: 1440, height: 900};
@@ -37,12 +37,10 @@ const SONG = {
   song: {h: ['C', 'F', 'G', 'C'], tune: Array.from({length: 16}, (_, i) => [2 * i, 2, [64, 67, 65, 62][i % 4]])},
   fin: {own: 1, 'own-jazz': 1, 'own-pop': 1, 'own-classical': 1, 'own-hall': 1},
 };
-// a piece from the songbook
+// a piece put on the page, with its Play button
 const choose = async (t, id) => {
-  await t.tap('gear');
-  await t.tap('menuSongs');
-  await t.tap(SEL.group(groupOf(id)));
-  await t.tap(SEL.song(id));
+  await t.evalIn(async id => (await import('/js/screens/cards.js')).choose(id), id);
+  await t.adv(100, 'choose ' + id);
 };
 // from the first screen to the lesson of the rehearsal
 const lesson = async t => {
@@ -124,16 +122,18 @@ const running = t => t.evalIn(() => document.body.classList.contains('run'));
 const bigNow = async t => (await t.all(SEL.big, 'stop'))[0];
 const slipsSaved = async (t, id) => (await saved(t)).mode[id]?.slips?.length;
 const handsDown = t => t.evalIn(() => document.querySelectorAll('#you [class^=b-key]:not([visibility=hidden])').length);
-// the faces of everybody who joined, and yours, on the stage and clear of the pause button; the others not shown
+// the faces of everybody who joined, and yours, on the stage and clear of the pause button; the others not shown. In the slim strip over two lines of music, hair and chin may be cut a little
 const allInSight = async (t, joined) => {
   const out = await t.evalIn(() => {
     const box = s => document.querySelector(s).getBoundingClientRect(),
       st = box('#stage'),
-      over = [box('#pz')];
+      over = [box('#pz')],
+      cut = document.body.classList.contains('slim') ? 10 : 0;
     return ['you', 'p0', 'p1', 'p2', 'p3'].map(id => {
       const b = box(`#${id} .b-head`);
       if (!b.width) return 'away';
-      const inside = b.left >= st.left && b.right <= st.right && b.top >= st.top - 1 && b.bottom <= st.bottom + 6;
+      const inside =
+        b.left >= st.left && b.right <= st.right && b.top >= st.top - 1 - cut && b.bottom <= st.bottom + 6 + cut;
       return inside && !over.some(o => o.left < b.right && o.right > b.left && o.top < b.bottom && o.bottom > b.top);
     });
   });
@@ -500,7 +500,7 @@ export const SCENARIOS = {
       await t.tap('play');
       await t.play('line', {beat: 900});
       await t.tap('play');
-      await t.play('L1b', {beat: 750});
+      await t.play('L1b', {beat: 1071});
       await t.adv(1000, 'the drummer');
       await skipScene(t);
       const s = await saved(t);
@@ -509,7 +509,7 @@ export const SCENARIOS = {
         'three stars for each step',
         [0, 1, 2].every(k => s.star['L1.' + k] === 3),
       );
-      must('the lesson is done', Object.keys(s.pd.L1).length === 3 && s.best.L1b === 80);
+      must('the lesson is done', Object.keys(s.pd.L1).length === 3 && s.best.L1b === 56);
       const ring = () => t.evalIn(() => document.querySelectorAll('#play .on').length);
       must('the ring round Next is full', (await ring()) === 3);
       await t.tap('play');
@@ -573,7 +573,7 @@ export const SCENARIOS = {
   },
   // just inside and just outside the time a note may be off, a right note that comes after it was given up, which is no slip, and the time a long note must be held
   edges: {
-    store: J(FULL),
+    store: J({...FULL, fin: {L1b: 1, L2b: 1}}),
     async run(t) {
       await choose(t, 'L1b');
       await t.tap('play');
@@ -649,17 +649,17 @@ export const SCENARIOS = {
     async run(t) {
       await choose(t, 'L3b');
       await t.tap('play');
-      await t.play('L3b', {ledBeat: 857, max: 5});
+      await t.play('L3b', {ledBeat: 1224, max: 5});
       await t.tap('music');
       must('nothing moves in a pause', (await changes(t)) === 0);
-      await set(t, 'hear');
+      await set(t, 'hear'); // 49 a minute, slower than printed, as it is new
       await t.adv(60000, 'heard it all');
       must('back in the pause after hearing it', await shown(t, SEL.resume));
       await set(t, 'slower', 'slower', 'left');
       await t.tap('resume');
-      await t.play('L3b', {ledBeat: 968, dur: [4]});
+      await t.play('L3b', {ledBeat: 1463, dur: [4]});
       const s = await saved(t);
-      must('slower', s.mode.L3b.bpm === 62 && /^62 /.test(await words(t, '#big')));
+      must('slower', s.mode.L3b.bpm === 41 && /^41 /.test(await words(t, '#big')));
       must('one hand alone does not finish a lesson', !s.fin.L3b && !s.best.L3b);
     },
   },
@@ -938,9 +938,9 @@ export const SCENARIOS = {
       await t.tap('leave');
       must('back at the list', (await screen(t)) === 'gigs');
       await t.tap('gear');
-      await t.tap('menuSongs');
+      await t.tap('menuStats');
       await t.tap('homeBtn');
-      must('also from the songbook', (await screen(t)) === 'gigs');
+      must('also from the stats', (await screen(t)) === 'gigs');
       await t.tap('homeBtn');
       must('and to the first screen', (await screen(t)) === 'front');
       await t.evalIn(([k, s]) => (localStorage[k] = s), [KEY, J(NEW)]);
@@ -964,7 +964,10 @@ export const SCENARIOS = {
     async run(t) {
       const signs = () => t.evalIn(() => document.querySelectorAll('#warm .today > span').length);
       await lesson(t);
-      must('a scale, three steps, a tune: ' + (await signs()), (await signs()) === 5);
+      must(
+        'a scale, two steps, the tune in three parts and whole, an old tune: ' + (await signs()),
+        (await signs()) === 8,
+      );
       await t.tap('warmGo');
       await t.play('scale1', {beat: 800, max: 60});
       await t.tap('warmGo');
@@ -978,11 +981,28 @@ export const SCENARIOS = {
       must('it can be left', (await screen(t)) === 'pick' && !(await shown(t, SEL.warm)));
       must('the step counts', (await saved(t)).pd.L3[0] === 1);
       await t.tap('lesson');
-      must('what is left: ' + (await signs()), (await signs()) === 3);
+      must('what is left: ' + (await signs()), (await signs()) === 6);
       await t.tap('warmGo');
       await t.play('line');
+      const lessonTune = byId('L3b'),
+        led = 60000 / 49, // the first time, slower than printed
+        why = await words(t, '#warm .tell');
+      must('what the first part takes from before: ' + why, why.includes('The left hand alone'));
+      const parts = sections(lessonTune);
+      for (const [k, p] of parts.entries()) {
+        const hand = p.one ? p.ev.filter(e => e.n.some(n => n.lh ?? n.step < 28)).length : p.ev.length;
+        await t.tap('warmGo');
+        await t.play('booking', {beat: 1.4 * led, ledBeat: led, max: hand});
+        await t.play('booking', {ledBeat: 60000 / 42, max: hand}); // slowly, at 60 percent of the printed speed
+        await t.play('booking', {ledBeat: led, until: '#warm:not([hidden])'});
+        must(
+          `part ${k + 1} is over`,
+          (await t.evalIn(() => document.querySelectorAll('#warm .bit.done').length)) === k + 1,
+        );
+      }
+      must('nothing is kept of the parts', !(await saved(t)).fin.L3b);
       await t.tap('warmGo');
-      await t.play('L3b', {ledBeat: 857, every: 40});
+      await t.play('L3b', {ledBeat: led, every: 40});
       await t.tap('warmGo');
       await t.play('L1b', {ledBeat: 750});
       await t.tap('warmGo');
@@ -1108,7 +1128,7 @@ export const SCENARIOS = {
         state = () =>
           t.evalIn(async () => {
             const {g, cur} = await import('/js/state.js');
-            return {led: g?.lead, sec: !!g?.sec, name: cur.part, notes: g?.ev.length};
+            return {led: g?.lead, sec: !!g?.sec, name: cur.part, notes: g?.ev.length, rate: g?.rate};
           });
       await t.evalIn(async () => (await import('/js/screens/bookings.js')).openBookings());
       await t.tap(SEL.gig(0));
@@ -1126,12 +1146,20 @@ export const SCENARIOS = {
       await t.play('booking', {...slow, dur: lengths(parts[0]), max: parts[0].ev.length});
       await t.adv(300);
       const then = await state();
-      must('then in time: ' + J(then), then.name === 'Verse' && !then.sec && then.led);
+      must('then slowly in time: ' + J(then), then.name === 'Verse' && !then.sec && then.led && then.rate === 0.6);
+      await t.play('booking', {...slow, dur: lengths(parts[0]), max: parts[0].ev.length});
+      await t.adv(4000);
+      const real = await state();
+      must('played well, the real speed is next: ' + J(real), real.led && real.rate === 1);
       await t.play('booking', {...slow, dur: lengths(parts[0])});
       must('one part done, with its stars', (await done()) === 1 && (await shown(t, '#warm .done .star')));
       await t.tap('warmGo');
       // poor playing goes round once more, and never longer than that
-      const wrong = Object.fromEntries(Array.from({length: 60}, (_, i) => [i, 'wrong']));
+      const wrong = Object.fromEntries(Array.from({length: 100}, (_, i) => [i, 'wrong']));
+      const n = parts[1].ev.length;
+      await t.play('booking', {...slow, dur: lengths(parts[1]), slips: wrong, max: 3 * n});
+      await t.adv(4000);
+      must('played badly, there is a step in between', (await state()).rate === 0.8);
       await t.play('booking', {...slow, dur: lengths(parts[1]), slips: wrong});
       must('played badly it still goes on', (await done()) === 2);
       const kept = await saved(t);
@@ -1376,13 +1404,28 @@ export const SCENARIOS = {
       await t.tap('gear');
       await t.tap('menuStats');
       must('stats', (await screen(t)) === 'keys');
-      await t.tap('gear');
-      await t.tap('menuSongs');
-      must('songbook', (await screen(t)) === 'book');
-      for (let k = 0; k < GROUPS.length; k++) await t.tap(SEL.group(k));
-      await t.tap(SEL.group(0));
-      await t.tap(SEL.song('L1b'));
-      must('the tune is chosen', (await saved(t)).piece === 'L1b' && (await shown(t, SEL.play)));
+      // the rehearsal has a list for each kind of practice, and the songbook is one of them
+      await t.evalIn(async () => (await import('/js/screens/rehearse.js')).openRehearsal());
+      const kinds = await t.all('[data-list]', 'list');
+      for (const k of kinds) {
+        await t.tap(`[data-list=${k}]`);
+        must('a list of ' + k, (await t.all('[data-practise]', 'practise')).length > 3);
+        await t.tap('homeBtn');
+      }
+      await t.tap('[data-list=lessons]');
+      await t.tap('[data-practise=L2]');
+      must(
+        'all of a lesson again',
+        (await t.evalIn(() => document.querySelectorAll('#warm .today > span').length)) >= 3,
+      );
+      await t.tap('warmBack');
+      must('back to the list', (await screen(t)) === 'list');
+      await t.tap('homeBtn');
+      await t.tap('[data-list=pieces]');
+      await t.tap('[data-practise=L1b]');
+      must('the tune is chosen', (await saved(t)).piece === 'L1b' && (await shown(t, SEL.warm)));
+      await t.tap('warmBack');
+      await t.tap('homeBtn');
       await t.tap('homeBtn');
       await t.tap('gear');
       await t.tap('menuNames');
@@ -1576,8 +1619,9 @@ for (const [n, size] of [
       await t.tap('#pback');
       await t.tap('menuStats');
       await t.shot('stats');
-      await t.tap('gear');
-      await t.tap('menuSongs');
+      await t.evalIn(async () => (await import('/js/screens/rehearse.js')).openRehearsal());
+      await t.shot('rehearsal');
+      await t.tap('[data-list=pieces]');
       await t.shot('songbook');
     },
   };

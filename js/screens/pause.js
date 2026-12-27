@@ -90,7 +90,10 @@ export function pause(on, gone = false) {
       end();
       return play();
     } // another hand, other bars or another leader: from the top
-    if (g.o.bpm) g.tp = 60 / (how(g.p).bpm * g.p.q);
+    if (g.o.bpm) {
+      g.o.bpm = how(g.p).bpm;
+      g.tp = 60 / (g.o.bpm * g.p.q) / (g.rate || 1);
+    }
     if (g.lead && !g.solo) countIn(Math.min(g.i, g.ev.length - 1)); // your hands were on the screen: count in again from this bar
     setRaf(requestAnimationFrame(frame));
   }

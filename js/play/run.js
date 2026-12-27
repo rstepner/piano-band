@@ -330,6 +330,7 @@ function newRun(p, o) {
     key: okey(p), // the choices it began with: after other choices it starts again
     ...lineup(p, o), // ev: the events in order. gh: the notes the band plays for you. p0: the first beat. bars: the bars of the bit to fix
     tp: beat, // seconds a beat, as chosen
+    rate: 1, // the share of that speed at which a part of a song goes by now, see speedUp() in lead.js. 0: at your own pace
     per: beat, // seconds a beat, as it goes: follows you when you lead
 
     i: 0, // the event to play next

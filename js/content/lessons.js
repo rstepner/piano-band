@@ -46,6 +46,11 @@ export const LESSONS = [
       tune({
         id: 'L1b',
         t: 'Ode to Joy',
+        parts: [
+          ['Up and down', 1, 2, 0, 'E up to G, then back down: the steps of your first drill.'],
+          ['Up from C', 3, 4, 0, 'From C back up to E. The second E lasts one and a half beats.'],
+          ['New ending', 7, 8, 0, 'The tune comes round again, but this time it ends on C.'],
+        ],
         bar: 4,
         bpm: 80,
         pos: 28,
@@ -80,6 +85,11 @@ export const LESSONS = [
       tune({
         id: 'L2b',
         t: 'Jingle Bells',
+        parts: [
+          ['One key', 1, 2, 0, 'Short, short, long, all on E: the rhythm you just counted.'],
+          ['The jump', 3, 4, 0, 'E up to G, then down to C. Hold the last E for four beats.'],
+          ['Ending', 5, 8, 0, 'First F, then E, with two quick notes. Then down to D and up to G.'],
+        ],
         bar: 4,
         bpm: 90,
         pos: 28,
@@ -113,6 +123,11 @@ export const LESSONS = [
       tune({
         id: 'L3b',
         t: 'Ode to Joy, both hands',
+        parts: [
+          ['Left hand', 1, 4, 0, 'The left hand alone: little finger on C for three bars, then the thumb on G.', 'l'],
+          ['Both hands', 1, 4, 0, 'The right hand is Ode to Joy from lesson 1. The left hand adds one note a bar.'],
+          ['Ending', 7, 8, 0, 'The last bar has two left hand notes: G, then C.'],
+        ],
         bar: 4,
         bpm: 70,
         pos: 28,
@@ -140,6 +155,10 @@ export const LESSONS = [
       tune({
         id: 'L4b',
         t: 'Joy to the World',
+        parts: [
+          ['Down the scale', 1, 4, 0, 'The C scale you just played, from the top to the bottom.'],
+          ['Back up', 5, 7, 0.5, 'From G back up to the high C, one key at a time.'],
+        ],
         bar: 2,
         bpm: 70,
         f: '54321321 233445',
@@ -218,6 +237,12 @@ export const LESSONS = [
       tune({
         id: 'L6b',
         t: 'Oh! Susanna',
+        parts: [
+          ['Right hand', 1, 4, 1, 'The tune alone, from middle C. Only A lies outside your five keys.', 'r'],
+          ['Left hand', 1, 4, 1, 'The chords alone: C for three bars, then G, as in your chord changes.', 'l'],
+          ['Both hands', 1, 4, 1, 'Now together. Each chord comes on beat 1, and you hold it.'],
+          ['Ending', 5, 8, 1, 'It starts the same. Then one bar has two chords: C and G.'],
+        ],
         bar: 4,
         pick: 1,
         bpm: 80,
@@ -245,6 +270,24 @@ export const LESSONS = [
       tune({
         id: 'L7b',
         t: 'Minuet in G',
+        parts: [
+          [
+            'Down to G',
+            1,
+            2,
+            0,
+            'The first five notes of your G scale, one octave up. Little finger on D, thumb on G.',
+          ],
+          [
+            'Up to high G',
+            3,
+            4,
+            0,
+            'The top of your G scale. C to G are five keys in a row, then you jump down to the low G.',
+          ],
+          ['Walking down', 5, 6, 0, 'One shape, two times: first from C, then one key lower, from B.'],
+          ['Ending', 7, 8, 0, 'It starts on F sharp, the black key of your scale, and stops on a long A.'],
+        ],
         k: 1,
         bar: 3,
         bpm: 90,
@@ -268,6 +311,12 @@ export const LESSONS = [
       tune({
         id: 'L8c',
         t: 'Frère Jacques',
+        parts: [
+          ['First line', 1, 2, 0, 'F, G, A: the first notes of your F scale, two times.'],
+          ['Second line', 3, 4, 0, 'On up the scale: A, B flat, and a long C.'],
+          ['Quick notes', 5, 6, 0, 'Two notes on a beat. Finger 4 takes C, so that finger 5 can reach D.'],
+          ['Ending', 7, 8, 0, 'Finger 2 is on F, and the thumb goes down to C.'],
+        ],
         k: -1,
         bar: 4,
         bpm: 90,
@@ -351,6 +400,10 @@ export const LESSONS = [
       tune({
         id: 'L11b',
         t: 'Ode to Joy in D',
+        parts: [
+          ['The tune in D', 1, 4, 0, 'Ode to Joy again. Thumb on D, on the first five notes of your D scale.'],
+          ['New ending', 7, 8, 0, 'The same steps as in lesson 1, and it stops on D.'],
+        ],
         k: 2,
         bar: 4,
         bpm: 80,

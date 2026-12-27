@@ -125,7 +125,7 @@ export function frame(v, wide, n) {
         : along(
             [
               [46, 86], // two lines of music for two hands leave only this much: the faces
-              [72, 75],
+              [66, 74.5],
               [107, 72],
               [172, 66],
               [360, 26],

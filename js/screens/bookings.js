@@ -1,4 +1,4 @@
-// The bookings: the list of gigs to choose from, and the shop their money goes to. Two pages in the place of home, like the songbook.
+// The bookings: the list of gigs to choose from, and the shop their money goes to. Two pages in the place of home.
 
 import {$, calm, flow, g} from '../state.js';
 import {ctx, pno, rouse} from '../sound.js';

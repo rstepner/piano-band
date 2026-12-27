@@ -45,6 +45,12 @@ export const CLASSICAL = [
       tune({
         id: 'L30b',
         t: 'Minuet in G, both hands (Petzold)',
+        parts: [
+          ['Left hand', 1, 4, 0, 'This hand is new. It holds one long note in most bars.', 'l'],
+          ['Both hands', 1, 4, 0, 'The right hand is the Minuet from lesson 7. The left hand holds, as in your drill.'],
+          ['Second line', 5, 8, 0, 'At the end the left hand moves too, and leads you back to the start.'],
+          ['Ending', 13, 16, 0, 'Both hands move more here, and they stop on G.'],
+        ],
         src: 'ftp/BachJS/BWVAnh114/anna-magdalena-04/anna-magdalena-04.ly, bars 1 to 16',
         k: 1,
         bar: 3,
@@ -94,6 +100,12 @@ export const CLASSICAL = [
       tune({
         id: 'L31b',
         t: 'The Blue Danube (Strauss)',
+        parts: [
+          ['Left hand', 2, 9, 0, 'Low, chord, chord, as you just played. The low note is C, then D.', 'l'],
+          ['First line', 1, 8, 1, 'C, E, G, and then two light chords, high up.'],
+          ['High line', 17, 24, 1, 'The tune goes up to the high C. The left hand moves to E, then F.'],
+          ['Ending', 25, 33, 1, 'The high notes last longer, and the tune comes home to C.'],
+        ],
         src: 'ftp/StraussJJ/O314/blue_danube/blue_danube.ly, the pickup and all 33 bars (CC BY-SA 4.0, Nikos Kouremenos)',
         bar: 3,
         pick: 1,
@@ -161,6 +173,19 @@ export const CLASSICAL = [
       tune({
         id: 'L32b',
         t: 'Prelude in E minor (Chopin)',
+        parts: [
+          [
+            'Left hand',
+            1,
+            4,
+            1,
+            'Soft chords, two on a beat. Most of the time one finger moves, as in your drill.',
+            'l',
+          ],
+          ['Both hands', 1, 4, 1, 'One long note sings over the chords. Keep the left hand soft.'],
+          ['Lower down', 5, 8, 1, 'The tune now stays around A, and the chords go on down.'],
+          ['Last line', 9, 12, 0, 'The tune moves more here. It goes up to D two times.'],
+        ],
         src: 'ftp/ChopinFF/O28/Chop-28-4/Chop-28-4.ly, the pickup and bars 1 to 12',
         k: 1,
         bar: 4,
@@ -237,6 +262,12 @@ export const CLASSICAL = [
       tune({
         id: 'L33b',
         t: 'Moonlight Sonata (Beethoven)',
+        parts: [
+          ['Right hand', 1, 4, 0, 'The triplets alone. One shape for a while, then the fingers move a little.', 'r'],
+          ['Left hand', 1, 4, 0, 'The same note twice, low and high, long and slow.', 'l'],
+          ['Both hands', 3, 4, 0, 'These are the bars where both hands change.'],
+          ['The tune comes in', 5, 6, 0, 'The little finger sings G sharp on top. The triplets go on under it.'],
+        ],
         src: 'Op. 27 no. 2, first movement, bars 1 to 9. Durand, Paris, 1915, edited by Paul Dukas, page 244 (github.com/craigsapp/beethoven-piano-sonatas). The same notes as ftp/BeethovenLv/O27/moonlight',
         k: 4,
         bar: 4,

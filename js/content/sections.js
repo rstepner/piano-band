@@ -1,24 +1,35 @@
-// The parts of a song, for the short lesson before a booking (play/rehearsal.js). Each is a piece of its own, cut out of the song.
+// The parts of a song, for the short lesson before a booking and before the tune of a lesson (play/rehearsal.js). Each is a piece of its own, cut out of the song.
 //
-// parts of a tune: [name, first bar, last bar, up], with bars counted from 1. up: the beats that lead in before its first bar, when that is not 0.
+// parts of a tune: [name, first bar, last bar, up, why, hand], with bars counted from 1. up: the beats that lead in before its first bar, when that is not 0.
+// why: for the tune of a lesson, what it takes from the steps before. hand: 'l' or 'r' when you play only that one, and the band plays the other.
 // A part that comes back in the song is there once.
 
 import {layout} from '../music.js';
 
 const EPS = 1e-6;
 
+// the clef of the left hand from that bar on
+const clefs = (at, bar) => {
+  const was = Object.keys(at).findLast(b => +b <= bar),
+    later = Object.entries(at).filter(([b]) => +b > bar);
+  return {...(was && {0: at[was]}), ...Object.fromEntries(later.map(([b, c]) => [b - bar, c]))};
+};
+
 export function sections(p) {
-  return p.parts.map(([name, first, last, up = 0], k) => {
+  return p.parts.map(([name, first, last, up = 0, why, one], k) => {
     const next = p.parts[k + 1],
       start = (first - 1) * p.bar,
       from = start - up,
-      // the notes that lead into the next part belong to that one
-      to = Math.min(last * p.bar - (next?.[1] === last + 1 ? next[3] || 0 : 0), p.ev.at(-1).p + p.ev.at(-1).d),
+      end = p.ev.at(-1).p + p.ev.at(-1).d,
+      // the notes that lead into the next part belong to that one. When what follows is no part, it leads in like this one
+      lead = next?.[1] === last + 1 ? next[3] || 0 : up,
+      to = Math.min(last * p.bar - (last * p.bar >= end - EPS ? 0 : lead), end),
       hb = p.hb || p.bar,
       ev = p.ev
         .filter(e => e.p > from - EPS && e.p < to - EPS)
-        .map(e => ({
+        .map((e, i) => ({
           ...e,
+          pf: e.pf || (!i && !!e.f),
           d: Math.min(e.d, to - e.p),
           n: e.n.map(n => (n.len > to - e.p + EPS ? {...n, len: to - e.p} : {...n})),
         })),
@@ -27,6 +38,9 @@ export function sections(p) {
       ...p,
       id: p.id + '.part', // the speed you choose is kept for all of them together
       part: name,
+      why,
+      one,
+      duo: one && false, // no other hand to choose
       t: name,
       ev,
       pick: start - ev[0].p,
@@ -35,6 +49,14 @@ export function sections(p) {
         ...(loud ? [[ev[0].p - start, loud[1]]] : []),
         ...(p.dyn || []).filter(([at]) => at > from + EPS && at < to).map(([at, x]) => [at - start, x]),
       ],
+      // what the page prints at a bar or a beat, counted from the start of the part
+      k: (p.keyAt || []).reduce((now, [bar, k]) => (bar < first ? k : now), p.k),
+      keyAt: p.keyAt?.map(([bar, k]) => [bar - first + 1, k]).filter(([bar]) => bar > 0),
+      lclef: p.lclef && clefs(p.lclef, first - 1),
+      pedal: Array.isArray(p.pedal) ? p.pedal.filter(x => x > from - EPS && x < to - EPS).map(x => x - start) : p.pedal,
+      phr: p.phr?.filter(([a, b]) => a > from - EPS && b < to - EPS).map(([a, b]) => [a - start, b - start]),
+      jam: undefined, // a part is all printed
+      calls: undefined,
       hand: k ? {keys: {}, text: ''} : p.hand, // the words are about the start of the song
       reach: undefined,
     };
