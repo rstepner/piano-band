@@ -29,9 +29,18 @@ export function grow(p, steady, need = 3) {
     most = p.step === undefined ? LEVELS - (p.side !== 'b') : Math.min(LEVELS, p.step + 1); // the last level of a scale is for both hands
   if (!key || steady < (level ? need : 1) || save.keys?.[key]?.day === today()) return false;
   save.keys = save.keys || {};
-  save.keys[key] = {level: Math.max(level, Math.min(most, level + 1)), day: today()};
+  save.keys[key] = {...save.keys[key], level: Math.max(level, Math.min(most, level + 1)), day: today()};
   store();
   return level > 0 && level < most;
+}
+
+// From the second time that a hand has its turn, its scale has finger numbers only at the first note and where the hand moves.
+// all: you asked for every number of this key, on the pause panel.
+const FADE = 2;
+export const canFade = p => p.kind === 'Scale' && levelFor(p) >= FADE;
+export const faded = p => canFade(p) && !save.keys?.[p.of]?.all;
+export function allNumbers(p, on) {
+  save.keys[p.of].all = +on;
 }
 
 // The scale or the chords to play today: those you know that were left longest. The weakest of those come first.

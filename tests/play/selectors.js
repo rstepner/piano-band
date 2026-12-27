@@ -44,6 +44,7 @@ export const SEL = {
   left: '#phl',
   both: '#phb',
   right: '#phr',
+  everyNumber: '#pf1',
   whole: '#pw',
   slips: '#psl',
   hand: '#pfi',
