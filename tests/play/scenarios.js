@@ -1253,6 +1253,61 @@ export const SCENARIOS = {
       must('back to the list', (await screen(t)) === 'list');
     },
   },
+  // the tune of a lesson has two tries in a sitting, and then it comes first another day. Played and learned are two marks on the road
+  'two-tries': {
+    front: true,
+    store: J({...NEW, pd: doneTo(2).pd}),
+    async run(t) {
+      const page = () => words(t, '#warm .tell'),
+        slips = (...at) => Object.fromEntries(at.map(i => [i, 'wrong'])),
+        says = async (...what) => {
+          const all = await page();
+          for (const x of what) must(`"${x}" in: ${all}`, all.includes(x));
+        },
+        L1b = {ledBeat: 60000 / 56, until: '#warm:not([hidden])'}; // a new tune is slower than printed
+      await t.enter('career');
+      await t.tap('big');
+      const label = id => t.evalIn(s => document.querySelector(s).getAttribute('aria-label'), SEL.stop(id));
+      must('played: ' + (await label('L2')), (await label('L2')) === 'Beats, played');
+      await t.tap('big');
+      must('only the tune is left', (await signs(t)) === 1);
+      await t.tap('warmGo');
+      await t.play('L1b', {...L1b, slips: slips(2, 8, 11, 19, 22, 28)});
+      await says('24 of 30 notes right. 26 makes it yours.', 'Bar 3 slipped the most. We play it slowly');
+      await t.adv(10500, 'by itself');
+      const at = () => t.evalIn(async () => (await import('/js/state.js')).g?.bars);
+      must('the worst bars, slowly: ' + (await at()), (await at()).includes(2) && (await at()).length < 6);
+      await t.play('L1b', {beat: 900, until: 'body.led'});
+      must('then the whole tune', !(await at()));
+      await t.play('L1b', {...L1b, slips: slips(2, 8, 11, 19, 28)});
+      await says(
+        '25 of 30. Closer. That is enough for today.',
+        'Ode to Joy comes first next time. The next lesson is open.',
+      );
+      await toNext(t);
+      await says('Lesson 1 played');
+      await t.tap('warmGo');
+      must('the next lesson comes first today', (await bigNow(t)) === 'L2' && !(await saved(t)).learned.L1b);
+      // the day after
+      await t.evalIn(async () => {
+        const {save, store} = await import('/js/state.js');
+        save.back.L1b[0] = save.last.L1b = '2026-01-14';
+        store();
+      });
+      await t.reload();
+      await warmUp(t);
+      await says('Ode to Joy', 'It is not yours yet. 26 of its 30 notes make it yours.');
+      await t.tap('warmGo');
+      await t.play('L1b', {...L1b, slips: slips(2, 8, 11, 19)});
+      await says('26 of 30. Ode to Joy is yours.', 'C position');
+      must('it is kept', (await saved(t)).learned.L1b === 1);
+      await t.tap('warmBack');
+      await t.tap('homeBtn');
+      await t.enter('career');
+      await t.tap('big');
+      must('learned: ' + (await label('L1')), (await label('L1')) === 'C position, learned');
+    },
+  },
   // the lock of a gig: it leads to the lesson that is missing, and then the gig is open
   lock: {
     front: true,

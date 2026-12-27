@@ -349,8 +349,22 @@ function signs(over) {
   meet();
   countDown();
 }
+// the bars of p that went wrong, slowly
+const slowly = p => {
+  putUp(p);
+  md.slip = fixBars(p, 'b').length > 0;
+  to.play();
+};
+// a tune that was missed the first time: its worst bars slowly, and then all of it follows (whole() in finish.js)
+const onceMore = () => now.over && !!now.parts[now.just].tried?.again;
 function showNext() {
+  const again = onceMore();
   now.over = false;
+  if (again) {
+    box.hidden = true;
+    return slowly(cur);
+  }
+  if (now.chosen && now.k === now.parts.length) return toChoice();
   drawSigns();
   countDown();
 }
@@ -360,7 +374,15 @@ let timer = 0,
   ring = null; // button: the one with the ring. secs: how long it takes. then(): what it does by itself. wait(): not yet. quiet: no words about it
 function countDown() {
   hold();
-  if (now.over) return countOn({button: box.querySelector('.tell .go'), secs: WENT, quiet: true, then: showNext});
+  if (now.over) {
+    const {tried} = now.parts[now.just]; // more to read than how a part went
+    return countOn({
+      button: box.querySelector('.tell .go'),
+      secs: tried ? READ : WENT,
+      quiet: !tried,
+      then: showNext,
+    });
+  }
   if (now.just < 0 || now.k === now.parts.length || (toShow() && now.k === now.parts.length - 1)) return;
   countOn({
     button: box.querySelector('.tell .go'),
@@ -458,7 +480,7 @@ function drawSigns() {
       name,
       what,
       why,
-    } = over ? wentWords(last, parts[k]) : all ? overWords(now) : parts[k];
+    } = over ? wentWords(last, !onceMore() && parts[k]) : all ? overWords(now) : parts[k];
   box.querySelector('.today').innerHTML = parts
     .map(({sign, name, step, bit, again, won, done}, i) => {
       const state = over && i === just ? 'done now' : done ? 'done' : i === k && !over ? 'now' : '',
@@ -475,14 +497,14 @@ function drawSigns() {
     `${head ? `<small>${head}</small>` : ''}<h2>${name}</h2><p>${what}</p>${why ? `<p>${why}</p>` : ''}`;
   const go = box.querySelector('.tell .go'),
     past = box.querySelector('.skip');
-  go.innerHTML = ic(over ? 'next' : all ? 'ok' : 'play');
-  go.setAttribute('aria-label', over ? 'Go on' : all ? 'Done' : `Start: ${name}`);
+  go.innerHTML = ic(onceMore() ? 'again' : over ? 'next' : all ? 'ok' : 'play');
+  go.setAttribute('aria-label', onceMore() ? 'Once more' : over ? 'Go on' : all ? 'Done' : `Start: ${name}`);
   const place = box.querySelector('.rp');
   place.className = hands.length ? 'rp hands' : 'rp';
   place.innerHTML = hands.length
     ? ''
     : tableau(job ? job.place : (gig ?? ROOM), [win.w, win.h * (win.up ? 0.4 : 0.36)], band(), {
-        up: all || over,
+        up: all || (over && (!last.tried || yours(cur))),
       });
   hands.forEach(x => {
     fingering(place.appendChild(document.createElement('div')), x);
@@ -491,9 +513,9 @@ function drawSigns() {
   // straight after a refresher, you can have it once more. A part of a tune asks that on its own page. The lesson before a booking can be left out
   const more = !!last && !last.taught && forGig() && k === parts.length - 1;
   past.dataset.w = more ? 'again' : 'skip';
-  past.textContent = more ? 'Again' : job ? 'Full song' : show ? 'Play the gig' : 'Skip';
+  past.textContent = onceMore() ? 'Go on' : more ? 'Again' : job ? 'Full song' : show ? 'Play the gig' : 'Skip';
   past.hidden = over
-    ? true
+    ? !onceMore()
     : more
       ? false
       : all ||
@@ -558,10 +580,11 @@ $('pnx').onclick = () => {
 
 // In place of the result. False: no rehearsal is on.
 export function partOver() {
-  if (!now || choseIt()) return false;
-  later();
+  const {tried} = now?.parts[now.k] || {};
+  if (!now || (choseIt() && !tried)) return false;
+  if (!tried || yours(cur)) later(); // a tune that was missed comes back by itself
   now.just = now.k;
-  now.k = after(now.k);
+  if (!tried?.again) now.k = after(now.k);
   now.parts[now.just].story ? howItWent() : signs(true);
   return true;
 }
@@ -610,11 +633,7 @@ function later() {
     why: 'After something else in between, it stays with you longer.',
     again: true,
     spot: true,
-    go() {
-      putUp(p);
-      md.slip = true;
-      to.play();
-    },
+    go: () => slowly(p),
   });
 }
 

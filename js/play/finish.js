@@ -21,7 +21,7 @@ import {nextTune} from './after.js';
 import {putUp, seqNext} from './sets.js';
 import {closeRound, newRound} from './tale.js';
 import {touched} from './touch.js';
-import {counted, keepRung, lapsOver, mostLaps, now, onlySpot, steadyLaps, told, went, wentOn} from './part.js';
+import {counted, keepRung, lapsOver, mostLaps, now, onlySpot, steadyLaps, told, tried, went, wentOn} from './part.js';
 import {end, keepSlips} from './clock.js';
 import {buttons} from '../screens/page.js';
 import {stopTeaching} from './teach.js';
@@ -323,6 +323,7 @@ function finishTune(run, old, best) {
   const {p, miss, beat, bpm, steady, longs, cuts} = run,
     {r, o} = g,
     whole = o.hand === 'b' || !!p.duet, // one hand alone does not finish a lesson
+    open = whole && !yours(p),
     slow = r.reduce((a, b) => (b.q > a.q ? b : a), {q: 0, p: 0}),
     held = Math.max(0, longs - cuts),
     won = stars(gigScore([run])),
@@ -338,8 +339,9 @@ function finishTune(run, old, best) {
     save.fin[p.id] = 1;
   }
   store();
-  curtain();
   went(run.N - run.bad, run.N);
+  if (open) tried(run, counts(p, o));
+  curtain();
   if (whole) tip += provedBeat(run);
   say(`${bpm} beats a minute`, `${steady}% steady, ${slipped(miss)}.${tip}`);
   if (whole) done(won);
