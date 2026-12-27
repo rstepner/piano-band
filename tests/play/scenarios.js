@@ -122,16 +122,18 @@ const running = t => t.evalIn(() => document.body.classList.contains('run'));
 const bigNow = async t => (await t.all(SEL.big, 'stop'))[0];
 const slipsSaved = async (t, id) => (await saved(t)).mode[id]?.slips?.length;
 const handsDown = t => t.evalIn(() => document.querySelectorAll('#you [class^=b-key]:not([visibility=hidden])').length);
-// the faces of everybody who joined, and yours, on the stage and clear of the pause button; the others not shown
+// the faces of everybody who joined, and yours, on the stage and clear of the pause button; the others not shown. In the slim strip over two lines of music, hair and chin may be cut a little
 const allInSight = async (t, joined) => {
   const out = await t.evalIn(() => {
     const box = s => document.querySelector(s).getBoundingClientRect(),
       st = box('#stage'),
-      over = [box('#pz')];
+      over = [box('#pz')],
+      cut = document.body.classList.contains('slim') ? 10 : 0;
     return ['you', 'p0', 'p1', 'p2', 'p3'].map(id => {
       const b = box(`#${id} .b-head`);
       if (!b.width) return 'away';
-      const inside = b.left >= st.left && b.right <= st.right && b.top >= st.top - 1 && b.bottom <= st.bottom + 6;
+      const inside =
+        b.left >= st.left && b.right <= st.right && b.top >= st.top - 1 - cut && b.bottom <= st.bottom + 6 + cut;
       return inside && !over.some(o => o.left < b.right && o.right > b.left && o.top < b.bottom && o.bottom > b.top);
     });
   });
@@ -587,6 +589,57 @@ export const SCENARIOS = {
       await t.play('L2b', {ledBeat: 667, slips: {2: 'hold:700', 5: 'hold:760', 10: 'hold:1430', 17: 'hold:1500'}});
       const said = await words(t, '#small');
       must('one long note let go: ' + said, / 0 slips.*held: 6 of 7/.test(said));
+    },
+  },
+  // two hands on a phone: the line you play stays where it is, and the next one is there before you need it
+  'read-ahead': {
+    store: J(FULL),
+    size: {width: 932, height: 430},
+    async run(t) {
+      await choose(t, 'L16b');
+      await t.tap('play');
+      const lines = () =>
+        t.evalIn(() =>
+          [...document.querySelectorAll('#score .sys')]
+            .map((s, i) => [i, s.style.display, s.querySelector('.here') ? '*' : ''])
+            .filter(([, hidden]) => !hidden)
+            .map(([i, , here]) => i + here)
+            .join(),
+        );
+      const seen = [];
+      for (const max of [3, 6, 2]) {
+        await run(t, 'L16b', {max});
+        seen.push(await lines());
+      }
+      must(
+        'the played line makes room in the second bar of the next: ' + seen.join(' '),
+        seen.join(' ') === '0*,1 0,1* 1*,2',
+      );
+      // a scale goes on in the next line, so the next round is there to read before this one ends
+      await t.tap('music');
+      await t.tap('leave');
+      await choose(t, 'C1');
+      await t.tap('play');
+      const places = () =>
+        t.evalIn(() =>
+          ['.sys', '.twin']
+            .map(c => document.querySelector('#score ' + c))
+            .map(
+              s =>
+                s.style.display ||
+                (s.getBoundingClientRect().top - document.getElementById('lane').getBoundingClientRect().top > 100
+                  ? 'under'
+                  : 'over'),
+            )
+            .join(),
+        );
+      await run(t, 'C1', {max: 10});
+      const first = await places();
+      await run(t, 'C1', {max: 8});
+      must(
+        `round two is in the next line: ${first}, ${await places()}`,
+        first === 'over,under' && (await places()) === 'under,over',
+      );
     },
   },
   // the pause: time stands still, the game plays it for you, another speed, one hand alone

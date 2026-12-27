@@ -7,13 +7,13 @@ import {piece} from '../content/pieces.js';
 import {HALL} from '../content/venues.js';
 import {SINGER} from '../draw/people.js';
 import {bare, draw, el, evs, feet, holdBar, mark, oops, page, strayed, uncover} from '../draw/sheet.js';
-import {allOnTime, barOff} from '../draw/timing.js';
+import {allOnTime} from '../draw/timing.js';
 import {WHO, band, dance, hideKeys, say, scene, setStage, show, showKeys, strike, tell} from '../draw/stage.js';
 import {coach, startHand, where} from '../draw/hands.js';
 import {connect} from '../piano/input.js';
 import {aim, hearMic, roomNoise} from '../piano/mic.js';
 import {how, lineup, okey, pm} from './modes.js';
-import {clock, countIn, key, line, ownPace, round, secEnd, secGo, startOf, turn} from './lead.js';
+import {clock, countIn, inBar, key, ownPace, round, secEnd, secGo, startOf, turn} from './lead.js';
 import {forget, goOn, stopped, ticking} from './clock.js';
 import {deaf, loose, other, span, turns} from './feel.js';
 import {finish, lap, notDone} from './finish.js';
@@ -611,7 +611,7 @@ export function frame() {
   if (g.solo) soloTick();
   else if (g.lead) clock();
   else waitForYou();
-  if (g) line();
+  if (g) inBar();
   if (g && !paused) raf = requestAnimationFrame(frame);
 }
 
@@ -642,7 +642,6 @@ export function end(on) {
   cancelAnimationFrame(raf);
   keepSlips();
   setG(null);
-  barOff();
   forget();
   if (changed) draw(cur); // without the change of the last lap
   hold(!!on);
