@@ -28,6 +28,7 @@ const RUNS = '54511523 15434135 43243215 32132432 1';
 export const FINGERS = {
   elise: ['54 545243 1124 5124 5154 545243 1124 5143 2', '521'.repeat(6)],
   prelude: [four('135 135 135 135 135 125 135 125 125 125 135') + '1', two('31 21 31 31 31 21 31 21 31 51 31') + '5'],
+  moonEasy: [, '1235441' + '521'.repeat(9) + '531'.repeat(10)],
   minuet: [MINUET + '21231 2' + MINUET + '23212 1'],
   rag: [RAG],
   king: [KING + KING],
