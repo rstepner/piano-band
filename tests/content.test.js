@@ -758,6 +758,13 @@ test('the road of a song: the scale of its key, its main chords in the left hand
   for (const {of, k} of SC1) assert.equal(scaleOf({...p, k, h: [of, of]}).of, of);
 });
 
+test('a long title or part name is cut between characters, not inside one', async () => {
+  const mark =
+      '<direction><direction-type><rehearsal>' + 'b'.repeat(19) + '🎹x</rehearsal></direction-type></direction>',
+    {song} = await open(score('a'.repeat(59) + '🎹x', [mark + n('C4', 48)]));
+  assert.deepEqual([song.t, song.cuts], ['a'.repeat(59) + '🎹', [[0, 'b'.repeat(19) + '🎹']]]);
+});
+
 // ---------- the dream ----------
 // every way a dream can go
 const dreams = (res = []) => {

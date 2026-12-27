@@ -495,13 +495,15 @@ function readScore(xml, name = '') {
     meters = played.flatMap((b, i) =>
       i && !same(b, played[i - 1]) ? [[i, beat(b.at - from), beat(b.len), ...b.sig]] : [],
     );
-  const clean = s => s.replace(/[<>"]/g, '').replace(/,/g, '').replace(/\s+/g, ' ').trim(),
+  // cut by whole characters: half an emoji does not go into the database
+  const clean = (s, most) =>
+      Array.from(s.replace(/[<>"]/g, '').replace(/,/g, '').replace(/\s+/g, ' ').trim()).slice(0, most).join(''),
     title =
       [printedTitle(root), words(root, 'work', 'work-title'), words(root, 'movement-title'), name].find(isTitle) ||
       name;
   return {
     song: {
-      t: clean(title).slice(0, 60) || 'My song',
+      t: clean(title, 60) || 'My song',
       bar: (played[0].len / TICKS) * q,
       q,
       big,
@@ -517,7 +519,7 @@ function readScore(xml, name = '') {
       hb: beat(hb),
       h,
       ev,
-      cuts: cuts.map(([b, n]) => [b - skip, clean(n).slice(0, 20)]).filter(([b]) => b >= 0 && b < bars),
+      cuts: cuts.map(([b, n]) => [b - skip, clean(n, 20)]).filter(([b]) => b >= 0 && b < bars),
     },
     bars,
     lost,
