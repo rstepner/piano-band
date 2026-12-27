@@ -16,6 +16,7 @@ const read = (key, none) => {
 };
 // Who is signed in, read anew each time, as another tab may have changed it. email, user: whose it is. token, refresh, until: the way in. refresh is '' when it was refused.
 // rev, sum: the save this browser and the cloud last agreed on. sent: when a code was sent. asked: the question was shown.
+// pick: 'ask' when the email had a save already and the player has to say which one counts, 'new' when the one in the cloud has to go. Nothing is sent or taken in while it is 'ask'.
 const ME = 'band-game-sync';
 export const me = () => read(ME, {});
 export const note = x => localStorage.setItem(ME, JSON.stringify({...me(), ...x}));
@@ -97,7 +98,9 @@ export async function sendCode(email) {
 const wayIn = s => ({token: s.access_token, refresh: s.refresh_token, until: Date.now() + (s.expires_in - 60) * 1000});
 export async function signIn(code) {
   const s = await ask('/auth/v1/verify', {body: {type: 'email', email: me().email, token: code}});
-  note({...wayIn(s), user: s.user.id, sent: 0});
+  // Nobody was signed in, so a rev here is left from a save whose answer came after the browser was wiped. With it, the empty save would go over the one in the cloud.
+  const left = me().user ? {} : {rev: undefined, sum: undefined};
+  note({...wayIn(s), user: s.user.id, sent: 0, ...left});
 }
 async function token() {
   const {token, until, refresh} = me();
@@ -113,6 +116,8 @@ async function token() {
 }
 
 // ---------- one save for all devices ----------
+// The answer to 'ask'. rev 0 is none the cloud ever has, so the next sync puts the two together.
+export const pick = fresh => note({pick: fresh ? 'new' : '', rev: 0});
 export let waiting = false; // the cloud has something newer, and it could not be taken in yet
 
 // may(): can the page be loaded anew now? True when the cloud has all there is.
@@ -131,14 +136,20 @@ async function once(may) {
         if (e.status === 409) continue; // another device was first
         throw e;
       }
-      note({rev: 1, sum: sumOf(data)});
+      note({rev: 1, sum: sumOf(data), pick: ''});
       return true;
     }
-    if (seen.rev !== me().rev) {
+    let {rev, sum, pick} = me();
+    if (pick === 'new') [rev, sum] = [seen.rev, ''];
+    else if (seen.rev !== rev) {
       const [cloud] = await get('rev,data'),
         mine = here(),
         next = sumOf(mine) === me().sum ? cloud.data : merge(mine, cloud.data),
         agreed = {rev: cloud.rev, sum: sumOf(cloud.data)};
+      if (rev === undefined && sumOf(mine) !== agreed.sum) {
+        note({pick: 'ask'});
+        return false;
+      }
       if (sumOf(next) !== sumOf(mine)) {
         if (!may()) {
           waiting = true;
@@ -150,9 +161,9 @@ async function once(may) {
         return new Promise(() => {}); // nothing more from this page
       }
       note(agreed);
+      ({rev, sum} = agreed);
     }
-    const data = here(),
-      {rev, sum} = me();
+    const data = here();
     if (sumOf(data) === sum) return true;
     const saved = await ask(`${mineOnly}&rev=eq.${rev}&select=rev`, {
       method: 'PATCH',
@@ -161,7 +172,7 @@ async function once(may) {
       prefer: 'return=representation',
     });
     if (saved.length) {
-      note({rev: rev + 1, sum: sumOf(data)});
+      note({rev: rev + 1, sum: sumOf(data), pick: ''});
       return true;
     } // else another device saved in between: look again
   }
@@ -170,7 +181,7 @@ async function once(may) {
 // one at a time, over all tabs. Never throws: what could not be sent goes with the next one.
 export async function sync(may) {
   const run = async () => {
-    if (!on || !me().refresh) return false;
+    if (!on || !me().refresh || me().pick === 'ask') return false;
     try {
       return await once(may);
     } catch (e) {

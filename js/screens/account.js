@@ -5,12 +5,13 @@ import {$, flow, g, onStore} from '../state.js';
 import {LESSONS} from '../content/lessons.js';
 import {esc, ic} from '../draw/art.js';
 import {learnt} from '../play/progress.js';
-import {me, note, on, sendCode, signIn, signOut, sync, waiting} from '../sync.js';
+import {me, note, on, pick, sendCode, signIn, signOut, sync, waiting} from '../sync.js';
 import {idle} from './fresh.js';
 import {menu} from './menu.js';
 
 const HOUR = 36e5; // as long as a code is good
-const step = () => (me().refresh ? 'in' : Date.now() - me().sent < HOUR ? 'code' : 'email');
+const step = () =>
+  me().refresh ? (me().pick === 'ask' ? 'ask' : 'in') : Date.now() - me().sent < HOUR ? 'code' : 'email';
 
 const field = (name, label, more) => `<label>${label}<input name="${name}" required ${more}></label>`;
 const PAGE = {
@@ -35,6 +36,22 @@ const PAGE = {
     ),
     go: 'Sign in',
     other: 'Send a new code',
+  }),
+  ask: ({email}) => ({
+    head: 'You have saved progress',
+    text: `${esc(email)} was used here before. Load that progress, and what you played in this browser is added to it. Or start new, without it.`,
+    form: '',
+    go: 'Load saved progress',
+    other: 'Start new',
+    to: 'sure',
+  }),
+  sure: () => ({
+    head: 'Start new?',
+    text: 'The saved progress is deleted for good. Only what you played in this browser is kept.',
+    form: '',
+    go: 'Delete it and start new',
+    other: 'Go back',
+    to: 'ask',
   }),
   in: ({email, rev}) => ({
     head: 'Account',
@@ -64,17 +81,16 @@ function open() {
   draw(box);
   box.showModal();
 }
-function draw(box) {
-  const at = step(),
-    {head, text, form, go, other} = PAGE[at](me());
-  box.innerHTML = `<button class="round" aria-label="Close">${ic('close')}</button><h2 id="keeph">${head}</h2><p>${text}</p><form>${form}<p role="alert"></p><button class="${at === 'in' ? '' : 'main'}">${go}</button>${other ? `<button type="button" class="other">${other}</button>` : ''}</form>`;
+function draw(box, at = step()) {
+  const {head, text, form, go, other, to} = PAGE[at](me());
+  box.innerHTML = `<button class="round" aria-label="Close">${ic('close')}</button><h2 id="keeph">${head}</h2><p>${text}</p><form>${form}<p role="alert"></p><button class="${['in', 'sure'].includes(at) ? '' : 'main'}">${go}</button>${other ? `<button type="button" class="other">${other}</button>` : ''}</form>`;
   const f = box.querySelector('form'),
     say = t => (box.querySelector('[role=alert]').textContent = t);
   box.querySelector('.round').onclick = () => box.close();
   if (other)
     box.querySelector('.other').onclick = () => {
-      note({sent: 0});
-      draw(box);
+      if (at === 'code') note({sent: 0});
+      draw(box, to);
     };
   f.querySelector('input')?.focus();
   f.onsubmit = async e => {
@@ -85,8 +101,9 @@ function draw(box) {
     say('');
     try {
       if (at === 'email') await sendCode(f.email.value.trim());
-      else if (at === 'code') {
-        await signIn(f.code.value.trim());
+      else if (at !== 'in') {
+        if (at === 'code') await signIn(f.code.value.trim());
+        else pick(at === 'sure');
         label();
         // It may load the page anew, with what you had. Not when you went on to play meanwhile.
         if (!(await sync(() => !g && !flow.busy))) later(5000);
@@ -110,14 +127,19 @@ let timer;
 function later(ms) {
   clearTimeout(timer);
   timer = setTimeout(async () => {
+    const before = me().pick;
     await sync(idle);
     label();
+    // there was no network when you signed in, so the saved progress is only found now
+    if (me().pick === 'ask' && before !== 'ask') $('keep') ? draw($('keep')) : home();
   }, ms);
 }
 function home() {
   if (waiting) later(0);
-  const {asked, user, sent} = me();
-  if (!idle() || user) return;
+  const {asked, user, sent, pick} = me();
+  if (!idle()) return;
+  if (pick === 'ask') return open(); // nothing is saved until you choose
+  if (user) return;
   if (Date.now() - sent < HOUR) return open(); // the phone dropped the page while you were reading the email
   if (asked || !LESSONS.some(learnt)) return;
   note({asked: 1});
