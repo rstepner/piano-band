@@ -1,6 +1,6 @@
 // The first screen: the stage you have come to, with everybody who is in the band moving gently (style.css), and three signs in front. Each is a way into one part of the game:
 // rehearsal is where you learn (play/rehearsal.js), bookings are the paid gigs (bookings.js), and career is the road, with your own gigs (home.js). ways.js takes you there.
-// A sign is a name and how that part stands. The one that brings you on now is the large yellow button: nextWay() in play/progress.js. The ring of the career fills up with what the next gig asks for. Only the bookings can be shut, until the first gig: they have a lock in their ring.
+// A sign is a name and how that part stands. The one that brings you on now is yellow: nextWay() in play/progress.js. The ring of the career fills up with what the next gig asks for. Only the bookings can be shut, until the first gig: they have a lock in their ring.
 
 import {$, flow, g, seq} from '../state.js';
 import {ic, ringPic, thingPic} from '../draw/art.js';

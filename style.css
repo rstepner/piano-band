@@ -999,15 +999,15 @@ body[data-at=''] #play .ring {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: calc(22 * var(--u));
+  gap: calc(16 * var(--u));
 }
 .ways button {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: calc(10 * var(--u));
+  width: calc(248 * var(--u));
   height: calc(56 * var(--u));
-  padding: 0 calc(22 * var(--u));
   border: var(--line);
   border-radius: calc(38 * var(--u));
   background: var(--cream);
@@ -1021,12 +1021,15 @@ body[data-at=''] #play .ring {
 .ways .shut b {
   opacity: 0.55;
 }
+/* the career is what the game is about */
+.ways .career {
+  width: calc(268 * var(--u));
+  height: calc(68 * var(--u));
+  font-size: calc(28 * var(--u));
+}
 /* the one that brings you on now */
 .ways .next {
-  height: calc(74 * var(--u));
-  padding: 0 calc(30 * var(--u));
   background: var(--yellow);
-  font-size: calc(30 * var(--u));
 }
 /* what is still to do must show on the yellow */
 .ways .next .day-ring .off {
@@ -1040,15 +1043,15 @@ body[data-at=''] #play .ring {
 .upright .ways button {
   width: calc(340 * var(--u));
 }
-.upright .ways .next {
-  font-size: calc(27 * var(--u));
-}
 .till,
 .day-ring {
   display: flex;
   align-items: center;
   gap: calc(6 * var(--u));
   font-style: normal;
+}
+.till {
+  font-size: calc(20 * var(--u));
 }
 .till .ic,
 .till .thing {
