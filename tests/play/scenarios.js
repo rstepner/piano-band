@@ -9,7 +9,7 @@ import {byId, GROUPS, groupOf, HALL, LESSONS, lengths, nextPart, PARTS, VENUE} f
 const J = o => JSON.stringify(o),
   UP = {width: 390, height: 720},
   WIDE = {width: 1440, height: 900};
-const NEW = {ob: 1, piece: 'L1', names: 'after', best: {}, read: {}};
+const NEW = {ob: 1, piece: 'L1', names: 'after', best: {}, read: {}, slow: 1};
 const SEASONED = {
   ...NEW,
   piece: 'L2',
@@ -453,7 +453,7 @@ export const SCENARIOS = {
       must(`the marks light up: ${lit}`, lit === 7);
     },
   },
-  // your keys sound, unless the menu says no, and a stray key an octave off does not make the right ones wrong
+  // your keys sound on every screen, unless the menu says no, and a stray key an octave off does not make the right ones wrong
   'own-keys': {
     store: J({...FULL, mode: {L3b: {me: 1}}}),
     async run(t) {
@@ -462,9 +462,18 @@ export const SCENARIOS = {
         await f();
         return (await t.evalIn(() => robot.sounds())) - before;
       };
+      await t.tap('gear');
+      await t.tap('gear');
+      const at = () => t.evalIn(() => document.body.dataset.at),
+        home = await at();
+      must('a key sounds at home', (await sounds(() => t.press(96))) === 1);
+      must(`and starts nothing: ${home} then ${await at()}`, (await at()) === home);
       await choose(t, 'L3b');
       await t.tap('play');
       must('a key sounds', (await sounds(() => t.press(52))) > 0);
+      await t.tap('pauseBtn');
+      must('a key sounds in a pause', (await sounds(() => t.press(61))) === 1);
+      await t.tap('resume');
       await t.play('L3b', {beat: 750});
       const {slips} = await resultOf(t);
       must(`no slips after a stray E: ${slips}`, slips === 0);
@@ -675,6 +684,17 @@ export const SCENARIOS = {
       must('slower after two ragged laps', (await saved(t)).mode.C1.bpm < bpm);
     },
   },
+  // a scale that is new starts slowly, whatever speed was kept for it before, and the band is a little faster after steady laps
+  'scale-new': {
+    store: J({...FULL, slow: undefined, best: {C1: 80}, mode: {G1: {bpm: 66}, L3b: {bpm: 62}}}),
+    async run(t) {
+      await choose(t, 'G1');
+      await t.tap('play');
+      await t.play('scale1', {ledBeat: 1500});
+      const {best, mode} = await saved(t);
+      must(`40, then 44: ${J([best, mode])}`, best.G1 === 40 && mode.G1.bpm === 44 && mode.L3b.bpm === 62);
+    },
+  },
   // both hands together at the top of a key. From the pause panel the left hand alone, which starts from the top
   'scale-hands': {
     store: J({...FULL, keys: {C: {level: 4}}}),
@@ -683,7 +703,7 @@ export const SCENARIOS = {
       await choose(t, 'C1');
       must('both hands', (await low()) === '48,60');
       await t.tap('play');
-      await t.play('scale1', {ledBeat: 1200});
+      await t.play('scale1', {ledBeat: 1500});
       const r = await resultOf(t),
         s = await saved(t);
       must(`six steady laps: ${J(r)}`, r.laps === 6 && r.stars === 3 && s.keys.C.level === 5 && s.best.C1b);
@@ -692,9 +712,9 @@ export const SCENARIOS = {
       await set(t, 'left');
       await t.tap('resume');
       must('the left hand', (await low()) === '48');
-      await t.play('scale1', {ledBeat: 1000, max: 30});
+      await t.play('scale1', {ledBeat: 1500, max: 30});
       await t.press(84);
-      must('its own best speed', (await saved(t)).best.C1l === 60);
+      must('its own best speed', (await saved(t)).best.C1l === 40);
     },
   },
   // the solo: the guitarist plays a lick, the same one again until you copy it, then you play your own and get an answer
@@ -766,21 +786,21 @@ export const SCENARIOS = {
   'chords-grow': {
     store: J({...FULL, keys: {chC: {level: 2}}}),
     async run(t) {
-      const beat = {ledBeat: 1200, dur: lengths(byId('chC3'))};
+      const beat = {ledBeat: 1500, dur: lengths(byId('chC3'))};
       await choose(t, 'chC');
       await t.tap('play');
-      await t.play('drill', {...beat, max: 26, slips: {2: 'late:560', 7: 'late:560', 15: 'late:560', 20: 'late:560'}});
+      await t.play('drill', {...beat, max: 26, slips: {2: 'late:700', 7: 'late:700', 15: 'late:700', 20: 'late:700'}});
       await t.adv(1500, 'the spot');
       must(
         'the hand shows the chord',
         !(await t.evalIn(() => robot.has('body.led'))) && (await shown(t, '#keys .hand')),
       );
-      await t.play('drill', {dur: [1], beat: 1500, max: 12});
+      await t.play('drill', {dur: [1], beat: 1875, max: 12});
       await t.play('drill', {...beat, max: 40});
       must('the guitarist has the light', await t.evalIn(() => robot.has('#stage.over #p2.solo')));
       await t.press(84);
       const {keys, best} = await saved(t);
-      must(`the next level: ${J(keys)}`, keys.chC.level === 3 && best.chC3 === 50);
+      must(`the next level: ${J(keys)}`, keys.chC.level === 3 && best.chC3 === 40);
       must('and something new', (await t.evalIn(async () => (await import('/js/state.js')).cur.id)) === 'chC3');
       await choose(t, 'chC');
       must('with both hands', (await t.evalIn(async () => (await import('/js/state.js')).cur.id)) === 'chC4');

@@ -10,7 +10,7 @@
 //   holds:[[beat,more],...] (a pause sign over that beat: the singer stays on it)
 //   calls:[bar,...] (the band plays them for you, so they are faint)
 //   dyn:[[beat,'pp'|'p'|'mf'|'f'|'<'|'>'|''],...], phr:[[beat of the first note, beat of the last note],...]
-// names: draw the letter under each event. hand: 'l' or 'r' makes the other hand faint.
+// names: draw the letter under each event, or the chord's name under a chord. A tune over chords has its letters in a row above theirs. hand: 'l' or 'r' makes the other hand faint.
 // full: the music has the page to itself: bigger, over two lines when they fit, and a left hand alone gets only its own staff.
 //
 // many: as many lines as fit, each only as high as its own notes need, with the notes no smaller than you can read.
@@ -23,10 +23,10 @@
 //   events  for each event: x, system, bar (counted on the page from 0), top and bottom (y in its line)
 //   drawn   every printed note, chord and rest with the length its shape says, for tests/content.test.js
 // Inside a line: .bar (tint, one a bar), .ev with data-i (all that belongs to one event).
-// In it <ellipse> is a note head: .low on the lower staff, .tied when it only carries on a note that was struck before. .name is the letter.
+// In it <ellipse> is a note head: .low on the lower staff, .tied when it only carries on a note that was struck before. .name is the letter, .name.chord the chord.
 // Every sign says what it is in data-g, by its name in glyphs.js.
 
-import {FLATS, KS_DN, KS_UP, SHARPS, inHand, pass, pedals, top} from '../music.js';
+import {FLATS, KS_DN, KS_UP, SHARPS, barNo, inHand, namesOf, pass, pedals, top} from '../music.js';
 import {GLYPH} from './glyphs.js';
 
 const INK = '#35102e';
@@ -294,7 +294,12 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
     head = (p.swing ? 24 : p.sym ? 18 : 0) + (twice ? 18 : 0),
     z = full ? Math.min(1.5, Math.max(1, H / 440)) : 1, // letters and finger numbers grow with a big page
     stack = Math.max(1, ...p.ev.filter(e => e.pf).map(e => (e.n[0].f ? e.n.length : 1))), // the fingers of a chord stand over each other
-    foot = (names ? 20 * z : 4) + (fingers ? (3 + 13 * stack) * z : 0);
+    tuneAndChords = p.ev.some(e => {
+      const a = namesOf(p, e.n, e.p);
+      return a.chord && a.note;
+    }),
+    nameRow = tuneAndChords ? 15 * z : 0, // how far the chords' names are under the letters
+    foot = (names ? 20 * z + nameRow : 4) + (fingers ? (3 + 13 * stack) * z : 0);
   // ---------- sizes ----------
   // One line or two on the page, and the size of a staff step (h). Two lines only when they stay readable.
   const wide = L => 16 + 26 * L ** 0.6,
@@ -700,6 +705,16 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
         );
       }
     }
+    // the same chord struck again in the same bar: its name stands under the first one
+    const again = i => {
+      const [a, b] = [p.ev[i - 1], p.ev[i]],
+        low = e =>
+          e.n
+            .slice(0, 3)
+            .map(n => n.m)
+            .join();
+      return !!a && barNo(p, a.p) === barNo(p, b.p) && low(a) === low(b);
+    };
     const xAt = t => {
       const j = times.findIndex(([a]) => a >= t - EPS);
       if (j < 1) return times[j < 0 ? times.length - 1 : 0][1];
@@ -716,14 +731,20 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
       for (const i in groups) {
         const e = p.ev[i],
           own = notes.filter(o => o.i == i),
-          nm = e.n.filter(n => own.some(o => !away(o) && o.heads.some(a => a.n === n))).pop();
-        let g = groups[i]; // nm: the note that is named
+          mineHere = e.n.filter(n => own.some(o => !away(o) && o.heads.some(a => a.n === n))),
+          nm = mineHere[mineHere.length - 1];
+        let g = groups[i];
         const t = Math.min(...own.map(o => o.top)),
           u = Math.max(...own.map(o => o.bottom));
         if (!events[i]) {
           events[i] = {x: own[0].x, system: L, bar: bar0 + j, top: t, bottom: u};
-          if (names && nm)
-            g += `<text class="name" x="${f(own[0].x)}" y="${f(foot0 + 15 * z)}" text-anchor="middle" font-size="${f(14 * z)}">${pretty(nm.s)}</text>`;
+          if (names) {
+            const {chord, note} = namesOf(p, mineHere, e.p),
+              name = (s, v, of = '') =>
+                `<text class="name${of}" x="${f(own[0].x)}" y="${f(foot0 + v)}" text-anchor="middle" font-size="${f((s.length > 2 ? 12 : 14) * z)}">${pretty(s)}</text>`;
+            if (note) g += name(note, 15 * z);
+            if (chord && !again(+i)) g += name(chord, 15 * z + nameRow, ' chord');
+          }
           const finger = (ev, v) =>
             (stack > 1
               ? ev[i].n.map((n, j) => text(own[0].x, v - 13 * z * j, n.f, f(13 * z))).join('')

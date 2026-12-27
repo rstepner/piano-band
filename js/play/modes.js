@@ -5,8 +5,16 @@ import {barNo, duo, mine, song, top} from '../music.js';
 
 // in quarter notes a minute, like the best speeds
 export const pm = p => (save.mode[p.id] = save.mode[p.id] || {});
-// A scale you know from before starts a little under your best speed, so that the first laps can be steady ones.
-const start = p => Math.max(p.bpm / p.q, scale(p) ? Math.round(0.8 * (save.best[p.id] || 0)) : 0);
+// A scale you have not played steadily yet starts slowly, and gets faster as you do (ladder.js). Until your best is at the printed speed, it starts at your best.
+// After that it starts a little under your best speed, so that the first laps can be steady ones.
+const SLOW = 40;
+function start(p) {
+  const printed = p.bpm / p.q,
+    best = save.best[p.id];
+  if (!scale(p)) return printed;
+  if (!best) return Math.min(SLOW, printed);
+  return Math.max(Math.min(best, printed), Math.round(0.8 * best));
+}
 export const tempo = p => (save.mode[p.id] || {}).bpm || start(p);
 // a scale, or chords that go on from the first step: the drummer leads, and the band has its ladder (ladder.js)
 export const scale = p => !!p.loop && (p.kind === 'Scale' || p.step > 0);
