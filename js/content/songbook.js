@@ -12,7 +12,7 @@ import {SUNG} from './sung.js';
 // all: the pieces, with their id and title t. head: a word over those that follow it.
 const row = p => ({id: p.id, t: p.t});
 // their names without what they are for, where no other one has the same name
-const named = list =>
+export const named = list =>
   list.map(({id, t}) => ({
     id,
     t: list.filter(p => p.t.split(',')[0] === t.split(',')[0]).length > 1 ? t : t.split(',')[0],
