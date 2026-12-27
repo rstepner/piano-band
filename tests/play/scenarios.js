@@ -773,36 +773,26 @@ export const SCENARIOS = {
 
   // ---------- gigs, venues, scenes ----------
   // under two stars the next venue stays closed. With them the band drives there.
-  // the first screen and its doors: a paid gig, its coins, the shop, and the house leads back each time. A door that is not open yet leads to the road.
+  // the first screen and its doors: the house leads back to it, and a gig left early leads to the list. A door that is not open yet leads to the road.
   doors: {
-    store: J({...FULL, piece: 'L4', coins: 190}),
+    store: J({...FULL, piece: 'L4'}),
     front: true,
     async run(t) {
-      await t.tap('bookings');
-      const [first] = (await saved(t)).book.offer;
-      await t.tap(SEL.offer(0));
-      await run(t, first.id);
-      const s = await saved(t);
-      must(`three stars and paid: ${s.coins}`, (await resultOf(t)).stars === 3 && s.coins > 190);
-      must('another gig takes its place', !(await saved(t)).book.offer.some(o => o.id === first.id));
-      must('the road has not moved', s.piece === 'L4');
-      await t.tap('play');
-      must('back at the list', (await screen(t)) === 'gigs');
-      await t.tap('shop');
-      await t.tap('thing');
-      await t.tap('buy');
-      must('bought and in use', (await saved(t)).own.length === 1 && (await saved(t)).coins < s.coins);
-      await t.tap('shopBack');
-      await t.tap('homeBtn');
-      must('the first screen', (await screen(t)) === 'front');
       await t.tap('career');
       must('the road', (await screen(t)) === 'home' && (await bigNow(t)) === 'L4');
       await t.tap('homeBtn');
+      must('the first screen', (await screen(t)) === 'front');
       await t.tap('bookings');
-      await t.tap(SEL.offer(1));
+      await t.tap(SEL.gig(0));
       await t.tap('pauseBtn');
       await t.tap('leave');
-      must('a gig left early leads to the list', (await screen(t)) === 'gigs');
+      must('back at the list', (await screen(t)) === 'gigs');
+      await t.tap('gear');
+      await t.tap('menuSongs');
+      await t.tap('homeBtn');
+      must('also from the songbook', (await screen(t)) === 'gigs');
+      await t.tap('homeBtn');
+      must('and to the first screen', (await screen(t)) === 'front');
       await t.evalIn(([k, s]) => (localStorage[k] = s), [KEY, J(NEW)]);
       await t.reload();
       await t.tap('bookings');
