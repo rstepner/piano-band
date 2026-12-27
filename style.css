@@ -1263,11 +1263,11 @@ body[data-at=''] #play .ring {
 .ways small {
   display: block;
   margin-top: calc(3 * var(--u));
-  font-size: max(12px, calc(15 * var(--u)));
+  font-size: max(14px, calc(15 * var(--u)));
   font-weight: 600;
 }
 .ways .shut span {
-  opacity: 0.55;
+  opacity: 0.7;
 }
 /* the career is what the game is about */
 .ways .career {
@@ -3008,8 +3008,8 @@ body[data-kind='step']:has(.nm) {
 }
 .pick small,
 .tell small {
-  color: var(--teal);
-  font-size: calc(16 * var(--u));
+  color: #0f6e66; /* the teal, darker: this line is small */
+  font-size: max(15px, calc(16 * var(--u)));
   font-weight: 700;
 }
 .pick .next .go {
