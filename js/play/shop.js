@@ -27,8 +27,9 @@ export function swapped({id: shelf, many}, id) {
   if (many) return now.includes(id) ? now.filter(x => x !== id) : [...now, id];
   return now === id ? '' : id;
 }
-export const inUse = (shelf, id) => [look(shelf.id)].flat().includes(id);
+export const inUse = (shelf, id) => (shelf.gear ? owns(id) : [look(shelf.id)].flat().includes(id));
 export function use(shelf, id) {
+  if (shelf.gear) return;
   (save.look ||= {})[shelf.id] = swapped(shelf, id);
   store();
 }

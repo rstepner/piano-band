@@ -88,6 +88,7 @@ const IC = {
   drum: '<path class="l" d="M3.500 11v7c0 4 17 4 17 0v-7M8 2.500l5 7M20 3l-6 6.500"/><ellipse class="l" cx="12" cy="11" rx="8.500" ry="3"/>',
   coin: '<circle class="l" cx="12" cy="12" r="10"/><path d="M12 5.500l2 4.300 4.700.500-3.500 3.200 1 4.700-4.200-2.400-4.200 2.400 1-4.700-3.500-3.200 4.700-.500z"/>',
   shirt: '<path class="l" d="M8.500 3L2 7l2.500 4.500L7 10.500V21h10V10.500l2.500 1L22 7l-6.500-4q-3.500 3.500-7 0z"/>',
+  gear: '<path class="l" d="M2.500 8h19v12h-19zM8.500 8V4h7v4M2.500 13.500h19M12 12v3.500"/>',
   shop: '<path class="l" d="M4 8.500h16L21 21H3zM8 11V7a4 4 0 0 1 8 0v4"/>',
   you: '<circle cx="12" cy="7" r="4.700"/><path d="M3 22q0-9 9-9t9 9z"/>',
   right: HAND,
@@ -131,6 +132,19 @@ const PLACE = [
   `<path d="M-38 34V-4A38 34 0 0 1 38-4V34z" fill="${CREAM}" ${LINED}/><path d="M-28 24V-2A28 25 0 0 1 28-2V24z" fill="#9a2a3d" stroke="${PLUM}" stroke-width="2.500" stroke-linejoin="round"/><path d="M-14 12h22q8 0 8-6 0-5-8-6-6-1-8-6L-14 0zM-11 12v9M12 12v9" fill="${PLUM}" stroke="${PLUM}" stroke-width="2.500" stroke-linejoin="round"/><path d="M-10-2L10-14" stroke="${PLUM}" stroke-width="3"/><path d="M-43 34H43" stroke="${PLUM}" stroke-width="6" stroke-linecap="round"/>`,
 ];
 export const placePic = v => PLACE[v];
+// what a gig asks you to buy, about 76 by 76, round its middle
+const HANDLE = `fill="none" stroke="${PLUM}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"`;
+const THING = {
+  stand: `<path d="M0 6V32M0 24L-18 36M0 24L18 36" ${HANDLE}/><path d="M-32-30L-4-24V10L-36 4zM32-30L4-24V10L36 4z" fill="${CREAM}" ${LINED}/><path d="M-4-24H4V10H-4z" fill="#2b8f7f" ${LINED}/><path d="M-26-17l15 3M-27-7l16 3M11-14l15-3M11-4l16-3" stroke="${PLUM}" stroke-width="2.500"/>`,
+  amp: `<path d="M-14-30q0-7 14-7t14 7" ${HANDLE}/><rect x="-34" y="-30" width="68" height="64" rx="8" fill="#2f4aa8" ${LINED}/><rect x="-26" y="-10" width="52" height="36" rx="5" fill="${CREAM}" ${LINED}/><circle cy="8" r="13" fill="${PLUM}"/><circle cy="8" r="5" fill="#f2577f"/><circle cx="-20" cy="-20" r="4" fill="${CREAM}"/><circle cx="-6" cy="-20" r="4" fill="${CREAM}"/><circle cx="20" cy="-20" r="4" fill="#f2577f"/>`,
+  phones: `<path d="M-27 6V-4a27 27 0 0 1 54 0V6" fill="none" stroke="${PLUM}" stroke-width="13"/><path d="M-27 6V-4a27 27 0 0 1 54 0V6" fill="none" stroke="#5b6885" stroke-width="7"/><rect x="-37" y="0" width="19" height="32" rx="8" fill="#f2577f" ${LINED}/><rect x="18" y="0" width="19" height="32" rx="8" fill="#f2577f" ${LINED}/>`,
+  cases: `<path d="M-11-26v-8H11v8" ${HANDLE}/><rect x="-37" y="-26" width="74" height="27" rx="4" fill="#5b6885" ${LINED}/><rect x="-37" y="1" width="74" height="31" rx="4" fill="#e0713c" ${LINED}/><path d="M-20-26V32M20-26V32" stroke="${CREAM}" stroke-width="4"/><path d="M-6-13H6M-6 14H6" stroke="${PLUM}" stroke-width="6" stroke-linecap="round"/>`,
+  stool: `<path d="M-24-8L-28 34M24-8L28 34M-26 18H26" ${HANDLE}/><path d="M-34-8V-16q0-8 8-8H26q8 0 8 8v8z" fill="#8a2338" ${LINED}/><circle cx="-12" cy="-16" r="2.500" fill="${CREAM}"/><circle cx="12" cy="-16" r="2.500" fill="${CREAM}"/>`,
+};
+export const thingPic = id =>
+  THING[id]
+    ? `<svg class="thing" viewBox="-40 -40 80 80" aria-hidden="true">${THING[id]}</svg>`
+    : ic({night: 'shirt', spots: 'idea'}[id]);
 // How far through something you are: a ring with a piece for each part of it, full once the part is done. The only sign for that, on the road and on the result.
 // done: for each part, is it? fresh: the one that was done just now
 export function ringPic(done, fresh = -1) {
@@ -146,9 +160,9 @@ export function ringPic(done, fresh = -1) {
 // word: what it is for, under it. more: small lines under that
 export const starPic = (icon, label, won, word = '', more = []) =>
   `<svg class="star${won ? ' won' : ''}" viewBox="-52 -52 104 104" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><path d="M0-48L13-15 48-12 21 11 30 46 0 27-30 46-21 11-48-12-13-15z"/><g transform="translate(-15 -14) scale(1.25)">${IC[icon]}</g>${word && `<text y="76" text-anchor="middle">${word}</text>`}${more.map((t, i) => `<text class="more" y="${102 + 23 * i}" text-anchor="middle">${t}</text>`).join('')}</svg>`;
-// The road from x = a to b, in pixels, at a scale: a plum line with sand in it, coral as far as you have come. bare: that part of the coral is still to fill up.
+// The road from x = a to b, in pixels, at a scale: a plum line with sand in it, coral as far as you have come.
 export const roadY = (x, u, high = 8) => high * u * Math.sin(x / (75 * u) - 0.6);
-export function roadPic(a, b, to, u, {bare, high} = {}) {
+export function roadPic(a, b, to, u, {high} = {}) {
   const along = (a, b) => {
       let d = '';
       for (let x = a; ; x = Math.min(b, x + 8)) {
@@ -156,13 +170,8 @@ export function roadPic(a, b, to, u, {bare, high} = {}) {
         if (x >= b) return d;
       }
     },
-    line = (cls, a, b, more = '') => `<path class="${cls}" d="${along(a, b)}" ${more}/>`;
-  return (
-    line('rim', a, b) +
-    line('to-come', a, b) +
-    (to > a ? line('been', a, to) : '') +
-    (bare ? line('fills', ...bare, 'pathLength="1"') : '')
-  );
+    line = (cls, a, b) => `<path class="${cls}" d="${along(a, b)}"/>`;
+  return line('rim', a, b) + line('to-come', a, b) + (to > a ? line('been', a, to) : '');
 }
 // paper in the air: n pieces, the same every time, in the box x, y, width, height
 export const confetti = (n, [x, y, w, h], size = 1) =>

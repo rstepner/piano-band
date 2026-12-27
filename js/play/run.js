@@ -395,7 +395,8 @@ function newRun(p, o) {
 }
 // what the line under the music asks of your foot, for so many seconds
 const PEDAL = 'Foot down. At each notch, lift and press again.',
-  TIP = 4.5;
+  TIP = 4.5,
+  LOOK = 7; // seconds to look at a tune of the bookings, which you never practised
 function begin() {
   if (cur.kind === 'Ear') return ear(cur);
   const p = cur,
@@ -418,7 +419,8 @@ function begin() {
     startHand(p);
     const keys = $('keys').hidden;
     const tip = tellPedal(p) ? TIP : 0;
-    countIn(0, '', tip || undefined);
+    if (seq?.booking && !tip) countIn(0, 'New to you. Look it over', LOOK);
+    else countIn(0, '', tip || undefined);
     if (tip) turn('ped', PEDAL, tip);
     $('keys').hidden = keys; // the count-in clears them, but now is when you need them
   } else if (g.bars) {

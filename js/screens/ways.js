@@ -6,7 +6,8 @@ import {ctx} from '../sound.js';
 import {NIGHT, beam, standing} from '../draw/places.js';
 import {band} from '../draw/stage.js';
 import {onTurn} from './edges.js';
-import {path, placeNow} from './home.js';
+import {lastOpen} from '../play/progress.js';
+import {path} from './home.js';
 import {FADE_IN, FADE_OUT} from '../scenes/set.js';
 import {chord, sweep, switchOn, wheels} from '../scenes/sounds.js';
 
@@ -77,7 +78,7 @@ export const toRoad = () =>
 // Rehearsal: the lights go out over the band, and one lamp stays on you.
 export const toRehearsal = go =>
   way('rehearsal', go, 1500, (move, cue) => {
-    const v = placeNow(),
+    const v = lastOpen(),
       me = box.querySelector('.me'),
       {you} = standing(v, 2); // the first screen is never a low strip
     me.parentNode.insertAdjacentHTML(

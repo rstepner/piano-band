@@ -4,17 +4,17 @@ import {$, calm, flow, g} from '../state.js';
 import {ctx, pno, rouse} from '../sound.js';
 import {BOOKED, HALL} from '../content/venues.js';
 import {SHELVES} from '../content/shop.js';
-import {confetti, ic, tableau} from '../draw/art.js';
+import {confetti, ic, tableau, thingPic} from '../draw/art.js';
 import {allLooks, image, member} from '../draw/people.js';
 import {frame, scene} from '../draw/places.js';
 import {band, dressUp} from '../draw/stage.js';
 import {fee, offers, perform, titleOf} from '../play/bookings.js';
-import {lastOpen} from '../play/progress.js';
+import {lastOpen, toBuy} from '../play/progress.js';
 import {offRehearsal} from '../play/rehearsal.js';
 import {buy, inUse, money, owns, swapped, use, wearing} from '../play/shop.js';
 import {pick, ui} from './cards.js';
 import {win} from './edges.js';
-import {setView} from './home.js';
+import {path, setView} from './home.js';
 import {menu} from './menu.js';
 export {bookingsOpen} from '../play/bookings.js';
 export {money} from '../play/shop.js';
@@ -52,13 +52,23 @@ export function gigs() {
   );
 }
 
+// The first thing you see here, also after a gig: the list, or the thing your next gig asks for once you can pay for it.
+export function toGear() {
+  const x = toBuy(lastOpen());
+  openBookings();
+  if (x && x.price <= money()) openShop(x.id);
+}
+
 // ---------- the shop ----------
 let on = 0, // the shelf you are at
   tried = ''; // the thing you try on, not yours yet
 
-function openShop() {
+// id: the thing to show at once
+export function openShop(id = '') {
+  if (g || flow.busy) return;
   allLooks();
-  tried = '';
+  on = id ? SHELVES.findIndex(s => s.items.some(x => x.id === id)) : 0;
+  tried = id;
   shop();
 }
 // a picture of the thing by itself
@@ -66,11 +76,24 @@ const PICTURE = {
   piano: id => `<svg viewBox="-68 -186 136 192">${wearing('piano', id, () => image('you-piano'))}</svg>`,
   clothes: id =>
     `<svg viewBox="-60 -172 120 178">${wearing('clothes', id, () => member(Math.max(0, band() - 1)))}</svg>`,
+  gear: thingPic,
   stage: id =>
     `<svg viewBox="${{lights: '100 40 250 200', spots: '60 40 200 200', star: '340 30 208 214'}[id]}"><image href="art/stage-${id}.webp" width="844" height="450"/></svg>`,
 };
+// The one button: buy what you try on. What your gig asks for but you cannot pay yet leads to the list, and once you have it, to the gig.
+function button(now, need, news) {
+  if (now && now.price <= money())
+    return `<button class="main" data-buy aria-label="Buy ${now.name}">${coins(now.price)}</button>`;
+  if (now && now === need)
+    return `<button class="main" data-back aria-label="Earn coins for ${now.name}: ${money()} of ${now.price}">${ic('coin')}${ic('next')}</button>`;
+  if (news === 'need') return `<button class="main" data-road aria-label="To the gig">${ic('next')}</button>`;
+  return '<button class="main" hidden></button>';
+}
+// news: something was bought just now. 'need': it was what your gig asks for
 export function shop(news) {
   const shelf = SHELVES[on],
+    need = toBuy(lastOpen()),
+    onSale = s => s.items.filter(x => !s.gear || owns(x.id) || x === need),
     now = shelf.items.find(x => x.id === tried),
     v = Math.min(lastOpen(), HALL - 1), // the hall has a piano of its own
     size = win.up ? [win.w, win.h * 0.38] : [win.w * 0.45, win.h],
@@ -79,20 +102,21 @@ export function shop(news) {
     [x, y, w, h] = frame(v, wide, close ? 0 : band()),
     view = [x, win.up ? y - h * 0.14 : y, w, h], // held upright, the money and the buttons lie over its top
     picture = () =>
-      scene(v, wide, band(), {view, up: news, crowd: !close, extra: news && !calm ? confetti(40, view) : ''});
+      scene(v, wide, band(), {view, up: !!news, crowd: !close, extra: news && !calm ? confetti(40, view) : ''});
   up(
     'shop',
     `<div class="shop"><div class="see">${now ? wearing(shelf.id, swapped(shelf, tried), picture) : picture()}</div>` +
       `<button class="round back" data-back aria-label="Back to the bookings">${ic('back')}</button>${purse()}` +
-      `<div class="sell"><nav>${SHELVES.map(({name, icon}, k) => `<button class="round" data-shelf="${k}" aria-label="${name}" aria-pressed="${k === on}">${ic(icon)}</button>`).join('')}</nav>` +
-      `<div class="shelf">${shelf.items
+      `<div class="sell"><nav>${SHELVES.map(({name, icon}, k) => (!onSale(SHELVES[k]).length ? '' : `<button class="round" data-shelf="${k}" aria-label="${name}" aria-pressed="${k === on}">${ic(icon)}</button>`)).join('')}</nav>` +
+      `<div class="shelf">${onSale(shelf)
         .map(({id, name, price}) => {
           const own = owns(id),
             used = own && inUse(shelf, id);
           return `<button data-thing="${id}" aria-pressed="${id === tried || used}" aria-label="${name}, ${own ? (used ? 'in use' : 'yours') : price + ' coins'}" class="${own ? 'own' : ''}${!own && price > money() ? ' dear' : ''}${id === tried ? ' try' : ''}">${PICTURE[shelf.id](id)}<span class="${own ? 'tick' + (used ? ' on' : '') : 'coins'}">${own ? ic('ok') : coins(price)}</span></button>`;
         })
         .join('')}</div>` +
-      `<button class="main" data-buy ${now && now.price <= money() ? '' : 'hidden'} aria-label="Buy ${now?.name}">${now ? coins(now.price) : ''}</button></div></div>`,
+      button(now, need, news) +
+      `</div></div>`,
   );
 }
 
@@ -105,6 +129,7 @@ $('card').addEventListener('click', e => {
   if (gig) return perform(offers()[gig.gig]);
   if (hit('[data-shop]')) return openShop();
   if (hit('[data-back]')) return gigs();
+  if (hit('[data-road]')) return path();
   if (at) {
     on = +at.shelf;
     tried = '';
@@ -119,7 +144,8 @@ $('card').addEventListener('click', e => {
     return shop();
   }
   if (hit('[data-buy]')) {
-    const shelf = SHELVES[on];
+    const shelf = SHELVES[on],
+      need = toBuy(lastOpen())?.id === tried;
     if (
       !buy(
         shelf,
@@ -131,7 +157,7 @@ $('card').addEventListener('click', e => {
     dressUp();
     rouse();
     ring(4);
-    shop(true);
+    shop(need ? 'need' : 'more');
   }
 });
 

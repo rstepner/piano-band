@@ -1,33 +1,38 @@
-// The daily rehearsal: one of the three signs on the first screen, for about five minutes, one part after another.
-// 1 a scale or the chords of a key you know, three laps. 2 the next step of the lesson you are at. 3 a fresh reading line. 4 a tune you finished before.
+// The rehearsal: one of the three signs on the first screen, and where every lesson is learnt. One rehearsal is one lesson: the steps of it that are still to do, one after another.
+// Before them comes a piece for the next member of the band, or a scale or the chords of a key you know. After them comes a tune you have not played for a while.
+// When the set of the next gig is learnt, it keeps you in form: a key, tunes by ear, a fresh reading line, and a tune of that gig.
 // Each part is a run like any other, and counts like any other. Only its result gives way to the row of signs.
 
 import {$, cur, flow, g, save, store, today} from '../state.js';
+import {er} from '../content/ear.js';
 import {LESSONS} from '../content/lessons.js';
 import {ALL, byId, kind, piece, short} from '../content/pieces.js';
 import {POS, rl} from '../content/reading.js';
+import {ROOM, VENUE} from '../content/venues.js';
 import {KIC, ic, ringPic, starPic, tableau} from '../draw/art.js';
+import {MEMBERS} from '../draw/people.js';
 import {band} from '../draw/stage.js';
 import {connect} from '../piano/input.js';
-import {STARS, card, meet} from '../screens/cards.js';
+import {STARS, card, meet, pick} from '../screens/cards.js';
 import {onTurn, win} from '../screens/edges.js';
 import {front} from '../screens/front.js';
-import {frac, start, toDo} from '../screens/home.js';
 import {rouse} from '../sound.js';
+import {copy, isNew} from './copy.js';
 import {finish, notDone} from './finish.js';
+import {offer} from './garage.js';
 import {dueKey, levelFor} from './keys.js';
-import {earn, longestAgo} from './progress.js';
+import {earn, lastDay, lastOpen, lessonNow, longestAgo, stepsDone} from './progress.js';
 import {end, gapT, play, setGapT} from './run.js';
 import {count} from './score.js';
 import {putUp} from './sets.js';
 
 const LAPS = 3, // of the scale or the chords: when all are steady, their key grows
-  STEPS = 3, // done before the first rehearsal
+  KNOWN = 3, // tunes you can play before old ones come back
   SHOWN = 2200; // ms that the signs stay
 
-// k: the part that is on, or comes next while the signs are up. ready: the piano is there, so the rehearsal has begun.
-// day: what is kept of it, as in save.rehearsal. just: the part played just now.
-// Each part has its sign, a name for a screen reader, and go() to play it. fresh(): its piece, when that is new every time. won: the stars of the step.
+// k: the part that is on, or comes next while the signs are up. ready: the piano is there, so the rehearsal has begun. just: the part played just now.
+// Each part has its sign, a name for a screen reader, and go() to play it. done: it was played to its end.
+// fresh(): its piece, when that is new every time. member: it can bring the next one. won: the stars of the step.
 let now = null;
 
 document.body.insertAdjacentHTML(
@@ -36,72 +41,73 @@ document.body.insertAdjacentHTML(
 );
 const box = $('warm');
 
-// What to play today: ['scale', id], ['step', lesson, step], ['line'], ['tune', id]. l: the lesson you are at, if you are at one.
-// None before there is enough to play.
-const tunesDone = () => ALL.filter(p => kind(p) === 'Tune' && save.fin[p.id]);
-// what has to be done first: a scale or chords, a tune, and a few steps in all
-export const toOpen = () => [
-  !!levelFor(byId(dueKey())),
-  !!tunesDone().length,
-  LESSONS.reduce((n, x) => n + frac(x) * x.parts.length, 0) >= STEPS,
-];
-function plan(l) {
-  if (!toOpen().every(Boolean)) return [];
-  const k = l && toDo(l),
-    scale = byId(dueKey()),
-    tune = longestAgo(tunesDone().filter(p => p !== l?.parts[Math.max(0, k)]));
-  const parts = [['scale', scale.id], l && ['step', l.id, k], ['line'], tune && ['tune', tune.id]].filter(Boolean);
-  return parts.length < 3 ? [] : parts;
+// a step of a lesson: on the page, and playing. A new lesson first shows its new thing (copy.js).
+export function start(l, k) {
+  save.piece = l.id;
+  store();
+  flow.part = k;
+  pick();
+  !k && isNew(l) ? copy(l) : play();
 }
-function partOf([what, id, k]) {
-  const own = (sign, name, make, more) => ({
-    sign,
-    name,
-    go() {
-      flow.played = false;
-      putUp(make());
-      play();
-    },
-    ...more,
-  });
-  if (what === 'line') {
-    const fresh = rl(POS.length - 1).gen; // as far as your reading has come
-    return own('read', 'Reading line', fresh, {fresh});
+const step = (l, k) => {
+  const p = l.parts[k];
+  return {
+    step: true,
+    go: () => start(l, k),
+    ...(!k && isNew(l) ? {sign: 'idea', name: l.card.big} : {sign: KIC[kind(p)], name: short(p)}),
+  };
+};
+// any other piece. make(): the piece
+const own = (sign, name, make, more) => ({
+  sign,
+  name,
+  go() {
+    flow.played = false;
+    putUp(make());
+    play();
+  },
+  ...more,
+});
+const fresh = (sign, name, gen) => own(sign, name, gen, {fresh: gen});
+// a scale or the chords of a key you know, unless you played them today
+function key() {
+  const p = byId(dueKey()),
+    played = ALL.some(x => x.of === p.of && lastDay(x.id) === today()); // with either hand
+  return levelFor(p) && !played && own(KIC[kind(p)], short(p), () => p, {laps: LAPS});
+}
+const tune = p => own('tune', short(p), () => p);
+
+function plan() {
+  const l = lessonNow();
+  if (!l) {
+    return [
+      key(),
+      lastOpen() && fresh('ear', 'Play it back', er(Math.min(save.rp ?? 0, POS.length - 1)).gen),
+      fresh('read', 'Reading line', rl(POS.length - 1).gen), // as far as your reading has come
+      tune(longestAgo(VENUE[lastOpen()].gig.map(byId))),
+    ].filter(Boolean);
   }
-  if (what === 'step') {
-    const l = LESSONS.find(l => l.id === id),
-      p = l.parts[k];
-    return {sign: p ? KIC[kind(p)] : 'idea', name: p ? short(p) : l.card.big, step: true, go: () => start(l, k)};
-  }
-  const p = byId(id);
-  return what === 'scale' ? own(KIC[kind(p)], short(p), () => p, {laps: LAPS}) : own('tune', short(p), () => p);
+  const next = offer(),
+    done = stepsDone(l),
+    known = ALL.filter(p => kind(p) === 'Tune' && save.fin[p.id]),
+    old = longestAgo(known.filter(p => !l.parts.includes(p)));
+  return [
+    next && !l.parts.includes(next)
+      ? own(MEMBERS[band()].icon, short(next), () => next, {member: true})
+      : !l.parts.some(p => ['Scale', 'Chords'].includes(kind(p))) && key(),
+    ...l.parts.map((_, k) => !done[k] && step(l, k)),
+    known.length >= KNOWN && old && lastDay(old.id) !== today() && tune(old),
+  ].filter(Boolean);
 }
 
-// save.rehearsal: the parts of the last day you rehearsed, and which of them you played. One you left goes on where it was, all that day.
-const kept = () => (save.rehearsal?.day === today() ? save.rehearsal : null);
-const allDone = day => day.parts.every((_, i) => day.done[i]);
-const planned = l => ({day: today(), parts: plan(l), done: []});
-// for its picture on the first screen: for each part of today, is it done? Empty: there is no rehearsal yet.
-export function partsDone(l) {
-  const {parts, done} = kept() || planned(l);
-  return parts.map((_, i) => !!done[i]);
-}
 // the part to play after part k
 const after = k => {
-  const {parts, done} = now.day,
-    next = parts.findIndex((_, i) => i > k && !done[i]);
-  return next < 0 ? parts.length : next;
+  const next = now.parts.findIndex((p, i) => i > k && !p.done);
+  return next < 0 ? now.parts.length : next;
 };
-// Its picture was tapped. place: the venue you rehearse at. Pressed again when all is done, it is another rehearsal, and today stays done.
-export function rehearse(l, place) {
-  let day = kept();
-  if (!day || allDone(day)) {
-    const next = planned(l);
-    day = next.parts.length || !day ? next : {...day, done: []};
-  }
-  if (!day.parts.length) return;
-  now = {day, parts: day.parts.map(partOf), k: 0, just: -1, place, ready: false};
-  now.k = after(-1);
+// Its picture was tapped, or the lock of a gig.
+export function rehearse() {
+  now = {parts: plan(), k: 0, just: -1, ready: false};
   begin();
 }
 async function begin() {
@@ -114,14 +120,14 @@ async function begin() {
   }
   card();
   if (!now.ready) return; // the message about the piano is up, and Play tries again
-  if (!kept()) save.rehearsal = now.day;
-  store();
   signs();
 }
 
 export const rehearsing = () => !!now;
 export const between = () => !!now && (!now.ready || !box.hidden);
 export const freshPiece = () => now?.parts[now.k]?.fresh?.();
+// is this the piece for the next member of the band?
+export const forMember = () => !!now?.parts[now.k]?.member;
 
 // ---------- between two parts ----------
 function signs() {
@@ -133,11 +139,10 @@ function signs() {
 }
 // a road from sign to sign, coloured as far as you have come. The next one is the main button, with its ring.
 function drawSigns() {
-  const {parts, k, just, place, day} = now;
+  const {parts, k, just} = now;
   box.querySelector('.today').innerHTML = parts
-    .map(({sign, name, step, won}, i) => {
-      const done = day.done[i],
-        state = done ? 'done' : i === k ? 'now' : '',
+    .map(({sign, name, step, won, done}, i) => {
+      const state = done ? 'done' : i === k ? 'now' : '',
         stars = won ? STARS.map(([icon], j) => starPic(icon, '', won[j])).join('') : '';
       return (
         `<span class="${state}${step ? ' step' : ''}${i === just ? ' fresh' : ''}" role="img" aria-label="${name}${done ? ', done' : i === k ? ', next' : ''}${won ? `, ${count(won)} of 3 stars` : ''}">` +
@@ -146,11 +151,12 @@ function drawSigns() {
     })
     .join('');
   box.classList.toggle('over', k === parts.length);
+  box.classList.toggle('many', parts.length > 5); // held upright they are smaller then
   if (k === parts.length)
     box
       .querySelector('.today')
       .insertAdjacentHTML('beforeend', `<span class="now">${ringPic([true])}<i class="go">${ic('ok')}</i></span>`);
-  box.querySelector('.rp').innerHTML = tableau(place, [win.w, win.h * 0.51], band(), {up: k === parts.length});
+  box.querySelector('.rp').innerHTML = tableau(ROOM, [win.w, win.h * 0.51], band(), {up: k === parts.length});
   box.querySelector('.skip').hidden = k === parts.length;
 }
 onTurn(() => now && !box.hidden && drawSigns());
@@ -196,15 +202,14 @@ export const mostLaps = () => now?.parts[now.k]?.laps ?? 6;
 export function counted(won) {
   if (!now) return false;
   const part = now.parts[now.k];
-  now.day.done[now.k] = 1;
-  store();
+  part.done = true;
   if (part.step) {
     part.won = won;
     return false;
   }
   for (const l of LESSONS) {
     const k = l.parts.indexOf(cur);
-    if (k >= 0 && (save.done[l.id] || save.pd[l.id]?.[k])) earn(`${l.id}.${k}`, count(won));
+    if (k >= 0 && save.pd[l.id]?.[k]) earn(`${l.id}.${k}`, count(won));
   }
   return true;
 }
@@ -217,7 +222,7 @@ export function partOver() {
   return true;
 }
 
-// Left, or over: the lesson you are at is on the page again.
+// Left, or over. What was not played yet comes first the next time.
 export function offRehearsal() {
   if (!now) return;
   now = null;

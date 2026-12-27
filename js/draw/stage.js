@@ -3,7 +3,7 @@
 import {$, calm, dreaming, g, save, seq} from '../state.js';
 import {inHand, left, song} from '../music.js';
 import {ctx} from '../sound.js';
-import {HALL, venueOf} from '../content/venues.js';
+import {HALL, ROOM} from '../content/venues.js';
 import {esc, ic, keysSvg, pianoPic} from './art.js';
 import {fingering} from './fingering.js';
 import {MEMBERS, SINGER, dress, member, parts, pianist, put, singer, turnBy, you} from './people.js';
@@ -118,7 +118,7 @@ export function spot(i) {
 
 // the play screen
 // While you play there are no messages: say() is only read out by a screen reader, and everything here is said by a picture.
-// A gig is at its venue, a lesson at the venue that holds it, and the dream in its concert hall, whatever the place.
+// A gig is at its venue, what you practise is in the garage, and the dream in its concert hall, whatever the place.
 export function place(i) {
   if (i === at) return arrange();
   at = i;
@@ -132,7 +132,7 @@ export function place(i) {
   arrange();
 }
 export function setStage(p) {
-  place(dreaming() ? DREAM : (seq?.v ?? venueOf(save.piece)));
+  place(dreaming() ? DREAM : (seq?.v ?? ROOM));
   document.body.classList.toggle('bare', bare(p));
   draw(p);
   mark();

@@ -4,6 +4,7 @@ import {$, flow, g, save} from '../state.js';
 import {LESSONS} from '../content/lessons.js';
 import {GROUPS, groupOf} from '../content/songbook.js';
 import {esc, ic} from '../draw/art.js';
+import {learnt} from '../play/progress.js';
 import {offSet} from '../play/sets.js';
 import {choose, pick, ui} from './cards.js';
 import {setView} from './home.js';
@@ -20,7 +21,7 @@ export function openBook() {
   book();
 }
 
-const done = id => LESSONS.some(l => l.id === id) && save.done[id];
+const done = id => LESSONS.some(l => l.id === id && learnt(l));
 const nameOf = id => GROUPS.flatMap(x => x.all).find(p => p.id === id)?.t ?? '';
 export function book() {
   up();

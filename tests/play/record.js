@@ -96,7 +96,8 @@ export async function record(browser, name, {url, full = false}) {
       });
     // the game opens on the first screen, and most scenarios begin on the road behind its career sign
     const toTheRoad = async () => {
-      if (!sc.front && (await ev(s => !!document.querySelector(s), SEL.career))) await t.enter('career');
+      if (!sc.front && (await ev(s => !!document.querySelector(s) && document.querySelector('#ob').hidden, SEL.career)))
+        await t.enter('career');
     };
     const t = {
       cp: n => ev(n => robot.cp(n), n),

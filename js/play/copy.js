@@ -33,7 +33,7 @@ const box = $('copy'),
   learn = box.querySelector('.learn');
 
 const heard = new Set(); // the lessons shown to the end since the page was opened: leaving their first step and coming back does not show it again
-export const isNew = l => !save.done[l.id] && !save.pd[l.id] && !heard.has(l.id);
+export const isNew = l => !save.pd[l.id] && !heard.has(l.id);
 
 // what Play starts: this, for a lesson that is new, or the step on the page
 export const begin = () => (!seq && lesson() && !flow.part && isNew(lesson()) ? copy(lesson()) : play()); // a set that waits for a piano goes on as it was
