@@ -24,6 +24,8 @@ const CPOS = {60: 1, 62: 2, 64: 3, 65: 4, 67: 5};
 const CPOSL = {48: 5, 50: 4, 52: 3, 53: 2, 55: 1};
 const CCH = {48: 5, 52: 3, 55: 1};
 const RH = {keys: CPOS, text: 'Right hand in C position: thumb on middle C, one finger per key.'};
+// lesson 1 has three keys, and C position is new in lesson 2
+const CDE = {keys: {60: 1, 62: 2, 64: 3}, text: 'Right hand. Thumb on middle C, finger 2 on D, finger 3 on E.'};
 const LH = {keys: CPOSL, text: 'Left hand in C position: little finger on C, thumb on G.'};
 const BOTH = {
   keys: {...CPOSL, ...CPOS},
@@ -75,7 +77,7 @@ export const LESSONS = [
         bpm: 60,
         pos: 28,
         allF: true,
-        hand: RH,
+        hand: CDE,
         h: 'C C C C',
         x: 'C4 D4 E4 D4 C4 D4 E4:2 E4 D4 C4 D4 C4 E4 C4:2',
       }),
@@ -97,7 +99,7 @@ export const LESSONS = [
         bar: 4,
         bpm: 80,
         pos: 28,
-        hand: RH,
+        hand: CDE,
         h: 'C C G C C C G C',
         x: 'E4 D4 C4 D4 E4 E4 E4:2 D4 D4 D4:2 E4 E4 E4:2 E4 D4 C4 D4 E4 E4 E4 E4 D4 D4 E4 D4 C4:4',
       }),
