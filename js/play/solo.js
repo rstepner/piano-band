@@ -4,7 +4,8 @@
 import {$, g} from '../state.js';
 import {layout, swung} from '../music.js';
 import {crash, ctx, pluck} from '../sound.js';
-import {SOLOIST, band} from '../draw/people.js';
+import {SOLOIST} from '../content/members.js';
+import {band} from '../draw/people.js';
 import {draw, evs, mark} from '../draw/sheet.js';
 import {dance, say, show, spot} from '../draw/stage.js';
 import {soloNote} from './tape.js';

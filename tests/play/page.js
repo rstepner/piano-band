@@ -98,7 +98,8 @@ function startRobot(cfg) {
         await hop();
         continue;
       }
-      if (at === frame) {
+      // no frame runs while another app is in front
+      if (at === frame && !hidden) {
         const fs = [...rafs.values()];
         rafs.clear();
         for (const f of fs) safe(() => f(now));
@@ -464,7 +465,8 @@ function startRobot(cfg) {
     safe(() => input.dispatchEvent(e));
   }
   const down = (m, v = 80) => send([0x90, m, v]),
-    lift = m => send([0x80, m, 0]);
+    // many pianos say that a key went up with a press of no strength (robot.zeroUp)
+    lift = m => send([window.robot.zeroUp ? 0x90 : 0x80, m, 0]);
   async function plug(on) {
     input.state = on ? 'connected' : 'disconnected';
     if (on) access.inputs.set('1', input);
@@ -865,6 +867,11 @@ function startRobot(cfg) {
     read,
     at: is,
     sounds: () => sounds, // how many since the page opened
+    // how long each note of the made-up bass lasts, in seconds (sound.js)
+    bass: () =>
+      started
+        .filter(s => s.type === 'triangle' && s.to[0]?.frequency?.value === 500)
+        .map(s => +(s.t1 - s.t0 - 0.03).toFixed(2)),
     plug,
     has,
     press: async (m, v = 80, ms = 100) => {

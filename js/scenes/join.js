@@ -1,6 +1,7 @@
 // A new member joins, 7 seconds. The lights go down, a spotlight finds the empty place, and the shadow there turns into a person.
 
-import {MEMBERS, SOLOIST, shadow} from '../draw/people.js';
+import {MEMBERS, SOLOIST} from '../content/members.js';
+import {shadow} from '../draw/people.js';
 import {spotOf} from '../draw/places.js';
 import {win} from '../screens/edges.js';
 import {FADE_IN, FADE_OUT, across, nod, playing, tag, together, turns, whole} from './set.js';

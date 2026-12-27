@@ -6,7 +6,8 @@ import {isPiece, short} from '../content/pieces.js';
 import {HALL, ROOM, VENUE} from '../content/venues.js';
 import {brings} from '../play/why.js';
 import {ic, placePic, ringPic, roadPic, roadY, starPic, tableau} from '../draw/art.js';
-import {MEMBERS, band, member, shadow} from '../draw/people.js';
+import {MEMBERS} from '../content/members.js';
+import {band, member, shadow} from '../draw/people.js';
 import {page, veil} from '../draw/sheet.js';
 import {sharps} from '../draw/wheel.js';
 import {begin} from '../play/copy.js';
@@ -153,17 +154,26 @@ to.result = function (won, crowd, v, signs, pay, takes, silent) {
   meet();
 };
 // On the picture: what they thought of each part of an audition, or the takes of a recording, the best one marked, and a button to hear the last one.
-const chips = ({crowd, signs, takes}, best) =>
-  takes
-    ? `<div class="chips">${takes
+// After a gig that has not passed yet, also what it takes.
+function chips({crowd, signs, takes, v}, best) {
+  const said = takes
+    ? takes
         .map(
           (t, k) =>
             `<span class="${t === best ? 'ok' : ''}" aria-label="Take ${k + 1}: ${count(t)} of 3 stars${t === best ? ', the best' : ''}">Take ${k + 1}<b>${'★'.repeat(count(t)) || '–'}</b></span>`,
         )
-        .join('')}${taped() ? `<button data-tape aria-label="Hear this take">${ic('hear')}Hear it</button>` : ''}</div>`
+        .join('') + (taped() ? `<button data-tape aria-label="Hear this take">${ic('hear')}Hear it</button>` : '')
     : crowd && signs?.length
-      ? `<div class="chips">${signs.map(([, what, ok]) => `<span class="${ok ? 'ok' : 'no'}" aria-label="${what}: ${ok ? 'good' : 'not yet'}">${ic(ok ? 'ok' : 'close')}${what}</span>`).join('')}</div>`
+      ? signs
+          .map(
+            ([, what, ok]) =>
+              `<span class="${ok ? 'ok' : 'no'}" aria-label="${what}: ${ok ? 'good' : 'not yet'}">${ic(ok ? 'ok' : 'close')}${what}</span>`,
+          )
+          .join('')
       : '';
+  const all = said + (crowd && !gigPassed(v) ? '<span>A gig needs two stars</span>' : '');
+  return all && `<div class="chips">${all}</div>`;
+}
 $('res').addEventListener('click', e => e.target.closest('[data-tape]') && playTape());
 // after the laps of a key: its ring, what it won or needs, and your solo to hear again
 function keyWords({p, was, level, steady, n, solo}) {

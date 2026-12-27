@@ -127,6 +127,33 @@ export async function record(browser, name, {url, full = false}) {
         await t.adv(50, on ? 'plugged in' : 'unplugged');
       },
       deny: k => ev(k => robot.deny(k), k),
+      // from now on the server says that the game was changed then
+      publish: date =>
+        ctx.route(url, r =>
+          r.request().method() === 'HEAD' ? r.fulfill({headers: {'last-modified': date}}) : r.fallback(),
+        ),
+      // what the page asks the server for is held back. Gives what lets it through.
+      async hold(pattern) {
+        let go;
+        const held = new Promise(z => (go = z));
+        await ctx.route(pattern, async r => {
+          await held;
+          await r.fallback();
+        });
+        return go;
+      },
+      // the page loads itself anew after f, or not. loads: what is expected, which is how long to wait for it, in real time as the server is.
+      async loadsAfter(f, loads) {
+        const load = page.waitForEvent('load', {timeout: loads ? 15000 : 1000}).then(
+          () => true,
+          () => false,
+        );
+        await f();
+        if (!(await load)) return false;
+        await settle();
+        await toTheRoad();
+        return true;
+      },
       async call(f, a) {
         await ev(([f, a]) => robot[f](a), [f, a]);
         await t.adv(50, `${f} ${JSON.stringify(a) ?? ''}`.trim());

@@ -7,7 +7,8 @@ import {takeUp} from '../content/soloist.js';
 import {HALL, ROOM, VENUE} from '../content/venues.js';
 import {esc, ic, keysSvg, pianoPic} from './art.js';
 import {fingering} from './fingering.js';
-import {MEMBERS, SOLOIST, band, dress, member, parts, pianist, put, turnBy, you} from './people.js';
+import {MEMBERS, SOLOIST} from '../content/members.js';
+import {band, dress, member, parts, pianist, put, turnBy, you} from './people.js';
 import {DREAM, NIGHT, beam, frame, matOf, matYou, room, spotOf, standing, things} from './places.js';
 import {bare, dots, draw, evs, fence, here, mark, page, pg, redraw} from './sheet.js';
 import {heard} from '../play/touch.js';
@@ -303,9 +304,14 @@ export function show(n) {
 // kind: 'none' no piano, with a picture of one. 'lost' it was there. 'sound' the phone keeps the sound asleep.
 export function tell(a, b = '', kind = 'lost') {
   say(a, b);
-  const n = $('note');
+  const n = $('note'),
+    // with no piano the button has words: a sign of a keyboard did not say what it does
+    go =
+      kind === 'none'
+        ? `>${ic('again')}Try again`
+        : ` aria-label="${kind === 'sound' ? esc(b) : 'Try again'}">${ic(kind === 'sound' ? 'hear' : 'play')}`;
   n.dataset.kind = kind;
-  n.innerHTML = `<button class="round" data-n="home" aria-label="Back">${ic('back')}</button><div>${kind === 'none' ? pianoPic(true) : ''}${kind === 'sound' ? '' : `<h2>${esc(a)}</h2><p>${esc(b)}</p>`}<button class="main" data-n="go" aria-label="${kind === 'sound' ? esc(b) : 'Try again'}">${ic({none: 'piano', lost: 'play', sound: 'hear'}[kind])}</button>${kind === 'sound' ? `<h2 class="tag">${esc(b)}</h2>` : ''}</div>`;
+  n.innerHTML = `<button class="round" data-n="home" aria-label="Back">${ic('back')}</button><div>${kind === 'none' ? pianoPic(true) : ''}${kind === 'sound' ? '' : `<h2>${esc(a)}</h2><p>${esc(b)}</p>`}<button class="main" data-n="go"${go}</button>${kind === 'sound' ? `<h2 class="tag">${esc(b)}</h2>` : ''}</div>`;
   n.hidden = false;
 }
 export function say(a, b = '') {

@@ -4,7 +4,7 @@ import {save, store, today} from '../state.js';
 import {LESSONS} from '../content/lessons.js';
 import {SC, SC1} from '../content/scales.js';
 import {VENUE} from '../content/venues.js';
-import {MEMBERS} from '../draw/people.js';
+import {MEMBERS} from '../content/members.js';
 
 // The most stars of one run. id: a step of a lesson, as 'L1.2', or the gig of a venue, as 'gig0'.
 export const starsOf = id => save.star[id] || 0;

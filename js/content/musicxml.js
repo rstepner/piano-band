@@ -184,7 +184,7 @@ function measure(m, st, staffOf) {
       if (!out.notes.length) Object.assign(clefNow, st.clef);
     } else if (e.n === 'backup') at = Math.max(0, at - (num(e, 'duration') || 0) / st.div);
     else if (e.n === 'forward') at += (num(e, 'duration') || 0) / st.div;
-    else if (e.n === 'harmony') out.chords.push([at, harmony(e)]);
+    else if (e.n === 'harmony') out.chords.push([at + (num(e, 'offset') || 0) / st.div, harmony(e)]);
     else if (e.n === 'note' && !get(e, 'grace') && !get(e, 'cue')) {
       const len = (num(e, 'duration') || 0) / st.div,
         p = get(e, 'pitch'),
@@ -495,13 +495,15 @@ function readScore(xml, name = '') {
     meters = played.flatMap((b, i) =>
       i && !same(b, played[i - 1]) ? [[i, beat(b.at - from), beat(b.len), ...b.sig]] : [],
     );
-  const clean = s => s.replace(/[<>"]/g, '').replace(/,/g, '').replace(/\s+/g, ' ').trim(),
+  // cut by whole characters: half an emoji does not go into the database
+  const clean = (s, most) =>
+      Array.from(s.replace(/[<>"]/g, '').replace(/,/g, '').replace(/\s+/g, ' ').trim()).slice(0, most).join(''),
     title =
       [printedTitle(root), words(root, 'work', 'work-title'), words(root, 'movement-title'), name].find(isTitle) ||
       name;
   return {
     song: {
-      t: clean(title).slice(0, 60) || 'My song',
+      t: clean(title, 60) || 'My song',
       bar: (played[0].len / TICKS) * q,
       q,
       big,
@@ -517,7 +519,7 @@ function readScore(xml, name = '') {
       hb: beat(hb),
       h,
       ev,
-      cuts: cuts.map(([b, n]) => [b - skip, clean(n).slice(0, 20)]).filter(([b]) => b >= 0 && b < bars),
+      cuts: cuts.map(([b, n]) => [b - skip, clean(n, 20)]).filter(([b]) => b >= 0 && b < bars),
     },
     bars,
     lost,
@@ -568,7 +570,10 @@ function harmonies({at, starts, played, big, k, chords}) {
       return lo;
     },
     named = [];
-  for (const [t, c] of chords) if (c) named[slot(t * TICKS)] ??= c;
+  let lead; // named on a pickup or a rest before the first bar: it must not take that bar's place
+  for (const [t, c] of chords)
+    if (c && t * TICKS < spans[0].a - EPS) lead = c;
+    else if (c) named[slot(t * TICKS)] ??= c;
   const heard = Array.from({length: n}, () => ({w: Array(12).fill(0), low: null}));
   if (!named.length)
     for (const p of starts)
@@ -579,7 +584,7 @@ function harmonies({at, starts, played, big, k, chords}) {
           s.w[x.m % 12] += Math.min(p + x.len, a + half) - Math.max(p, a);
           if (!s.low || x.m < s.low) s.low = x.m;
         }
-  let was = named.find(Boolean) || ROOTS[k < 0 ? 'b' : '#'][(((k * 7) % 12) + 12) % 12];
+  let was = lead || named.find(Boolean) || ROOTS[k < 0 ? 'b' : '#'][(((k * 7) % 12) + 12) % 12];
   const h = heard.map(({w, low}, i) => (was = named[i] || (low && best(w, low % 12, k)) || was));
   // bars of different lengths: a name for each stretch that goes into all of them
   const unit = spans.map(s => s.half).reduce(common);

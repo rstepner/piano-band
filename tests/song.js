@@ -1,15 +1,15 @@
 // A made-up song as a MusicXML file, for the tests of js/content/musicxml.js and of "Add a song".
 
-// 'C#4+E4' for 12 (a quarter note) in hand 1 or 2. more: elements that come before the voice, like <tie type="start"/>. r: a rest
+// 'C#4+Eb4' for 12 (a quarter note) in hand 1 or 2. more: elements that come before the voice, like <tie type="start"/>. r: a rest
 export const n = (names, len, hand = 1, more = '') =>
   names
     .split('+')
     .map((x, i) => {
-      const [, step, sharp, octave] = x.match(/^([A-G])(#?)(\d)$/) || [];
+      const [, step, sign, octave] = x.match(/^([A-G])([#b]?)(\d)$/) || [];
       return (
         `<note>${i ? '<chord/>' : ''}` +
         (step
-          ? `<pitch><step>${step}</step>${sharp && '<alter>1</alter>'}<octave>${octave}</octave></pitch>`
+          ? `<pitch><step>${step}</step>${sign && `<alter>${sign === '#' ? 1 : -1}</alter>`}<octave>${octave}</octave></pitch>`
           : '<rest/>') +
         `<duration>${len}</duration>${more}<voice>${hand * 4 - 3}</voice><staff>${hand}</staff></note>`
       );
@@ -19,7 +19,7 @@ export const back = len => `<backup><duration>${len}</duration></backup>`;
 const clef = (hand, sign, down) =>
   `<clef number="${hand}"><sign>${sign}</sign>${down ? '<clef-octave-change>-1</clef-octave-change>' : ''}</clef>`;
 export const low = `<attributes>${clef(1, 'G', true)}${clef(2, 'F', true)}</attributes>`;
-export const score = (title, bars, {time = [4, 4], first = ''} = {}) =>
+export const score = (title, bars, {time = [4, 4], first = '', key = 3} = {}) =>
   `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="4.0"><!-- made up --><work><work-title>${title}</work-title></work>
@@ -29,7 +29,7 @@ export const score = (title, bars, {time = [4, 4], first = ''} = {}) =>
         `<measure number="${i + 1}"${i ? '' : first}>${
           i
             ? ''
-            : `<attributes><divisions>12</divisions><key><fifths>3</fifths></key><time><beats>${time[0]}</beats><beat-type>${time[1]}</beat-type></time><staves>2</staves>${clef(1, 'G')}${clef(2, 'F')}</attributes><direction><sound tempo="80"/></direction>`
+            : `<attributes><divisions>12</divisions><key><fifths>${key}</fifths></key><time><beats>${time[0]}</beats><beat-type>${time[1]}</beat-type></time><staves>2</staves>${clef(1, 'G')}${clef(2, 'F')}</attributes><direction><sound tempo="80"/></direction>`
         }${b}</measure>`,
     )
     .join('')}</part></score-partwise>`;

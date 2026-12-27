@@ -2,7 +2,7 @@
 
 import {save} from '../state.js';
 import {keyNote, layout} from '../music.js';
-import {POS} from './reading.js';
+import {POS, moved} from './reading.js';
 import {any} from '../util.js';
 
 // The steps they climb. bars: the rhythms in beats, most of them a note longer than at the step before. leap: the widest step from note to note. minor: some are in minor.
@@ -18,14 +18,11 @@ export const EARS = [
 
 // save.ear: [the step, tunes in a row right at the first try, or below 0 the ones that were too hard]. It starts where your reading is, but not past the third step.
 save.ear ||= [Math.min(save.rp || 0, 2), 0];
-// Two in a row go up a step or down. Returns 1 or -1 when the step changed.
+// After a tune, by the rule of moved(). Returns 1 or -1 when the step changed.
 export function heardWell(good, poor) {
-  const [step, run] = save.ear,
-    now = good ? Math.max(run, 0) + 1 : poor ? Math.min(run, 0) - 1 : 0,
-    turn = Math.abs(now) > 1,
-    to = Math.max(0, Math.min(EARS.length - 1, step + (turn ? Math.sign(now) : 0)));
-  save.ear = [to, turn ? 0 : now];
-  return to - step;
+  const [step] = save.ear;
+  save.ear = moved(save.ear, good, poor, EARS.length);
+  return save.ear[0] - step;
 }
 
 const events = (list, base, k) =>

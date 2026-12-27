@@ -219,8 +219,8 @@ const keysApp = () =>
   /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.maxTouchPoints > 1 ? 'the MIDIWeb Browser app' : 'Chrome';
 function noPianoHelp() {
   if (window.top !== window.self) return 'Open this page in Safari or Chrome and allow the microphone.';
-  if (canKeys) return 'Turn on your keyboard, or allow the microphone.';
-  return `Allow the microphone. For a Bluetooth keyboard, open this page in ${keysApp()}.`;
+  if (canKeys) return "Turn on your keyboard, or allow the microphone in your browser's site settings.";
+  return `Allow the microphone in your browser's site settings. For a Bluetooth keyboard, open this page in ${keysApp()}.`;
 }
 export function closeMic() {
   if (!stream) return;

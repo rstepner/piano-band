@@ -14,7 +14,7 @@ import {$, cur, flow, g, md, save, store, to, today} from '../state.js';
 import {er} from '../content/ear.js';
 import {LESSONS} from '../content/lessons.js';
 import {ALL, byId, kind, piece, short} from '../content/pieces.js';
-import {POS, rl} from '../content/reading.js';
+import {POS, readAt, rl} from '../content/reading.js';
 import {CH, SC1} from '../content/scales.js';
 import {places} from '../content/fingers.js';
 import {chordPart, had, hardPart, scaleOf, stopsOf} from '../content/path.js';
@@ -25,7 +25,8 @@ import {ROOM, VENUE, gigNameOf, venueOf} from '../content/venues.js';
 import {gigNow, ofNew, ofPiece, ofStep, titleOf} from './why.js';
 import {KIC, esc, ic, starPic, tableau} from '../draw/art.js';
 import {fingering} from '../draw/fingering.js';
-import {MEMBERS, band} from '../draw/people.js';
+import {MEMBERS} from '../content/members.js';
+import {band} from '../draw/people.js';
 import {connect} from '../piano/input.js';
 import {onTurn, win} from '../screens/edges.js';
 import {rouse} from '../sound.js';
@@ -187,8 +188,8 @@ function plan() {
       }),
     back?.id !== next?.id && back,
     ...keysInTurn(),
-    lastOpen() && fresh('ear', 'Play it back', er(Math.min(save.rp ?? 0, POS.length - 1)).gen),
-    fresh('read', 'Reading line', rl(POS.length - 1).gen), // as far as your reading has come
+    lastOpen() && fresh('ear', 'Play it back', er(Math.min(readAt(), POS.length - 1)).gen),
+    fresh('read', 'Reading line', () => rl(readAt()).gen()), // asked each time, as a good line moves you on
     old && !met.includes(old.id) && tune(old),
   ].filter(Boolean);
 }
@@ -335,12 +336,12 @@ function signs() {
   countDown();
 }
 // The next part starts by itself, so your hands can stay on the keys. The ring of the button fills meanwhile, and a tap beside the buttons stops it.
-// Not the whole song of a booking, or a gig: that is the real thing, and it waits for you.
+// Not the first page: you have just tapped, and there is much to read. Not the whole song of a booking, or a gig: that is the real thing, and it waits for you.
 let timer = 0,
   ring = null; // button: the one with the ring. then(): what it does by itself. wait(): not yet
 function countDown() {
   hold();
-  if (now.k === now.parts.length || (toShow() && now.k === now.parts.length - 1)) return;
+  if (now.just < 0 || now.k === now.parts.length || (toShow() && now.k === now.parts.length - 1)) return;
   countOn({
     button: box.querySelector('.tell .go'),
     then: () => !box.hidden && goOn(),

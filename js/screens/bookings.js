@@ -10,10 +10,11 @@ import {frame, scene} from '../draw/places.js';
 import {dressUp} from '../draw/stage.js';
 import {fee, offers, opened, shut, tip, titleOf} from '../play/bookings.js';
 import {lastOpen} from '../play/progress.js';
-import {learnSong, putAway} from '../play/rehearsal.js';
+import {learnSong} from '../play/rehearsal.js';
 import {buy, inUse, money, owns, swapped, use, wearing} from '../play/shop.js';
 import {win} from './edges.js';
 import {openPage, view} from './page.js';
+import {arrive} from './rehearse.js';
 import {lower} from '../util.js';
 export {bookingsOpen} from '../play/bookings.js';
 
@@ -21,11 +22,7 @@ const coins = n => `${ic('coin')}<b>${n}</b>`,
   purse = () => `<div class="purse" role="img" aria-label="${money()} coins">${coins(money())}</div>`;
 
 // ---------- the list ----------
-export function openBookings() {
-  if (g || flow.busy) return;
-  putAway();
-  gigs();
-}
+export const openBookings = () => arrive(gigs);
 export function gigs() {
   openPage(
     'gigs',
