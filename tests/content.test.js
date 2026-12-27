@@ -5,17 +5,18 @@ import fs from 'node:fs';
 
 globalThis.localStorage = {getItem: () => null, setItem() {}};
 globalThis.matchMedia = () => ({matches: false});
-const {ALL, KEYTUNE, byId} = await import('../js/content/pieces.js');
+const {ALL, KEYTUNE, byId, kind} = await import('../js/content/pieces.js');
 const {LESSONS} = await import('../js/content/lessons.js');
 const {LINES, POS, READ, STEPS, climbed, drill, line} = await import('../js/content/reading.js');
 const {save} = await import('../js/state.js');
 const {VENUE} = await import('../js/content/venues.js');
-const {PARTS, nextPart, placeOf, won} = await import('../js/play/placing.js');
+const {LAPS, PARTS, nextPart, placeOf, won} = await import('../js/play/placing.js');
 const {barNo, chordOf, inHand, left} = await import('../js/music.js');
 const {SETS} = await import('../js/samples.js');
 const {sheet} = await import('../js/draw/engrave.js');
 const {bit} = await import('../js/content/hear.js');
 const {BEATS} = await import('./play/selectors.js');
+const {even, played} = await import('../js/play/score.js');
 const {dueKey, grow, levelOf} = await import('../js/play/keys.js');
 
 const TIED = ['rag', 'L20b', 'L21b', 'L22b', 'L31b', 'L32b']; // tunes with notes that are meant to run over a bar line
@@ -342,6 +343,35 @@ test('a dream has 4 to 8 parts, none twice, of all four kinds, and a harder one 
     assert.equal(new Set(res.map(r => r.sec)).size, 4, said);
   }
 });
+test('a lap knows short notes, a swell and a swing from an even one', () => {
+  const {ev} = byId('C1'),
+    // q is 1 for a step that is as long as the page says. On a swung page two even eighths come out as 0.75 and 1.5.
+    straight = p => (p % 1 ? 0.75 : 1.5),
+    lap = f => ({
+      p: {swing: true},
+      ev,
+      lapR: 0,
+      r: ev.slice(1).map(({p}) => ({p, q: straight(p), held: 0.95, v: 60, ...f(p)})),
+    }),
+    is = f => Object.keys(played).filter(k => played[k](lap(f)));
+  assert.deepEqual(
+    is(() => ({})),
+    [],
+  );
+  assert.deepEqual(
+    is(() => ({held: 0.4})),
+    ['short'],
+  );
+  assert.deepEqual(
+    is(p => ({v: 80 - 8 * Math.abs(p - 3.5)})),
+    ['swell'],
+  );
+  assert.deepEqual(
+    is(() => ({q: 1})),
+    ['swing'],
+  );
+  assert.ok(even(lap(() => ({}))), 'even eighths are steady too, only not the change');
+});
 test('without both easy tunes the dream is the one it always was', () => {
   for (const res of dreams().filter(res => won(res, 0) < 2))
     for (const sec of [0, 1, 2, 3]) {
@@ -370,5 +400,12 @@ test('every place can be reached, is a lesson, and has a steady tune from before
     assert.ok(at(lesson) >= 0, lesson);
     assert.ok(!p.loop && !p.read && p.ev.length >= 20, first);
     assert.ok(at(first) >= 0 && (at(first) < at(lesson) || lesson === 'L1'), `${first} before ${lesson}`);
+    // and laps for the bass player and the guitarist, from before it too. Lessons 1 and 4 bring them on their own.
+    const laps = LAPS[first] || [];
+    assert.equal(laps.length, at(lesson) > 3 ? 4 : 0, first);
+    laps.forEach((id, k) => {
+      assert.equal(kind(byId(id)), k ? 'Scale' : 'Chords', id);
+      assert.ok(at(id) <= at(lesson) || id === 'D1', `${id} before ${lesson}`);
+    });
   }
 });

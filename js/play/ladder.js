@@ -50,23 +50,28 @@ export function fill(x, T) {
   if (!g.o.scale || seq || g.rung < full()) return;
   const left = length() - x;
   if (left <= 1.5 && x % 1) snare(T);
-  if (left <= 1) snare(T + g.per / 4);
+  if (left <= 1 && !g.p.swing) snare(T + g.per / 4);
   if (!x && g.laps.length) crash(T);
 }
 
 // What the bass and the guitar play in a scale, richer with the level of its key (see keys.js): from level 2 the bass walks,
 // from level 3 the guitar plays between the beats and the hat goes twice as fast. x: the beat. False: play it plain, as always with the mic open, which would hear it.
-// When your left hand plays, the bass plays its notes with you.
 export function rich(x, ch, T) {
   const b = x % g.p.bar,
-    low = g.p.side !== 'r' && !g.solo && g.ev.find(e => e.p === x)?.n[0].m;
-  if ((g.level < 2 && !low) || src === 'mic') return false;
-  if (g.n > 1 && low) bass(low - 12, T, g.per * 0.48);
-  else if (g.n > 1 && b % 1 === 0) bass(root(ch) + [0, chordOf(ch).mid, 0, 7][b % 4], T, g.per * 0.95);
+    m = bassNote(x, ch);
+  if ((g.level < 2 && !yours(x)) || src === 'mic') return false;
+  if (g.n > 1 && m) bass(m, T, g.per * (yours(x) ? 0.48 : 0.95));
   if (g.level > 2) hat(T + g.per / 4, 0.05);
   if (g.n > 2 && (g.level > 2 ? [1, 1.5, 2.5, 3] : [1, 2, 3]).includes(b)) guitar(ch, T);
   return true;
 }
+// The note of the bass on half beat x, if it has one: it walks along the chord, and when your left hand plays it plays those notes with you.
+const yours = x => g.p.side !== 'r' && !g.solo && g.ev.find(e => e.p === x)?.n[0].m;
+export const bassNote = (x, ch) => {
+  const b = x % g.p.bar;
+  if (yours(x)) return yours(x) - 12;
+  return b % 1 === 0 && root(ch) + [0, chordOf(ch).mid, 0, 7][b % 4];
+};
 // From level 4 your solo is twice as long, and at the last level the whole band plays from the first note.
 export const soloBars = () => (g.level > 3 ? 8 : 4);
 

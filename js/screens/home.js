@@ -2,12 +2,12 @@
 
 import {$, calm, cur, flow, g, save, store} from '../state.js';
 import {LESSONS, lesson, nick} from '../content/lessons.js';
-import {CIRCLE, KEYTUNE, REL, byId, kind, short} from '../content/pieces.js';
+import {CIRCLE, KEYTUNE, REL, kind, short} from '../content/pieces.js';
 import {HALL, VENUE, venueOf} from '../content/venues.js';
 import {KIC, SAND, esc, ic, placePic, starPic, tableau, tall} from '../draw/art.js';
 import {hallBand, hallSign} from '../draw/hall.js';
 import {MEMBERS} from '../draw/people.js';
-import {draw, evs, move, pg} from '../draw/sheet.js';
+import {draw, redraw} from '../draw/sheet.js';
 import {band} from '../draw/stage.js';
 import {nums} from '../play/finish.js';
 import {play} from '../play/run.js';
@@ -17,6 +17,7 @@ import {PASS, gigPassed, isOpen, lastOpen, starsOf} from '../play/progress.js';
 import {ended, hallGig} from '../play/finale.js';
 import {LEVELS, levelOf} from '../play/keys.js';
 import {gig} from '../play/sets.js';
+import {offer} from '../play/garage.js';
 import {choose, meet, pick, ui} from './cards.js';
 import {NIGHT, ob} from './first-run.js';
 import {menu} from './menu.js';
@@ -100,11 +101,11 @@ export let at = ''; // the big stop: the id of a lesson, 'gig0' for the gig of t
 const lessonOf = id => LESSONS.find(l => l.id === id);
 const placeOf = id => (id.startsWith('gig') ? +id.slice(3) : venueOf(id)); // the venue of a stop
 
-// After the dream your first play is a steady tune at your level, so that you find the drummer wherever you start.
-// It has a stop of its own in the garage, until the drummer is in. Home opens there once in each visit: one try, or a tap on any other stop, and it goes on.
+// After the dream you first play for the members of your band, so that you find them wherever you start: what offer() in garage.js says.
+// That has a stop of its own in the garage. Home opens there while each try brings something. After one that did not, or a tap on any other stop, it goes on, until the next visit.
 export const FIRST = 'first';
 let tried = false;
-const firstTune = () => !save.flag.beat && byId(save.first);
+export const garageNext = () => !tried && !!offer();
 export function offerFirst(id) {
   save.first = id;
   tried = false;
@@ -112,11 +113,11 @@ export function offerFirst(id) {
 function loadFirst() {
   const l = lesson();
   if (l) save.aud.play = l.id; // where the road goes on after it
-  save.piece = $('piece').value = save.first;
+  save.piece = $('piece').value = offer().id;
   store();
   pick();
 }
-const stepDone = (l, k) => !!(save.pd[l.id] && save.pd[l.id][k]);
+export const stepDone = (l, k) => !!(save.pd[l.id] && save.pd[l.id][k]);
 // how much of a lesson is done, 0 to 1. Progress saved before there were steps only says that the whole lesson is done.
 export const frac = l =>
   save.done[l.id] && !save.pd[l.id] ? 1 : l.parts.filter((_, k) => stepDone(l, k)).length / l.parts.length;
@@ -138,7 +139,7 @@ export function toDo(l) {
 // played: the venue whose gig was played just now, or -1. After the concert in the hall you are still there.
 function nextStop(played) {
   if (played === HALL) return 'gig' + HALL;
-  if (firstTune() && !tried) return FIRST;
+  if (garageNext()) return FIRST;
   const l = lesson() || lessonOf(at) || lessonOf(save.aud?.play) || LESSONS[0];
   if (frac(l) < 1 && flow.pending !== 'lesson') return l.id;
   const nx = LESSONS.slice(LESSONS.indexOf(l) + 1).find(x => frac(x) < 1);
@@ -232,9 +233,9 @@ function road() {
           gigPassed(v),
         )}</svg>` + (shut ? `<i class="lock" ${pos}>${ic('lock')}</i>` : ''),
     );
-    if (!v && firstTune()) {
-      const name = short(firstTune());
-      put(80, at === FIRST, c, stop(FIRST, 0, name, name, `<i>${ic(MEMBERS[0].icon)}</i>`));
+    if (!v && offer()) {
+      const name = short(offer());
+      put(80, at === FIRST, c, stop(FIRST, 0, name, name, `<i>${ic(MEMBERS[band()].icon)}</i>`));
     }
     for (const l of ls) {
       const f = frac(l),
@@ -375,7 +376,7 @@ export function path() {
   menu(false);
   $('res').hidden = true;
   const played = flow.pending === 'gig' ? flow.lastGig : -1; // load() forgets it
-  if (flow.played) tried = true;
+  if (flow.played && save.piece === offer()?.id) tried = true; // still on offer, so it brought nothing
   at = own = nextStop(played);
   const l = lessonOf(at);
   if (l) load(l, toDo(l));
@@ -413,10 +414,7 @@ $('card').onclick = e => {
 
 // the page is laid out for the screen's width, so lay it out again when that changes, and keep what was played
 export const relay = () => {
-  const was = evs().map(e => e.getAttribute('class'));
-  draw(cur);
-  evs().forEach((e, i) => e.setAttribute('class', was[i]));
-  move(g ? pg(g.lead ? Math.max(0, g.v) : g.i) : 0);
+  redraw();
   if (homeOn) view === 'keys' ? home() : show();
 };
 let rz = 0;

@@ -9,7 +9,7 @@ import {el, evs, mark, move, page, pg, pinks} from '../draw/sheet.js';
 import {band, dance, hideKeys, say, show, showHand} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
 import {how, lineup} from './modes.js';
-import {clearPage, frame, got, raf, setLastName, setRaf, setShift, shift, slot, struckAt, upTo} from './run.js';
+import {clearPage, frame, got, raf, setLastName, setRaf, setShift, shift, slot, struckAt, touch, upTo} from './run.js';
 import {loose, other, span, straight, swung} from './feel.js';
 import {finish, lap} from './finish.js';
 import {length, players} from './ladder.js';
@@ -82,11 +82,14 @@ function roll(P, c0, wait) {
   clockMark((ctx.currentTime - g.t0) / g.per);
 }
 // A scale goes round without a break. The next lap starts when the last note of this one is over.
-export function goRound() {
-  g.t0 += length() * g.per;
+// wait: beats the band plays alone first, counted like a count-in.
+export function goRound(wait = 0) {
+  g.t0 += (length() + wait) * g.per;
   g.per = g.tp; // it may have changed
-  g.nx -= length();
-  g.from = -g.ev.at(-1).d;
+  g.nx -= length() + wait;
+  g.wait = wait;
+  g.from = wait ? 0 : -g.ev.at(-1).d;
+  g.c0 = g.from - wait;
   g.round = true;
   g.i0 = 0;
   g.c = g.v = -1;
@@ -130,7 +133,7 @@ function leadBeats(now, soon) {
       last = g.round && x < 0, // the end of the lap before
       counting = !last && (x < g.from - 1e-6 || x < 0);
     if (T < now - 0.12 || (!counting && x > end + 1e-6)) continue;
-    if (!counting) slot(last ? x + length() : x, at);
+    if (!counting) slot(last ? x + length() + (x < -g.wait ? g.wait : 0) : x, at);
     if (stick && (counting || !g.n)) click(at, x % (g.p.big || g.p.bar) === 0, counting ? 0.5 : 0.2);
   }
 }
@@ -211,6 +214,7 @@ export function key(m, ts) {
   const x = m - (shift || 0),
     {match, near, known} = around(x, heard);
   if (match >= 0) return played(match, x, m, t);
+  if (heard < g.t0 + g.from * g.per - 0.05) return; // still the count-in, or the end of your solo
   if (known && !g.p.tap) return; // on one key, a tap too many is a wrong rhythm
   if (!g.st[near]) el(near).classList.add('help');
   slip(near, 'wrong');
@@ -249,7 +253,8 @@ function played(k, x, m, t) {
   hideKeys();
   if (!g.at[k - 1]) return;
   const beats = span(g.p, g.ev[k - 1].p, e.p);
-  g.r.push({q: Math.max(0.03, t - g.at[k - 1]) / beats, p: e.p, per: g.per, gap: t - have.from});
+  const dt = Math.max(0.03, t - g.at[k - 1]);
+  g.r.push({q: dt / beats, p: e.p, per: g.per, gap: t - have.from, ...touch(dt)});
 }
 
 // Count a slip on event k in g.wrong or g.skips. A note counts once in a run, however often it went wrong.

@@ -5,7 +5,7 @@
 //   n.lh       true: on the lower staff. false: on the upper one. Not set: by pitch, as the scales and the first songs do.
 //   n.l        true or false where the hand is not the one of the staff (Satie: left-hand chords on the upper staff)
 //   bar, q, pick, sig:[top,bottom], big:3 (beats in one big beat, for 6/8), k, keyAt:[[bar,k],...], lclef:{bar:'treble'|'bass'}
-//   loop (repeat sign), swing, pedal, sym with h and hb (chord names), jam:{bars} (the upper staff stays empty there)
+//   loop (repeat sign), swing, short (a dot at every note shorter than a beat: play it short), pedal, sym with h and hb (chord names), jam:{bars} (the upper staff stays empty there)
 //   calls:[bar,...] (the band plays them for you, so they are faint)
 //   dyn:[[beat,'pp'|'p'|'mf'|'f'|'<'|'>'],...], phr:[[beat of the first note, beat of the last note],...]
 // names: draw the letter under each event. hand: 'l' or 'r' makes the other hand faint.
@@ -201,13 +201,14 @@ function group(line, p, at, up) {
       hi = Math.max(...pos);
     s.up = up || (lo + hi < 8 ? 1 : -1);
     // how far the group reaches, about: the stems are 3.5 spaces long
-    const stem = 7 + (s.trip ? 3.5 : s.run.some(o => o.base < 0.5) ? 1 : 0);
+    const head = p.short ? 3.5 : 1.5, // with the dot of a short note
+      stem = 7 + (s.trip ? 3.5 : s.run.some(o => o.base < 0.5) ? 1 : 0);
     s.reach =
       s.base === 4
         ? [lo - 1.5, hi + 1.5]
         : s.up > 0
-          ? [lo - 1.5, Math.max(hi + stem, 4)]
-          : [Math.min(lo - stem, 4), hi + 1.5];
+          ? [lo - head, Math.max(hi + stem, 4)]
+          : [Math.min(lo - stem, 4), hi + head];
   }
 }
 // A sharp, flat or natural is printed only where the note differs from the key signature and from earlier in the bar, on the same staff.
@@ -277,7 +278,7 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
   const span = over + (grand ? 16 + gap : 8) + under;
   const fingers = p.ev.some(e => e.pf),
     twice = p.ev.some(e => e.lf), // both hands have fingers: the right ones go over the music
-    head = p.swing ? 24 : p.sym || twice ? 18 : 0,
+    head = (p.swing ? 24 : p.sym ? 18 : 0) + (twice ? 18 : 0),
     z = full ? Math.min(1.5, Math.max(1, H / 440)) : 1, // letters and finger numbers grow with a big page
     foot = (names ? 20 * z : 4) + (fingers ? 16 * z : 0);
   // ---------- sizes ----------
@@ -490,6 +491,13 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
     s.bottom = Math.max(y(lo - 1, st), s.tip ?? 0);
     return g;
   }
+  // The dot of a short note: at the head, away from the stem, and never on a line.
+  function shortDot(s) {
+    const near = s.up > 0 ? s.heads[0].pos : s.heads.at(-1).pos,
+      at = near - 2 * s.up,
+      pos = at % 2 || at < 0 || at > 8 ? at : at - s.up;
+    return `<circle class="short" cx="${f(s.x)}" cy="${f(y(pos, s.staff))}" r="${f(h * 0.42)}" fill="currentColor"/>`;
+  }
   // The beams of a group, over the stems or under them. Sixteenths get a second one, short where it has no neighbour.
   function beam(run) {
     const u = run[0].up,
@@ -621,7 +629,8 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
       const groups = {},
         notes = b.segs.filter(sounds);
       for (const o of notes) if (o.run[0] === o && o.run.length > 1) beams += faint(o, beam(o.run));
-      for (const o of notes) groups[o.i] = (groups[o.i] || '') + faint(o, chord(o));
+      for (const o of notes)
+        groups[o.i] = (groups[o.i] || '') + faint(o, chord(o) + (p.short && o.d < 1 ? shortDot(o) : ''));
       for (const i in groups) {
         const e = p.ev[i],
           own = notes.filter(o => o.i == i),
@@ -638,7 +647,7 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
             (pass(ev, +i)
               ? `<circle cx="${f(own[0].x)}" cy="${f(v - 4.5 * z)}" r="${f(8.5 * z)}" fill="none" stroke="#d61f5c" stroke-width="1.8"/>`
               : ''); // circled: the hand moves here
-          if (e.pf && nm === top(e)) g += finger(p.ev, twice ? y0 + 13 : foot0 + foot - 4 * z);
+          if (e.pf && nm === top(e)) g += finger(p.ev, twice ? y0 + head - 5 : foot0 + foot - 4 * z);
           if (twice) g += finger(lefts, foot0 + foot - 4 * z);
         }
         marks.push(`<g class="ev" data-i="${i}">${g}</g>`);
@@ -738,12 +747,12 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
 function swing(x, y) {
   const head = x => `<ellipse cx="${x}" cy="${y}" rx="3.1" ry="2.3" transform="rotate(-18 ${x} ${y})" fill="${INK}"/>`,
     line = (d, w = 1.2) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w}"/>`;
-  return (
+  return `<g class="swing">${
     [x + 4, x + 15, x + 38, x + 52].map(a => head(a) + line(`M${a + 2.8} ${y}V${y - 11}`)).join('') +
     line(`M${x + 6.2} ${y - 10}H${x + 18.4}`, 2.4) +
     line(`M${x + 24} ${y - 6}h7M${x + 24} ${y - 3}h7`) +
     `<path transform="translate(${x + 54.6} ${y - 11}) scale(1.7)" d="${GLYPH.up8}" fill="${INK}"/>` +
     line(`M${x + 36} ${y - 13}v-3h7M${x + 51} ${y - 16}h7v3`, 1) +
     `<path transform="translate(${x + 44.8} ${y - 13.5}) scale(1.7)" d="${GLYPH.t3}" fill="${INK}"/>`
-  );
+  }</g>`;
 }

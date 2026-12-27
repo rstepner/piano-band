@@ -234,6 +234,49 @@ export const SCENARIOS = {
       must('and harder reading', (await saved(t)).rp === 2);
     },
   },
+  // placed at lesson 14, with the drummer: the garage goes on with one good lap for each thing the others need
+  garage: {
+    store: J({
+      ...NEW,
+      piece: 'L14',
+      first: 'L7b',
+      aud: {play: 'L14', rp: 2},
+      rp: 2,
+      open: 2,
+      star: {},
+      flag: {beat: 1},
+    }),
+    async run(t) {
+      const laps = async (id, o) => {
+        must('home is at the garage', (await bigNow(t)) === 'first');
+        await t.tap('big');
+        await run(t, id, o);
+        await t.adv(300, id);
+        must(`the result of ${id}`, (await screen(t)) === 'res');
+      };
+      const dots = () => t.evalIn(() => document.querySelectorAll('#res .nm .ok').length);
+      await laps('chG');
+      must('the bass player joins', (await saved(t)).flag.chords === 1);
+      await skipScene(t);
+      await t.tap('play');
+      await laps('G1', {slips: Object.fromEntries(Array.from({length: 400}, (_, i) => [i, i % 9 ? '' : 'late:250']))});
+      must('no dot without a steady lap', (await dots()) === 0);
+      await t.tap('play');
+      must('one try, and it leads to lesson 14', (await bigNow(t)) === 'L14');
+      await t.reload();
+      await laps('G1');
+      must('a dot for the first key', (await dots()) === 1);
+      await t.tap('play');
+      await laps('D1');
+      must('a dot for the second key', (await dots()) === 2);
+      await t.tap('play');
+      await laps('F1');
+      must('the guitarist joins', (await saved(t)).flag.scales === 1);
+      await skipScene(t);
+      await t.tap('play');
+      must('then lesson 14', (await bigNow(t)) === 'L14' && !(await shown(t, SEL.stop('first'))));
+    },
+  },
   // nothing goes well: four parts, and the hall claps as for everyone
   'dream-badly': {
     store: J({...NEW, piece: 'L4'}),
@@ -502,6 +545,27 @@ export const SCENARIOS = {
       await t.play('scale1', {ledBeat: 1000, max: 30});
       await t.press(84);
       must('its own best speed', (await saved(t)).best.C1l === 60);
+    },
+  },
+  // after the solo a lap has a change: the dots stay on the page until the notes are short, then comes the swing
+  'scale-change': {
+    store: J({...FULL, keys: {C: {level: 5}}, mode: {C1b: {bpm: 70}}}),
+    async run(t) {
+      const page = () =>
+        t.evalIn(() => (robot.has('#score .short') ? 'short' : robot.has('#score .swing') ? 'swing' : ''));
+      await choose(t, 'C1');
+      await t.tap('play');
+      await t.play('scale1', {ledBeat: 857, until: PAGE.solo});
+      must('plain at first, then dots', (await page()) === 'short');
+      await t.play('scale1', {ledBeat: 857, max: 15});
+      await t.adv(200);
+      must('the dots stay after long notes', (await page()) === 'short');
+      await t.play('scale1', {ledBeat: 857, max: 15, slips: Object.fromEntries(Array(15).fill('hold:150').entries())});
+      await t.adv(200);
+      must('then long and short', (await page()) === 'swing' && (await saved(t)).change === 1);
+      await t.play('scale1', {ledBeat: 857});
+      const r = await resultOf(t);
+      must(`all laps steady: ${J(r)}`, r.stars === 3 && (await saved(t)).change === 0 && !(await page()));
     },
   },
   // a note that is late two laps running gets its own practice: four notes with the hand, three times even, and the band is back
