@@ -189,6 +189,7 @@ export function scene() {
     words = waits && !hush && !seq && !g.teach && !g.hear && !g.p.read && said === g.i && !!$('big').textContent;
   document.body.classList.toggle('words', words);
   if (words) wordsClear();
+  if (g.teach && said !== g.i) hint('');
   st.classList.toggle('lit', !g.sec && g.n >= band());
   st.classList.toggle('count', count);
   // your turn: the note that waits for you pulses until you play it
@@ -300,8 +301,12 @@ export function say(a, b = '') {
   $('big').textContent = a;
   $('small').textContent = b;
   said = g && g.i;
-  const hint = $('teach')?.querySelector('.hint'); // at your own pace, on the strip
-  if (hint) hint.textContent = [a, b].filter(Boolean).join('. ');
+  hint([a, b].filter(Boolean).join('. '));
+}
+// the same on the strip, at your own pace (play/teach.js)
+function hint(text) {
+  const el = $('teach')?.querySelector('.hint');
+  if (el && el.textContent !== text) el.textContent = text;
 }
 export function dance(pos, n) {
   if (calm) return;

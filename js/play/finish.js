@@ -80,11 +80,7 @@ export function lap() {
   const fresh = g.o.scale && change(then === 'change' || (clean && left === 1)); // the last round has one too
   if (spot >= 0) return drill(spot);
   // the short line first: it is all there is time to read between two rounds
-  const how = clean
-    ? `${g.o.scale ? 'steady' : 'clean'} lap at ${bpm}`
-    : slips
-      ? slipped(slips)
-      : 'not steady yet';
+  const how = clean ? `${g.o.scale ? 'steady' : 'clean'} lap at ${bpm}` : slips ? slipped(slips) : 'not steady yet';
   let news = '';
   if (then === 'slower') news += 'The band slows down a little.';
   news += clean ? lapJoin() : lapLeave();

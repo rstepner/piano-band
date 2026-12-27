@@ -275,10 +275,10 @@ body.words:is(.bare, .slim, .upright *) #say.up {
   bottom: auto;
 }
 body.words:is(.bare, .slim) #keys {
-  translate: 0 -28px;
+  translate: 0 -40px;
 }
 body.words:is(.bare, .slim):has(#say.up) #keys {
-  translate: 0 28px;
+  translate: 0 40px;
 }
 /* between two rounds there is only time for the short line */
 body.words.led #small {
@@ -710,6 +710,10 @@ body.run:is(.bare, .slim) #keys {
   border: 2.5px solid var(--cream);
   border-radius: 50%;
 }
+#teach .hint {
+  margin-left: 6px;
+  line-height: 12px; /* the row is as high with it as without */
+}
 .rounds .now {
   border-color: var(--mint);
   background: var(--mint);
@@ -821,8 +825,13 @@ body.teach:has([data-step='told']) .ev.slip .name {
   height: auto;
   border-width: 3px 0 0;
 }
+/* a long title leaves room for the hand */
+.upright #teach h2 {
+  font-size: calc(21 * var(--u));
+}
 .upright #teach .words {
   min-height: calc(140 * var(--u));
+  padding-bottom: 6px;
   padding-left: calc(var(--side-l) + 60px);
 }
 /* a bead for each time round, full when it was clean */
@@ -1538,7 +1547,10 @@ body[data-at=''] #play .ring {
   background: var(--cream);
   font-size: calc(17 * var(--u));
   font-weight: 800;
-  white-space: nowrap;
+  width: max-content; /* a long title of a song takes two lines on a phone held upright */
+  max-width: calc(100% - 32px);
+  text-align: center;
+  text-wrap: balance;
   translate: -50% calc(-50% - 6 * var(--u));
 }
 .upright .home h2 {
