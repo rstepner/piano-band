@@ -6,7 +6,7 @@ import {tell} from '../draw/stage.js';
 import {listenTo} from './mic.js';
 import {forgetOctave, gapT, onMidi, onOff} from '../play/run.js';
 import {letGo, onPedal} from '../play/pedal.js';
-import {stop} from '../screens/pause.js';
+import {pianoGone} from '../screens/pause.js';
 
 let midi;
 let stream;
@@ -53,8 +53,8 @@ function listen(to) {
 function lost(what, next = 'Connect it again, then play on.') {
   listen('');
   chip('');
-  tell(what, next, 'lost'); // before stop(), which may show a result: a message after it would take that down
-  if (g || gapT) stop();
+  tell(what, next, 'lost'); // before pianoGone(), which may show a result: a message after it would take that down
+  if (g || gapT) pianoGone();
   closeMic();
 }
 // the list of MIDI inputs, now and whenever it changes
