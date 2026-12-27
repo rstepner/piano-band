@@ -87,7 +87,6 @@ function scale(key, minor, octs, side) {
     k: signs,
     loop: true,
     allF: true,
-    solo: true,
     bar: 4,
     hb: 2,
     q: 1,

@@ -762,20 +762,6 @@ function startRobot(cfg) {
         await advance(FRAME);
         continue;
       }
-      if (has(P.solo)) {
-        let q = 0;
-        await cp(tag + ' solo');
-        while (has(P.solo) && q < 60) {
-          const m = [62, 64, 67, 61, 69][q++ % 5];
-          down(m, strike(m));
-          await advance(beat * 0.5, () => !has(P.solo));
-          lift(m);
-        }
-        await cp(tag + ' after solo');
-        dueAt = now + beat * 0.5;
-        last = -1;
-        continue;
-      }
       const led = has(P.led),
         [kind, ms] = (slips[n] || '').split(':');
       let i = is();

@@ -95,7 +95,7 @@ const step = (l, k) => {
 const own = (sign, name, make, more) => ({
   sign,
   name,
-  ...ofPiece(make(), more?.laps, more?.solo),
+  ...ofPiece(make(), more?.laps, more?.tune),
   hear: !more?.fresh && tone(make()),
   go() {
     flow.played = false;
@@ -106,7 +106,7 @@ const own = (sign, name, make, more) => ({
 });
 const fresh = (sign, name, gen) => own(sign, name, gen, {fresh: gen});
 const playedNow = p => ALL.some(x => x.of === p.of && lastDay(x.id) === today()); // with either hand
-// One round of a key at a time, and the keys take turns. again: the sign is small, as you have been there. solo: the last of them ends in your solo.
+// One round of a key at a time, and the keys take turns. again: the sign is small, as you have been there. tune: a tune follows the last of them.
 const oneRound = (p, more) => own(KIC[kind(p)], titleOf(p), () => p, {laps: 1, mix: true, ...more});
 // The warm-up: the scale or chords of two keys you know, the first of them twice. With one key it is that one. Nothing you have played today.
 function keysInTurn() {
@@ -114,8 +114,8 @@ function keysInTurn() {
     .filter(p => !playedNow(p))
     .map(turn);
   if (a && b) {
-    const [twice, once] = kind(a) !== 'Scale' && kind(b) === 'Scale' ? [b, a] : [a, b]; // the solo is over a scale
-    return [oneRound(twice), oneRound(once), oneRound(twice, {again: true, solo: true})];
+    const [twice, once] = kind(a) !== 'Scale' && kind(b) === 'Scale' ? [b, a] : [a, b]; // a tune follows a scale only
+    return [oneRound(twice), oneRound(once), oneRound(twice, {again: true, tune: true})];
   }
   return a ? [own(KIC[kind(a)], titleOf(a), () => a, {laps: LAPS})] : [];
 }
@@ -124,7 +124,7 @@ export const canMix = list => dues(list).length > 1;
 export function mixKeys(list) {
   const keys = dues(list).slice(0, 3).map(turn);
   starts({
-    parts: [...keys, ...keys].map((p, i, all) => oneRound(p, {solo: i === all.length - 1})),
+    parts: [...keys, ...keys].map((p, i, all) => oneRound(p, {tune: i === all.length - 1})),
     chosen: true,
   });
 }
@@ -389,12 +389,10 @@ document.addEventListener('visibilitychange', () => {
   else countOn(ring);
 });
 // what the page says right after a part, about how it went. next: the one that follows, if there is one
-const wentWords = ({went: {head, how}}, next) => ({
-  head,
-  name: how,
-  what: next ? `Next: ${next.name}` : '',
-  why: '',
-});
+const wentWords = ({went: {head, how, read}}, next) => {
+  const then = next ? `Next: ${next.name}` : '';
+  return {head, name: how, what: read || then, why: read ? then : ''};
+};
 // what the page says when all is played
 function overWords({lesson, song, stop, grew}) {
   if (song) {
@@ -534,7 +532,7 @@ box.onclick = e => {
 // the same next sign in the pause panel
 $('pst').insertAdjacentHTML('afterend', `<button id="pnx">${ic('next')}<span>Skip</span></button>`);
 $('pnx').onclick = () => {
-  if (g.p.loop && g.laps.length) return finish(); // laps already played still count
+  if (g.p.after || (g.p.loop && g.laps.length)) return finish(); // laps already played still count
   end();
   notDone();
   skip();

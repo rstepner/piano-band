@@ -27,7 +27,7 @@ import {choseIt, forBooking, rehearsing, wayName, wayOut} from '../play/part.js'
 
 export function stop() {
   md.slip = false; // the next time is the whole tune
-  if (g && g.p.loop && g.laps.length && ctx) {
+  if (g && (g.p.after || (g.p.loop && g.laps.length)) && ctx) {
     finish();
     offRehearsal();
     return closeMic();
@@ -66,7 +66,7 @@ export function pause(on, gone = false) {
     settings(false);
     $('pin').hidden = src !== 'mic'; // a keyboard that plays needs no words
     if (src === 'mic') $('pin').textContent = micLevel();
-    $('psk').hidden = !!g.solo || !!g.lead || notYet();
+    $('psk').hidden = !!g.lead || notYet();
     $('pnx').hidden = !rehearsing() || choseIt();
     $('pst').innerHTML = dreaming()
       ? `${ic('skip')}<span>Skip test</span>`
@@ -98,7 +98,7 @@ export function pause(on, gone = false) {
       g.o.bpm = how(g.p).bpm;
       g.tp = 60 / (g.o.bpm * g.p.q) / (g.rate || 1);
     }
-    if (g.lead && !g.solo) countIn(Math.min(g.i, g.ev.length - 1)); // your hands were on the screen: count in again from this bar
+    if (g.lead) countIn(Math.min(g.i, g.ev.length - 1)); // your hands were on the screen: count in again from this bar
     flow.raf = requestAnimationFrame(frame);
   }
 }
@@ -198,7 +198,7 @@ $('pst').onclick = () => {
 };
 $('psk').onclick = () => {
   pause(false);
-  if (!g || g.solo) return;
+  if (!g) return;
   el(g.i).setAttribute('class', 'ev skip');
   if (!g.miss) g.skips++; // it counts once, as a wrong note or as a skip
   wentWrong(g.i);

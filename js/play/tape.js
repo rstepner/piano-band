@@ -1,38 +1,23 @@
-// The tape of a take in the studio: every key you struck, and the band under it, so that you can hear yourself. Also the solo after a scale, with the bars of the guitarist.
+// The tape of a take in the studio: every key you struck, and the band under it, so that you can hear yourself.
 // The microphone hears no lengths and may miss notes, so there it stays empty.
 
 import {$, g, seq, src} from '../state.js';
-import {ctx, pluck, pno, vol} from '../sound.js';
+import {ctx, pno, vol} from '../sound.js';
 import {mine, span, swung} from '../music.js';
 import {groove} from './band.js';
 
 let tape = null; // {p, per, n, notes: [{m, t, len, v}]}: t in seconds from beat 0
 // key m went down at time t of the sound engine, so hard
 export function record(m, t, v) {
-  if (g?.solo && src !== 'mic') return void soloNote(m, t, 0.35, v);
   if (!seq?.takes || !g?.lead || src === 'mic') return;
   if (tape?.run !== g) tape = {run: g, p: g.p, per: g.per, notes: []};
   tape.n = g.n;
   if (t > g.t0 - 0.3) tape.notes.push({m, t: t - g.t0, len: 0.6, v});
 }
-// A note in your solo, at time t. by: the guitarist played it.
-export function soloNote(m, t, len, v, by) {
-  const s = g.solo,
-    beats = s.bars.length * 4,
-    {p} = g;
-  if (tape?.solo !== s) {
-    const hb = p.hb || p.bar,
-      h = Array.from({length: Math.ceil(beats / hb)}, (_, i) => p.h[i % p.h.length]);
-    tape = {run: g, solo: s, p: {...p, h, change: '', ev: [{p: beats - 0.5, d: 0.5}]}, per: g.per, n: g.n, notes: []};
-  }
-  const x = t - s.t0;
-  if (x > -0.3 && x < beats * g.per) tape.notes.push({m, t: x, len, v, by});
-}
-export const soloTaped = () => !!tape?.solo && tape.run === g && tape.notes.some(n => !n.by);
 export function lifted(m, t) {
   if (tape?.run !== g || !g) return;
-  const n = tape.notes.findLast(n => n.m === m && !n.by);
-  if (n) n.len = Math.max(0.1, t - (tape.solo || g).t0 - n.t);
+  const n = tape.notes.findLast(n => n.m === m);
+  if (n) n.len = Math.max(0.1, t - g.t0 - n.t);
 }
 export const taped = () => !!tape?.notes.length;
 
@@ -59,21 +44,17 @@ export function playPiece(p, bpm, n, button, box) {
   sound({p, per, n, notes, from}, button, box);
 }
 // button: it is lit meanwhile, and a second tap stops the sound. box: the page it is on. The sound stops when that goes away.
-function sound({p, per, n, notes, solo, from = 0}, button, box) {
+function sound({p, per, n, notes, from = 0}, button, box) {
   if (timer) return hush();
   if (!ctx) return;
   const t0 = ctx.currentTime + 0.2 - swung(p, from) * per,
     last = p.ev.at(-1),
     end = last.p + last.d,
     hb = p.hb || p.bar,
-    todo = notes.map(({m, t, len, v, by}) => [
-      t,
-      at => (by ? pluck(m, at, len) : pno(m, at, len, 0.12 + 0.3 * (v / 127))),
-    ]);
+    todo = notes.map(({m, t, len, v}) => [t, at => pno(m, at, len, 0.12 + 0.3 * (v / 127))]);
   for (let x = 0; x <= last.p; x += 0.5) {
-    const ch = p.h[Math.min(p.h.length - 1, Math.floor(x / hb))],
-      strum = !solo || 'ys'.includes(solo.bars[Math.floor(x / 4)]); // in a solo the guitarist is silent while a lick is on
-    todo.push([swung(p, x) * per, at => groove(p, x, ch, at, per, n, strum)]);
+    const ch = p.h[Math.min(p.h.length - 1, Math.floor(x / hb))];
+    todo.push([swung(p, x) * per, at => groove(p, x, ch, at, per, n)]);
   }
   todo.sort((a, b) => a[0] - b[0]);
   vol.gain.setTargetAtTime(0.8, ctx.currentTime, 0.05);

@@ -54,8 +54,8 @@ export const mostLaps = () => now?.parts[now.k]?.laps ?? 6;
 const mixing = () => !!now?.parts[now.k]?.mix;
 // how many rounds the band has to come in: those of the run, or of all the keys that take turns
 export const rounds = () => (mixing() ? now.parts.filter(p => p.mix).length : mostLaps());
-// Does the run end in your solo? When keys take turns, only the last one does.
-export const soloLast = () => !mixing() || !!now.parts[now.k].solo;
+// Does a tune follow the scale? When keys take turns, only the last one has it.
+export const tuneLast = () => !mixing() || !!now.parts[now.k].tune;
 // The band stays on from one key to the next: how far it is up its ladder.
 export const keepRung = rung => {
   if (mixing()) now.rung = rung;
@@ -89,6 +89,11 @@ export function went(ok, n, what = 'notes right', grown) {
     head: part.name,
     how: part.mix ? (ok ? 'A steady round' : 'Not steady yet') : `${ok} of ${n} ${what}`,
   };
+}
+// and what is said after that, about the tune that followed a scale
+export function wentOn(words) {
+  const part = now?.parts[now.k];
+  if (part?.went) part.went.read = words;
 }
 // The same for a part of a tune: it has a page of its own.
 export function told(run, numbers) {

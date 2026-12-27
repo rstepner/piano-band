@@ -23,42 +23,34 @@ const SLIM = 56; // of the band, where two lines of music need the room
 // Laps keep their band, and so does a set.
 export const bare = p => !seq && !p.loop && (!!p.read || p.kind === 'Drill') && running();
 
-// n dots, c of them full: the beats of the count-in, at the foot of the clef, before the bar where you start. In a solo, its bars, in the middle of the page.
-export function dots(n, c, mid) {
+// n dots, c of them full: the beats of the count-in, at the foot of the clef, before the bar where you start.
+export function dots(n, c) {
   let d = $('dots');
   if (!n) {
     d?.remove();
     return;
   }
-  const key = [n, c, mid, g.i0].join();
+  const key = [n, c, g.i0].join();
   if (d && d.dataset.key === key) return;
   d?.remove();
   const k = pg(g.i0 || 0),
     bar = $('score').querySelectorAll('.bar')[page.barOf[k]],
     row = page.rows[page.lineOf[k]],
     sm = row.high < 150 || +bar.getAttribute('x') < 100, // little room
-    r = mid ? 14 : sm ? 5 : 7,
-    w = mid ? 44 : sm ? 16 : 22;
-  const x = mid
-      ? ($('lane').clientWidth - (n - 1) * w) / 2
-      : Math.max(r + 7, +bar.getAttribute('x') - r - 6 - (n - 1) * w),
+    r = sm ? 5 : 7,
+    w = sm ? 16 : 22;
+  const x = Math.max(r + 7, +bar.getAttribute('x') - r - 6 - (n - 1) * w),
     // inside a line, the names and fingers of the bar before are at the foot
-    y = mid
-      ? $('lane').clientHeight / 2
-      : bar.previousElementSibling?.matches('.bar')
-        ? row.y + r + 8
-        : row.y + Math.min(row.foot, row.high - 3) - r;
+    y = bar.previousElementSibling?.matches('.bar') ? row.y + r + 8 : row.y + Math.min(row.foot, row.high - 3) - r;
   d = document.createElementNS('http://www.w3.org/2000/svg', 'g');
   d.id = 'dots';
   d.dataset.key = key;
   d.innerHTML =
-    (mid
-      ? ''
-      : `<rect x="${x - r - 3}" y="${y - r - 3}" width="${(n - 1) * w + 2 * r + 6}" height="${2 * r + 6}" rx="${r + 3}"/>`) +
+    `<rect x="${x - r - 3}" y="${y - r - 3}" width="${(n - 1) * w + 2 * r + 6}" height="${2 * r + 6}" rx="${r + 3}"/>` +
     Array.from(
       {length: n},
       (_, i) =>
-        `<circle${i < c ? ' class="on"' : ''} cx="${x + i * w}" cy="${y}" r="${r}" stroke-width="${sm && !mid ? 2.5 : 3}"/>`,
+        `<circle${i < c ? ' class="on"' : ''} cx="${x + i * w}" cy="${y}" r="${r}" stroke-width="${sm ? 2.5 : 3}"/>`,
     ).join('');
   $('score').append(d);
 }
@@ -257,7 +249,7 @@ export const feet = () =>
 // draw the page again, and keep what was played
 export function redraw() {
   const was = evs().map(e => e.getAttribute('class'));
-  draw(g?.solo?.page || g?.p || cur, !!g?.solo?.page);
+  draw(g?.p || cur);
   evs().forEach((e, i) => e.setAttribute('class', was[i]));
   feet();
   offTimes();
@@ -321,7 +313,7 @@ export function move(i) {
   const {lineOf, rows, places, K, n, loop} = page,
     at = Math.min(i, lineOf.length - 1),
     done = (loop && !seq && g?.laps?.length) || 0,
-    again = loop && !seq && running() && !!g && !g.hear && !g.sec && !g.solo && lapsLeft(done) > 1,
+    again = loop && !seq && running() && !!g && !g.hear && !g.sec && lapsLeft(done) > 1,
     base = (done * n) % K,
     now = places.map((_, k) => lineAt(k, at, base, again)),
     was = page.shown;

@@ -59,7 +59,6 @@ export const PAGE = {
   running: 'body.run',
   led: 'body.led',
   counting: '#stage.count',
-  solo: '#lane.solo',
   listening: '#stage.call, body.hush, #teach[data-step=watch]:not([hidden]), #teach[data-step=turn]:not([hidden])', // the band's own bars, and while the game says what comes now
   line: '.sys',
   event: '#score .ev',

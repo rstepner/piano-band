@@ -842,7 +842,7 @@ export const SCENARIOS = {
   },
 
   // ---------- scales and reading ----------
-  // steady laps bring the solo and a faster band next time, ragged ones a slower band
+  // after the laps comes a tune in the key, on a page of its own, and its slips cost nothing. Steady laps bring a faster band next time, ragged ones a slower band
   scale: {
     store: J({...FULL, keys: {C: {level: 2}}}),
     async run(t) {
@@ -854,9 +854,17 @@ export const SCENARIOS = {
         return [lane.x, lane.y - document.getElementById('stage').getBoundingClientRect().bottom];
       });
       must('the music stays in its place when it says Again', x === 0 && gap === 0);
-      await t.play('scale1', {ledBeat: 857, until: PAGE.solo});
-      must('steady laps bring your solo', await t.evalIn(() => robot.has('#lane.solo')));
-      await t.play('scale1', {ledBeat: 857});
+      await t.play('scale1', {ledBeat: 857, until: '#turn:not([hidden])'});
+      await t.adv(300, 'the tune');
+      const said = await words(t, '#turn'),
+        first = await t.evalIn(() => [robot.read(0)[0], robot.read(2)[0]]);
+      must(`it says what comes: ${said}`, said === 'Now a tune in C major Twinkle Twinkle Little Star');
+      must('and the scale is off the page: ' + first, first.join() === '60,67');
+      must('no slip stops it', !(await saved(t)).mode.after);
+      await t.play('scale1', {ledBeat: 889, slips: {3: 'wrong', 4: 'wrong', 5: 'wrong'}});
+      const read = await words(t, '#res .grown');
+      must(`the result has both: ${read}`, /C major grew/.test(read) && /Star: 11 of 14 notes right/.test(read));
+      must('the next one is another', (await saved(t)).after.major === 1);
       const r = await resultOf(t),
         bpm = (await saved(t)).mode.C1.bpm;
       must(`six steady laps: ${J(r)}`, r.laps === 6 && (await steadyLaps(t)) === 6);
@@ -915,37 +923,7 @@ export const SCENARIOS = {
       must('its own best speed', (await saved(t)).best.C1l === 40);
     },
   },
-  // the solo: the guitarist plays a lick, the same one again until you copy it, then you play your own and get an answer
-  'trade-bars': {
-    store: J({...FULL, keys: {C: {level: 3}}, mode: {C1l: {bpm: 60}}}),
-    async run(t) {
-      const lick = () => t.evalIn(() => [...document.querySelectorAll('#score .ev')].map((_, i) => robot.read(i)[0])),
-        solo = () =>
-          t.evalIn(async () =>
-            (({bars, bar, copied, mine}) => ({now: bars[bar], copied, mine}))((await import('/js/state.js')).g.solo),
-          );
-      await choose(t, 'C1');
-      await t.tap('play');
-      await t.play('scale1', {ledBeat: 1000, until: PAGE.solo});
-      await t.adv(3000, 'the lick');
-      const first = await lick();
-      must('a bar in one hand', first.length < 7 && Math.max(...first) - Math.min(...first) < 13);
-      await t.adv(8000, 'not copied');
-      must('the same again', J(await lick()) === J(first));
-      await t.adv(2000, 'your turn');
-      for (const m of first) await t.press(m);
-      must('copied', (await solo()).copied === 1);
-      await t.adv(12000, 'your own bars');
-      await t.press(48);
-      const {now, mine} = await solo();
-      must('the guitarist answers', now === 's' && mine);
-      await t.adv(3800, 'the answer');
-      must('the light is on the guitarist', await t.evalIn(() => robot.has('#stage.call #p2.solo')));
-      await t.play('scale1', {ledBeat: 1000, max: 5});
-      must('the scale is back', (await lick()).length === 15);
-    },
-  },
-  // after the solo a lap has a change: the dots stay on the page until the notes are short, then comes the swing
+  // with all of the band in, a lap has a change: the dots stay on the page until the notes are short, then comes the swing
   'scale-change': {
     store: J({...FULL, keys: {C: {level: 5}}, mode: {C1b: {bpm: 70}}}),
     async run(t) {
@@ -953,7 +931,7 @@ export const SCENARIOS = {
         t.evalIn(() => (robot.has('#score .short') ? 'short' : robot.has('#score .swing') ? 'swing' : ''));
       await choose(t, 'C1');
       await t.tap('play');
-      await t.play('scale1', {ledBeat: 857, until: PAGE.solo});
+      await t.play('scale1', {ledBeat: 857, until: '#score .short'});
       must('plain at first, then dots', (await page()) === 'short');
       await t.play('scale1', {ledBeat: 857, max: 15});
       await t.adv(200);
@@ -1166,6 +1144,8 @@ export const SCENARIOS = {
         await t.tap('warmGo');
         await t.play('scale1', {ledBeat: 1500, until: '#warm:not([hidden])'});
       }
+      const tune = await page();
+      must('the tune after the last key: ' + tune, /Star: 14 of 14 notes right\./.test(tune));
       const {keys} = await saved(t);
       must('two steady rounds with another key between: ' + J(keys), keys.G.level === 2 && keys.D.level === 1);
       // who never took the dream reads in C position, and a good line moves them on
@@ -1243,9 +1223,8 @@ export const SCENARIOS = {
       await t.tap('[data-practise=G1]');
       must('what it is', (await words(t, SEL.warm)).includes('G major scale'));
       await t.tap('warmGo');
-      await t.play('scale1', {beat: 800, max: 60, until: PAGE.solo});
-      must('it ends in your solo', await t.evalIn(() => robot.has('#lane.solo')));
-      await t.play('scale1', {beat: 800, max: 60, until: '#res:not([hidden])'});
+      await t.play('scale1', {beat: 800, max: 80, until: '#res:not([hidden])'});
+      must('it ends in a tune', /notes right/.test(await words(t, '#res .grown')));
       must('its result: the key', (await screen(t)) === 'res' && (await shown(t, '#res .grown')));
       await t.tap('play');
       must('back to the list', (await screen(t)) === 'list');
@@ -1557,39 +1536,6 @@ export const SCENARIOS = {
       await t.adv(4100, 'there');
       await t.tap('sceneNext');
       must('the big road, at the new venue', (await bigNow(t)) === 'at1');
-    },
-  },
-  // A key with three pieces: the tune ends in your own solo, where any key will do, and then one note to land on. None of it can cost a star.
-  'gig-solo': {
-    store: J({...FULL, piece: 'L3', gig: {}, star: {}, open: 0, ...doneTo(3), keys: {C: {level: 3}}}),
-    async run(t) {
-      const notes = [byId('L1b').ev.length, byId('L2b').ev.length];
-      await playStop(t, 0, 'gig0');
-      must('the tunes say so', (await t.all('#set .jam', 'class')).length === 3);
-      await t.tap('playSet');
-      await t.tap('warmSkip');
-      for (const [k, ms, last] of [
-        [0, 750, 60],
-        [1, 667, 0],
-      ]) {
-        await t.play(k ? 'L2b' : 'L1b', {ledBeat: ms, max: notes[k]});
-        must('your turn', await t.evalIn(() => robot.advance(4000, () => robot.has('#stage.jam'))));
-        await t.adv(300, 'solo');
-        must('the keys are lit', (await words(t, '#keys')).split('•').length === 15);
-        await t.evalIn(async half => {
-          for (let i = 0; robot.has('#stage.jam') && i < 200; i++) {
-            await robot.press([60, 64, 67, 66, 72, 61, 71][i % 7], 80, 100);
-            await robot.advance(half - 100);
-          }
-        }, ms / 2);
-        if (last) await t.press(last);
-        else await t.press(61);
-        await t.adv(2000, 'the tune is over');
-      }
-      const r = await resultOf(t),
-        [a, b] = await t.evalIn(async () => (await import('/js/play/score.js')).apart.notes[0].split(' of '));
-      must(`all three stars: ${J(r)}`, r.stars === 3);
-      must(`only the printed notes count: ${a} of ${b}`, a === b && +b === notes[0] + notes[1]);
     },
   },
   // the studio's gig brings the record deal, then the next place. Keys do what taps do.

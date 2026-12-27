@@ -8,7 +8,6 @@ import {draw} from '../draw/sheet.js';
 import {guest, say, seats, show} from '../draw/stage.js';
 import {PASS, earn, openTo} from './progress.js';
 import {count, gigScore, stars, tellApart} from './score.js';
-import {hasSolo, withSolo} from './gig-solo.js';
 import {end} from './clock.js';
 import {buttons, card} from '../screens/page.js';
 import {any} from '../util.js';
@@ -83,7 +82,7 @@ let takes = [];
 export function gig(v, again) {
   const kind = VENUE[v].kind,
     ps = setOf(v).map(byId),
-    items = (ITEMS[kind] || (ps => ps.map(p => ({p: hasSolo(p, v) ? withSolo(p) : p}))))(ps);
+    items = (ITEMS[kind] || (ps => ps.map(p => ({p}))))(ps);
   if (!again || !flow.takes) takes = [];
   flow.takes = TAKES - takes.length;
   setSeq({

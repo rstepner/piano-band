@@ -13,7 +13,6 @@ import {sharps} from '../draw/wheel.js';
 import {begin} from '../play/copy.js';
 import {LEVELS, grewToday, lifted} from '../play/keys.js';
 import {fixBars, how, pm, slipBars, slowed, tempo} from '../play/modes.js';
-import {soloTune} from '../play/gig-solo.js';
 import {play} from '../play/run.js';
 import {between, fixSong, goOn, partOver, toChoice, warmup} from '../play/rehearsal.js';
 import {grown, meet, missedNotes} from '../play/finish.js';
@@ -175,29 +174,26 @@ function chips({crowd, signs, takes, v}, best) {
   return all && `<div class="chips">${all}</div>`;
 }
 $('res').addEventListener('click', e => e.target.closest('[data-tape]') && playTape());
-// after the laps of a key: its ring, what it won or needs, and your solo to hear again
-function keyWords({p, was, level, steady, n, solo}) {
+// after the laps of a key: its ring, what it won or needs, and how the tune after it went
+function keyWords({p, was, level, steady, n, read}) {
   const name = short(p)
       .replace(' harmonic', '')
       .replace(/^Chords in (.*)/, '$1 chords'),
     grew = level > was,
     more = level < LEVELS,
-    tune = soloTune(p, was, level),
-    words = tune
-      ? `At a gig, ${short(tune)} now ends in your own solo.`
-      : grew
-        ? more || steady
-          ? `Next time: ${brings(p, level)}.`
-          : ''
-        : !more
-          ? 'All five pieces are yours.'
-          : grewToday(p)
-            ? `On another day: ${brings(p, level + 1)}.`
-            : `${steady} of ${many(n, 'round')} steady. ${level ? 'Three make it grow.' : 'One makes it yours.'}`;
+    words = grew
+      ? more || steady
+        ? `Next time: ${brings(p, level)}.`
+        : ''
+      : !more
+        ? 'All five pieces are yours.'
+        : grewToday(p)
+          ? `On another day: ${brings(p, level + 1)}.`
+          : `${steady} of ${many(n, 'round')} steady. ${level ? 'Three make it grow.' : 'One makes it yours.'}`;
   return `<div class="grown"><span role="img" aria-label="${level} of ${LEVELS}">${ringPic(
     Array.from({length: LEVELS}, (_, i) => i < level),
     grew ? level - 1 : -1,
-  )}<b>${sharps(p.of.replace(/^ch/, ''))}</b></span><div><h2>${name}${grew ? ' grew' : ''}</h2><p>${words}</p></div>${solo ? `<button class="round" data-tape aria-label="Hear your solo">${ic('hear')}</button>` : ''}</div>`;
+  )}<b>${sharps(p.of.replace(/^ch/, ''))}</b></span><div><h2>${name}${grew ? ' grew' : ''}</h2><p>${words}</p>${read ? `<p>${read}</p>` : ''}</div></div>`;
 }
 function put() {
   const {key, won, crowd, v, bars, pay, next, takes, silent} = last,

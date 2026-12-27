@@ -370,6 +370,13 @@ body.hush #dots {
   max-width: min(calc(620 * var(--u)), 90vw);
   text-wrap: balance;
 }
+#turn i {
+  display: block;
+  margin-top: 0.3em;
+  font-size: 0.7em;
+  font-style: normal;
+  font-weight: 600;
+}
 #turn .ic {
   height: calc(52 * var(--u));
 }
@@ -511,9 +518,6 @@ body.hush #dots {
 #lane.yours .ev.now:not(.hit) {
   color: var(--teal);
 }
-#lane.solo:not(.read) .sys {
-  opacity: 0.2;
-}
 #dots circle {
   fill: var(--cream);
   stroke: var(--plum);
@@ -556,14 +560,6 @@ body.hush #dots {
   bottom: 8px;
   height: 84px;
 }
-/* one bar to play back leaves room beside it: larger, on the page */
-#stage #keys.low {
-  position: fixed;
-  top: auto;
-  bottom: calc(24px + var(--e-b));
-  width: min(330px, 36vw);
-  height: 122px;
-}
 /* the music has the whole screen: stage.js finds the keyboard a place clear of the note you are on */
 body.bare #app {
   background: var(--cream);
@@ -575,7 +571,7 @@ body.bare #stage {
 body.bare #stage > svg {
   display: none;
 }
-body.run:is(.bare, .slim) #keys:not(.low) {
+body.run:is(.bare, .slim) #keys {
   position: fixed;
   z-index: 4;
   left: var(--x);
@@ -803,14 +799,11 @@ body.teach:has([data-step='told']) .ev.slip .name {
 #laps i.to {
   opacity: 0.4;
 }
-/* your solo, after the rounds */
+/* the tune that follows the rounds */
 #laps s {
   height: 20px;
   margin: -2px 0;
   color: var(--cream);
-}
-#laps s.now {
-  color: var(--mint);
 }
 #laps s .ic {
   width: 20px;
@@ -823,7 +816,7 @@ body.teach:has([data-step='told']) .ev.slip .name {
   line-height: 16px;
   font-weight: 800;
 }
-:root:not(.upright) body:not(.slim) #stage:has(#keys:not([hidden], .low)) #laps {
+:root:not(.upright) body:not(.slim) #stage:has(#keys:not([hidden])) #laps {
   right: calc(var(--side-r) + 253px);
 }
 .upright #stage:has(#keys:not([hidden])) #laps {
@@ -3465,21 +3458,6 @@ body[data-kind='step']:has(.nm) {
   place-items: center;
   flex: none;
   min-height: 48px;
-}
-.cards .jam {
-  display: inline-grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  margin-left: 8px;
-  border: 3px solid var(--plum);
-  border-radius: 50%;
-  background: var(--teal);
-  vertical-align: middle;
-}
-.cards .jam .ic {
-  width: 16px;
-  height: 16px;
 }
 .cards i {
   position: absolute;
