@@ -20,6 +20,7 @@ import {handSign, leave} from '../play/copy.js';
 import {finish, notDone} from '../play/finish.js';
 import {choseIt, forBooking, offRehearsal, rehearsing} from '../play/rehearsal.js';
 import {seqShow} from '../play/sets.js';
+import {notYet} from '../play/teach.js';
 import {wayOut} from './front.js';
 import {idle} from './cards.js';
 
@@ -64,7 +65,7 @@ export function pause(on, gone = false) {
     settings(false);
     $('pin').hidden = src !== 'mic'; // a keyboard that plays needs no words
     if (src === 'mic') $('pin').textContent = micLevel();
-    $('psk').hidden = !!g.solo || !!g.lead;
+    $('psk').hidden = !!g.solo || !!g.lead || notYet();
     $('pnx').hidden = !rehearsing() || choseIt();
     $('pst').innerHTML =
       seq?.v !== undefined || forBooking()

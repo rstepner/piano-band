@@ -26,6 +26,9 @@ export const SEL = {
   warmGo: '#warm .tell .go',
   warmSkip: '#warm .skip',
   warmBack: '#warm [data-w=back]',
+  told: '#teach[data-step=told]:not([hidden])', // how a part went
+  taught: '#teach .words',
+  taughtMore: '#teach [data-t=more]',
   lesson: '#card [data-lesson]',
   note: '#note',
   noteGo: '#note .main',
@@ -72,7 +75,7 @@ export const PAGE = {
   led: 'body.led',
   counting: '#stage.count',
   solo: '#lane.solo',
-  listening: '#stage.call, body.hush', // the band's own bars, and while the game says what comes now
+  listening: '#stage.call, body.hush, #teach[data-step=watch]:not([hidden]), #teach[data-step=turn]:not([hidden])', // the band's own bars, and while the game says what comes now
   line: '.sys',
   event: '#score .ev',
   now: '#score .ev.now',

@@ -587,6 +587,194 @@ body.run:is(.bare, .slim) #keys:not(.low) {
   width: min(340px, calc(100% - 16px));
   height: 98px;
 }
+/* a part of a tune is taught: words, the hand on its keys and a button, over the music (play/teach.js) */
+#teach {
+  position: absolute;
+  z-index: 3;
+  inset: calc(-1 * var(--e-t)) 0 0;
+  display: grid;
+  grid-template-columns: minmax(0, 43fr) minmax(0, 41fr) calc(124 * var(--u) + var(--e-r));
+  padding-top: var(--e-t);
+  background: #5a2a50;
+  color: var(--cream);
+}
+#teach[hidden] {
+  display: none;
+}
+#teach .words {
+  padding: calc(12 * var(--u)) calc(14 * var(--u)) 0 calc(var(--side-l) + 72px);
+  overflow: hidden;
+}
+#teach small {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: calc(4 * var(--u)) 0;
+  color: var(--mint);
+  font-size: calc(15 * var(--u));
+  line-height: 1.2;
+  font-weight: 700;
+}
+#teach small .ic {
+  height: calc(17 * var(--u));
+}
+#teach h2 {
+  margin: 0 0 calc(5 * var(--u));
+  color: inherit;
+  font-size: calc(26 * var(--u));
+  line-height: 1.1;
+}
+#teach p {
+  margin: 0;
+  font-size: calc(16.5 * var(--u));
+  line-height: 1.3;
+}
+#teach .line {
+  display: flex;
+  gap: calc(9 * var(--u));
+  margin-top: calc(9 * var(--u));
+}
+.line b {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: calc(22 * var(--u));
+  height: calc(22 * var(--u));
+  border-radius: 50%;
+  background: var(--coral);
+}
+.line .fix {
+  background: var(--pink);
+}
+.line .ic {
+  height: calc(13 * var(--u));
+}
+.rounds {
+  display: flex;
+  gap: 6px;
+  margin-top: calc(9 * var(--u));
+}
+.rounds i {
+  width: 12px;
+  height: 12px;
+  border: 2.5px solid var(--cream);
+  border-radius: 50%;
+}
+.rounds .now {
+  border-color: var(--mint);
+  background: var(--mint);
+}
+#teach .pic {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 0;
+  width: auto;
+  height: auto;
+  padding: 0;
+  min-width: 0;
+  overflow: hidden;
+  border: solid var(--plum);
+  border-width: 0 3px;
+}
+/* only the keys and the fingers show, the arm goes on under the music */
+#teach .pic > div {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+#teach .pic > div > div {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 155%;
+}
+#teach .pic > div + div {
+  border-left: 3px solid var(--plum);
+}
+#teach .pic > svg {
+  width: 100%;
+  height: 100%;
+}
+/* closer to you and the band */
+#teach .band > svg {
+  scale: 1.6;
+  transform-origin: 34% 48%;
+}
+#teach .acts {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(10 * var(--u));
+  padding-right: var(--e-r);
+}
+#teach .acts button {
+  flex: none;
+}
+#teach .acts [data-t='more'] {
+  min-height: 44px;
+  padding: 0 calc(11 * var(--u));
+  font-size: calc(14 * var(--u));
+  white-space: nowrap;
+}
+#teach .go {
+  position: relative;
+  width: calc(78 * var(--u));
+  height: calc(78 * var(--u));
+  padding: 0;
+}
+#teach .go[hidden] {
+  display: none;
+}
+#teach .go .ic {
+  height: 42%;
+}
+#teach .wait {
+  position: absolute;
+  inset: 0;
+  rotate: -90deg;
+  pointer-events: none;
+}
+#teach [data-t='back'] {
+  position: absolute;
+  left: var(--side-l);
+  top: calc(14px + var(--e-t));
+  width: 56px;
+  height: 56px;
+}
+body.teach:has([data-step='told']) #pz,
+body.teach :is(#keys, #laps) {
+  display: none;
+}
+body.teach:has([data-step='told']) #prog,
+body.teach:has([data-step='told']) #lane::before {
+  display: none;
+}
+/* how it went: only the notes that slipped keep their colour and their letter */
+body.teach:has([data-step='told']) .ev:not(.slip) {
+  color: #735c6d;
+}
+body.teach:has([data-step='told']) .ev:not(.slip) .name {
+  display: none;
+}
+body.teach:has([data-step='told']) .ev.slip .name {
+  display: inline !important;
+}
+.upright #teach {
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) calc(118 * var(--u));
+}
+.upright #teach .pic {
+  grid-area: 2 / 1 / 3 / 3;
+  align-self: stretch;
+  width: 100%;
+  height: auto;
+  border-width: 3px 0 0;
+}
+.upright #teach .words {
+  min-height: calc(140 * var(--u));
+  padding-left: calc(var(--side-l) + 60px);
+}
 /* a bead for each time round, full when it was clean */
 #laps {
   position: absolute;
