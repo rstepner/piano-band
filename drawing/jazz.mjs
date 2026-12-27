@@ -1,62 +1,32 @@
 // The jazz club, without the band. node jazz.mjs <file.svg>
 import fs from 'node:fs';
-import {PLUM, arc, chain, circ, curve, frame, map, open, picture, rpoly} from './lib.mjs';
-import {C, kit} from './kit.mjs';
+import {PLUM, R, arc, box, chain, circ, curve, frame, ln, map, picture, rad, rpoly} from './lib.mjs';
+import {C, SET, W, kit} from './kit.mjs';
 
 const out = process.argv[2];
-const W = 844,
-  H = 450;
+const H = 450;
 const pic = picture(W, H),
-  {S, L, F, G, at} = pic,
+  {S, L, F, flat, G, at} = pic,
   K = kit(pic);
-const SET = 0.95;
-const X = {you: 208, bass: 326, drums: 444, guitar: 562, flute: 652},
-  FLOOR = 252, // where the band stands
-  DY = FLOOR - 164;
 const FLOORC = '#4a1a24',
   FLOOR_L = '#632629';
-const box = (x0, y0, x1, y1) =>
-  open([
-    [x0, y0],
-    [x1, y0],
-    [x1, y1],
-    [x0, y1],
-  ]);
 
 const UP = -14;
 G('id="room"', () =>
   at(0, UP, () => {
-    F(box(-9, -9, W + 9, H + 9), C.WALL, {still: true, rigid: true});
+    flat(box(-9, -9, W + 9, H + 9), C.WALL, {rigid: true});
     // ceiling
-    F(box(-9, -40, W + 9, 30), C.DARK, {still: true});
-    L(
-      open([
-        [0, 30],
-        [W, 30],
-      ]),
-      {lw: 1},
-    );
-    L(
-      [
-        open([
-          [0, 34],
-          [128, 34],
-        ]),
-        open([
-          [738, 34],
-          [W, 34],
-        ]),
-      ],
-      {lw: 0.5},
-    );
+    flat(box(-9, -40, W + 9, 30), C.DARK);
+    L(ln([0, 30], [W, 30]), {lw: 1});
+    L([ln([0, 34], [128, 34]), ln([738, 34], [W, 34])], {lw: 0.5});
 
     // ----- the stage: back wall, light, floor
     G('id="stage"', () => {
-      const back = F(box(124, 30, 740, 240), '#9c4a3c', {still: true});
+      const back = flat(box(124, 30, 740, 240), '#9c4a3c');
       // the light: two lamps make one pool on the wall
-      F([circ(350, 150, 172, 150), circ(520, 150, 172, 150)], C.LIT, {still: true, clip: back});
-      F(box(124, 236, 740, 266), C.BOARD_D, {still: true});
-      F(circ(432, 252, 276, 17), C.BOARD, {still: true});
+      flat([circ(350, 150, 172, 150), circ(520, 150, 172, 150)], C.LIT, {clip: back});
+      flat(box(124, 236, 740, 266), C.BOARD_D);
+      flat(circ(432, 252, 276, 17), C.BOARD);
       // plaster and bricks
       K.patch(
         [
@@ -157,38 +127,20 @@ G('id="room"', () =>
       S(circ(398, 84, 10.6), '#e7b663', {lw: SET, ink: C.BOARD_D});
       L(
         [
-          open([
-            [398, 84],
-            [398, 77],
-          ]),
-          open([
-            [398, 84],
-            [403.6, 86.6],
-          ]),
+          ln([398, 84], [398, 77]),
+          ln([398, 84], [403.6, 86.6]),
           ...[0, 90, 180, 270].map(a =>
-            open([
-              [398 + 8 * Math.cos((a * Math.PI) / 180), 84 + 8 * Math.sin((a * Math.PI) / 180)],
-              [398 + 9.6 * Math.cos((a * Math.PI) / 180), 84 + 9.6 * Math.sin((a * Math.PI) / 180)],
-            ]),
+            ln(
+              [398 + 8 * Math.cos(rad(a)), 84 + 8 * Math.sin(rad(a))],
+              [398 + 9.6 * Math.cos(rad(a)), 84 + 9.6 * Math.sin(rad(a))],
+            ),
           ),
         ],
         {lw: 0.7, ink: C.BOARD_D},
       );
       K.picture(592, 82, 21, 16, 4, 2, {frameCol: C.BOARD_D, mat: '#e7b663', art: C.BOARD_D});
       // stage boards: gaps, joints, nails
-      L(
-        [
-          open([
-            [128, 244],
-            [736, 244.6],
-          ]),
-          open([
-            [128, 254],
-            [736, 254],
-          ]),
-        ],
-        {lw: 0.5, ink: C.BROWN},
-      );
+      L([ln([128, 244], [736, 244.6]), ln([128, 254], [736, 254])], {lw: 0.5, ink: C.BROWN});
       L(
         [
           [180, 236, 244],
@@ -200,15 +152,10 @@ G('id="room"', () =>
           [575, 254, 266],
           [640, 244, 254],
           [700, 236, 244],
-        ].map(([x, a, b]) =>
-          open([
-            [x, a],
-            [x + 0.5, b],
-          ]),
-        ),
+        ].map(([x, a, b]) => ln([x, a], [x + 0.5, b])),
         {lw: 0.5, ink: C.BROWN},
       );
-      F(
+      flat(
         [
           [183, 240],
           [265, 249],
@@ -220,7 +167,6 @@ G('id="room"', () =>
           [578, 260],
         ].flatMap(([x, y]) => [circ(x, y, 0.7), circ(x - 6, y, 0.7)]),
         C.BROWN,
-        {still: true},
       );
     });
 
@@ -246,26 +192,9 @@ G('id="room"', () =>
         '#5a1c2c',
       );
       // wood below
-      S(
-        rpoly(
-          [
-            [-9, 214],
-            [126, 214],
-            [126, 300],
-            [-9, 300],
-          ],
-          0.5,
-        ),
-        C.BROWN_D,
-        {lw: SET},
-      );
+      S(R(-9, 214, 126, 300, 0.5), C.BROWN_D, {lw: SET});
       L(
-        [22, 50, 79, 104].map(x =>
-          open([
-            [x, 218],
-            [x + 0.6, 296],
-          ]),
-        ),
+        [22, 50, 79, 104].map(x => ln([x, 218], [x + 0.6, 296])),
         {lw: 0.5},
       );
       K.grain([
@@ -277,19 +206,7 @@ G('id="room"', () =>
         [5, 280, 12],
         [106, 240, 13],
       ]);
-      S(
-        rpoly(
-          [
-            [-9, 210],
-            [126, 210],
-            [126, 215.6],
-            [-9, 215.6],
-          ],
-          1,
-        ),
-        C.BROWN,
-        {lw: SET},
-      );
+      S(R(-9, 210, 126, 215.6, 1), C.BROWN, {lw: SET});
     });
     G('id="wall-right"', () => {
       K.poster(752, 56, 34, 46, 3);
@@ -307,21 +224,7 @@ G('id="room"', () =>
         C.BROWN,
         {lw: 0.8},
       );
-      L(
-        [
-          open([
-            [770, 152],
-            [770, 160],
-            [779, 152],
-          ]),
-          open([
-            [826, 150],
-            [826, 158],
-            [833, 150],
-          ]),
-        ],
-        {lw: 0.6},
-      );
+      L([ln([770, 152], [770, 160], [779, 152]), ln([826, 150], [826, 158], [833, 150])], {lw: 0.6});
       K.bottle(772, 148.6, 8, 24, C.NIGHT, C.OCHRE);
       K.bottle(784, 148.2, 10, 16, C.CURT_D);
       K.glass(797, 147.6, 0, C.OCHRE);
@@ -390,26 +293,9 @@ G('id="room"', () =>
       );
       K.hat(770, 167.6, C.NIGHT, C.OCHRE, 4);
       // the end of the bar
-      S(
-        rpoly(
-          [
-            [790, 236],
-            [W + 9, 236],
-            [W + 9, 300],
-            [790, 300],
-          ],
-          0.5,
-        ),
-        C.BROWN_D,
-        {lw: SET},
-      );
+      S(R(790, 236, W + 9, 300, 0.5), C.BROWN_D, {lw: SET});
       L(
-        [812, 834].map(x =>
-          open([
-            [x, 240],
-            [x - 0.6, 298],
-          ]),
-        ),
+        [812, 834].map(x => ln([x, 240], [x - 0.6, 298])),
         {lw: 0.5},
       );
       K.grain([
@@ -432,19 +318,7 @@ G('id="room"', () =>
       );
       K.lamp(826, 229, 1);
       K.wineGlass(800, 229, C.CURT);
-      S(
-        rpoly(
-          [
-            [748, 214],
-            [788, 214],
-            [788, 300],
-            [748, 300],
-          ],
-          0.5,
-        ),
-        C.BROWN_D,
-        {lw: SET, occ: true},
-      );
+      S(R(748, 214, 788, 300, 0.5), C.BROWN_D, {lw: SET});
     });
 
     // ----- curtain and stage front
@@ -471,9 +345,9 @@ G('id="room"', () =>
           ],
           {lw: 0.7},
         );
-        K.hatch(d, [x - 17, 158, x + 20, 240], s > 0 ? 62 : 118, 3.4, {lw: 0.4});
+        K.hatch(d, [x - 17, 158, x + 20, 240], s > 0 ? 62 : 118, 3.4);
         S(rpoly([f(-17, 147), f(8, 148), f(8, 155.6), f(-17, 155)], 1.6), C.OCHRE, {lw: 0.75});
-        L([open([f(-10, 148), f(-9.4, 155)]), open([f(-2, 148), f(-1.6, 155.4)])], {lw: 0.4});
+        L([ln(f(-10, 148), f(-9.4, 155)), ln(f(-2, 148), f(-1.6, 155.4))], {lw: 0.4});
       }
       const x0 = 120,
         x1 = 744,
@@ -490,26 +364,14 @@ G('id="room"', () =>
       const fr = [];
       for (let x = x0 + 3; x < x1; x += 5)
         fr.push(
-          open([
+          ln(
             [x, 40 + 3.6 * Math.abs(Math.sin(((x - x0) / w) * Math.PI))],
             [x + 0.3, 43.6 + 6.6 * Math.abs(Math.sin(((x - x0) / w) * Math.PI))],
-          ]),
+          ),
         );
       L(fr, {lw: 0.45});
       // the beam the curtain hangs from, and the lamps on their bar
-      S(
-        rpoly(
-          [
-            [116, 22],
-            [748, 22],
-            [748, 30],
-            [116, 30],
-          ],
-          1,
-        ),
-        C.BROWN_D,
-        {lw: SET},
-      );
+      S(R(116, 22, 748, 30, 1), C.BROWN_D, {lw: SET});
       K.grain([
         [150, 26, 18],
         [260, 25.6, 22, -0.5],
@@ -517,24 +379,9 @@ G('id="room"', () =>
         [560, 25.6, 20, -0.5],
         [680, 26, 17],
       ]);
+      L(ln([250, 17], [620, 17.6]), {lw: 1.4});
       L(
-        open([
-          [250, 17],
-          [620, 17.6],
-        ]),
-        {lw: 1.4},
-      );
-      L(
-        [
-          [262, 0],
-          [434, 0],
-          [606, 0],
-        ].map(([x]) =>
-          open([
-            [x, 8],
-            [x, 17],
-          ]),
-        ),
+        [262, 434, 606].map(x => ln([x, 8], [x, 17])),
         {lw: 0.8},
       );
       [
@@ -583,27 +430,9 @@ G('id="room"', () =>
 
     // the front of the stage: old planks, and steps up
     G('id="front"', () => {
-      const fr = S(
-        rpoly(
-          [
-            [122, 264],
-            [742, 264],
-            [742, 300],
-            [122, 300],
-          ],
-          0.5,
-        ),
-        C.BROWN,
-        {lw: SET},
-      );
+      S(R(122, 264, 742, 300, 0.5), C.BROWN, {lw: SET});
       const ls = [];
-      for (let x = 150, i = 0; x < 740; x += 26 + (i++ % 3) * 5)
-        ls.push(
-          open([
-            [x, 268],
-            [x + (i % 2 ? 0.8 : -0.6), 299],
-          ]),
-        );
+      for (let x = 150, i = 0; x < 740; x += 26 + (i++ % 3) * 5) ls.push(ln([x, 268], [x + (i % 2 ? 0.8 : -0.6), 299]));
       L(ls, {lw: 0.5});
       K.grain([
         [128, 276, 14],
@@ -616,83 +445,22 @@ G('id="room"', () =>
         [660, 290, 16],
         [708, 276, 14],
       ]);
-      F(
+      flat(
         [172, 268, 402, 498, 634, 700].flatMap(x => [circ(x, 270, 0.8), circ(x + 1, 296, 0.8)]),
         PLUM,
-        {still: true},
       );
-      S(
-        rpoly(
-          [
-            [118, 259],
-            [746, 259],
-            [746, 266],
-            [118, 266],
-          ],
-          1.6,
-        ),
-        C.BOARD_D,
-        {lw: SET},
-      );
+      S(R(118, 259, 746, 266, 1.6), C.BOARD_D, {lw: SET});
       // steps
-      S(
-        rpoly(
-          [
-            [452, 284],
-            [530, 284],
-            [530, 300],
-            [452, 300],
-          ],
-          0.6,
-        ),
-        C.BROWN_D,
-        {lw: SET},
-      );
-      S(
-        rpoly(
-          [
-            [460, 271],
-            [522, 271],
-            [522, 285],
-            [460, 285],
-          ],
-          0.6,
-        ),
-        C.BROWN_D,
-        {lw: SET},
-      );
-      S(
-        rpoly(
-          [
-            [448, 281],
-            [534, 281],
-            [534, 286],
-            [448, 286],
-          ],
-          1.2,
-        ),
-        C.BROWN,
-        {lw: SET},
-      );
-      S(
-        rpoly(
-          [
-            [456, 268],
-            [526, 268],
-            [526, 273],
-            [456, 273],
-          ],
-          1.2,
-        ),
-        C.BROWN,
-        {lw: SET},
-      );
+      S(R(452, 284, 530, 300, 0.6), C.BROWN_D, {lw: SET});
+      S(R(460, 271, 522, 285, 0.6), C.BROWN_D, {lw: SET});
+      S(R(448, 281, 534, 286, 1.2), C.BROWN, {lw: SET});
+      S(R(456, 268, 526, 273, 1.2), C.BROWN, {lw: SET});
     });
 
     // ----- the floor of the room: boards with gaps and nails, worn where people walk
     G('id="floor"', () => {
-      F(box(-9, 300, W + 9, H + 60), FLOORC, {still: true});
-      F(
+      flat(box(-9, 300, W + 9, H + 60), FLOORC);
+      flat(
         {
           p: [
             [250, 300],
@@ -703,23 +471,11 @@ G('id="room"', () =>
           z: true,
         },
         FLOOR_L,
-        {still: true},
       );
-      L(
-        open([
-          [0, 300],
-          [W, 300],
-        ]),
-        {lw: 1},
-      );
+      L(ln([0, 300], [W, 300]), {lw: 1});
       const ys = [312, 326, 342, 361, 383, 409];
       L(
-        ys.map((y, i) =>
-          open([
-            [0, y],
-            [W, y + (i % 2 ? 0.8 : -0.6)],
-          ]),
-        ),
+        ys.map((y, i) => ln([0, y], [W, y + (i % 2 ? 0.8 : -0.6)])),
         {lw: 0.6},
       );
       const joints = [
@@ -744,18 +500,12 @@ G('id="room"', () =>
       ];
       const top = i => (i ? ys[i - 1] : 300);
       L(
-        joints.map(([x, i]) =>
-          open([
-            [x, top(i)],
-            [x - 1, ys[i]],
-          ]),
-        ),
+        joints.map(([x, i]) => ln([x, top(i)], [x - 1, ys[i]])),
         {lw: 0.6},
       );
-      F(
+      flat(
         joints.flatMap(([x, i]) => [circ(x - 3.6, top(i) + 3, 0.8), circ(x + 3.4, top(i) + 3.4, 0.8)]),
         PLUM,
-        {still: true},
       );
       K.grain(
         [
@@ -777,14 +527,7 @@ G('id="room"', () =>
         {lw: 0.55},
       );
       // a gap where a board has shrunk
-      F(
-        open([
-          [362, 326.4],
-          [420, 326.8],
-        ]),
-        null,
-        {stroke: C.NIGHT, sw: 1.6},
-      );
+      F(ln([362, 326.4], [420, 326.8]), null, {stroke: C.NIGHT, sw: 1.6});
     });
   }),
 );
@@ -792,7 +535,6 @@ G('id="room"', () =>
 // ----- on the stage, behind and between the band
 G('id="stage-things"', () =>
   at(0, UP, () => {
-    // a stool with a hat and a spare stand
     // cables over the boards
     L(
       [
@@ -821,22 +563,7 @@ G('id="stage-things"', () =>
       {lw: 1.2},
     );
     // the set list, taped down
-    S(
-      map(
-        rpoly(
-          [
-            [0, 0],
-            [13, 0],
-            [13, 6],
-            [0, 6],
-          ],
-          0.3,
-        ),
-        frame([516, 255], -8),
-      ),
-      C.PALE,
-      {lw: 0.5},
-    );
+    S(map(R(0, 0, 13, 6, 0.3), frame([516, 255], -8)), C.PALE, {lw: 0.5});
   }),
 );
 

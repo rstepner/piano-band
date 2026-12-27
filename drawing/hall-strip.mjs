@@ -1,39 +1,26 @@
 // The concert hall behind your music on a phone, 844 by 120, without the band. node hall-strip.mjs band|dream <file.svg>
 // dream: the band is not there, so more strings are in sight.
 import fs from 'node:fs';
-import {PLUM, arc, chain, circ, curve, frame, map, open, picture, rpoly} from './lib.mjs';
-import {C, kit} from './kit.mjs';
+import {R, box, circ, ln, picture, rpoly} from './lib.mjs';
+import {C, W, kit} from './kit.mjs';
 import {H, hallKit, pale} from './hall.mjs';
 
 const [MODE, out] = process.argv.slice(2);
 Object.assign(H, {GOLD: '#ffc42e', GOLD_D: '#e09a1c'});
 Object.assign(C, {LIT: '#fff3d8'});
-const W = 844,
-  HH = 120;
+const HH = 120;
 const pic = picture(W, HH),
-  {S, L, F, G, at} = pic,
+  {S, L, flat, G, at} = pic,
   K = hallKit(pic, kit(pic));
 const RED = '#f3e2bd',
   RED_D = '#a32a42';
 
 G('id="hall"', () => {
-  F(
-    open([
-      [-9, -9],
-      [W + 9, -9],
-      [W + 9, HH + 9],
-      [-9, HH + 9],
-    ]),
-    C.LIT,
-    {still: true, rigid: true},
-  );
+  flat(box(-9, -9, W + 9, HH + 9), C.LIT, {rigid: true});
   // the wooden shell behind the orchestra: tall panels, a little uneven
   L(
     [112, 171, 226, 283, 339, 452, 508, 566, 621, 678, 735, 790].map((x, i) =>
-      open([
-        [x, 8],
-        [x + (i % 2 ? 0.8 : -0.6), 122],
-      ]),
+      ln([x, 8], [x + (i % 2 ? 0.8 : -0.6), 122]),
     ),
     {lw: 0.6, ink: '#dcbd82'},
   );
@@ -50,36 +37,12 @@ G('id="hall"', () => {
     {ink: '#dcbd82'},
   );
   // the gilded frieze along the top, worn in places
-  const fr = S(
-    rpoly(
-      [
-        [60, -6],
-        [816, -6],
-        [816, 7.6],
-        [60, 7.6],
-      ],
-      0.5,
-    ),
-    H.GOLD,
-    {lw: 0.9},
-  );
+  const fr = S(R(60, -6, 816, 7.6, 0.5), H.GOLD, {lw: 0.9});
   const dent = [];
-  for (let x = 66; x < 814; x += 7.4)
-    dent.push(
-      open([
-        [x, 3.6],
-        [x + 0.3, 7],
-      ]),
-    );
+  for (let x = 66; x < 814; x += 7.4) dent.push(ln([x, 3.6], [x + 0.3, 7]));
   L(dent, {lw: 0.5, clip: fr});
-  L(
-    open([
-      [60, 3.2],
-      [816, 3.4],
-    ]),
-    {lw: 0.5},
-  );
-  F(
+  L(ln([60, 3.2], [816, 3.4]), {lw: 0.5});
+  flat(
     [
       [150, 1],
       [151, 5.6],
@@ -90,33 +53,13 @@ G('id="hall"', () => {
       [770, 4.6],
     ].map(([x, y]) => circ(x, y, 4.6, 1.6)),
     H.GOLD_D,
-    {clip: fr, still: true},
+    {clip: fr},
   );
 });
 
 // ----- the orchestra: two rows in dark concert dress, placed where they show between the five
 const put = (y, sc, type, x, o = {}) => G('class="player"', () => at(x, y - 34 * sc, () => K.player(type, o), sc));
 const P = (h, hc, sk, su, more = {}) => ({hair: h, hairCol: H.HAIR[hc], skin: H.SKIN[sk], suit: H.SUIT[su], ...more});
-// the step in front of a row hides its legs
-const riser = (y, tone) => {
-  F(
-    open([
-      [-9, y],
-      [W + 9, y],
-      [W + 9, 130],
-      [-9, 130],
-    ]),
-    tone,
-    {still: true},
-  );
-  L(
-    open([
-      [60, y],
-      [816, y + 0.6],
-    ]),
-    {lw: 0.6, ink: '#c79a55'},
-  );
-};
 G('id="orchestra"', () => {
   // back row: brass in the middle, basses and tuba on the right
   put(25, 0.56, 'trumpet', 186, P(5, 3, 0, 0, {dress: true}));
@@ -126,7 +69,9 @@ G('id="orchestra"', () => {
   put(22, 0.56, 'bass', 714, P(0, 5, 0, 1));
   put(23, 0.56, 'bass', 752, P(3, 1, 2, 0, {dress: true}));
   put(25, 0.56, 'tuba', 792, P(6, 2, 1, 2));
-  riser(67, '#f7e0ae');
+  // the step in front of the back row hides its legs
+  flat(box(-9, 67, W + 9, 130), '#f7e0ae');
+  L(ln([60, 67], [816, 67.6]), {lw: 0.6, ink: '#c79a55'});
   // front row: strings, a harp at the end
   put(53, 0.62, 'violin', 312, P(2, 4, 2, 1, {dress: true}));
   if (MODE === 'dream') {
@@ -152,49 +97,11 @@ G('id="sides"', () => {
     [-9, 62, 62],
     [814, W + 9, 814],
   ]) {
-    S(
-      rpoly(
-        [
-          [x0, -9],
-          [x1, -9],
-          [x1, 130],
-          [x0, 130],
-        ],
-        0.5,
-      ),
-      RED,
-      {lw: 0.95},
-    );
-    F(
-      open([
-        [x0, 86],
-        [x1, 86],
-        [x1, 130],
-        [x0, 130],
-      ]),
-      RED_D,
-      {still: true},
-    );
-    const col = S(
-      rpoly(
-        [
-          [cx - 6, -9],
-          [cx + 6, -9],
-          [cx + 6, 130],
-          [cx - 6, 130],
-        ],
-        0.5,
-      ),
-      H.GOLD,
-      {lw: 0.95},
-    );
+    S(R(x0, -9, x1, 130, 0.5), RED, {lw: 0.95});
+    flat(box(x0, 86, x1, 130), RED_D);
+    const col = S(R(cx - 6, -9, cx + 6, 130, 0.5), H.GOLD, {lw: 0.95});
     L(
-      [-2.6, 0.6, 3.4].map(d =>
-        open([
-          [cx + d, 14],
-          [cx + d + 0.4, 128],
-        ]),
-      ),
+      [-2.6, 0.6, 3.4].map(d => ln([cx + d, 14], [cx + d + 0.4, 128])),
       {lw: 0.5},
     );
     S(
@@ -210,7 +117,7 @@ G('id="sides"', () => {
       H.GOLD,
       {lw: 0.8},
     );
-    F(
+    flat(
       [
         [cx - 3, 40],
         [cx + 2, 71],
@@ -218,62 +125,14 @@ G('id="sides"', () => {
         [cx + 3, 24],
       ].map(([x, y]) => circ(x, y, 2.4, 4.6)),
       H.GOLD_D,
-      {clip: col, still: true},
+      {clip: col},
     );
   }
   // on the red: a gilded moulding and a wall light on each side, off
-  L(
-    [
-      open([
-        [0, 86],
-        [56, 86],
-      ]),
-      open([
-        [820, 86],
-        [W, 86],
-      ]),
-    ],
-    {lw: 0.8},
-  );
-  S(
-    rpoly(
-      [
-        [8, 92],
-        [50, 92],
-        [50, 130],
-        [8, 130],
-      ],
-      1,
-    ),
-    RED,
-    {lw: 0.7},
-  );
-  S(
-    rpoly(
-      [
-        [824, 20],
-        [840, 20],
-        [840, 76],
-        [824, 76],
-      ],
-      1,
-    ),
-    RED_D,
-    {lw: 0.7},
-  );
-  S(
-    rpoly(
-      [
-        [826, 92],
-        [860, 92],
-        [860, 130],
-        [826, 130],
-      ],
-      1,
-    ),
-    RED,
-    {lw: 0.7},
-  );
+  L([ln([0, 86], [56, 86]), ln([820, 86], [W, 86])], {lw: 0.8});
+  S(R(8, 92, 50, 130, 1), RED, {lw: 0.7});
+  S(R(824, 20, 840, 76, 1), RED_D, {lw: 0.7});
+  S(R(826, 92, 860, 130, 1), RED, {lw: 0.7});
 });
 
 fs.writeFileSync(out, pale(pic.svg(), 'sides'));

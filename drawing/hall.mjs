@@ -1,7 +1,7 @@
 // What the concert hall needs on top of kit.mjs: the grand piano, the orchestra, the conductor, heads of the audience.
 // An orchestra player is drawn like the band, round x 0 with the floor at y 164 (seat at 100), and placed small with at(x, y, fn, scale).
 // They are a calm drawing: brown ink, two close pale colours, and only the instruments in gold and warm wood.
-import {PLUM, arc, chain, circ, curve, frame, map, open, rpoly} from './lib.mjs';
+import {PLUM, R, arc, chain, circ, curve, frame, ln, map, rpoly} from './lib.mjs';
 import {C} from './kit.mjs';
 
 export const H = {
@@ -16,55 +16,10 @@ export const H = {
 };
 
 export function hallKit(pic, K) {
-  const {S, L, F, G, at} = pic;
-  const sheet = (x, y, w, h, r, o = {}) => {
-    const m = frame([x, y], r),
-      sh = S(
-        map(
-          rpoly(
-            [
-              [0, 0],
-              [w, 0],
-              [w, h],
-              [0, h],
-            ],
-            0.4,
-          ),
-          m,
-        ),
-        C.PALE,
-        {lw: 0.7, ...o},
-      );
-    L(
-      [0.2, 0.36, 0.52, 0.68, 0.84].map(k =>
-        map(
-          open([
-            [1.6, h * k],
-            [w - 1.6, h * k],
-          ]),
-          m,
-        ),
-      ),
-      {lw: 0.4},
-    );
-    F(
-      [
-        [0.3, 0.24],
-        [0.62, 0.4],
-        [0.45, 0.56],
-        [0.75, 0.72],
-        [0.28, 0.76],
-      ].map(([a, b]) => map(circ(w * a, h * b, 0.9, 0.7), m)),
-      PLUM,
-      {still: true},
-    );
-    return sh;
-  };
-  K.sheet = sheet;
-
+  const {S, L, F, flat} = pic;
   // the grand piano from the player's side: lid up, desk with sheets, keys, legs
   K.grand = () => {
-    const lid = S(
+    S(
       rpoly(
         [
           [-63, 64],
@@ -86,10 +41,7 @@ export function hallKit(pic, K) {
           [-8, 15],
           [56, 8],
         ]),
-        open([
-          [60, 12],
-          [61, 58],
-        ]),
+        ln([60, 12], [61, 58]),
       ],
       {lw: 0.6},
     );
@@ -114,18 +66,7 @@ export function hallKit(pic, K) {
       C.PIANO_L,
       {lw: 0.6},
     );
-    S(
-      rpoly(
-        [
-          [-64.6, 59],
-          [64.6, 59],
-          [64.6, 70],
-          [-64.6, 70],
-        ],
-        1.6,
-      ),
-      C.PIANO_L,
-    );
+    S(R(-64.6, 59, 64.6, 70, 1.6), C.PIANO_L);
     S(
       rpoly(
         [
@@ -139,22 +80,10 @@ export function hallKit(pic, K) {
       C.PIANO_L,
       {lw: 0.95},
     );
-    L(
-      [
-        open([
-          [-30, 41],
-          [-30, 57],
-        ]),
-        open([
-          [29, 41],
-          [29, 57],
-        ]),
-      ],
-      {lw: 0.5},
-    );
-    sheet(-34, 34, 17, 24, -5);
-    sheet(-20, 37.6, 17, 23, 5);
-    sheet(17, 36, 18, 23.6, 3);
+    L([ln([-30, 41], [-30, 57]), ln([29, 41], [29, 57])], {lw: 0.5});
+    K.sheet(-34, 34, 17, 24, -5);
+    K.sheet(-20, 37.6, 17, 23, 5);
+    K.sheet(17, 36, 18, 23.6, 3);
     for (const s of [-1, 1]) {
       S(
         chain(
@@ -196,55 +125,8 @@ export function hallKit(pic, K) {
       ),
       C.BRASS,
     );
-    S(
-      rpoly(
-        [
-          [-65.6, 69],
-          [65.6, 69],
-          [65.6, 89.6],
-          [-65.6, 89.6],
-        ],
-        2,
-      ),
-      C.PIANO_L,
-    );
-    S(
-      rpoly(
-        [
-          [-55, 72.4],
-          [55, 72.4],
-          [55, 85.6],
-          [-55, 85.6],
-        ],
-        0.6,
-      ),
-      C.IVORY,
-      {lw: 0.95},
-    );
-    const ks = [];
-    for (let i = 1; i < 20; i++)
-      ks.push(
-        open([
-          [-55 + i * 5.5, 72.4],
-          [-55 + i * 5.5, 85.6],
-        ]),
-      );
-    L(ks, {lw: 0.5});
-    const bl = [];
-    for (let i = 1; i < 20; i++)
-      if (![0, 3].includes(i % 7))
-        bl.push(
-          rpoly(
-            [
-              [-55 + i * 5.5 - 1.6, 72.4],
-              [-55 + i * 5.5 + 1.6, 72.4],
-              [-55 + i * 5.5 + 1.6, 80],
-              [-55 + i * 5.5 - 1.6, 80],
-            ],
-            0.3,
-          ),
-        );
-    F(bl, PLUM, {still: true});
+    S(R(-65.6, 69, 65.6, 89.6, 2), C.PIANO_L);
+    K.keys();
   };
 
   // the piano of the dream: ivory and gold, a red lid with a gold scroll, turned legs, a candlestick
@@ -267,7 +149,7 @@ export function hallKit(pic, K) {
       ),
       GD,
     );
-    const lid = S(
+    S(
       rpoly(
         [
           [-60, 64],
@@ -322,9 +204,7 @@ export function hallKit(pic, K) {
       ],
       {lw: 1.5, ink: GD},
     );
-    F([circ(-25, 17.6, 1.8), circ(17.6, 24, 1.8), circ(-39, 41.4, 1.8), circ(-5, 27, 1.8), circ(31, 17.4, 1.8)], GD, {
-      still: true,
-    });
+    flat([circ(-25, 17.6, 1.8), circ(17.6, 24, 1.8), circ(-39, 41.4, 1.8), circ(-5, 27, 1.8), circ(31, 17.4, 1.8)], GD);
     S(
       chain(
         [
@@ -337,18 +217,7 @@ export function hallKit(pic, K) {
       GD,
       {lw: 0.7},
     );
-    S(
-      rpoly(
-        [
-          [-66, 59],
-          [66, 59],
-          [66, 70],
-          [-66, 70],
-        ],
-        1.6,
-      ),
-      IV,
-    );
+    S(R(-66, 59, 66, 70, 1.6), IV);
     // the desk: a gilt frame with a curl at each end
     S(
       curve(
@@ -368,9 +237,9 @@ export function hallKit(pic, K) {
       GD,
       {lw: 0.95},
     );
-    sheet(-34, 36, 17, 23, -5);
-    sheet(-20, 38.6, 17, 22, 5);
-    sheet(18, 37.6, 17, 22, 3);
+    K.sheet(-34, 36, 17, 23, -5);
+    K.sheet(-20, 38.6, 17, 22, 5);
+    K.sheet(18, 37.6, 17, 22, 3);
     // turned legs
     for (const q of [-1, 1]) {
       S(
@@ -429,91 +298,13 @@ export function hallKit(pic, K) {
       ),
       GD2,
     );
-    S(
-      rpoly(
-        [
-          [-67, 69],
-          [67, 69],
-          [67, 90],
-          [-67, 90],
-        ],
-        2,
-      ),
-      IV,
-    );
-    F(
-      rpoly(
-        [
-          [-66, 86.6],
-          [66, 86.6],
-          [66, 89.4],
-          [-66, 89.4],
-        ],
-        0.6,
-      ),
-      GD,
-      {still: true},
-    );
-    L(
-      open([
-        [-65, 86.4],
-        [65, 86.4],
-      ]),
-      {lw: 0.5},
-    );
-    F([circ(-61, 78.4, 2.6), circ(61, 78.4, 2.6)], GD, {still: true});
-    S(
-      rpoly(
-        [
-          [-55, 72.4],
-          [55, 72.4],
-          [55, 85.4],
-          [-55, 85.4],
-        ],
-        0.6,
-      ),
-      '#ffffff',
-      {lw: 0.95},
-    );
-    L(
-      Array.from({length: 19}, (_, i) =>
-        open([
-          [-49.5 + i * 5.5, 72.4],
-          [-49.5 + i * 5.5, 85.4],
-        ]),
-      ),
-      {lw: 0.5},
-    );
-    F(
-      Array.from({length: 19}, (_, i) => i + 1)
-        .filter(i => ![0, 3].includes(i % 7))
-        .map(i =>
-          rpoly(
-            [
-              [-55 + i * 5.5 - 1.6, 72.4],
-              [-55 + i * 5.5 + 1.6, 72.4],
-              [-55 + i * 5.5 + 1.6, 80],
-              [-55 + i * 5.5 - 1.6, 80],
-            ],
-            0.3,
-          ),
-        ),
-      PLUM,
-      {still: true},
-    );
+    S(R(-67, 69, 67, 90, 2), IV);
+    flat(R(-66, 86.6, 66, 89.4, 0.6), GD);
+    L(ln([-65, 86.4], [65, 86.4]), {lw: 0.5});
+    flat([circ(-61, 78.4, 2.6), circ(61, 78.4, 2.6)], GD);
+    K.keys(85.4, '#ffffff');
     // the candlestick on the left end
-    S(
-      chain(
-        [
-          [-55, 60],
-          [-55, 44],
-        ],
-        [3, 2.4],
-        'ff',
-      ),
-      GD,
-      {lw: 0.7},
-    );
+    K.pole(-55, 60, 44, [3, 2.4], GD, 0.7);
     S(
       rpoly(
         [
@@ -542,18 +333,7 @@ export function hallKit(pic, K) {
       [-55, 43],
       [-47, 41],
     ]) {
-      S(
-        chain(
-          [
-            [x, y],
-            [x, y - 11],
-          ],
-          3,
-          'ff',
-        ),
-        IV,
-        {lw: 0.7},
-      );
+      K.pole(x, y, y - 11, 3, IV, 0.7);
       S(
         curve(
           [
@@ -660,19 +440,8 @@ export function hallKit(pic, K) {
         {lw: 0.8},
       );
     if (h === 6) S({p: [...arc(0, 38.6, 9.4, 8, 10, 170)], z: true}, hc, {lw: 0.7});
-    if (o.glasses)
-      L(
-        [
-          circ(-4.4, 35.4, 2.7),
-          circ(4.4, 35.4, 2.7),
-          open([
-            [-1.7, 35.4],
-            [1.7, 35.4],
-          ]),
-        ],
-        {lw: 0.6},
-      );
-    else F([circ(-4.2 + (o.look || 0), 35.6, 1.3), circ(4.2 + (o.look || 0), 35.6, 1.3)], H.INK, {still: true});
+    if (o.glasses) L([circ(-4.4, 35.4, 2.7), circ(4.4, 35.4, 2.7), ln([-1.7, 35.4], [1.7, 35.4])], {lw: 0.6});
+    else flat([circ(-4.2 + (o.look || 0), 35.6, 1.3), circ(4.2 + (o.look || 0), 35.6, 1.3)], H.INK);
     if (h !== 6)
       L(
         curve([
@@ -684,7 +453,7 @@ export function hallKit(pic, K) {
       );
   };
   // a fiddle in a frame along its length: the chin end at u 0
-  const fiddle = (m, big = 1) => {
+  const fiddle = (m, big) => {
     const hw = [
       [0.6, 2.4],
       [3, 5.4],
@@ -708,72 +477,341 @@ export function hallKit(pic, K) {
       PLUM,
       {lw: 0.6},
     );
-    S(
-      map(
-        curve(
-          [
-            ...hw,
-            ...hw
-              .slice()
-              .reverse()
-              .map(([u, w]) => [u, -w]),
-          ],
-          true,
-        ),
-        m,
-      ),
-      H.WOODC,
-      {lw: 0.9},
-    );
+    S(map(curve([...hw, ...hw.toReversed().map(([u, w]) => [u, -w])], true), m), H.WOODC, {lw: 0.9});
     S(map(circ(31 * big, 0, 2.1), m), H.WOODC, {lw: 0.7});
-    F(
-      map(
-        open([
-          [3 * big, 0],
-          [30 * big, 0],
-        ]),
-        m,
-      ),
-      null,
-      {stroke: C.PALE, sw: 0.7},
-    );
+    F(map(ln([3 * big, 0], [30 * big, 0]), m), null, {stroke: C.PALE, sw: 0.7});
   };
   const bow = (a, b) => {
-    L(open([a, b]), {lw: 1.1});
-    F(
-      open([
-        [a[0] + 0.3, a[1] + 1.3],
-        [b[0] + 0.2, b[1] + 1],
-      ]),
-      null,
-      {stroke: C.PALE, sw: 0.6},
-    );
+    L(ln(a, b), {lw: 1.1});
+    F(ln([a[0] + 0.3, a[1] + 1.3], [b[0] + 0.2, b[1] + 1]), null, {stroke: C.PALE, sw: 0.6});
   };
   const gold = (path, o = {}) => S(path, H.GOLD, {lw: 0.9, ...o});
 
+  const strings = big => (hand, limb, o) => {
+    const m = frame([6.6, 47.6], 16, 1);
+    limb([14, 57], [28, 73], m(25 * big, 2.4));
+    fiddle(m, big);
+    hand(m(25 * big, 1.6));
+    const hp = o.page ? [-27, 86] : [-7.6, 62 + (o.bowAt || 0)];
+    limb([-14, 57], o.page ? [-24, 72] : [-23, 71], hp);
+    if (!o.page) bow([-11, 63.6 + (o.bowAt || 0)], [36, 40 + (o.bowAt || 0) * 0.4]);
+    hand(hp);
+  };
+  // how each instrument is held: the arms, the instrument and the hands
+  const PLAY = {
+    violin: strings(1),
+    viola: strings(1.12),
+    cello: (hand, limb) => {
+      const m = frame([3, 152], -83, 1, 0.62);
+      limb([14, 57], [27, 69], [14.6, 73]);
+      pic.ink(H.INK, 0.8, () => K.doubleBass(m, H.WOODC));
+      hand([13.6, 73.6]);
+      limb([-14, 57], [-25, 84], [-21, 105]);
+      bow([-27, 106], [27, 114]);
+      hand([-21, 106]);
+    },
+    bass: (hand, limb) => {
+      const m = frame([30, 163], -95, 1, 0.94);
+      limb([14, 57], [30, 64], [24.4, 53]);
+      pic.ink(H.INK, 0.85, () => K.doubleBass(m, H.WOODC));
+      hand([23.6, 52]);
+      limb([-14, 57], [-19, 84], [5, 97]);
+      bow([-3, 97], [50, 103]);
+      hand([5, 97.6]);
+    },
+    flute: (hand, limb) => {
+      limb([14, 57], [29, 63], [24, 45]);
+      limb([-14, 57], [-5, 68], [12, 46.6]);
+      gold(
+        chain(
+          [
+            [1, 42.6],
+            [37, 40],
+          ],
+          2.4,
+          'rr',
+        ),
+      );
+      hand([24.4, 43]);
+      hand([12, 44.4]);
+    },
+    clarinet: (hand, limb) => {
+      S(
+        chain(
+          [
+            [0, 43],
+            [1, 82],
+          ],
+          [2.2, 3],
+          'ff',
+        ),
+        C.NIGHT,
+        {lw: 0.6},
+      );
+      gold(
+        rpoly(
+          [
+            [-2.4, 81],
+            [4.4, 81],
+            [5.6, 86.6],
+            [-3.6, 86.6],
+          ],
+          0.8,
+        ),
+        {lw: 0.6},
+      );
+      flat(
+        [52, 64, 76].map(y => circ(0.6, y, 0.9)),
+        H.GOLD,
+      );
+      limb([14, 57], [17.6, 75], [3, 70]);
+      limb([-14, 57], [-17.6, 73], [-2, 59]);
+      hand([2.6, 70]);
+      hand([-1.6, 59]);
+    },
+    bassoon: (hand, limb) => {
+      S(
+        chain(
+          [
+            [-13, 104],
+            [13, 16],
+          ],
+          [4.4, 3],
+          'rr',
+        ),
+        H.WOODC,
+        {lw: 0.8},
+      );
+      gold(
+        rpoly(
+          [
+            [11.6, 13],
+            [15, 12],
+            [15.6, 19],
+            [12, 20],
+          ],
+          0.6,
+        ),
+        {lw: 0.6},
+      );
+      L(
+        curve([
+          [1, 56],
+          [-5, 50],
+          [-2, 43.6],
+        ]),
+        {lw: 1, ink: H.GOLD_D},
+      );
+      limb([14, 57], [20, 74], [3.6, 50]);
+      limb([-14, 57], [-21, 78], [-7.6, 86]);
+      hand([3.6, 49.6]);
+      hand([-7.6, 86]);
+    },
+    trumpet: (hand, limb) => {
+      limb([14, 57], [27, 66], [15, 47.6]);
+      limb([-14, 57], [-5, 68], [8, 47.6]);
+      gold(
+        chain(
+          [
+            [1, 42.6],
+            [26, 43.6],
+          ],
+          2.6,
+          'rf',
+        ),
+      );
+      gold(
+        rpoly(
+          [
+            [24.6, 41.6],
+            [34, 36.6, 1],
+            [34.6, 51, 1],
+            [24.6, 45.6],
+          ],
+          0.6,
+        ),
+      );
+      gold(R(9, 43, 18, 50, 1.2), {lw: 0.7});
+      hand([14, 49]);
+    },
+    horn: (hand, limb) => {
+      L(
+        curve([
+          [0.6, 43],
+          [5, 52],
+          [8, 62],
+        ]),
+        {lw: 1.4, ink: H.GOLD_D},
+      );
+      limb([14, 57], [26, 72], [17, 80]);
+      gold([circ(7, 74, 11.6), circ(7, 74, 7.4)], {eo: true, occ: false});
+      gold(circ(-7, 86, 9.6, 8.6));
+      S(circ(-7, 86, 5.6, 4.8), H.GOLD_D, {lw: 0.6});
+      limb([-14, 57], [-21, 76], [-9, 83]);
+      hand([17, 80]);
+      hand([-10, 80]);
+    },
+    trombone: (hand, limb) => {
+      gold(
+        rpoly(
+          [
+            [-5, 40.4],
+            [-19, 31, 1],
+            [-24.6, 45, 1],
+            [-7, 44.6],
+          ],
+          0.6,
+        ),
+      );
+      L([ln([-8, 42], [40, 64]), ln([4, 51], [38, 67.6]), ln([40, 64], [38, 67.6])], {lw: 1.5, ink: H.GOLD_D});
+      limb([14, 57], [28, 66], [25, 58.6]);
+      limb([-14, 57], [-7, 68], [5, 49.6]);
+      hand([25, 58]);
+      hand([5, 49.4]);
+    },
+    tuba: (hand, limb) => {
+      limb([14, 57], [27, 76], [16, 86]);
+      gold(
+        rpoly(
+          [
+            [-9, 64],
+            [15, 60, 6],
+            [19, 100, 8],
+            [-7, 104, 8],
+          ],
+          5,
+        ),
+      );
+      gold(
+        rpoly(
+          [
+            [2.6, 62],
+            [-6, 24, 1],
+            [24, 26, 1],
+            [12, 62],
+          ],
+          1,
+        ),
+      );
+      S(circ(9, 25.6, 15.6, 4.6, 4), H.GOLD_D, {lw: 0.8});
+      L(
+        [
+          curve([
+            [-3, 76],
+            [5, 80],
+            [13, 76],
+          ]),
+          curve([
+            [-2, 88],
+            [6, 92],
+            [14, 88],
+          ]),
+        ],
+        {lw: 0.6},
+      );
+      limb([-14, 57], [-21, 76], [-7, 84]);
+      hand([16, 86]);
+      hand([-7, 84]);
+    },
+    timpani: (hand, limb) => {
+      limb([14, 57], [30, 66], [34, 80]);
+      limb([-14, 57], [-29, 62], [-33, 46]);
+      L([ln([34, 80], [42, 97]), ln([-33, 46], [-45, 28])], {lw: 1});
+      F([circ(42.6, 98, 2.6), circ(-45.6, 27, 2.6)], C.PALE);
+      hand([34, 80]);
+      hand([-33, 46.6]);
+      for (const x of [-34, 28]) {
+        L([ln([x - 14, 122], [x - 20, 162]), ln([x + 14, 122], [x + 20, 162]), ln([x, 132], [x, 162])], {lw: 1});
+        S({p: [[x - 28, 102], [x + 28, 102], ...arc(x, 102, 28, 30, 0, 180)], z: true}, H.WOODC, {lw: 1});
+        S(circ(x, 102, 28, 5.4), C.PALE, {lw: 0.9});
+        L(
+          [
+            curve([
+              [x - 16, 114],
+              [x - 12, 124],
+            ]),
+            curve([
+              [x + 10, 116],
+              [x + 7, 126],
+            ]),
+          ],
+          {lw: 0.5},
+        );
+      }
+    },
+    harp: (hand, limb) => {
+      limb([14, 57], [18, 76], [-4, 74]);
+      limb([-14, 57], [-20, 78], [-14, 94]);
+      // the strings, then the frame over them
+      const top = x => 30 + (x + 30) * 0.42 - 9 * Math.sin(((x + 30) / 58) * Math.PI),
+        bot = x => 156 - (x + 30) * 1.86;
+      const st = [];
+      for (let x = -25; x < 24; x += 4.4) st.push(ln([x, top(x) + 2], [x, Math.min(156, bot(x))]));
+      L(st, {lw: 0.45, ink: H.GOLD_D});
+      gold(
+        chain(
+          [
+            [-31, 22],
+            [-30, 158],
+          ],
+          [5, 5.6],
+          'rf',
+        ),
+      );
+      gold(
+        curve(
+          [
+            [-33, 22],
+            [-20, 26],
+            [-6, 22],
+            [12, 34],
+            [28, 52],
+            [31, 60],
+            [26, 60],
+            [10, 40],
+            [-6, 29],
+            [-20, 33],
+            [-32, 30],
+          ],
+          true,
+        ),
+      );
+      gold(
+        chain(
+          [
+            [29, 56],
+            [-22, 156],
+          ],
+          [5.6, 7],
+          'ff',
+        ),
+      );
+      gold(
+        rpoly(
+          [
+            [-36, 156],
+            [-14, 156],
+            [-13, 163],
+            [-37, 163],
+          ],
+          1.2,
+        ),
+      );
+      flat(circ(-31, 21, 2), H.GOLD_D);
+      hand([-4, 74]);
+      hand([-14, 94]);
+    },
+  };
+
   // type: violin viola cello bass flute clarinet bassoon trumpet horn trombone tuba timpani harp.
-  // o: hair 0..6, hairCol, skin, suit, dress, glasses, look, flip (mirror), page (turning a page)
-  K.player = (type, o = {}) => {
-    const skin = o.skin || H.SKIN[0],
-      suit = o.suit || H.SUIT[0];
-    o.hairCol = o.hairCol || H.HAIR[0];
+  // o: hair 0..6, hairCol, skin, suit, dress, glasses, look, page (turning a page), bowAt (how far the bow is down)
+  K.player = (type, o) => {
+    const {skin, suit} = o;
     const stand = ['bass', 'timpani'].includes(type);
     pic.ink(H.INK, 1, () => {
       // chair and legs
       if (!stand) {
-        L(
-          [
-            open([
-              [-11, 102],
-              [-12.6, 162],
-            ]),
-            open([
-              [11, 102],
-              [12.6, 162],
-            ]),
-          ],
-          {lw: 1},
-        );
+        L([ln([-11, 102], [-12.6, 162]), ln([11, 102], [12.6, 162])], {lw: 1});
         if (o.dress)
           S(
             rpoly(
@@ -872,7 +910,7 @@ export function hallKit(pic, K) {
           C.IVORY,
           {lw: 0.5},
         );
-        F(
+        flat(
           rpoly(
             [
               [-4, 54],
@@ -885,7 +923,6 @@ export function hallKit(pic, K) {
             0.4,
           ),
           H.INK,
-          {still: true},
         );
       } else
         S(
@@ -902,390 +939,17 @@ export function hallKit(pic, K) {
         );
       head(o, skin);
 
-      if (type === 'violin' || type === 'viola') {
-        const big = type === 'viola' ? 1.12 : 1,
-          m = frame([6.6, 47.6], 16, 1);
-        limb([14, 57], [28, 73], m(25 * big, 2.4), suit);
-        fiddle(m, big);
-        hand(m(25 * big, 1.6), skin);
-        const hp = o.page ? [-27, 86] : [-7.6, 62 + (o.bowAt || 0)];
-        limb([-14, 57], o.page ? [-24, 72] : [-23, 71], hp, suit);
-        if (!o.page) bow([-11, 63.6 + (o.bowAt || 0)], [36, 40 + (o.bowAt || 0) * 0.4]);
-        hand(hp, skin);
-      } else if (type === 'cello') {
-        const m = frame([3, 152], -83, 1, 0.62);
-        limb([14, 57], [27, 69], [14.6, 73], suit);
-        pic.ink(H.INK, 0.8, () => K.doubleBass(m, H.WOODC));
-        hand([13.6, 73.6], skin);
-        limb([-14, 57], [-25, 84], [-21, 105], suit);
-        bow([-27, 106], [27, 114]);
-        hand([-21, 106], skin);
-      } else if (type === 'bass') {
-        const m = frame([30, 163], -95, 1, 0.94);
-        limb([14, 57], [30, 64], [24.4, 53], suit);
-        pic.ink(H.INK, 0.85, () => K.doubleBass(m, H.WOODC));
-        hand([23.6, 52], skin);
-        limb([-14, 57], [-19, 84], [5, 97], suit);
-        bow([-3, 97], [50, 103]);
-        hand([5, 97.6], skin);
-      } else if (type === 'flute') {
-        limb([14, 57], [29, 63], [24, 45], suit);
-        limb([-14, 57], [-5, 68], [12, 46.6], suit);
-        gold(
-          chain(
-            [
-              [1, 42.6],
-              [37, 40],
-            ],
-            2.4,
-            'rr',
-          ),
-        );
-        hand([24.4, 43], skin);
-        hand([12, 44.4], skin);
-      } else if (type === 'clarinet') {
-        S(
-          chain(
-            [
-              [0, 43],
-              [1, 82],
-            ],
-            [2.2, 3],
-            'ff',
-          ),
-          C.NIGHT,
-          {lw: 0.6},
-        );
-        gold(
-          rpoly(
-            [
-              [-2.4, 81],
-              [4.4, 81],
-              [5.6, 86.6],
-              [-3.6, 86.6],
-            ],
-            0.8,
-          ),
-          {lw: 0.6},
-        );
-        F(
-          [52, 64, 76].map(y => circ(0.6, y, 0.9)),
-          H.GOLD,
-          {still: true},
-        );
-        limb([14, 57], [17.6, 75], [3, 70], suit);
-        limb([-14, 57], [-17.6, 73], [-2, 59], suit);
-        hand([2.6, 70], skin);
-        hand([-1.6, 59], skin);
-      } else if (type === 'bassoon') {
-        S(
-          chain(
-            [
-              [-13, 104],
-              [13, 16],
-            ],
-            [4.4, 3],
-            'rr',
-          ),
-          H.WOODC,
-          {lw: 0.8},
-        );
-        gold(
-          rpoly(
-            [
-              [11.6, 13],
-              [15, 12],
-              [15.6, 19],
-              [12, 20],
-            ],
-            0.6,
-          ),
-          {lw: 0.6},
-        );
-        L(
-          curve([
-            [1, 56],
-            [-5, 50],
-            [-2, 43.6],
-          ]),
-          {lw: 1, ink: H.GOLD_D},
-        );
-        limb([14, 57], [20, 74], [3.6, 50], suit);
-        limb([-14, 57], [-21, 78], [-7.6, 86], suit);
-        hand([3.6, 49.6], skin);
-        hand([-7.6, 86], skin);
-      } else if (type === 'trumpet') {
-        limb([14, 57], [27, 66], [15, 47.6], suit);
-        limb([-14, 57], [-5, 68], [8, 47.6], suit);
-        gold(
-          chain(
-            [
-              [1, 42.6],
-              [26, 43.6],
-            ],
-            2.6,
-            'rf',
-          ),
-        );
-        gold(
-          rpoly(
-            [
-              [24.6, 41.6],
-              [34, 36.6, 1],
-              [34.6, 51, 1],
-              [24.6, 45.6],
-            ],
-            0.6,
-          ),
-        );
-        gold(
-          rpoly(
-            [
-              [9, 43],
-              [18, 43],
-              [18, 50],
-              [9, 50],
-            ],
-            1.2,
-          ),
-          {lw: 0.7},
-        );
-        hand([14, 49], skin);
-      } else if (type === 'horn') {
-        L(
-          curve([
-            [0.6, 43],
-            [5, 52],
-            [8, 62],
-          ]),
-          {lw: 1.4, ink: H.GOLD_D},
-        );
-        limb([14, 57], [26, 72], [17, 80], suit);
-        gold([circ(7, 74, 11.6), circ(7, 74, 7.4)], {eo: true, occ: false});
-        gold(circ(-7, 86, 9.6, 8.6));
-        S(circ(-7, 86, 5.6, 4.8), H.GOLD_D, {lw: 0.6});
-        limb([-14, 57], [-21, 76], [-9, 83], suit);
-        hand([17, 80], skin);
-        hand([-10, 80], skin);
-      } else if (type === 'trombone') {
-        gold(
-          rpoly(
-            [
-              [-5, 40.4],
-              [-19, 31, 1],
-              [-24.6, 45, 1],
-              [-7, 44.6],
-            ],
-            0.6,
-          ),
-        );
-        L(
-          [
-            open([
-              [-8, 42],
-              [40, 64],
-            ]),
-            open([
-              [4, 51],
-              [38, 67.6],
-            ]),
-            open([
-              [40, 64],
-              [38, 67.6],
-            ]),
-          ],
-          {lw: 1.5, ink: H.GOLD_D},
-        );
-        limb([14, 57], [28, 66], [25, 58.6], suit);
-        limb([-14, 57], [-7, 68], [5, 49.6], suit);
-        hand([25, 58], skin);
-        hand([5, 49.4], skin);
-      } else if (type === 'tuba') {
-        limb([14, 57], [27, 76], [16, 86], suit);
-        gold(
-          rpoly(
-            [
-              [-9, 64],
-              [15, 60, 6],
-              [19, 100, 8],
-              [-7, 104, 8],
-            ],
-            5,
-          ),
-        );
-        gold(
-          rpoly(
-            [
-              [2.6, 62],
-              [-6, 24, 1],
-              [24, 26, 1],
-              [12, 62],
-            ],
-            1,
-          ),
-        );
-        S(circ(9, 25.6, 15.6, 4.6, 4), H.GOLD_D, {lw: 0.8});
-        L(
-          [
-            curve([
-              [-3, 76],
-              [5, 80],
-              [13, 76],
-            ]),
-            curve([
-              [-2, 88],
-              [6, 92],
-              [14, 88],
-            ]),
-          ],
-          {lw: 0.6},
-        );
-        limb([-14, 57], [-21, 76], [-7, 84], suit);
-        hand([16, 86], skin);
-        hand([-7, 84], skin);
-      } else if (type === 'timpani') {
-        limb([14, 57], [30, 66], [34, 80], suit);
-        limb([-14, 57], [-29, 62], [-33, 46], suit);
-        L(
-          [
-            open([
-              [34, 80],
-              [42, 97],
-            ]),
-            open([
-              [-33, 46],
-              [-45, 28],
-            ]),
-          ],
-          {lw: 1},
-        );
-        F([circ(42.6, 98, 2.6), circ(-45.6, 27, 2.6)], C.PALE);
-        hand([34, 80], skin);
-        hand([-33, 46.6], skin);
-        for (const x of [-34, 28]) {
-          L(
-            [
-              open([
-                [x - 14, 122],
-                [x - 20, 162],
-              ]),
-              open([
-                [x + 14, 122],
-                [x + 20, 162],
-              ]),
-              open([
-                [x, 132],
-                [x, 162],
-              ]),
-            ],
-            {lw: 1},
-          );
-          S({p: [[x - 28, 102], [x + 28, 102], ...arc(x, 102, 28, 30, 0, 180)], z: true}, H.WOODC, {lw: 1});
-          S(circ(x, 102, 28, 5.4), C.PALE, {lw: 0.9});
-          L(
-            [
-              curve([
-                [x - 16, 114],
-                [x - 12, 124],
-              ]),
-              curve([
-                [x + 10, 116],
-                [x + 7, 126],
-              ]),
-            ],
-            {lw: 0.5},
-          );
-        }
-      } else if (type === 'harp') {
-        limb([14, 57], [18, 76], [-4, 74], suit);
-        limb([-14, 57], [-20, 78], [-14, 94], suit);
-        // the strings, then the frame over them
-        const top = x => 30 + (x + 30) * 0.42 - 9 * Math.sin(((x + 30) / 58) * Math.PI),
-          bot = x => 156 - (x + 30) * 1.86;
-        const st = [];
-        for (let x = -25; x < 24; x += 4.4)
-          st.push(
-            open([
-              [x, top(x) + 2],
-              [x, Math.min(156, bot(x))],
-            ]),
-          );
-        L(st, {lw: 0.45, ink: H.GOLD_D});
-        gold(
-          chain(
-            [
-              [-31, 22],
-              [-30, 158],
-            ],
-            [5, 5.6],
-            'rf',
-          ),
-        );
-        gold(
-          curve(
-            [
-              [-33, 22],
-              [-20, 26],
-              [-6, 22],
-              [12, 34],
-              [28, 52],
-              [31, 60],
-              [26, 60],
-              [10, 40],
-              [-6, 29],
-              [-20, 33],
-              [-32, 30],
-            ],
-            true,
-          ),
-        );
-        gold(
-          chain(
-            [
-              [29, 56],
-              [-22, 156],
-            ],
-            [5.6, 7],
-            'ff',
-          ),
-        );
-        gold(
-          rpoly(
-            [
-              [-36, 156],
-              [-14, 156],
-              [-13, 163],
-              [-37, 163],
-            ],
-            1.2,
-          ),
-        );
-        F(circ(-31, 21, 2), H.GOLD_D, {still: true});
-        hand([-4, 74], skin);
-        hand([-14, 94], skin);
-      }
+      PLAY[type](
+        p => hand(p, skin),
+        (...at) => limb(...at, suit),
+        o,
+      );
     });
   };
   // a music stand for the orchestra, with its sheets. turn: a page half turned
-  K.desk = (turn = false) => {
+  K.desk = turn => {
     pic.ink(H.INK, 1, () => {
-      L(
-        [
-          open([
-            [0, 104],
-            [0, 160],
-          ]),
-          open([
-            [0, 150],
-            [-10, 162],
-          ]),
-          open([
-            [0, 150],
-            [10, 162],
-          ]),
-        ],
-        {lw: 1.1},
-      );
+      L([ln([0, 104], [0, 160]), ln([0, 150], [-10, 162]), ln([0, 150], [10, 162])], {lw: 1.1});
       S(
         rpoly(
           [
@@ -1336,20 +1000,7 @@ export function hallKit(pic, K) {
         {lw: 0.6},
       );
       L(
-        [82, 87, 92].flatMap(y => [
-          open([
-            [-13, y],
-            [-3, y],
-          ]),
-          ...(turn
-            ? []
-            : [
-                open([
-                  [3, y],
-                  [13, y],
-                ]),
-              ]),
-        ]),
+        [82, 87, 92].flatMap(y => [ln([-13, y], [-3, y]), ...(turn ? [] : [ln([3, y], [13, y])])]),
         {lw: 0.4},
       );
     });
@@ -1427,13 +1078,7 @@ export function hallKit(pic, K) {
         coat,
         {lw: 1},
       );
-      L(
-        open([
-          [0, 60],
-          [0, 98],
-        ]),
-        {lw: 0.5, ink: '#5a2348'},
-      );
+      L(ln([0, 60], [0, 98]), {lw: 0.5, ink: '#5a2348'});
       S(
         chain(
           [
@@ -1469,19 +1114,13 @@ export function hallKit(pic, K) {
         '#d8c4ad',
         {lw: 0.9},
       );
-      L(
-        open([
-          [42, 34],
-          [56, 17],
-        ]),
-        {lw: 1},
-      );
+      L(ln([42, 34], [56, 17]), {lw: 1});
       hand([-39.6, 39], skin);
       hand([40.6, 36], skin);
     });
   };
-  // a head of the audience from behind: dark, with a rim. Returns nothing. kind as K.guest, plus 5 (bob) and 6 (bald)
-  K.listener = (x, y, kind, rim, s = 1, col = C.NIGHT, lean = 0) => {
+  // a head of the audience from behind: dark, with a rim. kind as K.guest, plus 5 (bob) and 6 (bald)
+  K.listener = (x, y, kind, rim, s, col, lean) => {
     const m = frame([x, y], lean, 1, s),
       parts = [
         map(
@@ -1563,8 +1202,8 @@ export function hallKit(pic, K) {
         ),
       );
     for (const p of parts) F(p, rim, {off: [-1.5 * Math.min(1, s), -1.2 * Math.min(1, s)]});
-    for (const p of parts) F(p, col, {still: true});
-    if (kind === 6) F(map(circ(0, -47, 7.6, 7), m), rim === C.OCHRE ? '#3d1528' : '#3d1528', {still: true});
+    for (const p of parts) flat(p, col);
+    if (kind === 6) flat(map(circ(0, -47, 7.6, 7), m), '#3d1528');
   };
   return K;
 }

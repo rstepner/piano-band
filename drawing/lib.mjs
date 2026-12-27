@@ -2,12 +2,13 @@
 // Every path is a list of points, so it can be turned, mirrored and measured without a browser.
 export const PLUM = '#35102e';
 export const OFF = [-1.3, -0.9]; // the colour is printed up and to the left of the line
-const rad = a => (a * Math.PI) / 180;
-const sub = (a, b) => [a[0] - b[0], a[1] - b[1]],
+export const rad = a => (a * Math.PI) / 180;
+export const sub = (a, b) => [a[0] - b[0], a[1] - b[1]],
   add = (a, b) => [a[0] + b[0], a[1] + b[1]],
   mul = (a, k) => [a[0] * k, a[1] * k],
   len = a => Math.hypot(a[0], a[1]),
-  unit = a => mul(a, 1 / (len(a) || 1));
+  unit = a => mul(a, 1 / (len(a) || 1)),
+  lerp = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
 
 export const arc = (cx, cy, rx, ry, a0, a1, n) => {
   n = n || Math.max(6, Math.ceil((Math.abs(a1 - a0) / 360) * (10 + Math.max(rx, ry) * 2.2)));
@@ -19,8 +20,8 @@ export const arc = (cx, cy, rx, ry, a0, a1, n) => {
   return p;
 };
 export const circ = (cx, cy, rx, ry = rx, rot = 0) => {
-  let p = arc(0, 0, rx, ry, 0, 360).slice(0, -1);
-  const c = Math.cos(rad(rot)),
+  const p = arc(0, 0, rx, ry, 0, 360).slice(0, -1),
+    c = Math.cos(rad(rot)),
     s = Math.sin(rad(rot));
   return {p: p.map(([x, y]) => [cx + x * c - y * s, cy + x * s + y * c]), z: true};
 };
@@ -61,6 +62,18 @@ export const rpoly = (pts, r = 2, closed = true) => {
   return {p: out, z: closed};
 };
 export const open = (pts, r = 0) => (r ? rpoly(pts, r, false) : {p: pts.map(p => [p[0], p[1]]), z: false});
+// straight lines from point to point
+export const ln = (...pts) => open(pts);
+// a box from its corners: with round corners, or as a plain patch of colour
+const corners = (x0, y0, x1, y1) => [
+  [x0, y0],
+  [x1, y0],
+  [x1, y1],
+  [x0, y1],
+];
+export const R = (x0, y0, x1, y1, r = 0.8) => rpoly(corners(x0, y0, x1, y1), r);
+export const box = (...at) => open(corners(...at));
+export const row = (n, f) => Array.from({length: n}, (_, i) => f(i));
 // a smooth open curve through points (Catmull-Rom)
 export const curve = (pts, closed = false, k = 8) => {
   const out = [],
@@ -133,8 +146,8 @@ export const chain = (pts, ws, caps = 'rr') => {
     o.push(add(pts[n - 1], mul(nr[n - 2], (s * ws[n - 1]) / 2)));
     return o;
   };
-  const cap = (c, dir, h, from) => {
-    // half a circle round c, from the point `from`, over the direction dir
+  const cap = (c, h, from) => {
+    // half a circle round c, from the point `from`
     const o = [],
       a0 = Math.atan2(from[1] - c[1], from[0] - c[0]);
     for (let i = 1; i < 8; i++) {
@@ -146,9 +159,9 @@ export const chain = (pts, ws, caps = 'rr') => {
   const L = side(1),
     R = side(-1).reverse();
   let p = [...L];
-  if (caps[1] === 'r') p.push(...cap(pts[n - 1], d[n - 2], ws[n - 1] / 2, L[L.length - 1]));
+  if (caps[1] === 'r') p.push(...cap(pts[n - 1], ws[n - 1] / 2, L[L.length - 1]));
   p.push(...R);
-  if (caps[0] === 'r') p.push(...cap(pts[0], mul(d[0], -1), ws[0] / 2, R[R.length - 1]));
+  if (caps[0] === 'r') p.push(...cap(pts[0], ws[0] / 2, R[R.length - 1]));
   return {p, z: true};
 };
 // a frame: origin, the way u points (degrees, 0 is right, 90 is down), and flip for a mirror
@@ -175,14 +188,14 @@ const warp = ([x, y], k) => [
         0.4 * Math.sin(0.061 * y - 0.045 * x + 2.2) +
         0.22 * Math.sin(0.29 * x - 0.23 * y + 5)),
 ];
-const dense = (p, z, step = 2.4) => {
+const dense = (p, z) => {
   const o = [],
     n = p.length;
   for (let i = 0; i < (z ? n : n - 1); i++) {
     const a = p[i],
       b = p[(i + 1) % n],
       d = Math.hypot(b[0] - a[0], b[1] - a[1]),
-      k = Math.min(400, Math.max(1, Math.ceil(d / step)));
+      k = Math.min(400, Math.max(1, Math.ceil(d / 2.4)));
     for (let j = 0; j < k; j++) o.push([a[0] + ((b[0] - a[0]) * j) / k, a[1] + ((b[1] - a[1]) * j) / k]);
   }
   if (!z) o.push(p[n - 1]);
@@ -304,9 +317,9 @@ function ribbon(p, z, lw, seed, taper) {
   return emit([...L, ...R.reverse()], true);
 }
 
-export function picture(W, H, {wobble = 1} = {}) {
+export function picture(W, H) {
   const items = [],
-    root = {kids: [], attrs: ''};
+    root = {kids: []};
   let cur = root,
     T = [1, 0, 0, 1, 0, 0], // x' = a x + c y + e, y' = b x + d y + f
     INK = null,
@@ -332,7 +345,7 @@ export function picture(W, H, {wobble = 1} = {}) {
   const norm = (path, it) =>
     (Array.isArray(path) ? path : [path]).map(s => {
       let p = s.p.map(ap);
-      if (wobble && !it.rigid) p = dense(p, s.z).map(a => warp(a, wobble * (it.wob ?? 1)));
+      if (!it.rigid) p = dense(p, s.z).map(a => warp(a, it.wob ?? 1));
       return {z: s.z, p};
     });
   const put = it => {
@@ -373,13 +386,13 @@ export function picture(W, H, {wobble = 1} = {}) {
     },
     at: (dx, dy, fn, sc = 1) => withT([sc, 0, 0, sc, dx, dy], fn),
     rot(cx, cy, deg, fn) {
-      const c = Math.cos((deg * Math.PI) / 180),
-        s = Math.sin((deg * Math.PI) / 180);
+      const c = Math.cos(rad(deg)),
+        s = Math.sin(rad(deg));
       withT([c, s, -s, c, cx - c * cx + s * cy, cy - s * cx - c * cy], fn);
     },
-    flipX: (cx, fn) => withT([-1, 0, 0, 1, 2 * cx, 0], fn),
+    flipX: fn => withT([-1, 0, 0, 1, 0, 0], fn),
     // where a point of the drawing lands in the picture
-    pt: p => (wobble ? warp(ap(p), wobble) : ap(p)),
+    pt: p => warp(ap(p), 1),
     // a part that can be moved later: a group of its own with a pivot. Its shapes are whole, and only hide lines of the same part;
     // what lies under another part is hidden by the drawing order alone
     part(id, cls, pivot, fn) {
@@ -398,24 +411,23 @@ export function picture(W, H, {wobble = 1} = {}) {
       INK = a;
       LWK = b;
     },
-    S: (path, fill, o = {}) => put({kind: 'S', path, fill, lw: 1.2, line: true, occ: true, ...o}),
+    S: (path, fill, o = {}) => put({kind: 'S', path, fill, lw: 1.2, occ: true, ...o}),
     L: (path, o = {}) => put({kind: 'L', path, lw: 0.8, ...o}),
     F: (path, fill, o = {}) => put({kind: 'F', path, fill, ...o}),
+    // colour that is not printed beside its line
+    flat: (path, fill, o) => api.F(path, fill, {still: true, ...o}),
     svg() {
       const dOf = it => it.subs.map(s => emit(s.p, s.z)).join('');
-      const hit = (a, b, pad) => a[0] - pad < b[2] && a[2] + pad > b[0] && a[1] - pad < b[3] && a[3] + pad > b[1];
+      const hit = (a, b) => a[0] - 1 < b[2] && a[2] + 1 > b[0] && a[1] - 1 < b[3] && a[3] + 1 > b[1];
       const seen = it => it.bb[2] > -3 && it.bb[0] < W + 3 && it.bb[3] > -3 && it.bb[1] < H + 3;
       let defs = '';
       const need = new Set();
-      const occs = items.filter(o => o.kind === 'S' && o.occ && o.fill && seen(o));
+      const occs = items.filter(o => o.occ && seen(o));
       const clips = new Set();
       const maskOf = it => {
         const over = occs.filter(
           o =>
-            o !== it &&
-            o.scope === it.scope &&
-            (o.n > it.n || (it.merge && o.merge === it.merge)) &&
-            hit(it.bb, o.bb, 1),
+            o !== it && o.scope === it.scope && (o.n > it.n || (it.merge && o.merge === it.merge)) && hit(it.bb, o.bb),
         );
         if (!over.length) return '';
         const pad = it.lw + 1,
@@ -438,7 +450,7 @@ export function picture(W, H, {wobble = 1} = {}) {
       const ink = it =>
         `<path${maskOf(it)}${clipOf(it)} fill="${it.ink || PLUM}" d="${(it.lsubs || it.subs).map(s => ribbon(s.p, s.z, it.lw, it.n * 1.7, it.kind === 'L')).join('')}"/>`;
       const draw = node => {
-        if (node.kids) return `<g${node.attrs ? ' ' + node.attrs : ''}>${node.kids.map(draw).join('')}</g>`;
+        if (node.kids) return `<g ${node.attrs}>${node.kids.map(draw).join('')}</g>`;
         const it = node;
         if (!seen(it)) return '';
         const d = () => {
@@ -453,13 +465,10 @@ export function picture(W, H, {wobble = 1} = {}) {
           return it.clip ? `<g${still}${clipOf(it)}><use ${d()} ${paint}/></g>` : `<use ${d()}${still} ${paint}/>`;
         }
         if (it.kind === 'L') return ink(it);
-        let s = '';
-        if (it.fill)
-          s += it.clip
-            ? `<g ${offOf(it)}${clipOf(it)}><use ${d()} fill="${it.fill}"/></g>`
-            : `<use ${d()} ${offOf(it)} fill="${it.fill}"/>`;
-        if (it.line) s += ink(it);
-        return s;
+        const fill = it.clip
+          ? `<g ${offOf(it)}${clipOf(it)}><use ${d()} fill="${it.fill}"/></g>`
+          : `<use ${d()} ${offOf(it)} fill="${it.fill}"/>`;
+        return fill + ink(it);
       };
       const body = root.kids.map(draw).join('\n');
       let paths = '';
