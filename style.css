@@ -1006,7 +1006,7 @@ body[data-at=''] #play .ring {
   align-items: center;
   justify-content: center;
   gap: calc(10 * var(--u));
-  width: calc(248 * var(--u));
+  width: calc(206 * var(--u));
   height: calc(56 * var(--u));
   border: var(--line);
   border-radius: calc(38 * var(--u));
@@ -1023,17 +1023,10 @@ body[data-at=''] #play .ring {
 }
 /* the career is what the game is about */
 .ways .career {
-  width: calc(268 * var(--u));
+  width: calc(236 * var(--u));
   height: calc(68 * var(--u));
-  font-size: calc(28 * var(--u));
-}
-/* the one that brings you on now */
-.ways .next {
   background: var(--yellow);
-}
-/* what is still to do must show on the yellow */
-.ways .next .day-ring .off {
-  stroke: var(--cream);
+  font-size: calc(28 * var(--u));
 }
 .upright .ways {
   bottom: calc(24 * var(--u) + var(--e-b));
@@ -1043,24 +1036,11 @@ body[data-at=''] #play .ring {
 .upright .ways button {
   width: calc(340 * var(--u));
 }
-.till,
-.day-ring {
-  display: flex;
-  align-items: center;
-  gap: calc(6 * var(--u));
-  font-style: normal;
-}
-.till {
-  font-size: calc(20 * var(--u));
-}
-.till .ic,
-.till .thing {
-  flex: none;
-  height: calc(27 * var(--u));
-}
-/* a piece of the ring for each lesson, or each thing a lock waits for. Small, so its parts are plain and thick. */
 .day-ring {
   position: relative;
+  display: flex;
+  align-items: center;
+  font-style: normal;
   justify-content: center;
   width: calc(34 * var(--u));
   height: calc(34 * var(--u));
@@ -1077,9 +1057,6 @@ body[data-at=''] #play .ring {
 }
 .day-ring .ic {
   height: 50%;
-}
-.day-ring.ok {
-  color: var(--coral);
 }
 /* the ways from there to the three parts: js/screens/ways.js */
 #way {
