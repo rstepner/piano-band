@@ -958,7 +958,7 @@ body:is(.run, :has(#copy:not([hidden]), #warm:not([hidden]))) :is(#hm, #gear) {
   inset: calc(-16 * var(--u));
 }
 body:not([data-at='res']) #setup > button:not(#play),
-body:is([data-at='front'], [data-at='home'], [data-at='keys'], .run) #setup {
+body:is([data-at='front'], [data-at='home'], [data-at='keys'], [data-at='pick'], [data-at='list'], .run) #setup {
   display: none;
 }
 /* the music between runs: one large button on the band */
@@ -2481,51 +2481,164 @@ body[data-kind='step']:has(.nm) {
   bottom: calc(12px + var(--e-b));
 }
 
-/* ---------- the rehearsal: a small road with a sign for each part ---------- */
+/* ---------- the rehearsal: what do you want to practise? ---------- */
+.pick {
+  display: grid;
+  grid-template: minmax(0, calc(520 * var(--u))) / minmax(0, 1.15fr) minmax(0, 1fr);
+  align-content: center;
+  gap: calc(18 * var(--u));
+  height: 100%;
+  padding: calc(16px + var(--e-t)) calc(var(--side-r) + 60px) max(16px, var(--e-b)) calc(var(--side-l) + 60px);
+}
+.pick button {
+  padding: 0;
+  text-align: left;
+}
+.pick .next {
+  position: relative;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  border-radius: calc(24 * var(--u));
+  overflow: hidden;
+}
+.pick .next em {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-bottom: var(--line);
+}
+.pick .next > span {
+  display: grid;
+  gap: calc(4 * var(--u));
+  padding: calc(12 * var(--u)) calc(108 * var(--u)) calc(14 * var(--u)) calc(18 * var(--u));
+  font-size: calc(17 * var(--u));
+  font-weight: 600;
+  line-height: 1.25;
+}
+.pick .next b {
+  font-size: calc(27 * var(--u));
+  font-weight: 800;
+  line-height: 1.1;
+}
+.pick small,
+.tell small {
+  color: var(--teal);
+  font-size: calc(16 * var(--u));
+  font-weight: 700;
+}
+.pick .next .go {
+  position: absolute;
+  right: calc(18 * var(--u));
+  bottom: calc(24 * var(--u));
+  width: calc(76 * var(--u));
+  height: calc(76 * var(--u));
+}
+.pick .next .go .ic {
+  height: 50%;
+}
+.kinds {
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: calc(10 * var(--u));
+}
+.kinds button {
+  justify-content: flex-start;
+  gap: calc(16 * var(--u));
+  padding: 0 calc(18 * var(--u));
+  border-radius: calc(20 * var(--u));
+}
+.kinds .ic {
+  width: calc(32 * var(--u));
+  height: calc(32 * var(--u));
+}
+.kinds span {
+  display: grid;
+  line-height: 1.2;
+}
+.kinds b {
+  font-size: calc(21 * var(--u));
+  font-weight: 800;
+}
+.kinds small {
+  color: inherit;
+  font-weight: 600;
+}
+.upright .pick {
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  padding: calc(80px + var(--e-t)) 16px calc(16px + var(--e-b));
+}
+.upright .kinds {
+  grid-auto-rows: calc(68 * var(--u));
+}
+.choose {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+}
+.choose header {
+  display: grid;
+  align-content: center;
+  height: calc(80px + var(--e-t));
+  padding: var(--e-t) calc(var(--side-r) + 64px) 0 calc(var(--side-l) + 72px);
+}
+.choose p {
+  margin: 0;
+}
+.choose .songs {
+  padding: 0 var(--side-r) max(16px, var(--e-b)) calc(var(--side-l) + 72px);
+}
+.choose .songs {
+  grid-template-columns: repeat(auto-fill, minmax(max(210px, calc(210 * var(--u))), 1fr));
+}
+.choose .songs button {
+  min-height: max(56px, calc(56 * var(--u)));
+  background: #fffdf9;
+  font-size: max(17px, calc(17 * var(--u)));
+}
+.upright .choose .songs {
+  padding: 0 16px max(16px, var(--e-b));
+}
+
+/* ---------- before a piece: a small road with a sign for each part, what comes now and why ---------- */
 #warm {
   position: fixed;
   inset: 0;
   z-index: 6;
+  display: flex;
+  flex-direction: column;
   background: var(--cream);
-  cursor: pointer;
 }
-#warm > [data-w='home'] {
+#warm > [data-w='back'] {
   position: absolute;
   z-index: 1;
   left: var(--side-l);
   top: calc(16px + var(--e-t));
 }
-#warm > .skip {
-  position: absolute;
-  right: var(--side-r);
-  bottom: calc(18px + var(--e-b));
-  width: 56px;
-  height: 56px;
+#warm > .rp {
+  position: relative;
+  flex: none;
+  height: 36%;
 }
 .today {
-  position: absolute;
-  left: var(--e-l);
-  right: var(--e-r);
-  top: calc(51% + 92 * var(--u));
+  flex: none;
   display: flex;
   justify-content: center;
+  height: calc(92 * var(--u));
+  margin: 0 var(--e-r) 0 var(--e-l);
 }
 .today > span {
   position: relative;
-  flex: 0 1 calc(190 * var(--u));
-  height: 0;
-}
-.over .today > span {
-  flex-basis: calc(160 * var(--u));
+  flex: 0 1 calc(130 * var(--u));
 }
 /* the road from sign to sign */
 .today > span + span::before {
   content: '';
   position: absolute;
   right: 50%;
-  top: calc(-10 * var(--u));
+  top: calc(50% - 8 * var(--u));
   width: 100%;
-  height: calc(20 * var(--u));
+  height: calc(16 * var(--u));
   border: solid var(--plum);
   border-width: 3px 0;
   background: var(--sand);
@@ -2536,14 +2649,15 @@ body[data-kind='step']:has(.nm) {
 .today > span > * {
   position: absolute;
   left: 50%;
+  top: 50%;
   translate: -50% -50%;
 }
 .today i {
   z-index: 1;
   display: grid;
   place-items: center;
-  width: calc(68 * var(--u));
-  height: calc(68 * var(--u));
+  width: calc(50 * var(--u));
+  height: calc(50 * var(--u));
   border: var(--line);
   border-radius: 50%;
   background: var(--cream);
@@ -2553,89 +2667,71 @@ body[data-kind='step']:has(.nm) {
   color: var(--cream);
 }
 .today i .ic {
-  height: 58%;
+  height: 56%;
 }
 .today .now i {
-  width: calc(96 * var(--u));
-  height: calc(96 * var(--u));
-  background: var(--yellow);
-}
-.today .ring {
-  z-index: 1;
-  width: calc(137 * var(--u));
-}
-.today b {
-  top: calc(56 * var(--u));
-  width: calc(180 * var(--u));
-  text-align: center;
-  font-size: calc(20 * var(--u));
-  font-weight: 700;
-  line-height: 1.15;
-}
-.today .now b {
-  top: calc(80 * var(--u));
+  width: calc(64 * var(--u));
+  height: calc(64 * var(--u));
+  background: var(--teal);
+  color: var(--cream);
 }
 .today em {
-  top: calc(-56 * var(--u));
+  z-index: 2;
+  top: calc(50% + 32 * var(--u));
   display: flex;
 }
 .today em .star {
-  width: calc(34 * var(--u));
+  width: calc(24 * var(--u));
+}
+.tell {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: calc(18 * var(--u));
+  width: min(100%, calc(860 * var(--u)));
+  margin: 0 auto;
+  padding: 0 max(var(--side-r), calc(24 * var(--u))) max(8px, var(--e-b)) max(var(--side-l), calc(24 * var(--u)));
+}
+.tell > div {
+  flex: 1;
+}
+.tell h2 {
+  font-size: calc(30 * var(--u));
+  line-height: 1.15;
+}
+.tell p {
+  margin: calc(4 * var(--u)) 0 0;
+  font-size: calc(19 * var(--u));
+  line-height: 1.3;
+}
+.tell .skip {
+  flex: none;
+  min-height: max(44px, calc(44 * var(--u)));
+  font-size: calc(18 * var(--u));
+}
+.tell .go {
+  flex: none;
+  width: calc(96 * var(--u));
+  height: calc(96 * var(--u));
+  padding: 0;
+}
+.tell .go .ic {
+  height: 48%;
+}
+.upright #warm > .rp {
+  height: 40%;
 }
 .upright .today {
-  top: calc(51% + 130 * var(--u));
+  height: calc(110 * var(--u));
   padding: 0 calc(16 * var(--u));
 }
-.upright .today b {
-  width: calc(100 * var(--u));
-  font-size: calc(16 * var(--u));
+.upright .tell {
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
 }
-/* only the next one says its name, the others have their signs */
-.today > span:not(.now) b {
-  display: none;
-}
-.upright .today > span:not(.now) i {
-  width: calc(56 * var(--u));
-  height: calc(56 * var(--u));
-}
-.upright .today .now i {
-  width: calc(76 * var(--u));
-  height: calc(76 * var(--u));
-}
-.upright .today .ring {
-  width: calc(110 * var(--u));
-}
-.upright .many .today > span:not(.now) i {
-  width: calc(44 * var(--u));
-  height: calc(44 * var(--u));
-}
-.upright .many .today .now i {
-  width: calc(58 * var(--u));
-  height: calc(58 * var(--u));
-}
-.upright .many .today .ring {
-  width: calc(84 * var(--u));
-}
-
-/* the parts of a song before a booking: each says its name, and can be tapped */
-#warm.job .today b {
-  display: block;
-}
-#warm.job .today > span:not(.now) b {
-  top: calc(62 * var(--u));
-  width: calc(150 * var(--u));
-  font-size: calc(17 * var(--u));
-  font-weight: 400;
-}
-/* the last sign, the whole song, stands where the button is otherwise */
-#warm.job > .skip {
-  top: calc(16px + var(--e-t));
-  bottom: auto;
-}
-.upright #warm.job .today b,
-.upright #warm.job .today > span:not(.now) b {
-  width: calc(76 * var(--u));
-  font-size: calc(14 * var(--u));
+.upright .tell > div {
+  flex: 0 0 100%;
 }
 
 /* ---------- the tunes of a gig ---------- */
