@@ -35,11 +35,11 @@ export const longestAgo = ps => ps.reduce((a, b) => (a && lastDay(a.id) <= lastD
 
 // ---------- a new tune comes back ----------
 // The tune of a lesson comes back in the rehearsal on the first day after it was new, and once more a week after that. From then on it is one of the old tunes.
-// One that is not yours yet comes back every day, before all others.
+// One that is not yours yet comes back every day, before all others. A song you added never does: it waits on its own road, and is no part of the career.
 // A later day is as good: nothing is lost. save.back: for each tune on its way, the day it was played and which of the waits it is in.
 const WAITS = [1, 7]; // days
 const waited = ([day, k]) => Math.round((Date.parse(today()) - Date.parse(day)) / 864e5) - WAITS[k];
-const missed = id => isGoal(id) && !save.mine[id];
+const missed = id => !!goalFor(id) && !save.mine[id];
 // the tune that is due, the one that waited longest first. week: it is there for the second time. missed: it is not yours yet.
 export function dueBack() {
   const [id, back] =
@@ -53,7 +53,7 @@ export function keepComing(p) {
   const back = save.back?.[p.id];
   if (missed(p.id)) (save.back ||= {})[p.id] = [today(), 0];
   else if (!back) {
-    if (p.taught && !save.fin[p.id]) (save.back ||= {})[p.id] = [today(), 0];
+    if (p.taught && !p.added && !save.fin[p.id]) (save.back ||= {})[p.id] = [today(), 0];
   } else if (waited(back) >= 0) {
     if (back[1] < WAITS.length - 1) save.back[p.id] = [today(), back[1] + 1];
     else delete save.back[p.id];

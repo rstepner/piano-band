@@ -97,14 +97,16 @@ export function tale(g, run, {again, comesBack, mic} = {}) {
 
 // The same for the tune of a lesson, or a whole song you added, while it is not yours yet. It has two tries in a sitting.
 // ok of n notes were right, and it takes need. was: how many in the try before, if there was one. from, to: the bars that are played slowly now, as far as they slipped. most: they are the worst.
-// can: what you can do now that it is yours. more: a lesson comes after it. how: the first line, read: the one under it.
-export function verdict({name, ok, n, need, was, from, to, most, can, more, mic}) {
+// can: what you can do now that it is yours. added: it is a song you added. more: a lesson comes after it. how: the first line, read: the one under it.
+export function verdict({name, ok, n, need, was, from, to, most, can, added, more, mic}) {
   const of = `${ok} of ${n}${mic ? ' heard' : ''}.`;
   if (ok >= need) return {how: `${of} ${name} is yours.`, read: can};
   if (was !== undefined)
     return {
       how: `${of} ${ok > was ? 'Closer. ' : ''}That is enough for today.`,
-      read: `${name} comes first next time.${more ? ' The next lesson is open.' : ''}`,
+      read: added
+        ? 'The whole song is here when you come back.'
+        : `${name} comes first next time.${more ? ' The next lesson is open.' : ''}`,
     };
   const [bars, them] = from === to ? [`Bar ${from}`, 'it'] : [`Bars ${from} to ${to}`, 'them'];
   return {

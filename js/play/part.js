@@ -128,6 +128,7 @@ export function tried(run, counts) {
       to: some.at(-1) + 1,
       most,
       can: l ? l.can || `You used it in real music: ${l.nick}.` : 'You can play it from start to end.',
+      added: !!p.added,
       more: !!l && l !== LESSONS.at(-1),
       mic: src === 'mic',
     }),

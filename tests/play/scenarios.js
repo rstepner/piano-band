@@ -2002,7 +2002,19 @@ export const SCENARIOS = {
         whole = {dur: [0.5], beat: 900, ledBeat: 1000, every: 400};
       await t.play('all', {...whole, slips: badly, until: SEL.warm + ':not([hidden] *)'});
       must('a second try: ' + (await page()), (await page()).includes('164 makes it yours'));
-      await t.tap('warmSkip');
+      await t.tap('warmGo');
+      await t.play('the worst bars', {...whole, until: 'body.led'});
+      await t.play('all', {...whole, slips: badly, until: SEL.warm + ':not([hidden] *)'});
+      const last = await page();
+      must('enough for today: ' + last, last.includes('The whole song is here when you come back.'));
+      await t.tap('warmGo');
+      // the day after
+      const due = await t.evalIn(async () => {
+        const {save} = await import('/js/state.js');
+        for (const back of Object.values(save.back || {})) back[0] = '2026-01-14';
+        return (await import('/js/play/progress.js')).dueBack()?.id;
+      });
+      must('the warm-up of the career goes on without it: ' + due, !due);
       const label = await t.evalIn(() => document.querySelector('[data-stop=whole]').getAttribute('aria-label'));
       must('no tick yet: ' + label, label === 'Whole song, played' && !(await saved(t)).mine[id]);
       await t.tap('#hm'); // and to the list
