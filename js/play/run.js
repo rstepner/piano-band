@@ -14,10 +14,11 @@ import {aim, hearMic, roomNoise} from '../piano/mic.js';
 import {how, lineup, okey, pm} from './modes.js';
 import {barsOf, clock, countIn, key, round, secEnd, startOf} from './lead.js';
 import {deaf, loose, other, span, turns} from './feel.js';
-import {EARLY, finish, lap, notDone, soloEnd, soloTick} from './finish.js';
+import {finish, lap, notDone} from './finish.js';
 import {LEVELS, levelFor} from './keys.js';
 import {feel} from './change.js';
 import {fill, full, players, rich} from './ladder.js';
+import {chords, soloKey, soloTick} from './solo.js';
 import {dream, onward} from './dream.js';
 import {between, freshPiece} from './rehearsal.js';
 import {again, buttons, card, met, next} from '../screens/cards.js';
@@ -120,19 +121,6 @@ function farKey(m) {
 }
 
 const pitch = x => ((x % 12) + 12) % 12;
-
-// your solo: any note of the scale counts. false: this key is not part of it any more
-function soloKey(m) {
-  const x = m - (shift || 0),
-    s = g.solo,
-    now = ctx.currentTime;
-  if ((now - s.t0) / g.per >= s.bars * 4 - (g.lead ? EARLY : 1) && g.ev[0].n[0].m === x) {
-    soloEnd(now); // the scale started a touch early: take it
-    return false;
-  }
-  if (s.pcs.has(pitch(x))) s.hits++;
-  return true;
-}
 
 // you lead: is this the key the music waits for?
 function judge(m, ts) {
@@ -505,7 +493,7 @@ export function slot(x, T, free) {
     if (rich(x, ch, T)) return;
   }
   if (g.n > 1 && (p.big ? beat : strong)) bass(root(ch), T, g.per * (p.big || p.bar === 3 ? 2 : 1.6));
-  if (g.n > 2 && on && b % (p.big || p.bar) !== 0) guitar(ch, T);
+  if (g.n > 2 && chords(x) && on && b % (p.big || p.bar) !== 0) guitar(ch, T);
   // The singer hums one long note on each chord of a tune, and leaves a bar alone in which somebody has a turn.
   const bar = barNo(p, x),
     turn = p.calls?.includes(bar) || p.jam?.bars.includes(bar);
@@ -572,7 +560,7 @@ function waitForYou() {
 
 // on: a set goes on, so the screen stays as it is while you play
 export function end(on) {
-  const changed = g && g.p !== cur;
+  const changed = g && (g.p !== cur || g.solo);
   cancelAnimationFrame(raf);
   keepSlips();
   setG(null);

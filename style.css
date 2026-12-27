@@ -1076,7 +1076,7 @@ body.run .bar.sec.here {
 .ev.now circle[stroke] {
   stroke-width: 3.5;
 }
-#lane.solo:not(.ahead) .sys {
+#lane.solo:not(.read) .sys {
   opacity: 0.2;
 }
 #dots circle {
