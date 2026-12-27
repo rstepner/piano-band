@@ -85,7 +85,6 @@ const IC = {
   hear: '<path d="M2 9v6h4l6 5V4L6 9z"/><path class="l" d="M15.500 9q2.500 3 0 6M18.500 6q5 6 0 12"/>',
   drum: '<path class="l" d="M3.500 11v7c0 4 17 4 17 0v-7M8 2.500l5 7M20 3l-6 6.500"/><ellipse class="l" cx="12" cy="11" rx="8.500" ry="3"/>',
   you: '<circle cx="12" cy="7" r="4.700"/><path d="M3 22q0-9 9-9t9 9z"/>',
-  restart: '<path d="M4 4h3.500v16H4zM21 4v16L8.500 12z"/>',
   right: HAND,
   left: FLIP,
   hands: `${FLIP}<g transform="translate(24 0)">${HAND}</g>`,

@@ -68,6 +68,9 @@ function hook() {
   chip((name ? 'MIDI: ' + name : 'Keyboard on') + ' · tap for mic');
 }
 
+// Back from another app: the browser may have new inputs for the same piano, and those are not heard yet. One that is gone for good says so itself.
+export const again = () => midi && midiIn().length && hook();
+
 // Bluetooth MIDI packet: a header byte, then [time byte, status byte, data...] groups; the status may be left out when it repeats.
 const BLE = '03b80e5a-ede8-4b33-a751-6ce34ec4c700';
 const BLE_IO = '7772e5db-3868-4112-a1a9-f2669d106bf3';

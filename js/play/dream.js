@@ -42,7 +42,7 @@ export async function dream() {
   seqShow();
   if (!ready) return; // no piano: the first part waits for the Play button
   await play();
-  if (!g && dreaming() && src && ctx.state !== 'running') {
+  if (!g && dreaming() && src) {
     setSeq(null);
     ob(DREAMING);
   }
