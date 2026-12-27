@@ -1,5 +1,6 @@
 // What the songbook holds, in its groups. Every id can stand in save.piece.
 
+import {BOOKINGS} from './bookings.js';
 import {EARLINES} from './ear.js';
 import {LESSONS} from './lessons.js';
 import {TUNES} from './pieces.js';
@@ -20,7 +21,7 @@ export const GROUPS = [
   {
     name: 'Tunes',
     icon: 'tune',
-    all: named([...SONGS, ...TUNES.filter(t => !t.loop && /[bc]$/.test(t.id))]),
+    all: named([...SONGS, ...TUNES.filter(t => !t.loop && /[bc]$/.test(t.id)), ...BOOKINGS]),
   },
   {name: 'Lessons', icon: 'page', all: LESSONS.map(row)},
   {

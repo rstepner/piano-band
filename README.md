@@ -37,6 +37,7 @@ Plain JavaScript modules, one stylesheet and one page. There is no build step: G
 - **A stretch:** a new file in `js/content/`, added at the end of `LESSONS`.
 - **The tunes of a gig:** `gig` of a venue: three to choose from (`js/screens/setlist.js`), and you play two. A new one that no lesson teaches goes in `js/content/songs.js`.
 - **A song:** add it to `js/content/songs.js`.
+- **A song of the bookings:** add it at the end of `js/content/bookings.js`, with its style, its level and the places it suits.
 - **How hard the reading lines get:** `STEPS` in `js/content/reading.js`, one entry for each step. Add at the end: the step a player is on is saved by its place.
 - **The tunes to play back by ear:** `EARS` in `js/content/ear.js`, one entry for each step, also saved by place. `er(i)` in a lesson's steps is a round of four in hand position `i`. The round is in `js/play/ear.js`, on the screen of `js/play/copy.js`.
 - **Swing, bars where the band plays and you answer, solos:** `swing`, `calls` and `jam` of a tune (`js/content/tune.js`). Their rules in the game are in `js/play/feel.js`.
@@ -89,5 +90,7 @@ Keep the tests few. `tests/content.test.js` checks every lesson, tune and venue 
 
 - The tunes are old enough to be free for all. Many were checked against, or taken from, the [Mutopia Project](https://github.com/MutopiaProject/MutopiaProject). Each tune names its file or book in `src`. The Moonlight Sonata is from the 1915 Durand print, When the Saints from songbooks of 1927 and 1929, and Amazing Grace and Happy Birthday from typed copies of books of 1915 and 1927. Pachelbel's Canon in D is from a file under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), here shortened and with a new left hand.
 - The Blue Danube (`js/content/classical.js`) was typeset by Nikos Kouremenos for the [Mutopia Project](https://www.mutopiaproject.org/) and is under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Two notes of the left hand are left out here, and it stays under that licence.
+- In `js/content/bookings.js`, the Largo is from a file by Keith OHara and the Wedding March from a file by Alexander Brock, both for the Mutopia Project under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Both are made shorter and easier here, and stay under that licence.
+- Daisy Bell is from the Nottingham Music Database, in its [cleaned copy](https://github.com/jukedeck/nottingham-dataset).
 - Clefs, rests and other music signs are outlines from the Bravura font, SIL Open Font License 1.1.
 - The hand that shows the fingers (`js/draw/fingering.js`) takes its joints, finger positions and thumb crossing from [pygame-piano-animator](https://github.com/V9011N/pygame-piano-animator), MIT License, Copyright (c) 2026 V9011N.
