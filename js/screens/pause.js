@@ -5,6 +5,7 @@ import {duo} from '../music.js';
 import {lesson} from '../content/lessons.js';
 import {ctx} from '../sound.js';
 import {piece} from '../content/pieces.js';
+import {ic} from '../draw/art.js';
 import {draw, el, move} from '../draw/sheet.js';
 import {band, say, show} from '../draw/stage.js';
 import {closeMic} from '../piano/input.js';
@@ -66,6 +67,7 @@ export function pause(on, gone = false) {
     if (src === 'mic') $('pin').textContent = micLevel();
     $('psk').hidden = !!g.solo || !!g.lead;
     $('pnx').hidden = !rehearsing();
+    $('pst').innerHTML = seq?.booking ? `${ic('back')}<span>Gigs</span>` : `${ic('home')}<span>Home</span>`; // where leaving goes
     keepSlips();
     side = g.p.side;
     handSign(!seq);
@@ -168,7 +170,7 @@ $('pause').onclick = e => {
 };
 $('pgo').onclick = () => pause(false);
 
-// leave: what was played still counts, a dream or gig left early changes nothing, and you land on the road
+// leave: what was played still counts, a dream or gig left early changes nothing, and you land on the road, or on the list of gigs
 $('pst').onclick = () => {
   const paid = seq?.booking;
   stop();
