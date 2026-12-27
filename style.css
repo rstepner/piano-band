@@ -1454,35 +1454,7 @@ body[data-at='keys'] #ckeys {
   width: min(100%, 560px, 44vh);
 }
 
-/* ---------- the songbook ---------- */
-.book {
-  position: relative;
-  display: grid;
-  grid-template: minmax(0, 1fr) auto / calc(213px + var(--side-l)) minmax(0, 1fr);
-  height: 100%;
-}
-.book nav {
-  grid-row: 1 / 3;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: calc(80px + var(--e-t)) 12px var(--e-b) var(--side-l);
-  background: var(--plum);
-  overflow: auto;
-}
-.book nav button {
-  flex: 0 1 52px;
-  min-height: 40px;
-  justify-content: flex-start;
-  border: 0;
-  border-radius: 14px;
-  background: var(--plum2);
-  color: var(--cream);
-}
-.book nav [aria-pressed='true'] {
-  background: var(--cream);
-  color: var(--plum);
-}
+/* ---------- a list of pieces: in the rehearsal ---------- */
 .songs {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
@@ -1500,73 +1472,10 @@ body[data-at='keys'] #ckeys {
   text-align: left;
   line-height: 1.15;
 }
-.songs button .ic {
-  color: var(--coral);
-}
-.songs [aria-pressed='true'] {
-  background: var(--teal);
-  color: var(--cream);
-}
-.songs [aria-pressed='true'] .ic {
-  color: inherit;
-}
 .songs h3 {
   grid-column: 1 / -1;
   margin-top: 8px;
   font-size: 20px;
-}
-.book h2 {
-  display: flex;
-  align-items: center;
-  min-height: 86px;
-  margin: 0 var(--side-r) var(--e-b) 20px;
-  padding-right: 140px;
-  border-top: 3px solid var(--sand);
-}
-body[data-at='book'] #setup {
-  left: auto;
-  top: auto;
-  right: calc(var(--side-r) + 120px);
-  bottom: calc(77px + var(--e-b));
-}
-body[data-at='book'] #play {
-  left: 0;
-  top: 0;
-  width: 120px;
-  height: 68px;
-}
-body[data-at='book'] #play .go {
-  border-radius: 34px;
-}
-body[data-at='book'] #play .ring {
-  display: none;
-}
-body[data-at='book'] #play .ic {
-  height: 36px;
-}
-.upright .book {
-  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
-}
-.upright .book nav {
-  grid-row: auto;
-  flex-direction: row;
-  padding: calc(76px + var(--e-t)) 12px 12px;
-}
-.upright .book nav button {
-  flex: 1 1 0;
-  height: 52px;
-  min-height: 52px;
-  padding: 0;
-  justify-content: center;
-}
-.upright .book nav span {
-  display: none;
-}
-.upright .songs {
-  padding: 14px 16px;
-}
-.upright .book h2 {
-  margin-left: 16px;
 }
 
 /* ---------- the bookings: the list and the shop ---------- */

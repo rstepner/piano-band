@@ -222,7 +222,7 @@ export function ui() {
   const c = $('card'),
     h = c.dataset.home;
   const at = !c.hidden
-    ? {front: 'front', path: 'home', book: 'book', gigs: 'gigs', shop: 'shop', pick: 'pick', list: 'list'}[h] || 'keys'
+    ? {front: 'front', path: 'home', gigs: 'gigs', shop: 'shop', pick: 'pick', list: 'list'}[h] || 'keys'
     : $('res').hidden
       ? ''
       : 'res';
@@ -252,7 +252,7 @@ export const intro = () => {
   say(l.t.replace(/^\d+\. /, ''));
 };
 
-// After a finished run in a lesson: offer the next part. Out of the songbook that is the way through a lesson, and in the rehearsal its own signs say what is next.
+// After a finished run in a lesson: offer the next part. In the rehearsal its own signs say what is next.
 export function done(won) {
   flow.redo = '';
   if (counted(won)) return;

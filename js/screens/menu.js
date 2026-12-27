@@ -4,7 +4,6 @@ import {$, flow, g, save, store} from '../state.js';
 import {offSet} from '../play/sets.js';
 import {ic} from '../draw/art.js';
 import {home} from './home.js';
-import {openBook} from './songbook.js';
 
 // the signs of the buttons in index.html
 for (const e of document.querySelectorAll('[data-ic]')) e.insertAdjacentHTML('afterbegin', ic(e.dataset.ic));
@@ -36,7 +35,6 @@ $('stats').onclick = () => {
   $('res').hidden = true;
   home();
 };
-$('sb').onclick = openBook;
 document.addEventListener(
   'click',
   e => {
