@@ -292,8 +292,10 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
   };
   const all = room(bars),
     {span} = all;
-  const twice = p.ev.some(e => e.lf), // both hands have fingers: the right ones go over the music
-    head = (p.swing ? 24 : p.sym ? 18 : 0) + (twice ? 18 : 0),
+  const lefts = p.ev.some(e => e.lf && e.pl !== false) && p.ev.map(e => inHand(e, true)), // the fingers of the left hand
+    over = grand && p.ev.some(e => e.pf && !e.lh && !e.n[0].f), // on two staves the right hand has its fingers over the music, and the left hand under it
+    under = e => (e.pf && (!over || e.lh)) || (e.lf && e.pl !== false),
+    head = (p.swing ? 24 : p.sym ? 18 : 0) + (over ? 18 : 0),
     big = full ? Math.min(1.5, Math.max(1, H / 440)) : 1; // letters and finger numbers grow with a big page
   // What stands under the notes of these events, the letters z times as large: nameRow is how far the chords' names are under the letters, foot how high it all is.
   const below = (ev, z) => {
@@ -302,7 +304,7 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
         return a.chord && a.note;
       }),
       nameRow = both ? 15 * z : 0,
-      stack = Math.max(0, ...ev.filter(e => e.pf || e.lf).map(e => (e.pf && e.n[0].f ? e.n.length : 1))); // the fingers of a chord stand over each other
+      stack = Math.max(0, ...ev.filter(under).map(e => (e.pf && e.n[0].f ? e.n.length : 1))); // the fingers of a chord stand over each other
     return {nameRow, foot: (names ? 20 * z + nameRow : 4) + (stack && (3 + 13 * stack) * z)};
   };
   const {foot: footAll, nameRow: nameRowAll} = below(p.ev, big);
@@ -639,8 +641,7 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
   }
 
   // ---------- the page ----------
-  const lefts = twice && p.ev.map(e => inHand(e, true)),
-    events = p.ev.map(() => null),
+  const events = p.ev.map(() => null),
     ink = [];
   let html = '',
     bar0 = 0;
@@ -768,8 +769,8 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
             (pass(ev, +i)
               ? `<circle cx="${f(own[0].x)}" cy="${f(v - 4.5 * z)}" r="${f(8.5 * z)}" fill="none" stroke="#d61f5c" stroke-width="1.8"/>`
               : ''); // circled: the hand moves here
-          if (e.pf && nm === top(e)) g += finger(p.ev, twice ? y0 + head - 5 : foot0 + foot - 4 * z);
-          if (twice) g += finger(lefts, foot0 + foot - 4 * z);
+          if (e.pf && nm === top(e)) g += finger(p.ev, over && !e.lh ? y0 + head - 5 : foot0 + foot - 4 * z);
+          if (lefts?.[i]?.f && e.pl !== false) g += finger(lefts, foot0 + foot - 4 * z);
         }
         marks.push(`<g class="ev" data-i="${i}">${g}</g>`);
       }

@@ -1402,13 +1402,22 @@ body[data-at='keys'] #ckeys {
   color: var(--coral);
   overflow: visible;
 }
-.nums [data-find] {
+.wheel {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 100%;
+}
+.wheel [data-find] {
+  flex: none;
   height: 56px;
-  margin-top: 8px;
 }
 .circle {
   flex: none;
-  height: min(100%, 560px, 46vw);
+  height: min(100% - 68px, 560px, 46vw); /* the button and its gap stand below it */
 }
 .circle g {
   cursor: pointer;
@@ -1460,9 +1469,13 @@ body[data-at='keys'] #ckeys {
   width: 100%;
   padding: 0;
 }
+.upright .wheel {
+  width: 100%;
+  height: auto;
+}
 .upright .circle {
   height: auto;
-  width: min(100%, 560px, 44vh);
+  width: min(100%, 560px, 100vh - 402px - var(--e-t) - var(--e-b)); /* what the numbers and the button leave */
 }
 
 /* ---------- a list of pieces: in the rehearsal ---------- */
@@ -2585,6 +2598,20 @@ body[data-kind='step']:has(.nm) {
   position: relative;
   flex: none;
   height: 36%;
+}
+/* before a part: where the hands go, each on its own keys */
+#warm > .hands {
+  display: flex;
+  height: 40%;
+  border-bottom: 3px solid var(--plum);
+  background: #5a2a50;
+}
+.hands > div {
+  flex: 1;
+  min-width: 0;
+}
+.hands > div + div {
+  border-left: 3px solid var(--plum);
 }
 .today {
   flex: none;

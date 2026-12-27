@@ -18,6 +18,7 @@ const {save, setG} = run;
 const {HALL, VENUE} = await import('../js/content/venues.js');
 const {SHELVES} = await import('../js/content/shop.js');
 const {BOOKINGS} = await import('../js/content/bookings.js');
+const {FINGERS, places} = await import('../js/content/fingers.js');
 const {sections} = await import('../js/content/sections.js');
 const {GROUPS} = await import('../js/content/songbook.js');
 const {DREAM, placeFile, scene} = await import('../js/draw/places.js');
@@ -189,6 +190,22 @@ test('every tune of a lesson is taught in parts, each with what it takes from be
     assert.ok(alone.includes(p.id) || p.parts?.every(([name, , , , why]) => name && why && why.length < 110), p.id);
 });
 const TAUGHT = [...BOOKINGS, ...ALL.filter(p => p.taught)];
+test('every part can be drawn, and where the fingers are known each note you play has one', () => {
+  for (const p of ALL.filter(p => p.parts))
+    for (const s of sections(p)) {
+      const {svg} = sheet(s, {width: 932, height: 280, full: true});
+      assert.ok(svg.length > 100, `${p.id} ${s.t}`);
+      for (const {hand, keys, steps} of places(s))
+        assert.ok(hand && steps.every(x => x.every(m => keys[m] >= 1 && keys[m] <= 5)), `${p.id} ${s.t}, ${hand} hand`);
+    }
+  for (const [id, texts] of Object.entries(FINGERS))
+    texts.forEach((text, lh) => {
+      const p = byId(id),
+        times = p.ev.filter(e => e.n.some(n => left(p, n) === !!lh)).length;
+      if (text && id !== 'L15c')
+        assert.equal(text.replace(/\s/g, '').length, times, `${id}, ${lh ? 'left' : 'right'} hand`);
+    });
+});
 every('the parts of a song are short, in order, begin on a note and hold what the song has there', TAUGHT, p =>
   sections(p).flatMap((s, k) => {
     const [name, first, last, up = 0] = p.parts[k],

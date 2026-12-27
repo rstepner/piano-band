@@ -15,7 +15,8 @@ const MOZ1 = {
     / /g,
     ':.5 ',
   ),
-  rf: '135 1232 300 30000 ',
+  // the printed numbers, with the steps between them filled in
+  rf: '135 1232 325 32121 ',
   h: 'C C C C G G C C F F C C G G C C',
 };
 const MOZ2 = {
@@ -27,9 +28,9 @@ const MOZ2 = {
   left: `F4:1 r:2 F3+C4:1 E3+C4:1 r:2 E3+C4:1 D3+C4:1 r:2 D3+B3:1 C3+C4:1 r:2 C3+E3:1
    F3+A3:4 F3:1.5 G3:.5 A3:1.5 F#3:.5
    G2 B2 D3 G3 G2 C3 E3 G3 G2 B2 D3 G3 G2 C3 E3 G3 G2:1 G3:1 G2:1 r:1`,
-  // the printed numbers, with the steps between them filled in. Bars 11 and 12 have only the printed ones
+  // the printed numbers, with the steps between them filled in
   rf: `123 12345432 1432 123 12345432 1432 123 12345432 1432 123 12345432 1432
-   123 12345 2341234 1232 1432 3454321 2 00312 000 002`,
+   123 12345 2341234 1232 1432 3454321 2 15312 531 252`,
   h: 'F F F F C C C C Dm Dm Dm G C C C C Dm Dm Dm Dm Dm Dm Dm D G C G C G G G G',
   // the four runs grow to their top note and fade again
   dyn: [
