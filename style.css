@@ -447,14 +447,14 @@ body.hush #dots {
   fill: var(--cream);
   opacity: 0.78;
 }
-/* the wrong key you struck, beside the note that was due (ghost.js) */
+/* the wrong key you struck, beside the note that was due (ghost.js). A deep pink: easy to read on the paper, and not the colour of a note you got right */
 .ghost {
-  fill: #a7a4ab;
+  fill: #a82d52;
   animation: ghost 1.5s forwards;
 }
 .ghost path:not(.sign) {
   fill: none;
-  stroke: #a7a4ab;
+  stroke: #a82d52;
   stroke-width: 1.6;
 }
 .ghost .far {
@@ -1263,11 +1263,11 @@ body[data-at=''] #play .ring {
 .ways small {
   display: block;
   margin-top: calc(3 * var(--u));
-  font-size: max(12px, calc(15 * var(--u)));
+  font-size: max(14px, calc(15 * var(--u)));
   font-weight: 600;
 }
 .ways .shut span {
-  opacity: 0.55;
+  opacity: 0.7;
 }
 /* the career is what the game is about */
 .ways .career {
@@ -1769,6 +1769,15 @@ body[data-at='keys'] #ckeys {
 }
 .circle g {
   cursor: pointer;
+}
+/* an outline would be a box round the piece of the wheel, so its rim is the ring: dashed, to be told from the chosen key */
+.circle g:focus-visible {
+  outline: none;
+}
+.circle g:focus-visible .rim {
+  stroke: var(--teal);
+  stroke-width: 8;
+  stroke-dasharray: 4 3;
 }
 .circle path {
   fill: var(--cream);
@@ -2600,6 +2609,10 @@ body[data-kind='step']:has(.nm) {
   top: calc(24 * var(--u));
   width: calc(390 * var(--u));
 }
+/* also with the next member of the band under it, which on its side moves the ring over */
+.upright [data-kind='key']:has(.nm) .grown {
+  left: calc(-195 * var(--u));
+}
 .upright .won:is(div):has(.touch) {
   --star: 76;
 }
@@ -3004,8 +3017,8 @@ body[data-kind='step']:has(.nm) {
 }
 .pick small,
 .tell small {
-  color: var(--teal);
-  font-size: calc(16 * var(--u));
+  color: #0f6e66; /* the teal, darker: this line is small */
+  font-size: max(15px, calc(16 * var(--u)));
   font-weight: 700;
 }
 .pick .next .go {
@@ -3614,6 +3627,9 @@ body[data-kind='step']:has(.nm) {
   margin: -12px 16px 0;
   font-size: 19px;
 }
+.find .kept {
+  font-size: 15px;
+}
 .pianos {
   display: flex;
   flex-wrap: wrap;
@@ -4019,11 +4035,6 @@ body[data-kind='step']:has(.nm) {
 @keyframes pop {
   from {
     transform: scale(0.4);
-    opacity: 0;
-  }
-}
-@keyframes appear {
-  from {
     opacity: 0;
   }
 }

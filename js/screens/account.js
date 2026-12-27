@@ -1,7 +1,8 @@
 // Your account, where your progress is kept: the page behind the settings, which also comes by itself after your first lesson, and when it is saved.
 // A code and no link: a link in an email opens in another browser than the one you play in.
 
-import {$, flow, g, onStore} from '../state.js';
+import {$, SAVED, closeStore, flow, g, isOld, onStore} from '../state.js';
+import {newSongs} from '../content/added.js';
 import {LESSONS} from '../content/lessons.js';
 import {esc, ic} from '../draw/art.js';
 import {learnt} from '../play/progress.js';
@@ -145,6 +146,15 @@ function home() {
   note({asked: 1});
   open();
 }
+
+// Another tab stored something or signed out, so what is remembered here is old. Never while you play.
+const renew = () => (isOld() || newSongs()) && idle() && !flow.busy && location.reload();
+addEventListener('storage', e => {
+  if ((e.key === SAVED || e.key === null) && e.newValue === null) closeStore(); // whoever plays next begins without it
+  renew();
+});
+document.addEventListener('visibilitychange', renew);
+new MutationObserver(() => setTimeout(renew, 1500)).observe(document.body, {attributeFilter: ['data-at']});
 
 if (on) {
   $('hint').insertAdjacentHTML('afterend', '<button id="keepb"></button>');

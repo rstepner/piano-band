@@ -4,7 +4,8 @@
 import {g, seq, src, store} from '../state.js';
 import {chordOf} from '../music.js';
 import {bass, crash, guitar, hat, pluck, root, snare} from '../sound.js';
-import {SOLOIST, band} from '../draw/people.js';
+import {SOLOIST} from '../content/members.js';
+import {band} from '../draw/people.js';
 import {pm, tempo} from './modes.js';
 import {rounds, soloLast} from './part.js';
 

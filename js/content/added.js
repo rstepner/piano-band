@@ -7,18 +7,33 @@ import {barFrom, barNo, layout, note} from '../music.js';
 import {upper} from '../util.js';
 
 export const SONGS = 'band-game-songs';
-let kept = [];
-try {
-  kept = JSON.parse(localStorage.getItem(SONGS) || '[]');
-} catch (e) {}
-
-// false: there is no room left in the browser
-function keep(list) {
+let kept = [],
+  known = null; // the list as this page last read or stored it
+function load() {
   try {
-    localStorage.setItem(SONGS, JSON.stringify(list));
+    known = localStorage.getItem(SONGS);
+    kept = JSON.parse(known || '[]');
+  } catch (e) {}
+}
+load();
+// Did another tab add a song, or drop one?
+export const newSongs = () => {
+  try {
+    return localStorage.getItem(SONGS) !== known;
   } catch (e) {
     return false;
   }
+};
+
+// false: there is no room left in the browser
+function keep(list) {
+  const text = JSON.stringify(list);
+  try {
+    localStorage.setItem(SONGS, text);
+  } catch (e) {
+    return false;
+  }
+  known = text;
   kept = list;
   return true;
 }
@@ -26,6 +41,7 @@ function keep(list) {
 export const addedSongs = () => kept.map(({id, t}) => ({id, t})).reverse();
 // A song with the same name takes the place of the old one, and keeps what you did in it. Gives its id, or '' when there is no room.
 export function addSong(song) {
+  load(); // another tab may have added one
   const old = kept.find(s => s.t === song.t),
     id = old?.id || 'my' + Date.now().toString(36);
   delete made[id];
@@ -34,6 +50,7 @@ export function addSong(song) {
   return id;
 }
 export function dropSong(id) {
+  load();
   keep(kept.filter(s => s.id !== id));
   delete made[id];
   for (const all of [save.fin, save.mode, save.best, save.last, save.back, save.pace, save.parts])
