@@ -60,11 +60,6 @@ G('id="hall"', () => {
 // ----- the orchestra: two rows in dark concert dress, placed where they show between the five
 const put = (y, sc, type, x, o = {}) => G('class="player"', () => at(x, y - 34 * sc, () => K.player(type, o), sc));
 const P = (h, hc, sk, su, more = {}) => ({hair: h, hairCol: H.HAIR[hc], skin: H.SKIN[sk], suit: H.SUIT[su], ...more});
-// the step in front of a row hides its legs
-const riser = (y, tone) => {
-  flat(box(-9, y, W + 9, 130), tone);
-  L(ln([60, y], [816, y + 0.6]), {lw: 0.6, ink: '#c79a55'});
-};
 G('id="orchestra"', () => {
   // back row: brass in the middle, basses and tuba on the right
   put(25, 0.56, 'trumpet', 186, P(5, 3, 0, 0, {dress: true}));
@@ -74,7 +69,9 @@ G('id="orchestra"', () => {
   put(22, 0.56, 'bass', 714, P(0, 5, 0, 1));
   put(23, 0.56, 'bass', 752, P(3, 1, 2, 0, {dress: true}));
   put(25, 0.56, 'tuba', 792, P(6, 2, 1, 2));
-  riser(67, '#f7e0ae');
+  // the step in front of the back row hides its legs
+  flat(box(-9, 67, W + 9, 130), '#f7e0ae');
+  L(ln([60, 67], [816, 67.6]), {lw: 0.6, ink: '#c79a55'});
   // front row: strings, a harp at the end
   put(53, 0.62, 'violin', 312, P(2, 4, 2, 1, {dress: true}));
   if (MODE === 'dream') {

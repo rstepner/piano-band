@@ -326,29 +326,21 @@ if (!FRONT)
           );
         });
         const as = [-9, 8, 24, 40, 56, 72, 86];
-        S(
-          {
-            p: [...as.map(a => f(a, top(a))), ...as.toReversed().map(a => f(a, top(a) + dep(a)))],
-            z: true,
-          },
-          RED_D,
-          {lw: 1},
-        );
-        S(
-          {
-            p: [...as.map(a => f(a, top(a) - 2.6)), ...as.toReversed().map(a => f(a, top(a) + 3))],
-            z: true,
-          },
+        // a strip along the front, from one height to another
+        const strip = (from, to, col, lw) =>
+          S({p: [...as.map(a => f(a, from(a))), ...as.toReversed().map(a => f(a, to(a)))], z: true}, col, {lw});
+        strip(top, a => top(a) + dep(a), RED_D, 1);
+        strip(
+          a => top(a) - 2.6,
+          a => top(a) + 3,
           H.GOLD,
-          {lw: 0.8},
+          0.8,
         );
-        S(
-          {
-            p: [...as.map(a => f(a, top(a) + dep(a) - 4.6)), ...as.toReversed().map(a => f(a, top(a) + dep(a)))],
-            z: true,
-          },
+        strip(
+          a => top(a) + dep(a) - 4.6,
+          a => top(a) + dep(a),
           H.GOLD,
-          {lw: 0.8},
+          0.8,
         );
         L(
           [10, 31, 52, 71].map(a =>

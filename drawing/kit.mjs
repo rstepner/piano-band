@@ -149,7 +149,7 @@ export function kit(pic) {
     );
   };
   // short ink marks: hatching or wood grain inside a shape
-  K.hatch = (clip, [x0, y0, x1, y1], ang, gap, o = {}) => {
+  K.hatch = (clip, [x0, y0, x1, y1], ang, gap) => {
     const c = Math.cos(rad(ang)),
       s = Math.sin(rad(ang)),
       cx = (x0 + x1) / 2,
@@ -159,7 +159,7 @@ export function kit(pic) {
     let k = 0;
     for (let d = -r; d <= r; d += gap * (0.75 + 0.5 * Math.abs(Math.sin(k++ * 2.3))))
       ls.push(ln([cx - s * d - c * r, cy + c * d - s * r], [cx - s * d + c * r, cy + c * d + s * r]));
-    return L(ls, {lw: 0.5, clip, ...o});
+    L(ls, {lw: 0.4, clip});
   };
   K.grain = (list, o = {}) =>
     L(
@@ -1031,7 +1031,7 @@ export function kit(pic) {
   K.amp = (x, y, w, h) => {
     S(R(x, y - h, x + w, y, 1.6), C.DARK);
     const g = S(R(x + 3, y - h + 8, x + w - 3, y - 3, 1), C.BROWN_D, {lw: 0.6});
-    K.hatch(g, [x, y - h, x + w, y], 45, 2.6, {lw: 0.4});
+    K.hatch(g, [x, y - h, x + w, y], 45, 2.6);
     flat(
       [0.2, 0.36, 0.52].map(k => circ(x + w * k, y - h + 4, 1.1)),
       C.OCHRE,

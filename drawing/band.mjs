@@ -1126,7 +1126,7 @@ export function band(pic, K) {
       if (trim) trim(t, pts, 11, side);
       if (fold) L(curve(pts.map(([x, y]) => [x + side * 1.6, y])), {lw: 0.8, ink: fold});
     };
-    s.legs = () => {
+    const legsDown = (shoe, limb) => {
       // the left foot is tucked back under the stool on its toes, the right one is out to the side, keeping time
       S(
         rpoly(
@@ -1168,6 +1168,9 @@ export function band(pic, K) {
         [27, 128],
         [26, 156],
       ]);
+    };
+    s.legs = () => {
+      legsDown(shoe, limb);
       const bw = grand ? 21 : 12.6;
       for (const sx of [-1, 1])
         S(
@@ -1255,23 +1258,40 @@ export function band(pic, K) {
         {lw: 0.5},
       );
     };
+    // seen from behind, the face in profile
+    const face = () => {
+      const mg = pic.newMerge();
+      S(
+        rpoly(
+          [
+            [9.5, 32.5],
+            [14.8, 37.6, 1],
+            [10, 39.6],
+          ],
+          0.6,
+        ),
+        skin,
+        {merge: mg},
+      );
+      S(circ(0, 34, 11.6, 12.2), skin, {merge: mg});
+    };
+    const mouth = () =>
+      S(
+        {
+          p: [
+            [4.4, 40.2],
+            [10.4, 39.8],
+            [9.4, 42.6],
+            [6.6, 43.6],
+          ],
+          z: true,
+        },
+        C.IVORY,
+        {lw: 0.7},
+      );
     s.head = () =>
       at(0, -2, () => {
-        // seen from behind, the face in profile
-        const mg = pic.newMerge();
-        S(
-          rpoly(
-            [
-              [9.5, 32.5],
-              [14.8, 37.6, 1],
-              [10, 39.6],
-            ],
-            0.6,
-          ),
-          skin,
-          {merge: mg},
-        );
-        S(circ(0, 34, 11.6, 12.2), skin, {merge: mg});
+        face();
         S(
           rpoly(
             [
@@ -1287,19 +1307,7 @@ export function band(pic, K) {
           {lw: 0.95},
         );
         flat(circ(6.8, 35, 1.25), PLUM);
-        S(
-          {
-            p: [
-              [4.4, 40.2],
-              [10.4, 39.8],
-              [9.4, 42.6],
-              [6.6, 43.6],
-            ],
-            z: true,
-          },
-          C.IVORY,
-          {lw: 0.7},
-        );
+        mouth();
         L(
           curve([
             [4.4, 32],
@@ -1362,60 +1370,7 @@ export function band(pic, K) {
       };
       s.hands = {L: cuff(-1, -1), R: cuff(1, 1)};
       s.legs = () => {
-        S(
-          rpoly(
-            [
-              [-19, 150],
-              [-10, 153],
-              [-9.4, 163.6],
-              [-17, 163.6],
-            ],
-            2.4,
-          ),
-          PLUM,
-          {lw: 0.95},
-        );
-        S(
-          chain(
-            [
-              [-9, 104],
-              [-18, 131],
-              [-14, 154],
-            ],
-            [11, 10, 8.6],
-            'ff',
-          ),
-          SUIT,
-        );
-        S(
-          map(
-            rpoly(
-              [
-                [-5, -4],
-                [6, -4.4],
-                [15, 1.8, 2.6],
-                [15, 5.6],
-                [-5, 5.6],
-              ],
-              1.8,
-            ),
-            frame([26, 157], -14),
-          ),
-          PLUM,
-          {lw: 0.95},
-        );
-        S(
-          chain(
-            [
-              [7, 104],
-              [27, 128],
-              [26, 156],
-            ],
-            [11, 10, 8.6],
-            'ff',
-          ),
-          SUIT,
-        );
+        legsDown(PLUM, pts => S(chain(pts, [11, 10, 8.6], 'ff'), SUIT));
         L(
           [
             curve([
@@ -1535,34 +1490,9 @@ export function band(pic, K) {
       };
       s.head = () =>
         at(0, -2, () => {
-          const mg = pic.newMerge();
-          S(
-            rpoly(
-              [
-                [9.5, 32.5],
-                [14.8, 37.6, 1],
-                [10, 39.6],
-              ],
-              0.6,
-            ),
-            skin,
-            {merge: mg},
-          );
-          S(circ(0, 34, 11.6, 12.2), skin, {merge: mg});
+          face();
           flat(circ(7, 34.4, 1.25), PLUM);
-          S(
-            {
-              p: [
-                [4.4, 40.2],
-                [10.4, 39.8],
-                [9.4, 42.6],
-                [6.6, 43.6],
-              ],
-              z: true,
-            },
-            C.IVORY,
-            {lw: 0.7},
-          );
+          mouth();
           L(
             curve([
               [4.8, 30.8],
