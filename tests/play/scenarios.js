@@ -475,6 +475,11 @@ export const SCENARIOS = {
       await t.tap('homeBtn');
       const on = await sounds(() => t.press(61));
       await t.tap('gear');
+      await t.tap('menuPiano');
+      await t.tap('byMic');
+      must('by microphone: no switch for the sound', !(await shown(t, '#own')));
+      await t.tap('byKeys');
+      must('and back: a key sounds', (await sounds(() => t.press(61))) === 1);
       await t.tap('menuOwn');
       const off = await sounds(() => t.press(61));
       must(`the switch: ${on} then ${off}`, on === 1 && off === 0 && (await saved(t)).mute === 1);
@@ -1434,6 +1439,11 @@ for (const [n, size] of [
       await t.tap('leave');
       await t.tap('gear');
       await t.shot('menu');
+      await t.tap('menuPiano');
+      await t.shot('piano');
+      await t.tap('byMic');
+      await t.shot('piano by microphone');
+      await t.tap('#pback');
       await t.tap('menuStats');
       await t.shot('stats');
       await t.tap('gear');
