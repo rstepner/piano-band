@@ -7,7 +7,7 @@ import {DREAM} from '../draw/places.js';
 import {connect, wantMic, wire} from '../piano/input.js';
 import {dream, onward} from '../play/dream.js';
 import {onTurn, win} from './edges.js';
-import {path} from './home.js';
+import {front} from './front.js';
 import {menu} from './menu.js';
 
 export const DREAMING = 1; // the number of its screen
@@ -51,7 +51,7 @@ export function ob(k) {
     if (!src && !wantMic) wire();
   } else {
     obEnd();
-    path();
+    front();
   }
 }
 onTurn(() => obK === DREAMING && $('ob').querySelector('[data-ob=aud]') && ob(obK));

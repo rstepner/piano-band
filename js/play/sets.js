@@ -117,7 +117,7 @@ function gigEnd(s) {
   result(won, [crowd, cap], s.v);
 }
 
-// leaving a gig or the daily rehearsal: back to the piece that is picked
+// leaving a gig or the rehearsal: back to the piece that is picked
 export function offSet() {
   offRehearsal();
   if (!seq && flow.pending !== 'gig') return;

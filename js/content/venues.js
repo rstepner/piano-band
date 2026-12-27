@@ -1,7 +1,7 @@
-// The places on the road, each with its lessons and its gig. Crowds are saved by place, so add at the end.
+// The places on the road, each with its gig, and the lessons you rehearse for it. Crowds are saved by place, so add at the end.
 // The last one is the concert hall of the dream. It has no lessons, only the last concert and the finale after it (play/finale.js).
 
-// a venue: its name, its lessons (ids), how many people fit in (cap), and the tunes of its gig.
+// a venue: its name, the lessons that are its set (ids), how many people fit in (cap), and the tunes of its gig.
 // gig: three tunes that suit the place and what you can play by then. You choose two of them (screens/setlist.js), and the first two are chosen until you do. In the hall you play all three.
 // Its picture and where everybody stands are in draw/places.js. gigName: what its gig is called when that is not "(name) gig".
 export const VENUE = [
@@ -21,7 +21,7 @@ export const VENUE = [
     gigName: 'Record deal',
   },
   {
-    name: 'Rehearsals',
+    name: 'Send-off',
     ids: ['L20', 'L21', 'L22'],
     cap: 1000,
     gig: ['L20b', 'L22b', 'L21b'],
@@ -57,6 +57,7 @@ export const VENUE = [
     gigName: 'Concert hall',
   },
 ];
+export const ROOM = 0; // you rehearse in the garage, wherever the road has come to
 export const HALL = VENUE.findIndex(v => !v.ids.length);
 export const venueOf = id =>
   Math.max(

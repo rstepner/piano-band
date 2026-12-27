@@ -1,24 +1,21 @@
-// The road, which is your career, with one big stop to play, and the stats page with your keys. The first screen is front.js.
+// The road, which is your career: your own gigs, one after another, and the stats page with your keys. The first screen is front.js.
 
-import {$, calm, flow, g, save, store} from '../state.js';
-import {LESSONS, lesson, nick} from '../content/lessons.js';
-import {CIRCLE, KEYTUNE, REL, byId, kind, short} from '../content/pieces.js';
-import {HALL, VENUE, venueOf} from '../content/venues.js';
-import {KIC, confetti, ic, placePic, ringPic, roadPic, roadY, starPic, tableau} from '../draw/art.js';
+import {$, calm, flow, g, save} from '../state.js';
+import {nick} from '../content/lessons.js';
+import {CIRCLE, KEYTUNE, REL, byId} from '../content/pieces.js';
+import {HALL, VENUE} from '../content/venues.js';
+import {confetti, ic, placePic, ringPic, roadPic, roadY, starPic, tableau, thingPic} from '../draw/art.js';
 import {frame} from '../draw/places.js';
-import {MEMBERS} from '../draw/people.js';
-import {draw, redraw} from '../draw/sheet.js';
+import {redraw} from '../draw/sheet.js';
 import {band} from '../draw/stage.js';
 import {nums} from '../play/finish.js';
 import {play} from '../play/run.js';
-import {offRehearsal} from '../play/rehearsal.js';
-import {copy, isNew} from '../play/copy.js';
-import {PASS, isOpen, lastOpen, starsOf} from '../play/progress.js';
+import {offRehearsal, rehearse} from '../play/rehearsal.js';
+import {gigPassed, isOpen, lastOpen, lessonNow, lockOf, locked, starsOf, toBuy} from '../play/progress.js';
 import {ended, hallGig} from '../play/finale.js';
 import {LEVELS, due, levelOf} from '../play/keys.js';
-import {offer} from '../play/garage.js';
 import {choose, meet, pick, ui} from './cards.js';
-import {gigs, openBookings, shop} from './bookings.js';
+import {gigs, openBookings, openShop, shop} from './bookings.js';
 import {edge, onTurn, win} from './edges.js';
 import {DREAMING, ob} from './first-run.js';
 import {drawFront, front, wayOut} from './front.js';
@@ -41,7 +38,6 @@ const keySteps = k => {
 export let homeOn = false;
 export const setHomeOn = x => {
   homeOn = x;
-  if (!x) $('steps')?.remove();
 };
 export function home() {
   menu(false);
@@ -86,121 +82,37 @@ export function home() {
 }
 
 // ---------- the road ----------
-// One stop is big and has a play sign: the lesson you are at. The others are small. A tap on a small stop makes it the big one.
+// Your career: a sign for each place, and its gig. One gig is big, with a play sign, and a tap on a small one makes that the big one.
+// The big one can have a lock: a ring with a piece for each lesson of its set and one for what must be bought. The sign in it is what to do next, and a tap takes you there.
 
-let own = ''; // the stop home opened at
-export let at = ''; // the big stop: the id of a lesson, 'gig0' for the gig of the first venue, or FIRST
-const lessonOf = id => LESSONS.find(l => l.id === id);
-const placeOf = id => (id.startsWith('gig') ? +id.slice(3) : venueOf(id)); // the venue of a stop
-
-// After the dream you first play for the members of your band, so that you find them wherever you start: what offer() in garage.js says.
-// That has a stop of its own in the garage. Home opens there while each try brings something. After one that did not, or a tap on any other stop, it goes on, until the next visit.
-export const FIRST = 'first';
-let tried = false;
-export const garageNext = () => !tried && !!offer();
-export function offerFirst(id) {
-  save.first = id;
-  tried = false;
-}
-function loadFirst() {
-  const l = lesson();
-  if (l) save.aud.play = l.id; // where the road goes on after it
-  save.piece = offer().id;
-  store();
-  pick();
-}
-export const stepDone = (l, k) => !!(save.pd[l.id] && save.pd[l.id][k]);
-// For each step of a lesson, is it done? Progress saved before there were steps only says that the whole lesson is done.
-export const stepsDone = l => l.parts.map((_, k) => stepDone(l, k) || !!(save.done[l.id] && !save.pd[l.id]));
-// how much of a lesson is done, 0 to 1
-export const frac = l => stepsDone(l).filter(Boolean).length / l.parts.length;
-
-// the step that sums a lesson up: its tune. The stars of the lesson are the stars of that step.
-function tuneOf(l) {
-  const k = l.parts.findLastIndex(p => kind(p) === 'Tune');
-  return k < 0 ? l.parts.length - 1 : k;
-}
-// what the play sign starts: the new thing, to hear, copy and read (-1), then the first step not done yet, and the tune again once all are done
-export function toDo(l) {
-  if (isNew(l)) return -1;
-  return frac(l) < 1 ? l.parts.findIndex((_, k) => !stepDone(l, k)) : tuneOf(l);
-}
-
-// where home opens: at the lesson you were in, or at the next one not done yet when that one is done.
-// flow.pending is 'lesson' when its last step was just played: Next on the result goes on too, even if a step was left out.
-// When the next one is in a venue that is not open yet, or there is none, home opens at the last gig that is open: in the end, that is the hall.
-// played: the venue whose gig was played just now, or -1. After the concert in the hall you are still there.
-function nextStop(played) {
-  if (played === HALL) return 'gig' + HALL;
-  if (garageNext()) return FIRST;
-  const l = lesson() || lessonOf(at) || lessonOf(save.aud?.play) || LESSONS[0];
-  if (frac(l) < 1 && flow.pending !== 'lesson') return l.id;
-  const nx = LESSONS.slice(LESSONS.indexOf(l) + 1).find(x => frac(x) < 1);
-  if (nx && isOpen(venueOf(nx.id))) return nx.id;
-  return 'gig' + lastOpen();
-}
-
-// put a step on the page, ready to play, so that a high piano key starts the same thing as the big button
-function load(l, k) {
-  save.piece = l.id;
-  store();
-  flow.part = Math.max(0, k);
-  pick();
-}
-export function start(l, k) {
-  load(l, k);
-  k < 0 ? copy(l) : play();
-}
+export let at = ''; // the big stop: 'gig0' for the gig of the first venue
+const gigOf = v => 'gig' + v,
+  placeOf = id => +id.slice(3); // the venue of a stop
 
 // a tap on a stop. The big one plays at once: the browser lets sound and MIDI start only inside the tap.
 export function tapStop(id) {
   const shut = !isOpen(placeOf(id));
-  if (shut) id = 'gig' + lastOpen(); // it opens with this one
-  const l = lessonOf(id);
+  if (shut) id = gigOf(lastOpen()); // it opens with this one
+  const v = placeOf(id);
   if (id === at && !shut) {
-    if (l) return start(l, toDo(l));
-    if (id === FIRST) loadFirst();
-    else if (id === 'gig' + HALL) hallGig();
-    else return chooseSet(+id.slice(3));
+    if (locked(v)) return lessonNow() ? rehearse() : openShop(toBuy(v).id);
+    if (v !== HALL) return chooseSet(v);
+    hallGig();
     return play();
   }
-  if (id === 'gig' + HALL) travel(HALL, -1); // the band arrives there also when a tap takes you, with lessons left out on the way
+  if (v === HALL) travel(HALL, -1); // the band arrives there also when a tap takes you
   at = id;
-  tried = id !== FIRST;
-  const was = $('ckeys').querySelector('.row').scrollLeft; // load() hides home for a moment, and then the road forgets it
-  if (l) load(l, toDo(l));
-  else if (id === FIRST) loadFirst();
-  show(was);
+  show($('ckeys').querySelector('.row').scrollLeft);
 }
 
-// How far along the road you are: the place in STOPS of the last one you came to, by playing or because the dream set you down there.
-// The road is coloured up to it, also past what the dream left out.
-const STOPS = VENUE.flatMap(({ids}, v) => [...ids, 'gig' + v]);
-const reached = () =>
-  STOPS.findLastIndex(id => {
-    const l = lessonOf(id);
-    return isOpen(placeOf(id)) && (id === own || id === save.aud?.play || (l ? frac(l) : starsOf(id)) > 0);
-  });
-
-// The lesson home stood at, while it was not finished. Once it is, home comes back to it: its stop gets the tick, and the road goes on to the next one.
-// finished: that lesson, while the road is drawn this one time.
-let begun = '',
-  finished = '';
-
-// held upright there is more room under the band, so the road is larger there
-const unit = () => win.u * (win.up ? 1.35 : 1);
-
 // All stops keep their place whichever one is big, so nothing jumps when another one is picked.
+const unit = () => win.u * (win.up ? 1.35 : 1); // held upright there is more room under the band, so the road is larger there
 function road() {
-  const u = unit(),
-    far = reached(),
-    been = id => STOPS.indexOf(id) <= far;
+  const u = unit();
   let end = Math.max(16, edge.l) + 10 * u, // of what is on the road so far
     first = 0, // the middle of the first thing on it
     x = 0, // the middle of the last one
     come = 0, // the road is coloured up to here
-    left = 0, // where the lesson finished just now stands
-    fills, // from there the road is still bare, and fills up
     stops = '';
   const put = (w, on, html) => {
     x = end + (w * u) / 2;
@@ -209,76 +121,62 @@ function road() {
     if (on) come = x;
     stops += html(`style="--x:${x.toFixed(1)}px;--y:${roadY(x, u).toFixed(1)}px"`);
   };
-  // parts: for each part of it, is it done? n: its stars. shut: the venue is not open yet. more: it has steps to pick from
-  // Small, it is a tick once it is done, a small circle when the road went past it, and a larger one when it is still to come.
-  const stop = (id, parts, label, name, small, n, shut, more) => pos => {
-    if (id !== at) {
-      const state = parts.every(Boolean) ? ' done' : id !== FIRST && STOPS.indexOf(id) < far ? ' past' : '';
-      return `<button class="stop${state}${shut ? ' shut' : ''}${id === finished ? ' finished' : ''}" data-stop="${id}" aria-label="${label}" ${pos}>${small}</button>`;
-    }
-    if (left) fills = [left, x];
+  const lock = '<span class="lock">' + ic('lock') + '</span>';
+  // the gig of venue v. small: what stands there while it is not the big one
+  const stop = (v, label, name, small) => pos => {
+    if (gigOf(v) !== at)
+      return `<button class="stop${gigPassed(v) ? ' done' : ''}${isOpen(v) ? '' : ' shut'}" data-stop="${gigOf(v)}" aria-label="${label}" ${pos}>${small}</button>`;
+    const shut = locked(v),
+      buy = toBuy(v),
+      l = lessonNow(),
+      does = !shut ? `Play ${label}` : l ? `Rehearse ${nick(l)} for ${label}` : `Buy ${buy.name} for ${label}`;
     return (
-      `<button class="stop big" data-stop="${id}" aria-label="Play ${label}" aria-current="true" ${pos}>${ringPic(parts)}<i class="go">${ic('play')}</i></button>` +
-      (more
-        ? `<button class="tag" data-more="1" aria-label="Steps of ${name}" aria-haspopup="dialog" ${pos}>${name}${ic('more')}</button>`
-        : `<div class="tag" ${pos}>${name}</div>`)
+      `<button class="stop big" data-stop="${gigOf(v)}" aria-label="${does}" aria-current="true" ${pos}>${ringPic(shut ? lockOf(v) : [gigPassed(v)])}<i class="go">${!shut ? ic('play') : l ? ic('sun') : thingPic(buy.id)}</i>${shut ? lock : ''}</button>` +
+      `<div class="tag" ${pos}>${name}</div>`
     );
   };
   const won = n => (n ? `, ${n} of 3 stars` : ''),
     sign = v => `<svg viewBox="-46 -40 92 80" aria-hidden="true">${placePic(v)}</svg>`;
-  VENUE.forEach(({name, ids, gigName = name + ' gig'}, v) => {
+  VENUE.forEach(({name, gigName = name + ' gig'}, v) => {
     if (v === HALL) return;
-    const ls = ids.map(lessonOf),
-      shut = !isOpen(v),
-      closed = shut ? ', closed' : '';
+    const open = isOpen(v);
     put(
-      104,
-      been(ids[0]),
+      116,
+      open,
       pos =>
-        `<div class="venue" role="img" aria-label="${name}${closed}" ${pos}>${sign(v)}${shut ? `<i class="lock">${ic('lock')}</i>` : ''}</div>`,
+        `<div class="venue" role="img" aria-label="${name}${open ? '' : ', closed'}" ${pos}>${sign(v)}${open ? '' : lock}</div>`,
     );
-    if (!v && offer()) {
-      const name = short(offer());
-      put(90, true, stop(FIRST, [false], name, name, `<i>${ic(MEMBERS[band()].icon)}</i>`));
-    }
-    for (const l of ls) {
-      const parts = stepsDone(l),
-        ok = parts.every(Boolean),
-        n = starsOf(`${l.id}.${tuneOf(l)}`),
-        label = `level ${LESSONS.indexOf(l) + 1}, ${nick(l)}${ok ? ', done' : ''}${won(n)}${closed}`;
-      put(90, been(l.id), stop(l.id, parts, label, nick(l), `<i>${ok ? ic('ok') : ''}</i>`, n, shut, true));
-      if (l.id === finished) left = x;
-    }
-    const id = 'gig' + v,
-      n = starsOf(id);
     put(
-      90,
-      been(id),
-      stop(id, [n >= PASS], gigName + won(n) + closed, gigName, starPic('tune', '', n >= PASS), n, shut),
+      132,
+      open,
+      stop(v, gigName + won(starsOf(gigOf(v))) + (open ? '' : ', closed'), gigName, starPic('tune', '', gigPassed(v))),
     );
   });
   // The concert hall of the dream, at the far end of the road. Its sign is the stop.
   // Once you are there it stands on the road like any place, with its play sign after it.
-  const id = 'gig' + HALL,
+  const id = gigOf(HALL),
     {name} = VENUE[HALL],
-    n = starsOf(id),
-    label = name + won(n) + (isOpen(HALL) ? '' : ', closed');
+    label = name + won(starsOf(id)) + (isOpen(HALL) ? '' : ', closed');
   if (at !== id)
-    put(110, n, pos => `<button class="goal" data-stop="${id}" aria-label="${label}" ${pos}>${sign(HALL)}</button>`);
+    put(
+      118,
+      starsOf(id),
+      pos => `<button class="goal" data-stop="${id}" aria-label="${label}" ${pos}>${sign(HALL)}</button>`,
+    );
   else {
     put(140, true, pos => `<div class="venue there" role="img" aria-label="${name}" ${pos}>${sign(HALL)}</div>`);
-    put(136, true, stop(id, [n >= PASS], label, name, '', n));
+    put(136, true, stop(HALL, label, name, ''));
     end += Math.max(0, win.w / 2 - 68 * u); // room after it, so that it can stand in the middle
   }
-  return `<div class="road" style="--u:${u.toFixed(3)}px;width:${end + (at === id ? 0 : Math.max(0, edge.r - 24 * u))}px"><svg class="line" width="${end}" height="1" aria-hidden="true">${roadPic(first, x, come, u, {bare: fills})}</svg>${stops}</div>`;
+  return `<div class="road" style="--u:${u.toFixed(3)}px;width:${end + (at === id ? 0 : Math.max(0, edge.r - 24 * u))}px"><svg class="line" width="${end}" height="1" aria-hidden="true">${roadPic(first, x, come, u)}</svg>${stops}</div>`;
 }
 
-// for the first screen: the lesson you are at, if you are at one, and the place the road stands at
-export const lessonNow = () => lessonOf(nextStop(-1));
-export const placeNow = () => placeOf(at);
-export const come = () => Math.max(0, reached()) / (STOPS.length - 1); // how much of the road you have come, 0 to 1
-// what leads out of the garage: is each lesson done, and is its gig passed?
-export const garageDone = () => [...VENUE[0].ids.map(id => frac(lessonOf(id)) === 1), starsOf('gig0') >= PASS];
+// for the first screen: how much of the road you have come, 0 to 1. What is done for the next gig counts too.
+export const come = () => {
+  const v = lastOpen(),
+    done = [...lockOf(v), gigPassed(v)];
+  return (v + done.filter(Boolean).length / done.length) / VENUE.length;
+};
 
 // When you looked along the road and stopped, it goes back by itself, so that home always has its play sign.
 let back = 0; // the timer of that
@@ -291,9 +189,6 @@ function watch(row, home) {
   };
   row.onscroll();
 }
-let glide = 0; // the timer of the road that goes on
-const TICKED = 700; // ms that the tick of a finished lesson stands alone, as in style.css
-
 // draw home as it stands. was: another stop was picked with the road here, so only the road and the colour change, and the road glides to it.
 function show(was) {
   setView('path');
@@ -301,14 +196,13 @@ function show(was) {
   $('card').dataset.home = 'path';
   const box = $('ckeys');
   const picked = was !== undefined;
-  // load() may have put the card of a new lesson here
   if (!picked || !box.querySelector('.row'))
     box.innerHTML = '<div class="home"><div class="hs"></div><div class="row"></div></div>';
   const row = box.querySelector('.row');
   const v = placeOf(at);
   standAt(v);
   if (v === HALL) tuneUp(); // the orchestra is large: fetch it now
-  box.firstChild.classList.toggle('new', !LESSONS.some(frac)); // nothing done yet: the play sign beats
+  box.firstChild.classList.toggle('new', !Object.keys(save.pd).length); // nothing done yet: the big sign beats
   row.innerHTML = road();
   ui(); // the page takes its new shape now, or the row could not be scrolled yet
   // the band where it plays now. After the last concert there is still paper in the air.
@@ -326,69 +220,9 @@ function show(was) {
       left: to.offsetLeft - row.clientWidth / 2,
       behavior: smooth && !calm ? 'smooth' : 'auto',
     });
-  clearTimeout(glide);
-  const from = !calm && row.querySelector('.finished');
-  row.firstChild.classList.toggle('on', !!from);
-  if (from) {
-    go(from);
-    glide = setTimeout(go, TICKED, big, true);
-  } else go(big, picked);
+  go(big, picked);
   watch(row, () => go(big, true));
-  finished = '';
-  begun = lessonOf(at) && frac(lessonOf(at)) < 1 ? at : '';
 }
-
-// the steps of the big lesson, to play one again
-function steps() {
-  const l = lessonOf(at);
-  if (!l || $('steps')) return;
-  const kinds = l.parts.map(kind),
-    sign = (k, icon, name, all, ok) =>
-      `<button data-step="${k}" aria-label="${all}${ok ? ', done' : ''}"><span${k === toDo(l) ? ' class="go"' : ''}>${ic(icon)}${ok ? `<i>${ic('ok')}</i>` : ''}</span>${name}</button>`;
-  $('ckeys').insertAdjacentHTML(
-    'beforeend',
-    `<dialog id="steps" aria-label="Steps of ${nick(l)}" tabindex="-1"><h2>${nick(l)}</h2><button data-shut aria-label="Close">${ic('close')}</button><div>${
-      sign(-1, 'idea', 'New', l.card.big, frac(l) > 0) +
-      l.parts
-        .map((p, k) => {
-          // the kind of step says enough, but a tune has its name, and so have two steps of one kind
-          const own = kinds[k] === 'Tune' || kinds.filter(x => x === kinds[k]).length > 1;
-          return sign(k, KIC[kinds[k]] || 'tune', own ? short(p) : kinds[k], short(p), stepDone(l, k));
-        })
-        .join('')
-    }</div></dialog>`,
-  );
-  $('steps').onclose = e => e.target.remove();
-  $('steps').showModal();
-  $('steps').focus();
-}
-
-// a long press on the big button opens its steps. held: the click that ends the long press must not play.
-let press = 0,
-  held = false,
-  from = null;
-const letGo = () => clearTimeout(press);
-$('card').addEventListener('pointerdown', e => {
-  held = false;
-  letGo();
-  if (!homeOn || e.button || !e.target.closest('.big') || !lessonOf(at)) return; // a gig has no steps
-  from = e;
-  press = setTimeout(() => {
-    held = true;
-    steps();
-  }, 500);
-});
-addEventListener('pointermove', e => {
-  if (from && Math.hypot(e.clientX - from.clientX, e.clientY - from.clientY) > 10) letGo();
-});
-addEventListener('keydown', () => (held = false));
-addEventListener('pointerup', letGo);
-addEventListener('pointercancel', letGo);
-$('card').addEventListener('contextmenu', e => {
-  if (!homeOn || !e.target.closest('.home')) return;
-  e.preventDefault();
-  if (e.target.closest('.big, .tag')) steps();
-});
 
 // Top left: from the road and the list of gigs to the first screen. From the stats and the songbook back to where they were opened, and from anything else to the road or the list.
 let cameFrom = 'path';
@@ -409,14 +243,10 @@ export function path() {
   offRehearsal();
   menu(false);
   $('res').hidden = true;
-  const played = flow.pending === 'gig' ? flow.lastGig : -1; // load() forgets it
-  if (flow.played && save.piece === offer()?.id) tried = true; // still on offer, so it brought nothing
-  at = own = nextStop(played);
-  finished = begun && begun !== at && frac(lessonOf(begun)) === 1 ? begun : '';
-  const l = lessonOf(at);
-  if (l) load(l, toDo(l));
-  else if (at === FIRST) loadFirst();
-  else pick(); // out of a gig: back to the piece you were at
+  const played = flow.pending === 'gig' ? flow.lastGig : -1; // pick() forgets it
+  // the newest gig, but after the concert in the hall you are still there
+  at = gigOf(played === HALL ? HALL : lastOpen());
+  pick(); // out of a gig: back to the piece you were at
   meet();
   travel(placeOf(at), played);
   show();
@@ -433,10 +263,6 @@ $('card').onclick = e => {
   if (['book', 'gigs', 'shop'].includes(view)) return;
   if (on('[data-k]')) return go(on('[data-k]').dataset.k);
   if (homeOn && view === 'path') {
-    if (held) return;
-    if (on('[data-step]')) return start(lessonOf(at), +on('[data-step]').dataset.step);
-    if (e.target.id === 'steps' || on('[data-shut]')) return $('steps').close(); // beside the sheet
-    if (on('[data-more]')) return steps();
     if (on('[data-stop]')) tapStop(on('[data-stop]').dataset.stop);
     return;
   }

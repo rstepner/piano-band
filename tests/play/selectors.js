@@ -1,5 +1,5 @@
 // Everything the test knows about the page. When the game's markup changes on purpose, change it here.
-export const KEY = 'band-game-2';
+export const KEY = 'band-game-3';
 export const SEL = {
   play: '#play',
   again: '#again',
@@ -49,11 +49,8 @@ export const SEL = {
   copyNext: '#copy [data-c=next]',
   copyHome: '#copy [data-c=home]',
   card: '#card',
-  stop: id => `#card [data-stop="${id}"]`, // a lesson, or gig0 for the first gig
+  stop: id => `#card [data-stop="${id}"]`, // gig0 for the first gig
   big: '#card .big',
-  more: '#card [data-more]',
-  steps: '#steps',
-  step: k => `#steps [data-step="${k}"]`,
   key: k => `#card [data-k="${k}"]`,
   result: '#res',
   tune: id => `#set [data-set="${id}"]`, // the three tunes of a gig

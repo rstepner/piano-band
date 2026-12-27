@@ -1,7 +1,7 @@
 // Saved progress, and what is going on now. Imports nothing, so every file can use it.
 // Other files may read g, cur, seq, src, md and paused, and change them with the set functions.
 
-// Where you are between runs. part: the step of the lesson on the page. pending: what Next does after a run ('part', 'lesson', 'first', 'gig', 'booking', or 'road': back to it).
+// Where you are between runs. part: the step of the lesson on the page. pending: what Next does after a run ('part': the next step of the lesson, 'over': the first screen, 'gig' or 'booking').
 // redo: what Next goes back to doing after Again. lastGig, booking: the gig or the booking Again plays. played: this piece was played before. busy: a run is starting.
 export const flow = {part: 0, pending: '', redo: '', lastGig: 0, booking: null, played: false, busy: false};
 
@@ -13,12 +13,13 @@ export let md = {hand: 'b', slip: false};
 export const setMd = x => {
   md = x;
 };
-export let save = {piece: 'r-treble', names: 'after', best: {}, read: {}};
+const KEY = 'band-game-3'; // 3: the lessons moved to the rehearsal, and everybody starts anew
+// star: the most stars by step or gig. open: the last venue that is open. pd: the steps done of each lesson.
+export let save = {piece: 'L1', names: 'after', best: {}, read: {}, star: {}, open: 0};
 try {
-  Object.assign(save, JSON.parse(localStorage.getItem('band-game-2') || '{}'));
+  Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}'));
 } catch (e) {}
 if (!['on', 'after', 'off'].includes(save.names)) save.names = 'after';
-save.done = save.done || {};
 save.fin = save.fin || {};
 save.pd = save.pd || {};
 save.flag = save.flag || {};
@@ -26,14 +27,9 @@ save.gig = save.gig || {};
 save.mode = save.mode || {};
 save.hist = save.hist || {};
 
-// first visit to the version with lessons: open on lesson 1
-if (!save.v2) {
-  save.v2 = 1;
-  save.piece = 'L1';
-}
 export const store = () => {
   try {
-    localStorage.setItem('band-game-2', JSON.stringify(save));
+    localStorage.setItem(KEY, JSON.stringify(save));
   } catch (e) {}
 };
 // the day it is where you are, as 2026-01-15

@@ -1,10 +1,12 @@
-// What you have earned for good: stars, and how far the road is open.
+// What you have earned for good: stars, how far the road is open, and what the next gig still asks for.
 
 import {save, store, today} from '../state.js';
 import {LESSONS} from '../content/lessons.js';
 import {SC, SC1} from '../content/scales.js';
-import {VENUE, venueOf} from '../content/venues.js';
+import {gearOf} from '../content/shop.js';
+import {VENUE} from '../content/venues.js';
 import {MEMBERS} from '../draw/people.js';
+import {owns} from './shop.js';
 
 // The most stars of one run. id: a step of a lesson, as 'L1.2', or the gig of a venue, as 'gig0'.
 export const starsOf = id => save.star[id] || 0;
@@ -13,7 +15,7 @@ export function earn(id, n) {
   store();
 }
 
-// The band moves on to the next venue with two stars at the gig. Lessons hold nobody back.
+// The band moves on to the next venue with two stars at the gig.
 // save.open: the last venue that is open. It goes past the end after the last gig, so a venue added later is open at once.
 export const PASS = 2;
 export const gigPassed = v => starsOf('gig' + v) >= PASS;
@@ -30,17 +32,29 @@ export const playedToday = id => {
 };
 export const longestAgo = ps => ps.reduce((a, b) => (a && lastDay(a.id) <= lastDay(b.id) ? a : b), null);
 
-// Progress from before there were stars: every venue you had come to stays open, and the gigs you played there are passed.
-if (!save.star) {
-  save.star = {};
-  save.open = 0;
-  for (const l of LESSONS)
-    if (save.done[l.id] || save.pd[l.id] || save.piece === l.id || save.aud?.play === l.id) openTo(venueOf(l.id));
-  for (const v of Object.keys(save.gig)) {
-    openTo(+v + 1);
-    save.star['gig' + v] = PASS;
-  }
-}
+// ---------- what opens the gig of a venue ----------
+// Its set is learnt in the rehearsal, and what it needs is bought with the money of the bookings. Then you can play it, and two stars open the next venue.
+
+// save.from: the lesson the dream put you at. What comes before it is never asked for.
+const first = () => LESSONS.findIndex(l => l.id === save.from);
+// A step is done once it is played to its end, however it went.
+export const stepsDone = l => l.parts.map((_, k) => !!save.pd[l.id]?.[k]);
+export const learnt = l => stepsDone(l).every(Boolean);
+// the lessons to rehearse for the gig of venue v
+export const setFor = v => LESSONS.filter((l, i) => VENUE[v].ids.includes(l.id) && i >= first());
+// the lesson you are at, or none when the set is learnt
+export const lessonNow = () => setFor(lastOpen()).find(l => !learnt(l));
+// what the gig of venue v still asks you to buy
+export const toBuy = v => {
+  const x = gearOf(v);
+  return x && !owns(x.id) ? x : null;
+};
+// for the ring of its lock: each lesson, and what must be bought. Is it done?
+export const lockOf = v => [...setFor(v).map(learnt), ...(gearOf(v) ? [!toBuy(v)] : [])];
+// Only the newest venue can have a lock.
+export const locked = v => v === save.open && lockOf(v).includes(false);
+// Which of the three parts of the game brings you on now: there is always one.
+export const nextWay = () => (lessonNow() ? 'rehearsal' : toBuy(lastOpen()) ? 'bookings' : 'career');
 
 // What brings the members of the band. The drummer and the bass player come after one run each, which finish.js looks at. The others come bit by bit:
 // the guitarist after a clean lap of a scale in so many keys, the singer after a reading line read well in so many hand positions.
@@ -58,5 +72,3 @@ export const near = i => isOpen(MEMBERS[i].from ?? 0);
 
 // a reading line went well in this hand position, by its place in POS. save.lines keeps them, also when the dream sets save.rp anew.
 export const readWell = pos => ((save.lines ||= {})[pos] = 1);
-// Progress from before they were kept: a line read well moved save.rp up by one, from where the dream had set it.
-if (!save.lines) for (let i = save.aud?.rp ?? 0; i < save.rp; i++) readWell(i);

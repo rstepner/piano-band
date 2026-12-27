@@ -1,21 +1,22 @@
 // The first screen: you at the piano of the dream, in the hall, with three thoughts over your head. Each is a way into one part of the game:
-// career is the road (home.js), rehearsal is the one of today (play/rehearsal.js), bookings are the paid gigs (bookings.js). ways.js takes you there.
-// A thought is a picture with its name and one sign of how it stands. Career is the large one in the middle, and its name is the yellow button.
-// One that is not open yet has a lock in a ring, which fills up with what opens it.
+// rehearsal is where you learn (play/rehearsal.js), bookings are the paid gigs (bookings.js), and career is the road, with your own gigs (home.js). ways.js takes you there.
+// A thought is a picture with its name and one sign of how it stands. Career is the large one in the middle.
+// The name of the one that brings you on now is the yellow button: nextWay() in play/progress.js. What is still locked has a lock in a ring, which fills up with what opens it.
 
 import {$, calm, flow, g, seq} from '../state.js';
-import {ic, ringPic} from '../draw/art.js';
+import {ROOM} from '../content/venues.js';
+import {ic, ringPic, thingPic} from '../draw/art.js';
 import {DREAM, frame, room, scene, standing} from '../draw/places.js';
 import {band} from '../draw/stage.js';
-import {offRehearsal, partsDone, rehearse, rehearsing, toOpen} from '../play/rehearsal.js';
-import {bookingsOpen, money, openBookings} from './bookings.js';
+import {learnt, lastOpen, lockOf, locked, nextWay, setFor, toBuy} from '../play/progress.js';
+import {offRehearsal, rehearse} from '../play/rehearsal.js';
+import {bookingsOpen, money, openBookings, toGear} from './bookings.js';
 import {ui} from './cards.js';
 import {edge, win} from './edges.js';
-import {come, garageDone, lessonNow, path, placeNow, setView} from './home.js';
+import {come, path, setView} from './home.js';
 import {menu} from './menu.js';
 import {toBookings, toRehearsal, toRoad} from './ways.js';
 
-const ROOM = 0; // you rehearse in the garage, wherever the road has come to
 // the part of its picture in a thought: you under the lamp, with the dark round you, and the whole van
 const LAMP = [63, 8, 290, 290],
   VAN = '224 -72 450 450';
@@ -31,7 +32,12 @@ export function front() {
 }
 
 // where the back button leads while something is played
-export const wayOut = () => (rehearsing() ? front : seq?.booking || flow.pending === 'booking' ? openBookings : path);
+export const wayOut = () =>
+  seq?.booking || flow.pending === 'booking'
+    ? openBookings
+    : seq?.v !== undefined || flow.pending === 'gig'
+      ? path
+      : front;
 
 // The part of the hall to show: you low in the middle, and room for the thoughts over you.
 const [X, Y] = standing(DREAM, 2).you;
@@ -97,18 +103,19 @@ function roadUnder([x, y, w, h], far) {
   );
 }
 
-// a small ring with a piece for each part, and a sign in it
+// a small ring with a piece for each thing to do, and a sign in it
 const small = (parts, sign, cls = '') => `<i class="day-ring ${cls}">${ringPic(parts)}${ic(sign)}</i>`;
-// shut: it opens further along the road. sign: what stands beside the name.
+// shut: the first gig opens it. sign: what stands beside the name.
 const thought = (id, name, label, sign, shut, pic, [x, y, r, u]) =>
-  `<button class="thought ${id}${shut ? ' shut' : ''}" data-door="${id}" aria-label="${name}${label}" style="--u:${u.toFixed(3)}px;left:${(x - r).toFixed(1)}px;top:${(y - r).toFixed(1)}px;width:${(2 * r).toFixed(1)}px;height:${(2 * r).toFixed(1)}px"><span class="view">${pic}</span><span class="plate"><b>${name}</b>${sign}</span></button>`;
+  `<button class="thought ${id}${shut ? ' shut' : ''}${id === nextWay() ? ' next' : ''}" data-door="${id}" aria-label="${name}${label}" style="--u:${u.toFixed(3)}px;left:${(x - r).toFixed(1)}px;top:${(y - r).toFixed(1)}px;width:${(2 * r).toFixed(1)}px;height:${(2 * r).toFixed(1)}px"><span class="view">${pic}</span><span class="plate"><b>${name}</b>${sign}</span></button>`;
 
 export function drawFront() {
-  const parts = partsDone(lessonNow()),
-    n = parts.filter(Boolean).length,
-    all = n === parts.length,
+  const v = lastOpen(),
+    set = setFor(v).map(learnt), // the lessons for the next gig
+    n = set.filter(Boolean).length,
     pay = bookingsOpen(),
-    v = placeNow(),
+    buy = toBuy(v),
+    lock = lockOf(v),
     view = hallView(win.w / win.h),
     z = win.w / view[2], // pixels to a unit of the hall
     up = high => (Y - high - view[1]) * z, // how far down the screen something so high over the floor is
@@ -123,8 +130,8 @@ export function drawFront() {
     thought(
       'career',
       'Career',
-      '',
-      ic('next'),
+      locked(v) ? ', the next gig is locked' : '',
+      locked(v) ? small(lock, 'lock') : ic('next'),
       false,
       scene(v, 1, band(), {view: career, extra: roadUnder(career, come())}),
       at.career,
@@ -132,17 +139,23 @@ export function drawFront() {
     thought(
       'rehearsal',
       'Rehearsal',
-      !parts.length ? ', closed' : all ? ', done today' : `, ${n} of ${parts.length} parts done today`,
-      parts.length ? small(parts, 'sun', all ? 'ok' : '') : small(toOpen(), 'lock'),
-      !parts.length,
+      set.length ? `, ${n} of ${set.length} lessons done` : '',
+      set.length ? small(set, 'sun', n === set.length ? 'ok' : '') : ic('sun'),
+      false,
       scene(ROOM, 1, 0, {only: [-1], view: LAMP}),
       at.rehearsal,
     ) +
     thought(
       'bookings',
       'Bookings',
-      pay ? `, ${money()} coins` : ', closed',
-      !pay ? small(garageDone(), 'lock') : money() ? `<i class="till">${ic('coin')}${money()}</i>` : '',
+      !pay ? ', closed' : `, ${money()} coins${buy ? `, ${buy.name} costs ${buy.price}` : ''}`,
+      !pay
+        ? small([...lock, false], 'lock') // the first gig opens them
+        : buy
+          ? `<i class="till">${thingPic(buy.id)}${Math.min(money(), buy.price)}/${buy.price}</i>`
+          : money()
+            ? `<i class="till">${ic('coin')}${money()}</i>`
+            : '',
       !pay,
       `<svg class="scn" viewBox="${VAN}" aria-hidden="true">${room(4, 1)}</svg>`,
       at.bookings,
@@ -151,12 +164,12 @@ export function drawFront() {
   ui();
 }
 
-// A closed thought shakes its head, and the career, which opens it, nods.
+// A closed thought shakes its head, and the one that leads there nods.
 function closed(el) {
   if (calm) return;
   el.animate({transform: ['none', 'translateX(-7px)', 'translateX(7px)', 'translateX(-4px)', 'none']}, 320);
   $('ckeys')
-    .querySelector('.career')
+    .querySelector('.next')
     .animate({transform: ['none', 'scale(1.07)', 'none']}, {delay: 260, duration: 420, easing: 'ease-in-out'});
 }
 
@@ -165,7 +178,10 @@ $('card').addEventListener('click', e => {
     id = el?.dataset.door;
   if (!id || g || flow.busy) return;
   if (el.classList.contains('shut')) closed(el);
-  else if (id === 'rehearsal') toRehearsal(() => rehearse(lessonNow(), ROOM));
-  else if (id === 'bookings') toBookings(openBookings);
-  else toRoad();
+  else enter(id);
 });
+export function enter(id) {
+  if (id === 'rehearsal') toRehearsal(rehearse);
+  else if (id === 'bookings') toBookings(toGear);
+  else toRoad();
+}

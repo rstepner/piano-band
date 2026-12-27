@@ -2,10 +2,10 @@
 
 import {$, cur, flow, g, md, save, setSeq, store} from '../state.js';
 import {song} from '../music.js';
-import {LESSONS, lesson, nick} from '../content/lessons.js';
+import {lesson} from '../content/lessons.js';
 import {piece, short} from '../content/pieces.js';
 import {groupOf} from '../content/songbook.js';
-import {HALL, VENUE, venueOf} from '../content/venues.js';
+import {HALL, ROOM, VENUE} from '../content/venues.js';
 import {ic, placePic, ringPic, roadPic, roadY, starPic, tableau} from '../draw/art.js';
 import {MEMBERS, member, shadow} from '../draw/people.js';
 import {page, veil} from '../draw/sheet.js';
@@ -16,17 +16,17 @@ import {fixBars, how, pm, slipBars, tempo} from '../play/modes.js';
 import {play} from '../play/run.js';
 import {between, counted, goOn, offRehearsal, partOver} from '../play/rehearsal.js';
 import {joins, missedNotes} from '../play/finish.js';
-import {PASS, dotsOf, earn, gigPassed, isOpen, near} from '../play/progress.js';
+import {PASS, dotsOf, earn, gigPassed, near, nextWay, stepsDone} from '../play/progress.js';
 import {finale} from '../play/finale.js';
 import {apart, count} from '../play/score.js';
 import {gig, putUp} from '../play/sets.js';
 import {joined} from '../scenes/scenes.js';
 export {met} from '../scenes/scenes.js';
 import {performAgain} from '../play/bookings.js';
-import {countUp, highKey, openBookings} from './bookings.js';
+import {countUp, highKey, toGear} from './bookings.js';
 import {onTurn, win} from './edges.js';
-import {toRoad} from './ways.js';
-import {FIRST, at, garageNext, homeOn, path, stepsDone, tapStop, setHomeOn, view} from './home.js';
+import {enter, front} from './front.js';
+import {at, homeOn, path, setHomeOn, tapStop, view} from './home.js';
 import {choosing, startSet} from './setlist.js';
 
 export const idle = () => say(short(cur));
@@ -35,7 +35,7 @@ export const idle = () => say(short(cur));
 if (groupOf(save.piece) < 0) save.piece = 'L1';
 
 export const buttons = () => {
-  const l = ['part', 'lesson', 'first'].includes(flow.pending) && lesson(),
+  const l = ['part', 'over'].includes(flow.pending) && lesson(),
     steps = l && stepsDone(l);
   // the steps of the lesson so far go round Next
   $('play').innerHTML =
@@ -123,7 +123,7 @@ function missed() {
   return `<div class="missed"><h2>${well ? `${well} of ${all} bars right` : 'A tricky one'}</h2><svg viewBox="0 0 ${wide} ${high}" preserveAspectRatio="${win.up ? 'xMidYMin' : 'xMinYMin'}" role="img" aria-label="To fix: bars ${bars[0] + 1} to ${bars.at(-1) + 1}">${music}</svg></div>`;
 }
 
-// A piece of the road under the picture, at the end of a level or a gig: what you just finished, large and with its stars under it, and what comes next, under the Next button.
+// A piece of the road under the picture, at the end of a gig: what you just finished, large and with its stars under it, and what comes next, under the Next button.
 // before and after: what stands beside the two, [a picture of it]. The numbers are those of the page as it is drawn: 932 wide on its side, 430 upright.
 const TICK = '<i class="tick">' + ic('ok') + '</i>';
 function little({done, name, next, to}, near) {
@@ -135,24 +135,17 @@ function little({done, name, next, to}, near) {
     `<div class="little"><svg class="line" viewBox="0 0 932 1" aria-hidden="true">${roadPic(-900, 1900, at[2], 1)}</svg>` +
     (win.up ? '' : put(at[0], 'small', TICK)) +
     put(at[1], 'large', done) +
-    put(at[3], 'small', to === null ? '' : typeof to === 'number' ? sign(to) : '<i class="open"></i>') +
+    put(at[3], 'small', sign(to)) +
     `<h2 style="left:calc(${at[1]} * var(--u))">${name}</h2><h3 style="left:calc(${at[2]} * var(--u))">${next}</h3></div>`
   );
 }
-// what is over and what comes next, when Next goes to the road from here
-function over(v, crowd, won) {
-  if (crowd) {
-    const {gigName = `${VENUE[v].name} gig`} = VENUE[v];
-    return (
-      count(won) >= PASS &&
-      v + 1 < VENUE.length && {done: starPic('tune', '', true), name: gigName, next: VENUE[v + 1].name, to: v + 1}
-    );
-  }
-  const l = lesson(),
-    after = LESSONS[LESSONS.indexOf(l) + 1];
-  if (!l || flow.pending !== 'lesson' || !after || !isOpen(venueOf(after.id))) return;
-  const v2 = venueOf(after.id);
-  return {done: TICK, name: nick(l), next: nick(after), to: LESSONS[LESSONS.indexOf(after) + 1] ? '' : v2};
+// a gig that went well: what is over, and the venue that comes next
+function over(v, won) {
+  const {gigName = `${VENUE[v].name} gig`} = VENUE[v];
+  return (
+    count(won) >= PASS &&
+    v + 1 < VENUE.length && {done: starPic('tune', '', true), name: gigName, next: VENUE[v + 1].name, to: v + 1}
+  );
 }
 
 // won: which of the three stars. crowd: a gig, [stayed, room]
@@ -162,7 +155,7 @@ let last = null; // what is up, to draw it again when the phone is turned
 export function result(won, crowd, v, signs, pay) {
   if (partOver()) return;
   const bars = song(cur) && !crowd && pay === undefined && count(won) < PASS ? missed() : '';
-  last = {won, crowd, v: v ?? venueOf(save.piece), signs, bars, pay, next: pay === undefined ? nextMember() : ''};
+  last = {won, crowd, v: v ?? ROOM, signs, bars, pay, next: pay === undefined ? nextMember() : ''};
   put();
   if (pay) countUp($('res').querySelector('.pay b'), pay);
   $('res').hidden = false;
@@ -178,7 +171,7 @@ function put() {
     under = [apart.notes, apart.timing.length || won[1] || !apart.notes.length ? apart.timing : ['uneven'], []],
     well = n >= PASS,
     job = pay !== undefined,
-    end = !bars && !job && over(v, crowd, won),
+    end = !!crowd && over(v, won),
     more = !job && song(cur) && !crowd && well && how(cur).lead && lifted(cur) > tempo(cur);
   // the buttons lie among them, where style.css puts them for this kind of result
   document.body.dataset.kind = job ? 'paid' : end ? 'end' : bars ? 'weak' : more ? 'faster' : well ? 'step' : 'again';
@@ -202,7 +195,7 @@ function put() {
 }
 onTurn(() => !$('res').hidden && put());
 
-export const meet = () => joins.splice(0).forEach(i => joined(i, venueOf(save.piece)));
+export const meet = () => joins.splice(0).forEach(i => joined(i, flow.pending === 'gig' ? flow.lastGig : ROOM));
 
 // which of these screens is up
 export function ui() {
@@ -239,31 +232,21 @@ export const intro = () => {
   say(l.t.replace(/^\d+\. /, ''));
 };
 
-// After a finished run in a lesson: offer the next part, or tick the lesson off and offer the next one.
+// After a finished run in a lesson: offer the next part. Out of the songbook that is the way through a lesson, and in the rehearsal its own signs say what is next.
 export function done(won) {
   flow.redo = '';
   if (counted(won)) return;
   const l = lesson();
-  if (!l) {
-    if (at === FIRST) flow.pending = 'road';
-    return buttons();
-  }
+  if (!l) return buttons();
   (save.pd[l.id] = save.pd[l.id] || {})[flow.part] = 1;
   earn(`${l.id}.${flow.part}`, count(won));
-  const nx = LESSONS[LESSONS.indexOf(l) + 1];
   if (flow.part < l.parts.length - 1) {
     flow.pending = 'part';
     $('small').textContent += ` Next: ${l.parts[flow.part + 1].t.split(',')[0]}.`;
   } else {
-    save.done[l.id] = 1;
-    store();
-    flow.pending = nx ? 'lesson' : 'first';
-    $('small').textContent += !nx
-      ? ' Lesson done. That is the whole path so far.'
-      : ` Lesson done. Next: ${isOpen(venueOf(nx.id)) ? nx.t.replace(/^\d+\. /, '') : 'the gig'}.`;
+    flow.pending = 'over';
+    $('small').textContent += ' Lesson done.';
   }
-  // a new member came, and another one can come soon: that first, and then the lesson goes on
-  if (joins.length && garageNext()) flow.pending = 'road';
   buttons();
 }
 
@@ -272,13 +255,14 @@ export function next() {
   if (g || flow.busy) return;
   if (between()) return goOn();
   if (choosing()) return startSet();
-  if (homeOn && view === 'front') return toRoad();
+  if (homeOn && view === 'front') return enter(nextWay());
   if (flow.pending === 'gig' && flow.lastGig === HALL && gigPassed(HALL)) {
     finale(); // the last concert went well
     return play();
   }
-  if (flow.pending === 'booking') return openBookings();
-  if (['gig', 'road', 'lesson', 'first'].includes(flow.pending)) return path(); // a lesson is over: see the road move on
+  if (flow.pending === 'booking') return toGear();
+  if (flow.pending === 'gig') return path(); // see the road move on
+  if (flow.pending === 'over') return front();
   if (homeOn) {
     if (view === 'path') return tapStop(at);
     if (highKey(view)) return;
@@ -294,7 +278,7 @@ export function next() {
 
 // The Again button, or a key at the bottom of the keyboard.
 export function again() {
-  if (g || flow.busy || choosing()) return;
+  if (g || flow.busy || choosing() || (homeOn && ['front', 'path'].includes(view))) return;
   if (flow.pending === 'gig') {
     gig(flow.lastGig);
     return play();

@@ -111,9 +111,6 @@ export const STUDIO = [
     },
     parts: [
       'C',
-      'G',
-      'D',
-      'F',
       tune({
         id: 'L15a',
         kind: 'Scale',

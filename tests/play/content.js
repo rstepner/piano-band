@@ -3,6 +3,7 @@ globalThis.localStorage ??= {getItem: () => null, setItem() {}};
 globalThis.matchMedia ??= () => ({matches: false});
 export const {byId} = await import('../../js/content/pieces.js');
 export const {HALL, VENUE} = await import('../../js/content/venues.js');
+export const {LESSONS} = await import('../../js/content/lessons.js');
 export const {GROUPS, groupOf} = await import('../../js/content/songbook.js');
 export const {PARTS, nextPart} = await import('../../js/play/placing.js');
 

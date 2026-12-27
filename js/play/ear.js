@@ -1,8 +1,7 @@
 // The band plays, you play it back: four new short tunes in one key. The guitarist strums the chord of the key, and then plays the tune twice.
 // The screen and the keys are those of copy.js. How long the tunes are is in content/ear.js.
 
-import {save, src, store} from '../state.js';
-import {LESSONS} from '../content/lessons.js';
+import {src, store} from '../state.js';
 import {earTune, heardWell} from '../content/ear.js';
 import {say} from '../draw/stage.js';
 import {done, result} from '../screens/cards.js';
@@ -10,13 +9,6 @@ import {bring, leave, open} from './copy.js';
 import {gigScore, numbers, stars, tellApart} from './score.js';
 
 const TUNES = 4;
-
-// A lesson done before it had this step stays done.
-for (const l of LESSONS)
-  l.parts.forEach((p, k) => {
-    if (p.kind === 'Ear' && !save.earSteps && save.done[l.id] && save.pd[l.id]) save.pd[l.id][k] = 1;
-  });
-save.earSteps = 1;
 
 export function ear(piece) {
   // the whole round, as one run for score.js. played: notes of the tunes you got to the end of

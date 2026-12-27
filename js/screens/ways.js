@@ -8,7 +8,8 @@ import {you} from '../draw/people.js';
 import {DREAM, NIGHT, beam, standing} from '../draw/places.js';
 import {band} from '../draw/stage.js';
 import {onTurn} from './edges.js';
-import {path, placeNow} from './home.js';
+import {lastOpen} from '../play/progress.js';
+import {path} from './home.js';
 import {FADE_IN, FADE_OUT} from '../scenes/set.js';
 import {chord, sweep, switchOn, wheels} from '../scenes/sounds.js';
 
@@ -83,7 +84,7 @@ export const toRoad = () =>
       hall = box.querySelector('.hall svg');
     if (!page) return;
     const [a, b] = [hall, page].map(el => el.getScreenCTM()),
-      [x, y, size] = standing(placeNow(), 2).you, // home is never a low strip
+      [x, y, size] = standing(lastOpen(), 2).you, // home is never a low strip
       to = new DOMPoint(x, y).matrixTransform(b).matrixTransform(a.inverse()),
       s = (b.a * size) / (a.a * SIZE);
     change(move, 760, page.querySelector('[data-part="you-hall-piano"]') ? 'hall' : '');

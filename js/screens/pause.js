@@ -66,9 +66,10 @@ export function pause(on, gone = false) {
     if (src === 'mic') $('pin').textContent = micLevel();
     $('psk').hidden = !!g.solo || !!g.lead;
     $('pnx').hidden = !rehearsing();
-    $('pst').innerHTML = rehearsing()
-      ? `${ic('home')}<span>Home</span>`
-      : `${ic('back')}<span>${seq?.booking ? 'Bookings' : 'Career'}</span>`; // where wayOut() leads
+    $('pst').innerHTML =
+      seq?.v === undefined
+        ? `${ic('home')}<span>Home</span>`
+        : `${ic('back')}<span>${seq.booking ? 'Bookings' : 'Career'}</span>`; // where wayOut() leads
     keepSlips();
     side = g.p.side;
     handSign(!seq);

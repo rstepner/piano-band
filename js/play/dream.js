@@ -14,12 +14,12 @@ import {PARTS, nextPart, placeOf, won} from './placing.js';
 import {openTo} from './progress.js';
 import {seqShow} from './sets.js';
 import {BARS, playTheme} from './theme.js';
-import {offerFirst, path} from '../screens/home.js';
+import {front} from '../screens/front.js';
 import {pick} from '../screens/cards.js';
 import {DREAMING, dreamHall, ob, obEnd, obK} from '../screens/first-run.js';
 
 // The dream: you are the soloist, and each group of the orchestra comes in when you play its part well.
-// What you play is decided as you go, in placing.js. It sets where you start on the road and in reading, nothing else.
+// What you play is decided as you go, in placing.js. It sets where you start in the lessons, on the road and in reading, nothing else.
 export async function dream() {
   if (flow.busy) return;
   flow.busy = true;
@@ -103,16 +103,15 @@ export function onward() {
 }
 
 // The dream is over. The start level and the reading position are set. However it went, the whole orchestra plays the end of the theme and the hall claps.
-// Then the scene of waking up plays, and the road opens underneath.
+// Then the scene of waking up plays, and the first screen opens underneath.
 export async function woke({res}) {
   const {lesson, first} = placeOf(res),
     i = LESSONS.findIndex(l => l.id === lesson),
     l = LESSONS[i];
   save.rp = won(res, 3);
   openTo(venueOf(lesson));
-  save.aud = {play: lesson, rp: save.rp};
-  save.piece = lesson;
-  offerFirst(first);
+  save.from = save.piece = lesson;
+  save.first = first;
   store();
   flow.part = 0;
   pick();
@@ -122,5 +121,5 @@ export async function woke({res}) {
   flow.busy = false;
   obEnd();
   wakeUp(`You start at level ${i + 1}: ${nick(l)}`);
-  path();
+  front();
 }
