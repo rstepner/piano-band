@@ -1655,7 +1655,7 @@ body[data-at='shop'] #hm {
   border-right: 4px solid var(--plum);
   overflow: hidden;
 }
-.back {
+.round.back {
   position: absolute;
   left: var(--side-l);
   top: calc(16px + var(--e-t));

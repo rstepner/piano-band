@@ -269,6 +269,9 @@ export function done(won) {
   buttons();
 }
 
+// At home the keys only sound: there you may try things out, and no key starts anything.
+export const resting = () => !g && homeOn && !choosing() && !asking() && !between();
+
 // The Play button, or a key at the top of the keyboard.
 export function next() {
   if (g || flow.busy) return;

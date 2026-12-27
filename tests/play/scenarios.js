@@ -449,7 +449,7 @@ export const SCENARIOS = {
       must(`the marks light up: ${lit}`, lit === 7);
     },
   },
-  // your keys sound, unless the menu says no, and a stray key an octave off does not make the right ones wrong
+  // your keys sound on every screen, unless the menu says no, and a stray key an octave off does not make the right ones wrong
   'own-keys': {
     store: J({...FULL, mode: {L3b: {me: 1}}}),
     async run(t) {
@@ -458,9 +458,18 @@ export const SCENARIOS = {
         await f();
         return (await t.evalIn(() => robot.sounds())) - before;
       };
+      await t.tap('gear');
+      await t.tap('gear');
+      const at = () => t.evalIn(() => document.body.dataset.at),
+        home = await at();
+      must('a key sounds at home', (await sounds(() => t.press(96))) === 1);
+      must(`and starts nothing: ${home} then ${await at()}`, (await at()) === home);
       await choose(t, 'L3b');
       await t.tap('play');
       must('a key sounds', (await sounds(() => t.press(52))) > 0);
+      await t.tap('pauseBtn');
+      must('a key sounds in a pause', (await sounds(() => t.press(61))) === 1);
+      await t.tap('resume');
       await t.play('L3b', {beat: 750});
       const {slips} = await resultOf(t);
       must(`no slips after a stray E: ${slips}`, slips === 0);
@@ -656,6 +665,12 @@ export const SCENARIOS = {
     async run(t) {
       await choose(t, 'C1');
       await t.tap('play');
+      await t.play('scale1', {ledBeat: 857, until: '#lane.back'});
+      const [x, gap] = await t.evalIn(() => {
+        const lane = document.getElementById('lane').getBoundingClientRect();
+        return [lane.x, lane.y - document.getElementById('stage').getBoundingClientRect().bottom];
+      });
+      must('the music stays in its place when it says Again', x === 0 && gap === 0);
       await t.play('scale1', {ledBeat: 857, until: PAGE.solo});
       must('steady laps bring your solo', await t.evalIn(() => robot.has('#lane.solo')));
       await t.play('scale1', {ledBeat: 857});
