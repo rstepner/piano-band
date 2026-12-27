@@ -7,7 +7,7 @@ import {NIGHT, beam, standing} from '../draw/places.js';
 import {band} from '../draw/stage.js';
 import {onTurn} from './edges.js';
 import {lastOpen} from '../play/progress.js';
-import {path} from './home.js';
+import {bigRoad} from './home.js';
 import {FADE_IN, FADE_OUT} from '../scenes/set.js';
 import {chord, sweep, switchOn, wheels} from '../scenes/sounds.js';
 
@@ -57,7 +57,7 @@ function way(name, go, length, act) {
 }
 // Career: the stage moves up to where it stands over the road, and the road comes up under it.
 export const toRoad = () =>
-  way('road', path, 1150, (move, cue) => {
+  way('road', bigRoad, 1150, (move, cue) => {
     const page = $('ckeys').querySelector('.hs'),
       stage = box.querySelector('.scn'),
       all = document.createElementNS('http://www.w3.org/2000/svg', 'g'),

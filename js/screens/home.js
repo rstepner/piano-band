@@ -268,8 +268,8 @@ function arrive(v, played = -1) {
   meet();
   if (isOpen(v)) travel(v, played);
 }
-// the big road, at the newest place
-function bigRoad(played) {
+// The big road, at the newest place: Career opens here.
+export function bigRoad(played) {
   arrive(lastOpen(), played);
   here = -1;
   at = 'at' + lastOpen();
@@ -282,7 +282,7 @@ export function openPlace(v, played) {
   at = nextAt(v);
   show();
 }
-// Your career: the small road you are at. After a gig it is that of the gig, or, when a new place has just opened, the big road, to see it move on.
+// Straight to the small road you are at, from a page that says what to do there. After a gig it is that of the gig, or, when a new place has just opened, the big road, to see it move on.
 export function path() {
   const gig = flow.pending === 'gig',
     played = gig ? flow.lastGig : -1; // pick() forgets it
