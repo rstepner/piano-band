@@ -61,7 +61,7 @@ export function startHand(p) {
   if (bare(p)) return say(p.t.split(',')[0], p.hand?.text); // only the music: the finger number under the first note is enough
   if (p.hand) {
     showKeys(
-      p.ev[0].n.map(n => n.m),
+      g.ev[0].n.map(n => n.m), // of your own notes, as the flute may start
       p.hand.keys,
     );
     say(p.t.split(',')[0], p.hand.text);
