@@ -4,6 +4,7 @@ import {$, cur, g, save, seq} from '../state.js';
 import {how} from '../play/modes.js';
 import {edge, win} from '../screens/edges.js';
 import {sheet} from './engrave.js';
+import {ghost} from './ghost.js';
 
 const running = () => document.body.classList.contains('run');
 // how high the band is over the music, at least: a slim strip on a phone, more in a large window. What the music does not need goes to the band too.
@@ -129,6 +130,9 @@ export function oops(d) {
   e.classList.add('no');
 }
 
+// the wrong key x itself, in grey beside event i. A gig, the dream and the finale are yours alone: nothing is shown there. octave: the arrows of oops() are up
+export const strayed = (i, x, octave) => seq || ghost($('score'), page.sheet, g.p, pg(i), x, octave);
+
 // the page
 // The piece is laid out in lines of bars, like print (engrave.js). Notes never move: your eyes do.
 // As many lines show as fit. On the last of them, the lines of the next page are over it already, so you can read ahead.
@@ -158,6 +162,7 @@ export function draw(p, keep) {
   s.rows.forEach((r, k) => (r.y += rest + gap * (k + 1)));
   lane.style.height = (full ? high : tall + BAR) + 'px';
   page = {
+    sheet: s,
     lineOf: s.events.map(e => e.system),
     barOf: s.events.map(e => e.bar),
     K: s.K,

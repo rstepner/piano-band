@@ -7,7 +7,7 @@ import {$, g, md, seq, setG, setPaused, src} from '../state.js';
 import {barNo, octaveOff, top} from '../music.js';
 import {click, ctx} from '../sound.js';
 import {ic} from '../draw/art.js';
-import {ahead, el, evs, mark, move, page, pg, pinks} from '../draw/sheet.js';
+import {ahead, el, evs, mark, move, page, pg, pinks, strayed} from '../draw/sheet.js';
 import {band, dance, hideKeys, say, show, showHand} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
 import {how, lineup} from './modes.js';
@@ -241,6 +241,7 @@ export function key(m, ts) {
   if (heard < g.t0 + g.from * g.per - 0.05) return; // still the count-in, or the end of your solo
   if (known && !g.p.tap) return; // on one key, a tap too many is a wrong rhythm
   if (!g.st[near]) el(near).classList.add('help');
+  if (!known) strayed(near, x);
   slip(near, 'wrong');
 }
 

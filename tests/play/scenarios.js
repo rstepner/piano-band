@@ -759,6 +759,7 @@ export const SCENARIOS = {
       await t.play('drill', {beat: 900, shift: -12, max: 4});
       const next = await t.evalIn(() => robot.read(robot.at())[0]);
       await notes(t, next - 11, next - 11, next - 11);
+      must('the wrong key is on the staff, once', (await t.all('#score .ghost', 'm')).length === 1);
       await alone(t, true);
       await t.play('drill', {beat: 900, shift: -12});
       const s = await saved(t);

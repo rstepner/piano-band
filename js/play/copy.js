@@ -11,6 +11,7 @@ import {bit} from '../content/hear.js';
 import {lesson} from '../content/lessons.js';
 import {ic, keysSvg} from '../draw/art.js';
 import {sheet} from '../draw/engrave.js';
+import {ghost} from '../draw/ghost.js';
 import {fingering} from '../draw/fingering.js';
 import {aim, hearMic} from '../piano/mic.js';
 import {onTurn} from '../screens/edges.js';
@@ -128,8 +129,8 @@ function page() {
     big = Math.max(1, paper.clientWidth / 580), // a few notes only: on a wide page all of it grows
     [width, height] = [paper.clientWidth / big, paper.clientHeight / big],
     notes = c.ev.map(e => e.n.map(n => n.id).join(' ')).join(', '),
-    music = sheet(c.p, {width, height, names: save.names === 'on', full: true}).svg;
-  paper.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${notes}">${music}</svg>`;
+    s = (c.sheet = sheet(c.p, {width, height, names: save.names === 'on', full: true}));
+  paper.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${notes}">${s.svg}</svg>`;
   const ends = [...paper.querySelectorAll('.bar')].map(b => +b.getAttribute('x') + +b.getAttribute('width'));
   paper.firstChild.style.translate = ((width - Math.max(...ends)) / 2) * big + 'px'; // it is short: in the middle
   c.ev.forEach((_, k) => mark(k, k < c.run.i ? 'hit' : k === c.run.i ? 'now' : ''));
@@ -242,7 +243,7 @@ function key(m) {
   }
   if (!ok) {
     const before = c.ev[c.run.i - 1];
-    return before?.n.some(n => n.m === x) ? undefined : wrong();
+    return before?.n.some(n => n.m === x) ? undefined : wrong(x);
   }
   c.shift = off; // a keyboard set to another octave, or your own place on it, is fine
   c.got.add(x);
@@ -276,10 +277,12 @@ const dropHand = () => {
   c.hand?.stop();
   c.hand = null;
 };
-function wrong() {
+// x: the key, which the microphone does not know
+function wrong(x) {
   if (!c.miss++) c.tries++;
   c.since = ctx.currentTime;
   if (c.step === 'page') {
+    if (x !== undefined) ghost(pic.querySelector('svg'), c.sheet, c.p, c.run.i, x);
     // reading: stay on the note. It shakes, turns pink, and then the keyboard shows it.
     mark(c.run.i, 'now');
     void pic.offsetWidth;
