@@ -772,6 +772,42 @@ export const SCENARIOS = {
 
   // ---------- gigs, venues, scenes ----------
   // under two stars the next venue stays closed. With them the band drives there.
+  // the first screen and its doors: a paid gig, its coins, the shop, and the house leads back each time. A door that is not open yet leads to the road.
+  doors: {
+    store: J({...FULL, piece: 'L4', coins: 190}),
+    front: true,
+    async run(t) {
+      await t.tap('bookings');
+      const [first] = (await saved(t)).book.offer;
+      await t.tap(SEL.offer(0));
+      await run(t, first.id);
+      const s = await saved(t);
+      must(`three stars and paid: ${s.coins}`, (await resultOf(t)).stars === 3 && s.coins > 190);
+      must('another gig takes its place', !(await saved(t)).book.offer.some(o => o.id === first.id));
+      must('the road has not moved', s.piece === 'L4');
+      await t.tap('play');
+      must('back at the list', (await screen(t)) === 'gigs');
+      await t.tap('shop');
+      await t.tap('thing');
+      await t.tap('buy');
+      must('bought and in use', (await saved(t)).own.length === 1 && (await saved(t)).coins < s.coins);
+      await t.tap('shopBack');
+      await t.tap('homeBtn');
+      must('the first screen', (await screen(t)) === 'front');
+      await t.tap('career');
+      must('the road', (await screen(t)) === 'home' && (await bigNow(t)) === 'L4');
+      await t.tap('homeBtn');
+      await t.tap('bookings');
+      await t.tap(SEL.offer(1));
+      await t.tap('pauseBtn');
+      await t.tap('leave');
+      must('a gig left early leads to the list', (await screen(t)) === 'gigs');
+      await t.evalIn(([k, s]) => (localStorage[k] = s), [KEY, J(NEW)]);
+      await t.reload();
+      await t.tap('bookings');
+      must('a closed door leads to the road', (await screen(t)) === 'home');
+    },
+  },
   // the door of the daily rehearsal: a scale, the next step, a reading line, an older tune. Left in the middle, it goes on there. The big button is just the step.
   rehearsal: {
     front: true,

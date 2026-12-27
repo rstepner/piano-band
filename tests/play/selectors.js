@@ -21,6 +21,11 @@ export const SEL = {
   career: '#card [data-door=career]', // the three doors of the first screen
   daily: '#card [data-door=rehearsal]',
   bookings: '#card [data-door=bookings]',
+  offer: k => `#card [data-gig="${k}"]`, // a gig on the list
+  shop: '#card [data-shop]',
+  thing: '#card [data-thing]', // the first one on the shelf
+  buy: '#card [data-buy]',
+  shopBack: '#card [data-back]',
   warm: '#warm .today',
   warmSkip: '#warm .skip',
   note: '#note',
