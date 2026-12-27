@@ -12,7 +12,7 @@ import {coach, startHand, where} from '../draw/hands.js';
 import {connect} from '../piano/input.js';
 import {aim, hearMic, roomNoise} from '../piano/mic.js';
 import {how, lineup, okey, pm} from './modes.js';
-import {barsOf, clock, countIn, key, round, secEnd, startOf} from './lead.js';
+import {clock, countIn, key, round, secEnd, secGo, startOf} from './lead.js';
 import {deaf, loose, other, span, turns} from './feel.js';
 import {finish, lap, notDone} from './finish.js';
 import {LEVELS, levelFor} from './keys.js';
@@ -85,7 +85,7 @@ export function onMidi(m, ts, v) {
   }
   if (g) loudness(v);
   if (isFar(m)) return farKey(m);
-  if (!g) return;
+  if (!g || ctx.currentTime < g.hush) return;
   if (g.solo && soloKey(m)) return;
   if (g.lead) return key(m, ts);
   if (loose(m, ctx.currentTime)) return;
@@ -285,7 +285,7 @@ function newRun(p, o) {
     p, // the piece
     o, // how it is played, see how()
     key: okey(p), // the choices it began with: after other choices it starts again
-    ...lineup(p, o), // ev: the events in order. gh: the notes the band plays for you. p0: the first beat. bm: where the bars of the slips came from
+    ...lineup(p, o), // ev: the events in order. gh: the notes the band plays for you. p0: the first beat. bars: the bars of the bit to fix
     tp: beat, // seconds a beat, as chosen
     per: beat, // seconds a beat, as it goes: follows you when you lead
 
@@ -348,8 +348,9 @@ function newRun(p, o) {
     err: [], // slips since the last count-in
     lost: new Set(), // the notes missed since then, without a wrong key: played after all, they are no slips
     practised: new Set(), // events that had their practice after a few slips. Each has it once in a run
+    hush: 0, // until then the game says what comes now, and no key counts, see turn() in lead.js
     sec: null, // the stretch being practised: events a to b, see stretch() in lead.js
-    tint: null, // the bars in colour: the stretch, or the slips
+    tint: null, // the bars in colour: the stretch, or the bit to fix
   };
 }
 function begin() {
@@ -360,7 +361,7 @@ function begin() {
   clearPage();
   $('prog').style.width = 0;
   setG(newRun(p, o));
-  if (o.slip) g.tint = barsOf(0, g.ev.length - 1);
+  if (g.bars) g.tint = new Set(g.bars);
   vol.gain.setTargetAtTime(0.8, ctx.currentTime, 0.05);
   awake();
   shift = p.read && !o.lead ? readShift : null; // the drummer does not wait while you find the octave
@@ -375,6 +376,9 @@ function begin() {
     const keys = $('keys').hidden;
     countIn(0);
     $('keys').hidden = keys; // the count-in clears them, but now is when you need them
+  } else if (g.bars) {
+    secGo();
+    if (src === 'mic') aim(0);
   } else {
     say(
       p.t.split(',')[0].split(' (')[0],
@@ -488,7 +492,6 @@ export function slot(x, T, free) {
     strong = b === 0 || (p.bar === 4 && b === 2);
   const last = g.ev.at(-1),
     rest = last.p + last.d - x; // beats to the end
-  if (g.bm) x = g.bm[Math.min(g.bm.length - 1, barNo(p, x))] * p.bar + b;
   const ch = p.h[Math.max(0, Math.min(p.h.length - 1, Math.floor((free ? x % (p.h.length * hb) : x) / hb)))];
   seq?.beat?.(x);
   if (on) seq?.in?.forEach(k => orch(k, ch, T, g.per, b)); // the groups of the orchestra that are in, in the dream and in the finale
@@ -515,12 +518,12 @@ export function ghosts(a, b, t) {
   for (const h of g.gh) if (h.p > a - 1e-6 && h.p < b - 1e-6) other(h, Math.max(c, t + span(g.p, a, h.p) * g.per));
 }
 
-// You lead, and the other hand starts before yours does: the band plays up to your first note, then waits.
-export function upTo(k) {
+// You lead, and the other hand starts before yours does: the band plays up to your first note, then waits. All of it in so many seconds.
+export function upTo(k, secs = 0) {
   const a = startOf(k),
     n = g.ev[k].p - a,
-    t = ctx.currentTime + 0.5;
-  g.last = ctx.currentTime;
+    t = ctx.currentTime + secs + 0.5;
+  g.last = ctx.currentTime + secs;
   if (g.gh.some(h => h.p > a - 1e-6 && h.p < a + n - 1e-6)) {
     ghosts(a, a + n, t);
     g.last = t + span(g.p, a, a + n) * g.per;
@@ -549,7 +552,7 @@ export function frame() {
 // You lead: the band dances up to your next note. When it takes long you get its name, and one of the band walks off.
 function waitForYou() {
   const e = g.ev[g.i - 1];
-  if (!e) return;
+  if (!e || ctx.currentTime < g.hush) return;
   const over = ctx.currentTime - g.last;
   dance(e.p + Math.min(e.d, over / g.per), g.n);
   if (g.stall || over <= e.sp * g.per * 2.5 + 1.5) return;
@@ -560,7 +563,7 @@ function waitForYou() {
     noNames = save.names === 'off',
     w = noNames ? where(top(due).step) : due.n.map(n => n.s).join(' and ');
   if (!noNames) el(g.i).classList.add('help');
-  if (g.sec || seq?.finale) return say(w); // nobody walks off while you practise a hard spot, or in the finale
+  if (g.sec || g.bars || seq?.finale) return say(w); // nobody walks off while you practise a hard spot, or in the finale
   if (!g.n) return say(`Next: ${w}`, 'Stuck? Tap the music to pause, then skip the note.');
   g.n--;
   show(g.n);

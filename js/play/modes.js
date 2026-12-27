@@ -20,7 +20,7 @@ export function how(p) {
   if (scale(p)) return {scale: true, lead: lead && (!!seq || !m.me), hand: 'b', bpm: tempo(p)};
   if (seq) return {song: true, lead, hand: 'b', bpm: p.bpm / p.q};
   const o = {song: true, lead: lead && !m.me, hand: duo(p) ? md.hand : 'b', bpm: tempo(p)};
-  if (md.slip && slipBars(p, o.hand).length) o.slip = true;
+  if (md.slip && slipBars(p, o.hand).length) Object.assign(o, {slip: true, lead: false}); // the bit to fix is played slowly, and the band waits for you
   return o;
 }
 
@@ -30,25 +30,30 @@ export const slipBars = (p, hand) =>
     p.ev.some(e => barNo(p, e.p) === b && e.n.some(n => mine(p, n, hand))),
   );
 
+// The bit to fix: one unbroken stretch of the tune, as written, with the bar before it to get in. Of bars far apart it takes the four with the most that went wrong.
+const LONG = 4;
+export function fixBars(p, hand) {
+  const bad = slipBars(p, hand),
+    from = b => bad.filter(x => x >= b && x < b + LONG),
+    best = bad.map(from).reduce((a, b) => (b.length > a.length ? b : a), []);
+  if (!best.length) return [];
+  const first = Math.max(0, best[0] - 1);
+  return Array.from({length: best.at(-1) - first + 1}, (_, k) => first + k);
+}
+
 // The events of a run. k: the event on the page. sp: beats to your next note. gh: the notes the band plays for you.
-// For the slips, the chosen bars are moved next to each other, and bm remembers where they came from.
+// bars: only these, one after the other, when there is something to fix.
 export function lineup(p, o, all) {
-  const bm = o.slip ? slipBars(p, o.hand) : null,
+  const bars = o.slip ? fixBars(p, o.hand) : null,
     gh = [];
   let ev = p.ev.map((e, k) => ({...e, k}));
-  if (bm) {
-    ev = ev.filter(e => bm.includes(barNo(p, e.p)));
-    for (const e of ev) {
-      const b = barNo(p, e.p);
-      e.p += (bm.indexOf(b) - b) * p.bar;
-    }
-  }
-  const p0 = ev[0].p,
+  if (bars) ev = ev.filter(e => bars.includes(barNo(p, e.p)));
+  const p0 = bars ? Math.max(p.ev[0].p, bars[0] * p.bar) : ev[0].p,
     yours = (n, e) => !all && !e.call && mine(p, n, o.hand); // in a call, the band plays every note
   for (const e of ev) for (const n of e.n) if (!yours(n, e)) gh.push({p: e.p, m: n.m, d: n.len ?? e.d, call: e.call});
   if (!all && (o.hand !== 'b' || p.calls)) ev = ev.filter(e => oneHand(e, yours));
   ev.forEach((e, i) => (e.sp = ev[i + 1] ? ev[i + 1].p - e.p : e.d));
-  return {ev, gh, p0, bm};
+  return {ev, gh, p0, bars};
 }
 
 // Keep only the notes of event e that are yours. False when it has none.

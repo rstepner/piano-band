@@ -90,10 +90,9 @@ const IC = {
   left: FLIP,
   hands: `${FLIP}<g transform="translate(24 0)">${HAND}</g>`,
   whole: note(7) + note(19) + note(31),
-  missed: `<g opacity=".45">${note(5)}${note(33)}</g>${note(19)}<path class="l" d="M15 3h-3v18h3M25 3h3v18h-3"/>`,
+  missed: `<g opacity=".45">${note(5)}${note(33)}</g>${note(19)}`,
   less: '<path class="l" d="M5 12h14"/>',
   plus: '<path class="l" d="M5 12h14M12 5v14"/>',
-  bars: '<ellipse cx="11" cy="16" rx="3" ry="2.300"/><path class="l" d="M13 16V7M7 3H4v18h3M17 3h3v18h-3"/>',
   mic: '<rect x="9" y="2.500" width="6" height="11" rx="3"/><path class="l" d="M5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7"/>',
   pause: '<rect x="5" y="4" width="5" height="16"/><rect x="14" y="4" width="5" height="16"/>',
   skip: '<path d="M3 4v16l12.500-8zM16.500 4H20v16h-3.500z"/>',
@@ -139,9 +138,9 @@ export function ringPic(done, fresh = -1) {
     .map((ok, k) => piece('under', k, n > 1 ? 1 : 0) + piece((ok ? 'on' : 'off') + (k === fresh ? ' fresh' : ''), k, 0))
     .join('')}</svg>`;
 }
-// a star with a sign on it. label: what it is, for a screen reader. won: it is yours
-export const starPic = (icon, label, won) =>
-  `<svg class="star${won ? ' won' : ''}" viewBox="-52 -52 104 104" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><path d="M0-48L13-15 48-12 21 11 30 46 0 27-30 46-21 11-48-12-13-15z"/><g transform="translate(-15 -14) scale(1.25)">${IC[icon]}</g></svg>`;
+// a star with a sign on it. label: what it is, for a screen reader. won: it is yours. word: under it
+export const starPic = (icon, label, won, word = '') =>
+  `<svg class="star${won ? ' won' : ''}" viewBox="-52 -52 104 104" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><path d="M0-48L13-15 48-12 21 11 30 46 0 27-30 46-21 11-48-12-13-15z"/><g transform="translate(-15 -14) scale(1.25)">${IC[icon]}</g>${word && `<text y="76" text-anchor="middle">${word}</text>`}</svg>`;
 // The road from x = a to b, in pixels, at a scale: a plum line with sand in it, coral as far as you have come. bare: that part of the coral is still to fill up.
 export const roadY = (x, u, high = 8) => high * u * Math.sin(x / (75 * u) - 0.6);
 export function roadPic(a, b, to, u, {bare, high} = {}) {
