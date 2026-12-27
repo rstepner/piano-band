@@ -1,9 +1,10 @@
 // The lessons, in order: the first 13 here, then a file for each stretch of the road.
-// To add one: append it to its stretch, and put its id in a venue (venues.js).
+// To add one: put it where it belongs, and raise the count of its place (venues.js). Its number and its id come from where it stands in the list.
+// So nothing else may name a lesson by its number: find it by one of its pieces.
 // learn: one or two short lines that say what its first bit shows (see hear.js), for the start of the lesson.
 // card: its new thing. big names it, keys has the finger of each key, shapes more ways to hold the hand.
 // hear.js picks the short bit a lesson starts with; hear: {part, from, n} picks another.
-// Progress is saved by place, so add at the end and never in between.
+// Progress is saved by that id, so a lesson put in between moves the ones after it.
 
 import {save} from '../state.js';
 import {CLASSICAL} from './classical.js';
@@ -24,8 +25,7 @@ const ode = (a, b) => `${a}E4 E4 F4 G4 ${a}G4 F4 E4 D4 ${a}C4 C4 D4 E4 ${b}`;
 const sus = 'C3~4+E3~4+G3~4+';
 export const LESSONS = [
   {
-    id: 'L1',
-    t: '1. C position, right hand',
+    t: 'C position, right hand',
     learn: 'The right hand in C position. Thumb on middle C, then one finger for each key.',
     nick: 'C position',
     card: {big: 'C position', keys: CPOS},
@@ -61,8 +61,7 @@ export const LESSONS = [
     ],
   },
   {
-    id: 'L2',
-    t: '2. Counting the beats',
+    t: 'Counting the beats',
     learn: 'Counting the beats. Two short notes, then one that you hold for two beats.',
     nick: 'Beats',
     card: {
@@ -100,8 +99,7 @@ export const LESSONS = [
     ],
   },
   {
-    id: 'L3',
-    t: '3. Left hand, then both hands',
+    t: 'Left hand, then both hands',
     learn: 'The left hand in C position. Little finger on C, then one finger for each key.',
     nick: 'Both hands',
     card: {big: 'Left hand C position', keys: CPOSL},
@@ -141,8 +139,7 @@ export const LESSONS = [
     ],
   },
   {
-    id: 'L4',
-    t: '4. C major scale',
+    t: 'C major scale',
     learn: 'The C major scale. After finger 3, the thumb goes under to F.',
     nick: 'C scale',
     card: {
@@ -172,8 +169,7 @@ export const LESSONS = [
     ],
   },
   {
-    id: 'L5',
-    t: '5. The scale in both hands',
+    t: 'The scale in both hands',
     learn: 'The C major scale in the left hand. After the thumb, finger 3 goes over to A.',
     nick: 'Scale, two hands',
     card: {
@@ -213,8 +209,7 @@ export const LESSONS = [
     ],
   },
   {
-    id: 'L6',
-    t: '6. Chords C, F and G',
+    t: 'Chords C, F and G',
     learn: 'A chord is three notes at once. This is C, with fingers 5, 3 and 1.',
     nick: 'Chords',
     card: {
@@ -258,8 +253,7 @@ export const LESSONS = [
     ],
   },
   {
-    id: 'L7',
-    t: '7. G major and F sharp',
+    t: 'G major and F sharp',
     learn: 'The G major scale. Every F is F sharp, a black key for finger 4.',
     nick: 'G major',
     card: {big: 'G major', keys: {55: 1, 57: 2, 59: 3, 60: 1, 62: 2, 64: 3, 66: 4, 67: 5}},
@@ -299,8 +293,7 @@ export const LESSONS = [
     ],
   },
   {
-    id: 'L8',
-    t: '8. F major and B flat',
+    t: 'F major and B flat',
     learn: 'The F major scale. Every B is B flat, a black key for finger 4.',
     nick: 'F major',
     card: {big: 'F major', keys: {65: 1, 67: 2, 69: 3, 70: 4, 72: 1, 74: 2, 76: 3, 77: 4}},
@@ -331,8 +324,7 @@ export const LESSONS = [
     ],
   },
   {
-    id: 'L9',
-    t: '9. A minor',
+    t: 'A minor',
     learn: 'The A minor scale. All white keys, from A to A. After finger 3, the thumb goes under.',
     nick: 'A minor',
     card: {
@@ -360,8 +352,7 @@ export const LESSONS = [
     ],
   },
   {
-    id: 'L10',
-    t: '10. Broken chords',
+    t: 'Broken chords',
     learn: 'A broken chord. The notes of C one after the other, with fingers 1, 3 and 5.',
     nick: 'Broken chords',
     card: {big: 'Broken chords', keys: {60: 1, 64: 3, 67: 5}},
@@ -385,8 +376,7 @@ export const LESSONS = [
     ],
   },
   {
-    id: 'L11',
-    t: '11. D major: two sharps',
+    t: 'D major: two sharps',
     learn: 'The D major scale. It has two black keys: F sharp, and here C sharp for finger 4.',
     nick: 'D major',
     card: {
@@ -418,8 +408,7 @@ export const LESSONS = [
     ],
   },
   {
-    id: 'L12',
-    t: '12. B minor',
+    t: 'B minor',
     learn: 'The B minor scale. F and C are sharp. After finger 3, the thumb goes under to E.',
     nick: 'B minor',
     card: {
@@ -448,8 +437,7 @@ export const LESSONS = [
     ],
   },
   {
-    id: 'L13',
-    t: '13. Eighth-note runs',
+    t: 'Eighth-note runs',
     learn: 'Even runs. Two notes on each beat, one finger for each key.',
     nick: 'Fast runs',
     card: {
@@ -481,5 +469,9 @@ export const LESSONS = [
   ...POP,
   ...CLASSICAL,
 ];
+LESSONS.forEach((l, i) => {
+  l.id = `L${i + 1}`;
+  l.t = `${i + 1}. ${l.t}`;
+});
 export const lesson = () => LESSONS.find(l => l.id === save.piece);
 export const nick = l => l.nick; // its short name, on the road

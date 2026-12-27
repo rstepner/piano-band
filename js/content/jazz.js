@@ -26,8 +26,7 @@ const F7 = 'F2+Eb3 ',
 
 export const JAZZ = [
   {
-    id: 'L23',
-    t: '23. The blues scale',
+    t: 'The blues scale',
     learn: 'The blues scale. F sharp slips in between F and G, then the thumb goes under.',
     nick: 'Blues scale',
     card: {big: 'The blues scale', keys: BLUES},
@@ -86,8 +85,7 @@ export const JAZZ = [
 
   // The usual fingers for this shuffle are 5 and 2, then 5 and 1: the thumb takes the higher key.
   {
-    id: 'L24',
-    t: '24. Swing',
+    t: 'Swing',
     learn: 'Swing. In each pair the first one is long and the second one is short.',
     nick: 'Swing',
     card: {
@@ -147,8 +145,7 @@ export const JAZZ = [
   },
 
   {
-    id: 'L25',
-    t: '25. Two-note chords',
+    t: 'Two-note chords',
     learn: 'Two notes are enough for a blues chord. Little finger and thumb play F and E flat.',
     nick: 'Two-note chords',
     card: {

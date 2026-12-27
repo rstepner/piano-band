@@ -14,8 +14,7 @@ const moon = (three, beats = 1) => `${three} `.repeat(beats).replace(/ /g, `:${1
 
 export const CLASSICAL = [
   {
-    id: 'L30',
-    t: '30. Two tunes at once',
+    t: 'Two tunes at once',
     learn: 'Two parts at once. The left hand holds its note while the right hand moves on.',
     nick: 'Two tunes',
     card: {
@@ -72,8 +71,7 @@ export const CLASSICAL = [
   },
 
   {
-    id: 'L31',
-    t: '31. Waltz left hand',
+    t: 'Waltz left hand',
     learn: 'Waltz left hand. One low note, then the chord twice. Count to three.',
     nick: 'Waltz',
     card: {big: 'Waltz left hand', keys: {48: 5, 52: 3, 55: 1}},
@@ -142,8 +140,7 @@ export const CLASSICAL = [
   },
 
   {
-    id: 'L32',
-    t: '32. A tune over soft chords',
+    t: 'A tune over soft chords',
     learn: 'The right hand sings the tune. The left hand plays the chord softly under it.',
     nick: 'Soft chords',
     hear: {n: 3}, // the tune moves, the chord stays
@@ -228,8 +225,7 @@ export const CLASSICAL = [
   },
 
   {
-    id: 'L33',
-    t: '33. Triplets',
+    t: 'Triplets',
     learn: 'Three even notes on each beat. The hand keeps its shape: fingers 1, 2 and 5.',
     nick: 'Triplets',
     hear: {n: 6}, // two beats of three

@@ -28,8 +28,7 @@ const ragOpenL = 'C3 E3+G3+C4 G2 G3+Bb3+C4 F2 A3+C4 E2 ',
 
 export const REHEARSALS = [
   {
-    id: 'L20',
-    t: '20. Fast runs',
+    t: 'Fast runs',
     learn: 'Four quick notes on one beat. One finger for each key, starting on A.',
     nick: 'Faster runs',
     card: {big: 'Fast runs', keys: {69: 1, 71: 2, 72: 3, 74: 4, 76: 5}},
@@ -75,8 +74,7 @@ export const REHEARSALS = [
   },
 
   {
-    id: 'L21',
-    t: '21. Seventh chords',
+    t: 'Seventh chords',
     learn: 'A seventh chord has four notes. Here F sharp comes on top of G, B and D.',
     nick: 'Seventh chords',
     hear: {from: 1, n: 1}, // the chord with the seventh
@@ -145,8 +143,7 @@ export const REHEARSALS = [
   },
 
   {
-    id: 'L22',
-    t: '22. Ragtime',
+    t: 'Ragtime',
     learn: 'Ragtime left hand. Finger 5 plays a low note, then the hand jumps up to the chord.',
     nick: 'Ragtime',
     hear: {n: 4}, // low, chord, low, chord
