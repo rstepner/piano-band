@@ -2,7 +2,7 @@
 // In a picture of scene() in draw/places.js, .me is you and .m0, .m1 and so on are the band.
 
 import {ic, tableau} from '../draw/art.js';
-import {LEFT_TO_RIGHT, MEMBERS, SINGER} from '../draw/people.js';
+import {LEFT_TO_RIGHT, MEMBERS, SOLOIST} from '../draw/people.js';
 import {frame, standing} from '../draw/places.js';
 import {win} from '../screens/edges.js';
 
@@ -24,17 +24,10 @@ export const FADE_IN = [{opacity: 0}, {opacity: 1}],
   HOP = [{transform: 'none'}, {transform: 'translateY(-5px)'}, {transform: 'none'}];
 export const turns = (...list) => list.map(deg => ({transform: `rotate(${deg}deg)`}));
 export const nod = (move, who, at) => move(`${who} .b-head`, at, 460, turns(0, 8, 0));
-// the singer sings from at, for so many ms
-export const sing = (move, at, ms) => {
-  for (const [part, visibility] of [
-    ['open', 'visible'],
-    ['shut', 'hidden'],
-  ])
-    move(`.m${SINGER} .b-${part}`, at, ms, [{visibility}, {visibility}], {fill: 'none'});
-};
-// member i plays, for so many times: the drummer with both sticks, the others with the arm that strums, and the singer with a gesture
+// member i plays, for so many times: the drummer with both sticks, the others with the arm that strums, and the soloist only sways
 export const playing = (move, i, at, ms, times) => {
-  const arm = i === 0 ? '.b-foreR, .b-low .b-foreL' : i === SINGER ? '.b-foreR' : '.b-foreL';
+  const arm = i === 0 ? '.b-foreR, .b-low .b-foreL' : '.b-foreL';
+  if (i === SOLOIST) return move(`.m${i} .b-body`, at, ms, turns(0, 3, -2, 0), {iterations: times, fill: 'none'});
   move(
     arm
       .split(', ')
@@ -62,6 +55,5 @@ export const strike = (move, at, sides = 'LR', ms = 420) => {
 export const together = (move, band, at) => {
   strike(move, at - 20);
   for (const i of band) move(`.m${i} .b-body`, at, 300, HOP, {fill: 'none'});
-  if (band.includes(SINGER)) sing(move, at, 600);
 };
 export const name = i => MEMBERS[i].name;

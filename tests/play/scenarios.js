@@ -1268,8 +1268,8 @@ export const SCENARIOS = {
       must('the tour is open', (await saved(t)).open === 3);
     },
   },
-  // for a singer you play only the chords
-  sing: {
+  // for the soloist you play only the chords
+  duet: {
     store: J({...NEW, ...doneTo(6), open: 1, star: {gig0: 2}}),
     async run(t) {
       // before the gig, what it tests: the three chords, at your own pace and then in time
@@ -1282,14 +1282,14 @@ export const SCENARIOS = {
       );
       await t.tap('warmGo');
       await t.play('chords', {beat: 700, ledBeat: 60000 / 92, until: '#warm:not([hidden])'});
-      must('then the gig', (await words(t, SEL.warm)).includes('Night with a singer'));
+      must('then the gig', (await words(t, SEL.warm)).includes('Night with a soloist'));
       await t.tap('warmGo');
       const hands = await t.evalIn(async () => {
         const {g} = await import('/js/state.js');
         return [g.ev.every(e => e.n.every(n => n.lh)), g.gh.length > 40];
       });
-      must('the left hand is yours, the tune is sung', hands.every(Boolean));
-      must('the singer is there', await shown(t, '#p3'));
+      must('the left hand is yours, the soloist has the tune', hands.every(Boolean));
+      must('the soloist is there', await shown(t, '#p3'));
     },
   },
   // your own song: four chords, a tune you play, and it stands on the page
@@ -1493,15 +1493,15 @@ export const SCENARIOS = {
       must('a right key brings one hand down', (await handsDown(t)) === 1);
     },
   },
-  // three hand positions read well bring the singer, once the studio is open. A clean line in the last one, and all five are on the stage
-  singer: {
+  // three hand positions read well bring the soloist, once the studio is open. A clean line in the last one, and all five are on the stage
+  soloist: {
     store: J({...FULL, open: 3, rp: 1, lines: {0: 1, 3: 1}}),
     async run(t) {
       await choose(t, 'ln1l');
       await t.tap('play');
       await t.play('line');
       await t.adv(300, 'someone new');
-      must('the singer joins', (await saved(t)).flag.lines === 1);
+      must('the soloist joins', (await saved(t)).flag.lines === 1);
       await skipScene(t);
       await choose(t, 'L1b');
       await t.tap('play');

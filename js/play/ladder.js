@@ -4,7 +4,7 @@
 import {g, seq, src, store} from '../state.js';
 import {chordOf} from '../music.js';
 import {bass, crash, guitar, hat, pluck, root, snare} from '../sound.js';
-import {SINGER} from '../draw/people.js';
+import {SOLOIST} from '../draw/people.js';
 import {band} from '../draw/stage.js';
 import {pm, tempo} from './modes.js';
 import {rounds} from './rehearsal.js';
@@ -13,8 +13,8 @@ import {chords} from './solo.js';
 export const STEP = 4;
 export const LIMIT = [28, 176]; // beats a minute
 
-// the rung where all of your band plays, with fills. A steady lap up here brings the solo. The singer has nothing to sing in a scale, so is no rung, and comes on at the top.
-export const full = () => Math.max(1, Math.min(SINGER, band()));
+// the rung where all of your band plays, with fills. A steady lap up here brings the solo. The soloist has no part in a scale, so is no rung, and comes on at the top.
+export const full = () => Math.max(1, Math.min(SOLOIST, band()));
 // While you drill a weak spot, nobody plays. A reading line has the drummer only. In a set there is one lap only, so there a scale has everybody.
 export function players() {
   if (g.sec?.drill) return 0;
@@ -84,7 +84,7 @@ export const bassNote = (x, ch) => {
 
 // Your chords carry a tune: with everybody in, the guitarist plays one over them for as long as your laps are steady.
 export const tuneOver = () =>
-  g.p.step > 0 && !seq && src !== 'mic' && band() >= SINGER && g.rung === full() && !!g.laps.at(-1)?.clean;
+  g.p.step > 0 && !seq && src !== 'mic' && band() >= SOLOIST && g.rung === full() && !!g.laps.at(-1)?.clean;
 let last = 72; // the last note of it
 // On the beats, and between them more often as the level of the chords goes up: a note of the chord near the last one. It breathes at the end of a lap.
 function tune(x, ch, T) {

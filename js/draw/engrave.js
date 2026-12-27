@@ -7,7 +7,7 @@
 //   n.l        true or false where the hand is not the one of the staff (Satie: left-hand chords on the upper staff)
 //   bar, q, pick, sig:[top,bottom], big:3 (beats in one big beat, for 6/8), k, keyAt:[[bar,k],...], lclef:{bar:'treble'|'bass'} and rclef, the same for the upper staff. treble8 and bass8: the clef with an 8 under it
 //   loop (repeat sign), swing, short (a dot at every note shorter than a beat: play it short), pedal (true: down anew at every bar. [beat,...]: at these beats), sym with h and hb (chord names), jam:{bars} (the upper staff stays empty there)
-//   holds:[[beat,more],...] (a pause sign over that beat: the singer stays on it)
+//   holds:[[beat,more],...] (a pause sign over that beat: the soloist stays on it)
 //   calls:[bar,...] (the band plays them for you, so they are faint)
 //   dyn:[[beat,'pp'|'p'|'mf'|'f'|'<'|'>'|''],...], phr:[[beat of the first note, beat of the last note],...]
 // names: draw the letter under each event, or the chord's name under a chord. A tune over chords has its letters in a row above theirs. hand: 'l' or 'r' makes the other hand faint.

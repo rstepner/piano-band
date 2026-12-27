@@ -5,7 +5,7 @@ import {barNo} from '../music.js';
 import {crash, ctx} from '../sound.js';
 import {POS, climbed, readLine} from '../content/reading.js';
 import {kind} from '../content/pieces.js';
-import {MEMBERS, SINGER} from '../draw/people.js';
+import {MEMBERS, SOLOIST} from '../draw/people.js';
 import {mark, pg} from '../draw/sheet.js';
 import {WHO, band, crew, say, show, spot as light} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
@@ -70,7 +70,7 @@ export function lap() {
     return soloComes() ? solo(true) : finish();
   }
   $('stage').classList.toggle('over', tuneOver());
-  light(tuneOver() ? SINGER - 1 : -1);
+  light(tuneOver() ? SOLOIST - 1 : -1);
   const fresh = g.o.scale && change(then === 'solo' || (clean && left === 1)); // the last round has one too
   if (spot >= 0) return drill(spot);
   if (then === 'solo' && mostLaps() === LONG && soloComes()) return solo();
@@ -185,7 +185,7 @@ export function finish() {
   const run = numbers(g);
   if (dreaming()) return seqNext(run, g.n); // nothing is won in a dream
   const old = save.best[run.p.id] || 0,
-    best = (g.o.hand === 'b' || !!g.p.sung) && g.r.length > 0 && run.miss <= 1 && run.bpm > old;
+    best = (g.o.hand === 'b' || !!g.p.duet) && g.r.length > 0 && run.miss <= 1 && run.bpm > old;
   if (best) save.best[run.p.id] = run.bpm;
   keepSlips(true);
   store();
@@ -284,7 +284,7 @@ function finishDrill(run) {
 function finishTune(run, old, best) {
   const {p, miss, beat, bpm, steady, longs, cuts} = run,
     {r, o} = g,
-    whole = o.hand === 'b' || !!p.sung, // one hand alone does not finish a lesson
+    whole = o.hand === 'b' || !!p.duet, // one hand alone does not finish a lesson
     slow = r.reduce((a, b) => (b.q > a.q ? b : a), {q: 0, p: 0}),
     held = Math.max(0, longs - cuts),
     won = stars(gigScore([run])),

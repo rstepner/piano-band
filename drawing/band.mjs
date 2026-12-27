@@ -925,9 +925,10 @@ export function band(pic, K) {
     fig(id, dress(s, w));
   };
 
-  // ---------- the singer ----------
-  B.singer = (id, {look = [-1, 0], hall = false, pose = '', shut = false, wear = ''} = {}) => {
-    const w = worn(wear, 'singer');
+  // ---------- the soloist ----------
+  // plays: flute, violin, cello or sax. The body is the same for all of them, so only the head and what is in front of it are drawn anew.
+  B.soloist = (id, {plays = 'flute', look = [-1, 0], wear = ''} = {}) => {
+    const w = worn(wear, 'flute');
     const skin = '#e3b083';
     const s = {
       skin,
@@ -935,60 +936,89 @@ export function band(pic, K) {
       sleeve: 0,
       hip: [5, 93],
       chest: [4, 73],
-      sh: hall ? [-1, 54.6] : [-4, 55],
-      tilt: hall ? -4 : -10,
-      arms: {
-        L: hall
-          ? [
-              [-27, 84],
-              [-23.6, 67],
-            ]
-          : [
-              [-29, 86],
-              [-25.5, 69],
-            ],
-        R: hall
-          ? [
-              [23, 77],
-              [8, 71],
-            ]
-          : pose === 'up'
-            ? [
-                [26, 52],
-                [31, 32],
-              ]
-            : pose === 'calm'
-              ? [
-                  [17, 80],
-                  [19, 97],
-                ]
-              : [
-                  [23, 73],
-                  [37, 83],
-                ],
+      sh: [-4, 55],
+    };
+    const grip = (x, y, turn, side = 1) => K.fist(frame([x, y], turn, side), w.glove || skin);
+    // tilt: of the head. arms, hands: as in fig(). front: what lies over the body, from the back to the front
+    const POSE = {
+      // out to her right from just under the lip, hanging a little
+      flute: {
+        tilt: -10,
+        arms: {
+          L: [
+            [-32, 79],
+            [-39, 60.5],
+          ],
+          R: [
+            [11, 80],
+            [-19, 60],
+          ],
+        },
+        hands: {L: () => grip(-39.3, 53.5, -8), R: () => grip(-21.4, 51.9, -8)},
+        front: ['uR', ['flute', [1, 48.4], flute], 'fR', 'uL', 'fL'],
+      },
+      // on her left shoulder, under the chin
+      violin: {
+        tilt: 9,
+        arms: {
+          L: [
+            [-27, 82],
+            [-4, 85],
+          ],
+          R: [
+            [31, 84],
+            [36, 66],
+          ],
+        },
+        hands: {L: () => grip(1, 83, -10), R: () => grip(37, 60.5, -80)},
+        front: ['uR', ['violin', [3, 51], violin], 'fR', 'uL', ['bow', [2, 83], () => bow([0, 87], [31, 22])], 'fL'],
+      },
+      // it stands on the floor and leans on her
+      cello: {
+        tilt: 6,
+        arms: {
+          L: [
+            [-29, 84],
+            [-27, 105],
+          ],
+          R: [
+            [31, 86],
+            [16, 78],
+          ],
+        },
+        hands: {L: () => grip(-26, 110, 80), R: () => grip(11.5, 76, 200)},
+        front: [
+          'uR',
+          ['cello', [0, 163], () => at(0, 163.4, () => K.doubleBass(frame([0, 0], -84, 1), '#a8432b'), 0.78)],
+          'fR',
+          'uL',
+          ['bow', [-26, 110], () => bow([-32, 113], [42, 108])],
+          'fL',
+        ],
+      },
+      sax: {
+        tilt: -8,
+        arms: {
+          L: [
+            [-30, 84],
+            [-16, 92],
+          ],
+          R: [
+            [17, 82],
+            [-4, 70],
+          ],
+        },
+        hands: {L: () => grip(-11.4, 91.4, 0), R: () => grip(-9.4, 68, 195)},
+        front: ['uR', ['sax', [-3, 48], sax], 'fR', 'uL', 'fL'],
       },
     };
-    const P = add(s.sh, mul(unit(sub(s.sh, s.chest)), 2.5));
-    // the stand leans to her; the microphone is just before her mouth
-    const mic = hall ? [-18, 50] : [-22, 51],
-      base = [-34, 162],
-      grip = lerp(mic, base, 0.19);
-    s.hands = {
-      L: () => K.fist(frame(add(grip, [0, 0]), -8, 1), w.glove || skin),
-      R: hall
-        ? wr => K.handOpen(frame(add(wr, [-0.6, -0.4]), 196, -1), w.glove || skin, {spread: 3, long: 0.8})
-        : wr =>
-            K.handOpen(
-              frame(
-                add(wr, pose === 'up' ? [0.2, -0.9] : pose === 'calm' ? [0, 0.9] : [0.8, 0.5]),
-                pose === 'up' ? -78 : pose === 'calm' ? 86 : 24,
-                pose === 'up' ? 1 : -1,
-              ),
-              w.glove || skin,
-              {spread: pose === 'calm' ? 4 : 12},
-            ),
-    };
-    s.arms.L[1] = add(grip, [-5, 0.7]);
+    const pose = POSE[plays];
+    Object.assign(s, {
+      tilt: pose.tilt,
+      arms: pose.arms,
+      hands: pose.hands,
+      order: ['legs', 'torso', 'head', ...pose.front],
+    });
     s.legs = legs({
       hip: s.hip,
       tilt: 3,
@@ -996,7 +1026,7 @@ export function band(pic, K) {
       col: C.PINK,
       shoe: C.BUTTER,
       L: [[-3, 126], [-5, 157], -1],
-      R: [[16, 124], [20, 155], 1, hall ? 0 : -9],
+      R: [[16, 124], [20, 155], 1, -9],
       skin,
       ...w.legs,
     });
@@ -1057,27 +1087,7 @@ export function band(pic, K) {
         PLUM,
       );
       if (w.hat) w.hat();
-      if (hall)
-        L(
-          [
-            curve(
-              q([
-                [-6.4, 34.6],
-                [-4.4, 33],
-                [-2.4, 34.6],
-              ]),
-            ),
-            curve(
-              q([
-                [2.4, 34.6],
-                [4.4, 33],
-                [6.4, 34.6],
-              ]),
-            ),
-          ],
-          {lw: 0.9},
-        );
-      else {
+      {
         // open eyes with lashes, to look at somebody
         F([circ(-4.4 + fx, 34.2 + fy, 1.3), circ(4.4 + fx, 34.2 + fy, 1.3)], PLUM, {still: true});
         L(
@@ -1128,84 +1138,219 @@ export function band(pic, K) {
         {lw: 0.6},
       );
       F(circ(6 + fx, 39.4 + fy, 0.55), PLUM, {still: true});
-      if (shut)
-        return void L(
+      // the lips on the flute or the sax, or a small smile
+      if (plays === 'flute' || plays === 'sax') F(circ(fx, 40.6 + fy, 1.7, 1.1), C.CORAL, {still: true});
+      else
+        L(
           curve(
             q([
-              [-2.6, 40.4],
-              [0, 41.6],
-              [2.6, 40.2],
+              [-3, 39.6],
+              [0, 41.2],
+              [3.4, 39.2],
             ]),
           ),
-          {lw: 0.95},
+          {lw: 0.85},
         );
-      F(circ(fx, 40.8 + fy, 3.1, 2.9), PLUM, {still: true});
-      F(
-        rpoly(
-          q([
-            [-2.2, 38.4],
-            [2.2, 38.4],
-            [1.9, 39.5],
-            [-1.9, 39.5],
-          ]),
-          0.3,
-        ),
-        C.IVORY,
-        {still: true},
-      );
-      F(circ(fx, 42.2 + fy, 1.7, 1.1), C.PINK, {still: true});
     };
-    const stand = () => {
-      S(circ(base[0], base[1], 9, 2.4), C.NIGHT, {lw: 0.7});
-      S(chain([base, lerp(mic, base, 0.05)], 2, 'ff'), C.IVORY, {lw: 0.75, wob: 0.35});
-      const a = ang(base, mic),
-        fm = frame(mic, a + 90);
+    function flute() {
+      const from = [1, 48.4],
+        to = [-55, 53.6],
+        on = k => lerp(from, to, k);
+      S(chain([from, to], [3.4, 3], 'ff'), C.IVORY, {lw: 0.8, wob: 0.2});
+      const across2 = k => frame(on(k), ang(from, to));
+      F(
+        [0.3, 0.86].map(k =>
+          map(
+            rpoly(
+              [
+                [-1.1, -2.1],
+                [1.1, -2.1],
+                [1.1, 2.1],
+                [-1.1, 2.1],
+              ],
+              0.4,
+            ),
+            across2(k),
+          ),
+        ),
+        C.BUTTER,
+      );
+      L(
+        [0.3, 0.86].map(k =>
+          map(
+            rpoly(
+              [
+                [-1.1, -2.1],
+                [1.1, -2.1],
+                [1.1, 2.1],
+                [-1.1, 2.1],
+              ],
+              0.4,
+            ),
+            across2(k),
+          ),
+        ),
+        {lw: 0.5},
+      );
+      S(
+        [0.5, 0.56, 0.62, 0.8].map(k => circ(...add(on(k), [0, -1.5]), 1.5, 1.1)),
+        C.BUTTER,
+        {lw: 0.5},
+      );
+    }
+    function violin() {
+      const m = frame([3, 51], 13, 1),
+        half = [
+          [0, 3],
+          [3, 7],
+          [8, 7.6],
+          [12.6, 4.8],
+          [18, 6.6],
+          [23, 5.6],
+          [25.6, 1.4],
+        ];
+      S(
+        map(
+          chain(
+            [
+              [24, 0],
+              [42, 0],
+            ],
+            [2.8, 2.4],
+            'fr',
+          ),
+          m,
+        ),
+        PLUM,
+        {lw: 0.6},
+      );
+      S(map(circ(43, 0, 2.3), m), '#b9592b', {lw: 0.7});
+      S(map(curve([...half, ...half.toReversed().map(([u, v]) => [u, -v])], true), m), '#b9592b', {lw: 0.9});
       S(
         map(
           rpoly(
             [
-              [2, -1.5],
-              [9, -1.5],
-              [9, 1.5],
-              [2, 1.5],
+              [1, -1.4],
+              [8, -1.8],
+              [8, 1.8],
+              [1, 1.4],
             ],
             0.6,
           ),
-          frame(mic, a + 180),
+          m,
         ),
-        C.WINE,
-        {lw: 0.75},
-      );
-      S(
-        map(
-          rpoly(
-            [
-              [-4.2, -5],
-              [4.2, -5],
-              [4.6, 4.6],
-              [-4.6, 4.6],
-            ],
-            2.4,
-          ),
-          fm,
-        ),
-        C.IVORY,
-        {lw: 0.75},
+        PLUM,
+        {lw: 0.4},
       );
       L(
-        [-2.4, 0, 2.4].map(v =>
+        [-1, 1].map(k =>
           map(
-            open([
-              [-2.8, v],
-              [2.8, v],
+            curve([
+              [10.6, k * 3.4],
+              [12.8, k * 2.8],
+              [15, k * 3.6],
             ]),
-            fm,
+            m,
           ),
         ),
-        {lw: 0.45},
+        {lw: 0.6},
       );
-    };
-    s.order = ['legs', 'torso', 'head', ['mic', base, stand], 'uL', 'fL', 'uR', 'fR'];
+      L(
+        [-0.7, 0.7].map(v =>
+          map(
+            open([
+              [8, v],
+              [41, v * 0.8],
+            ]),
+            m,
+          ),
+        ),
+        {lw: 0.4, ink: C.IVORY},
+      );
+    }
+    // from the hand to the tip
+    function bow(from, to) {
+      const m = frame(from, ang(from, to), 1),
+        len = Math.hypot(...sub(to, from));
+      L(
+        map(
+          open([
+            [3, -2.4],
+            [len - 1, -1.6],
+          ]),
+          m,
+        ),
+        {lw: 0.9, ink: C.IVORY},
+      );
+      L(
+        map(
+          curve([
+            [0, 0],
+            [len / 2, 0.8],
+            [len, 0],
+          ]),
+          m,
+        ),
+        {lw: 1.5},
+      );
+      L(
+        [
+          [2, -2.6],
+          [len, -2],
+        ].map(([u, v]) =>
+          map(
+            open([
+              [u, 0],
+              [u, v],
+            ]),
+            m,
+          ),
+        ),
+        {lw: 1.3},
+      );
+    }
+    function sax() {
+      const mg = pic.newMerge();
+      S(
+        chain(
+          [
+            [-2.4, 48.6],
+            [-8, 49.4],
+          ],
+          [2.6, 3.2],
+          'ff',
+        ),
+        PLUM,
+        {lw: 0.6},
+      );
+      // the neck and the long tube, then the bow at the bottom and the bell that opens upwards
+      S(
+        chain(
+          [
+            [-7, 49.2],
+            [-13, 49.6],
+            [-15, 55],
+            [-14, 76],
+            [-13, 100],
+            [-17, 108.6],
+            [-25, 108],
+            [-30, 100],
+            [-33, 91],
+            [-37, 81],
+          ],
+          [3, 3.4, 4.4, 6.4, 8.4, 9.6, 10, 10, 11, 18],
+          'ff',
+        ),
+        C.BUTTER,
+        {merge: mg},
+      );
+      S(map(circ(0, 0, 2.2, 8.6), frame([-37.2, 80.6], -114, 1)), C.BRASS, {lw: 0.8});
+      S(
+        [62, 76, 82, 99].map(y => circ(-14.2 + (y - 60) * 0.03, y, 1.9)),
+        C.IVORY,
+        {lw: 0.6},
+      );
+    }
     fig(id, dress(s, w));
   };
 

@@ -191,8 +191,6 @@ button:disabled {
 .upright .beam {
   opacity: 0.8;
 }
-/* move() in js/draw/people.js opens and shuts the singer's mouth */
-.b-shut:not([visibility='inherit']),
 .up > g > .b-body > .low,
 .up .low {
   visibility: hidden;
@@ -3702,9 +3700,6 @@ body[data-kind='step']:has(.nm) {
   }
   .front .m3 .b-body {
     animation: sway 2s infinite alternate ease-in-out;
-  }
-  .front .m3 .b-foreR {
-    animation: strum 2s infinite alternate ease-in-out;
   }
   .ev.no {
     animation: no 0.3s;

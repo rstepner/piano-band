@@ -15,10 +15,10 @@ const ROUND = {
   minor: [[0, 'm'], [5], [3, 'm'], [4]],
 };
 
-// Can tune p have a solo? Not one with a singer, with solos of its own, with two keys, or one you wrote yourself.
-const plain = p => !!p?.ev && !!p.h && !(p.sung || p.jam || p.calls || p.keyAt || p.id.startsWith('own'));
+// Can tune p have a solo? Not one where the soloist has the tune, with solos of its own, with two keys, or one you wrote yourself.
+const plain = p => !!p?.ev && !!p.h && !(p.duet || p.jam || p.calls || p.keyAt || p.id.startsWith('own'));
 // nobody plays a solo at an audition
-const room = v => VENUE[v].kind !== 'audition' && VENUE[v].kind !== 'sing';
+const room = v => VENUE[v].kind !== 'audition' && VENUE[v].kind !== 'duet';
 export const hasSolo = (p, v) => room(v) && plain(p) && levelFor(keyOf(p)) >= SOLO;
 
 // Scale s has just come so far that a solo is yours: the gig tune it is for, at the last of the open places that has one

@@ -1,5 +1,5 @@
 // One person by itself, floor at y 184 and their place at x 150. node people.mjs <who> <pose> [look] <file.svg>
-// who: you, drums, bass, guitar, singer, or a thing that stands where nobody is yet: amp, amp2, stand, chair. pose: up, shut (the singer's mouth), hall (you at the grand piano), gala (you in the dream), or -
+// who: you, drums, bass, guitar, the soloist with one of four instruments (flute, violin, cello, sax), or a thing that stands where nobody is yet: amp, amp2, stand, chair. pose: up, hall (you at the grand piano), gala (you in the dream), or -
 // look: a set of clothes (sun, night, show), or for you a piano (blue, white, gold)
 import fs from 'node:fs';
 import {picture} from './lib.mjs';
@@ -21,7 +21,12 @@ const draw = {
   drums: () => B.drummer('drums', {pose, look: [-1, 0], wear}),
   bass: () => B.bassist('bass', {look: [1, 0], wear}),
   guitar: () => B.guitarist('guitar', {look: [1, 0], wear}),
-  singer: () => B.singer('singer', {pose, shut: pose === 'shut', look: [-1, 0], wear}),
+  ...Object.fromEntries(
+    ['flute', 'violin', 'cello', 'sax'].map(plays => [
+      plays,
+      () => B.soloist(plays, {plays, look: [plays === 'flute' || plays === 'sax' ? -1 : 1, 0], wear}),
+    ]),
+  ),
 };
 const thing = {
   amp: () => K.amp(150, 184, 34, 36, C.DARK),

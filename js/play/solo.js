@@ -4,7 +4,7 @@
 import {$, g, src} from '../state.js';
 import {layout} from '../music.js';
 import {crash, ctx, pluck} from '../sound.js';
-import {SINGER} from '../draw/people.js';
+import {SOLOIST} from '../draw/people.js';
 import {draw, evs, mark} from '../draw/sheet.js';
 import {band, dance, say, show, spot} from '../draw/stage.js';
 import {swung} from './feel.js';
@@ -16,7 +16,7 @@ import {soloNote} from './tape.js';
 // One letter for each bar. c: the lick. y: you copy it. s: your own. a: the answer.
 // Without a guitarist, all four bars are yours.
 const PLANS = ['cysa', 'cycysssa', 'cycysssssssa'];
-const plan = () => (band() < SINGER ? 'ssss' : PLANS[g.level > 4 ? 2 : g.level > 2 ? 1 : 0]);
+const plan = () => (band() < SOLOIST ? 'ssss' : PLANS[g.level > 4 ? 2 : g.level > 2 ? 1 : 0]);
 
 // The rhythms of a lick in beats, from easy to hard. Each one you copy brings a harder one, and the level of the key does too.
 const RHYTHMS = [
@@ -145,7 +145,7 @@ function light(now) {
   $('stage').classList.toggle('call', hers);
   $('stage').classList.toggle('jam', !!now && !hers);
   spot(-1);
-  if (hers) spot(SINGER - 1);
+  if (hers) spot(SOLOIST - 1);
 }
 
 // Any note of the scale counts. false: this key is not part of the solo any more
