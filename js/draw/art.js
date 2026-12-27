@@ -8,6 +8,7 @@ const PLUM = '#35102e',
 
 // keyboard picture: where a note is after three wrong tries, and where the hand starts a scale
 // want: the keys to press now. lab: finger numbers to print on keys, by MIDI note. Teal is where you are: strong for the first, light for the others.
+// Middle C has its name on it, under its finger number.
 export function keysSvg(want, lab = {}) {
   const all = [...want, ...Object.keys(lab).map(Number)],
     oct = m => Math.floor(m / 12) - 1,
@@ -29,15 +30,15 @@ export function keysSvg(want, lab = {}) {
         x = i++ * W;
       white +=
         `<rect x="${x}" width="${W}" height="${H}" fill="${lit(m) || '#fff6ea'}" stroke="#35102e"/>` +
-        num(m, x + W / 2, H - 6, '#35102e');
+        num(m, x + W / 2, H - 14, '#35102e');
       if (m === 60)
-        white += `<text x="${x + W / 2}" y="${H + 10}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff6ea">middle C</text>`;
+        white += `<text x="${x + W / 2}" y="${H - 4}" text-anchor="middle" font-size="9" font-weight="800" fill="#35102e">C</text>`;
       if (k !== 4 && k !== 11)
         black +=
           `<rect x="${x + W - 4.5}" width="9" height="${H * 0.62}" rx="1.5" fill="${lit(m + 1) || '#35102e'}" stroke="#35102e"/>` +
           num(m + 1, x + W, H * 0.62 - 5, '#35102e');
     }
-  return `<svg viewBox="-4 -4 ${i * W + 8} ${H + 18}">${white + black}</svg>`;
+  return `<svg viewBox="-4 -4 ${i * W + 8} ${H + 8}">${white + black}</svg>`;
 }
 
 // The band at place v in a picture of so many by so many pixels: the band cheers when up.
