@@ -3,7 +3,7 @@
 import {$, calm, dreaming, g, save, seq} from '../state.js';
 import {inHand, left, song} from '../music.js';
 import {ctx} from '../sound.js';
-import {HALL, ROOM} from '../content/venues.js';
+import {HALL, ROOM, VENUE} from '../content/venues.js';
 import {esc, ic, keysSvg, pianoPic} from './art.js';
 import {fingering} from './fingering.js';
 import {MEMBERS, SINGER, dress, member, parts, pianist, put, singer, turnBy, you} from './people.js';
@@ -82,7 +82,7 @@ let me, // you, in the drawing that belongs to the place
 function arrange() {
   const box = $('stage').getBoundingClientRect();
   if (!box.height || at === null) return;
-  const n = at === DREAM ? 0 : band();
+  const n = at === DREAM ? 0 : there ? MEMBERS.length : band();
   wide = box.width / box.height;
   const [x, ...size] = frame(at, wide, n);
   // held upright, the pause button would lie on the face at the left of the hall
@@ -160,6 +160,7 @@ export function strike(on) {
   dots(0);
   fence();
   if (on) return;
+  guest();
   $('laps').hidden = true;
   $('stage').classList.remove('dream');
   document.body.classList.remove('bare');
@@ -281,12 +282,21 @@ export const band = () => {
   return next < 0 ? MEMBERS.length : next;
 };
 export const crew = () => {
-  MEMBERS.forEach((_, i) => $('p' + i).classList.toggle('no', i >= band()));
+  MEMBERS.forEach((_, i) => $('p' + i).classList.toggle('no', i >= band() && !(there && i === SINGER)));
   arrange();
 };
+// The one who sings at the open mic is there before the singer joins your band for good.
+let there = false;
+export function guest(v = -1) {
+  const now = VENUE[v]?.kind === 'sing' && band() <= SINGER;
+  if (now === there) return;
+  there = now;
+  crew();
+}
+const sung = () => !!g?.p?.sung;
 export function show(n) {
   $('stage').dataset.n = n;
-  MEMBERS.forEach((_, i) => $('p' + i).classList.toggle('on', i < n));
+  MEMBERS.forEach((_, i) => $('p' + i).classList.toggle('on', i < n || (there && i === SINGER)));
 }
 // Something is wrong, and you can put it right: it is said over everything, with one button to try again.
 // kind: 'none' no piano, with a picture of one. 'lost' it was there. 'sound' the phone keeps the sound asleep.
@@ -318,7 +328,8 @@ export function dance(pos, n) {
   me.dance(s);
   if (dreaming()) return;
   // the singer sways instead, over two beats
-  voice.move(n > SINGER ? Math.sin(Math.PI * pos) : 0, n > SINGER && sings(pos));
+  const sing = n > SINGER || sung();
+  voice.move(sing ? Math.sin(Math.PI * pos) : 0, sing && sings(pos));
   bobs.forEach((b, i) => {
     if (i === SINGER) return;
     const on = i < n ? s : 0;

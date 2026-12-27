@@ -18,8 +18,9 @@ export function how(p) {
   const lead = src !== 'mic',
     m = save.mode[p.id] || {};
   if (scale(p)) return {scale: true, lead: lead && (!!seq || !m.me), hand: 'b', bpm: tempo(p)};
-  if (seq) return {song: true, lead, hand: 'b', bpm: p.bpm / p.q};
-  const o = {song: true, lead: lead && !m.me, hand: duo(p) ? md.hand : 'b', bpm: tempo(p)};
+  const own = p.sung ? 'l' : 'b'; // a singer has the tune, and you have the chords
+  if (seq) return {song: true, lead, hand: own, bpm: p.bpm / p.q};
+  const o = {song: true, lead: lead && !m.me, hand: duo(p) ? md.hand : own, bpm: tempo(p)};
   if (md.slip && slipBars(p, o.hand).length) Object.assign(o, {slip: true, lead: false}); // the bit to fix is played slowly, and the band waits for you
   return o;
 }

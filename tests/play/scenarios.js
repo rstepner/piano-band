@@ -31,6 +31,11 @@ const SEASONED = {
   },
 };
 const FULL = {...SEASONED, flag: {beat: 1, chords: 1, scales: 1}, star: {gig0: 2}, open: VENUE.length - 1};
+// a song of your own, written and rehearsed in every style
+const SONG = {
+  song: {h: ['C', 'F', 'G', 'C'], tune: Array.from({length: 16}, (_, i) => [2 * i, 2, [64, 67, 65, 62][i % 4]])},
+  fin: {own: 1, 'own-jazz': 1, 'own-pop': 1, 'own-classical': 1, 'own-hall': 1},
+};
 // a piece from the songbook
 const choose = async (t, id) => {
   await t.tap('gear');
@@ -970,6 +975,60 @@ export const SCENARIOS = {
       must('your own lesson is still yours', mine.piece === piece);
     },
   },
+  // the audition: a scale, a piece and a line at sight, each judged
+  audition: {
+    store: J({...FULL, ...doneTo(13), open: 2, own: ['amp']}),
+    async run(t) {
+      await playGig(t, 2, 'L8c');
+      await t.play('scale1', {ledBeat: 1000});
+      await t.adv(1900, 'the piece');
+      await run(t, 'L8c');
+      await t.adv(1900, 'the line');
+      await t.play('line', {ledBeat: 1000, dur: undefined});
+      await t.adv(300, 'result');
+      must('three opinions', (await t.evalIn(() => document.querySelectorAll('.chips .ok, .chips .no').length)) === 3);
+      must('the tour is open', (await saved(t)).open === 3);
+    },
+  },
+  // for a singer you play only the chords
+  sing: {
+    store: J({...NEW, ...doneTo(6), open: 1, own: ['stand'], star: {gig0: 2}}),
+    async run(t) {
+      await playGig(t, 1);
+      const hands = await t.evalIn(async () => {
+        const {g} = await import('/js/state.js');
+        return [g.ev.every(e => e.n.every(n => n.lh)), g.gh.length > 40];
+      });
+      must('the left hand is yours, the tune is sung', hands.every(Boolean));
+      must('the singer is there', await shown(t, '#p3'));
+    },
+  },
+  // your own song: four chords, a tune you play, and it stands on the page
+  write: {
+    store: J({...FULL, ...doneTo(22), open: 4, own: ['cases']}),
+    async run(t) {
+      await t.tap('big');
+      await t.tap('needed');
+      for (const c of ['C', 'F', 'G', 'Am']) await t.tap(`#write [data-chord="${c}"]`);
+      await t.tap('#write [data-wr=next]');
+      await t.tap('#write [data-wr=rec]');
+      await t.adv(400 + (4 * 60000) / 84);
+      for (let i = 0; i < 16; i++) {
+        await t.evalIn(m => robot.press(m), [60, 64, 67, 65][i % 4]);
+        await t.adv(120000 / 84 - 100); // a key stays down for a tenth of a second
+      }
+      await t.adv(1500, 'written down');
+      must('it is yours to keep', await shown(t, '#write [data-wr=keep]'));
+      await t.tap('#write [data-wr=keep]');
+      const {song} = await saved(t);
+      must(
+        'as it was played: ' + J(song.tune),
+        song.h.join() === 'C,F,G,Am' &&
+          song.tune.map(n => n[0]).join() === Array.from({length: 16}, (_, i) => 2 * i).join(),
+      );
+      must('and now to rehearse it', (await words(t, '#needs .first')).includes('Rehearse your song'));
+    },
+  },
   gig: {
     store: J({...FULL, piece: 'L3', gig: {}, star: {}, open: 0, ...doneTo(3)}),
     async run(t) {
@@ -1002,10 +1061,17 @@ export const SCENARIOS = {
     size: UP,
     async run(t) {
       await playGig(t, 3);
+      await t.play('drill', {
+        ledBeat: 500,
+        slips: Object.fromEntries(Array.from({length: 40}, (_, i) => [i * 2, 'miss'])),
+      });
+      await t.adv(300, 'first take');
+      must('not passed, and another take', (await saved(t)).open === 3 && (await shown(t, SEL.again)));
+      await t.tap('again');
       await t.play('drill', {ledBeat: 500});
-      await t.adv(2000);
-      await t.play('drill', {ledBeat: 500});
-      await t.adv(300, 'result');
+      await t.adv(300, 'second take');
+      must('the best take counts', (await words(t, '.chips .ok')).startsWith('Take 2') && (await saved(t)).open === 4);
+      must('you can hear it', await shown(t, '[data-tape]'));
       await t.tap('play');
       for (const what of ['signed', 'there']) {
         must('a scene before ' + what, await shown(t, SEL.scene));
@@ -1022,6 +1088,7 @@ export const SCENARIOS = {
       ...FULL,
       ...doneTo(LESSONS.length),
       piece: 'L33',
+      ...SONG,
       flag: {...FULL.flag, lines: 1},
       star: {['gig' + (HALL - 1)]: 3},
       open: HALL,
@@ -1030,7 +1097,9 @@ export const SCENARIOS = {
       const hall = 'gig' + HALL;
       must('home stands at the hall', (await bigNow(t)) === hall);
       await t.tap('big');
-      for (const id of VENUE[HALL].gig) {
+      for (const id of [...VENUE[HALL].gig.slice(0, 2), 'own-hall']) {
+        if (id === 'own-hall')
+          must('half of it by heart', (await t.evalIn(() => document.querySelectorAll('.heart').length)) === 8);
         await run(t, id);
         await t.adv(1700, 'after ' + id);
       }

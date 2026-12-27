@@ -169,7 +169,7 @@ export function finish() {
   const run = numbers(g);
   if (dreaming()) return seqNext(run, g.n); // nothing is won in a dream
   const old = save.best[run.p.id] || 0,
-    best = g.o.hand === 'b' && g.r.length > 0 && run.miss <= 1 && run.bpm > old;
+    best = (g.o.hand === 'b' || !!g.p.sung) && g.r.length > 0 && run.miss <= 1 && run.bpm > old;
   if (best) save.best[run.p.id] = run.bpm;
   keepSlips(true);
   store();
@@ -234,7 +234,7 @@ function finishDrill(run) {
 function finishTune(run, old, best) {
   const {p, miss, beat, bpm, steady, longs, cuts} = run,
     {r, o} = g,
-    whole = o.hand === 'b', // one hand alone does not finish a lesson
+    whole = o.hand === 'b' || !!p.sung, // one hand alone does not finish a lesson
     slow = r.reduce((a, b) => (b.q > a.q ? b : a), {q: 0, p: 0}),
     held = Math.max(0, longs - cuts),
     won = stars(gigScore([run])),

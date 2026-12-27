@@ -33,7 +33,7 @@ export const playedToday = id => {
 export const longestAgo = ps => ps.reduce((a, b) => (a && lastDay(a.id) <= lastDay(b.id) ? a : b), null);
 
 // ---------- what opens the gig of a venue ----------
-// Its set is learnt in the rehearsal, and what it needs is bought with the money of the bookings. Then you can play it, and two stars open the next venue.
+// Its set is learnt in the rehearsal, what it needs is bought with the money of the bookings, and from the send-off on your own song is written and rehearsed. Then you can play it, and two stars open the next venue.
 
 // save.from: the lesson the dream put you at. What comes before it is never asked for.
 const first = () => LESSONS.findIndex(l => l.id === save.from);
@@ -57,14 +57,30 @@ export const needs = v => {
   return [
     ...(set.length ? [{id: 'learn', v, left, done: !left}] : []),
     ...(thing ? [{id: 'buy', thing, done: !toBuy(v)}] : []),
+    // written first, and then played to its end once, in the style of the place
+    ...(VENUE[v].own
+      ? [{id: 'song', own: VENUE[v].own, written: !!save.song, done: !!save.song && !!save.fin[VENUE[v].own]}]
+      : []),
   ];
 };
-// for the ring of its lock: each lesson, and what must be bought. Is it done?
-export const lockOf = v => [...setFor(v).map(learnt), ...(gearOf(v) ? [!toBuy(v)] : [])];
+// your own song, in the style of the newest venue, while you have not rehearsed it yet
+export const songNow = () =>
+  needs(lastOpen()).some(n => n.id === 'song' && !n.done) && save.song ? VENUE[lastOpen()].own : '';
+// for the ring of its lock: each lesson, and each other thing it asks for. Is it done?
+export const lockOf = v => [
+  ...setFor(v).map(learnt),
+  ...needs(v)
+    .filter(n => n.id !== 'learn')
+    .map(n => n.done),
+];
 // Only the newest venue can have a lock.
 export const locked = v => v === save.open && lockOf(v).includes(false);
 // Which of the three parts of the game brings you on now: there is always one.
-export const nextWay = () => (lessonNow() ? 'rehearsal' : toBuy(lastOpen()) ? 'bookings' : 'career');
+const WAY = {learn: 'rehearsal', buy: 'bookings', song: 'rehearsal'};
+export const nextWay = () => {
+  const n = needs(lastOpen()).find(n => !n.done);
+  return (n?.written !== false && WAY[n?.id]) || 'career'; // a song is written on the road
+};
 
 // What brings the members of the band. The drummer and the bass player come after one run each, which finish.js looks at. The others come bit by bit:
 // the guitarist after a clean lap of a scale in so many keys, the singer after a reading line read well in so many hand positions.

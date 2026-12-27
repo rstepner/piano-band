@@ -82,6 +82,8 @@ const IC = {
   names: '<ellipse cx="6" cy="18" rx="4" ry="3"/><path class="l" d="M9.500 18V6M14 13l3.500-9L21 13M15.200 10h4.600"/>',
   sun: '<circle cx="12" cy="12" r="5"/><path class="l" d="M12 1.500v2M12 20.500v2M1.500 12h2M20.500 12h2M4.600 4.600l1.400 1.400M18 18l1.400 1.400M4.600 19.400l1.400-1.400M18 6l1.400-1.400"/>',
   moon: '<path d="M14 3a9 9 0 1 0 7 13A8 8 0 0 1 14 3z"/>',
+  pen: '<path class="l" d="M4 20l1.200-5L16 4.200l3.800 3.800L9 18.800zM13.500 6.700l3.800 3.800"/>',
+  rec: '<circle cx="12" cy="12" r="8.500"/>',
   again: '<path class="l" d="M5 5v5.500h5.500M5.500 10.500a7.500 7.500 0 1 1-1 5"/>',
   close: '<path class="l" d="M5 5l14 14M19 5L5 19"/>',
   hear: '<path d="M2 9v6h4l6 5V4L6 9z"/><path class="l" d="M15.500 9q2.500 3 0 6M18.500 6q5 6 0 12"/>',

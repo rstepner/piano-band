@@ -1,6 +1,7 @@
 // The rehearsal: one of the three signs on the first screen, and where every lesson is learnt. One rehearsal is one lesson: the steps of it that are still to do, one after another.
 // Before them comes a piece for the next member of the band, or a scale or the chords of a key you know. After them comes a tune you have not played for a while.
 // When the set of the next gig is learnt, it keeps you in form: a key, tunes by ear, a fresh reading line, and a tune of that gig.
+// Your own song is rehearsed here too, once in the style of each city.
 // Each part is a run like any other, and counts like any other. Only its result gives way to the row of signs.
 
 import {$, cur, flow, g, save, store, today} from '../state.js';
@@ -21,7 +22,7 @@ import {copy, isNew} from './copy.js';
 import {finish, notDone} from './finish.js';
 import {offer} from './garage.js';
 import {dueKey, levelFor} from './keys.js';
-import {earn, lastDay, lastOpen, lessonNow, longestAgo, stepsDone} from './progress.js';
+import {earn, lastDay, lastOpen, lessonNow, longestAgo, songNow, stepsDone} from './progress.js';
 import {end, gapT, play, setGapT} from './run.js';
 import {count} from './score.js';
 import {putUp} from './sets.js';
@@ -78,7 +79,9 @@ function key() {
 const tune = p => own('tune', short(p), () => p);
 
 function plan() {
-  const l = lessonNow();
+  const l = lessonNow(),
+    mine = songNow();
+  if (!l && mine) return [key(), tune(byId(mine))].filter(Boolean);
   if (!l) {
     return [
       key(),

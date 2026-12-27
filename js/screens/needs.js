@@ -1,14 +1,23 @@
 // Why something is still locked: a short list of what opens it, each line with how far you are, and a way there.
 // The next line to do is the yellow one. What is done has a tick.
 
-import {$, flow, g} from '../state.js';
+import {$, flow, g, save} from '../state.js';
+import {STYLE} from '../content/own.js';
 import {gigNameOf} from '../content/venues.js';
 import {ic, ringPic, thingPic} from '../draw/art.js';
-import {learnt, needs, setFor} from '../play/progress.js';
+import {lastOpen, learnt, locked, needs, setFor} from '../play/progress.js';
 import {rehearse} from '../play/rehearsal.js';
 import {money} from '../play/shop.js';
 import {openBookings, openShop} from './bookings.js';
 import {path} from './home.js';
+import {openWriting} from '../play/write.js';
+
+// your song is written: back to the road, and to what is still missing
+const write = () =>
+  openWriting(() => {
+    path();
+    if (save.song && locked(lastOpen())) askGig(lastOpen());
+  });
 
 const some = (n, what) => `${n} ${what}${n === 1 ? '' : 's'}`;
 // 'an amplifier', 'headphones'
@@ -35,6 +44,11 @@ const LINE = {
     brief: lower(thing.name),
     go: () => (money() < thing.price ? openBookings() : openShop(thing.id)),
   }),
+  song({own, written, done}) {
+    const {name} = STYLE[own],
+      text = !written ? 'Write your own song' : (done ? 'Your song' : 'Rehearse your song') + (name && `, ${name}`);
+    return {pic: ic(written ? 'tune' : 'pen'), text, far: '', brief: 'your song', go: written ? rehearse : write};
+  },
   play: ({v}) => ({
     pic: ic('play'),
     text: `Play your ${lower(gigNameOf(v))}`,

@@ -8,7 +8,7 @@ Play it at https://rstepner.github.io/piano-band/
 
 - **Rehearsal** is where you learn. A rehearsal is one lesson, with a scale you know before it and an older tune after it. The lessons for a gig are its set.
 - **Bookings** are paid jobs: a tune you never practised, a few seconds to look it over, and one take. The money buys what your own gigs ask for, and looks.
-- **Career** is the road: your own gigs, one venue after another. The newest one is locked until its set is learnt and its gear is bought, and a tap on the lock lists what is missing, with a way to each (`js/screens/needs.js`). A lesson counts once it is played to its end, however it went. Two stars at the gig open the next venue.
+- **Career** is the road: your own gigs, one venue after another. The newest one is locked until its set is learnt and its gear is bought, and a tap on the lock lists what is missing, with a way to each (`js/screens/needs.js`). A lesson counts once it is played to its end, however it went. Two stars at the gig open the next venue. The gigs follow the life of a pianist: friends in the garage, a night with a singer, an audition, a recording in three takes, then a tour with your own song in the style of each city, and half of it by heart in the hall.
 
 `nextWay()` in `js/play/progress.js` says which of the three brings you on now, and there is always one. Its name is the yellow button on the first screen.
 
@@ -43,7 +43,10 @@ Plain JavaScript modules, one stylesheet and one page. There is no build step: G
 - **A lesson:** each stretch has its own file, like `js/content/studio.js`. Add the lesson at the end of the last one, with its short name for the road (`nick`), and put its id in a venue in `js/content/venues.js`: it is then rehearsed for the gig of that venue. `js/content/tune.js` tells how to write a tune.
 - **How a new lesson starts:** the game plays a short bit, you find it by ear, then you read the same notes (`js/play/copy.js`). `js/content/hear.js` picks the bit from the lesson's first piece. `hear: {part, from, n}` in the lesson picks another: which step, its first event, how many events. The hand is shown when the bit has a fingering no lesson before began with.
 - **A stretch:** a new file in `js/content/`, added at the end of `LESSONS`.
-- **The tunes of a gig:** `gig` of a venue: three to choose from (`js/screens/setlist.js`), and you play two. A new one that no lesson teaches goes in `js/content/songs.js`.
+- **The kind of a gig:** `kind` of a venue, one of `EVENT` in `js/content/venues.js`, with the line that says what happens. `gig` of a venue is always three tunes to choose from (`js/screens/setlist.js`); `set` of the kind says how many you play. `ITEMS` in `js/play/sets.js` puts the evening together. A new tune that no lesson teaches goes in `js/content/songs.js`.
+- **A tune with the singer:** in `js/content/sung.js`. A voice sings the right hand and you play the left. `holds` are the beats where the singer waits: they get a pause sign, and the band waits too (`js/play/feel.js`).
+- **Your own song:** `js/play/write.js` is where you write it, four chords and then a tune you play. It is kept in `save.song`. `STYLE` in `js/content/own.js` turns it into a piece for each city. `heart` lists the bars that are covered until you played them.
+- **The recording:** `js/play/tape.js` keeps the last take while the game is open, and plays it back.
 - **A song:** add it to `js/content/songs.js`.
 - **A song of the bookings:** add it at the end of `js/content/bookings.js`, with its style, its level and the places it suits.
 - **How hard the reading lines get:** `STEPS` in `js/content/reading.js`, one entry for each step. Add at the end: the step a player is on is saved by its place.

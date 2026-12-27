@@ -7,6 +7,7 @@
 //   n.l        true or false where the hand is not the one of the staff (Satie: left-hand chords on the upper staff)
 //   bar, q, pick, sig:[top,bottom], big:3 (beats in one big beat, for 6/8), k, keyAt:[[bar,k],...], lclef:{bar:'treble'|'bass'}
 //   loop (repeat sign), swing, short (a dot at every note shorter than a beat: play it short), pedal (true: down anew at every bar. [beat,...]: at these beats), sym with h and hb (chord names), jam:{bars} (the upper staff stays empty there)
+//   holds:[[beat,more],...] (a pause sign over that beat: the singer stays on it)
 //   calls:[bar,...] (the band plays them for you, so they are faint)
 //   dyn:[[beat,'pp'|'p'|'mf'|'f'|'<'|'>'|''],...], phr:[[beat of the first note, beat of the last note],...]
 // names: draw the letter under each event. hand: 'l' or 'r' makes the other hand faint.
@@ -271,7 +272,7 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
         ? some.filter(b => b.to > dyn[0][0] + EPS && b.at <= dyn[dyn.length - 1][0] + EPS).flatMap(b => b.segs)
         : [],
       dynRow = reach(loud, 0, 0) + 3,
-      over = Math.max(3, reach(segs, 0, 1) + (p.phr ? 4 : 0)), // the treble sign itself needs 3
+      over = Math.max(3, reach(segs, 0, 1) + (p.phr || p.holds ? 4 : 0)), // the treble sign itself needs 3
       gap = grand
         ? Math.max(
             9,
@@ -748,7 +749,19 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
         if (on(t) && t < end && c !== p.h[j - 1])
           s += text(xAt(t) - 1.25 * h, y0 + 13, pretty(c), 15, 'text-anchor="start"');
       });
-    if (p.swing && !L) s += swing(x0, y0 + 20);
+    if (p.swing && !L) s += swing(p.sym ? x0 - 74 : x0, y0 + 20); // beside the first chord name
+    // the pause sign: over the staff, clear of the notes
+    for (const [t] of p.holds || []) {
+      if (!on(t)) continue;
+      const X = xAt(t),
+        Y =
+          Math.min(
+            line0,
+            ...ink.filter(o => o.L === L && !o.rest && !o.staff && o.t <= t && t < o.t + o.d).map(o => o.top),
+          ) -
+          1.2 * h;
+      s += `<g class="pause">${stroke(`M${f(X - 2.6 * h)} ${f(Y)}A${f(2.6 * h)} ${f(2.6 * h)} 0 0 1 ${f(X + 2.6 * h)} ${f(Y)}`, 0.5 * h)}<circle cx="${f(X)}" cy="${f(Y - 0.5 * h)}" r="${f(0.5 * h)}" fill="currentColor"/></g>`;
+    }
     // loud and soft: letters, and hairpins up to the next entry. An empty one ends a hairpin without a letter.
     const row0 = y(-dynRow, 0),
       wideOf = m => [...m].reduce((a, c) => a + (WIDE[c] ?? 0), 0);

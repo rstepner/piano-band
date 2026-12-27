@@ -1,26 +1,27 @@
-// Before a gig: three tunes that suit the place (gig in content/venues.js), and you choose which two to play, and in which order.
+// Before a gig: three tunes that suit the place (gig in content/venues.js), and you choose which to play, and in which order. A line says what kind of evening it is.
 // A tap on a tune plays how it begins. One that is not chosen yet takes the place of the tune you chose first.
 
 import {$, save, store} from '../state.js';
 import {ctx, pno, rouse, vol} from '../sound.js';
 import {byId, short} from '../content/pieces.js';
-import {HALL, VENUE} from '../content/venues.js';
+import {HALL, VENUE, eventOf, gigNameOf} from '../content/venues.js';
 import {ic, tableau} from '../draw/art.js';
 import {band} from '../draw/stage.js';
 import {sheet} from '../draw/engrave.js';
 import {swung} from '../play/feel.js';
 import {play} from '../play/run.js';
 import {gig} from '../play/sets.js';
+import {openWriting} from '../play/write.js';
 import {edge, win} from './edges.js';
 
-const SET = 2, // tunes in a gig
-  HEARD = 6; // seconds of a tune
+const HEARD = 6; // seconds of a tune
 
 // the ids of the tunes played at venue v: those of the last time there, or the first ones. The concert in the hall has no choice.
 export function setOf(v) {
-  const {gig: all} = VENUE[v],
-    had = (save.sets?.[v] || []).filter(id => all.includes(id));
-  return v === HALL ? all : had.length === SET ? had : all.slice(0, SET);
+  const {gig: all, own} = VENUE[v],
+    {set} = eventOf(v),
+    had = (save.sets?.[v] || []).filter(id => all.includes(id)).slice(-set);
+  return [...(v === HALL ? all.slice(0, 2) : had.length === set ? had : all.slice(0, set)), ...(own ? [own] : [])];
 }
 
 let on = null; // the screen, while it is up. go(): plays the set
@@ -28,13 +29,16 @@ export const choosing = () => !!on;
 export const startSet = () => on.go();
 
 export function chooseSet(v) {
-  const {gig: all, name, gigName = `${name} gig`} = VENUE[v];
-  let set = setOf(v);
+  const {gig: all, own} = VENUE[v],
+    {what} = eventOf(v);
+  let set = setOf(v).filter(id => id !== own);
   document.body.insertAdjacentHTML(
     'beforeend',
-    `<dialog id="set" aria-label="${gigName}: choose ${SET} tunes"><div class="strip">${tableau(v, [win.w, win.up ? 96 + edge.t : win.h * 0.27], band())}</div><button class="round" data-set="home" aria-label="Back">${ic('back')}</button><div class="cards">${all
+    `<dialog id="set" aria-label="${gigNameOf(v)}"><div class="strip">${tableau(v, [win.w, win.up ? 96 + edge.t : win.h * 0.27], band())}</div><button class="round" data-set="home" aria-label="Back">${ic('back')}</button><div class="what"><h2>${gigNameOf(v)}</h2><p>${what}</p></div><div class="cards${own ? ' four' : ''}">${all
       .map(id => `<button data-set="${id}">${start(byId(id))}<b>${short(byId(id))}</b><i></i></button>`)
-      .join('')}</div><button class="main" data-set="go" aria-label="Play">${ic('play')}</button></dialog>`,
+      .join(
+        '',
+      )}${own ? `<button class="mine" data-set="${own}">${start(byId(own))}<b>Your song</b><i>${set.length + 1}</i></button><button class="round pen" data-set="pen" aria-label="Change your song">${ic('pen')}</button>` : ''}</div><button class="main" data-set="go" aria-label="Play">${ic('play')}</button></dialog>`,
   );
   const box = $('set');
   const mark = () =>
@@ -49,6 +53,10 @@ export function chooseSet(v) {
     const what = e.target.closest('[data-set]')?.dataset.set;
     if (what === 'home') box.close();
     else if (what === 'go') on.go();
+    else if (what === 'pen') {
+      box.close();
+      openWriting(() => chooseSet(v));
+    } else if (what === own) hear(byId(own));
     else if (what) {
       if (!set.includes(what)) set = [...set.slice(1), what];
       mark();
