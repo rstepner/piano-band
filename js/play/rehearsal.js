@@ -29,7 +29,18 @@ import {copy, isNew} from './copy.js';
 import {finish, notDone} from './finish.js';
 import {offer} from './garage.js';
 import {dueKey, levelFor} from './keys.js';
-import {earn, lastDay, lastOpen, learnt, lessonNow, longestAgo, setFor, songNow, stepsDone} from './progress.js';
+import {
+  earn,
+  lastDay,
+  lastOpen,
+  learnt,
+  lessonNow,
+  longestAgo,
+  setFor,
+  songNow,
+  starsOf,
+  stepsDone,
+} from './progress.js';
 import {end, play} from './run.js';
 import {count} from './score.js';
 import {putUp} from './sets.js';
@@ -40,7 +51,7 @@ const LAPS = 3, // of the scale or the chords: when all are steady, their key gr
 
 // k: the part that is on, or comes next while the signs are up. ready: the piano is there, so the rehearsal has begun. just: the part played just now.
 // Each part has its sign, a name for a screen reader, and go() to play it. done: it was played to its end.
-// what, why: the lines that tell about it. fresh(): its piece, when that is new every time. member: it can bring the next one. won: the stars of the step.
+// what, why: the lines that tell about it. fresh(): its piece, when that is new every time. member: it can bring the next one. won: the stars of the step. bit: a part of the tune that comes after it.
 // lesson: the one of this rehearsal, if there is one. chosen: you chose the piece yourself. job: the booking this is the lesson for.
 let now = null;
 
@@ -89,6 +100,14 @@ function key() {
 }
 const tune = p => own('tune', short(p), () => p);
 
+// The tune of a lesson comes after its parts (content/sections.js), so that nothing in it is new. Each says what it takes from the steps before.
+const buildUp = p =>
+  (p.taught ? sections(p) : []).map(x =>
+    own('tune', x.t, () => x, {bit: true, what: x.why, why: 'First at your own pace, then in time.'}),
+  );
+// two stars for the tune of a lesson: when you choose it, it needs no parts any more
+const playsWell = p => LESSONS.some(l => starsOf(`${l.id}.${l.parts.indexOf(p)}`) > 1);
+
 function plan() {
   const l = lessonNow(),
     mine = songNow();
@@ -112,7 +131,7 @@ function plan() {
           why: `Play it well, and it helps to bring a new player: the ${MEMBERS[band()].name.toLowerCase()}.`,
         })
       : !l.parts.some(p => ['Scale', 'Chords'].includes(kind(p))) && key(),
-    ...l.parts.map((_, k) => !done[k] && step(l, k)),
+    ...l.parts.flatMap((p, k) => (done[k] ? [] : [...buildUp(p), step(l, k)])),
     known.length >= KNOWN && old && lastDay(old.id) !== today() && tune(old),
   ].filter(Boolean);
 }
@@ -125,7 +144,7 @@ const after = k => {
 // The lesson was tapped, or the lock of a gig. again: a lesson out of the list, with all its steps.
 export function rehearse(again) {
   now = {
-    parts: again ? again.parts.map((_, k) => step(again, k)) : plan(),
+    parts: again ? again.parts.flatMap((p, k) => [...buildUp(p), step(again, k)]) : plan(),
     lesson: again || lessonNow(),
     listed: !!again,
     k: 0,
@@ -143,7 +162,7 @@ export function practise(id) {
   const p = piece(),
     laps = p.of ? LAPS : 0;
   const part = own(KIC[kind(p)] || 'read', titleOf(p), piece, {laps});
-  now = {parts: [part], chosen: true, k: 0, just: -1, ready: false};
+  now = {parts: [...(playsWell(p) ? [] : buildUp(p)), part], chosen: true, k: 0, just: -1, ready: false};
   begin();
 }
 // o: a booking from the list. First its song in parts, each at your own pace and then in time.
@@ -179,7 +198,7 @@ async function begin() {
 
 export const rehearsing = () => !!now;
 export const forBooking = () => !!now?.job;
-export const choseIt = () => !!now?.chosen;
+export const choseIt = () => !!now?.chosen && now.k === now.parts.length - 1; // the piece itself, not a part before it
 // one step back from here: the page where you chose
 export const toChoice = () => (now?.job ? openBookings() : now?.chosen || now?.listed ? openList() : openRehearsal());
 export const between = () => !!now && (!now.ready || !box.hidden);
@@ -218,12 +237,12 @@ function drawSigns() {
       why,
     } = all ? overWords(now) : parts[k];
   box.querySelector('.today').innerHTML = parts
-    .map(({sign, name, step, won, done}, i) => {
+    .map(({sign, name, step, bit, won, done}, i) => {
       const state = done ? 'done' : i === k ? 'now' : '',
         stars = won ? STARS.map(([icon], j) => starPic(icon, '', won[j])).join('') : '';
       return (
-        `<span class="${state}${step ? ' step' : ''}${i === just ? ' fresh' : ''}" ${job ? `role="button" data-p="${i}"` : 'role="img"'} aria-label="${name}${done ? ', done' : i === k ? ', next' : ''}${won ? `, ${count(won)} of 3 stars` : ''}">` +
-        `<i>${ic(sign)}</i>${stars ? `<em>${stars}</em>` : ''}</span>`
+        `<span class="${state}${step ? ' step' : ''}${bit ? ' bit' : ''}${i === just ? ' fresh' : ''}" ${job ? `role="button" data-p="${i}"` : 'role="img"'} aria-label="${name}${done ? ', done' : i === k ? ', next' : ''}${won ? `, ${count(won)} of 3 stars` : ''}">` +
+        `<i>${bit ? '' : ic(sign)}</i>${stars ? `<em>${stars}</em>` : ''}</span>`
       );
     })
     .join('');
@@ -238,7 +257,7 @@ function drawSigns() {
     up: all,
   });
   past.textContent = job ? 'Full song' : 'Skip'; // the lesson before a booking can be left out
-  past.hidden = all || !!chosen || (job && k === parts.length - 1);
+  past.hidden = all || (!!chosen && !parts[k].bit) || (job && k === parts.length - 1);
 }
 onTurn(() => now && !box.hidden && drawSigns());
 export function goOn() {

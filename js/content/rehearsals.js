@@ -52,6 +52,11 @@ export const REHEARSALS = [
       tune({
         id: 'L20b',
         t: 'Arabesque (Burgmüller)',
+        parts: [
+          ['First runs', 3, 4, 0, 'The runs of your drill, with a soft chord on each beat.'],
+          ['Climbing', 5, 6, 0, 'The same five fingers, first from D and then from the high A.'],
+          ['The turn', 7, 10, 0, 'Here the right hand comes in after the beat. Then G, D, and home to C.'],
+        ],
         bar: 2,
         bpm: 72,
         def: 0.25,
@@ -111,6 +116,11 @@ export const REHEARSALS = [
       tune({
         id: 'L21b',
         t: 'Gymnopédie No. 1 (Satie)',
+        parts: [
+          ['Left hand', 1, 4, 0, 'The jump you just practised: a low note, then the chord.'],
+          ['Right hand', 5, 8, 0, 'The tune alone, slow and even. It starts on beat 2.', 'r'],
+          ['Both hands', 5, 8, 0, 'The tune over the same two chords.'],
+        ],
         k: 2,
         bar: 3,
         bpm: 66,
@@ -179,6 +189,12 @@ export const REHEARSALS = [
       tune({
         id: 'L22b',
         t: 'The Entertainer (Joplin)',
+        parts: [
+          ['Left hand', 1, 4, 0.5, 'Low note, then chord, as you just played. Only the low note moves more.', 'l'],
+          ['Both hands', 1, 4, 0.5, 'The right hand is the tune of lesson 13.'],
+          ['Second line', 5, 8, 0.5, 'The left hand steps down here: F, E, E flat, D.'],
+          ['Round and round', 13, 16, 0.5, 'The tune goes round, and the left hand steps down from C to G.'],
+        ],
         bar: 2,
         pick: 0.5,
         bpm: 60,
