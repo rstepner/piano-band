@@ -130,7 +130,8 @@ test('ids are unique', () => {
   );
 });
 test('every lesson has a short name, a line for its sign and the fingers of its keys', () => {
-  for (const l of LESSONS) assert.ok(l.nick && l.card.big && Object.keys(l.card.keys).length, l.id);
+  for (const l of LESSONS)
+    assert.ok(l.nick && l.learn.length < 90 && l.card.big && Object.keys(l.card.keys).length, l.id);
 });
 test('lessons are numbered in order', () =>
   LESSONS.forEach((l, i) => assert.ok(l.id === `L${i + 1}` && l.t.startsWith(`${i + 1}. `), `${l.id}: ${l.t}`)));

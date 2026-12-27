@@ -1,8 +1,7 @@
 // The sound engine: drums, bass, guitar, piano and the orchestra of the dream.
 
-import {dreaming, g, paused, src} from './state.js';
+import {dreaming, sleep, src} from './state.js';
 import {chordOf, pc} from './music.js';
-import {nap, say} from './draw/stage.js';
 import * as rec from './samples.js';
 
 // sound
@@ -17,20 +16,43 @@ let buf = {};
 
 // a phone lets sound start only from a tap, so every tap that leads to music does this
 export const rouse = () => {
-  if (src !== 'mic') {
-    audio();
-    ctx.resume().catch(() => {});
+  if (src === 'mic') return;
+  if (dead) {
+    ctx.close().catch(() => {});
+    ctx = null;
   }
+  audio();
+  ctx.resume().catch(() => {});
 };
+
+// After another app was in front, an iPhone may say that the sound is running while its clock stands still. The whole game goes by that clock.
+// So nobody asks for ctx.state alone: moving() watches the clock from frame to frame, and nudge() waits until it moves.
+let dead = false; // it says it runs, and it does not: only a new sound engine helps, made in a tap
+let last = {}; // the clock as it was when it moved last, and when the page looked
+// Ask it to go on without a tap: often enough. When it says it runs already, it has to stop first.
+export async function nudge() {
+  const it = ctx;
+  try {
+    if (it.state === 'running') await Promise.race([it.suspend(), sleep(300)]);
+    await Promise.race([it.resume(), sleep(900)]);
+  } catch (e) {}
+  const from = it.currentTime;
+  await sleep(300);
+  if (it === ctx) dead = it.state === 'running' && it.currentTime === from;
+}
+const STILL = 600; // ms
+export function moving() {
+  const now = performance.now(),
+    t = ctx.currentTime;
+  if (ctx !== last.ctx || t !== last.t || now - last.seen > STILL / 2) last = {ctx, t, since: now};
+  last.seen = now;
+  return now - last.since < STILL;
+}
 export function audio() {
   if (ctx) return dreaming() && tuneUp();
   buf = {};
+  dead = false;
   ctx = new (window.AudioContext || window.webkitAudioContext)({latencyHint: 'interactive'});
-  ctx.onstatechange = () => {
-    if (g && !paused && ctx && ctx.state !== 'running' && ctx.state !== 'closed')
-      say('Sound paused', 'Tap the stage to carry on.');
-  };
-  ctx.addEventListener('statechange', nap);
   out = ctx.createDynamicsCompressor();
   out.threshold.value = -14;
   out.ratio.value = 5;
@@ -134,7 +156,15 @@ export const click = (t, hi, v) => {
 export const pno = (m, t, len, v) => {
   const l = Math.max(0.45, Math.min(3, len * 1.15));
   tone(src === 'mic' ? 'sine' : 'triangle', hz(m), hz(m), t, l, v, 2400);
-  if (src !== 'mic') tone('sine', hz(m) * 2, hz(m) * 2, t, l * 0.5, v * 0.3);
+  if (src === 'mic') return;
+  tone('sine', hz(m) * 2, hz(m) * 2, t, l * 0.5, v * 0.3);
+  // A phone hardly sounds the lowest part of a low note. With the octave alone left it seems an octave too high; the next two parts bring it down.
+  if (m < 60)
+    for (const [k, x] of [
+      [3, 0.4],
+      [4, 0.15],
+    ])
+      tone('sine', hz(m) * k, hz(m) * k, t, l * 0.5, v * x);
 };
 export const root = ch => {
   const m = 36 + chordOf(ch).bass;

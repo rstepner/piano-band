@@ -3,11 +3,11 @@
 // A few slips close together: the band stops, you go back a bar and play that stretch at your own speed (g.sec), once or twice. Then in time again.
 // Each of these turns has a moment of its own, in which nothing sounds and no key counts: turn() says what comes now.
 
-import {$, g, md, seq, setG, setPaused, src} from '../state.js';
+import {$, calm, g, md, seq, setG, setPaused, src} from '../state.js';
 import {barNo, octaveOff, top} from '../music.js';
 import {click, ctx} from '../sound.js';
 import {ic} from '../draw/art.js';
-import {ahead, el, evs, mark, move, page, pg, pinks, strayed} from '../draw/sheet.js';
+import {ahead, el, evs, mark, move, page, pg, pinks, scan, strayed} from '../draw/sheet.js';
 import {band, dance, hideKeys, say, show, showHand} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
 import {how, lineup} from './modes.js';
@@ -222,6 +222,20 @@ function turnsAt(c, pos) {
     L = page.lineOf;
   if (!g.ev[c + 1] || L[pg(c + 1)] === L[pg(c)] || ahead(pg(c))) return false;
   return (g.st && g.st[c] === 1) || pos > e.p + e.d / 2;
+}
+
+// The line through the page: see scan() in draw/sheet.js. Once a frame, after everything else.
+export function line() {
+  if (g.solo || ctx.currentTime < g.hush) return scan(-1);
+  if (!g.lead) return scan(pg(Math.min(g.i, g.ev.length - 1)));
+  const E = g.p.ev;
+  let x = straight(g.p, (ctx.currentTime - g.t0) / g.per);
+  if (g.round && x < -g.wait) x += length() + g.wait; // the last note of the lap before still sounds
+  x = Math.max(x, g.round ? 0 : g.from);
+  let i = E.findLastIndex(e => e.p <= x + 1e-6);
+  if (i < 0) i = 0;
+  const to = E[i + 1]?.p ?? E[i].p + E[i].d;
+  scan(i, calm ? 0 : Math.max(0, Math.min(1, (x - E[i].p) / (to - E[i].p))));
 }
 
 // what you hear is a little behind the clock, more so on a wireless speaker

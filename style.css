@@ -302,6 +302,9 @@ body.run #lane::before {
   height: 8px;
   background: var(--sand);
 }
+/* a scale has its rounds, and the line in the music */
+#app:has(#laps:not([hidden])) #prog,
+body.run #app:has(#laps:not([hidden])) #lane::before,
 body.bare #prog,
 body.run.bare #lane::before {
   display: none;
@@ -398,9 +401,17 @@ body.hush #dots {
 .bar {
   fill: none;
 }
-.bar.here {
-  fill: var(--mint);
-  fill-opacity: 0.55;
+/* where the music is now: it goes with the beat and jumps back when a scale goes round */
+#scan {
+  stroke: var(--teal);
+  stroke-width: 4;
+  stroke-linecap: round;
+  opacity: 0.45;
+}
+.back .rep {
+  fill: var(--teal);
+  stroke: var(--teal);
+  stroke-width: 5;
 }
 .ev .name {
   fill: currentColor !important;
@@ -537,6 +548,7 @@ body.run.bare #keys {
 #laps {
   position: absolute;
   z-index: 2;
+  align-items: center;
   right: var(--side-r);
   top: 20px;
   display: flex;
@@ -559,6 +571,16 @@ body.run.bare #keys {
 #laps i.now {
   background: var(--mint);
 }
+#laps i.to {
+  opacity: 0.4;
+}
+#laps b {
+  margin: 0 4px;
+  color: var(--cream);
+  font-size: 17px;
+  line-height: 16px;
+  font-weight: 800;
+}
 #stage:has(#keys:not([hidden], .low)) #laps {
   right: calc(var(--side-r) + 253px);
 }
@@ -571,12 +593,11 @@ body.run.bare #keys {
   display: none;
   position: fixed;
   inset: 0;
-  z-index: 6;
+  z-index: 10; /* over the start of a lesson too */
   place-content: center;
   justify-items: center;
   gap: 18px;
   background: #35102e99;
-  pointer-events: none;
 }
 body.nap #nap {
   display: grid;
@@ -604,32 +625,59 @@ body.nap #nap {
   white-space: nowrap;
 }
 
-/* ---------- pause: four large buttons, the rest behind settings ---------- */
+/* ---------- pause: play on, home in a colour of its own, the rest behind settings. A word under each sign ---------- */
 #pause {
   position: fixed;
   inset: 0;
   z-index: 8;
 }
+/* it says so, over the faint music: paused never looks like playing */
+#pause {
+  background: #fff6eacc;
+}
+#ptag {
+  position: absolute;
+  inset: calc(128px + var(--e-t)) 0 var(--e-b);
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  font-size: calc(44 * var(--u));
+  line-height: 1;
+  font-weight: 800;
+  color: var(--plum);
+  pointer-events: none;
+}
+#ptag small {
+  font-size: calc(22 * var(--u));
+  font-weight: 700;
+}
 #pbox {
+  position: relative;
   display: flex;
   gap: 12px;
   padding: calc(24px + var(--e-t)) var(--side-r) 24px var(--side-l);
   background: var(--plum);
 }
 #pbox button {
-  flex: 0 1 136px;
+  flex: 0 1 128px;
+  flex-direction: column;
+  gap: 3px;
   height: 80px;
   padding: 0;
   border-radius: 22px;
+  font-size: 14px;
+  line-height: 1.1;
+  white-space: nowrap;
 }
 #pbox #pgo {
   flex: 1 1 200px;
   background: var(--yellow);
 }
 #pbox .ic {
-  height: 36px;
+  height: 32px;
 }
-#pgo .ic {
+#pbox #pgo .ic {
   height: 42px;
 }
 #pse[aria-expanded='true'] {
@@ -638,10 +686,8 @@ body.nap #nap {
   color: var(--cream);
 }
 #pbox #pst {
-  order: 1;
-}
-#pbox #pse {
-  order: 2;
+  background: var(--teal);
+  color: var(--cream);
 }
 #pm {
   position: absolute;
@@ -709,7 +755,7 @@ body.nap #nap {
 }
 @media (max-width: 760px) and (min-aspect-ratio: 1) {
   #pbox button {
-    flex-basis: 100px;
+    flex-basis: 96px;
   }
   #pm {
     gap: 12px 24px;
@@ -718,17 +764,23 @@ body.nap #nap {
 }
 .upright #pbox {
   flex-wrap: wrap;
+  gap: 12px 8px;
 }
 .upright #pbox button {
   flex: 1 1 60px;
-  height: 64px;
+  height: 68px;
 }
+/* the top row: three quarters to play on, one to start over */
 .upright #pbox #pgo {
-  flex-basis: 100%;
+  flex: 3 1 66%;
+  height: 80px;
+}
+.upright #pbox #pre {
+  flex: 1 1 22%;
   height: 80px;
 }
 .upright #pm {
-  top: calc(204px + var(--e-t));
+  top: calc(208px + var(--e-t));
 }
 #fingers {
   position: fixed;
@@ -2216,7 +2268,7 @@ body[data-kind='step']:has(.nm) {
   inset: 0;
   z-index: 6;
   display: grid;
-  grid-template: minmax(0, 1fr) 68px / calc(91px + var(--side-l)) minmax(0, 1fr);
+  grid-template: auto minmax(0, 1fr) 68px / calc(91px + var(--side-l)) minmax(0, 1fr);
   background: var(--cream);
 }
 #copy > button {
@@ -2233,7 +2285,7 @@ body[data-kind='step']:has(.nm) {
   bottom: calc(max(8px, var(--e-b) - 3px));
 }
 .signs {
-  grid-row: 1 / 3;
+  grid-row: 1 / 4;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2284,7 +2336,16 @@ body[data-kind='step']:has(.nm) {
 }
 .pic {
   min-height: 0;
-  padding: calc(16px + var(--e-t)) var(--side-r) 8px 20px;
+  padding: 10px var(--side-r) 8px 20px;
+}
+.learn {
+  max-width: 1200px;
+  margin: 0;
+  padding: calc(14px + var(--e-t)) var(--side-r) 0 20px;
+  font-size: calc(19 * var(--u));
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
 }
 .pic > * {
   position: relative;
@@ -2372,7 +2433,7 @@ body[data-kind='step']:has(.nm) {
   color: var(--pink);
 }
 .upright #copy {
-  grid-template: calc(108px + var(--e-t)) minmax(0, 1fr) 200px / minmax(0, 1fr);
+  grid-template: calc(108px + var(--e-t)) auto minmax(0, 1fr) 200px / minmax(0, 1fr);
 }
 .upright .signs {
   grid-row: 1;
@@ -2388,6 +2449,13 @@ body[data-kind='step']:has(.nm) {
   width: 100%;
   height: min(100%, 78vw);
   padding: 16px;
+}
+.upright .learn {
+  padding: 18px 16px 0;
+}
+.upright .learn b {
+  display: block;
+  font-size: calc(26 * var(--u));
 }
 .upright .low {
   margin: 0 16px calc(80px + var(--e-b));

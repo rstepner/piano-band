@@ -30,6 +30,7 @@ export const REHEARSALS = [
   {
     id: 'L20',
     t: '20. Fast runs',
+    learn: 'Four quick notes on one beat. One finger for each key, starting on A.',
     nick: 'Faster runs',
     card: {big: 'Fast runs', keys: {69: 1, 71: 2, 72: 3, 74: 4, 76: 5}},
     parts: [
@@ -71,6 +72,7 @@ export const REHEARSALS = [
   {
     id: 'L21',
     t: '21. Seventh chords',
+    learn: 'A seventh chord has four notes. Here F sharp comes on top of G, B and D.',
     nick: 'Seventh chords',
     hear: {from: 1, n: 1}, // the chord with the seventh
     card: {big: 'Seventh chords', keys: {38: 5, 57: 5, 61: 3, 66: 1}},
@@ -135,6 +137,7 @@ export const REHEARSALS = [
   {
     id: 'L22',
     t: '22. Ragtime',
+    learn: 'Ragtime left hand. Finger 5 plays a low note, then the hand jumps up to the chord.',
     nick: 'Ragtime',
     hear: {n: 4}, // low, chord, low, chord
     card: {big: 'Ragtime left hand', keys: {48: 5, 52: 5, 55: 3, 60: 1}},
