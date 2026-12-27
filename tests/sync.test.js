@@ -73,6 +73,9 @@ test('an almost empty browser takes the place and the song of the cloud', () => 
     song,
   });
 });
+test('the reading and the ear level keep the higher step, with the run that belongs to it', () => {
+  assert.deepEqual(both({rs: [5, 0], ear: [1, 2]}, {rs: [2, 1], ear: [3, -1]}), {rs: [5, 0], ear: [3, -1]});
+});
 test('songs of both, each once', () => {
   const list = (...ids) => ids.map(id => ({id}));
   assert.deepEqual(

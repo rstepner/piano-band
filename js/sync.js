@@ -63,6 +63,7 @@ function join(a, b, path = '') {
   if (Array.isArray(a) && Array.isArray(b)) {
     if (path === '.own' || path === '.unseen.ids' || path === '.lines.ids' || path.startsWith('.parts.'))
       return [...new Set([...b, ...a])];
+    if (path === '.rs' || path === '.ear') return a[0] > b[0] ? a : b; // the step and the run at it belong together
     if (path.startsWith('.hist.')) return [...new Map([...a, ...b])].sort(([x], [y]) => (x < y ? -1 : 1)).slice(-90);
   }
   return b;
