@@ -10,7 +10,7 @@
 // A song you added yourself (content/added.js) has a small road of its own (content/path.js), and each stop of it is a short rehearsal: learnStop().
 // You can also choose one piece yourself (screens/rehearse.js): then there is only that part, and its result is shown as always.
 
-import {$, cur, flow, g, md, save, store, today} from '../state.js';
+import {$, cur, flow, g, md, save, src, store, today} from '../state.js';
 import {er} from '../content/ear.js';
 import {LESSONS} from '../content/lessons.js';
 import {ALL, byId, kind, piece, short} from '../content/pieces.js';
@@ -571,6 +571,7 @@ export function steadyLaps(p, n) {
 export function went(ok, n, what = 'notes right', grown) {
   const part = now?.parts[now.k];
   if (!part) return;
+  if (src === 'mic') what = what.replace(/right|clean/, 'heard'); // it can't hear wrong keys
   if (grown?.level > grown?.was) {
     (now.grew ||= []).push(part.name);
     part.went = `${part.name} grew. ${brings(grown.p, grown.level)}.`.replace(/\. ./, x => x.toUpperCase());
@@ -583,7 +584,7 @@ export function went(ok, n, what = 'notes right', grown) {
 // The same for a part of a tune: it has a page of its own.
 export function told(run, numbers) {
   const part = now?.parts[now.k];
-  if (part?.taught) part.story = tale(run, numbers, {again: part.seen, comesBack: part.bit});
+  if (part?.taught) part.story = tale(run, numbers, {again: part.seen, comesBack: part.bit, mic: src === 'mic'});
 }
 
 // The part was played. True when it was not the step of the lesson: then it is only that piece that gets its stars.

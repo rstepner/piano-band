@@ -32,6 +32,8 @@ export const joins = [];
 const LONG = 6; // a run of so many rounds has time to go on after the solo. A shorter one ends in it.
 
 const count = (n, what) => `${n} ${what}${n === 1 ? '' : 's'}`;
+// the microphone can't hear wrong keys, only that a note did not come
+const slipped = n => (src === 'mic' ? `${count(n, 'note')} not heard` : count(n, 'slip'));
 
 // note what a finished run proved, and say so when it brings a new member
 function proved(what) {
@@ -77,7 +79,7 @@ export function lap() {
   let news = clean
     ? `${g.o.scale ? 'Steady' : 'Clean'} lap at ${bpm}.`
     : slips
-      ? `${count(slips, 'slip')} last lap.`
+      ? `${slipped(slips)} last lap.`
       : 'Not steady yet.';
   if (then === 'slower') news += ' The band slows down a little.';
   news += clean ? lapJoin() : lapLeave();
@@ -275,7 +277,7 @@ function finishDrill(run) {
   went(run.N - run.bad, run.N);
   const last = miss <= 2 && src !== 'mic' ? skill('read', +pace) : '',
     hard = slowest.length ? ` Slowest to read: ${slowest.join(', ')}. They will come up more next time.` : '';
-  say(`${pace} seconds a note`, `${count(miss, 'slip')}.${last}${hard}`);
+  say(`${pace} seconds a note`, `${slipped(miss)}.${last}${hard}`);
   done(won);
   result(won);
 }
@@ -302,7 +304,7 @@ function finishTune(run, old, best) {
   curtain();
   went(run.N - run.bad, run.N);
   if (whole) tip += provedBeat(run);
-  say(`${bpm} beats a minute`, `${steady}% steady, ${count(miss, 'slip')}.${tip}`);
+  say(`${bpm} beats a minute`, `${steady}% steady, ${slipped(miss)}.${tip}`);
   if (whole) done(won);
   else notDone();
   result(won, null, undefined, signs);

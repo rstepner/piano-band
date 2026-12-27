@@ -1,6 +1,6 @@
 // The pause panel and the controls while you play.
 
-import {$, cur, flow, g, md, paused, seq, setCur, setPaused, setSeq, src, store} from '../state.js';
+import {$, cur, dreaming, flow, g, md, paused, seq, setCur, setPaused, setSeq, src, store} from '../state.js';
 import {duo} from '../music.js';
 import {lesson} from '../content/lessons.js';
 import {ctx} from '../sound.js';
@@ -67,8 +67,9 @@ export function pause(on, gone = false) {
     if (src === 'mic') $('pin').textContent = micLevel();
     $('psk').hidden = !!g.solo || !!g.lead || notYet();
     $('pnx').hidden = !rehearsing() || choseIt();
-    $('pst').innerHTML =
-      seq?.v !== undefined || forBooking()
+    $('pst').innerHTML = dreaming()
+      ? `${ic('skip')}<span>Skip test</span>`
+      : seq?.v !== undefined || forBooking()
         ? `${ic('back')}<span>${seq?.booking || forBooking() ? 'Bookings' : 'Career'}</span>` // where wayOut() leads
         : rehearsing()
           ? `${ic('back')}<span>${wayName()}</span>`

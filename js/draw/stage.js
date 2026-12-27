@@ -321,7 +321,7 @@ $('note').onclick = e => {
   const what = e.target.closest('[data-n]')?.dataset.n;
   if (!what && $('note').dataset.kind !== 'sound') return;
   $('note').hidden = true;
-  if (obK >= 0) return $('ob').querySelector('.main').click();
+  if (obK >= 0) return what !== 'home' && $('ob').querySelector('.main')?.click();
   what === 'home' ? wayOut()() : next();
 };
 export function say(a, b = '') {

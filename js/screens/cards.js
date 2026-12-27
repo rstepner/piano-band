@@ -1,6 +1,6 @@
 // The result, and the Play, Next and Again buttons.
 
-import {$, cur, flow, g, md, save, setSeq, store} from '../state.js';
+import {$, cur, flow, g, md, save, setSeq, src, store} from '../state.js';
 import {song} from '../music.js';
 import {lesson} from '../content/lessons.js';
 import {piece, short} from '../content/pieces.js';
@@ -127,7 +127,7 @@ function missed() {
     high += h;
   }
   const well = all - wrong.length;
-  return `<div class="missed"><h2>${well ? `${well} of ${all} bars right` : 'A tricky one'}</h2><svg viewBox="0 0 ${wide} ${high}" preserveAspectRatio="${win.up ? 'xMidYMin' : 'xMinYMin'}" role="img" aria-label="To fix: bars ${bars[0] + 1} to ${bars.at(-1) + 1}">${music}</svg></div>`;
+  return `<div class="missed"><h2>${well ? `${well} of ${all} bars ${src === 'mic' ? 'heard' : 'right'}` : 'A tricky one'}</h2><svg viewBox="0 0 ${wide} ${high}" preserveAspectRatio="${win.up ? 'xMidYMin' : 'xMinYMin'}" role="img" aria-label="To fix: bars ${bars[0] + 1} to ${bars.at(-1) + 1}">${music}</svg></div>`;
 }
 
 // A piece of the road under the picture, at the end of a gig: what you just finished, large and with its stars under it, and what comes next, under the Next button.
@@ -164,7 +164,18 @@ export function result(won, crowd, v, signs, pay, takes) {
   if (partOver()) return;
   const bars = song(cur) && !crowd && pay === undefined && count(won) < PASS ? missed() : '';
   const key = cur.of && cur.loop && !crowd && pay === undefined && grown;
-  last = {key, won, crowd, v: v ?? ROOM, signs, bars, pay, takes, next: pay === undefined ? nextMember() : ''};
+  last = {
+    key,
+    mic: src === 'mic',
+    won,
+    crowd,
+    v: v ?? ROOM,
+    signs,
+    bars,
+    pay,
+    takes,
+    next: pay === undefined ? nextMember() : '',
+  };
   put();
   if (pay) countUp($('res').querySelector('.pay b'), pay);
   $('res').hidden = false;
@@ -215,7 +226,11 @@ function put() {
     res = $('res'),
     n = count(won),
     // no star, though nothing was far off the beat: it was uneven
-    under = [apart.notes, apart.timing.length || won[1] || !apart.notes.length ? apart.timing : ['uneven'], []],
+    under = [
+      last.mic ? apart.notes.map(t => t + ' heard') : apart.notes,
+      apart.timing.length || won[1] || !apart.notes.length ? apart.timing : ['uneven'],
+      [],
+    ],
     well = n >= PASS,
     job = pay !== undefined,
     best = takes?.reduce((a, b) => (count(b) > count(a) ? b : a)),

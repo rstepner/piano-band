@@ -1,6 +1,6 @@
 // The first screen: the stage you have come to, with everybody who is in the band moving gently (style.css), and three signs in front. Each is a way into one part of the game:
 // rehearsal is where you learn and practise (rehearse.js), bookings are the paid gigs (bookings.js), and career is the road, with your own gigs (home.js). ways.js takes you there.
-// A sign is only a name. Career is the yellow one, always. Only the bookings can be shut, until the first gig: they have a lock.
+// A sign is a name, and a small line that says what it is for. Career is the yellow one, always. Only the bookings can be shut, until the first gig: they have a lock.
 
 import {$, flow, g, seq} from '../state.js';
 import {ic} from '../draw/art.js';
@@ -45,13 +45,13 @@ function stageView(v) {
 }
 
 // shut: the first gig opens it
-const sign = (id, name, shut) =>
-  `<button class="${id}${shut ? ' shut' : ''}" data-door="${id}" aria-label="${name}${shut ? ', closed' : ''}"><b>${name}</b>${shut ? ic('lock') : ''}</button>`;
+const sign = (id, name, line, shut) =>
+  `<button class="${id}${shut ? ' shut' : ''}" data-door="${id}" aria-label="${name}: ${line}${shut ? ', closed' : ''}"><span><b>${name}</b><small>${line}</small></span>${shut ? ic('lock') : ''}</button>`;
 
 export function drawFront() {
   const v = lastOpen();
   $('ckeys').innerHTML =
-    `<div class="front">${scene(v, win.w / win.h, band(), {view: stageView(v)})}<div class="ways">${sign('rehearsal', 'Rehearsal')}${sign('career', 'Career')}${sign('bookings', 'Bookings', !bookingsOpen())}</div></div>`;
+    `<div class="front">${scene(v, win.w / win.h, band(), {view: stageView(v)})}<div class="ways">${sign('rehearsal', 'Rehearsal', 'Warm up and practise')}${sign('career', 'Career', 'Lessons and gigs')}${sign('bookings', 'Bookings', 'Play songs for coins', !bookingsOpen())}</div></div>`;
   ui();
 }
 

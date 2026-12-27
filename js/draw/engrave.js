@@ -498,7 +498,8 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
   // As many lines as the page holds. Line L has the place L % K, so the next lines come into the places of those that are played (move() in sheet.js).
   // First of all few pages, then more lines to read ahead, then large notes. Two lines may have smaller notes than one: you always see the next one.
   function pages() {
-    const most = W < 500 ? 6.5 : 8,
+    const most = W < 500 ? 6.5 : H > 400 ? 12 : 8,
+      LARGE = 8, // larger only in a tall window, for music that is all on the page, and it leaves the band a good part
       least = grand ? 4.4 : 5.2, // smaller only when two lines do not fit otherwise
       SMALL = 4.4,
       LEAST = 3.4, // and never smaller than this for them
@@ -512,7 +513,7 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
       if (!fits(h)) continue;
       for (const close of [1, 0.5, 0]) {
         const lines = share(h, close, 4),
-          z = h < SMALL ? 0.87 : 1, // small notes have small letters
+          z = h < SMALL ? 0.87 : Math.max(1, h / LARGE), // small notes have small letters
           set = lines.map(row => ({
             ...room(row),
             ...below(
@@ -529,6 +530,7 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
         while (K && sum(places(K)) > H) K--;
         if (!K) continue;
         const last = Math.ceil(lines.length / K) - 1;
+        if (h > LARGE && (last || sum(places(K)) > H * 0.8)) continue;
         if (!best || last < best.last || (last === best.last && K > best.K))
           best = {h, lines, set, highs, places: places(K), K, last, first: best?.first ?? h};
       }

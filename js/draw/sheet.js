@@ -177,8 +177,14 @@ export function draw(p, keep) {
   const {places} = s,
     height = full || keep ? room : Math.min(room, Math.ceil(places.at(-1).y + places.at(-1).high + places[0].y));
   // held upright the band gets a third of the screen, never more: then there is mostly floor. The lines of a short tune stand further apart.
-  const tall = full || keep || !win.up ? height : Math.max(height, Math.round(win.h * 0.64 - edge.b) - bar),
-    alone = s.n <= s.K, // all of it is on the page
+  // In a large window a short tune gets almost half of it, or the band would leave it a strip.
+  const alone = s.n <= s.K, // all of it is on the page
+    least = win.up
+      ? Math.round(win.h * 0.64 - edge.b) - bar
+      : alone && !win.low
+        ? Math.min(room, Math.round(win.h * 0.47))
+        : 0,
+    tall = full || keep ? height : Math.max(height, least),
     gap = alone ? Math.min(44, (tall - height) / (s.K + 1)) : 0,
     rest = alone ? (tall - height - gap * (s.K + 1)) / 2 : 0;
   places.forEach((r, k) => (r.y += rest + gap * (k + 1)));

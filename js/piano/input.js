@@ -15,7 +15,7 @@ let stream;
 export let wantMic = false;
 let bleDev = null;
 let bleNo = false;
-const canKeys = !!(navigator.requestMIDIAccess || navigator.bluetooth);
+export const canKeys = !!(navigator.requestMIDIAccess || navigator.bluetooth);
 
 // What the piano page of the settings shows: which of the two listens, and its name.
 const chip = t => {
@@ -24,6 +24,7 @@ const chip = t => {
   $('bykeys').hidden = !canKeys;
   $('bykeys').setAttribute('aria-pressed', !!src && !mic);
   $('bymic').setAttribute('aria-pressed', mic);
+  $('deaf').hidden = !mic;
   $('own').hidden = mic; // the game does not sound a piano that it hears by microphone
 };
 const bleLabel = () => bleDev.name || 'Bluetooth keyboard';
@@ -217,14 +218,13 @@ async function openMic() {
   chip('');
   return true;
 }
+// where a keyboard works, when this browser has no MIDI
+const keysApp = () =>
+  /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.maxTouchPoints > 1 ? 'the MIDIWeb Browser app' : 'Chrome';
 function noPianoHelp() {
   if (window.top !== window.self) return 'Open this page in Safari or Chrome and allow the microphone.';
   if (canKeys) return 'Turn on your keyboard, or allow the microphone.';
-  const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.maxTouchPoints > 1;
-  return (
-    'Allow the microphone. For a Bluetooth keyboard, open this page in ' +
-    (apple ? 'the MIDIWeb Browser app.' : 'Chrome.')
-  );
+  return `Allow the microphone. For a Bluetooth keyboard, open this page in ${keysApp()}.`;
 }
 export function closeMic() {
   if (!stream) return;
@@ -237,15 +237,17 @@ export function closeMic() {
   }
 }
 
-// The two buttons in the settings: play by keyboard, or by microphone. The microphone opens when you press Play.
-$('bymic').onclick = () => {
-  if (g || flow.busy || wantMic || src === 'mic') return;
+// Play by microphone, or by keyboard: the two buttons in the settings, and on the first screen. The microphone opens when you press Play.
+export function useMic() {
   wantMic = true;
   listen('');
   chip('');
+}
+$('bymic').onclick = () => {
+  if (!g && !flow.busy && !wantMic && src !== 'mic') useMic();
 };
-$('bykeys').onclick = async () => {
-  if (g || flow.busy || src === 'midi' || src === 'ble') return;
+// Only a keyboard, without going on to the microphone.
+export async function useKeys() {
   wantMic = bleNo = false;
   closeMic();
   if (bleDev?.gatt.connected) {
@@ -260,5 +262,8 @@ $('bykeys').onclick = async () => {
   } catch (e) {}
   flow.busy = false;
   if (!src) chip('No keyboard found');
+}
+$('bykeys').onclick = () => {
+  if (!g && !flow.busy && src !== 'midi' && src !== 'ble') useKeys();
 };
 chip('');
