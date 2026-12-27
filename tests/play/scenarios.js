@@ -760,7 +760,7 @@ export const SCENARIOS = {
 
   // ---------- gigs, venues, scenes ----------
   // under two stars the next venue stays closed. With them the band drives there.
-  // the first press of the day: a scale, the step you pressed for, a reading line, an older tune. The second press is just the step.
+  // the button under the road: a scale, the next step, a reading line, an older tune. Left in the middle, it goes on there. The big button is just the step.
   rehearsal: {
     store: J({
       ...FULL,
@@ -773,7 +773,7 @@ export const SCENARIOS = {
       last: {L1b: '2026-01-11', L2b: '2026-01-13'},
     }),
     async run(t) {
-      await t.tap('big');
+      await t.tap('daily');
       must('four signs', (await t.evalIn(() => document.querySelectorAll('#warm .today > span').length)) === 4);
       await t.adv(2300, 'the scale');
       await t.play('scale1', {beat: 800, max: 60});
@@ -787,8 +787,17 @@ export const SCENARIOS = {
       await skipScene(t); // the next lesson is at another venue
       must('it can be left', (await screen(t)) === 'home' && !(await shown(t, SEL.warm)));
       must('the step counts', (await saved(t)).done.L3 === 1);
+      const parts = n => t.evalIn(([s, n]) => document.querySelectorAll(s).length === n, [SEL.daily + ' .on', n]);
+      must('two of four are done', await parts(2));
+      await t.tap('daily');
+      await t.adv(2300, 'the reading line again');
+      await t.play('line');
+      await t.adv(2300, 'the old tune');
+      await t.play('L1b', {ledBeat: 750});
+      await t.adv(2300, 'over');
+      must('all of it is done', (await screen(t)) === 'home' && (await parts(4)));
       await t.tap('big');
-      must('once a day', !(await shown(t, SEL.warm)));
+      must('the big button is the lesson', !(await shown(t, SEL.warm)));
     },
   },
   gig: {

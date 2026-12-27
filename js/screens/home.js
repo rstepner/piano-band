@@ -1,4 +1,4 @@
-// Home: the road with one big stop to play, and the stats page with your keys.
+// Home: the road with one big stop to play, the button of the daily rehearsal under it, and the stats page with your keys.
 
 import {$, calm, flow, g, save, store} from '../state.js';
 import {LESSONS, lesson, nick} from '../content/lessons.js';
@@ -11,7 +11,7 @@ import {draw, redraw} from '../draw/sheet.js';
 import {band} from '../draw/stage.js';
 import {nums} from '../play/finish.js';
 import {play} from '../play/run.js';
-import {offRehearsal, rehearse} from '../play/rehearsal.js';
+import {offRehearsal, partsDone, rehearse} from '../play/rehearsal.js';
 import {copy, isNew} from '../play/copy.js';
 import {PASS, isOpen, lastOpen, starsOf} from '../play/progress.js';
 import {ended, hallGig} from '../play/finale.js';
@@ -156,8 +156,7 @@ export function tapStop(id) {
   if (shut) id = 'gig' + lastOpen(); // it opens with this one
   const l = lessonOf(id);
   if (id === at && !shut) {
-    // the daily rehearsal does not come between you and a stop you picked yourself
-    if (l) return (id === own && rehearse(l)) || start(l, toDo(l));
+    if (l) return start(l, toDo(l));
     if (id === FIRST) loadFirst();
     else if (id === 'gig' + HALL) hallGig();
     else return chooseSet(+id.slice(3));
@@ -272,6 +271,16 @@ function road() {
   return `<div class="road" style="--u:${u.toFixed(3)}px;width:${end + (at === id ? 0 : Math.max(0, edge.r - 24 * u))}px"><svg class="line" width="${end}" height="1" aria-hidden="true">${roadPic(first, x, come, u, {bare: fills})}</svg>${stops}</div>`;
 }
 
+// The button of the daily rehearsal, with a piece of the ring for each part. It is there once you know enough for one, and its sun is coral when today's is done.
+function daily() {
+  const parts = partsDone(lessonOf(own)),
+    n = parts.filter(Boolean).length,
+    ok = n === parts.length;
+  return parts.length
+    ? `<button class="${ok ? 'ok' : ''}" data-daily aria-label="Daily rehearsal, ${ok ? 'done' : `${n} of ${parts.length} parts done`}">${ringPic(parts)}${ic('sun')}</button>`
+    : '';
+}
+
 // When you looked along the road and stopped, it goes back by itself, so that home always has its play sign.
 let back = 0; // the timer of that
 const LOOK = 5000; // ms
@@ -295,13 +304,14 @@ function show(was) {
   const picked = was !== undefined;
   // load() may have put the card of a new lesson here
   if (!picked || !box.querySelector('.row'))
-    box.innerHTML = '<div class="home"><div class="hs"></div><div class="row"></div></div>';
+    box.innerHTML = '<div class="home"><div class="hs"></div><div class="row"></div><div class="daily"></div></div>';
   const row = box.querySelector('.row');
   const v = placeOf(at);
   standAt(v);
   if (v === HALL) tuneUp(); // the orchestra is large: fetch it now
   box.firstChild.classList.toggle('new', !LESSONS.some(frac)); // nothing done yet: the play sign beats
   row.innerHTML = road();
+  box.querySelector('.daily').innerHTML = daily();
   ui(); // the page takes its new shape now, or the row could not be scrolled yet
   // the band where it plays now. After the last concert there is still paper in the air.
   const hs = box.querySelector('.hs'),
@@ -422,6 +432,7 @@ $('card').onclick = e => {
     if (on('[data-step]')) return start(lessonOf(at), +on('[data-step]').dataset.step);
     if (e.target.id === 'steps' || on('[data-shut]')) return $('steps').close(); // beside the sheet
     if (on('[data-more]')) return steps();
+    if (on('[data-daily]')) return !g && !flow.busy && rehearse(lessonOf(own), placeOf(own));
     if (on('[data-stop]')) tapStop(on('[data-stop]').dataset.stop);
     return;
   }

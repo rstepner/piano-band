@@ -845,6 +845,7 @@ body[data-at=''] #play .ring {
 
 /* ---------- home: the band, and the road under it ---------- */
 .home {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -1015,6 +1016,40 @@ body[data-at=''] #play .ring {
 }
 .road .tag .ic {
   height: calc(20 * var(--u));
+}
+/* the daily rehearsal: in the corner under the road, or in the middle when held upright */
+.daily > button {
+  position: absolute;
+  z-index: 2;
+  right: max(var(--side-r), 50% - 400 * var(--u));
+  bottom: max(8px, var(--e-b) - 13px, 22.5% - 100 * var(--u)); /* beside the name of the lesson, where there is room */
+  width: calc(56 * var(--u));
+  height: calc(56 * var(--u));
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+}
+.daily .ring {
+  position: absolute;
+  inset: 0;
+}
+.daily .ic {
+  position: relative;
+  height: calc(28 * var(--u));
+}
+.daily .ok {
+  color: var(--coral);
+}
+.upright .daily > button {
+  right: calc(50% - 38 * var(--u));
+  bottom: calc(12px + var(--e-b));
+  width: calc(76 * var(--u));
+  height: calc(76 * var(--u));
+}
+.upright .daily .ic {
+  height: calc(37 * var(--u));
 }
 /* the steps of a lesson, to play one again */
 #steps {
