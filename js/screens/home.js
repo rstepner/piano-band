@@ -219,6 +219,8 @@ function watch(row, home) {
   };
   row.onscroll();
 }
+// what the lessons of venue v are about. The hall has none
+const topics = v => (VENUE[v].topics ? `<small>${VENUE[v].topics}</small>` : '');
 // draw the road that is up as it stands
 function show() {
   const small = here !== -1,
@@ -228,7 +230,7 @@ function show() {
   // new: nothing done yet, the big sign beats
   openPage(
     small ? 'place' : 'path',
-    `<div class="home${Object.keys(save.pd).length ? '' : ' new'}"><div class="hs"></div>${small ? `<h2>${song() ? esc(short(song())) : VENUE[v].name}</h2>` : ''}<div class="row">${road()}</div></div>`,
+    `<div class="home${Object.keys(save.pd).length ? '' : ' new'}"><div class="hs"></div>${small ? `<h2>${song() ? esc(short(song())) : VENUE[v].name + topics(v)}</h2>` : ''}<div class="row">${road()}</div></div>`,
   );
   const box = $('ckeys'),
     row = box.querySelector('.row');
