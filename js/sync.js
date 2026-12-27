@@ -98,7 +98,9 @@ export async function sendCode(email) {
 const wayIn = s => ({token: s.access_token, refresh: s.refresh_token, until: Date.now() + (s.expires_in - 60) * 1000});
 export async function signIn(code) {
   const s = await ask('/auth/v1/verify', {body: {type: 'email', email: me().email, token: code}});
-  note({...wayIn(s), user: s.user.id, sent: 0});
+  // Nobody was signed in, so a rev here is left from a save whose answer came after the browser was wiped. With it, the empty save would go over the one in the cloud.
+  const left = me().user ? {} : {rev: undefined, sum: undefined};
+  note({...wayIn(s), user: s.user.id, sent: 0, ...left});
 }
 async function token() {
   const {token, until, refresh} = me();
