@@ -6,13 +6,14 @@ import {tale} from './tale.js';
 import {LESSONS} from '../content/lessons.js';
 import {earn} from './progress.js';
 import {count} from './score.js';
+import {upper} from '../util.js';
 import {buttons} from '../screens/page.js';
 
 // k: the part that is on, or comes next while the signs are up. ready: the piano is there, so the rehearsal has begun. just: the part played just now.
 // Each part has its sign, a name for a screen reader, and go() to play it. done: it was played to its end.
 // what, why: the lines that tell about it. fresh(): its piece, when that is new every time. member: it can bring the next one. won: the stars of the step. bit: a part of the tune that comes after it.
 // lesson: the one that is on, if there is one. place: the venue, or the id of the song you added, whose road it was tapped on, and where it leads back to. chosen: you chose the piece yourself. job: the booking this is the lesson for. gig: the venue whose gig comes last. Either of them waits for a tap.
-// hands: where the hands go at its start (content/fingers.js). went: how it went, as a line of words. story: the same for a part of a tune (tale.js). seen: it was shown and played already. taught: a part of a tune.
+// hands: where the hands go at its start (content/fingers.js). went: how it went, {head: which part, how: in a few words}. over: the page says that now, before it shows what comes next. story: the same for a part of a tune (tale.js). seen: it was shown and played already. taught: a part of a tune.
 export let now = null;
 export const setNow = x => {
   now = x;
@@ -81,12 +82,13 @@ export function went(ok, n, what = 'notes right', grown) {
   if (src === 'mic') what = what.replace(/right|clean/, 'heard'); // it can't hear wrong keys
   if (grown?.level > grown?.was) {
     (now.grew ||= []).push(part.name);
-    part.went = `${part.name} grew. ${brings(grown.p, grown.level)}.`.replace(/\. ./, x => x.toUpperCase());
+    part.went = {head: `${part.name} grew`, how: upper(brings(grown.p, grown.level))};
     return;
   }
-  part.went = part.mix
-    ? `${part.name}: ${ok ? 'a steady round' : 'not steady yet'}.`
-    : `${part.name}: ${ok} of ${n} ${what}.`;
+  part.went = {
+    head: part.name,
+    how: part.mix ? (ok ? 'A steady round' : 'Not steady yet') : `${ok} of ${n} ${what}`,
+  };
 }
 // The same for a part of a tune: it has a page of its own.
 export function told(run, numbers) {

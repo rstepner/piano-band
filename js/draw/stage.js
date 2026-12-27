@@ -242,7 +242,9 @@ function rounds() {
       : left < 2
         ? near && soloComes()
           ? 'Your solo'
-          : 'Last time'
+          : g.laps.length
+            ? 'Last time'
+            : ''
         : near
           ? 'Again'
           : NEW[g.p.change] || '';
