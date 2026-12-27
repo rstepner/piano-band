@@ -27,7 +27,7 @@ function pianos(failed) {
       : failed
         ? 'No keyboard found. Turn it on, then try again.'
         : 'Connect a keyboard, or let the microphone listen.';
-  return `<p role="status">${line}</p><div class="pianos">${canKeys ? way('piano', src && src !== 'mic' ? 'ok' : 'piano', 'Keyboard', !mic) : ''}${way('mic', 'mic', 'Microphone', mic)}</div>`;
+  return `<p role="status">${line}</p><div class="pianos">${canKeys ? way('piano', src && src !== 'mic' ? 'ok' : 'piano', 'Keyboard', !mic) : ''}${way('mic', 'mic', 'Microphone', mic)}</div><p class="kept">With the microphone, your reading results are not kept.</p>`;
 }
 export function ob(k, failed) {
   flow.ob = k;
