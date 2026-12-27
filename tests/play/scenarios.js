@@ -1831,7 +1831,7 @@ export const SCENARIOS = {
       must('the names are kept', (await saved(t)).names !== 'after');
     },
   },
-  // a song from a file of your own: it is in the songbook, a sitting is four parts of it, and it can be taken out again
+  // a song from a file of your own: it is in the songbook, its road is made of the song alone, and it can be taken out again
   'own-file': {
     store: J(NEW),
     async run(t) {
@@ -1853,36 +1853,50 @@ export const SCENARIOS = {
         return words(t, '#card .choose p');
       };
       must('what a wrong file says', (await add('a.pdf', '%PDF')).includes('MuseScore'));
-      must('the song is in', (await add('a.musicxml', FILE)).includes('24 bars, 6 parts'));
+      const news = await add('a.musicxml', FILE);
+      must('the song is in: ' + news, /24 bars, 6 parts/.test(news));
       await t.reload();
       await t.evalIn(async () => (await import('/js/screens/rehearse.js')).openRehearsal());
       await t.tap('[data-list=pieces]');
       const [id] = await t.all('.songs .mine [data-practise]', 'practise');
       await t.tap(`[data-practise=${id}]`);
-      // it opens the road of the song: the scale of its key, its main chords, its hardest bars, its six parts, and all of it
-      const stops = () => t.all('.road [data-stop]', 'stop');
-      must('its road: ' + (await stops()), (await stops()).join() === 'scale,chords,hard,part0,part4,whole');
-      must('the scale is first', (await bigNow(t)) === 'scale' && /A major/.test(await words(t, '.road .tag')));
+      // it opens the road of the song: the band plays it, its six parts, and all of it. Two warm-ups stand beside it
+      const stops = () => t.all('.road [data-stop]', 'stop'),
+        page = () => words(t, '#warm .tell'),
+        run = f => t.evalIn(async f => (await import('/js/state.js')).g?.[f], f);
+      must('its road: ' + (await stops()), (await stops()).join() === 'hear,part0,part4,whole,scale,chords');
+      must('you hear it first', (await bigNow(t)) === 'hear');
       const back = async () => {
         if (await shown(t, SEL.taught)) await t.tap('#teach [data-t=back]');
         else await t.tap('#warm [data-w=back]');
       };
+      await t.tap('big');
+      await t.tap('warmGo');
+      await t.adv(4000, 'the band plays it');
+      must('the page goes along', (await run('lead')) && (await t.evalIn(() => robot.at())) > 3);
+      await t.tap('music');
+      must('a tap ends it: ' + (await page()), !(await running(t)) && (await page()).includes('Next: bars 1 to 16.'));
+      must('it was heard', (await saved(t)).parts[id].join() === 'hear');
+      await t.tap('warmGo');
+      // no other tune comes after the scale
       await t.tap('[data-stop=scale]');
-      must('why this scale', (await words(t, '#warm .tell')).includes('come from it'));
-      await back();
-      await t.tap('[data-stop=hard]');
-      must('what is hard', /quickest|jumps|between/.test(await words(t, '#warm .tell')));
+      must('why this scale: ' + (await page()), /band\. ?A warm-up for this song/.test(await page()));
+      await t.tap('warmGo');
+      await t.play('scale1', {ledBeat: 1500, every: 40, until: SEL.warm + ':not([hidden] *)'});
+      must('after the scale: ' + (await page()), (await page()).includes('levelled up') && !(await running(t)));
       await back();
       await t.tap('[data-stop=chords]');
+      must('why these chords', (await page()).includes('It uses these chords the most'));
       await t.tap('warmGo');
       await t.adv(1000);
       await t.play('chords', {dur: [4], beat: 900, every: 40, max: 15});
       await t.play('chords', {dur: [4], ledBeat: 60000 / 48, every: 40, max: 15});
       await t.play('chords', {dur: [4], ledBeat: 60000 / 80, every: 40, until: SEL.told});
-      must('the chords are learnt', (await saved(t)).parts[id].join() === 'chords');
+      must('the chords are learnt', (await saved(t)).parts[id].join() === 'hear,scale,chords');
       await back();
       await t.tap('[data-stop=part0]');
-      must('four parts today: ' + (await signs(t)), (await signs(t)) === 4);
+      must('four parts, each by hands: ' + (await signs(t)), (await signs(t)) === 12);
+      must('it says which: ' + (await page()), /Paper Lanterns & Rain.*Bars 1 to 4, right hand/.test(await page()));
       await t.tap('warmGo');
       await t.adv(1000);
       must('it is played for you first', (await words(t, SEL.taught)).includes('Watch and listen'));
@@ -1893,26 +1907,52 @@ export const SCENARIOS = {
         'every note has its finger: ' + fingers.length,
         fingers.length >= 32 && fingers.every(x => /^[1-5\u2009]+$/.test(x)),
       );
-      const first = {dur: [0.5]};
-      await t.play('drill', {...first, beat: 900, every: 40, max: 32});
-      await t.play('drill', {...first, ledBeat: 60000 / 48, every: 40, max: 32});
-      await t.play('drill', {...first, ledBeat: 60000 / 56, every: 40, until: SEL.told});
-      must(
-        'it says how it went: ' + (await words(t, SEL.taught)),
-        (await words(t, SEL.taught)).includes('Bars 1 to 4'),
-      );
-      must('the first part is learnt', (await saved(t)).parts[id].join() === 'chords,Bars 1 to 4');
+      // the right hand, the left, and both
+      const by = ['Bars 1 to 4, right hand', 'Bars 1 to 4, left hand', 'Bars 1 to 4'];
+      for (const [k, name] of by.entries()) {
+        const n = k === 1 ? 4 : 32,
+          one = {dur: [k === 1 ? 4 : 0.5], every: 40};
+        if (k) await t.adv(1000);
+        must(`${name}: ${await run('ev').then(e => e.length)} notes`, (await run('ev')).length === n);
+        await t.play('drill', {...one, beat: 900, max: n});
+        await t.play('drill', {...one, ledBeat: 60000 / 48, max: n});
+        await t.play('drill', {...one, ledBeat: 60000 / 56, until: SEL.told});
+        const said = await words(t, SEL.taught);
+        must('it names the song: ' + said, said.includes(`Paper Lanterns & Rain, ${name.replace('B', 'b')}: `));
+        must(name + ' is learnt', (await saved(t)).parts[id].at(-1) === name);
+        if (k < 2) await t.tap('#teach .go');
+      }
       await back();
       must('back on the road of the song', (await stops()).length === 6);
       await t.tap('[data-stop=part0]');
-      must('it goes on with the second', (await words(t, '#warm .tell')).includes('Part 2 of 6'));
+      must('it goes on with the second: ' + (await page()), (await page()).includes('Part 2 of 6, the right hand'));
       await back();
-      await t.tap('[data-stop=whole]');
+      // bars are counted from the start of the song
+      await t.tap('[data-stop=part4]');
       await t.tap('warmGo');
-      must('or the whole song', (await t.evalIn(async () => (await import('/js/state.js')).g?.p.ev.length)) === 192);
-      await t.tap('music');
-      await t.tap('leave'); // back to the road
-      must('on the road again', (await stops()).length === 6);
+      await t.adv(1000);
+      await t.play('drill', {
+        dur: [0.5],
+        beat: 900,
+        ledBeat: 1200,
+        every: 40,
+        slips: {[2 * 32 + 9]: 'wrong'},
+        until: SEL.told,
+      });
+      must('the bar of the song: ' + (await words(t, SEL.taught)), /Bar (17|18): /.test(await words(t, SEL.taught)));
+      await back();
+      // the whole song: played badly is played, and not yet yours
+      await t.tap('[data-stop=whole]');
+      must('what makes it yours: ' + (await page()), (await page()).includes('164 of its 192 notes make it yours'));
+      await t.tap('warmGo');
+      must('all of it', (await run('ev')).length === 192);
+      const badly = Object.fromEntries(Array.from({length: 100}, (_, i) => [4 * i + 1, 'wrong'])),
+        whole = {dur: [0.5], beat: 900, ledBeat: 1000, every: 400};
+      await t.play('all', {...whole, slips: badly, until: SEL.warm + ':not([hidden] *)'});
+      must('a second try: ' + (await page()), (await page()).includes('164 makes it yours'));
+      await t.tap('warmSkip');
+      const label = await t.evalIn(() => document.querySelector('[data-stop=whole]').getAttribute('aria-label'));
+      must('no tick yet: ' + label, label === 'Whole song, played' && !(await saved(t)).mine[id]);
       await t.tap('#hm'); // and to the list
       await t.tap('[data-going]');
       await t.tap('[data-drop]');

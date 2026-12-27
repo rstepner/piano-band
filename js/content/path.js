@@ -1,9 +1,9 @@
-// The small road of a song you added (added.js): what gets you ready for it, found in its own notes.
-//   the scale of its key, its main chords, its hardest bars, its parts a few at a time, and the whole song
+// The small road of a song you added (added.js), found in its own notes.
+//   the band plays it, its parts a few at a time, and the whole song. Beside the road stand two warm-ups: the scale of its key and its main chords
 // screens/home.js draws it, and play/rehearsal.js plays what you tap.
 
 import {save} from '../state.js';
-import {barFrom, barLen, barNo, chordOf, left, note, pc} from '../music.js';
+import {barFrom, barLen, barNo, chordOf, duo, left, note, pc} from '../music.js';
 import {findFingers} from './findfingers.js';
 import {SC1} from './scales.js';
 import {sections} from './sections.js';
@@ -162,9 +162,9 @@ function hardness(p) {
   }
   return bars;
 }
-// Two bars, side by side: the ones where most of it comes together, measured by the most there is of each in this song. A little of a thing is not hard.
+// As an entry of p.parts. Two bars, side by side: the ones where most of it comes together, measured by the most there is of each in this song. A little of a thing is not hard.
 const LEAST = {fast: 3, left: 8, right: 8, beat: 3};
-export function hardPart(p) {
+function hardest(p) {
   const bars = hardness(p),
     n = bars.length,
     kinds = Object.keys(WHY),
@@ -180,36 +180,59 @@ export function hardPart(p) {
   const two = bars.slice(best, best + 2),
     // why: what stands out most against the rest of the song
     out = k => two.reduce((a, b) => a + b[k], 0) / top[k] - (2 * bars.reduce((a, b) => a + b[k], 0)) / n / top[k],
-    why = WHY[kinds.sort((a, b) => out(b) - out(a))[0]],
+    what = kinds.sort((a, b) => out(b) - out(a))[0],
     to = Math.min(n, best + 2),
-    name = to > best + 1 ? `Bars ${best + 1} and ${to}` : `Bar ${to}`;
-  return sections({...p, parts: [[name, best + 1, to, 0, why]]})[0];
+    name = to > best + 1 ? `Hardest bars, ${best + 1} and ${to}` : `Hardest bar, ${to}`;
+  return out(what) > 1e-6 && [name, best + 1, to, 0, WHY[what]]; // no bar may be harder than the others
+}
+
+// ---------- its parts ----------
+// The rounds of each part: your right hand, your left, and both. save.parts keeps them by these names.
+export function rounds(p) {
+  const cut = (one, hand) =>
+      sections({...p, parts: p.parts.map(([name, from, to, up]) => [name + hand, from, to, up, undefined, one])}),
+    right = cut('r', ', right hand'),
+    lefts = cut('l', ', left hand'),
+    out = cut(undefined, '').map((x, k) => (duo(x) ? [right[k], lefts[k], x] : [x])),
+    hard = hardest(p);
+  // the hardest bars, once you have met both of them. In a repeat that was left out, they come at the end
+  if (hard)
+    out
+      .at(p.parts.findIndex(([, from, to]) => hard[2] >= from && hard[2] <= to))
+      .push(sections({...p, parts: [hard]})[0]);
+  return out;
 }
 
 // ---------- the road ----------
 export const had = p => save.parts?.[p.id] || [];
-// The stops of song p. id, name, icon, parts: the names under which save.parts keeps what is done. from, to: which parts of the song
+// The stops of song p. id, name, icon, parts: the names under which save.parts keeps what is done. from, to: which parts of the song. side: a warm-up, which nothing waits for
 export function stopsOf(p) {
-  const scale = scaleOf(p),
-    stops = [
-      {id: 'scale', name: scale.of.replace(/m$/, ' minor').replace(/^([A-G][#b]?)$/, '$1 major'), icon: 'scales'},
-      {id: 'chords', name: 'Main chords', icon: 'chords'},
-      {id: 'hard', name: 'Hardest bars', icon: 'idea'},
-    ].map(s => ({...s, parts: [s.id]}));
-  stops[0].name = stops[0].name.replace('#', '♯').replace(/^([A-G])b/, '$1♭');
-  for (let from = 0; from < p.parts.length; from += SITTING) {
-    const parts = p.parts.slice(from, from + SITTING);
+  const all = rounds(p),
+    key = scaleOf(p)
+      .of.replace(/m$/, ' minor')
+      .replace(/^([A-G][#b]?)$/, '$1 major')
+      .replace('#', '♯')
+      .replace(/^([A-G])b/, '$1♭'),
+    stops = [{id: 'hear', name: 'Hear it', icon: 'hear', parts: ['hear']}];
+  for (let from = 0; from < all.length; from += SITTING) {
+    const to = Math.min(all.length, from + SITTING);
     stops.push({
       id: 'part' + from,
-      name: `Bars ${parts[0][1]} to ${parts.at(-1)[2]}`,
+      name: `Bars ${p.parts[from][1]} to ${p.parts[to - 1][2]}`,
       icon: 'tune',
-      parts: parts.map(x => x[0]),
+      parts: all.slice(from, to).flatMap(x => x.map(r => r.t)),
       from,
-      to: from + parts.length,
+      to,
     });
   }
-  return [...stops, {id: 'whole', name: 'Whole song', icon: 'drum', parts: []}].map(s => ({
+  return [
+    ...stops,
+    {id: 'whole', name: 'Whole song', icon: 'drum', parts: []},
+    {id: 'scale', name: `Warm-up: ${key}`, icon: 'scales', parts: ['scale'], side: true},
+    {id: 'chords', name: 'Warm-up: main chords', icon: 'chords', parts: ['chords'], side: true},
+  ].map(s => ({
     ...s,
-    done: s.id === 'whole' ? [!!save.fin[p.id]] : s.parts.map(x => had(p).includes(x)),
+    // the whole song: played, and yours
+    done: s.id === 'whole' ? [!!save.fin[p.id], !!save.mine[p.id]] : s.parts.map(x => had(p).includes(x)),
   }));
 }
