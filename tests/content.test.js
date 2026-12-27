@@ -636,6 +636,29 @@ test('a song you added is kept, cut into parts that can all be drawn, and leaves
   save.fin = {};
 });
 
+test('a song without finger numbers gets them: chords by their shape, a finger for each key, and the ones of the file stay', async () => {
+  const mark = f => `<notations><technical><fingering>${f}</fingering></technical></notations>`,
+    // the fingering stands after the staff
+    given = n('C5', 12).replace('</note>', mark(4) + '</note>'),
+    scale = 'D4 E4 F#4 G4 A4 B4 C#5 D5'.split(' ').map(x => n(x, 6)).join(''), // prettier-ignore
+    {song} = await open(
+      score('Fingers', [
+        n('C4+E4+G4', 24) + n('C4+F4+A4', 24) + back(48) + n('C3+E3+G3', 24, 2) + n('C3+G3', 24, 2),
+        scale + back(48) + n('D3+A3', 48, 2),
+        given + n('r', 36) + back(48) + n('C2+E4', 48, 2),
+      ]),
+    ),
+    p = build(song),
+    of = (e, lh) => e.n.filter(x => x.lh === lh).map(x => x.finger).join(''); // prettier-ignore
+  assert.deepEqual([of(p.ev[0], false), of(p.ev[0], true), of(p.ev[1], true)], ['135', '531', '51']);
+  const run = p.ev.slice(2, 10).map(e => of(e, false));
+  assert.ok(run.every((f, i) => !i || f !== run[i - 1]), run.join('')); // prettier-ignore
+  assert.ok(run.some((f, i) => i && f === '1'), 'the thumb passes under: ' + run.join('')); // prettier-ignore
+  assert.equal(of(p.ev[10], false), '4');
+  assert.equal(of(p.ev[10], true), '', 'no hand reaches two octaves');
+  assert.ok(!/NaN|undefined/.test(sheet(p, {width: 390, height: 469, many: true}).svg));
+});
+
 // ---------- the dream ----------
 // every way a dream can go
 const dreams = (res = []) => {

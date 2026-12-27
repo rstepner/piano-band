@@ -88,7 +88,11 @@ export const plays = (p, lh) =>
     .filter(x => x.n.length)
     .map(({e, i, n}) => {
       const f = lh ? (e.lf ?? (e.lh && e.f)) : e.f;
-      return {i, n, f: n.length > 1 ? (n[0].f ? n.map(x => x.f) : chord(n, lh)) : f && [f]};
+      return {
+        i,
+        n,
+        f: n[0].finger ? n.map(x => x.finger) : n.length > 1 ? (n[0].f ? n.map(x => x.f) : chord(n, lh)) : f && [f],
+      };
     });
 function place(p, lh) {
   const list = plays(p, lh);

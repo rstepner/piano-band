@@ -1560,6 +1560,13 @@ export const SCENARIOS = {
       await t.tap('warmGo');
       await t.adv(1000);
       must('it is played for you first', (await words(t, SEL.taught)).includes('Watch and listen'));
+      const fingers = await t.evalIn(() =>
+        [...document.querySelectorAll('#score .ev text:not(.name)')].map(x => x.textContent),
+      );
+      must(
+        'every note has its finger: ' + fingers.length,
+        fingers.length >= 32 && fingers.every(x => /^[1-5\u2009]+$/.test(x)),
+      );
       const first = {dur: [0.5]};
       await t.play('drill', {...first, beat: 900, every: 40, max: 32});
       await t.play('drill', {...first, ledBeat: 60000 / 48, every: 40, max: 32});

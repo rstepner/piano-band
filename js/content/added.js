@@ -2,6 +2,7 @@
 // Each becomes a piece like any other, with its parts. Its id begins with "my".
 
 import {save, store} from '../state.js';
+import {findFingers} from './findfingers.js';
 import {layout, note} from '../music.js';
 
 const KEY = 'band-game-songs';
@@ -48,23 +49,20 @@ export function addedSong(id) {
 // A note as text: < on the lower staff, _ in the lower of two voices, its name, ~ how long, ^ its finger.
 function read(txt) {
   const [, low, inner, name, len, f] = txt.match(/^(<?)(_?)([^~]+)~([\d.]+)(?:\^(\d))?$/);
-  return [{...note(name), lh: !!low, ...(inner && {inner: true}), len: exact(+len)}, +f || undefined];
+  return {...note(name), lh: !!low, ...(inner && {inner: true}), len: exact(+len), ...(f && {given: +f})};
 }
 const exact = x => Math.round(x * 48) / 48; // thirds of a beat are cut off in the file
 export function build(s) {
   const p = {...s, h: [...s.h], added: true, taught: true}; // taught: slower until you know it
   p.ev = s.ev.map(([beats, txt]) => {
     const d = exact(beats);
-    const all = txt.split(' ').map(read),
-      finger = lh => all.findLast(([n, f]) => f && n.lh === lh)?.[1],
-      e = {n: all.map(([n]) => n), d};
+    const e = {n: txt.split(' ').map(read), d};
     for (const n of e.n) if (Math.abs(n.len - d) < 1e-6) delete n.len;
-    if (finger(false)) Object.assign(e, {f: finger(false), pf: true});
-    if (finger(true)) Object.assign(e, {lf: finger(true), pl: true});
     return e;
   });
   layout(p);
   for (const e of p.ev) e.p = exact(e.p);
+  findFingers(p);
   p.parts = cut(p);
   return p;
 }
