@@ -80,11 +80,6 @@ header button {
   color: var(--ivory);
   font-size: 15px;
 }
-#hint[aria-pressed='false'] {
-  background: transparent;
-  color: var(--plum);
-  box-shadow: inset 0 0 0 2px var(--plum);
-}
 
 #stage {
   position: relative;
@@ -499,7 +494,6 @@ body.run #pz {
 .ev .name {
   fill: currentColor !important;
 }
-#lane[data-names='off'] .name,
 #lane[data-names='after'] .ev:not(.hit):not(.skip):not(.help) .name {
   display: none;
 }
@@ -1180,9 +1174,6 @@ body.full header > * {
 }
 body.full header h1 {
   visibility: hidden;
-}
-body.full header #hint {
-  display: none;
 }
 body.full #menu {
   z-index: 7;
@@ -2479,13 +2470,7 @@ body.run #stage.dream > svg {
   width: 28px;
   height: 28px;
 }
-#ob button.t {
-  display: flex;
-  gap: 8px;
-  font-size: 15px;
-}
-#ob input[type='text'],
-#ob textarea {
+#ob input[type='text'] {
   width: 100%;
   min-height: 52px;
   padding: 8px 14px;
@@ -2501,14 +2486,6 @@ body.run #stage.dream > svg {
   text-align: center;
   -webkit-user-select: text;
   user-select: text;
-}
-#ob textarea {
-  min-height: 64px;
-  font:
-    600 12px/1.3 ui-monospace,
-    monospace;
-  text-align: left;
-  resize: none;
 }
 .obd {
   display: flex;
@@ -2527,13 +2504,6 @@ body.run #stage.dream > svg {
   position: absolute;
   right: 12px;
   top: 10px;
-}
-#ob .ok {
-  color: #1f8f86;
-}
-#ob .warn {
-  font-weight: 800;
-  color: #c8324f;
 }
 @media (max-height: 480px) {
   #ob {
@@ -2555,9 +2525,6 @@ body.run #stage.dream > svg {
   }
   #ob button {
     min-height: 48px;
-  }
-  #ob textarea {
-    min-height: 44px;
   }
 }
 /* the gear menu: a sheet of signs. The piano on top says what is listening; a tap finds it, or swaps keyboard and microphone. */
