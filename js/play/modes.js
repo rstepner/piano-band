@@ -7,16 +7,36 @@ import {barNo, duo, mine, song, top} from '../music.js';
 export const pm = p => (save.mode[p.id] = save.mode[p.id] || {});
 // A scale you have not played steadily yet starts slowly, and gets faster as you do (ladder.js). Until your best is at the printed speed, it starts at your best.
 // After that it starts a little under your best speed, so that the first laps can be steady ones.
-const SLOW = 40,
-  FIRST = 0.7; // of the printed speed: the tune of a lesson, and its parts, until it was played to its end once
-function start(p) {
-  const printed = p.bpm / p.q,
-    best = save.best[p.id];
-  if (p.taught && !save.fin[p.id]) return Math.round(FIRST * printed);
-  if (!scale(p)) return printed;
-  if (!best) return Math.min(SLOW, printed);
-  return Math.max(Math.min(best, printed), Math.round(0.8 * best));
+const SLOW = 40;
+
+// The tune of a lesson, and its parts, start at the first of these shares of the printed speed. It goes to the next one when you played it well, and stays there for the next day.
+// save.pace: the share of each tune, and for each part of a song the one its first round in time has (speedUp() in lead.js).
+const PACE = [0.7, 0.85, 1];
+const printed = p => p.bpm / p.q;
+const wholeId = p => (p.part ? p.id.replace(/\.part$/, '') : p.id);
+const paceOf = p => save.pace?.[wholeId(p)] ?? (save.fin[wholeId(p)] ? 1 : PACE[0]);
+export const partPace = p => save.pace?.[`${wholeId(p)}/${p.part}`] ?? 0.6;
+export const keepPace = (p, x) => ((save.pace ||= {})[p.part ? `${wholeId(p)}/${p.part}` : p.id] = +x.toFixed(2));
+// so many slips are still playing well
+export const well = (slips, ev) => slips <= ev.length / 10;
+// The tune of a lesson was played to its end at so many beats a minute. Call it before save.fin knows. Returns true when it goes faster from now on.
+export function pickUp(p, bpm, good) {
+  if (!p.taught) return false;
+  const old = paceOf(p),
+    next = good ? (PACE.find(x => x > bpm / printed(p) + 0.02) ?? 1) : old;
+  keepPace(p, Math.max(old, next));
+  return next > old;
 }
+function start(p) {
+  const best = save.best[p.id],
+    share = p.taught ? paceOf(p) : 1;
+  if (share < 1) return Math.round(share * printed(p));
+  if (!scale(p)) return printed(p);
+  if (!best) return Math.min(SLOW, printed(p));
+  return Math.max(Math.min(best, printed(p)), Math.round(0.8 * best));
+}
+// a tune that is not at its printed speed yet: it gets faster by itself
+export const slowed = p => !!p.taught && paceOf(p) < 1;
 export const tempo = p => (save.mode[p.id] || {}).bpm || start(p);
 // a scale, or chords that go on from the first step: the drummer leads, and the band has its ladder (ladder.js)
 export const scale = p => !!p.loop && (p.kind === 'Scale' || p.step > 0);
@@ -29,7 +49,7 @@ export function how(p) {
     m = save.mode[p.id] || {};
   if (scale(p)) return {scale: true, lead: lead && (!!seq || !m.me), hand: 'b', bpm: tempo(p)};
   const own = p.one || (p.sung ? 'l' : 'b'); // a singer has the tune, and you have the chords
-  if (seq) return {song: true, lead, hand: own, bpm: p.bpm / p.q};
+  if (seq) return {song: true, lead, hand: own, bpm: printed(p)};
   const o = {song: true, lead: lead && !m.me, hand: duo(p) ? md.hand : own, bpm: tempo(p)};
   if (md.slip && slipBars(p, o.hand).length) Object.assign(o, {slip: true, lead: false}); // the bit to fix is played slowly, and the band waits for you
   return o;

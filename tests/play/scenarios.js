@@ -1008,6 +1008,7 @@ export const SCENARIOS = {
       must('nothing is kept of the parts', !(await saved(t)).fin.L3b);
       await t.tap('warmGo');
       await t.play('L3b', {ledBeat: led, every: 40});
+      must('and a little faster', (await saved(t)).pace.L3b === 0.85);
       must('the new tune will come back', (await saved(t)).back.L3b.join() === '2026-01-15,0');
       await t.tap('warmGo');
       await t.play('L1b', {ledBeat: 750});
@@ -1164,11 +1165,10 @@ export const SCENARIOS = {
       const wrong = Object.fromEntries(Array.from({length: 100}, (_, i) => [i, 'wrong']));
       const n = parts[1].ev.length;
       await t.play('booking', {...slow, dur: lengths(parts[1]), slips: wrong, max: 3 * n});
-      await t.adv(4000);
-      must('played badly, there is a step in between', (await state()).rate === 0.8);
-      await t.play('booking', {...slow, dur: lengths(parts[1]), slips: wrong});
-      must('played badly it still goes on', (await done()) === 2);
+      must('played badly, slow is enough for today', (await done()) === 2);
+      must('and the page says so', (await words(t, '#warm .tell')).includes('Slow is right for today'));
       const kept = await saved(t);
+      must('the speeds are kept: ' + J(kept.pace), J(Object.values(kept.pace)) === '[1,0.6]');
       must(
         'nothing is kept of the parts',
         J([kept.fin, kept.best, kept.mode]) === J([before.fin, before.best, before.mode]),

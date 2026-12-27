@@ -12,6 +12,7 @@ import {aim} from '../piano/mic.js';
 import {clearPage, end, farKeys, keepSlips} from './run.js';
 import {dotsOf, keepComing, near, playedToday, readWell} from './progress.js';
 import {grow} from './keys.js';
+import {keepPace, pickUp, well} from './modes.js';
 import {counted, mostLaps} from './rehearsal.js';
 import {change, learnt} from './change.js';
 import {lapsOver} from './garage.js';
@@ -192,11 +193,16 @@ function finishInSet(run) {
   seqNext(run, g.n);
 }
 
-// A part of a song before a booking: its stars stand over its sign, and nothing else is kept.
+// A part of a song: its stars stand over its sign. Only the speed it got to is kept.
 function finishPart(run) {
-  const won = stars(gigScore([run]));
+  const won = stars(gigScore([run])),
+    share = (g.rate * g.o.bpm) / (g.p.bpm / g.p.q),
+    good = well(g.wrong + g.skips, g.ev);
+  if (g.lead) keepPace(g.p, good || g.rate < 1 ? share : Math.max(0.6, share - 0.2)); // where its next lesson starts
+  store();
+  const slower = g.lead && g.rate < 1;
   curtain();
-  counted(won);
+  counted(won, slower && 'Slow is right for today. Next time you go on from here.');
   result(won);
 }
 
@@ -254,6 +260,7 @@ function finishTune(run, old, best) {
   if (best) tip += old ? `New best speed, up from ${old}.` : 'That is your speed to beat.';
   else if (old) tip += `Best clean speed: ${old}.`;
   if (whole) {
+    if (g.lead && pickUp(p, o.bpm, well(g.wrong + g.skips, g.ev))) tip += ' Next time it goes a little faster.';
     keepComing(p);
     save.fin[p.id] = 1;
   }

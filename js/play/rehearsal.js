@@ -268,7 +268,7 @@ function drawSigns() {
     .join('');
   box.querySelector('.today').hidden = parts.length < 2;
   box.querySelector('.tell > div').innerHTML =
-    `${head ? `<small>${head}</small>` : ''}<h2>${name}</h2><p>${what}</p>${why ? `<p>${why}</p>` : ''}`;
+    `${now.note || head ? `<small>${now.note || head}</small>` : ''}<h2>${name}</h2><p>${what}</p>${why ? `<p>${why}</p>` : ''}`;
   const go = box.querySelector('.tell .go'),
     past = box.querySelector('.skip');
   go.innerHTML = ic(all ? 'ok' : 'play');
@@ -284,11 +284,13 @@ export function goOn() {
   if (!now.ready) return begin();
   box.hidden = true;
   const part = now.parts[now.k];
+  now.note = '';
   part ? part.go() : toChoice();
 }
 function skip() {
   now.k = after(now.k);
   now.just = -1;
+  now.note = '';
   now.k < now.parts.length ? signs() : toChoice();
 }
 box.onclick = e => {
@@ -315,9 +317,11 @@ $('pnx').onclick = () => {
 // how many laps of a scale one run has: the warm-up is over sooner
 export const mostLaps = () => now?.parts[now.k]?.laps ?? 6;
 
+// note: a line about it for the page with the signs, in place of the name of the lesson.
 // The part was played. True when it was not the step of the lesson: then it is only that piece that gets its stars.
-export function counted(won) {
+export function counted(won, note) {
   if (!now) return false;
+  now.note = note;
   const part = now.parts[now.k];
   part.done = true;
   if (part.step) {
