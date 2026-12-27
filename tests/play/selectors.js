@@ -55,6 +55,11 @@ export const SEL = {
   result: '#res',
   tune: id => `#set [data-set="${id}"]`, // the three tunes of a gig
   playSet: '#set .main',
+  gig: k => `#card [data-gig="${k}"]`, // of the bookings
+  shop: '#card [data-shop]',
+  shelf: k => `#card [data-shelf="${k}"]`,
+  thing: id => `#card [data-thing="${id}"]`,
+  buy: '#card [data-buy]',
 };
 // What the player inside the page reads while a tune runs.
 export const PAGE = {
@@ -85,4 +90,5 @@ export const BEATS = {
   chords: '4',
   line: '1*14 2',
   drill: '1',
+  booking: '1', // the test gives its own
 };

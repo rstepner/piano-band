@@ -1473,6 +1473,9 @@ body[data-at='shop'] #hm {
   width: max(52px, calc(56 * var(--u)));
   height: max(52px, calc(56 * var(--u)));
 }
+.sell :is(nav, .main) .ic {
+  height: max(26px, calc(28 * var(--u)));
+}
 .sell nav [aria-pressed='true'] {
   background: var(--teal);
   color: var(--cream);
@@ -1498,7 +1501,7 @@ body[data-at='shop'] #hm {
   width: 100%;
   min-height: 0;
 }
-.shelf .dear > svg {
+.shelf .dear:not(.try) > svg {
   opacity: 0.45;
 }
 .shelf .try {

@@ -2,14 +2,13 @@
 
 import {$, calm, flow, g} from '../state.js';
 import {ctx, pno, rouse} from '../sound.js';
-import {byId, short} from '../content/pieces.js';
 import {BOOKED, HALL} from '../content/venues.js';
 import {SHELVES} from '../content/shop.js';
 import {confetti, ic, tableau} from '../draw/art.js';
 import {allLooks, image, member} from '../draw/people.js';
 import {frame, scene} from '../draw/places.js';
 import {band, dressUp} from '../draw/stage.js';
-import {fee, offers, perform} from '../play/bookings.js';
+import {fee, offers, perform, titleOf} from '../play/bookings.js';
 import {lastOpen} from '../play/progress.js';
 import {offRehearsal} from '../play/rehearsal.js';
 import {buy, inUse, money, owns, swapped, use, wearing} from '../play/shop.js';
@@ -46,7 +45,7 @@ export function gigs() {
     'gigs',
     `<div class="gigs"><div class="top">${purse()}<button class="round" data-shop aria-label="Shop">${ic('shop')}</button></div>${offers()
       .map(({id, place}, k) => {
-        const name = short(byId(id));
+        const name = titleOf(id);
         return `<button class="offer" data-gig="${k}" aria-label="${BOOKED[place]}: ${name}, ${fee(id)} coins"><em>${tableau(place, win.up ? [1, 1] : [258, 190], 0)}</em><span><b>${name}</b><i class="coins">${coins(fee(id))}</i></span></button>`;
       })
       .join('')}</div>`,
@@ -93,7 +92,7 @@ export function shop(news) {
           return `<button data-thing="${id}" aria-pressed="${id === tried || used}" aria-label="${name}, ${own ? (used ? 'in use' : 'yours') : price + ' coins'}" class="${own ? 'own' : ''}${!own && price > money() ? ' dear' : ''}${id === tried ? ' try' : ''}">${PICTURE[shelf.id](id)}<span class="${own ? 'tick' + (used ? ' on' : '') : 'coins'}">${own ? ic('ok') : coins(price)}</span></button>`;
         })
         .join('')}</div>` +
-      `<button class="main" data-buy ${now ? '' : 'hidden'} ${now && now.price > money() ? 'disabled' : ''} aria-label="Buy ${now?.name}">${now ? coins(now.price) : ''}</button></div></div>`,
+      `<button class="main" data-buy ${now && now.price <= money() ? '' : 'hidden'} aria-label="Buy ${now?.name}">${now ? coins(now.price) : ''}</button></div></div>`,
   );
 }
 

@@ -3,7 +3,7 @@
 
 import {flow, save, setSeq, store} from '../state.js';
 import {BOOKINGS} from '../content/bookings.js';
-import {byId, short} from '../content/pieces.js';
+import {byId} from '../content/pieces.js';
 import {BOOKED} from '../content/venues.js';
 import {say} from '../draw/stage.js';
 import {buttons, result} from '../screens/cards.js';
@@ -22,6 +22,8 @@ export const bookingsOpen = () => isOpen(1);
 const level = () => (isOpen(3) ? 3 : isOpen(2) ? 2 : 1);
 const songOf = id => BOOKINGS.find(p => p.id === id);
 export const fee = id => FEE[songOf(id).level - 1];
+// its whole name, without who wrote it
+export const titleOf = id => byId(id).t.split(' (')[0];
 const pick = list => list[(Math.random() * list.length) | 0];
 
 // The gigs on the list. A tune comes back only when all the others were played, so the list gets short before a new shuffle.
@@ -51,7 +53,7 @@ export const nextPlace = () => offers()[0].place;
 export function perform(o) {
   const p = byId(o.id);
   flow.booking = o;
-  setSeq({v: o.place, booking: o, k: 0, res: [], joined: '', items: [{p, say: [short(p), BOOKED[o.place]]}]});
+  setSeq({v: o.place, booking: o, k: 0, res: [], joined: '', items: [{p, say: [titleOf(o.id), BOOKED[o.place]]}]});
   seqShow();
   play();
 }
@@ -70,7 +72,7 @@ export function paid(s) {
   b.offer = b.offer.filter(x => x.id !== o.id);
   o.paid = (o.paid || 0) + more;
   earnCoins(more);
-  say(`${more} coins`, `${short(byId(o.id))}, ${BOOKED[o.place]}.${s.joined}`);
+  say(`${more} coins`, `${titleOf(o.id)}, ${BOOKED[o.place]}.${s.joined}`);
   flow.pending = 'booking';
   flow.played = false;
   buttons();
