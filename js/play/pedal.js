@@ -5,6 +5,7 @@ import {$, g, paused, save, seq, store} from '../state.js';
 import {pedals, song} from '../music.js';
 import {ctx} from '../sound.js';
 import {feet} from '../draw/sheet.js';
+import {footTo} from '../piano/own.js';
 import {released, struckAt} from './run.js';
 
 export let down = false;
@@ -15,6 +16,7 @@ export function onPedal(v, ts) {
   const now = v >= (down ? 40 : 64);
   if (now === down) return;
   down = now;
+  footTo(down);
   $('score').classList.toggle('foot', down);
   if (down) {
     if (!save.foot) {
