@@ -1,5 +1,6 @@
 // Hear it, copy it, then read it: how a lesson shows its new thing, before its first step.
 // The game plays a short bit (content/hear.js), you find it on the piano by ear, then the same notes stand on the staff and you read them.
+// A wrong key never sends you back: what you played stays, and the game waits on the note you missed.
 // The ear round (ear.js) uses the same screen for its tunes, without the staff.
 // It looks like a run to the rest of the game: g is set, and g.copy takes the keys. A lost piano or a closed microphone ends it like any other run.
 
@@ -39,6 +40,7 @@ export const isNew = l => !save.done[l.id] && !save.pd[l.id] && !heard.has(l.id)
 export const begin = () => (!seq && lesson() && !flow.part && isNew(lesson()) ? copy(lesson()) : play()); // a set that waits for a piano goes on as it was
 
 // c: what is on the screen now. step: 'ear' the game plays, 'hand' you play by ear, 'page' you read.
+// tries: how many notes went wrong. miss: how often the note you are on did.
 // What it is used for says what comes next: copied(p, tries, at) when you have played it back, skip(p, tries) after a tap on the arrow, after() when you have read it.
 let c = null;
 
@@ -81,7 +83,7 @@ export function open(use) {
 // A bit to play back, ready for beat 0 like the one of bit(). hand: the picture of its fingers. plays: how often it is heard before it is your turn.
 // dots: one for each bit of a round, with what came of it
 export function bring(p, {hand, plays = 1, dots = []}) {
-  Object.assign(c, {p, ev: p.ev, tries: 0, plays, strum: c.guitar, slip: false, got: new Set(), at: []});
+  Object.assign(c, {p, ev: p.ev, tries: 0, miss: 0, plays, strum: c.guitar, got: new Set(), at: []});
   Object.assign(c.run, {p, ev: p.ev, i: 0});
   box.classList.remove('no');
   box.classList.toggle('round', !!dots.length);
@@ -113,9 +115,9 @@ function pills() {
 const pill = (k, cls, on = true) => low.querySelectorAll('.pills span')[k]?.classList.toggle(cls, on);
 const clear = () => low.querySelectorAll('.pills span').forEach(s => (s.className = ''));
 
-// The keyboard. At first it shows only where to start: the lowest note of each hand. After three wrong tries it lights the keys, the next ones pink.
+// The keyboard. At first it shows only where to start: the lowest note of each hand. After a second miss on a note it lights the keys, the next ones pink.
 function keyboard() {
-  const lost = c.tries > 2,
+  const lost = c.miss > 1,
     ev = c.ev[c.run.i],
     lab = {};
   for (const e of lost ? c.ev : [c.ev[0]])
@@ -152,13 +154,14 @@ function loud(b) {
   return moves ? LOUD[a[1]] + ((LOUD[z[1]] - LOUD[a[1]]) * (b - a[0])) / (z[0] - a[0]) : LOUD[a[1]];
 }
 // With the hand on the screen the notes come when its fingers go down, else at the speed of the piece.
-function listen() {
+// from: the event it starts at. What was played before it stays.
+function listen(from = 0) {
   const per = 60 / c.p.bpm,
     byHand = c.hand && !calm;
   show('ear');
-  restart();
+  if (!from) restart();
   c.wait = 0;
-  c.next = 0;
+  c.next = from;
   c.t0 = ctx.currentTime + (byHand ? 0 : 0.6);
   if (c.strum) {
     // the chord of the key first
@@ -167,6 +170,7 @@ function listen() {
     c.t0 += 2 * per;
   }
   c.times = byHand ? c.hand.times : c.ev.map(e => swung(c.p, e.p) * per);
+  c.t0 -= c.times[from];
   const last = c.ev.length - 1;
   c.lens = c.ev.map((e, k) =>
     k < last && byHand ? c.times[k + 1] - c.times[k] : Math.max(byHand ? 0.9 : 0, Math.min(2, e.d * per)),
@@ -181,7 +185,7 @@ function chord(ch, t) {
   for (const x of [0, mid, 7]) pno(48 + bass + x, t, 1.2, LOUD.mf);
 }
 function restart() {
-  c.run.i = 0;
+  c.run.i = c.miss = 0;
   c.at = [];
   c.got.clear();
   c.shift = null;
@@ -190,7 +194,7 @@ function restart() {
 // your turn. Over the microphone the last note has to die away first.
 function yours() {
   show('hand');
-  clear();
+  c.ev.forEach((_, k) => pill(k, 'on', false));
   c.since = ctx.currentTime;
   c.open = src === 'mic' ? ctx.currentTime + 0.4 : 0;
 }
@@ -233,7 +237,6 @@ const later = (s, then) => {
 
 // ---------- you play ----------
 function key(m) {
-  if (c.slip) return later(0.7, again); // still playing after a wrong key: wait until it is quiet
   if (c.wait) return;
   const e = c.ev[c.run.i],
     off = c.shift ?? octaveOff(e, m) ?? 0,
@@ -250,7 +253,7 @@ function key(m) {
   c.shift = off; // a keyboard set to another octave, or your own place on it, is fine
   c.got.add(x);
   if (e.n.every(n => c.got.has(n.m))) right(c.run.i);
-  else if (c.tries > 2) keyboard();
+  else if (c.miss > 1) keyboard();
 }
 // event k is played (the microphone may have missed the one before it)
 function right(k) {
@@ -263,14 +266,16 @@ function right(k) {
   c.run.i = k + 1;
   c.got.clear();
   c.since = ctx.currentTime;
-  if (c.step === 'page') c.tries = 0;
+  const lost = c.miss > 1;
+  c.miss = 0;
+  box.classList.remove('no');
   if (c.run.i === c.ev.length) {
     c.run.i--; // the keys still coming in are for no note
     crash(ctx.currentTime);
     return later(0.9, () => (c.step === 'page' ? c.after() : c.copied(c.p, c.tries, c.at)));
   }
   if (c.step === 'page') mark(c.run.i, 'now');
-  if (c.tries > 2 || c.step === 'page') keyboard();
+  if (lost || c.step === 'page') keyboard();
   if (src === 'mic') aim(c.run.i);
 }
 const dropHand = () => {
@@ -278,32 +283,36 @@ const dropHand = () => {
   c.hand = null;
 };
 function wrong() {
-  c.tries++;
+  if (!c.miss++) c.tries++;
   c.since = ctx.currentTime;
   if (c.step === 'page') {
     // reading: stay on the note. It shakes, turns pink, and then the keyboard shows it.
     mark(c.run.i, 'now');
     void pic.offsetWidth;
-    mark(c.run.i, 'now no' + (c.tries > 1 ? ' help' : ''));
+    mark(c.run.i, 'now no' + (c.miss > 1 ? ' help' : ''));
     return keyboard();
   }
-  c.slip = true;
+  box.classList.remove('no');
+  void box.offsetWidth;
   box.classList.add('no');
-  later(0.7, again);
+  if (c.miss > 1) {
+    dropHand();
+    keyboard();
+  }
+  if (src === 'mic') return later(0.7, () => listen(c.run.i)); // it was silence, so the rest of the bit again
+  const e = c.ev[c.run.i];
+  for (const n of e.n) (c.guitar ? pluck : pno)(n.m, ctx.currentTime + 0.3, 0.8, LOUD.mf); // how the missed note sounds
 }
-// after a wrong try, or a tap on the ear: the bit once more, and yours again
+// after a tap on the ear: the bit once more, and yours again
 function again() {
-  c.slip = false;
   box.classList.remove('no');
   if (c.step === 'page') low.innerHTML = pills();
-  if (c.tries > 2) dropHand();
   listen();
   if (!c.hand) keyboard();
 }
 function read() {
   dropHand();
-  c.wait = c.tries = c.run.i = 0;
-  c.slip = false;
+  c.wait = c.tries = c.miss = c.run.i = 0;
   c.got.clear();
   box.classList.remove('no');
   show('page');

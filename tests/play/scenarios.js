@@ -305,24 +305,23 @@ export const SCENARIOS = {
   },
 
   // ---------- a lesson: hear it, copy it, read it, then its steps ----------
-  // a wrong key plays the bit again, three light the keys. On the staff the note stays until it is right. An octave off is fine.
+  // a wrong key keeps your place, a second one lights the key. On the staff the note stays until it is right. An octave off is fine.
   copy: {
     store: J(NEW),
     size: UP,
     async run(t) {
       await t.tap('big');
       await heardIt(t);
-      for (let i = 1; i <= 3; i++) {
-        await notes(t, 60, 61);
-        await t.adv(700, `wrong ${i}`);
-        must('the bit plays again', (await stepNow(t)) === 'ear');
-        await heardIt(t);
-        must('keys light up after three tries', (await lit(t)) === i > 2);
-      }
-      await notes(t, 72, 74, 76, 77);
+      await notes(t, 72, 74, 73);
+      must('a wrong key keeps your place', (await stepNow(t)) === 'hand' && !(await lit(t)));
+      await notes(t, 73);
+      must('the second one lights the key', await lit(t));
+      await notes(t, 76);
+      must('and the light goes out', !(await lit(t)));
+      await notes(t, 77);
       await t.adv(700, 'copied an octave higher');
-      await notes(t, 72, 73, 73, 73);
-      must('three wrong keys on the staff light the key', (await lit(t)) && (await stepNow(t)) === 'page');
+      await notes(t, 72, 73, 73);
+      must('two wrong keys on the staff light the key', (await lit(t)) && (await stepNow(t)) === 'page');
       await notes(t, 74, 76, 77);
       await t.adv(900, 'read');
       must('then the first step starts', (await stepNow(t)) === 'away' && (await running(t)));
@@ -348,7 +347,7 @@ export const SCENARIOS = {
       must('a lost piano ends it', (await stepNow(t)) === 'away');
     },
   },
-  // a round by ear, from a lesson: a tune played wrong comes again, one left out is lost, the others are right, and the tunes get longer
+  // a round by ear, from a lesson: a tune with a wrong key goes on, one left out is lost, the others are right, and the tunes get longer
   ear: {
     store: J({...FULL, piece: 'L10', ear: [0, 0]}),
     async run(t) {
@@ -364,10 +363,8 @@ export const SCENARIOS = {
       await playStep(t, 'L10', 2);
       await heardIt(t);
       const [{m}] = await tune();
-      await notes(t, m, m + 1);
-      await t.adv(700, 'wrong');
-      must('the tune plays again', (await stepNow(t)) === 'ear');
-      await heardIt(t);
+      await notes(t, m + 1);
+      must('it waits for the note', (await stepNow(t)) === 'hand');
       await playIt();
       await t.tap('copyNext');
       for (let i = 0; i < 2; i++) {
