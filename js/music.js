@@ -98,7 +98,12 @@ export function pass(ev, i) {
   return fwd && b.f === 1 && a.f > 1 ? 'under' : !fwd && a.f === 1 && b.f > 1 ? 'over' : '';
 }
 // The part of event e that is for one hand, with its own finger. In a scale for both hands the left hand has the first note and the finger lf.
+// In the chords of a key each note has its own finger.
 export function inHand(e, lh) {
+  if (e.n[0].f) {
+    const n = e.n.filter(n => n.lh === lh);
+    return n.length ? {n, lh} : null;
+  }
   if (e.lf) return lh ? {n: [e.n[0]], f: e.lf, lh} : {n: [e.n[1]], f: e.f};
   return !!e.lh === lh ? e : null;
 }

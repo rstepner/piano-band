@@ -40,7 +40,7 @@ $('piece').innerHTML =
     'Tunes from the lessons',
     TUNES.filter(t => !t.loop && /[bc]$/.test(t.id)),
   ) +
-  grp('Chords, left hand', CH) +
+  grp('Chords', CH) +
   grp('Major scales, one octave', SC1.slice(0, 12)) +
   grp('Harmonic minor scales, one octave', SC1.slice(12)) +
   grp('Major scales, two octaves', SC.slice(0, 12)) +

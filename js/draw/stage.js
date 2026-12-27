@@ -25,11 +25,17 @@ export function showHand(ev) {
   $('keys').innerHTML = '';
   drawn = [true, false]
     .map(lh => ev.map(e => inHand(e, lh)))
+    .map(own => own.filter(Boolean))
     .filter(own => own[0])
     .map(own => {
-      const keys = Object.fromEntries(own.map(e => [e.n[0].m, e.f])),
+      const keys = Object.fromEntries(own.flatMap(e => e.n.map(n => [n.m, n.f ?? e.f]))),
         host = $('keys').appendChild(document.createElement('div'));
-      return fingering(host, {keys, hand: own[0].lh ? 'left' : 'right', steps: own.map(e => [e.n[0].m]), loop: true});
+      return fingering(host, {
+        keys,
+        hand: own[0].lh ? 'left' : 'right',
+        steps: own.map(e => e.n.map(n => n.m)),
+        loop: true,
+      });
     });
   drawn.forEach(h => h.play());
 }
@@ -135,7 +141,7 @@ export function setStage(p) {
 
 // the run is over: put away what belongs to playing, and give the page its size between runs. on: a set goes on, so the crowd and the hall stay
 export function strike(on) {
-  $('stage').classList.remove('dark', 'lit', 'count', 'nap', 'call', 'jam');
+  $('stage').classList.remove('dark', 'lit', 'count', 'nap', 'call', 'jam', 'over');
   $('lane').classList.remove('yours', 'solo');
   bobs.forEach(b => put(b, 'transform', ''));
   voice.move(0);

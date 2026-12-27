@@ -612,6 +612,27 @@ export const SCENARIOS = {
       must('the band is back', await led());
     },
   },
+  // chords grow like a scale: a late chord gets its own practice, and once the laps are steady the guitarist plays a tune over them
+  'chords-grow': {
+    store: J({...FULL, keys: {chC: {level: 2}}}),
+    async run(t) {
+      const beat = {ledBeat: 1200, dur: lengths(byId('chC3'))};
+      await choose(t, 'chC');
+      await t.tap('play');
+      await t.play('drill', {...beat, max: 26, slips: {2: 'late:380', 7: 'late:380', 15: 'late:380', 20: 'late:380'}});
+      await t.adv(1500, 'the spot');
+      must('the hand shows the chord', !(await t.evalIn(() => robot.has('body.led'))) && (await shown(t, '#keys')));
+      await t.play('drill', {dur: [1], beat: 1500, max: 12});
+      await t.play('drill', {...beat, max: 40});
+      must('the guitarist has the light', await t.evalIn(() => robot.has('#stage.over #p2.solo')));
+      await t.press(84);
+      const {keys, best} = await saved(t);
+      must(`the next level: ${J(keys)}`, keys.chC.level === 3 && best.chC3 === 50);
+      must('and something new', (await t.evalIn(async () => (await import('/js/state.js')).cur.id)) === 'chC3');
+      await choose(t, 'chC');
+      must('with both hands', (await t.evalIn(async () => (await import('/js/state.js')).cur.id)) === 'chC4');
+    },
+  },
   // the music has the screen to itself, and a line is kept as first-try reading
   'reading-line': {
     store: J({...SEASONED, rp: 0}),

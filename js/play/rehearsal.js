@@ -1,5 +1,5 @@
 // The daily rehearsal: the first press of the big button each day plays about five minutes, one part after another.
-// 1 a scale you know, three laps. 2 the step you pressed for. 3 a fresh reading line. 4 a tune you finished before.
+// 1 a scale or the chords of a key you know, three laps. 2 the step you pressed for. 3 a fresh reading line. 4 a tune you finished before.
 // Each part is a run like any other, and counts like any other. Only its result gives way to the row of signs.
 
 import {$, cur, flow, g, save, store, today} from '../state.js';
@@ -20,7 +20,7 @@ import {end, gapT, play, setGapT} from './run.js';
 import {count} from './score.js';
 import {putUp} from './sets.js';
 
-const LAPS = 3, // of the scale: when all are steady, its key grows
+const LAPS = 3, // of the scale or the chords: when all are steady, their key grows
   STEPS = 3, // done before the first rehearsal
   SHOWN = 2200; // ms that the signs stay
 
@@ -56,7 +56,7 @@ function plan(l) {
   });
   const fresh = rl(POS.length - 1).gen; // as far as your reading has come
   return [
-    own('scales', short(scale), () => scale, {laps: LAPS}),
+    own(KIC[kind(scale)], short(scale), () => scale, {laps: LAPS}),
     {sign: k < 0 ? 'idea' : KIC[kind(step)], name: k < 0 ? l.card.big : short(step), step: true, go: () => start(l, k)},
     own('read', 'Reading line', fresh, {fresh}),
     tune && own('tune', short(tune), () => tune),

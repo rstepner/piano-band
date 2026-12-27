@@ -2,7 +2,7 @@
 
 import {$, calm, cur, flow, g, save, store} from '../state.js';
 import {LESSONS, lesson, nick} from '../content/lessons.js';
-import {CIRCLE, KEYTUNE, REL, kind, short} from '../content/pieces.js';
+import {CIRCLE, KEYTUNE, REL, byId, kind, short} from '../content/pieces.js';
 import {HALL, VENUE, venueOf} from '../content/venues.js';
 import {KIC, SAND, esc, ic, placePic, starPic, tableau, tall} from '../draw/art.js';
 import {hallBand, hallSign} from '../draw/hall.js';
@@ -15,7 +15,7 @@ import {offRehearsal, rehearse} from '../play/rehearsal.js';
 import {copy, isNew} from '../play/copy.js';
 import {PASS, gigPassed, isOpen, lastOpen, starsOf} from '../play/progress.js';
 import {ended, hallGig} from '../play/finale.js';
-import {LEVELS, levelOf} from '../play/keys.js';
+import {LEVELS, due, levelOf} from '../play/keys.js';
 import {gig} from '../play/sets.js';
 import {offer} from '../play/garage.js';
 import {choose, meet, pick, ui} from './cards.js';
@@ -50,15 +50,15 @@ export function home() {
     begun = all.filter(k => keySteps(k).some(x => x[0])).length,
     nx = LESSONS.find(l => !save.done[l.id]);
   $('ctext').textContent =
-    `Each key fills in as you learn its scale, its three chords and its tune. Major keys are outside, their minor partners inside. A scale fills in ring by ring, one for each new day of steady laps. ${begun} of 24 begun. Tap a key to work on it${nx && lesson() ? ', or press Play for lesson ' + lesson().t.split('.')[0] : ''}.`;
+    `Each key fills in as you learn its scale, its three chords and its tune. Major keys are outside, their minor partners inside. A scale and its chords fill in ring by ring, one for each new day of steady laps. ${begun} of 24 begun. Tap a key to work on it${nx && lesson() ? ', or press Play for lesson ' + lesson().t.split('.')[0] : ''}.`;
   const pt = (r, a) => `${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)}`,
     sec = (r0, r1, a0, a1) =>
       `M${pt(r0, a0)}L${pt(r1, a0)}A${r1} ${r1} 0 0 1 ${pt(r1, a1)}L${pt(r0, a1)}A${r0} ${r0} 0 0 0 ${pt(r0, a0)}z`;
-  // the scale of a key fills in ring by ring, from the inside, one for each level
-  const rings = (key, r0, r1, a0, a1) =>
+  // the scale and the chords of a key fill in ring by ring, from the inside, one for each level
+  const rings = (level, r0, r1, a0, a1) =>
     Array.from({length: LEVELS}, (_, i) => {
       const r = x => r0 + ((r1 - r0) * x) / LEVELS;
-      return `<path d="${sec(r(i), r(i + 1), a0, a1)}" fill="${i < levelOf(key) ? '#ffd05a' : '#eadbd0'}" stroke="#fff6ea"/>`;
+      return `<path d="${sec(r(i), r(i + 1), a0, a1)}" fill="${i < level ? '#ffd05a' : '#eadbd0'}" stroke="#fff6ea"/>`;
     }).join('');
   const ring = (keys, r0, r1, fs) =>
     keys
@@ -71,9 +71,9 @@ export function home() {
           `<g data-k="${k}">` +
           st
             .map((x, j) =>
-              j
+              j > 1
                 ? `<path d="${sec(r0, r1, a(j), a(j + 1))}" fill="${x[0] ? '#ffd05a' : '#eadbd0'}"/>`
-                : rings(k, r0, r1, a(0), a(1)),
+                : rings(levelOf((j ? 'ch' : '') + k) || +!!x[0], r0, r1, a(j), a(j + 1)),
             )
             .join('') +
           `<path d="${sec(r0, r1, a(0), a(st.length))}" fill="none" stroke="#fff6ea" stroke-width="2"/><text x="${(((r0 + r1) / 2) * Math.cos(mid)).toFixed(1)}" y="${(((r0 + r1) / 2) * Math.sin(mid) + fs * 0.36).toFixed(1)}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="#35102e">${k.replace('#', '♯').replace(/(?<=^[A-G])b/, '♭')}</text></g>`
@@ -387,10 +387,10 @@ export function path() {
   show();
 }
 
-// a tap on a key opens the first thing not yet done in it
+// a tap on a key opens the first thing not yet done in it, and after that its scale or its chords, whichever you left longest
 function go(k) {
   const st = keySteps(k);
-  choose((st.find(x => !x[0]) || st[0])[1]);
+  choose(st.find(x => !x[0])?.[1] ?? due([byId(k + '1'), byId('ch' + k)]).id);
 }
 $('card').onclick = e => {
   e.stopPropagation();

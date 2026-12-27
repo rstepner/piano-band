@@ -290,16 +290,18 @@ function stretch(a, b, bad, drill) {
   g.per = g.tp * 1.25;
   secGo('Slow it down');
 }
-// A scale went round twice with note k late or wrong. The band stops, and you play the four notes around it, up to three even times.
+// A scale or chords went round twice with note k late or wrong. The band stops, and you play the four notes around it, up to three even times.
 const EVEN = 3,
   ENOUGH = 8; // even or not, after so many times the scale comes back
 export function drill(k) {
-  const a = Math.max(0, Math.min(k - 2, g.ev.length - 4));
+  const chords = g.p.kind === 'Chords',
+    whole = chords && g.ev[k].n.length > 1,
+    a = Math.max(0, Math.min(chords ? k - (k % 4) : k - 2, g.ev.length - 4)); // chords go by four: in the same hand position
   for (let i = a; i < a + 4; i++) g.drilled.add(i);
   g.bad.clear();
   clearPage();
   stretch(a, a + 3, [k], {even: 0, times: 0});
-  showHand(g.ev.slice(a, a + 4));
+  showHand(whole ? [g.ev[k]] : g.ev.slice(a, a + 4));
 }
 // one time through the four notes is over
 function drillEnd(ok) {
