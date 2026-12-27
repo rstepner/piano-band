@@ -35,7 +35,7 @@ export function dots(n, c, mid) {
       ? ($('lane').clientWidth - (n - 1) * w) / 2
       : Math.max(r + 7, +bar.getAttribute('x') - r - 6 - (n - 1) * w),
     line = page.K === 2 ? (page.lineOf[k] % 2) * page.SH : 0,
-    y = mid ? $('lane').clientHeight / 2 : line + page.SH - r - 3;
+    y = mid ? $('lane').clientHeight / 2 : line + Math.min(page.foot, page.SH - (page.K === 1 || line ? 12 : 3)) - r; // clear of the edge of the screen
   d = document.createElementNS('http://www.w3.org/2000/svg', 'g');
   d.id = 'dots';
   d.dataset.key = key;
@@ -161,6 +161,7 @@ export function draw(p, keep) {
     barOf: s.events.map(e => e.bar),
     K: s.K,
     SH: s.SH,
+    foot: s.foot,
     n: s.n,
     grand: s.grand,
     bass: s.bass,

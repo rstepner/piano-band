@@ -734,6 +734,7 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
     svg: html,
     K,
     SH,
+    foot: y0 + used, // the lowest a line of music reaches
     n: lines.length,
     grand,
     bass,

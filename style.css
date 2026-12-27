@@ -2498,10 +2498,10 @@ body.run #stage.dream > svg {
 .obh .hit {
   position: absolute;
   left: 50%;
-  bottom: 10px;
+  bottom: 1.6vh;
   translate: -50%;
-  width: min(34vh, 180px);
-  height: min(34vh, 180px);
+  width: min(51vh, 400px);
+  height: auto;
   overflow: visible;
 }
 #ob .obh + .obx {
@@ -2511,9 +2511,8 @@ body.run #stage.dream > svg {
 }
 @media (max-width: 560px) {
   .obh .hit {
-    bottom: 72px;
-    width: 150px;
-    height: 150px;
+    bottom: 14vh;
+    width: 78vw;
   }
 }
 /* the end of the dream: the audience comes up in front, and claps. The scene of waking up goes on from this picture. */
@@ -2542,6 +2541,8 @@ body.run #stage.dream > svg {
     animation: clap 0.23s infinite alternate-reverse;
   }
   .obh .ring {
+    transform-origin: center;
+    transform-box: fill-box;
     animation: ring 1.2s infinite;
   }
   .obh .hk {
