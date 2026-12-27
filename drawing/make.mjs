@@ -1,6 +1,7 @@
-// Makes every picture of the game from the drawings here: node drawing/make.mjs [rooms | people | looks | bookings]
+// Makes every picture of the game from the drawings here: node drawing/make.mjs [rooms | people | looks | bookings | bus]
 // art/<place>.webp: the places, without the band. art/band/<who>-<part>.webp: the band in parts that move. js/draw/parts.js: where each part goes.
 // looks: only the clothes and the pianos of the shop, art/band/<who>-<part>-<look>.webp. people makes those too.
+// bus: only the van that drives over the first screen, art/bus.webp. rooms makes that too.
 // bookings: only the rooms of the gigs and what stands on the stage there, art/stage-<item>.webp. rooms makes those too.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -70,6 +71,8 @@ if (!only || only === 'rooms' || only === 'bookings') {
   for (const p of ['lights', 'spots', 'star'])
     await save('stage-' + p, svg('bookings.mjs', p, 'stage'), 2.5, {quality: 0.85});
 }
+if (!only || only === 'rooms' || only === 'bus')
+  console.log('art/bus.webp', await save('bus', svg('places.mjs', 'van', 'bus'), 3, {trim: true, quality: 0.85}));
 if (!only || only === 'rooms') {
   for (const p of ['garage', 'openmic', 'bar', 'studio', 'van', 'pop', 'classical'])
     await save(p, svg('places.mjs', p, 'room'), 3, {quality: 0.8});
@@ -140,7 +143,7 @@ const LOOKS = {
   white: PIANO,
   gold: PIANO,
 };
-if (only !== 'rooms' && only !== 'bookings') {
+if (!['rooms', 'bookings', 'bus'].includes(only)) {
   const old = only === 'looks' ? await import('../js/draw/parts.js') : {},
     PARTS = {...old.PARTS},
     PIVOT = {...old.PIVOT},

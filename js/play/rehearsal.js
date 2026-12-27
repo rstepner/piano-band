@@ -1,4 +1,4 @@
-// The daily rehearsal: a door of its own on the first screen, for about five minutes, one part after another.
+// The daily rehearsal: one of the three thoughts on the first screen, for about five minutes, one part after another.
 // 1 a scale or the chords of a key you know, three laps. 2 the next step of the lesson you are at. 3 a fresh reading line. 4 a tune you finished before.
 // Each part is a run like any other, and counts like any other. Only its result gives way to the row of signs.
 
@@ -76,7 +76,7 @@ function partOf([what, id, k]) {
 const kept = () => (save.rehearsal?.day === today() ? save.rehearsal : null);
 const allDone = day => day.parts.every((_, i) => day.done[i]);
 const planned = l => ({day: today(), parts: plan(l), done: []});
-// for its door on the first screen: for each part of today, is it done? Empty: there is no rehearsal yet.
+// for its picture on the first screen: for each part of today, is it done? Empty: there is no rehearsal yet.
 export function partsDone(l) {
   const {parts, done} = kept() || planned(l);
   return parts.map((_, i) => !!done[i]);
@@ -87,10 +87,13 @@ const after = k => {
     next = parts.findIndex((_, i) => i > k && !done[i]);
   return next < 0 ? parts.length : next;
 };
-// The door was tapped. place: the venue you rehearse at. Pressed again when all is done, it is another rehearsal, and today stays done.
+// Its picture was tapped. place: the venue you rehearse at. Pressed again when all is done, it is another rehearsal, and today stays done.
 export function rehearse(l, place) {
   let day = kept();
-  if (!day || allDone(day)) day = planned(l);
+  if (!day || allDone(day)) {
+    const next = planned(l);
+    day = next.parts.length || !day ? next : {...day, done: []};
+  }
   if (!day.parts.length) return;
   now = {day, parts: day.parts.map(partOf), k: 0, just: -1, place, ready: false};
   now.k = after(-1);
@@ -148,7 +151,7 @@ function drawSigns() {
 onTurn(() => now && !box.hidden && drawSigns());
 // a new member on the stage, or a phone put away: the music waits
 function soon() {
-  if ($('scene').hidden && !document.hidden) return goOn();
+  if ($('scene').hidden && $('way').hidden && !document.hidden) return goOn();
   setGapT(setTimeout(soon, 500));
 }
 export function goOn() {

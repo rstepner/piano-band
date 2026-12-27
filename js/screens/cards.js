@@ -25,6 +25,7 @@ export {met} from '../scenes/scenes.js';
 import {performAgain} from '../play/bookings.js';
 import {countUp, highKey, openBookings} from './bookings.js';
 import {onTurn, win} from './edges.js';
+import {toRoad} from './ways.js';
 import {FIRST, at, garageNext, homeOn, path, stepsDone, tapStop, setHomeOn, view} from './home.js';
 import {choosing, startSet} from './setlist.js';
 
@@ -271,7 +272,7 @@ export function next() {
   if (g || flow.busy) return;
   if (between()) return goOn();
   if (choosing()) return startSet();
-  if (homeOn && view === 'front') return path();
+  if (homeOn && view === 'front') return toRoad();
   if (flow.pending === 'gig' && flow.lastGig === HALL && gigPassed(HALL)) {
     finale(); // the last concert went well
     return play();
