@@ -1,11 +1,11 @@
 // Once a scale goes steadily with the whole band, each lap has one change: short notes, a swell, or long and short.
-// It is printed as in any other music, and the band plays that way too. You get a bar of the band, or the last bar of your solo, to read it.
+// It is printed as in any other music, and the band plays that way too. You get a bar of the band to read it.
 // A change stays on the page until you play it. Then the next one comes, also on another day (save.change: the one that is next).
 
 import {cur, g, save, src, store} from '../state.js';
 import {brush, guitar, hat, kick, bass, snare} from '../sound.js';
 import {draw} from '../draw/sheet.js';
-import {bassNote, chords} from './ladder.js';
+import {bassNote} from './ladder.js';
 import {played} from './score.js';
 
 const swell = ({ev}) => {
@@ -51,7 +51,7 @@ export function feel(x, ch, T) {
     back = b % 2 === 1; // beats 2 and 4
   if (!g.p.change) return false;
   const low = long => g.n > 1 && bassNote(x, ch) && bass(bassNote(x, ch), T, g.per * long),
-    strum = len => g.n > 2 && chords(x) && guitar(ch, T, len);
+    strum = len => g.n > 2 && guitar(ch, T, len);
   if (g.p.change === 'swell') {
     // brushes, and chords that ring
     if (on) brush(T, back ? 0.16 : 0.09, g.per * 0.8);

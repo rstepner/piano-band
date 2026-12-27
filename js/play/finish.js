@@ -1,10 +1,10 @@
-// Laps, solos and the end of a run: the numbers, and what they prove.
+// Laps and the end of a run: the numbers, and what they prove.
 
-import {$, dreaming, flow, g, md, save, seq, src, store, to, today} from '../state.js';
+import {$, cur, dreaming, flow, g, md, save, seq, src, store, to, today} from '../state.js';
 import {barNo} from '../music.js';
 import {crash, ctx} from '../sound.js';
 import {POS, climbed, readAt, readLine} from '../content/reading.js';
-import {kind} from '../content/pieces.js';
+import {kind, short} from '../content/pieces.js';
 import {MEMBERS, SOLOIST} from '../content/members.js';
 import {band, comeIn} from '../draw/people.js';
 import {clearPage, mark, pg} from '../draw/sheet.js';
@@ -14,15 +14,14 @@ import {PASS, dotsOf, earn, keepComing, near, playedToday, readWell} from './pro
 import {grow, levelFor} from './keys.js';
 import {farKeys, keepPace, partPace, pickUp, pm, well} from './modes.js';
 import {change, learnt} from './change.js';
-import {climb, faster, length, players, soloComes, tuneOver} from './ladder.js';
+import {climb, faster, length, players, tuneComes, tuneOver} from './ladder.js';
 import {STOPS, TURN, breath, countIn, drill, fromTop, inTime, secGo, turn} from './lead.js';
 import {count, even, gigScore, hard, lapNumbers, numbers, stars, tellApart, usual} from './score.js';
-import {seqNext} from './sets.js';
-import {solo} from './solo.js';
+import {nextTune} from './after.js';
+import {putUp, seqNext} from './sets.js';
 import {closeRound, newRound} from './tale.js';
-import {soloTaped} from './tape.js';
 import {touched} from './touch.js';
-import {counted, keepRung, lapsOver, mostLaps, now, onlySpot, steadyLaps, told, went} from './part.js';
+import {counted, keepRung, lapsOver, mostLaps, now, onlySpot, steadyLaps, told, went, wentOn} from './part.js';
 import {end, keepSlips} from './clock.js';
 import {buttons} from '../screens/page.js';
 import {stopTeaching} from './teach.js';
@@ -34,8 +33,6 @@ import {many} from '../util.js';
 
 // a new member gets a moment of their own, once the tune or the set is over
 const joins = [];
-
-const LONG = 6; // a run of so many rounds has time to go on after the solo. A shorter one ends in it.
 
 // the microphone can't hear wrong keys, only that a note did not come
 const slipped = n => (src === 'mic' ? `${many(n, 'note')} not heard` : many(n, 'slip'));
@@ -76,13 +73,12 @@ export function lap() {
     then = g.o.scale ? climb(clean, over ? -1 : spot) : '';
   if (over) {
     keepRung(g.rung);
-    return soloComes() ? solo(true) : finish();
+    return tuneComes() ? finishLaps(true) : finish();
   }
   $('stage').classList.toggle('over', tuneOver());
   light(tuneOver() ? SOLOIST - 1 : -1);
-  const fresh = g.o.scale && change(then === 'solo' || (clean && left === 1)); // the last round has one too
+  const fresh = g.o.scale && change(then === 'change' || (clean && left === 1)); // the last round has one too
   if (spot >= 0) return drill(spot);
-  if (then === 'solo' && mostLaps() === LONG && soloComes()) return solo();
   let news = clean
     ? `${g.o.scale ? 'Steady' : 'Clean'} lap at ${bpm}.`
     : slips
@@ -122,7 +118,7 @@ function lapLeave() {
   return ` ${WHO[g.n]} stopped.`;
 }
 
-// the key of the laps that are just over: its level before and now, how many were steady, and whether there is a solo to hear
+// the key of the laps that are just over: its level before and now, how many were steady, and in read how the tune after them went
 export let grown = null;
 export let missedNotes = new Set(); // the notes on the page that went wrong in the last run, for the result
 // the run is over: a last crash, and the band stays on the stage as it was
@@ -143,7 +139,9 @@ export function notDone() {
 
 const NONE = [false, false, false];
 
-function finishLaps() {
+let afterTune = null; // the result of the scale, while the tune after it is played
+// tune: one follows. What the laps proved is saved before it, and the result comes when it is over.
+function finishLaps(tune) {
   const p = g.p,
     N = g.laps.length,
     clean = g.laps.filter(l => l.clean),
@@ -168,16 +166,44 @@ function finishLaps() {
   if (g.o.scale && faster()) tip += ' The band starts a little faster next time.';
   if (best && p.side === 'r') tip += skill('scale', best);
   tip += proved(best && kind(p) === 'Chords' ? 'chords' : '');
-  grown = p.of && N ? {p, was, level: levelFor(p), steady: clean.length, n: N, solo: soloTaped()} : null;
+  grown = p.of && N ? {p, was, level: levelFor(p), steady: clean.length, n: N, read: ''} : null;
+  const over = () => {
+    went(clean.length, N, `laps ${good}`, grown);
+    say(many(N, 'lap'), tip);
+    if (grown?.read) wentOn(grown.read);
+    if (N) done(won);
+    else notDone();
+    to.result(won);
+  };
+  if (!tune) {
+    curtain();
+    return over();
+  }
+  const scale = cur,
+    n = g.n,
+    next = nextTune(scale, was);
+  next.after = `Now a tune in ${short(scale).replace(' harmonic', '')}`;
+  afterTune = {scale, over};
+  crash(ctx.currentTime);
+  end(true);
+  putUp(next);
+  show(n);
+  to.play();
+}
+// The tune is over, or you left it: then only the scale counts.
+function finishAfter() {
+  const {N, bad} = numbers(g),
+    {p} = g,
+    {scale, over} = afterTune;
+  if (grown && g.i >= g.ev.length)
+    grown.read = `${p.t}: ${N - bad} of ${N} notes ${src === 'mic' ? 'heard' : 'right'}.`;
   curtain();
-  went(clean.length, N, `laps ${good}`, grown);
-  say(many(N, 'lap'), tip);
-  if (N) done(won);
-  else notDone();
-  to.result(won);
+  putUp(scale);
+  over();
 }
 
 export function finish() {
+  if (g.p.after) return finishAfter();
   if (g.p.part) return finishPart(numbers(g));
   if (!g.p.read && !dreaming() && (!g.p.loop || g.laps.length)) playedToday(g.p.id);
   if (g.p.loop && !seq) return finishLaps();

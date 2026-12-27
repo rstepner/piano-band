@@ -36,6 +36,7 @@ const {HALL, VENUE} = await import('../js/content/venues.js');
 const {SHELVES} = await import('../js/content/shop.js');
 const {BOOKINGS} = await import('../js/content/bookings.js');
 const {FINGERS, places, plays} = await import('../js/content/fingers.js');
+const {MAJOR, MINOR, inKey} = await import('../js/content/aftertune.js');
 const {fingered} = await import('../js/content/findfingers.js');
 const {sections} = await import('../js/content/sections.js');
 const {DREAM, placeFile, scene} = await import('../js/draw/places.js');
@@ -53,7 +54,7 @@ const {asked, struck, touched} = await import('../js/play/touch.js');
 const {count, even, gigScore, played, stars} = await import('../js/play/score.js');
 const {tempo, well} = await import('../js/play/modes.js');
 const {due, grow, levelOf, lifted, turn} = await import('../js/play/keys.js');
-const {CH, SC1} = await import('../js/content/scales.js');
+const {CH, SC1, SCB, SCL} = await import('../js/content/scales.js');
 const dueKey = () => turn(due([...SC1, ...CH]) || SC1[0]).id;
 
 const TIED = ['rag', 'L18b', 'L20b', 'L21b', 'L22b', 'L28b', 'L31b', 'L32b', 'bk5', 'bk6', 'bk7', 'bk11', 'bk12']; // tunes with notes that are meant to run over a bar line
@@ -966,4 +967,26 @@ test('every place can be reached, is a lesson, and has a steady tune from before
       assert.ok(at(id) <= at(lesson) || id === 'D1', `${id} before ${lesson}`);
     });
   }
+});
+
+test('the tunes after a scale fit every key and hand', () => {
+  for (const s of [...SC1, ...SCL, ...SCB])
+    for (const u of s.of.endsWith('m') ? MINOR : MAJOR) {
+      const p = inKey(u, s),
+        what = `${s.id}, ${u.t}`,
+        end = p.ev.at(-1).p + p.ev.at(-1).d,
+        tune = p.ev.map(e => e.n.at(-1)),
+        [low, high] = s.side === 'l' ? [38, 66] : [55, 83];
+      assert.ok(
+        tune.every(n => n.m >= low && n.m <= high),
+        `${what}: too low or too high`,
+      );
+      assert.ok(
+        p.ev.every(e => e.n.every(n => n.finger)),
+        `${what}: a note without a finger`,
+      );
+      assert.equal(p.h.length, Math.ceil(end / (p.hb || p.bar)), `${what}: the chords`);
+      assert.ok(!p.ev.some(e => e.n.some(n => n.acc === 'bb')), `${what}: a double flat`);
+      if (s.side === 'b') assert.ok(p.ev.some(e => e.n[0].lh) && tune.every(n => !n.lh), `${what}: both hands`);
+    }
 });

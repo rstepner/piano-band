@@ -8,7 +8,6 @@ import {DREAMING, dream, onward} from '../play/dream.js';
 import {record} from '../play/tape.js';
 import {ctx, struckAt, vol} from '../sound.js';
 import {firstKey, notYet} from '../play/teach.js';
-import {soloKey} from '../play/solo.js';
 import {key} from '../play/lead.js';
 import {loose} from '../play/feel.js';
 import {farKeys} from '../play/modes.js';
@@ -36,7 +35,6 @@ to.onKey = function (m, ts, v) {
   if (isFar(m)) return farKey(m);
   if (!g || ctx.currentTime < g.hush) return;
   if (notYet() && !firstKey(m)) return;
-  if (g.solo && soloKey(m)) return;
   if (g.lead) return key(m, ts);
   if (loose(m, ctx.currentTime)) return;
   judge(m, ts);

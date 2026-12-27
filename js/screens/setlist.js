@@ -7,7 +7,6 @@ import {byId, short} from '../content/pieces.js';
 import {VENUE, eventOf, gigNameOf} from '../content/venues.js';
 import {ic, tableau} from '../draw/art.js';
 import {sheet} from '../draw/engrave.js';
-import {hasSolo} from '../play/gig-solo.js';
 import {refresh} from '../play/rehearsal.js';
 import {openWriting} from '../play/write.js';
 import {edge, win} from './edges.js';
@@ -28,10 +27,7 @@ export function chooseSet(v) {
   document.body.insertAdjacentHTML(
     'beforeend',
     `<dialog id="set" aria-label="${gigNameOf(v)}"><div class="strip">${tableau(v, [win.w, win.up ? 96 + edge.t : win.h * 0.27], band())}</div><button class="round" data-set="home" aria-label="Back">${ic('back')}</button><div class="what"><h2>${gigNameOf(v)}</h2><p>${what}</p></div><div class="cards${own ? ' four' : ''}">${all
-      .map(
-        id =>
-          `<button data-set="${id}">${start(byId(id))}<b>${short(byId(id))}${hasSolo(byId(id), v) ? `<span class="jam" role="img" aria-label="with your own solo">${ic('tune')}</span>` : ''}</b><i></i></button>`,
-      )
+      .map(id => `<button data-set="${id}">${start(byId(id))}<b>${short(byId(id))}</b><i></i></button>`)
       .join(
         '',
       )}${own ? `<button class="mine" data-set="${own}">${start(byId(own))}<b>Your song</b><i>${set.length + 1}</i></button><button class="round pen" data-set="pen" aria-label="Change your song">${ic('pen')}</button>` : ''}</div><button class="main" data-set="go" aria-label="Play">${ic('play')}</button></dialog>`,

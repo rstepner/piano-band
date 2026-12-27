@@ -4,7 +4,7 @@ import {dreaming, g, seq, src} from '../state.js';
 import {bass, ctx, guitar, hat, kick, orch, pluck, pno, root, snare, soloist, under} from '../sound.js';
 import {barFrom, barLen, barNo, inBar, song, span} from '../music.js';
 import {heard} from './touch.js';
-import {chords, fill, rich} from './ladder.js';
+import {fill, rich} from './ladder.js';
 import {feel} from './change.js';
 import {SOLOIST} from '../content/members.js';
 // a note the band plays: the other hand, softly, its own turn, on the guitar, or the tune of the soloist you play for
@@ -17,9 +17,9 @@ export const other = (h, T) =>
 // the beat where the bar of event k starts, but not before the tune does
 export const startOf = k => (k ? Math.max(g.p0, barFrom(g.p, barNo(g.p, g.ev[k].p))) : g.p0);
 // The plain band on half beat x of piece p, with n players: the drums, the bass and the chords. The tape plays it too (tape.js).
-// per: seconds a beat. strum: the guitarist has the chords here.
+// per: seconds a beat.
 // more(): what a scale puts on top of the drums. True when that takes the place of the bass and the chords, and then this returns true.
-export function groove(p, x, ch, T, per, n, strum, more) {
+export function groove(p, x, ch, T, per, n, more) {
   const b = inBar(p, x),
     len = barLen(p, barNo(p, x)),
     on = b % 1 === 0,
@@ -32,10 +32,10 @@ export function groove(p, x, ch, T, per, n, strum, more) {
     if (more?.()) return true;
   }
   if (n > 1 && (p.big ? beat : strong)) bass(root(ch), T, per * (p.big || len === 3 ? 2 : 1.6));
-  if (n > 2 && strum && on && b % (p.big || len) !== 0) guitar(ch, T);
+  if (n > 2 && on && b % (p.big || len) !== 0) guitar(ch, T);
 }
 // what the band plays at half beat x of the tune
-export function slot(x, T, free) {
+export function slot(x, T) {
   const p = g.p,
     n = heard(),
     hb = p.hb || p.bar,
@@ -44,15 +44,15 @@ export function slot(x, T, free) {
     on = b % 1 === 0;
   const last = g.ev.at(-1),
     rest = last.p + last.d - x; // beats to the end
-  const ch = p.h[Math.max(0, Math.min(p.h.length - 1, Math.floor((free ? x % (p.h.length * hb) : x) / hb)))];
+  const ch = p.h[Math.max(0, Math.min(p.h.length - 1, Math.floor(x / hb)))];
   seq?.beat?.(x);
   if (on) seq?.in?.forEach(k => orch(k, ch, T, g.per, b)); // the groups of the orchestra that are in, in the dream and in the finale
   if (dreaming()) return;
   if (n > 0) {
-    if (!free) fill(x, T);
+    fill(x, T);
     if (feel(x, ch, T)) return;
   }
-  if (groove(p, x, ch, T, g.per, n, chords(x), () => rich(x, ch, T))) return;
+  if (groove(p, x, ch, T, g.per, n, () => rich(x, ch, T))) return;
   // The soloist has one long, soft note on each chord of a tune, and leaves a bar alone in which somebody has a turn.
   const bar = barNo(p, x),
     turn = p.calls?.includes(bar) || p.jam?.bars.includes(bar);
@@ -60,15 +60,14 @@ export function slot(x, T, free) {
     under(ch, T, Math.min(p.meters ? len : hb, rest) * g.per);
 }
 // The band plays up to your next note at your speed, then waits for you.
-// free: the band runs on its own clock (a solo), so the beats go past the last note and the chords go round again
-export function backing(e, t, free) {
+export function backing(e, t) {
   const now = ctx.currentTime,
-    until = free ? e.p + e.d - 0.01 : Math.min(e.p + e.sp, g.ev[g.ev.length - 1].p);
+    until = Math.min(e.p + e.sp, g.ev[g.ev.length - 1].p);
   for (let x = Math.ceil(e.p * 2 - 1e-6) / 2; x <= until + 1e-6; x += 0.5) {
     if (x <= g.grid || x < 0) continue;
     g.grid = x;
     const at = t + span(g.p, e.p, x) * g.per;
-    if (at >= now - 0.12) slot(x, Math.max(now, at), free);
+    if (at >= now - 0.12) slot(x, Math.max(now, at));
   }
 }
 // You lead: the other hand's notes from beat a up to beat b, with beat a at time t.

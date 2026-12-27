@@ -20,7 +20,7 @@ export const KINDS = [
 
 // what a key brings when it grows to this level (play/keys.js): a scale in the hand that comes next and what the band plays with it, chords with a new thing to do
 const BRINGS = {
-  scale: ['', 'your left hand', 'a walking bass', 'a solo twice as long', 'both hands together', 'the longest solo'],
+  scale: ['', 'your left hand', 'a walking bass', 'harder tunes', 'both hands together', 'tunes at full speed'],
   chords: ['', 'note by note', 'three shapes', 'both hands', 'from hand to hand', 'with a seventh'],
 };
 export const brings = (p, level) => BRINGS[p.of.startsWith('ch') ? 'chords' : 'scale'][level];
@@ -34,13 +34,13 @@ function handsOf(p) {
 // its name on the page: 'G major' alone does not say that it is a scale
 export const titleOf = p =>
   (kind(p) === 'Drill' ? p.t : short(p)) + (kind(p) === 'Scale' && !/scale/i.test(p.t) ? ' scale' : '');
-// p: the piece, or the step of a lesson. laps: how many rounds, when the rehearsal says so. solo: the last of several keys, which ends in your solo
-function what(p, laps, solo) {
+// p: the piece, or the step of a lesson. laps: how many rounds, when the rehearsal says so. tune: the last of several keys, which a tune follows
+function what(p, laps, tune) {
   const rounds =
     {
-      1: ` One round, then ${solo ? 'your solo' : 'something else'}.`,
-      3: ' Three rounds with the band, then your solo.',
-    }[laps] || ' Round and round, and the band joins in.';
+      1: ` One round, then ${tune ? 'a short tune in this key' : 'something else'}.`,
+      3: ' Three rounds with the band, then a short tune in this key.',
+    }[laps] || ' Round and round with the band, then a short tune in this key.';
   switch (kind(p)) {
     case 'Scale':
       return `Up and down with ${handsOf(p)}.${rounds}`;
@@ -82,7 +82,7 @@ export function ofStep(l, p) {
   };
 }
 // any other piece
-export function ofPiece(p, laps, solo) {
+export function ofPiece(p, laps, afterwards) {
   const k = kind(p),
     from = LESSONS.find(l => l.parts.includes(p)),
     tune = k === 'Scale' && KEYTUNE[p.of]?.map(byId).find(t => save.fin[t.id]),
@@ -99,5 +99,5 @@ export function ofPiece(p, laps, solo) {
         : from
           ? `It uses what lesson ${parseInt(from.t)} teaches: ${from.nick}.`
           : 'Scales and chords are for this: a whole piece.';
-  return {what: what(p, laps, solo), why};
+  return {what: what(p, laps, afterwards), why};
 }

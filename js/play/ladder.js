@@ -1,4 +1,4 @@
-// A scale is a ladder. The drummer sets the speed, and each steady lap adds to the groove: the bass, the guitar, a drum fill, then your solo.
+// A scale is a ladder. The drummer sets the speed, and each steady lap adds to the groove: the bass, the guitar, a drum fill.
 // With few rounds to go, a steady lap brings more than one of them. A ragged lap takes one of them away again. Three steady laps, and the band is a little faster next time. Two ragged ones in a row, and it slows down at once.
 
 import {g, seq, src, store} from '../state.js';
@@ -7,12 +7,12 @@ import {bass, crash, guitar, hat, pluck, root, snare} from '../sound.js';
 import {SOLOIST} from '../content/members.js';
 import {band} from '../draw/people.js';
 import {pm, tempo} from './modes.js';
-import {rounds, soloLast} from './part.js';
+import {rounds, tuneLast} from './part.js';
 
 export const STEP = 4;
 export const LIMIT = [28, 176]; // beats a minute
 
-// the rung where all of your band plays, with fills. A steady lap up here brings the solo. The soloist has no part in a scale, so is no rung, and comes on at the top.
+// the rung where all of your band plays, with fills. A steady lap up here brings a change (change.js). The soloist has no part in a scale, so is no rung, and comes on at the top.
 export const full = () => Math.max(1, Math.min(SOLOIST, band()));
 // While you drill a weak spot, nobody plays. A reading line has the drummer only. In a set there is one lap only, so there a scale has everybody.
 export function players() {
@@ -21,12 +21,12 @@ export function players() {
   return g.o.scale && !seq && g.rung < full() ? Math.min(band(), 1 + g.rung) : band();
 }
 
-// A lap is over. Returns what it brings: 'solo', 'slower' or nothing. spot: the weak spot, if it has one. Then you practise that and the speed stays.
+// A lap is over. Returns what it brings: 'change', 'slower' or nothing. spot: the weak spot, if it has one. Then you practise that and the speed stays.
 export function climb(steady, spot) {
   const top = g.rung === full();
   g.rung = Math.max(0, Math.min(full(), g.rung + (steady ? stride() : -1)));
   g.ragged = steady ? 0 : g.ragged + 1;
-  if (steady) return top ? 'solo' : '';
+  if (steady) return top ? 'change' : '';
   if (!g.lead || spot >= 0 || g.ragged < 2) return '';
   g.ragged = 0;
   g.slowed = true;
@@ -70,11 +70,11 @@ export function rich(x, ch, T) {
   if ((g.level < 2 && !yours(x)) || src === 'mic') return false;
   if (g.n > 1 && m) bass(m, T, g.per * (yours(x) ? 0.48 : 0.95));
   if (g.level > 2) hat(T + g.per / 4, 0.05);
-  if (g.n > 2 && chords(x) && (g.level > 2 ? [1, 1.5, 2.5, 3] : [1, 2, 3]).includes(b)) guitar(ch, T);
+  if (g.n > 2 && (g.level > 2 ? [1, 1.5, 2.5, 3] : [1, 2, 3]).includes(b)) guitar(ch, T);
   return true;
 }
 // The note of the bass on half beat x, if it has one: it walks along the chord, and when your left hand plays it plays those notes with you.
-const yours = x => /[lb]/.test(g.p.side || '') && !g.solo && g.ev.find(e => e.p === x)?.n[0].m;
+const yours = x => /[lb]/.test(g.p.side || '') && g.ev.find(e => e.p === x)?.n[0].m;
 export const bassNote = (x, ch) => {
   const b = x % g.p.bar;
   if (yours(x)) return yours(x) - 12;
@@ -100,9 +100,5 @@ function tune(x, ch, T) {
 // the beats of one lap, with the last note held to its end
 export const length = () => g.ev.at(-1).p + g.ev.at(-1).d;
 
-// ---------- your solo, as the band and the stage see it ----------
-// the bar you are in: 'c', 'y', 's' or 'a'
-export const barOf = beat => g.solo.bars[Math.max(0, Math.min(g.solo.bars.length - 1, Math.floor(beat / 4)))];
-export const chords = x => !g.solo || 'ys'.includes(barOf(x)); // the guitarist plays the chords, but not while a lick is on
-// Is there one still to come in this run? Not with the microphone, which would hear the band.
-export const soloComes = () => !!g.o.scale && !!g.p.solo && !g.soloed && src !== 'mic' && soloLast();
+// Does a tune in the same key follow this run (after.js)? After every scale that goes round, but not after chords.
+export const tuneComes = () => !!g.o.scale && !seq && g.p.kind === 'Scale' && tuneLast();

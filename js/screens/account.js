@@ -154,8 +154,8 @@ addEventListener('storage', e => {
   renew();
 });
 document.addEventListener('visibilitychange', renew);
-renew(); // this file comes last, and another tab may have stored something before it did
 new MutationObserver(() => setTimeout(renew, 1500)).observe(document.body, {attributeFilter: ['data-at']});
+renew(); // another tab may have stored something while this page was still loading, before it listened
 
 if (on) {
   $('hint').insertAdjacentHTML('afterend', '<button id="keepb"></button>');

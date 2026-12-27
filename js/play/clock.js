@@ -50,7 +50,7 @@ const forget = () => {
 // a new sound engine counts from 0 again: all that was noted by the old one moves along
 function move(by) {
   if (g.copy) return g.copy.move(by);
-  for (const run of [g, g.held, g.solo]) for (const k of ['t', 't0', 'last', 'hush']) if (run?.[k]) run[k] += by;
+  for (const run of [g, g.held]) for (const k of ['t', 't0', 'last', 'hush']) if (run?.[k]) run[k] += by;
 }
 
 // ---------- before and after a run ----------
@@ -59,7 +59,7 @@ let wl = null;
 export async function getReady() {
   if (!(await wired())) return false;
   // a surprise scale and a reading line are new every time
-  if (!seq && !cur.part && (save.piece === '?' || cur.read) && flow.played) {
+  if (!seq && !cur.part && !cur.after && (save.piece === '?' || cur.read) && flow.played) {
     setCur(freshPiece() || piece());
     draw(cur);
   }
@@ -85,13 +85,13 @@ const drowse = () => {
 };
 // the bars that went wrong are kept for next time, from runs of the whole tune only. at: the events to take them from, if not the wrong ones
 export function keepSlips(all, at) {
-  if (!g || !g.o.song || g.p.part || g.hear || g.o.slip || !(all || g.bad.size)) return;
+  if (!g || !g.o.song || g.p.part || g.p.after || g.hear || g.o.slip || !(all || g.bad.size)) return;
   pm(g.p).slips = [...new Set([...(at || g.bad)].map(i => barNo(g.p, g.ev[i].p)))].sort((a, b) => a - b);
   store();
 }
 // on: a set goes on, so the screen stays as it is while you play
 export function end(on) {
-  const changed = g && (g.p !== cur || g.solo);
+  const changed = g && g.p !== cur;
   cancelAnimationFrame(flow.raf);
   keepSlips();
   setG(null);
