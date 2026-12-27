@@ -81,13 +81,18 @@ export const STEPS = [
 // save.rs: [the step, good lines in a row, or poor ones when below 0]. It starts where the dream or earlier lines put your reading.
 const climb = () => save.rs || [Math.min(save.rp || 0, 3), 0];
 const stepNow = () => climb()[0];
-// Two good lines in a row go up a step, two poor ones go down. Returns 1 or -1 when the step changed.
+// The rule of the steps, for reading lines and tunes by ear: two good ones in a row go up one, two poor ones go down one.
+// Takes and returns what is saved: [the step, good ones in a row, or poor ones when below 0]. steps: how many there are
+export function moved([step, run], good, poor, steps) {
+  const now = good ? Math.max(run, 0) + 1 : poor ? Math.min(run, 0) - 1 : 0,
+    turn = Math.abs(now) > 1;
+  return [Math.max(0, Math.min(steps - 1, step + (turn ? Math.sign(now) : 0))), turn ? 0 : now];
+}
+// After a line. Returns 1 or -1 when the step changed.
 export function climbed(good, poor) {
-  const [step, run] = climb(),
-    now = good ? Math.max(run, 0) + 1 : poor ? Math.min(run, 0) - 1 : 0,
-    to = Math.max(0, Math.min(STEPS.length - 1, step + (Math.abs(now) > 1 ? Math.sign(now) : 0)));
-  save.rs = [to, Math.abs(now) > 1 ? 0 : now];
-  return to - step;
+  const step = stepNow();
+  save.rs = moved(climb(), good, poor, STEPS.length);
+  return save.rs[0] - step;
 }
 // four bars for a step, as the beats of each note: a new rhythm in the second and the third, and a long last note
 function rhythm(step) {
