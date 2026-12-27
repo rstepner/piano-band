@@ -1,7 +1,6 @@
 // The five, built to be moved. Each person is a set of parts: legs, torso, head, each upper arm, each forearm with its hand, the instrument.
 // Every part is a group of its own with a pivot (data-pivot, in picture units), drawn whole, also where another part lies over it.
-// A person is drawn round x 0 with the floor at y 164. look: the way the eyes go, a unit vector to whoever they look at.
-// hall: the pose for the concert hall, a little prouder than at the club. wear: a set of clothes from clothes.mjs, or none for the everyday ones.
+// A person is drawn round x 0 with the floor at y 164. fx: how far the eyes and the face go to the side they look at. wear: a set of clothes from clothes.mjs, or none for the everyday ones.
 import {PLUM, arc, chain, circ, curve, frame, map, open, rpoly} from './lib.mjs';
 import {C} from './kit.mjs';
 import {clothes} from './clothes.mjs';
@@ -11,13 +10,11 @@ const add = (a, b) => [a[0] + b[0], a[1] + b[1]],
   mul = (a, k) => [a[0] * k, a[1] * k],
   unit = a => mul(a, 1 / (Math.hypot(a[0], a[1]) || 1)),
   lerp = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
-// the unit vector from one place to another: the look of somebody at a to somebody at b
-export const lookTo = (a, b) => unit(sub(b, a));
 
 export function band(pic, K) {
   const {S, L, F, at} = pic;
   const B = {},
-    {sets, glasses} = clothes(pic),
+    sets = clothes(pic),
     // the clothes over the everyday ones: what was on the front before goes
     dress = (s, w) => (w.body ? Object.assign(s, {torso: null}, w.body) : s),
     worn = (set, who) => (set && sets[set][who]) || {};
@@ -51,7 +48,7 @@ export function band(pic, K) {
           const t = S(rpoly(chain([s.hip, s.chest, s.sh], W, 'ff').p, 4.6), s.top);
           if (s.torso) s.torso(t, geo);
           S(chain([add(P, mul(dir, 6)), add(s.sh, mul(dir, -3.6))], [7.8, 8.4], 'fr'), s.skin, {lw: 0.9});
-          if (s.collar) s.collar(t, geo);
+          if (s.collar) s.collar(geo);
         }),
       head: () => part('head', P, () => pic.rot(P[0], P[1], s.tilt || 0, () => at(P[0], P[1] - 46, s.head))),
     };
@@ -74,7 +71,7 @@ export function band(pic, K) {
             if (s.onSleeve) s.onSleeve(t, sj, e);
           }
           if (s.gloveUp) S(chain([lerp(sj, el, 0.66), el], [9, 8.6], 'fr'), s.gloveUp, {lw: 0.8});
-          if (s.shoulder) s.shoulder(sj, el, side);
+          if (s.shoulder) s.shoulder(sj, side);
         });
       // the forearm tapers to the wrist; its line is open at the elbow
       parts['f' + k] = () =>
@@ -172,15 +169,15 @@ export function band(pic, K) {
       ? lerp(s.sh, s.chest, d / l1)
       : lerp(s.chest, s.hip, Math.min(1, (d - l1) / Math.hypot(s.chest[0] - s.hip[0], s.chest[1] - s.hip[1])));
   };
-  const across = (s, d, w = 22) => {
+  const across = (s, d) => {
     const p = along(s, d),
       q = along(s, d + 1),
       n = unit([-(q[1] - p[1]), q[0] - p[0]]);
-    return open([add(p, mul(n, -w)), add(p, mul(n, w))]);
+    return open([add(p, mul(n, -22)), add(p, mul(n, 22))]);
   };
 
   // ---------- the bass player ----------
-  B.bassist = (id, {look = [1, 0], hall = false, wear = ''} = {}) => {
+  B.bassist = wear => {
     const w = worn(wear, 'bass');
     const skin = '#8a4c33',
       shirt = '#ffb84a';
@@ -190,9 +187,9 @@ export function band(pic, K) {
       top: shirt,
       sleeve: 0.5,
       hip: [-8, 93],
-      chest: hall ? [-6, 73] : [-7, 73],
-      sh: hall ? [-1, 54] : [1, 54.6],
-      tilt: hall ? 4 : 9,
+      chest: [-7, 73],
+      sh: [1, 54.6],
+      tilt: 9,
       arms: {
         L: [
           [-15, 84],
@@ -214,11 +211,11 @@ export function band(pic, K) {
       col: PLUM,
       shoe: C.IVORY,
       L: [[-18, 126], [-21, 157], -1],
-      R: [[4, 124], [1, 156], 1, hall ? 0 : 13],
+      R: [[4, 124], [1, 156], 1, 13],
       skin,
       ...w.legs,
     });
-    s.torso = (t, g) => {
+    s.torso = () => {
       L(
         [
           curve([
@@ -234,41 +231,18 @@ export function band(pic, K) {
         {lw: 0.5},
       );
     };
-    s.collar = (t, g) => {
-      if (hall)
-        S(
-          map(
-            rpoly(
-              [
-                [-6.4, -3],
-                [0, 0],
-                [6.4, -3],
-                [6.4, 3.6],
-                [0, 0.8],
-                [-6.4, 3.6],
-              ],
-              0.6,
-            ),
-            frame(add(s.sh, mul(g.dir, -2.4)), ang([0, 0], g.perp)),
-          ),
-          C.ROSE,
-          {lw: 0.6},
-        );
-    };
     s.head = () => {
-      const fx = look[0] * 2,
-        fy = look[1] * 1.2,
-        q = pts => pts.map(([x, y, r]) => [x + fx, y + fy, r]);
+      const fx = 2,
+        q = pts => pts.map(([x, y, r]) => [x + fx, y, r]);
       S(circ(0, 27.6, 19.4, 18.4), C.WINE_D);
-      if (fx < 1.2) ear(-10.6, 33, skin);
-      if (fx > -1.2) ear(10.6, 33, skin);
+      ear(10.6, 33, skin);
       S(circ(0, 32, 10.6, 11.6), skin);
       S(
         {p: [...arc(0, 28.4, 11.4, 9.6, 180, 360), ...arc(0, 28.4, 11.4, 3.2, 0, -180).slice(1, -1)], z: true},
         C.WINE_D,
         {lw: 0.95},
       );
-      if (w.shades) glasses(...w.shades)(fx, fy, 32);
+      if (w.shades) w.shades();
       else {
         S(
           rpoly(
@@ -318,14 +292,14 @@ export function band(pic, K) {
       );
       L(
         curve([
-          [-1.9 + fx * 1.5, 36.8 + fy],
-          [fx * 1.5, 38.1 + fy],
-          [1.9 + fx * 1.5, 36.8 + fy],
+          [-1.9 + fx * 1.5, 36.8],
+          [fx * 1.5, 38.1],
+          [1.9 + fx * 1.5, 36.8],
         ]),
         {lw: 0.7},
       );
       // a wide grin
-      S({p: [[-4.6 + fx, 39.8 + fy], ...arc(fx, 39.8 + fy, 4.6, 3.2, 0, 180)], z: true}, C.IVORY, {lw: 0.75});
+      S({p: [[-4.6 + fx, 39.8], ...arc(fx, 39.8, 4.6, 3.2, 0, 180)], z: true}, C.IVORY, {lw: 0.75});
       if (w.hat) w.hat();
     };
     s.order = [
@@ -339,11 +313,11 @@ export function band(pic, K) {
       'uL',
       'fL',
     ];
-    fig(id, dress(s, w));
+    fig('bass', dress(s, w));
   };
 
   // ---------- the drummer ----------
-  B.drummer = (id, {look = [-1, 0], hall = false, pose = '', wear = ''} = {}) => {
+  B.drummer = (wear, pose) => {
     const w = worn(wear, 'drums');
     const skin = '#b56d49';
     const HH = [-57, 76]; // the hi-hat
@@ -353,8 +327,8 @@ export function band(pic, K) {
       sleeve: 0.5,
       hip: [2, 101],
       chest: [1, 81],
-      sh: hall ? [-3, 60] : [-5, 61],
-      tilt: (hall ? 5 : -8) + 0,
+      sh: [-5, 61],
+      tilt: -8,
       arms:
         pose === 'up'
           ? {
@@ -367,47 +341,35 @@ export function band(pic, K) {
                 [33, 39],
               ],
             }
-          : pose === 'calm'
-            ? {
-                L: [
-                  [-24, 87],
-                  [-27, 104],
-                ],
-                R: [
-                  [21, 87],
-                  [24, 104],
-                ],
-              }
-            : {
-                L: [
-                  [-22, 88],
-                  [-38, 74],
-                ],
-                R: [
-                  [27, 58],
-                  [33, 39],
-                ],
-              },
+          : {
+              L: [
+                [-22, 88],
+                [-38, 74],
+              ],
+              R: [
+                [27, 58],
+                [33, 39],
+              ],
+            },
     };
     // each fist holds its stick: the stick is drawn first, the fist closes over it
-    const stick = (c, a, flip, back, len) => {
+    const stick = (c, a, flip, len) => {
       const v =
         flip > 0
           ? [-Math.sin((a * Math.PI) / 180), Math.cos((a * Math.PI) / 180)]
           : [Math.sin((a * Math.PI) / 180), -Math.cos((a * Math.PI) / 180)];
-      S(chain([add(c, mul(v, -back)), add(c, mul(v, len))], [1.9, 1.5]), C.IVORY, {lw: 0.75});
+      S(chain([add(c, mul(v, -4)), add(c, mul(v, len))], [1.9, 1.5]), C.IVORY, {lw: 0.75});
     };
     const up = pose === 'up',
-      calm = pose === 'calm',
-      hL = add(s.arms.L[1], up ? [-1.5, -4.6] : calm ? [-0.6, 4.6] : [-1.7, -4.7]),
-      hR = add(s.arms.R[1], calm ? [0.6, 4.6] : [2.5, -4.3]),
-      aL = up ? -115 : calm ? 100 : -110,
-      aR = calm ? 80 : -60;
+      hL = add(s.arms.L[1], up ? [-1.5, -4.6] : [-1.7, -4.7]),
+      hR = add(s.arms.R[1], [2.5, -4.3]),
+      aL = up ? -115 : -110,
+      aR = -60;
     s.held = {
-      L: () => stick(hL, aL, up ? 1 : -1, 4, up ? 24 : 20),
-      R: () => stick(hR, aR, calm ? 1 : -1, 4, calm ? 20 : 25),
+      L: () => stick(hL, aL, up ? 1 : -1, up ? 24 : 20),
+      R: () => stick(hR, aR, -1, 25),
     };
-    s.hands = {L: () => K.fist(frame(hL, aL, up ? 1 : -1), skin), R: () => K.fist(frame(hR, aR, calm ? 1 : -1), skin)};
+    s.hands = {L: () => K.fist(frame(hL, aL, up ? 1 : -1), skin), R: () => K.fist(frame(hR, aR, -1), skin)};
     s.legs = () => {
       S(
         chain(
@@ -474,11 +436,9 @@ export function band(pic, K) {
       );
     s.head = () =>
       at(0, -4, () => {
-        const fx = look[0] * 2.2,
-          fy = look[1] * 1.2,
-          q = pts => pts.map(([x, y]) => [x + fx, y + fy]);
-        if (fx < 1.2) ear(-10.8, 37.4, skin);
-        if (fx > -1.2) ear(10.8, 37.4, skin);
+        const fx = -2.2,
+          q = pts => pts.map(([x, y]) => [x + fx, y]);
+        ear(-10.8, 37.4, skin);
         S(circ(0, 36, 10.8, 11.6), skin);
         S({p: [...arc(0, 33, 11.6, 11, 180, 360)], z: true}, PLUM, {lw: 0.95});
         if (w.band !== null)
@@ -495,7 +455,7 @@ export function band(pic, K) {
             w.band || C.PINK,
             {lw: 0.95},
           );
-        F([circ(-4.4 + fx, 37.9 + fy, 1.3), circ(4.4 + fx, 37.9 + fy, 1.3)], PLUM, {still: true});
+        F([circ(-4.4 + fx, 37.9, 1.3), circ(4.4 + fx, 37.9, 1.3)], PLUM, {still: true});
         L(
           [
             curve(
@@ -517,24 +477,13 @@ export function band(pic, K) {
         );
         L(
           curve([
-            [fx * 1.5, 38.4 + fy],
-            [fx * 1.5 + Math.sign(fx || 1) * 1.7, 40.2 + fy],
-            [fx * 1.5 + Math.sign(fx || 1) * 0.2, 40.5 + fy],
+            [fx * 1.5, 38.4],
+            [fx * 1.5 - 1.7, 40.2],
+            [fx * 1.5 - 0.2, 40.5],
           ]),
           {lw: 0.65},
         );
-        if (pose === 'calm')
-          L(
-            curve(
-              q([
-                [-3.8, 42.4],
-                [0, 44],
-                [4, 42],
-              ]),
-            ),
-            {lw: 0.95},
-          );
-        else S({p: [[-5 + fx, 41.6 + fy], ...arc(fx, 41.6 + fy, 5, 4.2, 0, 180)], z: true}, C.IVORY, {lw: 0.75});
+        S({p: [[-5 + fx, 41.6], ...arc(fx, 41.6, 5, 4.2, 0, 180)], z: true}, C.IVORY, {lw: 0.75});
         if (w.hat) w.hat();
       });
     const kitBack = () => {
@@ -737,11 +686,11 @@ export function band(pic, K) {
       'fR',
       ['kit', [0, 133], kitFront],
     ];
-    fig(id, dress(s, w));
+    fig('drums', dress(s, w));
   };
 
   // ---------- the guitarist ----------
-  B.guitarist = (id, {look = [1, 0], hall = false, wear = ''} = {}) => {
+  B.guitarist = wear => {
     const w = worn(wear, 'guitar');
     const skin = '#f3bd9c',
       hair = '#a82a2a';
@@ -753,9 +702,9 @@ export function band(pic, K) {
       top: C.IVORY,
       sleeve: 0.42,
       hip: [-4, 92],
-      chest: hall ? [-3, 72] : [-2, 72],
-      sh: hall ? [2, 54] : [5, 54.6],
-      tilt: hall ? -5 : 9,
+      chest: [-2, 72],
+      sh: [5, 54.6],
+      tilt: 9,
       arms: {
         L: [
           [-24, 75],
@@ -776,7 +725,7 @@ export function band(pic, K) {
       tilt: 4,
       col: C.BLUE,
       shoe: C.ROSE,
-      L: [[-16, 124], [-13, 156], -1, hall ? 0 : 14],
+      L: [[-16, 124], [-13, 156], -1, 14],
       R: [[4, 126], [5, 157], 1],
       skin,
       ...w.legs,
@@ -822,9 +771,8 @@ export function band(pic, K) {
       );
     };
     s.head = () => {
-      const fx = look[0] * 2.2,
-        fy = look[1] * 1.2,
-        q = pts => pts.map(([x, y]) => [x + fx, y + fy]);
+      const fx = 2.2,
+        q = pts => pts.map(([x, y]) => [x + fx, y]);
       S(circ(0, 32, 10.6, 11.6), skin);
       S(
         rpoly(
@@ -844,7 +792,7 @@ export function band(pic, K) {
         hair,
         {lw: 0.95},
       );
-      F([circ(-4.4 + fx, 34.8 + fy, 1.25), circ(4.4 + fx, 34.8 + fy, 1.25)], PLUM, {still: true});
+      F([circ(-4.4 + fx, 34.8, 1.25), circ(4.4 + fx, 34.8, 1.25)], PLUM, {still: true});
       L(
         [
           curve(
@@ -880,9 +828,9 @@ export function band(pic, K) {
       );
       L(
         curve([
-          [fx * 1.5, 35.8 + fy],
-          [fx * 1.5 + Math.sign(fx || 1) * 1.4, 37.6 + fy],
-          [fx * 1.5, 38 + fy],
+          [fx * 1.5, 35.8],
+          [fx * 1.5 + 1.4, 37.6],
+          [fx * 1.5, 38],
         ]),
         {lw: 0.6},
       );
@@ -922,23 +870,22 @@ export function band(pic, K) {
       'uL',
       'fL',
     ];
-    fig(id, dress(s, w));
+    fig('guitar', dress(s, w));
   };
 
   // ---------- the soloist ----------
   // plays: flute, violin, cello or sax. The body is the same for all of them, so only the head and what is in front of it are drawn anew.
-  B.soloist = (id, {plays = 'flute', look = [-1, 0], wear = ''} = {}) => {
+  B.soloist = (wear, plays) => {
     const w = worn(wear, 'flute');
     const skin = '#e3b083';
     const s = {
       skin,
       top: C.PINK,
-      sleeve: 0,
       hip: [5, 93],
       chest: [4, 73],
       sh: [-4, 55],
     };
-    const grip = (x, y, turn, side = 1) => K.fist(frame([x, y], turn, side), w.glove || skin);
+    const grip = (x, y, turn) => K.fist(frame([x, y], turn), w.glove || skin);
     // tilt: of the head. arms, hands: as in fig(). front: what lies over the body, from the back to the front
     const POSE = {
       // out to her right from just under the lip, hanging a little
@@ -1054,18 +1001,12 @@ export function band(pic, K) {
       );
     };
     s.head = () => {
-      const fx = look[0] * 2.2,
-        fy = look[1] * 1.2,
-        q = pts => pts.map(([x, y]) => [x + fx, y + fy]);
+      const fx = plays === 'flute' || plays === 'sax' ? -2.2 : 2.2,
+        q = pts => pts.map(([x, y]) => [x + fx, y]);
       S(circ(0.6, 14.6, 6.4, 6), PLUM);
-      if (fx < 1.2) {
-        ear(-10.4, 33.4, skin);
-        F(circ(-10.8, 37.4, 1.3), C.BUTTER);
-      }
-      if (fx > -1.2) {
-        ear(10.4, 33.4, skin);
-        F(circ(10.8, 37.4, 1.3), C.BUTTER);
-      }
+      const side = Math.sign(fx);
+      ear(side * 10.4, 33.4, skin);
+      F(circ(side * 10.8, 37.4, 1.3), C.BUTTER);
       S(circ(0, 32, 10.4, 11.6), skin);
       S(
         rpoly(
@@ -1087,29 +1028,27 @@ export function band(pic, K) {
         PLUM,
       );
       if (w.hat) w.hat();
-      {
-        // open eyes with lashes, to look at somebody
-        F([circ(-4.4 + fx, 34.2 + fy, 1.3), circ(4.4 + fx, 34.2 + fy, 1.3)], PLUM, {still: true});
-        L(
-          [
-            curve(
-              q([
-                [-7.2, 33],
-                [-4.6, 32],
-                [-2.2, 32.6],
-              ]),
-            ),
-            curve(
-              q([
-                [2, 32.6],
-                [4.4, 32],
-                [7, 33],
-              ]),
-            ),
-          ],
-          {lw: 0.7},
-        );
-      }
+      // open eyes with lashes, to look at somebody
+      F([circ(-4.4 + fx, 34.2, 1.3), circ(4.4 + fx, 34.2, 1.3)], PLUM, {still: true});
+      L(
+        [
+          curve(
+            q([
+              [-7.2, 33],
+              [-4.6, 32],
+              [-2.2, 32.6],
+            ]),
+          ),
+          curve(
+            q([
+              [2, 32.6],
+              [4.4, 32],
+              [7, 33],
+            ]),
+          ),
+        ],
+        {lw: 0.7},
+      );
       L(
         [
           curve(
@@ -1131,15 +1070,15 @@ export function band(pic, K) {
       );
       L(
         curve([
-          [fx * 1.5, 35.6 + fy],
-          [fx * 1.5 + Math.sign(fx || -1) * 1.3, 37.2 + fy],
-          [fx * 1.5, 37.6 + fy],
+          [fx * 1.5, 35.6],
+          [fx * 1.5 + side * 1.3, 37.2],
+          [fx * 1.5, 37.6],
         ]),
         {lw: 0.6},
       );
-      F(circ(6 + fx, 39.4 + fy, 0.55), PLUM, {still: true});
+      F(circ(6 + fx, 39.4, 0.55), PLUM, {still: true});
       // the lips on the flute or the sax, or a small smile
-      if (plays === 'flute' || plays === 'sax') F(circ(fx, 40.6 + fy, 1.7, 1.1), C.CORAL, {still: true});
+      if (plays === 'flute' || plays === 'sax') F(circ(fx, 40.6, 1.7, 1.1), C.CORAL, {still: true});
       else
         L(
           curve(
@@ -1157,41 +1096,22 @@ export function band(pic, K) {
         to = [-55, 53.6],
         on = k => lerp(from, to, k);
       S(chain([from, to], [3.4, 3], 'ff'), C.IVORY, {lw: 0.8, wob: 0.2});
-      const across2 = k => frame(on(k), ang(from, to));
-      F(
-        [0.3, 0.86].map(k =>
-          map(
-            rpoly(
-              [
-                [-1.1, -2.1],
-                [1.1, -2.1],
-                [1.1, 2.1],
-                [-1.1, 2.1],
-              ],
-              0.4,
-            ),
-            across2(k),
+      const rings = [0.3, 0.86].map(k =>
+        map(
+          rpoly(
+            [
+              [-1.1, -2.1],
+              [1.1, -2.1],
+              [1.1, 2.1],
+              [-1.1, 2.1],
+            ],
+            0.4,
           ),
+          frame(on(k), ang(from, to)),
         ),
-        C.BUTTER,
       );
-      L(
-        [0.3, 0.86].map(k =>
-          map(
-            rpoly(
-              [
-                [-1.1, -2.1],
-                [1.1, -2.1],
-                [1.1, 2.1],
-                [-1.1, 2.1],
-              ],
-              0.4,
-            ),
-            across2(k),
-          ),
-        ),
-        {lw: 0.5},
-      );
+      F(rings, C.BUTTER);
+      L(rings, {lw: 0.5});
       S(
         [0.5, 0.56, 0.62, 0.8].map(k => circ(...add(on(k), [0, -1.5]), 1.5, 1.1)),
         C.BUTTER,
@@ -1351,12 +1271,14 @@ export function band(pic, K) {
         {lw: 0.6},
       );
     }
-    fig(id, dress(s, w));
+    fig(plays, dress(s, w));
   };
 
   // ---------- you, from behind at the piano ----------
-  B.you = (id, {grand = false, hall = false, face = 1, gala = false, piano = '', wear = ''} = {}) => {
-    const w = worn(wear, 'you');
+  B.you = (wear, pose, piano) => {
+    const w = worn(wear, 'you'),
+      gala = pose === 'gala',
+      grand = gala || pose === 'hall';
     const skin = '#c98a63';
     const s = {
       skin,
@@ -1526,17 +1448,15 @@ export function band(pic, K) {
     };
     s.head = () =>
       at(0, -2, () => {
-        // seen from behind, the face in profile: to the right, or with face -1 to the left
-        const X = x => x * face,
-          P = pts => pts.map(([x, y, r]) => [X(x), y, r]);
+        // seen from behind, the face in profile
         const mg = pic.newMerge();
         S(
           rpoly(
-            P([
+            [
               [9.5, 32.5],
               [14.8, 37.6, 1],
               [10, 39.6],
-            ]),
+            ],
             0.6,
           ),
           skin,
@@ -1545,40 +1465,38 @@ export function band(pic, K) {
         S(circ(0, 34, 11.6, 12.2), skin, {merge: mg});
         S(
           rpoly(
-            P([
+            [
               [-12.4, 29],
               [-3, 29],
               [-3.4, 40],
               [-6.4, 46.6],
               [-11.4, 42.6],
-            ]),
+            ],
             2.6,
           ),
           C.WINE_D,
           {lw: 0.95},
         );
-        F(circ(X(6.8), 35, 1.25), PLUM, {still: true});
+        F(circ(6.8, 35, 1.25), PLUM, {still: true});
         S(
           {
-            p: P([
+            p: [
               [4.4, 40.2],
               [10.4, 39.8],
               [9.4, 42.6],
               [6.6, 43.6],
-            ]),
+            ],
             z: true,
           },
           C.IVORY,
           {lw: 0.7},
         );
         L(
-          curve(
-            P([
-              [4.4, 32],
-              [7, 31],
-              [9.6, 31.6],
-            ]),
-          ),
+          curve([
+            [4.4, 32],
+            [7, 31],
+            [9.6, 31.6],
+          ]),
           {lw: 0.8},
         );
         const {capCol = [C.ROSE, C.PINK], phones = [C.WINE, C.PINK]} = w;
@@ -1586,12 +1504,12 @@ export function band(pic, K) {
         else {
           S(
             rpoly(
-              P([
+              [
                 [7, 25.6],
                 [21.6, 27.6, 1.2],
                 [22, 30.4, 1.2],
                 [7, 30.6],
-              ]),
+              ],
               0.6,
             ),
             capCol[0],
@@ -1616,19 +1534,19 @@ export function band(pic, K) {
         if (phones) {
           S(
             chain(
-              P([
+              [
                 [-1.6, 34],
                 [-2.2, 17.6],
-              ]),
+              ],
               3.2,
               'ff',
             ),
             C.WINE_D,
             {lw: 0.95},
           );
-          S(circ(X(-1.6), 36.6, 5.2, 5.6), phones[0], {lw: 0.95});
-          S(circ(X(-1.6), 36.6, 2.4, 2.7), phones[1], {lw: 0.6});
-        } else S(circ(X(-1.6), 37.4, 2.8, 3.4), skin, {lw: 0.75});
+          S(circ(-1.6, 36.6, 5.2, 5.6), phones[0], {lw: 0.95});
+          S(circ(-1.6, 36.6, 2.4, 2.7), phones[1], {lw: 0.6});
+        } else S(circ(-1.6, 37.4, 2.8, 3.4), skin, {lw: 0.75});
       });
     if (gala) {
       // the dream: tails, white cuffs and collar, a bow tie, hair combed back, no cap
@@ -1769,7 +1687,7 @@ export function band(pic, K) {
           {still: true},
         );
       };
-      s.torso = (t, g) => {
+      s.torso = () => {
         L(open([along(s, 6), along(s, 42)]), {lw: 0.8, ink: FOLD});
         L(
           [
@@ -1786,7 +1704,7 @@ export function band(pic, K) {
           {lw: 0.6, ink: FOLD},
         );
       };
-      s.collar = (t, g) => {
+      s.collar = g => {
         const q = (k, r) => add(add(g.P, mul(g.dir, k)), mul(g.perp, r));
         S(chain([q(-2.4, 0), q(3, 0)], [14.4, 12.4], 'ff'), C.IVORY, {lw: 0.8});
         S(rpoly([q(-11.5, -9), q(-11.5, 9), q(-1, 9.4), q(-3.4, 0), q(-1, -9.4)], 1.4), SUIT, {lw: 0.8});
@@ -1942,7 +1860,7 @@ export function band(pic, K) {
         ['tails', s.hip, tails],
         'head',
       ];
-      return fig(id, s);
+      return fig('you', s);
     }
     s.order = [
       ['piano', [0, 86], grand ? K.grand : () => K.upright(piano)],
@@ -1954,7 +1872,7 @@ export function band(pic, K) {
       'torso',
       'head',
     ];
-    fig(id, dress(s, w));
+    fig('you', dress(s, w));
   };
   return B;
 }
