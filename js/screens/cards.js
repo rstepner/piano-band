@@ -62,7 +62,7 @@ export const STARS = [
   ['even', 'Steady', 'Steady'],
   ['long', 'Long notes held', 'Held'],
 ];
-const WORD = {shade: 'Shades', over: 'Tune'};
+const WORD = {shade: 'Shades', over: 'Tune', ped: 'Pedal'};
 
 // Who comes next: a shadow that takes on its colours from the feet up, with a dot for each thing that brings them: the sign of the skill, gold once it is done. What this run did pops in.
 // Nobody is shown when all are in, or when the next one cannot be found yet.

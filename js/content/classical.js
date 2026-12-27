@@ -240,6 +240,8 @@ export const CLASSICAL = [
         hb: 1,
         bpm: 50,
         dyn: [[0, 'pp']],
+        // Printed: "senza sordini", with the pedal all through. Where it changes is not printed: down anew at each new bass note, as Czerny, Beethoven's pupil, is reported to have said (Schindler's book on Beethoven).
+        pedal: [0, 4, 8, 10, 12, 14, 16, 20, 24, 26, 28, 30, 32],
         phr: [[24, 32]],
         rf: '124'.repeat(10) + '135135 125 135 134 135' + '0'.repeat(62),
         hand: {

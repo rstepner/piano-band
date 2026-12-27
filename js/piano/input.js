@@ -5,6 +5,7 @@ import {audio, ctx, setCtx} from '../sound.js';
 import {tell} from '../draw/stage.js';
 import {listenTo} from './mic.js';
 import {forgetOctave, gapT, onMidi, onOff} from '../play/run.js';
+import {letGo, onPedal} from '../play/pedal.js';
 import {stop} from '../screens/pause.js';
 
 let midi;
@@ -38,10 +39,14 @@ const noteOnMsg = ({data: [a, m, v], timeStamp}) => {
   const k = a & 240;
   if (k === 144 && v > 0) onMidi(m, timeStamp, v);
   else if (k === 128 || k === 144) onOff(m);
+  else if (k === 176 && m === 64) onPedal(v, timeStamp);
 };
 // change what is listening. Another piano may be set to another octave.
 function listen(to) {
-  if (to !== src) forgetOctave();
+  if (to !== src) {
+    forgetOctave();
+    letGo();
+  }
   setSrc(to);
   if (to) $('note').hidden = true; // whatever was missing is here now
 }

@@ -6,7 +6,7 @@
 //   n.inner    true for the lower of two voices in one hand: its stems go down
 //   n.l        true or false where the hand is not the one of the staff (Satie: left-hand chords on the upper staff)
 //   bar, q, pick, sig:[top,bottom], big:3 (beats in one big beat, for 6/8), k, keyAt:[[bar,k],...], lclef:{bar:'treble'|'bass'}
-//   loop (repeat sign), swing, short (a dot at every note shorter than a beat: play it short), pedal, sym with h and hb (chord names), jam:{bars} (the upper staff stays empty there)
+//   loop (repeat sign), swing, short (a dot at every note shorter than a beat: play it short), pedal (true: down anew at every bar. [beat,...]: at these beats), sym with h and hb (chord names), jam:{bars} (the upper staff stays empty there)
 //   calls:[bar,...] (the band plays them for you, so they are faint)
 //   dyn:[[beat,'pp'|'p'|'mf'|'f'|'<'|'>'|''],...], phr:[[beat of the first note, beat of the last note],...]
 // names: draw the letter under each event. hand: 'l' or 'r' makes the other hand faint.
@@ -24,7 +24,7 @@
 // In it <ellipse> is a note head: .low on the lower staff, .tied when it only carries on a note that was struck before. .name is the letter.
 // Every sign says what it is in data-g, by its name in glyphs.js.
 
-import {FLATS, KS_DN, KS_UP, SHARPS, inHand, pass, top} from '../music.js';
+import {FLATS, KS_DN, KS_UP, SHARPS, inHand, pass, pedals, top} from '../music.js';
 import {GLYPH} from './glyphs.js';
 
 const INK = '#35102e';
@@ -790,20 +790,22 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
         more = Math.max(0, max(list, o => lift(o) - up) * 0.8);
       s += arc(x1, y1 - more, x2, y2 - more, -up, INK);
     });
-    // the pedal: down at the first note of every bar, up just before the next one
+    // the pedal: a line for each mark, down at its first note, with a notch where it comes up and goes down again
     if (p.pedal) {
       const Y = foot0 - 1.5,
-        xs = row.map(b => b.slots[0].x);
-      if (!L) s += glyph('ped', xs[0] - 1.3 * h, Y, h * 0.8, black);
-      s += rule(
-        `M${f(xs[0] + (L ? -h : 6 * h))} ${f(Y)}` +
-          xs
-            .slice(1)
-            .map(X => `H${f(X - h)}l${f(h)} ${f(-2 * h)}l${f(h)} ${f(2 * h)}`)
-            .join('') +
-          `H${f(xEnd - h)}`,
-        1.2,
-      );
+        marks = pedals(p);
+      if (!L) s += glyph('ped', xAt(marks[0]) - 1.3 * h, Y, h * 0.8, black);
+      marks.forEach((t, k) => {
+        const till = marks[k + 1] ?? end;
+        if (till <= from + EPS || t >= to - EPS) return;
+        const x1 = on(t) ? xAt(t) + (k ? 0 : 6 * h) : xAt(from) - h,
+          up = k && on(t) ? `M${f(x1)} ${f(Y - 2 * h)}l${f(h)} ${f(2 * h)}` : `M${f(x1 - (k ? h : 0))} ${f(Y)}`,
+          x2 = on(till) ? xAt(till) : xEnd;
+        s +=
+          `<g class="ped" data-k="${k}">` +
+          rule(`${up}H${f(x2 - h)}${on(till) ? `l${f(h)} ${f(-2 * h)}` : ''}`, 1.2) +
+          `</g>`;
+      });
     }
     html += `<g class="sys">${tint}${s}${marks.join('')}</g>`;
   });

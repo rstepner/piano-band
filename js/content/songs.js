@@ -117,6 +117,8 @@ export const SONGS = [
     bpm: 50,
     def: 1 / 3,
     dyn: [[0, 'pp']],
+    // at each new bass note, as in the real one (classical.js)
+    pedal: [0, 4, 8, 10, 12, 14, 16, 20, 24, 26, 28, 30, 32],
     rf: '135'.repeat(12) + '125 135 134 135 125' + '33 333 34 325 1',
     hand: {
       keys: {45: 5, 47: 4, 48: 3, 50: 2, 52: 1, 59: 1, 64: 3, 67: 5},
