@@ -2586,6 +2586,20 @@ body[data-kind='step']:has(.nm) {
   flex: none;
   height: 36%;
 }
+/* before a part: where the hands go, each on its own keys */
+#warm > .hands {
+  display: flex;
+  height: 40%;
+  border-bottom: 3px solid var(--plum);
+  background: #5a2a50;
+}
+.hands > div {
+  flex: 1;
+  min-width: 0;
+}
+.hands > div + div {
+  border-left: 3px solid var(--plum);
+}
 .today {
   flex: none;
   display: flex;
