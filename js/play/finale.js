@@ -9,7 +9,7 @@ import {theEnd} from '../scenes/scenes.js';
 import {path} from '../screens/home.js';
 import {hold} from './run.js';
 import {gigPassed} from './progress.js';
-import {gig, seqShow} from './sets.js';
+import {seqShow} from './sets.js';
 
 // the beat each group comes in on: strings with the second line, low strings halfway through it, woodwind where the tune starts again, brass and timpani with the last line
 const ENTER = [16, 24, 32, 48];
@@ -17,7 +17,7 @@ const ENTER = [16, 24, 32, 48];
 // Has the finale been played to the end?
 export const ended = () => !!save.fin.finale;
 // what the hall plays: the last concert, or the finale while that is all that is left
-export const hallGig = () => (gigPassed(HALL) && !ended() ? finale() : gig(HALL));
+export const finaleLeft = () => gigPassed(HALL) && !ended();
 
 export function finale() {
   const seq = {v: HALL, finale: true, k: 0, res: [], joined: '', in: [], items: [{p: FINALE}]};

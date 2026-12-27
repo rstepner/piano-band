@@ -9,8 +9,7 @@ import {ic, tableau} from '../draw/art.js';
 import {band} from '../draw/stage.js';
 import {sheet} from '../draw/engrave.js';
 import {swung} from '../play/feel.js';
-import {play} from '../play/run.js';
-import {gig} from '../play/sets.js';
+import {refresh} from '../play/rehearsal.js';
 import {openWriting} from '../play/write.js';
 import {edge, win} from './edges.js';
 
@@ -24,7 +23,7 @@ export function setOf(v) {
   return [...(v === HALL ? all.slice(0, 2) : had.length === set ? had : all.slice(0, set)), ...(own ? [own] : [])];
 }
 
-let on = null; // the screen, while it is up. go(): plays the set
+let on = null; // the screen, while it is up. go(): on to the refresher, and then the set
 export const choosing = () => !!on;
 export const startSet = () => on.go();
 
@@ -74,8 +73,7 @@ export function chooseSet(v) {
       store();
       box.close();
       box.onclose(); // the event comes later
-      gig(v);
-      play();
+      refresh(v);
     },
   };
   box.showModal();

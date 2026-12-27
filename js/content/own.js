@@ -20,6 +20,7 @@ const CLOSE = {
   Am: ['C3', 'E3', 'A3'],
 };
 export const chordNotes = ch => CLOSE[ch];
+export const wideNotes = ch => OPEN[ch];
 // the low note, the fifth, the sixth and the octave over it
 const OPEN = {
   C: ['C3', 'G3', 'A3', 'C4'],

@@ -43,7 +43,7 @@ export function sections(p) {
       part: name,
       why,
       one,
-      duo: one && false, // no other hand to choose
+      duo: one || p.sung ? false : undefined, // no other hand to choose
       t: name,
       ev,
       pick: start - ev[0].p,
@@ -61,6 +61,8 @@ export function sections(p) {
       phr: p.phr?.filter(([a, b]) => a > from - EPS && b < to - EPS).map(([a, b]) => [a - start, b - start]),
       jam: undefined, // a part is all printed
       calls: undefined,
+      holds: p.holds?.filter(([b]) => b > from - EPS && b < to - EPS).map(([b, more]) => [b - start, more]),
+      heart: p.heart?.filter(b => b >= first - 1 && b < last).map(b => b - first + 1),
       hand: k ? {keys: {}, text: ''} : p.hand, // the words are about the start of the song
       reach: undefined,
     };
