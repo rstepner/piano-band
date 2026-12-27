@@ -29,7 +29,18 @@ import {copy, isNew} from './copy.js';
 import {finish, notDone} from './finish.js';
 import {offer} from './garage.js';
 import {dueKey, levelFor} from './keys.js';
-import {earn, lastDay, lastOpen, learnt, lessonNow, longestAgo, setFor, songNow, stepsDone} from './progress.js';
+import {
+  earn,
+  lastDay,
+  lastOpen,
+  learnt,
+  lessonNow,
+  longestAgo,
+  setFor,
+  songNow,
+  starsOf,
+  stepsDone,
+} from './progress.js';
 import {end, play} from './run.js';
 import {count} from './score.js';
 import {putUp} from './sets.js';
@@ -93,6 +104,8 @@ const buildUp = p =>
   (p.taught ? sections(p) : []).map(x =>
     own('tune', x.t, () => x, {bit: true, what: x.why, why: 'First at your own pace, then in time.'}),
   );
+// two stars for the tune of a lesson: when you choose it, it needs no parts any more
+const playsWell = p => LESSONS.some(l => starsOf(`${l.id}.${l.parts.indexOf(p)}`) > 1);
 
 function plan() {
   const l = lessonNow(),
@@ -140,7 +153,7 @@ export function practise(id) {
   const p = piece(),
     laps = p.of ? LAPS : 0;
   const part = own(KIC[kind(p)] || 'read', titleOf(p), piece, {laps});
-  now = {parts: [...(save.fin[p.id] ? [] : buildUp(p)), part], chosen: true, k: 0, just: -1, ready: false};
+  now = {parts: [...(playsWell(p) ? [] : buildUp(p)), part], chosen: true, k: 0, just: -1, ready: false};
   begin();
 }
 // o: a booking from the list. First its song in parts, each at your own pace and then in time.
