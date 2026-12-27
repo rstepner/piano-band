@@ -2,7 +2,7 @@
 // Keep it small: one scenario for each thing a player would miss at once. A new lesson, tune or venue needs none: tests/content.test.js checks those.
 // store: the saved data to start with. size: the window (808 by 336 if left out). calm: the phone asks for no motion. cfg: what the fake phone has.
 // bleFails: how each try for a Bluetooth keyboard fails.
-// front: it begins on the first screen, with the three thoughts. The others begin on the road.
+// front: it begins on the first screen, with the three signs. The others begin on the road.
 // full: only for npm run compare.
 import {KEY, PAGE, SEL} from './selectors.js';
 import {byId, GROUPS, groupOf, HALL, lengths, nextPart, PARTS, VENUE} from './content.js';
@@ -808,7 +808,7 @@ export const SCENARIOS = {
 
   // ---------- gigs, venues, scenes ----------
   // under two stars the next venue stays closed. With them the band drives there.
-  // the first screen and its three ways: the house leads back to it, and a gig left early leads to the list. A thought that is not open yet stays closed.
+  // the first screen and its three ways: the house leads back to it, and a gig left early leads to the list. A sign that is not open yet stays closed.
   doors: {
     store: J({...FULL, piece: 'L4'}),
     front: true,
@@ -836,7 +836,7 @@ export const SCENARIOS = {
       await t.evalIn(([k, s]) => (localStorage[k] = s), [KEY, J(NEW)]);
       await t.reload();
       await t.enter('bookings');
-      must('a closed thought stays closed', (await screen(t)) === 'front');
+      must('a closed sign stays closed', (await screen(t)) === 'front');
     },
   },
   // the daily rehearsal: a scale, the next step, a reading line, an older tune. Left in the middle, it goes on there. The big button is just the step.

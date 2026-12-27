@@ -1,4 +1,4 @@
-// The daily rehearsal: one of the three thoughts on the first screen, for about five minutes, one part after another.
+// The daily rehearsal: one of the three signs on the first screen, for about five minutes, one part after another.
 // 1 a scale or the chords of a key you know, three laps. 2 the next step of the lesson you are at. 3 a fresh reading line. 4 a tune you finished before.
 // Each part is a run like any other, and counts like any other. Only its result gives way to the row of signs.
 
