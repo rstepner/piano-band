@@ -2,7 +2,8 @@
 // In a picture of scene() in draw/places.js, .me is you and .m0, .m1 and so on are the band.
 
 import {ic, tableau} from '../draw/art.js';
-import {LEFT_TO_RIGHT, MEMBERS, SOLOIST} from '../draw/people.js';
+import {MEMBERS, SOLOIST} from '../content/members.js';
+import {LEFT_TO_RIGHT} from '../draw/people.js';
 import {frame, standing} from '../draw/places.js';
 import {win} from '../screens/edges.js';
 

@@ -2,8 +2,9 @@
 // The microphone hears no lengths and may miss notes, so there it stays empty.
 
 import {$, g, seq, src} from '../state.js';
-import {bass, ctx, guitar, hat, kick, pluck, pno, root, snare, vol} from '../sound.js';
-import {barLen, barNo, inBar, mine, span, swung} from '../music.js';
+import {ctx, pluck, pno, vol} from '../sound.js';
+import {mine, span, swung} from '../music.js';
+import {groove} from './band.js';
 
 let tape = null; // {p, per, n, notes: [{m, t, len, v}]}: t in seconds from beat 0
 // key m went down at time t of the sound engine, so hard
@@ -58,7 +59,7 @@ export function playPiece(p, bpm, n, button, box) {
   sound({p, per, n, notes, from}, button, box);
 }
 // button: it is lit meanwhile, and a second tap stops the sound. box: the page it is on. The sound stops when that goes away.
-function sound({p, per, n, notes, from = 0}, button, box) {
+function sound({p, per, n, notes, solo, from = 0}, button, box) {
   if (timer) return hush();
   if (!ctx) return;
   const t0 = ctx.currentTime + 0.2 - swung(p, from) * per,
@@ -70,23 +71,9 @@ function sound({p, per, n, notes, from = 0}, button, box) {
       at => (by ? pluck(m, at, len) : pno(m, at, len, 0.12 + 0.3 * (v / 127))),
     ]);
   for (let x = 0; x <= last.p; x += 0.5) {
-    const b = inBar(p, x),
-      on = b % 1 === 0,
-      strong = b === 0 || (barLen(p, barNo(p, x)) === 4 && b === 2),
-      beat = p.big ? b % p.big === 0 : on,
-      ch = p.h[Math.min(p.h.length - 1, Math.floor(x / hb))];
-    todo.push([
-      swung(p, x) * per,
-      at => {
-        if (n > 0) {
-          if (strong) kick(at);
-          else if (beat) snare(at);
-          hat(at, on ? 0.14 : 0.08);
-        }
-        if (n > 1 && (p.big ? beat : strong)) bass(root(ch), at, per * 1.6);
-        if (n > 2 && on && b) guitar(ch, at);
-      },
-    ]);
+    const ch = p.h[Math.min(p.h.length - 1, Math.floor(x / hb))],
+      strum = !solo || 'ys'.includes(solo.bars[Math.floor(x / 4)]); // in a solo the guitarist is silent while a lick is on
+    todo.push([swung(p, x) * per, at => groove(p, x, ch, at, per, n, strum)]);
   }
   todo.sort((a, b) => a[0] - b[0]);
   vol.gain.setTargetAtTime(0.8, ctx.currentTime, 0.05);

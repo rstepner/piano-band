@@ -1,7 +1,7 @@
 // Signing the record deal, 7 seconds: the paper comes up, everybody signs, and the band plays a chord.
 
 import {ic} from '../draw/art.js';
-import {MEMBERS} from '../draw/people.js';
+import {MEMBERS} from '../content/members.js';
 import {leftToRight, nod, together, whole} from './set.js';
 import {chord, stamp, tap} from './sounds.js';
 

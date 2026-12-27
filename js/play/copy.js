@@ -361,6 +361,8 @@ box.onclick = e => {
   if (what === 'ear') again();
 };
 onTurn(() => c?.step === 'page' && page());
+// Away in another app no frame runs, and back again all the notes missed would sound at once.
+document.addEventListener('visibilitychange', () => !document.hidden && c?.step === 'ear' && again());
 
 // ---------- the hand again, from the pause panel ----------
 const handFor = l => (l ? bit(l).hand : null);
