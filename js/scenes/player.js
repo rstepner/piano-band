@@ -12,7 +12,7 @@ const SHORT = 1500; // ms, the last beat alone
 //                           cue(sound, at): sound(t) is called with the time of the sound engine. all(selector): the elements.
 // short: the last beat alone. still: the end picture at once. done: the next button was pressed.
 export function playScene(box, {html, length, last, act, ready}, {short, still, done}) {
-  box.innerHTML = `${html}<button class="next" aria-label="Next" hidden>${ic('next')}</button>`;
+  box.innerHTML = `${html}<button class="next main" aria-label="Next" hidden>${ic('next')}</button>`;
   const from = short ? last : 0,
     pace = short ? SHORT / (length - last) : 1,
     moves = [],

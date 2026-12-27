@@ -14,11 +14,10 @@ let bleDev = null;
 let bleNo = false;
 const canKeys = !!(navigator.requestMIDIAccess || navigator.bluetooth);
 
-// The chip lives in the menu behind the gear. The gear itself says so when the game is on the mic.
+// The chip lives in the settings menu.
 const chip = t => {
   $('eart').textContent = t || 'Find my piano';
   $('ear').dataset.src = src === 'mic' || (wantMic && !src) ? 'mic' : '';
-  $('gear').textContent = src === 'mic' ? '⚙ Mic' : '⚙';
 };
 const micLabel = () => 'Mic on' + (canKeys ? ' · tap for keyboard' : '');
 const bleLabel = () => 'Bluetooth: ' + (bleDev.name || 'keyboard') + ' · tap for mic';
@@ -46,10 +45,10 @@ function listen(to) {
   setSrc(to);
   if (to) $('note').hidden = true; // whatever was missing is here now
 }
-function lost(what, next = 'Connect it again, then press Play.') {
+function lost(what, next = 'Connect it again, then play on.') {
   listen('');
   chip('');
-  tell(what, next); // before stop(), which may show a result: a message after it would take that down
+  tell(what, next, 'lost'); // before stop(), which may show a result: a message after it would take that down
   if (g || gapT) stop();
   closeMic();
 }
@@ -126,7 +125,7 @@ async function bluetooth() {
     session('playback');
     chip(bleLabel());
   } catch (e) {
-    tell('The keyboard does not answer', 'Check that it is on, then press Play to try again.');
+    tell('The keyboard does not answer', 'Check that it is on, then try again.');
     return false;
   }
 }
@@ -164,7 +163,7 @@ async function openMic() {
     });
   } catch (e) {
     session('playback');
-    tell('No piano found', noPianoHelp());
+    tell('No piano found', noPianoHelp(), 'none');
     return false;
   }
   // a keyboard turned up while the mic prompt was open
@@ -190,10 +189,10 @@ async function openMic() {
 }
 function noPianoHelp() {
   if (window.top !== window.self) return 'Open this page in Safari or Chrome and allow the microphone.';
-  if (canKeys) return 'Turn on your keyboard, or allow the microphone, then press Play.';
+  if (canKeys) return 'Turn on your keyboard, or allow the microphone.';
   const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.maxTouchPoints > 1;
   return (
-    'Allow the microphone, then press Play. For a Bluetooth keyboard, open this page in ' +
+    'Allow the microphone. For a Bluetooth keyboard, open this page in ' +
     (apple ? 'the MIDIWeb Browser app.' : 'Chrome.')
   );
 }

@@ -2,20 +2,17 @@
 
 import {$, cur, g, save, seq} from '../state.js';
 import {how} from '../play/modes.js';
-import {edge} from '../screens/edges.js';
+import {edge, win} from '../screens/edges.js';
 import {sheet} from './engrave.js';
 
-// Upright, a tune gets a tall page with two lines on it while you play. flat: a piece that turned out to need one line only.
-let flat = null;
-export const setFlat = x => {
-  flat = x;
-};
-export const roomy = p =>
-  flat !== p && innerHeight > 480 && innerHeight - 251 > 340 && document.body.classList.contains('run');
+const running = () => document.body.classList.contains('run');
+// how high the band is over the music, at least: a slim strip on a phone, more in a large window. What the music does not need goes to the band too.
+const strip = () =>
+  win.low ? Math.min(118, win.h * 0.33) : win.w < 560 ? 96 : Math.min(300, Math.max(150, win.h * 0.24));
 
 // Reading lines and drills have no band, so they have no stage either: while you play one, the music fills the screen.
 // Laps keep their band, and so does a set.
-export const bare = p => !seq && !p.loop && (!!p.read || p.kind === 'Drill') && document.body.classList.contains('run');
+export const bare = p => !seq && !p.loop && (!!p.read || p.kind === 'Drill') && running();
 
 // n dots, c of them full: the beats of the count-in, at the foot of the clef, before the bar where you start. In a solo, its bars, in the middle of the page.
 export function dots(n, c, mid) {
@@ -29,14 +26,14 @@ export function dots(n, c, mid) {
   d?.remove();
   const k = pg(g.i0 || 0),
     bar = $('score').querySelectorAll('.bar')[page.barOf[k]],
-    sm = page.SH < 150 || +bar.getAttribute('x') < 100, // little room
+    row = page.rows[page.lineOf[k]],
+    sm = row.high < 150 || +bar.getAttribute('x') < 100, // little room
     r = mid ? 14 : sm ? 5 : 7,
     w = mid ? 44 : sm ? 16 : 22;
   const x = mid
       ? ($('lane').clientWidth - (n - 1) * w) / 2
       : Math.max(r + 7, +bar.getAttribute('x') - r - 6 - (n - 1) * w),
-    line = page.K === 2 ? (page.lineOf[k] % 2) * page.SH : 0,
-    y = mid ? $('lane').clientHeight / 2 : line + Math.min(page.foot, page.SH - (page.K === 1 || line ? 12 : 3)) - r; // clear of the edge of the screen
+    y = mid ? $('lane').clientHeight / 2 : row.y + Math.min(row.foot, row.high - 3) - r;
   d = document.createElementNS('http://www.w3.org/2000/svg', 'g');
   d.id = 'dots';
   d.dataset.key = key;
@@ -59,16 +56,17 @@ export function fence() {
     .forEach(e => e.remove());
   if (!g || !g.tint) return;
   let q = 0;
-  const on = i => g.tint.has(i),
-    h = page.SH - 10;
+  const on = i => g.tint.has(i);
   $('score')
     .querySelectorAll('.sys')
-    .forEach(s => {
+    .forEach((s, L) => {
+      const {high} = page.rows[L],
+        h = high - 10;
       let o = '';
       s.querySelectorAll('.bar').forEach(b => {
         const x = +b.getAttribute('x') - 2,
           w = +b.getAttribute('width') + 4;
-        if (!on(q)) o += `<rect x="${x}" y="0" width="${w}" height="${page.SH}"/>`;
+        if (!on(q)) o += `<rect x="${x}" y="0" width="${w}" height="${high}"/>`;
         else
           o +=
             (on(q - 1) ? '' : `<path d="M${x + 10} 5h-12v${h}h12"/>`) +
@@ -135,36 +133,28 @@ export function oops(d) {
 
 // the page
 // The piece is laid out in lines of bars, like print (engrave.js). Notes never move: your eyes do.
-// When two lines fit, both show, and the one you are not on swaps to the line after it ahead of time.
+// As many lines show as fit. On the last of them, the lines of the next page are over it already, so you can read ahead.
 export let page = null;
 // keep: as high as it is now, for a page that comes in the middle of a run
 export function draw(p, keep) {
   const lane = $('lane'),
-    high = innerHeight - edge.t - edge.b,
-    wide = innerWidth - edge.l - edge.r,
-    short = innerHeight <= 480,
+    high = win.h - edge.t - edge.b,
+    wide = win.w - edge.l - edge.r,
     full = bare(p),
-    above = full && innerWidth < 560 ? 62 : 0, // the pause button stands over the music on a narrow page, beside it on any other
+    above = full && win.w < 560 ? 62 : 0, // the pause button stands over the music on a narrow page, beside it on any other
     width = full ? Math.min(1100, wide - (above ? 0 : 132)) : Math.max(300, lane.clientWidth || wide);
-  const height = keep
-    ? lane.clientHeight
-    : full
-      ? Math.min(660, high - above)
-      : short
-        ? Math.max(170, high - 120)
-        : roomy(p)
-          ? Math.min(480, high - 251)
-          : Math.round(Math.min(340, Math.max(216, innerHeight * 0.42)));
-  lane.style.height = (full ? high : height) + 'px';
-  const hand = how(p).hand,
+  const room = keep ? lane.clientHeight : full ? Math.min(660, high - above) : Math.max(170, high - strip()),
+    hand = how(p).hand,
     names = save.names !== 'off', // without the names there is more room for the notes
-    s = sheet(p, {width, height, names, hand, full});
+    s = sheet(p, {width, height: room, names, hand, full, many: !full}),
+    height = full || keep ? room : Math.min(room, Math.ceil(Math.max(...s.rows.map(r => r.y + r.high)) + s.rows[0].y));
+  lane.style.height = (full ? high : height) + 'px';
   page = {
     lineOf: s.events.map(e => e.system),
     barOf: s.events.map(e => e.bar),
     K: s.K,
     SH: s.SH,
-    foot: s.foot,
+    rows: s.rows,
     n: s.n,
     grand: s.grand,
     bass: s.bass,
@@ -174,10 +164,6 @@ export function draw(p, keep) {
     hd: hand,
     names,
   };
-  if (s.K === 1 && !full && !keep && roomy(p)) {
-    flat = p;
-    return draw(p);
-  } // one line only: it does not need the tall page
   const sv = $('score');
   sv.setAttribute('width', width);
   sv.setAttribute('height', height);
@@ -228,19 +214,25 @@ class Ev {
   }
 }
 
-// Show the line that holds event i (and its neighbour when two fit), and mark the bar being played.
+// Show the lines of the page that holds event i, and mark the bar being played. On the last line, what fits over it is already the next page.
 export function move(i) {
   if (!page) return;
-  const {lineOf, barOf, K, SH, n} = page,
+  const {lineOf, barOf, rows} = page,
     j = Math.min(i, lineOf.length - 1),
     L = lineOf[j],
-    other = K === 2 ? (L + 1 < n ? L + 1 : L - 1) : -1;
+    here = rows[L],
+    ends = rows[L + 1]?.page !== here.page,
+    shown = (r, q) =>
+      r.page === here.page
+        ? q >= L || !ends || !rows[L + 1]
+        : ends && r.page === here.page + 1 && r.y + r.high <= here.y + 1;
   $('score')
     .querySelectorAll('.sys')
     .forEach((s, q) => {
-      const on = q === L || q === other;
+      const r = rows[q],
+        on = shown(r, q);
       s.style.display = on ? '' : 'none';
-      if (on) s.setAttribute('transform', `translate(0 ${K === 2 ? (q % 2) * SH : 0})`);
+      if (on) s.setAttribute('transform', `translate(0 ${r.y})`);
     });
   $('score')
     .querySelectorAll('.bar')
@@ -254,3 +246,10 @@ export function mark() {
   el(g.i)?.classList.add('now');
   move(pg(g.i));
 }
+// is the line after the one with event i in sight, while you play that one?
+export const ahead = i => {
+  const {rows, lineOf} = page,
+    a = rows[lineOf[i]],
+    b = rows[lineOf[i] + 1];
+  return !b || b.page === a.page || b.y + b.high <= a.y + 1;
+};

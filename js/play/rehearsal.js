@@ -6,11 +6,12 @@ import {$, cur, flow, g, save, store, today} from '../state.js';
 import {LESSONS} from '../content/lessons.js';
 import {ALL, byId, kind, piece, short} from '../content/pieces.js';
 import {POS, rl} from '../content/reading.js';
-import {VENUE, venueOf} from '../content/venues.js';
-import {KIC, ic, starPic, tableau} from '../draw/art.js';
+import {venueOf} from '../content/venues.js';
+import {KIC, ic, ringPic, starPic, tableau} from '../draw/art.js';
 import {band} from '../draw/stage.js';
 import {connect} from '../piano/input.js';
 import {STARS, card, meet} from '../screens/cards.js';
+import {onTurn, win} from '../screens/edges.js';
 import {frac, path, start, toDo} from '../screens/home.js';
 import {rouse} from '../sound.js';
 import {finish, notDone} from './finish.js';
@@ -30,7 +31,7 @@ let now = null;
 
 document.body.insertAdjacentHTML(
   'beforeend',
-  `<section id="warm" hidden><button data-w="home" aria-label="Home">${ic('home')}</button><div class="today" role="status"></div><div class="rp"></div><button class="next" data-w="skip" aria-label="Skip this part">${ic('next')}</button></section>`,
+  `<section id="warm" hidden><button class="round" data-w="home" aria-label="Home">${ic('home')}</button><div class="rp"></div><div class="today" role="status"></div><button class="round skip" data-w="skip" aria-label="Skip this part">${ic('next')}</button></section>`,
 );
 const box = $('warm');
 
@@ -92,25 +93,34 @@ export const freshPiece = () => now?.parts[now.k]?.fresh?.();
 
 // ---------- between two parts ----------
 function signs() {
+  drawSigns();
+  box.hidden = false;
+  clearTimeout(gapT);
+  setGapT(setTimeout(soon, SHOWN));
+  meet();
+}
+// a road from sign to sign, coloured as far as you have come. The next one is the main button, with its ring.
+function drawSigns() {
   const {parts, k, place} = now;
-  box.style.setProperty('--c', VENUE[place].hue);
   box.querySelector('.today').innerHTML = parts
     .map(({sign, name, step, done, won}, i) => {
       const state = done ? 'done' : i === k ? 'now' : '',
         stars = won ? STARS.map(([icon], j) => starPic(icon, '', won[j])).join('') : '';
       return (
         `<span class="${state}${step ? ' step' : ''}${done && i === k - 1 ? ' fresh' : ''}" role="img" aria-label="${name}${done ? ', done' : i === k ? ', next' : ''}${won ? `, ${count(won)} of 3 stars` : ''}">` +
-        `<i>${ic(sign)}</i>${step ? `<b>${stars}</b>` : ''}</span>`
+        `${i === k ? ringPic([false]) : ''}<i class="${i === k ? 'go' : ''}">${ic(sign)}</i><b>${name}</b>${stars ? `<em>${stars}</em>` : ''}</span>`
       );
     })
     .join('');
-  box.querySelector('.rp').innerHTML = tableau(band(), {up: k === parts.length});
-  box.querySelector('.next').hidden = k === parts.length;
-  box.hidden = false;
-  clearTimeout(gapT);
-  setGapT(setTimeout(soon, SHOWN));
-  meet();
+  box.classList.toggle('over', k === parts.length);
+  if (k === parts.length)
+    box
+      .querySelector('.today')
+      .insertAdjacentHTML('beforeend', `<span class="now">${ringPic([true])}<i class="go">${ic('ok')}</i></span>`);
+  box.querySelector('.rp').innerHTML = tableau(place, [win.w, win.h * 0.51], band(), {up: k === parts.length});
+  box.querySelector('.skip').hidden = k === parts.length;
 }
+onTurn(() => now && !box.hidden && drawSigns());
 // a new member on the stage, or a phone put away: the music waits
 function soon() {
   if ($('scene').hidden && !document.hidden) return goOn();

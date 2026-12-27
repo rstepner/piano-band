@@ -1,12 +1,12 @@
-// Pictures as strings: icons, players, places, the keyboard.
+// Pictures as strings: icons, the signs of the places, marks on the road, the keyboard.
 
-import {VENUE} from '../content/venues.js';
-import {hallSign} from './hall.js';
-import {BACK_TO_FRONT, MEMBERS, YOU as PIANIST, lineUp} from './people.js';
-import {boxes, record, van} from './signs.js';
+import {scene} from './places.js';
+
+const PLUM = '#35102e',
+  CREAM = '#fff6ea';
 
 // keyboard picture: where a note is after three wrong tries, and where the hand starts a scale
-// want: keys to colour pink. lab: finger numbers to print on keys, by MIDI note.
+// want: the keys to press now. lab: finger numbers to print on keys, by MIDI note. Teal is where you are: strong for the first, light for the others.
 export function keysSvg(want, lab = {}) {
   const all = [...want, ...Object.keys(lab).map(Number)],
     oct = m => Math.floor(m / 12) - 1,
@@ -14,7 +14,7 @@ export function keysSvg(want, lab = {}) {
     o1 = Math.max(4, oct(Math.max(...all)));
   const W = 14,
     H = 60,
-    pink = m => (want.includes(m) ? '#f2577f' : lab[m] ? '#ffd05a' : ''),
+    lit = m => (want.includes(m) ? '#3fb0a2' : lab[m] ? '#bfe3dc' : ''),
     num = (m, x, y, c) =>
       lab[m]
         ? `<text x="${x}" y="${y}" text-anchor="middle" font-size="10" font-weight="800" fill="${c}">${lab[m]}</text>`
@@ -27,66 +27,29 @@ export function keysSvg(want, lab = {}) {
       const m = 12 * (o + 1) + k,
         x = i++ * W;
       white +=
-        `<rect x="${x}" width="${W}" height="${H}" fill="${pink(m) || '#fff6ea'}" stroke="#35102e"/>` +
+        `<rect x="${x}" width="${W}" height="${H}" fill="${lit(m) || '#fff6ea'}" stroke="#35102e"/>` +
         num(m, x + W / 2, H - 6, '#35102e');
       if (m === 60)
         white += `<text x="${x + W / 2}" y="${H + 10}" text-anchor="middle" font-size="8" font-weight="700" fill="#fff6ea">middle C</text>`;
       if (k !== 4 && k !== 11)
         black +=
-          `<rect x="${x + W - 4.5}" width="9" height="${H * 0.62}" rx="1.5" fill="${pink(m + 1) || '#35102e'}" stroke="#35102e"/>` +
+          `<rect x="${x + W - 4.5}" width="9" height="${H * 0.62}" rx="1.5" fill="${lit(m + 1) || '#35102e'}" stroke="#35102e"/>` +
           num(m + 1, x + W, H * 0.62 - 5, '#35102e');
     }
   return `<svg viewBox="-4 -4 ${i * W + 8} ${H + 18}">${white + black}</svg>`;
 }
 
-// the band, as a picture
-// Home, your keys and the result each fill the page. body[data-at] says which one is up,
-// and the CSS moves the same Play and Again buttons to where that screen wants them.
+// The band at place v in a picture of so many by so many pixels: the band cheers when up.
+export const tableau = (v, [w, h], n, how) => scene(v, w / h, n, how);
 
-// a member as on the stage: lit or a shadow, and the drummer can throw the arms up
-export const who = (i, on, up) =>
-  `<g class="who${on ? '' : ' off'}">${up ? MEMBERS[i].art.replace(/class="b-arm([LR])"/g, (c, s) => c + (s === 'L' ? ' transform="rotate(72 172 156)"' : ' transform="rotate(-72 218 156)"')) : MEMBERS[i].art}</g>`;
-export const face = (i, on) =>
-  `<svg class="face1${on ? ' on' : ''}" viewBox="${MEMBERS[i].head.join(' ')} 56 56" role="img" aria-label="${MEMBERS[i].name}${on ? '' : ', not yet'}">${who(i, on)}</svg>`;
-const you = (x, y) => `<g transform="translate(${x} ${y})">${PIANIST}</g>`;
-export const YOU = you(195, 0); // where the drummer stands: the middle of a picture
-
-// the rays behind the band
-export const RAYS = [...Array(12)]
-  .map((_, i) => {
-    const a = -0.18 - (i * Math.PI) / 12,
-      p = x => `${(195 + 900 * Math.cos(x)).toFixed(1)} ${(178 + 900 * Math.sin(x)).toFixed(1)}`;
-    return `<path d="M195 178L${p(a)}L${p(a + 0.13)}z"/>`;
-  })
-  .join('');
-const AMP =
-  '<rect x="4" y="196" width="44" height="58" rx="5" fill="#7a2c5e"/><circle cx="26" cy="230" r="15" fill="#4d1b43"/><circle cx="26" cy="230" r="6" fill="#7a2c5e"/><rect x="10" y="202" width="32" height="7" rx="3" fill="#ffb84a"/>';
-// at: where the left one and the right one stand
-export const amps = at => at.map(x => `<g transform="translate(${x} 0)">${AMP}</g>`).join('');
-export const SUN =
-  '<path class="sun" d="M124 254A104 104 0 1 1 266 254z" fill="#ffd05a"/><path class="sun2" d="M91 178H299A104 104 0 0 1 266 254H124A104 104 0 0 1 91 178z" fill="#ffb84a"/>';
-export const FLOOR = '<path class="floor" d="M-3000 252h6400v900h-6400z" fill="#35102e"/>';
-
-// You and the band on the sun. ghosts: also show who is still to come. box: room to keep in sight, x y width height; it grows when somebody would fall outside it.
-// In a box much wider than high you sit beside the band, in any other before it. extra stands along the front edge, drawn for a floor at y 254.
-export const tableau = (n, {up, ghosts, extra = '', box} = {}) => {
-  const [x, y, w, h] = box ? box.split(' ').map(Number) : [195, 254, 0, 1],
-    line = lineUp(ghosts ? Math.max(n, 3) : n, w > 2.5 * h),
-    [X, Y, W, H] = line.box,
-    left = Math.min(x, X),
-    top = Math.min(y, Y),
-    bottom = Math.max(y + h, Y + H);
-  const stand = i => `<g transform="translate(${line.aside[i]} 0)">${who(i, i < n, up)}</g>`;
-  return (
-    `<svg class="scn" viewBox="${left} ${top} ${Math.max(x + w, X + W) - left} ${bottom - top}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${SUN}${FLOOR}${amps(line.amps)}` +
-    `${BACK_TO_FRONT.filter(i => i < n || (ghosts && !MEMBERS[i].from))
-      .map(stand)
-      .join('')}${you(...line.you)}<g transform="translate(0 ${bottom - 254})">${extra}</g></svg>`
-  );
-};
-
+const HAND =
+  '<rect x="7" y="11.500" width="13" height="10.500" rx="4.500"/><path class="l" d="M8.700 13V6.500M12 12V3.500M15.300 12V4.500M18.500 13V7.500M8.500 18.500L4 13.500"/>';
+const FLIP = `<g transform="matrix(-1 0 0 1 24 0)">${HAND}</g>`;
+const note = x => `<ellipse cx="${x}" cy="16" rx="3" ry="2.300"/><path class="l" d="M${x + 2} 16V7"/>`;
 // icons, 24 by 24. Class l: a line, not a filled shape.
 const IC = {
+  play: '<path d="M7 4l13 8-13 8z"/>',
+  seek: '<path class="l" d="M12 3a9 9 0 1 0 9 9"/>',
   bpm: '<path class="l" d="M8.500 3h7L19 21H5zM6.300 15.500h11.400M12 15.500L17.500 6"/>',
   even: '<path class="l" d="M3 7v10M9 7v10M15 7v10M21 7v10"/>',
   ok: '<path class="l" d="M4 13l5 5L20 6"/>',
@@ -107,73 +70,114 @@ const IC = {
   back: '<path class="l" d="M15 4l-8 8 8 8"/>',
   next: '<path class="l" d="M4 12h15M13 6l6 6-6 6"/>',
   lock: '<path d="M5 10.500h14V21H5z"/><path class="l" d="M8 10V7.500a4 4 0 0 1 8 0V10"/>',
+  settings:
+    '<path class="l" d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle class="l" cx="15" cy="7" r="2.800"/><circle class="l" cx="9" cy="17" r="2.800"/>',
+  page: '<path class="l" d="M4 3h16v18H4z"/><ellipse cx="10" cy="16" rx="2.800" ry="2.200"/><path class="l" d="M12.500 16V7"/>',
+  piano:
+    '<path class="l" d="M2 5h20v14H2zM7.500 13v6M12 13v6M16.500 13v6"/><path d="M6 5h3v8H6zM10.500 5h3v8h-3zM15 5h3v8h-3z"/>',
+  book: '<path class="l" d="M5 3h14v18H7q-2 0-2-2zM5 18q0-2 2-2h12M9 7h6"/>',
+  stats: '<path class="l" d="M5 21v-7M12 21V4M19 21V9"/>',
+  names: '<ellipse cx="6" cy="18" rx="4" ry="3"/><path class="l" d="M9.500 18V6M14 13l3.500-9L21 13M15.200 10h4.600"/>',
+  moon: '<path d="M14 3a9 9 0 1 0 7 13A8 8 0 0 1 14 3z"/>',
+  again: '<path class="l" d="M5 5v5.500h5.500M5.500 10.500a7.500 7.500 0 1 1-1 5"/>',
+  close: '<path class="l" d="M5 5l14 14M19 5L5 19"/>',
+  hear: '<path d="M2 9v6h4l6 5V4L6 9z"/><path class="l" d="M15.500 9q2.500 3 0 6M18.500 6q5 6 0 12"/>',
+  drum: '<path class="l" d="M3.500 11v7c0 4 17 4 17 0v-7M8 2.500l5 7M20 3l-6 6.500"/><ellipse class="l" cx="12" cy="11" rx="8.500" ry="3"/>',
+  you: '<circle cx="12" cy="7" r="4.700"/><path d="M3 22q0-9 9-9t9 9z"/>',
+  restart: '<path d="M4 4h3.500v16H4zM21 4v16L8.500 12z"/>',
+  right: HAND,
+  left: FLIP,
+  hands: `${FLIP}<g transform="translate(24 0)">${HAND}</g>`,
+  whole: note(7) + note(19) + note(31),
+  missed: `<g opacity=".45">${note(5)}${note(33)}</g>${note(19)}<path class="l" d="M15 3h-3v18h3M25 3h3v18h-3"/>`,
+  less: '<path class="l" d="M5 12h14"/>',
+  plus: '<path class="l" d="M5 12h14M12 5v14"/>',
+  bars: '<ellipse cx="11" cy="16" rx="3" ry="2.300"/><path class="l" d="M13 16V7M7 3H4v18h3M17 3h3v18h-3"/>',
+  mic: '<rect x="9" y="2.500" width="6" height="11" rx="3"/><path class="l" d="M5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7"/>',
+  pause: '<rect x="5" y="4" width="5" height="16"/><rect x="14" y="4" width="5" height="16"/>',
+  skip: '<path d="M3 4v16l12.500-8zM16.500 4H20v16h-3.500z"/>',
   home: '<path d="M12 2L1.500 11.500h3V21h5.500v-6h4v6h5.500v-9.500h3z"/>',
 };
-export const ic = k => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+const WIDE = {hands: 48, whole: 40, missed: 40};
+export const ic = k => `<svg class="ic" viewBox="0 0 ${WIDE[k] || 24} 24" aria-hidden="true">${IC[k]}</svg>`;
 export const KIC = {Scale: 'scales', Chords: 'chords', Read: 'read', Ear: 'ear', Drill: 'lap', Tune: 'tune'};
 
-// the road
-// Every stop draws its own piece of the road, so the pieces join up whatever is on them. Returns the piece and the height of the road at the stop.
-// As style.css asks it. innerHeight is still the old one for a moment after the phone is turned, in an app like MIDIWeb Browser.
-const high = matchMedia('(min-height: 481px)');
-export const tall = () => high.matches;
-export function road(x, w, col) {
-  const A = tall() ? 62 : 26,
-    f = x => A * Math.sin(x / 88 - 0.6),
-    y = Math.round(f(x + w / 2));
-  let d = '';
-  for (let q = 0; q <= w; q += 8) d += `${q ? 'L' : 'M'}${q} ${f(x + q).toFixed(1)}`;
-  return {
-    y,
-    w,
-    svg: `<svg class="rd" width="${w}" height="1" aria-hidden="true"><path d="${d}" fill="none" stroke="${col}" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>`,
-  };
-}
-export const SAND = '#eadbd0';
+const SAND = '#e3d2c6';
 
-// The places, about 90 by 80, drawn round their middle. c: their colour. done: for each lesson there, is it done? won: the gig there is played.
-export const PLACE = [
-  c =>
-    `<path d="M-46-12L0-42L46-12V38H-46z" fill="${c}"/><rect x="-31" y="-4" width="62" height="42" rx="3" fill="#ffd05a"/><path d="M-31 9h62M-31 22h62" stroke="${c}" stroke-width="4"/>`,
-  c =>
-    `<circle r="42" fill="${c}"/><path d="M0 12V30M-13 30h26" stroke="#fff6ea" stroke-width="5" stroke-linecap="round"/><rect x="-10" y="-31" width="20" height="33" rx="10" fill="#fff6ea"/><path d="M-17-8a17 17 0 0 0 34 0" fill="none" stroke="#fff6ea" stroke-width="4" stroke-linecap="round"/>`,
-  c =>
-    `<rect x="-46" y="-38" width="92" height="76" rx="6" fill="${c}"/><path d="M-40-24h80l6 16h-92z" fill="#f2577f"/><path d="M-20-24h20l0 16h-23zM20-24h20l6 16h-23z" fill="#fff6ea"/><rect x="-38" y="0" width="38" height="24" rx="3" fill="#ffd05a"/><rect x="12" y="-1" width="24" height="39" rx="3" fill="#ffd05a"/><path d="M-26 5h14l-7 8zM-19 12v7M-24 20h10" fill="${c}" stroke="${c}" stroke-width="2"/>`,
-  (c, done, won) => `<rect x="-44" y="-40" width="88" height="80" rx="8" fill="${c}"/>${record(done, won, c)}`,
-  (c, done) => `<circle r="42" fill="${c}"/><g transform="translate(0 30) scale(.560)">${van(boxes(done))}</g>`,
-  // jazz: a town at night
-  c =>
-    `<path d="M-46 38V-6H-24V-26H4V-12H16V-38H38V2H46V38z" fill="${c}"/><path d="M-38 4h8v9h-8zM-38 21h8v9h-8zM-16-16h8v9h-8zM-4 1h8v9h-8zM-16 18h8v9h-8zM23-28h8v9h-8zM23-11h8v9h-8zM12 6h8v9h-8zM30 21h8v9h-8z" fill="#fca311"/><path d="M-26-44a13 13 0 1 0 5 21a11 11 0 0 1-5-21z" fill="#ffd05a"/>`,
-  // pop: a big stage
-  c =>
-    `<path d="M-46 38V-2A46 40 0 0 1 46-2V38z" fill="${c}"/><path d="M-27-24L-40 26H-8zM27-24L40 26H8z" fill="#fff6ea" opacity=".55"/><path d="M0-25l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#ffd05a"/><rect x="-46" y="26" width="92" height="12" rx="3" fill="#f2577f"/>`,
-  // classical: a lyre
-  c =>
-    `<circle r="42" fill="${c}"/><path d="M-7-19V18M0-19V20M7-19V18" stroke="#fff6ea" stroke-width="2.500"/><path d="M-9 21C-34 14-10-8-23-30M9 21C34 14 10-8 23-30M-20-19H20" fill="none" stroke="#f3c969" stroke-width="5" stroke-linecap="round"/><path d="M-13 18h26l4 12h-34z" fill="#f3c969"/>`,
-  (c, done, won) => hallSign(won),
+const LINED = `stroke="${PLUM}" stroke-width="3" stroke-linejoin="round"`;
+// The sign of each place on the road, about 76 by 70, drawn round its middle
+const PLACE = [
+  // garage
+  `<path d="M-36-8L0-32 36-8V30H-36z" fill="#e0713c" ${LINED}/><path d="M-23 2H23V30H-23zM-23 11H23M-23 20H23" fill="${CREAM}" ${LINED}/>`,
+  // openmic
+  `<circle r="33" fill="#2b8f7f" ${LINED}/><rect x="-8" y="-24" width="16" height="27" rx="8" fill="${CREAM}" ${LINED}/><path d="M-14-5a14 14 0 0 0 28 0M0 9V22M-10 22H10" fill="none" stroke="${CREAM}" stroke-width="4" stroke-linecap="round"/>`,
+  // bar
+  `<path d="M-34-10V30H34V-10" fill="#2f4aa8" ${LINED}/><path d="M-32-28H32L38-8H-38z" fill="${CREAM}" ${LINED}/><path d="M-32-28h16l-4 20h-18zM0-28h16l4 20H0z" fill="#f2577f" ${LINED}/><path d="M10 4H25V30H10zM-26 4H0V20H-26z" fill="${CREAM}" ${LINED}/>`,
+  // studio
+  `<rect x="-34" y="-32" width="68" height="62" rx="8" fill="#5b6885" ${LINED}/><circle cy="-1" r="24" fill="${PLUM}"/><circle cy="-1" r="17" fill="none" stroke="${SAND}" stroke-width="1.500"/><circle cy="-1" r="9" fill="#f2577f"/><circle cy="-1" r="2.500" fill="${PLUM}"/>`,
+  // van
+  `<path d="M-38 20V-14q0-8 8-8H18q6 0 9 6l6 14q6 2 6 8V20z" fill="#f2577f" ${LINED}/><path d="M-32-14H-12V0H-32zM-7-14H12V0H-7zM17-14h4l6 14H17z" fill="${CREAM}" ${LINED}/><circle cx="-20" cy="21" r="9" fill="${CREAM}" ${LINED}/><circle cx="20" cy="21" r="9" fill="${CREAM}" ${LINED}/>`,
+  // jazz
+  `<path d="M-34 28V-4H-18V-22H3V-10H13V-32H30V2H36V28z" fill="#2f3f9e" ${LINED}/><path d="M-28 4h6v7h-6zM-28 16h6v7h-6zM-12-14h6v7h-6zM-3-2h6v7h-6zM-12 12h6v7h-6zM18-24h6v7h-6zM18-10h6v7h-6zM8 4h6v7h-6zM23 14h6v7h-6z" fill="${CREAM}"/>`,
+  // pop
+  `<path d="M-34 28V-2A34 30 0 0 1 34-2V28z" fill="#1f7fc0" ${LINED}/><path d="M-18-18L-26 18H-6zM18-18L26 18H6z" fill="${CREAM}"/><path d="M-34 18H34V28H-34z" fill="#f2577f" ${LINED}/>`,
+  // classical
+  `<circle r="33" fill="#8a2338" ${LINED}/><path d="M-6-14V14M0-14V16M6-14V14" stroke="${CREAM}" stroke-width="2.500"/><path d="M-8 17C-28 10-8-6-18-23M8 17C28 10 8-6 18-23M-16-14H16M-11 18H11" fill="none" stroke="${CREAM}" stroke-width="4.500" stroke-linecap="round"/>`,
+  // hall
+  `<path d="M-38 34V-4A38 34 0 0 1 38-4V34z" fill="${CREAM}" ${LINED}/><path d="M-28 24V-2A28 25 0 0 1 28-2V24z" fill="#9a2a3d" stroke="${PLUM}" stroke-width="2.500" stroke-linejoin="round"/><path d="M-14 12h22q8 0 8-6 0-5-8-6-6-1-8-6L-14 0zM-11 12v9M12 12v9" fill="${PLUM}" stroke="${PLUM}" stroke-width="2.500" stroke-linejoin="round"/><path d="M-10-2L10-14" stroke="${PLUM}" stroke-width="3"/><path d="M-43 34H43" stroke="${PLUM}" stroke-width="6" stroke-linecap="round"/>`,
 ];
-export const placePic = (v, done = [1], won = 1) => PLACE[v](VENUE[v].hue, done, won);
+export const placePic = v => PLACE[v];
 // How far through something you are: a ring with a piece for each part of it, full once the part is done. The only sign for that, on the road and on the result.
 // done: for each part, is it? fresh: the one that was done just now
 export function ringPic(done, fresh = -1) {
   const n = done.length,
-    gap = n > 1 ? 5 : 0, // all of it is 100 round
-    piece = (ok, k) =>
-      `<circle r="45" pathLength="100" stroke-dasharray="${(100 / n - gap).toFixed(2)} 100" transform="rotate(${((k * 100) / n + gap / 2) * 3.6 - 90})" class="${ok ? 'on' : ''}${k === fresh ? ' fresh' : ''}"/>`;
-  return `<svg class="ring" viewBox="-50 -50 100 100" aria-hidden="true">${done.map(piece).join('')}</svg>`;
+    gap = n > 1 ? 3 : 0, // all of it is 100 round
+    piece = (cls, k, more) =>
+      `<circle class="${cls}" r="50" pathLength="100" stroke-dasharray="${(100 / n - gap + more).toFixed(2)} 100" transform="rotate(${(((k * 100) / n + (gap - more) / 2) * 3.6 - 90).toFixed(1)})"/>`;
+  return `<svg class="ring" viewBox="-60 -60 120 120" aria-hidden="true"><circle class="rim" r="58"/>${done
+    .map((ok, k) => piece('under', k, n > 1 ? 1 : 0) + piece((ok ? 'on' : 'off') + (k === fresh ? ' fresh' : ''), k, 0))
+    .join('')}</svg>`;
 }
 // a star with a sign on it. label: what it is, for a screen reader. won: it is yours
 export const starPic = (icon, label, won) =>
-  `<svg class="star${won ? ' won' : ''}" viewBox="-52 -52 104 104" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><path d="M0-48L13-15 48-12 21 11 30 46 0 27-30 46-21 11-48-12-13-15z" fill="#ffd05a" stroke="#35102e" stroke-width="4" stroke-linejoin="round"/><g transform="translate(-14 -15) scale(1.150)">${IC[icon]}</g></svg>`;
-export const TICK =
-  '<g transform="translate(24 22)"><circle r="12" fill="#35102e"/><path d="M-5 0l4 4 7-8" fill="none" stroke="#ffd05a" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></g>';
+  `<svg class="star${won ? ' won' : ''}" viewBox="-52 -52 104 104" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><path d="M0-48L13-15 48-12 21 11 30 46 0 27-30 46-21 11-48-12-13-15z"/><g transform="translate(-15 -14) scale(1.25)">${IC[icon]}</g></svg>`;
+// The road from x = a to b, in pixels, at a scale: a plum line with sand in it, coral as far as you have come. bare: that part of the coral is still to fill up.
+export const roadY = (x, u, high = 8) => high * u * Math.sin(x / (75 * u) - 0.6);
+export function roadPic(a, b, to, u, {bare, high} = {}) {
+  const along = (a, b) => {
+      let d = '';
+      for (let x = a; ; x = Math.min(b, x + 8)) {
+        d += `${d ? 'L' : 'M'}${x.toFixed(1)} ${roadY(x, u, high).toFixed(1)}`;
+        if (x >= b) return d;
+      }
+    },
+    line = (cls, a, b, more = '') => `<path class="${cls}" d="${along(a, b)}" ${more}/>`;
+  return (
+    line('rim', a, b) +
+    line('to-come', a, b) +
+    (to > a ? line('been', a, to) : '') +
+    (bare ? line('fills', ...bare, 'pathLength="1"') : '')
+  );
+}
+// paper in the air: n pieces, the same every time, in the box x, y, width, height
+export const confetti = (n, [x, y, w, h], size = 1) =>
+  Array.from({length: n}, (_, i) => {
+    const at = k => (((i + 1) * k) % 1).toFixed(3);
+    return `<g transform="translate(${(x + at(0.381966) * w).toFixed(1)} ${(y + at(0.7548) * h).toFixed(1)}) scale(${size})"><g class="bit"><rect x="-6" y="-3.500" width="13" height="7" transform="rotate(${(i * 47) % 180})" fill="${['#d9482b', CREAM, '#f2577f', '#2b8f7f', '#2f4aa8'][i % 5]}" stroke="${PLUM}" stroke-width="1.500"/></g></g>`;
+  }).join('');
 export const esc = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 
-// first run: one thing a screen (the piano, the band's name, the dream), then the road. Also the backup screen.
-IC.play = '<path d="M7 4l13 8-13 8z"/>';
-export const PIANO =
-  '<svg viewBox="0 0 150 96" aria-hidden="true"><rect x="3" y="14" width="144" height="70" rx="10" fill="#35102e"/><rect x="11" y="34" width="128" height="42" rx="4" fill="#fff6ea"/><path d="M29 34v42M47 34v42M65 34v42M84 34v42M102 34v42M120 34v42" stroke="#35102e" stroke-width="2"/><path d="M24 34h10v25H24zM42 34h10v25H42zM79 34h10v25H79zM97 34h10v25H97zM115 34h10v25h-10z" fill="#35102e"/><circle cx="20" cy="24" r="3.500" fill="#ffd05a"/><circle cx="32" cy="24" r="3.500" fill="#f0613f"/></svg>';
-IC.seek = '<path class="l" d="M12 3a9 9 0 1 0 9 9"/>';
-export const HAND =
-  '<rect x="7" y="11.500" width="13" height="10.500" rx="4.500"/><path class="l" d="M8.700 13V6.500M12 12V3.500M15.300 12V4.500M18.500 13V7.500M8.500 18.500L4 13.500"/>';
-export const FLIP = '<g transform="matrix(-1 0 0 1 24 0)">' + HAND + '</g>';
+// a keyboard as it stands in your room. off: with a cross on it
+export function pianoPic(off) {
+  const W = 52,
+    n = 14,
+    keys = f => Array.from({length: n}, (_, i) => f(i)).join('');
+  return `<svg class="pianopic" viewBox="0 -14 784 214" aria-hidden="true"><rect x="4" y="6" width="776" height="190" rx="22" fill="${PLUM}"/><path d="M28 26H608" stroke="#5a2a50" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 20"/><circle cx="736" cy="28" r="9" fill="#d9482b"/><circle cx="706" cy="28" r="9" fill="${CREAM}"/>${keys(
+    i =>
+      `<rect x="${28 + i * W}" y="50" width="${W}" height="126" rx="5" fill="${CREAM}" stroke="${PLUM}" stroke-width="3"/>`,
+  )}${keys(i =>
+    i === n - 1 || i % 7 === 2 || i % 7 === 6
+      ? ''
+      : `<rect x="${64 + i * W}" y="48" width="32" height="78" rx="4" fill="${PLUM}"/><path d="M${71 + i * W} 54v58" stroke="#5a2a50" stroke-width="4" stroke-linecap="round"/>`,
+  )}${off ? `<g transform="translate(732 34)"><circle r="46" fill="${CREAM}" stroke="${PLUM}" stroke-width="5"/><path d="M-16-16l32 32M16-16l-32 32" stroke="${PLUM}" stroke-width="9" stroke-linecap="round"/></g>` : ''}</svg>`;
+}

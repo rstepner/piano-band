@@ -635,8 +635,8 @@ function startRobot(cfg) {
       y = b.y + b.height / 2;
     }
     let at = document.elementFromPoint(x, y);
-    if (!force && !(at && el.contains(at)) && pt.closest('.row')) {
-      // behind the hall sign: a player moves the road
+    if (!force && !(at && el.contains(at)) && pt.closest('.row, .songs')) {
+      // behind the hall sign, or out of the list: a player moves the road, or the list
       pt.scrollIntoView({block: 'nearest', inline: 'center'});
       b = pt.getBoundingClientRect();
       x = b.x + b.width / 2;
@@ -834,6 +834,7 @@ function startRobot(cfg) {
       if (kind === 'skip') {
         await tap(cfg.sel.music, {force: true});
         await cp(`${tag} ${n} paused`);
+        await tap(cfg.sel.settings);
         await tap(cfg.sel.skip);
         await cp(`${tag} ${n} skipped`);
         dueAt = now + b * lenOf(i);

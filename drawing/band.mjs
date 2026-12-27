@@ -1,0 +1,1736 @@
+// The five, built to be moved. Each person is a set of parts: legs, torso, head, each upper arm, each forearm with its hand, the instrument.
+// Every part is a group of its own with a pivot (data-pivot, in picture units), drawn whole, also where another part lies over it.
+// A person is drawn round x 0 with the floor at y 164. look: the way the eyes go, a unit vector to whoever they look at.
+// hall: the pose for the concert hall, a little prouder than at the club.
+import {PLUM, arc, chain, circ, curve, frame, map, open, rpoly} from './lib.mjs';
+import {C} from './kit.mjs';
+
+const add = (a, b) => [a[0] + b[0], a[1] + b[1]],
+  sub = (a, b) => [a[0] - b[0], a[1] - b[1]],
+  mul = (a, k) => [a[0] * k, a[1] * k],
+  unit = a => mul(a, 1 / (Math.hypot(a[0], a[1]) || 1)),
+  lerp = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+// the unit vector from one place to another: the look of somebody at a to somebody at b
+export const lookTo = (a, b) => unit(sub(b, a));
+
+export function band(pic, K) {
+  const {S, L, F, at} = pic;
+  const B = {};
+  const ear = (x, y, skin) => S(circ(x, y, 2.6, 3), skin, {lw: 0.75});
+
+  // ---------- the figure ----------
+  // s: skin, top, sleeve (how far down the upper arm, 0 for none), hip, chest, sh (the spine, from the hips to between the shoulders),
+  // arms {L, R}: [elbow, wrist] (L is the arm on the left of the picture), hands {L, R}: (wrist, elbow) => draws the hand,
+  // legs, torso(shape, geo), head: functions, tilt: of the head. order: part names, or [class, pivot, draw] for anything else.
+  const fig = (id, s) => {
+    const dir = unit(sub(s.sh, s.chest)),
+      perp = [-dir[1], dir[0]],
+      W = s.w || [27, 28.5, 31],
+      J = side => add(add(s.sh, mul(perp, side * (W[2] / 2 - 5.2))), mul(dir, -5.6)),
+      P = add(s.sh, mul(dir, 2.5)),
+      geo = {dir, perp, P, J};
+    const used = {};
+    const part = (cls, pivot, fn) => {
+      used[cls] = (used[cls] || 0) + 1;
+      pic.part(`${id}-${cls}${used[cls] > 1 ? used[cls] : ''}`, cls, pivot, fn);
+    };
+    const parts = {
+      legs: () => part('legs', s.hip, s.legs),
+      torso: () =>
+        part('torso', s.hip, () => {
+          const t = S(rpoly(chain([s.hip, s.chest, s.sh], W, 'ff').p, 4.6), s.top);
+          if (s.torso) s.torso(t, geo);
+          S(chain([add(P, mul(dir, 6)), add(s.sh, mul(dir, -3.6))], [7.8, 8.4], 'fr'), s.skin, {lw: 0.9});
+          if (s.collar) s.collar(t, geo);
+        }),
+      head: () => part('head', P, () => pic.rot(P[0], P[1], s.tilt || 0, () => at(P[0], P[1] - 46, s.head))),
+    };
+    for (const [k, side] of [
+      ['L', -1],
+      ['R', 1],
+    ]) {
+      const [el, wr] = s.arms[k],
+        sj = J(side);
+      // the upper arm: its line is open at the shoulder, so it grows out of the body; the sleeve sits on it with a hem
+      parts['u' + k] = () =>
+        part(`arm${k}-upper`, sj, () => {
+          S(chain([sj, el], [8, 6.8], 'rr'), s.skin, {linePath: {p: chain([sj, el], [8, 6.8], 'fr').p, z: false}});
+          if (s.sleeve) {
+            const e = lerp(sj, el, s.sleeve);
+            S(chain([sj, e], [10.6, 9.8], 'rf'), s.top, {linePath: {p: chain([sj, e], [10.6, 9.8], 'ff').p, z: false}});
+          }
+        });
+      // the forearm tapers to the wrist; its line is open at the elbow
+      parts['f' + k] = () =>
+        part(`arm${k}-fore`, el, () => {
+          if (s.held && s.held[k]) s.held[k]();
+          S(chain([el, wr], [6.8, 5.2], 'rf'), s.skin, {linePath: {p: chain([el, wr], [6.8, 5.2], 'ff').p, z: false}});
+          s.hands[k](wr, el);
+        });
+    }
+    for (const o of s.order) typeof o === 'string' ? parts[o]() : part(o[0], o[1], o[2]);
+  };
+  // standing legs. L and R: [knee, ankle, 1 or -1 for where the toes point, how far the toes are lifted in degrees]
+  const legs = o => () => {
+    const m = frame(o.hip, o.tilt || 0),
+      w = o.w || 13;
+    for (const k of ['L', 'R']) {
+      const [, ank, d, tap = 0] = o[k],
+        fm = d > 0 ? frame(ank, -tap, 1) : frame(ank, 180 + tap, -1);
+      S(
+        map(
+          rpoly(
+            [
+              [-5.6, -2.6],
+              [5.4, -3],
+              [11.8, 2.4, 2.6],
+              [11.8, 6.4],
+              [-5.6, 6.4],
+            ],
+            1.6,
+          ),
+          fm,
+        ),
+        o.shoe,
+        {lw: 0.95},
+      );
+    }
+    const mg = pic.newMerge();
+    for (const [k, sx] of [
+      ['L', -1],
+      ['R', 1],
+    ])
+      S(chain([m(sx * 6.6, 3), o[k][0], o[k][1]], [w, w - 1.8, w - 3.6], 'rf'), o.col, {merge: mg});
+    S(
+      map(
+        rpoly(
+          [
+            [-13.2, -6],
+            [13.2, -6],
+            [13.6, 4],
+            [-13.6, 4],
+          ],
+          2,
+        ),
+        m,
+      ),
+      o.col,
+      {merge: mg},
+    );
+  };
+  const ang = (a, b) => (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
+  // a point d below the shoulders, along the spine
+  const along = (s, d) => {
+    const l1 = Math.hypot(s.sh[0] - s.chest[0], s.sh[1] - s.chest[1]);
+    return d <= l1
+      ? lerp(s.sh, s.chest, d / l1)
+      : lerp(s.chest, s.hip, Math.min(1, (d - l1) / Math.hypot(s.chest[0] - s.hip[0], s.chest[1] - s.hip[1])));
+  };
+  const across = (s, d, w = 22) => {
+    const p = along(s, d),
+      q = along(s, d + 1),
+      n = unit([-(q[1] - p[1]), q[0] - p[0]]);
+    return open([add(p, mul(n, -w)), add(p, mul(n, w))]);
+  };
+
+  // ---------- the bass player ----------
+  B.bassist = (id, {look = [1, 0], hall = false} = {}) => {
+    const skin = '#8a4c33',
+      shirt = '#ffb84a';
+    const m = frame([38, 163.4], -97, 1);
+    const s = {
+      skin,
+      top: shirt,
+      sleeve: 0.5,
+      hip: [-8, 93],
+      chest: hall ? [-6, 73] : [-7, 73],
+      sh: hall ? [-1, 54] : [1, 54.6],
+      tilt: hall ? 4 : 9,
+      arms: {
+        L: [
+          [-15, 84],
+          [14, 89],
+        ],
+        R: [
+          [30, 69],
+          [27.4, 50.4],
+        ],
+      },
+      hands: {
+        L: wr => K.handOpen(frame(add(wr, [0.8, 0]), 6, 1), skin, {spread: 2, long: 0.86}),
+        R: wr => S(circ(wr[0] - 0.4, wr[1] - 1.4, 3.9, 3.5, 5), skin, {lw: 0.75}),
+      },
+    };
+    s.legs = legs({
+      hip: s.hip,
+      tilt: -4,
+      col: PLUM,
+      shoe: C.IVORY,
+      L: [[-18, 126], [-21, 157], -1],
+      R: [[4, 124], [1, 156], 1, hall ? 0 : 13],
+    });
+    s.torso = (t, g) => {
+      L(
+        [
+          curve([
+            [-14, 72],
+            [-11, 80],
+            [-13, 88],
+          ]),
+          curve([
+            [-6, 84],
+            [-4, 90],
+          ]),
+        ],
+        {lw: 0.5},
+      );
+    };
+    s.collar = (t, g) => {
+      if (hall)
+        S(
+          map(
+            rpoly(
+              [
+                [-6.4, -3],
+                [0, 0],
+                [6.4, -3],
+                [6.4, 3.6],
+                [0, 0.8],
+                [-6.4, 3.6],
+              ],
+              0.6,
+            ),
+            frame(add(s.sh, mul(g.dir, -2.4)), ang([0, 0], g.perp)),
+          ),
+          C.ROSE,
+          {lw: 0.6},
+        );
+    };
+    s.head = () => {
+      const fx = look[0] * 2,
+        fy = look[1] * 1.2,
+        q = pts => pts.map(([x, y, r]) => [x + fx, y + fy, r]);
+      S(circ(0, 27.6, 19.4, 18.4), C.WINE_D);
+      if (fx < 1.2) ear(-10.6, 33, skin);
+      if (fx > -1.2) ear(10.6, 33, skin);
+      S(circ(0, 32, 10.6, 11.6), skin);
+      S(
+        {p: [...arc(0, 28.4, 11.4, 9.6, 180, 360), ...arc(0, 28.4, 11.4, 3.2, 0, -180).slice(1, -1)], z: true},
+        C.WINE_D,
+        {lw: 0.95},
+      );
+      S(
+        rpoly(
+          q([
+            [-10, 29.6],
+            [-0.9, 29.6],
+            [-1.6, 35.2, 2.6],
+            [-8.6, 35.6, 2.6],
+          ]),
+          1.2,
+        ),
+        '#1d0719',
+        {lw: 0.75},
+      );
+      S(
+        rpoly(
+          q([
+            [10, 29.6],
+            [0.9, 29.6],
+            [1.6, 35.2, 2.6],
+            [8.6, 35.6, 2.6],
+          ]),
+          1.2,
+        ),
+        '#1d0719',
+        {lw: 0.75},
+      );
+      L(
+        [
+          curve(
+            q([
+              [-9.4, 27.8],
+              [-5.6, 26.4],
+              [-2, 27.6],
+            ]),
+          ),
+          curve(
+            q([
+              [2, 26.8],
+              [5.8, 25.2],
+              [9.4, 26.8],
+            ]),
+          ),
+        ],
+        {lw: 0.9},
+      );
+      L(
+        curve([
+          [-1.9 + fx * 1.5, 36.8 + fy],
+          [fx * 1.5, 38.1 + fy],
+          [1.9 + fx * 1.5, 36.8 + fy],
+        ]),
+        {lw: 0.7},
+      );
+      // a wide grin
+      S({p: [[-4.6 + fx, 39.8 + fy], ...arc(fx, 39.8 + fy, 4.6, 3.2, 0, 180)], z: true}, C.IVORY, {lw: 0.75});
+    };
+    s.order = [
+      'legs',
+      'torso',
+      'uR',
+      'fR',
+      'head',
+      ['bass', [38, 163.4], () => K.doubleBass(m)],
+      ['armR-fore', s.arms.R[0], () => K.fretFingers(m, 110.5, skin, 1)],
+      'uL',
+      'fL',
+    ];
+    fig(id, s);
+  };
+
+  // ---------- the drummer ----------
+  B.drummer = (id, {look = [-1, 0], hall = false, pose = ''} = {}) => {
+    const skin = '#b56d49';
+    const HH = [-57, 76]; // the hi-hat
+    const s = {
+      skin,
+      top: C.TEAL,
+      sleeve: 0.5,
+      hip: [2, 101],
+      chest: [1, 81],
+      sh: hall ? [-3, 60] : [-5, 61],
+      tilt: (hall ? 5 : -8) + 0,
+      arms:
+        pose === 'up'
+          ? {
+              L: [
+                [-32, 60],
+                [-37, 40],
+              ],
+              R: [
+                [27, 58],
+                [33, 39],
+              ],
+            }
+          : pose === 'calm'
+            ? {
+                L: [
+                  [-24, 87],
+                  [-27, 104],
+                ],
+                R: [
+                  [21, 87],
+                  [24, 104],
+                ],
+              }
+            : {
+                L: [
+                  [-22, 88],
+                  [-38, 74],
+                ],
+                R: [
+                  [27, 58],
+                  [33, 39],
+                ],
+              },
+    };
+    // each fist holds its stick: the stick is drawn first, the fist closes over it
+    const stick = (c, a, flip, back, len) => {
+      const v =
+        flip > 0
+          ? [-Math.sin((a * Math.PI) / 180), Math.cos((a * Math.PI) / 180)]
+          : [Math.sin((a * Math.PI) / 180), -Math.cos((a * Math.PI) / 180)];
+      S(chain([add(c, mul(v, -back)), add(c, mul(v, len))], [1.9, 1.5]), C.IVORY, {lw: 0.75});
+    };
+    const up = pose === 'up',
+      calm = pose === 'calm',
+      hL = add(s.arms.L[1], up ? [-1.5, -4.6] : calm ? [-0.6, 4.6] : [-1.7, -4.7]),
+      hR = add(s.arms.R[1], calm ? [0.6, 4.6] : [2.5, -4.3]),
+      aL = up ? -115 : calm ? 100 : -110,
+      aR = calm ? 80 : -60;
+    s.held = {
+      L: () => stick(hL, aL, up ? 1 : -1, 4, up ? 24 : 20),
+      R: () => stick(hR, aR, calm ? 1 : -1, 4, calm ? 20 : 25),
+    };
+    s.hands = {L: () => K.fist(frame(hL, aL, up ? 1 : -1), skin), R: () => K.fist(frame(hR, aR, calm ? 1 : -1), skin)};
+    s.legs = () => {
+      S(
+        chain(
+          [
+            [2, 106],
+            [2, 150],
+          ],
+          3,
+          'ff',
+        ),
+        C.NIGHT,
+        {lw: 0.8},
+      );
+      S(
+        rpoly(
+          [
+            [-13, 100],
+            [17, 100],
+            [16, 107],
+            [-12, 107],
+          ],
+          2.6,
+        ),
+        C.WINE_D,
+        {lw: 0.95},
+      );
+      for (const sx of [-1, 1]) {
+        S(
+          rpoly(
+            [
+              [2 + sx * 9, 152],
+              [2 + sx * 20, 152],
+              [2 + sx * 21, 159],
+              [2 + sx * 9, 159],
+            ],
+            2,
+          ),
+          C.IVORY,
+          {lw: 0.9},
+        );
+        S(
+          chain(
+            [
+              [2 + sx * 7, 103],
+              [2 + sx * 14, 128],
+              [2 + sx * 15, 154],
+            ],
+            [11, 10, 8],
+            'rf',
+          ),
+          PLUM,
+          {lw: 1},
+        );
+      }
+    };
+    s.torso = () =>
+      L(
+        curve([
+          [-4, 66],
+          [0, 70],
+          [5, 65],
+        ]),
+        {lw: 0.5},
+      );
+    s.head = () =>
+      at(0, -4, () => {
+        const fx = look[0] * 2.2,
+          fy = look[1] * 1.2,
+          q = pts => pts.map(([x, y]) => [x + fx, y + fy]);
+        if (fx < 1.2) ear(-10.8, 37.4, skin);
+        if (fx > -1.2) ear(10.8, 37.4, skin);
+        S(circ(0, 36, 10.8, 11.6), skin);
+        S({p: [...arc(0, 33, 11.6, 11, 180, 360)], z: true}, PLUM, {lw: 0.95});
+        S(
+          rpoly(
+            [
+              [-11.8, 29.6],
+              [11.8, 29.6],
+              [11.6, 33.6],
+              [-11.6, 33.6],
+            ],
+            1,
+          ),
+          C.PINK,
+          {lw: 0.95},
+        );
+        F([circ(-4.4 + fx, 37.9 + fy, 1.3), circ(4.4 + fx, 37.9 + fy, 1.3)], PLUM, {still: true});
+        L(
+          [
+            curve(
+              q([
+                [-7.4, 35.9],
+                [-4.6, 34.7],
+                [-2.2, 35.4],
+              ]),
+            ),
+            curve(
+              q([
+                [1.8, 35.2],
+                [4.4, 34.4],
+                [7, 35.6],
+              ]),
+            ),
+          ],
+          {lw: 0.8},
+        );
+        L(
+          curve([
+            [fx * 1.5, 38.4 + fy],
+            [fx * 1.5 + Math.sign(fx || 1) * 1.7, 40.2 + fy],
+            [fx * 1.5 + Math.sign(fx || 1) * 0.2, 40.5 + fy],
+          ]),
+          {lw: 0.65},
+        );
+        if (pose === 'calm')
+          L(
+            curve(
+              q([
+                [-3.8, 42.4],
+                [0, 44],
+                [4, 42],
+              ]),
+            ),
+            {lw: 0.95},
+          );
+        else S({p: [[-5 + fx, 41.6 + fy], ...arc(fx, 41.6 + fy, 5, 4.2, 0, 180)], z: true}, C.IVORY, {lw: 0.75});
+      });
+    const kitBack = () => {
+      L(
+        [
+          open([HH, [HH[0], 150]]),
+          open([
+            [51, 69],
+            [51, 150],
+          ]),
+        ],
+        {lw: 1.1},
+      );
+      L(
+        [
+          open([
+            [HH[0], 148],
+            [HH[0] - 9, 163],
+          ]),
+          open([
+            [HH[0], 148],
+            [HH[0] + 8, 163],
+          ]),
+          open([
+            [51, 148],
+            [42, 163],
+          ]),
+          open([
+            [51, 148],
+            [60, 163],
+          ]),
+        ],
+        {lw: 1},
+      );
+      S(circ(HH[0], HH[1] + 1.4, 13.6, 2.7), C.BRASS, {lw: 0.95});
+      S(circ(HH[0], HH[1] - 1.2, 13.6, 2.7), C.BRASS, {lw: 0.95});
+      S(circ(51, 68, 15.6, 3.2, -7), C.BRASS, {lw: 0.95});
+      F([circ(HH[0], HH[1] - 2.6, 1.5, 1.1), circ(51, 66.4, 1.6, 1.2)], PLUM, {still: true});
+    };
+    const kitFront = () => {
+      L(
+        [
+          open([
+            [29, 128],
+            [26, 163],
+          ]),
+          open([
+            [45, 128],
+            [49, 163],
+          ]),
+        ],
+        {lw: 1},
+      );
+      S(
+        rpoly(
+          [
+            [27, 102],
+            [47, 102],
+            [47, 138],
+            [27, 138],
+          ],
+          2,
+        ),
+        C.ROSE,
+      );
+      S(
+        rpoly(
+          [
+            [25.6, 99.6],
+            [48.4, 99.6],
+            [48.4, 104],
+            [25.6, 104],
+          ],
+          1.6,
+        ),
+        C.IVORY,
+        {lw: 0.95},
+      );
+      L(
+        [
+          open([
+            [-36.5, 119],
+            [-36.5, 146],
+          ]),
+          open([
+            [-36.5, 146],
+            [-46, 163],
+          ]),
+          open([
+            [-36.5, 146],
+            [-29, 163],
+          ]),
+        ],
+        {lw: 1},
+      );
+      S(
+        rpoly(
+          [
+            [-46, 105],
+            [-27, 105],
+            [-27, 119],
+            [-46, 119],
+          ],
+          2,
+        ),
+        C.PINK,
+      );
+      S(
+        rpoly(
+          [
+            [-47.4, 102.6],
+            [-25.6, 102.6],
+            [-25.6, 107],
+            [-47.4, 107],
+          ],
+          1.6,
+        ),
+        C.IVORY,
+        {lw: 0.95},
+      );
+      S(circ(0, 133, 31, 31), C.ROSE);
+      S(circ(0, 133, 25.4, 25.4), C.IVORY, {lw: 0.95});
+      S(circ(0, 133, 7.6, 7.6), C.PINK, {lw: 0.7});
+      L(
+        [
+          curve([
+            [-17, 122],
+            [-19.6, 130],
+            [-18.6, 139],
+          ]),
+          curve([
+            [-13.6, 143],
+            [-9, 148.6],
+          ]),
+        ],
+        {lw: 0.5},
+      );
+      for (const sx of [-1, 1]) {
+        S(
+          rpoly(
+            [
+              [sx * 2.6, 89],
+              [sx * 23.4, 89],
+              [sx * 22.6, 103.4],
+              [sx * 3.4, 103.4],
+            ],
+            2,
+          ),
+          C.PINK,
+        );
+        S(
+          rpoly(
+            [
+              [sx * 1.4, 86.4],
+              [sx * 24.6, 86.4],
+              [sx * 24.6, 91],
+              [sx * 1.4, 91],
+            ],
+            1.6,
+          ),
+          C.IVORY,
+          {lw: 0.95},
+        );
+      }
+      S(
+        rpoly(
+          [
+            [-34, 160],
+            [-27, 160],
+            [-27, 164],
+            [-34, 164],
+          ],
+          1,
+        ),
+        PLUM,
+        {lw: 0.5},
+      );
+      S(
+        rpoly(
+          [
+            [27, 160],
+            [34, 160],
+            [34, 164],
+            [27, 164],
+          ],
+          1,
+        ),
+        PLUM,
+        {lw: 0.5},
+      );
+    };
+    s.order = [
+      ['kit', [0, 133], kitBack],
+      'legs',
+      'torso',
+      'head',
+      'uL',
+      'fL',
+      'uR',
+      'fR',
+      ['kit', [0, 133], kitFront],
+    ];
+    fig(id, s);
+  };
+
+  // ---------- the guitarist ----------
+  B.guitarist = (id, {look = [1, 0], hall = false} = {}) => {
+    const skin = '#f3bd9c',
+      hair = '#a82a2a';
+    const o = [0, 90],
+      m = frame(o, -36, 1, 1.25),
+      m1 = frame(o, -36, 1);
+    const s = {
+      skin,
+      top: C.IVORY,
+      sleeve: 0.42,
+      hip: [-4, 92],
+      chest: hall ? [-3, 72] : [-2, 72],
+      sh: hall ? [2, 54] : [5, 54.6],
+      tilt: hall ? -5 : 9,
+      arms: {
+        L: [
+          [-24, 75],
+          [-9, 80.5],
+        ],
+        R: [
+          [25, 83],
+          [32.8, 71.8],
+        ],
+      },
+      hands: {
+        L: wr => K.handOpen(frame(add(wr, [0.7, 0.5]), 30, 1), skin, {spread: 2, long: 0.86}),
+        R: wr => S(circ(wr[0] + 0.6, wr[1] - 1.4, 3.8, 3.4, -36), skin, {lw: 0.75}),
+      },
+    };
+    s.legs = legs({
+      hip: s.hip,
+      tilt: 4,
+      col: C.BLUE,
+      shoe: C.ROSE,
+      L: [[-16, 124], [-13, 156], -1, hall ? 0 : 14],
+      R: [[4, 126], [5, 157], 1],
+    });
+    s.torso = t =>
+      F(
+        [10, 20, 30].map(d => across(s, d)),
+        null,
+        {stroke: C.ROSE, sw: 3.4, clip: t},
+      );
+    const hairBack = () => {
+      S(
+        rpoly(
+          [
+            [-13, 25],
+            [-6, 20.6],
+            [6, 20.6],
+            [13, 25],
+            [15.4, 46],
+            [18, 66, 4],
+            [6, 68],
+            [-6, 68],
+            [-18, 66, 4],
+            [-15.4, 46],
+          ],
+          6,
+        ),
+        hair,
+      );
+      L(
+        [
+          curve([
+            [-14.6, 44],
+            [-15, 54],
+            [-16, 62],
+          ]),
+          curve([
+            [14.4, 46],
+            [15.6, 56],
+          ]),
+        ],
+        {lw: 0.5},
+      );
+    };
+    s.head = () => {
+      const fx = look[0] * 2.2,
+        fy = look[1] * 1.2,
+        q = pts => pts.map(([x, y]) => [x + fx, y + fy]);
+      S(circ(0, 32, 10.6, 11.6), skin);
+      S(
+        rpoly(
+          [
+            [-12, 33, 1],
+            [-11.6, 23],
+            [-4.6, 18.4],
+            [5, 18.4],
+            [11.6, 23],
+            [12, 33, 1],
+            [8, 27.4, 3],
+            [0.6, 23.6, 2],
+            [-5, 28.6, 3],
+          ],
+          3,
+        ),
+        hair,
+        {lw: 0.95},
+      );
+      F([circ(-4.4 + fx, 34.8 + fy, 1.25), circ(4.4 + fx, 34.8 + fy, 1.25)], PLUM, {still: true});
+      L(
+        [
+          curve(
+            q([
+              [-7.4, 33.4],
+              [-5.2, 32.8],
+              [-3, 33.1],
+            ]),
+          ),
+          curve(
+            q([
+              [1.8, 33.1],
+              [4.4, 32.8],
+              [6.6, 33.4],
+            ]),
+          ),
+          curve(
+            q([
+              [-7.6, 30.9],
+              [-5.2, 30.1],
+              [-2.6, 30.8],
+            ]),
+          ),
+          curve(
+            q([
+              [2, 30.6],
+              [4.4, 30],
+              [7, 31],
+            ]),
+          ),
+        ],
+        {lw: 0.6},
+      );
+      L(
+        curve([
+          [fx * 1.5, 35.8 + fy],
+          [fx * 1.5 + Math.sign(fx || 1) * 1.4, 37.6 + fy],
+          [fx * 1.5, 38 + fy],
+        ]),
+        {lw: 0.6},
+      );
+      L(
+        curve(
+          q([
+            [-3.6, 39.4],
+            [0, 41.4],
+            [4, 39.2],
+          ]),
+        ),
+        {lw: 0.9},
+      );
+      F(
+        q([
+          [-7.4, 37.4],
+          [-8.4, 38.6],
+          [-6.4, 38.8],
+          [6.6, 37.2],
+          [7.8, 38.4],
+        ]).map(([x, y]) => circ(x, y, 0.45)),
+        '#c97a5c',
+        {still: true},
+      );
+    };
+    const g = add(s.sh, mul(unit(sub(s.sh, s.chest)), 2.5));
+    s.order = [
+      ['head', g, () => pic.rot(g[0], g[1], s.tilt, () => at(g[0], g[1] - 46, hairBack))],
+      'legs',
+      'torso',
+      'head',
+      'uR',
+      'fR',
+      ['guitar', o, () => K.guitar(m)],
+      ['armR-fore', s.arms.R[0], () => K.fretFingers(m1, 36, skin, 1)],
+      'uL',
+      'fL',
+    ];
+    fig(id, s);
+  };
+
+  // ---------- the singer ----------
+  B.singer = (id, {look = [-1, 0], hall = false, pose = '', shut = false} = {}) => {
+    const skin = '#e3b083';
+    const s = {
+      skin,
+      top: C.PINK,
+      sleeve: 0,
+      hip: [5, 93],
+      chest: [4, 73],
+      sh: hall ? [-1, 54.6] : [-4, 55],
+      tilt: hall ? -4 : -10,
+      arms: {
+        L: hall
+          ? [
+              [-27, 84],
+              [-23.6, 67],
+            ]
+          : [
+              [-29, 86],
+              [-25.5, 69],
+            ],
+        R: hall
+          ? [
+              [23, 77],
+              [8, 71],
+            ]
+          : pose === 'up'
+            ? [
+                [26, 52],
+                [31, 32],
+              ]
+            : pose === 'calm'
+              ? [
+                  [17, 80],
+                  [19, 97],
+                ]
+              : [
+                  [23, 73],
+                  [37, 83],
+                ],
+      },
+    };
+    const P = add(s.sh, mul(unit(sub(s.sh, s.chest)), 2.5));
+    // the stand leans to her; the microphone is just before her mouth
+    const mic = hall ? [-18, 50] : [-22, 51],
+      base = [-34, 162],
+      grip = lerp(mic, base, 0.19);
+    s.hands = {
+      L: () => K.fist(frame(add(grip, [0, 0]), -8, 1), skin),
+      R: hall
+        ? wr => K.handOpen(frame(add(wr, [-0.6, -0.4]), 196, -1), skin, {spread: 3, long: 0.8})
+        : wr =>
+            K.handOpen(
+              frame(
+                add(wr, pose === 'up' ? [0.2, -0.9] : pose === 'calm' ? [0, 0.9] : [0.8, 0.5]),
+                pose === 'up' ? -78 : pose === 'calm' ? 86 : 24,
+                pose === 'up' ? 1 : -1,
+              ),
+              skin,
+              {spread: pose === 'calm' ? 4 : 12},
+            ),
+    };
+    s.arms.L[1] = add(grip, [-5, 0.7]);
+    s.legs = legs({
+      hip: s.hip,
+      tilt: 3,
+      w: 14.5,
+      col: C.PINK,
+      shoe: C.BUTTER,
+      L: [[-3, 126], [-5, 157], -1],
+      R: [[16, 124], [20, 155], 1, hall ? 0 : -9],
+    });
+    s.torso = (t, g) => {
+      const d =
+        Math.hypot(s.sh[0] - s.chest[0], s.sh[1] - s.chest[1]) +
+        Math.hypot(s.chest[0] - s.hip[0], s.chest[1] - s.hip[1]);
+      F(across(s, d - 2.9), null, {stroke: PLUM, sw: 6.2, clip: t});
+      S(circ(...along(s, d - 3.4), 3, 3.2), C.BUTTER, {lw: 0.6});
+      // the neckline
+      S(
+        map(
+          rpoly(
+            [
+              [-6.6, -1],
+              [6.6, -1],
+              [0, 7.6, 2],
+            ],
+            1,
+          ),
+          frame(s.sh, ang([0, 0], g.perp)),
+        ),
+        skin,
+        {lw: 0.75},
+      );
+    };
+    s.head = () => {
+      const fx = look[0] * 2.2,
+        fy = look[1] * 1.2,
+        q = pts => pts.map(([x, y]) => [x + fx, y + fy]);
+      S(circ(0.6, 14.6, 6.4, 6), PLUM);
+      if (fx < 1.2) {
+        ear(-10.4, 33.4, skin);
+        F(circ(-10.8, 37.4, 1.3), C.BUTTER);
+      }
+      if (fx > -1.2) {
+        ear(10.4, 33.4, skin);
+        F(circ(10.8, 37.4, 1.3), C.BUTTER);
+      }
+      S(circ(0, 32, 10.4, 11.6), skin);
+      S(
+        rpoly(
+          [
+            [-11.6, 32, 1],
+            [-11.4, 24],
+            [-5.6, 19],
+            [0, 18.2],
+            [5.6, 19],
+            [11.4, 24],
+            [11.6, 32, 1],
+            [8.6, 26.6, 3],
+            [2, 24, 2],
+            [-5.4, 25.6, 3],
+            [-9, 28.6],
+          ],
+          3,
+        ),
+        PLUM,
+      );
+      if (hall)
+        L(
+          [
+            curve(
+              q([
+                [-6.4, 34.6],
+                [-4.4, 33],
+                [-2.4, 34.6],
+              ]),
+            ),
+            curve(
+              q([
+                [2.4, 34.6],
+                [4.4, 33],
+                [6.4, 34.6],
+              ]),
+            ),
+          ],
+          {lw: 0.9},
+        );
+      else {
+        // open eyes with lashes, to look at somebody
+        F([circ(-4.4 + fx, 34.2 + fy, 1.3), circ(4.4 + fx, 34.2 + fy, 1.3)], PLUM, {still: true});
+        L(
+          [
+            curve(
+              q([
+                [-7.2, 33],
+                [-4.6, 32],
+                [-2.2, 32.6],
+              ]),
+            ),
+            curve(
+              q([
+                [2, 32.6],
+                [4.4, 32],
+                [7, 33],
+              ]),
+            ),
+          ],
+          {lw: 0.7},
+        );
+      }
+      L(
+        [
+          curve(
+            q([
+              [-7.4, 30.6],
+              [-5, 29.2],
+              [-2.4, 28.8],
+            ]),
+          ),
+          curve(
+            q([
+              [2.4, 28.8],
+              [5, 29.2],
+              [7.4, 30.6],
+            ]),
+          ),
+        ],
+        {lw: 0.8},
+      );
+      L(
+        curve([
+          [fx * 1.5, 35.6 + fy],
+          [fx * 1.5 + Math.sign(fx || -1) * 1.3, 37.2 + fy],
+          [fx * 1.5, 37.6 + fy],
+        ]),
+        {lw: 0.6},
+      );
+      F(circ(6 + fx, 39.4 + fy, 0.55), PLUM, {still: true});
+      if (shut)
+        return void L(
+          curve(
+            q([
+              [-2.6, 40.4],
+              [0, 41.6],
+              [2.6, 40.2],
+            ]),
+          ),
+          {lw: 0.95},
+        );
+      F(circ(fx, 40.8 + fy, 3.1, 2.9), PLUM, {still: true});
+      F(
+        rpoly(
+          q([
+            [-2.2, 38.4],
+            [2.2, 38.4],
+            [1.9, 39.5],
+            [-1.9, 39.5],
+          ]),
+          0.3,
+        ),
+        C.IVORY,
+        {still: true},
+      );
+      F(circ(fx, 42.2 + fy, 1.7, 1.1), C.PINK, {still: true});
+    };
+    const stand = () => {
+      S(circ(base[0], base[1], 9, 2.4), C.NIGHT, {lw: 0.7});
+      S(chain([base, lerp(mic, base, 0.05)], 2, 'ff'), C.IVORY, {lw: 0.75, wob: 0.35});
+      const a = ang(base, mic),
+        fm = frame(mic, a + 90);
+      S(
+        map(
+          rpoly(
+            [
+              [2, -1.5],
+              [9, -1.5],
+              [9, 1.5],
+              [2, 1.5],
+            ],
+            0.6,
+          ),
+          frame(mic, a + 180),
+        ),
+        C.WINE,
+        {lw: 0.75},
+      );
+      S(
+        map(
+          rpoly(
+            [
+              [-4.2, -5],
+              [4.2, -5],
+              [4.6, 4.6],
+              [-4.6, 4.6],
+            ],
+            2.4,
+          ),
+          fm,
+        ),
+        C.IVORY,
+        {lw: 0.75},
+      );
+      L(
+        [-2.4, 0, 2.4].map(v =>
+          map(
+            open([
+              [-2.8, v],
+              [2.8, v],
+            ]),
+            fm,
+          ),
+        ),
+        {lw: 0.45},
+      );
+    };
+    s.order = ['legs', 'torso', 'head', ['mic', base, stand], 'uL', 'fL', 'uR', 'fR'];
+    fig(id, s);
+  };
+
+  // ---------- you, from behind at the piano ----------
+  B.you = (id, {grand = false, hall = false, face = 1, gala = false} = {}) => {
+    const skin = '#c98a63';
+    const s = {
+      skin,
+      top: C.IVORY,
+      sleeve: 0.5,
+      w: [32, 32, 34],
+      hip: [-3, 97],
+      chest: [2, 77],
+      sh: [11, 56.5],
+      tilt: 15,
+      arms: {
+        L: [
+          [-21, 82],
+          [-29, 85.5],
+        ],
+        R: [
+          [41, 74],
+          [48, 85],
+        ],
+      },
+      hands: {
+        L: wr =>
+          K.handOpen(frame(add(wr, [-0.4, -0.9]), -84, -1), skin, {spread: 2, lw: 0.75, long: 0.42, thumb: false}),
+        R: wr => K.handOpen(frame(add(wr, [0.4, -0.9]), -96, 1), skin, {spread: 2, lw: 0.75, long: 0.42, thumb: false}),
+      },
+    };
+    s.legs = () => {
+      // the left foot is tucked back under the stool on its toes, the right one is out to the side, keeping time
+      S(
+        rpoly(
+          [
+            [-19, 150],
+            [-10, 153],
+            [-9.4, 163.6],
+            [-17, 163.6],
+          ],
+          2.4,
+        ),
+        C.IVORY,
+        {lw: 0.95},
+      );
+      S(
+        chain(
+          [
+            [-9, 104],
+            [-18, 131],
+            [-14, 154],
+          ],
+          [11, 10, 8.4],
+          'ff',
+        ),
+        C.BLUE,
+      );
+      S(
+        map(
+          rpoly(
+            [
+              [-5, -4],
+              [6, -4.4],
+              [15, 1.8, 2.6],
+              [15, 5.6],
+              [-5, 5.6],
+            ],
+            1.8,
+          ),
+          frame([26, 157], -14),
+        ),
+        C.IVORY,
+        {lw: 0.95},
+      );
+      S(
+        chain(
+          [
+            [7, 104],
+            [27, 128],
+            [26, 156],
+          ],
+          [11, 10, 8.4],
+          'ff',
+        ),
+        C.BLUE,
+      );
+      const bw = grand ? 21 : 12.6;
+      for (const sx of [-1, 1])
+        S(
+          chain(
+            [
+              [sx * bw, 108],
+              [sx * (bw + (grand ? 1.5 : 4.4)), 163.6],
+            ],
+            [3.6, 3],
+            'ff',
+          ),
+          grand ? C.PIANO : C.BROWN_D,
+          {lw: 0.95},
+        );
+      if (!grand)
+        S(
+          chain(
+            [
+              [-15.6, 136],
+              [15.6, 136],
+            ],
+            2.4,
+            'ff',
+          ),
+          C.BROWN_D,
+          {lw: 0.7},
+        );
+      S(
+        grand
+          ? rpoly(
+              [
+                [-25, 101],
+                [25, 101],
+                [24, 109.6],
+                [-24, 109.6],
+              ],
+              2.4,
+            )
+          : rpoly(
+              [
+                [-17.6, 101],
+                [17.6, 101],
+                [16.6, 109.6],
+                [-16.6, 109.6],
+              ],
+              3,
+            ),
+        C.ROSE,
+      );
+      S(
+        rpoly(
+          [
+            [-17, 88],
+            [14.5, 88],
+            [17.5, 104, 5],
+            [-19, 104, 5],
+          ],
+          2,
+        ),
+        C.BLUE,
+      );
+    };
+    s.torso = (t, g) => {
+      const mid = along(s, 18),
+        low = along(s, 44);
+      F([open([add(g.J(-1), mul(g.perp, 3)), mid, add(g.J(1), mul(g.perp, -3))]), open([mid, low])], null, {
+        stroke: C.ROSE,
+        sw: 3.2,
+        clip: t,
+        cap: 'round',
+      });
+      F(across(s, 40.5), null, {stroke: C.ROSE, sw: 4.4, clip: t});
+      L(
+        [
+          curve([
+            [-12, 78],
+            [-9.6, 84],
+            [-10.6, 89],
+          ]),
+          curve([
+            [11.6, 79],
+            [10, 85],
+          ]),
+        ],
+        {lw: 0.5},
+      );
+    };
+    s.head = () =>
+      at(0, -2, () => {
+        // seen from behind, the face in profile: to the right, or with face -1 to the left
+        const X = x => x * face,
+          P = pts => pts.map(([x, y, r]) => [X(x), y, r]);
+        const mg = pic.newMerge();
+        S(
+          rpoly(
+            P([
+              [9.5, 32.5],
+              [14.8, 37.6, 1],
+              [10, 39.6],
+            ]),
+            0.6,
+          ),
+          skin,
+          {merge: mg},
+        );
+        S(circ(0, 34, 11.6, 12.2), skin, {merge: mg});
+        S(
+          rpoly(
+            P([
+              [-12.4, 29],
+              [-3, 29],
+              [-3.4, 40],
+              [-6.4, 46.6],
+              [-11.4, 42.6],
+            ]),
+            2.6,
+          ),
+          C.WINE_D,
+          {lw: 0.95},
+        );
+        F(circ(X(6.8), 35, 1.25), PLUM, {still: true});
+        S(
+          {
+            p: P([
+              [4.4, 40.2],
+              [10.4, 39.8],
+              [9.4, 42.6],
+              [6.6, 43.6],
+            ]),
+            z: true,
+          },
+          C.IVORY,
+          {lw: 0.7},
+        );
+        L(
+          curve(
+            P([
+              [4.4, 32],
+              [7, 31],
+              [9.6, 31.6],
+            ]),
+          ),
+          {lw: 0.8},
+        );
+        S(
+          rpoly(
+            P([
+              [7, 25.6],
+              [21.6, 27.6, 1.2],
+              [22, 30.4, 1.2],
+              [7, 30.6],
+            ]),
+            0.6,
+          ),
+          C.ROSE,
+          {lw: 0.95},
+        );
+        S({p: [[-12.6, 30.6], ...arc(0, 30.6, 12.4, 12.6, 180, 360), [12.4, 30.6]], z: true}, C.ROSE);
+        S(
+          rpoly(
+            [
+              [-12.6, 26.4],
+              [12.4, 26.4],
+              [12.4, 30.8],
+              [-12.6, 30.8],
+            ],
+            0.8,
+          ),
+          C.PINK,
+          {lw: 0.95},
+        );
+        S(
+          chain(
+            P([
+              [-1.6, 34],
+              [-2.2, 17.6],
+            ]),
+            3.2,
+            'ff',
+          ),
+          C.WINE_D,
+          {lw: 0.95},
+        );
+        S(circ(X(-1.6), 36.6, 5.2, 5.6), C.WINE, {lw: 0.95});
+        S(circ(X(-1.6), 36.6, 2.4, 2.7), C.PINK, {lw: 0.6});
+      });
+    if (gala) {
+      // the dream: tails, white cuffs and collar, a bow tie, hair combed back, no cap
+      const SUIT = '#2f2358',
+        FOLD = '#8d80c4',
+        HAIR = C.WINE_D;
+      s.top = SUIT;
+      s.sleeve = 1;
+      const cuff = (side, r) => (wr, el) => {
+        const d = unit(sub(wr, el)),
+          e = add(wr, mul(d, -7.6));
+        S(chain([add(wr, mul(d, -8.4)), add(wr, mul(d, -1.6))], [8, 7.8], 'ff'), C.IVORY, {lw: 0.75});
+        S(chain([el, e], [9, 8], 'rf'), SUIT, {linePath: {p: chain([el, e], [9, 8], 'ff').p, z: false}});
+        F(circ(...add(wr, mul(d, -5)), 1.1), '#e09a1c', {still: true});
+        K.handOpen(frame(add(wr, [r * 0.4, -0.9]), r < 0 ? -84 : -96, side), skin, {
+          spread: 2,
+          lw: 0.75,
+          long: 0.42,
+          thumb: false,
+        });
+      };
+      s.hands = {L: cuff(-1, -1), R: cuff(1, 1)};
+      s.legs = () => {
+        S(
+          rpoly(
+            [
+              [-19, 150],
+              [-10, 153],
+              [-9.4, 163.6],
+              [-17, 163.6],
+            ],
+            2.4,
+          ),
+          PLUM,
+          {lw: 0.95},
+        );
+        S(
+          chain(
+            [
+              [-9, 104],
+              [-18, 131],
+              [-14, 154],
+            ],
+            [11, 10, 8.6],
+            'ff',
+          ),
+          SUIT,
+        );
+        S(
+          map(
+            rpoly(
+              [
+                [-5, -4],
+                [6, -4.4],
+                [15, 1.8, 2.6],
+                [15, 5.6],
+                [-5, 5.6],
+              ],
+              1.8,
+            ),
+            frame([26, 157], -14),
+          ),
+          PLUM,
+          {lw: 0.95},
+        );
+        S(
+          chain(
+            [
+              [7, 104],
+              [27, 128],
+              [26, 156],
+            ],
+            [11, 10, 8.6],
+            'ff',
+          ),
+          SUIT,
+        );
+        L(
+          [
+            curve([
+              [-21, 118],
+              [-22.4, 131],
+              [-17.6, 152],
+            ]),
+            curve([
+              [20, 113],
+              [31, 127],
+              [29.6, 154],
+            ]),
+          ],
+          {lw: 0.9, ink: FOLD},
+        );
+        // a buttoned velvet bench with gold legs
+        for (const x of [-22, 22]) {
+          S(
+            chain(
+              [
+                [x, 108],
+                [x * 0.94, 128],
+                [x * 1.08, 158],
+              ],
+              [5.4, 3.4, 3],
+              'ff',
+            ),
+            '#ffc42e',
+            {lw: 0.95},
+          );
+          S(circ(x * 1.08, 160.6, 3), '#ffc42e', {lw: 0.75});
+        }
+        S(
+          rpoly(
+            [
+              [-28, 100],
+              [28, 100],
+              [27, 108.6],
+              [-27, 108.6],
+            ],
+            3.4,
+          ),
+          C.ROSE,
+        );
+        S(
+          rpoly(
+            [
+              [-28, 107.6],
+              [28, 107.6],
+              [28, 111],
+              [-28, 111],
+            ],
+            1,
+          ),
+          '#ffc42e',
+          {lw: 0.75},
+        );
+        F(
+          [-18, -6, 6, 18].map(x => circ(x, 104, 1.1)),
+          '#ffc42e',
+          {still: true},
+        );
+      };
+      s.torso = (t, g) => {
+        L(open([along(s, 6), along(s, 42)]), {lw: 0.8, ink: FOLD});
+        L(
+          [
+            curve([
+              [-12, 78],
+              [-9.6, 84],
+              [-10.6, 89],
+            ]),
+            curve([
+              [11.6, 79],
+              [10, 85],
+            ]),
+          ],
+          {lw: 0.6, ink: FOLD},
+        );
+      };
+      s.collar = (t, g) => {
+        const q = (k, r) => add(add(g.P, mul(g.dir, k)), mul(g.perp, r));
+        S(chain([q(-2.4, 0), q(3, 0)], [14.4, 12.4], 'ff'), C.IVORY, {lw: 0.8});
+        S(rpoly([q(-11.5, -9), q(-11.5, 9), q(-1, 9.4), q(-3.4, 0), q(-1, -9.4)], 1.4), SUIT, {lw: 0.8});
+      };
+      const tails = () => {
+        // the coat opens at the waist and hangs over the bench in two points
+        S(
+          rpoly(
+            [
+              [-20, 92],
+              [-1.4, 95],
+              [-3.4, 130],
+              [-10, 143, 1],
+              [-17, 128],
+            ],
+            2,
+          ),
+          SUIT,
+        );
+        S(
+          rpoly(
+            [
+              [14, 91],
+              [-1.4, 95],
+              [1.4, 130],
+              [9, 143, 1],
+              [15, 127],
+            ],
+            2,
+          ),
+          SUIT,
+        );
+        L(
+          [
+            curve([
+              [-14, 98],
+              [-13, 114],
+              [-11, 130],
+            ]),
+            curve([
+              [9.6, 98],
+              [10, 114],
+              [9, 130],
+            ]),
+          ],
+          {lw: 0.6, ink: FOLD},
+        );
+        S([circ(-8, 95.4, 1.7), circ(4.6, 95, 1.7)], '#ffc42e', {lw: 0.6});
+      };
+      s.head = () =>
+        at(0, -2, () => {
+          const mg = pic.newMerge();
+          S(
+            rpoly(
+              [
+                [9.5, 32.5],
+                [14.8, 37.6, 1],
+                [10, 39.6],
+              ],
+              0.6,
+            ),
+            skin,
+            {merge: mg},
+          );
+          S(circ(0, 34, 11.6, 12.2), skin, {merge: mg});
+          F(circ(7, 34.4, 1.25), PLUM, {still: true});
+          S(
+            {
+              p: [
+                [4.4, 40.2],
+                [10.4, 39.8],
+                [9.4, 42.6],
+                [6.6, 43.6],
+              ],
+              z: true,
+            },
+            C.IVORY,
+            {lw: 0.7},
+          );
+          L(
+            curve([
+              [4.8, 30.8],
+              [7.2, 29.8],
+              [9.8, 30.6],
+            ]),
+            {lw: 0.9},
+          );
+          // hair, combed back from the brow
+          S(
+            curve(
+              [
+                [10.6, 27.4],
+                [8.6, 21],
+                [1.6, 17.6],
+                [-6.6, 18.6],
+                [-13.4, 25],
+                [-15, 34],
+                [-13.6, 42.6],
+                [-9, 46.4],
+                [-5.4, 43],
+                [-4.4, 36.6],
+                [-1.6, 34],
+                [-0.6, 29.4],
+                [4.4, 27.6],
+              ],
+              true,
+            ),
+            HAIR,
+          );
+          L(
+            [
+              curve([
+                [6, 23.6],
+                [-1, 22],
+                [-8, 26.4],
+                [-11, 34],
+              ]),
+              curve([
+                [2, 26],
+                [-4.4, 27.4],
+                [-7.6, 33.6],
+                [-8.6, 41],
+              ]),
+            ],
+            {lw: 0.6, ink: '#b06a96'},
+          );
+          S(circ(-1.6, 36.8, 2.8, 3.4), skin, {lw: 0.75});
+          // the bow tie, under the chin
+          S(
+            [
+              rpoly(
+                [
+                  [6.6, 49.6],
+                  [13.4, 46],
+                  [13.8, 53.4],
+                ],
+                1,
+              ),
+            ],
+            C.PINK,
+            {lw: 0.8},
+          );
+        });
+      s.tilt = 10;
+      s.order = [
+        ['piano', [0, 86], K.galaGrand],
+        'legs',
+        'uL',
+        'fL',
+        'uR',
+        'fR',
+        'torso',
+        ['tails', s.hip, tails],
+        'head',
+      ];
+      return fig(id, s);
+    }
+    s.order = [['piano', [0, 86], grand ? K.grand : K.upright], 'legs', 'uL', 'fL', 'uR', 'fR', 'torso', 'head'];
+    fig(id, s);
+  };
+  return B;
+}

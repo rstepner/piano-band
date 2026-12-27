@@ -1,17 +1,23 @@
-// Checks on the lessons, tunes and places themselves. No browser: the content files only need two things a browser has.
+// Checks on the lessons, tunes and places themselves. No browser: what the files need of a browser is made up here.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 globalThis.localStorage = {getItem: () => null, setItem() {}};
 globalThis.matchMedia = () => ({matches: false});
+globalThis.Image = class {
+  decode = async () => {};
+};
+globalThis.document = {body: {classList: {add() {}, remove() {}}}};
 const {ALL, KEYTUNE, byId, kind} = await import('../js/content/pieces.js');
 const {LESSONS} = await import('../js/content/lessons.js');
 const {LINES, POS, READ, STEPS, climbed, drill, line} = await import('../js/content/reading.js');
 const {EARS, earTune} = await import('../js/content/ear.js');
 const run = await import('../js/state.js'); // run.g changes
 const {save, setG} = run;
-const {VENUE} = await import('../js/content/venues.js');
+const {HALL, VENUE} = await import('../js/content/venues.js');
+const {GROUPS} = await import('../js/content/songbook.js');
+const {DREAM, placeFile, scene} = await import('../js/draw/places.js');
 const {LAPS, PARTS, nextPart, placeOf, won} = await import('../js/play/placing.js');
 const {barNo, chordOf, inHand, left} = await import('../js/music.js');
 const {SETS} = await import('../js/samples.js');
@@ -133,9 +139,9 @@ test('every lesson is in exactly one venue, in order', () =>
     VENUE.flatMap(v => v.ids),
     LESSONS.map(l => l.id),
   ));
-test('every venue has a colour, a stage, room for a crowd and a gig of real tunes', () =>
-  VENUE.forEach(({name, cap, gig, hue}) => {
-    assert.ok(hue && cap > 0, name);
+test('every venue has room for a crowd and a gig of real tunes', () =>
+  VENUE.forEach(({name, cap, gig}) => {
+    assert.ok(cap > 0, name);
     assert.equal(new Set(gig).size, 3, name);
     for (const id of gig) assert.ok(byId(id) && !byId(id).loop, `${name}: no tune ${id}`);
   }));
@@ -399,12 +405,43 @@ every('call and solo bars are in the tune, and the last bar is yours', ALL, p =>
   if (p.jam && !/^[A-G][#b]?( [A-G][#b]?){4,}$/.test(p.jam.notes)) out.push(`solo notes ${p.jam.notes}`);
   return out;
 });
-test('every venue has its stage colours in style.css, on its own colour', () => {
-  const css = fs.readFileSync(new URL('../style.css', import.meta.url), 'utf8');
-  VENUE.forEach((v, i) => {
-    const rule = css.match(new RegExp(`#stage\\[data-place='${i}'\\][^{]*\\{[^}]*--st: (#\\w+)`));
-    assert.equal(rule?.[1], v.hue, v.name);
-  });
+test('every venue has its picture, and every picture the game asks for is there', () => {
+  assert.equal(new Set(VENUE.map((_, v) => placeFile(v))).size, VENUE.length);
+  const wide = [1, 2, 8];
+  for (const v of [DREAM, ...VENUE.keys()])
+    for (const w of wide)
+      for (const how of [
+        {},
+        {quiet: true},
+        {crowd: true},
+        ...(v === DREAM || v === HALL ? [{crowd: true, clap: true}] : []),
+      ])
+        for (const [, file] of scene(v, w, 4, how).matchAll(/href="([^"]*)"/g))
+          assert.ok(fs.existsSync(new URL('../' + file, import.meta.url)), file);
+});
+test('every piece is in the songbook, once', () => {
+  const all = GROUPS.flatMap(x => x.all).flatMap(p => p.id ?? []);
+  assert.equal(new Set(all).size, all.length);
+  for (const l of LESSONS) assert.ok(all.includes(l.id), l.id);
+});
+test('with as many lines as fit, no note leaves its line or the page', () => {
+  for (const p of ALL)
+    for (const [width, height] of [
+      [430, 663],
+      [814, 283],
+      [1280, 520],
+    ]) {
+      const {events, rows} = sheet(p, {width, height, many: true}),
+        where = `${p.id} on ${width} by ${height}`;
+      assert.ok(
+        rows.every(r => r.y >= 0 && r.y + r.high <= height + 1),
+        where,
+      );
+      for (const e of events) {
+        const {high} = rows[e.system];
+        assert.ok(e.top >= 0 && e.bottom <= high && e.x > 0 && e.x < width, where);
+      }
+    }
 });
 
 // ---------- the dream ----------

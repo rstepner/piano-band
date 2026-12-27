@@ -7,7 +7,7 @@ import {MEMBERS} from '../draw/people.js';
 import {band} from '../draw/stage.js';
 import {gigPassed} from '../play/progress.js';
 import {playScene} from './player.js';
-import {upright} from './set.js';
+import {onTurn} from '../screens/edges.js';
 import {wake} from './wake.js';
 import {join} from './join.js';
 import {venue} from './venue.js';
@@ -18,10 +18,10 @@ const STUDIO = 3; // its place in VENUE
 
 document.body.insertAdjacentHTML('beforeend', '<section id="scene" role="dialog" hidden></section>');
 const queue = [];
-let on = null, // the scene that is up: {make, player, tall, since}. since: when it began, or came to rest
+let on = null, // the scene that is up: {make, player, since}. since: when it began, or came to rest
   stood; // the last venue home stood at, since the page was opened
 
-// key: its name in save.seen. label: what it is, for a screen reader. make(tall): the scene
+// key: its name in save.seen. label: what it is, for a screen reader. make(): the scene
 function put(key, label, make) {
   queue.push({key, label, make});
   if (!on) go();
@@ -37,9 +37,8 @@ function go() {
   draw({short: seen, still: calm});
 }
 function draw(how) {
-  on.tall = upright();
   on.since = performance.now();
-  on.player = playScene($('scene'), on.make(on.tall), {...how, done: go});
+  on.player = playScene($('scene'), on.make(), {...how, done: go});
 }
 
 // A piano key does what a tap does, and goes on from the end picture. The last keys of a tune that are still coming in do nothing.
@@ -63,22 +62,19 @@ addEventListener(
   true,
 );
 // a turned phone: the picture is composed anew, and stands still
-addEventListener('resize', () => {
-  if (on && on.tall !== upright()) draw({still: true});
-});
+onTurn(() => on?.player && draw({still: true}));
 
 const crew = () => [...Array(band()).keys()];
 
 // ---------- when ----------
 // after the dream
-export const wakeUp = label => put('wake', label, tall => wake(tall, {band: crew()}));
+export const wakeUp = label => put('wake', label, () => wake({place: 0, band: crew()}));
 
 // member i is in. place: the stage of the tune that brought them
-export const joined = (i, place) =>
-  put('join' + i, `${MEMBERS[i].name} joins the band`, tall => join(tall, {joins: i, place}));
+export const joined = (i, place) => put('join' + i, `${MEMBERS[i].name} joins the band`, () => join({joins: i, place}));
 
 // the finale is played
-export const theEnd = () => put('end', VENUE[HALL].name, tall => end(tall, {band: crew(), name: save.band || ''}));
+export const theEnd = () => put('end', VENUE[HALL].name, () => end({place: HALL, band: crew()}));
 
 // home stands at venue v, by itself or by a tap on the road
 export const standAt = v => (stood = v);
@@ -87,10 +83,9 @@ export const standAt = v => (stood = v);
 export function travel(v, gig) {
   if (on) return; // the dream put you there, not the road
   if (gig === STUDIO && gigPassed(STUDIO)) {
-    const {name, ids} = VENUE[STUDIO];
-    put('deal', name, tall => deal(tall, {place: STUDIO, lessons: ids.length, band: crew(), name: save.band || ''}));
+    put('deal', VENUE[STUDIO].name, () => deal({place: STUDIO, band: crew()}));
   }
   const moved = v > (stood ?? v) && !save.seen?.['venue' + v];
   if (v && gigPassed(v - 1) && (moved || gig === v - 1))
-    put('venue' + v, VENUE[v].name, tall => venue(tall, {to: v, band: crew()}));
+    put('venue' + v, VENUE[v].name, () => venue({to: v, band: crew()}));
 }

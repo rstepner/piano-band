@@ -1,0 +1,202 @@
+// The places you play in, and where everybody stands there. Every picture of a stage comes from here: the play screen (stage.js), home, the results and the scenes.
+// Units are those of the drawings: a place is 844 wide and 450 high, its floor at y 238. The pictures in art/ are made by drawing/make.mjs.
+
+import {HALL} from '../content/venues.js';
+import {MEMBERS, image, member, you} from './people.js';
+
+// by their number in VENUE. wall and floor: the colours that go on where a tall screen shows more than the picture. mat: the shadow under everybody.
+const PLACES = [
+  {art: 'garage', wall: '#cf7042', floor: '#7c4a48', mat: '#8f3346'},
+  {art: 'openmic', wall: '#26877d', floor: '#8a4f33', mat: '#a56a36'},
+  {art: 'bar', wall: '#2b4a96', floor: '#5d281f', mat: '#7a4030'},
+  {art: 'studio', wall: '#5c6a85', floor: '#c08a5d', mat: '#8a5a3c'},
+  {art: 'van', wall: '#8fd0e5', floor: '#86bd72', mat: '#b08f55'},
+  {art: 'jazz', wall: '#3b1025', floor: '#4b1a24', mat: '#a56a36'},
+  {art: 'pop', wall: '#342573', floor: '#1b143f', mat: '#2a1f58'},
+  {art: 'classical', wall: '#efe5c4', floor: '#e1cfa5', mat: '#8a2435'},
+  {art: 'hall', wall: '#e6cc98', floor: '#f3e2bd', mat: '#c99a5c'},
+];
+export const DREAM = -1; // the place of the dream: the concert hall, you alone, in a tail coat
+
+// Where people stand, each [x, y, size]: the band in the order of MEMBERS. ends: how far to the right the picture has to reach for you, you and one more, and so on.
+const ROOM = {
+  size: [844, 450],
+  you: [208, 238, 1],
+  band: [
+    [444, 238, 1],
+    [326, 238, 1],
+    [562, 238, 1],
+    [652, 238, 1],
+  ],
+  left: 136,
+  ends: [290, 516, 516, 620, 712],
+};
+const GRAND = {
+  size: [844, 390],
+  you: [430, 298, 1.2],
+  band: [
+    [274, 292, 1.2],
+    [130, 284, 1.2],
+    [604, 292, 1.2],
+    [708, 284, 1.2],
+  ],
+  left: 90,
+  ends: [780, 780, 780, 780, 780],
+};
+// the hall on the low strip over the music
+const STRIP = {
+  size: [844, 120],
+  you: [412, 164, 1],
+  band: [
+    [252, 164, 1],
+    [158, 164, 1],
+    [566, 164, 1],
+    [650, 164, 1],
+  ],
+};
+const LOW = 5; // a stage this many times wider than high is a strip
+const inHall = v => v === HALL || v === DREAM;
+export const standing = (v, wide) => (inHall(v) ? (wide > LOW ? STRIP : GRAND) : ROOM);
+
+// between the points of a list of [x, y]
+const along = (list, x) => {
+  const k = list.findIndex(p => p[0] >= x);
+  if (k < 1) return (k ? list.at(-1) : list[0])[1];
+  const [[x0, y0], [x1, y1]] = [list[k - 1], list[k]];
+  return y0 + ((y1 - y0) * (x - x0)) / (x1 - x0);
+};
+// The part of the picture to show, x y width height, in a window so many times wider than high. n: how many of the band are there.
+// A low strip shows heads and hands, and what is higher shows the feet and more of the room. In a tall one everybody is still in sight.
+export function frame(v, wide, n) {
+  const s = standing(v, wide);
+  if (s === STRIP) return [0, 0, 844, 844 / wide];
+  if (s === GRAND) {
+    // the dream has only you in it, so a tall window comes closer
+    const w = Math.max(v === DREAM ? 420 : 660, Math.min(780, 390 * wide)),
+      h = w / wide;
+    return [
+      422 - w / 2,
+      h > 390
+        ? (390 - h) / 2
+        : along(
+            [
+              [172, 78],
+              [390, 0],
+            ],
+            h,
+          ),
+      w,
+      h,
+    ];
+  }
+  const need = s.ends[n] - s.left + 24;
+  let w =
+    wide < 2.17
+      ? Math.min(780, Math.max(need, 430 * wide))
+      : along(
+          [
+            [2.17, 780],
+            [4, 685],
+            [7.9, 844],
+          ],
+          wide,
+        );
+  const h = w / wide,
+    middle =
+      wide < 2.17
+        ? (s.left + s.ends[n]) / 2 + ((w - need) / (780 - need || 1)) * (424 - (s.left + s.ends[n]) / 2)
+        : 430;
+  return [
+    Math.max(4, Math.min(840 - w, middle - w / 2)),
+    h > 430
+      ? 225 - h / 2
+      : along(
+          [
+            [107, 72],
+            [172, 66],
+            [360, 26],
+            [430, 10],
+          ],
+          h,
+        ),
+    w,
+    h,
+  ];
+}
+
+export const placeFile = v => `art/${PLACES[v].art}.webp`;
+const far = (y, h, fill) => `<path d="M-4000 ${y}h9000v${h}h-9000z" fill="${fill}"/>`;
+// The room without anybody. quiet: behind the music, where the orchestra of the hall is only a pale shape. guests: the people in front of the stage.
+export function room(v, wide, {quiet} = {}) {
+  const s = standing(v, wide),
+    {art, wall, floor} = PLACES[v === DREAM ? HALL : v],
+    [w, h] = s.size,
+    file = s === STRIP ? (v === DREAM ? 'strip-dream' : 'strip-hall') : s === GRAND && quiet ? 'hall-pale' : art;
+  return `${far(-4000, 4236, wall)}${far(236, 4000, floor)}<image href="art/${file}.webp" width="${w}" height="${h}"/>`;
+}
+export const guests = (v, clap) => {
+  const {art} = PLACES[v === DREAM ? HALL : v];
+  return art === 'garage' || art === 'studio'
+    ? ''
+    : `<image href="art/${art}-${clap ? 'clap' : 'guests'}.webp" width="844" height="${inHall(v) ? 390 : 450}"/>`;
+};
+// what stands where nobody is yet, and the amplifier in front once the guitarist is there
+export function things(v, n) {
+  if (inHall(v)) return '';
+  const at = (x, key) => `<g transform="translate(${x} 238)">${image(key)}</g>`;
+  return (
+    (n < 3 ? at(546, 'amp') : at(506, 'amp2')) +
+    (n < 2 ? at(330, 'stand') : '') +
+    (n < 4 ? at(664, 'chair') : '') +
+    (n < 1 ? at(440, 'chair') : '')
+  );
+}
+const move = ([x, y, size]) => `translate(${x} ${y})${size === 1 ? '' : ` scale(${size})`}`;
+const mat = (v, [x, y, size], half) =>
+  `<ellipse cx="${x}" cy="${y + 1}" rx="${half * size}" ry="${3.6 * size}" fill="${PLACES[v === DREAM ? HALL : v].mat}"/>`;
+const HALF = [50, 40, 24, 34]; // of the shadow under each
+export const matYou = (v, wide) => mat(v, standing(v, wide).you, inHall(v) ? 66 : 30);
+export const matOf = (v, wide, i) => {
+  const at = standing(v, wide).band[i];
+  return mat(v, i === 1 ? [at[0] + 14 * at[2], at[1], at[2]] : at, HALF[i]);
+};
+export const spotOf = (v, wide, i) => move(i < 0 ? standing(v, wide).you : standing(v, wide).band[i]);
+
+// a light from above on one place on the floor, as wide as the size it stands in
+export const beam = ([x, y, size], cls = '') =>
+  `<g class="beam ${cls}" transform="translate(${x} ${y}) scale(${size})"><path d="M-16-1200H16L84 4H-84z" fill="#ffd05a" opacity=".34"/><ellipse cy="3" rx="84" ry="9" fill="#b9804a"/></g>`;
+export const NIGHT = `<path class="night" d="M-4000-4000h9000v9000h-9000z" fill="#2b0c22"/>`;
+
+const svg = ([x, y, w, h], art, cls = '') =>
+  `<svg class="scn ${cls}" viewBox="${[x, y, w, h].map(v => +v.toFixed(1)).join(' ')}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${art}</svg>`;
+
+// A picture of the band at place v, for a window so many times wider than high.
+// n: how many are in. up: arms in the air. quiet, guests, clap: see room() and guests(). dim: the lights are low.
+// only: the light is on these alone, -1 for you. extra: more on top. view: another part of the picture.
+export function scene(v, wide, n, {up, quiet, crowd, clap, dim, only, extra = '', view} = {}) {
+  const st = standing(v, wide),
+    band = v === DREAM ? [] : MEMBERS.map((_, i) => i).filter(i => i < n),
+    me = `<g class="me"><g transform="${move(st.you)}">${you(v === DREAM ? 'gala' : v === HALL ? 'hall' : '')}</g></g>`,
+    one = i =>
+      i < 0 ? me : `<g class="m m${i}${up ? ' up' : ''}"><g transform="${move(st.band[i])}">${member(i)}</g></g>`,
+    all = inHall(v) ? [0, 1, -1, 2, 3] : [-1, 0, 1, 2, 3],
+    here = all.filter(i => i < 0 || band.includes(i)),
+    lit = i => only?.includes(i);
+  return svg(
+    view || frame(v, wide, n),
+    `<g class="room">${room(v, wide, {quiet})}</g>${things(v, n)}` +
+      here.map(i => (i < 0 ? matYou(v, wide) : matOf(v, wide, i))).join('') +
+      here
+        .filter(i => !lit(i))
+        .map(one)
+        .join('') +
+      (dim ? NIGHT.replace('night', 'dim') : '') +
+      (only
+        ? NIGHT +
+          only.map(i => beam(i < 0 ? st.you : st.band[i], 'beam' + i)).join('') +
+          here.filter(lit).map(one).join('')
+        : '') +
+      (crowd ? `<g class="crowd">${guests(v, clap)}</g>` : '') +
+      extra,
+  );
+}
