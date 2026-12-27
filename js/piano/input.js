@@ -4,9 +4,10 @@ import {$, flow, g, setSrc, sleep, src} from '../state.js';
 import {audio, ctx, setCtx} from '../sound.js';
 import {tell} from '../draw/stage.js';
 import {listenTo} from './mic.js';
-import {keyDown, keyUp, silence} from './own.js';
+import {keyDown, keyUp, restKeys, silence} from './own.js';
 import {forgetOctave, gapT, onMidi, onOff} from '../play/run.js';
 import {letGo, onPedal} from '../play/pedal.js';
+import {resting} from '../screens/cards.js';
 import {pianoGone} from '../screens/pause.js';
 
 let midi;
@@ -59,6 +60,7 @@ function listen(to) {
 function lost(what, next = 'Connect it again, then play on.') {
   listen('');
   chip('');
+  if (resting()) return closeMic(); // nothing is being played: it is only switched off
   tell(what, next, 'lost'); // before pianoGone(), which may show a result: a message after it would take that down
   if (g || gapT) pianoGone();
   closeMic();
@@ -160,6 +162,16 @@ export const wire = single(async () => {
   }
   if (midi) hook();
 });
+// Listen from the start, so that your keys sound at home too. Where the browser would ask you first, it waits for your first tap.
+export async function greet() {
+  const ask = () => !src && !wantMic && wire();
+  addEventListener('click', ask, {once: true, capture: true}); // some apps bring MIDI a little late
+  let may = '';
+  try {
+    may = (await navigator.permissions.query({name: 'midi'})).state;
+  } catch (e) {} // it does not know the word: then it does not ask either
+  if (may !== 'prompt' && may !== 'denied') ask();
+}
 export const connect = single(async () => {
   if (!wantMic) {
     await wire();
@@ -170,6 +182,7 @@ export const connect = single(async () => {
 });
 async function openMic() {
   let s;
+  restKeys();
   try {
     session('play-and-record');
     s = await navigator.mediaDevices.getUserMedia({
