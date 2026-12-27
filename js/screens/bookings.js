@@ -8,9 +8,9 @@ import {confetti, ic, tableau} from '../draw/art.js';
 import {allLooks, image, member} from '../draw/people.js';
 import {frame, scene} from '../draw/places.js';
 import {band, dressUp} from '../draw/stage.js';
-import {fee, offers, opened, perform, shut, titleOf} from '../play/bookings.js';
+import {fee, offers, opened, shut, titleOf} from '../play/bookings.js';
 import {lastOpen} from '../play/progress.js';
-import {offRehearsal} from '../play/rehearsal.js';
+import {learnSong, offRehearsal} from '../play/rehearsal.js';
 import {buy, inUse, money, owns, swapped, use, wearing} from '../play/shop.js';
 import {pick, ui} from './cards.js';
 import {win} from './edges.js';
@@ -131,7 +131,7 @@ $('card').addEventListener('click', e => {
     at = hit('[data-shelf]'),
     item = hit('[data-thing]'),
     want = hit('[data-want]');
-  if (gig) return perform(offers()[gig.gig]);
+  if (gig) return learnSong(offers()[gig.gig]);
   if (want) return openShop(want.want);
   if (hit('[data-shop]')) return openShop();
   if (hit('[data-back]')) return gigs();
@@ -168,7 +168,7 @@ $('card').addEventListener('click', e => {
 
 // a key at the top of the piano: the first gig on the list, or back to it from the shop
 export function highKey(view) {
-  if (view === 'gigs') perform(offers()[0]);
+  if (view === 'gigs') learnSong(offers()[0]);
   else if (view === 'shop') gigs();
   else return false;
   return true;

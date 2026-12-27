@@ -5,6 +5,7 @@
 // front: it begins on the first screen, with the three signs. The others begin on the road.
 // full: only for npm run compare.
 import {KEY, PAGE, SEL} from './selectors.js';
+import {sections} from '../../js/content/sections.js';
 import {byId, GROUPS, groupOf, HALL, LESSONS, lengths, nextPart, PARTS, VENUE} from './content.js';
 const J = o => JSON.stringify(o),
   UP = {width: 390, height: 720},
@@ -871,6 +872,7 @@ export const SCENARIOS = {
       must('the first screen', (await screen(t)) === 'front');
       await t.enter('bookings');
       await t.tap(SEL.gig(0));
+      await t.tap('warmSkip');
       await t.tap('pauseBtn');
       await t.tap('leave');
       must('back at the list', (await screen(t)) === 'gigs');
@@ -985,11 +987,14 @@ export const SCENARIOS = {
       const list = () => t.all('.offer:not(.closed)', 'gig');
       must('three gigs on the list', (await list()).length === 3);
       await t.tap(SEL.gig(0));
+      must('the song in three parts, then all of it', (await t.all('#warm [data-p]', 'p')).length === 4);
+      await t.tap('warmSkip');
       await t.play('booking', {...well, max: 6});
       await t.tap('music');
       await t.tap('leave');
       must('left early: back on the list, not paid', (await saved(t)).coins === 130 && (await list()).length === 3);
       await t.tap(SEL.gig(0));
+      await t.tap('warmSkip');
       await t.play('booking', well);
       await t.adv(1500, 'paid');
       const after = await saved(t);
@@ -1017,6 +1022,57 @@ export const SCENARIOS = {
       const pay = await t.evalIn(async () => (await import('/js/play/bookings.js')).fee('bk5'));
       must('that pays more', pay === 50);
       must('your own lesson is still yours', mine.piece === piece);
+    },
+  },
+  // the lesson before a booking: each part of the song at your own pace, then in time, then the whole song for the money
+  songparts: {
+    store: J({...FULL, piece: '?', open: 2, book: {offer: [{id: 'bk2', place: 'party'}], played: []}, ...doneTo(8)}),
+    async run(t) {
+      const p = byId('bk2'),
+        parts = sections(p),
+        beat = 60000 / p.bpm,
+        slow = {beat: 1.6 * beat, ledBeat: beat, until: '#warm:not([hidden])'},
+        before = await saved(t),
+        done = () => t.evalIn(() => document.querySelectorAll('#warm .done').length),
+        state = () =>
+          t.evalIn(async () => {
+            const {g, cur} = await import('/js/state.js');
+            return {led: g?.lead, sec: !!g?.sec, name: cur.part, notes: g?.ev.length};
+          });
+      await t.evalIn(async () => (await import('/js/screens/bookings.js')).openBookings());
+      await t.tap(SEL.gig(0));
+      await t.adv(4200, 'the verse');
+      const first = await state();
+      must('the verse, at your own pace: ' + J(first), first.name === 'Verse' && first.sec && !first.led);
+      // left in the middle it leads back to the list, and nothing is kept
+      await t.adv(2000);
+      await t.tap('music');
+      await t.tap('leave');
+      must('back on the list', await shown(t, SEL.gig(0)));
+      await t.tap(SEL.gig(0));
+      await t.adv(4200, 'the verse again');
+      await t.play('booking', {...slow, dur: lengths(parts[0]), max: parts[0].ev.length});
+      await t.adv(300);
+      const then = await state();
+      must('then in time: ' + J(then), then.name === 'Verse' && !then.sec && then.led);
+      await t.play('booking', {...slow, dur: lengths(parts[0])});
+      must('one part done, with its stars', (await done()) === 1 && (await shown(t, '#warm .done .star')));
+      await t.adv(2300, 'the chorus');
+      // poor playing goes round once more, and never longer than that
+      const wrong = Object.fromEntries(Array.from({length: 60}, (_, i) => [i, 'wrong']));
+      await t.play('booking', {...slow, dur: lengths(parts[1]), slips: wrong});
+      must('played badly it still goes on', (await done()) === 2);
+      const kept = await saved(t);
+      must(
+        'nothing is kept of the parts',
+        J([kept.fin, kept.best, kept.mode]) === J([before.fin, before.best, before.mode]),
+      );
+      await t.adv(4200, 'the whole song');
+      const all = await state();
+      must('the whole song, one take: ' + J(all), all.led && !all.name && all.notes === p.ev.length);
+      await t.play('booking', {ledBeat: beat, dur: lengths(p)});
+      await t.adv(1500, 'paid');
+      must('and it is paid', (await saved(t)).coins === 35);
     },
   },
   // the audition: a scale, a piece and a line at sight, each judged

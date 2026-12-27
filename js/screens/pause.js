@@ -18,7 +18,7 @@ import {goOn, stopped} from '../play/clock.js';
 import {countIn, hear, hearEnd, onward} from '../play/lead.js';
 import {handSign, leave} from '../play/copy.js';
 import {finish, notDone} from '../play/finish.js';
-import {offRehearsal, rehearsing} from '../play/rehearsal.js';
+import {forBooking, offRehearsal, rehearsing} from '../play/rehearsal.js';
 import {seqShow} from '../play/sets.js';
 import {wayOut} from './front.js';
 import {idle} from './cards.js';
@@ -67,9 +67,9 @@ export function pause(on, gone = false) {
     $('psk').hidden = !!g.solo || !!g.lead;
     $('pnx').hidden = !rehearsing();
     $('pst').innerHTML =
-      seq?.v === undefined
+      seq?.v === undefined && !forBooking()
         ? `${ic('home')}<span>Home</span>`
-        : `${ic('back')}<span>${seq.booking ? 'Bookings' : 'Career'}</span>`; // where wayOut() leads
+        : `${ic('back')}<span>${seq?.booking || forBooking() ? 'Bookings' : 'Career'}</span>`; // where wayOut() leads
     keepSlips();
     side = g.p.side;
     handSign(!seq);

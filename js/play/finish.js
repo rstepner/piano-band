@@ -12,7 +12,7 @@ import {aim} from '../piano/mic.js';
 import {clearPage, end, farKeys, keepSlips} from './run.js';
 import {dotsOf, near, playedToday, readWell} from './progress.js';
 import {grow} from './keys.js';
-import {mostLaps} from './rehearsal.js';
+import {counted, mostLaps} from './rehearsal.js';
 import {change, learnt} from './change.js';
 import {lapsOver} from './garage.js';
 import {climb, faster, length, players, tuneOver} from './ladder.js';
@@ -164,6 +164,7 @@ function finishLaps() {
 }
 
 export function finish() {
+  if (g.p.part) return finishPart(numbers(g));
   if (!g.p.read && !dreaming() && (!g.p.loop || g.laps.length)) playedToday(g.p.id);
   if (g.p.loop && !seq) return finishLaps();
   const run = numbers(g);
@@ -188,6 +189,14 @@ function finishInSet(run) {
   seq.joined += provedBeat(run);
   crash(ctx.currentTime);
   seqNext(run, g.n);
+}
+
+// A part of a song before a booking: its stars stand over its sign, and nothing else is kept.
+function finishPart(run) {
+  const won = stars(gigScore([run]));
+  curtain();
+  counted(won);
+  result(won);
 }
 
 function finishLine(run) {
