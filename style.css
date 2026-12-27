@@ -2600,6 +2600,10 @@ body[data-kind='step']:has(.nm) {
   top: calc(24 * var(--u));
   width: calc(390 * var(--u));
 }
+/* also with the next member of the band under it, which on its side moves the ring over */
+.upright [data-kind='key']:has(.nm) .grown {
+  left: calc(-195 * var(--u));
+}
 .upright .won:is(div):has(.touch) {
   --star: 76;
 }
