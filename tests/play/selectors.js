@@ -26,10 +26,10 @@ export const SEL = {
   warmGo: '#warm .tell .go',
   warmSkip: '#warm .skip',
   warmBack: '#warm [data-w=back]',
+  warmup: '#card [data-warmup]',
   told: '#teach[data-step=told]:not([hidden])', // how a part went
   taught: '#teach .words',
   taughtMore: '#teach [data-t=more]',
-  lesson: '#card [data-lesson]',
   note: '#note',
   noteGo: '#note .main',
   music: '#lane',
@@ -56,7 +56,7 @@ export const SEL = {
   copyNext: '#copy [data-c=next]',
   copyHome: '#copy [data-c=home]',
   card: '#card',
-  stop: id => `#card [data-stop="${id}"]`, // gig0 for the first gig
+  stop: id => `#card [data-stop="${id}"]`, // at0 for the first place, gig0 for its gig, song4 for your song at the fifth, L1 for a lesson
   big: '#card .big',
   needed: '#needs .first', // the list of what a locked gig waits for
   key: k => `#card [data-k="${k}"]`,
