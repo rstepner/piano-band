@@ -17,13 +17,16 @@ let bleDev = null;
 let bleNo = false;
 const canKeys = !!(navigator.requestMIDIAccess || navigator.bluetooth);
 
-// The chip lives in the settings menu.
+// What the piano page of the settings shows: which of the two listens, and its name.
 const chip = t => {
-  $('eart').textContent = t || 'Find my piano';
-  $('ear').dataset.src = src === 'mic' || (wantMic && !src) ? 'mic' : '';
+  const mic = src === 'mic' || (wantMic && !src);
+  $('eart').textContent = t || (mic ? 'Microphone' : 'Not connected');
+  $('bykeys').hidden = !canKeys;
+  $('bykeys').setAttribute('aria-pressed', !!src && !mic);
+  $('bymic').setAttribute('aria-pressed', mic);
+  $('own').hidden = mic; // the game does not sound a piano that it hears by microphone
 };
-const micLabel = () => 'Mic on' + (canKeys ? ' · tap for keyboard' : '');
-const bleLabel = () => 'Bluetooth: ' + (bleDev.name || 'keyboard') + ' · tap for mic';
+const bleLabel = () => bleDev.name || 'Bluetooth keyboard';
 
 // iPhone: 'playback' keeps the band audible with the ring switch on silent
 const session = t => {
@@ -78,7 +81,7 @@ function hook() {
   listen('midi');
   session('playback');
   const name = list.find(i => !/midiweb/i.test(i.name || ''))?.name;
-  chip((name ? 'MIDI: ' + name : 'Keyboard on') + ' · tap for mic');
+  chip(name || 'Keyboard');
 }
 
 // Back from another app: the browser may have new inputs for the same piano, and those are not heard yet. One that is gone for good says so itself.
@@ -119,7 +122,7 @@ async function bluetooth() {
   try {
     dev = await navigator.bluetooth.requestDevice({filters: [{services: [BLE]}]});
   } catch (e) {
-    bleNo = e.name === 'NotFoundError'; // no keyboard picked: use the mic, and do not ask again until the chip is tapped
+    bleNo = e.name === 'NotFoundError'; // no keyboard picked: use the mic, and do not ask again until the keyboard is chosen in the settings
     return;
   }
   try {
@@ -211,7 +214,7 @@ async function openMic() {
   audio();
   listenTo(stream);
   listen('mic');
-  chip(micLabel());
+  chip('');
   return true;
 }
 function noPianoHelp() {
@@ -234,30 +237,28 @@ export function closeMic() {
   }
 }
 
-// The chip in the menu swaps between keyboard and microphone.
-$('ear').onclick = async () => {
-  if (g || flow.busy) return;
-  if (src && !canKeys) return; // the microphone is all there is
-  if (!src && (!wantMic || !canKeys)) return look();
-  if (!wantMic && src !== 'mic') {
-    wantMic = true;
-    listen('');
-    return chip('Mic next · tap for keyboard');
-  }
+// The two buttons in the settings: play by keyboard, or by microphone. The microphone opens when you press Play.
+$('bymic').onclick = () => {
+  if (g || flow.busy || wantMic || src === 'mic') return;
+  wantMic = true;
+  listen('');
+  chip('');
+};
+$('bykeys').onclick = async () => {
+  if (g || flow.busy || src === 'midi' || src === 'ble') return;
   wantMic = bleNo = false;
   closeMic();
   if (bleDev?.gatt.connected) {
     listen('ble');
-    chip(bleLabel());
-  } else if (midi) hook();
-  if (!src) chip('Keyboard next · tap for mic');
-};
-async function look() {
+    return chip(bleLabel());
+  }
   flow.busy = true;
   chip('Looking…');
   try {
-    await connect();
+    await wire();
+    if (!src && navigator.bluetooth?.requestDevice) await bluetooth();
   } catch (e) {}
   flow.busy = false;
-  if (!src) chip();
-}
+  if (!src) chip('No keyboard found');
+};
+chip('');
