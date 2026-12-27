@@ -335,12 +335,12 @@ function signs() {
   countDown();
 }
 // The next part starts by itself, so your hands can stay on the keys. The ring of the button fills meanwhile, and a tap beside the buttons stops it.
-// Not the whole song of a booking, or a gig: that is the real thing, and it waits for you.
+// Not the first page: you have just tapped, and there is much to read. Not the whole song of a booking, or a gig: that is the real thing, and it waits for you.
 let timer = 0,
   ring = null; // button: the one with the ring. then(): what it does by itself. wait(): not yet
 function countDown() {
   hold();
-  if (now.k === now.parts.length || (toShow() && now.k === now.parts.length - 1)) return;
+  if (now.just < 0 || now.k === now.parts.length || (toShow() && now.k === now.parts.length - 1)) return;
   countOn({
     button: box.querySelector('.tell .go'),
     then: () => !box.hidden && goOn(),
