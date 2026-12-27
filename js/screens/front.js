@@ -1,12 +1,12 @@
 // The first screen: three doors, one for each part of the game. Career is the road (home.js), rehearsal is the one of today (play/rehearsal.js), bookings are the paid gigs (bookings.js).
 // Each door is a picture with its name and one sign of how it stands. Career is the large one, with the yellow button.
 
-import {$, flow, g} from '../state.js';
+import {$, flow, g, seq} from '../state.js';
 import {ic, ringPic} from '../draw/art.js';
 import {scene} from '../draw/places.js';
 import {band} from '../draw/stage.js';
 import {offRehearsal, partsDone, rehearse, rehearsing} from '../play/rehearsal.js';
-import {bookingsOpen, money, openBookings} from './bookings.js';
+import {bookingsOpen, money, nextPlace, openBookings} from './bookings.js';
 import {ui} from './cards.js';
 import {lessonNow, path, placeNow, setView} from './home.js';
 import {menu} from './menu.js';
@@ -24,7 +24,7 @@ export function front() {
 }
 
 // where the back button leads while something is played
-export const wayOut = () => (rehearsing() ? front : path);
+export const wayOut = () => (rehearsing() ? front : seq?.booking || flow.pending === 'booking' ? openBookings : path);
 
 // shut: it opens further along the road, and a tap leads there. sign: what stands beside the name.
 const door = (id, name, label, sign, shut) =>
@@ -49,7 +49,7 @@ export function drawFront() {
       'bookings',
       'Bookings',
       pay ? `, ${money()} coins` : ', closed',
-      `<i class="purse">${ic('coin')}${money()}</i>`,
+      `<i class="till">${ic('coin')}${money()}</i>`,
       !pay,
     ) +
     `</div>`;
@@ -64,7 +64,7 @@ export function drawFront() {
   };
   put('career', placeNow(), band());
   put('rehearsal', ROOM, 0, {only: [-1]}, true);
-  put('bookings', 1, 0, {crowd: true}, true);
+  put('bookings', pay ? nextPlace() : 'party', 0, {crowd: true}, true);
 }
 
 $('card').addEventListener('click', e => {

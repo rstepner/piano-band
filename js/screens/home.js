@@ -18,9 +18,10 @@ import {ended, hallGig} from '../play/finale.js';
 import {LEVELS, due, levelOf} from '../play/keys.js';
 import {offer} from '../play/garage.js';
 import {choose, meet, pick, ui} from './cards.js';
+import {gigs, openBookings, shop} from './bookings.js';
 import {edge, onTurn, win} from './edges.js';
 import {DREAMING, ob} from './first-run.js';
-import {drawFront, front} from './front.js';
+import {drawFront, front, wayOut} from './front.js';
 import {book} from './songbook.js';
 import {menu} from './menu.js';
 import {chooseSet} from './setlist.js';
@@ -386,16 +387,18 @@ $('card').addEventListener('contextmenu', e => {
   if (e.target.closest('.big, .tag')) steps();
 });
 
-// Top left: from the road to the first screen, and from anything else back to the road, or to the first screen when the stats or the songbook were opened there.
+// Top left: from the road and the list of gigs to the first screen. From the stats and the songbook back to where they were opened, and from anything else to the road or the list.
 let cameFrom = 'path';
 $('hm').onclick = () => {
   if (g || flow.busy) return;
-  (homeOn && (view === 'path' || cameFrom === 'front') ? front : path)();
+  const page = homeOn && ['keys', 'book'].includes(view);
+  if (homeOn && ['path', 'gigs'].includes(view)) front();
+  else (page ? {front, path, gigs: openBookings}[cameFrom] : wayOut())();
 };
 export let view = '';
 export const setView = x => {
-  if (['front', 'path'].includes(x)) cameFrom = 'path';
-  else if (['front', 'path'].includes(view)) cameFrom = view;
+  if (['keys', 'book'].includes(x) && ['front', 'path', 'gigs', 'shop'].includes(view))
+    cameFrom = view === 'shop' ? 'gigs' : view;
   view = x;
   homeOn = true;
 };
@@ -424,7 +427,7 @@ function go(k) {
 $('card').onclick = e => {
   e.stopPropagation();
   const on = q => homeOn && e.target.closest(q);
-  if (view === 'book') return;
+  if (['book', 'gigs', 'shop'].includes(view)) return;
   if (on('[data-k]')) return go(on('[data-k]').dataset.k);
   if (homeOn && view === 'path') {
     if (held) return;
@@ -444,6 +447,6 @@ $('card').onclick = e => {
 // the page is laid out for the screen's width, so lay it out again when that changes, and keep what was played
 export const relay = () => {
   redraw();
-  if (homeOn) view === 'keys' ? home() : view === 'book' ? book() : view === 'front' ? drawFront() : show();
+  if (homeOn) ({front: drawFront, path: () => show(), keys: home, book, gigs, shop})[view]?.();
 };
 onTurn(relay);

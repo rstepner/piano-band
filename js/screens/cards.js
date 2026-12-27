@@ -21,6 +21,8 @@ import {count} from '../play/score.js';
 import {gig, putUp} from '../play/sets.js';
 import {joined} from '../scenes/scenes.js';
 export {met} from '../scenes/scenes.js';
+import {performAgain} from '../play/bookings.js';
+import {countUp, highKey, openBookings} from './bookings.js';
 import {onTurn, win} from './edges.js';
 import {FIRST, at, garageNext, homeOn, path, stepsDone, tapStop, setHomeOn, view} from './home.js';
 import {choosing, startSet} from './setlist.js';
@@ -138,34 +140,37 @@ function over(v, crowd, won) {
 // won: which of the three stars. crowd: a gig, [stayed, room]
 // signs: how the tune was touched, see touched() in touch.js
 let last = null; // what is up, to draw it again when the phone is turned
-export function result(won, crowd, v, signs) {
+// pay: a booking, the coins it brought
+export function result(won, crowd, v, signs, pay) {
   if (partOver()) return;
-  const bars = song(cur) && !crowd && count(won) < PASS ? missed() : '';
-  last = {won, crowd, v: v ?? venueOf(save.piece), signs, bars, next: nextMember()};
+  const bars = song(cur) && !crowd && pay === undefined && count(won) < PASS ? missed() : '';
+  last = {won, crowd, v: v ?? venueOf(save.piece), signs, bars, pay, next: pay === undefined ? nextMember() : ''};
   put();
+  if (pay) countUp($('res').querySelector('.pay b'), pay);
   $('res').hidden = false;
   if (how(cur).slip) md.slip = false; // Again is the whole tune
   ui();
   meet();
 }
 function put() {
-  const {won, crowd, v, signs, bars, next} = last,
+  const {won, crowd, v, signs, bars, pay, next} = last,
     res = $('res'),
     n = count(won),
     well = n >= PASS,
-    end = !bars && over(v, crowd, won),
-    more = song(cur) && !crowd && well && how(cur).lead && lifted(cur) > tempo(cur);
+    job = pay !== undefined,
+    end = !bars && !job && over(v, crowd, won),
+    more = !job && song(cur) && !crowd && well && how(cur).lead && lifted(cur) > tempo(cur);
   // the buttons lie among them, where style.css puts them for this kind of result
-  document.body.dataset.kind = end ? 'end' : bars ? 'weak' : more ? 'faster' : well ? 'step' : 'again';
+  document.body.dataset.kind = job ? 'paid' : end ? 'end' : bars ? 'weak' : more ? 'faster' : well ? 'step' : 'again';
   res.innerHTML =
-    `<div class="rp">${tableau(v, [win.w, win.h * 0.51], band(), {up: well, dim: !well})}</div>` +
+    `<div class="rp">${tableau(v, [win.w, win.h * 0.51], band(), {up: well, dim: !well && !job, crowd: job})}</div>` +
     `<div class="under">${end ? little(end, !!next) : ''}${bars}<div class="won">${STARS.map(([icon, what], i) => starPic(icon, `${what}: ${won[i] ? 'star' : 'no star'}`, won[i])).join('')}${(
       signs || []
     )
       .map(
         ([icon, what, ok]) => `<span class="touch">${starPic(icon, `${what}: ${ok ? 'yes' : 'not yet'}`, ok)}</span>`,
       )
-      .join('')}</div>${next}</div>`;
+      .join('')}</div>${pay ? `<div class="pay">${ic('coin')}<b>+${pay}</b></div>` : ''}${next}</div>`;
   $('faster').hidden = !more || !!end;
   if (more) {
     $('faster').innerHTML = `${ic('bpm')}${tempo(cur)} to ${lifted(cur)}`;
@@ -182,10 +187,14 @@ export const meet = () => joins.splice(0).forEach(i => joined(i, venueOf(save.pi
 export function ui() {
   const c = $('card'),
     h = c.dataset.home;
-  const at = !c.hidden ? {front: 'front', path: 'home', book: 'book'}[h] || 'keys' : $('res').hidden ? '' : 'res';
+  const at = !c.hidden
+    ? {front: 'front', path: 'home', book: 'book', gigs: 'gigs', shop: 'shop'}[h] || 'keys'
+    : $('res').hidden
+      ? ''
+      : 'res';
   document.body.dataset.at = at;
   document.body.classList.toggle('full', !!at);
-  const up = at === 'home'; // the house leads to the first screen, the arrow back to where you were
+  const up = ['home', 'gigs'].includes(at); // the house leads to the first screen, the arrow back to where you were
   if ($('hm').dataset.ic !== (up ? 'home' : 'back')) {
     $('hm').dataset.ic = up ? 'home' : 'back';
     $('hm').innerHTML = ic($('hm').dataset.ic);
@@ -247,9 +256,11 @@ export function next() {
     finale(); // the last concert went well
     return play();
   }
+  if (flow.pending === 'booking') return openBookings();
   if (['gig', 'road', 'lesson', 'first'].includes(flow.pending)) return path(); // a lesson is over: see the road move on
   if (homeOn) {
     if (view === 'path') return tapStop(at);
+    if (highKey(view)) return;
     card();
   }
   if (flow.pending === 'part') {
@@ -267,6 +278,7 @@ export function again() {
     gig(flow.lastGig);
     return play();
   }
+  if (flow.pending === 'booking') return performAgain();
   flow.redo = flow.pending;
   play();
 }

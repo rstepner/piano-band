@@ -1,4 +1,4 @@
-// A set: pieces played one after another. A gig, the dream, or the finale.
+// A set: pieces played one after another. A gig, a booking, the dream, or the finale.
 
 import {$, cur, dreaming, flow, save, seq, setCur, setMd, setSeq} from '../state.js';
 import {ctx, orch} from '../sound.js';
@@ -6,6 +6,7 @@ import {byId, piece, short} from '../content/pieces.js';
 import {VENUE} from '../content/venues.js';
 import {draw} from '../draw/sheet.js';
 import {say, seats, show} from '../draw/stage.js';
+import {paid} from './bookings.js';
 import {end, gapT, play, setGapT} from './run.js';
 import {PASS, earn, openTo} from './progress.js';
 import {count, gigScore, stars} from './score.js';
@@ -72,6 +73,7 @@ export function seqNext(st, n) {
   setSeq(null);
   if (s.aud) woke(s);
   else if (s.finale) bow();
+  else if (s.booking) paid(s);
   else gigEnd(s);
 }
 

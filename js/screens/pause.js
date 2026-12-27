@@ -149,7 +149,7 @@ $('pause').onclick = e => {
 };
 $('pgo').onclick = () => pause(false);
 
-// leave: what was played still counts, a dream or gig left early changes nothing, and you land on the road, or on the first screen from a rehearsal
+// leave: what was played still counts, a dream or gig left early changes nothing, and you land where you came from
 $('pst').onclick = () => {
   const to = wayOut();
   stop();

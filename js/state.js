@@ -1,9 +1,9 @@
 // Saved progress, and what is going on now. Imports nothing, so every file can use it.
 // Other files may read g, cur, seq, src, md and paused, and change them with the set functions.
 
-// Where you are between runs. part: the step of the lesson on the page. pending: what Next does after a run ('part', 'lesson', 'first', 'gig', or 'road': back to it).
-// redo: what Next goes back to doing after Again. lastGig: the gig Again plays. played: this piece was played before. busy: a run is starting.
-export const flow = {part: 0, pending: '', redo: '', lastGig: 0, played: false, busy: false};
+// Where you are between runs. part: the step of the lesson on the page. pending: what Next does after a run ('part', 'lesson', 'first', 'gig', 'booking', or 'road': back to it).
+// redo: what Next goes back to doing after Again. lastGig, booking: the gig or the booking Again plays. played: this piece was played before. busy: a run is starting.
+export const flow = {part: 0, pending: '', redo: '', lastGig: 0, booking: null, played: false, busy: false};
 
 export const $ = i => document.getElementById(i);
 export const sleep = ms => new Promise(z => setTimeout(z, ms));

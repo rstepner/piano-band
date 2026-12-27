@@ -1,23 +1,27 @@
-// One person by itself, floor at y 184 and their place at x 150. node people.mjs <who> <pose> <file.svg>
+// One person by itself, floor at y 184 and their place at x 150. node people.mjs <who> <pose> [look] <file.svg>
 // who: you, drums, bass, guitar, singer, or a thing that stands where nobody is yet: amp, amp2, stand, chair. pose: up, shut (the singer's mouth), hall (you at the grand piano), gala (you in the dream), or -
+// look: a set of clothes (sun, night, show), or for you a piano (blue, white, gold)
 import fs from 'node:fs';
 import {picture} from './lib.mjs';
 import {C, kit} from './kit.mjs';
 import {hallKit} from './hall.mjs';
 import {band} from './band.mjs';
 
-const [who, pose, out] = process.argv.slice(2);
+const [who, pose, ...more] = process.argv.slice(2),
+  out = more.pop(),
+  piano = ['blue', 'white', 'gold'].includes(more[0]) ? more[0] : '',
+  wear = piano ? '' : more[0];
 const pic = picture(300, 220),
   K = hallKit(pic, kit(pic)),
   B = band(pic, K),
   size = {bass: 1.05, guitar: 0.97}[who] || 1,
   grand = pose === 'hall' || pose === 'gala';
 const draw = {
-  you: () => B.you('you', {face: 1, hall: grand, grand, gala: pose === 'gala'}),
-  drums: () => B.drummer('drums', {pose, look: [-1, 0]}),
-  bass: () => B.bassist('bass', {look: [1, 0]}),
-  guitar: () => B.guitarist('guitar', {look: [1, 0]}),
-  singer: () => B.singer('singer', {pose, shut: pose === 'shut', look: [-1, 0]}),
+  you: () => B.you('you', {face: 1, hall: grand, grand, gala: pose === 'gala', wear, piano}),
+  drums: () => B.drummer('drums', {pose, look: [-1, 0], wear}),
+  bass: () => B.bassist('bass', {look: [1, 0], wear}),
+  guitar: () => B.guitarist('guitar', {look: [1, 0], wear}),
+  singer: () => B.singer('singer', {pose, shut: pose === 'shut', look: [-1, 0], wear}),
 };
 const thing = {
   amp: () => K.amp(150, 184, 34, 36, C.DARK),

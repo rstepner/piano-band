@@ -1,9 +1,10 @@
 // The five, built to be moved. Each person is a set of parts: legs, torso, head, each upper arm, each forearm with its hand, the instrument.
 // Every part is a group of its own with a pivot (data-pivot, in picture units), drawn whole, also where another part lies over it.
 // A person is drawn round x 0 with the floor at y 164. look: the way the eyes go, a unit vector to whoever they look at.
-// hall: the pose for the concert hall, a little prouder than at the club.
+// hall: the pose for the concert hall, a little prouder than at the club. wear: a set of clothes from clothes.mjs, or none for the everyday ones.
 import {PLUM, arc, chain, circ, curve, frame, map, open, rpoly} from './lib.mjs';
 import {C} from './kit.mjs';
+import {clothes} from './clothes.mjs';
 
 const add = (a, b) => [a[0] + b[0], a[1] + b[1]],
   sub = (a, b) => [a[0] - b[0], a[1] - b[1]],
@@ -15,7 +16,11 @@ export const lookTo = (a, b) => unit(sub(b, a));
 
 export function band(pic, K) {
   const {S, L, F, at} = pic;
-  const B = {};
+  const B = {},
+    {sets, glasses} = clothes(pic),
+    // the clothes over the everyday ones: what was on the front before goes
+    dress = (s, w) => (w.body ? Object.assign(s, {torso: null}, w.body) : s),
+    worn = (set, who) => (set && sets[set][who]) || {};
   const ear = (x, y, skin) => S(circ(x, y, 2.6, 3), skin, {lw: 0.75});
 
   // ---------- the figure ----------
@@ -28,7 +33,12 @@ export function band(pic, K) {
       W = s.w || [27, 28.5, 31],
       J = side => add(add(s.sh, mul(perp, side * (W[2] / 2 - 5.2))), mul(dir, -5.6)),
       P = add(s.sh, mul(dir, 2.5)),
-      geo = {dir, perp, P, J};
+      geo = {dir, perp, P, J, tilt: ang([0, 0], perp)};
+    // a place on the front: x to the side of the spine, d down from the shoulders, r: how round a corner there is
+    geo.q = (x, d, r) => {
+      const p = d < 0 ? add(s.sh, mul(dir, -d)) : along(s, d);
+      return [...add(p, mul(perp, x)), ...(r ? [r] : [])];
+    };
     const used = {};
     const part = (cls, pivot, fn) => {
       used[cls] = (used[cls] || 0) + 1;
@@ -56,24 +66,44 @@ export function band(pic, K) {
         part(`arm${k}-upper`, sj, () => {
           S(chain([sj, el], [8, 6.8], 'rr'), s.skin, {linePath: {p: chain([sj, el], [8, 6.8], 'fr').p, z: false}});
           if (s.sleeve) {
-            const e = lerp(sj, el, s.sleeve);
-            S(chain([sj, e], [10.6, 9.8], 'rf'), s.top, {linePath: {p: chain([sj, e], [10.6, 9.8], 'ff').p, z: false}});
+            const e = lerp(sj, el, s.sleeve),
+              ws = [10.6, 9.8 + (s.wide || 0)],
+              t = S(chain([sj, e], ws, 'rf'), s.sleeveCol || s.top, {
+                linePath: {p: chain([sj, e], ws, 'ff').p, z: false},
+              });
+            if (s.onSleeve) s.onSleeve(t, sj, e);
           }
+          if (s.gloveUp) S(chain([lerp(sj, el, 0.66), el], [9, 8.6], 'fr'), s.gloveUp, {lw: 0.8});
+          if (s.shoulder) s.shoulder(sj, el, side);
         });
       // the forearm tapers to the wrist; its line is open at the elbow
       parts['f' + k] = () =>
         part(`arm${k}-fore`, el, () => {
           if (s.held && s.held[k]) s.held[k]();
           S(chain([el, wr], [6.8, 5.2], 'rf'), s.skin, {linePath: {p: chain([el, wr], [6.8, 5.2], 'ff').p, z: false}});
+          const d = unit(sub(wr, el)),
+            back = v => add(wr, mul(d, -v));
+          if (s.bracelet) S(chain([back(6.4), back(1.4)], [7.4, 7.2], 'ff'), s.cuff, {lw: 0.75});
+          if (s.long) {
+            // a long sleeve, with a cuff under it; without a cuff it is a glove
+            const e = s.cuff ? back(6.8) : wr;
+            if (s.cuff) S(chain([back(8), back(1.4)], [8, 7.6], 'ff'), s.cuff, {lw: 0.75});
+            const ws = s.cuff ? [9.4, 8] : [8.4, 6];
+            S(chain([el, e], ws, 'rf'), s.long, {linePath: {p: chain([el, e], ws, 'ff').p, z: false}});
+            if (s.button) F(circ(...back(4), 1), s.button, {still: true});
+          }
           s.hands[k](wr, el);
         });
     }
     for (const o of s.order) typeof o === 'string' ? parts[o]() : part(o[0], o[1], o[2]);
   };
   // standing legs. L and R: [knee, ankle, 1 or -1 for where the toes point, how far the toes are lifted in degrees]
+  // from the clothes: shorts (bare legs under them), flare (how much wider at the foot), trim(leg, points, width, side), fold: the colour of a crease,
+  // gown(m) and behind(m): what hangs over the legs or behind them
   const legs = o => () => {
     const m = frame(o.hip, o.tilt || 0),
       w = o.w || 13;
+    if (o.behind) o.behind(m);
     for (const k of ['L', 'R']) {
       const [, ank, d, tap = 0] = o[k],
         fm = d > 0 ? frame(ank, -tap, 1) : frame(ank, 180 + tap, -1);
@@ -95,12 +125,19 @@ export function band(pic, K) {
         {lw: 0.95},
       );
     }
-    const mg = pic.newMerge();
+    const mg = pic.newMerge(),
+      done = [];
     for (const [k, sx] of [
       ['L', -1],
       ['R', 1],
-    ])
-      S(chain([m(sx * 6.6, 3), o[k][0], o[k][1]], [w, w - 1.8, w - 3.6], 'rf'), o.col, {merge: mg});
+    ]) {
+      const pts = [m(sx * 6.6, 3), o[k][0], o[k][1]],
+        ws = [w, w - 1.8 + (o.flare || 0) * 0.2, w - 3.6 + (o.flare || 0)];
+      if (o.shorts) {
+        S(chain(pts, [9.6, 8.8, 7], 'rf'), o.skin);
+        S(chain([pts[0], lerp(pts[0], pts[1], 0.86)], [w + 0.6, w + 1.6], 'rf'), o.col, {merge: mg});
+      } else done.push([S(chain(pts, ws, 'rf'), o.col, {merge: mg}), pts, w, sx]);
+    }
     S(
       map(
         rpoly(
@@ -117,6 +154,15 @@ export function band(pic, K) {
       o.col,
       {merge: mg},
     );
+    if (o.trim) done.forEach(a => o.trim(...a));
+    if (o.fold)
+      L(
+        done.map(([, [a, b, c]]) =>
+          curve([add(lerp(a, b, 0.4), [1, 0]), add(b, [1.6, 0]), add(lerp(b, c, 0.8), [1, 0])]),
+        ),
+        {lw: 0.8, ink: o.fold},
+      );
+    if (o.gown) o.gown(m);
   };
   const ang = (a, b) => (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
   // a point d below the shoulders, along the spine
@@ -134,7 +180,8 @@ export function band(pic, K) {
   };
 
   // ---------- the bass player ----------
-  B.bassist = (id, {look = [1, 0], hall = false} = {}) => {
+  B.bassist = (id, {look = [1, 0], hall = false, wear = ''} = {}) => {
+    const w = worn(wear, 'bass');
     const skin = '#8a4c33',
       shirt = '#ffb84a';
     const m = frame([38, 163.4], -97, 1);
@@ -168,6 +215,8 @@ export function band(pic, K) {
       shoe: C.IVORY,
       L: [[-18, 126], [-21, 157], -1],
       R: [[4, 124], [1, 156], 1, hall ? 0 : 13],
+      skin,
+      ...w.legs,
     });
     s.torso = (t, g) => {
       L(
@@ -219,32 +268,35 @@ export function band(pic, K) {
         C.WINE_D,
         {lw: 0.95},
       );
-      S(
-        rpoly(
-          q([
-            [-10, 29.6],
-            [-0.9, 29.6],
-            [-1.6, 35.2, 2.6],
-            [-8.6, 35.6, 2.6],
-          ]),
-          1.2,
-        ),
-        '#1d0719',
-        {lw: 0.75},
-      );
-      S(
-        rpoly(
-          q([
-            [10, 29.6],
-            [0.9, 29.6],
-            [1.6, 35.2, 2.6],
-            [8.6, 35.6, 2.6],
-          ]),
-          1.2,
-        ),
-        '#1d0719',
-        {lw: 0.75},
-      );
+      if (w.shades) glasses(...w.shades)(fx, fy, 32);
+      else {
+        S(
+          rpoly(
+            q([
+              [-10, 29.6],
+              [-0.9, 29.6],
+              [-1.6, 35.2, 2.6],
+              [-8.6, 35.6, 2.6],
+            ]),
+            1.2,
+          ),
+          '#1d0719',
+          {lw: 0.75},
+        );
+        S(
+          rpoly(
+            q([
+              [10, 29.6],
+              [0.9, 29.6],
+              [1.6, 35.2, 2.6],
+              [8.6, 35.6, 2.6],
+            ]),
+            1.2,
+          ),
+          '#1d0719',
+          {lw: 0.75},
+        );
+      }
       L(
         [
           curve(
@@ -274,6 +326,7 @@ export function band(pic, K) {
       );
       // a wide grin
       S({p: [[-4.6 + fx, 39.8 + fy], ...arc(fx, 39.8 + fy, 4.6, 3.2, 0, 180)], z: true}, C.IVORY, {lw: 0.75});
+      if (w.hat) w.hat();
     };
     s.order = [
       'legs',
@@ -286,11 +339,12 @@ export function band(pic, K) {
       'uL',
       'fL',
     ];
-    fig(id, s);
+    fig(id, dress(s, w));
   };
 
   // ---------- the drummer ----------
-  B.drummer = (id, {look = [-1, 0], hall = false, pose = ''} = {}) => {
+  B.drummer = (id, {look = [-1, 0], hall = false, pose = '', wear = ''} = {}) => {
+    const w = worn(wear, 'drums');
     const skin = '#b56d49';
     const HH = [-57, 76]; // the hi-hat
     const s = {
@@ -427,19 +481,20 @@ export function band(pic, K) {
         if (fx > -1.2) ear(10.8, 37.4, skin);
         S(circ(0, 36, 10.8, 11.6), skin);
         S({p: [...arc(0, 33, 11.6, 11, 180, 360)], z: true}, PLUM, {lw: 0.95});
-        S(
-          rpoly(
-            [
-              [-11.8, 29.6],
-              [11.8, 29.6],
-              [11.6, 33.6],
-              [-11.6, 33.6],
-            ],
-            1,
-          ),
-          C.PINK,
-          {lw: 0.95},
-        );
+        if (w.band !== null)
+          S(
+            rpoly(
+              [
+                [-11.8, 29.6],
+                [11.8, 29.6],
+                [11.6, 33.6],
+                [-11.6, 33.6],
+              ],
+              1,
+            ),
+            w.band || C.PINK,
+            {lw: 0.95},
+          );
         F([circ(-4.4 + fx, 37.9 + fy, 1.3), circ(4.4 + fx, 37.9 + fy, 1.3)], PLUM, {still: true});
         L(
           [
@@ -480,6 +535,7 @@ export function band(pic, K) {
             {lw: 0.95},
           );
         else S({p: [[-5 + fx, 41.6 + fy], ...arc(fx, 41.6 + fy, 5, 4.2, 0, 180)], z: true}, C.IVORY, {lw: 0.75});
+        if (w.hat) w.hat();
       });
     const kitBack = () => {
       L(
@@ -681,11 +737,12 @@ export function band(pic, K) {
       'fR',
       ['kit', [0, 133], kitFront],
     ];
-    fig(id, s);
+    fig(id, dress(s, w));
   };
 
   // ---------- the guitarist ----------
-  B.guitarist = (id, {look = [1, 0], hall = false} = {}) => {
+  B.guitarist = (id, {look = [1, 0], hall = false, wear = ''} = {}) => {
+    const w = worn(wear, 'guitar');
     const skin = '#f3bd9c',
       hair = '#a82a2a';
     const o = [0, 90],
@@ -721,6 +778,8 @@ export function band(pic, K) {
       shoe: C.ROSE,
       L: [[-16, 124], [-13, 156], -1, hall ? 0 : 14],
       R: [[4, 126], [5, 157], 1],
+      skin,
+      ...w.legs,
     });
     s.torso = t =>
       F(
@@ -848,6 +907,7 @@ export function band(pic, K) {
         '#c97a5c',
         {still: true},
       );
+      if (w.hat) w.hat();
     };
     const g = add(s.sh, mul(unit(sub(s.sh, s.chest)), 2.5));
     s.order = [
@@ -862,11 +922,12 @@ export function band(pic, K) {
       'uL',
       'fL',
     ];
-    fig(id, s);
+    fig(id, dress(s, w));
   };
 
   // ---------- the singer ----------
-  B.singer = (id, {look = [-1, 0], hall = false, pose = '', shut = false} = {}) => {
+  B.singer = (id, {look = [-1, 0], hall = false, pose = '', shut = false, wear = ''} = {}) => {
+    const w = worn(wear, 'singer');
     const skin = '#e3b083';
     const s = {
       skin,
@@ -913,9 +974,9 @@ export function band(pic, K) {
       base = [-34, 162],
       grip = lerp(mic, base, 0.19);
     s.hands = {
-      L: () => K.fist(frame(add(grip, [0, 0]), -8, 1), skin),
+      L: () => K.fist(frame(add(grip, [0, 0]), -8, 1), w.glove || skin),
       R: hall
-        ? wr => K.handOpen(frame(add(wr, [-0.6, -0.4]), 196, -1), skin, {spread: 3, long: 0.8})
+        ? wr => K.handOpen(frame(add(wr, [-0.6, -0.4]), 196, -1), w.glove || skin, {spread: 3, long: 0.8})
         : wr =>
             K.handOpen(
               frame(
@@ -923,7 +984,7 @@ export function band(pic, K) {
                 pose === 'up' ? -78 : pose === 'calm' ? 86 : 24,
                 pose === 'up' ? 1 : -1,
               ),
-              skin,
+              w.glove || skin,
               {spread: pose === 'calm' ? 4 : 12},
             ),
     };
@@ -936,6 +997,8 @@ export function band(pic, K) {
       shoe: C.BUTTER,
       L: [[-3, 126], [-5, 157], -1],
       R: [[16, 124], [20, 155], 1, hall ? 0 : -9],
+      skin,
+      ...w.legs,
     });
     s.torso = (t, g) => {
       const d =
@@ -993,6 +1056,7 @@ export function band(pic, K) {
         ),
         PLUM,
       );
+      if (w.hat) w.hat();
       if (hall)
         L(
           [
@@ -1142,11 +1206,12 @@ export function band(pic, K) {
       );
     };
     s.order = ['legs', 'torso', 'head', ['mic', base, stand], 'uL', 'fL', 'uR', 'fR'];
-    fig(id, s);
+    fig(id, dress(s, w));
   };
 
   // ---------- you, from behind at the piano ----------
-  B.you = (id, {grand = false, hall = false, face = 1, gala = false} = {}) => {
+  B.you = (id, {grand = false, hall = false, face = 1, gala = false, piano = '', wear = ''} = {}) => {
+    const w = worn(wear, 'you');
     const skin = '#c98a63';
     const s = {
       skin,
@@ -1173,6 +1238,18 @@ export function band(pic, K) {
         R: wr => K.handOpen(frame(add(wr, [0.4, -0.9]), -96, 1), skin, {spread: 2, lw: 0.75, long: 0.42, thumb: false}),
       },
     };
+    const {col: cloth = C.BLUE, shoe = C.IVORY, shorts, fold, trim} = w.legs || {};
+    const limb = pts => {
+      const side = Math.sign(pts[1][0]);
+      if (shorts) {
+        S(chain(pts, [9, 8.4, 6.8], 'ff'), skin);
+        S(chain([pts[0], lerp(pts[0], pts[1], 0.9)], [12, 13], 'ff'), cloth);
+        return;
+      }
+      const t = S(chain(pts, [11, 10, 8.4], 'ff'), cloth);
+      if (trim) trim(t, pts, 11, side);
+      if (fold) L(curve(pts.map(([x, y]) => [x + side * 1.6, y])), {lw: 0.8, ink: fold});
+    };
     s.legs = () => {
       // the left foot is tucked back under the stool on its toes, the right one is out to the side, keeping time
       S(
@@ -1185,21 +1262,14 @@ export function band(pic, K) {
           ],
           2.4,
         ),
-        C.IVORY,
+        shoe,
         {lw: 0.95},
       );
-      S(
-        chain(
-          [
-            [-9, 104],
-            [-18, 131],
-            [-14, 154],
-          ],
-          [11, 10, 8.4],
-          'ff',
-        ),
-        C.BLUE,
-      );
+      limb([
+        [-9, 104],
+        [-18, 131],
+        [-14, 154],
+      ]);
       S(
         map(
           rpoly(
@@ -1214,21 +1284,14 @@ export function band(pic, K) {
           ),
           frame([26, 157], -14),
         ),
-        C.IVORY,
+        shoe,
         {lw: 0.95},
       );
-      S(
-        chain(
-          [
-            [7, 104],
-            [27, 128],
-            [26, 156],
-          ],
-          [11, 10, 8.4],
-          'ff',
-        ),
-        C.BLUE,
-      );
+      limb([
+        [7, 104],
+        [27, 128],
+        [26, 156],
+      ]);
       const bw = grand ? 21 : 12.6;
       for (const sx of [-1, 1])
         S(
@@ -1288,7 +1351,7 @@ export function band(pic, K) {
           ],
           2,
         ),
-        C.BLUE,
+        cloth,
       );
     };
     s.torso = (t, g) => {
@@ -1373,47 +1436,54 @@ export function band(pic, K) {
           ),
           {lw: 0.8},
         );
-        S(
-          rpoly(
-            P([
-              [7, 25.6],
-              [21.6, 27.6, 1.2],
-              [22, 30.4, 1.2],
-              [7, 30.6],
-            ]),
-            0.6,
-          ),
-          C.ROSE,
-          {lw: 0.95},
-        );
-        S({p: [[-12.6, 30.6], ...arc(0, 30.6, 12.4, 12.6, 180, 360), [12.4, 30.6]], z: true}, C.ROSE);
-        S(
-          rpoly(
-            [
-              [-12.6, 26.4],
-              [12.4, 26.4],
-              [12.4, 30.8],
-              [-12.6, 30.8],
-            ],
-            0.8,
-          ),
-          C.PINK,
-          {lw: 0.95},
-        );
-        S(
-          chain(
-            P([
-              [-1.6, 34],
-              [-2.2, 17.6],
-            ]),
-            3.2,
-            'ff',
-          ),
-          C.WINE_D,
-          {lw: 0.95},
-        );
-        S(circ(X(-1.6), 36.6, 5.2, 5.6), C.WINE, {lw: 0.95});
-        S(circ(X(-1.6), 36.6, 2.4, 2.7), C.PINK, {lw: 0.6});
+        const {capCol = [C.ROSE, C.PINK], phones = [C.WINE, C.PINK]} = w;
+        if (w.cap) w.cap();
+        else {
+          S(
+            rpoly(
+              P([
+                [7, 25.6],
+                [21.6, 27.6, 1.2],
+                [22, 30.4, 1.2],
+                [7, 30.6],
+              ]),
+              0.6,
+            ),
+            capCol[0],
+            {lw: 0.95},
+          );
+          S({p: [[-12.6, 30.6], ...arc(0, 30.6, 12.4, 12.6, 180, 360), [12.4, 30.6]], z: true}, capCol[0]);
+          S(
+            rpoly(
+              [
+                [-12.6, 26.4],
+                [12.4, 26.4],
+                [12.4, 30.8],
+                [-12.6, 30.8],
+              ],
+              0.8,
+            ),
+            capCol[1],
+            {lw: 0.95},
+          );
+        }
+        if (w.hat) w.hat();
+        if (phones) {
+          S(
+            chain(
+              P([
+                [-1.6, 34],
+                [-2.2, 17.6],
+              ]),
+              3.2,
+              'ff',
+            ),
+            C.WINE_D,
+            {lw: 0.95},
+          );
+          S(circ(X(-1.6), 36.6, 5.2, 5.6), phones[0], {lw: 0.95});
+          S(circ(X(-1.6), 36.6, 2.4, 2.7), phones[1], {lw: 0.6});
+        } else S(circ(X(-1.6), 37.4, 2.8, 3.4), skin, {lw: 0.75});
       });
     if (gala) {
       // the dream: tails, white cuffs and collar, a bow tie, hair combed back, no cap
@@ -1729,8 +1799,17 @@ export function band(pic, K) {
       ];
       return fig(id, s);
     }
-    s.order = [['piano', [0, 86], grand ? K.grand : K.upright], 'legs', 'uL', 'fL', 'uR', 'fR', 'torso', 'head'];
-    fig(id, s);
+    s.order = [
+      ['piano', [0, 86], grand ? K.grand : () => K.upright(piano)],
+      'legs',
+      'uL',
+      'fL',
+      'uR',
+      'fR',
+      'torso',
+      'head',
+    ];
+    fig(id, dress(s, w));
   };
   return B;
 }
