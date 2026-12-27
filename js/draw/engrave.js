@@ -175,7 +175,7 @@ function read(p, full) {
     }
     accidentals(bar);
   }
-  return {q, bars, grand, bass, staves, start, end};
+  return {q, bars, grand, bass, staves, end};
 }
 // The rests that fill from a to b, each on a place where its length is easy to count.
 function restsOf(a, b, bar, p, q) {
@@ -277,7 +277,7 @@ function sides(s) {
 }
 
 export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = false, many = false, few = false}) {
-  const {q, bars, grand, bass, staves, start, end} = read(p, full),
+  const {q, bars, grand, bass, staves, end} = read(p, full),
     sig = p.sig || [p.bar, 4 * q],
     wideSig = sig.some(d => d > 9),
     sounds = s => !s.rest;

@@ -7,18 +7,17 @@
 // The first three are in the run: g.teach holds them. It has a clock of its own, so that a pause or a sleeping sound engine only stops it.
 
 import {$, calm, g, src} from '../state.js';
-import {octaveOff} from '../music.js';
+import {octaveOff, span, swung} from '../music.js';
 import {ctx, pno} from '../sound.js';
 import {plays} from '../content/fingers.js';
 import {ROOM} from '../content/venues.js';
 import {esc, ic, tableau} from '../draw/art.js';
 import {follow} from '../draw/fingering.js';
-import {draw, el, evs, mark, redraw} from '../draw/sheet.js';
-import {band, say} from '../draw/stage.js';
+import {clearPage, draw, el, evs, mark, redraw} from '../draw/sheet.js';
+import {hold, say} from '../draw/stage.js';
 import {onTurn} from '../screens/edges.js';
-import {span, swung} from './feel.js';
 import {ownPace} from './lead.js';
-import {clearPage, hold} from './run.js';
+import {band} from '../draw/people.js';
 
 export const WAIT = 5; // seconds until it goes on by itself
 const LONG = 8, // seconds: watching takes about this long, but never faster than printed or slower than

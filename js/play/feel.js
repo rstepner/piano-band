@@ -2,37 +2,14 @@
 // What a piece asks for is written with its notes (content/tune.js). layout() in music.js marks the events of such bars: e.call, e.jam.
 
 import {$, g, src} from '../state.js';
-import {barNo, pc} from '../music.js';
-import {ctx, soloist, pluck, pno} from '../sound.js';
-import {SOLOIST} from '../draw/people.js';
-import {el, evs, move, pg} from '../draw/sheet.js';
-import {band, hideKeys, show, showKeys, spot} from '../draw/stage.js';
+import {barNo, pc, straight, swung} from '../music.js';
+import {ctx} from '../sound.js';
+import {SOLOIST, band} from '../draw/people.js';
+import {el, move, pg} from '../draw/sheet.js';
+import {hideKeys, show, showKeys, spot} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
-import {advance, backing, ghosts, shift} from './run.js';
 
 // ---------- swing ----------
-// Printed as two even eighths, played long and short: the second one falls two thirds into the beat.
-// swung: from the beats as printed to the beats as they sound. straight: the way back. span: how long it sounds from beat a to beat b.
-const bend = (x, from, to) => {
-  const i = Math.floor(x),
-    f = x - i;
-  return i + (f < from ? (f * to) / from : to + ((f - from) * (1 - to)) / (1 - from));
-};
-export const swung = (p, x) => held(p, p.swing ? bend(x, 1 / 2, 2 / 3) : x);
-export const straight = (p, x) => ((x = freed(p, x)), p.swing ? bend(x, 2 / 3, 1 / 2) : x);
-// holds: the soloist stays on a beat, so it sounds longer than it is printed, and all that comes after it is later (content/duets.js)
-const held = (p, x) => (p.holds || []).reduce((y, [b, more]) => y + more * Math.max(0, Math.min(1, x - b)), x);
-function freed(p, y) {
-  let late = 0;
-  for (const [b, more] of p.holds || []) {
-    const from = b + late;
-    if (y <= from) break;
-    if (y < from + 1 + more) return b + (y - from) / (1 + more);
-    late += more;
-  }
-  return y - late;
-}
-export const span = (p, a, b) => swung(p, b) - swung(p, a);
 
 // ---------- whose turn it is ----------
 const barAt = x => barNo(g.p, x);
@@ -57,20 +34,12 @@ export function loose(m, t) {
   if (!jam && !calls) return false;
   const x = beatAt(t),
     turn = turnAt(x) || turnAt(x + 0.5),
-    due = e => e && !e.open && e.p - x <= 0.5 && e.n.some(n => n.m === m - (shift || 0));
+    due = e => e && !e.open && e.p - x <= 0.5 && e.n.some(n => n.m === m - (g.shift || 0));
   if (!turn || due(g.ev[g.i]) || due(g.ev[g.i + 1])) return false;
   if (turn === 'jam' && jamKeys().has(m % 12)) g.hits++;
   return true;
 }
 const jamKeys = () => new Set(g.p.jam.notes.split(' ').map(n => (pc(n) + 12) % 12));
-
-// a note the band plays: the other hand, softly, its own turn, on the guitar, or the tune of the soloist you play for
-export const other = (h, T) =>
-  g.p.duet && src !== 'mic'
-    ? soloist(h.m + 12, T, span(g.p, h.p, h.p + h.d) * g.per, 0.41)
-    : h.call
-      ? pluck(h.m, T, h.d * g.per)
-      : pno(h.m, T, h.d * g.per, g.hear ? 0.3 : 0.17);
 
 // The mic would take the band's turn for yours.
 export function deaf() {
@@ -117,18 +86,4 @@ export function turns() {
     showKeys([], lab, 'R');
     g.lit = true;
   } else if (!turn && turnAt(x + 1) !== 'jam') g.lit = false;
-  if (!g.lead && !g.hear) carryOn();
-}
-
-// You lead, but a solo keeps its beat: a printed note you leave out there goes by, and the band plays on.
-function carryOn() {
-  const e = g.ev[g.i],
-    pv = g.ev[g.i - 1];
-  if (!e.jam || !pv || g.i === g.sec?.a) return;
-  const due = g.last + span(g.p, pv.p, e.p) * g.per;
-  if (ctx.currentTime < due + 0.4 * g.per) return;
-  evs()[pg(g.i)].setAttribute('class', 'ev');
-  backing(e, due);
-  if (g.gh) ghosts(e.p, e.p + e.sp, due);
-  advance(g.i + 1, due);
 }

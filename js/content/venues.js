@@ -79,7 +79,7 @@ export const VENUE = [
   },
 ];
 // The kinds of evening. set: how many of the three tunes you choose. what: the line that says what happens.
-export const EVENT = {
+const EVENT = {
   gig: {set: 2, what: 'Your first gig, for friends. Pick two tunes.'},
   duet: {set: 2, what: 'The soloist has the tune, you play the chords. Pick two.'},
   audition: {set: 1, what: 'A scale, your piece, then a line you have never seen.'},

@@ -16,7 +16,7 @@ const plain = s =>
 
 // ---------- the file ----------
 // An element: n its name, a its attributes, c the elements in it, t its text.
-export function parseXML(txt) {
+function parseXML(txt) {
   const root = {n: '', a: {}, c: [], t: ''},
     open = [root];
   const token =
@@ -294,7 +294,7 @@ function gridOf(times) {
   );
 }
 
-export function readScore(xml, name = '') {
+function readScore(xml, name = '') {
   const root = get(parseXML(xml), 'score-partwise');
   if (!root) throw Error('This file is written part by part in time. Save it as “partwise” MusicXML.');
   const own = pianoOf(root);

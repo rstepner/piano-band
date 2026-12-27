@@ -1,9 +1,28 @@
 // Saved progress, and what is going on now. Imports nothing, so every file can use it.
 // Other files may read g, cur, seq, src, md and paused, and change them with the set functions.
 
+// A file never imports one that imports it back, however long the way round (tests/content.test.js looks). Where one that others build on has to call up,
+// as when a run is over and the result comes, it calls to.name() here. The file that has the function puts it in.
+export const to = {};
+
 // Where you are between runs. part: the step of the lesson on the page. pending: what Next does after a run ('part': the next step of the lesson, 'over': the first screen, 'gig' or 'booking', 'chosen': the list of the rehearsal).
 // redo: what Next goes back to doing after Again. lastGig, booking: the gig or the booking Again plays. played: this piece was played before. busy: a run is starting.
-export const flow = {part: 0, pending: '', redo: '', lastGig: 0, booking: null, played: false, busy: false};
+// takes: how many more takes a recording has. ob: the screen of the first run that is up, or -1. raf: the next frame of the run. gapT: the timer to the next tune of a set, or 0.
+// readShift: how far the keyboard was set from the music in reading practice, for as long as this piano is connected.
+export const flow = {
+  part: 0,
+  pending: '',
+  redo: '',
+  lastGig: 0,
+  booking: null,
+  played: false,
+  busy: false,
+  takes: 3,
+  ob: -1,
+  raf: 0,
+  gapT: 0,
+  readShift: 0,
+};
 
 export const $ = i => document.getElementById(i);
 export const sleep = ms => new Promise(z => setTimeout(z, ms));

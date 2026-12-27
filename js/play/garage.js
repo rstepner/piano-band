@@ -4,11 +4,9 @@
 import {save} from '../state.js';
 import {LESSONS} from '../content/lessons.js';
 import {byId, kind} from '../content/pieces.js';
-import {band} from '../draw/stage.js';
-import {MEMBERS} from '../draw/people.js';
+import {MEMBERS, band} from '../draw/people.js';
 import {LAPS} from './placing.js';
 import {dotsOf, lessonNow, stepsDone} from './progress.js';
-import {forMember, mostLaps} from './rehearsal.js';
 
 const [DRUMS, BASS, GUITAR] = [0, 1, 2],
   SOON = 3; // plays. What the lessons bring by then is not offered here.
@@ -32,8 +30,3 @@ function soon(member) {
   const keys = new Set(ahead.map(p => p.of).filter(key => key && isNew(key)));
   return dotsOf(GUITAR) + keys.size >= MEMBERS[GUITAR].dots;
 }
-
-// Laps for a new member are over after the first good one, or after three.
-export const lapsOver = laps => forMember() && (laps.at(-1).clean || laps.length > 2);
-// how many there are at the most
-export const lapsLeft = done => (forMember() ? 3 : mostLaps()) - done;

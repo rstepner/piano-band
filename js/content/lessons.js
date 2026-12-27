@@ -10,7 +10,7 @@ import {CLASSICAL} from './classical.js';
 import {JAZZ} from './jazz.js';
 import {POP} from './pop.js';
 import {er} from './ear.js';
-import {POS, line, rl} from './reading.js';
+import {rl} from './reading.js';
 import {REHEARSALS} from './rehearsals.js';
 import {STUDIO} from './studio.js';
 import {tune} from './tune.js';

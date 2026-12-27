@@ -5,9 +5,8 @@
 import {cur, g, save, src, store} from '../state.js';
 import {brush, guitar, hat, kick, bass, snare} from '../sound.js';
 import {draw} from '../draw/sheet.js';
-import {bassNote} from './ladder.js';
+import {bassNote, chords} from './ladder.js';
 import {played} from './score.js';
-import {chords} from './solo.js';
 
 const swell = ({ev}) => {
   const top = ev[ev.length >> 1].p,

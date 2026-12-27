@@ -2,77 +2,44 @@
 
 import {LET, SEMI, note} from '../music.js';
 
-const F1 = '1231234';
-const MAJ = {
-  C: F1,
-  G: F1,
-  D: F1,
-  A: F1,
-  E: F1,
-  B: F1,
-  'F#': '2341231',
-  Db: '2312341',
-  Ab: '3412312',
-  Eb: '3123412',
-  Bb: '4123123',
-  F: '1234123',
+// Each key: the fingers of the right hand for its seven notes, those of the left hand from the lowest note up to the top one of one octave, and the sharps (+) or flats (-) in the key signature.
+// Coming down is the same in reverse. The left hand is checked against "DPH Fingerings for Scales" of Wheaton College, as text, for all 24 keys.
+const KEYS = {
+  major: {
+    C: ['1231234', '54321321', 0],
+    G: ['1231234', '54321321', 1],
+    D: ['1231234', '54321321', 2],
+    A: ['1231234', '54321321', 3],
+    E: ['1231234', '54321321', 4],
+    B: ['1231234', '43214321', 5],
+    'F#': ['2341231', '43213214', 6],
+    Db: ['2312341', '32143213', -5],
+    Ab: ['3412312', '32143213', -4],
+    Eb: ['3123412', '32143213', -3],
+    Bb: ['4123123', '32143213', -2],
+    F: ['1234123', '54321321', -1],
+  },
+  minor: {
+    A: ['1231234', '54321321', 0],
+    E: ['1231234', '54321321', 1],
+    B: ['1231234', '43214321', 2],
+    'F#': ['3412312', '43213214', 3],
+    'C#': ['3412312', '32143213', 4],
+    'G#': ['3412312', '32143213', 5],
+    Eb: ['3123412', '21432132', -6],
+    Bb: ['4123123', '21321432', -5],
+    F: ['1234123', '54321321', -4],
+    C: ['1231234', '54321321', -3],
+    G: ['1231234', '54321321', -2],
+    D: ['1231234', '54321321', -1],
+  },
 };
-const MIN = {
-  A: F1,
-  E: F1,
-  B: F1,
-  'F#': '3412312',
-  'C#': '3412312',
-  'G#': '3412312',
-  Eb: '3123412',
-  Bb: '4123123',
-  F: '1234123',
-  C: F1,
-  G: F1,
-  D: F1,
-};
-
-// The left hand, from the lowest note up to the top one of one octave. Coming down is the same in reverse.
-// Checked against "DPH Fingerings for Scales" of Wheaton College, as text, for all 24 keys.
-const F5 = '54321321';
-const LMAJ = {
-  C: F5,
-  G: F5,
-  D: F5,
-  A: F5,
-  E: F5,
-  B: '43214321',
-  'F#': '43213214',
-  Db: '32143213',
-  Ab: '32143213',
-  Eb: '32143213',
-  Bb: '32143213',
-  F: F5,
-};
-const LMIN = {
-  A: F5,
-  E: F5,
-  B: '43214321',
-  'F#': '43213214',
-  'C#': '32143213',
-  'G#': '32143213',
-  Eb: '21432132',
-  Bb: '21321432',
-  F: F5,
-  C: F5,
-  G: F5,
-  D: F5,
-};
-
-// sharps (+) or flats (-) in the key signature
-const KSMAJ = {C: 0, G: 1, D: 2, A: 3, E: 4, B: 5, 'F#': 6, Db: -5, Ab: -4, Eb: -3, Bb: -2, F: -1};
-const KSMIN = {A: 0, E: 1, B: 2, 'F#': 3, 'C#': 4, 'G#': 5, Eb: -6, Bb: -5, F: -4, C: -3, G: -2, D: -1};
 const END = {1231234: 5, 2341231: 2, 2312341: 2, 3412312: 3, 3123412: 3, 4123123: 4, 1234123: 4};
 
 // A scale up and back down, over one or two octaves. Each note carries its finger number.
 // side: 'r' the right hand, 'l' the left hand an octave lower, 'b' both together. Only the right hand has two octaves.
 function scale(key, minor, octs, side) {
-  const f = (minor ? MIN : MAJ)[key],
+  const [f, lefts, signs] = KEYS[minor ? 'minor' : 'major'][key],
     iv = minor ? [0, 2, 3, 5, 7, 8, 11] : [0, 2, 4, 5, 7, 9, 11],
     li = LET.indexOf(key[0]);
   let r = note(key + 4);
@@ -104,7 +71,7 @@ function scale(key, minor, octs, side) {
       b = seq[4 * k + 2].m % 12;
     return ch.map(([n, t]) => [n, 2 * t.includes(a) + t.includes(b)]).sort((x, y) => y[1] - x[1])[0][0];
   }).join(' ');
-  const lf = i => +(minor ? LMIN : LMAJ)[key][Math.min(i, 14 - i)],
+  const lf = i => +lefts[Math.min(i, 14 - i)],
     low = n => ({...note(n.s + (Math.floor(n.step / 7) - 1)), lh: true}),
     hands = {
       r: n => ({n: [n], f: n.f}),
@@ -117,7 +84,7 @@ function scale(key, minor, octs, side) {
     side,
     kind: 'Scale',
     t: name + (octs > 1 ? ', two octaves' : {r: '', l: ', left hand', b: ', both hands'}[side]),
-    k: (minor ? KSMIN : KSMAJ)[key],
+    k: signs,
     loop: true,
     allF: true,
     solo: true,
@@ -131,7 +98,7 @@ function scale(key, minor, octs, side) {
   };
 }
 const all = (octs, side) =>
-  [MAJ, MIN].flatMap((keys, minor) => Object.keys(keys).map(k => scale(k, !!minor, octs, side)));
+  Object.values(KEYS).flatMap((keys, minor) => Object.keys(keys).map(k => scale(k, !!minor, octs, side)));
 
 // two-octave ids are the bare key, as before, so saved best speeds still load
 export const SC1 = all(1, 'r');

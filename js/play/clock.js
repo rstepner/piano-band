@@ -1,10 +1,17 @@
 // The game goes by the clock of the sound engine. A phone may stop that clock in the middle of a run: after a call, or while another app was in front.
 // Then nothing here may go on as if you could play: a sign covers the screen, and a tap or a piano key wakes it.
 
-import {g, src} from '../state.js';
+import {$, cur, flow, g, paused, save, seq, setCur, setG, setPaused, sleep, src, store} from '../state.js';
 import {ctx, moving, nudge, rouse} from '../sound.js';
-import {nap, say} from '../draw/stage.js';
-import {countIn} from './lead.js';
+import {hideKeys, hold, nap, say, strike, tell} from '../draw/stage.js';
+import {wired} from '../piano/input.js';
+import {freshPiece} from './part.js';
+import {piece} from '../content/pieces.js';
+import {draw} from '../draw/sheet.js';
+import {roomNoise} from '../piano/mic.js';
+import {pm} from './modes.js';
+import {barNo} from '../music.js';
+import {shutStrip} from './teach.js';
 
 let still = false,
   asking = false, // it was asked to go on, and the answer is not here yet
@@ -21,20 +28,20 @@ const ask = async () => {
 export const goOn = tap => (tap && src !== 'mic' ? rouse() : ask());
 
 // Once a frame, before anything else. False: the clock stands still, so this frame does nothing.
-export function ticking() {
+export function ticking(back) {
   const ok = moving();
   if (!ok && !still) ask();
   if (ok) {
     if (seen.ctx && seen.ctx !== ctx) move(ctx.currentTime - seen.t);
     seen = {ctx, t: ctx.currentTime};
   }
-  const back = ok && still;
+  const awake = ok && still;
   still = !ok;
   nap(still);
-  if (back) pickUp();
+  if (awake) back?.();
   return ok;
 }
-export const forget = () => {
+const forget = () => {
   still = false;
   seen = {};
   nap(false);
@@ -45,12 +52,60 @@ function move(by) {
   if (g.copy) return g.copy.move(by);
   for (const run of [g, g.held, g.solo]) for (const k of ['t', 't0', 'last', 'hush']) if (run?.[k]) run[k] += by;
 }
-// Back in the run: in time again from this bar, or from the note that waits for you.
-function pickUp() {
-  if (g.copy) return;
-  g.hold = null;
-  g.last = ctx.currentTime;
-  if (g.hear) return;
-  say('Carry on', '');
-  if (g.lead && !g.solo) countIn(Math.min(g.i, g.ev.length - 1));
+
+// ---------- before and after a run ----------
+let wl = null;
+// the sound, the piano, the notes and a quiet room. false: something is missing, and the player knows what
+export async function getReady() {
+  if (!(await wired())) return false;
+  // a surprise scale and a reading line are new every time
+  if (!seq && !cur.part && (save.piece === '?' || cur.read) && flow.played) {
+    setCur(freshPiece() || piece());
+    draw(cur);
+  }
+  flow.played = true;
+  if (src === 'mic') {
+    say('One moment of quiet', 'Checking the room.');
+    await sleep(500);
+    await roomNoise();
+  }
+  if (src) return true;
+  tell('Lost the piano', 'Connect it again, then play on.', 'lost'); // the input went away while we were starting
+  return false;
+}
+// keep the phone awake while you play: your hands are on the piano, not the screen
+export const awake = async () => {
+  try {
+    wl = await navigator.wakeLock?.request('screen');
+  } catch (e) {}
+};
+const drowse = () => {
+  wl?.release().catch(() => {});
+  wl = null;
+};
+// the bars that went wrong are kept for next time, from runs of the whole tune only
+export function keepSlips(all) {
+  if (!g || !g.o.song || g.p.part || g.hear || g.o.slip || !(all || g.bad.size)) return;
+  pm(g.p).slips = [...new Set([...g.bad].map(i => barNo(g.p, g.ev[i].p)))].sort((a, b) => a - b);
+  store();
+}
+// on: a set goes on, so the screen stays as it is while you play
+export function end(on) {
+  const changed = g && (g.p !== cur || g.solo);
+  cancelAnimationFrame(flow.raf);
+  keepSlips();
+  setG(null);
+  forget();
+  shutStrip();
+  if (changed) draw(cur); // without the change of the last lap
+  hold(!!on);
+  document.body.classList.remove('led');
+  if (paused) {
+    setPaused(false);
+    $('pause').hidden = true;
+    if (ctx) ctx.resume().catch(() => {});
+  }
+  drowse();
+  hideKeys();
+  strike(on);
 }

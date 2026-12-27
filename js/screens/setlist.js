@@ -4,25 +4,18 @@
 import {$, save, store} from '../state.js';
 import {ctx, pno, rouse, vol} from '../sound.js';
 import {byId, short} from '../content/pieces.js';
-import {HALL, VENUE, eventOf, gigNameOf} from '../content/venues.js';
+import {VENUE, eventOf, gigNameOf} from '../content/venues.js';
 import {ic, tableau} from '../draw/art.js';
-import {band} from '../draw/stage.js';
 import {sheet} from '../draw/engrave.js';
-import {swung} from '../play/feel.js';
 import {hasSolo} from '../play/gig-solo.js';
 import {refresh} from '../play/rehearsal.js';
 import {openWriting} from '../play/write.js';
 import {edge, win} from './edges.js';
+import {swung} from '../music.js';
+import {band} from '../draw/people.js';
+import {setOf} from '../play/sets.js';
 
 const HEARD = 6; // seconds of a tune
-
-// the ids of the tunes played at venue v: those of the last time there, or the first ones. The concert in the hall has no choice.
-export function setOf(v) {
-  const {gig: all, own} = VENUE[v],
-    {set} = eventOf(v),
-    had = (save.sets?.[v] || []).filter(id => all.includes(id)).slice(-set);
-  return [...(v === HALL ? all.slice(0, 2) : had.length === set ? had : all.slice(0, set)), ...(own ? [own] : [])];
-}
 
 let on = null; // the screen, while it is up. go(): on to the refresher, and then the set
 export const choosing = () => !!on;

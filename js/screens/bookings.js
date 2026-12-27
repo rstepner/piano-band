@@ -1,47 +1,33 @@
 // The bookings: the list of gigs to choose from, and the shop their money goes to. Two pages in the place of home.
 
-import {$, calm, flow, g} from '../state.js';
+import {$, calm, flow, g, to} from '../state.js';
 import {ctx, pno, rouse} from '../sound.js';
 import {BOOKED, HALL, gigNameOf} from '../content/venues.js';
 import {SHELVES} from '../content/shop.js';
 import {confetti, ic, tableau} from '../draw/art.js';
-import {allLooks, image, member} from '../draw/people.js';
+import {allLooks, band, image, member} from '../draw/people.js';
 import {frame, scene} from '../draw/places.js';
-import {band, dressUp} from '../draw/stage.js';
+import {dressUp} from '../draw/stage.js';
 import {fee, offers, opened, shut, tip, titleOf} from '../play/bookings.js';
 import {lastOpen} from '../play/progress.js';
-import {learnSong, offRehearsal} from '../play/rehearsal.js';
+import {learnSong, putAway} from '../play/rehearsal.js';
 import {buy, inUse, money, owns, swapped, use, wearing} from '../play/shop.js';
-import {pick, ui} from './cards.js';
 import {win} from './edges.js';
-import {path, setView} from './home.js';
-import {menu} from './menu.js';
+import {openPage, view} from './page.js';
+import {lower} from '../util.js';
 export {bookingsOpen} from '../play/bookings.js';
-export {money} from '../play/shop.js';
 
 const coins = n => `${ic('coin')}<b>${n}</b>`,
   purse = () => `<div class="purse" role="img" aria-label="${money()} coins">${coins(money())}</div>`;
 
-function up(name, html) {
-  setView(name);
-  $('card').hidden = false;
-  $('card').dataset.home = name;
-  $('ctext').textContent = '';
-  $('ckeys').innerHTML = html;
-  ui();
-}
-
 // ---------- the list ----------
 export function openBookings() {
   if (g || flow.busy) return;
-  menu(false);
-  offRehearsal();
-  $('res').hidden = true;
-  pick(); // your own piece is on the page again
+  putAway();
   gigs();
 }
 export function gigs() {
-  up(
+  openPage(
     'gigs',
     `<div class="gigs"><div class="top">${purse()}<button class="round" data-shop aria-label="Shop">${ic('shop')}</button></div>${offers()
       .map(({id, place}, k) => {
@@ -58,7 +44,7 @@ function closed() {
   if (!x) return '';
   const {id, place, thing, after} = x,
     gig = after !== undefined && gigNameOf(after),
-    why = thing ? `Needs ${thing.name.toLowerCase()}` : `After your ${gig[0].toLowerCase()}${gig.slice(1)}`,
+    why = thing ? `Needs ${thing.name.toLowerCase()}` : `After your ${lower(gig)}`,
     name = titleOf(id);
   return `<button class="offer closed" ${thing ? `data-want="${thing.id}"` : 'data-road'} aria-label="${name}, closed. ${why}"><em>${tableau(place, win.up ? [1, 1] : [258, 190], 0)}<i>${ic('lock')}</i></em><span><b>${name}</b><small>${why}</small></span></button>`;
 }
@@ -68,7 +54,7 @@ let on = 0, // the shelf you are at
   tried = ''; // the thing you try on, not yours yet
 
 // id: the thing to show at once
-export function openShop(id = '') {
+function openShop(id = '') {
   if (g || flow.busy) return;
   allLooks();
   on = id ? SHELVES.findIndex(s => s.items.some(x => x.id === id)) : 0;
@@ -107,7 +93,7 @@ export function shop(news) {
     view = [x, win.up ? y - h * 0.14 : y, w, h], // held upright, the money and the buttons lie over its top
     picture = () =>
       scene(v, wide, band(), {view, up: !!news, crowd: !close, extra: news && !calm ? confetti(40, view) : ''});
-  up(
+  openPage(
     'shop',
     `<div class="shop"><div class="see">${now ? wearing(shelf.id, swapped(shelf, tried), picture) : picture()}</div>` +
       `<button class="round back" data-back aria-label="Back to the bookings">${ic('back')}</button>${purse()}` +
@@ -136,7 +122,7 @@ $('card').addEventListener('click', e => {
   if (want) return openShop(want.want);
   if (hit('[data-shop]')) return openShop();
   if (hit('[data-back]')) return gigs();
-  if (hit('[data-road]')) return path();
+  if (hit('[data-road]')) return to.path();
   if (at) {
     on = +at.shelf;
     tried = '';
@@ -168,9 +154,9 @@ $('card').addEventListener('click', e => {
 });
 
 // a key at the top of the piano: the first gig on the list, or back to it from the shop
-export function highKey(view) {
-  if (view === 'gigs') learnSong(offers()[0]);
-  else if (view === 'shop') gigs();
+export function highKey() {
+  if (view() === 'gigs') learnSong(offers()[0]);
+  else if (view() === 'shop') gigs();
   else return false;
   return true;
 }
@@ -190,3 +176,4 @@ export function countUp(el, n) {
   };
   step();
 }
+to.openBookings = openBookings;

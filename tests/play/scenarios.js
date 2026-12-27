@@ -7,7 +7,21 @@
 import {KEY, PAGE, SEL} from './selectors.js';
 import {sections} from '../../js/content/sections.js';
 import {SONG as FILE} from '../song.js';
-import {byId, GROUPS, HALL, LESSONS, lengths, nextPart, PARTS, VENUE} from './content.js';
+import {
+  byId,
+  CH,
+  EARLINES,
+  HALL,
+  LINES,
+  READ,
+  SC1,
+  SONGBOOK,
+  LESSONS,
+  lengths,
+  nextPart,
+  PARTS,
+  VENUE,
+} from './content.js';
 const J = o => JSON.stringify(o),
   UP = {width: 390, height: 720},
   WIDE = {width: 1440, height: 900};
@@ -40,7 +54,7 @@ const SONG = {
 };
 // a piece put on the page, with its Play button
 const choose = async (t, id) => {
-  await t.evalIn(async id => (await import('/js/screens/cards.js')).choose(id), id);
+  await t.evalIn(async id => (await import('/js/screens/home.js')).choose(id), id);
   await t.adv(100, 'choose ' + id);
 };
 // from the first screen to the warm-up of the rehearsal, and to the lesson that comes next on the road
@@ -50,6 +64,7 @@ const warmUp = async t => {
 };
 const lesson = async t => {
   await t.enter('career');
+  await t.tap('big'); // the place
   await t.tap('big');
 };
 // a choice on the pause panel
@@ -968,11 +983,13 @@ export const SCENARIOS = {
       must('the band comes in', await shown(t, SEL.way));
       await t.adv(2500);
       must(
-        'the road, by itself',
-        !(await shown(t, SEL.way)) && (await screen(t)) === 'home' && (await bigNow(t)) === 'L4',
+        'the big road, by itself',
+        !(await shown(t, SEL.way)) && (await screen(t)) === 'home' && (await bigNow(t)) === 'at1',
       );
+      await t.tap('big');
+      must('the small road', (await screen(t)) === 'home' && (await bigNow(t)) === 'L4');
       await t.tap('homeBtn');
-      must('the big road', (await screen(t)) === 'home' && (await bigNow(t)) === 'at1');
+      must('the big road again', (await bigNow(t)) === 'at1');
       await t.tap('homeBtn');
       must('the first screen', (await screen(t)) === 'front');
       await t.enter('bookings');
@@ -1117,6 +1134,7 @@ export const SCENARIOS = {
     async run(t) {
       const lit = () => t.evalIn(() => document.querySelectorAll('.stop.big .ring .on').length);
       await t.enter('career');
+      await t.tap('big');
       must('two of three steps: ' + (await lit()), (await bigNow(t)) === 'L6' && (await lit()) === 2);
       await t.tap(SEL.stop('gig1'));
       must(
@@ -1133,6 +1151,7 @@ export const SCENARIOS = {
       });
       await t.reload();
       await t.enter('career');
+      await t.tap('big');
       must('the road, and no lock', (await bigNow(t)) === 'gig1');
       await t.tap('big');
       must('the gig', await shown(t, SEL.playSet));
@@ -1327,6 +1346,7 @@ export const SCENARIOS = {
   write: {
     store: J({...FULL, ...doneTo(22), open: 4}),
     async run(t) {
+      await t.tap('big'); // the place
       await t.tap('big');
       for (const c of ['C', 'F', 'G', 'Am']) await t.tap(`#write [data-chord="${c}"]`);
       await t.tap('#write [data-wr=next]');
@@ -1451,6 +1471,7 @@ export const SCENARIOS = {
     }),
     async run(t) {
       const hall = 'gig' + HALL;
+      await t.tap('big');
       must('home stands at the hall', (await bigNow(t)) === hall);
       await t.tap('big');
       await t.tap('warmSkip');
@@ -1690,7 +1711,7 @@ export const SCENARIOS = {
       await t.tap('obSkip');
       await t.evalIn(([k, s]) => (localStorage[k] = s), [KEY, J({...NEW, piece: 'no-such-piece', best: {minuet: 88}})]);
       await t.reload();
-      must('what was won is still there', (await bigNow(t)) === 'L1' && (await saved(t)).best.minuet === 88);
+      must('what was won is still there', (await bigNow(t)) === 'at0' && (await saved(t)).best.minuet === 88);
     },
   },
 
@@ -1793,8 +1814,8 @@ for (const [n, size] of [
     store: J({...FULL, names: 'on'}),
     size,
     async run(t) {
-      for (const {id} of GROUPS.flatMap(x => x.all).filter(p => p.id)) {
-        await t.evalIn(async id => (await import('/js/screens/cards.js')).choose(id), id);
+      for (const {id} of [...LESSONS, ...SONGBOOK, ...SC1, ...CH, ...READ, ...LINES, ...EARLINES]) {
+        await t.evalIn(async id => (await import('/js/screens/home.js')).choose(id), id);
         await t.only('piece ' + id, ['#score', '#say']);
       }
     },

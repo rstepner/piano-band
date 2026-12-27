@@ -3,8 +3,7 @@
 
 import {$, g, seq, src} from '../state.js';
 import {bass, ctx, guitar, hat, kick, pluck, pno, root, snare, vol} from '../sound.js';
-import {barLen, barNo, inBar, mine} from '../music.js';
-import {span, swung} from './feel.js';
+import {barLen, barNo, inBar, mine, span, swung} from '../music.js';
 
 let tape = null; // {p, per, n, notes: [{m, t, len, v}]}: t in seconds from beat 0
 // key m went down at time t of the sound engine, so hard
@@ -35,10 +34,6 @@ export function lifted(m, t) {
   if (n) n.len = Math.max(0.1, t - (tape.solo || g).t0 - n.t);
 }
 export const taped = () => !!tape?.notes.length;
-export const wipe = () => {
-  hush();
-  tape = null;
-};
 
 let timer = 0,
   lit = null; // the button that is on while it sounds

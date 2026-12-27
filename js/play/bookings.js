@@ -1,18 +1,18 @@
 // Bookings: short paid gigs, one tune each and one take. This deals them, pays them, and says what comes after.
 // save.book: offer, the gigs on the list, each {id, place}: a tune and where it is played. played: the tunes since the last shuffle. known: all that were open the last time you looked.
 
-import {flow, save, setSeq, store} from '../state.js';
+import {flow, save, setSeq, store, to} from '../state.js';
 import {BOOKINGS} from '../content/bookings.js';
 import {byId} from '../content/pieces.js';
 import {SHELVES} from '../content/shop.js';
 import {BOOKED} from '../content/venues.js';
 import {say} from '../draw/stage.js';
-import {UNHEARD, buttons, result} from '../screens/cards.js';
-import {play} from './run.js';
 import {isOpen} from './progress.js';
-import {count, gigScore, stars} from './score.js';
+import {UNHEARD, count, gigScore, stars} from './score.js';
 import {seqShow} from './sets.js';
 import {bonus, earnCoins, owns} from './shop.js';
+import {buttons} from '../screens/page.js';
+import {any} from '../util.js';
 
 const SHOWN = 3, // gigs on the list
   FEE = [20, 40, 60]; // for a tune of level 1, 2 and 3. What the band wears and plays on adds to it: bonus() in shop.js. Each star is a tip of a quarter more. With under half of the notes right it pays half, and with under a quarter nothing.
@@ -28,7 +28,6 @@ export const fee = id => FEE[songOf(id).level - 1] + bonus();
 export const tip = id => Math.round(fee(id) / 4);
 // its whole name, without who wrote it
 export const titleOf = id => byId(id).t.split(' (')[0];
-const pick = list => list[(Math.random() * list.length) | 0];
 
 // The gigs on the list. A tune comes back only when all the others were played, so the list gets short before a new shuffle.
 export function offers() {
@@ -48,10 +47,10 @@ export function offers() {
   }
   while (b.offer.length < SHOWN) {
     const left = fresh(),
-      p = (!b.offer.some(isNew) && pick(left.filter(isNew))) || pick(left.filter(p => p.id !== last)) || left[0];
+      p = (!b.offer.some(isNew) && any(left.filter(isNew))) || any(left.filter(p => p.id !== last)) || left[0];
     if (!p) break;
     const free = p.places.filter(x => !b.offer.some(o => o.place === x));
-    b.offer.push({id: p.id, place: pick(free.length ? free : p.places)});
+    b.offer.push({id: p.id, place: any(free.length ? free : p.places)});
   }
   store();
   return b.offer;
@@ -73,14 +72,22 @@ export const opened = thing => BOOKINGS.find(p => p.gear === thing && reached(p)
 export function perform(o) {
   const p = byId(o.id);
   flow.booking = o;
-  setSeq({v: o.place, booking: o, k: 0, res: [], joined: '', items: [{p, say: [titleOf(o.id), BOOKED[o.place]]}]});
+  setSeq({
+    v: o.place,
+    booking: o,
+    over: paid,
+    k: 0,
+    res: [],
+    joined: '',
+    items: [{p, say: [titleOf(o.id), BOOKED[o.place]]}],
+  });
   seqShow();
-  play();
+  to.play();
 }
 export const performAgain = () => perform(flow.booking);
 
 // The tune is over. Played again, it pays only what it is better than before. When it pays nothing at all, the booking stays on the list.
-export function paid(s) {
+function paid(s) {
   const o = s.booking,
     b = save.book,
     {first, steady, held} = gigScore(s.res),
@@ -101,5 +108,5 @@ export function paid(s) {
   flow.pending = 'booking';
   flow.played = false;
   buttons();
-  result(won, null, o.place, null, more, null, silent);
+  to.result(won, null, o.place, null, more, null, silent);
 }

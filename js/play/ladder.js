@@ -4,11 +4,9 @@
 import {g, seq, src, store} from '../state.js';
 import {chordOf} from '../music.js';
 import {bass, crash, guitar, hat, pluck, root, snare} from '../sound.js';
-import {SOLOIST} from '../draw/people.js';
-import {band} from '../draw/stage.js';
+import {SOLOIST, band} from '../draw/people.js';
 import {pm, tempo} from './modes.js';
-import {rounds} from './rehearsal.js';
-import {chords} from './solo.js';
+import {rounds, soloLast} from './part.js';
 
 export const STEP = 4;
 export const LIMIT = [28, 176]; // beats a minute
@@ -100,3 +98,10 @@ function tune(x, ch, T) {
 
 // the beats of one lap, with the last note held to its end
 export const length = () => g.ev.at(-1).p + g.ev.at(-1).d;
+
+// ---------- your solo, as the band and the stage see it ----------
+// the bar you are in: 'c', 'y', 's' or 'a'
+export const barOf = beat => g.solo.bars[Math.max(0, Math.min(g.solo.bars.length - 1, Math.floor(beat / 4)))];
+export const chords = x => !g.solo || 'ys'.includes(barOf(x)); // the guitarist plays the chords, but not while a lick is on
+// Is there one still to come in this run? Not with the microphone, which would hear the band.
+export const soloComes = () => !!g.o.scale && !!g.p.solo && !g.soloed && src !== 'mic' && soloLast();

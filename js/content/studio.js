@@ -1,6 +1,4 @@
 // Lessons 14 to 19, in the studio.
-//
-// Not used yet: pickLeft: hide the left-hand notes and take any notes of the named chord, in any pattern.
 
 import {er} from './ear.js';
 import {rl} from './reading.js';
@@ -338,8 +336,7 @@ export const STUDIO = [
         h: 'C Am F G',
         x: 'C3+E3+G3:2 C3 G3 E3 G3 C3+E3+A3:2 C3 A3 E3 A3 C3+F3+A3:2 C3 A3 F3 A3 B2+D3+G3:2 B2 G3 D3 G3',
       }),
-      // the same notes as lesson 6. Until pickLeft works, the left hand has the plain chords to play
-      // Until pickLeft works, the left hand has the plain chords to play
+      // the same notes as lesson 6, over plain chords
       tune({
         id: 'L18b',
         t: 'Amazing Grace, from chord names',
@@ -355,7 +352,6 @@ export const STUDIO = [
         hb: 1,
         bpm: 76,
         sym: true,
-        pickLeft: true,
         rf: '1 353 54 31 21 353 52 5 3 5353 11 2442 11 353 54 3',
         hand: {
           keys: {48: 5, 52: 3, 55: 1, 67: 1, 72: 3, 74: 4, 76: 5},

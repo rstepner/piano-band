@@ -1,17 +1,13 @@
 // First run: your piano, then the dream.
 
-import {$, save, src, store} from '../state.js';
+import {$, flow, save, src, to} from '../state.js';
 import {rouse, tuneUp} from '../sound.js';
-import {ic, pianoPic, tableau} from '../draw/art.js';
-import {DREAM} from '../draw/places.js';
+import {ic, pianoPic} from '../draw/art.js';
 import {canKeys, connect, useKeys, useMic, wantMic, wire} from '../piano/input.js';
-import {dream, onward} from '../play/dream.js';
-import {onTurn, win} from './edges.js';
+import {DREAMING, dream, dreamHall, obEnd, onward} from '../play/dream.js';
+import {onTurn} from './edges.js';
 import {front} from './front.js';
 import {menu} from './menu.js';
-
-export const DREAMING = 1; // the number of its screen
-export let obK = -1; // the screen that is up, or -1
 
 // two octaves of a keyboard, with one key to press
 const KEYS = Array.from({length: 14}, (_, i) => i);
@@ -22,18 +18,6 @@ const PRESS = `<svg class="hit" viewBox="0 0 412 142" aria-hidden="true"><rect w
   '',
 )}${KEYS.map(i => (i === 13 || [2, 6].includes(i % 7) ? '' : `<rect x="${29 + i * 28}" y="6" width="18" height="78" rx="2" fill="#35102e"/>`)).join('')}</svg>`;
 
-// the whole concert hall of the dream. more: as scene() in draw/places.js takes it
-export const dreamHall = more => tableau(DREAM, [win.w, win.h], 0, more);
-
-export const obEnd = () => {
-  obK = -1;
-  $('ob').hidden = true;
-  $('ob').innerHTML = '';
-  if (!save.ob) {
-    save.ob = 1;
-    store();
-  }
-};
 // What to do, and the ways to play: by keyboard, and by microphone. Only the microphone where the browser can't use keyboards. failed: no keyboard was found
 function pianos(failed) {
   const mic = !canKeys || wantMic,
@@ -46,7 +30,7 @@ function pianos(failed) {
   return `<p role="status">${line}</p><div class="pianos">${canKeys ? way('piano', src && src !== 'mic' ? 'ok' : 'piano', 'Keyboard', !mic) : ''}${way('mic', 'mic', 'Microphone', mic)}</div>`;
 }
 export function ob(k, failed) {
-  obK = k;
+  flow.ob = k;
   const o = $('ob');
   o.hidden = false;
   menu(false);
@@ -64,7 +48,7 @@ export function ob(k, failed) {
     front();
   }
 }
-onTurn(() => obK === DREAMING && $('ob').querySelector('[data-ob=aud]') && ob(obK));
+onTurn(() => flow.ob === DREAMING && $('ob').querySelector('[data-ob=aud]') && ob(flow.ob));
 
 $('ob').onclick = async e => {
   const b = e.target.closest('[data-ob]');
@@ -72,7 +56,7 @@ $('ob').onclick = async e => {
   const a = b.dataset.ob;
   if (a === 'skip') {
     rouse();
-    return ob(obK + 1);
+    return ob(flow.ob + 1);
   }
   if (a === 'piano' || a === 'mic') {
     rouse();
@@ -85,7 +69,7 @@ $('ob').onclick = async e => {
         if (mic) useMic();
         await (mic ? connect() : useKeys());
       } catch (e) {}
-      if (obK !== 0) return;
+      if (flow.ob !== 0) return;
     }
     return ob(src ? DREAMING : 0, !mic);
   }
@@ -95,3 +79,4 @@ $('ob').onclick = async e => {
   }
   if (a === 'on') return onward();
 };
+to.ob = ob;

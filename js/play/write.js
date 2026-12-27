@@ -3,16 +3,15 @@
 // While you play it looks like a run to the rest of the game: g is set, and g.copy takes the keys, as in copy.js.
 
 import {$, flow, g, save, setG, src, store} from '../state.js';
-import {bass, click, ctx, guitar, hat, kick, pno, root, rouse, snare, vol} from '../sound.js';
+import {bass, click, ctx, guitar, hat, kick, pno, root, rouse, snare, struckAt, vol} from '../sound.js';
 import {CHORDS, END, chordNotes, draft, idea, toPrint} from '../content/own.js';
 import {note} from '../music.js';
 import {ic, keysSvg} from '../draw/art.js';
 import {sheet} from '../draw/engrave.js';
-import {band} from '../draw/stage.js';
 import {onTurn} from '../screens/edges.js';
 import {menu} from '../screens/menu.js';
-import {ticking} from './clock.js';
-import {awake, end, getReady, struckAt} from './run.js';
+import {awake, end, getReady, ticking} from './clock.js';
+import {band} from '../draw/people.js';
 
 document.body.insertAdjacentHTML(
   'beforeend',
@@ -113,7 +112,7 @@ function comp(x, at) {
   if (!b) for (const m of chordNotes(ch)) pno(note(m).m, at, PER * 3.6, 0.16);
 }
 function start(step) {
-  const run = {o: {}, laps: [], bad: new Set(), copy: {key, heard() {}, move: by => (w.t0 += by)}};
+  const run = {o: {}, laps: [], bad: new Set(), copy: {key, move: by => (w.t0 += by)}};
   setG(run);
   vol.gain.setTargetAtTime(0.8, ctx.currentTime, 0.05);
   awake();

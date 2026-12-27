@@ -12,10 +12,11 @@ import {SONGS} from './songs.js';
 import {DUETS} from './duets.js';
 import {CHS, SC, SC1, SCB, SCL} from './scales.js';
 import {turn} from '../play/keys.js';
-import {LINES, drill, reader} from './reading.js';
+import {LINES, READ, drill, reader} from './reading.js';
 import {LESSONS, lesson} from './lessons.js';
+import {any} from '../util.js';
 
-export const TUNES = LESSONS.flatMap(l => l.parts).filter(p => p.id);
+const TUNES = LESSONS.flatMap(l => l.parts).filter(p => p.id);
 export const ALL = [...SONGS, ...SC1, ...SC, ...SCL, ...SCB, ...TUNES, ...CHS.flat(), FINALE, ...BOOKINGS, ...DUETS];
 const set = s => {
   s.h = s.h.split(' ');
@@ -59,7 +60,7 @@ for (const p of ALL) {
 }
 // your own song in one of its styles, as you have written it by now (own.js)
 let mine = {};
-export function ownSong(id) {
+function ownSong(id) {
   const now = JSON.stringify(save.song || '');
   if (mine.now !== now) mine = {now};
   return (mine[id] ||= set(own(id)));
@@ -77,9 +78,7 @@ export const piece = () => {
   if (added) return added;
   const r = reader();
   if (r) return drill(r);
-  return turn(
-    save.piece === '?' ? SC1[(Math.random() * SC1.length) | 0] : ALL.find(s => s.id === save.piece) || ALL[0],
-  );
+  return turn(save.piece === '?' ? any(SC1) : ALL.find(s => s.id === save.piece) || ALL[0]);
 };
 
 // home: the circle of fifths. A key fills in three steps: its scale, its three chords, its tune.
@@ -98,3 +97,23 @@ export const short = p => p.t.split(',')[0].split(' (')[0];
 
 // what kind of step a part of a lesson is, for its sign on home: Scale, Chords, Drill or Read. One that names none is a tune.
 export const kind = p => p.kind || 'Tune';
+
+// The songbook: every tune, with its name without what it is for, where no other one has the same name.
+const BOOK = [
+    {id: 'own', t: 'Your song'},
+    ...SONGS,
+    ...TUNES.filter(p => !p.loop && /[bc]$/.test(p.id)),
+    ...BOOKINGS,
+    ...DUETS,
+  ],
+  name = p => p.t.split(',')[0];
+export const SONGBOOK = BOOK.map(p => ({
+  id: p.id,
+  t: BOOK.filter(x => name(x) === name(p)).length > 1 ? p.t : name(p),
+}));
+// Can save.piece be this? One that is gone can not.
+export const isPiece = id =>
+  id === '?' ||
+  !!STYLE[id] ||
+  !!addedSong(id) ||
+  [...LESSONS, ...ALL, ...LINES, ...EARLINES, ...READ].some(p => p.id === id);

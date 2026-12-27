@@ -6,6 +6,7 @@ import {solo} from '../content/soloist.js';
 import {SHELVES} from '../content/shop.js';
 import {look} from '../play/shop.js';
 import {PARTS, PIVOT} from './parts.js';
+import {save} from '../state.js';
 
 // Everybody in the band, in the order they join. This is the one place that says who they are.
 // name, and plays: what the messages call them while you play. flag: its name in save.flag once they are in. why: what brought them. icon: the sign of that skill. art: the name of their drawings.
@@ -190,3 +191,9 @@ const ready = Promise.all(
 export const allLooks = () => Object.keys(PARTS).filter(ofLook).forEach(load);
 document.body.classList.add('drawing');
 ready.then(() => document.body.classList.remove('drawing'));
+
+// the story: band members join for good, each for a skill you have shown, and always in the same order. How many are in?
+export const band = () => {
+  const next = MEMBERS.findIndex(m => !save.flag[m.flag]);
+  return next < 0 ? MEMBERS.length : next;
+};

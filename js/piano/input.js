@@ -1,14 +1,12 @@
 // The piano: Web MIDI, Bluetooth MIDI, or the microphone.
 
-import {$, flow, g, setSrc, sleep, src} from '../state.js';
-import {audio, ctx, setCtx} from '../sound.js';
+import {$, flow, g, seq, setSrc, sleep, src, to} from '../state.js';
+import {audio, ctx, rouse, setCtx, tuneUp} from '../sound.js';
 import {tell} from '../draw/stage.js';
 import {listenTo} from './mic.js';
 import {keyDown, keyUp, restKeys, silence} from './own.js';
-import {forgetOctave, gapT, onMidi, onOff} from '../play/run.js';
-import {letGo, onPedal} from '../play/pedal.js';
-import {resting} from '../screens/cards.js';
-import {pianoGone} from '../screens/pause.js';
+import {letGo, onOff, onPedal} from '../play/pedal.js';
+import {HALL} from '../content/venues.js';
 
 let midi;
 let stream;
@@ -45,7 +43,7 @@ const noteOnMsg = ({data: [a, m, v], timeStamp}) => {
   const k = a & 240;
   if (k === 144 && v > 0) {
     keyDown(m, v);
-    onMidi(m, timeStamp, v);
+    to.onKey(m, timeStamp, v);
   } else if (k === 128 || k === 144) {
     keyUp(m);
     onOff(m);
@@ -54,7 +52,7 @@ const noteOnMsg = ({data: [a, m, v], timeStamp}) => {
 // change what is listening. Another piano may be set to another octave.
 function listen(to) {
   if (to !== src) {
-    forgetOctave();
+    flow.readShift = 0;
     letGo();
     silence();
   }
@@ -64,9 +62,7 @@ function listen(to) {
 function lost(what, next = 'Connect it again, then play on.') {
   listen('');
   chip('');
-  if (resting()) return closeMic(); // nothing is being played: it is only switched off
-  tell(what, next, 'lost'); // before pianoGone(), which may show a result: a message after it would take that down
-  if (g || gapT) pianoGone();
+  to.pianoLost(what, next);
   closeMic();
 }
 // the list of MIDI inputs, now and whenever it changes
@@ -267,3 +263,15 @@ $('bykeys').onclick = () => {
   if (!g && !flow.busy && src !== 'midi' && src !== 'ble') useKeys();
 };
 chip('');
+
+// the sound and the piano. false: one is missing, and the player knows which
+export async function wired() {
+  rouse();
+  if (!(await connect())) return false;
+  audio();
+  if (seq?.v === HALL) tuneUp(); // the orchestra is wanted after the concert
+  await Promise.race([ctx.resume().catch(() => {}), sleep(900)]);
+  if (ctx.state === 'running') return true; // if its clock stands still all the same, ticking() sees it
+  tell('Sound is asleep', 'Tap for sound', 'sound');
+  return false;
+}

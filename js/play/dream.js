@@ -1,22 +1,22 @@
 // The dream that opens the game and sets your level, and waking up from it.
 
-import {$, dreaming, flow, g, save, setSeq, src, store} from '../state.js';
-import {ctx, tuneUp} from '../sound.js';
+import {$, dreaming, flow, g, save, seq, setSeq, src, store, to} from '../state.js';
+import {ctx, orch, tuneUp} from '../sound.js';
 import {POS, line} from '../content/reading.js';
 import {LESSONS, nick} from '../content/lessons.js';
 import {byId} from '../content/pieces.js';
 import {venueOf} from '../content/venues.js';
 import {wakeUp} from '../scenes/scenes.js';
 import {claps} from '../scenes/sounds.js';
-import {say} from '../draw/stage.js';
-import {hold, play, wired} from './run.js';
-import {PARTS, nextPart, placeOf, won} from './placing.js';
+import {hold, say} from '../draw/stage.js';
+import {PARTS, nextPart, placeOf, well, won} from './placing.js';
 import {openTo} from './progress.js';
-import {seqShow} from './sets.js';
+import {pick, seqShow} from './sets.js';
 import {BARS, playTheme} from './theme.js';
-import {front} from '../screens/front.js';
-import {pick} from '../screens/cards.js';
-import {DREAMING, dreamHall, ob, obEnd, obK} from '../screens/first-run.js';
+import {wired} from '../piano/input.js';
+import {tableau} from '../draw/art.js';
+import {DREAM} from '../draw/places.js';
+import {win} from '../screens/edges.js';
 
 // The dream: you are the soloist, and each group of the orchestra comes in when you play its part well.
 // What you play is decided as you go, in placing.js. It sets where you start in the lessons, on the road and in reading, nothing else.
@@ -26,7 +26,7 @@ export async function dream() {
   let ready = false;
   try {
     ready = await wired(); // first, while your tap still counts as one: a browser asks for the piano only then
-    if (obK !== DREAMING) return; // skipped meanwhile
+    if (flow.ob !== DREAMING) return; // skipped meanwhile
     // The phone keeps the sound asleep until a tap: stay here, where a tap is what comes next
     if (!ready && src) return;
     if (ready) {
@@ -37,23 +37,35 @@ export async function dream() {
     flow.busy = false;
   }
   obEnd();
-  setSeq({aud: true, k: 0, res: [], in: [], items: following([])});
+  setSeq({aud: true, k: 0, res: [], in: [], items: following([]), next: heard, over: woke});
   hold(ready);
   seqShow();
   if (!ready) return; // no piano: the first part waits for the Play button
-  await play();
+  await to.play();
   if (!g && dreaming() && src) {
     setSeq(null);
-    ob(DREAMING);
+    to.ob(DREAMING);
   }
 }
 
 // the part that comes after those in res, as the list of what is still to play: one, or none at the end
-export function following(res) {
+function following(res) {
   const next = nextPart(res);
   if (!next) return [];
   const id = PARTS[next.sec][next.rung];
   return [{...next, ...(typeof id === 'number' ? {gen: () => line(POS[id])} : {p: byId(id)})}];
+}
+
+// A part was played, with these numbers. Played well, it brings in its group.
+function heard(st) {
+  const {sec, rung} = seq.items[seq.k],
+    ok = well(sec, st);
+  seq.res.push({sec, rung, ok});
+  if (ok && !seq.in.includes(sec)) {
+    seq.in.push(sec);
+    orch(sec, st.p.h.at(-1), ctx.currentTime + 0.05, 0.9, 0);
+  }
+  seq.items = [...seq.items.slice(0, seq.k + 1), ...following(seq.res)];
 }
 
 // ---------- the orchestra plays, and you listen ----------
@@ -104,7 +116,7 @@ export function onward() {
 
 // The dream is over. The start level and the reading position are set. However it went, the whole orchestra plays the end of the theme and the hall claps.
 // Then the scene of waking up plays, and the first screen opens underneath.
-export async function woke({res}) {
+async function woke({res}) {
   const {lesson, first} = placeOf(res),
     i = LESSONS.findIndex(l => l.id === lesson),
     l = LESSONS[i];
@@ -121,5 +133,19 @@ export async function woke({res}) {
   flow.busy = false;
   obEnd();
   wakeUp(`You start at level ${i + 1}: ${nick(l)}`);
-  front();
+  to.front();
 }
+
+// ---------- the screen of the dream (screens/first-run.js) ----------
+export const DREAMING = 1; // the number of its screen
+// the whole concert hall of the dream. more: as scene() in draw/places.js takes it
+export const dreamHall = more => tableau(DREAM, [win.w, win.h], 0, more);
+export const obEnd = () => {
+  flow.ob = -1;
+  $('ob').hidden = true;
+  $('ob').innerHTML = '';
+  if (!save.ob) {
+    save.ob = 1;
+    store();
+  }
+};

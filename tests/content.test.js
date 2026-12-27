@@ -22,7 +22,6 @@ const {BOOKINGS} = await import('../js/content/bookings.js');
 const {FINGERS, places, plays} = await import('../js/content/fingers.js');
 const {fingered} = await import('../js/content/findfingers.js');
 const {sections} = await import('../js/content/sections.js');
-const {GROUPS} = await import('../js/content/songbook.js');
 const {DREAM, placeFile, scene} = await import('../js/draw/places.js');
 const {LAPS, PARTS, nextPart, placeOf, won} = await import('../js/play/placing.js');
 const {barFrom, barLen, barNo, chordName, chordOf, inBar, inHand, left, namesOf} = await import('../js/music.js');
@@ -542,10 +541,26 @@ test('every venue has its picture, and every picture the game asks for is there'
         for (const [, file] of scene(v, w, 4, how).matchAll(/href="([^"]*)"/g))
           assert.ok(fs.existsSync(new URL('../' + file, import.meta.url)), file);
 });
-test('every piece is in the songbook, once', () => {
-  const all = GROUPS.flatMap(x => x.all).flatMap(p => p.id ?? []);
-  assert.equal(new Set(all).size, all.length);
-  for (const l of LESSONS) assert.ok(all.includes(l.id), l.id);
+test('no file imports itself, not even by way of others', () => {
+  // what lies higher up is called through `to` in js/state.js
+  const root = new URL('../js/', import.meta.url),
+    seen = new Map(), // false while its own imports are looked at
+    walk = (file, way) => {
+      assert.notEqual(seen.get(file.href), false, [...way, file.href.slice(root.href.length)].join(' > '));
+      if (seen.has(file.href)) return;
+      seen.set(file.href, false);
+      for (const [, path] of fs
+        .readFileSync(file, 'utf8')
+        .matchAll(/^(?:import |(?:import|export|\}) ?.*from )'(\.[^']+)';$/gm))
+        walk(new URL(path, file), [...way, file.href.slice(root.href.length)]);
+      seen.set(file.href, true);
+    };
+  walk(new URL('main.js', root), []);
+  assert.ok(seen.size > 80, `${seen.size} files`);
+});
+test('no two pieces have the same id', () => {
+  const ids = [...LESSONS, ...ALL].map(p => p.id);
+  assert.equal(new Set(ids).size, ids.length);
 });
 test('with as many lines as fit, no note leaves its line or the page', () => {
   for (const p of ALL)

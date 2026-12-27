@@ -30,8 +30,6 @@ export const stamp = k => t => {
   kick(t);
   pno([60, 64, 67, 72, 76][k], t, 0.4, 0.22);
 };
-export const held = t => orch(0, 'C', t, 0.7, 0);
-export const swell = k => t => hat(t, 0.02 + 0.012 * k);
 
 // everybody who is in, on one chord. You play it too.
 export const chord = (ch, band) => t => {

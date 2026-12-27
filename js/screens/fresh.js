@@ -2,15 +2,14 @@
 // GitHub Pages gives every file the time of the last merge.
 
 import {$, g} from '../state.js';
-import {homeOn, view} from './home.js';
+import {view} from './page.js';
 
 const mine = Date.parse(document.lastModified),
   TRIED = 'band-game-fresh'; // the version loaded last, so that a page the browser keeps handing out again is not loaded for ever
 let looked = 0;
 
 export const idle = () =>
-  homeOn &&
-  ['front', 'path', 'place'].includes(view) &&
+  ['front', 'path', 'place'].includes(view()) &&
   !g &&
   !document.hidden &&
   $('ob').hidden &&

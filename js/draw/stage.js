@@ -1,23 +1,19 @@
 // The stage: the band, the lights, the crowd and the messages.
 
-import {$, calm, dreaming, g, save, seq} from '../state.js';
-import {inHand, left, song} from '../music.js';
+import {$, calm, dreaming, g, seq} from '../state.js';
+import {inHand, left} from '../music.js';
 import {ctx, warmUp} from '../sound.js';
 import {takeUp} from '../content/soloist.js';
 import {HALL, ROOM, VENUE} from '../content/venues.js';
 import {esc, ic, keysSvg, pianoPic} from './art.js';
 import {fingering} from './fingering.js';
-import {MEMBERS, SOLOIST, dress, member, parts, pianist, put, turnBy, you} from './people.js';
+import {MEMBERS, SOLOIST, band, dress, member, parts, pianist, put, turnBy, you} from './people.js';
 import {DREAM, NIGHT, beam, frame, matOf, matYou, room, spotOf, standing, things} from './places.js';
-import {bare, dots, draw, evs, fence, here, mark, page, pg} from './sheet.js';
-import {lapsLeft} from '../play/garage.js';
-import {barOf, soloComes} from '../play/solo.js';
+import {bare, dots, draw, evs, fence, here, mark, page, pg, redraw} from './sheet.js';
 import {heard} from '../play/touch.js';
-import {next, ui} from '../screens/cards.js';
 import {edge, win} from '../screens/edges.js';
-import {obK} from '../screens/first-run.js';
-import {wayOut} from '../screens/front.js';
-import {relay} from '../screens/home.js';
+import {barOf, soloComes} from '../play/ladder.js';
+import {lapsLeft} from '../play/part.js';
 
 export function showKeys(want, lab) {
   $('keys').innerHTML = keysSvg(want, lab);
@@ -171,7 +167,7 @@ export function strike(on) {
   $('laps').hidden = true;
   $('stage').classList.remove('dream');
   document.body.classList.remove('bare', 'slim');
-  relay();
+  redraw();
 }
 
 // once a frame: the lights, the count and the laps follow the state of the run
@@ -287,11 +283,6 @@ export const row = L => {
 // the phone stopped the sound: a play sign over the band, any tap carries on
 export const nap = on => document.body.classList.toggle('nap', on);
 
-// the story: band members join for good, each for a skill you have shown, and always in the same order. How many are in?
-export const band = () => {
-  const next = MEMBERS.findIndex(m => !save.flag[m.flag]);
-  return next < 0 ? MEMBERS.length : next;
-};
 export const crew = () => {
   MEMBERS.forEach((_, i) => $('p' + i).classList.toggle('no', i >= band() && !(there && i === SOLOIST)));
   arrange();
@@ -317,18 +308,8 @@ export function tell(a, b = '', kind = 'lost') {
   n.innerHTML = `<button class="round" data-n="home" aria-label="Back">${ic('back')}</button><div>${kind === 'none' ? pianoPic(true) : ''}${kind === 'sound' ? '' : `<h2>${esc(a)}</h2><p>${esc(b)}</p>`}<button class="main" data-n="go" aria-label="${kind === 'sound' ? esc(b) : 'Try again'}">${ic({none: 'piano', lost: 'play', sound: 'hear'}[kind])}</button>${kind === 'sound' ? `<h2 class="tag">${esc(b)}</h2>` : ''}</div>`;
   n.hidden = false;
 }
-$('note').onclick = e => {
-  const what = e.target.closest('[data-n]')?.dataset.n;
-  if (!what && $('note').dataset.kind !== 'sound') return;
-  $('note').hidden = true;
-  if (obK >= 0) return what !== 'home' && $('ob').querySelector('.main')?.click();
-  what === 'home' ? wayOut()() : next();
-};
 export function say(a, b = '') {
-  if (!$('res').hidden) {
-    $('res').hidden = true; // anything new to say belongs on the stage, so it takes the result down
-    ui();
-  }
+  $('res').hidden = true; // anything new to say belongs on the stage, so it takes the result down
   $('big').textContent = a;
   $('small').textContent = b;
 }
@@ -349,3 +330,7 @@ export function dance(pos, n) {
   });
   turnBy(sticks, n ? 24 * s : 0);
 }
+export const hold = on => {
+  document.body.classList.toggle('run', on);
+  $('setup').hidden = on;
+};

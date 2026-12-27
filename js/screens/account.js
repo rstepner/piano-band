@@ -1,4 +1,4 @@
-// Keeping your progress: the question after your first lesson, the page behind the settings where you sign in, and when it is saved.
+// Your account, where your progress is kept: the page behind the settings, which also comes by itself after your first lesson, and when it is saved.
 // A code and no link: a link in an email opens in another browser than the one you play in.
 
 import {$, flow, g, onStore} from '../state.js';
@@ -15,8 +15,8 @@ const step = () => (me().refresh ? 'in' : Date.now() - me().sent < HOUR ? 'code'
 const field = (name, label, more) => `<label>${label}<input name="${name}" required ${more}></label>`;
 const PAGE = {
   email: ({email, user}) => ({
-    head: user ? 'Sign in again' : 'Keep your progress?',
-    text: 'This browser can lose it. We send you a code by email, and then it is kept, on all your devices.',
+    head: user ? 'Sign in again' : 'Account',
+    text: 'Sign in with a code by email, and your progress is kept on all your devices.',
     form: field(
       'email',
       'Your email',
@@ -27,15 +27,20 @@ const PAGE = {
   code: ({email}) => ({
     head: 'Type the code',
     text: `It is on its way to ${esc(email)}. That can take a minute.`,
-    form: field('code', 'The code', 'inputmode="numeric" autocomplete="one-time-code" pattern="\\s*[0-9]{6,10}\\s*"'),
-    go: 'Keep my progress',
+    form: field(
+      'code',
+      'The code',
+      // Apple's keyboard offers a code from Mail for a field that says it is one
+      'id="one-time-code" inputmode="numeric" autocomplete="one-time-code" pattern="\\s*[0-9]{6,10}\\s*"',
+    ),
+    go: 'Sign in',
     other: 'Send a new code',
   }),
   in: ({email, rev}) => ({
-    head: rev ? 'Your progress is kept' : 'Not saved yet',
+    head: 'Account',
     text: rev
-      ? `It saves by itself, for ${esc(email)}. Sign in with the same email on another device.`
-      : `You are signed in as ${esc(email)}. Your progress goes along as soon as it can.`,
+      ? `Your progress is kept for ${esc(email)}. Sign in with the same email on another device.`
+      : `You are signed in as ${esc(email)}. Your progress is not saved yet, it goes along as soon as it can.`,
     form: '',
     go: 'Sign out',
   }),
@@ -97,9 +102,7 @@ function draw(box) {
 function label() {
   const {refresh, user, rev} = me(),
     kept = !!(refresh && rev);
-  $('keepb').innerHTML =
-    ic('you') +
-    `<span>${kept ? 'Progress kept' : refresh ? 'Not saved yet' : user ? 'Sign in again' : 'Keep progress'}</span><i>${ic('ok')}</i>`;
+  $('keepb').innerHTML = ic('you') + `<span>${user && !refresh ? 'Sign in again' : 'Account'}</span><i>${ic('ok')}</i>`;
   $('keepb').setAttribute('aria-pressed', kept);
 }
 

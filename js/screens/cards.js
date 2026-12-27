@@ -1,75 +1,42 @@
 // The result, and the Play, Next and Again buttons.
 
-import {$, cur, flow, g, md, save, setSeq, src, store} from '../state.js';
+import {$, cur, flow, g, md, save, src, store, to} from '../state.js';
 import {song} from '../music.js';
-import {lesson} from '../content/lessons.js';
-import {piece, short} from '../content/pieces.js';
-import {isAdded} from '../content/added.js';
-import {groupOf} from '../content/songbook.js';
+import {isPiece, short} from '../content/pieces.js';
 import {HALL, ROOM, VENUE} from '../content/venues.js';
-import {brings} from '../content/why.js';
+import {brings} from '../play/why.js';
 import {ic, placePic, ringPic, roadPic, roadY, starPic, tableau} from '../draw/art.js';
-import {MEMBERS, member, shadow} from '../draw/people.js';
+import {MEMBERS, band, member, shadow} from '../draw/people.js';
 import {page, veil} from '../draw/sheet.js';
-import {band, say} from '../draw/stage.js';
 import {sharps} from '../draw/wheel.js';
 import {begin} from '../play/copy.js';
 import {LEVELS, grewToday, lifted} from '../play/keys.js';
 import {fixBars, how, pm, slipBars, slowed, tempo} from '../play/modes.js';
 import {soloTune} from '../play/gig-solo.js';
 import {play} from '../play/run.js';
-import {between, counted, fixSong, goOn, offRehearsal, partOver, toChoice, warmup} from '../play/rehearsal.js';
-import {grown, joins, missedNotes} from '../play/finish.js';
-import {PASS, dotsOf, earn, gigPassed, near, stepsDone} from '../play/progress.js';
+import {between, fixSong, goOn, partOver, toChoice, warmup} from '../play/rehearsal.js';
+import {grown, meet, missedNotes} from '../play/finish.js';
+import {PASS, dotsOf, gigPassed, near} from '../play/progress.js';
 import {finale} from '../play/finale.js';
-import {apart, count} from '../play/score.js';
-import {openWriting} from '../play/write.js';
-import {gig, putUp, takesLeft} from '../play/sets.js';
-import {joined} from '../scenes/scenes.js';
-export {met} from '../scenes/scenes.js';
+import {STARS, UNHEARD, apart, count} from '../play/score.js';
+import {gig, pick} from '../play/sets.js';
 import {playTape, taped} from '../play/tape.js';
 import {performAgain} from '../play/bookings.js';
 import {countUp, highKey, openBookings} from './bookings.js';
 import {onTurn, win} from './edges.js';
 import {enter, front} from './front.js';
-import {at, homeOn, path, setHomeOn, tapStop, view} from './home.js';
+import {at, path, tapStop} from './home.js';
 import {asking, goFirst} from './needs.js';
 import {choosing, startSet} from './setlist.js';
-
-export const idle = () => say(short(cur));
+import {card, ui, view} from './page.js';
+import {wayOut} from '../play/part.js';
+import {many} from '../util.js';
 
 // a piece that is no longer there
-if (groupOf(save.piece) < 0 && !isAdded(save.piece)) save.piece = 'L1';
-
-export const buttons = () => {
-  const l = ['part', 'over'].includes(flow.pending) && lesson(),
-    steps = l && stepsDone(l);
-  // the steps of the lesson so far go round Next
-  $('play').innerHTML =
-    (steps ? ringPic(steps, flow.part) : '') + `<i class="go">${ic(flow.pending ? 'next' : 'play')}</i>`;
-  $('play').setAttribute(
-    'aria-label',
-    (flow.pending ? 'Next' : 'Play') + (steps ? `, ${count(steps)} of ${steps.length} steps done` : ''),
-  );
-  $('again').hidden = !flow.pending || (flow.pending === 'gig' && !takesLeft());
-};
-
-// what covers the music goes: home, the keys, the result
-export function card() {
-  $('res').hidden = true;
-  setHomeOn(false);
-  delete $('card').dataset.home;
-  $('card').hidden = true;
-}
+if (!isPiece(save.piece)) save.piece = 'L1';
 
 // the result: your stars over the band, Again and Next
 document.body.insertAdjacentHTML('beforeend', '<section id="res" hidden aria-label="Result"></section>');
-// Each star has the sign and the word of what it is for, so one that is missing says what to work on.
-export const STARS = [
-  ['aim', 'Notes right first time', 'Notes'],
-  ['even', 'Steady timing', 'Timing'],
-  ['long', 'Long notes held', 'Held'],
-];
 const WORD = {shade: 'Shades', over: 'Tune', ped: 'Pedal'};
 
 // Who comes next: a shadow that takes on its colours from the feet up, with a dot for each thing that brings them: the sign of the skill, gold once it is done. What this run did pops in.
@@ -155,14 +122,13 @@ function over(v, won) {
   );
 }
 
-export const UNHEARD = ['No notes heard.', 'Check your piano.'];
 // won: which of the three stars. crowd: a gig, [stayed, room]
 // signs: how the tune was touched, see touched() in touch.js
 let last = null; // what is up, to draw it again when the phone is turned
 // pay: a booking, the coins it brought
 // takes: the stars of each take of a recording so far
 // silent: a booking in which no note was heard
-export function result(won, crowd, v, signs, pay, takes, silent) {
+to.result = function (won, crowd, v, signs, pay, takes, silent) {
   if (partOver()) return;
   const bars = song(cur) && !crowd && !silent && count(won) < PASS ? missed() : '';
   const key = cur.of && cur.loop && !crowd && pay === undefined && grown;
@@ -185,7 +151,7 @@ export function result(won, crowd, v, signs, pay, takes, silent) {
   if (how(cur).slip) md.slip = false; // Again is the whole tune
   ui();
   meet();
-}
+};
 // On the picture: what they thought of each part of an audition, or the takes of a recording, the best one marked, and a button to hear the last one.
 const chips = ({crowd, signs, takes}, best) =>
   takes
@@ -217,7 +183,7 @@ function keyWords({p, was, level, steady, n, solo}) {
           ? 'All five pieces are yours.'
           : grewToday(p)
             ? `On another day: ${brings(p, level + 1)}.`
-            : `${steady} of ${n} round${n > 1 ? 's' : ''} steady. ${level ? 'Three make it grow.' : 'One makes it yours.'}`;
+            : `${steady} of ${many(n, 'round')} steady. ${level ? 'Three make it grow.' : 'One makes it yours.'}`;
   return `<div class="grown"><span role="img" aria-label="${level} of ${LEVELS}">${ringPic(
     Array.from({length: LEVELS}, (_, i) => i < level),
     grew ? level - 1 : -1,
@@ -281,63 +247,10 @@ function put() {
 }
 onTurn(() => !$('res').hidden && put());
 
-export const meet = () => joins.splice(0).forEach(i => joined(i, flow.pending === 'gig' ? flow.lastGig : ROOM));
-
-// which of these screens is up
-export function ui() {
-  const c = $('card'),
-    h = c.dataset.home;
-  const at = !c.hidden
-    ? {front: 'front', path: 'home', place: 'home', gigs: 'gigs', shop: 'shop', pick: 'pick', list: 'list'}[h] || 'keys'
-    : $('res').hidden
-      ? ''
-      : 'res';
-  document.body.dataset.at = at;
-  document.body.classList.toggle('full', !!at);
-  const up = ['home', 'gigs', 'pick'].includes(at) && h !== 'place'; // the house leads to the first screen, the arrow back to where you were
-  if ($('hm').dataset.ic !== (up ? 'home' : 'back')) {
-    $('hm').dataset.ic = up ? 'home' : 'back';
-    $('hm').innerHTML = ic($('hm').dataset.ic);
-    $('hm').setAttribute('aria-label', up ? 'Home' : 'Back');
-  }
-}
-new MutationObserver(ui).observe($('card'), {
-  attributes: true,
-  attributeFilter: ['hidden', 'data-home'],
-  childList: true,
-  subtree: true,
-});
-export const pick = () => {
-  setSeq(null);
-  flow.played = false;
-  putUp(piece());
-  card();
-};
-export const intro = () => {
-  const l = lesson();
-  say(l.t.replace(/^\d+\. /, ''));
-};
-
-// After a finished run in a lesson: offer the next part. In the rehearsal its own signs say what is next.
-export function done(won) {
-  flow.redo = '';
-  if (counted(won)) return;
-  const l = lesson();
-  if (!l) return buttons();
-  (save.pd[l.id] = save.pd[l.id] || {})[flow.part] = 1;
-  earn(`${l.id}.${flow.part}`, count(won));
-  if (flow.part < l.parts.length - 1) {
-    flow.pending = 'part';
-    $('small').textContent += ` Next: ${l.parts[flow.part + 1].t.split(',')[0]}.`;
-  } else {
-    flow.pending = 'over';
-    $('small').textContent += ' Lesson done.';
-  }
-  buttons();
-}
+new MutationObserver(ui).observe($('res'), {attributeFilter: ['hidden']});
 
 // At home the keys only sound: there you may try things out, and no key starts anything.
-export const resting = () => !g && homeOn && !choosing() && !asking() && !between();
+export const resting = () => !g && !!view() && !choosing() && !asking() && !between();
 
 // The Play button, or a key at the top of the keyboard.
 export function next() {
@@ -345,7 +258,7 @@ export function next() {
   if (between()) return goOn();
   if (choosing()) return startSet();
   if (asking()) return goFirst();
-  if (homeOn && view === 'front') return enter('career');
+  if (view() === 'front') return enter('career');
   if (flow.pending === 'gig' && flow.lastGig === HALL && gigPassed(HALL)) {
     finale(); // the last concert went well
     return play();
@@ -354,10 +267,10 @@ export function next() {
   if (flow.pending === 'gig') return path(); // see the road move on
   if (flow.pending === 'over') return front();
   if (flow.pending === 'chosen') return toChoice();
-  if (homeOn) {
-    if (['path', 'place'].includes(view)) return tapStop(at);
-    if (view === 'pick') return warmup();
-    if (view === 'list' || highKey(view)) return;
+  if (view()) {
+    if (['path', 'place'].includes(view())) return tapStop(at);
+    if (view() === 'pick') return warmup();
+    if (view() === 'list' || highKey()) return;
     card();
   }
   if (flow.pending === 'part') {
@@ -376,11 +289,11 @@ export function again() {
     $('keep') ||
     choosing() ||
     asking() ||
-    (homeOn && ['front', 'path', 'place', 'pick', 'list'].includes(view))
+    ['front', 'path', 'place', 'pick', 'list'].includes(view())
   )
     return;
   if (flow.pending === 'gig') {
-    if (!takesLeft()) return;
+    if (!flow.takes) return;
     gig(flow.lastGig, true);
     return play();
   }
@@ -402,16 +315,12 @@ $('faster').onclick = () => {
   store();
   again();
 };
-export function choose(id) {
-  if (id === 'own' && !save.song) return openWriting(front); // nothing to play yet
-  offRehearsal();
-  save.piece = id;
-  store();
-  flow.part = 0;
-  pick();
-  if (lesson()) return intro();
-  const b = save.piece !== '?' && save.best[cur.id];
-  say(save.piece === '?' ? 'A surprise scale' : short(cur), b ? `♩ ${b}` : '');
-}
 $('play').onclick = next;
 $('again').onclick = again;
+$('note').onclick = e => {
+  const what = e.target.closest('[data-n]')?.dataset.n;
+  if (!what && $('note').dataset.kind !== 'sound') return;
+  $('note').hidden = true;
+  if (flow.ob >= 0) return what !== 'home' && $('ob').querySelector('.main')?.click();
+  what === 'home' ? wayOut()() : next();
+};

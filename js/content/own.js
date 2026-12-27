@@ -5,6 +5,7 @@
 import {save} from '../state.js';
 import {layout, parse} from '../music.js';
 import {tune} from './tune.js';
+import {any} from '../util.js';
 
 export const BARS = 8,
   END = BARS * 4; // beats of the tune
@@ -89,7 +90,7 @@ const FIRST = {
   h: ['C', 'Am', 'F', 'G'],
   tune: [64, 67, 69, 72, 69, 67, 65, 64, 62, 64, 67, 72, 71, 69, 67, 62].map((m, i) => [i * 2, 2, m]),
 };
-export const mySong = () => save.song || FIRST;
+const mySong = () => save.song || FIRST;
 
 // The song in a style, by its id in STYLE.
 export function own(id, song = mySong()) {
@@ -118,7 +119,6 @@ export function draft({h, tune: notes}) {
 }
 
 // A tune the game makes up over the four chords, to start from: mostly notes of the chord, by step where it can, and a long note at the end of every second bar.
-const any = a => a[Math.floor(Math.random() * a.length)];
 const PITCH = {C: [0, 4, 7], Dm: [2, 5, 9], Em: [4, 7, 11], F: [5, 9, 0], G: [7, 11, 2], Am: [9, 0, 4]};
 export function idea(h) {
   const beats = [

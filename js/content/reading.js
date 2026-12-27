@@ -3,6 +3,7 @@
 import {save} from '../state.js';
 import {LET, keyNote, layout, note, parse} from '../music.js';
 import {UNSEEN} from './unseen.js';
+import {any} from '../util.js';
 
 // a level's reading line: in the level's hand position, or an easier one while reading is still catching up (save.rp, set by the dream)
 export const rl = (i, lh) => ({
@@ -84,7 +85,6 @@ export function climbed(good, poor) {
   save.rs = [to, Math.abs(now) > 1 ? 0 : now];
   return to - step;
 }
-const any = a => a[Math.floor(Math.random() * a.length)];
 // four bars for a step, as the beats of each note: a new rhythm in the second and the third, and a long last note
 function rhythm(step) {
   const known = STEPS.slice(0, step + 1).filter(s => s.bars.length),

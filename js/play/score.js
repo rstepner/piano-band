@@ -16,9 +16,6 @@ function spread(r) {
   return Math.sqrt(r.reduce((sum, a) => sum + Math.log(a.q / (a.per || own)) ** 2, 0) / (r.length || 1));
 }
 
-// Is a lap good enough to count? One slip in ten notes is.
-export const fair = (slips, ev) => slips <= ev.length / 10;
-
 // Is this lap of a scale steady? A step may be off by 22 percent, or by 75 milliseconds when you play fast, as a wireless piano is not exact.
 // With both hands, one may come up to 80 milliseconds after the other.
 // Long and short: only the beats have to be even, how long and how short is up to you.
@@ -113,9 +110,6 @@ export function lapNumbers(run) {
   };
 }
 
-// the numbers of a tune still to come, as if all of it goes well
-const perfect = p => ({N: total(p.ev), bad: 0, steady: 100, longs: longNotes(p, p.ev), cuts: 0});
-
 // The score of a gig, or of one tune, from the numbers of its tunes: notes right first time, steady time, long notes held.
 // share: how much of the crowd stays to the end.
 export function gigScore(tunes) {
@@ -145,6 +139,10 @@ export function tellApart(tunes = []) {
 export const stars = ({first, steady, held}) => [first >= 0.85, steady >= 0.75, held >= 0.75 && first >= 0.5];
 export const count = won => won.filter(Boolean).length;
 
-// The same score while a gig is played, as if every note still to come goes well. At the last note the two are equal.
-export const gigSoFar = (set, run) =>
-  gigScore([...set.res, numbers(run), ...set.items.slice(set.k + 1).map(it => perfect(it.p))]);
+// Each star has the sign and the word of what it is for, so one that is missing says what to work on.
+export const STARS = [
+  ['aim', 'Notes right first time', 'Notes'],
+  ['even', 'Steady timing', 'Timing'],
+  ['long', 'Long notes held', 'Held'],
+];
+export const UNHEARD = ['No notes heard.', 'Check your piano.'];

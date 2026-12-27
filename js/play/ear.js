@@ -1,12 +1,12 @@
 // The band plays, you play it back: four new short tunes in one key. The guitarist strums the chord of the key, and then plays the tune twice.
 // The screen and the keys are those of copy.js. How long the tunes are is in content/ear.js.
 
-import {src, store} from '../state.js';
+import {src, store, to} from '../state.js';
 import {earTune, heardWell} from '../content/ear.js';
 import {say} from '../draw/stage.js';
-import {done, result} from '../screens/cards.js';
 import {bring, leave, open} from './copy.js';
 import {gigScore, numbers, stars, tellApart} from './score.js';
+import {done} from './finish.js';
 
 const TUNES = 4;
 
@@ -49,7 +49,7 @@ export function ear(piece) {
     );
     done(won);
     tellApart();
-    result(won);
+    to.result(won);
   };
   open({label: piece.t, copied: over, skip: over, guitar: true});
   next();

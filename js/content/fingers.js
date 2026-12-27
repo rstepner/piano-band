@@ -8,26 +8,20 @@
 // The left hand has a text where it plays single notes: where it only plays chords, the page before a part shows their fingers.
 
 import {left} from '../music.js';
+import {each} from '../util.js';
 
 const MINUET = '51234 511 31234 511 45432 34321 ';
 const KING = '1234535 424 424 12345125 42124 ';
 const RAG = '23 151515 123 412413 223 151515 43 2124321 423 151515 123 412413 212 3123121 3123121 312413 2';
 const ROCK = '51315131 51215131 51215131 51315131';
-const four = s =>
-  s
-    .split(' ')
-    .map(x => x.repeat(4))
-    .join('');
-const two = s =>
-  s
-    .split(' ')
-    .map(x => x.repeat(2))
-    .join('');
 const RUNS = '54511523 15434135 43243215 32132432 1';
 
 export const FINGERS = {
   elise: ['54 545243 1124 5124 5154 545243 1124 5143 2', '521'.repeat(6)],
-  prelude: [four('135 135 135 135 135 125 135 125 125 125 135') + '1', two('31 21 31 31 31 21 31 21 31 51 31') + '5'],
+  prelude: [
+    each('135 135 135 135 135 125 135 125 125 125 135', 4) + '1',
+    each('31 21 31 31 31 21 31 21 31 51 31', 2) + '5',
+  ],
   moonEasy: [, '1235441' + '521'.repeat(9) + '531'.repeat(10)],
   minuet: [MINUET + '21231 2' + MINUET + '23212 1'],
   rag: [RAG],

@@ -1,23 +1,20 @@
 // A set: pieces played one after another. A gig, a booking, the dream, or the finale.
 
-import {$, cur, dreaming, flow, save, seq, setCur, setMd, setSeq} from '../state.js';
-import {ctx, orch} from '../sound.js';
+import {$, cur, dreaming, flow, save, seq, setCur, setMd, setSeq, to} from '../state.js';
 import {byId, piece, short} from '../content/pieces.js';
 import {LINES} from '../content/reading.js';
-import {VENUE, gigNameOf} from '../content/venues.js';
+import {HALL, VENUE, eventOf, gigNameOf} from '../content/venues.js';
 import {draw} from '../draw/sheet.js';
 import {guest, say, seats, show} from '../draw/stage.js';
-import {paid} from './bookings.js';
-import {end, gapT, play, setGapT} from './run.js';
 import {PASS, earn, openTo} from './progress.js';
 import {count, gigScore, stars, tellApart} from './score.js';
-import {following, woke} from './dream.js';
-import {bow} from './finale.js';
-import {well} from './placing.js';
 import {hasSolo, withSolo} from './gig-solo.js';
-import {offRehearsal} from './rehearsal.js';
-import {buttons, card, result} from '../screens/cards.js';
-import {setOf} from '../screens/setlist.js';
+import {end} from './clock.js';
+import {buttons, card} from '../screens/page.js';
+import {any} from '../util.js';
+
+// A set is seq: items, each {p} or {gen}, the piece or how to make it, with what to say. k: the one it is at. res: the numbers of those that were played. over(seq): what comes after the last one.
+// next(numbers): in the dream, where what you played decides what comes.
 
 // Put a piece on the page, ready to play from the top as it is written. Nothing is left of the piece before it.
 export function putUp(p) {
@@ -37,34 +34,24 @@ export function seqShow(go) {
   card();
   say(...(it.say || [short(cur)]));
   if (dreaming()) seats();
-  clearTimeout(gapT);
-  setGapT(0);
+  clearTimeout(flow.gapT);
+  flow.gapT = 0;
   if (go) startSoon(seq, seq.k);
 }
 // the stage and the next music stay up meanwhile: no header, no buttons
 function startSoon(s, k) {
   const start = () => {
-    setGapT(0);
-    if (seq === s && s.k === k) play();
+    flow.gapT = 0;
+    if (seq === s && s.k === k) to.play();
   };
-  setGapT(setTimeout(start, s.aud ? 1100 : 1800));
+  flow.gapT = setTimeout(start, s.aud ? 1100 : 1800);
 }
 
 // st: the numbers of the tune that was just played. n: how many of the band were playing.
 export function seqNext(st, n) {
   const s = seq,
     k = s.k + 1;
-  // the dream: a part played well brings in its group, and how you played decides what comes next
-  if (s.aud) {
-    const {sec, rung} = s.items[s.k],
-      ok = well(sec, st);
-    s.res.push({sec, rung, ok});
-    if (ok && !s.in.includes(sec)) {
-      s.in.push(sec);
-      orch(sec, st.p.h.at(-1), ctx.currentTime + 0.05, 0.9, 0);
-    }
-    s.items = [...s.items.slice(0, k), ...following(s.res)];
-  } else s.res.push(st);
+  s.next ? s.next(st) : s.res.push(st);
   const more = k < s.items.length;
   end(more);
   show(n);
@@ -74,15 +61,11 @@ export function seqNext(st, n) {
   }
   setSeq(null);
   if (!s.aud) tellApart(s.res);
-  if (s.aud) woke(s);
-  else if (s.finale) bow();
-  else if (s.booking) paid(s);
-  else gigEnd(s);
+  s.over(s);
 }
 
 // ---------- your own gigs ----------
 // Each venue has its kind of evening (EVENT in content/venues.js): what is played, one item after another.
-const any = list => list[Math.floor(Math.random() * list.length)];
 const TESTED = ['G1', 'F1', 'D1']; // the scales they ask for at the audition: the ones you just learnt
 let scale = ''; // the one of this evening: the refresher tells you
 export const drawScale = () => (scale = any(TESTED));
@@ -96,19 +79,20 @@ const ITEMS = {
 // The takes of a recording: the stars of each one, and the crowd. again: one more take of the same recording.
 const TAKES = 3;
 let takes = [];
-export const takesLeft = () => TAKES - takes.length;
 
 export function gig(v, again) {
   const kind = VENUE[v].kind,
     ps = setOf(v).map(byId),
     items = (ITEMS[kind] || (ps => ps.map(p => ({p: hasSolo(p, v) ? withSolo(p) : p}))))(ps);
-  if (!again || !takesLeft()) takes = [];
+  if (!again || !flow.takes) takes = [];
+  flow.takes = TAKES - takes.length;
   setSeq({
     v,
     k: 0,
     res: [],
     joined: '',
     takes: kind === 'takes',
+    over: gigEnd,
     items: items.map((it, i) => ({
       ...it,
       say: i
@@ -134,7 +118,7 @@ function gigEnd(s) {
   if (crowd > old) save.gig[s.v] = crowd;
   if (n >= PASS) openTo(s.v + 1);
   earn('gig' + s.v, n);
-  if (s.takes) takes.push(won);
+  if (s.takes) flow.takes = TAKES - takes.push(won);
   const best = old ? ` Best crowd at the ${name.toLowerCase()}: ${Math.max(old, crowd)}.` : '';
   say(
     s.takes ? `Take ${takes.length} is on tape` : `${crowd} of ${cap} stayed to the end`,
@@ -147,13 +131,19 @@ function gigEnd(s) {
   const signs = s.items
     .map(({part}, i) => part && [...part, count(stars(gigScore([s.res[i]]))) >= PASS])
     .filter(Boolean);
-  result(won, [crowd, cap], s.v, signs, undefined, s.takes ? takes : undefined);
+  to.result(won, [crowd, cap], s.v, signs, undefined, s.takes ? takes : undefined);
 }
 
-// leaving a gig or the rehearsal: back to the piece that is picked
-export function offSet() {
-  offRehearsal();
-  if (!seq && flow.pending !== 'gig') return;
-  setSeq(null);
-  putUp(piece());
+// the ids of the tunes played at venue v: those of the last time there, or the first ones. The concert in the hall has no choice.
+export function setOf(v) {
+  const {gig: all, own} = VENUE[v],
+    {set} = eventOf(v),
+    had = (save.sets?.[v] || []).filter(id => all.includes(id)).slice(-set);
+  return [...(v === HALL ? all.slice(0, 2) : had.length === set ? had : all.slice(0, set)), ...(own ? [own] : [])];
 }
+export const pick = () => {
+  setSeq(null);
+  flow.played = false;
+  putUp(piece());
+  card();
+};

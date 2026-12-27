@@ -2,14 +2,16 @@
 // In a tune with pedal marks (pedal, content/tune.js) a mark lights up when your foot was in time. Without a pedal nothing is asked and nothing is missing.
 
 import {$, g, paused, save, seq, store} from '../state.js';
-import {pedals, song} from '../music.js';
-import {ctx} from '../sound.js';
-import {feet} from '../draw/sheet.js';
+import {isLong, lasts, pedals, song} from '../music.js';
+import {ctx, struckAt} from '../sound.js';
+import {el, feet, holdBar} from '../draw/sheet.js';
 import {footTo} from '../piano/own.js';
-import {released, struckAt} from './run.js';
+import {say} from '../draw/stage.js';
+import {lifted} from './tape.js';
+import {many} from '../util.js';
 
-export let down = false;
-let lifted = -99; // when it last came up
+let down = false;
+let cameUp = -99; // when it last came up
 
 // v: how far down, 0 to 127. Most pedals send only the two ends, some all that is between. Up is lower than down, so that a foot at rest near the middle does not flicker.
 export function onPedal(v, ts) {
@@ -25,7 +27,7 @@ export function onPedal(v, ts) {
     }
     return inStep(ctx ? struckAt(ts) : 0);
   }
-  lifted = ctx ? struckAt(ts) : 0;
+  cameUp = ctx ? struckAt(ts) : 0;
   if (!paused && g?.hold?.up) released();
 }
 // another piano, or none: whatever was down is not any more
@@ -43,7 +45,7 @@ export function inStep(t) {
     markOf = a => marks.findIndex(x => Math.abs(x - a.at) < 0.01),
     key = g.keys.findLast(a => markOf(a) >= 0);
   if (!key || t - key.t > g.per) return;
-  if (lifted < key.t - 0.5 && g.keys.some(a => a.at < key.at)) return;
+  if (cameUp < key.t - 0.5 && g.keys.some(a => a.at < key.at)) return;
   g.foot.ok.add(markOf(key));
   if (save.foot !== 2) {
     save.foot = 2;
@@ -58,3 +60,35 @@ export const tellPedal = p => {
   if (told || seq || !p.pedal || !song(p) || save.foot !== 1) return false;
   return (told = true);
 };
+
+// ---------- long notes ----------
+// a long note let go, or left, too early
+export function cut(i) {
+  const key = g.laps.length + ':' + i;
+  if (g.cut.has(key)) return;
+  g.cut.add(key);
+  el(i)?.classList.add('cut');
+  holdBar(i);
+  const e = g.ev[i],
+    nm =
+      {1.5: 'dotted quarter note', 2: 'half note', 3: 'dotted half note', 4: 'whole note'}[e.d / g.p.q] || 'long note';
+  say(
+    'Hold the long notes',
+    g.lead || g.sec ? '' : `That ${nm} lasts ${many(e.d, 'beat')}. Count them out before you move on.`,
+  );
+}
+export function onOff(m) {
+  if (ctx) lifted(m, ctx.currentTime);
+  if (paused || !g || !g.hold || g.hold.m !== m) return;
+  if (down) g.hold.up = true;
+  else released();
+}
+// the held note stops: its key came up, or the pedal that still held it did
+function released() {
+  const h = g.hold;
+  g.hold = null;
+  g.held = ctx.currentTime - h.t;
+  if ((!g.lead && h.k !== g.i - 1) || h.lap !== g.laps.length || g.solo || g.r.length < 3) return;
+  const e = g.ev[h.k];
+  if (isLong(g.p, e) && ctx.currentTime - h.t < lasts(e) * g.per * 0.55) cut(h.k);
+}
