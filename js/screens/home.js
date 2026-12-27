@@ -78,7 +78,7 @@ export function home() {
       })
       .join('');
   $('ckeys').innerHTML =
-    `<div class="nums">${nums()}<button data-find>${ic('moon')}Find my level</button></div><svg class="circle" viewBox="-101 -101 202 202">${ring(CIRCLE, 62, 99, 13) + ring(REL, 27, 62, 8.5)}</svg>`;
+    `<div class="nums">${nums()}</div><div class="wheel"><svg class="circle" viewBox="-101 -101 202 202">${ring(CIRCLE, 62, 99, 13) + ring(REL, 27, 62, 8.5)}</svg><button data-find>${ic('moon')}Find my level</button></div>`;
 }
 
 // ---------- the road ----------
