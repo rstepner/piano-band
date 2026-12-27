@@ -1047,18 +1047,23 @@ export const SCENARIOS = {
       const parts = sections(lessonTune);
       for (const [k, p] of parts.entries()) {
         const hand = p.one ? p.ev.filter(e => e.n.some(n => n.lh ?? n.step < 28)).length : p.ev.length;
-        // the first one after a tap, the others by themselves after five seconds
+        // the first one after a tap, the others by themselves, five seconds after how the last one went
         if (k) await t.adv(5200, 'it starts by itself');
         else await t.tap('warmGo');
-        must('it is on', !(await shown(t, SEL.warm)));
+        await t.adv(1000);
+        const strip = await words(t, SEL.taught);
+        must('the hand plays it first: ' + strip, strip.includes('Watch and listen') && strip.includes(p.part));
         await t.play('booking', {beat: 1.4 * led, ledBeat: led, max: hand});
         await t.play('booking', {ledBeat: 60000 / 42, max: hand}); // slowly, at 60 percent of the printed speed
-        await t.play('booking', {ledBeat: led, until: '#warm:not([hidden])'});
-        must(
-          `part ${k + 1} is over`,
-          (await t.evalIn(() => document.querySelectorAll('#warm .bit.done').length)) === k + 1,
-        );
+        await t.play('booking', {ledBeat: led, until: SEL.told});
+        const story = await words(t, SEL.taught);
+        must('how it went: ' + story, story.includes('Every note was right') && story.includes('Nothing to fix'));
       }
+      await t.adv(5200, 'the tune is next');
+      must(
+        'the parts are done',
+        (await t.evalIn(() => document.querySelectorAll('#warm .bit.done').length)) === parts.length,
+      );
       must('nothing is kept of the parts', !(await saved(t)).fin.L3b);
       await t.tap('warmGo');
       await t.play('L3b', {ledBeat: led, every: 40});
@@ -1181,7 +1186,7 @@ export const SCENARIOS = {
       const p = byId('bk2'),
         parts = sections(p),
         beat = 60000 / p.bpm,
-        slow = {beat: 1.6 * beat, ledBeat: beat, until: '#warm:not([hidden])'},
+        slow = {beat: 1.6 * beat, ledBeat: beat, until: SEL.told},
         before = await saved(t),
         done = () => t.evalIn(() => document.querySelectorAll('#warm .done').length),
         state = () =>
@@ -1192,7 +1197,12 @@ export const SCENARIOS = {
       await t.evalIn(async () => (await import('/js/screens/bookings.js')).openBookings());
       await t.tap(SEL.gig(0));
       await t.tap('warmGo');
-      await t.adv(300, 'the verse');
+      await t.adv(1000, 'the verse');
+      must('it is shown first', (await words(t, SEL.taught)).includes('Watch and listen'));
+      await t.tap('taughtMore');
+      // the first note starts it, and counts
+      await t.press(parts[0].ev[0].n[0].m);
+      await t.adv(300);
       const first = await state();
       must('the verse, at your own pace: ' + J(first), first.name === 'Verse' && first.sec && !first.led);
       // left in the middle it leads back to the list, and nothing is kept
@@ -1211,14 +1221,17 @@ export const SCENARIOS = {
       const real = await state();
       must('played well, the real speed is next: ' + J(real), real.led && real.rate === 1);
       await t.play('booking', {...slow, dur: lengths(parts[0])});
-      must('one part done, with its stars', (await done()) === 1 && (await shown(t, '#warm .done .star')));
-      await t.tap('warmGo');
+      await t.adv(5200, 'the next part shows itself');
       // poor playing goes round once more, and never longer than that
       const wrong = Object.fromEntries(Array.from({length: 100}, (_, i) => [i, 'wrong']));
       const n = parts[1].ev.length;
       await t.play('booking', {...slow, dur: lengths(parts[1]), slips: wrong, max: 3 * n});
-      must('played badly, slow is enough for today', (await done()) === 2);
-      must('and the page says so', (await words(t, '#warm .tell')).includes('Slow is right for today'));
+      must(
+        'played badly, it comes once more: ' + (await words(t, SEL.taught)),
+        (await words(t, SEL.taught)).includes('Once more'),
+      );
+      await t.tap('taughtMore'); // go on all the same
+      must('two parts done, with their stars', (await done()) === 2 && (await shown(t, '#warm .done .star')));
       const kept = await saved(t);
       must('the speeds are kept: ' + J(kept.pace), J(Object.values(kept.pace)) === '[1,0.6]');
       must(
