@@ -310,3 +310,25 @@ test('a refused way in keeps the game, and signing out clears it', async () => {
   assert.deepEqual(a.errors, []);
   await a.context.close();
 });
+
+test('signing out needs everything in the cloud, and takes one press when that has something newer', async () => {
+  const a = await device({ob: 1, star: {one: 1}});
+  await a.menu();
+  await a.signIn('f@x.test');
+  await a.page.getByText('Your progress is kept').waitFor();
+  await a.context.setOffline(true);
+  await a.earn('two', 2);
+  await a.page.getByText('Sign out').click();
+  await a.page.getByText('No connection').waitFor();
+  assert.deepEqual((await a.save()).star, {one: 1, two: 2});
+  assert.equal((await a.me()).user, 'f@x.test');
+
+  rows['f@x.test'].data.save.star.far = 3;
+  rows['f@x.test'].rev = 5;
+  await a.context.setOffline(false);
+  await a.page.getByText('Sign out').click();
+  await until('nothing is left here', async () => !(await a.save()) && !(await a.me())?.user);
+  assert.deepEqual(rows['f@x.test'].data.save.star, {one: 1, two: 2, far: 3});
+  assert.deepEqual(a.errors, []);
+  await a.context.close();
+});

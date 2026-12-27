@@ -122,7 +122,8 @@ async function token() {
 export const pick = fresh => note({pick: fresh ? 'new' : '', rev: 0});
 export let waiting = false; // the cloud has something newer, and it could not be taken in yet
 
-// may(): can the page be loaded anew now? True when the cloud has all there is.
+// may(): can the page be loaded anew now? Left out when signing out: then something newer is put together with what is here and sent, and nothing changes in the browser.
+// True when the cloud has all there is.
 async function once(may) {
   waiting = false;
   const t = await token(),
@@ -141,7 +142,8 @@ async function once(may) {
       note({rev: 1, sum: sumOf(data), pick: ''});
       return true;
     }
-    let {rev, sum, pick} = me();
+    let {rev, sum, pick} = me(),
+      data = here();
     if (pick === 'new') [rev, sum] = [seen.rev, ''];
     else if (seen.rev !== rev) {
       const [cloud] = await get('rev,data'),
@@ -152,7 +154,7 @@ async function once(may) {
         note({pick: 'ask'});
         return false;
       }
-      if (sumOf(next) !== sumOf(mine)) {
+      if (may && sumOf(next) !== sumOf(mine)) {
         if (!may()) {
           waiting = true;
           return false;
@@ -162,10 +164,10 @@ async function once(may) {
         location.reload();
         return new Promise(() => {}); // nothing more from this page
       }
-      note(agreed);
+      if (may) note(agreed);
       ({rev, sum} = agreed);
+      data = next;
     }
-    const data = here();
     if (sumOf(data) === sum) return true;
     const saved = await ask(`${mineOnly}&rev=eq.${rev}&select=rev`, {
       method: 'PATCH',
@@ -174,7 +176,7 @@ async function once(may) {
       prefer: 'return=representation',
     });
     if (saved.length) {
-      note({rev: rev + 1, sum: sumOf(data), pick: ''});
+      if (may) note({rev: rev + 1, sum: sumOf(data), pick: ''});
       return true;
     } // else another device saved in between: look again
   }
@@ -197,7 +199,7 @@ export async function sync(may) {
 
 // The next one at this browser begins anew. False when not everything is safe in the cloud yet.
 export async function signOut() {
-  if (!(await sync(() => true))) return false;
+  if (!(await sync())) return false;
   await ask('/auth/v1/logout?scope=local', {token: me().token}).catch(() => {});
   closeStore();
   for (const key of [SAVED, SONGS, ME]) localStorage.removeItem(key);
