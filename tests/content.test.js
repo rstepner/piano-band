@@ -41,7 +41,8 @@ const {fingered} = await import('../js/content/findfingers.js');
 const {sections} = await import('../js/content/sections.js');
 const {DREAM, placeFile, scene} = await import('../js/draw/places.js');
 const {LAPS, PARTS, nextPart, placeOf, won} = await import('../js/play/placing.js');
-const {barFrom, barLen, barNo, chordName, chordOf, inBar, inHand, left, namesOf} = await import('../js/music.js');
+const {barFrom, barLen, barNo, chordName, chordOf, inBar, inHand, left, namesOf, spell} =
+  await import('../js/music.js');
 const {SETS} = await import('../js/samples.js');
 const {sheet} = await import('../js/draw/engrave.js');
 const {readFile} = await import('../js/content/musicxml.js');
@@ -90,6 +91,11 @@ test('a chord is written by its name, with the tune over it', () => {
   assert.equal(names('L21d')[1].chord, 'Gmaj7', 'without its root, which is in the bass');
 });
 
+test('a wrong key that is not in a tune in C has a name', () => {
+  const p = byId('L1b');
+  assert.equal(p.k, undefined);
+  assert.deepEqual(spell(66, p, p.k, 0), {step: 31, acc: '#'}); // F sharp. When this goes wrong it never ends
+});
 test('a new scale starts slowly, a known one near your best speed', () => {
   const at = best => {
     save.best = best ? {G1: best} : {};

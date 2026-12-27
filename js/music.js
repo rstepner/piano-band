@@ -39,7 +39,8 @@ export const keyNote = (st, k) => {
   return note(l + (k > 0 && i < k ? '#' : k < 0 && 6 - i < -k ? 'b' : '') + Math.floor(st / 7));
 };
 // How key m is written near event i of a piece in the key with k sharps (below 0: flats): as the piece writes it itself, or as that key would.
-export function spell(m, p, k, i) {
+// A piece in C has no k of its own.
+export function spell(m, p, k = 0, i) {
   const own = p.ev
     .flatMap((e, j) => e.n.map(n => ({n, far: Math.abs(j - i)})))
     .filter(a => (a.n.m - m) % 12 === 0)
