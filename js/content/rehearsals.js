@@ -100,7 +100,7 @@ export const REHEARSALS = [
     t: 'A minor with G sharp',
     learn: 'A minor again, but G is now G sharp, just below A. This is harmonic minor.',
     nick: 'G sharp',
-    hear: {from: 5, n: 3}, // F, G sharp, A
+    hear: {from: 4, n: 4}, // E, F, G sharp, A
     card: {
       big: 'G sharp',
       keys: {57: 1, 59: 2, 60: 3, 62: 1, 64: 2, 65: 3, 68: 4, 69: 5},
