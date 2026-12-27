@@ -27,13 +27,16 @@ export function sections(p) {
       hb = p.hb || p.bar,
       ev = p.ev
         .filter(e => e.p > from - EPS && e.p < to - EPS)
-        .map((e, i) => ({
+        .map(e => ({
           ...e,
-          pf: e.pf || (!i && !!e.f),
+          // you learn it here, so every note has its finger, but not those the band plays
+          pf: !!e.f && !(one === 'l' && !e.lh),
+          pl: !!e.lf && one !== 'r',
           d: Math.min(e.d, to - e.p),
           n: e.n.map(n => (n.len > to - e.p + EPS ? {...n, len: to - e.p} : {...n})),
         })),
-      loud = (p.dyn || []).filter(([at]) => at < from + EPS).at(-1);
+      loud = (p.dyn || []).filter(([at]) => at < from + EPS).at(-1),
+      later = (p.dyn || []).find(([at]) => at >= to); // a sign that grows or fades needs the one it leads to
     const part = {
       ...p,
       id: p.id + '.part', // the speed you choose is kept for all of them together
@@ -48,6 +51,7 @@ export function sections(p) {
       dyn: [
         ...(loud ? [[ev[0].p - start, loud[1]]] : []),
         ...(p.dyn || []).filter(([at]) => at > from + EPS && at < to).map(([at, x]) => [at - start, x]),
+        ...(later ? [[later[0] - start, '<>'.includes(later[1]) ? '' : later[1]]] : []),
       ],
       // what the page prints at a bar or a beat, counted from the start of the part
       k: (p.keyAt || []).reduce((now, [bar, k]) => (bar < first ? k : now), p.k),

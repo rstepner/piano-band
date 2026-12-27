@@ -290,8 +290,9 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
   const all = room(bars),
     {span} = all;
   const fingers = p.ev.some(e => e.pf),
-    twice = p.ev.some(e => e.lf), // both hands have fingers: the right ones go over the music
-    head = (p.swing ? 24 : p.sym ? 18 : 0) + (twice ? 18 : 0),
+    lefts = p.ev.some(e => e.lf && e.pl !== false) && p.ev.map(e => inHand(e, true)), // the fingers of the left hand
+    over = grand && p.ev.some(e => e.pf && !e.lh && !e.n[0].f), // on two staves the right hand has its fingers over the music, and the left hand under it
+    head = (p.swing ? 24 : p.sym ? 18 : 0) + (over ? 18 : 0),
     z = full ? Math.min(1.5, Math.max(1, H / 440)) : 1, // letters and finger numbers grow with a big page
     stack = Math.max(1, ...p.ev.filter(e => e.pf).map(e => (e.n[0].f ? e.n.length : 1))), // the fingers of a chord stand over each other
     tuneAndChords = p.ev.some(e => {
@@ -299,7 +300,9 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
       return a.chord && a.note;
     }),
     nameRow = tuneAndChords ? 15 * z : 0, // how far the chords' names are under the letters
-    foot = (names ? 20 * z + nameRow : 4) + (fingers ? (3 + 13 * stack) * z : 0);
+    foot =
+      (names ? 20 * z + nameRow : 4) +
+      (lefts || (fingers && !over) || p.ev.some(e => e.pf && e.lh) ? (3 + 13 * stack) * z : 0);
   // ---------- sizes ----------
   // One line or two on the page, and the size of a staff step (h). Two lines only when they stay readable.
   const wide = L => 16 + 26 * L ** 0.6,
@@ -623,8 +626,7 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
   }
 
   // ---------- the page ----------
-  const lefts = twice && p.ev.map(e => inHand(e, true)),
-    events = p.ev.map(() => null),
+  const events = p.ev.map(() => null),
     ink = [];
   let html = '',
     bar0 = 0;
@@ -752,8 +754,8 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
             (pass(ev, +i)
               ? `<circle cx="${f(own[0].x)}" cy="${f(v - 4.5 * z)}" r="${f(8.5 * z)}" fill="none" stroke="#d61f5c" stroke-width="1.8"/>`
               : ''); // circled: the hand moves here
-          if (e.pf && nm === top(e)) g += finger(p.ev, twice ? y0 + head - 5 : foot0 + foot - 4 * z);
-          if (twice) g += finger(lefts, foot0 + foot - 4 * z);
+          if (e.pf && nm === top(e)) g += finger(p.ev, over && !e.lh ? y0 + head - 5 : foot0 + foot - 4 * z);
+          if (lefts?.[i]?.f && e.pl !== false) g += finger(lefts, foot0 + foot - 4 * z);
         }
         marks.push(`<g class="ev" data-i="${i}">${g}</g>`);
       }

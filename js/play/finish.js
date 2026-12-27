@@ -12,7 +12,7 @@ import {aim} from '../piano/mic.js';
 import {clearPage, end, farKeys, keepSlips} from './run.js';
 import {dotsOf, near, playedToday, readWell} from './progress.js';
 import {grow} from './keys.js';
-import {counted, mostLaps} from './rehearsal.js';
+import {counted, mostLaps, went} from './rehearsal.js';
 import {change, learnt} from './change.js';
 import {lapsOver} from './garage.js';
 import {climb, faster, length, players, tuneOver} from './ladder.js';
@@ -157,6 +157,7 @@ function finishLaps() {
   if (best && p.side === 'r') tip += skill('scale', best);
   tip += proved(best && kind(p) === 'Chords' ? 'chords' : '');
   curtain();
+  went(clean.length, N, `laps ${good}`);
   say(count(N, 'lap'), tip);
   if (N) done(won);
   else notDone();
@@ -195,6 +196,7 @@ function finishInSet(run) {
 function finishPart(run) {
   const won = stars(gigScore([run]));
   curtain();
+  went(run.N - run.bad, run.N);
   counted(won);
   result(won);
 }
@@ -205,6 +207,7 @@ function finishLine(run) {
     ok = N - bad,
     score = Math.round((100 * ok) / N);
   curtain();
+  went(ok, N);
   let up = '';
   if (src !== 'mic') {
     // good: right and in time. poor: lost for much of it
@@ -232,6 +235,7 @@ function finishDrill(run) {
       .sort((a, b) => save.read[b] - save.read[a])
       .slice(0, 3);
   curtain();
+  went(run.N - run.bad, run.N);
   const last = miss <= 2 && src !== 'mic' ? skill('read', +pace) : '',
     hard = slowest.length ? ` Slowest to read: ${slowest.join(', ')}. They will come up more next time.` : '';
   say(`${pace} seconds a note`, `${count(miss, 'slip')}.${last}${hard}`);
@@ -255,6 +259,7 @@ function finishTune(run, old, best) {
   if (whole) save.fin[p.id] = 1;
   store();
   curtain();
+  went(run.N - run.bad, run.N);
   if (whole) tip += provedBeat(run);
   say(`${bpm} beats a minute`, `${steady}% steady, ${count(miss, 'slip')}.${tip}`);
   if (whole) done(won);

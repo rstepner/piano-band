@@ -4,6 +4,7 @@ import {flow, save} from '../state.js';
 import {layout, pass, top} from '../music.js';
 import {BOOKINGS} from './bookings.js';
 import {EARLINES} from './ear.js';
+import {addFingers} from './fingers.js';
 import {FINALE} from './finale.js';
 import {STYLE, own} from './own.js';
 import {SONGS} from './songs.js';
@@ -33,12 +34,20 @@ for (const p of LESSONS.flatMap(l => l.parts)) if (p.parts) p.taught = true;
 }
 
 // Print a finger number where print would: at the start, where the hand moves, and on every note of a scale or first drill.
-for (const p of ALL)
+// The parts of a tune have them all (sections.js). pf: the right hand, or the only one. pl: the left hand under it.
+for (const p of ALL) {
+  addFingers(p);
+  let was = null;
+  for (const e of p.ev.filter(e => e.lf && !p.kind)) {
+    e.pl = !was || was.lf - e.lf !== e.n[0].step - was.n[0].step;
+    was = e;
+  }
   p.ev.forEach((e, i) => {
     const a = p.ev[i - 1];
     if (!e.f) return;
     e.pf = p.allF || !a || !a.f || !!pass(p.ev, i) || (e.lh ? a.f - e.f : e.f - a.f) !== top(e).step - top(a).step;
   });
+}
 // your own song in one of its styles, as you have written it by now (own.js)
 let mine = {};
 export function ownSong(id) {

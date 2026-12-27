@@ -358,7 +358,7 @@ function draw(host, keys, side, {turns, from, to}) {
     blacks = '',
     rings = '',
     lines = '';
-  for (let m = Math.max(0, 12 * Math.floor(all[0] / 12) - 24); m < Math.max(...all) + 36; m++) {
+  for (let m = 21; m <= 108; m++) {
     const x = keyX(m),
       lab = keys[m] || '';
     const l = isBlack(m + 11) ? 12 : 0,
