@@ -83,9 +83,11 @@ export function seqNext(st, n) {
 // Each venue has its kind of evening (EVENT in content/venues.js): what is played, one item after another.
 const any = list => list[Math.floor(Math.random() * list.length)];
 const TESTED = ['G1', 'F1', 'D1']; // the scales they ask for at the audition: the ones you just learnt
+let scale = ''; // the one of this evening: the refresher tells you
+export const drawScale = () => (scale = any(TESTED));
 const ITEMS = {
   audition: ps => [
-    {p: byId(any(TESTED)), part: ['scales', 'Scale']},
+    {p: byId(scale || drawScale()), part: ['scales', 'Scale']},
     {p: ps[0], part: ['tune', 'Your piece']},
     {p: LINES.find(l => l.id === 'ln0r').gen(), part: ['read', 'Reading']},
   ],

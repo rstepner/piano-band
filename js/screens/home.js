@@ -9,9 +9,9 @@ import {redraw} from '../draw/sheet.js';
 import {band} from '../draw/stage.js';
 import {nums} from '../play/finish.js';
 import {play} from '../play/run.js';
-import {offRehearsal} from '../play/rehearsal.js';
+import {offRehearsal, refresh} from '../play/rehearsal.js';
 import {gigPassed, isOpen, lastOpen, lockOf, locked, starsOf} from '../play/progress.js';
-import {ended, hallGig} from '../play/finale.js';
+import {ended, finale, finaleLeft} from '../play/finale.js';
 import {LEVELS, due, levelOf} from '../play/keys.js';
 import {choose, meet, pick, ui} from './cards.js';
 import {gigs, openBookings, shop} from './bookings.js';
@@ -97,7 +97,8 @@ export function tapStop(id) {
   if (id === at && !shut) {
     if (locked(v)) return askGig(v);
     if (v !== HALL) return chooseSet(v);
-    hallGig();
+    if (!finaleLeft()) return refresh(HALL);
+    finale();
     return play();
   }
   if (v === HALL) travel(HALL, -1); // the band arrives there also when a tap takes you

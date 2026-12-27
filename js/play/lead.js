@@ -489,7 +489,7 @@ function speedUp() {
     wait = Math.max(TURN, breath(last));
   if (!first && !well(g.wrong + g.skips, g.ev)) return finish();
   closeRound(g);
-  g.rate = first ? Math.min(1, partPace(g.p) / full) : 1;
+  g.rate = first && !g.p.quick ? Math.min(1, partPace(g.p) / full) : 1; // quick: a reminder has one round in time
   const words = g.rate < 1 ? 'Slowly, in time' : full >= 1 ? 'Full speed' : first ? 'In time' : 'A little faster';
   g.rounds.push(newRound(g.rate < 1));
   g.tp = 60 / (g.o.bpm * g.p.q) / g.rate;
@@ -508,13 +508,18 @@ export function ownPace(struck) {
   g.sec = {a: 0, b: g.ev.length - 1, w: 0, s: 0, bad: new Set(), r: [], times: 0};
   g.per = g.tp * 1.25;
   g.rounds = [newRound()];
+  if (!g.teach) secGo('At your own pace', 'read');
+  else begins(struck);
+  if (src === 'mic') aim(0);
+}
+// The strip over the music has said what comes, so it begins at once.
+function begins(struck) {
   rewind(0);
   mark();
   g.n = players();
   show(g.n);
   if (struck) g.last = ctx.currentTime;
   else upTo(0);
-  if (src === 'mic') aim(0);
 }
 // The practice is over, or you had enough of it: back to the tune or the scale.
 function secOver() {

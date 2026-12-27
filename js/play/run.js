@@ -13,7 +13,7 @@ import {coach, startHand, where} from '../draw/hands.js';
 import {connect} from '../piano/input.js';
 import {aim, hearMic, roomNoise} from '../piano/mic.js';
 import {how, lineup, okey, pm} from './modes.js';
-import {clock, countIn, inBar, key, round, secEnd, secGo, startOf, turn} from './lead.js';
+import {clock, countIn, inBar, key, ownPace, round, secEnd, secGo, startOf, turn} from './lead.js';
 import {forget, goOn, stopped, ticking} from './clock.js';
 import {deaf, loose, other, span, turns} from './feel.js';
 import {finish, lap, notDone} from './finish.js';
@@ -431,7 +431,10 @@ function begin() {
   mark();
   setStage(p);
   if (p.part) {
-    teach(seenIt());
+    if (p.quick) {
+      ownPace(); // a refresher: you know it
+      startHand(p);
+    } else teach(seenIt());
   } else if (o.lead) {
     startHand(p);
     const keys = $('keys').hidden;

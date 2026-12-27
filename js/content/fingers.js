@@ -70,7 +70,7 @@ export function addFingers(p) {
 
 // The fingers of a chord by its shape, from its lowest note up: for the right hand 1 3 5, or 1 2 5 when the wide gap is on top.
 // For the left hand 5 3 1, or 5 2 1 when the wide gap is at the bottom.
-function chord(notes, lh) {
+export function chord(notes, lh) {
   const s = notes.map(n => n.step),
     [low, high] = [s[1] - s[0], s.at(-1) - s[1]];
   if (s.length === 3) return lh ? [5, low > high ? 2 : 3, 1] : [1, high > low ? 2 : 3, 5];
