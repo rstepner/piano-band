@@ -2607,8 +2607,30 @@ body[data-kind='step']:has(.nm) {
   background: #5a2a50;
 }
 .hands > div {
+  position: relative;
   flex: 1;
   min-width: 0;
+}
+/* three or more, one for each chord: clear of the back button */
+#warm > .hands:has(> :nth-child(3)) {
+  padding-left: calc(var(--side-l) + 56px);
+}
+.upright #warm > .hands:has(> :nth-child(3)) {
+  flex-wrap: wrap;
+  padding: 0;
+}
+.upright .hands:has(> :nth-child(3)) > div {
+  flex: 1 0 40%;
+  height: 50%;
+  border: 0 solid var(--plum);
+  border-width: 0 3px 3px 0;
+}
+.hands b {
+  position: absolute;
+  left: calc(12 * var(--u));
+  bottom: calc(6 * var(--u));
+  color: var(--cream);
+  font-size: calc(26 * var(--u));
 }
 .hands > div + div {
   border-left: 3px solid var(--plum);

@@ -7,7 +7,7 @@ import {ic} from '../draw/art.js';
 import {frame, scene} from '../draw/places.js';
 import {band} from '../draw/stage.js';
 import {lastOpen} from '../play/progress.js';
-import {forBooking, offRehearsal, rehearsing, toChoice} from '../play/rehearsal.js';
+import {forBooking, forGig, offRehearsal, rehearsing, toChoice} from '../play/rehearsal.js';
 import {bookingsOpen, openBookings} from './bookings.js';
 import {ui} from './cards.js';
 import {win} from './edges.js';
@@ -31,7 +31,7 @@ export function front() {
 export const wayOut = () =>
   seq?.booking || forBooking() || flow.pending === 'booking'
     ? openBookings
-    : seq?.v !== undefined || flow.pending === 'gig'
+    : seq?.v !== undefined || flow.pending === 'gig' || forGig()
       ? path
       : rehearsing()
         ? toChoice

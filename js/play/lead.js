@@ -485,7 +485,7 @@ function speedUp() {
     first = !g.rate,
     wait = Math.max(TURN, breath(last));
   if (!first && !well(g.wrong + g.skips, g.ev)) return finish();
-  g.rate = first ? Math.min(1, partPace(g.p) / full) : 1;
+  g.rate = first && !g.p.quick ? Math.min(1, partPace(g.p) / full) : 1; // quick: a reminder has one round in time
   const words = g.rate < 1 ? 'Slowly, in time' : full >= 1 ? 'Full speed' : first ? 'In time' : 'A little faster';
   g.tp = 60 / (g.o.bpm * g.p.q) / g.rate;
   g.wrong = g.skips = 0;

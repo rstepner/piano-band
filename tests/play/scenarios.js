@@ -63,6 +63,7 @@ const playGig = async (t, v, ...ids) => {
   await playStop(t, 'gig' + v);
   for (const id of ids) await t.tap(SEL.tune(id));
   await t.tap('playSet');
+  await t.tap('warmSkip'); // the refresher
 };
 // one step of a lesson, and from there on to the next ones
 const playStep = async (t, id, k) => {
@@ -1243,7 +1244,18 @@ export const SCENARIOS = {
   sing: {
     store: J({...NEW, ...doneTo(6), open: 1, star: {gig0: 2}}),
     async run(t) {
-      await playGig(t, 1);
+      // before the gig, what it tests: the three chords, at your own pace and then in time
+      await playStop(t, 'gig1');
+      await t.tap('playSet');
+      must(
+        'a hand for each chord',
+        (await t.evalIn(() => [...document.querySelectorAll('#warm .hands b')].map(b => b.textContent).join())) ===
+          'C,F,G',
+      );
+      await t.tap('warmGo');
+      await t.play('chords', {beat: 700, ledBeat: 60000 / 92, until: '#warm:not([hidden])'});
+      must('then the gig', (await words(t, SEL.warm)).includes('Night with a singer'));
+      await t.tap('warmGo');
       const hands = await t.evalIn(async () => {
         const {g} = await import('/js/state.js');
         return [g.ev.every(e => e.n.every(n => n.lh)), g.gh.length > 40];
@@ -1346,6 +1358,7 @@ export const SCENARIOS = {
       const hall = 'gig' + HALL;
       must('home stands at the hall', (await bigNow(t)) === hall);
       await t.tap('big');
+      await t.tap('warmSkip');
       for (const id of [...VENUE[HALL].gig.slice(0, 2), 'own-hall']) {
         if (id === 'own-hall')
           must('half of it by heart', (await t.evalIn(() => document.querySelectorAll('.heart').length)) === 8);
