@@ -968,8 +968,8 @@ export const SCENARIOS = {
       ...doneTo(2),
       flag: {beat: 1},
       fin: {L1b: 1, L2b: 1, star: 1},
-      best: {G1: 60},
-      mode: {G1: {me: 1}},
+      keys: {G: {level: 1, day: '2026-01-10'}, D: {level: 1, day: '2026-01-12'}},
+      best: {G1l: 60},
       last: {L1b: '2026-01-11', L2b: '2026-01-13', star: '2026-01-14'},
       back: {star: ['2026-01-14', 0]}, // new yesterday
     }),
@@ -977,8 +977,9 @@ export const SCENARIOS = {
       const signs = () => t.evalIn(() => document.querySelectorAll('#warm .today > span').length);
       await lesson(t);
       must(
-        "yesterday's tune, a scale, two steps, the tune in three parts and whole, an old tune: " + (await signs()),
-        (await signs()) === 9,
+        "yesterday's tune, two scales in turn, two steps, the tune in three parts and whole, an old tune: " +
+          (await signs()),
+        (await signs()) === 11,
       );
       must("yesterday's tune first", (await words(t, '#warm .tell')).includes('new last time'));
       const sounding = () => t.evalIn(() => !!document.querySelector('#warm [data-w=hear].on'));
@@ -988,10 +989,24 @@ export const SCENARIOS = {
       await t.tap('[data-w=hear]');
       must('and stopped', !(await sounding()));
       await t.tap('warmGo');
-      await t.play('drill', {dur: lengths(byId('star')), ledBeat: 60000 / byId('star').bpm});
+      await t.play('drill', {
+        dur: lengths(byId('star')),
+        ledBeat: 60000 / byId('star').bpm,
+        slips: {9: 'wrong', 11: 'wrong'},
+      });
       must('and again in a week', (await saved(t)).back.star.join() === '2026-01-15,1');
       await t.tap('warmGo');
-      await t.play('scale1', {beat: 800, max: 60});
+      must('the bar that went wrong will come back: ' + (await signs()), (await signs()) === 12);
+      await t.play('scale1', {ledBeat: 1500, until: '#warm:not([hidden])'});
+      must('only those bars', (await words(t, '#warm .tell')).includes('where it went wrong'));
+      await t.tap('warmGo');
+      await t.play('drill', {dur: lengths(byId('star')), beat: 900, until: '#warm:not([hidden])'});
+      for (let i = 0; i < 2; i++) {
+        await t.tap('warmGo');
+        await t.play('scale1', {ledBeat: 1500, until: '#warm:not([hidden])'});
+      }
+      const {keys} = await saved(t);
+      must('two steady rounds with another key between: ' + J(keys), keys.G.level === 2 && keys.D.level === 1);
       await t.tap('warmGo');
       must('hear it first', (await stepNow(t)) === 'ear');
       for (let i = 0; i < 2; i++) await t.tap('copyNext');

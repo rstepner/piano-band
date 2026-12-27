@@ -8,11 +8,12 @@
 // Before each part a page says what it is and why you play it (content/why.js), and waits until you are ready.
 // You can also choose one piece yourself (screens/rehearse.js): then there is only that part, and its result is shown as always.
 
-import {$, cur, flow, g, save, store, today} from '../state.js';
+import {$, cur, flow, g, md, save, store, today} from '../state.js';
 import {er} from '../content/ear.js';
 import {LESSONS} from '../content/lessons.js';
 import {ALL, byId, kind, piece, short} from '../content/pieces.js';
 import {POS, rl} from '../content/reading.js';
+import {CH, SC1} from '../content/scales.js';
 import {places} from '../content/fingers.js';
 import {sections} from '../content/sections.js';
 import {ROOM, VENUE} from '../content/venues.js';
@@ -31,7 +32,7 @@ import {perform} from './bookings.js';
 import {copy, isNew} from './copy.js';
 import {finish, notDone} from './finish.js';
 import {offer} from './garage.js';
-import {dueKey, levelFor} from './keys.js';
+import {dues, levelFor, turn} from './keys.js';
 import {
   dueBack,
   earn,
@@ -45,7 +46,7 @@ import {
   starsOf,
   stepsDone,
 } from './progress.js';
-import {tempo} from './modes.js';
+import {fixBars, tempo} from './modes.js';
 import {end, play} from './run.js';
 import {count} from './score.js';
 import {putUp} from './sets.js';
@@ -103,11 +104,29 @@ const own = (sign, name, make, more) => ({
   ...more,
 });
 const fresh = (sign, name, gen) => own(sign, name, gen, {fresh: gen});
-// a scale or the chords of a key you know, unless you played them today
-function key() {
-  const p = byId(dueKey()),
-    played = ALL.some(x => x.of === p.of && lastDay(x.id) === today()); // with either hand
-  return levelFor(p) && !played && own(KIC[kind(p)], titleOf(p), () => p, {laps: LAPS});
+const playedNow = p => ALL.some(x => x.of === p.of && lastDay(x.id) === today()); // with either hand
+// One round of a key at a time, and the keys take turns. again: the sign is small, as you have been there.
+const oneRound = (p, again) => own(KIC[kind(p)], titleOf(p), () => p, {laps: 1, mix: true, again});
+// The warm-up: the scale or chords of two keys you know, the first of them twice. With one key it is that one. Nothing you have played today.
+function warmUp() {
+  const [a, b] = dues([...SC1, ...CH])
+    .filter(p => !playedNow(p))
+    .map(turn);
+  if (a && b) return [oneRound(a), oneRound(b), oneRound(a, true)];
+  return a ? [own(KIC[kind(a)], titleOf(a), () => a, {laps: LAPS})] : [];
+}
+// Two or three keys in turn, twice: the ones you left longest.
+export const canMix = list => dues(list).length > 1;
+export function mixKeys(list) {
+  const keys = dues(list).slice(0, 3).map(turn);
+  now = {
+    parts: [...keys.map(p => oneRound(p)), ...keys.map(p => oneRound(p))],
+    chosen: true,
+    k: 0,
+    just: -1,
+    ready: false,
+  };
+  begin();
 }
 const tune = (p, more) => own('tune', short(p), () => p, {id: p.id, ...more});
 // the tune that was new last time, or a week ago
@@ -145,10 +164,10 @@ function plan() {
 function theRest() {
   const l = lessonNow(),
     mine = songNow();
-  if (!l && mine) return [key(), tune(byId(mine))].filter(Boolean);
+  if (!l && mine) return [...warmUp(), tune(byId(mine))];
   if (!l) {
     return [
-      key(),
+      ...warmUp(),
       lastOpen() && fresh('ear', 'Play it back', er(Math.min(save.rp ?? 0, POS.length - 1)).gen),
       fresh('read', 'Reading line', rl(POS.length - 1).gen), // as far as your reading has come
       tune(longestAgo(VENUE[lastOpen()].gig.map(byId))),
@@ -159,13 +178,17 @@ function theRest() {
     known = ALL.filter(p => kind(p) === 'Tune' && save.fin[p.id]),
     old = longestAgo(known.filter(p => !l.parts.includes(p)));
   return [
-    next && !l.parts.includes(next)
-      ? own(MEMBERS[band()].icon, titleOf(next), () => next, {
-          member: true,
-          id: next.id,
-          why: `Play it well, and it helps to bring a new player: the ${MEMBERS[band()].name.toLowerCase()}.`,
-        })
-      : !l.parts.some(p => ['Scale', 'Chords'].includes(kind(p))) && key(),
+    ...(next && !l.parts.includes(next)
+      ? [
+          own(MEMBERS[band()].icon, titleOf(next), () => next, {
+            member: true,
+            id: next.id,
+            why: `Play it well, and it helps to bring a new player: the ${MEMBERS[band()].name.toLowerCase()}.`,
+          }),
+        ]
+      : !l.parts.some(p => ['Scale', 'Chords'].includes(kind(p)))
+        ? warmUp()
+        : []),
     ...l.parts.flatMap((p, k) => (done[k] ? [] : [...buildUp(p), step(l, k)])),
     known.length >= KNOWN && old && lastDay(old.id) !== today() && tune(old),
   ].filter(Boolean);
@@ -288,16 +311,17 @@ function drawSigns() {
       why,
     } = all ? overWords(now) : parts[k];
   box.querySelector('.today').innerHTML = parts
-    .map(({sign, name, step, bit, won, done}, i) => {
+    .map(({sign, name, step, bit, again, won, done}, i) => {
       const state = done ? 'done' : i === k ? 'now' : '',
         stars = won ? STARS.map(([icon], j) => starPic(icon, '', won[j])).join('') : '';
       return (
-        `<span class="${state}${step ? ' step' : ''}${bit ? ' bit' : ''}${i === just ? ' fresh' : ''}" ${job ? `role="button" data-p="${i}"` : 'role="img"'} aria-label="${name}${done ? ', done' : i === k ? ', next' : ''}${won ? `, ${count(won)} of 3 stars` : ''}">` +
-        `<i>${bit ? '' : ic(sign)}</i>${stars ? `<em>${stars}</em>` : ''}</span>`
+        `<span class="${state}${step ? ' step' : ''}${bit || again ? ' bit' : ''}${i === just ? ' fresh' : ''}" ${job ? `role="button" data-p="${i}"` : 'role="img"'} aria-label="${name}${done ? ', done' : i === k ? ', next' : ''}${won ? `, ${count(won)} of 3 stars` : ''}">` +
+        `<i>${bit || again ? '' : ic(sign)}</i>${stars ? `<em>${stars}</em>` : ''}</span>`
       );
     })
     .join('');
   box.querySelector('.today').hidden = parts.length < 2;
+  box.querySelector('.today').classList.toggle('many', parts.length > 9);
   box.querySelector('.tell > div').innerHTML =
     `${head ? `<small>${head}</small>` : ''}<h2>${name}</h2><p>${what}</p>${why ? `<p>${why}</p>` : ''}`;
   const go = box.querySelector('.tell .go'),
@@ -316,7 +340,7 @@ function drawSigns() {
   const more = !!last?.bit;
   past.dataset.w = more ? 'again' : 'skip';
   past.textContent = more ? 'Again' : job ? 'Full song' : 'Skip';
-  past.hidden = more ? false : all || (!!chosen && !parts[k].bit) || (job && k === parts.length - 1);
+  past.hidden = more ? false : all || (!!chosen && !parts[k].bit && !parts[k].mix) || (job && k === parts.length - 1);
   box.querySelector('.tell [data-w=hear]').hidden = all || !parts[k].hear;
 }
 onTurn(() => now && !box.hidden && drawSigns());
@@ -363,6 +387,14 @@ $('pnx').onclick = () => {
 // how many laps of a scale one run has: the warm-up is over sooner
 export const mostLaps = () => now?.parts[now.k]?.laps ?? 6;
 
+// So many steady laps of this key, and how many it needs to grow. Rounds with another key between them add up, and two are enough.
+export function steadyLaps(p, n) {
+  if (!now?.parts[now.k]?.mix) return [n];
+  now.steady ||= {};
+  now.steady[p.of] = (now.steady[p.of] || 0) + n;
+  return [now.steady[p.of], 2];
+}
+
 // How the part went: ok of n notes were right, or laps. slow: it did not get to its full speed. It counts either way, and then the page of the next one says so.
 export function went(ok, n, what = 'notes right', slow) {
   const part = now?.parts[now.k];
@@ -372,7 +404,9 @@ export function went(ok, n, what = 'notes right', slow) {
     : part.bit && ok < 0.75 * n
       ? ' Fine for now. It comes back in the tune.'
       : '';
-  part.went = `${part.name}: ${ok} of ${n} ${what}.${calm}`;
+  part.went = part.mix
+    ? `${part.name}: ${ok ? 'a steady round' : 'not steady yet'}.`
+    : `${part.name}: ${ok} of ${n} ${what}.${calm}`;
 }
 
 // The part was played. True when it was not the step of the lesson: then it is only that piece that gets its stars.
@@ -380,6 +414,7 @@ export function counted(won) {
   if (!now) return false;
   const part = now.parts[now.k];
   part.done = true;
+  if (part.spot) return true;
   if (part.step) {
     part.won = won;
     return false;
@@ -397,11 +432,37 @@ export function counted(won) {
 // In place of the result. False: no rehearsal is on.
 export function partOver() {
   if (!now || (now.chosen && now.k === now.parts.length - 1)) return false;
+  later();
   now.just = now.k;
   now.k = after(now.k);
   signs();
   return true;
 }
+// What went wrong in a tune comes back once, after the next piece. It is slow, and the band waits.
+function later() {
+  const {parts, k, job} = now,
+    p = cur,
+    next = parts.findIndex((x, i) => i > k && !x.done && !x.bit);
+  if (job || next < 0 || parts[k].spot || kind(p) !== 'Tune' || p.part) return;
+  const bars = fixBars(p, 'b');
+  if (!bars.length) return;
+  const from = bars[0] + 1,
+    to = bars.at(-1) + 1;
+  parts.splice(next + 1, 0, {
+    sign: 'tune',
+    name: `${short(p)}, once more`,
+    what: `Only ${from === to ? `bar ${from}` : `bars ${from} to ${to}`}, where it went wrong. The band waits for you.`,
+    why: 'After something else in between, it stays with you longer.',
+    again: true,
+    spot: true,
+    go() {
+      putUp(p);
+      md.slip = true;
+      play();
+    },
+  });
+}
+export const onlySpot = () => !!now?.parts[now.k]?.spot;
 
 // Left, or over. What was not played yet comes first the next time.
 export function offRehearsal() {

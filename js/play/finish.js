@@ -1,6 +1,6 @@
 // Laps, solos and the end of a run: the numbers, and what they prove.
 
-import {$, dreaming, flow, g, save, seq, src, store, today} from '../state.js';
+import {$, dreaming, flow, g, md, save, seq, src, store, today} from '../state.js';
 import {barNo} from '../music.js';
 import {crash, ctx} from '../sound.js';
 import {POS, climbed, readLine} from '../content/reading.js';
@@ -12,8 +12,8 @@ import {aim} from '../piano/mic.js';
 import {clearPage, end, farKeys, keepSlips} from './run.js';
 import {dotsOf, keepComing, near, playedToday, readWell} from './progress.js';
 import {grow} from './keys.js';
-import {keepPace, pickUp, well} from './modes.js';
-import {counted, mostLaps, went} from './rehearsal.js';
+import {keepPace, pickUp, pm, well} from './modes.js';
+import {counted, mostLaps, steadyLaps, went} from './rehearsal.js';
 import {change, learnt} from './change.js';
 import {lapsOver} from './garage.js';
 import {climb, faster, length, players, tuneOver} from './ladder.js';
@@ -146,7 +146,7 @@ function finishLaps() {
     : 'No clean lap yet. Slow down until every note is right.';
   if (!N) tip = 'No full lap yet.';
   else if (best) tip = `Best ${good} lap: ${best} beats a minute.`;
-  if (p.of && grow(p, clean.length))
+  if (p.of && grow(p, ...steadyLaps(p, clean.length)))
     tip += p.step
       ? ' Next time these chords ask for something new.'
       : ' The band will play more in this key next time.';
@@ -204,6 +204,19 @@ function finishPart(run) {
   const slower = g.lead && g.rate < 1;
   curtain();
   went(run.N - run.bad, run.N, undefined, slower);
+  counted(won);
+  result(won);
+}
+
+// The bars that went wrong, played once more after something else (rehearsal.js). The tune keeps the stars it has.
+export function finishSpot() {
+  const run = numbers(g),
+    won = stars(gigScore([run]));
+  md.slip = false;
+  if (well(run.bad, g.ev)) pm(g.p).slips = [];
+  store();
+  curtain();
+  went(run.N - run.bad, run.N);
   counted(won);
   result(won);
 }

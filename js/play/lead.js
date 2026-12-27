@@ -31,7 +31,8 @@ import {
   upTo,
 } from './run.js';
 import {loose, other, span, straight, swung} from './feel.js';
-import {finish, lap} from './finish.js';
+import {finish, finishSpot, lap} from './finish.js';
+import {onlySpot} from './rehearsal.js';
 import {length, players} from './ladder.js';
 import {even} from './score.js';
 import {inStep} from './pedal.js';
@@ -551,6 +552,7 @@ export function round() {
   if (src === 'mic') aim(0, true);
 }
 async function whole() {
+  if (onlySpot()) return finishSpot();
   md.slip = false;
   end();
   clearPage();

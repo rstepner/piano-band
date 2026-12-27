@@ -2744,6 +2744,10 @@ body[data-kind='step']:has(.nm) {
 .upright #warm > .rp {
   height: 40%;
 }
+/* a long road on a narrow screen */
+.upright .many i {
+  scale: 0.7;
+}
 .upright .today {
   height: calc(110 * var(--u));
   padding: 0 calc(16 * var(--u));
