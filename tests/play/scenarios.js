@@ -257,7 +257,7 @@ export const SCENARIOS = {
     size: UP,
     async run(t) {
       await t.tap('obPiano');
-      must('it says that it is a test', /test.*Skip/.test(await words(t, '.quiz')));
+      must('it says that it is a test', /finds your level.*new to piano/.test(await words(t, '.quiz')));
       await toTheDream(t);
       await t.play('L1b', {max: 4, beat: 750});
       await t.tap('music');

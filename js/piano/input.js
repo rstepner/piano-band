@@ -219,7 +219,7 @@ async function openMic() {
   return true;
 }
 // where a keyboard works, when this browser has no MIDI
-export const keysApp = () =>
+const keysApp = () =>
   /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.maxTouchPoints > 1 ? 'the MIDIWeb Browser app' : 'Chrome';
 function noPianoHelp() {
   if (window.top !== window.self) return 'Open this page in Safari or Chrome and allow the microphone.';

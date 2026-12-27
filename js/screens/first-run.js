@@ -4,7 +4,7 @@ import {$, save, src, store} from '../state.js';
 import {rouse, tuneUp} from '../sound.js';
 import {ic, pianoPic, tableau} from '../draw/art.js';
 import {DREAM} from '../draw/places.js';
-import {canKeys, connect, keysApp, useKeys, useMic, wantMic, wire} from '../piano/input.js';
+import {canKeys, connect, useKeys, useMic, wantMic, wire} from '../piano/input.js';
 import {dream, onward} from '../play/dream.js';
 import {onTurn, win} from './edges.js';
 import {front} from './front.js';
@@ -34,17 +34,16 @@ export const obEnd = () => {
     store();
   }
 };
-// the two ways to play: by keyboard, or by microphone where the browser has no MIDI. failed: no keyboard was found
+// What to do, and the ways to play: by keyboard, and by microphone. Only the microphone where the browser can't use keyboards. failed: no keyboard was found
 function pianos(failed) {
   const mic = !canKeys || wantMic,
-    way = (id, sign, name, text, main) =>
-      `<button${main ? ' class="main"' : ''} data-ob="${id}"${id === 'piano' && !canKeys ? ' disabled' : ''}>${ic(sign)}<span><b>${name}</b>${text}</span></button>`,
-    keys = !canKeys
-      ? `Needs ${keysApp()}`
+    way = (id, sign, name, main) => `<button${main ? ' class="main"' : ''} data-ob="${id}">${ic(sign)}${name}</button>`,
+    line = !canKeys
+      ? 'Let the microphone listen.'
       : failed
-        ? 'Not found. Turn it on, then try again'
-        : 'By cable or Bluetooth (MIDI)';
-  return `<div class="pianos">${way('piano', src && src !== 'mic' ? 'ok' : 'piano', 'Keyboard', keys, !mic)}${way('mic', 'mic', 'Microphone', "Any piano. Can't hear wrong keys", mic)}</div>`;
+        ? 'No keyboard found. Turn it on, then try again.'
+        : 'Connect a keyboard, or let the microphone listen.';
+  return `<p role="status">${line}</p><div class="pianos">${canKeys ? way('piano', src && src !== 'mic' ? 'ok' : 'piano', 'Keyboard', !mic) : ''}${way('mic', 'mic', 'Microphone', mic)}</div>`;
 }
 export function ob(k, failed) {
   obK = k;
@@ -57,8 +56,8 @@ export function ob(k, failed) {
     for (const [, file] of dreamHall().matchAll(/href="([^"]*)"/g)) new Image().src = file;
     o.innerHTML = `<div class="find">${pianoPic()}<h2>Your piano</h2>${pianos(failed)}</div><button class="round" data-ob="skip" aria-label="Skip">${ic('next')}</button>`;
   } else if (k === DREAMING) {
-    // the hall, and one key of the piano to press. The piano is asked for now, so that its keys start it.
-    o.innerHTML = `<button class="hall" data-ob="aud" aria-label="Play the piano">${dreamHall()}${PRESS}</button><div class="quiz"><div><h2>Find your level</h2><p>A short test: read and play. New to piano? Skip it.</p></div><button data-ob="skip">Skip</button></div>`;
+    // the hall, and one key of the piano to press. Who is new begins at lesson 1. Who comes back for the test only skips it. The piano is asked for now, so that its keys start it.
+    o.innerHTML = `<button class="hall" data-ob="aud" aria-label="Play the piano">${dreamHall()}${PRESS}</button><div class="quiz"><p>Play what you can. This finds your level.</p><button data-ob="skip">${save.ob ? 'Skip' : "I'm new to piano"}</button></div>`;
     if (!src && !wantMic) wire();
   } else {
     obEnd();

@@ -1245,8 +1245,8 @@ body[data-at=''] #play .ring {
   align-items: center;
   justify-content: center;
   gap: calc(10 * var(--u));
-  width: calc(206 * var(--u));
-  height: calc(56 * var(--u));
+  width: calc(232 * var(--u));
+  height: calc(64 * var(--u));
   border: var(--line);
   border-radius: calc(38 * var(--u));
   background: var(--cream);
@@ -1257,13 +1257,22 @@ body[data-at=''] #play .ring {
 .ways button > .ic {
   height: calc(28 * var(--u));
 }
-.ways .shut b {
+.ways span {
+  line-height: 1.1;
+}
+.ways small {
+  display: block;
+  margin-top: calc(3 * var(--u));
+  font-size: max(12px, calc(15 * var(--u)));
+  font-weight: 600;
+}
+.ways .shut span {
   opacity: 0.55;
 }
 /* the career is what the game is about */
 .ways .career {
-  width: calc(236 * var(--u));
-  height: calc(68 * var(--u));
+  width: calc(262 * var(--u));
+  height: calc(78 * var(--u));
   background: var(--yellow);
   font-size: calc(28 * var(--u));
 }
@@ -3439,36 +3448,20 @@ body[data-kind='step']:has(.nm) {
 .find h2 {
   font-size: 30px;
 }
-.pianos {
-  display: grid;
-  gap: 12px;
-  max-width: calc(100% - 2 * max(16px, var(--e-l)));
+.find p {
+  margin: -12px 16px 0;
+  font-size: 19px;
 }
-:root:not(.upright) .pianos {
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
+.pianos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
 }
 .pianos button {
-  justify-content: flex-start;
-  gap: 12px;
-  min-height: 72px;
-  padding: 8px 16px;
-  text-align: left;
-}
-.pianos button:disabled {
-  opacity: 1;
-  border-style: dashed;
-}
-.pianos .ic {
-  height: 32px;
-}
-.pianos span {
-  font-size: 15.5px;
-  font-weight: 500;
-}
-.pianos b {
-  display: block;
-  font-size: 20px;
+  min-width: 210px;
+  min-height: 64px;
+  border-radius: 32px;
 }
 /* what the dream is for, over the hall */
 .quiz {
@@ -3488,8 +3481,19 @@ body[data-kind='step']:has(.nm) {
   text-align: left;
 }
 .quiz p {
-  margin: 2px 0 0;
-  font-size: 17px;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+.quiz button {
+  flex: none;
+}
+.upright .quiz {
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 20px;
+  text-align: center;
+  text-wrap: balance;
 }
 #ob .hall {
   position: absolute;
