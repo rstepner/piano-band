@@ -229,6 +229,36 @@ button:disabled {
   overflow: hidden;
   clip-path: inset(50%);
 }
+/* the same words to see, while the music waits for you: play/run.js says them, draw/stage.js tells when */
+body.words #say {
+  z-index: 2;
+  left: 50%;
+  bottom: 8px;
+  width: max-content;
+  max-width: min(calc(560 * var(--u)), 100% - 2 * var(--side-l));
+  height: auto;
+  padding: calc(5 * var(--u)) calc(14 * var(--u));
+  border: var(--line);
+  border-radius: 14px;
+  background: var(--cream);
+  clip-path: none;
+  translate: -50%;
+  font-size: calc(16 * var(--u));
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+}
+#say p {
+  margin: 0;
+}
+#big {
+  font-weight: 800;
+}
+/* between two rounds there is only time for the short line */
+body.words.led #small {
+  display: none;
+}
 #stage .p {
   transition: opacity 0.3s;
 }
@@ -2920,6 +2950,9 @@ body[data-kind='step']:has(.nm) {
 .pills span:has(i + i) i {
   height: 18px;
   border-radius: 9px;
+}
+.pills span:has(:nth-child(4)) i {
+  height: 12px;
 }
 .pills .ok i {
   background: #735c6d;

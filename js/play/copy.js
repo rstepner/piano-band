@@ -121,6 +121,7 @@ function tell(intro, k) {
     c.p.h = c.p.h.split(' ');
     layout(c.p);
     c.ev = c.p.ev;
+    for (const n of c.ev.flatMap(e => e.n)) n.lh ??= n.m < 60; // below middle C it is the left hand, on its own staff
     paper();
   } else if (keys) {
     pic.innerHTML = '<div class="hand"></div>';
@@ -194,14 +195,15 @@ function page() {
 function paper() {
   pic.innerHTML = '<div class="page"></div>';
   const paper = pic.firstChild,
-    notes = c.ev.map(e => e.n.map(n => n.id).join(' ')).join(', ');
+    notes = c.ev.map(e => e.n.map(n => n.id).join(' ')).join(', '),
+    one = c.ev.reduce((a, e) => a + e.d, 0) <= c.p.bar;
   let big = Math.max(1, paper.clientWidth / 580), // a few notes only: on a wide page all of it grows
     width,
     height;
-  // two bars are smaller on a narrow page, as it all stands on one line
+  // only an intro has two bars: they get smaller until they stand on one line
   do {
     [width, height] = [paper.clientWidth / big, paper.clientHeight / big];
-    c.sheet = sheet(c.p, {width, height, names: save.names === 'on', full: true});
+    c.sheet = sheet(c.p, {width, height, names: save.names === 'on', full: one});
     big *= 0.9;
   } while (c.sheet.n > 1);
   big /= 0.9;

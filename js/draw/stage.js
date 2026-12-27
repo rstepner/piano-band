@@ -114,7 +114,8 @@ export function spot(i) {
 }
 
 // the play screen
-// While you play there are no messages: say() is only read out by a screen reader, and everything here is said by a picture.
+// say() is read out by a screen reader. While the music waits for you it is written on the stage too, until you play the note it was said at,
+// and its first line between two rounds. Never while a tune goes by in time, nor in a gig, the dream or a reading line: there all is said by a picture.
 // A gig is at its venue, what you practise is in the garage, and the dream in its concert hall, whatever the place.
 export function place(i) {
   if (i === at) return arrange();
@@ -154,7 +155,7 @@ export function strike(on) {
   $('stage').classList.remove('lit', 'count', 'nap', 'call', 'jam', 'over');
   $('lane').classList.remove('yours', 'back');
   $('turn').hidden = true;
-  document.body.classList.remove('hush', 'fix');
+  document.body.classList.remove('hush', 'fix', 'words');
   bobs.forEach(b => put(b, 'transform', ''));
   [...heads, ...strums, sticks].forEach(l => turnBy(l, 0));
   me?.rest();
@@ -184,6 +185,11 @@ export function scene() {
     document.body.classList.toggle('hush', hush);
   }
   document.body.classList.toggle('fix', !!g.sec || !!g.bars);
+  const waits = !g.lead || (g.round && pos < 0);
+  document.body.classList.toggle(
+    'words',
+    waits && !hush && !seq && !g.teach && !g.hear && !g.p.read && said === g.i && !!$('big').textContent,
+  );
   st.classList.toggle('lit', !g.sec && g.n >= band());
   st.classList.toggle('count', count);
   // your turn: the note that waits for you pulses until you play it
@@ -279,11 +285,15 @@ export function tell(a, b = '', kind = 'lost') {
   n.innerHTML = `<button class="round" data-n="home" aria-label="Back">${ic('back')}</button><div>${kind === 'none' ? pianoPic(true) : ''}${kind === 'sound' ? '' : `<h2>${esc(a)}</h2><p>${esc(b)}</p>`}<button class="main" data-n="go"${go}</button>${kind === 'sound' ? `<h2 class="tag">${esc(b)}</h2>` : ''}</div>`;
   n.hidden = false;
 }
+let said = null; // the note it was said at
 export function say(a, b = '') {
   // Anything new to say belongs on the stage, so it takes the result down. Only when it is up: page.js watches it.
   if (!$('res').hidden) $('res').hidden = true;
   $('big').textContent = a;
   $('small').textContent = b;
+  said = g && g.i;
+  const hint = $('teach')?.querySelector('.hint'); // at your own pace, on the strip
+  if (hint) hint.textContent = [a, b].filter(Boolean).join('. ');
 }
 export function dance(pos, n) {
   if (calm) return;
