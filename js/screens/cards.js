@@ -1,6 +1,7 @@
 // The result, and the Play, Next and Again buttons.
 
 import {$, cur, flow, g, save, setSeq, store} from '../state.js';
+import {song} from '../music.js';
 import {SONGS} from '../content/songs.js';
 import {CH, SC, SC1} from '../content/scales.js';
 import {LINES, READ} from '../content/reading.js';
@@ -11,6 +12,8 @@ import {ic, starPic, tableau, who} from '../draw/art.js';
 import {MEMBERS, SINGER} from '../draw/people.js';
 import {band, fit, say} from '../draw/stage.js';
 import {begin} from '../play/copy.js';
+import {lifted} from '../play/keys.js';
+import {how, pm, tempo} from '../play/modes.js';
 import {play} from '../play/run.js';
 import {between, counted, goOn, offRehearsal, partOver} from '../play/rehearsal.js';
 import {joins} from '../play/finish.js';
@@ -109,6 +112,12 @@ export function result(won, crowd, v = venueOf(save.piece)) {
     `<div class="won">${STARS.map(([icon, what], i) => starPic(icon, `${what}: ${won[i] ? 'star' : 'no star'}`, won[i])).join('')}</div>${nextMember()}` +
     `<div class="rp">${tableau(band(), {up: true, extra: heads})}</div>`;
   $('setup').classList.toggle('retry', count(won) < PASS); // the big button is Again
+  const more = song(cur) && !crowd && count(won) >= PASS && how(cur).lead && lifted(cur) > tempo(cur);
+  $('faster').hidden = !more;
+  if (more) {
+    $('faster').innerHTML = ic('bpm') + lifted(cur);
+    $('faster').setAttribute('aria-label', `Again, faster: ${lifted(cur)} beats a minute`);
+  }
   $('res').hidden = false;
   ui();
   meet();
@@ -212,6 +221,13 @@ export function again() {
   flow.redo = flow.pending;
   play();
 }
+// You know the scale of this key well, so the band can take the tune faster. It stays that way until you change it on the pause panel.
+$('faster').onclick = () => {
+  if (g || flow.busy) return;
+  pm(cur).bpm = lifted(cur);
+  store();
+  again();
+};
 export function choose(id) {
   offRehearsal();
   save.piece = $('piece').value = id;

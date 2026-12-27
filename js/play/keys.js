@@ -35,3 +35,10 @@ export function dueKey() {
     known = SC1.filter(levelFor).sort((a, b) => last(a).localeCompare(last(b)) || levelFor(a) - levelFor(b));
   return turn(known[0] || SC1[0]).id;
 }
+
+// The speed you are offered for a tune in a key you know: over the printed one, 4 beats a minute for each level of the key after the first.
+export function lifted(p) {
+  const minor = /m(?!aj)/.test(p.h[0]),
+    key = SC1.find(s => s.k === (p.k || 0) && s.of.endsWith('m') === minor);
+  return p.bpm / p.q + 4 * Math.max(0, levelFor(key) - 1);
+}
