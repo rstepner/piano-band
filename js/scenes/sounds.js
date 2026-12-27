@@ -40,7 +40,7 @@ export const chord = (ch, band) => t => {
   if (band.includes(0)) (kick(t), crash(t));
   if (band.includes(1)) bass(root(ch), t, 1);
   if (band.includes(2)) guitar(ch, t);
-  if (band.includes(3)) voice(r + 19, t, 1, 0.09, true);
+  if (band.includes(3)) voice(r + 19, t, 1, 0.09, 'a');
 };
 
 // How each member comes in, the rise: [ms, sound] in 1.2 s. And two bars alone, the fill, in 1.7 s.
@@ -48,7 +48,7 @@ export const RISE = [
   some(13, k => [k * 90, t => hat(t, 0.03 + 0.012 * k)]),
   some(10, k => [k * 120, t => bass(28 + k, t, 0.13)]),
   ['C', 'D', 'E', 'F'].map((ch, k) => [k * 300, t => guitar(ch, t)]),
-  [55, 57, 59, 60].map((m, k) => [k * 300, t => voice(m, t, 0.32, 0.05 + 0.01 * k)]),
+  [55, 57, 59, 60].map((m, k) => [k * 300, t => voice(m, t, 0.32, 0.05 + 0.01 * k, 'u')]),
 ];
 const beat = 212;
 // the singer's fill: [note, when it starts, how long it is], in ms
@@ -63,5 +63,5 @@ export const FILL = [
   some(8, k => [k * beat, t => ([0, 3, 6].includes(k) ? kick : snare)(t)]).concat([[8 * beat, crash]]),
   [36, 36, 43, 45, 48, 45, 43, 40].map((m, k) => [k * beat, t => bass(m, t, 0.18)]),
   ['C', 'C', 'F', 'F', 'C', 'G', 'G', 'G'].map((ch, k) => [k * beat, t => guitar(ch, t)]),
-  SUNG.map(([m, at, ms]) => [at, t => voice(m, t, ms / 1000, 0.12, true)]),
+  SUNG.map(([m, at, ms]) => [at, t => voice(m, t, ms / 1000, 0.12, 'a')]),
 ];

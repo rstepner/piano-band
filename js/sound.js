@@ -234,37 +234,93 @@ export const violins = (m, t, len) => {
   else if (src !== 'mic') pad('sawtooth', m, t, len, 0.05, 2200);
 };
 
-// The singer: a made voice, a buzz that is shaped by a mouth. ah: the mouth is open, otherwise it is a hum. The pitch shakes a little, as voices do, once the note stands.
-// Not with the mic open, which would take it for your piano.
-export function voice(m, t, len, v, ah) {
+// The singer: a made voice. A buzz, as from the vocal cords, and a little breath go through four filters, the hollows of the mouth and throat. Where they stand makes the vowel.
+// [Hz, dB, width in Hz] of each, for a low female voice, after the table in the manual of Csound, but brighter.
+const VOWEL = {
+  a: [
+    [800, 13, 80],
+    [1150, 11, 90],
+    [2800, 8, 120],
+    [3500, 8, 130],
+  ],
+  e: [
+    [400, 9, 60],
+    [1600, -3, 80],
+    [2700, 1, 120],
+    [3300, -3, 150],
+  ],
+  i: [
+    [350, 8, 50],
+    [1700, -4, 100],
+    [2700, -1, 120],
+    [3700, -3, 150],
+  ],
+  o: [
+    [450, 9, 70],
+    [800, 3, 80],
+    [2830, 4, 100],
+    [3500, 2, 130],
+  ],
+  u: [
+    [325, 6, 50],
+    [700, -2, 60],
+    [2530, -8, 170],
+    [3500, -11, 180],
+  ],
+};
+const OPENS = 0.07; // seconds in which the mouth opens into the vowel
+let sang = {m: 0, end: -1}; // the note before
+// vowel: a letter of VOWEL. Not with the mic open, which would take it for your piano.
+export function voice(m, t, len, v, vowel) {
   if (src === 'mic') return;
   const o = ctx.createOscillator(),
-    soft = ctx.createBiquadFilter(),
-    mouth = ctx.createBiquadFilter(),
-    g = ctx.createGain();
+    air = ctx.createBufferSource(),
+    breath = ctx.createGain(),
+    g = ctx.createGain(),
+    end = t + len,
+    tied = Math.abs(t - sang.end) < 0.12, // it goes on from the note before, and slides from there
+    stop = end + 0.1;
   o.type = 'sawtooth';
   o.frequency.value = hz(m);
-  o.detune.setValueAtTime(-40, t); // it slides up into the note
-  o.detune.linearRampToValueAtTime(0, t + 0.09);
-  for (let k = 0, at = t + 0.3; at < t + len; k++, at += 0.09) o.detune.linearRampToValueAtTime(k % 2 ? -14 : 14, at);
-  soft.frequency.value = ah ? 1150 : 520;
-  mouth.type = 'peaking';
-  mouth.frequency.value = ah ? 750 : 300;
-  mouth.Q.value = 2;
-  mouth.gain.value = 7;
-  const rise = Math.min(ah ? 0.06 : 0.25, len * 0.3);
+  o.detune.setValueAtTime(tied ? Math.max(-300, Math.min(300, 100 * (sang.m - m))) : -60, t);
+  o.detune.linearRampToValueAtTime(0, t + OPENS);
+  // Once the note stands, the pitch swings five and a half times a second, wider and wider at first, and never quite the same.
+  for (let k = 0, at = t + 0.28; at < end; k++, at += 0.09)
+    o.detune.linearRampToValueAtTime((k % 2 ? -1 : 1) * Math.min(28, 7 * (k + 1)) * (0.8 + 0.4 * Math.random()), at);
+  air.buffer = noise;
+  air.loop = true;
+  breath.gain.value = 0.05;
+  air.connect(breath);
+  for (const [f, db, wide] of VOWEL[vowel]) {
+    const b = ctx.createBiquadFilter(),
+      loud = ctx.createGain(),
+      to = Math.max(f, f < 1000 ? hz(m) : 0); // a singer opens the mouth so far that the lowest one is never under the note
+    b.type = 'bandpass';
+    b.Q.value = to / (wide * 2);
+    b.frequency.setValueAtTime(to * (f < 1000 ? 0.6 : 0.9), t);
+    b.frequency.linearRampToValueAtTime(to, t + OPENS);
+    loud.gain.value = 10 ** (db / 20);
+    o.connect(b);
+    breath.connect(b);
+    b.connect(loud).connect(g);
+  }
+  // each note swells a little and then lets go
   g.gain.setValueAtTime(0.0001, t);
-  g.gain.linearRampToValueAtTime(v, t + rise);
-  g.gain.setValueAtTime(v, t + len * 0.7);
-  g.gain.linearRampToValueAtTime(0.0001, t + len);
-  o.connect(soft).connect(mouth).connect(g).connect(out);
+  g.gain.linearRampToValueAtTime(v * 0.8, t + Math.min(0.05, len * 0.3));
+  g.gain.linearRampToValueAtTime(v, t + len * 0.45);
+  g.gain.linearRampToValueAtTime(v * 0.75, end - Math.min(0.05, len * 0.2));
+  g.gain.linearRampToValueAtTime(0.0001, stop);
+  g.connect(out);
   o.start(t);
-  o.stop(t + len + 0.03);
+  o.stop(stop);
+  air.start(t);
+  air.stop(stop);
+  sang = {m, end};
 }
 // one long note on a chord, under your tune: the note of the chord that is nearest to middle D
 export function hum(ch, t, len) {
   const r = (pc(ch) + 12) % 12,
     near = [0, chordOf(ch).mid, 7].map(x => 56 + ((r + x + 4) % 12)); // each between G sharp below and G above middle C
   near.sort((a, b) => Math.abs(a - 62) - Math.abs(b - 62));
-  voice(near[0], t, Math.min(3, len), 0.04);
+  voice(near[0], t, Math.min(3, len), 0.04, 'u');
 }

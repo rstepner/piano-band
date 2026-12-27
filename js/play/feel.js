@@ -67,7 +67,7 @@ const jamKeys = () => new Set(g.p.jam.notes.split(' ').map(n => (pc(n) + 12) % 1
 // a note the band plays: the other hand, softly, its own turn, on the guitar, or the tune of the singer you play for
 export const other = (h, T) =>
   g.p.sung && src !== 'mic'
-    ? voice(h.m, T, span(g.p, h.p, h.p + h.d) * g.per * 0.96, 0.1, true)
+    ? voice(h.m, T, span(g.p, h.p, h.p + h.d) * g.per * 0.96, 0.1, h.vowel)
     : h.call
       ? pluck(h.m, T, h.d * g.per)
       : pno(h.m, T, h.d * g.per, g.hear ? 0.3 : 0.17);

@@ -81,7 +81,8 @@ export function lineup(p, o, all) {
   if (bars) ev = ev.filter(e => bars.includes(barNo(p, e.p)));
   const p0 = bars ? Math.max(p.ev[0].p, bars[0] * p.bar) : ev[0].p,
     yours = (n, e) => !all && !e.call && mine(p, n, o.hand); // in a call, the band plays every note
-  for (const e of ev) for (const n of e.n) if (!yours(n, e)) gh.push({p: e.p, m: n.m, d: n.len ?? e.d, call: e.call});
+  for (const e of ev)
+    for (const n of e.n) if (!yours(n, e)) gh.push({p: e.p, m: n.m, d: n.len ?? e.d, call: e.call, vowel: n.vowel});
   if (!all && (o.hand !== 'b' || p.calls)) ev = ev.filter(e => oneHand(e, yours));
   ev.forEach((e, i) => (e.sp = ev[i + 1] ? ev[i + 1].p - e.p : e.d));
   return {ev, gh, p0, bars};

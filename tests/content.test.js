@@ -26,6 +26,7 @@ const {DREAM, placeFile, scene} = await import('../js/draw/places.js');
 const {LAPS, PARTS, nextPart, placeOf, won} = await import('../js/play/placing.js');
 const {barNo, chordOf, inHand, left, namesOf} = await import('../js/music.js');
 const {SETS} = await import('../js/samples.js');
+const {SUNG} = await import('../js/content/sung.js');
 const {sheet} = await import('../js/draw/engrave.js');
 const {readFile} = await import('../js/content/musicxml.js');
 const {addSong, addedSong, build, dropSong} = await import('../js/content/added.js');
@@ -160,6 +161,17 @@ test('every recording is in sounds, and nothing else', () =>
       .map(f => `${f}.mp3`)
       .sort(),
   ));
+test('the singer has a vowel for every note', () => {
+  for (const p of SUNG)
+    assert.match(
+      p.ev
+        .flatMap(e => e.n.filter(n => !n.lh))
+        .map(n => n.vowel)
+        .join(),
+      /^[aeiou](,[aeiou])*$/,
+      p.id,
+    );
+});
 test('ids are unique', () => {
   const ids = [...LESSONS, ...ALL, ...READ, ...LINES].map(x => x.id);
   assert.deepEqual(
