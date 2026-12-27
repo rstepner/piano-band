@@ -547,6 +547,27 @@ export const SCENARIOS = {
       must('its own best speed', (await saved(t)).best.C1l === 60);
     },
   },
+  // after the solo a lap has a change: the dots stay on the page until the notes are short, then comes the swing
+  'scale-change': {
+    store: J({...FULL, keys: {C: {level: 5}}, mode: {C1b: {bpm: 70}}}),
+    async run(t) {
+      const page = () =>
+        t.evalIn(() => (robot.has('#score .short') ? 'short' : robot.has('#score .swing') ? 'swing' : ''));
+      await choose(t, 'C1');
+      await t.tap('play');
+      await t.play('scale1', {ledBeat: 857, until: PAGE.solo});
+      must('plain at first, then dots', (await page()) === 'short');
+      await t.play('scale1', {ledBeat: 857, max: 15});
+      await t.adv(200);
+      must('the dots stay after long notes', (await page()) === 'short');
+      await t.play('scale1', {ledBeat: 857, max: 15, slips: Object.fromEntries(Array(15).fill('hold:150').entries())});
+      await t.adv(200);
+      must('then long and short', (await page()) === 'swing' && (await saved(t)).change === 1);
+      await t.play('scale1', {ledBeat: 857});
+      const r = await resultOf(t);
+      must(`all laps steady: ${J(r)}`, r.stars === 3 && (await saved(t)).change === 0 && !(await page()));
+    },
+  },
   // a note that is late two laps running gets its own practice: four notes with the hand, three times even, and the band is back
   'weak-spot': {
     store: J({...FULL, keys: {C: {level: 2}}}),
