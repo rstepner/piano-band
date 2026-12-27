@@ -401,17 +401,57 @@ export const SCENARIOS = {
       must('no harder reading', (await saved(t)).rp === 0);
       await lesson(t);
       await t.tap('warmGo');
-      must('it begins with lesson 1', (await stepNow(t)) === 'ear' && (await saved(t)).piece === 'L1');
+      must('it begins with lesson 1', (await stepNow(t)) === 'show' && (await saved(t)).piece === 'L1');
     },
   },
 
   // ---------- a lesson: hear it, copy it, read it, then its steps ----------
-  // a wrong key keeps your place, a second one lights the key. On the staff the note stays until it is right. An octave off is fine.
+  // First its intro: each step waits for its key, in any octave, and a skip ends it. Then the bit.
+  // A wrong key keeps your place, a second one lights the key. On the staff the note stays until it is right. An octave off is fine.
   copy: {
     store: J(NEW),
     size: UP,
     async run(t) {
+      const said = () => words(t, '#copy .learn'),
+        written = () => t.evalIn(() => document.querySelector('#say').offsetHeight > 1);
       await playStep(t, at('L1a'), 0);
+      const steps = await t.evalIn(() => document.querySelectorAll('#copy .dots i').length),
+        first = await said();
+      must(`it says what the lesson is about: ${first}`, (await stepNow(t)) === 'show' && steps === 3);
+      await t.adv(9000);
+      await notes(t, 63);
+      must('a wrong key and a long wait change nothing', (await said()) === first);
+      await notes(t, 72);
+      await t.adv(700);
+      const second = await said();
+      must('the right one goes on, in any octave', second !== first);
+      await t.call('hide', true);
+      await t.adv(8000);
+      await t.call('hide', false);
+      must('back from another app it is at the same step', (await said()) === second);
+      await t.tap('copyEar');
+      must('it starts over', (await said()) === first);
+      for (const m of [60, 67, 64]) {
+        must('a step for each key', (await stepNow(t)) === 'show');
+        await notes(t, m);
+        await t.adv(700);
+      }
+      must('and then the bit', (await stepNow(t)) === 'ear');
+      await t.tap('copyHome');
+      await playStep(t, at('L1a'), 0);
+      await t.tap('copyNext');
+      must('a skip leads there too', (await stepNow(t)) === 'ear');
+      await t.tap('copyHome');
+      // a bit without a hand, after an intro that was left
+      const arrow = () =>
+        t.evalIn(s => document.querySelector(s).ariaLabel + document.querySelector(s).textContent, SEL.copyNext);
+      await playStep(t, at('L6b'), 0);
+      must('the arrow is a word in an intro: ' + (await arrow()), (await arrow()) === 'Skip the introSkip');
+      await t.tap('copyNext');
+      must('and an arrow again: ' + (await arrow()), (await arrow()) === 'Next');
+      await t.tap('copyHome');
+      await playStep(t, at('L1a'), 0);
+      await t.tap('copyNext');
       // another app in the middle of the bit: it starts over, and the notes missed do not come all at once
       await t.adv(700);
       await t.call('hide', true);
@@ -437,10 +477,19 @@ export const SCENARIOS = {
       await notes(t, 74, 76, 77);
       await t.adv(900, 'read');
       must('then the first step starts', (await stepNow(t)) === 'away' && (await running(t)));
+      await notes(t, 66);
+      must('a wrong key is told in words', (await written()) && (await words(t, '#big')) === 'Not F#');
+      await notes(t, 60);
+      must('and they go with the right one', !(await written()));
       await t.tap('pauseBtn');
       await t.tap('leave');
       await playStep(t, at('L1a'), 0);
       must('it does not come twice', (await stepNow(t)) === 'away' && (await running(t)));
+      await t.tap('pauseBtn');
+      await t.tap('leave');
+      await playStep(t, at('mary'), 1);
+      await t.adv(300);
+      must('no words in time with the band', (await t.evalIn(() => robot.has('body.led'))) && !(await written()));
     },
   },
   // a chord counts when all its keys were played, in any order, and a lost piano ends it
@@ -449,6 +498,7 @@ export const SCENARIOS = {
     async run(t) {
       await choose(t, at('L6a'));
       await t.tap('play');
+      await t.tap('copyNext'); // its intro
       await heardIt(t);
       await notes(t, 55, 48);
       must('two of three keys are not the chord', (await stepNow(t)) === 'hand');
@@ -1195,7 +1245,9 @@ export const SCENARIOS = {
       await t.adv(6000, 'the first page');
       must('the first page waits', (await shown(t, SEL.warm)) && !(await running(t)) && (await stepNow(t)) === 'away');
       await t.tap('warmGo');
-      must('hear it first', (await stepNow(t)) === 'ear');
+      must('what it is about first', (await stepNow(t)) === 'show');
+      await t.tap('copyNext');
+      must('then hear it', (await stepNow(t)) === 'ear');
       for (let i = 0; i < 2; i++) await t.tap('copyNext');
       await run(t, 'dots', {beat: 900});
       await toNext(t);
@@ -2056,6 +2108,14 @@ export const SCENARIOS = {
     async run(t) {
       await playStep(t, at('L1a'), 0);
       await t.adv(1600, 'quiet');
+      const said = () => words(t, '#copy .learn'),
+        first = await said();
+      await t.adv(9000);
+      must('silence is no wrong key in the intro', (await said()) === first && (await stepNow(t)) === 'show');
+      await notes(t, 60);
+      await t.adv(900);
+      must('its key is heard: ' + (await said()), (await said()) !== first);
+      await t.tap('copyNext');
       await heardIt(t);
       await t.adv(600);
       await notes(t, 60, 62, 64, 65);
@@ -2184,6 +2244,8 @@ for (const [n, size] of [
     async run(t) {
       await t.shot('home');
       await playStep(t, at('C1'), 0);
+      await t.shot('what it is about');
+      await t.tap('copyNext');
       await t.shot('hear it');
       await t.tap('copyNext');
       await t.shot('read it');

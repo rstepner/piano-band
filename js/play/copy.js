@@ -65,6 +65,7 @@ export async function copy(l) {
       to.play();
     },
   });
+  c.run.p = p; // whoever ends a run looks at its piece, also during the intro
   c.hear = () => bring(p, {hand});
   l.intro ? tell(l.intro, 0) : c.hear();
 }
@@ -146,7 +147,8 @@ const button = (what, label, html) => {
 };
 const show = step => {
   const first = step === 'show';
-  if (first !== (c.step === 'show')) {
+  // as the screen was left, maybe by another lesson
+  if (first !== (box.dataset.step === 'show')) {
     button('ear', first ? 'Start over' : 'Hear it again', ic(first ? 'again' : 'ear'));
     button('next', first ? 'Skip the intro' : 'Next', first ? 'Skip' : ic('next'));
     for (const e of [pic, low]) e.ariaHidden = first; // the line says it all

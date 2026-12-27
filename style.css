@@ -261,6 +261,10 @@ body.words:not(.bare, .slim, .upright *) #stage:has(#keys:not([hidden])) #say {
   max-width: calc(100% - var(--side-l) - var(--side-r) - 326px);
   transform: none;
 }
+/* three lines of words reach up to the beads of the rounds */
+body.words:not(.bare, .slim, .upright *) #stage:has(#keys:not([hidden])) #laps {
+  visibility: hidden;
+}
 /* no room on the stage: stage.js finds a line you are not on, and the keyboard there makes room */
 body.words:is(.bare, .slim, .upright *) #say {
   position: fixed;
