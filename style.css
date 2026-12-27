@@ -1539,12 +1539,12 @@ body[data-at=''] #play .ring {
   text-align: center;
   white-space: normal;
 }
-/* the name of the place whose small road is up, on the line under the band, clear of all faces */
+/* the name of the place whose small road is up, on the line under the band, clear of all faces and of the ring of the big stop */
 .home h2 {
   position: absolute;
   z-index: 1;
   left: 50%;
-  top: 55%;
+  top: 51.5%;
   padding: calc(3 * var(--u)) calc(16 * var(--u));
   border: var(--line);
   border-radius: calc(20 * var(--u));
