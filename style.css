@@ -1513,7 +1513,7 @@ body[data-at=''] #play .ring {
   top: 44%;
 }
 /* ---------- why something is locked ---------- */
-/* keeping your progress. In plain pixels: --u gets small while the keyboard of a phone is up. */
+/* your account. In plain pixels: --u gets small while the keyboard of a phone is up. */
 #keep {
   width: min(460px, 100% - 32px);
   max-height: calc(100dvh - 16px);
@@ -1572,6 +1572,45 @@ body[data-at=''] #play .ring {
 }
 #keep .other {
   border-color: transparent;
+}
+/* some browsers show the page's own colour between the page and the keyboard */
+body:has(#keep) {
+  background: var(--plum);
+}
+/* a phone on its side with its keyboard up: one row, at the top, as the bar of the keyboard can cover the foot of the page */
+@media (max-height: 300px) {
+  #keep {
+    width: min(720px, 100% - 32px);
+    margin-top: 6px;
+    padding: 10px 16px 12px;
+  }
+  #keep > .round {
+    top: 8px;
+    scale: 0.8;
+  }
+  #keep h2 {
+    font-size: 20px;
+  }
+  #keep p {
+    margin: 2px 56px 8px 0;
+    font-size: 15px;
+  }
+  #keep form {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  #keep label {
+    flex: 1;
+    gap: 0;
+    font-size: 0; /* the heading says it already */
+  }
+  #keep input {
+    height: 46px;
+  }
+  #keep [role='alert'] {
+    order: -1;
+    width: 100%;
+  }
 }
 #needs {
   width: min(calc(560 * var(--u)), 100% - 32px);
