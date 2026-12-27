@@ -22,7 +22,7 @@ import {fingered} from '../content/findfingers.js';
 import {sections} from '../content/sections.js';
 import {goalOf, refreshers} from '../content/refresh.js';
 import {ROOM, VENUE, gigNameOf, venueOf} from '../content/venues.js';
-import {gigNow, ofNew, ofPiece, ofStep, titleOf} from './why.js';
+import {gigNow, levelledUp, ofNew, ofPiece, ofStep, titleOf} from './why.js';
 import {KIC, esc, ic, starPic, tableau} from '../draw/art.js';
 import {fingering} from '../draw/fingering.js';
 import {MEMBERS} from '../content/members.js';
@@ -136,7 +136,7 @@ function comeBack() {
     back &&
     byId(back.id) &&
     tune(byId(back.id), {
-      why: `${back.week ? 'You learnt it a week or more ago.' : 'It was new last time.'} Play it once more, so that it stays.`,
+      why: `${back.week ? 'You learned it a week or more ago.' : 'It was new last time.'} Play it once more, so that it stays.`,
     })
   );
 }
@@ -399,7 +399,7 @@ function overWords({lesson, song, stop, grew}) {
     const next = stopsOf(song).find(s => !s.done.every(Boolean)),
       name = next && lower(next.name);
     return {
-      head: grew ? `${grew.join(' and ')} grew` : '',
+      head: grew ? levelledUp(grew) : '',
       name: 'Well played',
       what:
         next?.id === stop ? '' : next ? `Next: the ${name}.`.replace('the bars', 'bars') : 'You have played all of it.',
@@ -408,8 +408,8 @@ function overWords({lesson, song, stop, grew}) {
   }
   const left = setFor(lastOpen()).filter(l => !learnt(l)).length;
   return {
-    head: grew ? `${grew.join(' and ')} grew` : '',
-    name: lesson && learnt(lesson) ? `Lesson ${parseInt(lesson.t)} learnt` : 'Well played',
+    head: grew ? levelledUp(grew) : '',
+    name: lesson && learnt(lesson) ? `Lesson ${parseInt(lesson.t)} done` : 'Well played',
     what: left
       ? `${many(left, 'more lesson')} before your ${gigNow()}.`
       : songNow()

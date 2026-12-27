@@ -863,7 +863,10 @@ export const SCENARIOS = {
       must('no slip stops it', !(await saved(t)).mode.after);
       await t.play('scale1', {ledBeat: 889, slips: {3: 'wrong', 4: 'wrong', 5: 'wrong'}});
       const read = await words(t, '#res .grown');
-      must(`the result has both: ${read}`, /C major grew/.test(read) && /Star: 11 of 14 notes right/.test(read));
+      must(
+        `the result has both: ${read}`,
+        /C major scale levelled up/.test(read) && /Star: 11 of 14 notes right/.test(read),
+      );
       must('the next one is another', (await saved(t)).after.major === 1);
       const r = await resultOf(t),
         bpm = (await saved(t)).mode.C1.bpm;

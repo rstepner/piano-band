@@ -54,6 +54,7 @@ const {asked, struck, touched} = await import('../js/play/touch.js');
 const {count, even, gigScore, played, stars} = await import('../js/play/score.js');
 const {tempo, well} = await import('../js/play/modes.js');
 const {due, grow, levelOf, lifted, turn} = await import('../js/play/keys.js');
+const {levelledUp} = await import('../js/play/why.js');
 const {CH, SC1, SCB, SCL} = await import('../js/content/scales.js');
 const dueKey = () => turn(due([...SC1, ...CH]) || SC1[0]).id;
 
@@ -124,6 +125,15 @@ test('a key grows once a day, and the one left longest is due', () => {
   assert.equal(dueKey(), 'A1l');
   save.best = {};
   save.keys = {};
+});
+
+test('keys that went up a level are named in plain words', () => {
+  const says = (...ids) => levelledUp(ids.map(byId));
+  assert.equal(says('F1'), 'F major scale levelled up');
+  assert.equal(says('chF2'), 'F major chords levelled up');
+  assert.equal(says('F1l', 'chF'), 'F major scale and chords levelled up');
+  assert.equal(says('Am1', 'G1', 'D1b'), 'A minor, G major and D major scales levelled up');
+  assert.equal(says('chG', 'F1'), 'G major chords and F major scale levelled up');
 });
 
 test('chords grow with what they ask for, and take turns with the scales', () => {

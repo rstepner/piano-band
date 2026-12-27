@@ -4,7 +4,7 @@ import {$, cur, flow, g, md, save, src, store, to} from '../state.js';
 import {song} from '../music.js';
 import {isPiece, short} from '../content/pieces.js';
 import {HALL, ROOM, VENUE} from '../content/venues.js';
-import {brings} from '../play/why.js';
+import {brings, levelledUp} from '../play/why.js';
 import {ic, placePic, ringPic, roadPic, roadY, starPic, tableau} from '../draw/art.js';
 import {MEMBERS} from '../content/members.js';
 import {band, member, shadow} from '../draw/people.js';
@@ -189,11 +189,11 @@ function keyWords({p, was, level, steady, n, read}) {
         ? 'All five pieces are yours.'
         : grewToday(p)
           ? `On another day: ${brings(p, level + 1)}.`
-          : `${steady} of ${many(n, 'round')} steady. ${level ? 'Three make it grow.' : 'One makes it yours.'}`;
+          : `${steady} of ${many(n, 'round')} steady. ${level ? 'Three take it up a level.' : 'One makes it yours.'}`;
   return `<div class="grown"><span role="img" aria-label="${level} of ${LEVELS}">${ringPic(
     Array.from({length: LEVELS}, (_, i) => i < level),
     grew ? level - 1 : -1,
-  )}<b>${sharps(p.of.replace(/^ch/, ''))}</b></span><div><h2>${name}${grew ? ' grew' : ''}</h2><p>${words}</p>${read ? `<p>${read}</p>` : ''}</div></div>`;
+  )}<b>${sharps(p.of.replace(/^ch/, ''))}</b></span><div><h2>${grew ? levelledUp([p]) : name}</h2><p>${words}</p>${read ? `<p>${read}</p>` : ''}</div></div>`;
 }
 function put() {
   const {key, won, crowd, v, bars, pay, next, takes, silent} = last,

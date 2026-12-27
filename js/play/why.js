@@ -7,7 +7,7 @@ import {KEYTUNE, byId, kind, short} from '../content/pieces.js';
 import {VENUE, gigNameOf} from '../content/venues.js';
 import {LEVELS, levelFor} from './keys.js';
 import {lastDay, lastOpen} from './progress.js';
-import {lower} from '../util.js';
+import {list, lower} from '../util.js';
 
 // The kinds of practice you can choose. what: what it is good for.
 export const KINDS = [
@@ -26,6 +26,23 @@ const BRINGS = {
 export const brings = (p, level) => BRINGS[p.of.startsWith('ch') ? 'chords' : 'scale'][level];
 
 export const gigNow = () => lower(gigNameOf(lastOpen()));
+
+// 'F major', for its scale and for its chords
+const keyName = p =>
+  short(p)
+    .replace(' harmonic', '')
+    .replace(/^Chords in /, '');
+// Keys that went up a level, in words: 'F major scale and chords levelled up'.
+export function levelledUp(pieces) {
+  const kinds = new Map(); // of each key: its scale, its chords, or both
+  for (const p of pieces) kinds.set(keyName(p), [...(kinds.get(keyName(p)) || []), lower(kind(p))]);
+  const all = [...kinds.values()].flat(),
+    alike = kinds.size > 1 && all.every(k => k === all[0]);
+  const names = alike
+    ? `${list([...kinds.keys()])} ${all[0] === 'scale' ? 'scales' : 'chords'}`
+    : list([...kinds].map(([key, has]) => `${key} ${list(has)}`));
+  return `${names} levelled up`;
+}
 
 function handsOf(p) {
   const sides = p.ev.flatMap(e => e.n.map(n => left(p, n)));

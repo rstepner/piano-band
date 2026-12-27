@@ -17,7 +17,7 @@ const LINE = {
       more = left < set.length ? 'more ' : '';
     return {
       pic: `<i class="day-ring">${ringPic(set.map(learnt))}${ic('sun')}</i>`,
-      text: left ? `Learn ${many(left, more + 'lesson')}` : many(set.length, 'lesson') + ' learnt',
+      text: left ? `Learn ${many(left, more + 'lesson')}` : many(set.length, 'lesson') + ' done',
       far: left ? `${set.length - left} of ${set.length}` : '',
       go: () => rehearse(lessonNow()),
     };
