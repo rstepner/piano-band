@@ -116,7 +116,7 @@ The piano needs its credit too: [Salamander Grand Piano V3](https://archive.org/
 ```
 npm ci                          once
 npm start                       play it on this computer
-npm test                        check the lessons, then play the game through (under 15 seconds)
+npm test                        check the lessons, then play the game through (about a minute)
 npm test -- gig 'copy*'         play only these scenarios
 npm run compare -- origin/main  for a change that should change nothing: compares every screen and sound
 npm run format                  tidy the code
