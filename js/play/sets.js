@@ -1,4 +1,4 @@
-// A set: pieces played one after another. A gig, or the dream.
+// A set: pieces played one after another. A gig, the dream, or the finale.
 
 import {$, cur, dreaming, flow, save, seq, setCur, setMd, setSeq, store} from '../state.js';
 import {ctx, orch} from '../sound.js';
@@ -11,6 +11,7 @@ import {end, gapT, play, setGapT} from './run.js';
 import {PASS, earn, openTo} from './progress.js';
 import {count, gigScore, stars} from './score.js';
 import {following, woke} from './dream.js';
+import {bow} from './finale.js';
 import {well} from './placing.js';
 import {offRehearsal} from './rehearsal.js';
 import {buttons, card, result} from '../screens/cards.js';
@@ -70,13 +71,14 @@ export function seqNext(st, n) {
   }
   setSeq(null);
   if (s.aud) woke(s);
+  else if (s.finale) bow();
   else gigEnd(s);
 }
 
 export function gig(v) {
-  const {name, gig: ids} = VENUE[v],
+  const {name, gig: ids, gigName = `${name} gig`} = VENUE[v],
     ps = ids.map(byId),
-    title = save.band ? `${save.band} at the ${name.toLowerCase()}` : `${name} gig`;
+    title = save.band ? `${save.band} at the ${name.toLowerCase()}` : gigName;
   setSeq({
     v,
     k: 0,
@@ -84,7 +86,7 @@ export function gig(v) {
     joined: '',
     items: ps.map((p, i) => ({
       p,
-      say: i ? [`Next: ${short(p)}`, ''] : [title, `${short(ps[0])} + ${short(ps[1])}`],
+      say: i ? [`Next: ${short(p)}`, ''] : [title, ps.map(short).join(' + ')],
     })),
   });
   seqShow();

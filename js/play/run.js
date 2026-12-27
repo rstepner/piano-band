@@ -2,8 +2,9 @@
 
 import {$, cur, dreaming, flow, g, paused, save, seq, setCur, setG, setPaused, sleep, src, store} from '../state.js';
 import {NN, barNo, isLong, lasts, octaveOff, reach, song, top} from '../music.js';
-import {audio, bass, crash, ctx, guitar, hat, hum, kick, orch, root, rouse, snare, vol} from '../sound.js';
+import {audio, bass, crash, ctx, guitar, hat, hum, kick, orch, root, rouse, snare, tuneUp, vol} from '../sound.js';
 import {piece} from '../content/pieces.js';
+import {HALL} from '../content/venues.js';
 import {SINGER} from '../draw/people.js';
 import {bare, draw, el, evs, holdBar, mark, oops, page} from '../draw/sheet.js';
 import {WHO, band, dance, hideKeys, say, scene, setStage, show, showKeys, strike} from '../draw/stage.js';
@@ -248,6 +249,7 @@ export async function play() {
     flow.busy = false;
     if (!ready) {
       hold(false); // the message is for the screen between runs
+      if (seq?.finale) strike(); // where the concert hall is not up yet
       notDone();
     }
   }
@@ -259,6 +261,7 @@ export async function wired() {
   rouse();
   if (!(await connect())) return false;
   audio();
+  if (seq?.v === HALL) tuneUp(); // the orchestra is wanted after the concert
   await Promise.race([ctx.resume().catch(() => {}), sleep(900)]);
   if (ctx.state === 'running') return true;
   say('Sound is asleep', 'Press Play once more to wake it up.');
@@ -302,7 +305,7 @@ function newRun(p, o) {
     v: 0, // how hard the last key was struck
     vel: 0, // and the last few
 
-    n: 0, // how many of the band play
+    n: seq?.finale ? band() : 0, // how many of the band play
     flow: 0, // notes in time since somebody joined: enough of them and the next one joins
     grid: -99, // the last half beat the band played, so that none is played twice
 
@@ -368,7 +371,7 @@ function begin() {
   got.clear();
   lastName = '';
   hold(true);
-  show(0);
+  show(g.n);
   mark();
   setStage(p);
   if (o.lead) {
@@ -490,10 +493,9 @@ export function slot(x, T, free) {
     rest = last.p + last.d - x; // beats to the end
   if (g.bm) x = g.bm[Math.min(g.bm.length - 1, barNo(p, x))] * p.bar + b;
   const ch = p.h[Math.max(0, Math.min(p.h.length - 1, Math.floor((free ? x % (p.h.length * hb) : x) / hb)))];
-  if (dreaming()) {
-    if (on) seq.in.forEach(k => orch(k, ch, T, g.per, b));
-    return;
-  }
+  seq?.beat?.(x);
+  if (on) seq?.in?.forEach(k => orch(k, ch, T, g.per, b)); // the groups of the orchestra that are in, in the dream and in the finale
+  if (dreaming()) return;
   if (g.n > 0) {
     if (!free) fill(x, T);
     if (feel(x, ch, T)) return;
@@ -561,7 +563,7 @@ function waitForYou() {
     noNames = save.names === 'off',
     w = noNames ? where(top(due).step) : due.n.map(n => n.s).join(' and ');
   if (!noNames) el(g.i).classList.add('help');
-  if (g.sec) return say(w); // nobody walks off while you practise a hard spot
+  if (g.sec || seq?.finale) return say(w); // nobody walks off while you practise a hard spot, or in the finale
   if (!g.n) return say(`Next: ${w}`, 'Stuck? Tap the music to pause, then skip the note.');
   g.n--;
   show(g.n);

@@ -4,7 +4,7 @@
 // bleFails: how each try for a Bluetooth keyboard fails.
 // full: only for npm run compare.
 import {KEY, PAGE, SEL} from './selectors.js';
-import {byId, lengths, nextPart, PARTS, VENUE} from './content.js';
+import {byId, HALL, lengths, nextPart, PARTS, VENUE} from './content.js';
 const J = o => JSON.stringify(o),
   UP = {width: 390, height: 720},
   WIDE = {width: 1440, height: 900};
@@ -659,6 +659,59 @@ export const SCENARIOS = {
         await t.press(60);
       }
       must('home stands at the new venue', (await bigNow(t)) === 'L20');
+    },
+  },
+  // the end of the story: the hall is closed until the classical gig is passed. A concert under two stars leads back to it, a good one to the finale,
+  // where the four groups come in one by one with all five on the stage, and home ends up at the gold hall
+  finale: {
+    store: J({...FULL, ...doneTo(33), piece: 'L33', flag: {...FULL.flag, lines: 1}, star: {}, open: HALL - 1}),
+    async run(t) {
+      const hall = 'gig' + HALL,
+        concert = async (v, o) => {
+          await t.tap('big');
+          for (const id of VENUE[v].gig) {
+            await run(t, id, o);
+            await t.adv(1700, 'after ' + id);
+          }
+        };
+      await t.tap(SEL.stop(hall));
+      must('it is closed', (await bigNow(t)) === 'gig' + (HALL - 1));
+      await concert(HALL - 1);
+      await t.tap('play');
+      await skipScene(t);
+      must('home stands at the hall', (await bigNow(t)) === hall);
+      await concert(HALL, {
+        slips: Object.fromEntries(Array.from({length: 300}, (_, i) => [i, i % 2 ? 'miss' : 'short'])),
+      });
+      must('not passed', (await resultOf(t)).stars < 2);
+      await t.tap('play');
+      must('home stays at the hall', (await bigNow(t)) === hall);
+      await concert(HALL);
+      must('passed', (await resultOf(t)).stars === 3);
+      await t.tap('play');
+      for (const size of [
+        [390, 720],
+        [1325, 1214],
+        [808, 336],
+      ]) {
+        await t.resize(...size);
+        await allInSight(t, 4);
+      }
+      await t.evalIn(() => {
+        const all = document.querySelector('#grandhall');
+        window.__in = new Set();
+        new MutationObserver(() => window.__in.add(all.querySelectorAll('.gr.in').length)).observe(all, {
+          subtree: true,
+          attributes: true,
+        });
+      });
+      await run(t, 'finale');
+      const seen = await t.evalIn(() => [...window.__in].join());
+      must('the groups come in one by one: ' + seen, /^(0,)?1,2,3,4/.test(seen));
+      await t.adv(8600, 'the end picture');
+      must('it has the name of the band', (await words(t, '#scene .e-name')) === 'The Tests');
+      await t.tap('sceneNext');
+      must('home stands at the gold hall', (await bigNow(t)) === hall && (await shown(t, '.there .glow')));
     },
   },
   // a phone that asks for no motion gets the last picture of a scene, and no hand moves
