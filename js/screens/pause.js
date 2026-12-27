@@ -20,8 +20,7 @@ import {handSign, leave} from '../play/copy.js';
 import {finish, notDone} from '../play/finish.js';
 import {offRehearsal, rehearsing} from '../play/rehearsal.js';
 import {seqShow} from '../play/sets.js';
-import {openBookings} from './bookings.js';
-import {path} from './home.js';
+import {wayOut} from './front.js';
 import {idle} from './cards.js';
 
 export function stop() {
@@ -67,7 +66,9 @@ export function pause(on, gone = false) {
     if (src === 'mic') $('pin').textContent = micLevel();
     $('psk').hidden = !!g.solo || !!g.lead;
     $('pnx').hidden = !rehearsing();
-    $('pst').innerHTML = seq?.booking ? `${ic('back')}<span>Gigs</span>` : `${ic('home')}<span>Home</span>`; // where leaving goes
+    $('pst').innerHTML = rehearsing()
+      ? `${ic('home')}<span>Home</span>`
+      : `${ic('back')}<span>${seq?.booking ? 'Bookings' : 'Career'}</span>`; // where wayOut() leads
     keepSlips();
     side = g.p.side;
     handSign(!seq);
@@ -158,8 +159,9 @@ $('stage').onclick =
 $('nap').onclick = () => {
   if (waking) waking = false;
   else if (g?.copy) {
+    const to = wayOut();
     leave();
-    path();
+    to();
   } else pause(true);
 };
 $('on').onclick = () => {
@@ -170,12 +172,12 @@ $('pause').onclick = e => {
 };
 $('pgo').onclick = () => pause(false);
 
-// leave: what was played still counts, a dream or gig left early changes nothing, and you land on the road, or on the list of gigs
+// leave: what was played still counts, a dream or gig left early changes nothing, and you land where you came from
 $('pst').onclick = () => {
-  const paid = seq?.booking;
+  const to = wayOut();
   stop();
   $('res').hidden = true;
-  paid ? openBookings() : path();
+  to();
 };
 $('psk').onclick = () => {
   pause(false);

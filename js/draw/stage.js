@@ -15,7 +15,8 @@ import {heard} from '../play/touch.js';
 import {next, ui} from '../screens/cards.js';
 import {edge, win} from '../screens/edges.js';
 import {obK} from '../screens/first-run.js';
-import {path, relay} from '../screens/home.js';
+import {wayOut} from '../screens/front.js';
+import {relay} from '../screens/home.js';
 
 export function showKeys(want, lab) {
   $('keys').innerHTML = keysSvg(want, lab);
@@ -293,7 +294,7 @@ export function tell(a, b = '', kind = 'lost') {
   say(a, b);
   const n = $('note');
   n.dataset.kind = kind;
-  n.innerHTML = `<button class="round" data-n="home" aria-label="Home">${ic('home')}</button><div>${kind === 'none' ? pianoPic(true) : ''}${kind === 'sound' ? '' : `<h2>${esc(a)}</h2><p>${esc(b)}</p>`}<button class="main" data-n="go" aria-label="${kind === 'sound' ? esc(b) : 'Try again'}">${ic({none: 'piano', lost: 'play', sound: 'hear'}[kind])}</button>${kind === 'sound' ? `<h2 class="tag">${esc(b)}</h2>` : ''}</div>`;
+  n.innerHTML = `<button class="round" data-n="home" aria-label="Back">${ic('back')}</button><div>${kind === 'none' ? pianoPic(true) : ''}${kind === 'sound' ? '' : `<h2>${esc(a)}</h2><p>${esc(b)}</p>`}<button class="main" data-n="go" aria-label="${kind === 'sound' ? esc(b) : 'Try again'}">${ic({none: 'piano', lost: 'play', sound: 'hear'}[kind])}</button>${kind === 'sound' ? `<h2 class="tag">${esc(b)}</h2>` : ''}</div>`;
   n.hidden = false;
 }
 $('note').onclick = e => {
@@ -301,7 +302,7 @@ $('note').onclick = e => {
   if (!what && $('note').dataset.kind !== 'sound') return;
   $('note').hidden = true;
   if (obK >= 0) return $('ob').querySelector('.main').click();
-  what === 'home' ? path() : next();
+  what === 'home' ? wayOut()() : next();
 };
 export function say(a, b = '') {
   if (!$('res').hidden) {

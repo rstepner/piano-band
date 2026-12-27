@@ -192,7 +192,8 @@ button:disabled {
 .upright .beam {
   opacity: 0.8;
 }
-.b-shut,
+/* move() in js/draw/people.js opens and shuts the singer's mouth */
+.b-shut:not([visibility='inherit']),
 .up > g > .b-body > .low,
 .up .low {
   visibility: hidden;
@@ -851,7 +852,7 @@ body.nap #nap {
   color: var(--cream);
   border-color: var(--cream);
 }
-body[data-at='home'] #hm,
+body[data-at='front'] #hm,
 body:is(.run, :has(#copy:not([hidden]), #warm:not([hidden]))) :is(#hm, #gear) {
   display: none;
 }
@@ -943,7 +944,7 @@ body:is(.run, :has(#copy:not([hidden]), #warm:not([hidden]))) :is(#hm, #gear) {
   inset: calc(-16 * var(--u));
 }
 body:not([data-at='res']) #setup > button:not(#play),
-body:is([data-at='home'], [data-at='keys'], .run) #setup {
+body:is([data-at='front'], [data-at='home'], [data-at='keys'], .run) #setup {
   display: none;
 }
 /* the music between runs: one large button on the band */
@@ -973,7 +974,138 @@ body[data-at=''] #play .ring {
   height: 72px;
 }
 
-/* ---------- home: the band, and the road under it ---------- */
+/* ---------- the first screen: the piano of the dream, and three thoughts over it ---------- */
+.front,
+#way {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #f3e2bd;
+}
+.hall > .scn,
+.front > .hall {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.dots {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: var(--cream);
+  stroke: var(--plum);
+  stroke-width: 3px;
+}
+.thought {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+}
+.thought .view {
+  position: absolute;
+  inset: 0;
+  border: 4px solid var(--plum);
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--cream);
+}
+.thought .view::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: calc(6 * var(--u)) solid var(--cream);
+  border-radius: 50%;
+}
+.thought.shut .view .scn {
+  opacity: 0.4;
+}
+.thought .plate {
+  position: absolute;
+  left: 50%;
+  bottom: calc(-16 * var(--u));
+  translate: -50%;
+  display: flex;
+  align-items: center;
+  gap: calc(9 * var(--u));
+  height: calc(46 * var(--u));
+  padding: 0 calc(16 * var(--u));
+  border: var(--line);
+  border-radius: calc(23 * var(--u));
+  background: var(--cream);
+  font-size: calc(21 * var(--u));
+  font-weight: 800;
+  white-space: nowrap;
+}
+.thought .go {
+  position: absolute;
+  right: calc(-26 * var(--u));
+  top: 50%;
+  translate: 0 -50%;
+  width: calc(76 * var(--u));
+  height: calc(76 * var(--u));
+}
+.thought .go .ic {
+  height: 48%;
+}
+.thought .lock {
+  position: static;
+}
+.till,
+.day-ring {
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--u));
+  font-style: normal;
+}
+.till .ic {
+  height: calc(25 * var(--u));
+}
+/* a piece of the ring for each part of today's rehearsal. Small, so its parts are plain and thick. */
+.day-ring {
+  position: relative;
+  justify-content: center;
+  width: calc(34 * var(--u));
+  height: calc(34 * var(--u));
+}
+.day-ring .ring {
+  position: absolute;
+  inset: 0;
+}
+.day-ring .ring :is(.rim, .under) {
+  display: none;
+}
+.day-ring .ring :is(.on, .off) {
+  stroke-width: 13;
+}
+.day-ring .ic {
+  height: 50%;
+}
+.day-ring.ok {
+  color: var(--coral);
+}
+/* the ways from there to the three parts: js/screens/ways.js */
+#way {
+  position: fixed;
+  z-index: 9;
+  background: none;
+}
+.bus {
+  position: absolute;
+  left: 0;
+  bottom: 4%;
+  height: 80%;
+}
+.upright .bus {
+  bottom: 22%;
+  width: 130%;
+  height: auto;
+}
+
+/* ---------- the road: the band, and the road under it ---------- */
 .home {
   position: relative;
   display: flex;
@@ -1146,31 +1278,6 @@ body[data-at=''] #play .ring {
 }
 .road .tag .ic {
   height: calc(20 * var(--u));
-}
-/* the daily rehearsal: top left, the mirror of the settings */
-.daily > button {
-  position: absolute;
-  z-index: 2;
-  left: var(--side-l);
-  top: calc(16px + var(--e-t));
-}
-/* small, so its parts are plain and thick, inside the line of the button */
-.daily .ring {
-  position: absolute;
-  inset: -1px;
-}
-.daily .ring :is(.rim, .under) {
-  display: none;
-}
-.daily .ring :is(.on, .off) {
-  stroke-width: 11;
-}
-.daily .ic {
-  position: relative;
-  height: 22px;
-}
-.daily .ok {
-  color: var(--coral);
 }
 /* the steps of a lesson, to play one again */
 #steps {

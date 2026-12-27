@@ -18,7 +18,10 @@ export const SEL = {
   orchestra: '#ob [data-ob=on]', // it plays, and a tap goes on
   scene: '#scene',
   sceneNext: '#scene .next',
-  daily: '#card [data-daily]',
+  career: '#card [data-door=career]', // the three thoughts of the first screen
+  way: '#way', // what plays between it and the page behind it
+  daily: '#card [data-door=rehearsal]',
+  bookings: '#card [data-door=bookings]',
   warm: '#warm .today',
   warmSkip: '#warm .skip',
   note: '#note',

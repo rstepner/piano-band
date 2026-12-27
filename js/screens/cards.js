@@ -25,6 +25,7 @@ export {met} from '../scenes/scenes.js';
 import {performAgain} from '../play/bookings.js';
 import {countUp, highKey, openBookings} from './bookings.js';
 import {onTurn, win} from './edges.js';
+import {toRoad} from './ways.js';
 import {FIRST, at, garageNext, homeOn, path, stepsDone, tapStop, setHomeOn, view} from './home.js';
 import {choosing, startSet} from './setlist.js';
 
@@ -208,12 +209,18 @@ export function ui() {
   const c = $('card'),
     h = c.dataset.home;
   const at = !c.hidden
-    ? {path: 'home', book: 'book', gigs: 'gigs', shop: 'shop'}[h] || 'keys'
+    ? {front: 'front', path: 'home', book: 'book', gigs: 'gigs', shop: 'shop'}[h] || 'keys'
     : $('res').hidden
       ? ''
       : 'res';
   document.body.dataset.at = at;
   document.body.classList.toggle('full', !!at);
+  const up = ['home', 'gigs'].includes(at); // the house leads to the first screen, the arrow back to where you were
+  if ($('hm').dataset.ic !== (up ? 'home' : 'back')) {
+    $('hm').dataset.ic = up ? 'home' : 'back';
+    $('hm').innerHTML = ic($('hm').dataset.ic);
+    $('hm').setAttribute('aria-label', up ? 'Home' : 'Back');
+  }
 }
 new MutationObserver(ui).observe($('card'), {
   attributes: true,
@@ -265,6 +272,7 @@ export function next() {
   if (g || flow.busy) return;
   if (between()) return goOn();
   if (choosing()) return startSet();
+  if (homeOn && view === 'front') return toRoad();
   if (flow.pending === 'gig' && flow.lastGig === HALL && gigPassed(HALL)) {
     finale(); // the last concert went well
     return play();

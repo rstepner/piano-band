@@ -1,4 +1,4 @@
-// One set for each place, without the band: js/draw/people.js puts them in. node places.mjs <place> [room | guests] <file.svg>
+// One set for each place, without the band: js/draw/people.js puts them in. node places.mjs <place> [room | guests] <file.svg>, and van bus for the van alone
 // place: garage openmic bar studio van jazz pop classical. 844 by 450, floor at y 238.
 import fs from 'node:fs';
 import {PLUM, arc, chain, circ, curve, frame, map, open, picture, rpoly} from './lib.mjs';
@@ -32,6 +32,7 @@ const box = (x0, y0, x1, y1) =>
 const ln = (...p) => open(p);
 const flat = (p, c, o = {}) => F(p, c, {still: true, ...o});
 const calm = false;
+const vx = 246; // where the van stands
 const plant = (x, y, s = 1, pot = C.OCHRE, col = '#2f7d5a') => {
   // a pot plant
   for (const [a, l, w] of [
@@ -828,110 +829,7 @@ const things = {
         {lw: 0.85},
       );
     }
-    // the van behind the band
-    const vx = 246;
-    S(
-      rpoly(
-        [
-          [vx, 206],
-          [vx, 74, 20],
-          [vx + 330, 74, 16],
-          [vx + 366, 128, 8],
-          [vx + 404, 140, 10],
-          [vx + 408, 206],
-        ],
-        5,
-      ),
-      C.IVORY,
-      {lw: 1.1},
-    );
-    S(
-      rpoly(
-        [
-          [vx, 206],
-          [vx, 148],
-          [vx + 405, 148],
-          [vx + 408, 206],
-        ],
-        3,
-      ),
-      C.PINK,
-      {lw: 0.9},
-    );
-    S(
-      rpoly(
-        [
-          [vx, 142],
-          [vx + 390, 142],
-          [vx + 404, 151],
-          [vx, 151],
-        ],
-        1,
-      ),
-      C.BUTTER,
-      {lw: 0.8},
-    );
-    [
-      [14, 60],
-      [82, 60],
-      [150, 60],
-      [218, 60],
-    ].forEach(([a, b], i) => {
-      const q = S(
-        rpoly(
-          [
-            [vx + a, 90],
-            [vx + a + b, 90],
-            [vx + a + b, 130],
-            [vx + a, 130],
-          ],
-          5,
-        ),
-        '#27325f',
-        {lw: 0.9},
-      );
-      if (i % 2) flat(R(vx + a, 90, vx + a + 14, 130), C.ROSE, {clip: q});
-      else flat(R(vx + a + b - 14, 90, vx + a + b, 130), C.ROSE, {clip: q});
-      L(ln([vx + a + 24, 126], [vx + a + 40, 94]), {lw: 0.7, ink: '#6f86c4'});
-    });
-    S(
-      rpoly(
-        [
-          [vx + 292, 90],
-          [vx + 322, 90],
-          [vx + 350, 130],
-          [vx + 292, 130],
-        ],
-        4,
-      ),
-      '#27325f',
-      {lw: 0.9},
-    );
-    S(circ(vx + 396, 168, 6), C.BUTTER, {lw: 0.8});
-    for (const x of [vx + 72, vx + 330]) {
-      S(circ(x, 206, 26), C.NIGHT, {lw: 1});
-      S(circ(x, 206, 12), C.IVORY, {lw: 0.8});
-      S(circ(x, 206, 4), C.ROSE, {lw: 0.6});
-    }
-    // luggage on the roof
-    L([ln([vx + 40, 74], [vx + 40, 66], [vx + 280, 66], [vx + 280, 74])], {lw: 1.4});
-    S(R(vx + 52, 40, vx + 108, 66, 3), C.OCHRE, {lw: SET});
-    S(R(vx + 112, 48, vx + 150, 66, 3), C.TEAL, {lw: SET});
-    S(
-      rpoly(
-        [
-          [vx + 158, 66],
-          [vx + 160, 50, 8],
-          [vx + 196, 52, 6],
-          [vx + 262, 58, 4],
-          [vx + 262, 66],
-        ],
-        2,
-      ),
-      C.NIGHT,
-      {lw: SET},
-    );
-    L([ln([vx + 68, 40], [vx + 68, 66]), ln([vx + 92, 40], [vx + 92, 66])], {lw: 0.8});
+    bus();
     bulbs(96, 60, vx + 6, 84, 14, 6);
     bulbs(vx + 340, 92, 744, 60, 12, 5);
     L([ln([96, 56], [96, Y]), ln([744, 56], [744, Y])], {lw: 2});
@@ -1322,7 +1220,113 @@ const things = {
   },
 };
 if (what === 'guests') guests();
+else if (what === 'bus') bus();
 else things[place]();
+// the van itself, behind the band
+function bus() {
+  S(
+    rpoly(
+      [
+        [vx, 206],
+        [vx, 74, 20],
+        [vx + 330, 74, 16],
+        [vx + 366, 128, 8],
+        [vx + 404, 140, 10],
+        [vx + 408, 206],
+      ],
+      5,
+    ),
+    C.IVORY,
+    {lw: 1.1},
+  );
+  S(
+    rpoly(
+      [
+        [vx, 206],
+        [vx, 148],
+        [vx + 405, 148],
+        [vx + 408, 206],
+      ],
+      3,
+    ),
+    C.PINK,
+    {lw: 0.9},
+  );
+  S(
+    rpoly(
+      [
+        [vx, 142],
+        [vx + 390, 142],
+        [vx + 404, 151],
+        [vx, 151],
+      ],
+      1,
+    ),
+    C.BUTTER,
+    {lw: 0.8},
+  );
+  [
+    [14, 60],
+    [82, 60],
+    [150, 60],
+    [218, 60],
+  ].forEach(([a, b], i) => {
+    const q = S(
+      rpoly(
+        [
+          [vx + a, 90],
+          [vx + a + b, 90],
+          [vx + a + b, 130],
+          [vx + a, 130],
+        ],
+        5,
+      ),
+      '#27325f',
+      {lw: 0.9},
+    );
+    if (i % 2) flat(R(vx + a, 90, vx + a + 14, 130), C.ROSE, {clip: q});
+    else flat(R(vx + a + b - 14, 90, vx + a + b, 130), C.ROSE, {clip: q});
+    L(ln([vx + a + 24, 126], [vx + a + 40, 94]), {lw: 0.7, ink: '#6f86c4'});
+  });
+  S(
+    rpoly(
+      [
+        [vx + 292, 90],
+        [vx + 322, 90],
+        [vx + 350, 130],
+        [vx + 292, 130],
+      ],
+      4,
+    ),
+    '#27325f',
+    {lw: 0.9},
+  );
+  S(circ(vx + 396, 168, 6), C.BUTTER, {lw: 0.8});
+  for (const x of [vx + 72, vx + 330]) {
+    S(circ(x, 206, 26), C.NIGHT, {lw: 1});
+    S(circ(x, 206, 12), C.IVORY, {lw: 0.8});
+    S(circ(x, 206, 4), C.ROSE, {lw: 0.6});
+  }
+  // luggage on the roof
+  L([ln([vx + 40, 74], [vx + 40, 66], [vx + 280, 66], [vx + 280, 74])], {lw: 1.4});
+  S(R(vx + 52, 40, vx + 108, 66, 3), C.OCHRE, {lw: SET});
+  S(R(vx + 112, 48, vx + 150, 66, 3), C.TEAL, {lw: SET});
+  S(
+    rpoly(
+      [
+        [vx + 158, 66],
+        [vx + 160, 50, 8],
+        [vx + 196, 52, 6],
+        [vx + 262, 58, 4],
+        [vx + 262, 66],
+      ],
+      2,
+    ),
+    C.NIGHT,
+    {lw: SET},
+  );
+  L([ln([vx + 68, 40], [vx + 68, 66]), ln([vx + 92, 40], [vx + 92, 66])], {lw: 0.8});
+}
 function guests() {
   // people seen from behind, only when the band arrives
   const rim = {

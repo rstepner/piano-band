@@ -1,4 +1,4 @@
-// Home: the road with one big stop to play, the button of the daily rehearsal, and the stats page with your keys.
+// The road, which is your career, with one big stop to play, and the stats page with your keys. The first screen is front.js.
 
 import {$, calm, flow, g, save, store} from '../state.js';
 import {LESSONS, lesson, nick} from '../content/lessons.js';
@@ -11,16 +11,17 @@ import {draw, redraw} from '../draw/sheet.js';
 import {band} from '../draw/stage.js';
 import {nums} from '../play/finish.js';
 import {play} from '../play/run.js';
-import {offRehearsal, partsDone, rehearse} from '../play/rehearsal.js';
+import {offRehearsal} from '../play/rehearsal.js';
 import {copy, isNew} from '../play/copy.js';
 import {PASS, isOpen, lastOpen, starsOf} from '../play/progress.js';
 import {ended, hallGig} from '../play/finale.js';
 import {LEVELS, due, levelOf} from '../play/keys.js';
 import {offer} from '../play/garage.js';
 import {choose, meet, pick, ui} from './cards.js';
-import {gigs, shop} from './bookings.js';
+import {gigs, openBookings, shop} from './bookings.js';
 import {edge, onTurn, win} from './edges.js';
 import {DREAMING, ob} from './first-run.js';
+import {drawFront, front, wayOut} from './front.js';
 import {book} from './songbook.js';
 import {menu} from './menu.js';
 import {chooseSet} from './setlist.js';
@@ -272,15 +273,9 @@ function road() {
   return `<div class="road" style="--u:${u.toFixed(3)}px;width:${end + (at === id ? 0 : Math.max(0, edge.r - 24 * u))}px"><svg class="line" width="${end}" height="1" aria-hidden="true">${roadPic(first, x, come, u, {bare: fills})}</svg>${stops}</div>`;
 }
 
-// The button of the daily rehearsal, with a piece of the ring for each part. It is there once you know enough for one, and its sun is coral when today's is done.
-function daily() {
-  const parts = partsDone(lessonOf(own)),
-    n = parts.filter(Boolean).length,
-    ok = n === parts.length;
-  return parts.length
-    ? `<button class="round${ok ? ' ok' : ''}" data-daily aria-label="Daily rehearsal, ${ok ? 'done' : `${n} of ${parts.length} parts done`}">${ringPic(parts)}${ic('sun')}</button>`
-    : '';
-}
+// for the first screen: the lesson you are at, if you are at one, and the place the road stands at
+export const lessonNow = () => lessonOf(nextStop(-1));
+export const placeNow = () => placeOf(at);
 
 // When you looked along the road and stopped, it goes back by itself, so that home always has its play sign.
 let back = 0; // the timer of that
@@ -305,14 +300,13 @@ function show(was) {
   const picked = was !== undefined;
   // load() may have put the card of a new lesson here
   if (!picked || !box.querySelector('.row'))
-    box.innerHTML = '<div class="home"><div class="hs"></div><div class="row"></div><div class="daily"></div></div>';
+    box.innerHTML = '<div class="home"><div class="hs"></div><div class="row"></div></div>';
   const row = box.querySelector('.row');
   const v = placeOf(at);
   standAt(v);
   if (v === HALL) tuneUp(); // the orchestra is large: fetch it now
   box.firstChild.classList.toggle('new', !LESSONS.some(frac)); // nothing done yet: the play sign beats
   row.innerHTML = road();
-  box.querySelector('.daily').innerHTML = daily();
   ui(); // the page takes its new shape now, or the row could not be scrolled yet
   // the band where it plays now. After the last concert there is still paper in the air.
   const hs = box.querySelector('.hs'),
@@ -393,11 +387,18 @@ $('card').addEventListener('contextmenu', e => {
   if (e.target.closest('.big, .tag')) steps();
 });
 
+// Top left: from the road and the list of gigs to the first screen. From the stats and the songbook back to where they were opened, and from anything else to the road or the list.
+let cameFrom = 'path';
 $('hm').onclick = () => {
-  if (!g && !flow.busy) path();
+  if (g || flow.busy) return;
+  const page = homeOn && ['keys', 'book'].includes(view);
+  if (homeOn && ['path', 'gigs'].includes(view)) front();
+  else (page ? {front, path, gigs: openBookings}[cameFrom] : wayOut())();
 };
 export let view = '';
 export const setView = x => {
+  if (['keys', 'book'].includes(x) && ['front', 'path', 'gigs', 'shop'].includes(view))
+    cameFrom = view === 'shop' ? 'gigs' : view;
   view = x;
   homeOn = true;
 };
@@ -433,7 +434,6 @@ $('card').onclick = e => {
     if (on('[data-step]')) return start(lessonOf(at), +on('[data-step]').dataset.step);
     if (e.target.id === 'steps' || on('[data-shut]')) return $('steps').close(); // beside the sheet
     if (on('[data-more]')) return steps();
-    if (on('[data-daily]')) return !g && !flow.busy && rehearse(lessonOf(own), placeOf(own));
     if (on('[data-stop]')) tapStop(on('[data-stop]').dataset.stop);
     return;
   }
@@ -447,6 +447,6 @@ $('card').onclick = e => {
 // the page is laid out for the screen's width, so lay it out again when that changes, and keep what was played
 export const relay = () => {
   redraw();
-  if (homeOn) ({keys: home, book, gigs, shop})[view]?.() ?? (view === 'path' && show());
+  if (homeOn) ({front: drawFront, path: () => show(), keys: home, book, gigs, shop})[view]?.();
 };
 onTurn(relay);

@@ -94,6 +94,10 @@ export async function record(browser, name, {url, full = false}) {
         await robot.frames();
         await robot.settle();
       });
+    // the game opens on the first screen, and most scenarios begin on the road behind its largest thought
+    const toTheRoad = async () => {
+      if (!sc.front && (await ev(s => !!document.querySelector(s), SEL.career))) await t.enter('career');
+    };
     const t = {
       cp: n => ev(n => robot.cp(n), n),
       only: (n, s) => ev(([n, s]) => robot.cp(n, s), [n, s]),
@@ -101,6 +105,11 @@ export async function record(browser, name, {url, full = false}) {
       async tap(k, o) {
         await ev(([s, o]) => robot.tap(s, o), [sel(k), o]);
         await t.cp('tap ' + k);
+      },
+      // a thought on the first screen, and a tap that ends the way it takes you
+      async enter(k) {
+        await t.tap(k);
+        if (await ev(s => !document.querySelector(s).hidden, SEL.way)) await t.tap('way');
       },
       async set(k, v) {
         await ev(([s, v]) => robot.set(s, v), [sel(k), v]);
@@ -163,6 +172,7 @@ export async function record(browser, name, {url, full = false}) {
         await page.reload();
         await settle();
         await t.cp('reloaded');
+        await toTheRoad();
       },
       async shot(n) {
         if (!full) return;
@@ -174,6 +184,7 @@ export async function record(browser, name, {url, full = false}) {
     await page.goto(url);
     await settle();
     await t.cp('opened');
+    await toTheRoad();
     await sc.run(t);
   } catch (e) {
     res.error = `${String(e.message)
