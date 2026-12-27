@@ -199,7 +199,7 @@ const skipScene = async t => {
 // the lessons up to number n, all played and learned
 const doneTo = n => ({
   pd: Object.fromEntries(LESSONS.slice(0, n).map(l => [l.id, Object.fromEntries(l.parts.map((_, k) => [k, 1]))])),
-  learned: Object.fromEntries(LESSONS.slice(0, n).map(l => [proofOf(l).id, 1])),
+  mine: Object.fromEntries(LESSONS.slice(0, n).map(l => [proofOf(l).id, 1])),
 });
 // how often the page is changed while nothing happens for a second
 const changes = async t => {
@@ -1287,7 +1287,7 @@ export const SCENARIOS = {
       await toNext(t);
       await says('Lesson 1 played');
       await t.tap('warmGo');
-      must('the next lesson comes first today', (await bigNow(t)) === 'L2' && !(await saved(t)).learned.L1b);
+      must('the next lesson comes first today', (await bigNow(t)) === 'L2' && !(await saved(t)).mine.L1b);
       // the day after
       await t.evalIn(async () => {
         const {save, store} = await import('/js/state.js');
@@ -1300,7 +1300,7 @@ export const SCENARIOS = {
       await t.tap('warmGo');
       await t.play('L1b', {...L1b, slips: slips(2, 8, 11, 19)});
       await says('26 of 30. Ode to Joy is yours.', 'C position');
-      must('it is kept', (await saved(t)).learned.L1b === 1);
+      must('it is kept', (await saved(t)).mine.L1b === 1);
       await t.tap('warmBack');
       await t.tap('homeBtn');
       await t.enter('career');
@@ -1350,7 +1350,7 @@ export const SCENARIOS = {
       await t.tap('#needs .round');
       await change(async () => {
         const {save, store} = await import('/js/state.js');
-        save.learned.L6b = 1;
+        save.mine.L6b = 1;
         store();
       });
       must('the road, and no lock', (await bigNow(t)) === 'gig1');
