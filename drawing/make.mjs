@@ -1,5 +1,7 @@
-// Makes every picture of the game from the drawings here: node drawing/make.mjs [rooms | people]
+// Makes every picture of the game from the drawings here: node drawing/make.mjs [rooms | people | looks | bookings]
 // art/<place>.webp: the places, without the band. art/band/<who>-<part>.webp: the band in parts that move. js/draw/parts.js: where each part goes.
+// looks: only the clothes and the pianos of the shop, art/band/<who>-<part>-<look>.webp. people makes those too.
+// bookings: only the rooms of the gigs and what stands on the stage there, art/stage-<item>.webp. rooms makes those too.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -59,7 +61,16 @@ async function save(name, code, dots, {trim, quality = 0.9} = {}) {
   return box;
 }
 
-if (only !== 'people') {
+if (!only || only === 'rooms' || only === 'bookings') {
+  for (const p of ['books', 'party', 'wedding', 'lobby', 'mall']) {
+    // the more small things in a room, the smaller it is saved
+    await save(p, svg('bookings.mjs', p, 'room'), p === 'books' ? 2.5 : 3, {quality: p === 'wedding' ? 0.8 : 0.7});
+    await save(p + '-guests', svg('bookings.mjs', p, 'guests'), 2, {quality: 0.8});
+  }
+  for (const p of ['lights', 'spots', 'star'])
+    await save('stage-' + p, svg('bookings.mjs', p, 'stage'), 2.5, {quality: 0.85});
+}
+if (!only || only === 'rooms') {
   for (const p of ['garage', 'openmic', 'bar', 'studio', 'van', 'pop', 'classical'])
     await save(p, svg('places.mjs', p, 'room'), 3, {quality: 0.8});
   for (const p of ['openmic', 'bar', 'jazz', 'van', 'pop', 'classical'])
@@ -105,18 +116,47 @@ const PEOPLE = [
   ['you', 'hall', {piano: ['piano'], legs: ['legs']}],
   ['you', 'gala', YOU],
 ];
-if (only !== 'rooms') {
-  const PARTS = {},
-    PIVOT = {},
+// What the shop sells: which parts are other ones in each look, by the who and pose they are drawn with. A short sleeve leaves the forearms as they are.
+const ARMS = ['armL', 'foreL', 'armR', 'foreR'],
+  LONG = {
+    you: {'-': ['legs', ...ARMS, 'torso', 'head'], hall: ['legs']},
+    drums: {'-': ['torso', 'head', 'armL', 'armR'], up: ['armL']},
+    bass: {'-': ['body', 'head', 'armL', 'foreL']},
+    guitar: {'-': ['body', 'head', 'front', 'armL', 'foreL']},
+    singer: {'-': ['body', 'head', 'foreR', 'front'], up: ['foreR'], shut: ['head']},
+  },
+  PIANO = {you: {'-': ['piano']}};
+const LOOKS = {
+  sun: {
+    ...LONG,
+    you: {'-': ['legs', 'armL', 'armR', 'torso', 'head'], hall: ['legs']},
+    bass: {'-': ['body', 'head', 'armL']},
+    guitar: {'-': ['body', 'head', 'front', 'armL']},
+    singer: {'-': ['body', 'head'], shut: ['head']},
+  },
+  night: {...LONG, singer: {'-': ['body', 'head', 'front', 'armR', 'foreR'], up: ['armR', 'foreR'], shut: ['head']}},
+  show: LONG,
+  blue: PIANO,
+  white: PIANO,
+  gold: PIANO,
+};
+if (only !== 'rooms' && only !== 'bookings') {
+  const old = only === 'looks' ? await import('../js/draw/parts.js') : {},
+    PARTS = {...old.PARTS},
+    PIVOT = {...old.PIVOT},
     at = ([x, y, w, h]) => [x - 150, y - 184, w, h];
-  for (const [who, pose, parts] of PEOPLE) {
-    const code = svg('people.mjs', who, pose),
-      own = who + (pose === '-' ? '' : '-' + pose);
+  const just = (code, who, groups) =>
+    code.replace(
+      /<svg[^>]*>/,
+      `$&<style>[data-pivot]{display:none}${groups.map(g => `#${who}-${g}`).join()}{display:inline}</style>`,
+    );
+  const named = (who, pose) => who + (pose === '-' ? '' : '-' + pose);
+  for (const [who, pose, parts] of only === 'looks' ? [] : PEOPLE) {
+    const code = svg('people.mjs', who, pose);
     for (const [name, groups] of Object.entries(parts)) {
-      const hide = `<style>[data-pivot]{display:none}${groups.map(g => `#${who}-${g}`).join()}{display:inline}</style>`,
-        key = `${own}-${name}`,
+      const key = `${named(who, pose)}-${name}`,
         turns = code.match(new RegExp(`id="${who}-${groups[0]}"[^>]*data-pivot="([^"]*)"`));
-      PARTS[key] = at(await save('band/' + key, code.replace(/<svg[^>]*>/, '$&' + hide), 4, {trim: true}));
+      PARTS[key] = at(await save('band/' + key, just(code, who, groups), 4, {trim: true}));
       if (/arm|fore|head/.test(name)) PIVOT[key] = turns[1].split(',').map((v, i) => +(v - [150, 184][i]).toFixed(1));
     }
     if (pose !== '-' || who === 'you') continue;
@@ -127,11 +167,21 @@ if (only !== 'rooms') {
       .replace(/ mask="[^"]*"/g, '');
     PARTS[who] = at(await save('band/' + who, dark, 3, {trim: true}));
   }
-  for (const thing of ['amp', 'amp2', 'stand', 'chair'])
+  for (const thing of only === 'looks' ? [] : ['amp', 'amp2', 'stand', 'chair'])
     PARTS[thing] = at(await save('band/' + thing, svg('people.mjs', thing, '-'), 4, {trim: true}));
+  for (const [look, people] of Object.entries(LOOKS))
+    for (const [who, pose, parts] of PEOPLE) {
+      const other = people[who]?.[pose];
+      if (!other) continue;
+      const code = svg('people.mjs', who, pose, look);
+      for (const name of other) {
+        const key = `${named(who, pose)}-${name}-${look}`;
+        PARTS[key] = at(await save('band/' + key, just(code, who, parts[name]), 4, {trim: true}));
+      }
+    }
   const lines = o =>
     Object.entries(o)
-      .map(([k, v]) => `  '${k}': [${v.join(', ')}],\n`)
+      .map(([k, v]) => `  ${/^\w+$/.test(k) ? k : `'${k}'`}: [${v.join(', ')}],\n`)
       .join('');
   fs.writeFileSync(
     path.join(here, '../js/draw/parts.js'),

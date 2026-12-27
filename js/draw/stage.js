@@ -6,7 +6,7 @@ import {ctx} from '../sound.js';
 import {HALL, venueOf} from '../content/venues.js';
 import {esc, ic, keysSvg, pianoPic} from './art.js';
 import {fingering} from './fingering.js';
-import {MEMBERS, SINGER, member, parts, pianist, put, singer, turnBy, you} from './people.js';
+import {MEMBERS, SINGER, dress, member, parts, pianist, put, singer, turnBy, you} from './people.js';
 import {DREAM, NIGHT, beam, frame, matOf, matYou, room, spotOf, standing, things} from './places.js';
 import {bare, dots, draw, evs, fence, mark, page, pg} from './sheet.js';
 import {lapsLeft} from '../play/garage.js';
@@ -94,6 +94,11 @@ function arrange() {
   put($('you'), 'transform', spotOf(at, wide, -1));
   people.forEach((p, i) => put(p, 'transform', spotOf(at, wide, i)));
   spot(-1);
+}
+// something new from the shop is in use
+export function dressUp() {
+  dress(svg);
+  arrange();
 }
 // draw a part of the stage again only when it is another one
 const draw1 = (el, art) => {

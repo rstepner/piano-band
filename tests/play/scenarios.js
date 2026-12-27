@@ -814,6 +814,51 @@ export const SCENARIOS = {
       must('the big button is the lesson', !(await shown(t, SEL.warm)));
     },
   },
+  // a booking from the list: one take, paid, gone from the list, and the money buys something that the band then wears
+  booking: {
+    store: J({
+      ...FULL,
+      piece: 'L8',
+      open: 2,
+      coins: 130,
+      book: {offer: [{id: 'bk1', place: 'books'}], played: []},
+      ...doneTo(8),
+    }),
+    async run(t) {
+      const p = byId('bk1'),
+        {piece} = await saved(t),
+        well = {ledBeat: 60000 / p.bpm, dur: lengths(p)};
+      await t.evalIn(async () => (await import('/js/screens/bookings.js')).openBookings());
+      const list = () => t.all('.offer', 'gig');
+      must('three gigs on the list', (await list()).length === 3);
+      await t.tap(SEL.gig(0));
+      await t.play('booking', {...well, max: 6});
+      await t.tap('music');
+      await t.tap('leave');
+      must('left early: back on the list, not paid', (await saved(t)).coins === 130 && (await list()).length === 3);
+      await t.tap(SEL.gig(0));
+      await t.play('booking', well);
+      await t.adv(1500, 'paid');
+      const after = await saved(t);
+      must('played well it pays the fee and three tips', after.coins === 165);
+      must('it is not on the list again', after.book.played.join() === 'bk1');
+      await t.tap('again');
+      await t.play('booking', well);
+      await t.adv(1500, 'the same again');
+      must('the same again pays nothing more', (await saved(t)).coins === 165);
+      await t.tap('play');
+      must('next goes to the list, full again', (await list()).length === 3);
+      must('without the tune just played', !(await saved(t)).book.offer.some(o => o.id === 'bk1'));
+      await t.tap('shop');
+      await t.tap(SEL.shelf(1));
+      await t.tap(SEL.thing('sun'));
+      await t.tap('buy');
+      const mine = await saved(t);
+      must('bought and in use', mine.coins === 15 && mine.own.join() === 'sun' && mine.look.clothes === 'sun');
+      must('the band wears it', await shown(t, '.see [href$="-sun.webp"]'));
+      must('your own lesson is still yours', mine.piece === piece);
+    },
+  },
   gig: {
     store: J({...FULL, piece: 'L3', gig: {}, star: {}, open: 0, ...doneTo(3)}),
     async run(t) {

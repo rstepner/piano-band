@@ -63,3 +63,11 @@ export const venueOf = id =>
     0,
     VENUE.findIndex(v => v.ids.includes(id)),
   );
+// Where the bookings are (play/bookings.js). A tune names the ones it suits, in places.
+export const BOOKED = {
+  books: 'Book store',
+  party: 'Party',
+  wedding: 'Wedding',
+  lobby: 'Hotel lobby',
+  mall: 'Mall',
+};

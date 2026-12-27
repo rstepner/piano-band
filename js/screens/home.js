@@ -18,6 +18,7 @@ import {ended, hallGig} from '../play/finale.js';
 import {LEVELS, due, levelOf} from '../play/keys.js';
 import {offer} from '../play/garage.js';
 import {choose, meet, pick, ui} from './cards.js';
+import {gigs, shop} from './bookings.js';
 import {edge, onTurn, win} from './edges.js';
 import {DREAMING, ob} from './first-run.js';
 import {book} from './songbook.js';
@@ -425,7 +426,7 @@ function go(k) {
 $('card').onclick = e => {
   e.stopPropagation();
   const on = q => homeOn && e.target.closest(q);
-  if (view === 'book') return;
+  if (['book', 'gigs', 'shop'].includes(view)) return;
   if (on('[data-k]')) return go(on('[data-k]').dataset.k);
   if (homeOn && view === 'path') {
     if (held) return;
@@ -446,6 +447,6 @@ $('card').onclick = e => {
 // the page is laid out for the screen's width, so lay it out again when that changes, and keep what was played
 export const relay = () => {
   redraw();
-  if (homeOn) view === 'keys' ? home() : view === 'book' ? book() : show();
+  if (homeOn) ({keys: home, book, gigs, shop})[view]?.() ?? (view === 'path' && show());
 };
 onTurn(relay);
