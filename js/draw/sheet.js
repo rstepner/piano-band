@@ -7,6 +7,7 @@ import {sheet} from './engrave.js';
 
 const running = () => document.body.classList.contains('run');
 // how high the band is over the music, at least: a slim strip on a phone, more in a large window. What the music does not need goes to the band too.
+const BAR = 8; // the line over the music that shows how far you are
 const strip = () =>
   win.low ? Math.min(118, win.h * 0.33) : win.w < 560 ? 96 : Math.min(300, Math.max(150, win.h * 0.24));
 
@@ -143,12 +144,22 @@ export function draw(p, keep) {
     full = bare(p),
     above = full && win.w < 560 ? 62 : 0, // the pause button stands over the music on a narrow page, beside it on any other
     width = full ? Math.min(1100, wide - (above ? 0 : 132)) : Math.max(300, lane.clientWidth || wide);
-  const room = keep ? lane.clientHeight : full ? Math.min(660, high - above) : Math.max(170, high - strip()),
+  const room = keep
+      ? lane.clientHeight - (full ? 0 : BAR)
+      : full
+        ? Math.min(660, high - above)
+        : Math.max(170, high - strip()) - BAR,
     hand = how(p).hand,
     names = save.names !== 'off', // without the names there is more room for the notes
     s = sheet(p, {width, height: room, names, hand, full, many: !full}),
     height = full || keep ? room : Math.min(room, Math.ceil(Math.max(...s.rows.map(r => r.y + r.high)) + s.rows[0].y));
-  lane.style.height = (full ? high : height) + 'px';
+  // held upright the band gets a third of the screen, never more: then there is mostly floor. The lines of a short tune stand further apart.
+  const tall = full || keep || !win.up ? height : Math.max(height, Math.round(win.h * 0.64 - edge.b) - BAR),
+    alone = s.rows.at(-1).page === s.rows[0].page, // one page is all there is
+    gap = alone ? Math.min(44, (tall - height) / (s.rows.length + 1)) : 0,
+    rest = alone ? (tall - height - gap * (s.rows.length + 1)) / 2 : 0;
+  s.rows.forEach((r, k) => (r.y += rest + gap * (k + 1)));
+  lane.style.height = (full ? high : tall + BAR) + 'px';
   page = {
     lineOf: s.events.map(e => e.system),
     barOf: s.events.map(e => e.bar),
@@ -159,14 +170,14 @@ export function draw(p, keep) {
     grand: s.grand,
     bass: s.bass,
     full,
-    top: full ? Math.max(above, (high - height) / 2) : 0,
+    top: full ? Math.max(above, (high - height) / 2) : BAR,
     x: s.events.map(e => e.x),
     hd: hand,
     names,
   };
   const sv = $('score');
   sv.setAttribute('width', width);
-  sv.setAttribute('height', height);
+  sv.setAttribute('height', tall);
   sv.style.left = (full ? (wide - width) / 2 : 0) + 'px';
   sv.style.top = page.top + 'px';
   sv.innerHTML = s.svg;

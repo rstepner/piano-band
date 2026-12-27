@@ -92,12 +92,12 @@ export function frame(v, wide, n) {
   const need = s.ends[n] - s.left + 24;
   let w =
     wide < 2.17
-      ? Math.min(780, Math.max(need, 430 * wide))
+      ? Math.min(780, Math.max(need, 320 * wide))
       : along(
           [
             [2.17, 780],
             [4, 685],
-            [7.9, 844],
+            [7.9, 836], // the picture ends at 844
           ],
           wide,
         );
@@ -110,15 +110,17 @@ export function frame(v, wide, n) {
     Math.max(4, Math.min(840 - w, middle - w / 2)),
     h > 430
       ? 225 - h / 2
-      : along(
-          [
-            [107, 72],
-            [172, 66],
-            [360, 26],
-            [430, 10],
-          ],
-          h,
-        ),
+      : wide < 2.17
+        ? Math.max(0, Math.min(72, 238 - 0.75 * h)) // more wall than floor
+        : along(
+            [
+              [107, 72],
+              [172, 66],
+              [360, 26],
+              [430, 10],
+            ],
+            h,
+          ),
     w,
     h,
   ];
