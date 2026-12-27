@@ -16,7 +16,8 @@
 //
 // Gives {svg, K, SH, n, rows, grand, bass, events, drawn}. grand: two staves. bass: one staff, for the left hand.
 //   svg     one <g class="sys"> for each line of music, each drawn from its own 0,0. n of them, none higher than SH. No more than K fit in the height.
-//   rows    for each line: y (where it goes), high, foot (the lowest it reaches), page (the lines of one page are seen together)
+//   rows    for each line: y (where it goes), high, foot (the lowest it reaches), page (the lines of one page are seen together), staves (y of the top line of each staff)
+//   h       the size of a staff step. bars: the key and the clefs of each bar
 //   events  for each event: x, system, bar (counted on the page from 0), top and bottom (y in its line)
 //   drawn   every printed note, chord and rest with the length its shape says, for tests/content.test.js
 // Inside a line: .bar (tint, one a bar), .ev with data-i (all that belongs to one event).
@@ -28,8 +29,8 @@ import {GLYPH} from './glyphs.js';
 
 const INK = '#35102e';
 // Places on a staff are counted from its bottom line, 0, to its top line, 8. BOTTOM: the step (C0=0) of the bottom line.
-const BOTTOM = {treble: 30, bass: 18};
-const SIGN = {'': 'n', '#': 's', b: 'b', x: 'x'},
+export const BOTTOM = {treble: 30, bass: 18};
+export const SIGN = {'': 'n', '#': 's', b: 'b', x: 'x'},
   WIDE = {n: 1.34, s: 1.99, b: 1.81, x: 2, p: 2.92, m: 3.5, f: 2.91};
 const PLAIN = [4, 3, 2, 1.5, 1, 0.75, 0.5, 0.25],
   EPS = 1e-4; // lengths one sign can say, in quarter notes
@@ -457,6 +458,7 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
     line0 = y0 + head + r.over * h;
     foot0 = y0 + head + r.span * h;
     r.foot = foot0 + foot; // the lowest it reaches
+    r.staves = [line0, line0 + (8 + gap) * h];
   };
   const y = (pos, staff) => line0 + (8 - pos + (staff ? 16 + gap - 8 : 0)) * h,
     f = v => +v.toFixed(1);
@@ -809,7 +811,9 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
     svg: html,
     K,
     SH: Math.max(...plan.set.map(r => r.high)),
-    rows: plan.set.map(({y, high, foot, page}) => ({y, high, foot, page})),
+    rows: plan.set.map(({y, high, foot, page, staves}) => ({y, high, foot, page, staves})),
+    h,
+    bars: bars.map(({key, clefs}) => ({key, clefs})),
     n: lines.length,
     grand,
     bass,

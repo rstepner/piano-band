@@ -6,7 +6,7 @@ import {audio, bass, crash, ctx, guitar, hat, hum, kick, orch, root, rouse, snar
 import {piece} from '../content/pieces.js';
 import {HALL} from '../content/venues.js';
 import {SINGER} from '../draw/people.js';
-import {bare, draw, el, evs, holdBar, mark, oops, page} from '../draw/sheet.js';
+import {bare, draw, el, evs, holdBar, mark, oops, page, strayed} from '../draw/sheet.js';
 import {WHO, band, dance, hideKeys, say, scene, setStage, show, showKeys, strike, tell} from '../draw/stage.js';
 import {coach, startHand, where} from '../draw/hands.js';
 import {connect} from '../piano/input.js';
@@ -165,6 +165,7 @@ function wrongKey(e, m, x, ts) {
   g.miss++;
   wentWrong(g.i);
   g.flow = Math.max(0, g.flow - 2); // one slip costs two notes of progress toward the band, not all of it
+  strayed(g.i, x, octaves);
   oops(octaves);
   hint(e, need, x, octaves);
 }
