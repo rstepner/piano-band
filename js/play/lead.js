@@ -473,21 +473,24 @@ export function secGo(msg = FIX, sign = 'again') {
 }
 // A part of a song (content/sections.js): all of it is a stretch at your own speed first. Then it goes by in time, without a stop: slowly, and up to the real speed.
 // When the slow round went well the real speed comes next, else there is one step in between. Only the last round counts for its stars.
-const STEPS = [0.6, 0.8, 1], // of the real speed
-  SAID = ['Slowly, in time', 'A little faster', 'Full speed'];
+// The steps are shares of the printed speed. When you play the song slower than that, there are fewer of them, and none is faster than your speed.
+const STEPS = [0.6, 0.8, 1];
 function speedUp() {
   const last = g.ev.at(-1),
     slips = g.wrong + g.skips,
-    k = g.rate && slips <= g.ev.length / 10 ? STEPS.length - 1 : STEPS.findIndex(x => x > g.rate),
+    printed = g.p.bpm / g.p.q / g.o.bpm,
+    first = !g.rate,
+    step = STEPS.map(x => Math.min(1, x * printed)).find(x => x > g.rate + 0.01) ?? 1,
     wait = Math.max(TURN, breath(last));
-  g.rate = STEPS[k];
+  g.rate = !first && slips <= g.ev.length / 10 ? 1 : step;
+  const words = first ? 'Slowly, in time' : g.rate === 1 && printed <= 1 ? 'Full speed' : 'A little faster';
   g.tp = 60 / (g.o.bpm * g.p.q) / g.rate;
   g.wrong = g.skips = 0;
   g.bad.clear();
   g.cut.clear();
   g.timing.clear();
-  countIn(0, SAID[k], wait);
-  turn(k ? 'bpm' : 'drum', SAID[k], wait);
+  countIn(0, words, wait);
+  turn(first ? 'drum' : 'bpm', words, wait);
 }
 export function ownPace() {
   g.stops = STOPS;
