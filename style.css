@@ -1278,28 +1278,6 @@ body[data-at=''] #play .ring {
 .upright .ways button {
   width: calc(340 * var(--u));
 }
-.day-ring {
-  position: relative;
-  display: flex;
-  align-items: center;
-  font-style: normal;
-  justify-content: center;
-  width: calc(34 * var(--u));
-  height: calc(34 * var(--u));
-}
-.day-ring .ring {
-  position: absolute;
-  inset: 0;
-}
-.day-ring .ring :is(.rim, .under) {
-  display: none;
-}
-.day-ring .ring :is(.on, .off) {
-  stroke-width: 13;
-}
-.day-ring .ic {
-  height: 50%;
-}
 /* the ways from there to the three parts: js/screens/ways.js */
 #way {
   position: fixed;
@@ -1384,6 +1362,11 @@ body[data-at=''] #play .ring {
 }
 .stop > .star {
   width: calc(64 * var(--u));
+}
+/* played, but not learned yet */
+.hollow > .star > path {
+  stroke: var(--coral);
+  stroke-width: 11;
 }
 .stop > svg:not(.star, .ring) {
   width: calc(90 * var(--u));
@@ -1609,7 +1592,8 @@ body:has(#keep) {
 #needs {
   width: min(calc(560 * var(--u)), 100% - 32px);
   max-width: none;
-  max-height: none;
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
   margin: auto;
   padding: calc(20 * var(--u));
   border: var(--line);

@@ -15,11 +15,12 @@ import {
   gigPassed,
   isOpen,
   lastOpen,
-  learnt,
+  learned,
   lessonNow,
   lockOf,
   locked,
   needs,
+  played,
   starsOf,
   stepsDone,
 } from '../play/progress.js';
@@ -145,9 +146,10 @@ function stopsAt(v) {
     ...ids.map(lessonOf).map(l => ({
       id: l.id,
       name: l.nick,
-      label: learnt(l) ? ', done' : '',
-      pic: starPic(learnt(l) ? 'ok' : '', '', learnt(l)),
-      ring: () => stepsDone(l),
+      label: learned(l) ? ', learned' : played(l) ? ', played' : '',
+      pic: starPic(learned(l) ? 'ok' : '', '', learned(l)),
+      hollow: played(l) && !learned(l),
+      ring: () => [...stepsDone(l), learned(l)],
       inside: ic('play'),
     })),
     ...(own
@@ -165,7 +167,7 @@ function stopsAt(v) {
     {
       id: 'gig' + v,
       name: gigNameOf(v),
-      label: isOpen(v) && !locked(v) ? won(starsOf('gig' + v)) : ', locked',
+      label: isOpen(v) && !locked(v) ? (gigPassed(v) ? won(starsOf('gig' + v)) : '') : ', locked',
       pic: sign(v) + (isOpen(v) && !locked(v) ? '' : LOCK),
       ring: () => [gigPassed(v)],
       inside: `${sign(v)}<b>${ic('play')}</b>`,
@@ -196,9 +198,9 @@ function road() {
     big = stops.findIndex(s => s.id === at),
     come = small ? (song() || isOpen(here) ? mid(big) : 0) : mid(stops.findLastIndex(s => s.open)),
     end = fits ? win.w : mid(n - 1) + slot / 2 + Math.max(16, edge.r);
-  const html = stops.map(({id, name, label, pic, ring, inside, gig}, i) => {
+  const html = stops.map(({id, name, label, pic, ring, inside, gig, hollow}, i) => {
     const pos = `style="--x:${mid(i).toFixed(1)}px;--y:${roadY(mid(i), u).toFixed(1)}px"`,
-      kind = id.startsWith('at') ? ' place' : gig ? ' gig' : '';
+      kind = id.startsWith('at') ? ' place' : gig ? ' gig' : hollow ? ' hollow' : '';
     return i === big
       ? `<button class="stop big${kind}" data-stop="${id}" aria-label="${name}${label}, next" aria-current="true" ${pos}>${ringPic(ring())}<i class="go">${inside}</i></button><div class="tag${gig && slot < TIGHT * u ? ' two' : ''}" ${pos}>${name}</div>`
       : `<button class="stop${kind}" data-stop="${id}" aria-label="${name}${label}" ${pos}>${pic}<span class="nick">${name}</span></button>`;

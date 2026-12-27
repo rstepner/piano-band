@@ -10,9 +10,9 @@ import {band, comeIn} from '../draw/people.js';
 import {clearPage, mark, pg} from '../draw/sheet.js';
 import {WHO, crew, say, show, spot as light} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
-import {PASS, dotsOf, earn, keepComing, near, playedToday, readWell} from './progress.js';
+import {PASS, dotsOf, earn, keepComing, learn, learned, near, playedToday, readWell, yours} from './progress.js';
 import {grow, levelFor} from './keys.js';
-import {farKeys, keepPace, partPace, pickUp, pm, well} from './modes.js';
+import {farKeys, inTime as counts, keepPace, partPace, pickUp, pm, well} from './modes.js';
 import {change, learnt} from './change.js';
 import {climb, faster, length, players, tuneComes, tuneOver} from './ladder.js';
 import {STOPS, TURN, breath, countIn, drill, fromTop, inTime, secGo, turn} from './lead.js';
@@ -159,6 +159,7 @@ function finishLaps(tune) {
     tip += p.step
       ? ' Next time these chords ask for something new.'
       : ' The band will play more in this key next time.';
+  if (best && g.o.scale) learn(p);
   if (best > old) {
     save.best[p.id] = best;
     tip += old ? ` New best, up from ${old}.` : ' That is your speed to beat.';
@@ -225,6 +226,7 @@ export function finish() {
 const provedBeat = ({p, steady, miss}) => proved(p.ev.length >= 20 && steady >= 75 && miss <= 2 ? 'beat' : '');
 
 function finishInSet(run) {
+  makeYours(run);
   keepComing(run.p);
   save.fin[run.p.id] = 1;
   missedNotes = new Set([...g.bad].map(pg));
@@ -313,6 +315,9 @@ function finishDrill(run) {
   to.result(won);
 }
 
+// The notes star in time makes a tune yours, and its lesson learned.
+const makeYours = run => stars(gigScore([run]))[0] && counts(g.p, g.o) && learn(run.p);
+
 // old: the best speed before this run. best: this run beat it.
 function finishTune(run, old, best) {
   const {p, miss, beat, bpm, steady, longs, cuts} = run,
@@ -328,6 +333,7 @@ function finishTune(run, old, best) {
   else if (old) tip += `Best clean speed: ${old}.`;
   if (whole) {
     if (g.lead && pickUp(p, o.bpm, well(g.wrong + g.skips, g.ev))) tip += ' Next time it goes a little faster.';
+    makeYours(run);
     keepComing(p);
     save.fin[p.id] = 1;
   }
@@ -488,7 +494,7 @@ export function done(won) {
     $('small').textContent += ` Next: ${l.parts[flow.part + 1].t.split(',')[0]}.`;
   } else {
     flow.pending = 'over';
-    $('small').textContent += ' Lesson done.';
+    $('small').textContent += ` Lesson ${learned(l) ? 'learned' : 'played'}.`;
   }
   buttons();
 }

@@ -11,6 +11,7 @@ import {
   byId,
   CH,
   EARLINES,
+  proofOf,
   HALL,
   LINES,
   READ,
@@ -195,9 +196,10 @@ const skipScene = async t => {
   await t.cp('the last picture');
   await t.tap('sceneNext');
 };
-// the lessons up to number n, all done
+// the lessons up to number n, all played and learned
 const doneTo = n => ({
   pd: Object.fromEntries(LESSONS.slice(0, n).map(l => [l.id, Object.fromEntries(l.parts.map((_, k) => [k, 1]))])),
+  learned: Object.fromEntries(LESSONS.slice(0, n).map(l => [proofOf(l).id, 1])),
 });
 // how often the page is changed while nothing happens for a second
 const changes = async t => {
@@ -1270,19 +1272,32 @@ export const SCENARIOS = {
       await t.tap(SEL.stop('gig1'));
       must(
         'the list says why',
-        (await t.evalIn(() => document.querySelector('#needs').innerText)).includes('Learn 1 more lesson'),
+        (await t.evalIn(() => document.querySelector('#needs').innerText)).includes('Learn Chords'),
       );
       await t.tap('needed');
       must('its first line leads to the lesson', (await words(t, SEL.warm)).includes('Lesson 6'));
       await t.tap('warmBack');
-      await t.evalIn(async () => {
+      const change = async f => {
+        await t.evalIn(f);
+        await t.reload();
+        await t.enter('career');
+        await t.tap('big');
+      };
+      await change(async () => {
         const {save, store} = await import('/js/state.js');
         save.pd.L6[2] = 1;
         store();
       });
-      await t.reload();
-      await t.enter('career');
-      await t.tap('big');
+      must('played is not learned', (await bigNow(t)) === 'L6');
+      await t.tap(SEL.stop('gig1'));
+      const need = await t.evalIn(() => document.querySelector('#needs').innerText);
+      must('it says what the tune still takes: ' + need, need.includes('needs 26 of 30 notes'));
+      await t.tap('#needs .round');
+      await change(async () => {
+        const {save, store} = await import('/js/state.js');
+        save.learned.L6b = 1;
+        store();
+      });
       must('the road, and no lock', (await bigNow(t)) === 'gig1');
       await t.tap('big');
       must('the gig', await shown(t, SEL.playSet));

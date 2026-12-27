@@ -1,7 +1,7 @@
 // Everything you practise, one part after another, with a row of signs between them. It has three beginnings:
-// A lesson, from its star on the road (rehearse()): the steps of it that are still to do, or all of them once it is learnt.
+// A lesson, from its star on the road (rehearse()): the steps of it that are still to do, its tune while that is not yours, or all of them once it is learned.
 // The warm-up, from the rehearsal, one of the three signs on the first screen (warmup()): the basics. A piece for the next member of the band, a tune that was new last time or a week ago (dueBack() in progress.js),
-// a scale or the chords of two keys you know, a tune by ear, a fresh reading line, and a tune you know, from the next gig once its set is learnt.
+// a scale or the chords of two keys you know, a tune by ear, a fresh reading line, and a tune you know, from the next gig once its lessons are learned.
 // One piece that you choose (practise()), or your own song, from its star on the road.
 // The short lesson before a booking has the same row of signs: the parts of its song, one after another, and then the whole song, which is the booking itself.
 // The refresher before a gig of your own too: what the evening tests (content/refresh.js), and then the gig.
@@ -39,16 +39,20 @@ import {
   dueBack,
   lastDay,
   lastOpen,
-  learnt,
+  learned,
   lessonNow,
   longestAgo,
+  played,
+  proofOf,
   setFor,
   songNow,
   starsOf,
   stepsDone,
+  tuneOf,
+  yours,
 } from './progress.js';
 import {fixBars, pm, tempo} from './modes.js';
-import {STARS, count} from './score.js';
+import {STARS, count, needed} from './score.js';
 import {drawScale, gig, pick, putUp, setOf} from './sets.js';
 import {hush, playPiece} from './tape.js';
 import {WAIT, ringOf, stopTelling, tell, telling} from './teach.js';
@@ -131,12 +135,15 @@ export function mixKeys(list) {
 const tune = (p, more) => own('tune', short(p), () => p, {id: p.id, ...more});
 // the tune that was new last time, or a week ago
 function comeBack() {
-  const back = dueBack();
+  const back = dueBack(),
+    p = back && byId(back.id);
   return (
-    back &&
-    byId(back.id) &&
-    tune(byId(back.id), {
-      why: `${back.week ? 'You learned it a week or more ago.' : 'It was new last time.'} Play it once more, so that it stays.`,
+    p &&
+    tune(p, {
+      missed: back.missed,
+      why: back.missed
+        ? `It is not yours yet. ${needed(p.ev.length)} of its ${p.ev.length} notes make it yours.`
+        : `${back.week ? 'You learned it a week or more ago.' : 'It was new last time.'} Play it once more, so that it stays.`,
     })
   );
 }
@@ -174,21 +181,23 @@ taughtPart(icon, x, {bit: parts.length > 1, learns: learns(parts[k]), ...more}),
 // two stars for the tune of a lesson: when you choose it, it needs no parts any more
 const playsWell = p => LESSONS.some(l => starsOf(`${l.id}.${l.parts.indexOf(p)}`) > 1);
 
-// The warm-up. What was new comes back first, before you are warm, but the piece for a new player is even before it.
+// The warm-up. What was new comes back first, before you are warm. The piece for a new player is even before it, but not before a tune that you missed.
 function plan() {
   const next = offer(),
     back = comeBack(),
     known = ALL.filter(p => kind(p) === 'Tune' && save.fin[p.id]),
     old = lessonNow() ? known.length >= KNOWN && longestAgo(known) : longestAgo(VENUE[lastOpen()].gig.map(byId)),
-    met = [next?.id, back?.id]; // no tune twice
+    met = [next?.id, back?.id], // no tune twice
+    again = back?.id !== next?.id && back;
   return [
+    again?.missed && again,
     next &&
       own(MEMBERS[band()].icon, titleOf(next), () => next, {
         member: true,
         id: next.id,
         why: `Play it well, and it helps to bring a new player: the ${MEMBERS[band()].name.toLowerCase()}.`,
       }),
-    back?.id !== next?.id && back,
+    !again?.missed && again,
     ...keysInTurn(),
     lastOpen() && fresh('ear', 'Play it back', er(Math.min(readAt(), POS.length - 1)).gen),
     fresh('read', 'Reading line', () => rl(readAt()).gen()), // asked each time, as a good line moves you on
@@ -200,7 +209,7 @@ export function warmupSays() {
   const parts = plan(),
     keys = new Set(parts.filter(x => ['scales', 'chords'].includes(x.sign) && !x.member).map(x => x.name)).size,
     has = sign => parts.some(x => x.sign === sign && !x.member);
-  if (parts[0].member) return `It can bring a new player: the ${MEMBERS[band()].name.toLowerCase()}`;
+  if (parts.some(x => x.member)) return `It can bring a new player: the ${MEMBERS[band()].name.toLowerCase()}`;
   const says = [
     keys && (keys > 1 ? 'two keys' : 'one key'),
     has('ear') && 'one tune by ear',
@@ -225,9 +234,10 @@ export const warmup = () => starts({parts: plan()});
 // A lesson, from the road: what is still to do of it, or all of it again.
 export function rehearse(l) {
   const done = stepsDone(l),
-    all = learnt(l);
+    all = learned(l),
+    missed = p => p === proofOf(l) && !yours(p); // had already, so without its parts
   starts({
-    parts: l.parts.flatMap((p, k) => (done[k] && !all ? [] : [...buildUp(p), step(l, k)])),
+    parts: l.parts.flatMap((p, k) => (!done[k] || all ? [...buildUp(p), step(l, k)] : missed(p) ? [step(l, k)] : [])),
     lesson: l,
     place: venueOf(l.id),
   });
@@ -406,16 +416,22 @@ function overWords({lesson, song, stop, grew}) {
       why: '',
     };
   }
-  const left = setFor(lastOpen()).filter(l => !learnt(l)).length;
+  const left = setFor(lastOpen()).filter(l => !learned(l)).length;
   return {
     head: grew ? levelledUp(grew) : '',
-    name: lesson && learnt(lesson) ? `Lesson ${parseInt(lesson.t)} done` : 'Well played',
+    name:
+      lesson && played(lesson)
+        ? `Lesson ${parseInt(lesson.t)} ${learned(lesson) ? 'learned' : 'played'}`
+        : 'Well played',
     what: left
       ? `${many(left, 'more lesson')} before your ${gigNow()}.`
       : songNow()
         ? 'Your own song is next.'
         : `You are ready for your ${gigNow()}.`,
-    why: '',
+    why:
+      lesson && played(lesson) && !learned(lesson) && !tuneOf(lesson)
+        ? 'One steady lap of its scale makes this one yours.'
+        : '',
   };
 }
 // a road from sign to sign, coloured as far as you have come. The next one is the main button, with its ring.
