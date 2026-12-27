@@ -77,7 +77,7 @@ Progress is saved in the browser under `band-game-3`, by place in these lists. A
 
 ## The recordings
 
-`sounds/` holds real drums, a double bass and a strumstick (a small three-string guitar), about 0.2 MB, and an orchestra, about 0.7 MB. The band loads at the first tap, the orchestra when the opening of the dream is on the screen or you reach the concert hall. Until then, if they fail to load, and always in microphone mode, `js/sound.js` makes the sounds itself.
+`sounds/` holds real drums, a double bass and a strumstick (a small three-string guitar), about 0.2 MB, an orchestra, about 0.7 MB, and a grand piano, about 1.1 MB, for your own keys and the notes the game plays. The band and the piano load at the first tap, the orchestra when the opening of the dream is on the screen or you reach the concert hall. Until then, if they fail to load, and always in microphone mode, `js/sound.js` makes the sounds itself.
 
 All were trimmed and levelled. The band is free of copyright claims (CC0):
 
@@ -86,6 +86,8 @@ All were trimmed and levelled. The band is free of copyright claims (CC0):
 - double bass: [Otto Rubner double bass](https://github.com/sfzinstruments/dsmolken.double-bass), played by D. Smolken
 
 The orchestra needs this credit to stay here: strings, flute, brass and timpani are from the FluidR3 soundfont by Frank Wen, as rendered in [MIDI.js Soundfonts](https://github.com/gleitz/midi-js-soundfonts), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+
+The piano needs its credit too: [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3) by Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), one of its 16 loudness layers, made mono, shorter and level.
 
 ## Work on it
 

@@ -143,17 +143,20 @@ function farKey(m) {
 
 const pitch = x => ((x % 12) + 12) % 12;
 
-// Two keys running the same octave off: your hand has moved, so follow it. The first key that fits where you were before brings you back.
+// Two keys running the same octave off: your hand has moved, so follow it.
 export function goAlong(octaves) {
   g.home = shift || 0;
   g.off = 0;
   shift = g.home + octaves;
 }
+// A key that does not fit in the octave you are followed in, but is just what is printed, or fits where you were before, brings you back.
+// So one stray key can't make the right ones wrong: with two hands, a C for the left is also the C of the right an octave off.
 export function comeBack(m) {
-  if (g.home === undefined) return;
-  const fits = s => [g.ev[g.i], g.ev[g.i - 1]].some(e => e?.n.some(n => n.m === m - s));
-  if (!fits(g.home) || fits(shift)) return;
-  shift = g.home;
+  if (!shift && g.home === undefined) return;
+  const fits = s => [g.ev[g.i], g.ev[g.i - 1]].some(e => e?.n.some(n => n.m === m - s)),
+    back = [0, g.home].find(s => s !== undefined && fits(s));
+  if (back === undefined || fits(shift || 0)) return;
+  shift = back;
   delete g.home;
 }
 

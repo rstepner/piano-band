@@ -10,7 +10,7 @@ import {pm, tempo} from './modes.js';
 import {chords} from './solo.js';
 
 export const STEP = 4;
-export const LIMIT = [40, 176]; // beats a minute
+export const LIMIT = [28, 176]; // beats a minute
 
 // the rung where all of your band plays, with fills. A steady lap up here brings the solo. The singer has nothing to sing in a scale, so is no rung, and comes on at the top.
 export const full = () => Math.max(1, Math.min(SINGER, band()));
