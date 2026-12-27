@@ -252,7 +252,8 @@ const later = (s, then) => {
 function key(m) {
   if (c.wait) return;
   const e = c.ev[c.run.i],
-    off = c.shift ?? octaveOff(e, m) ?? 0,
+    printed = e.n.some(n => n.m === m) && !e.n.some(n => n.m === m - c.shift), // just what is asked for, whatever came before
+    off = printed ? 0 : (c.shift ?? octaveOff(e, m) ?? 0),
     x = m - off,
     ok = e.n.some(n => n.m === x);
   if (c.step === 'ear') {

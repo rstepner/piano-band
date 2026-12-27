@@ -9,6 +9,7 @@ export const SEL = {
   menuStats: '#stats',
   menuSongs: '#sb',
   menuNames: '#hint',
+  menuOwn: '#own',
   group: k => `.book [data-group="${k}"]`, // of the songbook
   song: id => `.book [data-song="${id}"]`,
   findLevel: '#card [data-find]',
