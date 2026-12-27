@@ -342,10 +342,12 @@ function newRun(p, o) {
     gi: 0, // the next note of gh to sound
     c: -1, // the event the clock is on
     v: -1, // the event the page shows
-    st: [], // each event: 1 played, 2 missed
+    st: [], // each event: 1 played, 2 missed, 3 played far too late
     at: [], // when each event was played
     have: {}, // keys of each chord that are down already
     err: [], // slips since the last count-in
+    lost: new Set(), // the notes missed since then, without a wrong key: played after all, they are no slips
+    practised: new Set(), // events that had their practice after a few slips. Each has it once in a run
     sec: null, // the stretch being practised: events a to b, see stretch() in lead.js
     tint: null, // the bars in colour: the stretch, or the slips
   };

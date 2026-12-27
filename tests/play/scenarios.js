@@ -452,7 +452,7 @@ export const SCENARIOS = {
   },
 
   // ---------- a tune with the band ----------
-  // three misses in a row bring a stretch to practise, then the tune goes on to its end. After it, "my slips" plays only those bars.
+  // three misses in a row bring a stretch to practise, twice at most, however it goes, then the tune goes on to its end. After it, "my slips" plays only those bars.
   practice: {
     store: J(FULL),
     async run(t) {
@@ -463,6 +463,10 @@ export const SCENARIOS = {
       const sounds = await t.evalIn(() => robot.sounds());
       must(`the band plays: ${sounds} sounds`, sounds > 60);
       must('a stretch to practise', await shown(t, '#stage.dark'));
+      const allWrong = Object.fromEntries(Array(60).fill('wrong').entries());
+      await t.play('L1b', {ledBeat: 750, beat: 940, max: 60, slips: allWrong, until: 'body.led'});
+      await t.adv(100);
+      must('the band is back after two times', !(await shown(t, '#stage.dark')));
       await t.play('L1b', {ledBeat: 750, beat: 940});
       must('the tune is over', (await screen(t)) === 'res' && (await resultOf(t)).slips > 0);
       must('the slips are kept', (await slipsSaved(t, 'L1b')) > 0);
@@ -474,7 +478,7 @@ export const SCENARIOS = {
       must('only those bars', (await running(t)) && (await t.evalIn(() => robot.at())) < 16);
     },
   },
-  // just inside and just outside the time a note may be off, and the time a long note must be held
+  // just inside and just outside the time a note may be off, a right note that comes after it was given up, which is no slip, and the time a long note must be held
   edges: {
     store: J(FULL),
     async run(t) {
@@ -482,9 +486,9 @@ export const SCENARIOS = {
       await t.tap('play');
       await t.play('L1b', {
         ledBeat: 750,
-        slips: {2: 'late:290', 5: 'late:315', 12: 'late:345', 18: 'early:220', 24: 'early:290'},
+        slips: {2: 'late:400', 5: 'miss', 12: 'late:480', 18: 'early:220', 24: 'early:290'},
       });
-      must('too late is a slip', (await resultOf(t)).slips === 2);
+      must('missed or too early is a slip, late is not', (await resultOf(t)).slips === 2);
       await choose(t, 'L2b');
       await t.tap('play');
       await t.play('L2b', {ledBeat: 667, slips: {2: 'hold:700', 5: 'hold:760', 10: 'hold:1430', 17: 'hold:1500'}});
@@ -665,7 +669,7 @@ export const SCENARIOS = {
       must(`all laps steady: ${J(r)}`, r.stars === 3 && (await saved(t)).change === 0 && !(await page()));
     },
   },
-  // a note that is late two laps running gets its own practice: four notes with the hand, three times even, and the band is back
+  // a note that is late two laps running gets its own practice: four notes with the hand, twice even, and the band is back
   'weak-spot': {
     store: J({...FULL, keys: {C: {level: 2}}}),
     async run(t) {
@@ -686,7 +690,7 @@ export const SCENARIOS = {
       const beat = {ledBeat: 1200, dur: lengths(byId('chC3'))};
       await choose(t, 'chC');
       await t.tap('play');
-      await t.play('drill', {...beat, max: 26, slips: {2: 'late:380', 7: 'late:380', 15: 'late:380', 20: 'late:380'}});
+      await t.play('drill', {...beat, max: 26, slips: {2: 'late:560', 7: 'late:560', 15: 'late:560', 20: 'late:560'}});
       await t.adv(1500, 'the spot');
       must(
         'the hand shows the chord',
