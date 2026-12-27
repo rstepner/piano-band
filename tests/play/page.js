@@ -124,6 +124,7 @@ function startRobot(cfg) {
 
   // ---------- sound: each started source is written down with its own chain of nodes, up to the shared bus ----------
   let started = [],
+    sounds = 0,
     buses = [],
     ctxs = [],
     denyResume = 0;
@@ -159,9 +160,6 @@ function startRobot(cfg) {
     setTargetAtTime(v, t, c) {
       return this.add('to', v, t, c);
     }
-    cancelScheduledValues(t) {
-      return this.add('cancel', t);
-    }
     toString() {
       return this.ev.length ? this.ev.map(e => e.map(r4).join(' ')).join(', ') : String(r4(this.v));
     }
@@ -191,6 +189,7 @@ function startRobot(cfg) {
       this.at = now;
       this.t0 = t;
       started.push(this);
+      sounds++;
     }
     stop(t = 0) {
       this.t1 = t;
@@ -205,9 +204,6 @@ function startRobot(cfg) {
     }
     getChannelData(i) {
       return this.d[i];
-    }
-    copyToChannel(a, i) {
-      this.d[i].set(a);
     }
     // the pitch is measured from the samples: the lag at which the sound repeats itself
     text() {
@@ -502,9 +498,14 @@ function startRobot(cfg) {
 
   const anim = Element.prototype.animate;
   Element.prototype.animate = function (k, o) {
-    // only npm run compare looks at these
-    if (cfg.full) log('animate ' + (this.id || this.getAttribute('class')) + ' ' + num(JSON.stringify([k, o])));
-    return anim.call(this, k, o);
+    const a = anim.call(this, k, o);
+    if (cfg.full) {
+      log('animate ' + (this.id || this.getAttribute('class')) + ' ' + num(JSON.stringify([k, o])));
+      // on real time too, so npm run compare would catch it halfway
+      if (o.iterations === Infinity) a.pause();
+      else a.finish();
+    }
+    return a;
   };
 
   // ---------- what can be seen ----------
@@ -586,6 +587,7 @@ function startRobot(cfg) {
         return [`${k === cfg.key ? '' : k + ' '}(unreadable) ${v}`];
       });
   async function cp(name, only) {
+    if (cfg.full) await robot.frames(); // the game's ResizeObserver waits for a real frame
     const c = {name, time: r4(now)};
     if (cfg.full)
       Object.assign(c, {
@@ -655,15 +657,6 @@ function startRobot(cfg) {
     if (hold) await advance(hold);
     to.dispatchEvent(new PointerEvent('pointerup', o));
     to.dispatchEvent(new MouseEvent('click', o));
-    await settle();
-  }
-  async function set(sel, v, ev = 'change') {
-    const e = $1(sel);
-    if (!e) throw new Error('no such field: ' + sel);
-    e.value = v;
-    if (e.value !== v && e.tagName === 'SELECT') throw new Error('no such choice: ' + v);
-    e.dispatchEvent(new Event('input', {bubbles: true}));
-    e.dispatchEvent(new Event(ev, {bubbles: true}));
     await settle();
   }
 
@@ -863,20 +856,17 @@ function startRobot(cfg) {
     return {n, running: has(P.running)};
   }
   window.robot = {
-    cfg,
     settle,
     advance,
     cp,
     css,
     tap,
-    set,
     play,
     read,
     at: is,
-    sounds: () => started.length, // how many since the last checkpoint of npm run compare, or since the page opened
+    sounds: () => sounds, // how many since the page opened
     plug,
     has,
-    log,
     press: async (m, v = 80, ms = 100) => {
       down(m, v);
       await advance(ms);
@@ -907,10 +897,6 @@ function startRobot(cfg) {
     hide: async h => {
       hidden = h;
       document.dispatchEvent(new Event('visibilitychange'));
-      await settle();
-    },
-    enter: async s => {
-      $1(s).dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true}));
       await settle();
     },
     repaint: async () => {

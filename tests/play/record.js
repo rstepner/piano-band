@@ -4,13 +4,9 @@ import os from 'node:os';
 import {chromium} from 'playwright';
 import {BEATS, KEY, PAGE, SEL} from './selectors.js';
 import {SCENARIOS} from './scenarios.js';
+import {byId} from './content.js';
 
 const ROBOT = fs.readFileSync(new URL('page.js', import.meta.url), 'utf8');
-const beats = s =>
-  s.split(' ').flatMap(x => {
-    const [b, n = 1] = x.split('*');
-    return Array(+n).fill(+b);
-  });
 const sel = k => (typeof SEL[k] === 'string' ? SEL[k] : k);
 // The scenarios with these names, or all. 'copy*' stands for every name that begins with copy.
 export const named = only => {
@@ -113,14 +109,6 @@ export async function record(browser, name, {url, full = false}) {
         await t.tap(k);
         if (await ev(s => !document.querySelector(s).hidden, SEL.way)) await t.tap('way');
       },
-      async set(k, v) {
-        await ev(([s, v]) => robot.set(s, v), [sel(k), v]);
-        await t.cp(`choose ${k} ${v}`);
-      },
-      async fill(k, v) {
-        await ev(([s, v]) => robot.set(s, v), [sel(k), v]);
-        await t.cp('fill ' + k);
-      },
       async adv(ms, n) {
         await ev(ms => robot.advance(ms), ms);
         if (n) await t.cp(n);
@@ -131,15 +119,8 @@ export async function record(browser, name, {url, full = false}) {
       },
       async play(k, o = {}) {
         const tag = 'play ' + k;
-        await ev(o => robot.play(o), {tag, dur: beats(BEATS[k]), ...o});
+        await ev(o => robot.play(o), {tag, dur: BEATS[k] ?? byId(k)?.ev.map(e => e.d), ...o});
         await t.cp(tag + ' end');
-      },
-      // the first note an octave low, k times: the page must still be on its first note
-      async notes(n, k) {
-        for (let i = 0; i < k; i++) {
-          await ev(() => robot.press(robot.read(robot.at())[0] - 12));
-          await t.cp(`${n} ${i + 1}`);
-        }
       },
       async plug(on) {
         await ev(on => robot.plug(on), on);
@@ -162,7 +143,6 @@ export async function record(browser, name, {url, full = false}) {
             log: [],
           });
       },
-      options: k => ev(s => [...document.querySelector(s).options].map(o => o.value), sel(k)),
       all: (s, k) => ev(([s, k]) => [...document.querySelectorAll(s)].map(e => e.dataset[k]), [s, k]),
       async resize(width, height) {
         await page.setViewportSize({width, height});
@@ -179,7 +159,13 @@ export async function record(browser, name, {url, full = false}) {
       async shot(n) {
         if (!full) return;
         await settle();
-        await ev(() => robot.repaint());
+        await ev(async () => {
+          const art = [...document.querySelectorAll('svg image')].map(i =>
+            Object.assign(new Image(), {src: i.href.baseVal}),
+          );
+          await Promise.all(art.map(i => i.decode().catch(() => {})));
+          await robot.repaint();
+        });
         res.shots[n] = await page.screenshot();
       },
     };
