@@ -1,4 +1,4 @@
-// The wrong key you struck, as a light grey note on the staff: it stands beside the note that was due, so you can read how far off you were.
+// The wrong key you struck, as a faded note on the staff: it stands beside the note that was due, so you can read how far off you were.
 // It is only a head, without a stem, it goes under everything that is printed, and it fades by itself. It moves nothing on the page.
 
 import {keyNote, spell} from '../music.js';

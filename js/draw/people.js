@@ -9,8 +9,6 @@ import {look} from '../play/shop.js';
 import {PARTS, PIVOT} from './parts.js';
 import {save} from '../state.js';
 
-// stage.js and cards.js take these from here
-export {MEMBERS, SOLOIST};
 export const LEFT_TO_RIGHT = [1, 0, 2, 3];
 
 // ---------- the drawings ----------
