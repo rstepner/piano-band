@@ -2,6 +2,7 @@
 
 import {$, cur, flow, g, save, setSeq, store} from '../state.js';
 import {song} from '../music.js';
+import {EARLINES} from '../content/ear.js';
 import {SONGS} from '../content/songs.js';
 import {CH, SC, SC1} from '../content/scales.js';
 import {LINES, READ} from '../content/reading.js';
@@ -34,6 +35,7 @@ $('piece').innerHTML =
   grp('Lessons', LESSONS) +
   grp('Read the notes', READ) +
   grp('Reading lines, fresh each time', LINES) +
+  grp('Play it back by ear', EARLINES) +
   grp('Pieces', SONGS) +
   `<optgroup label="Scale game">${opt('?', 'Surprise scale')}</optgroup>` +
   grp(

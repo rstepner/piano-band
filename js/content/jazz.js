@@ -1,5 +1,6 @@
 // Lessons 23 to 25, the jazz city: the blues scale, swing, two-note chords. All music here was written for the game.
 
+import {er} from './ear.js';
 import {rl} from './reading.js';
 import {tune} from './tune.js';
 
@@ -76,6 +77,7 @@ export const JAZZ = [
         left: 'C3 C3 C3 C3 F2 F2 C3 C3 G2 F2 C3 C3 C3',
         right: 'r '.repeat(12) + 'C4',
       }),
+      er(1),
     ],
   },
 

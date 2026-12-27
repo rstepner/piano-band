@@ -35,6 +35,7 @@ Plain JavaScript modules, one stylesheet and one page. There is no build step: G
 - **A stretch:** a new file in `js/content/`, added at the end of `LESSONS`.
 - **A song:** add it to `js/content/songs.js`.
 - **How hard the reading lines get:** `STEPS` in `js/content/reading.js`, one entry for each step. Add at the end: the step a player is on is saved by its place.
+- **The tunes to play back by ear:** `EARS` in `js/content/ear.js`, one entry for each step, also saved by place. `er(i)` in a lesson's steps is a round of four in hand position `i`. The round is in `js/play/ear.js`, on the screen of `js/play/copy.js`.
 - **Swing, bars where the band plays and you answer, solos:** `swing`, `calls` and `jam` of a tune (`js/content/tune.js`). Their rules in the game are in `js/play/feel.js`.
 - **What changes in the laps of a scale:** `CHANGES` in `js/play/change.js`: how it is printed, with what the band plays in `feel()`. Whether you played it is told by `played` in `js/play/score.js`. Add at the end.
 - **A venue:** add it at the end of `VENUE`, with its picture in `PLACE` (`js/draw/art.js`) and its stage colours in `style.css` (`#stage[data-place]`, by its number in `VENUE`). The scene of arriving there needs nothing more. The concert hall (`HALL`) is the one venue without lessons: the last concert, then the finale (`js/play/finale.js`).

@@ -2,6 +2,7 @@
 
 import {flow, save} from '../state.js';
 import {layout, pass, top} from '../music.js';
+import {EARLINES} from './ear.js';
 import {FINALE} from './finale.js';
 import {SONGS} from './songs.js';
 import {CH, SC, SC1, SCB, SCL} from './scales.js';
@@ -36,7 +37,7 @@ export const piece = () => {
     const p = l.parts[flow.part];
     return p.gen ? p.gen() : p;
   }
-  const ln = LINES.find(x => x.id === save.piece);
+  const ln = [...LINES, ...EARLINES].find(x => x.id === save.piece);
   if (ln) return ln.gen();
   const r = reader();
   if (r) return drill(r);
