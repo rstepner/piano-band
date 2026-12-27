@@ -409,15 +409,20 @@ body.hush #dots {
 .run .ev.now:not(.hit, .help, .slip) {
   color: var(--teal);
 }
-.bar {
+.bar,
+.twin rect {
   fill: none;
+}
+/* the next round of a scale, on the next line */
+.twin {
+  color: var(--plum);
 }
 /* where the music is now: the bar you are in, its beats, and the bar where the next line begins (here() in sheet.js) */
 .bar.here {
   fill: var(--teal);
   fill-opacity: 0.16;
 }
-.bar.next {
+.next {
   stroke: var(--teal);
   stroke-width: 3;
   stroke-opacity: 0.5;
@@ -428,7 +433,7 @@ body.hush #dots {
 #beats .on {
   fill: var(--teal);
 }
-.back .rep {
+.back .sys .rep {
   fill: var(--teal);
   stroke: var(--teal);
   stroke-width: 5;

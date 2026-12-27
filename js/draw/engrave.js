@@ -19,6 +19,7 @@
 //   In a piece with a repeat sign its dots have the class rep.
 //   svg     one <g class="sys"> for each line of music, each drawn from its own 0,0. n of them, none higher than SH. No more than K fit in the height.
 //   rows    for each line: y (where it goes), high, foot (the lowest it reaches), page (the lines of one page fit together), staves (y of the top line of each staff)
+//   places  the K places for lines on the page: y and high of each. Line L goes into place L % K
 //   h       the size of a staff step. bars: the key and the clefs of each bar
 //   events  for each event: x, system, bar (counted on the page from 0), top and bottom (y in its line)
 //   drawn   every printed note, chord and rest with the length its shape says, for tests/content.test.js
@@ -412,6 +413,7 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
       h,
       lines,
       K,
+      places: Array.from({length: K}, (_, k) => ({high: H / K, y: (k * H) / K})),
       set: lines.map((_, L) => ({
         ...all,
         foot: footAll,
@@ -435,7 +437,7 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
       fits = h => tight.every(w => w(h) <= W - 8) && joined(h) <= W - 8;
     let best = null;
     for (let h = most; h > 2; h -= 0.15) {
-      const alone = best && best.K < 2 && best.lines.length > 1 && h > LEAST - EPS;
+      const alone = best && best.K < 2 && (p.loop || best.lines.length > 1) && h > LEAST - EPS;
       if (best && !alone && h < Math.min(least, best.first * 0.9) - EPS) break;
       if (!fits(h)) continue;
       for (const close of [1, 0.5, 0]) {
@@ -450,8 +452,10 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
             z,
           })),
           highs = set.map(r => Math.ceil(head + r.span * h + r.foot + 5 + TICK));
-        const places = K => Array.from({length: K}, (_, k) => Math.max(...highs.filter((_, L) => L % K === k)));
-        let K = lines.length;
+        // the lines of a piece that goes round come in every place, and the one after its last is its first again
+        const places = K =>
+          Array.from({length: K}, (_, k) => Math.max(...highs.filter((_, L) => p.loop || L % K === k)));
+        let K = p.loop ? Math.max(2, lines.length) : lines.length;
         while (K && sum(places(K)) > H) K--;
         if (!K) continue;
         const last = Math.ceil(lines.length / K) - 1;
@@ -462,11 +466,9 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
     // what is left over goes between the lines
     const {h, lines, set, highs, places, K} = best,
       gap = Math.min(24, (H - sum(places)) / (K + 1));
-    set.forEach((r, L) => {
-      const k = L % K;
-      Object.assign(r, {high: highs[L], y: sum(places.slice(0, k)) + gap * (k + 1), page: Math.floor(L / K)});
-    });
-    return {h, lines, K, set};
+    const at = places.map((high, k) => ({high, y: sum(places.slice(0, k)) + gap * (k + 1)}));
+    set.forEach((r, L) => Object.assign(r, {high: highs[L], y: at[L % K].y, page: Math.floor(L / K)}));
+    return {h, lines, K, set, places: at};
   }
 
   // ---------- pens ----------
@@ -861,6 +863,7 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
   return {
     svg: html,
     K,
+    places: plan.places,
     SH: Math.max(...plan.set.map(r => r.high)),
     rows: plan.set.map(({y, high, foot, page, staves}) => ({y, high, foot, page, staves})),
     h,

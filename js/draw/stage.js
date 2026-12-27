@@ -47,10 +47,9 @@ export function showHand(ev) {
 }
 // The music has the whole screen, or all but a slim strip: the keyboard lies on a line you are not on. With one line, it is at the end away from your note.
 function beside() {
-  const {rows, top, lineOf, x} = page,
+  const {places, shown, top, lineOf, x} = page,
     i = pg(g.i),
-    own = rows[lineOf[i]],
-    other = rows[page.shown.find(q => q >= 0 && q !== lineOf[i])],
+    other = places.find((_, k) => shown[k] >= 0 && shown[k] !== lineOf[i]),
     {offsetWidth: w, offsetHeight: h, style} = $('keys');
   const left = other ? (win.w - w) / 2 : x[i] < $('score').clientWidth / 2 ? win.w - edge.r - w - 8 : edge.l + 8,
     over = other

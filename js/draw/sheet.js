@@ -1,6 +1,7 @@
 // The sheet music: a still page, laid out in lines of bars, and the marks on it.
 
 import {$, calm, cur, g, save, seq} from '../state.js';
+import {lapsLeft} from '../play/garage.js';
 import {how} from '../play/modes.js';
 import {edge, win} from '../screens/edges.js';
 import {sheet} from './engrave.js';
@@ -161,25 +162,28 @@ export function draw(p, keep) {
     names = save.names !== 'off', // without the names there is more room for the notes
     lay = (height, letters = names) => sheet(p, {width, height, names: letters, hand, full, many: !full});
   let s = lay(room);
-  if (!full && !keep && s.n > 1 && (s.K < 2 || s.h < 4.4)) {
+  if (!full && !keep && (s.n > 1 || p.loop) && (s.K < 2 || s.h < 4.4)) {
     const most = high - SLIM - BAR,
       two = [names, false].map(letters => lay(most, letters)).find(o => o.K > 1); // the next line helps more than the letters
     if (two && (two.K > s.K || two.h > s.h)) [s, room] = [two, most];
   }
-  const height =
-    full || keep ? room : Math.min(room, Math.ceil(Math.max(...s.rows.map(r => r.y + r.high)) + s.rows[0].y));
+  const {places} = s,
+    height = full || keep ? room : Math.min(room, Math.ceil(places.at(-1).y + places.at(-1).high + places[0].y));
   // held upright the band gets a third of the screen, never more: then there is mostly floor. The lines of a short tune stand further apart.
   const tall = full || keep || !win.up ? height : Math.max(height, Math.round(win.h * 0.64 - edge.b) - BAR),
-    alone = s.rows.at(-1).page === s.rows[0].page, // one page is all there is
-    gap = alone ? Math.min(44, (tall - height) / (s.rows.length + 1)) : 0,
-    rest = alone ? (tall - height - gap * (s.rows.length + 1)) / 2 : 0;
-  s.rows.forEach((r, k) => (r.y += rest + gap * (k + 1)));
+    alone = s.n <= s.K, // all of it is on the page
+    gap = alone ? Math.min(44, (tall - height) / (s.K + 1)) : 0,
+    rest = alone ? (tall - height - gap * (s.K + 1)) / 2 : 0;
+  places.forEach((r, k) => (r.y += rest + gap * (k + 1)));
+  s.rows.forEach((r, L) => (r.y = places[L % s.K].y));
   lane.style.height = (full ? high : tall + BAR) + 'px';
   page = {
     sheet: s,
     lineOf: s.events.map(e => e.system),
     barOf: s.events.map(e => e.bar),
     K: s.K,
+    places,
+    loop: !!p.loop && s.K > 1,
     SH: s.SH,
     rows: s.rows,
     n: s.n,
@@ -199,8 +203,22 @@ export function draw(p, keep) {
   sv.style.left = (full ? (wide - width) / 2 : 0) + 'px';
   sv.style.top = page.top + 'px';
   sv.innerHTML = s.svg;
+  if (page.loop) twins(sv);
   if (p.heart) cover(p.heart);
   move(0);
+}
+// A piece that goes round: a second copy of each line, for the round that comes next. It is only to look at, so it has none of the names by which the lines you play are found.
+function twins(sv) {
+  sv.querySelectorAll('.sys').forEach(s => {
+    const t = s.cloneNode(true);
+    t.setAttribute('class', 'twin');
+    t.querySelectorAll('.name, .bar ~ .bar').forEach(e => e.remove());
+    t.querySelectorAll('.ev, .ped, .bar').forEach(e => {
+      e.removeAttribute('class');
+      delete e.dataset.i;
+    });
+    sv.append(t);
+  });
 }
 // Bars to play by heart (heart in content/own.js) are empty until you have played them, or until a note in them goes wrong.
 function cover(bars) {
@@ -268,40 +286,49 @@ class Ev {
   }
 }
 
-// The line in place k, of the places the page has, while you play event i. The line you play never moves. In the places after it are the next ones,
+// What is in place k, of the places the page has, while you play event i: a line, counted from the first one of this round. The line you play never moves. In the places after it are the next ones,
 // so a place gets its new line when the old one is played: not at once, as your eyes jump then, but when you are in the second bar of the new line.
-// The last lines have none after them: over them stay those you played, and under them it is empty.
-function lineAt(k, i) {
+// The last lines have none after them: over them stay those you played, and under them it is empty. In a piece that goes round, the next round comes after them.
+// base: the place of the first line. n and above: a line of the next round. -1: nothing.
+function lineAt(k, i, base, again) {
   const {lineOf, barOf, K, n} = page,
     L = lineOf[i],
-    away = (k - (L % K) + K) % K,
+    own = (base + L) % K,
+    away = (k - own + K) % K,
     justHere = barOf[i] === barOf[lineOf.indexOf(L)] && barOf[lineOf.lastIndexOf(L)] !== barOf[i];
   if (K > 1 && L && away === K - 1 && justHere) return L - 1;
-  if (L + away < n) return L + away;
-  return k < L % K ? L + away - K : -1;
+  if (L + away < (again ? 2 * n : n)) return L + away;
+  return k < own && L + away - K >= 0 ? L + away - K : -1;
 }
 // Show the lines around event i. A line that comes into the place of one that is played slides in from the right.
+// In a scale each round begins one place further on than the last one ended: you read on, as in any other music, and never jump back.
 export function move(i) {
   if (!page) return;
-  const {lineOf, rows, K} = page,
+  const {lineOf, rows, places, K, n, loop} = page,
     at = Math.min(i, lineOf.length - 1),
-    now = Array.from({length: K}, (_, k) => lineAt(k, at)),
+    done = (loop && !seq && g?.laps?.length) || 0,
+    again = loop && !seq && running() && !!g && !g.hear && !g.sec && !g.solo && lapsLeft(done) > 1,
+    base = (done * n) % K,
+    now = places.map((_, k) => lineAt(k, at, base, again)),
     was = page.shown;
   page.shown = now;
-  $('score')
-    .querySelectorAll('.sys')
-    .forEach((s, q) => {
-      const {y} = rows[q],
-        on = now.includes(q);
-      s.style.display = on ? '' : 'none';
-      if (!on) return;
-      s.setAttribute('transform', `translate(0 ${y})`);
-      if (calm || !running() || was?.[q % K] !== q - K) return;
-      s.animate([{transform: `translate(${$('score').clientWidth}px, ${y}px)`}, {transform: `translate(0, ${y}px)`}], {
-        duration: K > 1 ? 450 : 250,
-        easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)',
-      });
+  const lay = (s, q) => {
+    const k = now.indexOf(q);
+    s.style.display = k < 0 ? 'none' : '';
+    if (k < 0) return;
+    const {y} = places[k];
+    if (q < n) rows[q].y = y;
+    s.setAttribute('transform', `translate(0 ${y})`);
+    if (calm || !running() || !lineOf[at] || was?.[k] !== q - K) return;
+    s.animate([{transform: `translate(${$('score').clientWidth}px, ${y}px)`}, {transform: `translate(0, ${y}px)`}], {
+      duration: K > 1 ? 450 : 250,
+      easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)',
     });
+  };
+  $('score').querySelectorAll('.sys').forEach(lay);
+  $('score')
+    .querySelectorAll('.twin')
+    .forEach((s, q) => lay(s, n + q));
   $('score')
     .querySelectorAll('.bar')
     .forEach((b, q) => {
@@ -322,12 +349,11 @@ export function here(b, n = 0, x = 0) {
   page.here = key;
   const bars = [...$('score').querySelectorAll('.bar')],
     bar = bars[b],
-    next = bars[b + 1],
+    next = bars[b + 1] || $('score').querySelector('.twin rect'), // of the next round
     turns = bar && next && next.parentNode !== bar.parentNode && (!g.tint || g.tint.has(b + 1));
-  bars.forEach((e, q) => {
-    e.classList.toggle('here', q === b);
-    e.classList.toggle('next', !!turns && q === b + 1);
-  });
+  $('score').querySelector('.next')?.classList.remove('next');
+  if (turns) next.classList.add('next');
+  bars.forEach((e, q) => e.classList.toggle('here', q === b));
   let t = $('beats');
   if (!bar || !n) return t?.remove();
   if (t?.dataset.key !== b + ',' + n) {

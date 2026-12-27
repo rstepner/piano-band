@@ -615,6 +615,31 @@ export const SCENARIOS = {
         'the played line makes room in the second bar of the next: ' + seen.join(' '),
         seen.join(' ') === '0*,1 0,1* 1*,2',
       );
+      // a scale goes on in the next line, so the next round is there to read before this one ends
+      await t.tap('music');
+      await t.tap('leave');
+      await choose(t, 'C1');
+      await t.tap('play');
+      const places = () =>
+        t.evalIn(() =>
+          ['.sys', '.twin']
+            .map(c => document.querySelector('#score ' + c))
+            .map(
+              s =>
+                s.style.display ||
+                (s.getBoundingClientRect().top - document.getElementById('lane').getBoundingClientRect().top > 100
+                  ? 'under'
+                  : 'over'),
+            )
+            .join(),
+        );
+      await run(t, 'C1', {max: 10});
+      const first = await places();
+      await run(t, 'C1', {max: 8});
+      must(
+        `round two is in the next line: ${first}, ${await places()}`,
+        first === 'over,under' && (await places()) === 'under,over',
+      );
     },
   },
   // the pause: time stands still, the game plays it for you, another speed, one hand alone

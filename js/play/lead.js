@@ -129,6 +129,7 @@ export function goRound(wait = 0) {
   g.err = [];
   g.lost.clear();
   move(pg(0));
+  if (!wait) el(0).classList.add('now'); // where to go now, while the last note still sounds
 }
 // once a frame while the band leads
 export function clock() {
@@ -239,8 +240,9 @@ export function inBar() {
   if (g.solo || ctx.currentTime < g.hush || g.p.ev.length !== page.lineOf.length) return here(-1);
   if (!g.lead) return here(page.barOf[pg(Math.min(g.i, g.ev.length - 1))]);
   const {ev, bar} = g.p,
-    now = straight(g.p, (ctx.currentTime - g.t0) / g.per),
-    x = g.round && now < -g.wait ? now + length() + g.wait : now, // the last note of the lap before still sounds
+    now = straight(g.p, (ctx.currentTime - g.t0) / g.per);
+  if (g.round && now < 0 && page.loop) return here(0); // the next round is about to begin, on the next line
+  const x = g.round && now < -g.wait ? now + length() + g.wait : now, // the last note of the lap before still sounds
     from = g.round ? 0 : g.from,
     at = Math.max(from, Math.min(x, ev.at(-1).p + ev.at(-1).d - 0.01)),
     k = Math.max(
