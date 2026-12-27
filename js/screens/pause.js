@@ -55,8 +55,8 @@ export function pause(on) {
   if (on) {
     cancelAnimationFrame(raf);
     if (ctx) ctx.suspend().catch(() => {});
-    $('pn').textContent = $('hint').textContent;
-    $('pin').textContent = src === 'mic' ? micLevel() : $('ear').textContent.split(' · ')[0];
+    $('pin').hidden = src !== 'mic'; // a keyboard that plays needs no words
+    if (src === 'mic') $('pin').textContent = micLevel();
     $('psk').hidden = !!g.solo || !!g.lead;
     $('pnx').hidden = !rehearsing();
     keepSlips();
@@ -151,10 +151,6 @@ $('pst').onclick = () => {
   stop();
   $('res').hidden = true;
   path();
-};
-$('pn').onclick = () => {
-  $('hint').onclick();
-  $('pn').textContent = $('hintt').textContent;
 };
 $('psk').onclick = () => {
   pause(false);

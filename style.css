@@ -190,11 +190,6 @@ body.run #pz {
   background: var(--butter);
   flex: 2 1 72px;
 }
-#pn {
-  flex: 0 0 auto;
-  background: var(--plum2);
-  color: var(--ivory);
-}
 #pbox svg {
   display: block;
   height: 24px;
@@ -227,6 +222,9 @@ body.run #pz {
   background: none;
   color: var(--ivory);
 }
+#pbox #pwh button {
+  flex-basis: 60px;
+}
 #pbox .sg button[aria-pressed='true'] {
   background: var(--butter);
   color: var(--plum);
@@ -243,7 +241,8 @@ body.run #pz {
     Impact,
     sans-serif;
 }
-#pin {
+#pin:not([hidden]) {
+  display: block;
   font-size: 13px;
   font-weight: 600;
   opacity: 0.8;
@@ -1250,7 +1249,7 @@ body.full:not([data-at='res']) #again,
 body:not([data-at='res']) #faster {
   display: none;
 }
-/* again, with a faster band: the metronome and its new speed */
+/* again, with a faster band: the metronome, the speed you just had and the one on offer */
 #faster:not([hidden]) {
   flex: none;
   display: flex;
@@ -1267,6 +1266,14 @@ body:not([data-at='res']) #faster {
 #faster .ic {
   width: 28px;
   height: 28px;
+}
+#faster .ic ~ .ic {
+  width: 18px;
+  height: 18px;
+}
+#faster s {
+  font-weight: 500;
+  text-decoration: none;
 }
 @media (max-width: 560px) {
   #setup:has(#faster:not([hidden])) {
@@ -1426,7 +1433,7 @@ body:not([data-at='res']) #faster {
   height: calc(26px * var(--s));
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 0 0 calc(3.5px * var(--s)) color-mix(in srgb, var(--plum) 28%, #fff);
+  box-shadow: 0 0 0 calc(3.5px * var(--s)) color-mix(in srgb, var(--plum) 60%, #fff);
 }
 .stop.done > i {
   background: var(--c);
@@ -1456,6 +1463,16 @@ body:not([data-at='res']) #faster {
 /* a venue that is not open yet */
 .shut {
   opacity: 0.45;
+}
+/* its empty stops stay clear to see: only a lighter ring, or a lighter star */
+.stop.shut:not(.done) {
+  opacity: 1;
+}
+.stop.shut:not(.done) > i {
+  box-shadow: 0 0 0 calc(3.5px * var(--s)) color-mix(in srgb, var(--plum) 50%, #fff);
+}
+.stop.shut:not(.done) > .star {
+  opacity: 0.6;
 }
 #ckeys .road .lock {
   left: var(--x);
@@ -1535,7 +1552,7 @@ body:not([data-at='res']) #faster {
   box-shadow:
     -10px 0,
     10px 0;
-  opacity: 0.5;
+  opacity: 0.8;
 }
 /* the steps of a lesson, to play one again: a sheet of signs */
 #steps {
@@ -1932,7 +1949,7 @@ body:not([data-at='res']) #faster {
 .rp .scn {
   overflow: visible;
 }
-/* the three stars: gold with its sign, or a dark hole with the sign of what to work on */
+/* the three stars: gold with its sign, or in a dark shade of the place, with the sign of what to work on in light */
 .won {
   display: flex;
   justify-content: center;
@@ -1943,11 +1960,14 @@ body:not([data-at='res']) #faster {
   overflow: visible;
 }
 .won .star:not(.won) > path {
-  fill: #35102e55;
-  stroke: #35102e88;
+  fill: color-mix(in srgb, var(--plum) 50%, var(--c));
+  stroke: none;
 }
 .won .star:not(.won) > g {
-  opacity: 0.75;
+  fill: var(--ivory);
+}
+.won .star:not(.won) > g .l {
+  stroke: var(--ivory);
 }
 /* who comes next, right beside the stars: a shadow, and a dot for each thing that brings them */
 .nm {
@@ -1977,7 +1997,7 @@ body:not([data-at='res']) #faster {
   place-items: center;
   border-radius: 50%;
   color: #35102ea0;
-  box-shadow: inset 0 0 0 2px #35102e59;
+  box-shadow: inset 0 0 0 2px #35102ea0;
 }
 .nm i.ok {
   color: var(--plum);
@@ -2477,10 +2497,11 @@ body.run #stage.dream > svg {
 }
 .obh .hit {
   position: absolute;
-  right: 34px;
-  bottom: 18px;
-  width: 68px;
-  height: 68px;
+  left: 50%;
+  bottom: 1.6vh;
+  translate: -50%;
+  width: min(51vh, 400px);
+  height: auto;
   overflow: visible;
 }
 #ob .obh + .obx {
@@ -2490,10 +2511,8 @@ body.run #stage.dream > svg {
 }
 @media (max-width: 560px) {
   .obh .hit {
-    right: calc(50% - 52px);
-    bottom: 72px;
-    width: 104px;
-    height: 104px;
+    bottom: 14vh;
+    width: 78vw;
   }
 }
 /* the end of the dream: the audience comes up in front, and claps. The scene of waking up goes on from this picture. */
@@ -2522,6 +2541,8 @@ body.run #stage.dream > svg {
     animation: clap 0.23s infinite alternate-reverse;
   }
   .obh .ring {
+    transform-origin: center;
+    transform-box: fill-box;
     animation: ring 1.2s infinite;
   }
   .obh .hk {

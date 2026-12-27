@@ -77,7 +77,7 @@ export const STARS = [
   ['long', 'Long notes held'],
 ];
 
-// Who comes next, still a shadow, with a dot for each thing that brings them: the sign of the skill, gold once it is done. What this run did pops in.
+// Who comes next: a shadow that takes on its colours from the feet up, with a dot for each thing that brings them: the sign of the skill, gold once it is done. What this run did pops in.
 // Nobody is shown when all are in, or when the next one cannot be found yet.
 let had = MEMBERS.map((_, i) => dotsOf(i)); // the dots at the last result
 function nextMember() {
@@ -86,9 +86,15 @@ function nextMember() {
   had = MEMBERS.map((_, k) => dotsOf(k));
   if (i === MEMBERS.length || !near(i)) return '';
   const {name, icon, x, dots} = MEMBERS[i],
+    [left, top, w, h] = [x - 102, 58, 204, 200],
+    lit = (h * had[i]) / dots, // so much of them has its colours
     dot = (_, k) => `<i class="${k < had[i] ? 'ok' : ''}${k >= was[i] && k < had[i] ? ' pop' : ''}">${ic(icon)}</i>`;
   return (
-    `<div class="nm" role="img" aria-label="Next: ${name.toLowerCase()}, ${had[i]} of ${dots}"><svg viewBox="${x - 102} 58 204 200">${who(i, false)}</svg>` +
+    `<div class="nm" role="img" aria-label="Next: ${name.toLowerCase()}, ${had[i]} of ${dots}"><svg viewBox="${left} ${top} ${w} ${h}">${who(i, false)}` +
+    (lit
+      ? `<svg x="${left}" y="${top + h - lit}" width="${w}" height="${lit}" viewBox="${left} ${top + h - lit} ${w} ${lit}">${who(i, true)}</svg>`
+      : '') +
+    `</svg>` +
     `<div>${Array.from({length: dots}, dot).join('')}</div></div>`
   );
 }
@@ -123,7 +129,7 @@ export function result(won, crowd, v = venueOf(save.piece), signs = []) {
   const more = song(cur) && !crowd && count(won) >= PASS && how(cur).lead && lifted(cur) > tempo(cur);
   $('faster').hidden = !more;
   if (more) {
-    $('faster').innerHTML = ic('bpm') + lifted(cur);
+    $('faster').innerHTML = `${ic('bpm')}<s>${tempo(cur)}</s>${ic('next')}${lifted(cur)}`;
     $('faster').setAttribute('aria-label', `Again, faster: ${lifted(cur)} beats a minute`);
   }
   $('res').hidden = false;

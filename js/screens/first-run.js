@@ -12,6 +12,9 @@ import {menu} from './menu.js';
 
 export let obK = -1;
 
+// a wide keyboard with one key to press. It is low enough to lie on the floor of the hall, clear of the grand piano.
+const PRESS = `<svg class="hit" viewBox="0 0 224 70" aria-hidden="true"><rect class="ring" x="2" y="2" width="220" height="66" rx="13" fill="none" stroke="#fff6ea" stroke-width="3"/><rect x="2" y="2" width="220" height="66" rx="13" fill="#35102e" stroke="#fff6ea" stroke-width="3"/><path d="M12 12h200v46H12z" fill="#fff6ea"/><path class="hk" d="M92 12h20v46H92z" fill="#f2577f"/><path d="${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `M${12 + 20 * i} 12v46`).join('')}" stroke="#35102e" stroke-width="2"/><path d="${[1, 2, 4, 5, 6, 8, 9].map(i => `M${6 + 20 * i} 12h12v27h-12z`).join('')}" fill="#35102e"/></svg>`;
+
 // the band's name until you give it one
 export const NIGHT = 'The Night Owls';
 export const obEnd = () => {
@@ -41,7 +44,7 @@ export function ob(k) {
     o.innerHTML = `<div class="obm">${tableau(3, {ghosts: true})}<input type="text" id="obn" maxlength="24" autocomplete="off" aria-label="Band name" placeholder="${NIGHT}" value="${esc(save.band || '')}"><div class="obr"><button class="go" data-ob="name" aria-label="Next">${ic('next')}</button></div></div>${dots}${skip}`;
   else if (k === 2) {
     // the hall, and one key of the piano to press. The piano is asked for now, so that its keys start it.
-    o.innerHTML = `<button class="obh" data-ob="aud" aria-label="Play the piano">${wholeHall(upright(), [0, 1, 2, 3])}<svg class="hit" viewBox="-34 -34 68 68" aria-hidden="true"><circle class="ring" r="33" fill="none" stroke="#fff6ea" stroke-width="2.500"/><circle r="27" fill="#fff6ea"/><g transform="translate(-25.500 -16.300) scale(.34)">${PIANO.replace(/<\/?svg[^>]*>/g, '').replace('<path d="M29', '<path class="hk" d="M48 35h17v40H48z" fill="#f2577f"/><path d="M29')}</g></svg></button>${skip}`;
+    o.innerHTML = `<button class="obh" data-ob="aud" aria-label="Play the piano">${wholeHall(upright(), [0, 1, 2, 3])}${PRESS}</button>${skip}`;
     if (!src && !wantMic) wire();
   } else {
     obEnd();

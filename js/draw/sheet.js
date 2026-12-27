@@ -16,7 +16,7 @@ export const roomy = p =>
 // Laps keep their band, and so does a set.
 export const bare = p => !seq && !p.loop && (!!p.read || p.kind === 'Drill') && document.body.classList.contains('run');
 
-// n dots, c of them full: the beats of the count-in, above the bar where you start. In a solo, its bars, in the middle of the page.
+// n dots, c of them full: the beats of the count-in, at the foot of the clef, before the bar where you start. In a solo, its bars, in the middle of the page.
 export function dots(n, c, mid) {
   let d = $('dots');
   if (!n) {
@@ -35,8 +35,7 @@ export function dots(n, c, mid) {
       ? ($('lane').clientWidth - (n - 1) * w) / 2
       : Math.max(r + 7, +bar.getAttribute('x') - r - 6 - (n - 1) * w),
     line = page.K === 2 ? (page.lineOf[k] % 2) * page.SH : 0,
-    // on a low full page the clef reaches the top, so there they stand under it
-    y = mid ? $('lane').clientHeight / 2 : line + (page.full && page.SH < 220 ? page.SH - r - 3 : r + 3);
+    y = mid ? $('lane').clientHeight / 2 : line + Math.min(page.foot, page.SH - (page.K === 1 || line ? 12 : 3)) - r; // clear of the edge of the screen
   d = document.createElementNS('http://www.w3.org/2000/svg', 'g');
   d.id = 'dots';
   d.dataset.key = key;
@@ -162,6 +161,7 @@ export function draw(p, keep) {
     barOf: s.events.map(e => e.bar),
     K: s.K,
     SH: s.SH,
+    foot: s.foot,
     n: s.n,
     grand: s.grand,
     bass: s.bass,
