@@ -94,9 +94,9 @@ export async function record(browser, name, {url, full = false}) {
         await robot.frames();
         await robot.settle();
       });
-    // the game opens on the first screen, and most scenarios begin on the road behind its largest door
+    // the game opens on the first screen, and most scenarios begin on the road behind its largest thought
     const toTheRoad = async () => {
-      if (!sc.front && (await ev(s => !!document.querySelector(s), SEL.career))) await t.tap('career');
+      if (!sc.front && (await ev(s => !!document.querySelector(s), SEL.career))) await t.enter('career');
     };
     const t = {
       cp: n => ev(n => robot.cp(n), n),
@@ -105,6 +105,11 @@ export async function record(browser, name, {url, full = false}) {
       async tap(k, o) {
         await ev(([s, o]) => robot.tap(s, o), [sel(k), o]);
         await t.cp('tap ' + k);
+      },
+      // a thought on the first screen, and a tap that ends the way it takes you
+      async enter(k) {
+        await t.tap(k);
+        if (await ev(s => !document.querySelector(s).hidden, SEL.way)) await t.tap('way');
       },
       async set(k, v) {
         await ev(([s, v]) => robot.set(s, v), [sel(k), v]);

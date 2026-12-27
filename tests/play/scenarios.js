@@ -2,7 +2,7 @@
 // Keep it small: one scenario for each thing a player would miss at once. A new lesson, tune or venue needs none: tests/content.test.js checks those.
 // store: the saved data to start with. size: the window (808 by 336 if left out). calm: the phone asks for no motion. cfg: what the fake phone has.
 // bleFails: how each try for a Bluetooth keyboard fails.
-// front: it begins on the first screen, with the three doors. The others begin on the road.
+// front: it begins on the first screen, with the three thoughts. The others begin on the road.
 // full: only for npm run compare.
 import {KEY, PAGE, SEL} from './selectors.js';
 import {byId, GROUPS, groupOf, HALL, lengths, nextPart, PARTS, VENUE} from './content.js';
@@ -775,16 +775,21 @@ export const SCENARIOS = {
 
   // ---------- gigs, venues, scenes ----------
   // under two stars the next venue stays closed. With them the band drives there.
-  // the first screen and its doors: the house leads back to it, and a gig left early leads to the list. A door that is not open yet leads to the road.
+  // the first screen and its three ways: the house leads back to it, and a gig left early leads to the list. A thought that is not open yet leads to the road.
   doors: {
     store: J({...FULL, piece: 'L4'}),
     front: true,
     async run(t) {
       await t.tap('career');
-      must('the road', (await screen(t)) === 'home' && (await bigNow(t)) === 'L4');
+      must('the band comes in', await shown(t, SEL.way));
+      await t.adv(2500);
+      must(
+        'the road, by itself',
+        !(await shown(t, SEL.way)) && (await screen(t)) === 'home' && (await bigNow(t)) === 'L4',
+      );
       await t.tap('homeBtn');
       must('the first screen', (await screen(t)) === 'front');
-      await t.tap('bookings');
+      await t.enter('bookings');
       await t.tap(SEL.gig(0));
       await t.tap('pauseBtn');
       await t.tap('leave');
@@ -797,11 +802,11 @@ export const SCENARIOS = {
       must('and to the first screen', (await screen(t)) === 'front');
       await t.evalIn(([k, s]) => (localStorage[k] = s), [KEY, J(NEW)]);
       await t.reload();
-      await t.tap('bookings');
-      must('a closed door leads to the road', (await screen(t)) === 'home');
+      await t.enter('bookings');
+      must('a closed thought leads to the road', (await screen(t)) === 'home');
     },
   },
-  // the door of the daily rehearsal: a scale, the next step, a reading line, an older tune. Left in the middle, it goes on there. The big button is just the step.
+  // the daily rehearsal: a scale, the next step, a reading line, an older tune. Left in the middle, it goes on there. The big button is just the step.
   rehearsal: {
     front: true,
     store: J({
@@ -815,7 +820,7 @@ export const SCENARIOS = {
       last: {L1b: '2026-01-11', L2b: '2026-01-13'},
     }),
     async run(t) {
-      await t.tap('daily');
+      await t.enter('daily');
       must('four signs', (await t.evalIn(() => document.querySelectorAll('#warm .today > span').length)) === 4);
       await t.adv(2300, 'the scale');
       await t.play('scale1', {beat: 800, max: 60});
@@ -830,14 +835,14 @@ export const SCENARIOS = {
       must('the step counts', (await saved(t)).done.L3 === 1);
       const parts = n => t.evalIn(([s, n]) => document.querySelectorAll(s).length === n, [SEL.daily + ' .on', n]);
       must('two of four are done', await parts(2));
-      await t.tap('daily');
+      await t.enter('daily');
       await t.adv(2300, 'the reading line again');
       await t.play('line');
       await t.adv(2300, 'the old tune');
       await t.play('L1b', {ledBeat: 750});
       await t.adv(2300, 'over');
       must('all of it is done', (await screen(t)) === 'front' && (await parts(4)));
-      await t.tap('career');
+      await t.enter('career');
       await skipScene(t); // the next lesson is at another venue
       await t.tap('big');
       must('the big button is the lesson', !(await shown(t, SEL.warm)));

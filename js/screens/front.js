@@ -32,7 +32,7 @@ export const wayOut = () => (rehearsing() ? front : seq?.booking || flow.pending
 // The part of the hall to show: you low in the middle, and room for the thoughts over you.
 const [X, Y] = standing(DREAM, 2).you;
 function hallView(wide) {
-  const w = win.up ? 420 : Math.max(660, Math.min(844, 390 * wide)),
+  const w = win.up ? 420 : Math.max(660, Math.min(826, 390 * wide)),
     h = w / wide;
   return [X - w / 2, Y - (win.up ? 0.9 : 0.94) * h, w, h];
 }
@@ -141,5 +141,5 @@ $('card').addEventListener('click', e => {
   if (!id || g || flow.busy) return;
   if (id === 'rehearsal' && partsDone(lessonNow()).length) return toRehearsal(() => rehearse(lessonNow(), ROOM));
   if (id === 'bookings' && bookingsOpen()) return toBookings(openBookings);
-  toRoad(path);
+  toRoad();
 });
