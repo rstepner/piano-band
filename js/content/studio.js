@@ -62,6 +62,7 @@ export const STUDIO = [
   {
     id: 'L14',
     t: '14. Rocking left hand',
+    learn: 'The left hand rocks a chord: bottom, top, middle, top.',
     nick: 'Rocking chord',
     card: {big: 'Rocking chord', keys: {48: 5, 52: 3, 55: 1}},
     parts: [
@@ -101,6 +102,7 @@ export const STUDIO = [
   {
     id: 'L15',
     t: '15. Long runs',
+    learn: 'A scale over two octaves. In the middle the thumb goes under to C, and you go on up.',
     nick: 'Long runs',
     hear: {from: 5, n: 4}, // where the thumb goes on into the second octave
     card: {
@@ -165,6 +167,7 @@ export const STUDIO = [
   {
     id: 'L16',
     t: '16. One chord, three shapes',
+    learn: 'A chord can stand on any of its notes. This is D, with F sharp at the bottom.',
     nick: 'Chord shapes',
     hear: {from: 1, n: 1}, // the second shape: the first one is known
     card: {
@@ -231,6 +234,7 @@ export const STUDIO = [
   {
     id: 'L17',
     t: '17. Six eight time',
+    learn: 'Six quick counts in a bar, but two big beats. Here each big beat is long, short.',
     nick: 'Six eight',
     hear: {from: 12, n: 4}, // long short, long short
     card: {big: 'Two big beats', keys: {64: 1, 66: 2, 67: 3, 69: 4, 71: 5}},
@@ -284,6 +288,7 @@ export const STUDIO = [
   {
     id: 'L18',
     t: '18. Play from chord names',
+    learn: 'The letters over the music name the chord. Am is A minor: A, C and E.',
     nick: 'Chord names',
     hear: {from: 5, n: 1}, // A minor: the other three are known
     card: {
@@ -343,6 +348,7 @@ export const STUDIO = [
   {
     id: 'L19',
     t: '19. Loud and soft',
+    learn: 'Loud and soft. Start soft, and press a little harder with each note.',
     nick: 'Loud and soft',
     card: {
       big: 'Loud and soft',

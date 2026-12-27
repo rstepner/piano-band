@@ -339,7 +339,19 @@ function draw(host, keys, side, {turns, from, to}) {
     x0 = Math.min((wl - pad) * U, from),
     W = Math.max((wr + 1 + pad) * U, to) - x0,
     tall = host.clientHeight,
-    H = tall && tall < 120 ? 150 : 312; // in the small box while you play there is only room for the keys and the fingers
+    small = tall && tall < 120,
+    H = small ? 150 : 312; // in the small box while you play there is only room for the keys and the fingers
+  // over the keys: which one is middle C, or on which side it is
+  const top = small ? 0 : 36,
+    wide = Math.max(W, ((H + top) * host.clientWidth) / (tall || 1)),
+    [from0, to0] = [x0 + W / 2 - wide / 2, x0 + W / 2 + wide / 2],
+    c = keyX(60),
+    off = c < from0 + U / 2 ? -1 : c > to0 - U / 2 ? 1 : 0,
+    at = off < 0 ? from0 + 66 : off ? to0 - 66 : Math.max(from0 + 40, Math.min(to0 - 40, c)),
+    tip = off ? `M${at + off * 40} -21l${off * 12} 7l${-off * 12} 7z` : `M${c - 7} -10h14l-7 9z`;
+  const middle =
+    top &&
+    `<rect x="-999" y="-60" width="9999" height="60" fill="${GROUND}"/><text x="${n1(at)}" y="${off ? -8 : -14}" fill="${IVORY}">middle C</text><path d="${tip}" fill="${IVORY}"/><path d="M-999 0H9999" stroke="${PLUM}" stroke-width="2"/>`;
   const num = (x, y, n, size) => `<text x="${n1(x)}" y="${y}" font-size="${size}">${n}</text>`;
   // the keyboard runs on past both sides, so any box shape is filled
   let whites = '',
@@ -365,10 +377,10 @@ function draw(host, keys, side, {turns, from, to}) {
     }
     if (lab && !turns.includes(m)) lines += num(isBlack(m) ? nx : nx - 2.2, 23, lab, l && r ? 14 : 17);
   }
-  host.innerHTML = `<svg viewBox="${n1(x0)} 0 ${n1(W)} ${H}" preserveAspectRatio="xMidYMin meet" aria-hidden="true" style="display:block;width:100%;height:100%;overflow:hidden;background:${GROUND};font:800 17px Figtree,system-ui,sans-serif" text-anchor="middle" fill="${PLUM}">
+  host.innerHTML = `<svg viewBox="${n1(x0)} ${-top} ${n1(W)} ${H + top}" preserveAspectRatio="xMidYMin meet" aria-hidden="true" style="display:block;width:100%;height:100%;overflow:hidden;background:${GROUND};font:800 17px Figtree,system-ui,sans-serif" text-anchor="middle" fill="${PLUM}">
     <g transform="translate(${OFF})">${whites}${blacks}<rect x="-999" y="-20" width="9999" height="16" fill="#4d1b43"/></g>
     <g stroke="${PLUM}" stroke-width="2" stroke-linecap="round"><g stroke-width="2">${lines.replace(/<text/g, '<text stroke="none"')}</g><path d="M-999 ${KEY}H9999" fill="none"/></g>
-    ${rings}
+    ${rings}${middle || ''}
     <g class="hand" stroke-linejoin="round" stroke-linecap="round"></g></svg>`;
   const svg = host.firstChild,
     box = svg.querySelector('.hand');

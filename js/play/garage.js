@@ -9,6 +9,7 @@ import {MEMBERS} from '../draw/people.js';
 import {FIRST, at, stepDone} from '../screens/home.js';
 import {LAPS} from './placing.js';
 import {dotsOf} from './progress.js';
+import {mostLaps} from './rehearsal.js';
 
 const [DRUMS, BASS, GUITAR] = [0, 1, 2],
   SOON = 3; // plays. What the lessons bring by then is not offered here.
@@ -35,4 +36,7 @@ function soon(member) {
 }
 
 // Laps for a new member are over after the first good one, or after three.
-export const lapsOver = laps => at === FIRST && save.piece === offer()?.id && (laps.at(-1).clean || laps.length > 2);
+const forMember = () => at === FIRST && save.piece === offer()?.id;
+export const lapsOver = laps => forMember() && (laps.at(-1).clean || laps.length > 2);
+// how many there are at the most
+export const lapsLeft = done => (forMember() ? 3 : mostLaps()) - done;

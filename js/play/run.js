@@ -12,7 +12,8 @@ import {coach, startHand, where} from '../draw/hands.js';
 import {connect} from '../piano/input.js';
 import {aim, hearMic, roomNoise} from '../piano/mic.js';
 import {how, lineup, okey, pm} from './modes.js';
-import {clock, countIn, key, round, secEnd, secGo, startOf} from './lead.js';
+import {clock, countIn, key, line, round, secEnd, secGo, startOf} from './lead.js';
+import {forget, goOn, stopped, ticking} from './clock.js';
 import {deaf, loose, other, span, turns} from './feel.js';
 import {finish, lap, notDone} from './finish.js';
 import {LEVELS, levelFor} from './keys.js';
@@ -24,7 +25,7 @@ import {ear} from './ear.js';
 import {heard, struck} from './touch.js';
 import {between, freshPiece} from './rehearsal.js';
 import {again, buttons, card, met, next} from '../screens/cards.js';
-import {restart} from '../screens/pause.js';
+import {away, pause, restart} from '../screens/pause.js';
 import {DREAMING, obK} from '../screens/first-run.js';
 import {menu} from '../screens/menu.js';
 
@@ -76,7 +77,9 @@ export function onOff(m) {
 // a key goes down: m the key, ts when, v how hard
 export function onMidi(m, ts, v) {
   if (!g && (met() || onward())) return; // a scene is on, or the orchestra plays: any key moves on
-  if (paused || g?.hear) return;
+  if (paused) return away ? pause(false) : undefined;
+  if (g && stopped()) return goOn(); // the sound sleeps, and this key wakes it
+  if (g?.hear) return;
   if (src !== 'midi' && src !== 'ble') return;
   if (g?.copy) return g.copy.key(m); // hear it, copy it, read it (copy.js)
   if (obK >= 0) {
@@ -255,7 +258,7 @@ export async function wired() {
   audio();
   if (seq?.v === HALL) tuneUp(); // the orchestra is wanted after the concert
   await Promise.race([ctx.resume().catch(() => {}), sleep(900)]);
-  if (ctx.state === 'running') return true;
+  if (ctx.state === 'running') return true; // if its clock stands still all the same, ticking() sees it
   tell('Sound is asleep', 'Tap for sound', 'sound');
   return false;
 }
@@ -390,6 +393,7 @@ function begin() {
     if (src === 'mic') aim(0);
   }
   raf = requestAnimationFrame(frame);
+  if (document.hidden) pause(true, true); // you left while it was getting ready
 }
 
 // Event k was played at time t. The microphone may have missed the notes before it.
@@ -540,13 +544,19 @@ export function keepSlips(all) {
 // once a frame, as long as the run lasts
 export function frame() {
   if (!g) return;
+  if (!ticking()) {
+    raf = requestAnimationFrame(frame);
+    return;
+  }
   scene();
   turns();
+  if (!g) return;
   if (src === 'mic' && !g.hear && !deaf()) hearMic();
   if (!g) return;
   if (g.solo) soloTick();
   else if (g.lead) clock();
   else waitForYou();
+  if (g) line();
   if (g && !paused) raf = requestAnimationFrame(frame);
 }
 
@@ -577,6 +587,7 @@ export function end(on) {
   cancelAnimationFrame(raf);
   keepSlips();
   setG(null);
+  forget();
   if (changed) draw(cur); // without the change of the last lap
   hold(!!on);
   document.body.classList.remove('led');
@@ -587,8 +598,5 @@ export function end(on) {
   }
   drowse();
   hideKeys();
-  $('score')
-    .querySelectorAll('.bar')
-    .forEach(b => b.classList.remove('here'));
   strike(on);
 }

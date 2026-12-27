@@ -28,6 +28,7 @@ export const JAZZ = [
   {
     id: 'L23',
     t: '23. The blues scale',
+    learn: 'The blues scale. F sharp slips in between F and G, then the thumb goes under.',
     nick: 'Blues scale',
     card: {big: 'The blues scale', keys: BLUES},
     parts: [
@@ -87,6 +88,7 @@ export const JAZZ = [
   {
     id: 'L24',
     t: '24. Swing',
+    learn: 'Swing. In each pair the first one is long and the second one is short.',
     nick: 'Swing',
     card: {
       big: 'Swing',
@@ -141,6 +143,7 @@ export const JAZZ = [
   {
     id: 'L25',
     t: '25. Two-note chords',
+    learn: 'Two notes are enough for a blues chord. Little finger and thumb play F and E flat.',
     nick: 'Two-note chords',
     card: {
       big: 'Two-note chords',

@@ -171,7 +171,7 @@ box.onclick = e => {
 };
 
 // the same next sign in the pause panel
-$('pst').insertAdjacentHTML('beforebegin', `<button id="pnx" aria-label="Skip this part">${ic('next')}</button>`);
+$('pst').insertAdjacentHTML('afterend', `<button id="pnx">${ic('next')}<span>Skip</span></button>`);
 $('pnx').onclick = () => {
   if (g.p.loop && g.laps.length) return finish(); // laps already played still count
   end();

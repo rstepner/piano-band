@@ -88,7 +88,6 @@ const IC = {
   shirt: '<path class="l" d="M8.500 3L2 7l2.500 4.500L7 10.500V21h10V10.500l2.500 1L22 7l-6.500-4q-3.500 3.500-7 0z"/>',
   shop: '<path class="l" d="M4 8.500h16L21 21H3zM8 11V7a4 4 0 0 1 8 0v4"/>',
   you: '<circle cx="12" cy="7" r="4.700"/><path d="M3 22q0-9 9-9t9 9z"/>',
-  restart: '<path d="M4 4h3.500v16H4zM21 4v16L8.500 12z"/>',
   right: HAND,
   left: FLIP,
   hands: `${FLIP}<g transform="translate(24 0)">${HAND}</g>`,

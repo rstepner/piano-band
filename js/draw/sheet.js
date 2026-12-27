@@ -35,7 +35,12 @@ export function dots(n, c, mid) {
   const x = mid
       ? ($('lane').clientWidth - (n - 1) * w) / 2
       : Math.max(r + 7, +bar.getAttribute('x') - r - 6 - (n - 1) * w),
-    y = mid ? $('lane').clientHeight / 2 : row.y + Math.min(row.foot, row.high - 3) - r;
+    // inside a line, the names and fingers of the bar before are at the foot
+    y = mid
+      ? $('lane').clientHeight / 2
+      : bar.previousElementSibling?.matches('.bar')
+        ? row.y + r + 8
+        : row.y + Math.min(row.foot, row.high - 3) - r;
   d = document.createElementNS('http://www.w3.org/2000/svg', 'g');
   d.id = 'dots';
   d.dataset.key = key;
@@ -250,7 +255,6 @@ export function move(i) {
   $('score')
     .querySelectorAll('.bar')
     .forEach((b, q) => {
-      b.classList.toggle('here', !!g && q === barOf[j]);
       b.classList.toggle('sec', !!g && !!g.tint && g.tint.has(q));
     });
   fence();
@@ -258,6 +262,31 @@ export function move(i) {
 export function mark() {
   el(g.i)?.classList.add('now');
   move(pg(g.i));
+}
+// Where the music is: a thin line through the page. It goes with the beat of the band, and jumps back to the start with it. When you lead, it stands at the note that waits for you.
+// event i of the printed piece, and how far it is from there to the next one, 0 to 1. i below 0: no line.
+export function scan(i, f = 0) {
+  let l = $('scan');
+  const at = page.sheet.events[i];
+  if (!at || g.p.ev.length !== page.lineOf.length) return l?.remove();
+  const sys = $('score').querySelectorAll('.sys')[at.system],
+    to = page.sheet.events[i + 1],
+    bar = [...sys.querySelectorAll('.bar')].at(-1),
+    end = to?.system === at.system ? to.x : +bar.getAttribute('x') + +bar.getAttribute('width'),
+    {staves} = page.rows[at.system],
+    {h} = page.sheet,
+    x = (at.x + (end - at.x) * f).toFixed(1);
+  if (l?.parentNode !== sys) {
+    l?.remove();
+    l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    l.id = 'scan';
+    l.setAttribute('y1', staves[0] - 3 * h);
+    l.setAttribute('y2', staves[page.grand ? 1 : 0] + 10 * h);
+    sys.insertBefore(l, sys.querySelector('.ev'));
+  }
+  if (l.getAttribute('x1') === x) return;
+  l.setAttribute('x1', x);
+  l.setAttribute('x2', x);
 }
 // is the line after the one with event i in sight, while you play that one?
 export const ahead = i => {
