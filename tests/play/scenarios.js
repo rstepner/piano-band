@@ -1005,7 +1005,7 @@ export const SCENARIOS = {
   },
 
   // ---------- gigs, venues, scenes ----------
-  // under two stars the next venue stays closed. With them the band drives there.
+  // with one star the next venue stays closed. With two the band drives there.
   // the first screen and its three ways: the house leads back to it, and a gig left early leads to the list. A sign that is not open yet stays closed.
   doors: {
     store: J({...FULL, piece: 'L4', open: 1}),
@@ -1433,7 +1433,8 @@ export const SCENARIOS = {
   gig: {
     store: J({...FULL, piece: 'L3', gig: {}, star: {}, open: 0, ...doneTo(3)}),
     async run(t) {
-      const badly = Object.fromEntries(Array.from({length: 60}, (_, i) => [i, i % 2 ? 'miss' : 'short']));
+      // every nth note is left out
+      const miss = n => Object.fromEntries(Array.from({length: Math.floor(60 / n)}, (_, i) => [n * i + n - 1, 'miss']));
       const both = async (slips, ...ids) => {
         await playGig(t, 0, ...ids);
         await t.play('L1b', {ledBeat: 750, slips});
@@ -1441,13 +1442,13 @@ export const SCENARIOS = {
         await t.play('L2b', {ledBeat: 667, slips});
         await t.adv(300, 'result');
       };
-      await both(badly, 'star', 'L1b', 'L2b'); // the last two count, in this order
+      await both(miss(3), 'star', 'L1b', 'L2b'); // the last two count, in this order
       must('the choice is kept', (await saved(t)).sets[0].join() === 'L1b,L2b');
-      must('not passed', (await resultOf(t)).stars < 2 && (await saved(t)).open === 0);
+      must('one star does not pass', (await resultOf(t)).stars === 1 && (await saved(t)).open === 0);
       await t.tap('play');
       must('home stays at the gig', (await bigNow(t)) === 'gig0');
-      await both();
-      must('passed', (await resultOf(t)).stars === 3 && (await saved(t)).open === 1);
+      await both(miss(6));
+      must('two stars pass', (await resultOf(t)).stars === 2 && (await saved(t)).open === 1);
       await t.tap('play');
       await t.adv(3000, 'on the road');
       must('the hall is at the end of the road', await shown(t, '#scene .v-hall'));
