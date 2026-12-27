@@ -1,6 +1,7 @@
 // Pictures as strings: icons, players, places, the keyboard.
 
 import {VENUE} from '../content/venues.js';
+import {hallSign} from './hall.js';
 import {BACK_TO_FRONT, MEMBERS, YOU as PIANIST, lineUp} from './people.js';
 import {boxes, record, van} from './signs.js';
 
@@ -143,6 +144,7 @@ export const PLACE = [
   // classical: a lyre
   c =>
     `<circle r="42" fill="${c}"/><path d="M-7-19V18M0-19V20M7-19V18" stroke="#fff6ea" stroke-width="2.500"/><path d="M-9 21C-34 14-10-8-23-30M9 21C34 14 10-8 23-30M-20-19H20" fill="none" stroke="#f3c969" stroke-width="5" stroke-linecap="round"/><path d="M-13 18h26l4 12h-34z" fill="#f3c969"/>`,
+  (c, done, won) => hallSign(won),
 ];
 export const placePic = (v, done = [1], won = 1) => PLACE[v](VENUE[v].hue, done, won);
 // a star with a sign on it. label: what it is, for a screen reader. won: it is yours

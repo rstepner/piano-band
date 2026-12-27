@@ -3,10 +3,10 @@
 import {$, calm, dreaming, g, paused, save, seq} from '../state.js';
 import {inHand, left, song} from '../music.js';
 import {ctx} from '../sound.js';
-import {VENUE, venueOf} from '../content/venues.js';
+import {HALL, VENUE, venueOf} from '../content/venues.js';
 import {FLIP, FLOOR, HAND, RAYS, SUN, amps, esc, keysSvg, tall} from './art.js';
 import {fingering} from './fingering.js';
-import {poster, sway} from './hall.js';
+import {GRAND, hall, hallLine, poster, sway} from './hall.js';
 import {BACK_TO_FRONT, MEMBERS, SINGER, YOU, lineUp, pianist, put, singer} from './people.js';
 import {bare, dots, draw, evs, fence, mark, page, pg, roomy, setFlat} from './sheet.js';
 import {gigSoFar} from '../play/score.js';
@@ -48,13 +48,13 @@ export const hideKeys = () => {
   if (!$('stage').classList.contains('jam')) $('keys').hidden = true; // the keys for your solo stay
 };
 
-// the stage, from the back to the front: rays, poster, sun, floor, amps, your lamp, the band, you
+// the stage, from the back to the front: rays, poster, sun, floor, amps, the concert hall (it covers all of these), your lamp, the band, you
 const svg = $('stage').querySelector('svg');
 svg.innerHTML =
-  `<g id="rays">${RAYS}</g><g id="poster"></g>${SUN}${FLOOR}<path class="edge" d="M-3000 252h6400v6h-6400z" fill="#7a2c5e"/><g id="amps"></g>` +
+  `<g id="rays">${RAYS}</g><g id="poster"></g>${SUN}${FLOOR}<path class="edge" d="M-3000 252h6400v6h-6400z" fill="#7a2c5e"/><g id="amps"></g><g id="grandhall"></g>` +
   '<g id="lamp" fill="#ffd05a"><path d="M-22-900H22L92 254H-92z"/><ellipse cy="254" rx="92" ry="11.500"/></g>' +
   BACK_TO_FRONT.map(i => `<g class="p on" id="p${i}">${MEMBERS[i].art}</g>`).join('') +
-  `<g id="you">${YOU}</g>`;
+  `<g id="you"><g id="grand"></g>${YOU}</g>`;
 export const WHO = MEMBERS.map(m => m.plays);
 const bobs = MEMBERS.map((_, i) => $('p' + i).querySelector('.b-body'));
 const armL = $('p0').querySelector('.b-armL'),
@@ -65,18 +65,43 @@ const armL = $('p0').querySelector('.b-armL'),
 // Everybody to their places. On the low strip of a phone on its side you sit beside the band, on any other stage before it.
 // Your place is the front left from the first lesson on, also while the drums are still empty.
 function arrange() {
+  if (inHall) return arrangeHall();
   const {box, you, aside, amps: at, poster: hangs} = lineUp(Math.max(1, band()), !tall());
   put(svg, 'viewBox', box.join(' '));
   put($('you'), 'transform', `translate(${you.join(' ')})`);
   spot(-1);
-  aside.forEach((x, i) => ($('p' + i).style.translate = `${x}px`));
+  aside.forEach((x, i) => Object.assign($('p' + i).style, {scale: '', translate: `${x}px`}));
   $('amps').innerHTML = amps(at);
   const [x, y, size] = hangs;
   put($('poster'), 'transform', `translate(${x} ${y}) scale(${size})`);
 }
 matchMedia('(min-height: 481px)').onchange = arrange;
+// In the concert hall the band makes room for the orchestra, and you sit at the grand piano.
+let inHall = false;
+function setHall(on) {
+  if (!on && !inHall) return;
+  inHall = on;
+  $('stage').classList.toggle('inhall', on);
+  $('you').classList.toggle('soloist', on);
+  $('grand').innerHTML = on ? GRAND : '';
+  $('grandhall').innerHTML = '';
+  arrange();
+}
+function arrangeHall() {
+  const {box, band: at, you} = hallLine(!tall());
+  if (!tall()) box[0] += 40; // the keyboard picture covers the right end
+  $('grandhall').innerHTML = hall(seq?.in || [], you);
+  put(svg, 'viewBox', box.join(' '));
+  at.forEach(([x, y, size], i) => {
+    const {style} = $('p' + i);
+    style.scale = size;
+    style.translate = `${x - size * MEMBERS[i].x}px ${y - size * 254}px`;
+  });
+  put($('you'), 'transform', `translate(${you[0]} ${you[1]}) scale(${you[2]}) translate(0 -254)`);
+}
 // the light is on member i, or on you
 export function spot(i) {
+  if (inHall) return; // its own light is on you
   const {you, aside} = lineUp(Math.max(1, band()), !tall()),
     [x, y] = i < 0 ? you : [MEMBERS[i].x + aside[i], 0];
   put($('lamp'), 'transform', `translate(${x} ${y})`);
@@ -92,6 +117,7 @@ export function spot(i) {
 export function place(i) {
   $('stage').dataset.place = i;
   $('poster').innerHTML = i ? '' : poster();
+  setHall(i === HALL);
 }
 export function setStage(p) {
   place(seq?.v ?? venueOf(save.piece));
@@ -101,7 +127,7 @@ export function setStage(p) {
     draw(p);
     mark();
   }
-  const K = seq && !seq.aud ? Math.min(24, VENUE[seq.v].cap) : 0;
+  const K = seq && !seq.aud && !seq.finale ? Math.min(24, VENUE[seq.v].cap) : 0;
   $('crowd').innerHTML = '<i><b></b></i>'.repeat(K);
   $('crowd').hidden = !K;
   scene();
@@ -120,6 +146,7 @@ export function strike(on) {
   if (on) return;
   $('crowd').hidden = $('laps').hidden = true;
   $('stage').classList.remove('dream');
+  setHall(false);
   document.body.classList.remove('bare');
   if (page && (page.full || $('lane').clientHeight > 340)) relay();
 }
@@ -257,6 +284,7 @@ export function dance(pos, n) {
   put(armL, 'transform', `rotate(${n ? (16 * s).toFixed(1) : 0} 172 156)`);
   put(armR, 'transform', `rotate(${n ? (-16 * s).toFixed(1) : 0} 218 156)`);
   me.dance(s);
+  if (seq?.finale) sway(pos, $('grandhall'));
 }
 
 // Does the singer sing now? As long as a note of the tune sounds, with a breath before the next one. Not in scales and drills, and not while it is somebody's turn to play alone.
