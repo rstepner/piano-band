@@ -1040,19 +1040,19 @@ body[data-at=''] #play .ring {
   font-weight: 800;
   white-space: nowrap;
 }
-.thought .go {
-  position: absolute;
-  right: calc(-26 * var(--u));
-  top: 50%;
-  translate: 0 -50%;
-  width: calc(76 * var(--u));
-  height: calc(76 * var(--u));
+.career .plate {
+  bottom: calc(-14 * var(--u));
+  height: calc(52 * var(--u));
+  padding: 0 calc(20 * var(--u));
+  border-radius: calc(26 * var(--u));
+  background: var(--yellow);
+  font-size: calc(24 * var(--u));
 }
-.thought .go .ic {
-  height: 48%;
+.career .plate .ic {
+  height: calc(26 * var(--u));
 }
-.thought .lock {
-  position: static;
+.rehearsal .night {
+  opacity: 0.86;
 }
 .till,
 .day-ring {
@@ -1096,13 +1096,9 @@ body[data-at=''] #play .ring {
 .bus {
   position: absolute;
   left: 0;
-  bottom: 4%;
-  height: 80%;
-}
-.upright .bus {
-  bottom: 22%;
-  width: 130%;
-  height: auto;
+  bottom: -20%;
+  height: 146%;
+  max-width: none;
 }
 
 /* ---------- the road: the band, and the road under it ---------- */

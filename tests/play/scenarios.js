@@ -775,7 +775,7 @@ export const SCENARIOS = {
 
   // ---------- gigs, venues, scenes ----------
   // under two stars the next venue stays closed. With them the band drives there.
-  // the first screen and its three ways: the house leads back to it, and a gig left early leads to the list. A thought that is not open yet leads to the road.
+  // the first screen and its three ways: the house leads back to it, and a gig left early leads to the list. A thought that is not open yet stays closed.
   doors: {
     store: J({...FULL, piece: 'L4'}),
     front: true,
@@ -803,7 +803,7 @@ export const SCENARIOS = {
       await t.evalIn(([k, s]) => (localStorage[k] = s), [KEY, J(NEW)]);
       await t.reload();
       await t.enter('bookings');
-      must('a closed thought leads to the road', (await screen(t)) === 'home');
+      must('a closed thought stays closed', (await screen(t)) === 'front');
     },
   },
   // the daily rehearsal: a scale, the next step, a reading line, an older tune. Left in the middle, it goes on there. The big button is just the step.

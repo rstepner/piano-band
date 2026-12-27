@@ -32,10 +32,14 @@ box.onclick = over;
 onTurn(over);
 
 // The first screen is lifted off, go() puts the next page under it, and act moves the two. length: when it is over, in ms.
-function way(go, length, act) {
+// Seen once since the game was opened, a way is quicker.
+const seen = {};
+function way(name, go, length, act) {
   over();
+  const pace = seen[name] ? 0.55 : 1;
   const front = $('ckeys').querySelector('.front');
   if (calm || !front) return go();
+  seen[name] = true;
   box.append(front);
   box.hidden = false;
   go();
@@ -43,10 +47,13 @@ function way(go, length, act) {
   const move = (what, at, ms, frames, more) =>
     all(what).forEach(
       el =>
-        el && moves.push(el.animate(frames, {delay: at, duration: ms, easing: 'ease-in-out', fill: 'both', ...more})),
+        el &&
+        moves.push(
+          el.animate(frames, {delay: at * pace, duration: ms * pace, easing: 'ease-in-out', fill: 'both', ...more}),
+        ),
     );
   const cue = (sound, at) =>
-    timers.push(setTimeout(() => ctx?.state === 'running' && sound(ctx.currentTime + 0.02), at));
+    timers.push(setTimeout(() => ctx?.state === 'running' && sound(ctx.currentTime + 0.02), at * pace));
   move('.dots', 0, 160, FADE_OUT);
   // the thoughts go back into your head
   box.querySelectorAll('.thought').forEach(el => {
@@ -59,7 +66,7 @@ function way(go, length, act) {
     ]);
   });
   act(move, cue);
-  timers.push(setTimeout(over, length));
+  timers.push(setTimeout(over, length * pace));
 }
 // your own clothes and your own piano, in the place of the tail coat and the white one
 function change(move, at, seat = '') {
@@ -71,7 +78,7 @@ function change(move, at, seat = '') {
 
 // Career: the piano slides to its place on your stage of today, the band comes in, and the road comes up under it.
 export const toRoad = () =>
-  way(path, 1900, (move, cue) => {
+  way('road', path, 1900, (move, cue) => {
     const page = $('ckeys').querySelector('.hs svg'),
       hall = box.querySelector('.hall svg');
     if (!page) return;
@@ -108,7 +115,7 @@ export const toRoad = () =>
 
 // Rehearsal: the lights of the hall go out, one lamp comes on, and you sit at your own piano.
 export const toRehearsal = go =>
-  way(go, 2100, (move, cue) => {
+  way('rehearsal', go, 2100, (move, cue) => {
     box
       .querySelector('.me')
       .insertAdjacentHTML(
@@ -124,17 +131,15 @@ export const toRehearsal = go =>
     cue(switchOn, 850);
   });
 
-// Bookings: the van drives through, and takes the hall with it.
+// Bookings: the van drives by, so close that it hides the hall, and behind it is the list.
 export const toBookings = go =>
-  way(go, 1700, (move, cue) => {
+  way('bookings', go, 1700, (move, cue) => {
     box.insertAdjacentHTML('beforeend', '<img class="bus" src="art/bus.webp" alt="">');
     const bus = box.querySelector('.bus'),
       w = bus.offsetWidth,
       W = box.clientWidth;
     move(bus, 300, 1350, [{transform: `translateX(${-w}px)`}, {transform: `translateX(${W}px)`}], {easing: 'linear'});
-    move('.front', 300, 1350, [{clipPath: `inset(0 0 0 ${-w / 2}px)`}, {clipPath: `inset(0 0 0 ${W + w / 2}px)`}], {
-      easing: 'linear',
-    });
+    move('.front', 300 + 1350 / 2, 1, FADE_OUT); // now it is in the middle
     cue(wheels, 300);
   });
 new Image().src = 'art/bus.webp';

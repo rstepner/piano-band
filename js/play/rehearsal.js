@@ -38,13 +38,18 @@ const box = $('warm');
 
 // What to play today: ['scale', id], ['step', lesson, step], ['line'], ['tune', id]. l: the lesson you are at, if you are at one.
 // None before there is enough to play.
+const tunesDone = () => ALL.filter(p => kind(p) === 'Tune' && save.fin[p.id]);
+// what has to be done first: a scale or chords, a tune, and a few steps in all
+export const toOpen = () => [
+  !!levelFor(byId(dueKey())),
+  !!tunesDone().length,
+  LESSONS.reduce((n, x) => n + frac(x) * x.parts.length, 0) >= STEPS,
+];
 function plan(l) {
+  if (!toOpen().every(Boolean)) return [];
   const k = l && toDo(l),
     scale = byId(dueKey()),
-    tunes = ALL.filter(p => kind(p) === 'Tune' && save.fin[p.id]),
-    tune = longestAgo(tunes.filter(p => p !== l?.parts[Math.max(0, k)])),
-    steps = LESSONS.reduce((n, x) => n + frac(x) * x.parts.length, 0);
-  if (!levelFor(scale) || !tunes.length || steps < STEPS) return [];
+    tune = longestAgo(tunesDone().filter(p => p !== l?.parts[Math.max(0, k)]));
   const parts = [['scale', scale.id], l && ['step', l.id, k], ['line'], tune && ['tune', tune.id]].filter(Boolean);
   return parts.length < 3 ? [] : parts;
 }
