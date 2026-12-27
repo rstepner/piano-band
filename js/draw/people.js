@@ -2,6 +2,7 @@
 // The drawings are in art/band, made by drawing/make.mjs, and parts.js says where each part goes. Everybody has their feet at 0, 0 and is about 150 high: places.js puts them on a stage.
 // Class names start with b- for the parts that move. high and low are two ways to hold the arms: the class up on somebody around them shows the high ones.
 
+import {solo} from '../content/soloist.js';
 import {SHELVES} from '../content/shop.js';
 import {look} from '../play/shop.js';
 import {PARTS, PIVOT} from './parts.js';
@@ -38,17 +39,17 @@ export const MEMBERS = [
     art: 'guitar',
   },
   {
-    name: 'Singer',
-    plays: 'Singer',
+    name: 'Soloist',
+    plays: 'Soloist',
     flag: 'lines',
     dots: 3,
     from: 3,
     why: 'you read fresh lines well in three hand positions',
     icon: 'read',
-    art: 'singer',
+    art: 'soloist', // with one of four instruments (content/soloist.js)
   },
 ];
-export const SINGER = 3;
+export const SOLOIST = 3;
 export const LEFT_TO_RIGHT = [1, 0, 2, 3];
 
 // ---------- the drawings ----------
@@ -86,12 +87,11 @@ const ART = {
     `<g class="b-body">${image('bass-body')}${head('bass-head')}${image('bass-front')}${arm('bass', 'L')}</g>`,
   guitar: () =>
     `<g class="b-body"><g class="b-head" style="transform-origin:5.4px -108px" data-at="5.4 -108">${image('guitar-hair')}</g>${image('guitar-body')}${head('guitar-head')}${image('guitar-front')}${arm('guitar', 'L')}</g>`,
-  singer: () =>
-    `<g class="b-body">${image('singer-body')}${head('singer-head', 'b-open')}${head('singer-shut-head', 'b-shut')}${image('singer-front')}${arm('singer', 'R', 'low')}${arm('singer-up', 'R', 'high')}</g>`,
+  soloist: () => `<g class="b-body">${image('flute-body')}${head(solo + '-head')}${image(solo + '-front')}</g>`,
 };
 export const member = i => ART[MEMBERS[i].art]();
 // somebody who is still to come: a dark shape
-export const shadow = i => image(MEMBERS[i].art);
+export const shadow = i => image(i === SOLOIST ? solo : MEMBERS[i].art);
 
 // ---------- you ----------
 // The white keys of the piano in your picture, and how far each hand goes, lowest first: outside the body, so it is always in sight.
@@ -168,21 +168,6 @@ export function pianist(el) {
         put(hands[side].key, 'visibility', 'hidden');
       }
       this.dance(0);
-    },
-  };
-}
-
-// Brings the singer inside el to life. lean: -1 to 1, to the left or the right over the feet, with the free arm. open: the mouth.
-export function singer(el) {
-  const body = el.querySelector('.b-body'),
-    arms = parts(el, 'foreR'),
-    [open, shut] = ['.b-open', '.b-shut'].map(c => el.querySelector(c));
-  return {
-    move(lean, sings) {
-      put(body, 'transform', lean ? `skewX(${(-2.5 * lean).toFixed(1)})` : '');
-      turnBy(arms, 12 * lean);
-      put(open, 'visibility', sings ? 'inherit' : 'hidden');
-      put(shut, 'visibility', sings ? 'hidden' : 'inherit');
     },
   };
 }

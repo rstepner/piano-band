@@ -3,6 +3,7 @@
 import {dreaming, sleep, src} from './state.js';
 import {chordOf, pc} from './music.js';
 import * as rec from './samples.js';
+import {solo} from './content/soloist.js';
 
 // sound
 export let ctx;
@@ -61,6 +62,7 @@ export function audio() {
   out.connect(vol).connect(ctx.destination);
   rec.load(ctx, 'band');
   rec.load(ctx, 'piano');
+  warmUp();
   if (dreaming()) tuneUp();
   noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
   const d = noise.getChannelData(0);
@@ -176,7 +178,7 @@ export const root = ch => {
 // The orchestra of the dream, quiet under your piano. pad: a note that swells and dies. orch: what group k plays on beat b (strings, low strings, woodwind, brass with timpani).
 // The recorded orchestra is large, so it is fetched only when a run needs it: call this as soon as you know.
 export const tuneUp = () => {
-  if (ctx && src !== 'mic') rec.load(ctx, 'orchestra');
+  if (ctx && src !== 'mic') ['orchestra', 'flute'].forEach(set => rec.load(ctx, set));
 };
 function pad(type, m, t, len, v, cut) {
   const o = ctx.createOscillator(),
@@ -205,12 +207,12 @@ export function orch(k, ch, t, per, b) {
     } else shot(noise, t, 0.05, {type: 'bandpass', f: k ? 5200 : 3200, q: 2, len: 0.2});
     return;
   }
-  if (real('orchestra')) {
+  if (real('orchestra') && real('flute')) {
     if (k === 0) {
       if (half) c.forEach(x => rec.strings(out, x + (x < 5 ? 60 : 48), t, len, 0.38));
     } else if (k === 1) {
       if (half) rec.strings(out, root(ch) + (b ? 19 : 12), t, len, 0.77);
-    } else if (k === 2) rec.flute(out, c[[0, 1, 2, 1][b % 4]] + (r > 5 ? 60 : 72), t, Math.min(1.2, per * 0.95));
+    } else if (k === 2) rec.flute(out, c[[0, 1, 2, 1][b % 4]] + (r > 5 ? 60 : 72), t, Math.min(1.2, per * 0.95), 0.41);
     else {
       if (b === 0) [r + 48, r + 55, r + 60].forEach(m => rec.brass(out, m, t, Math.min(1.4, per * 1.2)));
       if (half) rec.timpani(out, r + (r < 3 ? 48 : 36), t, b ? 0.3 : 0.52);
@@ -234,37 +236,19 @@ export const violins = (m, t, len) => {
   else if (src !== 'mic') pad('sawtooth', m, t, len, 0.05, 2200);
 };
 
-// The singer: a made voice, a buzz that is shaped by a mouth. ah: the mouth is open, otherwise it is a hum. The pitch shakes a little, as voices do, once the note stands.
+// The soloist of your band, on the instrument in hand. m: the note as the violin and the flute play it. The cello and the sax are an octave lower.
 // Not with the mic open, which would take it for your piano.
-export function voice(m, t, len, v, ah) {
-  if (src === 'mic') return;
-  const o = ctx.createOscillator(),
-    soft = ctx.createBiquadFilter(),
-    mouth = ctx.createBiquadFilter(),
-    g = ctx.createGain();
-  o.type = 'sawtooth';
-  o.frequency.value = hz(m);
-  o.detune.setValueAtTime(-40, t); // it slides up into the note
-  o.detune.linearRampToValueAtTime(0, t + 0.09);
-  for (let k = 0, at = t + 0.3; at < t + len; k++, at += 0.09) o.detune.linearRampToValueAtTime(k % 2 ? -14 : 14, at);
-  soft.frequency.value = ah ? 1150 : 520;
-  mouth.type = 'peaking';
-  mouth.frequency.value = ah ? 750 : 300;
-  mouth.Q.value = 2;
-  mouth.gain.value = 7;
-  const rise = Math.min(ah ? 0.06 : 0.25, len * 0.3);
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.linearRampToValueAtTime(v, t + rise);
-  g.gain.setValueAtTime(v, t + len * 0.7);
-  g.gain.linearRampToValueAtTime(0.0001, t + len);
-  o.connect(soft).connect(mouth).connect(g).connect(out);
-  o.start(t);
-  o.stop(t + len + 0.03);
-}
-// one long note on a chord, under your tune: the note of the chord that is nearest to middle D
-export function hum(ch, t, len) {
+export const soloist = (m, t, len, v) => {
+  const low = solo === 'cello' || solo === 'sax' ? 12 : 0;
+  if (real(solo)) rec.soloist(out, solo, m - low, t, len, v);
+  else if (src !== 'mic')
+    pad(solo === 'flute' ? 'triangle' : 'sawtooth', m - low, t, len, v * (solo === 'flute' ? 0.15 : 0.07), 2600);
+};
+export const warmUp = () => ctx && rec.load(ctx, solo);
+// one long note on a chord, under your tune, from the soloist: the note of the chord that is nearest to the D an octave over middle D
+export function under(ch, t, len) {
   const r = (pc(ch) + 12) % 12,
     near = [0, chordOf(ch).mid, 7].map(x => 56 + ((r + x + 4) % 12)); // each between G sharp below and G above middle C
   near.sort((a, b) => Math.abs(a - 62) - Math.abs(b - 62));
-  voice(near[0], t, Math.min(3, len), 0.04);
+  soloist(near[0] + 12, t, Math.min(3, len), 0.14);
 }

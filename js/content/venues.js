@@ -11,9 +11,9 @@ export const VENUE = [
     name: 'Open mic',
     ids: ['L4', 'L5', 'L6'],
     cap: 60,
-    kind: 'sing',
+    kind: 'duet',
     gig: ['sg1', 'sg2', 'sg3'],
-    gigName: 'Night with a singer',
+    gigName: 'Night with a soloist',
   },
   {
     name: 'Local bar tour',
@@ -81,7 +81,7 @@ export const VENUE = [
 // The kinds of evening. set: how many of the three tunes you choose. what: the line that says what happens.
 export const EVENT = {
   gig: {set: 2, what: 'Your first gig, for friends. Pick two tunes.'},
-  sing: {set: 2, what: 'The singer has the tune, you play the chords. Pick two.'},
+  duet: {set: 2, what: 'The soloist has the tune, you play the chords. Pick two.'},
   audition: {set: 1, what: 'A scale, your piece, then a line you have never seen.'},
   takes: {set: 1, what: 'You get three takes. The best one goes on the record.'},
   own: {set: 1, what: 'Pick a tune for this place. Your own song comes last.'},

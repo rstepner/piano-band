@@ -7,7 +7,7 @@ import {TUNES} from './pieces.js';
 import {LINES, READ} from './reading.js';
 import {CH, SC, SC1} from './scales.js';
 import {SONGS} from './songs.js';
-import {SUNG} from './sung.js';
+import {DUETS} from './duets.js';
 
 // all: the pieces, with their id and title t. head: a word over those that follow it.
 const row = p => ({id: p.id, t: p.t});
@@ -27,7 +27,7 @@ export const GROUPS = [
       ...SONGS,
       ...TUNES.filter(t => !t.loop && /[bc]$/.test(t.id)),
       ...BOOKINGS,
-      ...SUNG,
+      ...DUETS,
     ]),
   },
   {name: 'Lessons', icon: 'page', all: LESSONS.map(row)},

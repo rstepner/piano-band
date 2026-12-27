@@ -9,14 +9,14 @@ import {addFingers} from './fingers.js';
 import {FINALE} from './finale.js';
 import {STYLE, own} from './own.js';
 import {SONGS} from './songs.js';
-import {SUNG} from './sung.js';
+import {DUETS} from './duets.js';
 import {CHS, SC, SC1, SCB, SCL} from './scales.js';
 import {turn} from '../play/keys.js';
 import {LINES, drill, reader} from './reading.js';
 import {LESSONS, lesson} from './lessons.js';
 
 export const TUNES = LESSONS.flatMap(l => l.parts).filter(p => p.id);
-export const ALL = [...SONGS, ...SC1, ...SC, ...SCL, ...SCB, ...TUNES, ...CHS.flat(), FINALE, ...BOOKINGS, ...SUNG];
+export const ALL = [...SONGS, ...SC1, ...SC, ...SCL, ...SCB, ...TUNES, ...CHS.flat(), FINALE, ...BOOKINGS, ...DUETS];
 const set = s => {
   s.h = s.h.split(' ');
   layout(s);

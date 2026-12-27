@@ -1,10 +1,10 @@
 // A new member joins, 7 seconds. The lights go down, a spotlight finds the empty place, and the shadow there turns into a person.
 
-import {MEMBERS, SINGER, shadow} from '../draw/people.js';
+import {MEMBERS, SOLOIST, shadow} from '../draw/people.js';
 import {spotOf} from '../draw/places.js';
 import {win} from '../screens/edges.js';
-import {FADE_IN, FADE_OUT, across, nod, playing, sing, tag, together, turns, whole} from './set.js';
-import {FILL, RISE, SUNG, chord} from './sounds.js';
+import {FADE_IN, FADE_OUT, across, nod, playing, tag, together, turns, whole} from './set.js';
+import {FILL, RISE, chord} from './sounds.js';
 
 // joins: the new member. Those before are in already. place: the stage the lights go down on.
 export function join({joins, place}) {
@@ -37,8 +37,7 @@ export function join({joins, place}) {
 
       // two bars alone, then a nod to you
       cues(FILL[joins], 3500);
-      playing(move, joins, 3500, joins === SINGER ? 848 : joins ? 212 : 424, joins === SINGER ? 2 : joins ? 8 : 4);
-      if (joins === SINGER) for (const [, at, ms] of SUNG) sing(move, 3500 + at, ms * 0.85);
+      playing(move, joins, 3500, joins === SOLOIST ? 848 : joins ? 212 : 424, joins === SOLOIST ? 2 : joins ? 8 : 4);
       nod(move, them, 5000);
 
       cue(chord('C', crew), 5500);

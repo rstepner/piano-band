@@ -2,11 +2,12 @@
 
 import {$, calm, dreaming, g, save, seq} from '../state.js';
 import {inHand, left, song} from '../music.js';
-import {ctx} from '../sound.js';
+import {ctx, warmUp} from '../sound.js';
+import {takeUp} from '../content/soloist.js';
 import {HALL, ROOM, VENUE} from '../content/venues.js';
 import {esc, ic, keysSvg, pianoPic} from './art.js';
 import {fingering} from './fingering.js';
-import {MEMBERS, SINGER, dress, member, parts, pianist, put, singer, turnBy, you} from './people.js';
+import {MEMBERS, SOLOIST, dress, member, parts, pianist, put, turnBy, you} from './people.js';
 import {DREAM, NIGHT, beam, frame, matOf, matYou, room, spotOf, standing, things} from './places.js';
 import {bare, dots, draw, evs, fence, here, mark, page, pg} from './sheet.js';
 import {lapsLeft} from '../play/garage.js';
@@ -73,8 +74,7 @@ const people = MEMBERS.map((_, i) => $('p' + i)),
   bobs = people.map(p => p.querySelector('.b-body')),
   heads = people.map(p => parts(p, 'head')),
   strums = people.map(p => parts(p, 'foreL')),
-  sticks = parts(people[0], 'foreR'),
-  voice = singer(people[SINGER]);
+  sticks = parts(people[0], 'foreR');
 let me, // you, in the drawing that belongs to the place
   at = null, // the place that is drawn: its number in VENUE, or DREAM
   wide = 0; // the stage is so many times wider than high
@@ -133,6 +133,12 @@ export function place(i) {
   arrange();
 }
 export function setStage(p) {
+  if (takeUp(p)) {
+    people[SOLOIST].innerHTML = member(SOLOIST);
+    bobs[SOLOIST] = people[SOLOIST].querySelector('.b-body');
+    heads[SOLOIST] = parts(people[SOLOIST], 'head');
+    warmUp();
+  }
   place(dreaming() ? DREAM : (seq?.v ?? ROOM));
   document.body.classList.toggle('bare', bare(p));
   draw(p);
@@ -154,7 +160,6 @@ export function strike(on) {
   $('turn').hidden = true;
   document.body.classList.remove('hush', 'fix');
   bobs.forEach(b => put(b, 'transform', ''));
-  voice.move(0);
   [...heads, ...strums, sticks].forEach(l => turnBy(l, 0));
   me?.rest();
   spot(-1);
@@ -288,21 +293,20 @@ export const band = () => {
   return next < 0 ? MEMBERS.length : next;
 };
 export const crew = () => {
-  MEMBERS.forEach((_, i) => $('p' + i).classList.toggle('no', i >= band() && !(there && i === SINGER)));
+  MEMBERS.forEach((_, i) => $('p' + i).classList.toggle('no', i >= band() && !(there && i === SOLOIST)));
   arrange();
 };
-// The one who sings at the open mic is there before the singer joins your band for good.
+// The one you play for at the open mic is there before the soloist joins your band for good.
 let there = false;
 export function guest(v = -1) {
-  const now = VENUE[v]?.kind === 'sing' && band() <= SINGER;
+  const now = VENUE[v]?.kind === 'duet' && band() <= SOLOIST;
   if (now === there) return;
   there = now;
   crew();
 }
-const sung = () => !!g?.p?.sung;
 export function show(n) {
   $('stage').dataset.n = n;
-  MEMBERS.forEach((_, i) => $('p' + i).classList.toggle('on', i < n || (there && i === SINGER)));
+  MEMBERS.forEach((_, i) => $('p' + i).classList.toggle('on', i < n || (there && i === SOLOIST)));
 }
 // Something is wrong, and you can put it right: it is said over everything, with one button to try again.
 // kind: 'none' no piano, with a picture of one. 'lost' it was there. 'sound' the phone keeps the sound asleep.
@@ -333,22 +337,15 @@ export function dance(pos, n) {
   const s = Math.sin(Math.PI * (((pos % 1) + 1) % 1)); // up and down once a beat
   me.dance(s);
   if (dreaming()) return;
-  // the singer sways instead, over two beats
-  const sing = n > SINGER || sung();
-  voice.move(sing ? Math.sin(Math.PI * pos) : 0, sing && sings(pos));
+  // the soloist sways instead, over two beats, with the head still at the instrument
+  const lean = n > SOLOIST || g?.p?.duet ? Math.sin(Math.PI * pos) : 0;
+  put(bobs[SOLOIST], 'transform', lean ? `skewX(${(-2.5 * lean).toFixed(1)})` : '');
   bobs.forEach((b, i) => {
-    if (i === SINGER) return;
+    if (i === SOLOIST) return;
     const on = i < n ? s : 0;
     put(b, 'transform', on ? `translate(0 ${(-3 * on * (i ? 1 : 0.6)).toFixed(2)})` : '');
     turnBy(heads[i], [-5, 4, 5][i] * on);
     turnBy(strums[i], [22, 9, 14][i] * on);
   });
   turnBy(sticks, n ? 24 * s : 0);
-}
-
-// Does the singer sing now? As long as a note of the tune sounds, with a breath before the next one. Not in scales and drills, and not while it is somebody's turn to play alone.
-function sings(pos) {
-  if (!g || !song(g.p) || g.sec || $('stage').matches('.call, .jam')) return false;
-  const e = g.ev[g.lead ? g.c : g.i - 1];
-  return !!e && pos >= e.p && pos < e.p + e.d * 0.75;
 }

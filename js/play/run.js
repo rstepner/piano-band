@@ -2,10 +2,10 @@
 
 import {$, cur, dreaming, flow, g, paused, save, seq, setCur, setG, setPaused, sleep, src, store} from '../state.js';
 import {NN, barNo, isLong, judged, lasts, octaveOff, reach, song, top} from '../music.js';
-import {audio, bass, crash, ctx, guitar, hat, hum, kick, orch, root, rouse, snare, tuneUp, vol} from '../sound.js';
+import {audio, bass, crash, ctx, guitar, hat, kick, orch, root, rouse, snare, tuneUp, under, vol} from '../sound.js';
 import {piece} from '../content/pieces.js';
 import {HALL} from '../content/venues.js';
-import {SINGER} from '../draw/people.js';
+import {SOLOIST} from '../draw/people.js';
 import {bare, draw, el, evs, feet, holdBar, mark, oops, page, strayed, uncover} from '../draw/sheet.js';
 import {allOnTime} from '../draw/timing.js';
 import {WHO, band, dance, hideKeys, say, scene, setStage, show, showKeys, strike, tell} from '../draw/stage.js';
@@ -577,10 +577,10 @@ export function slot(x, T, free) {
   }
   if (n > 1 && (p.big ? beat : strong)) bass(root(ch), T, g.per * (p.big || p.bar === 3 ? 2 : 1.6));
   if (n > 2 && chords(x) && on && b % (p.big || p.bar) !== 0) guitar(ch, T);
-  // The singer hums one long note on each chord of a tune, and leaves a bar alone in which somebody has a turn.
+  // The soloist has one long, soft note on each chord of a tune, and leaves a bar alone in which somebody has a turn.
   const bar = barNo(p, x),
     turn = p.calls?.includes(bar) || p.jam?.bars.includes(bar);
-  if (n > SINGER && song(p) && !g.sec && !turn && x % hb === 0) hum(ch, T, Math.min(hb, rest) * g.per);
+  if (n > SOLOIST && song(p) && !g.sec && !turn && x % hb === 0) under(ch, T, Math.min(hb, rest) * g.per);
 }
 
 // You lead: the other hand's notes from beat a up to beat b, with beat a at time t.
