@@ -13,12 +13,13 @@
 // names: draw the letter under each event, or the chord's name under a chord. A tune over chords has its letters in a row above theirs. hand: 'l' or 'r' makes the other hand faint.
 // full: the music has the page to itself: bigger, over two lines when they fit, and a left hand alone gets only its own staff.
 //
-// many: as many lines as fit, each only as high as its own notes need, with the notes no smaller than you can read.
+// many: as many lines as fit, each only as high as its own notes need, with the notes no smaller than you can read. Two at least, if it can be.
 //
 // Gives {svg, K, SH, n, rows, grand, bass, events, drawn}. grand: two staves. bass: one staff, for the left hand.
 //   In a piece with a repeat sign its dots have the class rep.
 //   svg     one <g class="sys"> for each line of music, each drawn from its own 0,0. n of them, none higher than SH. No more than K fit in the height.
-//   rows    for each line: y (where it goes), high, foot (the lowest it reaches), page (the lines of one page are seen together), staves (y of the top line of each staff)
+//   rows    for each line: y (where it goes), high, foot (the lowest it reaches), page (the lines of one page fit together), staves (y of the top line of each staff)
+//   places  the K places for lines on the page: y and high of each. Line L goes into place L % K
 //   h       the size of a staff step. bars: the key and the clefs of each bar
 //   events  for each event: x, system, bar (counted on the page from 0), top and bottom (y in its line)
 //   drawn   every printed note, chord and rest with the length its shape says, for tests/content.test.js
@@ -30,6 +31,7 @@ import {FLATS, KS_DN, KS_UP, SHARPS, barNo, inHand, namesOf, pass, pedals, top} 
 import {GLYPH} from './glyphs.js';
 
 const INK = '#35102e';
+const TICK = 9; // the room over a line for the dots of the beat (here() in sheet.js)
 // Places on a staff are counted from its bottom line, 0, to its top line, 8. BOTTOM: the step (C0=0) of the bottom line.
 export const BOTTOM = {treble: 30, bass: 18};
 export const SIGN = {'': 'n', '#': 's', b: 'b', x: 'x'},
@@ -38,6 +40,7 @@ const PLAIN = [4, 3, 2, 1.5, 1, 0.75, 0.5, 0.25],
   EPS = 1e-4; // lengths one sign can say, in quarter notes
 const same = (a, b) => Math.abs(a - b) < EPS,
   onto = (a, v) => same(a / v, Math.round(a / v));
+const sum = list => list.reduce((a, b) => a + b, 0);
 const max = (list, f, least = -Infinity) => list.reduce((m, a) => Math.max(m, f(a)), least);
 
 // What the sign for a length looks like: the note it is based on, its dots, and if it is one of three in a beat.
@@ -289,22 +292,25 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
   };
   const all = room(bars),
     {span} = all;
-  const fingers = p.ev.some(e => e.pf),
-    twice = p.ev.some(e => e.lf), // both hands have fingers: the right ones go over the music
+  const twice = p.ev.some(e => e.lf), // both hands have fingers: the right ones go over the music
     head = (p.swing ? 24 : p.sym ? 18 : 0) + (twice ? 18 : 0),
-    z = full ? Math.min(1.5, Math.max(1, H / 440)) : 1, // letters and finger numbers grow with a big page
-    stack = Math.max(1, ...p.ev.filter(e => e.pf).map(e => (e.n[0].f ? e.n.length : 1))), // the fingers of a chord stand over each other
-    tuneAndChords = p.ev.some(e => {
-      const a = namesOf(p, e.n, e.p);
-      return a.chord && a.note;
-    }),
-    nameRow = tuneAndChords ? 15 * z : 0, // how far the chords' names are under the letters
-    foot = (names ? 20 * z + nameRow : 4) + (fingers ? (3 + 13 * stack) * z : 0);
+    big = full ? Math.min(1.5, Math.max(1, H / 440)) : 1; // letters and finger numbers grow with a big page
+  // What stands under the notes of these events, the letters z times as large: nameRow is how far the chords' names are under the letters, foot how high it all is.
+  const below = (ev, z) => {
+    const both = ev.some(e => {
+        const a = namesOf(p, e.n, e.p);
+        return a.chord && a.note;
+      }),
+      nameRow = both ? 15 * z : 0,
+      stack = Math.max(0, ...ev.filter(e => e.pf || e.lf).map(e => (e.pf && e.n[0].f ? e.n.length : 1))); // the fingers of a chord stand over each other
+    return {nameRow, foot: (names ? 20 * z + nameRow : 4) + (stack && (3 + 13 * stack) * z)};
+  };
+  const {foot: footAll, nameRow: nameRowAll} = below(p.ev, big);
   // ---------- sizes ----------
   // One line or two on the page, and the size of a staff step (h). Two lines only when they stay readable.
   const wide = L => 16 + 26 * L ** 0.6,
     most = K => (full ? (W < 500 ? 7.6 : 12) : W < 500 ? 6.5 : K === 2 ? 7 : 8.5),
-    size = K => Math.min(most(K), (H / K - 8 - head - foot) / span);
+    size = K => Math.min(most(K), (H / K - 8 - (full ? TICK : 0) - head - footAll) / span);
   const signs = k => Math.abs(k) * (k > 0 ? 2.05 : 1.85);
   bars.forEach((b, j) => {
     const nx = bars[j + 1];
@@ -407,61 +413,71 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
       h,
       lines,
       K,
-      set: lines.map((_, L) => ({...all, high: H / K, y: ((L % K) * H) / K, page: Math.floor(L / K)})),
+      places: Array.from({length: K}, (_, k) => ({high: H / K, y: (k * H) / K})),
+      set: lines.map((_, L) => ({
+        ...all,
+        foot: footAll,
+        nameRow: nameRowAll,
+        z: big,
+        high: H / K,
+        y: ((L % K) * H) / K,
+        page: Math.floor(L / K),
+      })),
     };
   }
-  // As many lines as the page holds, each as high as its own notes need, like print. First of all few pages to turn, then
-  // large notes, then room between them.
+  // As many lines as the page holds. Line L has the place L % K, so the next lines come into the places of those that are played (move() in sheet.js).
+  // First of all few pages, then more lines to read ahead, then large notes. Two lines may have smaller notes than one: you always see the next one.
   function pages() {
     const most = W < 500 ? 6.5 : 8,
-      least = grand ? 4.4 : 5.2, // smaller only when one line does not fit otherwise
+      least = grand ? 4.4 : 5.2, // smaller only when two lines do not fit otherwise
+      SMALL = 4.4,
+      LEAST = 3.4, // and never smaller than this for them
       joined = h => (starts ? pre(bars[0], h, true) + barW(bars[0], h, 0) + barW(bars[1], h, 0) : 0),
       tight = bars.map((b, j) => h => pre(b, h, !j) + barW(b, h, 0)),
       fits = h => tight.every(w => w(h) <= W - 8) && joined(h) <= W - 8;
     let best = null;
     for (let h = most; h > 2; h -= 0.15) {
-      if (best && h < Math.min(least, best.first * 0.9) - EPS) break;
+      const alone = best && best.K < 2 && (p.loop || best.lines.length > 1) && h > LEAST - EPS;
+      if (best && !alone && h < Math.min(least, best.first * 0.9) - EPS) break;
       if (!fits(h)) continue;
       for (const close of [1, 0.5, 0]) {
         const lines = share(h, close, 4),
-          set = lines.map(room),
-          highs = set.map(r => Math.ceil(head + r.span * h + foot + 5));
-        if (Math.max(...highs) > H) continue;
-        let page = 0,
-          y = 0;
-        set.forEach((r, L) => {
-          if (y + highs[L] > H) {
-            page++;
-            y = 0;
-          }
-          Object.assign(r, {high: highs[L], y, page});
-          y += highs[L];
-        });
-        // a piece that has to turn: rather one line more to read ahead than larger notes
-        const seen = page ? set.filter(r => !r.page).length : 0;
-        if (!best || page < best.last || (page === best.last && seen > best.seen))
-          best = {h, lines, set, last: page, seen, first: best?.first ?? h};
+          z = h < SMALL ? 0.87 : 1, // small notes have small letters
+          set = lines.map(row => ({
+            ...room(row),
+            ...below(
+              [...new Set(row.flatMap(b => b.segs.map(s => s.i)))].flatMap(i => p.ev[i] ?? []),
+              z,
+            ),
+            z,
+          })),
+          highs = set.map(r => Math.ceil(head + r.span * h + r.foot + (z < 1 ? 0 : 5) + TICK));
+        // the lines of a piece that goes round come in every place, and the one after its last is its first again
+        const places = K =>
+          Array.from({length: K}, (_, k) => Math.max(...highs.filter((_, L) => p.loop || L % K === k)));
+        let K = p.loop ? Math.max(2, lines.length) : lines.length;
+        while (K && sum(places(K)) > H) K--;
+        if (!K) continue;
+        const last = Math.ceil(lines.length / K) - 1;
+        if (!best || last < best.last || (last === best.last && K > best.K))
+          best = {h, lines, set, highs, places: places(K), K, last, first: best?.first ?? h};
       }
     }
     // what is left over goes between the lines
-    const {lines, set, last} = best;
-    let K = 1;
-    for (let page = 0; page <= last; page++) {
-      const own = set.filter(r => r.page === page),
-        left = H - own.reduce((a, r) => a + r.high, 0),
-        gap = Math.min(24, left / (own.length + 1));
-      own.forEach((r, k) => (r.y += (k + 1) * gap));
-      K = Math.max(K, own.length);
-    }
-    return {h: best.h, lines, K, set};
+    const {h, lines, set, highs, places, K} = best,
+      gap = Math.min(24, (H - sum(places)) / (K + 1));
+    const at = places.map((high, k) => ({high, y: sum(places.slice(0, k)) + gap * (k + 1)}));
+    set.forEach((r, L) => Object.assign(r, {high: highs[L], y: at[L % K].y, page: Math.floor(L / K)}));
+    return {h, lines, K, set, places: at};
   }
 
   // ---------- pens ----------
   // where the line that is being drawn has its parts. line0: the top line of the upper staff. foot0: under the lowest note
-  let SH, y0, line0, foot0, gap, dynRow;
+  let SH, y0, line0, foot0, gap, dynRow, foot, nameRow, z;
   const ruled = r => {
-    ({high: SH, gap, dynRow} = r);
-    y0 = Math.max(4, (SH - head - r.span * h - foot) / 2);
+    ({high: SH, gap, dynRow, foot, nameRow, z} = r);
+    const top = many || full ? TICK : 0;
+    y0 = Math.max(z < 1 ? 0 : 4, (SH - top - head - r.span * h - foot) / 2) + top;
     line0 = y0 + head + r.over * h;
     foot0 = y0 + head + r.span * h;
     r.foot = foot0 + foot; // the lowest it reaches
@@ -746,7 +762,7 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
             if (chord && !again(+i)) g += name(chord, 15 * z + nameRow, ' chord');
           }
           const finger = (ev, v) =>
-            (stack > 1
+            (ev[i].n[0].f
               ? ev[i].n.map((n, j) => text(own[0].x, v - 13 * z * j, n.f, f(13 * z))).join('')
               : text(own[0].x, v, ev[i].f, f(13 * z))) +
             (pass(ev, +i)
@@ -847,6 +863,7 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
   return {
     svg: html,
     K,
+    places: plan.places,
     SH: Math.max(...plan.set.map(r => r.high)),
     rows: plan.set.map(({y, high, foot, page, staves}) => ({y, high, foot, page, staves})),
     h,

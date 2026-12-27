@@ -124,6 +124,8 @@ export function frame(v, wide, n) {
         ? Math.max(0, Math.min(72, 238 - 0.75 * h)) // more wall than floor
         : along(
             [
+              [46, 86], // two lines of music for two hands leave only this much: the faces
+              [66, 74.5],
               [107, 72],
               [172, 66],
               [360, 26],

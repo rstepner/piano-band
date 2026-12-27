@@ -405,21 +405,35 @@ body.hush #dots {
   stroke: var(--coral);
   stroke-width: 3;
 }
-/* the band leads: the note the clock is on is teal until you play it */
-.led .ev.now:not(.hit) {
+/* the note the clock is on, or the one that waits for you, is teal until you play it */
+.run .ev:is(.now, .soon):not(.hit, .help, .slip) {
   color: var(--teal);
 }
-.bar {
+.bar,
+.twin rect {
   fill: none;
 }
-/* where the music is now: it goes with the beat and jumps back when a scale goes round */
-#scan {
-  stroke: var(--teal);
-  stroke-width: 4;
-  stroke-linecap: round;
-  opacity: 0.45;
+/* the next round of a scale, on the next line */
+.twin {
+  color: var(--plum);
 }
-.back .rep {
+/* where the music is now: the bar you are in, its beats, and the bar where the next line begins (here() in sheet.js) */
+.bar.here {
+  fill: var(--teal);
+  fill-opacity: 0.16;
+}
+.next {
+  stroke: var(--teal);
+  stroke-width: 3;
+  stroke-opacity: 0.5;
+}
+#beats circle {
+  fill: #c9c0c6;
+}
+#beats .on {
+  fill: var(--teal);
+}
+.back .sys .rep {
   fill: var(--teal);
   stroke: var(--teal);
   stroke-width: 5;
@@ -468,15 +482,8 @@ body.hush #dots {
   stroke-linecap: round;
   stroke-dasharray: 0.1 9;
 }
-/* the timing bar (timing.js): full when the note is due, red when the note came too early or too late */
-.track {
-  fill: var(--sand);
-}
-.due .fill {
-  fill: var(--teal);
-  opacity: 0.75;
-}
-.offtime .red {
+/* the note came too early or too late (timing.js) */
+.offtime {
   fill: var(--red);
 }
 #score .when {
@@ -570,7 +577,7 @@ body.bare #stage {
 body.bare #stage > svg {
   display: none;
 }
-body.run.bare #keys {
+body.run:is(.bare, .slim) #keys:not(.low) {
   position: fixed;
   z-index: 4;
   left: var(--x);
@@ -617,12 +624,16 @@ body.run.bare #keys {
   line-height: 16px;
   font-weight: 800;
 }
-#stage:has(#keys:not([hidden], .low)) #laps {
+body:not(.slim) #stage:has(#keys:not([hidden], .low)) #laps {
   right: calc(var(--side-r) + 253px);
 }
 .upright #stage:has(#keys:not([hidden])) #laps {
   right: var(--side-r);
   top: 12px;
+}
+body.slim #stage #laps {
+  top: 8px;
+  right: var(--side-r);
 }
 /* the phone keeps the sound asleep: any tap wakes it */
 #nap {
