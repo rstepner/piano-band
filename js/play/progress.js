@@ -30,6 +30,30 @@ export const playedToday = id => {
 };
 export const longestAgo = ps => ps.reduce((a, b) => (a && lastDay(a.id) <= lastDay(b.id) ? a : b), null);
 
+// ---------- a new tune comes back ----------
+// The tune of a lesson comes back in the rehearsal on the first day after it was new, and once more a week after that. From then on it is one of the old tunes.
+// A later day is as good: nothing is lost. save.back: for each tune on its way, the day it was played and which of the waits it is in.
+const WAITS = [1, 7]; // days
+const waited = ([day, k]) => Math.round((Date.parse(today()) - Date.parse(day)) / 864e5) - WAITS[k];
+// the tune that is due, the one that waited longest first. week: it is there for the second time.
+export function dueBack() {
+  const [id, back] =
+    Object.entries(save.back || {})
+      .filter(([, b]) => waited(b) >= 0)
+      .sort(([, a], [, b]) => waited(b) - waited(a))[0] || [];
+  return id && {id, week: back[1] > 0};
+}
+// Tune p was played to its end. Call it before save.fin knows.
+export function keepComing(p) {
+  const back = save.back?.[p.id];
+  if (!back) {
+    if (p.taught && !save.fin[p.id]) (save.back ||= {})[p.id] = [today(), 0];
+  } else if (waited(back) >= 0) {
+    if (back[1] < WAITS.length - 1) save.back[p.id] = [today(), back[1] + 1];
+    else delete save.back[p.id];
+  }
+}
+
 // ---------- what opens the gig of a venue ----------
 // Its set is learnt in the rehearsal, and from the send-off on your own song is written and rehearsed. Then you can play it, whatever you own, and two stars open the next venue.
 
