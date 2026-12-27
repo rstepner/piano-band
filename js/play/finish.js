@@ -15,12 +15,12 @@ import {dotsOf, near, playedToday, readWell} from './progress.js';
 import {grow} from './keys.js';
 import {mostLaps} from './rehearsal.js';
 import {change, learnt} from './change.js';
-import {swung} from './feel.js';
 import {lapsOver} from './garage.js';
-import {climb, faster, length, players, soloBars} from './ladder.js';
+import {climb, faster, length, players} from './ladder.js';
 import {drill, goRound} from './lead.js';
 import {even, gigScore, hard, lapNumbers, numbers, stars, usual} from './score.js';
 import {seqNext} from './sets.js';
+import {solo} from './solo.js';
 import {buttons, done, result} from '../screens/cards.js';
 
 // a new member gets a moment of their own, once the tune or the set is over
@@ -100,7 +100,7 @@ function lapLeave() {
 }
 
 // back to the first note, with no marks on the page. wait: beats for the band alone
-function fromTop(wait) {
+export function fromTop(wait) {
   clearPage();
   g.bad.clear();
   if (g.lead) goRound(wait);
@@ -109,52 +109,6 @@ function fromTop(wait) {
   $('prog').style.width = 0;
 }
 
-// At the top of the ladder: bars where any note of the scale counts, with the whole band keeping the beat.
-// EARLY: when the band leads, a key in this last part of a beat is the first note of the next lap, a little early.
-export const EARLY = 0.4;
-function solo() {
-  fromTop();
-  const bars = soloBars(),
-    t0 = g.lead ? g.t0 : g.last + g.ev[g.ev.length - 1].d * g.per;
-  if (g.lead) {
-    g.t0 += bars * 4 * g.per;
-    g.nx = 0;
-    g.from = 0;
-    g.c0 = -4;
-  }
-  g.solo = {t0, bars, next: 0, hits: 0, pcs: new Set(g.ev.map(e => e.n[0].m % 12))};
-  g.soloed = true;
-  if (g.n < band()) {
-    g.n = band();
-    show(g.n);
-  }
-  crash(t0);
-  say('Your solo', `${bars} bars. Play any notes of this scale, in any order. Then the scale comes back.`);
-}
-export function soloTick() {
-  const s = g.solo,
-    now = ctx.currentTime,
-    end = s.bars * 4,
-    beat = (now - s.t0) / g.per;
-  while (s.next < end && s.t0 + s.next * g.per < now + 0.15) {
-    backing({p: s.next, d: 0.5}, s.t0 + swung(g.p, s.next) * g.per, true);
-    s.next += 0.5;
-  }
-  dance(Math.max(0, beat), g.n);
-  if (beat >= end - 4 && !s.told) {
-    s.told = true;
-    say('Last solo bar', 'Then start the scale again from its first note.');
-  }
-  if (beat >= end - (g.lead ? EARLY : 0)) soloEnd(now);
-}
-export function soloEnd(t) {
-  const n = g.solo.hits;
-  g.solo = null;
-  g.grid = -99;
-  g.last = t;
-  if (!g.lead) mark();
-  say(`Lap ${g.laps.length + 1}`, `${count(n, 'note')} in your solo. Now the scale again.`);
-}
 // the run is over: a last crash, and the band stays on the stage as it was
 function curtain() {
   const n = g.n;

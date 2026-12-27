@@ -170,13 +170,17 @@ export function scene() {
     st.style.setProperty('--up', (calm ? 72 : 72 - 14 * Math.abs(Math.sin(Math.PI * pos))) + 'deg');
     dots(Math.ceil(g.from - g.c0 - 1e-6), Math.max(0, Math.floor(pos - g.c0) + 1));
   } else if (solo) {
-    // the bars of your solo, and in the last one its beats: the page is back, so you can read ahead
+    // your own bars, one dot each. In any other bar there is something to read, and the dots are its beats
     const {bars, t0} = g.solo,
-      beat = Math.max(0, (now - t0) / g.per),
-      last = beat >= (bars - 1) * 4;
-    ln.toggle('ahead', last);
-    if (last) dots(4, Math.floor(beat % 4) + 1);
-    else dots(bars, Math.floor(beat / 4) + 1, true);
+      beat = (now - t0) / g.per,
+      k = Math.max(0, Math.min(bars.length - 1, Math.floor(beat / 4))),
+      read = bars[k] !== 's' || k === bars.length - 1,
+      first = bars.indexOf('s'),
+      own = bars.split('s').length - 1;
+    ln.toggle('read', read);
+    if (beat < 0) dots(0);
+    else if (read) dots(4, Math.floor(beat % 4) + 1);
+    else dots(own, k - first + 1, true);
   } else dots(0);
   if (solo && !was) {
     const lab = {};

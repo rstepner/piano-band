@@ -547,6 +547,36 @@ export const SCENARIOS = {
       must('its own best speed', (await saved(t)).best.C1l === 60);
     },
   },
+  // the solo: the guitarist plays a lick, the same one again until you copy it, then you play your own and get an answer
+  'trade-bars': {
+    store: J({...FULL, keys: {C: {level: 3}}, mode: {C1l: {bpm: 60}}}),
+    async run(t) {
+      const lick = () => t.evalIn(() => [...document.querySelectorAll('#score .ev')].map((_, i) => robot.read(i)[0])),
+        solo = () =>
+          t.evalIn(async () =>
+            (({bars, bar, copied, mine}) => ({now: bars[bar], copied, mine}))((await import('/js/state.js')).g.solo),
+          );
+      await choose(t, 'C1');
+      await t.tap('play');
+      await t.play('scale1', {ledBeat: 1000, until: PAGE.solo});
+      await t.adv(3000, 'the lick');
+      const first = await lick();
+      must('a bar in one hand', first.length < 7 && Math.max(...first) - Math.min(...first) < 13);
+      await t.adv(8000, 'not copied');
+      must('the same again', J(await lick()) === J(first));
+      await t.adv(2000, 'your turn');
+      for (const m of first) await t.press(m);
+      must('copied', (await solo()).copied === 1);
+      await t.adv(12000, 'your own bars');
+      await t.press(48);
+      const {now, mine} = await solo();
+      must('the guitarist answers', now === 's' && mine);
+      await t.adv(3800, 'the answer');
+      must('the light is on the guitarist', await t.evalIn(() => robot.has('#stage.call #p2.solo')));
+      await t.play('scale1', {ledBeat: 1000, max: 5});
+      must('the scale is back', (await lick()).length === 15);
+    },
+  },
   // after the solo a lap has a change: the dots stay on the page until the notes are short, then comes the swing
   'scale-change': {
     store: J({...FULL, keys: {C: {level: 5}}, mode: {C1b: {bpm: 70}}}),

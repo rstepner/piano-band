@@ -7,6 +7,7 @@ import {bass, crash, guitar, hat, root, snare} from '../sound.js';
 import {SINGER} from '../draw/people.js';
 import {band} from '../draw/stage.js';
 import {pm, tempo} from './modes.js';
+import {chords} from './solo.js';
 
 export const STEP = 4;
 export const LIMIT = [40, 176]; // beats a minute
@@ -62,7 +63,7 @@ export function rich(x, ch, T) {
   if ((g.level < 2 && !yours(x)) || src === 'mic') return false;
   if (g.n > 1 && m) bass(m, T, g.per * (yours(x) ? 0.48 : 0.95));
   if (g.level > 2) hat(T + g.per / 4, 0.05);
-  if (g.n > 2 && (g.level > 2 ? [1, 1.5, 2.5, 3] : [1, 2, 3]).includes(b)) guitar(ch, T);
+  if (g.n > 2 && chords(x) && (g.level > 2 ? [1, 1.5, 2.5, 3] : [1, 2, 3]).includes(b)) guitar(ch, T);
   return true;
 }
 // The note of the bass on half beat x, if it has one: it walks along the chord, and when your left hand plays it plays those notes with you.
@@ -72,8 +73,6 @@ export const bassNote = (x, ch) => {
   if (yours(x)) return yours(x) - 12;
   return b % 1 === 0 && root(ch) + [0, chordOf(ch).mid, 0, 7][b % 4];
 };
-// From level 4 your solo is twice as long, and at the last level the whole band plays from the first note.
-export const soloBars = () => (g.level > 3 ? 8 : 4);
 
 // the beats of one lap, with the last note held to its end
 export const length = () => g.ev.at(-1).p + g.ev.at(-1).d;
