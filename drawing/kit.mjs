@@ -1,6 +1,7 @@
 // The band and the things of the club, drawn with the kit of lib.mjs. kit(pic) gives the drawing words for one picture.
 // A person is drawn whole, head to foot, round x 0 with the floor at y 164; the play strip cuts them at the knee.
 import {PLUM, arc, chain, circ, curve, frame, map, open, rpoly} from './lib.mjs';
+import {uprights} from './uprights.mjs';
 
 export const C = {
   IVORY: '#fff6ea',
@@ -41,7 +42,8 @@ const THIN = 0.75,
 
 export function kit(pic) {
   const {S, L, F, G, at} = pic;
-  const K = {};
+  const K = {},
+    shop = uprights(pic);
 
   // ---------- hands ----------
   // m: a frame with the wrist at 0 0, the fingers along u, the thumb on the side of -v
@@ -567,9 +569,20 @@ export function kit(pic) {
   // ---------- the five ----------
   // you: seen from behind at an upright piano, looking over to the band
   // the upright piano, seen from the player's side
-  K.upright = () => {
+  // look: one from the shop (uprights.mjs), or none for the old brown one
+  K.upright = (look = '') => {
+    const {
+      body = C.PIANO,
+      light = C.PIANO_L,
+      edge = C.PIANO,
+      under,
+      over,
+      front,
+      top,
+      clock = C.BROWN,
+    } = shop[look] || {};
     // the upright: lower case, key bed, upper case, lid
-    const low = S(
+    S(
       rpoly(
         [
           [-60, 86],
@@ -579,7 +592,7 @@ export function kit(pic) {
         ],
         1,
       ),
-      C.PIANO,
+      body,
     );
     S(
       rpoly(
@@ -591,7 +604,7 @@ export function kit(pic) {
         ],
         1,
       ),
-      C.PIANO,
+      edge,
       {lw: SET},
     );
     S(
@@ -604,41 +617,44 @@ export function kit(pic) {
         ],
         1,
       ),
-      C.PIANO,
+      edge,
       {lw: SET},
     );
-    L(
-      [
-        rpoly(
-          [
-            [-52, 96],
-            [-22, 96],
-            [-22, 150],
-            [-52, 150],
-          ],
-          1,
-        ),
-        rpoly(
-          [
-            [22, 96],
-            [52, 96],
-            [52, 150],
-            [22, 150],
-          ],
-          1,
-        ),
-      ],
-      {lw: 0.6},
-    );
-    K.grain([
-      [-48, 104, 20],
-      [-46, 121, 16, -0.6],
-      [-49, 138, 22],
-      [27, 108, 18, -0.7],
-      [30, 127, 16],
-      [26, 143, 21],
-    ]);
-    const up = S(
+    if (under) under();
+    else {
+      L(
+        [
+          rpoly(
+            [
+              [-52, 96],
+              [-22, 96],
+              [-22, 150],
+              [-52, 150],
+            ],
+            1,
+          ),
+          rpoly(
+            [
+              [22, 96],
+              [52, 96],
+              [52, 150],
+              [22, 150],
+            ],
+            1,
+          ),
+        ],
+        {lw: 0.6},
+      );
+      K.grain([
+        [-48, 104, 20],
+        [-46, 121, 16, -0.6],
+        [-49, 138, 22],
+        [27, 108, 18, -0.7],
+        [30, 127, 16],
+        [26, 143, 21],
+      ]);
+    }
+    S(
       rpoly(
         [
           [-58, 30],
@@ -648,28 +664,31 @@ export function kit(pic) {
         ],
         1,
       ),
-      C.PIANO,
+      body,
     );
-    L(
-      rpoly(
-        [
-          [-52, 36],
-          [52, 36],
-          [52, 62],
-          [-52, 62],
-        ],
-        1,
-      ),
-      {lw: 0.6},
-    );
-    K.grain([
-      [-49, 41, 22],
-      [-40, 47, 14, -0.6],
-      [30, 40, 17, -0.6],
-      [36, 46, 12],
-      [-50, 57, 12],
-      [38, 58, 11, -0.5],
-    ]);
+    if (over) over();
+    else {
+      L(
+        rpoly(
+          [
+            [-52, 36],
+            [52, 36],
+            [52, 62],
+            [-52, 62],
+          ],
+          1,
+        ),
+        {lw: 0.6},
+      );
+      K.grain([
+        [-49, 41, 22],
+        [-40, 47, 14, -0.6],
+        [30, 40, 17, -0.6],
+        [36, 46, 12],
+        [-50, 57, 12],
+        [38, 58, 11, -0.5],
+      ]);
+    }
     S(
       rpoly(
         [
@@ -680,7 +699,7 @@ export function kit(pic) {
         ],
         1.2,
       ),
-      C.PIANO_L,
+      light,
     );
     // loose sheets on the desk, one slipping
     const sheet = (x, y, w, h, r) => {
@@ -739,7 +758,7 @@ export function kit(pic) {
         ],
         0.6,
       ),
-      C.PIANO_L,
+      light,
       {lw: 0.6},
     );
     // key bed and keys
@@ -753,7 +772,7 @@ export function kit(pic) {
         ],
         2,
       ),
-      C.PIANO_L,
+      light,
     );
     S(
       rpoly(
@@ -792,8 +811,11 @@ export function kit(pic) {
           ),
         );
     F(bl, PLUM, {still: true});
+    if (front) front();
+    if (top) top();
     // on the lid: a glass half drunk and a metronome
-    K.glass(-44, 26, 0.5);
+    if (look === 'gold') return;
+    if (!look) K.glass(-44, 26, 0.5);
     S(
       rpoly(
         [
@@ -804,7 +826,7 @@ export function kit(pic) {
         ],
         0.6,
       ),
-      C.BROWN,
+      clock,
       {lw: SET},
     );
     L(

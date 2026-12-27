@@ -2,6 +2,8 @@
 // The drawings are in art/band, made by drawing/make.mjs, and parts.js says where each part goes. Everybody has their feet at 0, 0 and is about 150 high: places.js puts them on a stage.
 // Class names start with b- for the parts that move. high and low are two ways to hold the arms: the class up on somebody around them shows the high ones.
 
+import {SHELVES} from '../content/shop.js';
+import {look} from '../play/shop.js';
 import {PARTS, PIVOT} from './parts.js';
 
 // Everybody in the band, in the order they join. This is the one place that says who they are.
@@ -50,10 +52,24 @@ export const SINGER = 3;
 export const LEFT_TO_RIGHT = [1, 0, 2, 3];
 
 // ---------- the drawings ----------
-export const image = key => {
-  const [x, y, width, height] = PARTS[key];
-  return `<image href="art/band/${key}.webp" x="${x}" y="${y}" width="${width}" height="${height}"/>`;
+// The clothes and the piano from the shop are other drawings of the same parts, with the name of the look after their own. A part that has none stays as it is.
+const worn = key => {
+  const other = `${key}-${look(key === 'you-piano' ? 'piano' : 'clothes')}`;
+  return PARTS[other] ? other : key;
 };
+export const image = key => {
+  const own = worn(key),
+    [x, y, width, height] = PARTS[own];
+  return `<image data-part="${key}" href="art/band/${own}.webp" x="${x}" y="${y}" width="${width}" height="${height}"/>`;
+};
+// everybody inside el puts on what is in use now
+export const dress = el =>
+  el.querySelectorAll('[data-part]').forEach(old => {
+    const own = worn(old.dataset.part),
+      box = PARTS[own];
+    old.setAttribute('href', `art/band/${own}.webp`);
+    ['x', 'y', 'width', 'height'].forEach((k, i) => old.setAttribute(k, box[i]));
+  });
 // a part that turns round its own point: a head, or an arm from the shoulder. more: what hangs on it
 const turning = (cls, key, more = '') => {
   const [x, y] = PIVOT[key];
@@ -64,12 +80,16 @@ const arm = (who, side, cls = '') =>
 const head = (key, cls = '') => turning('b-head ' + cls, key);
 
 const ART = {
-  drums: `${image('drums-back')}<g class="b-body">${image('drums-torso')}${head('drums-head')}${arm('drums', 'L', 'low')}${arm('drums-up', 'L', 'high')}${arm('drums', 'R')}</g>${image('drums-front')}`,
-  bass: `<g class="b-body">${image('bass-body')}${head('bass-head')}${image('bass-front')}${arm('bass', 'L')}</g>`,
-  guitar: `<g class="b-body"><g class="b-head" style="transform-origin:5.4px -108px" data-at="5.4 -108">${image('guitar-hair')}</g>${image('guitar-body')}${head('guitar-head')}${image('guitar-front')}${arm('guitar', 'L')}</g>`,
-  singer: `<g class="b-body">${image('singer-body')}${head('singer-head', 'b-open')}${head('singer-shut-head', 'b-shut')}${image('singer-front')}${arm('singer', 'R', 'low')}${arm('singer-up', 'R', 'high')}</g>`,
+  drums: () =>
+    `${image('drums-back')}<g class="b-body">${image('drums-torso')}${head('drums-head')}${arm('drums', 'L', 'low')}${arm('drums-up', 'L', 'high')}${arm('drums', 'R')}</g>${image('drums-front')}`,
+  bass: () =>
+    `<g class="b-body">${image('bass-body')}${head('bass-head')}${image('bass-front')}${arm('bass', 'L')}</g>`,
+  guitar: () =>
+    `<g class="b-body"><g class="b-head" style="transform-origin:5.4px -108px" data-at="5.4 -108">${image('guitar-hair')}</g>${image('guitar-body')}${head('guitar-head')}${image('guitar-front')}${arm('guitar', 'L')}</g>`,
+  singer: () =>
+    `<g class="b-body">${image('singer-body')}${head('singer-head', 'b-open')}${head('singer-shut-head', 'b-shut')}${image('singer-front')}${arm('singer', 'R', 'low')}${arm('singer-up', 'R', 'high')}</g>`,
 };
-export const member = i => ART[MEMBERS[i].art];
+export const member = i => ART[MEMBERS[i].art]();
 // somebody who is still to come: a dark shape
 export const shadow = i => image(MEMBERS[i].art);
 
@@ -168,12 +188,20 @@ export function singer(el) {
 }
 
 // The pictures have to be there before the first screen, or people come in piece by piece. The body has the class drawing until then.
+// Of the looks in the shop, only the ones in use.
+const LOOKS = SHELVES.flatMap(s => s.items).map(x => '-' + x.id),
+  ofLook = key => LOOKS.some(x => key.endsWith(x));
+const load = key => {
+  const img = new Image();
+  img.src = `art/band/${key}.webp`;
+  return img.decode().catch(() => {});
+};
 const ready = Promise.all(
-  Object.keys(PARTS).map(key => {
-    const img = new Image();
-    img.src = `art/band/${key}.webp`;
-    return img.decode().catch(() => {});
-  }),
+  Object.keys(PARTS)
+    .filter(key => !ofLook(key))
+    .map(key => load(worn(key))),
 );
+// the shop is open: everything it can show
+export const allLooks = () => Object.keys(PARTS).filter(ofLook).forEach(load);
 document.body.classList.add('drawing');
 ready.then(() => document.body.classList.remove('drawing'));
