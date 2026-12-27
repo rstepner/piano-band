@@ -12,7 +12,7 @@ import {coach, startHand, where} from '../draw/hands.js';
 import {connect} from '../piano/input.js';
 import {aim, hearMic, roomNoise} from '../piano/mic.js';
 import {how, lineup, okey, pm} from './modes.js';
-import {clock, countIn, key, round, secEnd, secGo, startOf} from './lead.js';
+import {clock, countIn, key, line, round, secEnd, secGo, startOf} from './lead.js';
 import {forget, goOn, stopped, ticking} from './clock.js';
 import {deaf, loose, other, span, turns} from './feel.js';
 import {finish, lap, notDone} from './finish.js';
@@ -556,6 +556,7 @@ export function frame() {
   if (g.solo) soloTick();
   else if (g.lead) clock();
   else waitForYou();
+  if (g) line();
   if (g && !paused) raf = requestAnimationFrame(frame);
 }
 
@@ -597,8 +598,5 @@ export function end(on) {
   }
   drowse();
   hideKeys();
-  $('score')
-    .querySelectorAll('.bar')
-    .forEach(b => b.classList.remove('here'));
   strike(on);
 }

@@ -302,6 +302,9 @@ body.run #lane::before {
   height: 8px;
   background: var(--sand);
 }
+/* a scale has its rounds, and the line in the music */
+#app:has(#laps:not([hidden])) #prog,
+body.run #app:has(#laps:not([hidden])) #lane::before,
 body.bare #prog,
 body.run.bare #lane::before {
   display: none;
@@ -398,9 +401,17 @@ body.hush #dots {
 .bar {
   fill: none;
 }
-.bar.here {
-  fill: var(--mint);
-  fill-opacity: 0.55;
+/* where the music is now: it goes with the beat and jumps back when a scale goes round */
+#scan {
+  stroke: var(--teal);
+  stroke-width: 4;
+  stroke-linecap: round;
+  opacity: 0.45;
+}
+.back .rep {
+  fill: var(--teal);
+  stroke: var(--teal);
+  stroke-width: 5;
 }
 .ev .name {
   fill: currentColor !important;
@@ -537,6 +548,7 @@ body.run.bare #keys {
 #laps {
   position: absolute;
   z-index: 2;
+  align-items: center;
   right: var(--side-r);
   top: 20px;
   display: flex;
@@ -558,6 +570,16 @@ body.run.bare #keys {
 }
 #laps i.now {
   background: var(--mint);
+}
+#laps i.to {
+  opacity: 0.4;
+}
+#laps b {
+  margin: 0 4px;
+  color: var(--cream);
+  font-size: 17px;
+  line-height: 16px;
+  font-weight: 800;
 }
 #stage:has(#keys:not([hidden], .low)) #laps {
   right: calc(var(--side-r) + 253px);
