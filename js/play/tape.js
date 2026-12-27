@@ -3,7 +3,8 @@
 
 import {$, g, seq, src} from '../state.js';
 import {bass, ctx, guitar, hat, kick, pno, root, snare, vol} from '../sound.js';
-import {swung} from './feel.js';
+import {mine} from '../music.js';
+import {span, swung} from './feel.js';
 
 let tape = null; // {p, per, n, notes: [{m, t, len, v}]}: t in seconds from beat 0
 // key m went down at time t of the sound engine, so hard
@@ -24,18 +25,33 @@ export const wipe = () => {
   tape = null;
 };
 
-let timer = 0;
+let timer = 0,
+  lit = null; // the button that is on while it sounds
 export function hush() {
   clearInterval(timer);
   timer = 0;
-  document.querySelector('[data-tape]')?.classList.remove('on');
+  lit?.classList.remove('on');
 }
 // Play it, or stop it. The sounds are given out a moment ahead, so that it can stop at once.
 export function playTape() {
+  if (taped()) sound(tape, document.querySelector('[data-tape]'), $('res'));
+}
+// Piece p as it is written, before you play it, with n players of the band. button, box: as in sound()
+export function playPiece(p, bpm, n, button, box) {
+  const per = 60 / (bpm * p.q),
+    from = Math.min(0, p.ev[0].p), // notes that lead in come before beat 0
+    notes = p.ev.flatMap(e =>
+      e.n
+        .filter(x => !p.one || mine(p, x, p.one))
+        .map(({m, len}) => ({m, t: swung(p, e.p) * per, len: span(p, e.p, e.p + (len ?? e.d)) * per, v: 90})),
+    );
+  sound({p, per, n, notes, from}, button, box);
+}
+// button: it is lit meanwhile, and a second tap stops the sound. box: the page it is on. The sound stops when that goes away.
+function sound({p, per, n, notes, from = 0}, button, box) {
   if (timer) return hush();
-  if (!ctx || !taped()) return;
-  const {p, per, n, notes} = tape,
-    t0 = ctx.currentTime + 0.2,
+  if (!ctx) return;
+  const t0 = ctx.currentTime + 0.2 - swung(p, from) * per,
     last = p.ev.at(-1),
     end = last.p + last.d,
     hb = p.hb || p.bar,
@@ -61,11 +77,12 @@ export function playTape() {
   }
   todo.sort((a, b) => a[0] - b[0]);
   vol.gain.setTargetAtTime(0.8, ctx.currentTime, 0.05);
-  document.querySelector('[data-tape]')?.classList.add('on');
+  lit = button;
+  lit?.classList.add('on');
   let i = 0;
   timer = setInterval(() => {
     const now = ctx.currentTime;
     for (; todo[i] && t0 + todo[i][0] < now + 0.15; i++) todo[i][1](Math.max(now, t0 + todo[i][0]));
-    if ($('res').hidden || now > t0 + swung(p, end) * per + 0.5) hush();
+    if (box.hidden || now > t0 + swung(p, end) * per + 0.5) hush();
   }, 40);
 }

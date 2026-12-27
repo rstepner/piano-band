@@ -2689,8 +2689,19 @@ body[data-kind='step']:has(.nm) {
   font-size: calc(19 * var(--u));
   line-height: 1.3;
 }
+.tell .round,
 .tell .skip {
   flex: none;
+}
+.tell .round {
+  width: max(48px, calc(56 * var(--u)));
+  height: max(48px, calc(56 * var(--u)));
+}
+.tell .round.on {
+  background: var(--teal);
+  color: var(--cream);
+}
+.tell .skip {
   min-height: max(44px, calc(44 * var(--u)));
   font-size: calc(18 * var(--u));
 }
