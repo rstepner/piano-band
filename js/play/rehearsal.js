@@ -2,6 +2,7 @@
 // Before them comes a piece for the next member of the band, or a scale or the chords of a key you know. After them comes a tune you have not played for a while.
 // When the set of the next gig is learnt, it keeps you in form: a key, tunes by ear, a fresh reading line, and a tune of that gig.
 // Your own song is rehearsed here too, once in the style of each city.
+// The short lesson before a booking has the same row of signs: the parts of its song, one after another, and then the whole song, which is the booking itself.
 // Each part is a run like any other, and counts like any other. Only its result gives way to the row of signs.
 
 import {$, cur, flow, g, save, store, today} from '../state.js';
@@ -9,6 +10,7 @@ import {er} from '../content/ear.js';
 import {LESSONS} from '../content/lessons.js';
 import {ALL, byId, kind, piece, short} from '../content/pieces.js';
 import {POS, rl} from '../content/reading.js';
+import {sections} from '../content/sections.js';
 import {ROOM, VENUE} from '../content/venues.js';
 import {KIC, ic, ringPic, starPic, tableau} from '../draw/art.js';
 import {MEMBERS} from '../draw/people.js';
@@ -17,7 +19,9 @@ import {connect} from '../piano/input.js';
 import {STARS, card, meet, pick} from '../screens/cards.js';
 import {onTurn, win} from '../screens/edges.js';
 import {front} from '../screens/front.js';
+import {openBookings} from '../screens/bookings.js';
 import {rouse} from '../sound.js';
+import {perform} from './bookings.js';
 import {copy, isNew} from './copy.js';
 import {finish, notDone} from './finish.js';
 import {offer} from './garage.js';
@@ -29,11 +33,13 @@ import {putUp} from './sets.js';
 
 const LAPS = 3, // of the scale or the chords: when all are steady, their key grows
   KNOWN = 3, // tunes you can play before old ones come back
-  SHOWN = 2200; // ms that the signs stay
+  SHOWN = 2200, // ms that the signs stay
+  LONGER = 4000; // before the first part of a song, and before the booking
 
 // k: the part that is on, or comes next while the signs are up. ready: the piano is there, so the rehearsal has begun. just: the part played just now.
 // Each part has its sign, a name for a screen reader, and go() to play it. done: it was played to its end.
 // fresh(): its piece, when that is new every time. member: it can bring the next one. won: the stars of the step.
+// job: the booking this is the lesson for.
 let now = null;
 
 document.body.insertAdjacentHTML(
@@ -113,6 +119,20 @@ export function rehearse() {
   now = {parts: plan(), k: 0, just: -1, ready: false};
   begin();
 }
+// o: a booking from the list. First its song in parts, each at your own pace and then in time.
+export function learnSong(o) {
+  const parts = sections(byId(o.id)).map(p => own('tune', p.t, () => p, {step: true})),
+    whole = {
+      sign: 'coin',
+      name: 'Full song',
+      go() {
+        now = null;
+        perform(o);
+      },
+    };
+  now = {parts: [...parts, whole], k: 0, just: -1, ready: false, job: o};
+  begin();
+}
 async function begin() {
   flow.busy = true;
   rouse(); // sound, MIDI and the microphone can only be asked for inside the tap
@@ -127,6 +147,7 @@ async function begin() {
 }
 
 export const rehearsing = () => !!now;
+export const forBooking = () => !!now?.job;
 export const between = () => !!now && (!now.ready || !box.hidden);
 export const freshPiece = () => now?.parts[now.k]?.fresh?.();
 // is this the piece for the next member of the band?
@@ -137,18 +158,20 @@ function signs() {
   drawSigns();
   box.hidden = false;
   clearTimeout(gapT);
-  setGapT(setTimeout(soon, SHOWN));
+  setGapT(setTimeout(soon, now.job && [0, now.parts.length - 1].includes(now.k) ? LONGER : SHOWN));
   meet();
 }
 // a road from sign to sign, coloured as far as you have come. The next one is the main button, with its ring.
 function drawSigns() {
-  const {parts, k, just} = now;
+  const {parts, k, just, job} = now,
+    home = box.querySelector('[data-w=home]'),
+    to = box.querySelector('.skip');
   box.querySelector('.today').innerHTML = parts
     .map(({sign, name, step, won, done}, i) => {
       const state = done ? 'done' : i === k ? 'now' : '',
         stars = won ? STARS.map(([icon], j) => starPic(icon, '', won[j])).join('') : '';
       return (
-        `<span class="${state}${step ? ' step' : ''}${i === just ? ' fresh' : ''}" role="img" aria-label="${name}${done ? ', done' : i === k ? ', next' : ''}${won ? `, ${count(won)} of 3 stars` : ''}">` +
+        `<span class="${state}${step ? ' step' : ''}${i === just ? ' fresh' : ''}" ${job ? `role="button" data-p="${i}"` : 'role="img"'} aria-label="${name}${done ? ', done' : i === k ? ', next' : ''}${won ? `, ${count(won)} of 3 stars` : ''}">` +
         `${i === k ? ringPic([false]) : ''}<i class="${i === k ? 'go' : ''}">${ic(sign)}</i><b>${name}</b>${stars ? `<em>${stars}</em>` : ''}</span>`
       );
     })
@@ -159,8 +182,14 @@ function drawSigns() {
     box
       .querySelector('.today')
       .insertAdjacentHTML('beforeend', `<span class="now">${ringPic([true])}<i class="go">${ic('ok')}</i></span>`);
-  box.querySelector('.rp').innerHTML = tableau(ROOM, [win.w, win.h * 0.51], band(), {up: k === parts.length});
-  box.querySelector('.skip').hidden = k === parts.length;
+  box.querySelector('.rp').innerHTML = tableau(job ? job.place : ROOM, [win.w, win.h * 0.51], band(), {
+    up: k === parts.length,
+  });
+  box.classList.toggle('job', !!job); // each part says its name
+  home.innerHTML = ic(job ? 'back' : 'home');
+  home.setAttribute('aria-label', job ? 'Bookings' : 'Home');
+  to.setAttribute('aria-label', job ? 'Straight to the full song' : 'Skip this part');
+  to.hidden = k === parts.length - (job ? 1 : 0);
 }
 onTurn(() => now && !box.hidden && drawSigns());
 // a new member on the stage, or a phone put away: the music waits
@@ -182,10 +211,14 @@ function skip() {
   now.k < now.parts.length ? signs() : front();
 }
 box.onclick = e => {
-  const what = e.target.closest('[data-w]')?.dataset.w;
-  if (what === 'home') front();
-  else if (what === 'skip') skip();
-  else goOn();
+  const what = e.target.closest('[data-w]')?.dataset.w,
+    part = e.target.closest('[data-p]')?.dataset.p; // of a song: play this one, again or already
+  if (what === 'home') now.job ? openBookings() : front();
+  else if (what === 'skip' && !now.job) skip();
+  else if (what === 'skip' || part) {
+    now.k = part ? +part : now.parts.length - 1;
+    goOn();
+  } else goOn();
 };
 
 // the same next sign in the pause panel

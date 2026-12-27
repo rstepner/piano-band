@@ -2615,6 +2615,27 @@ body[data-kind='step']:has(.nm) {
   width: calc(84 * var(--u));
 }
 
+/* the parts of a song before a booking: each says its name, and can be tapped */
+#warm.job .today b {
+  display: block;
+}
+#warm.job .today > span:not(.now) b {
+  top: calc(62 * var(--u));
+  width: calc(150 * var(--u));
+  font-size: calc(17 * var(--u));
+  font-weight: 400;
+}
+/* the last sign, the whole song, stands where the button is otherwise */
+#warm.job > .skip {
+  top: calc(16px + var(--e-t));
+  bottom: auto;
+}
+.upright #warm.job .today b,
+.upright #warm.job .today > span:not(.now) b {
+  width: calc(76 * var(--u));
+  font-size: calc(14 * var(--u));
+}
+
 /* ---------- the tunes of a gig ---------- */
 #set {
   width: 100%;

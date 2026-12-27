@@ -13,7 +13,7 @@ import {coach, startHand, where} from '../draw/hands.js';
 import {connect} from '../piano/input.js';
 import {aim, hearMic, roomNoise} from '../piano/mic.js';
 import {how, lineup, okey, pm} from './modes.js';
-import {clock, countIn, key, line, round, secEnd, secGo, startOf, turn} from './lead.js';
+import {clock, countIn, key, line, ownPace, round, secEnd, secGo, startOf, turn} from './lead.js';
 import {forget, goOn, stopped, ticking} from './clock.js';
 import {deaf, loose, other, span, turns} from './feel.js';
 import {finish, lap, notDone} from './finish.js';
@@ -302,7 +302,7 @@ export async function wired() {
 export async function getReady() {
   if (!(await wired())) return false;
   // a surprise scale and a reading line are new every time
-  if (!seq && (save.piece === '?' || cur.read) && flow.played) {
+  if (!seq && !cur.part && (save.piece === '?' || cur.read) && flow.played) {
     setCur(freshPiece() || piece());
     draw(cur);
   }
@@ -399,8 +399,7 @@ function newRun(p, o) {
 }
 // what the line under the music asks of your foot, for so many seconds
 const PEDAL = 'Foot down. At each notch, lift and press again.',
-  TIP = 4.5,
-  LOOK = 7; // seconds to look at a tune of the bookings, which you never practised
+  TIP = 4.5;
 function begin() {
   if (cur.kind === 'Ear') return ear(cur);
   const p = cur,
@@ -419,12 +418,14 @@ function begin() {
   show(g.n);
   mark();
   setStage(p);
-  if (o.lead) {
+  if (p.part) {
+    ownPace();
+    startHand(p);
+  } else if (o.lead) {
     startHand(p);
     const keys = $('keys').hidden;
     const tip = tellPedal(p) ? TIP : 0;
-    if (seq?.booking && !tip) countIn(0, 'New to you. Look it over', LOOK);
-    else countIn(0, '', tip || undefined);
+    countIn(0, '', tip || undefined);
     if (tip) turn('ped', PEDAL, tip);
     $('keys').hidden = keys; // the count-in clears them, but now is when you need them
   } else if (g.bars) {
@@ -586,7 +587,7 @@ export function upTo(k, secs = 0) {
 
 // the bars that went wrong are kept for next time, from runs of the whole tune only
 export function keepSlips(all) {
-  if (!g || !g.o.song || g.hear || g.o.slip || !(all || g.bad.size)) return;
+  if (!g || !g.o.song || g.p.part || g.hear || g.o.slip || !(all || g.bad.size)) return;
   pm(g.p).slips = [...new Set([...g.bad].map(i => barNo(g.p, g.ev[i].p)))].sort((a, b) => a - b);
   store();
 }

@@ -18,6 +18,7 @@ const {save, setG} = run;
 const {HALL, VENUE} = await import('../js/content/venues.js');
 const {SHELVES} = await import('../js/content/shop.js');
 const {BOOKINGS} = await import('../js/content/bookings.js');
+const {sections} = await import('../js/content/sections.js');
 const {GROUPS} = await import('../js/content/songbook.js');
 const {DREAM, placeFile, scene} = await import('../js/draw/places.js');
 const {LAPS, PARTS, nextPart, placeOf, won} = await import('../js/play/placing.js');
@@ -157,6 +158,24 @@ test('nothing is sold twice, and the first bookings ask for nothing from the sho
   }
   assert.ok(BOOKINGS.filter(p => p.opens === 1 && !p.gear).length >= 3);
 });
+every('the parts of a booking are short, in order, begin on a note and hold what the song has there', BOOKINGS, p =>
+  sections(p).flatMap((s, k) => {
+    const [name, first, last, up = 0] = p.parts[k],
+      from = (first - 1) * p.bar,
+      end = s.ev.at(-1).p + s.ev.at(-1).d,
+      now = p.parts[k + 1],
+      notes = e => e.n.map(n => n.id).join('+');
+    return [
+      ...(now && now[1] <= last ? [`${name} runs into ${now[0]}`] : []),
+      ...(Math.abs(s.pick - up) > 1e-6 ? [`${name} leads in with ${s.pick} beats, not ${up}`] : []),
+      ...(end > (last - first + 1) * p.bar + 1e-6 ? [`${name} is too long`] : []),
+      ...((end * 60) / p.bpm > 22 ? [`${name} lasts ${(end * 60) / p.bpm} seconds`] : []),
+      ...s.ev
+        .filter(e => !p.ev.some(x => Math.abs(x.p - e.p - from) < 1e-6 && notes(x) === notes(e)))
+        .map(e => `${name}: beat ${e.p} is not in the song`),
+    ];
+  }),
+);
 test('every tune of the circle of fifths exists', () =>
   Object.values(KEYTUNE)
     .flat()
