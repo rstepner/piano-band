@@ -92,6 +92,7 @@ export function numbers(run) {
     steady: steadiness(run),
     longs: longNotes(p, ev),
     cuts: run.cut.size,
+    timing: [...(run.timing?.values() || [])], // the ear rounds have none
   };
 }
 
@@ -106,6 +107,7 @@ export function lapNumbers(run) {
     steady: steadiness({...run, r, i: run.ev.length}),
     longs: longNotes(run.p, run.ev) * L,
     cuts: [...run.cut].filter(k => parseInt(k) < L).length,
+    timing: [...run.timing].filter(([k]) => parseInt(k) < L).map(([, v]) => v),
   };
 }
 
@@ -121,6 +123,20 @@ export function gigScore(tunes) {
   const steady = sum('steady') / tunes.length / 100;
   const held = longs ? 1 - Math.min(1, sum('cuts') / longs) : 1;
   return {first, steady, held, share: 0.55 * first + 0.3 * steady + 0.15 * held};
+}
+
+// What the result says under the first two stars, so that a wrong key and a wrong moment are told apart: how many notes were right first time, and how many came too early or too late.
+export let apart = {notes: [], timing: []};
+export function tellApart(tunes = []) {
+  const N = tunes.reduce((a, t) => a + t.N, 0),
+    bad = tunes.reduce((a, t) => a + t.bad, 0),
+    off = tunes.flatMap(t => t.timing);
+  apart = {
+    notes: N ? [`${N - bad} of ${N}`] : [],
+    timing: ['early', 'late']
+      .map(w => [off.filter(x => x === w).length, w])
+      .flatMap(([n, w]) => (n ? `${n} ${w}` : [])),
+  };
 }
 
 // One star for each of the three, in the same order. A tune without long notes gives you that star, once half of the notes are right.

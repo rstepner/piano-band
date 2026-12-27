@@ -540,7 +540,9 @@ export const SCENARIOS = {
         ledBeat: 750,
         slips: {2: 'late:400', 5: 'miss', 12: 'late:480', 18: 'early:220', 24: 'early:290'},
       });
-      must('missed or too early is a slip, late is not', (await resultOf(t)).slips === 2);
+      must('missed is a slip, late or early is not', (await resultOf(t)).slips === 1);
+      const stars = await words(t, '#res .won');
+      must('the result tells notes and timing apart: ' + stars, /29 of 30.*1 early/.test(stars) && !/late/.test(stars));
       await choose(t, 'L2b');
       await t.tap('play');
       await t.play('L2b', {ledBeat: 667, slips: {2: 'hold:700', 5: 'hold:760', 10: 'hold:1430', 17: 'hold:1500'}});
@@ -1199,9 +1201,18 @@ export const SCENARIOS = {
       must('it asks for one more tap', !(await running(t)) && /asleep/.test(await words(t, '#say')));
       await t.tap('noteGo');
       await t.play('L1b', {ledBeat: 750, max: 6});
-      await t.call('sleepSound', 0);
-      must('it stops with the sound', await t.evalIn(() => robot.has('body.nap')));
-      await t.tap('music');
+      await t.call('sleepSound', 99);
+      await t.adv(700);
+      must('it says so when the sound stops', await shown(t, '#nap'));
+      await t.deny(0);
+      await t.tap('#nap');
+      await t.adv(100);
+      must('and a tap wakes it', !(await shown(t, '#nap')));
+      await t.call('freeze');
+      await t.adv(2500);
+      must('also when only the clock stands still', await shown(t, '#nap'));
+      await t.tap('#nap');
+      await t.adv(100);
       await t.call('hide', true);
       await t.call('hide', false);
       must('another app on top pauses it', await shown(t, SEL.resume));

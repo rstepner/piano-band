@@ -1,6 +1,6 @@
 // The stage: the band, the lights, the crowd and the messages.
 
-import {$, calm, dreaming, g, paused, save, seq} from '../state.js';
+import {$, calm, dreaming, g, save, seq} from '../state.js';
 import {inHand, left, song} from '../music.js';
 import {ctx} from '../sound.js';
 import {HALL, venueOf} from '../content/venues.js';
@@ -9,6 +9,8 @@ import {fingering} from './fingering.js';
 import {MEMBERS, SINGER, dress, member, parts, pianist, put, singer, turnBy, you} from './people.js';
 import {DREAM, NIGHT, beam, frame, matOf, matYou, room, spotOf, standing, things} from './places.js';
 import {bare, dots, draw, evs, fence, mark, page, pg} from './sheet.js';
+import {lapsLeft} from '../play/garage.js';
+import {barOf} from '../play/solo.js';
 import {heard} from '../play/touch.js';
 import {next, ui} from '../screens/cards.js';
 import {edge, win} from '../screens/edges.js';
@@ -147,7 +149,7 @@ export const seats = () => {
 // the run is over: put away what belongs to playing, and give the page its size between runs. on: a set goes on, so the place stays
 export function strike(on) {
   $('stage').classList.remove('lit', 'count', 'nap', 'call', 'jam', 'over');
-  $('lane').classList.remove('yours', 'solo');
+  $('lane').classList.remove('yours', 'solo', 'back');
   $('turn').hidden = true;
   document.body.classList.remove('hush', 'fix');
   bobs.forEach(b => put(b, 'transform', ''));
@@ -206,17 +208,44 @@ export function scene() {
     for (let m = 60; m < 84; m++) if (g.solo.pcs.has(m % 12)) lab[m] = '•';
     showKeys([], lab);
   } else if (was && !solo) hideKeys(); // a solo: every lit key is right
-  if (!dreaming())
-    row(
-      g.p.loop && !seq && !g.hear
-        ? g.laps.map(l => `<i${l.clean ? ' class="ok"' : ''}></i>`).join('') + '<i class="now"></i>'
-        : '',
-    );
+  if (!dreaming()) row(g.p.loop && !seq && !g.hear ? rounds() : whose());
   if (!calm) hands();
 }
 
 // Your hands on the stage go down with each right key. The run says how far it is: every step on is a note you played or one that was skipped.
 let was = {};
+// The rounds of a scale: a bead for each, those behind you and those to come. In the last bar of a round it says what follows, and the dots of the repeat sign light up.
+const NEW = {short: 'Short notes', swell: 'Soft, loud, soft', swing: 'Long, short'};
+const SOLO = {c: 'Listen', y: 'Play it back', s: 'Make it up', a: 'Listen'}; // the bars of a solo, see PLANS in play/solo.js
+// a tune in which the band has bars of its own, or you make some up
+function whose() {
+  if (!g.p.calls && !g.p.jam) return '';
+  const st = $('stage').classList;
+  return `<b>${st.contains('call') ? 'Listen' : st.contains('jam') ? 'Make it up' : 'Read and play'}</b>`;
+}
+function rounds() {
+  const left = lapsLeft(g.laps.length),
+    near =
+      !g.sec &&
+      !g.solo &&
+      g.i > 0 &&
+      g.ev[g.ev.length - 1].p - (g.ev[g.i]?.p ?? Infinity) < g.p.bar &&
+      g.i >= g.ev.length / 2,
+    word = g.solo
+      ? SOLO[barOf(Math.max(0, (ctx.currentTime - g.solo.t0) / g.per))]
+      : left < 2
+        ? 'Last time'
+        : near
+          ? 'Again'
+          : NEW[g.p.change] || '';
+  $('lane').classList.toggle('back', near && left > 1);
+  return (
+    (word && `<b>${word}</b>`) +
+    g.laps.map(l => `<i${l.clean ? ' class="ok"' : ''}></i>`).join('') +
+    '<i class="now"></i>' +
+    '<i class="to"></i>'.repeat(Math.max(0, left - 1))
+  );
+}
 function hands() {
   const now = {g, i: g.i, lead: g.lead, hits: (g.solo || g).hits || 0};
   if (was.g === g) {
@@ -244,8 +273,7 @@ export const row = L => {
 };
 
 // the phone stopped the sound: a play sign over the band, any tap carries on
-export const nap = () =>
-  document.body.classList.toggle('nap', !!g && !paused && !!ctx && ctx.state !== 'running' && ctx.state !== 'closed');
+export const nap = on => document.body.classList.toggle('nap', on);
 
 // the story: band members join for good, each for a skill you have shown, and always in the same order. How many are in?
 export const band = () => {

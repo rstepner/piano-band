@@ -60,6 +60,7 @@ Plain JavaScript modules, one stylesheet and one page. There is no build step: G
 - **Sizes:** everything is laid out for a phone on its side, 932 by 430, in units of `--u`, and grows with the screen. Held upright, the page has the class `upright`, and the music gets three or four lines.
 - **Practice in the middle of a tune:** a few slips close together, and _Fix this bit_ on the result, both play one unbroken stretch, slowly, twice at most, and then the tune goes on by itself. `turn()` in `js/play/lead.js` says in a few words what comes now, while no key counts. `fixBars()` in `js/play/modes.js` picks the stretch.
 - **Colours:** yellow is only for the one main button, coral is what you have earned, teal is where you are now, pink is a note to fix. The names are at the top of `style.css`.
+- **Too early, too late:** `js/draw/timing.js` draws the bar that fills up to the next note while the band leads, and turns it red. `js/play/lead.js` decides: `outOfTime()` and `early()`. `tellApart()` in `js/play/score.js` counts notes and timing for the result.
 - **How the music is printed:** `js/draw/engrave.js` turns a tune into a page and knows nothing about the game. `js/draw/sheet.js` puts that page on the screen and marks it while you play. Reading lines and drills have no band, so there the music has the whole screen (`bare`).
 
 Progress is saved in the browser under `band-game-2`, by place in these lists. Add at the end, never in between, or players' progress moves to the wrong lesson.

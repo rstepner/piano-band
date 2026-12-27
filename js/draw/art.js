@@ -90,7 +90,6 @@ const IC = {
   shirt: '<path class="l" d="M8.500 3L2 7l2.500 4.500L7 10.500V21h10V10.500l2.500 1L22 7l-6.500-4q-3.500 3.500-7 0z"/>',
   shop: '<path class="l" d="M4 8.500h16L21 21H3zM8 11V7a4 4 0 0 1 8 0v4"/>',
   you: '<circle cx="12" cy="7" r="4.700"/><path d="M3 22q0-9 9-9t9 9z"/>',
-  restart: '<path d="M4 4h3.500v16H4zM21 4v16L8.500 12z"/>',
   right: HAND,
   left: FLIP,
   hands: `${FLIP}<g transform="translate(24 0)">${HAND}</g>`,
@@ -144,8 +143,9 @@ export function ringPic(done, fresh = -1) {
     .join('')}</svg>`;
 }
 // a star with a sign on it. label: what it is, for a screen reader. won: it is yours. word: under it
-export const starPic = (icon, label, won, word = '') =>
-  `<svg class="star${won ? ' won' : ''}" viewBox="-52 -52 104 104" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><path d="M0-48L13-15 48-12 21 11 30 46 0 27-30 46-21 11-48-12-13-15z"/><g transform="translate(-15 -14) scale(1.25)">${IC[icon]}</g>${word && `<text y="76" text-anchor="middle">${word}</text>`}</svg>`;
+// word: what it is for, under it. more: small lines under that
+export const starPic = (icon, label, won, word = '', more = []) =>
+  `<svg class="star${won ? ' won' : ''}" viewBox="-52 -52 104 104" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><path d="M0-48L13-15 48-12 21 11 30 46 0 27-30 46-21 11-48-12-13-15z"/><g transform="translate(-15 -14) scale(1.25)">${IC[icon]}</g>${word && `<text y="76" text-anchor="middle">${word}</text>`}${more.map((t, i) => `<text class="more" y="${102 + 23 * i}" text-anchor="middle">${t}</text>`).join('')}</svg>`;
 // The road from x = a to b, in pixels, at a scale: a plum line with sand in it, coral as far as you have come. bare: that part of the coral is still to fill up.
 export const roadY = (x, u, high = 8) => high * u * Math.sin(x / (75 * u) - 0.6);
 export function roadPic(a, b, to, u, {bare, high} = {}) {

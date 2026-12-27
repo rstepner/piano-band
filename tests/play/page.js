@@ -251,6 +251,7 @@ function startRobot(cfg) {
       log('sound engine made ' + JSON.stringify(o || {}));
     }
     get currentTime() {
+      if (this.stuck !== undefined) return this.stuck;
       return this.base + (this.state === 'running' ? (now - this.since) / 1000 : 0);
     }
     _set(s) {
@@ -894,6 +895,11 @@ function startRobot(cfg) {
       denyResume = deny || 0;
       ctxs[ctxs.length - 1]._set('suspended');
       await settle();
+    },
+    // it says that it runs, but its clock stands still, as on an iPhone after another app was in front
+    freeze: async () => {
+      const c = ctxs[ctxs.length - 1];
+      c.stuck = c.currentTime;
     },
     deny: k => {
       denyResume = k;

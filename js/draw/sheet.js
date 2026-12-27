@@ -5,6 +5,7 @@ import {how} from '../play/modes.js';
 import {edge, win} from '../screens/edges.js';
 import {sheet} from './engrave.js';
 import {ghost} from './ghost.js';
+import {offTimes} from './timing.js';
 
 const running = () => document.body.classList.contains('run');
 // how high the band is over the music, at least: a slim strip on a phone, more in a large window. What the music does not need goes to the band too.
@@ -35,7 +36,12 @@ export function dots(n, c, mid) {
   const x = mid
       ? ($('lane').clientWidth - (n - 1) * w) / 2
       : Math.max(r + 7, +bar.getAttribute('x') - r - 6 - (n - 1) * w),
-    y = mid ? $('lane').clientHeight / 2 : row.y + Math.min(row.foot, row.high - 3) - r;
+    // inside a line, the names and fingers of the bar before are at the foot
+    y = mid
+      ? $('lane').clientHeight / 2
+      : bar.previousElementSibling?.matches('.bar')
+        ? row.y + r + 8
+        : row.y + Math.min(row.foot, row.high - 3) - r;
   d = document.createElementNS('http://www.w3.org/2000/svg', 'g');
   d.id = 'dots';
   d.dataset.key = key;
@@ -102,7 +108,7 @@ const pen = (to, cls, d) => {
   to.append(p);
 };
 
-// a long note let go too soon: a line from the note as far as it should have been held
+// a long note let go too soon: a dotted line from the note as far as it should have been held. It is about the end of the note, so it is grey: red is for when a note starts (timing.js)
 export function holdBar(i) {
   const nx = heads(i + 1)[0],
     W = $('lane').clientWidth;
@@ -196,6 +202,7 @@ export function redraw() {
   draw(g?.solo?.page || g?.p || cur, !!g?.solo?.page);
   evs().forEach((e, i) => e.setAttribute('class', was[i]));
   feet();
+  offTimes();
   move(g ? pg(g.lead ? Math.max(0, g.v) : g.i) : 0);
 }
 // the names were switched off or on again: the page has another size with them
@@ -256,7 +263,6 @@ export function move(i) {
   $('score')
     .querySelectorAll('.bar')
     .forEach((b, q) => {
-      b.classList.toggle('here', !!g && q === barOf[j]);
       b.classList.toggle('sec', !!g && !!g.tint && g.tint.has(q));
     });
   fence();
@@ -264,6 +270,40 @@ export function move(i) {
 export function mark() {
   el(g.i)?.classList.add('now');
   move(pg(g.i));
+}
+// how far along its line of music that is: from event i of the printed piece, f of the way to the next one, or to the end of the line
+export function along(i, f) {
+  const at = page.sheet.events[i],
+    to = page.sheet.events[i + 1];
+  return at.x + ((to?.system === at.system ? to.x : ends(at.system)[1]) - at.x) * f;
+}
+// where the bars of line L start and end
+export const ends = L => {
+  const b = [...$('score').querySelectorAll('.sys')[L].querySelectorAll('.bar')],
+    at = (e, k) => +e.getAttribute(k);
+  return [at(b[0], 'x'), at(b.at(-1), 'x') + at(b.at(-1), 'width')];
+};
+// Where the music is: a thin line through the page. It goes with the beat of the band, and jumps back to the start with it. When you lead, it stands at the note that waits for you.
+// event i of the printed piece, and how far it is from there to the next one, 0 to 1. i below 0: no line.
+export function scan(i, f = 0) {
+  let l = $('scan');
+  const at = page.sheet.events[i];
+  if (!at || g.p.ev.length !== page.lineOf.length) return l?.remove();
+  const sys = $('score').querySelectorAll('.sys')[at.system],
+    {staves} = page.rows[at.system],
+    {h} = page.sheet,
+    x = along(i, f).toFixed(1);
+  if (l?.parentNode !== sys) {
+    l?.remove();
+    l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    l.id = 'scan';
+    l.setAttribute('y1', staves[0] - 3 * h);
+    l.setAttribute('y2', staves[page.grand ? 1 : 0] + 10 * h);
+    sys.insertBefore(l, sys.querySelector('.ev'));
+  }
+  if (l.getAttribute('x1') === x) return;
+  l.setAttribute('x1', x);
+  l.setAttribute('x2', x);
 }
 // is the line after the one with event i in sight, while you play that one?
 export const ahead = i => {

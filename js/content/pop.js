@@ -34,6 +34,7 @@ export const POP = [
   {
     id: 'L26',
     t: '26. The four-chord loop',
+    learn: 'Four chords that fit many songs. The first one is C, with E at the bottom.',
     nick: 'Four chords',
     card: {
       big: 'Four chords, many songs',
@@ -97,6 +98,7 @@ export const POP = [
   {
     id: 'L27',
     t: '27. Pop ballad left hand',
+    learn: 'The left hand for slow songs: low, middle, high, with fingers 5, 2 and 1.',
     nick: 'Ballad hand',
     card: {big: 'Low, middle, high', keys: {38: 5, 45: 2, 50: 1}},
     parts: [
@@ -145,6 +147,7 @@ export const POP = [
   {
     id: 'L28',
     t: '28. Waiting chords',
+    learn: 'A chord that waits. G wants to go down to F sharp, and then it is home.',
     nick: 'Waiting chords',
     hear: {n: 2}, // the chord that waits, and the one it goes to
     card: {
@@ -207,6 +210,7 @@ export const POP = [
   {
     id: 'L29',
     t: '29. Changing key',
+    learn: 'The same five fingers in a new place. Here the thumb is on F.',
     nick: 'New keys',
     hear: {from: 5, n: 5}, // the same five fingers in their second place
     card: {

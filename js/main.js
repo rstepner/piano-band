@@ -4,7 +4,7 @@ import './screens/edges.js';
 import {g, save, src, store} from './state.js';
 import {lesson} from './content/lessons.js';
 import {crew} from './draw/stage.js';
-import {closeMic} from './piano/input.js';
+import {again, closeMic} from './piano/input.js';
 import {awake} from './play/run.js';
 import {hearEnd} from './play/lead.js';
 import {front} from './screens/front.js';
@@ -20,9 +20,13 @@ document.addEventListener('visibilitychange', () => {
     if (src === 'mic') {
       if (g) stop();
       else closeMic();
-    } else if (g && g.lead) g.hear ? hearEnd() : pause(true);
+    } else if (g && !g.copy) {
+      if (g.hear) hearEnd();
+      pause(true, true);
+    }
     return;
   }
+  again();
   if (g) {
     awake();
     wake();

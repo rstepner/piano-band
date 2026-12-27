@@ -5,6 +5,7 @@ import {duo} from '../music.js';
 import {lesson} from '../content/lessons.js';
 import {ctx} from '../sound.js';
 import {piece} from '../content/pieces.js';
+import {ic} from '../draw/art.js';
 import {draw, el, move} from '../draw/sheet.js';
 import {band, say, show} from '../draw/stage.js';
 import {closeMic} from '../piano/input.js';
@@ -13,8 +14,9 @@ import {LIMIT, STEP} from '../play/ladder.js';
 import {forHand} from '../play/keys.js';
 import {how, okey, pm, slipBars, tempo} from '../play/modes.js';
 import {advance, clearPage, end, frame, gapT, keepSlips, play, raf, setGapT, setRaf, wentWrong} from '../play/run.js';
+import {goOn, stopped} from '../play/clock.js';
 import {countIn, hear, hearEnd, onward} from '../play/lead.js';
-import {handSign} from '../play/copy.js';
+import {handSign, leave} from '../play/copy.js';
 import {finish, notDone} from '../play/finish.js';
 import {offRehearsal, rehearsing} from '../play/rehearsal.js';
 import {seqShow} from '../play/sets.js';
@@ -47,11 +49,15 @@ export function stop() {
 }
 
 // A tap while playing pauses: the clock stops, keys are ignored, and the controls drop in from the top.
-export function pause(on) {
+// gone: the page went out of sight. Then a piano key goes on too; else you may want to try something on the piano first.
+export let away = false;
+export function pause(on, gone = false) {
   if (on && !g && gapT && !flow.busy) return play().then(() => pause(true)); // between two tunes of a set: go to the next one and stop there
   if (on === paused || (on && (!g || flow.busy))) return;
   setPaused(on);
+  away = on && gone;
   $('pause').hidden = !on;
+  $('ptag').innerHTML = `Paused${away ? '<small>Press any piano key to go on</small>' : ''}`;
   if (on) {
     cancelAnimationFrame(raf);
     if (ctx) ctx.suspend().catch(() => {});
@@ -60,6 +66,9 @@ export function pause(on) {
     if (src === 'mic') $('pin').textContent = micLevel();
     $('psk').hidden = !!g.solo || !!g.lead;
     $('pnx').hidden = !rehearsing();
+    $('pst').innerHTML = rehearsing()
+      ? `${ic('home')}<span>Home</span>`
+      : `${ic('back')}<span>${seq?.booking ? 'Bookings' : 'Career'}</span>`; // where wayOut() leads
     keepSlips();
     side = g.p.side;
     handSign(!seq);
@@ -146,6 +155,15 @@ $('stage').onclick =
       else if (g?.hear) hearEnd();
       else pause(true);
     };
+// the tap that wakes the sound does nothing else. If it stays asleep, the next one lets you out.
+$('nap').onclick = () => {
+  if (waking) waking = false;
+  else if (g?.copy) {
+    const to = wayOut();
+    leave();
+    to();
+  } else pause(true);
+};
 $('on').onclick = () => {
   if (g && !paused && ctx.currentTime >= g.hush) onward();
 };
@@ -191,19 +209,10 @@ $('pre').onclick = restart;
 // A call, Siri or a locked screen pauses the sound on a phone. Any tap wakes it, and does nothing else.
 let waking = false,
   sleptAt = -1;
-export async function wake(tap) {
-  const asleep = !paused && !!ctx && ctx.state !== 'running' && ctx.state !== 'closed';
+export function wake(tap) {
+  const asleep = !paused && !!ctx && (stopped() || ctx.state !== 'running') && ctx.state !== 'closed';
   waking = asleep && !!tap && ctx.currentTime !== sleptAt; // only the first tap: if the sound stays asleep, the next one can still pause and leave
   if (!asleep) return;
   if (waking) sleptAt = ctx.currentTime;
-  try {
-    await ctx.resume();
-  } catch (e) {
-    return;
-  }
-  if (!g || paused) return;
-  g.last = ctx.currentTime;
-  if (g.hear) return;
-  say('Carry on', '');
-  if (g.lead && !g.solo) countIn(Math.min(g.i, g.ev.length - 1));
+  goOn(tap); // ticking() in play/clock.js sees when it does
 }

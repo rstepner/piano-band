@@ -15,6 +15,7 @@
 // many: as many lines as fit, each only as high as its own notes need, with the notes no smaller than you can read.
 //
 // Gives {svg, K, SH, n, rows, grand, bass, events, drawn}. grand: two staves. bass: one staff, for the left hand.
+//   In a piece with a repeat sign its dots have the class rep.
 //   svg     one <g class="sys"> for each line of music, each drawn from its own 0,0. n of them, none higher than SH. No more than K fit in the height.
 //   rows    for each line: y (where it goes), high, foot (the lowest it reaches), page (the lines of one page are seen together), staves (y of the top line of each staff)
 //   h       the size of a staff step. bars: the key and the clefs of each bar
@@ -671,7 +672,7 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
         if (p.loop)
           for (const st of staves)
             for (const v of [3, 5])
-              s += `<circle cx="${f(x - 12)}" cy="${f(y(v, st))}" r="${f(h * 0.4)}" fill="${INK}"/>`;
+              s += `<circle class="rep" cx="${f(x - 12)}" cy="${f(y(v, st))}" r="${f(h * 0.4)}" fill="${INK}"/>`;
       } // repeat sign
       else barLine(x, 1, b.cancel ? 1 : 0.55);
       tint += `<rect class="bar" x="${f(bx + 2)}" y="2" width="${f(x - bx - 4)}" height="${f(SH - 4)}" rx="8"/>`;

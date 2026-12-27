@@ -3,11 +3,12 @@
 // A few slips close together: the band stops, you go back a bar and play that stretch at your own speed (g.sec), once or twice. Then in time again.
 // Each of these turns has a moment of its own, in which nothing sounds and no key counts: turn() says what comes now.
 
-import {$, g, md, seq, setG, setPaused, src} from '../state.js';
+import {$, calm, g, md, seq, setG, setPaused, src} from '../state.js';
 import {barNo, octaveOff, top} from '../music.js';
 import {click, ctx} from '../sound.js';
 import {ic} from '../draw/art.js';
-import {ahead, el, evs, feet, mark, move, page, pg, pinks, strayed} from '../draw/sheet.js';
+import {ahead, el, evs, feet, mark, move, page, pg, pinks, scan, strayed} from '../draw/sheet.js';
+import {barOff, fillBar, offTime, offTimes, onTime} from '../draw/timing.js';
 import {band, dance, hideKeys, say, show, showHand} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
 import {how, lineup} from './modes.js';
@@ -54,10 +55,13 @@ function rewind(k) {
     E[pg(i)].setAttribute('class', 'ev');
     if (g.st) g.st[i] = 0;
     g.cut.delete(g.laps.length + ':' + i);
+    delete g.when[i];
+    onTime(i);
   }
   g.st = g.st || [];
   g.at = [];
   g.have = {};
+  g.soon = {};
   g.err = [];
   g.lost.clear();
   g.r = g.r.filter((a, i) => i < g.lapR || a.p < x);
@@ -119,6 +123,7 @@ export function goRound(wait = 0) {
   g.st = [];
   g.at = [];
   g.have = {};
+  g.soon = {};
   g.err = [];
   g.lost.clear();
   move(pg(0));
@@ -134,6 +139,7 @@ export function clock() {
   dance(pos, g.n);
   if (!g.hear) countAloud(pos);
   clockMark(pos);
+  fillBar(pos, Math.max(0, g.c)); // below 0: the last note of the lap before still sounds
   if (g.hear) {
     const e = g.ev.at(-1);
     if (now > g.t0 + (e.p + e.d) * g.per) hearEnd();
@@ -184,6 +190,7 @@ function countAloud(pos) {
 function dropLate(now) {
   while (g.i < g.ev.length && (g.st[g.i] || now - lat() > dueAt(g.i) + late())) {
     if (g.ev[g.i].jam) g.st[g.i] ||= 1; // in a solo nothing is missed
+    if (!g.st[g.i] && soonDone(g.i)) tooSoon(g.i);
     if (!g.st[g.i]) {
       g.st[g.i] = 2;
       if (!g.bad.has(g.i)) g.lost.add(g.i);
@@ -225,6 +232,20 @@ function turnsAt(c, pos) {
   return (g.st && g.st[c] === 1) || pos > e.p + e.d / 2;
 }
 
+// The line through the page: see scan() in draw/sheet.js. Once a frame, after everything else.
+export function line() {
+  if (g.solo || ctx.currentTime < g.hush) return scan(-1);
+  if (!g.lead) return scan(pg(Math.min(g.i, g.ev.length - 1)));
+  const E = g.p.ev;
+  let x = straight(g.p, (ctx.currentTime - g.t0) / g.per);
+  if (g.round && x < -g.wait) x += length() + g.wait; // the last note of the lap before still sounds
+  x = Math.max(x, g.round ? 0 : g.from);
+  let i = E.findLastIndex(e => e.p <= x + 1e-6);
+  if (i < 0) i = 0;
+  const to = E[i + 1]?.p ?? E[i].p + E[i].d;
+  scan(i, calm ? 0 : Math.max(0, Math.min(1, (x - E[i].p) / (to - E[i].p))));
+}
+
 // what you hear is a little behind the clock, more so on a wireless speaker
 const lat = () => Math.min(0.25, ctx.outputLatency || 0);
 
@@ -236,11 +257,17 @@ export function key(m, ts) {
   if (loose(m, heard)) return;
   if (shift === null) setShift(octaveOff(g.ev[g.i], m) ?? null);
   const x = m - (shift || 0),
-    {match, near, known, missed} = around(x, heard);
+    {match, near, known, missed, next} = around(x, heard);
   if (match >= 0) return played(match, x, m, t);
   if (missed >= 0) return played(missed, x, m, t);
   if (heard < g.t0 + g.from * g.per - 0.05) return; // still the count-in, or the end of your solo
+  if (next >= 0) return early(next, x, t);
   if (known && !g.p.tap) return; // on one key, a tap too many is a wrong rhythm
+  if (known) {
+    if (g.st[near] !== 1) outOfTime(near, t);
+    slip(near, 'wrong');
+    return;
+  }
   if (!g.st[near]) el(near).classList.add('help');
   if (!known) strayed(near, x);
   slip(near, 'wrong');
@@ -249,6 +276,7 @@ export function key(m, ts) {
 // The events near time t, for a key that plays note x. match: the closest one that still waits for x, or -1. near: the closest of all.
 // known: x is a note near here, but too early or too late. It is counted once, as the note you missed.
 // missed: the last one that waited for x and was given up less than a beat ago, or -1.
+// next: the event that comes next, when x is one of its notes, but too early by less than a beat. Else -1.
 function around(x, t) {
   const w = late(),
     off = i => Math.abs(t - dueAt(i)),
@@ -256,7 +284,8 @@ function around(x, t) {
   let match = -1,
     near = g.i,
     known = false,
-    missed = -1;
+    missed = -1,
+    next = -1;
   for (let i = Math.max(0, g.i - 16); i < g.ev.length && dueAt(i) < t + g.per + w; i++) {
     if (off(i) < off(near)) near = i;
     if (!g.ev[i].n.some(n => n.m === x)) continue;
@@ -266,7 +295,9 @@ function around(x, t) {
     if (g.st[i] || !inTime(i)) continue;
     if (match < 0 || off(i) < off(match)) match = i;
   }
-  return {match, near, known, missed};
+  const n = g.st.length ? g.ev.findIndex((e, i) => i >= g.i && !g.st[i] && dueAt(i) > t) : g.i;
+  if (!g.p.tap && g.ev[n]?.n.some(e => e.m === x) && dueAt(n) - t <= g.per + slack()) next = n;
+  return {match, near, known, missed, next};
 }
 
 // Note x of event k was played, with key m at time t. A chord counts once all of it is there.
@@ -279,8 +310,13 @@ function played(k, x, m, t) {
   inStep(t);
   have.add(x);
   if (!e.n.every(n => have.has(n.m))) return;
-  if (g.st[k] === 2) forgive(k);
-  else g.st[k] = 1;
+  if (g.st[k] === 2) {
+    forgive(k);
+    outOfTime(k, t);
+  } else {
+    g.st[k] = 1;
+    inTimeAfterAll(k);
+  }
   g.at[k] = t;
   g.hold = {k, lap: g.laps.length, t, m};
   setLastName(top(e).s);
@@ -290,6 +326,42 @@ function played(k, x, m, t) {
   const beats = span(g.p, g.ev[k - 1].p, e.p);
   const dt = Math.max(0.03, t - g.at[k - 1]);
   g.r.push({q: dt / beats, p: e.p, per: g.per, gap: t - have.from, ...touch(dt)});
+}
+
+// The right note at the wrong time: its bar goes red, and the result counts it. No slip, since the note was right.
+// g.when: the beat it was played at, by event, for this lap. g.timing: early or late, by lap and event, each note once in a run.
+function outOfTime(k, t) {
+  g.when[k] = straight(g.p, (t - lat() - g.t0) / g.per);
+  g.timing.set(g.laps.length + ':' + k, g.when[k] < g.ev[k].p ? 'early' : 'late');
+  offTime(k, g.when[k], true);
+}
+function inTimeAfterAll(k) {
+  if (!(k in g.when)) return;
+  delete g.when[k];
+  g.timing.delete(g.laps.length + ':' + k);
+  onTime(k);
+}
+// Note x of event k, which is not due for a while. When all of the event was struck like that, it was played too early. It may still be played in time.
+function early(k, x, t) {
+  const soon = (g.soon[k] = g.soon[k] || new Set());
+  soon.at ??= t;
+  soon.add(x);
+  if (soonDone(k)) outOfTime(k, soon.at);
+}
+// was all of event k struck, some of it too early?
+const soonDone = k => !!g.soon[k] && g.ev[k].n.every(n => g.soon[k].has(n.m) || g.have[k]?.has(n.m));
+// its time has passed, and nothing better came: too early is as far from right as too late
+function tooSoon(k) {
+  const e = g.ev[k],
+    t = g.soon[k].at;
+  if (!(k in g.when)) outOfTime(k, t); // one hand was too early, the other in time
+  g.st[k] = 3;
+  el(k).setAttribute('class', 'ev hit');
+  setLastName(top(e).s);
+  g.at[k] = t;
+  if (!g.at[k - 1]) return;
+  const dt = Math.max(0.03, t - g.at[k - 1]);
+  g.r.push({q: dt / span(g.p, g.ev[k - 1].p, e.p), p: e.p, per: g.per, gap: 0, held: 1, v: g.press});
 }
 
 function forgive(k) {
@@ -343,6 +415,7 @@ function practise(a, b) {
 // bad: the pink notes. The stretch has its own copy, and its own r, so that nothing in here is held against you.
 function stretch(a, b, bad, drill) {
   g.lead = false;
+  barOff();
   document.body.classList.remove('led');
   g.sec = {a, b, w: g.wrong, s: g.skips, bad: new Set(bad), r: [], times: 0, drill};
   g.tint = barsOf(a, b);
@@ -462,6 +535,7 @@ export function hearEnd() {
   const E = evs();
   h.cls.forEach((c, i) => E[i].setAttribute('class', c));
   feet();
+  offTimes();
   document.body.classList.toggle('led', !!g.lead);
   show(g.n);
   move(pg(g.lead ? Math.max(0, g.v) : g.i));
