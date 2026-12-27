@@ -309,7 +309,8 @@ export function tell(a, b = '', kind = 'lost') {
   n.hidden = false;
 }
 export function say(a, b = '') {
-  $('res').hidden = true; // anything new to say belongs on the stage, so it takes the result down
+  // Anything new to say belongs on the stage, so it takes the result down. Only when it is up: page.js watches it.
+  if (!$('res').hidden) $('res').hidden = true;
   $('big').textContent = a;
   $('small').textContent = b;
 }
