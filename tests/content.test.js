@@ -48,7 +48,7 @@ const {sheet} = await import('../js/draw/engrave.js');
 const {readFile} = await import('../js/content/musicxml.js');
 const {addSong, addedSong, build, dropSong} = await import('../js/content/added.js');
 const {ahead, chordPart, chordsOf, rounds, scaleOf, stopsOf} = await import('../js/content/path.js');
-const {PASS, earn, gigPassed, gigStars} = await import('../js/play/progress.js');
+const {PASS, earn, gigPassed, gigStars, tuneOf} = await import('../js/play/progress.js');
 const {SONG, back, low, n, score} = await import('./song.js');
 const {bit} = await import('../js/content/hear.js');
 const {asked, struck, touched} = await import('../js/play/touch.js');
@@ -293,6 +293,15 @@ test('every tune of the circle of fifths exists', () =>
   Object.values(KEYTUNE)
     .flat()
     .forEach(id => assert.ok(byId(id), id)));
+test('the last step of every lesson is its tune, and every gig has tunes that were taught by then', () => {
+  for (const l of LESSONS) assert.ok(tuneOf(l) && l.parts.at(-1) === tuneOf(l), l.id);
+  VENUE.forEach(({name, gig}, v) => {
+    const last = VENUE.slice(0, v + 1).flatMap(x => x.ids).length;
+    // the bells and the tunes with the soloist are in no lesson (songs.js, duets.js)
+    for (const id of gig.filter(id => id !== 'L2b' && !id.startsWith('sg')))
+      assert.ok(at(id) >= 0 && at(id) < last, `${name}: ${id}`);
+  });
+});
 every('every step of a lesson exists', LESSONS, l =>
   l.parts.flatMap((p, i) => (p && (p.gen || p.ev?.length) ? [] : [`step ${i + 1} is missing`])),
 );
@@ -985,16 +994,16 @@ const at = id => LESSONS.findIndex(l => l.parts.some(p => p.id === id));
 test('the parts everyone got before the hard ones still lead to the same place', () => {
   for (const res of dreams()) {
     const [tunes, chords, scales] = [0, 1, 2].map(sec => Math.min(2, won(res, sec))),
-      before = !scales ? 1 : !chords ? 6 : scales > 1 && tunes > 1 ? 16 : 12,
+      before = !scales ? 1 : !chords ? 6 : scales > 1 && tunes > 1 ? 14 : 12,
       now = at(placeOf(res).lesson) + 1;
-    assert.ok(now === before || (before === 16 && now > 16), `${ids(res)}: ${before} is now ${now}`);
+    assert.ok(now === before || (before === 14 && now > 14), `${ids(res)}: ${before} is now ${now}`);
   }
 });
 test('every place can be reached, is a lesson, and has a steady tune from before it that can bring the drummer', () => {
   const places = new Set(dreams().map(placeOf));
   assert.deepEqual(
     [...places].map(p => at(p.lesson) + 1).sort((a, b) => a - b),
-    [1, 6, 12, 16, 19, 20, 21, 22, 25],
+    [1, 6, 12, 14, 15, 17, 18, 20],
   );
   for (const {lesson, first} of places) {
     const p = byId(first);

@@ -89,7 +89,7 @@ export const KEYTUNE = {
   G: ['L7b', 'minuet'],
   F: ['L8c'],
   D: ['L11b'],
-  Am: ['elise'],
+  Am: ['chorale', 'elise'],
   Bm: ['king'],
 };
 export const byId = id => (STYLE[id] ? ownSong(id) : ALL.find(x => x.id === id) || addedSong(id));

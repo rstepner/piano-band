@@ -1560,6 +1560,12 @@ body[data-at=''] #play .ring {
 .upright .home h2 {
   top: 44%;
 }
+/* what its lessons are about */
+.home h2 small {
+  display: block;
+  font-size: calc(12 * var(--u));
+  font-weight: 600;
+}
 /* ---------- why something is locked ---------- */
 /* your account. In plain pixels: --u gets small while the keyboard of a phone is up. */
 #keep {

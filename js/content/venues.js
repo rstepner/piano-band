@@ -2,13 +2,15 @@
 // The last one is the concert hall of the dream. It has no lessons, only the last concert and the finale after it (play/finale.js).
 
 // a venue: its name, how many lessons are its set (lessons), taken in their order, how many people fit in (cap), and the tunes of its gig.
+// topics: the one or two things its lessons are about, for its road. Keep a new lesson to them.
 // gig: three tunes that suit the place and what you can play by then. You choose one or two of them (screens/setlist.js), and the first ones are chosen until you do. In the hall you play the first two, then your own song.
 // kind: what kind of evening it is, as in the life of a pianist: EVENT says what you play then. own: your own song is part of it, in this style (own.js).
 // Its picture and where everybody stands are in draw/places.js. gigName: what its gig is called when that is not "(name) gig".
 export const VENUE = [
-  {name: 'Garage', lessons: 5, cap: 12, gig: ['L1b', 'buns', 'L2b']},
+  {name: 'Garage', topics: 'Right hand on five keys; counting', lessons: 5, cap: 12, gig: ['L1b', 'buns', 'L2b']},
   {
     name: 'Open mic',
+    topics: 'Left hand; three chords',
     lessons: 4,
     cap: 60,
     kind: 'duet',
@@ -17,33 +19,37 @@ export const VENUE = [
   },
   {
     name: 'Local bar tour',
-    lessons: 9,
+    topics: 'Scales; sharps and flats',
+    lessons: 5,
     cap: 200,
     kind: 'audition',
-    gig: ['L7b', 'L8c', 'king'],
+    gig: ['L7b', 'L8c', 'L11b'],
     gigName: 'Bar tour audition',
   },
   {
     name: 'Studio',
-    lessons: 6,
+    topics: 'Chord patterns; touch',
+    lessons: 5,
     cap: 8, // a recording: only a few people, behind the glass
     kind: 'takes',
-    gig: ['L15c', 'L16b', 'L19b'],
+    gig: ['L16b', 'L19b', 'L18b'],
     gigName: 'Record deal',
   },
   {
     name: 'Send-off',
-    lessons: 3,
+    topics: 'Minor keys; runs',
+    lessons: 7,
     cap: 1000,
     kind: 'own',
     own: 'own',
-    gig: ['L20b', 'L22b', 'L21b'],
+    gig: ['L20b', 'king', 'L15c'],
     gigName: 'World tour send-off',
   },
   // the world tour: one city for each style
   {
     name: 'Jazz city',
-    lessons: 3,
+    topics: 'Off-beat rhythm; blues',
+    lessons: 5,
     cap: 1500,
     kind: 'own',
     own: 'own-jazz',
@@ -52,7 +58,8 @@ export const VENUE = [
   },
   {
     name: 'Pop city',
-    lessons: 4,
+    topics: 'Chord loops; wide left hand with pedal',
+    lessons: 5,
     cap: 8000,
     kind: 'own',
     own: 'own-pop',
@@ -61,6 +68,7 @@ export const VENUE = [
   },
   {
     name: 'Classical city',
+    topics: 'Two voices; threes',
     lessons: 4,
     cap: 2500,
     kind: 'own',

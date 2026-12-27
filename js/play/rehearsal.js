@@ -44,7 +44,6 @@ import {
   lessonNow,
   longestAgo,
   played,
-  proofOf,
   setFor,
   songNow,
   starsOf,
@@ -261,7 +260,7 @@ export const warmup = () => starts({parts: plan()});
 export function rehearse(l) {
   const done = stepsDone(l),
     all = learned(l),
-    missed = p => p === proofOf(l) && !yours(p); // had already, so without its parts
+    missed = p => p === tuneOf(l) && !yours(p); // had already, so without its parts
   starts({
     parts: l.parts.flatMap((p, k) => (!done[k] || all ? [...buildUp(p), step(l, k)] : missed(p) ? [step(l, k)] : [])),
     lesson: l,
@@ -475,10 +474,7 @@ function overWords({lesson, song, stop, grew}) {
       : songNow()
         ? 'Your own song is next.'
         : `You are ready for your ${gigNow()}.`,
-    why:
-      lesson && played(lesson) && !learned(lesson) && !tuneOf(lesson)
-        ? 'One steady lap of its scale makes this one yours.'
-        : '',
+    why: '',
   };
 }
 // a road from sign to sign, coloured as far as you have come. The next one is the main button, with its ring.

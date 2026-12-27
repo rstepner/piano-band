@@ -182,21 +182,21 @@ function stopsAt(v) {
 const SLOT = 100, // the least room for a stop of a small road, and the most
   WIDE = 170,
   TIGHT = 130, // with less, the large name of a gig needs two lines
-  APART = 150; // from place to place
+  APART = 150, // from place to place
+  HALF = 50; // from the middle of a large sign to its edge
 function road() {
   const u = unit(),
     small = here !== -1,
     stops = song() ? songStops() : small ? stopsAt(here) : places(),
     n = stops.length,
     room = win.w - edge.l - edge.r - 24 * u,
-    slot = small ? Math.max(SLOT * u, Math.min(WIDE * u, room / n)) : APART * u,
-    fits = n * slot <= win.w - edge.l - edge.r;
+    slot = small ? Math.max(SLOT * u, Math.min(WIDE * u, room / n)) : APART * u;
   // a small road stands in the middle when all of it fits, a little to the left if the name of its gig would come too near the edge
-  let start = Math.max(16, edge.l) + 6 * u;
-  if (fits) {
-    start = (win.w - n * slot) / 2;
-    if (small) start -= Math.max(0, start + (n - 0.5) * slot + 84 * u - (win.w - Math.max(16, edge.r)));
-  }
+  let start = (win.w - n * slot) / 2;
+  if (small) start -= Math.max(0, start + (n - 0.5) * slot + 84 * u - (win.w - Math.max(16, edge.r)));
+  // it scrolls when there are too many stops, or when the first one would be off the page
+  const fits = n * slot <= win.w - edge.l - edge.r && start + slot / 2 >= edge.l + HALF * u;
+  if (!fits) start = Math.max(16, edge.l) + 6 * u;
   const mid = i => start + (i + 0.5) * slot,
     big = stops.findIndex(s => s.id === at),
     come = small ? (song() || isOpen(here) ? mid(big) : 0) : mid(stops.findLastIndex(s => s.open)),
@@ -222,6 +222,8 @@ function watch(row, home) {
   };
   row.onscroll();
 }
+// what the lessons of venue v are about. The hall has none
+const topics = v => (VENUE[v].topics ? `<small>${VENUE[v].topics}</small>` : '');
 // draw the road that is up as it stands
 function show() {
   const small = here !== -1,
@@ -231,7 +233,7 @@ function show() {
   // new: nothing done yet, the big sign beats
   openPage(
     small ? 'place' : 'path',
-    `<div class="home${Object.keys(save.pd).length ? '' : ' new'}"><div class="hs"></div>${small ? `<h2>${song() ? esc(short(song())) : VENUE[v].name}</h2>` : ''}<div class="row">${road()}</div></div>`,
+    `<div class="home${Object.keys(save.pd).length ? '' : ' new'}"><div class="hs"></div>${small ? `<h2>${song() ? esc(short(song())) : VENUE[v].name + topics(v)}</h2>` : ''}<div class="row">${road()}</div></div>`,
   );
   const box = $('ckeys'),
     row = box.querySelector('.row');

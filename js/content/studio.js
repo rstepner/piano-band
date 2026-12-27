@@ -5,8 +5,8 @@ import {rl} from './reading.js';
 import {tune} from './tune.js';
 
 // ---------- Mozart, Sonata in C, K.545 ----------
-const K545 = 'ftp/MozartWA/KV545/K545-1/K545-1.ly';
-const MOZ1 = {
+export const K545 = 'ftp/MozartWA/KV545/K545-1/K545-1.ly';
+export const MOZ1 = {
   // bars 1 to 4
   right: 'C5:2 E5 G5 B4:1.5 C5:.25 D5:.25 C5 r A5:2 G5 C6 G5 F5:.5 E5:.25 F5:.25 E5 r ',
   left: `C4 G4 E4 G4 C4 G4 E4 G4 D4 G4 F4 G4 C4 G4 E4 G4 C4 A4 F4 A4 C4 G4 E4 G4 B3 G4 D4 G4 C4 G4 E4 G4 `.replace(
@@ -17,47 +17,37 @@ const MOZ1 = {
   rf: '135 1232 325 32121 ',
   h: 'C C C C G G C C F F C C G G C C',
 };
-const MOZ2 = {
-  // bars 5 to 12
-  right: `A4:.5 B4 C5 D5 E5 F5 G5 A5 G5 F5 E5 D5 C5 B4 A4 G4:.5 A4 B4 C5 D5 E5 F5 G5 F5 E5 D5 C5 B4 A4 G4
-   F4:.5 G4 A4 B4 C5 D5 E5 F5 E5 D5 C5 B4 A4 G4 F4 E4:.5 F4 G4 A4 B4 C5 D5 E5 D5 C5 B4 A4 G4 F4 E4
-   D4:.5 E4 F4 G4 A4 B4 C#5 D5 A4 B4 C#5 D5 E5 F5 G5 A5 B5 C6 B5 A5 G5 F5 E5 F5 G5 A5 G5 F5 E5 D5 C5
-   B4:.5 G5:.5 E5:.5 C5:.5 D5:.5 G5:.5 E5:.5 C5:.5 D5:1 B4+D5+G5:1 G4:1 r:1`,
-  left: `F4:1 r:2 F3+C4:1 E3+C4:1 r:2 E3+C4:1 D3+C4:1 r:2 D3+B3:1 C3+C4:1 r:2 C3+E3:1
-   F3+A3:4 F3:1.5 G3:.5 A3:1.5 F#3:.5
-   G2 B2 D3 G3 G2 C3 E3 G3 G2 B2 D3 G3 G2 C3 E3 G3 G2:1 G3:1 G2:1 r:1`,
-  // the printed numbers, with the steps between them filled in
-  rf: `123 12345432 1432 123 12345432 1432 123 12345432 1432 123 12345432 1432
-   123 12345 2341234 1232 1432 3454321 2 15312 531 252`,
-  h: 'F F F F C C C C Dm Dm Dm G C C C C Dm Dm Dm Dm Dm Dm Dm D G C G C G G G G',
-  // the four runs grow to their top note and fade again
-  dyn: [
-    [0, 'p'],
-    ...[0, 4, 8, 12].flatMap(x => [
-      [x + 0.5, '<'],
-      [x + 1.75, ''],
-      [x + 2, '>'],
-      [x + 3.75, ''],
-    ]),
-    [16, 'p'],
-    [18, '<'],
-    [19.75, ''],
-    [24, 'f'],
-  ],
-};
-// the first tune counts in quarters and the second in sixteenths, so give the first its lengths in full
-const full = txt =>
-  txt
-    .trim()
-    .split(/\s+/)
-    .map(t => (t.includes(':') ? t : t + ':1'))
-    .join(' ') + ' ';
 
 // ---------- Pachelbel, Canon in D ----------
 const GROUND = 'D3 A2 B2 F#2 G2 D2 G2 A2 ',
   CANON = 'D A Bm F#m G D G A';
 
 export const STUDIO = [
+  {
+    t: 'Broken chords',
+    learn: 'A broken chord. The notes of C one after the other, with fingers 1, 3 and 5.',
+    nick: 'Broken chords',
+    card: {big: 'Broken chords', keys: {60: 1, 64: 3, 67: 5}},
+    parts: [
+      tune({
+        id: 'L10a',
+        kind: 'Drill',
+        t: 'Broken chords in the right hand',
+        bar: 4,
+        bpm: 70,
+        def: 0.5,
+        allF: true,
+        loop: true,
+        f: '13531353 13531353 12521252 13531',
+        hand: {keys: {60: 1, 64: 3, 67: 5}, text: 'Right hand. Thumb on middle C, finger 3 on E, finger 5 on G.'},
+        h: 'C F G C',
+        x: 'C4 E4 G4 E4 C4 E4 G4 E4 C4 F4 A4 F4 C4 F4 A4 F4 B3 D4 G4 D4 B3 D4 G4 D4 C4 E4 G4 E4 C4:2',
+      }),
+      er(0),
+      'prelude',
+    ],
+  },
+
   {
     t: 'Rocking left hand',
     learn: 'The left hand rocks a chord: bottom, top, middle, top.',
@@ -79,12 +69,35 @@ export const STUDIO = [
         h: 'C F G C',
         x: 'C3 G3 E3 G3 C3 G3 E3 G3 C3 A3 F3 A3 C3 A3 F3 A3 B2 G3 D3 G3 B2 G3 D3 G3 C3 G3 E3 G3 C3:2',
       }),
+      tune({
+        id: 'rests',
+        kind: 'Drill',
+        t: 'Play and rest',
+        why: 'A rest is a beat of silence. Count it. The Sonata has rests too.',
+        src: 'Written for the game',
+        bar: 4,
+        bpm: 70,
+        pos: 28,
+        hand: {
+          keys: {60: 1, 64: 3, 67: 5},
+          text: 'Right hand. Thumb on middle C. Lift your hand at each rest.',
+        },
+        h: 'C C C C',
+        right: 'C4 r E4 r G4 r E4 r C4 E4 G4 r C4:2 r:2',
+      }),
       rl(0),
       tune({
         id: 'L14b',
         t: 'Sonata in C, opening (Mozart)',
         parts: [
-          ['Left hand', 1, 4, 0, 'Your rocking chord, one octave higher. Bottom, top, middle, top.', 'l'],
+          [
+            'Left hand',
+            1,
+            4,
+            0,
+            'Your rocking chord, one octave higher. So here the left hand reads the treble clef too.',
+            'l',
+          ],
           ['Right hand', 1, 4, 0, 'C, E, G: a broken C chord, one note at a time. Then a quick turn.', 'r'],
           ['Both hands', 1, 2, 0, 'Put them together. The left hand just keeps rocking.'],
         ],
@@ -99,74 +112,6 @@ export const STUDIO = [
         },
         ...MOZ1,
       }),
-    ],
-  },
-
-  {
-    t: 'Long runs',
-    learn: 'A scale over two octaves. In the middle the thumb goes under to C, and you go on up.',
-    nick: 'Long runs',
-    hear: {from: 5, n: 4}, // where the thumb goes on into the second octave
-    card: {
-      big: 'Two octaves',
-      keys: {60: 1, 62: 2, 64: 3, 65: 1, 67: 2, 69: 3, 71: 4, 72: 1, 74: 2, 76: 3, 77: 1, 79: 2, 81: 3, 83: 4, 84: 5},
-    },
-    parts: [
-      'C',
-      tune({
-        id: 'L15a',
-        kind: 'Scale',
-        t: 'D major scale, two octaves, left hand',
-        k: 2,
-        bar: 4,
-        hb: 2,
-        bpm: 60,
-        def: 0.5,
-        lh: true,
-        allF: true,
-        loop: true,
-        f: '54321321 4321321 23123412 312345',
-        h: 'D A D A A D A D',
-        x: 'D2 E2 F#2 G2 A2 B2 C#3 D3 E3 F#3 G3 A3 B3 C#4 D4 C#4 B3 A3 G3 F#3 E3 D3 C#3 B2 A2 G2 F#2 E2 D2:2',
-      }),
-      tune({
-        id: 'L15b',
-        t: 'Sonata runs (Mozart)',
-        parts: [
-          ['Runs from A and G', 1, 2, 0, 'A scale up and down again. The next one does the same, one key lower.'],
-          ['Runs from F and E', 3, 4, 0, 'The same run, one key lower each time.'],
-          ['Up to high C', 5, 6, 0, 'The run from D has a C sharp in it. Then it climbs to the high C.'],
-          ['Ending', 7, 8, 0, 'The runs are over. The left hand plays broken chords, low to high.'],
-        ],
-        src: `${K545} bars 5-12`,
-        bar: 4,
-        hb: 1,
-        bpm: 60,
-        def: 0.25,
-        hand: {keys: {69: 1, 71: 2, 72: 3, 74: 1}, text: 'Right thumb on A. After finger 3 the thumb goes under to D.'},
-        ...MOZ2,
-      }),
-      tune({
-        id: 'L15c',
-        t: 'Sonata in C, so far (Mozart)',
-        parts: [['The join', 4, 5, 0, 'You know both halves. This is where the opening goes on into the first run.']],
-        src: `${K545} bars 1-12`,
-        bar: 4,
-        hb: 1,
-        bpm: 66,
-        def: 0.25,
-        lclef: {0: 'treble', 4: 'bass'},
-        hand: {
-          keys: {60: 5, 64: 3, 67: 1, 72: 1, 76: 3, 79: 5},
-          text: 'Left little finger on middle C. Right thumb on the next C up.',
-        },
-        right: full(MOZ1.right) + MOZ2.right,
-        left: MOZ1.left + MOZ2.left,
-        rf: MOZ1.rf + MOZ2.rf,
-        h: MOZ1.h + ' ' + MOZ2.h,
-        dyn: MOZ2.dyn.map(([t, m]) => [t + 16, m]),
-      }),
-      er(2),
     ],
   },
 
@@ -243,65 +188,6 @@ export const STUDIO = [
   },
 
   {
-    t: 'Six eight time',
-    learn: 'Six quick counts in a bar, but two big beats. Here each big beat is long, short.',
-    nick: 'Six eight',
-    hear: {from: 12, n: 4}, // long short, long short
-    card: {big: 'Two big beats', keys: {64: 1, 66: 2, 67: 3, 69: 4, 71: 5}},
-    parts: [
-      tune({
-        id: 'L17a',
-        kind: 'Drill',
-        t: 'Two big beats in a bar',
-        k: 1,
-        bar: 6,
-        q: 2,
-        big: 3,
-        hb: 3,
-        bpm: 120,
-        pos: 30,
-        allF: true,
-        loop: true,
-        hand: {
-          keys: {64: 1, 66: 2, 67: 3, 69: 4, 71: 5},
-          text: 'Right hand. Thumb on E, one finger for each key. Every F is sharp.',
-        },
-        h: 'Em D G Em Em D Em Em',
-        x: 'E4 F#4 G4 A4 G4 F#4 G4 A4 B4 B4 A4 G4 E4:2 G4 F#4:2 A4 G4:1.5 F#4:.5 E4 E4:3',
-      }),
-      rl(1),
-      // soprano and bass of a hymn in four voices: the two middle voices are left out
-      tune({
-        id: 'L17b',
-        t: 'Greensleeves',
-        parts: [
-          ['Right hand', 1, 4, 1, 'Long, short, long, short: the two big beats you just played.', 'r'],
-          ['Left hand', 1, 4, 1, 'One or two low notes on each big beat.', 'l'],
-          ['Both hands', 1, 4, 1, 'Both hands move on the same big beats.'],
-          ['Ending', 7, 8, 0, 'D sharp and C sharp come in, and the tune stops on E.'],
-        ],
-        src: 'ftp/Traditional/greensleeves/greensleeves.ly bars 1-8 and the pickup, Soprano and Bass',
-        k: 1,
-        bar: 6,
-        q: 2,
-        big: 3,
-        pick: 1,
-        hb: 3,
-        bpm: 120,
-        hand: {
-          keys: {64: 1, 66: 2, 67: 3, 69: 4, 71: 5},
-          text: 'Right thumb on E. The left hand starts on the E below.',
-        },
-        h: 'Em G D D Em Am B B Em G D D Em B Em Em',
-        right: `E4 G4:2 A4 B4:1.5 C5:.5 B4 A4:2 F#4 D4:1.5 E4:.5 F#4 G4:2 E4 E4:1.5 D#4:.5 E4 F#4:3 B3:2
-    E4 G4:2 A4 B4:1.5 C5:.5 B4 A4:2 F#4 D4:1.5 E4:.5 F#4 G4:1.5 F#4:.5 E4 D#4:1.5 C#4:.5 D#4 E4:3 E4:2`,
-        left: `E3 E3:2 F#3 G3:2 G3 D3:2 D3 D3:2 D#3 E3:2 E3 C3:2 C3 B2:3 B2:2
-    E3 E3:2 F#3 G3:2 G3 D3 D3 D3 D3:2 F#3 E3:2 A2 B2:2 B2 E3:3 E3:2`,
-      }),
-    ],
-  },
-
-  {
     t: 'Play from chord names',
     learn: 'The letters over the music name the chord. Am is A minor: A, C and E.',
     nick: 'Chord names',
@@ -331,6 +217,7 @@ export const STUDIO = [
         h: 'C Am F G',
         x: 'C3+E3+G3:2 C3 G3 E3 G3 C3+E3+A3:2 C3 A3 E3 A3 C3+F3+A3:2 C3 A3 F3 A3 B2+D3+G3:2 B2 G3 D3 G3',
       }),
+      er(1),
       // the tune, over plain chords
       tune({
         id: 'L18b',
@@ -339,7 +226,13 @@ export const STUDIO = [
           ['Right hand', 1, 4, 1, 'The tune alone. It begins on the notes of C: G, C and E.', 'r'],
           ['Left hand', 1, 4, 1, 'The chords alone, by their names: the same four you just played.', 'l'],
           ['Both hands', 1, 4, 1, 'Now together. Two of the bars have a second chord, on beat 3.'],
-          ['High line', 9, 12, 1, 'The tune starts on the high G, and F comes under it.'],
+          [
+            'High line',
+            9,
+            12,
+            1,
+            'It starts on the high G. Just before, a small arc ties two notes together: play one, and hold it for both.',
+          ],
         ],
         src: 'New Britain, set by E. O. Excell, 1900. "Joy to the World", 1915, no. 209, read from a typed copy (Open Hymnal Project). Printed in G, moved to C. Left hand written for the game, its chords after Excell',
         bar: 3,
@@ -360,13 +253,12 @@ export const STUDIO = [
           C3+E3+G3:3 C3+E3+G3:3 C3+F3+A3:3 C3+E3+G3:3
           C3+E3+A3:3 C3+E3+G3:2 B2+D3+G3 C3+E3+G3:3 C3+E3+G3:2`,
       }),
-      er(1),
     ],
   },
 
   {
     t: 'Loud and soft',
-    learn: 'Loud and soft. Start soft, and press a little harder with each note.',
+    learn: 'Loud and soft. p means soft: start there, and press a little harder with each note.',
     nick: 'Loud and soft',
     card: {
       big: 'Loud and soft',
@@ -377,6 +269,7 @@ export const STUDIO = [
         id: 'L19a',
         kind: 'Drill',
         t: 'Grow and fade',
+        why: 'p means soft, f means loud, and mf is in between. A wedge that opens says grow, one that closes says fade.',
         k: -1,
         bar: 4,
         bpm: 70,
@@ -414,7 +307,14 @@ export const STUDIO = [
         t: 'Lullaby (Brahms)',
         parts: [
           ['Left hand', 1, 4, 1, 'One note on each beat: low F, a jump up, then C.', 'l'],
-          ['Right hand', 1, 4, 1, 'Short, short, long. Start soft, as you just practised.', 'r'],
+          [
+            'Right hand',
+            1,
+            4,
+            1,
+            'Short, short, long. Start soft. A long arc over the notes is a phrase: play it in one breath.',
+            'r',
+          ],
           ['Both hands', 1, 4, 1, 'Keep the left hand softer than the tune.'],
           ['The big jump', 9, 12, 1, 'The tune jumps from F to the next F. Play a little louder there.'],
         ],

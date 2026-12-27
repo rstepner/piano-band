@@ -68,14 +68,13 @@ const first = () => LESSONS.findIndex(l => l.id === save.from);
 // A lesson has two marks. Played: every step was played to its end, however it went.
 export const stepsDone = l => l.parts.map((_, k) => !!save.pd[l.id]?.[k]);
 export const played = l => stepsDone(l).every(Boolean);
-// Learned: its tune is yours too, or its scale when it has no tune. A tune is yours with the notes star, in time and at the speed of the band (finish.js), a scale with one steady lap.
-// save.mine keeps them by the id of the piece, and nothing takes one away. A lesson with neither is learned once it is played.
+// Learned: its last tune is yours too. A tune is yours with the notes star, in time and at the speed of the band (finish.js).
+// save.mine keeps them by the id of the piece, and nothing takes one away.
 export const tuneOf = l => l.parts.findLast(p => !p.kind);
-export const proofOf = l => tuneOf(l) || l.parts.findLast(p => p.kind === 'Scale');
-export const goalFor = id => LESSONS.find(l => proofOf(l)?.id === id); // the lesson that this piece is the goal of
+export const goalFor = id => LESSONS.find(l => tuneOf(l).id === id); // the lesson that this piece is the goal of
 const isGoal = id => !!goalFor(id) || isAdded(id);
 export const yours = p => !isGoal(p?.id) || !!save.mine[p.id];
-export const learned = l => played(l) && yours(proofOf(l));
+export const learned = l => played(l) && yours(tuneOf(l));
 export const learn = p => {
   if (isGoal(p.id)) save.mine[p.id] = 1;
 };
@@ -84,7 +83,7 @@ export const setFor = v => LESSONS.filter((l, i) => VENUE[v].ids.includes(l.id) 
 // The lesson you are at, or none when all are learned. One whose tune was missed today has had enough for today: the one after it comes first.
 export const lessonNow = () => {
   const left = setFor(lastOpen()).filter(l => !learned(l));
-  return left.find(l => !(played(l) && lastDay(proofOf(l).id) === today())) || left[0];
+  return left.find(l => !(played(l) && lastDay(tuneOf(l).id) === today())) || left[0];
 };
 // What the gig of venue v asks for, one after another, and which of it is done. screens/needs.js puts it in words.
 export const needs = v => {
