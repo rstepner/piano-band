@@ -1346,6 +1346,208 @@ body[data-at='book'] #play .ic {
   margin-left: 16px;
 }
 
+/* ---------- the bookings: the list and the shop ---------- */
+.purse,
+.coins {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-style: normal;
+}
+.purse {
+  height: 48px;
+  padding: 0 18px 0 12px;
+  border: var(--line);
+  border-radius: 24px;
+  background: var(--cream);
+  font-size: 22px;
+}
+.coins {
+  color: var(--coral);
+}
+body:is([data-at='gigs'], [data-at='shop']) #setup,
+body[data-at='shop'] #hm {
+  display: none;
+}
+.gigs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(20 * var(--u));
+  height: 100%;
+  padding: calc(74px + var(--e-t)) var(--side-r) max(10px, var(--e-b)) var(--side-l);
+}
+.gigs .top,
+.shop > .purse {
+  position: absolute;
+  z-index: 1;
+  top: calc(16px + var(--e-t));
+  right: calc(var(--side-r) + 60px);
+}
+.gigs .top {
+  display: flex;
+  gap: 12px;
+}
+.offer {
+  flex: 0 1 calc(258 * var(--u));
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  height: 100%;
+  max-height: calc(325 * var(--u));
+  padding: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  text-align: left;
+}
+.offer .scn {
+  flex: 1 1 58%;
+  width: 100%;
+  min-height: 0;
+  border-bottom: var(--line);
+}
+.offer > span {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: calc(122 * var(--u));
+  padding: calc(12 * var(--u)) calc(18 * var(--u));
+  font-size: calc(22 * var(--u));
+}
+.offer .coins {
+  font-size: calc(24 * var(--u));
+}
+.offer .coins .ic {
+  height: calc(28 * var(--u));
+}
+.upright .gigs {
+  flex-direction: column;
+  padding: calc(84px + var(--e-t)) 16px calc(16px + var(--e-b));
+}
+.upright .offer {
+  flex: 0 1 calc(250 * var(--u));
+  flex-direction: row;
+  width: 100%;
+  max-width: 640px;
+}
+.upright .offer .scn {
+  flex: 0 0 57%;
+  height: 100%;
+  border: 0;
+  border-right: var(--line);
+}
+.upright .offer > span {
+  flex: 1;
+  height: 100%;
+}
+.shop {
+  position: relative;
+  display: grid;
+  grid-template-columns: 45% minmax(0, 1fr);
+  height: 100%;
+}
+.see {
+  position: relative;
+  border-right: 4px solid var(--plum);
+  overflow: hidden;
+}
+.back {
+  position: absolute;
+  left: var(--side-l);
+  top: calc(16px + var(--e-t));
+}
+.sell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(14 * var(--u));
+  padding: calc(74px + var(--e-t)) var(--side-r) max(12px, var(--e-b)) 16px;
+}
+.sell nav {
+  display: flex;
+  gap: 16px;
+}
+.sell nav .round {
+  width: 56px;
+  height: 56px;
+}
+.sell nav [aria-pressed='true'] {
+  background: var(--teal);
+  color: var(--cream);
+}
+.shelf {
+  display: flex;
+  justify-content: center;
+  gap: calc(12 * var(--u));
+  width: 100%;
+}
+.shelf button {
+  flex: 0 1 calc(134 * var(--u));
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  height: calc(158 * var(--u));
+  padding: calc(8 * var(--u)) 4px;
+  border-radius: 18px;
+  font-size: calc(20 * var(--u));
+}
+.shelf button > svg {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+.shelf .dear > svg {
+  opacity: 0.45;
+}
+.shelf .try {
+  border: 5px solid var(--teal);
+  padding: calc(8 * var(--u) - 2px) 2px;
+}
+.shelf .coins .ic {
+  height: calc(22 * var(--u));
+}
+.shelf .tick {
+  display: grid;
+  place-items: center;
+  width: calc(30 * var(--u));
+  height: calc(30 * var(--u));
+  border: var(--line);
+  border-radius: 50%;
+  color: transparent;
+}
+.shelf .tick.on {
+  background: var(--coral);
+  color: var(--cream);
+}
+.shelf .tick .ic {
+  height: 60%;
+}
+/* the button keeps its place while it is not there, so that nothing jumps */
+.sell .main {
+  flex: none;
+  width: calc(212 * var(--u));
+  height: max(48px, calc(56 * var(--u)));
+  border-radius: 34px;
+  font-size: 26px;
+}
+.sell .main[hidden] {
+  display: flex !important;
+  visibility: hidden;
+}
+.upright .shop {
+  grid-template: 38% minmax(0, 1fr) / minmax(0, 1fr);
+}
+.upright .see {
+  border: 0;
+  border-bottom: 4px solid var(--plum);
+}
+.upright .sell {
+  gap: calc(24 * var(--u));
+  padding: 16px 16px var(--e-b);
+}
+
 /* ---------- the result ---------- */
 #res {
   position: fixed;
@@ -1474,6 +1676,36 @@ body[data-kind='step']:has(.nm) {
 }
 [data-kind='step']:has(.touch):has(.nm) .won:is(div) {
   --star: 68;
+}
+/* a booking: the coins stand beside the stars */
+.pay {
+  left: calc((387 - 466) * var(--u));
+  top: calc((262 - 220) * var(--u));
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  height: calc(72 * var(--u));
+  color: var(--coral);
+  font-size: calc(48 * var(--u));
+}
+.pay .ic {
+  height: calc(52 * var(--u));
+}
+[data-kind='paid'] {
+  .won:is(div) {
+    --x: 82;
+    --y: 256;
+  }
+  #again {
+    --x: 610;
+    --y: 256;
+    --w: 82;
+  }
+  #play {
+    --x: 730;
+    --y: 238;
+    --w: 118;
+  }
 }
 [data-kind='again'] {
   .won:is(div) {
@@ -1695,6 +1927,23 @@ body[data-kind='step']:has(.nm) {
     --x: 230;
     --y: 316;
     --w: 108;
+  }
+}
+.upright .pay {
+  left: 0;
+  top: calc(130 * var(--u));
+  translate: -50%;
+}
+.upright body[data-kind='paid'][data-at='res'] {
+  #again {
+    --x: 90;
+    --y: 250;
+    --w: 72;
+  }
+  #play {
+    --x: 200;
+    --y: 226;
+    --w: 118;
   }
 }
 .upright body[data-kind='again'][data-at='res'] {

@@ -2,6 +2,7 @@
 // Units are those of the drawings: a place is 844 wide and 450 high, its floor at y 238. The pictures in art/ are made by drawing/make.mjs.
 
 import {HALL} from '../content/venues.js';
+import {look} from '../play/shop.js';
 import {MEMBERS, image, member, you} from './people.js';
 
 // by their number in VENUE. wall and floor: the colours that go on where a tall screen shows more than the picture. mat: the shadow under everybody.
@@ -16,6 +17,15 @@ const PLACES = [
   {art: 'classical', wall: '#efe5c4', floor: '#e1cfa5', mat: '#8a2435'},
   {art: 'hall', wall: '#e6cc98', floor: '#f3e2bd', mat: '#c99a5c'},
 ];
+// the places of the bookings, by their key in BOOKED. Everything here takes one where it takes a number in VENUE.
+const DAY = {
+  books: {art: 'books', wall: '#a5d6c7', floor: '#d49a62', mat: '#17706a'},
+  party: {art: 'party', wall: '#f8c64f', floor: '#e88f80', mat: '#3f4796'},
+  wedding: {art: 'wedding', wall: '#fadfd8', floor: '#bfd796', mat: '#d3a493'},
+  lobby: {art: 'lobby', wall: '#2c6a47', floor: '#f3e6c8', mat: '#741f30'},
+  mall: {art: 'mall', wall: '#cbb7e6', floor: '#efe1ee', mat: '#6b4c9c'},
+};
+const placeAt = v => DAY[v] || PLACES[v === DREAM ? HALL : v];
 export const DREAM = -1; // the place of the dream: the concert hall, you alone, in a tail coat
 
 // Where people stand, each [x, y, size]: the band in the order of MEMBERS. ends: how far to the right the picture has to reach for you, you and one more, and so on.
@@ -126,18 +136,26 @@ export function frame(v, wide, n) {
   ];
 }
 
-export const placeFile = v => `art/${PLACES[v].art}.webp`;
+export const placeFile = v => `art/${placeAt(v).art}.webp`;
 const far = (y, h, fill) => `<path d="M-4000 ${y}h9000v${h}h-9000z" fill="${fill}"/>`;
 // The room without anybody. quiet: behind the music, where the orchestra of the hall is only a pale shape. guests: the people in front of the stage.
+// What you bought for the stage stands behind the band, everywhere but in the hall.
+export const STAGE = ['star', 'spots', 'lights']; // from the back to the front
 export function room(v, wide, {quiet} = {}) {
   const s = standing(v, wide),
-    {art, wall, floor} = PLACES[v === DREAM ? HALL : v],
+    {art, wall, floor} = placeAt(v),
     [w, h] = s.size,
     file = s === STRIP ? (v === DREAM ? 'strip-dream' : 'strip-hall') : s === GRAND && quiet ? 'hall-pale' : art;
-  return `${far(-4000, 4236, wall)}${far(236, 4000, floor)}<image href="art/${file}.webp" width="${w}" height="${h}"/>`;
+  return `${far(-4000, 4236, wall)}${far(236, 4000, floor)}<image href="art/${file}.webp" width="${w}" height="${h}"/>${
+    s === ROOM
+      ? STAGE.filter(x => look('stage').includes(x))
+          .map(x => `<image href="art/stage-${x}.webp" width="${w}" height="${h}"/>`)
+          .join('')
+      : ''
+  }`;
 }
 export const guests = (v, clap) => {
-  const {art} = PLACES[v === DREAM ? HALL : v];
+  const {art} = placeAt(v);
   return art === 'garage' || art === 'studio'
     ? ''
     : `<image href="art/${art}-${clap ? 'clap' : 'guests'}.webp" width="844" height="${inHall(v) ? 390 : 450}"/>`;
@@ -155,7 +173,7 @@ export function things(v, n) {
 }
 const move = ([x, y, size]) => `translate(${x} ${y})${size === 1 ? '' : ` scale(${size})`}`;
 const mat = (v, [x, y, size], half) =>
-  `<ellipse cx="${x}" cy="${y + 1}" rx="${half * size}" ry="${3.6 * size}" fill="${PLACES[v === DREAM ? HALL : v].mat}"/>`;
+  `<ellipse cx="${x}" cy="${y + 1}" rx="${half * size}" ry="${3.6 * size}" fill="${placeAt(v).mat}"/>`;
 const HALF = [50, 40, 24, 34]; // of the shadow under each
 export const matYou = (v, wide) => mat(v, standing(v, wide).you, inHall(v) ? 66 : 30);
 export const matOf = (v, wide, i) => {

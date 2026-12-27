@@ -18,6 +18,7 @@ import {handSign} from '../play/copy.js';
 import {finish, notDone} from '../play/finish.js';
 import {offRehearsal, rehearsing} from '../play/rehearsal.js';
 import {seqShow} from '../play/sets.js';
+import {openBookings} from './bookings.js';
 import {path} from './home.js';
 import {idle} from './cards.js';
 
@@ -151,9 +152,10 @@ $('pgo').onclick = () => pause(false);
 
 // leave: what was played still counts, a dream or gig left early changes nothing, and you land on the road
 $('pst').onclick = () => {
+  const paid = seq?.booking;
   stop();
   $('res').hidden = true;
-  path();
+  paid ? openBookings() : path();
 };
 $('psk').onclick = () => {
   pause(false);
