@@ -16,6 +16,24 @@ export const other = (h, T) =>
       : pno(h.m, T, h.d * g.per, g.hear ? 0.3 : 0.17);
 // the beat where the bar of event k starts, but not before the tune does
 export const startOf = k => (k ? Math.max(g.p0, barFrom(g.p, barNo(g.p, g.ev[k].p))) : g.p0);
+// The plain band on half beat x of piece p, with n players: the drums, the bass and the chords. The tape plays it too (tape.js).
+// per: seconds a beat. strum: the guitarist has the chords here.
+// more(): what a scale puts on top of the drums. True when that takes the place of the bass and the chords, and then this returns true.
+export function groove(p, x, ch, T, per, n, strum, more) {
+  const b = inBar(p, x),
+    len = barLen(p, barNo(p, x)),
+    on = b % 1 === 0,
+    beat = p.big ? b % p.big === 0 : on, // where you would tap your foot. big: the beats go in groups of so many
+    strong = b === 0 || (len === 4 && b === 2);
+  if (n > 0) {
+    if (strong) kick(T);
+    else if (beat) snare(T);
+    hat(T, on ? 0.14 : 0.08);
+    if (more?.()) return true;
+  }
+  if (n > 1 && (p.big ? beat : strong)) bass(root(ch), T, per * (p.big || len === 3 ? 2 : 1.6));
+  if (n > 2 && strum && on && b % (p.big || len) !== 0) guitar(ch, T);
+}
 // what the band plays at half beat x of the tune
 export function slot(x, T, free) {
   const p = g.p,
@@ -23,9 +41,7 @@ export function slot(x, T, free) {
     hb = p.hb || p.bar,
     b = inBar(p, x),
     len = barLen(p, barNo(p, x)),
-    on = b % 1 === 0,
-    beat = p.big ? b % p.big === 0 : on, // where you would tap your foot. big: the beats go in groups of so many
-    strong = b === 0 || (len === 4 && b === 2);
+    on = b % 1 === 0;
   const last = g.ev.at(-1),
     rest = last.p + last.d - x; // beats to the end
   const ch = p.h[Math.max(0, Math.min(p.h.length - 1, Math.floor((free ? x % (p.h.length * hb) : x) / hb)))];
@@ -35,13 +51,8 @@ export function slot(x, T, free) {
   if (n > 0) {
     if (!free) fill(x, T);
     if (feel(x, ch, T)) return;
-    if (strong) kick(T);
-    else if (beat) snare(T);
-    hat(T, on ? 0.14 : 0.08);
-    if (rich(x, ch, T)) return;
   }
-  if (n > 1 && (p.big ? beat : strong)) bass(root(ch), T, g.per * (p.big || len === 3 ? 2 : 1.6));
-  if (n > 2 && chords(x) && on && b % (p.big || len) !== 0) guitar(ch, T);
+  if (groove(p, x, ch, T, g.per, n, chords(x), () => rich(x, ch, T))) return;
   // The soloist has one long, soft note on each chord of a tune, and leaves a bar alone in which somebody has a turn.
   const bar = barNo(p, x),
     turn = p.calls?.includes(bar) || p.jam?.bars.includes(bar);
