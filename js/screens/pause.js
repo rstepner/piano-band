@@ -5,6 +5,7 @@ import {duo} from '../music.js';
 import {lesson} from '../content/lessons.js';
 import {ctx} from '../sound.js';
 import {piece} from '../content/pieces.js';
+import {ic} from '../draw/art.js';
 import {draw, el, move} from '../draw/sheet.js';
 import {band, say, show} from '../draw/stage.js';
 import {closeMic} from '../piano/input.js';
@@ -65,6 +66,9 @@ export function pause(on, gone = false) {
     if (src === 'mic') $('pin').textContent = micLevel();
     $('psk').hidden = !!g.solo || !!g.lead;
     $('pnx').hidden = !rehearsing();
+    $('pst').innerHTML = rehearsing()
+      ? `${ic('home')}<span>Home</span>`
+      : `${ic('back')}<span>${seq?.booking ? 'Bookings' : 'Career'}</span>`; // where wayOut() leads
     keepSlips();
     side = g.p.side;
     handSign(!seq);
