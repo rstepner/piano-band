@@ -25,11 +25,12 @@ document.body.insertAdjacentHTML(
   'beforeend',
   `<section id="copy" hidden role="dialog"><button class="round" data-c="home" aria-label="Home">${ic('home')}</button>
   <div class="signs"><button data-c="ear" aria-label="Hear it again">${ic('ear')}</button><i data-c="hand">${ic('right')}</i><i data-c="page">${ic('page')}</i><div class="dots"></div></div>
-  <div class="pic"></div><div class="low"></div><button class="round" data-c="next" aria-label="Next">${ic('next')}</button></section>`,
+  <p class="learn"></p><div class="pic"></div><div class="low"></div><button class="round" data-c="next" aria-label="Next">${ic('next')}</button></section>`,
 );
 const box = $('copy'),
   pic = box.querySelector('.pic'),
-  low = box.querySelector('.low');
+  low = box.querySelector('.low'),
+  learn = box.querySelector('.learn');
 
 const heard = new Set(); // the lessons shown to the end since the page was opened: leaving their first step and coming back does not show it again
 export const isNew = l => !save.done[l.id] && !save.pd[l.id] && !heard.has(l.id);
@@ -54,6 +55,7 @@ export async function copy(l) {
   const {p, hand} = bit(l);
   open({
     label: l.card.big,
+    learn: l.learn,
     copied: read,
     skip: read,
     // on to the first step of the lesson
@@ -99,7 +101,16 @@ export function bring(p, {hand, plays = 1, dots = []}) {
 const show = step => {
   c.step = step;
   box.dataset.step = step;
+  words();
 };
+// what to do now, and what this lesson brings
+const TODO = {ear: 'Listen.', hand: 'Your turn.', page: 'Now read it.'};
+function words() {
+  const o = Math.abs(c.shift || 0) / 12,
+    far =
+      o && `You are ${o > 1 ? o + ' octaves' : 'one octave'} too ${c.shift > 0 ? 'high' : 'low'}. That is fine here.`;
+  learn.innerHTML = `<b>${TODO[c.step]}</b> ${far || c.learn || ''}`;
+}
 // One bar for each note, as long as the note. A chord is a pile of them.
 function pills() {
   const least = Math.min(...c.ev.map(e => e.d)),
@@ -252,7 +263,10 @@ function key(m) {
     const before = c.ev[c.run.i - 1];
     return before?.n.some(n => n.m === x) ? undefined : wrong(x);
   }
-  c.shift = off; // a keyboard set to another octave, or your own place on it, is fine
+  if (c.shift !== off) {
+    c.shift = off; // a keyboard set to another octave, or your own place on it, is fine
+    words();
+  }
   c.got.add(x);
   if (e.n.every(n => c.got.has(n.m))) right(c.run.i);
   else if (c.miss > 1) keyboard();

@@ -1925,7 +1925,7 @@ body[data-kind='step']:has(.nm) {
   inset: 0;
   z-index: 6;
   display: grid;
-  grid-template: minmax(0, 1fr) 68px / calc(91px + var(--side-l)) minmax(0, 1fr);
+  grid-template: auto minmax(0, 1fr) 68px / calc(91px + var(--side-l)) minmax(0, 1fr);
   background: var(--cream);
 }
 #copy > button {
@@ -1942,7 +1942,7 @@ body[data-kind='step']:has(.nm) {
   bottom: calc(max(8px, var(--e-b) - 3px));
 }
 .signs {
-  grid-row: 1 / 3;
+  grid-row: 1 / 4;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1993,7 +1993,16 @@ body[data-kind='step']:has(.nm) {
 }
 .pic {
   min-height: 0;
-  padding: calc(16px + var(--e-t)) var(--side-r) 8px 20px;
+  padding: 10px var(--side-r) 8px 20px;
+}
+.learn {
+  max-width: 1200px;
+  margin: 0;
+  padding: calc(14px + var(--e-t)) var(--side-r) 0 20px;
+  font-size: calc(19 * var(--u));
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
 }
 .pic > * {
   position: relative;
@@ -2081,7 +2090,7 @@ body[data-kind='step']:has(.nm) {
   color: var(--pink);
 }
 .upright #copy {
-  grid-template: calc(108px + var(--e-t)) minmax(0, 1fr) 200px / minmax(0, 1fr);
+  grid-template: calc(108px + var(--e-t)) auto minmax(0, 1fr) 200px / minmax(0, 1fr);
 }
 .upright .signs {
   grid-row: 1;
@@ -2097,6 +2106,13 @@ body[data-kind='step']:has(.nm) {
   width: 100%;
   height: min(100%, 78vw);
   padding: 16px;
+}
+.upright .learn {
+  padding: 18px 16px 0;
+}
+.upright .learn b {
+  display: block;
+  font-size: calc(26 * var(--u));
 }
 .upright .low {
   margin: 0 16px calc(80px + var(--e-b));
