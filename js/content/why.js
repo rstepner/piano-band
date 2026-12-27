@@ -27,11 +27,13 @@ function handsOf(p) {
 // its name on the page: 'G major' alone does not say that it is a scale
 export const titleOf = p =>
   (kind(p) === 'Drill' ? p.t : short(p)) + (kind(p) === 'Scale' && !/scale/i.test(p.t) ? ' scale' : '');
-// p: the piece, or the step of a lesson. laps: how many rounds, when the rehearsal says so
-function what(p, laps) {
+// p: the piece, or the step of a lesson. laps: how many rounds, when the rehearsal says so. solo: the last of several keys, which ends in your solo
+function what(p, laps, solo) {
   const rounds =
-    {1: ' One round, then something else.', 3: ' Three rounds, and the band joins in.'}[laps] ||
-    ' Round and round, and the band joins in.';
+    {
+      1: ` One round, then ${solo ? 'your solo' : 'something else'}.`,
+      3: ' Three rounds with the band, then your solo.',
+    }[laps] || ' Round and round, and the band joins in.';
   switch (kind(p)) {
     case 'Scale':
       return `Up and down with ${handsOf(p)}.${rounds}`;
@@ -73,7 +75,7 @@ export function ofStep(l, p) {
   };
 }
 // any other piece
-export function ofPiece(p, laps) {
+export function ofPiece(p, laps, solo) {
   const k = kind(p),
     from = LESSONS.find(l => l.parts.includes(p)),
     tune = k === 'Scale' && KEYTUNE[p.of]?.map(byId).find(t => save.fin[t.id]),
@@ -90,5 +92,5 @@ export function ofPiece(p, laps) {
         : from
           ? `It uses what lesson ${parseInt(from.t)} teaches: ${from.nick}.`
           : 'Scales and chords are for this: a whole piece.';
-  return {what: what(p, laps), why};
+  return {what: what(p, laps, solo), why};
 }

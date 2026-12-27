@@ -10,7 +10,7 @@ import {MEMBERS, SINGER, dress, member, parts, pianist, put, singer, turnBy, you
 import {DREAM, NIGHT, beam, frame, matOf, matYou, room, spotOf, standing, things} from './places.js';
 import {bare, dots, draw, evs, fence, here, mark, page, pg} from './sheet.js';
 import {lapsLeft} from '../play/garage.js';
-import {barOf} from '../play/solo.js';
+import {barOf, soloComes} from '../play/solo.js';
 import {heard} from '../play/touch.js';
 import {next, ui} from '../screens/cards.js';
 import {edge, win} from '../screens/edges.js';
@@ -237,7 +237,9 @@ function rounds() {
     word = g.solo
       ? SOLO[barOf(Math.max(0, (ctx.currentTime - g.solo.t0) / g.per))]
       : left < 2
-        ? 'Last time'
+        ? near && soloComes()
+          ? 'Your solo'
+          : 'Last time'
         : near
           ? 'Again'
           : NEW[g.p.change] || '';
@@ -245,8 +247,9 @@ function rounds() {
   return (
     (word && `<b>${word}</b>`) +
     g.laps.map(l => `<i${l.clean ? ' class="ok"' : ''}></i>`).join('') +
-    '<i class="now"></i>' +
-    '<i class="to"></i>'.repeat(Math.max(0, left - 1))
+    (g.solo?.last ? '' : '<i class="now"></i>') +
+    '<i class="to"></i>'.repeat(Math.max(0, left - 1)) +
+    (soloComes() || g.solo?.last ? `<s${g.solo ? ' class="now"' : ''}>${ic('tune')}</s>` : '')
   );
 }
 function hands() {

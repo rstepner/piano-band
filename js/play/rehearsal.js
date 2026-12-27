@@ -98,7 +98,7 @@ const step = (l, k) => {
 const own = (sign, name, make, more) => ({
   sign,
   name,
-  ...ofPiece(make(), more?.laps),
+  ...ofPiece(make(), more?.laps, more?.solo),
   hear: !more?.fresh && tone(make()),
   go() {
     flow.played = false;
@@ -109,14 +109,17 @@ const own = (sign, name, make, more) => ({
 });
 const fresh = (sign, name, gen) => own(sign, name, gen, {fresh: gen});
 const playedNow = p => ALL.some(x => x.of === p.of && lastDay(x.id) === today()); // with either hand
-// One round of a key at a time, and the keys take turns. again: the sign is small, as you have been there.
-const oneRound = (p, again) => own(KIC[kind(p)], titleOf(p), () => p, {laps: 1, mix: true, again});
+// One round of a key at a time, and the keys take turns. again: the sign is small, as you have been there. solo: the last of them ends in your solo.
+const oneRound = (p, more) => own(KIC[kind(p)], titleOf(p), () => p, {laps: 1, mix: true, ...more});
 // The warm-up: the scale or chords of two keys you know, the first of them twice. With one key it is that one. Nothing you have played today.
 function keysInTurn() {
   const [a, b] = dues([...SC1, ...CH])
     .filter(p => !playedNow(p))
     .map(turn);
-  if (a && b) return [oneRound(a), oneRound(b), oneRound(a, true)];
+  if (a && b) {
+    const [twice, once] = kind(a) !== 'Scale' && kind(b) === 'Scale' ? [b, a] : [a, b]; // the solo is over a scale
+    return [oneRound(twice), oneRound(once), oneRound(twice, {again: true, solo: true})];
+  }
   return a ? [own(KIC[kind(a)], titleOf(a), () => a, {laps: LAPS})] : [];
 }
 // Two or three keys in turn, twice: the ones you left longest.
@@ -124,7 +127,7 @@ export const canMix = list => dues(list).length > 1;
 export function mixKeys(list) {
   const keys = dues(list).slice(0, 3).map(turn);
   starts({
-    parts: [...keys.map(p => oneRound(p)), ...keys.map(p => oneRound(p))],
+    parts: [...keys, ...keys].map((p, i, all) => oneRound(p, {solo: i === all.length - 1})),
     chosen: true,
   });
 }
@@ -467,10 +470,20 @@ $('pnx').onclick = () => {
 // ---------- a part comes to its end ----------
 // how many laps of a scale one run has: the warm-up is over sooner
 export const mostLaps = () => now?.parts[now.k]?.laps ?? 6;
+const mixing = () => !!now?.parts[now.k]?.mix;
+// how many rounds the band has to come in: those of the run, or of all the keys that take turns
+export const rounds = () => (mixing() ? now.parts.filter(p => p.mix).length : mostLaps());
+// Does the run end in your solo? When keys take turns, only the last one does.
+export const soloLast = () => !mixing() || !!now.parts[now.k].solo;
+// The band stays on from one key to the next: how far it is up its ladder.
+export const keepRung = rung => {
+  if (mixing()) now.rung = rung;
+};
+export const rungNow = () => (mixing() && now.rung) || 0;
 
 // So many steady laps of this key, and how many it needs to grow. Rounds with another key between them add up, and two are enough.
 export function steadyLaps(p, n) {
-  if (!now?.parts[now.k]?.mix) return [n];
+  if (!mixing()) return [n];
   now.steady ||= {};
   now.steady[p.of] = (now.steady[p.of] || 0) + n;
   return [now.steady[p.of], 2];

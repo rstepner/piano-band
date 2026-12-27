@@ -1076,7 +1076,9 @@ export const SCENARIOS = {
       await t.tap('[data-practise=G1]');
       must('what it is', (await words(t, SEL.warm)).includes('G major scale'));
       await t.tap('warmGo');
-      await t.play('scale1', {beat: 800, max: 60});
+      await t.play('scale1', {beat: 800, max: 60, until: PAGE.solo});
+      must('it ends in your solo', await t.evalIn(() => robot.has('#lane.solo')));
+      await t.play('scale1', {beat: 800, max: 60, until: '#res:not([hidden])'});
       must('its result', (await screen(t)) === 'res');
       await t.tap('play');
       must('back to the list', (await screen(t)) === 'list');

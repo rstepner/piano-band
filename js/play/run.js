@@ -26,7 +26,7 @@ import {ear} from './ear.js';
 import {heard, struck} from './touch.js';
 import {down, inStep, tellPedal} from './pedal.js';
 import {lifted, record} from './tape.js';
-import {between, freshPiece} from './rehearsal.js';
+import {between, freshPiece, rungNow} from './rehearsal.js';
 import {again, buttons, card, met, next, resting} from '../screens/cards.js';
 import {away, pause, restart} from '../screens/pause.js';
 import {DREAMING, obK} from '../screens/first-run.js';
@@ -363,7 +363,7 @@ function newRun(p, o) {
     solo: null, // your solo, while it lasts
     soloed: false, // you had it
     level: o.scale ? levelFor(p) : 0, // of its key, see keys.js
-    rung: o.scale && levelFor(p) === LEVELS ? full() : 0, // a scale: how far the groove is up its ladder, see ladder.js
+    rung: o.scale && levelFor(p) === LEVELS ? full() : Math.min(rungNow(), full()), // a scale: how far the groove is up its ladder, see ladder.js
     ragged: 0, // ragged laps in a row
     slowed: false, // the band took a step back
     hard: [], // the notes that were hard in the lap before
