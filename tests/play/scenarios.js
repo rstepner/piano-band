@@ -857,6 +857,7 @@ export const SCENARIOS = {
       must('the first screen', (await screen(t)) === 'front');
       await t.enter('bookings');
       await t.tap(SEL.gig(0));
+      await t.tap('warmSkip');
       await t.tap('pauseBtn');
       await t.tap('leave');
       must('back at the list', (await screen(t)) === 'gigs');
