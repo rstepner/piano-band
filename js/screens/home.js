@@ -2,16 +2,17 @@
 
 import {$, calm, flow, g, save, seq} from '../state.js';
 import {LESSONS} from '../content/lessons.js';
-import {CIRCLE, KEYTUNE, REL, byId} from '../content/pieces.js';
-import {HALL, VENUE, gigNameOf} from '../content/venues.js';
-import {confetti, ic, placePic, ringPic, roadPic, roadY, starPic, tableau} from '../draw/art.js';
+import {CIRCLE, KEYTUNE, REL, byId, short} from '../content/pieces.js';
+import {stopsOf} from '../content/path.js';
+import {HALL, ROOM, VENUE, gigNameOf} from '../content/venues.js';
+import {confetti, esc, ic, placePic, ringPic, roadPic, roadY, starPic, tableau} from '../draw/art.js';
 import {frame} from '../draw/places.js';
 import {redraw} from '../draw/sheet.js';
 import {band} from '../draw/stage.js';
 import {wheel} from '../draw/wheel.js';
 import {nums} from '../play/finish.js';
 import {play} from '../play/run.js';
-import {offRehearsal, refresh, rehearse, rehearseSong} from '../play/rehearsal.js';
+import {learnStop, offRehearsal, refresh, rehearse, rehearseSong} from '../play/rehearsal.js';
 import {
   gigPassed,
   isOpen,
@@ -32,7 +33,7 @@ import {gigs, openBookings, shop} from './bookings.js';
 import {edge, onTurn, win} from './edges.js';
 import {DREAMING, ob} from './first-run.js';
 import {drawFront, front, wayOut} from './front.js';
-import {list, openRehearsal, pickPage} from './rehearse.js';
+import {list, openList, openRehearsal, pickPage} from './rehearse.js';
 import {menu} from './menu.js';
 import {askGig} from './needs.js';
 import {chooseSet} from './setlist.js';
@@ -70,15 +71,18 @@ export function home() {
 // ---------- the road ----------
 // The big road has only places. Each one opens a small road: a star for each of its lessons, from the send-off on your own song, and its gig last.
 // One stop is big: on the big road the place you have come to, on a small one what comes next. Every other stop can be tapped too, and a tap always leads somewhere.
+// A song you added has a small road too (content/path.js): it opens from the songbook, in the garage.
 // Lessons are never locked, not even far ahead. Those the dream skipped are white, like all you have not played, and no gig waits for them.
 
-let here = -1; // the place whose small road is up, or -1 for the big road
+let here = -1; // the place whose small road is up, or the id of a song you added, or -1 for the big road
+const song = () => typeof here === 'string' && byId(here);
 export let at = ''; // the big stop, by its id: 'at0' the first place, 'gig0' its gig, 'song4' your song at the fifth, 'L1' a lesson. '' when there is none
 const placeOf = id => +id.replace(/^\D+/, ''); // the venue of a stop that is no lesson
 const lessonOf = id => LESSONS.find(l => l.id === id);
 
 // what comes next at venue v. A place you have not come to has nothing that is next.
 function nextAt(v) {
+  if (song()) return stopsOf(song()).find(s => !s.done.every(Boolean))?.id || 'whole';
   if (!isOpen(v)) return '';
   if (!locked(v)) return 'gig' + v;
   return lessonNow()?.id || 'song' + v;
@@ -87,6 +91,7 @@ function nextAt(v) {
 // a tap on a stop. A lesson or a gig starts at once: the browser lets sound and MIDI start only inside the tap.
 export function tapStop(id) {
   if (g || flow.busy || !id) return;
+  if (song()) return learnStop(song(), id);
   const l = lessonOf(id),
     v = placeOf(id);
   if (l) return rehearse(l);
@@ -117,6 +122,18 @@ const places = () =>
     inside: sign(v),
     open: isOpen(v),
   }));
+const songStops = () =>
+  stopsOf(song()).map(({id, name, icon, done}) => {
+    const all = done.every(Boolean);
+    return {
+      id,
+      name,
+      label: all ? ', done' : '',
+      pic: starPic(all ? 'ok' : icon, '', all),
+      ring: () => done,
+      inside: ic(icon),
+    };
+  });
 function stopsAt(v) {
   const {ids, own} = VENUE[v],
     song = needs(v).find(n => n.id === 'song');
@@ -159,8 +176,8 @@ const SLOT = 100, // the least room for a stop of a small road, and the most
   APART = 150; // from place to place
 function road() {
   const u = unit(),
-    small = here >= 0,
-    stops = small ? stopsAt(here) : places(),
+    small = here !== -1,
+    stops = song() ? songStops() : small ? stopsAt(here) : places(),
     n = stops.length,
     room = win.w - edge.l - edge.r - 24 * u,
     slot = small ? Math.max(SLOT * u, Math.min(WIDE * u, room / n)) : APART * u,
@@ -173,7 +190,7 @@ function road() {
   }
   const mid = i => start + (i + 0.5) * slot,
     big = stops.findIndex(s => s.id === at),
-    come = small ? (isOpen(here) ? mid(big) : 0) : mid(stops.findLastIndex(s => s.open)),
+    come = small ? (song() || isOpen(here) ? mid(big) : 0) : mid(stops.findLastIndex(s => s.open)),
     end = fits ? win.w : mid(n - 1) + slot / 2 + Math.max(16, edge.r);
   const html = stops.map(({id, name, label, pic, ring, inside, gig}, i) => {
     const pos = `style="--x:${mid(i).toFixed(1)}px;--y:${roadY(mid(i), u).toFixed(1)}px"`,
@@ -198,15 +215,15 @@ function watch(row, home) {
 }
 // draw the road that is up as it stands
 function show() {
-  const small = here >= 0,
-    v = small ? here : placeOf(at);
+  const small = here !== -1,
+    v = song() ? ROOM : small ? here : placeOf(at);
   setView(small ? 'place' : 'path');
   $('card').hidden = false;
   $('card').dataset.home = view;
   const box = $('ckeys');
   if (isOpen(v)) standAt(v);
   if (v === HALL && isOpen(v)) tuneUp(); // the orchestra is large: fetch it now
-  box.innerHTML = `<div class="home${Object.keys(save.pd).length ? '' : ' new'}"><div class="hs"></div>${small ? `<h2>${VENUE[v].name}</h2>` : ''}<div class="row">${road()}</div></div>`; // new: nothing done yet, the big sign beats
+  box.innerHTML = `<div class="home${Object.keys(save.pd).length ? '' : ' new'}"><div class="hs"></div>${small ? `<h2>${song() ? esc(short(song())) : VENUE[v].name}</h2>` : ''}<div class="row">${road()}</div></div>`; // new: nothing done yet, the big sign beats
   const row = box.querySelector('.row');
   ui(); // the page takes its new shape now, or the row could not be scrolled yet
   // the band where it plays now. After the last concert there is still paper in the air.
@@ -227,7 +244,7 @@ let cameFrom = 'path';
 $('hm').onclick = () => {
   if (g || flow.busy) return;
   const page = homeOn && view === 'keys';
-  if (homeOn && view === 'place') bigRoad();
+  if (homeOn && view === 'place') song() ? openList() : bigRoad();
   else if (homeOn && ['path', 'gigs', 'pick'].includes(view)) front();
   else if (homeOn && view === 'list') openRehearsal();
   else
@@ -258,7 +275,7 @@ function bigRoad(played) {
   at = 'at' + lastOpen();
   show();
 }
-// the small road of venue v
+// the small road of venue v, or of a song you added, by its id
 export function openPlace(v, played) {
   arrive(v, played);
   here = v;

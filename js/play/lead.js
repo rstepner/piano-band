@@ -4,7 +4,7 @@
 // Each of these turns has a moment of its own, in which nothing sounds and no key counts: turn() says what comes now.
 
 import {$, g, md, seq, setG, setPaused, src} from '../state.js';
-import {barNo, judged, octaveOff, top} from '../music.js';
+import {barFrom, barLen, barNo, inBar as into, judged, octaveOff, top} from '../music.js';
 import {click, ctx} from '../sound.js';
 import {ic} from '../draw/art.js';
 import {ahead, el, evs, feet, here, mark, move, page, pg, pinks, strayed, uncover} from '../draw/sheet.js';
@@ -50,7 +50,7 @@ const late = () => slack() * (g.p.tap ? 1 : 1.5);
 export const barsOf = (a, b) => new Set(g.ev.slice(a, b + 1).map(e => page.barOf[e.k]));
 
 // the beat where the bar of event k starts, but not before the tune does
-export const startOf = k => (k ? Math.max(g.p0, barNo(g.p, g.ev[k].p) * g.p.bar) : g.p0);
+export const startOf = k => (k ? Math.max(g.p0, barFrom(g.p, barNo(g.p, g.ev[k].p))) : g.p0);
 
 // forget everything from event k on, to play it again
 function rewind(k) {
@@ -87,7 +87,8 @@ const breath = e => Math.min(2, 0.3 + e.d * g.per);
 // One bar of sticks (two when a bar is only two beats), then the band and you from the start of the bar that event k is in.
 export function countIn(k, msg = '', wait = 0.3) {
   const P = startOf(k),
-    n = g.p.bar < 3 ? 2 * g.p.bar : g.p.bar,
+    len = barLen(g.p, barNo(g.p, P)),
+    n = len < 3 ? 2 * len : len,
     c0 = Math.ceil(P - n - 1e-6);
   while (k && g.ev[k - 1].p > P - 1e-6) k--;
   rewind(k);
@@ -157,6 +158,13 @@ export function clock() {
   else finish();
 }
 
+// 0 on the beats that the sticks play louder. The count-in goes by the bar that comes after it.
+function strong(x, counting) {
+  if (g.p.big) return x % g.p.big;
+  if (!counting) return into(g.p, x);
+  const b = barNo(g.p, g.from);
+  return (x - barFrom(g.p, b)) % barLen(g.p, b);
+}
 // the sticks of the count-in, then the band, every half beat up to beat soon
 function leadBeats(now, soon) {
   const end = g.p.loop ? length() - 0.5 : g.ev.at(-1).p;
@@ -169,7 +177,7 @@ function leadBeats(now, soon) {
       counting = !last && (x < g.from - 1e-6 || x < 0);
     if (T < now - 0.12 || (!counting && x > end + 1e-6)) continue;
     if (!counting) slot(last ? x + length() + (x < -g.wait ? g.wait : 0) : x, at);
-    if (stick && (counting || !g.n)) click(at, x % (g.p.big || g.p.bar) === 0, counting ? 0.5 : 0.2);
+    if (stick && (counting || !g.n)) click(at, strong(x, counting) === 0, counting ? 0.5 : 0.2);
   }
 }
 
@@ -243,7 +251,7 @@ function turnsAt(c, pos) {
 export function inBar() {
   if (g.solo || ctx.currentTime < g.hush || g.p.ev.length !== page.lineOf.length) return here(-1);
   if (!g.lead) return here(page.barOf[pg(Math.min(g.i, g.ev.length - 1))]);
-  const {ev, bar} = g.p,
+  const {ev} = g.p,
     now = straight(g.p, (ctx.currentTime - g.t0) / g.per);
   if (g.round && now < 0 && page.loop) return here(0); // the next round is about to begin, on the next line
   const x = g.round && now < -g.wait ? now + length() + g.wait : now, // the last note of the lap before still sounds
@@ -255,7 +263,11 @@ export function inBar() {
     ),
     b = barNo(g.p, at);
   // a note may be held into the next bar. In the count-in, the dots at the clef are the only ones
-  here(page.barOf[k] + b - barNo(g.p, ev[k].p), x < from - 1e-6 ? 0 : bar, Math.floor(at - b * bar + 1e-6) + 1);
+  here(
+    page.barOf[k] + b - barNo(g.p, ev[k].p),
+    x < from - 1e-6 ? 0 : barLen(g.p, b),
+    Math.floor(at - barFrom(g.p, b) + 1e-6) + 1,
+  );
 }
 
 // what you hear is a little behind the clock, more so on a wireless speaker

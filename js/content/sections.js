@@ -4,7 +4,7 @@
 // why: for the tune of a lesson, what it takes from the steps before. hand: 'l' or 'r' when you play only that one, and the band plays the other.
 // A part that comes back in the song is there once.
 
-import {layout} from '../music.js';
+import {barFrom, barLen, layout} from '../music.js';
 
 const EPS = 1e-6;
 
@@ -18,12 +18,13 @@ const clefs = (at, bar) => {
 export function sections(p) {
   return p.parts.map(([name, first, last, up = 0, why, one], k) => {
     const next = p.parts[k + 1],
-      start = (first - 1) * p.bar,
+      start = barFrom(p, first - 1),
+      stop = barFrom(p, last),
       from = start - up,
       end = p.ev.at(-1).p + p.ev.at(-1).d,
       // the notes that lead into the next part belong to that one. When what follows is no part, it leads in like this one
       lead = next?.[1] === last + 1 ? next[3] || 0 : up,
-      to = Math.min(last * p.bar - (last * p.bar >= end - EPS ? 0 : lead), end),
+      to = Math.min(stop - (stop >= end - EPS ? 0 : lead), end),
       hb = p.hb || p.bar,
       ev = p.ev
         .filter(e => e.p > from - EPS && e.p < to - EPS)
@@ -47,6 +48,9 @@ export function sections(p) {
       t: name,
       ev,
       pick: start - ev[0].p,
+      bar: barLen(p, first - 1),
+      sig: p.meters?.findLast(m => m[0] < first)?.slice(3) || p.sig,
+      meters: p.meters?.filter(m => m[0] >= first).map(([bar, at, ...m]) => [bar - first + 1, at - start, ...m]),
       h: p.h.slice(start / hb, Math.ceil(to / hb)),
       dyn: [
         ...(loud ? [[ev[0].p - start, loud[1]]] : []),

@@ -3,7 +3,7 @@
 
 import {$, g, seq, src} from '../state.js';
 import {bass, ctx, guitar, hat, kick, pluck, pno, root, snare, vol} from '../sound.js';
-import {mine} from '../music.js';
+import {barLen, barNo, inBar, mine} from '../music.js';
 import {span, swung} from './feel.js';
 
 let tape = null; // {p, per, n, notes: [{m, t, len, v}]}: t in seconds from beat 0
@@ -75,9 +75,9 @@ function sound({p, per, n, notes, from = 0}, button, box) {
       at => (by ? pluck(m, at, len) : pno(m, at, len, 0.12 + 0.3 * (v / 127))),
     ]);
   for (let x = 0; x <= last.p; x += 0.5) {
-    const b = x % p.bar,
+    const b = inBar(p, x),
       on = b % 1 === 0,
-      strong = b === 0 || (p.bar === 4 && b === 2),
+      strong = b === 0 || (barLen(p, barNo(p, x)) === 4 && b === 2),
       beat = p.big ? b % p.big === 0 : on,
       ch = p.h[Math.min(p.h.length - 1, Math.floor(x / hb))];
     todo.push([

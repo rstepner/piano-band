@@ -24,11 +24,12 @@ const {sections} = await import('../js/content/sections.js');
 const {GROUPS} = await import('../js/content/songbook.js');
 const {DREAM, placeFile, scene} = await import('../js/draw/places.js');
 const {LAPS, PARTS, nextPart, placeOf, won} = await import('../js/play/placing.js');
-const {barNo, chordOf, inHand, left, namesOf} = await import('../js/music.js');
+const {barFrom, barLen, barNo, chordName, chordOf, inBar, inHand, left, namesOf} = await import('../js/music.js');
 const {SETS} = await import('../js/samples.js');
 const {sheet} = await import('../js/draw/engrave.js');
 const {readFile} = await import('../js/content/musicxml.js');
 const {addSong, addedSong, build, dropSong} = await import('../js/content/added.js');
+const {chordPart, chordsOf, hardPart, scaleOf, stopsOf} = await import('../js/content/path.js');
 const {SONG, back, low, n, score} = await import('./song.js');
 const {bit} = await import('../js/content/hear.js');
 const {BEATS} = await import('./play/selectors.js');
@@ -657,6 +658,52 @@ test('a song without finger numbers gets them: chords by their shape, a finger f
   assert.equal(of(p.ev[10], false), '4');
   assert.equal(of(p.ev[10], true), '', 'no hand reaches two octaves');
   assert.ok(!/NaN|undefined/.test(sheet(p, {width: 390, height: 469, many: true}).svg));
+});
+
+test('a song whose beat changes on the way keeps its bars, its rests and its chords', async () => {
+  const time = (a, b) => `<attributes><time><beats>${a}</beats><beat-type>${b}</beat-type></time></attributes>`,
+    bar = (len, low) => n('A4', 12) + n('C#5', len - 12) + back(len) + n(low, len, 2),
+    {song, bars, odd} = await open(
+      score('Two dances', [
+        bar(48, 'A2+E3'),
+        bar(48, 'D3+A3'),
+        time(3, 4) + bar(36, 'D3+A3'),
+        bar(36, 'A2+E3'),
+        time(4, 4) + bar(48, 'E3+B3'),
+        n('A4', 48) + back(48) + n('A2+E3', 48, 2),
+      ]),
+    ),
+    p = build(song);
+  assert.deepEqual([bars, odd, song.bar, song.sig], [6, 0, 4, [4, 4]]);
+  assert.deepEqual(song.meters, [[2, 8, 3, 3, 4], [4, 14, 4, 4, 4]]); // prettier-ignore
+  assert.deepEqual(
+    [0, 7.5, 8, 10.5, 11, 14, 21.5].map(x => barNo(p, x)),
+    [0, 1, 2, 2, 3, 4, 5],
+  );
+  assert.deepEqual([barFrom(p, 3), inBar(p, 12.5), barLen(p, 3), barLen(p, 4)], [11, 1.5, 3, 4]);
+  const {svg, drawn} = sheet(p, {width: 808, height: 216, full: true}),
+    beats = [0, 1, 2, 3, 4, 5].map(b => drawn.filter(s => s.bar === b && !s.staff).reduce((a, s) => a + s.len, 0));
+  assert.ok(!/NaN|undefined/.test(svg));
+  assert.deepEqual(beats, [4, 4, 3, 3, 4, 4]);
+  assert.ok(svg.split('data-g="d3"').length > 2, 'the new time is printed on both staves');
+  const [part] = sections({...p, parts: [['Middle', 3, 5]]});
+  assert.deepEqual([part.bar, part.sig, part.meters], [3, [3, 4], [[2, 6, 4, 4, 4]]]);
+});
+test('the road of a song: the scale of its key, its main chords in the left hand, its hardest bars, and its parts', async () => {
+  const {song} = await open(SONG),
+    p = build({...song, id: 'my1'}),
+    chords = chordPart(p),
+    hard = hardPart(p);
+  assert.equal(scaleOf(p).of, 'A');
+  assert.deepEqual([...chordsOf(p)].sort(), ['A', 'D', 'E']);
+  assert.ok(chords.ev.every(e => e.n.every(x => x.lh && x.finger)));
+  assert.deepEqual(chords.ev.slice(0, 3).map(e => chordName(chords, e.n, e.p)), chordsOf(p)); // prettier-ignore
+  assert.ok(hard.ev.length && hard.why);
+  assert.deepEqual(stopsOf(p).map(s => s.id), ['scale', 'chords', 'hard', 'part0', 'part4', 'whole']); // prettier-ignore
+  // one sharp less, and the chords of its minor partner: the other scale
+  const minor = {...p, k: 2, h: 'Bm Em F# Bm'.split(' ').flatMap(c => [c, c])};
+  assert.equal(scaleOf(minor).of, 'Bm');
+  for (const {of, k} of SC1) assert.equal(scaleOf({...p, k, h: [of, of]}).of, of);
 });
 
 // ---------- the dream ----------

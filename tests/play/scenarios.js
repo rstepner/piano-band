@@ -1593,7 +1593,30 @@ export const SCENARIOS = {
       await t.tap('[data-list=pieces]');
       const [id] = await t.all('.songs .mine [data-practise]', 'practise');
       await t.tap(`[data-practise=${id}]`);
-      const signs = () => t.evalIn(() => document.querySelectorAll('#warm .today > span').length);
+      // it opens the road of the song: the scale of its key, its main chords, its hardest bars, its six parts, and all of it
+      const stops = () => t.all('.road [data-stop]', 'stop');
+      must('its road: ' + (await stops()), (await stops()).join() === 'scale,chords,hard,part0,part4,whole');
+      must('the scale is first', (await bigNow(t)) === 'scale' && /A major/.test(await words(t, '.road .tag')));
+      const signs = () => t.evalIn(() => document.querySelectorAll('#warm .today > span').length),
+        back = async () => {
+          if (await shown(t, SEL.taught)) await t.tap('#teach [data-t=back]');
+          else await t.tap('#warm [data-w=back]');
+        };
+      await t.tap('[data-stop=scale]');
+      must('why this scale', (await words(t, '#warm .tell')).includes('come from it'));
+      await back();
+      await t.tap('[data-stop=hard]');
+      must('what is hard', /quickest|jumps|between/.test(await words(t, '#warm .tell')));
+      await back();
+      await t.tap('[data-stop=chords]');
+      await t.tap('warmGo');
+      await t.adv(1000);
+      await t.play('chords', {dur: [4], beat: 900, every: 40, max: 15});
+      await t.play('chords', {dur: [4], ledBeat: 60000 / 48, every: 40, max: 15});
+      await t.play('chords', {dur: [4], ledBeat: 60000 / 80, every: 40, until: SEL.told});
+      must('the chords are learnt', (await saved(t)).parts[id].join() === 'chords');
+      await back();
+      await t.tap('[data-stop=part0]');
       must('four parts today: ' + (await signs()), (await signs()) === 4);
       await t.tap('warmGo');
       await t.adv(1000);
@@ -1613,14 +1636,19 @@ export const SCENARIOS = {
         'it says how it went: ' + (await words(t, SEL.taught)),
         (await words(t, SEL.taught)).includes('Bars 1 to 4'),
       );
-      must('the first part is learnt', (await saved(t)).parts[id].join() === 'Bars 1 to 4');
-      await t.tap('#teach [data-t=back]');
-      await t.tap(`[data-practise=${id}]`);
+      must('the first part is learnt', (await saved(t)).parts[id].join() === 'chords,Bars 1 to 4');
+      await back();
+      must('back on the road of the song', (await stops()).length === 6);
+      await t.tap('[data-stop=part0]');
       must('it goes on with the second', (await words(t, '#warm .tell')).includes('Part 2 of 6'));
-      await t.tap('warmSkip');
+      await back();
+      await t.tap('[data-stop=whole]');
+      await t.tap('warmGo');
       must('or the whole song', (await t.evalIn(async () => (await import('/js/state.js')).g?.p.ev.length)) === 192);
       await t.tap('music');
-      await t.tap('leave'); // back to the list
+      await t.tap('leave'); // back to the road
+      must('on the road again', (await stops()).length === 6);
+      await t.tap('#hm'); // and to the list
       await t.tap('[data-going]');
       await t.tap('[data-drop]');
       must('taken out', !(await t.all('.songs .mine', 'x')).length && (await saved(t)).piece === 'L1');

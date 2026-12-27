@@ -2,7 +2,7 @@
 // The songbook is one of them, and there you can add songs from your own files (content/musicxml.js). A tap on a kind opens the list of it, and a tap there leads to the page that tells about the piece (play/rehearsal.js). Nothing here is locked.
 
 import {$, flow, g, save} from '../state.js';
-import {addSong, addedSong, addedSongs, dropSong} from '../content/added.js';
+import {addSong, addedSong, addedSongs, dropSong, isAdded} from '../content/added.js';
 import {EARLINES} from '../content/ear.js';
 import {readFile} from '../content/musicxml.js';
 import {byId} from '../content/pieces.js';
@@ -18,7 +18,7 @@ import {LEVELS, due, levelFor} from '../play/keys.js';
 import {lastOpen} from '../play/progress.js';
 import {canMix, mixKeys, offRehearsal, practise, warmup, warmupSays} from '../play/rehearsal.js';
 import {pick, ui} from './cards.js';
-import {setView} from './home.js';
+import {openPlace, setView} from './home.js';
 import {menu} from './menu.js';
 
 let on = 'scales'; // the list that is open, or was last
@@ -177,6 +177,6 @@ $('card').addEventListener('click', e => {
   if (hit('[data-practise]')) {
     const id = hit('[data-practise]').practise;
     if (id === 'mix') return mixKeys(on === 'chords' ? CH : SC1);
-    practise(id);
+    isAdded(id) ? openPlace(id) : practise(id); // a song you added has a road of its own
   }
 });

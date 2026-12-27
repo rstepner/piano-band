@@ -1,7 +1,7 @@
 // One run of a piece: it starts, your keys are judged, the band follows you, it ends.
 
 import {$, cur, dreaming, flow, g, paused, save, seq, setCur, setG, setPaused, sleep, src, store} from '../state.js';
-import {NN, barNo, isLong, judged, lasts, octaveOff, reach, song, top} from '../music.js';
+import {NN, barLen, barNo, inBar as into, isLong, judged, lasts, octaveOff, reach, song, top} from '../music.js';
 import {audio, bass, crash, ctx, guitar, hat, kick, orch, root, rouse, snare, tuneUp, under, vol} from '../sound.js';
 import {piece} from '../content/pieces.js';
 import {HALL} from '../content/venues.js';
@@ -557,10 +557,11 @@ export function slot(x, T, free) {
   const p = g.p,
     n = heard(),
     hb = p.hb || p.bar,
-    b = ((x % p.bar) + p.bar) % p.bar,
+    b = into(p, x),
+    len = barLen(p, barNo(p, x)),
     on = b % 1 === 0,
     beat = p.big ? b % p.big === 0 : on, // where you would tap your foot. big: the beats go in groups of so many
-    strong = b === 0 || (p.bar === 4 && b === 2);
+    strong = b === 0 || (len === 4 && b === 2);
   const last = g.ev.at(-1),
     rest = last.p + last.d - x; // beats to the end
   const ch = p.h[Math.max(0, Math.min(p.h.length - 1, Math.floor((free ? x % (p.h.length * hb) : x) / hb)))];
@@ -575,12 +576,13 @@ export function slot(x, T, free) {
     hat(T, on ? 0.14 : 0.08);
     if (rich(x, ch, T)) return;
   }
-  if (n > 1 && (p.big ? beat : strong)) bass(root(ch), T, g.per * (p.big || p.bar === 3 ? 2 : 1.6));
-  if (n > 2 && chords(x) && on && b % (p.big || p.bar) !== 0) guitar(ch, T);
+  if (n > 1 && (p.big ? beat : strong)) bass(root(ch), T, g.per * (p.big || len === 3 ? 2 : 1.6));
+  if (n > 2 && chords(x) && on && b % (p.big || len) !== 0) guitar(ch, T);
   // The soloist has one long, soft note on each chord of a tune, and leaves a bar alone in which somebody has a turn.
   const bar = barNo(p, x),
     turn = p.calls?.includes(bar) || p.jam?.bars.includes(bar);
-  if (n > SOLOIST && song(p) && !g.sec && !turn && x % hb === 0) under(ch, T, Math.min(hb, rest) * g.per);
+  if (n > SOLOIST && song(p) && !g.sec && !turn && (p.meters ? !b : x % hb === 0))
+    under(ch, T, Math.min(p.meters ? len : hb, rest) * g.per);
 }
 
 // You lead: the other hand's notes from beat a up to beat b, with beat a at time t.
