@@ -48,11 +48,11 @@ const {sheet} = await import('../js/draw/engrave.js');
 const {readFile} = await import('../js/content/musicxml.js');
 const {addSong, addedSong, build, dropSong} = await import('../js/content/added.js');
 const {chordPart, chordsOf, hardPart, scaleOf, stopsOf} = await import('../js/content/path.js');
-const {PASS, earn, gigPassed} = await import('../js/play/progress.js');
+const {PASS, earn, gigPassed, gigStars} = await import('../js/play/progress.js');
 const {SONG, back, low, n, score} = await import('./song.js');
 const {bit} = await import('../js/content/hear.js');
 const {asked, struck, touched} = await import('../js/play/touch.js');
-const {count, even, gigScore, played, stars} = await import('../js/play/score.js');
+const {count, even, gigScore, needed, played, stars} = await import('../js/play/score.js');
 const {tempo, well} = await import('../js/play/modes.js');
 const {due, grow, levelOf, lifted, turn} = await import('../js/play/keys.js');
 const {levelledUp} = await import('../js/play/why.js');
@@ -312,6 +312,9 @@ test('each star has its limit, and two stars pass a gig', () => {
   earn('gig0', 2);
   assert.deepEqual([gigPassed(0), PASS], [true, 2]);
   save.star = {};
+  assert.deepEqual([gigStars([false, true, true]), gigStars([true, false, true])], [1, 2], 'one of them for the notes');
+  for (let n = 1; n < 300; n++)
+    assert.deepEqual([won(n, n - needed(n), 0)[0], won(n, n - needed(n) + 1, 0)[0]], [true, false], `needed of ${n}`);
   const ev = Array(100);
   assert.deepEqual([well(10, ev), well(11, ev)], [true, false], 'one slip in ten is still playing well');
 });

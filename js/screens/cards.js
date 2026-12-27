@@ -16,7 +16,7 @@ import {fixBars, how, pm, slipBars, slowed, tempo} from '../play/modes.js';
 import {play} from '../play/run.js';
 import {between, fixSong, goOn, partOver, toChoice, warmup} from '../play/rehearsal.js';
 import {grown, meet, missedNotes} from '../play/finish.js';
-import {PASS, dotsOf, gigPassed, near} from '../play/progress.js';
+import {PASS, dotsOf, gigPassed, gigStars, near} from '../play/progress.js';
 import {finale} from '../play/finale.js';
 import {STARS, UNHEARD, apart, count} from '../play/score.js';
 import {gig, pick} from '../play/sets.js';
@@ -117,7 +117,7 @@ function little({done, name, next, to}, near) {
 function over(v, won) {
   const {gigName = `${VENUE[v].name} gig`} = VENUE[v];
   return (
-    count(won) >= PASS &&
+    gigStars(won) >= PASS &&
     v + 1 < VENUE.length && {done: starPic('tune', '', true), name: gigName, next: VENUE[v + 1].name, to: v + 1}
   );
 }
@@ -170,7 +170,7 @@ function chips({crowd, signs, takes, v}, best) {
           )
           .join('')
       : '';
-  const all = said + (crowd && !gigPassed(v) ? '<span>A gig needs two stars</span>' : '');
+  const all = said + (crowd && !gigPassed(v) ? '<span>A gig needs two stars, and one must be Notes</span>' : '');
   return all && `<div class="chips">${all}</div>`;
 }
 $('res').addEventListener('click', e => e.target.closest('[data-tape]') && playTape());
@@ -199,7 +199,7 @@ function put() {
   const {key, won, crowd, v, bars, pay, next, takes, silent} = last,
     signs = crowd ? [] : last.signs,
     res = $('res'),
-    n = count(won),
+    n = crowd ? gigStars(won) : count(won),
     // no star, though nothing was far off the beat: it was uneven
     under = [
       last.mic ? apart.notes.map(t => t + ' heard') : apart.notes,
@@ -208,7 +208,7 @@ function put() {
     ],
     well = n >= PASS,
     job = pay !== undefined,
-    best = takes?.reduce((a, b) => (count(b) > count(a) ? b : a)),
+    best = takes?.reduce((a, b) => (gigStars(b) > gigStars(a) ? b : a)),
     end = !!crowd && over(v, best || won),
     more = !job && song(cur) && !crowd && well && how(cur).lead && !slowed(cur) && lifted(cur) > tempo(cur);
   // the buttons lie among them, where style.css puts them for this kind of result

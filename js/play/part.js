@@ -1,18 +1,22 @@
 // The part of the rehearsal that is on, as the runs and the screens see it: how long it is, whether the band stays, how it went, and where the way back leads. rehearsal.js makes the parts and shows them.
 
-import {cur, flow, save, seq, src, to} from '../state.js';
+import {cur, flow, g, save, seq, src, to} from '../state.js';
+import {barNo} from '../music.js';
+import {short} from '../content/pieces.js';
+import {esc} from '../draw/art.js';
 import {brings, levelledUp} from './why.js';
-import {tale} from './tale.js';
+import {fixBars, slowest} from './modes.js';
+import {tale, verdict} from './tale.js';
 import {LESSONS, lesson} from '../content/lessons.js';
-import {earn} from './progress.js';
-import {count} from './score.js';
+import {earn, goalFor, yours} from './progress.js';
+import {count, needed} from './score.js';
 import {buttons} from '../screens/page.js';
 
 // k: the part that is on, or comes next while the signs are up. ready: the piano is there, so the rehearsal has begun. just: the part played just now.
 // Each part has its sign, a name for a screen reader, and go() to play it. done: it was played to its end.
 // what, why: the lines that tell about it. fresh(): its piece, when that is new every time. member: it can bring the next one. won: the stars of the step. bit: a part of the tune that comes after it.
 // lesson: the one that is on, if there is one. place: the venue, or the id of the song you added, whose road it was tapped on, and where it leads back to. chosen: you chose the piece yourself. job: the booking this is the lesson for. gig: the venue whose gig comes last. Either of them waits for a tap.
-// hands: where the hands go at its start (content/fingers.js). went: how it went, {head: which part, how: in a few words}. over: the page says that now, before it shows what comes next. story: the same for a part of a tune (tale.js). seen: it was shown and played already. taught: a part of a tune.
+// hands: where the hands go at its start (content/fingers.js). went: how it went, {head: which part, how: in a few words}. over: the page says that now, before it shows what comes next. story: the same for a part of a tune (tale.js). seen: it was shown and played already. tried: a try at a tune that was not yours yet, {ok: notes right, again: it comes once more now}. taught: a part of a tune.
 export let now = null;
 export const setNow = x => {
   now = x;
@@ -95,6 +99,38 @@ export function went(ok, n, what = 'notes right', grown) {
 export function wentOn(words) {
   const part = now?.parts[now.k];
   if (part?.went) part.went.read = words;
+}
+// The tune of a lesson, or a whole song you added, that was not yours before this run. Call it after went(), while the run is still there. counts: it was in time, and not too slow. If not, it was no try.
+export function tried(run, counts) {
+  const part = now?.parts[now.k];
+  if (!part) return;
+  const {p, N, bad} = run,
+    was = part.tried?.ok,
+    l = goalFor(p.id);
+  part.tried = counts ? {ok: N - bad, again: !yours(p) && was === undefined} : null;
+  if (!counts) return wentOn(`It counts with the band, at ${slowest(p)} beats a minute or more.`);
+  const bars = [...g.bad].map(i => barNo(p, g.ev[i].p)).sort((a, b) => a - b),
+    times = b => bars.filter(x => x === b).length,
+    worst = bars.reduce((a, b) => (times(b) > times(a) ? b : a), bars[0]),
+    fix = fixBars(p, 'b'), // these are played slowly, and the worst one is not always there
+    most = fix.includes(worst),
+    some = most ? [worst] : bars.filter(b => fix.includes(b));
+  Object.assign(
+    part.went,
+    verdict({
+      name: esc(short(p)),
+      ok: N - bad,
+      n: N,
+      need: needed(N),
+      was,
+      from: some[0] + 1,
+      to: some.at(-1) + 1,
+      most,
+      can: l ? `You can use this in real music now: ${l.nick}.` : 'You can play it from start to end.',
+      more: !!l && l !== LESSONS.at(-1),
+      mic: src === 'mic',
+    }),
+  );
 }
 // The same for a part of a tune: it has a page of its own.
 export function told(run, numbers) {

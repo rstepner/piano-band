@@ -6,7 +6,7 @@ import {LESSONS} from '../content/lessons.js';
 import {KEYTUNE, byId, kind, short} from '../content/pieces.js';
 import {VENUE, gigNameOf} from '../content/venues.js';
 import {LEVELS, levelFor} from './keys.js';
-import {lastDay, lastOpen} from './progress.js';
+import {lastDay, lastOpen, tuneOf} from './progress.js';
 import {list, lower} from '../util.js';
 
 // The kinds of practice you can choose. what: what it is good for.
@@ -79,16 +79,14 @@ const SKILL = {
 };
 const inGig = p => VENUE[lastOpen()].gig.includes(p.id) || VENUE[lastOpen()].own === p.id;
 
-// the tune that a lesson works towards
-const goalOf = l => l.parts.findLast(x => kind(x) === 'Tune');
 // how a lesson begins
 export const ofNew = l => ({
   what: l.learn,
-  why: `${goalOf(l) ? `You need it for ${short(goalOf(l))}. ` : ''}Hear it, find it on your piano, then read it.`,
+  why: `${tuneOf(l) ? `You need it for ${short(tuneOf(l))}. ` : ''}Hear it, find it on your piano, then read it.`,
 });
 // a step of lesson l
 export function ofStep(l, p) {
-  const goal = goalOf(l);
+  const goal = tuneOf(l);
   return {
     what: what(p, 3),
     why: p === goal ? `Here you use it in real music: ${l.nick}.` : p.why || SKILL[kind(p)],

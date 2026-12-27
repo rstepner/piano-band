@@ -35,6 +35,9 @@ function start(p) {
   if (!best) return Math.min(SLOW, printed(p));
   return Math.max(Math.min(best, printed(p)), Math.round(0.8 * best));
 }
+// The slowest speed that the game sets for a tune. A run counts for learning it in time with the band, and no slower. With the microphone no band leads, so there every run counts.
+export const slowest = p => Math.round((p.taught ? PACE[0] : 1) * printed(p));
+export const inTime = (p, o) => src === 'mic' || (o.lead && o.bpm >= slowest(p));
 // a tune that is not at its printed speed yet: it gets faster by itself
 export const slowed = p => !!p.taught && paceOf(p) < 1;
 export const tempo = p => (save.mode[p.id] || {}).bpm || start(p);
