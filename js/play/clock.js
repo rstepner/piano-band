@@ -83,10 +83,10 @@ const drowse = () => {
   wl?.release().catch(() => {});
   wl = null;
 };
-// the bars that went wrong are kept for next time, from runs of the whole tune only
-export function keepSlips(all) {
+// the bars that went wrong are kept for next time, from runs of the whole tune only. at: the events to take them from, if not the wrong ones
+export function keepSlips(all, at) {
   if (!g || !g.o.song || g.p.part || g.hear || g.o.slip || !(all || g.bad.size)) return;
-  pm(g.p).slips = [...new Set([...g.bad].map(i => barNo(g.p, g.ev[i].p)))].sort((a, b) => a - b);
+  pm(g.p).slips = [...new Set([...(at || g.bad)].map(i => barNo(g.p, g.ev[i].p)))].sort((a, b) => a - b);
   store();
 }
 // on: a set goes on, so the screen stays as it is while you play

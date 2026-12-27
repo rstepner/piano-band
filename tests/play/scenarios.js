@@ -947,7 +947,7 @@ export const SCENARIOS = {
       await t.tap('play');
       await t.play('line', {dur: ev});
       must('its name', (await t.evalIn(() => document.body.innerText)).includes(real.t));
-      must('it is not new any more', (await saved(t)).lines.ids.includes(real.id));
+      must('it is not new any more', (await saved(t)).unseen.ids.includes(real.id));
     },
   },
   // a drill finds out in which octave the keyboard is set, helps with a hard note, and remembers how long each one took
@@ -1155,6 +1155,32 @@ export const SCENARIOS = {
       must('the road, and no lock', (await bigNow(t)) === 'gig1');
       await t.tap('big');
       must('the gig', await shown(t, SEL.playSet));
+    },
+  },
+  // every note right, but uneven and the long ones let go: under two stars there is still a bit to fix
+  bookingUneven: {
+    store: J({...FULL, piece: 'L8', open: 2, book: {offer: [{id: 'bk1', place: 'books'}], played: []}, ...doneTo(8)}),
+    async run(t) {
+      const p = byId('bk1');
+      await t.evalIn(async () => (await import('/js/screens/bookings.js')).openBookings());
+      await t.tap(SEL.gig(0));
+      await t.tap('warmSkip');
+      const slips = Object.fromEntries(
+        p.ev.map((e, i) => [i, e.d / p.q >= 1.5 ? 'short' : e.d < 0.75 ? '' : 'late:450']),
+      );
+      slips[46] = 'late:800'; // beyond the window, in a bar without a long note
+      await t.play('booking', {ledBeat: 60000 / p.bpm, dur: lengths(p), slips});
+      await t.adv(1500, 'uneven');
+      const {stars} = await resultOf(t);
+      must('under two stars: ' + stars, stars < 2);
+      must('it can be fixed', await shown(t, '#missed'));
+      const said = await words(t, '#res');
+      must('no note was wrong: ' + said, / of \d+ bars good/.test(said));
+      const bars = J((await saved(t)).mode.bk1.slips);
+      must('the bars let go or late: ' + bars, bars === '[1,3,5,7,8,9]');
+      await t.tap('#missed');
+      await t.play('booking', {beat: 1100, until: '#warm:not([hidden])'});
+      must('then the full song again', (await words(t, SEL.warm)).includes('Full song'));
     },
   },
   // a booking from the list: one take, paid, gone from the list, and the money buys something that the band then wears

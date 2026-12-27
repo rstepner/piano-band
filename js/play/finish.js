@@ -9,7 +9,7 @@ import {MEMBERS, SOLOIST, band} from '../draw/people.js';
 import {clearPage, mark, pg} from '../draw/sheet.js';
 import {WHO, crew, say, show, spot as light} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
-import {dotsOf, earn, keepComing, near, playedToday, readWell} from './progress.js';
+import {PASS, dotsOf, earn, keepComing, near, playedToday, readWell} from './progress.js';
 import {grow, levelFor} from './keys.js';
 import {farKeys, keepPace, partPace, pickUp, pm, well} from './modes.js';
 import {change, learnt} from './change.js';
@@ -200,6 +200,12 @@ function finishInSet(run) {
   save.fin[run.p.id] = 1;
   missedNotes = new Set([...g.bad].map(pg));
   seq.joined += provedBeat(run);
+  // a weak booking with every note right still needs a bit to fix: the notes out of time or let go too soon
+  if (seq.booking && !g.bad.size && count(stars(gigScore([run]))) < PASS)
+    keepSlips(
+      true,
+      [...g.timing.keys(), ...g.cut].map(k => +k.split(':')[1]),
+    );
   crash(ctx.currentTime);
   seqNext(run, g.n);
 }
