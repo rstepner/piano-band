@@ -1,5 +1,6 @@
 // The start of the game: draws the first screen, and wakes the sound after a call or a locked screen.
 
+import './screens/edges.js';
 import {g, save, src, store} from './state.js';
 import {lesson} from './content/lessons.js';
 import {crew} from './draw/stage.js';

@@ -18,6 +18,7 @@ import {ended, hallGig} from '../play/finale.js';
 import {LEVELS, due, levelOf} from '../play/keys.js';
 import {offer} from '../play/garage.js';
 import {choose, meet, pick, ui} from './cards.js';
+import {edge} from './edges.js';
 import {NIGHT, ob} from './first-run.js';
 import {menu} from './menu.js';
 import {chooseSet} from './setlist.js';
@@ -209,7 +210,7 @@ function road() {
     line = (x, w, col) => `<path d="${along(x, w)}" stroke="${col}"/>`;
   const far = reached(),
     been = id => STOPS.indexOf(id) <= far;
-  let x = 16,
+  let x = 16 + edge.l,
     lines = '',
     stops = '',
     left = 0; // where the lesson finished just now stands
@@ -299,7 +300,7 @@ function road() {
     put(84, true, hue, stop(id, [n >= PASS], label, name, '', n));
     x += Math.max(0, innerWidth / 2 - 100 * s); // room after it, so that the two stand in the middle
   }
-  return `<div class="road" style="--s:${s};width:${x}px"><svg class="line" width="${x}" height="1" aria-hidden="true" style="stroke-width:${12 * s}">${lines}</svg>${stops}</div>`;
+  return `<div class="road" style="--s:${s};width:${x + edge.r}px"><svg class="line" width="${x}" height="1" aria-hidden="true" style="stroke-width:${12 * s}">${lines}</svg>${stops}</div>`;
 }
 
 let glide = 0; // the timer of the road that goes on
