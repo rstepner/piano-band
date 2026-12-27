@@ -33,6 +33,7 @@ Plain JavaScript modules, one stylesheet and one page. There is no build step: G
 - **A lesson:** each stretch of the road has its own file, like `js/content/studio.js`. Add the lesson at the end of the last one, with its short name for the road (`nick`), and put its id in a venue in `js/content/venues.js`. `js/content/tune.js` tells how to write a tune.
 - **How a new lesson starts:** the game plays a short bit, you find it by ear, then you read the same notes (`js/play/copy.js`). `js/content/hear.js` picks the bit from the lesson's first piece. `hear: {part, from, n}` in the lesson picks another: which step, its first event, how many events. The hand is shown when the bit has a fingering no lesson before began with.
 - **A stretch:** a new file in `js/content/`, added at the end of `LESSONS`.
+- **The tunes of a gig:** `gig` of a venue: three to choose from (`js/screens/setlist.js`), and you play two. A new one that no lesson teaches goes in `js/content/songs.js`.
 - **A song:** add it to `js/content/songs.js`.
 - **How hard the reading lines get:** `STEPS` in `js/content/reading.js`, one entry for each step. Add at the end: the step a player is on is saved by its place.
 - **The tunes to play back by ear:** `EARS` in `js/content/ear.js`, one entry for each step, also saved by place. `er(i)` in a lesson's steps is a round of four in hand position `i`. The round is in `js/play/ear.js`, on the screen of `js/play/copy.js`.

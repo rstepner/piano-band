@@ -25,6 +25,7 @@ import {gig, putUp} from '../play/sets.js';
 import {joined} from '../scenes/scenes.js';
 export {met} from '../scenes/scenes.js';
 import {FIRST, at, garageNext, homeOn, path, tapStop, setHomeOn, view} from './home.js';
+import {choosing, startSet} from './setlist.js';
 
 export const idle = () => say(short(cur));
 
@@ -186,6 +187,7 @@ export function done(won) {
 export function next() {
   if (g || flow.busy) return;
   if (between()) return goOn();
+  if (choosing()) return startSet();
   if (flow.pending === 'gig' && flow.lastGig === HALL && gigPassed(HALL)) {
     finale(); // the last concert went well
     return play();
@@ -215,7 +217,7 @@ export function next() {
 
 // The Again button, or a key at the bottom of the keyboard.
 export function again() {
-  if (g || flow.busy) return;
+  if (g || flow.busy || choosing()) return;
   if (flow.pending === 'gig') {
     gig(flow.lastGig);
     return play();
