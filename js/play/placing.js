@@ -10,23 +10,23 @@ export const PARTS = [
 const [TUNE, CHORDS, SCALE, READ] = [0, 1, 2, 3],
   MOST = 8; // parts in one dream
 
-// Where you start, hardest first: the lesson, and how many parts of each kind have to go well for it: tunes, chords, scales.
-// Lesson 14 is the Mozart opening (tune 3), 15 has scales of two octaves (scale 3), 16 one chord in three shapes (chords 3), 19 the Lullaby (tune 4).
+// Where you start, hardest first: a piece of the lesson, and how many parts of each kind have to go well for it: tunes, chords, scales.
+// L14a is in the lesson of the Mozart opening (tune 3), L15a in the one with scales of two octaves (scale 3), L16a in the one with a chord in three shapes (chords 3), and the Lullaby (tune 4) is in the one before L20a.
 // So nothing is left out that you have not shown, or a harder thing in its place. No one starts at a gig.
 // first: your first play after waking, a steady tune from the lessons before that one. It can bring the drummer, so it has 20 notes or more.
 const PLACES = [
-  {lesson: 'L20', needs: [4, 3, 3], first: 'L16b'},
-  {lesson: 'L17', needs: [3, 3, 3], first: 'L14b'},
-  {lesson: 'L16', needs: [3, 2, 3], first: 'L14b'},
-  {lesson: 'L15', needs: [3, 2, 2], first: 'L14b'},
-  {lesson: 'L14', needs: [2, 2, 3], first: 'L7b'},
-  {lesson: 'L11', needs: [2, 1, 2], first: 'L8c'},
-  {lesson: 'L7', needs: [0, 1, 1], first: 'L3b'},
-  {lesson: 'L4', needs: [0, 0, 1], first: 'L2b'},
-  {lesson: 'L1', needs: [0, 0, 0], first: 'L1b'},
+  {lesson: 'L20a', needs: [4, 3, 3], first: 'L16b'},
+  {lesson: 'L17a', needs: [3, 3, 3], first: 'L14b'},
+  {lesson: 'L16a', needs: [3, 2, 3], first: 'L14b'},
+  {lesson: 'L15a', needs: [3, 2, 2], first: 'L14b'},
+  {lesson: 'L14a', needs: [2, 2, 3], first: 'L7b'},
+  {lesson: 'D1', needs: [2, 1, 2], first: 'L8c'},
+  {lesson: 'G1', needs: [0, 1, 1], first: 'L3b'},
+  {lesson: 'L3a', needs: [0, 0, 1], first: 'L1b'},
+  {lesson: 'mary', needs: [0, 0, 0], first: 'mary'},
 ];
-// After that tune: chords for the bass player, and scales in three keys for the guitarist, all from the lessons before.
-// Lessons 1 and 4 have none, because the lessons after them bring both.
+// After that tune: chords for the bass player, and scales in three keys for the guitarist.
+// The first two places have none, because the lessons after them bring both.
 export const LAPS = {
   L3b: ['chC', 'C1', 'G1', 'D1'],
   L8c: ['chC', 'C1', 'G1', 'F1'],

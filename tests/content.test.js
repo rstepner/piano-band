@@ -955,29 +955,30 @@ test('without both easy tunes the dream is the one it always was', () => {
       assert.equal(own.length, own[0].ok ? 2 : 1);
     }
 });
+// the place in the list of the lesson with this piece
+const at = id => LESSONS.findIndex(l => l.parts.some(p => p.id === id));
 test('the parts everyone got before the hard ones still lead to the same place', () => {
   for (const res of dreams()) {
     const [tunes, chords, scales] = [0, 1, 2].map(sec => Math.min(2, won(res, sec))),
-      before = !scales ? 1 : !chords ? 4 : scales > 1 && tunes > 1 ? 11 : 7,
-      now = +placeOf(res).lesson.slice(1);
-    assert.ok(now === before || (before === 11 && now > 11), `${ids(res)}: ${before} is now ${now}`);
+      before = !scales ? 1 : !chords ? 6 : scales > 1 && tunes > 1 ? 16 : 12,
+      now = at(placeOf(res).lesson) + 1;
+    assert.ok(now === before || (before === 16 && now > 16), `${ids(res)}: ${before} is now ${now}`);
   }
 });
 test('every place can be reached, is a lesson, and has a steady tune from before it that can bring the drummer', () => {
   const places = new Set(dreams().map(placeOf));
   assert.deepEqual(
-    [...places].map(p => +p.lesson.slice(1)).sort((a, b) => a - b),
-    [1, 4, 7, 11, 14, 15, 16, 17, 20],
+    [...places].map(p => at(p.lesson) + 1).sort((a, b) => a - b),
+    [1, 6, 12, 16, 19, 20, 21, 22, 25],
   );
-  const at = id => LESSONS.findIndex(l => l.id === id || l.parts.some(p => p.id === id));
   for (const {lesson, first} of places) {
     const p = byId(first);
     assert.ok(at(lesson) >= 0, lesson);
     assert.ok(!p.loop && !p.read && p.ev.length >= 20, first);
-    assert.ok(at(first) >= 0 && (at(first) < at(lesson) || lesson === 'L1'), `${first} before ${lesson}`);
-    // and laps for the bass player and the guitarist, from before it too. Lessons 1 and 4 bring them on their own.
+    assert.ok(at(first) >= 0 && (at(first) < at(lesson) || lesson === 'mary'), `${first} before ${lesson}`);
+    // and laps for the bass player and the guitarist, from before it too. The first two places have lessons after them that bring both.
     const laps = LAPS[first] || [];
-    assert.equal(laps.length, at(lesson) > 3 ? 4 : 0, first);
+    assert.equal(laps.length, at(lesson) > 9 ? 4 : 0, first);
     laps.forEach((id, k) => {
       assert.equal(kind(byId(id)), k ? 'Scale' : 'Chords', id);
       assert.ok(at(id) <= at(lesson) || id === 'D1', `${id} before ${lesson}`);

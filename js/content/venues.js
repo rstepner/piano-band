@@ -6,10 +6,10 @@
 // kind: what kind of evening it is, as in the life of a pianist: EVENT says what you play then. own: your own song is part of it, in this style (own.js).
 // Its picture and where everybody stands are in draw/places.js. gigName: what its gig is called when that is not "(name) gig".
 export const VENUE = [
-  {name: 'Garage', lessons: 3, cap: 12, gig: ['L1b', 'L2b', 'star']},
+  {name: 'Garage', lessons: 5, cap: 12, gig: ['L1b', 'buns', 'L2b']},
   {
     name: 'Open mic',
-    lessons: 3,
+    lessons: 4,
     cap: 60,
     kind: 'duet',
     gig: ['sg1', 'sg2', 'sg3'],
@@ -17,7 +17,7 @@ export const VENUE = [
   },
   {
     name: 'Local bar tour',
-    lessons: 7,
+    lessons: 9,
     cap: 200,
     kind: 'audition',
     gig: ['L7b', 'L8c', 'king'],

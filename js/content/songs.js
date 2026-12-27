@@ -175,5 +175,25 @@ export const SONGS = [
       'B3 D#4 A4 B3 E4 G4 B3 E4 F#4 A3 D#4 F#4 G3 B3 E4 ' +
       'r:2 B4:.75 B4:.25 B4:3 B4:.75 B4:.25 B4:2 C5:2 B4:2 A4:1 D5:1 G4:1 r:3',
   }),
+  tune({
+    id: 'L2b',
+    t: 'Jingle Bells',
+    // The lessons have it made even (bellsEven), and this is the one for the gig.
+    taught: true,
+    parts: [
+      ['One key', 1, 2, 0, 'Short, short, long, all on E: this is as you know it.'],
+      ['The jump', 3, 4, 0, 'E up to G, then down to C. The C has a dot here, and a quick D follows it.'],
+      ['Ending', 5, 8, 0, 'First F, then E, with two quick notes. Then down to D and up to G.'],
+    ],
+    bar: 4,
+    bpm: 90,
+    pos: 28,
+    hand: {
+      keys: {60: 1, 62: 2, 64: 3, 65: 4, 67: 5},
+      text: 'Right hand in C position: thumb on middle C, one finger per key.',
+    },
+    h: 'C C C C F C G G',
+    x: 'E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4:1.5 D4:.5 E4:4 F4 F4 F4:1.5 F4:.5 F4 E4 E4 E4:.5 E4:.5 E4 D4 D4 E4 D4:2 G4:2',
+  }),
 ];
 SONGS.forEach(s => (s.ev ??= parse(s.x, s.def)));

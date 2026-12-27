@@ -6,11 +6,13 @@ import {UNSEEN} from './unseen.js';
 import {any} from '../util.js';
 
 // a level's reading line: in the level's hand position, or an easier one while reading is still catching up (save.rp, set by the dream)
-export const rl = (i, lh) => ({
+// step: the rhythm that the lesson is about, by its place in STEPS. Then the line is always made up.
+export const rl = (i, lh, step) => ({
   t: 'Reading line',
   kind: 'Read',
   gen() {
     const at = Math.min(i, save.rp ?? 9);
+    if (step !== undefined) return line(POS[at], lh, step);
     return (!save.unseen?.real && unseen(at, lh)) || line(POS[at], lh, stepNow());
   },
 });
@@ -69,9 +71,9 @@ export function drill(r) {
 export const STEPS = [
   {tap: true, bars: ['1 1 2', '2 1 1', '2 2', '1 2 1', '1 1 1 1']},
   {bars: []},
-  {tap: true, bars: ['.5 .5 1 1 1', '1 .5 .5 1 1', '1 1 .5 .5 1', '.5 .5 1 2', '3 1']},
+  {tap: true, bars: ['.5 .5 1 1 1', '1 .5 .5 1 1', '1 1 .5 .5 1', '.5 .5 1 2']},
   {bars: []},
-  {tap: true, bars: ['1.5 .5 1 1', '1.5 .5 2', '1 1 1.5 .5', '2 1.5 .5']},
+  {tap: true, bars: ['1.5 .5 1 1', '1.5 .5 2', '1 1 1.5 .5', '2 1.5 .5', '3 1']},
   {bars: []},
   {bars: [], pass: true},
   {bars: [], move: true},

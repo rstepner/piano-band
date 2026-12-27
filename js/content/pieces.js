@@ -99,13 +99,7 @@ export const short = p => p.t.split(',')[0].split(' (')[0];
 export const kind = p => p.kind || 'Tune';
 
 // The songbook: every tune, with its name without what it is for, where no other one has the same name.
-const BOOK = [
-    {id: 'own', t: 'Your song'},
-    ...SONGS,
-    ...TUNES.filter(p => !p.loop && /[bc]$/.test(p.id)),
-    ...BOOKINGS,
-    ...DUETS,
-  ],
+const BOOK = [{id: 'own', t: 'Your song'}, ...SONGS, ...TUNES.filter(p => !p.loop && !p.kind), ...BOOKINGS, ...DUETS],
   name = p => p.t.split(',')[0];
 export const SONGBOOK = BOOK.map(p => ({
   id: p.id,
