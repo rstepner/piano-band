@@ -13,20 +13,22 @@ import {clearPage, end, farKeys, keepSlips} from './run.js';
 import {dotsOf, keepComing, near, playedToday, readWell} from './progress.js';
 import {grow} from './keys.js';
 import {keepPace, pickUp, pm, well} from './modes.js';
-import {counted, mostLaps, steadyLaps, told, went} from './rehearsal.js';
+import {counted, keepRung, mostLaps, steadyLaps, told, went} from './rehearsal.js';
 import {change, learnt} from './change.js';
 import {lapsOver} from './garage.js';
 import {climb, faster, length, players, tuneOver} from './ladder.js';
 import {STOPS, drill, goRound} from './lead.js';
 import {even, fair, gigScore, hard, lapNumbers, numbers, stars, tellApart, usual} from './score.js';
 import {seqNext} from './sets.js';
-import {solo} from './solo.js';
+import {solo, soloComes} from './solo.js';
 import {closeRound} from './tale.js';
 import {touched} from './touch.js';
 import {buttons, done, result} from '../screens/cards.js';
 
 // a new member gets a moment of their own, once the tune or the set is over
 export const joins = [];
+
+const LONG = 6; // a run of so many rounds has time to go on after the solo. A shorter one ends in it.
 
 const count = (n, what) => `${n} ${what}${n === 1 ? '' : 's'}`;
 
@@ -59,13 +61,18 @@ export function lap() {
   g.laps.push({clean, bpm});
   g.lapR = g.r.length;
   g.lapMiss = g.wrong + g.skips;
-  if (g.laps.length >= mostLaps() || lapsOver(g.laps)) return finish();
-  const then = g.o.scale ? climb(clean, spot) : '';
+  const left = mostLaps() - g.laps.length,
+    over = left < 1 || lapsOver(g.laps),
+    then = g.o.scale ? climb(clean, over ? -1 : spot) : '';
+  if (over) {
+    keepRung(g.rung);
+    return soloComes() ? solo(true) : finish();
+  }
   $('stage').classList.toggle('over', tuneOver());
   light(tuneOver() ? SINGER - 1 : -1);
-  const fresh = g.o.scale && change(then === 'solo');
+  const fresh = g.o.scale && change(then === 'solo' || (clean && left === 1)); // the last round has one too
   if (spot >= 0) return drill(spot);
-  if (then === 'solo' && g.p.solo && !g.soloed && src !== 'mic') return solo();
+  if (then === 'solo' && mostLaps() === LONG && soloComes()) return solo();
   let news = clean
     ? `${g.o.scale ? 'Steady' : 'Clean'} lap at ${bpm}.`
     : slips
@@ -91,8 +98,8 @@ function weakSpot(steady) {
 
 function lapJoin() {
   if (g.n >= players()) return '';
-  const who = WHO[g.n];
-  g.n++;
+  const who = WHO.slice(g.n, players()).join(' and ');
+  g.n = players();
   show(g.n);
   if (g.n > 1) crash(g.lead ? g.t0 + length() * g.per : ctx.currentTime); // on the first beat of the next lap
   return ` ${who} joined.`;

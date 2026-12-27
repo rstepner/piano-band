@@ -1,5 +1,5 @@
 // A scale is a ladder. The drummer sets the speed, and each steady lap adds to the groove: the bass, the guitar, a drum fill, then your solo.
-// A ragged lap takes one of them away again. Three steady laps, and the band is a little faster next time. Two ragged ones in a row, and it slows down at once.
+// With few rounds to go, a steady lap brings more than one of them. A ragged lap takes one of them away again. Three steady laps, and the band is a little faster next time. Two ragged ones in a row, and it slows down at once.
 
 import {g, seq, src, store} from '../state.js';
 import {chordOf} from '../music.js';
@@ -7,6 +7,7 @@ import {bass, crash, guitar, hat, pluck, root, snare} from '../sound.js';
 import {SINGER} from '../draw/people.js';
 import {band} from '../draw/stage.js';
 import {pm, tempo} from './modes.js';
+import {rounds} from './rehearsal.js';
 import {chords} from './solo.js';
 
 export const STEP = 4;
@@ -24,7 +25,7 @@ export function players() {
 // A lap is over. Returns what it brings: 'solo', 'slower' or nothing. spot: the weak spot, if it has one. Then you practise that and the speed stays.
 export function climb(steady, spot) {
   const top = g.rung === full();
-  g.rung = Math.max(0, Math.min(full(), g.rung + (steady ? 1 : -1)));
+  g.rung = Math.max(0, Math.min(full(), g.rung + (steady ? stride() : -1)));
   g.ragged = steady ? 0 : g.ragged + 1;
   if (steady) return top ? 'solo' : '';
   if (!g.lead || spot >= 0 || g.ragged < 2) return '';
@@ -34,6 +35,8 @@ export function climb(steady, spot) {
   g.tp = 60 / (tempo(g.p) * g.p.q);
   return 'slower';
 }
+// rungs for a steady lap: all of the band is in for the last round
+const stride = () => Math.ceil(full() / Math.max(1, rounds() - 1));
 function step(d) {
   pm(g.p).bpm = Math.max(LIMIT[0], Math.min(LIMIT[1], tempo(g.p) + d));
   store();
