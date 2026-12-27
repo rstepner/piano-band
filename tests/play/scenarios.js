@@ -895,7 +895,7 @@ export const SCENARIOS = {
         await t.play('scale1', {ledBeat: 1500, max: 20});
         must('nor beside its rounds', await t.evalIn(() => robot.has('#laps .now') && !robot.has('#laps s')));
         await t.play('scale1', {ledBeat: 1500, until: '#warm:not([hidden])'});
-        must(`six rounds, and on: ${id}`, /6 of 6 laps|levelled up/.test(await words(t, '#warm .tell')));
+        must(`three rounds, and on: ${id}`, /3 of 3 laps|levelled up/.test(await words(t, '#warm .tell')));
         await toNext(t);
       }
     },
