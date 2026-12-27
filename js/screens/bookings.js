@@ -8,7 +8,7 @@ import {confetti, ic, tableau} from '../draw/art.js';
 import {allLooks, image, member} from '../draw/people.js';
 import {frame, scene} from '../draw/places.js';
 import {band, dressUp} from '../draw/stage.js';
-import {fee, offers, opened, shut, titleOf} from '../play/bookings.js';
+import {fee, offers, opened, shut, tip, titleOf} from '../play/bookings.js';
 import {lastOpen} from '../play/progress.js';
 import {learnSong, offRehearsal} from '../play/rehearsal.js';
 import {buy, inUse, money, owns, swapped, use, wearing} from '../play/shop.js';
@@ -45,8 +45,9 @@ export function gigs() {
     'gigs',
     `<div class="gigs"><div class="top">${purse()}<button class="round" data-shop aria-label="Shop">${ic('shop')}</button></div>${offers()
       .map(({id, place}, k) => {
-        const name = titleOf(id);
-        return `<button class="offer" data-gig="${k}" aria-label="${BOOKED[place]}: ${name}, ${fee(id)} coins"><em>${tableau(place, win.up ? [1, 1] : [258, 190], 0)}</em><span><b>${name}</b><i class="coins">${coins(fee(id))}</i></span></button>`;
+        const name = titleOf(id),
+          pay = `${fee(id)} to ${fee(id) + 3 * tip(id)}`; // with no star, and with all three
+        return `<button class="offer" data-gig="${k}" aria-label="${BOOKED[place]}: ${name}, ${pay} coins"><em>${tableau(place, win.up ? [1, 1] : [258, 190], 0)}</em><span><b>${name}</b><i class="coins">${coins(pay)}</i></span></button>`;
       })
       .join('')}${closed()}</div>`,
   );

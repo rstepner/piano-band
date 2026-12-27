@@ -156,3 +156,22 @@ export function findFingers(p) {
     if (lh) for (const {e} of list) e.pl ??= false;
   }
 }
+
+// Song p with a finger on every note, for its lesson. The fingers it has already stay: the printed ones, and those of its hand picture, up to where a hand first leaves those keys.
+// It is a copy, so the song itself is printed as before.
+export function fingered(p) {
+  const q = {...p, ev: p.ev.map(e => ({...e, n: e.n.map(n => ({...n}))}))};
+  for (const lh of [false, true]) {
+    let start = p.hand?.keys;
+    for (const e of q.ev) {
+      const own = e.n.filter(n => left(p, n) === lh).sort((a, b) => a.m - b.m),
+        printed = lh ? e.lf : e.f;
+      if (!own.length) continue;
+      if (!own.every(n => start?.[n.m])) start = null;
+      if (start) for (const n of own) n.given = start[n.m];
+      if (printed) own.at(-1).given = printed; // the finger of the top note
+    }
+  }
+  findFingers(q);
+  return q;
+}

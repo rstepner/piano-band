@@ -18,7 +18,7 @@ import {LEVELS, grewToday, lifted} from '../play/keys.js';
 import {fixBars, how, pm, slipBars, slowed, tempo} from '../play/modes.js';
 import {soloTune} from '../play/gig-solo.js';
 import {play} from '../play/run.js';
-import {between, counted, goOn, offRehearsal, partOver, toChoice, warmup} from '../play/rehearsal.js';
+import {between, counted, fixSong, goOn, offRehearsal, partOver, toChoice, warmup} from '../play/rehearsal.js';
 import {grown, joins, missedNotes} from '../play/finish.js';
 import {PASS, dotsOf, earn, gigPassed, near, stepsDone} from '../play/progress.js';
 import {finale} from '../play/finale.js';
@@ -155,14 +155,16 @@ function over(v, won) {
   );
 }
 
+export const UNHEARD = ['No notes heard.', 'Check your piano.'];
 // won: which of the three stars. crowd: a gig, [stayed, room]
 // signs: how the tune was touched, see touched() in touch.js
 let last = null; // what is up, to draw it again when the phone is turned
 // pay: a booking, the coins it brought
 // takes: the stars of each take of a recording so far
-export function result(won, crowd, v, signs, pay, takes) {
+// silent: a booking in which no note was heard
+export function result(won, crowd, v, signs, pay, takes, silent) {
   if (partOver()) return;
-  const bars = song(cur) && !crowd && pay === undefined && count(won) < PASS ? missed() : '';
+  const bars = song(cur) && !crowd && !silent && count(won) < PASS ? missed() : '';
   const key = cur.of && cur.loop && !crowd && pay === undefined && grown;
   last = {
     key,
@@ -174,6 +176,7 @@ export function result(won, crowd, v, signs, pay, takes) {
     bars,
     pay,
     takes,
+    silent,
     next: pay === undefined ? nextMember() : '',
   };
   put();
@@ -221,7 +224,7 @@ function keyWords({p, was, level, steady, n, solo}) {
   )}<b>${sharps(p.of.replace(/^ch/, ''))}</b></span><div><h2>${name}${grew ? ' grew' : ''}</h2><p>${words}</p></div>${solo ? `<button class="round" data-tape aria-label="Hear your solo">${ic('hear')}</button>` : ''}</div>`;
 }
 function put() {
-  const {key, won, crowd, v, bars, pay, next, takes} = last,
+  const {key, won, crowd, v, bars, pay, next, takes, silent} = last,
     signs = crowd ? [] : last.signs,
     res = $('res'),
     n = count(won),
@@ -239,31 +242,35 @@ function put() {
   // the buttons lie among them, where style.css puts them for this kind of result
   document.body.dataset.kind = key
     ? 'key'
-    : job
-      ? 'paid'
-      : end
-        ? 'end'
-        : bars
-          ? 'weak'
-          : more
-            ? 'faster'
-            : well
-              ? 'step'
-              : 'again';
+    : silent
+      ? 'again'
+      : bars
+        ? 'weak'
+        : job
+          ? 'paid'
+          : end
+            ? 'end'
+            : more
+              ? 'faster'
+              : well
+                ? 'step'
+                : 'again';
   res.innerHTML =
     `<div class="rp">${tableau(v, [win.w, win.h * 0.51], band(), {up: well, dim: !well && !job, crowd: job})}${chips(last, best)}</div>` +
     `<div class="under">${end ? little(end, !!next) : ''}${bars}${
       key
         ? keyWords(key)
-        : `<div class="won">${STARS.map(([icon, what, word], i) => starPic(icon, `${[what, ...under[i]].join(', ')}: ${won[i] ? 'star' : 'no star'}`, won[i], word, under[i])).join('')}${(
-            signs || []
-          )
-            .map(
-              ([icon, what, ok]) =>
-                `<span class="touch">${starPic(icon, `${what}: ${ok ? 'yes' : 'not yet'}`, ok, WORD[icon])}</span>`,
+        : silent
+          ? `<div class="unheard"><h2>${UNHEARD[0]}</h2><p>${UNHEARD[1]}</p></div>`
+          : `<div class="won">${STARS.map(([icon, what, word], i) => starPic(icon, `${[what, ...under[i]].join(', ')}: ${won[i] ? 'star' : 'no star'}`, won[i], word, under[i])).join('')}${(
+              signs || []
             )
-            .join('')}</div>`
-    }${pay ? `<div class="pay">${ic('coin')}<b>+${pay}</b></div>` : ''}${next}</div>`;
+              .map(
+                ([icon, what, ok]) =>
+                  `<span class="touch">${starPic(icon, `${what}: ${ok ? 'yes' : 'not yet'}`, ok, WORD[icon])}</span>`,
+              )
+              .join('')}</div>`
+    }${job && !silent ? `<div class="pay">${ic('coin')}<b>+${pay}</b></div>` : ''}${next}</div>`;
   $('faster').hidden = !more || !!end;
   if (more) {
     $('faster').innerHTML = `${ic('bpm')}${tempo(cur)} to ${lifted(cur)}`;
@@ -377,6 +384,7 @@ export function again() {
 // the bit that went wrong
 $('missed').onclick = () => {
   if (g || flow.busy) return;
+  if (flow.pending === 'booking') return fixSong(flow.booking);
   md.slip = true;
   again();
 };

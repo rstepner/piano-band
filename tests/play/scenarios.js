@@ -1155,6 +1155,7 @@ export const SCENARIOS = {
       await t.evalIn(async () => (await import('/js/screens/bookings.js')).openBookings());
       const list = () => t.all('.offer:not(.closed)', 'gig');
       must('three gigs on the list', (await list()).length === 3);
+      must('what the first can pay', (await words(t, SEL.gig(0))).includes('20 to 35'));
       await t.tap(SEL.gig(0));
       must('the song in three parts, then all of it', (await t.all('#warm [data-p]', 'p')).length === 4);
       await t.tap('warmSkip');
@@ -1162,8 +1163,30 @@ export const SCENARIOS = {
       await t.tap('music');
       await t.tap('leave');
       must('left early: back on the list, not paid', (await saved(t)).coins === 130 && (await list()).length === 3);
+      // nobody plays: no coins, and it says why
       await t.tap(SEL.gig(0));
       await t.tap('warmSkip');
+      await t.adv(((p.ev.at(-1).p + p.ev.at(-1).d + p.bar) * 60000) / p.bpm + 5000, 'silence');
+      must('it says that nothing was heard', (await words(t, '#res')).includes('No notes heard.Check your piano.'));
+      const quiet = await saved(t);
+      must(
+        'silence pays nothing, and it stays on the list',
+        quiet.coins === 130 && quiet.book.offer.some(o => o.id === 'bk1') && !quiet.book.played.length,
+      );
+      // a third of the notes: half the pay, the bars to fix, and then the full song again
+      await t.tap('again');
+      await t.play('booking', {
+        ...well,
+        slips: Object.fromEntries(p.ev.flatMap((_, i) => (i % 3 ? [[i, 'miss']] : []))),
+      });
+      await t.adv(1500, 'poor');
+      must('a third right pays half', (await saved(t)).coins === 140);
+      must('it can be fixed', await shown(t, '#missed'));
+      await t.tap('#missed');
+      await t.play('booking', {beat: 1100, until: '#warm:not([hidden])'});
+      const full = await words(t, SEL.warm);
+      must('then the full song again: ' + full, full.includes('Full song') && full.includes('Each star adds 5 coins.'));
+      await t.tap('warmGo');
       await t.play('booking', well);
       await t.adv(1500, 'paid');
       const after = await saved(t);

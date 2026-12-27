@@ -19,7 +19,8 @@ const {save, setG} = run;
 const {HALL, VENUE} = await import('../js/content/venues.js');
 const {SHELVES} = await import('../js/content/shop.js');
 const {BOOKINGS} = await import('../js/content/bookings.js');
-const {FINGERS, places} = await import('../js/content/fingers.js');
+const {FINGERS, places, plays} = await import('../js/content/fingers.js');
+const {fingered} = await import('../js/content/findfingers.js');
 const {sections} = await import('../js/content/sections.js');
 const {GROUPS} = await import('../js/content/songbook.js');
 const {DREAM, placeFile, scene} = await import('../js/draw/places.js');
@@ -214,6 +215,28 @@ test('every part can be drawn, and where the fingers are known each note you pla
       if (text && id !== 'L15c')
         assert.equal(text.replace(/\s/g, '').length, times, `${id}, ${lh ? 'left' : 'right'} hand`);
     });
+});
+every('every part of a booking shows each hand that plays, with a finger for every note', BOOKINGS, p => {
+  const q = fingered(p),
+    printed = lh => p.ev.flatMap((e, i) => (inHand(e, lh) && (lh ? e.lf : e.f) ? [i] : []));
+  return [
+    ...sections(q).flatMap(s =>
+      [false, true].flatMap(lh => {
+        const own = plays(s, lh),
+          hand = lh ? 'left' : 'right';
+        if (!own.length) return [];
+        return [
+          ...(places(s).some(x => x.hand === hand) ? [] : [`${s.t}: no ${hand} hand`]),
+          ...(own.every(x => x.f?.every(Boolean)) ? [] : [`${s.t}: a finger is missing, ${hand} hand`]),
+        ];
+      }),
+    ),
+    ...[false, true].flatMap(lh =>
+      printed(lh)
+        .filter(i => (lh ? q.ev[i].lf !== p.ev[i].lf : q.ev[i].f !== p.ev[i].f))
+        .map(i => `note ${i + 1}: another finger than printed`),
+    ),
+  ];
 });
 every('the parts of a song are short, in order, begin on a note and hold what the song has there', TAUGHT, p =>
   sections(p).flatMap((s, k) => {
