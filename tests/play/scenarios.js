@@ -143,6 +143,10 @@ const saved = t => t.evalIn(k => JSON.parse(localStorage[k]), KEY);
 const words = (t, s) => t.evalIn(s => document.querySelector(s).textContent, s);
 const shown = (t, s) => t.evalIn(s => !!document.querySelector(s)?.checkVisibility(), s);
 const screen = t => t.evalIn(() => document.body.dataset.at); // home, res, keys, or nothing: the music
+const wonStars = t =>
+  t.evalIn(() =>
+    [...document.querySelectorAll('#res [aria-label$=": star"]')].map(e => e.getAttribute('aria-label').split(':')[0]),
+  );
 const signs = t => t.evalIn(() => document.querySelectorAll('#warm .today > span').length); // of the sitting that is up
 const running = t => t.evalIn(() => document.body.classList.contains('run'));
 const bigNow = async t => (await t.all(SEL.big, 'stop'))[0];
@@ -562,8 +566,12 @@ export const SCENARIOS = {
         beat: 1000,
         slips: {1: 'wrong', 3: 'octave', 5: 'wrong3', 7: 'octave3', 9: 'stall', 11: 'skip', 13: 'late'},
       });
-      const r = await resultOf(t);
-      must(`five slips, no star for steady: ${J(r)}`, r.slips === 5 && r.stars < 3);
+      const r = await resultOf(t),
+        won = await wonStars(t);
+      must(
+        `five slips, and the one star for the long note: ${J([r, won])}`,
+        r.slips === 5 && J(won) === J(['Long notes held']),
+      );
       await t.tap('again');
       await t.play('L1a', {shift: 12, beat: 800});
       must('a keyboard set an octave higher is fine', (await resultOf(t)).slips === 0);
@@ -1854,34 +1862,6 @@ export const SCENARIOS = {
       await t.adv(2000, 'one missed');
       const heard = await words(t, '#res .won');
       must('it ends without the missed note: ' + heard, (await screen(t)) === 'res' && /14 of 15 heard/.test(heard));
-    },
-  },
-  // a page left open on a phone: a newer game is loaded once at home, never in a run, and never again for the same one
-  'new-version': {
-    store: J(FULL),
-    async run(t) {
-      // the player comes back to the page a while later
-      const back = loads =>
-        t.loadsAfter(async () => {
-          await t.adv(61000); // it does not look twice in a minute
-          await t.evalIn(() => document.dispatchEvent(new Event('visibilitychange')));
-        }, loads);
-      await t.publish('Sat, 01 Jan 2000 00:00:00 GMT');
-      must('an older one is left alone', !(await back(false)));
-      await t.publish('Fri, 01 Jan 2100 00:00:00 GMT');
-      await playStep(t, 'L1', 0);
-      must('not in a run', !(await back(false)) && (await running(t)));
-      await t.tap('pauseBtn');
-      await t.tap('leave');
-      // a run that starts while the new files are on their way
-      const go = await t.hold('**/style.css');
-      await back(false);
-      await playStep(t, 'L1', 0);
-      must('not in a run that began meanwhile', !(await t.loadsAfter(go, false)) && (await running(t)));
-      await t.tap('pauseBtn');
-      await t.tap('leave');
-      must('at home it is loaded', await back(true));
-      must('and only once', !(await back(false)));
     },
   },
   // a page left open on a phone: a newer game is loaded once at home, never in a run, and never again for the same one
