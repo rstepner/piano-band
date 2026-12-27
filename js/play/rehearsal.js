@@ -311,12 +311,12 @@ function signs() {
   countDown();
 }
 // The next part starts by itself, so your hands can stay on the keys. The ring of the button fills meanwhile, and a tap beside the buttons stops it.
-// Not the whole song of a booking: that is one take for money, and it waits for you.
+// Not the whole song of a booking, or a gig: that is the real thing, and it waits for you.
 const WAIT = 5; // seconds
 let timer = 0;
 function countDown() {
   hold();
-  if (now.k === now.parts.length || (now.job && now.k === now.parts.length - 1)) return;
+  if (now.k === now.parts.length || (toShow() && now.k === now.parts.length - 1)) return;
   // while you listen to it, the seconds have not begun
   if (box.querySelector('[data-w=hear].on')) return (timer = setTimeout(countDown, 300));
   const go = box.querySelector('.tell .go');
