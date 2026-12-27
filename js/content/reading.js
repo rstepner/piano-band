@@ -15,6 +15,10 @@ export const rl = (i, lh) => ({
   },
 });
 
+// The position your reading has come to: the warm-up reads there, and a good line there moves you on.
+// Without the dream you start in C and climb in save.rpOwn, as save.rp would hold back the lines of your lessons too.
+export const readAt = () => save.rp ?? save.rpOwn ?? 0;
+
 // reading practice: random notes, with the ones you read slowly coming up more
 export const READ = [
   ['r-treble', 'Treble staff', 28, 40],

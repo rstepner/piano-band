@@ -3,7 +3,7 @@
 import {$, dreaming, flow, g, md, save, seq, src, store, to, today} from '../state.js';
 import {barNo} from '../music.js';
 import {crash, ctx} from '../sound.js';
-import {POS, climbed, readLine} from '../content/reading.js';
+import {POS, climbed, readAt, readLine} from '../content/reading.js';
 import {kind} from '../content/pieces.js';
 import {MEMBERS, SOLOIST, band} from '../draw/people.js';
 import {clearPage, mark, pg} from '../draw/sheet.js';
@@ -250,9 +250,10 @@ function finishLine(run) {
     // good: right and in time. poor: lost for much of it
     const by = climbed(won[0] && won[1], score < 60);
     if (by) up = by > 0 ? ' Your reading lines get a step harder.' : ' Your reading lines get a step easier.';
-    if (won[0] && !p.tap && p.pi === save.rp && save.rp < 3) {
-      save.rp++;
-      up += ` They move on to ${POS[save.rp][0]}.`;
+    const at = readAt();
+    if (won[0] && !p.tap && p.pi === at && at < 3) {
+      save[save.rp === undefined ? 'rpOwn' : 'rp'] = at + 1;
+      up += ` They move on to ${POS[at + 1][0]}.`;
     }
     if (won[0] && !p.tap) readWell(p.pi);
     up += proved();

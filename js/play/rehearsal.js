@@ -14,7 +14,7 @@ import {$, cur, flow, g, md, save, store, to, today} from '../state.js';
 import {er} from '../content/ear.js';
 import {LESSONS} from '../content/lessons.js';
 import {ALL, byId, kind, piece, short} from '../content/pieces.js';
-import {POS, rl} from '../content/reading.js';
+import {POS, readAt, rl} from '../content/reading.js';
 import {CH, SC1} from '../content/scales.js';
 import {places} from '../content/fingers.js';
 import {chordPart, had, hardPart, scaleOf, stopsOf} from '../content/path.js';
@@ -187,8 +187,8 @@ function plan() {
       }),
     back?.id !== next?.id && back,
     ...keysInTurn(),
-    lastOpen() && fresh('ear', 'Play it back', er(Math.min(save.rp ?? 0, POS.length - 1)).gen),
-    fresh('read', 'Reading line', rl(POS.length - 1).gen), // as far as your reading has come
+    lastOpen() && fresh('ear', 'Play it back', er(Math.min(readAt(), POS.length - 1)).gen),
+    fresh('read', 'Reading line', () => rl(readAt()).gen()), // asked each time, as a good line moves you on
     old && !met.includes(old.id) && tune(old),
   ].filter(Boolean);
 }
