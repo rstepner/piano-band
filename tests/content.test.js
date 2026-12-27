@@ -5,12 +5,12 @@ import fs from 'node:fs';
 
 globalThis.localStorage = {getItem: () => null, setItem() {}};
 globalThis.matchMedia = () => ({matches: false});
-const {ALL, KEYTUNE, byId} = await import('../js/content/pieces.js');
+const {ALL, KEYTUNE, byId, kind} = await import('../js/content/pieces.js');
 const {LESSONS} = await import('../js/content/lessons.js');
 const {LINES, POS, READ, STEPS, climbed, drill, line} = await import('../js/content/reading.js');
 const {save} = await import('../js/state.js');
 const {VENUE} = await import('../js/content/venues.js');
-const {PARTS, nextPart, placeOf, won} = await import('../js/play/placing.js');
+const {LAPS, PARTS, nextPart, placeOf, won} = await import('../js/play/placing.js');
 const {barNo, chordOf, inHand, left} = await import('../js/music.js');
 const {SETS} = await import('../js/samples.js');
 const {sheet} = await import('../js/draw/engrave.js');
@@ -370,5 +370,12 @@ test('every place can be reached, is a lesson, and has a steady tune from before
     assert.ok(at(lesson) >= 0, lesson);
     assert.ok(!p.loop && !p.read && p.ev.length >= 20, first);
     assert.ok(at(first) >= 0 && (at(first) < at(lesson) || lesson === 'L1'), `${first} before ${lesson}`);
+    // and laps for the bass player and the guitarist, from before it too. Lessons 1 and 4 bring them on their own.
+    const laps = LAPS[first] || [];
+    assert.equal(laps.length, at(lesson) > 3 ? 4 : 0, first);
+    laps.forEach((id, k) => {
+      assert.equal(kind(byId(id)), k ? 'Scale' : 'Chords', id);
+      assert.ok(at(id) <= at(lesson) || id === 'D1', `${id} before ${lesson}`);
+    });
   }
 });

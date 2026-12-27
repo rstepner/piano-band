@@ -25,6 +25,15 @@ const PLACES = [
   {lesson: 'L4', needs: [0, 0, 1], first: 'L2b'},
   {lesson: 'L1', needs: [0, 0, 0], first: 'L1b'},
 ];
+// After that tune: chords for the bass player, and scales in three keys for the guitarist, all from the lessons before.
+// Lessons 1 and 4 have none, because the lessons after them bring both.
+export const LAPS = {
+  L3b: ['chC', 'C1', 'G1', 'D1'],
+  L8c: ['chC', 'C1', 'G1', 'F1'],
+  L7b: ['chG', 'G1', 'D1', 'F1'],
+  L14b: ['chD', 'D1', 'F1', 'Am1'],
+  L16b: ['chD', 'D1', 'Am1', 'Bm1'],
+};
 
 // was a part played well? tune: 2 slips or fewer and 75% steady. chords, scale: 1 slip or none and 60% steady. reading: 80% right first time.
 export function well(sec, r) {
