@@ -4,7 +4,7 @@ import {$, save, src, store} from '../state.js';
 import {rouse, tuneUp} from '../sound.js';
 import {ic, pianoPic, tableau} from '../draw/art.js';
 import {DREAM} from '../draw/places.js';
-import {connect, wantMic, wire} from '../piano/input.js';
+import {canKeys, connect, keysApp, useKeys, useMic, wantMic, wire} from '../piano/input.js';
 import {dream, onward} from '../play/dream.js';
 import {onTurn, win} from './edges.js';
 import {front} from './front.js';
@@ -34,20 +34,31 @@ export const obEnd = () => {
     store();
   }
 };
-export function ob(k) {
+// the two ways to play: by keyboard, or by microphone where the browser has no MIDI. failed: no keyboard was found
+function pianos(failed) {
+  const mic = !canKeys || wantMic,
+    way = (id, sign, name, text, main) =>
+      `<button${main ? ' class="main"' : ''} data-ob="${id}"${id === 'piano' && !canKeys ? ' disabled' : ''}>${ic(sign)}<span><b>${name}</b>${text}</span></button>`,
+    keys = !canKeys
+      ? `Needs ${keysApp()}`
+      : failed
+        ? 'Not found. Turn it on, then try again'
+        : 'By cable or Bluetooth (MIDI)';
+  return `<div class="pianos">${way('piano', src && src !== 'mic' ? 'ok' : 'piano', 'Keyboard', keys, !mic)}${way('mic', 'mic', 'Microphone', "Any piano. Can't hear wrong keys", mic)}</div>`;
+}
+export function ob(k, failed) {
   obK = k;
   const o = $('ob');
   o.hidden = false;
   menu(false);
   tuneUp(); // the orchestra plays as soon as the dream begins
-  const skip = `<button class="round" data-ob="skip" aria-label="Skip">${ic('next')}</button>`;
   if (k === 0) {
     // the hall comes next: fetch its pictures now
     for (const [, file] of dreamHall().matchAll(/href="([^"]*)"/g)) new Image().src = file;
-    o.innerHTML = `<div class="find">${pianoPic()}<h2>Your piano</h2><button class="main" data-ob="piano" aria-label="Find my piano">${ic(src ? 'ok' : 'play')}</button></div>${skip}`;
+    o.innerHTML = `<div class="find">${pianoPic()}<h2>Your piano</h2>${pianos(failed)}</div><button class="round" data-ob="skip" aria-label="Skip">${ic('next')}</button>`;
   } else if (k === DREAMING) {
     // the hall, and one key of the piano to press. The piano is asked for now, so that its keys start it.
-    o.innerHTML = `<button class="hall" data-ob="aud" aria-label="Play the piano">${dreamHall()}${PRESS}</button>${skip}`;
+    o.innerHTML = `<button class="hall" data-ob="aud" aria-label="Play the piano">${dreamHall()}${PRESS}</button><div class="quiz"><div><h2>Find your level</h2><p>A short test: read and play. New to piano? Skip it.</p></div><button data-ob="skip">Skip</button></div>`;
     if (!src && !wantMic) wire();
   } else {
     obEnd();
@@ -64,18 +75,20 @@ $('ob').onclick = async e => {
     rouse();
     return ob(obK + 1);
   }
-  if (a === 'piano') {
+  if (a === 'piano' || a === 'mic') {
     rouse();
-    if (!src) {
+    const mic = a === 'mic';
+    if (!src || mic !== (src === 'mic')) {
       $('note').hidden = true;
       b.classList.add('busy');
-      b.innerHTML = ic('seek');
+      b.querySelector('.ic').outerHTML = ic('seek');
       try {
-        await connect();
+        if (mic) useMic();
+        await (mic ? connect() : useKeys());
       } catch (e) {}
       if (obK !== 0) return;
     }
-    return ob(src ? DREAMING : 0);
+    return ob(src ? DREAMING : 0, !mic);
   }
   if (a === 'aud') {
     rouse();

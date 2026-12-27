@@ -20,17 +20,20 @@ export function closeRound(g) {
 const WEAK = 0.75; // under three notes in four right
 const list = a => (a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a.at(-1)}` : `${a[0]}`);
 
+// mic: played by microphone, which can't hear a wrong key: then a note was only heard, not right.
 // run: its numbers (score.js). again: it was played once more already, so now it is good enough.
-export function tale(g, run, {again, comesBack} = {}) {
+export function tale(g, run, {again, comesBack, mic} = {}) {
   const {p, ev, rounds} = g,
     last = rounds.at(-1),
     ok = run.N - run.bad,
+    right = mic ? 'heard' : 'right',
+    none = mic ? 'Nothing was missed.' : 'Nothing to fix.',
     weak = !again && ok < WEAK * run.N,
     bar = k => Math.max(0, barNo(p, ev[k].p)) + 1, // the notes that lead in belong to bar 1
     bars = [...new Set(ev.map((_, k) => bar(k)))],
     inBar = (b, set) => [...set.keys()].filter(k => bar(k) === b).length;
   return {
-    head: `${p.part}: ${ok} of ${run.N} notes right`,
+    head: `${p.part}: ${ok} of ${run.N} notes ${right}`,
     good: good(),
     fix: fix(),
     weak,
@@ -40,11 +43,11 @@ export function tale(g, run, {again, comesBack} = {}) {
   function good() {
     const steady = run.steady >= 75 && g.lead,
       clean = bars.filter(b => !inBar(b, last.bad) && !inBar(b, last.off));
-    if (!last.bad.size) return `Every note was right${steady && !last.off.size ? ', and steady in time' : ''}.`;
+    if (!last.bad.size) return `Every note was ${right}${steady && !last.off.size ? ', and steady in time' : ''}.`;
     if (steady && clean.length)
       return clean.length > 2
-        ? `${clean.length} of ${bars.length} bars were right, and steady in time.`
-        : `Bar${clean.length > 1 ? 's' : ''} ${list(clean)} ${clean.length > 1 ? 'were' : 'was'} right, and steady in time.`;
+        ? `${clean.length} of ${bars.length} bars were ${right}, and steady in time.`
+        : `Bar${clean.length > 1 ? 's' : ''} ${list(clean)} ${clean.length > 1 ? 'were' : 'was'} ${right}, and steady in time.`;
     if (rounds[0].bad.size > last.bad.size)
       return `${rounds[0].bad.size} slips the first time, only ${last.bad.size} now.`;
     if (g.lead && g.rate >= 1) return 'You got to full speed.';
@@ -71,8 +74,8 @@ export function tale(g, run, {again, comesBack} = {}) {
     if (faster?.n > 1 && before?.slow && !last.slow && !inBar(faster.b, before.bad))
       return `Bar ${faster.b} was right slowly, and slipped when it got faster.`;
     if (most) return aNote(most.k) + more;
-    if (last.slow) return 'Nothing to fix. Slow is right for today.';
-    return 'Nothing to fix.';
+    if (last.slow) return `${none} Slow is right for today.`;
+    return none;
   }
 
   // the note that went wrong, its finger, and the key that was struck
@@ -84,7 +87,7 @@ export function tale(g, run, {again, comesBack} = {}) {
       finger = own?.f?.[own.n.findIndex(a => a.m === n.m)],
       where = `Bar ${bar(k)}: `,
       what = finger ? `the ${n.s} is finger ${finger}.` : `the note is ${n.s}.`;
-    if (x === undefined) return `${where}${what} You missed it.`;
+    if (x === undefined) return `${where}${what} ${mic ? 'It was not heard' : 'You missed it'}.`;
     const s = spell(x, p, p.k, e.k),
       name = LET[((s.step % 7) + 7) % 7] + s.acc;
     return `${where}${what} You played ${name === n.s ? 'it in another octave' : name}.`;

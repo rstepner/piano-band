@@ -257,6 +257,7 @@ export const SCENARIOS = {
     size: UP,
     async run(t) {
       await t.tap('obPiano');
+      must('it says that it is a test', /test.*Skip/.test(await words(t, '.quiz')));
       await toTheDream(t);
       await t.play('L1b', {max: 4, beat: 750});
       await t.tap('music');
@@ -1721,6 +1722,7 @@ export const SCENARIOS = {
       await t.adv(3000, 'read');
       await t.play('L1a', {beat: 900});
       must('a whole step heard', (await screen(t)) === 'res' && (await saved(t)).star['L1.0'] === 3);
+      must('heard, not right', /15 of 15 heard/.test(await words(t, '#res .won')));
     },
   },
   // the phone keeps the sound asleep, or puts it to sleep in the middle of a tune
