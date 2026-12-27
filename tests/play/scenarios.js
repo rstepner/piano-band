@@ -670,6 +670,12 @@ export const SCENARIOS = {
     async run(t) {
       await choose(t, 'C1');
       await t.tap('play');
+      await t.play('scale1', {ledBeat: 857, until: '#lane.back'});
+      const [x, gap] = await t.evalIn(() => {
+        const lane = document.getElementById('lane').getBoundingClientRect();
+        return [lane.x, lane.y - document.getElementById('stage').getBoundingClientRect().bottom];
+      });
+      must('the music stays in its place when it says Again', x === 0 && gap === 0);
       await t.play('scale1', {ledBeat: 857, until: PAGE.solo});
       must('steady laps bring your solo', await t.evalIn(() => robot.has('#lane.solo')));
       await t.play('scale1', {ledBeat: 857});
