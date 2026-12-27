@@ -320,8 +320,34 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
   const lefts = p.ev.some(e => e.lf && e.pl !== false) && p.ev.map(e => inHand(e, true)), // the fingers of the left hand
     over = grand && p.ev.some(e => e.pf && !e.lh && !e.n[0].f), // on two staves the right hand has its fingers over the music, and the left hand under it
     under = e => (e.pf && (!over || e.lh)) || (e.lf && e.pl !== false),
-    head = (p.swing ? 24 : p.sym ? 18 : 0) + (over ? 18 : 0),
+    signsUp = p.swing ? 24 : p.sym ? 18 : 0,
     big = full ? Math.min(1.5, Math.max(1, H / 440)) : 1; // letters and finger numbers grow with a big page
+  // Fingers that were worked out (content/findfingers.js) are on every note, also those of a chord. As a stack like in print, or side by side ('row') where the lines are low, or not at all.
+  // worked[1]: the notes of the left hand for each event, or nothing where no finger is printed. worked[0]: the right hand's
+  const worked =
+      p.ev.some(e => e.n.some(n => n.finger)) &&
+      [false, true].map(lh => {
+        let was = '';
+        const notes = p.ev.map(e => {
+          const n = e.n.filter(n => !!(n.l ?? n.lh) === lh).sort((a, b) => a.m - b.m);
+          if (!n.length) return null;
+          const name = barNo(p, e.p) + ':' + n.map(x => x.m + '.' + x.finger),
+            again = n.length > 1 && name === was; // the same chord again in the bar
+          was = name;
+          return n[0].finger && !again && (lh ? e.pl : e.pf) ? n : null;
+        });
+        return new Map(p.ev.map((e, i) => [e, notes[i]]));
+      }),
+    rightUp = !!worked && grand;
+  let style = 'stack',
+    head = signsUp + (over ? 18 : 0);
+  const stackOf = list => (style === 'none' ? 0 : max(list, n => (n ? (style === 'row' ? 1 : n.length) : 0), 0));
+  const print = how => {
+    style = how;
+    const rightHigh = rightUp && stackOf([...worked[0].values()]);
+    if (rightUp) head = signsUp + (rightHigh && 5 + 13 * big * rightHigh);
+  };
+  if (worked) print('stack');
   // What stands under the notes of these events, the letters z times as large: nameRow is how far the chords' names are under the letters, foot how high it all is.
   const below = (ev, z) => {
     const both = ev.some(e => {
@@ -329,7 +355,9 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
         return a.chord && a.note;
       }),
       nameRow = both ? 15 * z : 0,
-      stack = Math.max(0, ...ev.filter(under).map(e => (e.pf && e.n[0].f ? e.n.length : 1))); // the fingers of a chord stand over each other
+      stack = worked
+        ? stackOf(ev.flatMap(e => (rightUp ? [1] : [0, 1]).map(k => worked[k].get(e))))
+        : Math.max(0, ...ev.filter(under).map(e => (e.pf && e.n[0].f ? e.n.length : 1))); // the fingers of a chord stand over each other
     return {nameRow, foot: (names ? 20 * z + nameRow : 4) + (stack && (3 + 13 * stack) * z)};
   };
   const {foot: footAll, nameRow: nameRowAll} = below(p.ev, big);
@@ -417,9 +445,23 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
       lastRow.unshift(prevRow.pop()); // no bar alone at the end
     return lines;
   };
-  const plan = many ? pages() : two();
+  const plan = many ? (worked ? withFingers() : pages()) : two();
   const {h, lines, K} = plan;
 
+  // The fingers must not cost the second line, or make the notes too small. In a part, where you learn them, they are always there.
+  function withFingers() {
+    print('none');
+    const bare = pages(),
+      good = a => a?.K >= Math.min(2, bare.K) && a.h >= Math.min(4.4, bare.h * 0.9);
+    print('stack');
+    const stack = pages();
+    if (good(stack)) return stack;
+    print('row');
+    const row = pages();
+    if (row && (p.part || good(row))) return row;
+    print('none');
+    return bare;
+  }
   // One size for every line, and one or two lines on the page.
   function two() {
     const h1 = fit(size(1)),
@@ -482,7 +524,7 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
         // the lines of a piece that goes round come in every place, and the one after its last is its first again
         const places = K =>
           Array.from({length: K}, (_, k) => Math.max(...highs.filter((_, L) => p.loop || L % K === k)));
-        let K = p.loop ? Math.max(2, lines.length) : lines.length;
+        let K = Math.min(p.loop ? Math.max(2, lines.length) : lines.length, Math.floor(H / Math.min(...highs)));
         while (K && sum(places(K)) > H) K--;
         if (!K) continue;
         const last = Math.ceil(lines.length / K) - 1;
@@ -490,6 +532,7 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
           best = {h, lines, set, highs, places: places(K), K, last, first: best?.first ?? h};
       }
     }
+    if (!best) return null; // no room for a single line
     // what is left over goes between the lines
     const {h, lines, set, highs, places, K} = best,
       gap = Math.min(24, (H - sum(places)) / (K + 1));
@@ -829,6 +872,16 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
             if (note) g += name(note, 15 * z);
             if (chord && !again(+i)) g += name(chord, 15 * z + nameRow, ' chord');
           }
+          if (worked && style !== 'none')
+            for (const [k, list] of worked.entries()) {
+              const n = list.get(e),
+                v = rightUp && !k ? y0 + head - 5 : foot0 + foot - 4 * z;
+              if (!n) continue;
+              g +=
+                style === 'row'
+                  ? text(own[0].x, v, n.map(x => x.finger).join(n.length > 1 ? '\u2009' : ''), f(13 * z))
+                  : n.map((x, j) => text(own[0].x, v - 13 * z * j, x.finger, f(13 * z))).join('');
+            }
           const finger = (ev, v) =>
             (ev[i].n[0].f
               ? ev[i].n.map((n, j) => text(own[0].x, v - 13 * z * j, n.f, f(13 * z))).join('')
@@ -837,9 +890,9 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
               ? `<circle cx="${f(own[0].x)}" cy="${f(v - 4.5 * z)}" r="${f(8.5 * z)}" fill="none" stroke="#d61f5c" stroke-width="1.8"/>`
               : ''); // circled: the hand moves here
           const told = ev => !few || !+i || pass(ev, +i);
-          if (e.pf && nm === top(e) && told(p.ev))
+          if (!worked && e.pf && nm === top(e) && told(p.ev))
             g += finger(p.ev, over && !e.lh ? y0 + head - 5 : foot0 + foot - 4 * z);
-          if (lefts?.[i]?.f && e.pl !== false && told(lefts)) g += finger(lefts, foot0 + foot - 4 * z);
+          if (!worked && lefts?.[i]?.f && e.pl !== false && told(lefts)) g += finger(lefts, foot0 + foot - 4 * z);
         }
         marks.push(`<g class="ev" data-i="${i}">${g}</g>`);
       }

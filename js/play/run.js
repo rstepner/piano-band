@@ -226,7 +226,7 @@ function hint(e, need, x, octaves) {
     );
   }
   const not = octaves ? 'Right note, wrong octave' : `Not ${NN[pitch(x)]}`,
-    finger = need.f ?? ((need.l ?? need.lh) && e.lf ? e.lf : need === top(e) && e.f),
+    finger = need.f ?? need.finger ?? ((need.l ?? need.lh) && e.lf ? e.lf : need === top(e) && e.f),
     named = g.sec || g.miss > 1 || save.names === 'on';
   if (named) el(g.i).classList.add('help');
   if (g.miss > (g.sec ? 1 : 2))
