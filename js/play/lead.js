@@ -150,6 +150,7 @@ export function clock() {
   if (dropLate(now)) return;
   if (g.i < g.ev.length) return;
   if (g.p.loop && !seq) lap();
+  else if (g.p.part && g.rate < 1) speedUp();
   else finish();
 }
 
@@ -470,10 +471,28 @@ export function secGo(msg = FIX, sign = 'again') {
   turn(sign, msg, secs);
   upTo(a, secs);
 }
-// A part of a song (content/sections.js): all of it is a stretch at your own speed first, and then it goes by in time, once and without a stop.
+// A part of a song (content/sections.js): all of it is a stretch at your own speed first. Then it goes by in time, without a stop: slowly, and up to the real speed.
+// When the slow round went well the real speed comes next, else there is one step in between. Only the last round counts for its stars.
+const STEPS = [0.6, 0.8, 1], // of the real speed
+  SAID = ['Slowly, in time', 'A little faster', 'Full speed'];
+function speedUp() {
+  const last = g.ev.at(-1),
+    slips = g.wrong + g.skips,
+    k = g.rate && slips <= g.ev.length / 10 ? STEPS.length - 1 : STEPS.findIndex(x => x > g.rate),
+    wait = Math.max(TURN, breath(last));
+  g.rate = STEPS[k];
+  g.tp = 60 / (g.o.bpm * g.p.q) / g.rate;
+  g.wrong = g.skips = 0;
+  g.bad.clear();
+  g.cut.clear();
+  g.timing.clear();
+  countIn(0, SAID[k], wait);
+  turn(k ? 'bpm' : 'drum', SAID[k], wait);
+}
 export function ownPace() {
   g.stops = STOPS;
   g.lead = false;
+  g.rate = 0;
   g.sec = {a: 0, b: g.ev.length - 1, w: 0, s: 0, bad: new Set(), r: [], times: 0};
   g.per = g.tp * 1.25;
   secGo('At your own pace', 'read');
@@ -484,6 +503,7 @@ function secOver() {
   const {a, b, drill} = g.sec;
   g.sec = null;
   g.tint = g.bars && new Set(g.bars);
+  if (g.o.lead && g.p.part) return speedUp();
   if (g.o.lead) return inTime(drill ? 0 : a, g.ev[b]);
   secGo('Now from the top');
   if (src === 'mic') aim(0, true);
