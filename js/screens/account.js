@@ -1,0 +1,135 @@
+// Keeping your progress: the question after your first lesson, the page behind the settings where you sign in, and when it is saved.
+// A code and no link: a link in an email opens in another browser than the one you play in.
+
+import {$, flow, g, onStore} from '../state.js';
+import {LESSONS} from '../content/lessons.js';
+import {esc, ic} from '../draw/art.js';
+import {learnt} from '../play/progress.js';
+import {me, note, on, sendCode, signIn, signOut, sync, waiting} from '../sync.js';
+import {idle} from './fresh.js';
+import {menu} from './menu.js';
+
+const HOUR = 36e5; // as long as a code is good
+const step = () => (me().refresh ? 'in' : Date.now() - me().sent < HOUR ? 'code' : 'email');
+
+const field = (name, label, more) => `<label>${label}<input name="${name}" required ${more}></label>`;
+const PAGE = {
+  email: ({email, user}) => ({
+    head: user ? 'Sign in again' : 'Keep your progress?',
+    text: 'This browser can lose it. We send you a code by email, and then it is kept, on all your devices.',
+    form: field(
+      'email',
+      'Your email',
+      `type="email" autocomplete="email" value="${esc(email || '')}"${user ? ' readonly' : ''}`,
+    ),
+    go: 'Send the code',
+  }),
+  code: ({email}) => ({
+    head: 'Type the code',
+    text: `It is on its way to ${esc(email)}. That can take a minute.`,
+    form: field('code', 'The code', 'inputmode="numeric" autocomplete="one-time-code" pattern="\\s*[0-9]{6,10}\\s*"'),
+    go: 'Keep my progress',
+    other: 'Send a new code',
+  }),
+  in: ({email, rev}) => ({
+    head: rev ? 'Your progress is kept' : 'Not saved yet',
+    text: rev
+      ? `It saves by itself, for ${esc(email)}. Sign in with the same email on another device.`
+      : `You are signed in as ${esc(email)}. Your progress goes along as soon as it can.`,
+    form: '',
+    go: 'Sign out',
+  }),
+};
+function wrong({status}, at) {
+  if (!status) return 'No connection. Try again.';
+  if (status === 429) return 'Too many tries. Wait a few minutes.';
+  if (status >= 500) return 'That did not work. Try again later.';
+  return at === 'code' ? 'That code is wrong or too old.' : 'We cannot send a code to this email.';
+}
+
+function open() {
+  if (g || flow.busy || $('keep')) return;
+  menu(false);
+  document.body.insertAdjacentHTML('beforeend', '<dialog id="keep" aria-labelledby="keeph"></dialog>');
+  const box = $('keep');
+  box.onclose = () => {
+    if (me().sent) note({sent: 0});
+    box.remove();
+  };
+  draw(box);
+  box.showModal();
+}
+function draw(box) {
+  const at = step(),
+    {head, text, form, go, other} = PAGE[at](me());
+  box.innerHTML = `<button class="round" aria-label="Close">${ic('close')}</button><h2 id="keeph">${head}</h2><p>${text}</p><form>${form}<p role="alert"></p><button class="${at === 'in' ? '' : 'main'}">${go}</button>${other ? `<button type="button" class="other">${other}</button>` : ''}</form>`;
+  const f = box.querySelector('form'),
+    say = t => (box.querySelector('[role=alert]').textContent = t);
+  box.querySelector('.round').onclick = () => box.close();
+  if (other)
+    box.querySelector('.other').onclick = () => {
+      note({sent: 0});
+      draw(box);
+    };
+  f.querySelector('input')?.focus();
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const b = f.querySelector('button');
+    if (b.disabled) return;
+    b.disabled = true;
+    say('');
+    try {
+      if (at === 'email') await sendCode(f.email.value.trim());
+      else if (at === 'code') {
+        await signIn(f.code.value.trim());
+        label();
+        // It may load the page anew, with what you had. Not when you went on to play meanwhile.
+        if (!(await sync(() => !g && !flow.busy))) later(5000);
+      } else if (!(await signOut())) throw {};
+      if (box.isConnected) draw(box);
+    } catch (e) {
+      say(wrong(e, at));
+      b.disabled = false;
+    }
+  };
+}
+
+function label() {
+  const {refresh, user, rev} = me(),
+    kept = !!(refresh && rev);
+  $('keepb').innerHTML =
+    ic('you') +
+    `<span>${kept ? 'Progress kept' : refresh ? 'Not saved yet' : user ? 'Sign in again' : 'Keep progress'}</span><i>${ic('ok')}</i>`;
+  $('keepb').setAttribute('aria-pressed', kept);
+}
+
+let timer;
+function later(ms) {
+  clearTimeout(timer);
+  timer = setTimeout(async () => {
+    await sync(idle);
+    label();
+  }, ms);
+}
+function home() {
+  if (waiting) later(0);
+  const {asked, user, sent} = me();
+  if (!idle() || user) return;
+  if (Date.now() - sent < HOUR) return open(); // the phone dropped the page while you were reading the email
+  if (asked || !LESSONS.some(learnt)) return;
+  note({asked: 1});
+  open();
+}
+
+if (on) {
+  $('hint').insertAdjacentHTML('afterend', '<button id="keepb"></button>');
+  $('keepb').onclick = open;
+  label();
+  onStore(() => later(3000)); // a few things are stored at the end of a piece: once is enough
+  addEventListener('online', () => later(0));
+  document.addEventListener('visibilitychange', () => later(0)); // before you leave, and when you come from another device
+  // every time you come home, once the road has moved on
+  new MutationObserver(() => setTimeout(home, 1500)).observe(document.body, {attributeFilter: ['data-at']});
+  later(0);
+  setTimeout(home, 1500);
+}

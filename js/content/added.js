@@ -1,20 +1,20 @@
-// The songs a player opened from their own files (musicxml.js). They are kept in this browser only, and never go anywhere.
+// The songs a player opened from their own files (musicxml.js). They are kept in this browser, and with your progress when you signed in (sync.js).
 // Each becomes a piece like any other, with its parts. Its id begins with "my".
 
 import {save, store} from '../state.js';
 import {findFingers} from './findfingers.js';
 import {barFrom, barNo, layout, note} from '../music.js';
 
-const KEY = 'band-game-songs';
+export const SONGS = 'band-game-songs';
 let kept = [];
 try {
-  kept = JSON.parse(localStorage.getItem(KEY) || '[]');
+  kept = JSON.parse(localStorage.getItem(SONGS) || '[]');
 } catch (e) {}
 
 // false: there is no room left in the browser
 function keep(list) {
   try {
-    localStorage.setItem(KEY, JSON.stringify(list));
+    localStorage.setItem(SONGS, JSON.stringify(list));
   } catch (e) {
     return false;
   }
@@ -28,7 +28,9 @@ export function addSong(song) {
   const old = kept.find(s => s.t === song.t),
     id = old?.id || 'my' + Date.now().toString(36);
   delete made[id];
-  return keep([...kept.filter(s => s !== old), {...song, id}]) ? id : '';
+  if (!keep([...kept.filter(s => s !== old), {...song, id}])) return '';
+  store(); // it goes along with your progress
+  return id;
 }
 export function dropSong(id) {
   keep(kept.filter(s => s.id !== id));
