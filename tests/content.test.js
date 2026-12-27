@@ -11,7 +11,8 @@ globalThis.Image = class {
 globalThis.document = {body: {classList: {add() {}, remove() {}}}};
 const {ALL, KEYTUNE, byId, kind} = await import('../js/content/pieces.js');
 const {LESSONS} = await import('../js/content/lessons.js');
-const {LINES, POS, READ, STEPS, climbed, drill, line} = await import('../js/content/reading.js');
+const {LINES, POS, READ, STEPS, climbed, drill, line, readLine, realTune, rl} =
+  await import('../js/content/reading.js');
 const {EARS, earTune} = await import('../js/content/ear.js');
 const run = await import('../js/state.js'); // run.g changes
 const {save, setG} = run;
@@ -35,6 +36,8 @@ const {dueKey, grow, levelOf, lifted} = await import('../js/play/keys.js');
 
 const TIED = ['rag', 'L18b', 'L20b', 'L21b', 'L22b', 'L28b', 'L31b', 'L32b', 'bk5', 'bk6', 'bk7', 'bk11', 'bk12']; // tunes with notes that are meant to run over a bar line
 
+const {UNSEEN} = await import('../js/content/unseen.js');
+
 const round = x => Math.round(x * 1000) / 1000;
 const lines = [
   ...LINES.map(l => ({...l.gen(), id: l.id})),
@@ -44,6 +47,7 @@ const lines = [
       [false, true].flatMap(lh => [1, 2, 3].map(n => ({...line(pos, lh, k), id: `step ${k} ${lh} ${n}`}))),
     ),
   ),
+  ...UNSEEN.map(u => ({...realTune(u), id: u.id})),
 ];
 const every = (what, list, check) =>
   test(what, () => {
@@ -250,6 +254,27 @@ test('reading lines go up a step after two good ones in a row, and down after tw
   save.rs = [STEPS.length - 1, 1];
   assert.equal(climbed(true, false), 0);
   delete save.rs;
+});
+test('a real tune comes every other time, each of them once, and fits its bars and its step', () => {
+  save.rs = [STEPS.length - 1, 0];
+  const met = [];
+  for (let i = 0; i < 2 * UNSEEN.length + 2; i++) {
+    const p = rl(3).gen();
+    readLine(p);
+    if (p.real) met.push(p.real.id);
+    if (i === 1) assert.ok(!p.real);
+  }
+  assert.deepEqual(met.sort(), UNSEEN.map(u => u.id).sort());
+  save.lines = undefined;
+  save.rs = [0, 0];
+  assert.ok(!rl(3).gen().real); // a beginner has only made-up lines
+  save.rs = undefined;
+  for (const u of UNSEEN) {
+    const {ev, bar, h, hb} = realTune(u),
+      end = ev.at(-1).p + ev.at(-1).d;
+    assert.equal(h.length, Math.ceil(end / (hb || bar)), `${u.id}: its chords`);
+    assert.ok(Math.abs((end + (u.pick || 0)) % bar) < 1e-6, `${u.id}: its bars`);
+  }
 });
 test('a reading line on one key stays on it, and the others move', () =>
   STEPS.forEach((s, k) => {

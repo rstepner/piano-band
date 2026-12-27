@@ -891,6 +891,17 @@ export const SCENARIOS = {
       await notes(t, await t.evalIn(() => robot.read(0)[0])); // once more, before the next note is due
       await t.play('line');
       must('a tap too many is a slip', (await resultOf(t)).first < 100);
+      // a real tune: only the end says which one it was
+      await t.evalIn(async () => ((await import('/js/state.js')).save.rs = [3, 0]));
+      await choose(t, 'lnreal');
+      const {real, ev} = await t.evalIn(async () => {
+        const {cur} = await import('/js/state.js');
+        return {real: cur.real, ev: cur.ev.map(e => e.d)};
+      });
+      await t.tap('play');
+      await t.play('line', {dur: ev});
+      must('its name', (await t.evalIn(() => document.body.innerText)).includes(real.t));
+      must('it is not new any more', (await saved(t)).lines.ids.includes(real.id));
     },
   },
   // a drill finds out in which octave the keyboard is set, helps with a hard note, and remembers how long each one took

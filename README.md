@@ -53,6 +53,7 @@ Plain JavaScript modules, one stylesheet and one page. There is no build step: G
 - **A song:** add it to `js/content/songs.js`.
 - **A song of the bookings:** add it at the end of `js/content/bookings.js`, with its style, its level and the places it suits. `parts` cuts it into verse, chorus and so on for the lesson before it (`js/content/sections.js`).
 - **How hard the reading lines get:** `STEPS` in `js/content/reading.js`, one entry for each step. Add at the end: the step a player is on is saved by its place.
+- **Real tunes to read unseen:** `js/content/unseen.js`, each with its printed source. Every other reading line is one of them, once, when its rhythm is easy for the player. An `id` stays with its tune: the ones a player has read are saved by it.
 - **The tunes to play back by ear:** `EARS` in `js/content/ear.js`, one entry for each step, also saved by place. `er(i)` in a lesson's steps is a round of four in hand position `i`. The round is in `js/play/ear.js`, on the screen of `js/play/copy.js`.
 - **Swing, bars where the band plays and you answer, solos:** `swing`, `calls` and `jam` of a tune (`js/content/tune.js`). Their rules in the game are in `js/play/feel.js`.
 - **What changes in the laps of a scale:** `CHANGES` in `js/play/change.js`: how it is printed, with what the band plays in `feel()`. Whether you played it is told by `played` in `js/play/score.js`. Add at the end.

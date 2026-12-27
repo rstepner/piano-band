@@ -35,6 +35,7 @@ function what(p, few) {
     case 'Scale':
       return `Up and down with ${handsOf(p)}.${rounds}`;
     case 'Read':
+      if (p.real) return 'A short real tune that you have not met yet. Its name comes at the end.';
       return 'A few new bars that you have never seen. Read them as you play.';
     case 'Ear':
       return 'The game plays a short tune. You find it on your piano.';
