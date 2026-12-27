@@ -38,6 +38,27 @@ export const keyNote = (st, k) => {
     i = 'FCGDAEB'.indexOf(l);
   return note(l + (k > 0 && i < k ? '#' : k < 0 && 6 - i < -k ? 'b' : '') + Math.floor(st / 7));
 };
+// How key m is written near event i of a piece in the key with k sharps (below 0: flats): as the piece writes it itself, or as that key would.
+export function spell(m, p, k, i) {
+  const own = p.ev
+    .flatMap((e, j) => e.n.map(n => ({n, far: Math.abs(j - i)})))
+    .filter(a => (a.n.m - m) % 12 === 0)
+    .sort((a, b) => a.far - b.far)[0]?.n;
+  if (own) return {step: own.step + (7 * (m - own.m)) / 12, acc: own.acc};
+  // the names in fifths: F is -1, C 0, G 1. A key has seven in a row, and borrows two flats and three sharps on either side.
+  const pitch = ((m % 12) + 12) % 12,
+    plain = Object.keys(SEMI).find(l => SEMI[l] === pitch);
+  let at = k - 3;
+  while ((((at * 7) % 12) + 12) % 12 !== pitch) at++;
+  const letter = 'FCGDAEB'[(((at + 1) % 7) + 7) % 7],
+    sharps = Math.floor((at + 1) / 7),
+    inKey = at >= k - 1 && at <= k + 5,
+    [l, n] = plain && !inKey ? [plain, 0] : [letter, sharps];
+  return {
+    step: 7 * ((m - n - SEMI[l]) / 12 - 1) + LET.indexOf(l),
+    acc: n > 1 ? 'x' : n > 0 ? '#' : 'b'.repeat(-n),
+  };
+}
 export function layout(s) {
   let p = -s.pick;
   for (const e of s.ev) {
