@@ -4,7 +4,7 @@
 // learn: one or two short lines that say what its first bit shows (see hear.js), for the start of the lesson.
 // card: its new thing. big names it, keys has the finger of each key, shapes more ways to hold the hand.
 // can: what you can do once you have learned it, in one line.
-// intro: the short steps that explain it, each ending with a key: {say, press: the key, keys: {key: finger} for the hand to draw, left: it is the left one, look: the keys to light when no hand is drawn, page: music to print over the keyboard, as in tune()}.
+// intro: the short steps that explain it, each ending with a key: {say, press: the key, keys: {key: finger} for the hand to draw, left: it is the left one, look: the keys to light when no hand is drawn, steps: the keys the hand plays on the way to press, page: music to print over the keyboard, as in tune()}.
 // why, on a step that is no tune: what it is good for (play/why.js).
 // hear.js picks the short bit a lesson starts with; hear: {part, from, n} picks another.
 // Progress is saved by that id, so a lesson put in between moves the ones after it.
@@ -589,9 +589,15 @@ export const LESSONS = [
       {
         say: 'After finger 3 the thumb goes under your hand, to F. Press F with your thumb.',
         press: 65,
-        keys: {65: 1},
+        keys: {64: 3, 65: 1},
+        steps: [64, 65],
       },
-      {say: 'Then 2, 3, 4, and finger 5 on the high C. Press it.', press: 72, keys: {72: 5}},
+      {
+        say: 'Then 2, 3, 4, and finger 5 on the high C. Press it.',
+        press: 72,
+        keys: {65: 1, 67: 2, 69: 3, 71: 4, 72: 5},
+        steps: [65, 67, 69, 71, 72],
+      },
     ],
     parts: [
       'C1',
