@@ -1,7 +1,7 @@
-// Your account, where your progress is kept: the page behind the settings, which also comes by itself after your first lesson, and when it is saved.
+// Your account, where your progress is kept: the page behind the button on your profile, which also comes by itself after your first lesson, and when it is saved.
 // A code and no link: a link in an email opens in another browser than the one you play in.
 
-import {$, SAVED, closeStore, flow, g, isOld, onStore} from '../state.js';
+import {$, SAVED, closeStore, flow, g, isOld, onStore, to} from '../state.js';
 import {newSongs} from '../content/added.js';
 import {LESSONS} from '../content/lessons.js';
 import {esc, ic} from '../draw/art.js';
@@ -117,11 +117,14 @@ function draw(box, at = step()) {
   };
 }
 
+// the button on your profile (home.js): who is signed in, with a tick when the progress is saved
 function label() {
-  const {refresh, user, rev} = me(),
-    kept = !!(refresh && rev);
-  $('keepb').innerHTML = ic('you') + `<span>${user && !refresh ? 'Sign in again' : 'Account'}</span><i>${ic('ok')}</i>`;
-  $('keepb').setAttribute('aria-pressed', kept);
+  const b = $('keepb'),
+    {email, refresh, user, rev} = me();
+  if (!b) return;
+  b.innerHTML = `${ic('you')}<span>${refresh ? esc(email) : user ? 'Sign in again' : 'Sign in'}</span>${refresh && rev ? ic('ok') : ''}`;
+  b.onclick = open;
+  b.hidden = false;
 }
 
 let timer;
@@ -158,8 +161,7 @@ new MutationObserver(() => setTimeout(renew, 1500)).observe(document.body, {attr
 renew(); // another tab may have stored something while this page was still loading, before it listened
 
 if (on) {
-  $('stats').insertAdjacentHTML('afterend', '<button id="keepb"></button>');
-  $('keepb').onclick = open;
+  to.account = label;
   label();
   onStore(() => later(3000)); // a few things are stored at the end of a piece: once is enough
   addEventListener('online', () => later(0));

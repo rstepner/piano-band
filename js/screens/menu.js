@@ -1,4 +1,4 @@
-// The menu behind the gear, and behind the bell all that sounds: the music, the scenes and your piano. One box with two pages.
+// The menu behind the bell: all that sounds, which is the music, the scenes and your piano.
 
 import {$, save, store} from '../state.js';
 import {ic} from '../draw/art.js';
@@ -14,17 +14,15 @@ $('fx').onclick = () => {
   fx();
 };
 fx();
-// open: the button whose page is up, or false
 export const menu = open => {
-  for (const e of $('menu').children) e.hidden = (e.id === 'mpia') !== (open === 'bell');
   $('menu').hidden = !open;
-  for (const k of ['gear', 'bell']) $(k).setAttribute('aria-expanded', open === k);
+  $('bell').setAttribute('aria-expanded', open);
 };
-for (const k of ['gear', 'bell']) $(k).onclick = () => menu($(k).getAttribute('aria-expanded') !== 'true' && k);
+$('bell').onclick = () => menu($('menu').hidden);
 document.addEventListener(
   'click',
   e => {
-    if (!$('menu').hidden && !e.target.closest('#menu,#gear,#bell')) menu(false);
+    if (!$('menu').hidden && !e.target.closest('#menu,#bell')) menu(false);
   },
   true,
 );

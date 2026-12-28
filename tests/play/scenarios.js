@@ -403,8 +403,7 @@ export const SCENARIOS = {
   'dream-badly': {
     store: J(NEW),
     async run(t) {
-      await t.tap('gear');
-      await t.tap('menuStats');
+      await t.tap('profile');
       await t.tap('findLevel');
       await toTheDream(t);
       must('four parts', (await dream(t, () => false)).length === 4);
@@ -422,8 +421,8 @@ export const SCENARIOS = {
   'dream-again': {
     store: J({...NEW, from: at('D1'), first: 'L8c', rp: 2, open: 2, star: {gig0: 2}}),
     async run(t) {
-      await t.tap('gear');
-      await t.tap('menuStats');
+      await t.tap('profile');
+      must('the profile says the level', (await words(t, '.level')).startsWith('Level 14 of '));
       await t.tap('findLevel');
       await toTheDream(t);
       await dream(t, () => false);
@@ -640,7 +639,7 @@ export const SCENARIOS = {
       must(`the marks light up: ${lit}`, lit === 7);
     },
   },
-  // your keys sound on every screen, unless the menu says no, and a stray key an octave off does not make the right ones wrong
+  // your keys sound on every screen, unless you switch it off behind the bell, and a stray key an octave off does not make the right ones wrong
   'own-keys': {
     store: J({...FULL, mode: {L3b: {me: 1}}}),
     async run(t) {
@@ -649,8 +648,8 @@ export const SCENARIOS = {
         await f();
         return (await t.evalIn(() => robot.sounds())) - before;
       };
-      await t.tap('gear');
-      await t.tap('gear');
+      await t.tap('profile');
+      await t.tap('profile');
       const home = await screen(t);
       must('a key sounds at home', (await sounds(() => t.press(96))) === 1);
       must(`and starts nothing: ${home} then ${await screen(t)}`, (await screen(t)) === home);
@@ -1201,10 +1200,9 @@ export const SCENARIOS = {
       await t.tap('pauseBtn');
       await t.tap('leave');
       must('back at the list', (await screen(t)) === 'gigs');
-      await t.tap('gear');
-      await t.tap('menuStats');
+      await t.tap('profile');
       await t.tap('homeBtn');
-      must('also from the stats', (await screen(t)) === 'gigs');
+      must('also from the profile', (await screen(t)) === 'gigs');
       await t.tap('homeBtn');
       must('and to the first screen', (await screen(t)) === 'front');
       await t.evalIn(([k, s]) => (localStorage[k] = s), [KEY, J(NEW)]);
@@ -1955,9 +1953,8 @@ export const SCENARIOS = {
         }
         await t.tap('homeBtn');
       }
-      await t.tap('gear');
-      await t.tap('menuStats');
-      must('stats', (await screen(t)) === 'keys');
+      await t.tap('profile');
+      must('the profile', (await screen(t)) === 'keys');
       // a key of the wheel is a button for the keyboard too
       await t.evalIn(() => {
         document.querySelector('[data-k=G]').focus();
@@ -1981,8 +1978,6 @@ export const SCENARIOS = {
       await t.tap('[data-practise=L1b]');
       must('the tune is chosen', (await saved(t)).piece === 'L1b' && (await shown(t, SEL.warm)));
       await t.tap('warmBack');
-      await t.tap('homeBtn');
-      await t.tap('homeBtn');
     },
   },
   // a song from a file of your own: it is in the songbook, its road is made of the song alone, and it can be taken out again
@@ -2433,15 +2428,12 @@ for (const [n, size] of [
       await t.tap('copyNext');
       await t.tap('music');
       await t.tap('leave');
-      await t.tap('gear');
-      await t.shot('menu');
       await t.tap('bell');
       await t.shot('sound and piano');
       await t.tap('byMic');
       await t.shot('piano by microphone');
-      await t.tap('gear');
-      await t.tap('menuStats');
-      await t.shot('stats');
+      await t.tap('profile');
+      await t.shot('profile');
       await t.evalIn(async () => (await import('/js/screens/rehearse.js')).openRehearsal());
       await t.shot('rehearsal');
       await t.tap('[data-list=pieces]');

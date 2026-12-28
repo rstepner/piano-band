@@ -214,7 +214,7 @@ async function device(save, context) {
     earn: (id, n) => page.evaluate(async ([id, n]) => (await import('/js/play/progress.js')).earn(id, n), [id, n]),
     loads: () => loads,
     // account.js is there, it comes last
-    ready: () => page.waitForSelector('#keepb', {state: 'attached'}),
+    ready: () => page.waitForFunction(async () => !!(await import('/js/state.js')).to.account),
     // a run is on, or over
     playing: is => page.evaluate(async is => (await import('/js/state.js')).setG(is ? {} : null), is),
     // back from another app: it syncs at once
@@ -228,9 +228,14 @@ async function device(save, context) {
       await page.fill('#keep [name=code]', '123456');
       await page.click('#keep .main');
     },
-    async menu() {
-      await page.click('#gear');
+    async profile() {
+      await page.click('#profile');
       await page.click('#keepb');
+    },
+    // nothing newer is taken in while the profile is up
+    async home() {
+      await page.click('#keep .round');
+      await page.click('#hm');
     },
   };
 }
@@ -255,7 +260,7 @@ test('asked once after a lesson, kept, wiped, and back again', async () => {
   await until('the answer comes after the wipe', async () => (await a.me())?.rev === 2);
   late = 0;
   await a.page.reload();
-  await a.menu();
+  await a.profile();
   await a.signIn('a@x.test');
   await a.page.click('text=Load saved progress');
   await until('all is back', async () => (await a.save()).star.gig0 === 2 && (await a.save()).pd.L1[0] === 1);
@@ -277,15 +282,15 @@ test('closed without an answer, it does not ask again', async () => {
 
 test('two devices that both went on, one without a network, end up with everything', async () => {
   const [a, b] = await Promise.all([device({ob: 1, star: {one: 1}}), device({ob: 1, star: {two: 1}})]);
-  await a.menu();
+  await a.profile();
   await a.signIn('b@x.test');
   await until('a is saved', async () => rows['b@x.test']);
-  await b.menu();
+  await b.profile();
   await b.signIn('b@x.test');
   await b.page.click('text=Load saved progress');
   await until('b joins them', async () => rows['b@x.test'].data.save.star.two === 1);
   assert.equal(rows['b@x.test'].data.save.star.one, 1);
-  await a.page.click('#keep .round');
+  await a.home();
   await a.context.setOffline(true);
   const failed = a.page.waitForEvent('requestfailed');
   await a.earn('three', 3);
@@ -300,7 +305,7 @@ test('two devices that both went on, one without a network, end up with everythi
 test('an email that was used before: nothing changes until you choose, and starting new replaces what was saved', async () => {
   rows['d@x.test'] = {user_id: 'd@x.test', data: {save: {ob: 1, star: {old: 3}}, songs: []}, rev: 4};
   const a = await device({ob: 1, star: {mine: 1}});
-  await a.menu();
+  await a.profile();
   await a.page.route('**/rest/v1/**', r => r.abort()); // signed in, but the save cannot be looked at yet
   await a.signIn('d@x.test');
   await a.page.getByText('is not saved yet').waitFor();
@@ -328,7 +333,7 @@ test('an email that was used before: nothing changes until you choose, and start
 
 test('a refused way in keeps the game, and signing out clears it', async () => {
   const a = await device({ob: 1, star: {one: 1}});
-  await a.menu();
+  await a.profile();
   await a.page.fill('#keep [name=email]', 'c@x.test');
   await a.page.click('#keep .main');
   await a.page.fill('#keep [name=code]', '999999');
@@ -344,10 +349,11 @@ test('a refused way in keeps the game, and signing out clears it', async () => {
     localStorage['band-game-sync'] = JSON.stringify({...me, until: 0});
   });
   await a.page.reload();
+  await a.page.click('#profile');
   await until('it says so', async () => (await a.page.textContent('#keepb')).includes('Sign in again'));
   assert.equal((await a.save()).star.one, 1);
   refuse = false;
-  await a.menu();
+  await a.page.click('#keepb');
   assert.equal(await a.page.inputValue('#keep [name=email]'), 'c@x.test');
   await a.page.click('#keep .main');
   await a.page.fill('#keep [name=code]', '123456');
@@ -389,10 +395,10 @@ test('two tabs: what one stores reaches the other, and a run is never cut off', 
 
 test('two tabs with an account: newer progress stays, and signing out in one ends the other', async () => {
   const a = await device({ob: 1, star: {one: 1, old: 3}});
-  await a.menu();
+  await a.profile();
   await a.signIn('e@x.test');
   await a.page.getByText('Your progress is kept').waitFor();
-  await a.page.click('#keep .round');
+  await a.home();
   const b = await device(null, a.context);
   await b.ready();
   await b.playing(true);
@@ -412,7 +418,7 @@ test('two tabs with an account: newer progress stays, and signing out in one end
   assert.deepEqual(rows['e@x.test'].data.save.star, {two: 2, three: 3});
 
   await until('a has it', async () => a.loads() === 4);
-  await a.menu();
+  await a.profile();
   await a.page.getByText('Sign out').click();
   await until('signed out', async () => !(await a.save()) && a.loads() === 5);
   await a.ready();
@@ -430,7 +436,7 @@ test('two tabs with an account: newer progress stays, and signing out in one end
 
 test('signing out needs everything in the cloud, and takes one press when that has something newer', async () => {
   const a = await device({ob: 1, star: {one: 1}});
-  await a.menu();
+  await a.profile();
   await a.signIn('f@x.test');
   await a.page.getByText('Your progress is kept').waitFor();
   await a.context.setOffline(true);
@@ -452,10 +458,10 @@ test('signing out needs everything in the cloud, and takes one press when that h
 
 test('newer progress waits for the end of the song', async () => {
   const a = await device({ob: 1, star: {one: 1}});
-  await a.menu();
+  await a.profile();
   await a.signIn('g@x.test');
   await a.page.getByText('Your progress is kept').waitFor();
-  await a.page.click('#keep .round');
+  await a.home();
   await a.playing(true);
   rows['g@x.test'].data.save.star.far = 3;
   rows['g@x.test'].rev = 5;
@@ -477,7 +483,7 @@ test('newer progress waits for the end of the song', async () => {
 test('two devices that save at the same moment, and a way in that ran out: nothing gets lost', async () => {
   const other = star => ({user_id: 'h@x.test', data: {save: {ob: 1, star}, songs: []}, rev: 1}),
     a = await device({ob: 1, star: {one: 1}});
-  await a.menu();
+  await a.profile();
   meanwhile = () => (rows['h@x.test'] = other({first: 1})); // both send their first save
   await a.signIn('h@x.test');
   await a.page.click('text=Load saved progress', {timeout: 4000}); // at once, not with the next try after 5 s
@@ -508,15 +514,15 @@ test('songs you added come along to another device', async () => {
     b = await device({ob: 1});
   await a.addSong('From a');
   await b.addSong('From b');
-  await a.menu();
+  await a.profile();
   await a.signIn('i@x.test');
   await a.page.getByText('Your progress is kept').waitFor();
-  await b.menu();
+  await b.profile();
   await b.signIn('i@x.test');
   await b.page.click('text=Load saved progress');
   await until('b has both', async () => (await b.songs()).join() === 'From a,From b');
   await until('so has the cloud', async () => rows['i@x.test'].data.songs.length === 2);
-  await a.page.click('#keep .round');
+  await a.home();
   await a.look();
   await until('and a', async () => (await a.songs()).join() === 'From a,From b');
   assert.deepEqual([...a.errors, ...b.errors], []);
