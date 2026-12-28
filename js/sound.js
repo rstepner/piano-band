@@ -86,7 +86,7 @@ function pluckBuf(m) {
   }
   return (buf[m] = b);
 }
-function shot(b, t, vol, {type, f, q = 0.7, len}) {
+function shot(b, t, vol, {type, f, q = 0.7, len, from = 0}) {
   const s = ctx.createBufferSource(),
     g = ctx.createGain(),
     flt = ctx.createBiquadFilter();
@@ -97,7 +97,7 @@ function shot(b, t, vol, {type, f, q = 0.7, len}) {
   g.gain.setValueAtTime(vol, t);
   g.gain.exponentialRampToValueAtTime(0.001, t + len);
   s.connect(flt).connect(g).connect(out);
-  s.start(t);
+  s.start(t, from);
   s.stop(t + len + 0.02);
 }
 function tone(type, f0, f1, t, len, vol, cut) {
@@ -122,7 +122,19 @@ export const snare = t => (real() ? rec.snare(out, t) : shot(noise, t, 0.3, {typ
 export const hat = (t, v) => (real() ? rec.hat(out, t, v) : shot(noise, t, v, {type: 'highpass', f: 7500, len: 0.05}));
 export const brush = (t, v, len) => shot(noise, t, v, {type: 'bandpass', f: 3600, q: 0.5, len}); // a wire brush on the snare
 export const crash = t => (real() ? rec.crash(out, t) : shot(noise, t, 0.24, {type: 'highpass', f: 4500, len: 0.95}));
-export const clap = (t, v, f) => shot(noise, t, v, {type: 'bandpass', f, len: 0.07}); // the hall applauds
+export const clap = (t, v, f) => shot(noise, t, v, {type: 'bandpass', f, len: 0.07});
+// Half a second of the hall that applauds, loud enough to follow a whole orchestra. Made here, it is many soft hands, each from another bit of the noise: the same bit again and again crackles.
+export const claps = (t, v = 0.6) => {
+  if (real('orchestra')) return rec.claps(out, t, v);
+  for (let k = 0; k < 40; k++)
+    shot(noise, t + Math.random() / 2, v * (0.06 + 0.12 * Math.random()), {
+      type: 'bandpass',
+      f: 900 + 1300 * Math.random(),
+      q: 1.2,
+      len: 0.05,
+      from: Math.random() * 0.9,
+    });
+};
 
 // With the mic open the bass is a pure tone: a triangle's overtones land on the notes the mic waits for.
 export const bass = (m, t, len) =>
