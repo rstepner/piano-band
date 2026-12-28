@@ -1868,6 +1868,10 @@ export const SCENARIOS = {
       });
       await t.adv(100, 'enter on G');
       must('Enter opens the key', (await screen(t)) !== 'keys');
+      must(
+        'the band is there before the first Play',
+        await t.evalIn(() => !!document.querySelector('#room').innerHTML),
+      );
       // the rehearsal has a list for each kind of practice, and the songbook is one of them
       await t.evalIn(async () => (await import('/js/screens/rehearse.js')).openRehearsal());
       const kinds = await t.all('[data-list]', 'list');
