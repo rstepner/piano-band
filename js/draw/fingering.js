@@ -39,6 +39,10 @@ const white = m => Math.floor(m / 12) * 7 + [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6]
 const keyX = m => (white(m) + (isBlack(m) ? 1 : 0.5)) * U;
 const ease = k => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
 const mix = (a, b, k) => a + (b - a) * k;
+const spin = ([x, y], deg) => {
+  const a = (deg * Math.PI) / 180;
+  return [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
+};
 const n1 = x => Math.round(x * 10) / 10;
 
 export function fingering(host, {keys, hand, steps, chord, loop}) {
@@ -130,13 +134,16 @@ function poseOf(at) {
   // the palm stands behind the fingers that play, with some pull from the ones that wait
   const mean = l => l.reduce((a, f) => a + PULL[f] * (tip[f][0] - (f - 3) * U), 0) / l.reduce((a, f) => a + PULL[f], 0),
     middle = (mean(known) + mean([2, 3, 4])) / 2 + 4;
+  // a thumb that stretches turns the hand at the wrist, or it would lie flat with a sharp knee
+  const turn = at[1] ? Math.max(0, Math.min(16, (middle - tip[1][0] - 95) * 0.27)) : 0,
+    knuckle = f => spin(KNUCKLE[f], turn);
   // the hand goes in as far as the finger with the longest way needs it to
   const y = Math.max(
     100,
     Math.min(
       ROOT,
       ...known.map(f => {
-        const [kx, ky] = KNUCKLE[f];
+        const [kx, ky] = knuckle(f);
         return tip[f][1] - ky + Math.sqrt(Math.max(0, REACH[f] ** 2 - (tip[f][0] - middle - kx) ** 2));
       }),
     ),
@@ -144,10 +151,10 @@ function poseOf(at) {
   for (let f = 1; f <= 5; f++)
     if (!at[f]) {
       // a finger that waits hangs loose, a bit curled
-      if (f > 1) tip[f][0] = mix(tip[f][0], middle + (f - 3) * U, 0.5);
+      if (f > 1) tip[f][0] = mix(tip[f][0], middle + (f - 3) * U, 0.5) + (f > Math.max(...known) ? turn * 1.2 : 0);
       tip[f][1] = REST[f] + (y - ROOT) * 0.8 + 6;
     } else if (!isBlack(at[f].m)) tip[f][1] += Math.min(0, y - ROOT + 14) * 0.6;
-  return [middle, y, 0, 0, ...tip.slice(1).flat()];
+  return [middle, y, turn, 0, ...tip.slice(1).flat()];
 }
 // A crossing has two poses. finger: the hand when finger f plays, thumb: the hand when the thumb plays.
 // tucked: finger f is on its key, and the thumb is under the hand, on its way to the next key or still on it.
