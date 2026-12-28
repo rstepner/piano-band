@@ -57,7 +57,7 @@ onTurn(() => flow.ob === DREAMING && $('ob').querySelector('[data-ob=aud]') && o
 const covers = [$('ob'), $('warm')];
 const cover = () => {
   const on = covers.some(e => !e.hidden);
-  for (const id of ['app', 'card', 'setup', 'hm', 'gear', 'menu', 'pz', 'on']) $(id).inert = on;
+  for (const id of ['app', 'card', 'setup', 'hm', 'gear', 'bell', 'menu', 'pz', 'on']) $(id).inert = on;
 };
 for (const e of covers) new MutationObserver(cover).observe(e, {attributeFilter: ['hidden']});
 

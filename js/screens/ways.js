@@ -1,7 +1,7 @@
 // The ways from the first screen into the three parts of the game. Each one begins on the stage that stands there,
 // and lies over the page it leads to, which is already there under it. A tap ends it at once.
 
-import {$, calm, to} from '../state.js';
+import {$, calm, save, to} from '../state.js';
 import {ctx} from '../sound.js';
 import {NIGHT, beam, standing} from '../draw/places.js';
 import {onTurn} from './edges.js';
@@ -49,7 +49,7 @@ function way(name, go, length, act) {
         ),
     );
   const cue = (sound, at) =>
-    timers.push(setTimeout(() => ctx?.state === 'running' && sound(ctx.currentTime + 0.02), at * pace));
+    !save.quiet && timers.push(setTimeout(() => ctx?.state === 'running' && sound(ctx.currentTime + 0.02), at * pace));
   // the signs drop out of sight
   move('.ways', 0, 260, [{transform: 'none'}, {transform: 'translateY(60vh)'}], {easing: 'ease-in'});
   act(move, cue);

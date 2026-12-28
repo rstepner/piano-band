@@ -665,8 +665,7 @@ export const SCENARIOS = {
       must(`no slips after a stray E: ${slips}`, slips === 0);
       await t.tap('homeBtn');
       const on = await sounds(() => t.press(61));
-      await t.tap('gear');
-      await t.tap('menuPiano');
+      await t.tap('bell');
       await t.tap('byMic');
       must('by microphone: no switch for the sound', !(await shown(t, '#own')));
       await t.tap('byKeys');
@@ -2299,7 +2298,7 @@ export const SCENARIOS = {
           return this.createBuffer(1, 4410, 44100);
         };
       });
-      await t.tap('gear');
+      await t.tap('bell');
       await t.evalIn(async () => {
         const {ready} = await import('/js/samples.js');
         while (!['band', 'piano', 'sax'].every(ready)) await robot.settle();
@@ -2313,6 +2312,23 @@ export const SCENARIOS = {
       must('not on the road', (await heard()) === 0);
       await t.tap('homeBtn');
       must('and again at home', (await heard()) > 20);
+      // the ways from here have a switch of their own
+      await t.tap('bell');
+      await t.tap('menuMusic');
+      const onTheWay = async () => {
+        await t.adv(500);
+        const n = await t.evalIn(() => robot.sounds());
+        await t.tap('career');
+        must('on the way', await shown(t, SEL.way));
+        await t.adv(2500);
+        const all = (await t.evalIn(() => robot.sounds())) - n;
+        await t.tap('homeBtn');
+        return all;
+      };
+      must('the way sounds', (await onTheWay()) > 0);
+      await t.tap('bell');
+      await t.tap('menuFx');
+      must('and is quiet when switched off', (await onTheWay()) === 0 && (await saved(t)).quiet === 1);
     },
   },
   // the phone keeps the sound asleep, or puts it to sleep in the middle of a tune
@@ -2422,11 +2438,11 @@ for (const [n, size] of [
       await t.tap('leave');
       await t.tap('gear');
       await t.shot('menu');
-      await t.tap('menuPiano');
-      await t.shot('piano');
+      await t.tap('bell');
+      await t.shot('sound and piano');
       await t.tap('byMic');
       await t.shot('piano by microphone');
-      await t.tap('#pback');
+      await t.tap('gear');
       await t.tap('menuStats');
       await t.shot('stats');
       await t.evalIn(async () => (await import('/js/screens/rehearse.js')).openRehearsal());

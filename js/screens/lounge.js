@@ -1,12 +1,12 @@
 // The music of the first screen: a slow tune of smooth jazz, played softly by the whole band, also before all of them are in.
-// It plays from the recordings only, at a volume of its own, and fades when you leave. Its switch is in the menu.
+// It plays from the recordings only, at a volume of its own, and fades when you leave. Its switch is behind the bell.
 
 import {$, save, src, store} from '../state.js';
 import {ctx, nudge, rouse} from '../sound.js';
 import * as rec from '../samples.js';
 import {view} from './page.js';
 
-const SOFT = 0.4, // how loud all of it is
+const SOFT = 0.25, // how loud all of it is
   STEP = 60 / 84 / 4, // seconds a sixteenth, at 84 beats a minute
   AHEAD = 0.3, // seconds that are given out before they sound
   SETS = ['band', 'piano', 'sax'];
@@ -102,10 +102,7 @@ export function lounge() {
   if (!going) frame();
 }
 
-const sign = () => {
-  $('lullt').textContent = 'Home music ' + (save.still ? 'off' : 'on');
-  $('lull').setAttribute('aria-pressed', !save.still);
-};
+const sign = () => $('lull').setAttribute('aria-pressed', !save.still);
 $('lull').onclick = () => {
   save.still = save.still ? 0 : 1;
   store();

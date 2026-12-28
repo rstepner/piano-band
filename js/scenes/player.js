@@ -1,6 +1,7 @@
 // Plays one scene. The markup of a scene IS its still end picture, and the moves only lead up to it.
 // So the end, a skip, a phone that asks for no motion and a missed frame all land on the same picture.
 
+import {save} from '../state.js';
 import {ctx} from '../sound.js';
 import {ic} from '../draw/art.js';
 
@@ -58,7 +59,7 @@ export function playScene(box, {html, length, last, act, ready}, {short, still, 
           );
       },
       cue(sound, at) {
-        if (at >= from) later(() => ctx?.state === 'running' && sound(ctx.currentTime + 0.02), at);
+        if (at >= from && !save.quiet) later(() => ctx?.state === 'running' && sound(ctx.currentTime + 0.02), at);
       },
     });
     later(player.skip, length);

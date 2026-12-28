@@ -1,5 +1,5 @@
 // Your own keys, sounded by the game on every screen: a keyboard with headphones or with its speaker off is silent otherwise.
-// A note rings while its key or the pedal is down. A keyboard that is heard by itself can do without: the menu has a switch.
+// A note rings while its key or the pedal is down. A keyboard that is heard by itself can do without: its switch is behind the bell.
 
 import {$, save, src, store} from '../state.js';
 import {hz} from '../sound.js';
@@ -115,10 +115,7 @@ export function silence() {
   [...ringing.keys()].forEach(damp);
 }
 
-export const ownSign = () => {
-  $('ownt').textContent = 'Piano sound ' + (save.mute ? 'off' : 'on');
-  $('own').setAttribute('aria-pressed', !save.mute);
-};
+export const ownSign = () => $('own').setAttribute('aria-pressed', !save.mute);
 $('own').onclick = () => {
   save.mute = save.mute ? 0 : 1;
   store();

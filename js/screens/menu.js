@@ -1,4 +1,4 @@
-// The menu behind the gear.
+// The menu behind the gear, and behind the bell all that sounds: the music, the scenes and your piano. One box with two pages.
 
 import {$, save, store} from '../state.js';
 import {ic} from '../draw/art.js';
@@ -16,21 +16,25 @@ $('hint').onclick = () => {
   store();
   names();
 };
-const pianoPage = open => {
-  for (const e of $('menu').children) e.hidden = (e.id === 'mpia') !== open;
+// the sounds of the scenes and of the ways from the first screen: scenes/player.js and ways.js look at save.quiet
+const fx = () => $('fx').setAttribute('aria-pressed', !save.quiet);
+$('fx').onclick = () => {
+  save.quiet = save.quiet ? 0 : 1;
+  store();
+  fx();
 };
-$('pia').onclick = () => pianoPage(true);
-$('pback').onclick = () => pianoPage(false);
+fx();
+// open: the button whose page is up, or false
 export const menu = open => {
-  pianoPage(false);
+  for (const e of $('menu').children) e.hidden = (e.id === 'mpia') !== (open === 'bell');
   $('menu').hidden = !open;
-  $('gear').setAttribute('aria-expanded', open);
+  for (const k of ['gear', 'bell']) $(k).setAttribute('aria-expanded', open === k);
 };
-$('gear').onclick = () => menu($('menu').hidden);
+for (const k of ['gear', 'bell']) $(k).onclick = () => menu($(k).getAttribute('aria-expanded') !== 'true' && k);
 document.addEventListener(
   'click',
   e => {
-    if (!$('menu').hidden && !e.target.closest('#menu,#gear')) menu(false);
+    if (!$('menu').hidden && !e.target.closest('#menu,#gear,#bell')) menu(false);
   },
   true,
 );

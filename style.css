@@ -1125,7 +1125,8 @@ body.nap #nap {
 
 /* ---------- the same on every screen between runs ---------- */
 #hm,
-#gear {
+#gear,
+#bell {
   position: fixed;
   z-index: 7;
   top: calc(16px + var(--e-t));
@@ -1136,13 +1137,16 @@ body.nap #nap {
 #gear {
   right: var(--side-r);
 }
-#gear[aria-expanded='true'] {
+#bell {
+  right: calc(var(--side-r) + 60px);
+}
+:is(#gear, #bell)[aria-expanded='true'] {
   background: var(--plum2);
   color: var(--cream);
   border-color: var(--cream);
 }
 body[data-at='front'] #hm,
-body:is(.run, :has(#copy:not([hidden]), #warm:not([hidden]))) :is(#hm, #gear) {
+body:is(.run, :has(#copy:not([hidden]), #warm:not([hidden]))) :is(#hm, #gear, #bell) {
   display: none;
 }
 #menu {
@@ -1167,18 +1171,15 @@ body:is(.run, :has(#copy:not([hidden]), #warm:not([hidden]))) :is(#hm, #gear) {
   background: var(--plum2);
   color: var(--cream);
 }
-/* all five fit on a phone on its side */
+/* the page of the bell fits on a phone on its side */
 @media (max-height: 400px) {
   #menu button {
-    height: 43px;
+    height: 48px;
   }
 }
 #mpia {
   display: grid;
   gap: 4px;
-}
-#menu #pback {
-  background: none;
 }
 #menu .sg button {
   flex: 1;
@@ -1274,7 +1275,7 @@ body:is([data-at='front'], [data-at='home'], [data-at='keys'], [data-at='pick'],
 /* the music between runs: one large button on the band */
 body[data-at=''] #setup {
   left: auto;
-  right: calc(var(--side-r) + 84px + 72px);
+  right: calc(var(--side-r) + 84px + 132px);
   top: calc(16px + var(--e-t));
 }
 body[data-at=''] #play {
@@ -1290,7 +1291,7 @@ body[data-at=''] #play .ring {
   display: none;
 }
 .upright body[data-at=''] #setup {
-  right: calc(var(--side-r) + 72px + 64px);
+  right: calc(var(--side-r) + 72px + 124px);
   top: calc(12px + var(--e-t));
 }
 .upright body[data-at=''] #play {
@@ -1917,7 +1918,11 @@ body[data-at='keys'] #ckeys {
 .upright .keyring .circle {
   flex: none;
   height: auto;
-  width: min(100%, 60vh);
+  width: min(
+    100%,
+    60vh,
+    100vh - 88px - 396 * var(--u) - var(--e-t) - var(--e-b)
+  ); /* what the round buttons and the words leave */
 }
 .circle .rim {
   fill: none;
@@ -2029,7 +2034,7 @@ body[data-at='shop'] #hm {
   position: absolute;
   z-index: 1;
   top: calc(16px + var(--e-t));
-  right: calc(var(--side-r) + 60px);
+  right: calc(var(--side-r) + 120px);
 }
 .gigs .top {
   display: flex;
@@ -3077,7 +3082,7 @@ body[data-kind='step']:has(.nm) {
   justify-items: center;
   gap: calc(19 * var(--u));
   height: 100%;
-  padding: calc(16px + var(--e-t)) var(--side-r) max(16px, var(--e-b)) var(--side-l);
+  padding: calc(16px + var(--e-t)) calc(var(--side-r) + 60px) max(16px, var(--e-b)) var(--side-l);
 }
 .pick button {
   padding: 0;
@@ -3175,26 +3180,27 @@ body[data-kind='step']:has(.nm) {
   display: grid;
   align-content: center;
   min-height: calc(80px + var(--e-t));
-  padding: var(--e-t) calc(var(--side-r) + 64px) 0 calc(var(--side-l) + 72px);
+  padding: var(--e-t) calc(var(--side-r) + 124px) 0 calc(var(--side-l) + 72px);
 }
 .choose p {
   margin: 0;
 }
 .choose header button {
   position: absolute;
-  right: calc(var(--side-r) + 64px);
+  right: calc(var(--side-r) + 124px);
   top: calc(16px + var(--e-t));
 }
 .choose header:has(button) {
-  padding-right: calc(var(--side-r) + 264px);
+  padding-right: calc(var(--side-r) + 324px);
 }
 .upright .choose header {
   height: auto;
   min-height: calc(80px + var(--e-t));
   padding-block: calc(12px + var(--e-t)) 12px;
 }
+/* four round buttons leave no room beside them */
 .upright .choose header:has(button) {
-  padding-right: calc(var(--side-r) + 132px);
+  padding: calc(74px + var(--e-t)) var(--side-r) 12px var(--side-l);
 }
 .upright .choose header button {
   justify-content: center;
@@ -4014,6 +4020,11 @@ body[data-kind='step']:has(.nm) {
 
 /* ---------- what moves by itself ---------- */
 @media (prefers-reduced-motion: no-preference) {
+  /* the bell rings when you open it, from the point it hangs on */
+  #bell[aria-expanded='true'] .ic {
+    transform-origin: 50% 12%;
+    animation: ring 1s ease-in-out;
+  }
   /* The band on the first screen plays quietly to itself, one beat a second. Each part turns round its own point: draw/people.js. */
   .front .b-body {
     animation: breathe 1s infinite alternate ease-in-out;
@@ -4104,6 +4115,23 @@ body[data-kind='step']:has(.nm) {
   *,
   *::before {
     transition: none !important;
+  }
+}
+@keyframes ring {
+  15% {
+    transform: rotate(24deg);
+  }
+  32% {
+    transform: rotate(-20deg);
+  }
+  49% {
+    transform: rotate(14deg);
+  }
+  66% {
+    transform: rotate(-9deg);
+  }
+  83% {
+    transform: rotate(4deg);
   }
 }
 @keyframes breathe {
