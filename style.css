@@ -2589,8 +2589,8 @@ body[data-kind='step']:has(.nm) {
     background: var(--yellow);
   }
 }
-/* there it would only play the whole tune again */
-[data-kind='weak'] #again[hidden] ~ #play {
+/* there it would only play the whole tune again. Only on the result: the kind stays when the music is up, and Play is needed there */
+[data-kind='weak'][data-at='res'] #again[hidden] ~ #play {
   display: none;
 }
 [data-kind='faster'] #again[hidden] ~ #play {

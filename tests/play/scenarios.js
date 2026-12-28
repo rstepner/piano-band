@@ -1451,6 +1451,10 @@ export const SCENARIOS = {
       await t.tap('#missed');
       await t.play('booking', {beat: 1100, until: '#warm:not([hidden])'});
       must('then the full song again', (await words(t, SEL.warm)).includes('Full song'));
+      await t.tap('warmGo');
+      await t.plug(false);
+      await t.plug(true);
+      must('Play is there when the piano is back', await shown(t, '#play'));
     },
   },
   // a booking from the list: one take, paid, gone from the list, and the money buys something that the band then wears
