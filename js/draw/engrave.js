@@ -595,7 +595,9 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
     black = ` fill="${INK}"`;
   const text = (x, y, t, size, more = 'text-anchor="middle"') =>
     `<text x="${f(x)}" y="${f(y)}" ${more} font-size="${size}">${t}</text>`;
-  const pretty = s => s.replace(/#/g, '♯').replace(/b/g, '♭');
+  // as in a printed chord chart: C+, C°, Cma7
+  const pretty = s =>
+    s.replace(/#/g, '♯').replace(/b/g, '♭').replace('maj', 'ma').replace('dim', '°').replace('aug', '+');
   const stroke = (d, w = 1.6) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="${f(w)}"/>`,
     rule = (d, w = 1, o = 1) =>
       `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${f(w)}"${o < 1 ? ` stroke-opacity="${o}"` : ''}/>`;
@@ -904,9 +906,9 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
             const {chord, note} = letters.get(e)[st],
               under = grand && !st ? y(-low, 0) : foot0,
               name = (s, v, of = '') =>
-                `<text class="name${of}" x="${f(own[0].x)}" y="${f(under + v)}" text-anchor="middle" font-size="${f((s.length > 2 ? 12 : 14) * z)}">${pretty(s)}</text>`;
-            if (note) g += name(note, 15 * z);
-            if (chord && !again(+i, st)) g += name(chord, 15 * z + nameRow[st], ' chord');
+                `<text class="name${of}" x="${f(own[0].x)}" y="${f(under + v)}" text-anchor="middle" font-size="${f((s.length > 2 ? 12 : 14) * z)}">${s}</text>`;
+            if (note) g += name(pretty(note), 15 * z);
+            if (chord && !again(+i, st)) g += name(pretty(chord), 15 * z + nameRow[st], ' chord');
           }
           if (worked && style !== 'none')
             for (const [k, list] of worked.entries()) {

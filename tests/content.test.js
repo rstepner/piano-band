@@ -42,7 +42,7 @@ const {fingered} = await import('../js/content/findfingers.js');
 const {sections} = await import('../js/content/sections.js');
 const {DREAM, placeFile, scene} = await import('../js/draw/places.js');
 const {LAPS, PARTS, nextPart, placeOf, won} = await import('../js/play/placing.js');
-const {barFrom, barLen, barNo, chordName, chordOf, inBar, inHand, left, namesOf, spell} =
+const {barFrom, barLen, barNo, chordName, chordOf, inBar, inHand, left, namesOf, parse, spell} =
   await import('../js/music.js');
 const {SETS} = await import('../js/samples.js');
 const {sheet} = await import('../js/draw/engrave.js');
@@ -90,6 +90,27 @@ test('a chord is written by its name, with the tune over it', () => {
   assert.ok(names('chG').every(a => !a.note));
   assert.deepEqual(names('L6b')[2], {chord: 'C', note: 'E'});
   assert.equal(names('L21d')[1].chord, 'Gmaj7', 'without its root, which is in the bass');
+});
+test('chords have the names and signs of a printed chord chart', () => {
+  const chart = {
+    C: 'C4+E4+G4',
+    Cm: 'C4+Eb4+G4',
+    Caug: 'C4+E4+G#4',
+    C6: 'C4+E4+G4+A4',
+    Cm6: 'C4+Eb4+G4+A4',
+    C7: 'C4+E4+G4+Bb4',
+    Cm7: 'C4+Eb4+G4+Bb4',
+    Cmaj7: 'C4+E4+G4+B4',
+    Cdim: 'C4+Eb4+Gb4',
+    C9: 'C4+E4+G4+Bb4+D5',
+    Am7: 'A3+C4+E4+G4', // the notes of C6
+    Am: 'C4+E4+A4', // no C6 without its fifth
+  };
+  for (const [name, x] of Object.entries(chart)) assert.equal(chordName({bar: 4}, parse(x, 4)[0].n, 0), name);
+  const page = id => sheet(byId(id), {width: 1100, height: 480, full: true}).svg;
+  assert.match(page('L32b'), />[A-G]♯?°</);
+  assert.match(page('L21b'), />Gma7</);
+  for (const id of ['L32b', 'L21b']) assert.doesNotMatch(page(id), />[^<]*(dim|maj)[^<]*</);
 });
 
 test('a wrong key that is not in a tune in C has a name', () => {

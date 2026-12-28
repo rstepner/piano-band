@@ -113,18 +113,23 @@ export const chordOf = ch => {
   };
 };
 
-// Chords by their notes, in half steps over the root. The plain ones come first. A seventh chord may leave out its fifth.
+// Chords by their notes, in half steps over the root. The plain ones come first. A seventh or ninth chord may leave out its fifth.
+// C6 has the same notes as Am7, and Cm6 as Am7b5: it is a 6 when its own root is at the bottom.
+// The page writes some of them shorter: pretty() in draw/engrave.js.
 const CHORDS = {
   '': [0, 4, 7],
   m: [0, 3, 7],
   dim: [0, 3, 6],
   aug: [0, 4, 8],
   sus4: [0, 5, 7],
+  6: [0, 4, 7, 9],
+  m6: [0, 3, 7, 9],
   7: [0, 4, 7, 10],
   maj7: [0, 4, 7, 11],
   m7: [0, 3, 7, 10],
   m7b5: [0, 3, 6, 10],
   dim7: [0, 3, 6, 9],
+  9: [0, 4, 7, 10, 2],
 };
 // The name of the chord that notes n make in piece p at beat x. It is the chord the piece itself names there, when they belong to it:
 // the hand often leaves the root to the bass. If not, it is read from the notes. undefined: no chord with a plain name.
@@ -139,9 +144,9 @@ export function chordName(p, n, x) {
     if (bass && rest.every(i => i === (pc(bass) - pc(own) + 12) % 12)) return full; // a bass from outside the chord
   }
   for (const [kind, all] of Object.entries(CHORDS))
-    for (const r of n) {
+    for (const r of kind.endsWith('6') ? n.slice(0, 1) : n) {
       const has = new Set(from(r.m));
-      if ([...has].every(i => all.includes(i)) && all.every((i, j) => has.has(i) || (all[3] && j === 2)))
+      if ([...has].every(i => all.includes(i)) && all.every((i, j) => has.has(i) || (all[3] > 9 && j === 2)))
         return r.s + kind;
     }
 }
