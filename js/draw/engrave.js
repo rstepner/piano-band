@@ -382,7 +382,12 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
       stack = worked
         ? stackOf(ev.flatMap(e => (rightUp ? [1] : [0, 1]).map(k => worked[k].get(e))))
         : Math.max(0, ...ev.filter(under).map(e => (e.pf && e.n[0].f ? e.n.length : 1))); // the fingers of a chord stand over each other
-    return {nameRow, upper: grand ? high(0) : 0, foot: (high(+grand) || 4) + (stack && (3 + 13 * stack) * z)};
+    // the upper letters stand close over what follows, as every bit of this row makes the notes smaller
+    return {
+      nameRow,
+      upper: grand && high(0) ? high(0) - 3 * z : 0,
+      foot: (high(+grand) || 4) + (stack && (3 + 13 * stack) * z),
+    };
   };
   const belowAll = below(p.ev, big),
     apart = ({upper, free}, h) => Math.max(0, upper - free * h); // how much further apart the letters push the two staves
@@ -528,7 +533,7 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
       LARGE = 8, // larger only in a tall window, for music that is all on the page, and it leaves the band a good part
       least = grand ? 4.4 : 5.2, // smaller only when two lines do not fit otherwise
       SMALL = 4.4,
-      LEAST = 3.4, // and never smaller than this for them
+      LEAST = grand && names ? 3.2 : 3.4, // and never smaller than this for them. With letters under both staves a bit smaller, or a phone on its side would have to leave the letters out
       joined = h => (starts ? pre(bars[0], h, true) + barW(bars[0], h, 0) + barW(bars[1], h, 0) : 0),
       tight = bars.map((b, j) => h => pre(b, h, !j) + barW(b, h, 0)),
       fits = h => tight.every(w => w(h) <= W - 8) && joined(h) <= W - 8;
