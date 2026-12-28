@@ -29,7 +29,7 @@ export const goOn = tap => (tap && src !== 'mic' ? rouse() : ask());
 
 // Once a frame, before anything else. False: the clock stands still, so this frame does nothing.
 export function ticking(back) {
-  const ok = moving();
+  const ok = moving(still);
   if (!ok && !still) ask();
   if (ok) {
     if (seen.ctx && seen.ctx !== ctx) move(ctx.currentTime - seen.t);
@@ -37,14 +37,18 @@ export function ticking(back) {
   }
   const awake = ok && still;
   still = !ok;
-  nap(still);
+  if (ok || !asking) nap(still); // it often goes on by itself: the sign is for when it does not, and then stays until it does
   if (awake) back?.();
   return ok;
 }
-const forget = () => {
+// the pause panel is open, or the run is over: no sign over that
+export const signOff = () => {
   still = false;
-  seen = {};
   nap(false);
+};
+const forget = () => {
+  signOff();
+  seen = {};
 };
 
 // a new sound engine counts from 0 again: all that was noted by the old one moves along

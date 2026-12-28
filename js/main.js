@@ -16,8 +16,8 @@ import {pick} from './play/sets.js';
 import {intro} from './screens/home.js';
 import './sync.js'; // store() needs it when two tabs are open
 
-addEventListener('pointerdown', wake);
 // a phone takes the end of a tap for a yes to sound, not its start
+addEventListener('pointerup', wake);
 for (const e of ['pointerup', 'click']) addEventListener(e, tuneKeys, true);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {

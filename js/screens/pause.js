@@ -14,7 +14,7 @@ import {LIMIT, STEP} from '../play/ladder.js';
 import {allNumbers, canFade, faded, forHand} from '../play/keys.js';
 import {how, lineup, okey, pm, slipBars, tempo} from '../play/modes.js';
 import {advance, frame, play, wentWrong} from '../play/run.js';
-import {end, goOn, keepSlips, stopped} from '../play/clock.js';
+import {end, goOn, keepSlips, signOff, stopped} from '../play/clock.js';
 import {countIn, roll} from '../play/lead.js';
 import {handSign, leave} from '../play/copy.js';
 import {finish, notDone, onward} from '../play/finish.js';
@@ -62,6 +62,7 @@ export function pause(on, gone = false) {
   $('ptag').innerHTML = `Paused${away ? '<small>Press any piano key to go on</small>' : ''}`;
   if (on) {
     cancelAnimationFrame(flow.raf);
+    signOff();
     if (ctx) ctx.suspend().catch(() => {});
     settings(false);
     $('pin').hidden = src !== 'mic'; // a keyboard that plays needs no words
@@ -174,8 +175,10 @@ $('stage').onclick =
     };
 // the tap that wakes the sound does nothing else. If it stays asleep, the next one lets you out.
 $('nap').onclick = () => {
-  if (waking) waking = false;
-  else if (g?.copy) {
+  if (waking) {
+    waking = false;
+    goOn(true); // some phones only listen to the click
+  } else if (g?.copy) {
     const to = wayOut();
     leave();
     to();

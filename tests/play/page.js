@@ -128,7 +128,8 @@ function startRobot(cfg) {
     sounds = 0,
     buses = [],
     ctxs = [],
-    denyResume = 0;
+    denyResume = 0,
+    tapOnly = false; // like an iPhone: a new sound engine starts at the end of a tap, and at no other time
   class Param {
     constructor(v, node, name) {
       this.name = name;
@@ -267,6 +268,8 @@ function startRobot(cfg) {
         denyResume--;
         return new Promise(() => {});
       }
+      if (tapOnly && !this.may && !['pointerup', 'click'].includes(window.event?.type)) return new Promise(() => {});
+      this.may = true;
       await 0;
       this._set('running');
     }
@@ -886,6 +889,9 @@ function startRobot(cfg) {
     },
     deny: k => {
       denyResume = k;
+    },
+    phone: () => {
+      tapOnly = true;
     },
     hide: async h => {
       hidden = h;

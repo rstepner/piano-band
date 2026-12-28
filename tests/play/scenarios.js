@@ -2238,7 +2238,7 @@ export const SCENARIOS = {
       await t.tap('noteGo');
       await t.play('L1b', {ledBeat: 750, max: 6});
       await t.call('sleepSound', 99);
-      await t.adv(700);
+      await t.adv(2500);
       must('it says so when the sound stops', await shown(t, '#nap'));
       await t.deny(0);
       await t.tap('#nap');
@@ -2247,7 +2247,22 @@ export const SCENARIOS = {
       await t.call('freeze');
       await t.adv(2500);
       must('also when only the clock stands still', await shown(t, '#nap'));
+      await t.call('phone');
       await t.tap('#nap');
+      await t.adv(1500);
+      must('one tap is enough on a phone, and the sign stays away', !(await shown(t, '#nap')));
+      await t.call('sleepSound', 99);
+      await t.adv(2500);
+      await t.tap('#nap');
+      await t.adv(100);
+      must('it stays while the sound does not come', await shown(t, '#nap'));
+      await t.tap('#nap');
+      must(
+        'the next tap opens the pause panel, with no sign over it',
+        (await shown(t, SEL.resume)) && !(await shown(t, '#nap')),
+      );
+      await t.deny(0);
+      await t.tap('resume');
       await t.adv(100);
       await t.call('hide', true);
       await t.call('hide', false);
