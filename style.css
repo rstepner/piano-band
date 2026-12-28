@@ -933,7 +933,7 @@ body.nap #nap {
   white-space: nowrap;
 }
 
-/* ---------- pause: play on, home in a colour of its own, the rest behind settings. A word under each sign ---------- */
+/* ---------- pause: play on, what else you can do with the music, settings, and the way out last. A word under each sign ---------- */
 #pause {
   position: fixed;
   inset: 0;
@@ -991,10 +991,6 @@ body.nap #nap {
 #pse[aria-expanded='true'] {
   background: var(--plum2);
   border-color: var(--cream);
-  color: var(--cream);
-}
-#pbox #pst {
-  background: var(--teal);
   color: var(--cream);
 }
 #pm {
@@ -1221,7 +1217,7 @@ body:is(.run, :has(#copy:not([hidden]), #warm:not([hidden]))) :is(#hm, #gear) {
 #ckeys {
   height: 100%;
 }
-/* Play, Again and what else goes on: the same buttons everywhere, each at its place in the picture under them */
+/* Play, Again and what else goes on: the same buttons everywhere, each at its place in the picture under them. In a row the yellow one is first, then Again, then Next */
 #setup {
   position: fixed;
   z-index: 5;
@@ -2288,19 +2284,19 @@ body[data-at='shop'] #hm {
 }
 [data-kind='step'] {
   .won:is(div) {
-    --x: 190;
+    --x: 150;
     --y: 284;
   }
   .won:is(div):has(.touch) {
     --x: 140;
   }
   #again {
-    --x: 99;
+    --x: 696;
     --y: 294;
     --w: 60;
   }
   #play {
-    --x: 636;
+    --x: 560;
     --y: 266;
     --w: 108;
   }
@@ -2308,21 +2304,13 @@ body[data-at='shop'] #hm {
 /* the card of who comes next needs the end of the line */
 body[data-kind='step']:has(.nm) {
   .won:is(div) {
-    --x: 150;
+    --x: 59;
   }
   #again {
-    --x: 59;
+    --x: 640;
   }
   #play {
-    --x: 548;
-  }
-}
-[data-kind='step']:has(.touch) {
-  .won:is(div) {
-    --x: 140;
-  }
-  #again {
-    --x: 59;
+    --x: 508;
   }
 }
 [data-kind='step']:has(.touch):has(.nm) .won:is(div) {
@@ -2348,12 +2336,12 @@ body[data-kind='step']:has(.nm) {
     --y: 256;
   }
   #again {
-    --x: 610;
+    --x: 752;
     --y: 256;
     --w: 82;
   }
   #play {
-    --x: 730;
+    --x: 610;
     --y: 238;
     --w: 118;
   }
@@ -2409,12 +2397,12 @@ body[data-kind='step']:has(.nm) {
 }
 [data-kind='key'] {
   #again {
-    --x: 582;
+    --x: 714;
     --y: 290;
     --w: 60;
   }
   #play {
-    --x: 664;
+    --x: 582;
     --y: 266;
     --w: 108;
   }
@@ -2424,10 +2412,10 @@ body[data-kind='step']:has(.nm) {
     left: calc((59 - 466) * var(--u));
   }
   #again {
-    --x: 522;
+    --x: 654;
   }
   #play {
-    --x: 604;
+    --x: 522;
   }
 }
 [data-kind='again'] {
@@ -2493,7 +2481,7 @@ body[data-kind='step']:has(.nm) {
     --star: 56;
   }
   #missed {
-    --x: 612;
+    --x: 542;
     --y: 334;
     --w: 194;
     --h: 80;
@@ -2507,7 +2495,7 @@ body[data-kind='step']:has(.nm) {
     height: calc(20 * var(--u));
   }
   #again {
-    --x: 542;
+    --x: 750;
     --y: 346;
     --w: 56;
   }
@@ -2583,7 +2571,7 @@ body[data-kind='step']:has(.nm) {
   }
 }
 [data-kind='weak'] #again[hidden] ~ #play {
-  --x: 542;
+  --x: 750;
 }
 [data-kind='faster'] #again[hidden] ~ #play {
   --x: 580;
@@ -2682,12 +2670,12 @@ body[data-kind='step']:has(.nm) {
     top: calc(var(--y) * var(--u));
   }
   #again {
-    --x: 90;
+    --x: 260;
     --y: 380;
     --w: 60;
   }
   #play {
-    --x: 230;
+    --x: 110;
     --y: 356;
     --w: 108;
   }
@@ -2714,12 +2702,12 @@ body[data-kind='step']:has(.nm) {
 }
 .upright body[data-kind='paid'][data-at='res'] {
   #again {
-    --x: 90;
+    --x: 254;
     --y: 286;
     --w: 72;
   }
   #play {
-    --x: 200;
+    --x: 104;
     --y: 262;
     --w: 118;
   }
@@ -2768,16 +2756,16 @@ body[data-kind='step']:has(.nm) {
     height: calc(150 * var(--u));
   }
   #missed {
-    --x: 118;
+    --x: 50;
     --y: 318;
     --h: 76;
   }
   #again {
-    --x: 44;
+    --x: 256;
     --y: 328;
   }
   #play {
-    --x: 330;
+    --x: 324;
     --y: 328;
     --w: 56;
   }

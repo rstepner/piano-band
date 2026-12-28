@@ -71,10 +71,10 @@ export function pause(on, gone = false) {
     $('pst').innerHTML = dreaming()
       ? `${ic('skip')}<span>Skip test</span>`
       : seq?.v !== undefined || forBooking()
-        ? `${ic('back')}<span>${seq?.booking || forBooking() ? 'Bookings' : 'Career'}</span>` // where wayOut() leads
+        ? `${ic('leave')}<span>${seq?.booking || forBooking() ? 'Bookings' : 'Career'}</span>` // where wayOut() leads
         : rehearsing()
-          ? `${ic('back')}<span>${wayName()}</span>`
-          : `${ic('home')}<span>Home</span>`;
+          ? `${ic('leave')}<span>${wayName()}</span>`
+          : `${ic('leave')}<span>Home</span>`;
     keepSlips();
     side = g.p.side;
     few = faded(g.p);
