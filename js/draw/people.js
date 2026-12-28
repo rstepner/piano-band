@@ -33,7 +33,7 @@ export const dress = el =>
 // a part that turns round its own point: a head, or an arm from the shoulder. more: what hangs on it
 const turning = (cls, key, more = '') => {
   const [x, y] = PIVOT[key];
-  return `<g class="${cls}" style="transform-origin:${x}px ${y}px" data-at="${x} ${y}">${image(key)}${more}</g>`;
+  return `<g class="${cls}" style="transform-origin:${x}px ${y}px">${image(key)}${more}</g>`;
 };
 const arm = (who, side, cls = '') =>
   turning(`b-arm${side} ${cls}`, `${who}-arm${side}`, turning(`b-fore${side}`, `${who}-fore${side}`));
@@ -45,7 +45,7 @@ const ART = {
   bass: () =>
     `<g class="b-body">${image('bass-body')}${head('bass-head')}${image('bass-front')}${arm('bass', 'L')}</g>`,
   guitar: () =>
-    `<g class="b-body"><g class="b-head" style="transform-origin:5.4px -108px" data-at="5.4 -108">${image('guitar-hair')}</g>${image('guitar-body')}${head('guitar-head')}${image('guitar-front')}${arm('guitar', 'L')}</g>`,
+    `<g class="b-body"><g class="b-head" style="transform-origin:5.4px -108px">${image('guitar-hair')}</g>${image('guitar-body')}${head('guitar-head')}${image('guitar-front')}${arm('guitar', 'L')}</g>`,
   soloist: () => `<g class="b-body">${image('flute-body')}${head(solo + '-head')}${image(solo + '-front')}</g>`,
 };
 export const member = i => ART[MEMBERS[i].art]();
@@ -74,9 +74,8 @@ export const you = (at = '') => {
 
 // change an attribute only when it is another one, so a frame in which nothing moves costs nothing
 export const put = (el, k, v) => el.getAttribute(k) === v || el.setAttribute(k, v);
-// turn every part in the list by so many degrees
-export const turnBy = (list, deg) =>
-  list.forEach(el => put(el, 'transform', deg ? `rotate(${deg.toFixed(1)} ${el.dataset.at})` : ''));
+// turn every part in the list by so many degrees, round its own transform-origin: a centre in rotate() too would count twice
+export const turnBy = (list, deg) => list.forEach(el => put(el, 'transform', deg ? `rotate(${deg.toFixed(1)})` : ''));
 export const parts = (el, cls) => [...el.querySelectorAll('.b-' + cls)];
 
 // Brings the drawing of you inside el to life. Call move() once a frame.
