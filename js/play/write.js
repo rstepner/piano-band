@@ -69,14 +69,14 @@ function draw() {
     ? `<div>${CHORDS.map(c => `<button data-chord="${c}">${c}</button>`).join('')}</div>` +
       (full ? button('next', 'Next: the tune', 'next', 'main') : '')
     : step === 'tune'
-      ? button('idea', 'Give me an idea', 'idea', '', 'Give me an idea') +
-        (src === 'mic' ? '' : button('rec', 'Play the tune', 'rec', 'main rec'))
+      ? (src === 'mic' ? '' : button('rec', 'Play the tune', 'rec', 'main rec')) +
+        button('idea', 'Give me an idea', 'idea', '', 'Give me an idea')
       : busy
         ? button('stop', 'Stop', 'close')
-        : button('idea', 'Another idea', 'idea', '', 'Idea') +
-          button('hear', 'Hear it', 'hear', '', 'Hear it') +
+        : button('keep', 'Keep it', 'ok', 'main') +
           button('rec', 'Play another tune', 'rec', 'rec', 'Play it') +
-          button('keep', 'Keep it', 'ok', 'main');
+          button('hear', 'Hear it', 'hear', '', 'Hear it') +
+          button('idea', 'Another idea', 'idea', '', 'Idea');
   paper();
 }
 // the eight bars, as far as they are written. now: the beat the music is at
