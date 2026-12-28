@@ -2494,13 +2494,12 @@ body[data-kind='step']:has(.nm) {
   #missed .ic {
     height: calc(20 * var(--u));
   }
+  /* the whole tune again is not offered beside the bit to fix: it was not clear how the two differ */
   #again {
-    --x: 750;
-    --y: 346;
-    --w: 56;
+    display: none;
   }
   #play {
-    --x: 820;
+    --x: 750;
     --y: 346;
     --w: 56;
   }
@@ -2570,8 +2569,9 @@ body[data-kind='step']:has(.nm) {
     background: var(--yellow);
   }
 }
+/* there it would only play the whole tune again */
 [data-kind='weak'] #again[hidden] ~ #play {
-  --x: 750;
+  display: none;
 }
 [data-kind='faster'] #again[hidden] ~ #play {
   --x: 580;
@@ -2756,16 +2756,12 @@ body[data-kind='step']:has(.nm) {
     height: calc(150 * var(--u));
   }
   #missed {
-    --x: 50;
+    --x: 83;
     --y: 318;
     --h: 76;
   }
-  #again {
-    --x: 256;
-    --y: 328;
-  }
   #play {
-    --x: 324;
+    --x: 291;
     --y: 328;
     --w: 56;
   }
