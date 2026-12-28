@@ -85,6 +85,11 @@ export const lessonNow = () => {
   const left = setFor(lastOpen()).filter(l => !learned(l));
   return left.find(l => !(played(l) && lastDay(tuneOf(l).id) === today())) || left[0];
 };
+// Your level: the first lesson you have not learned. When all are, it is the last one, until the road opens further.
+export const levelNow = () => {
+  const set = setFor(lastOpen());
+  return set.find(l => !learned(l)) || set.at(-1) || LESSONS.at(-1);
+};
 // What the gig of venue v asks for, one after another, and which of it is done. screens/needs.js puts it in words.
 export const needs = v => {
   const set = setFor(v),

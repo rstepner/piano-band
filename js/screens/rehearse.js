@@ -193,7 +193,7 @@ $('card').addEventListener('click', e => {
     isAdded(id) ? to.openPlace(id) : practise(id); // a song you added has a road of its own
   }
 });
-// Enter or Space on a key of a wheel, here and on the stats page, is a tap on it
+// Enter or Space on a key of a wheel, here and on your profile, is a tap on it
 $('card').addEventListener('keydown', e => {
   const k = e.target.closest('.circle g');
   if (!k || (e.key !== 'Enter' && e.key !== ' ')) return;

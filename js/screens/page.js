@@ -19,7 +19,7 @@ export const buttons = () => {
   $('again').hidden = !flow.pending || (flow.pending === 'gig' && !flow.takes);
 };
 
-// The page that is up, or '' for none. front: the first screen. path, place: the big road and a small one. keys: the stats. gigs, shop: the bookings. pick, list: the rehearsal.
+// The page that is up, or '' for none. front: the first screen. path, place: the big road and a small one. keys: your profile. gigs, shop: the bookings. pick, list: the rehearsal.
 export const view = () => ($('card').hidden ? '' : $('card').dataset.home);
 export function openPage(name, html, text = '') {
   $('card').hidden = false;

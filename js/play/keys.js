@@ -1,7 +1,7 @@
 // The keys you practise. The scale of a key grows by a level on each new day that you play it steadily, and the band plays it richer from then on.
 // The hand changes with the level: right, left, right, left, and then both together.
 // The chords of a key grow the same way, apart from its scale. There each level brings a new thing to do with them (CHS in js/content/scales.js).
-// Nothing is lost on a day off. A level is shown as a ring of the key on the stats page, and locks nothing.
+// Nothing is lost on a day off. A level is shown as a ring of the key on your profile, and locks nothing.
 
 import {save, store, today} from '../state.js';
 import {CH, CHS, SC1, SCB, SCL} from '../content/scales.js';
