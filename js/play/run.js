@@ -9,7 +9,7 @@ import {WHO, dance, hideKeys, hold, say, scene, setStage, show, showKeys, strike
 import {coach, startHand, where} from '../draw/hands.js';
 import {aim, hearMic} from '../piano/mic.js';
 import {how, lineup, okey} from './modes.js';
-import {clock, comeBack, countIn, goAlong, inBar, ownPace, roll, secGo, touch, turn} from './lead.js';
+import {clock, comeBack, countIn, goAlong, inBar, ownPace, roll, secGo, together, touch, turn} from './lead.js';
 import {awake, getReady, ticking} from './clock.js';
 import {deaf, turns} from './feel.js';
 import {finish, heard, lap, notDone, over, round, secEnd} from './finish.js';
@@ -241,7 +241,8 @@ function begin() {
     if (p.quick) {
       ownPace(); // a refresher: you know it
       startHand(p);
-    } else teach(seenIt());
+    } else if (p.joined && o.lead && !seenIt()) together();
+    else teach(p.joined || seenIt()); // a joined one that went badly comes again with the hand
   } else if (o.lead) {
     startHand(p);
     const keys = $('keys').hidden;

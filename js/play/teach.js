@@ -3,7 +3,7 @@
 //   turn   your first note starts it, or it starts by itself after a few seconds
 //   own    at your own pace: the hand shows the next finger, and waits for you
 //   told   how it went (tale.js): one thing that went well, one to work on. Then the next part
-// Between own and told the part goes by in time with the band (speedUp() in lead.js). There the strip is gone, and you read.
+// Between own and told the part goes by in time with the band (speedUp() in finish.js). There the strip is gone, and you read.
 // The first three are in the run: g.teach holds them. It has a clock of its own, so that a pause or a sleeping sound engine only stops it.
 
 import {$, calm, g, src} from '../state.js';
@@ -20,7 +20,7 @@ import {ownPace} from './lead.js';
 import {band} from '../draw/people.js';
 
 export const WAIT = 5; // seconds until it goes on by itself
-const LONG = 8, // seconds: watching takes about this long, but never faster than printed or slower than
+const LONG = 8, // seconds: watching a part of a booking takes about this long, but never faster than printed or slower than
   SLOWEST = 0.6, // of the printed speed
   READY = 1.2; // seconds to see where the hand is
 
@@ -76,7 +76,7 @@ export function teach(known) {
     printed = 60 / p.bpm,
     from = swung(p, ev[0].p),
     beats = swung(p, ev.at(-1).p) + ev.at(-1).d - from,
-    per = Math.max(printed, Math.min(printed / SLOWEST, LONG / beats)),
+    per = p.taught ? g.tp : Math.max(printed, Math.min(printed / SLOWEST, LONG / beats)), // in a lesson you hear it as you will play it
     when = ev.map(e => READY + (swung(p, e.p) - from) * per);
   g.teach = {step: '', t: 0, seen: ctx.currentTime, when, per, k: -1};
   open('watch', '');
@@ -152,7 +152,7 @@ function own(struck) {
       'read',
       'At your own pace',
       all ? `The hand${teach.hands.length > 1 ? 's show' : ' shows'} the next finger.` : 'The keys show the next note.',
-      '<div class="rounds"><i class="now"></i><i></i><i></i><p class="hint" aria-hidden="true"></p></div>',
+      `<div class="rounds"><i class="now"></i><i></i>${g.p.taught ? '' : '<i></i>'}<p class="hint" aria-hidden="true"></p></div>`,
     ),
   );
   ownPace(struck);

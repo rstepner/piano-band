@@ -19,7 +19,7 @@ import {CH, SC1} from '../content/scales.js';
 import {places} from '../content/fingers.js';
 import {chordPart, had, rounds, scaleOf, stopsOf} from '../content/path.js';
 import {fingered} from '../content/findfingers.js';
-import {sections} from '../content/sections.js';
+import {growing, sections} from '../content/sections.js';
 import {goalOf, refreshers} from '../content/refresh.js';
 import {ROOM, VENUE, gigNameOf, venueOf} from '../content/venues.js';
 import {gigNow, levelledUp, ofNew, ofPiece, ofStep, titleOf} from './why.js';
@@ -155,7 +155,7 @@ function comeBack() {
 // How it goes on from there is said step by step on the strip (teach.js), not here.
 const taughtPart = (icon, x, more) =>
   own(icon, x.t, () => x, {taught: true, bit: true, hands: places(x), hear: false, why: '', ...more}); // it is played for you anyway, so there is no ear
-const buildUp = p => (p.taught ? sections(p) : []).map(x => taughtPart('tune', x, {what: x.why}));
+const buildUp = p => (p.taught ? growing(p) : []).map(x => taughtPart('tune', x, {what: x.why, joined: x.joined}));
 const TITLE = 26; // letters of a song's name over the music: with more, a narrow phone has no room for the hand
 // One stop on the road of song p, which you added. What you had already is left out, until you had all of it.
 export function learnStop(p, id) {
@@ -632,8 +632,9 @@ function howItWent() {
     to = i => () => {
       hold();
       now.k = i;
-      if (parts[i]?.taught) return parts[i].go();
-      stopTelling();
+      const {taught, joined} = parts[i] || {};
+      if (!taught || joined) stopTelling(); // a joined one has no strip
+      if (taught) return parts[i].go();
       signs();
     };
   part.seen = true;

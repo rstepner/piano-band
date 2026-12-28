@@ -475,6 +475,14 @@ export function ownPace(struck) {
   else begins(struck);
   if (src === 'mic') aim(0);
 }
+// The parts you know, joined (growing() in content/sections.js): in time from the start, and without a stop.
+export function together() {
+  g.stops = STOPS;
+  g.rounds = [newRound()];
+  const wait = 3; // seconds, to find the first note
+  countIn(0, g.p.part, wait);
+  turn('whole', g.p.part, wait);
+}
 // The strip over the music has said what comes, so it begins at once.
 function begins(struck) {
   rewind(0);
