@@ -261,9 +261,11 @@ export const warmup = () => starts({parts: plan()});
 export function rehearse(l) {
   const done = stepsDone(l),
     all = learned(l),
-    missed = p => p === tuneOf(l) && !yours(p); // had already, so without its parts
+    missed = p => p === tuneOf(l) && !yours(p); // had already, so its parts wait behind a button
   starts({
-    parts: l.parts.flatMap((p, k) => (!done[k] || all ? [...buildUp(p), step(l, k)] : missed(p) ? [step(l, k)] : [])),
+    parts: l.parts.flatMap((p, k) =>
+      !done[k] || all ? [...buildUp(p), step(l, k)] : missed(p) ? [{...step(l, k), recap: p}] : [],
+    ),
     lesson: l,
     place: venueOf(l.id),
   });
@@ -544,6 +546,12 @@ function drawSigns() {
         (!!song && parts.length < 2) ||
         (!!chosen && !parts[k].bit && !parts[k].mix) ||
         (show && k === parts.length - 1);
+  // back at a tune you had before: its parts first, if you like
+  if (!over && !all && parts[k].recap) {
+    past.dataset.w = 'recap';
+    past.textContent = 'Practice with the lesson';
+    past.hidden = false;
+  }
   box.querySelector('.tell [data-w=hear]').hidden = over || all || !parts[k].hear;
 }
 onTurn(() => {
@@ -580,6 +588,11 @@ box.onclick = e => {
     toChoice();
   } else if (what === 'again') {
     now.k = now.just;
+    goOn();
+  } else if (what === 'recap') {
+    const part = now.parts[now.k];
+    now.parts.splice(now.k, 0, ...buildUp(part.recap));
+    part.recap = null; // once: after its parts comes the tune
     goOn();
   } else if (what === 'skip' && !toShow()) skip();
   else if (what === 'skip' || part) {
