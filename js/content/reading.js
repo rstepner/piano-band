@@ -17,10 +17,6 @@ export const rl = (i, lh, step) => ({
   },
 });
 
-// The position your reading has come to: the warm-up reads there, and a good line there moves you on.
-// Without the dream you start in C and climb in save.rpOwn, as save.rp would hold back the lines of your lessons too.
-export const readAt = () => save.rp ?? save.rpOwn ?? 0;
-
 // reading practice: random notes, with the ones you read slowly coming up more
 export const READ = [
   ['r-treble', 'Treble staff', 28, 40],
@@ -110,7 +106,7 @@ function rhythm(step) {
 // save.unseen: {real: the last line was one, ids: the ones you have read}
 function unseen(keys, lh) {
   const next = UNSEEN.find(
-    x => x.need <= stepNow() && (!lh || x.lh) && SIGNS.indexOf(x.k) <= keys && !(save.unseen?.ids || []).includes(x.id),
+    x => x.need <= stepNow() && (!lh || x.lh) && posFor(x) <= keys && !(save.unseen?.ids || []).includes(x.id),
   );
   return next && realTune(next);
 }
@@ -200,6 +196,11 @@ export const POS = [
   ],
 ];
 const SIGNS = POS.map(p => p[3]);
+// The position a real tune comes with: the one with its signs, or the last one when it has a sharp or a flat that its key has not.
+const posFor = ({k, x}) =>
+  parse(x.replace(/\d=/g, ''), 1).every(({n: [n]}) => !n || n.m === keyNote(n.step, k).m)
+    ? SIGNS.indexOf(k)
+    : POS.length - 1;
 const keysOf = (base, k, lh) =>
   Object.fromEntries([0, 1, 2, 3, 4].map(i => [keyNote(base + i, k).m, lh ? 5 - i : i + 1]));
 export function line(pos, lh, step) {

@@ -14,7 +14,7 @@ import {$, cur, flow, g, md, save, store, to, today} from '../state.js';
 import {er} from '../content/ear.js';
 import {LESSONS} from '../content/lessons.js';
 import {ALL, byId, kind, piece, short} from '../content/pieces.js';
-import {POS, readAt, rl} from '../content/reading.js';
+import {POS, rl} from '../content/reading.js';
 import {CH, SC1} from '../content/scales.js';
 import {places} from '../content/fingers.js';
 import {chordPart, had, rounds, scaleOf, stopsOf} from '../content/path.js';
@@ -44,6 +44,7 @@ import {
   lessonNow,
   longestAgo,
   played,
+  readAt,
   setFor,
   songNow,
   starsOf,

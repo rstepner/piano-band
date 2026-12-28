@@ -23,7 +23,7 @@ export const VENUE = [
     lessons: 5,
     cap: 200,
     kind: 'audition',
-    gig: ['L7b', 'L8c', 'L11b'],
+    gig: ['L7b', 'L8c', 'nowell'],
     gigName: 'Bar tour audition',
   },
   {
@@ -38,7 +38,7 @@ export const VENUE = [
   {
     name: 'Send-off',
     topics: 'Minor keys; runs',
-    lessons: 7,
+    lessons: 6,
     cap: 1000,
     kind: 'own',
     own: 'own',
@@ -69,7 +69,7 @@ export const VENUE = [
   {
     name: 'Classical city',
     topics: 'Two voices; threes',
-    lessons: 4,
+    lessons: 5,
     cap: 2500,
     kind: 'own',
     own: 'own-classical',

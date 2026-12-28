@@ -188,6 +188,26 @@ export const SONGS = [
       'r:2 B4:.75 B4:.25 B4:3 B4:.75 B4:.25 B4:2 C5:2 B4:2 A4:1 D5:1 G4:1 r:3',
   }),
   tune({
+    id: 'L11b',
+    t: 'Ode to Joy in D',
+    // No lesson has it: it has no C sharp.
+    taught: true,
+    parts: [
+      ['The tune in D', 1, 4, 0, 'Ode to Joy again. Thumb on D, on the first five notes of your D scale.'],
+      ['New ending', 7, 8, 0, 'The same steps as the Ode to Joy you know, and it stops on D.'],
+    ],
+    k: 2,
+    bar: 4,
+    bpm: 80,
+    pos: 29,
+    hand: {
+      keys: {62: 1, 64: 2, 66: 3, 67: 4, 69: 5},
+      text: 'Right hand in D position: thumb on D, finger 3 on F sharp.',
+    },
+    h: 'D D D A D D D D',
+    x: 'F#4 F#4 G4 A4 A4 G4 F#4 E4 D4 D4 E4 F#4 F#4:1.5 E4:.5 E4:2 F#4 F#4 G4 A4 A4 G4 F#4 E4 D4 D4 E4 F#4 E4:1.5 D4:.5 D4:2',
+  }),
+  tune({
     id: 'L2b',
     t: 'Jingle Bells',
     // The lessons have it made even (bellsEven), and this is the one for the gig.

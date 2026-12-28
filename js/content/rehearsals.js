@@ -139,65 +139,6 @@ export const REHEARSALS = [
   },
 
   {
-    t: 'Six eight time',
-    learn: 'Six quick counts in a bar, but two big beats. Here each big beat is long, short.',
-    nick: 'Six eight',
-    hear: {from: 12, n: 4}, // long short, long short
-    card: {big: 'Two big beats', keys: {64: 1, 66: 2, 67: 3, 69: 4, 71: 5}},
-    parts: [
-      tune({
-        id: 'L17a',
-        kind: 'Drill',
-        t: 'Two big beats in a bar',
-        k: 1,
-        bar: 6,
-        q: 2,
-        big: 3,
-        hb: 3,
-        bpm: 120,
-        pos: 30,
-        allF: true,
-        loop: true,
-        hand: {
-          keys: {64: 1, 66: 2, 67: 3, 69: 4, 71: 5},
-          text: 'Right hand. Thumb on E, one finger for each key. Every F is sharp.',
-        },
-        h: 'Em D G Em Em D Em Em',
-        x: 'E4 F#4 G4 A4 G4 F#4 G4 A4 B4 B4 A4 G4 E4:2 G4 F#4:2 A4 G4:1.5 F#4:.5 E4 E4:3',
-      }),
-      rl(1),
-      // soprano and bass of a hymn in four voices: the two middle voices are left out
-      tune({
-        id: 'L17b',
-        t: 'Greensleeves',
-        parts: [
-          ['Right hand', 1, 4, 1, 'Long, short, long, short: the two big beats you just played.', 'r'],
-          ['Left hand', 1, 4, 1, 'One or two low notes on each big beat.', 'l'],
-          ['Both hands', 1, 4, 1, 'Both hands move on the same big beats.'],
-          ['Ending', 7, 8, 0, 'D sharp and C sharp come in, and the tune stops on E.'],
-        ],
-        src: 'ftp/Traditional/greensleeves/greensleeves.ly bars 1-8 and the pickup, Soprano and Bass',
-        k: 1,
-        bar: 6,
-        q: 2,
-        big: 3,
-        pick: 1,
-        hb: 3,
-        bpm: 120,
-        hand: {
-          keys: {64: 1, 66: 2, 67: 3, 69: 4, 71: 5},
-          text: 'Right thumb on E. The left hand starts on the E below.',
-        },
-        h: 'Em G D D Em Am B B Em G D D Em B Em Em',
-        right: `E4 G4:2 A4 B4:1.5 C5:.5 B4 A4:2 F#4 D4:1.5 E4:.5 F#4 G4:2 E4 E4:1.5 D#4:.5 E4 F#4:3 B3:2
-    E4 G4:2 A4 B4:1.5 C5:.5 B4 A4:2 F#4 D4:1.5 E4:.5 F#4 G4:1.5 F#4:.5 E4 D#4:1.5 C#4:.5 D#4 E4:3 E4:2`,
-        left: `E3 E3:2 F#3 G3:2 G3 D3:2 D3 D3:2 D#3 E3:2 E3 C3:2 C3 B2:3 B2:2
-    E3 E3:2 F#3 G3:2 G3 D3 D3 D3 D3:2 F#3 E3:2 A2 B2:2 B2 E3:3 E3:2`,
-      }),
-    ],
-  },
-
-  {
     t: 'Fast runs',
     learn: 'Four quick notes on one beat. One finger for each key, starting on A.',
     nick: 'Fast runs',

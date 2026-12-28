@@ -1237,7 +1237,7 @@ export const SCENARIOS = {
       });
       must('a line in C position: ' + line.pi, line.pi === 0);
       await t.play('line', {ledBeat: line.ledBeat, dur: line.dur, until: '#warm:not([hidden])'});
-      must('and on to the next position', (await saved(t)).rpOwn === 1);
+      must('and it stays there until G major is taught', !(await saved(t)).rpOwn);
       await t.tap('warmBack');
       await t.tap('homeBtn');
       await lesson(t);
@@ -1698,7 +1698,11 @@ export const SCENARIOS = {
       await both(miss(6));
       must(
         'nor do two without the one for the notes',
-        (await resultOf(t)).stars === 2 && (await saved(t)).open === 0 && /must be Notes/.test(await words(t, '#res')),
+        (await resultOf(t)).stars === 1 && (await saved(t)).open === 0 && /must be Notes/.test(await words(t, '#res')),
+      );
+      must(
+        'the other one is hollow',
+        await t.evalIn(() => document.querySelectorAll('#res .star.hollow').length === 1),
       );
       await t.tap('play');
       short = true;
@@ -1864,6 +1868,10 @@ export const SCENARIOS = {
       });
       await t.adv(100, 'enter on G');
       must('Enter opens the key', (await screen(t)) !== 'keys');
+      must(
+        'the band is there before the first Play',
+        await t.evalIn(() => !!document.querySelector('#room').innerHTML),
+      );
       // the rehearsal has a list for each kind of practice, and the songbook is one of them
       await t.evalIn(async () => (await import('/js/screens/rehearse.js')).openRehearsal());
       const kinds = await t.all('[data-list]', 'list');

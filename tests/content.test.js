@@ -30,7 +30,7 @@ const {LINES, POS, READ, STEPS, climbed, drill, line, readLine, realTune, rl} =
 const {EARS, earTune} = await import('../js/content/ear.js');
 const run = await import('../js/state.js'); // run.g changes
 const {save, setG} = run;
-const {dotsOf, readWell} = await import('../js/play/progress.js');
+const {dotsOf, readAt, readOn, readWell} = await import('../js/play/progress.js');
 const {MEMBERS} = await import('../js/content/members.js');
 const {HALL, VENUE} = await import('../js/content/venues.js');
 const {SHELVES} = await import('../js/content/shop.js');
@@ -201,6 +201,19 @@ test('ids are unique', () => {
     [],
   );
 });
+test('the tune of a lesson with a new sharp or flat has it', () => {
+  for (const [scale, note] of [
+    ['G1', 'F#'],
+    ['F1', 'Bb'],
+    ['D1', 'C#'],
+  ]) {
+    const l = LESSONS.find(l => l.parts.some(p => p.id === scale));
+    assert.ok(
+      tuneOf(l).ev.some(e => e.n.some(n => n.s === note)),
+      l.t,
+    );
+  }
+});
 test('every lesson has a short name, a line for its sign and the fingers of its keys', () => {
   for (const l of LESSONS)
     assert.ok(l.nick && l.learn.length < 90 && l.card.big && Object.keys(l.card.keys).length, l.id);
@@ -358,6 +371,26 @@ test('the soloist gets a dot for each hand position read well, not for each line
   assert.deepEqual([read(), read(0), read(), read(0), read(1), read(2)], [0, 1, 1, 1, 2, 3]);
   delete save.lines;
   delete save.unseen;
+});
+test('the warm-up reads no sharp or flat before its scale was played in a lesson', () => {
+  const was = {pd: save.pd, from: save.from, rp: save.rp, rs: save.rs, unseen: save.unseen};
+  Object.assign(save, {pd: {}, from: undefined, rp: 3, rs: [STEPS.length - 1, 0]});
+  const play = id => LESSONS.forEach(l => l.parts.forEach((p, k) => p.id === id && ((save.pd[l.id] ||= {})[k] = 1)));
+  assert.equal(readAt(), 0, 'whatever the dream said');
+  save.unseen = undefined;
+  for (let i = 0; i < 2 * UNSEEN.length + 2; i++) {
+    const p = rl(readAt()).gen();
+    readLine(p);
+    assert.ok(!p.ev.some(e => e.n.some(n => /[#b]/.test(n.s))), p.real?.id || 'a made-up line');
+  }
+  assert.equal(readOn(), 0, 'and a good line has to wait');
+  play('F1');
+  assert.equal(readAt(), 0, 'G major comes first');
+  play('G1');
+  assert.equal(readAt(), 2);
+  Object.assign(save, {pd: {}, rp: 0, from: LESSONS.find(l => l.parts.some(p => p.id === 'L10a')).id});
+  assert.deepEqual([readOn(), readOn(), readOn(), readOn()], [1, 2, 3, 0], 'the dream skipped those lessons');
+  Object.assign(save, was);
 });
 test('the real tunes of an old save move out of the hand positions', async () => {
   const old = {lines: {0: 1, real: true, ids: ['a', 'b']}, unseen: {real: false, ids: ['b', 'c']}, flag: {lines: 1}};
@@ -1003,7 +1036,7 @@ test('every place can be reached, is a lesson, and has a steady tune from before
   const places = new Set(dreams().map(placeOf));
   assert.deepEqual(
     [...places].map(p => at(p.lesson) + 1).sort((a, b) => a - b),
-    [1, 6, 12, 14, 15, 17, 18, 20],
+    [1, 6, 12, 14, 15, 17, 20],
   );
   for (const {lesson, first} of places) {
     const p = byId(first);

@@ -78,7 +78,8 @@ let me, // you, in the drawing that belongs to the place
 // Everybody to their places, for the size the stage has now.
 function arrange() {
   const box = $('stage').getBoundingClientRect();
-  if (!box.height || at === null) return;
+  if (!box.height) return;
+  if (at === null) return place(ROOM); // nothing was played yet
   const n = at === DREAM ? 0 : there ? MEMBERS.length : band();
   wide = box.width / box.height;
   const [x, ...size] = frame(at, wide, n);
