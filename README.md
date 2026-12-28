@@ -122,6 +122,7 @@ npm ci                          once
 npm start                       play it on this computer
 npm test                        check the lessons, then play the game through (about a minute)
 npm test -- gig 'copy*'         play only these scenarios
+npm run test:sync               check the save and the account; GitHub does this only on main
 npm run compare -- origin/main  for a change that should change nothing: compares every screen and sound
 npm run format                  tidy the code
 ```
