@@ -3823,68 +3823,66 @@ body[data-kind='step']:has(.nm) {
   left: 50%;
   bottom: calc(120px + var(--e-b));
 }
-.w-dream,
 .v-map {
   position: absolute;
   inset: 0;
   visibility: hidden;
   pointer-events: none;
 }
-.w-dream .w-crowd {
+.w-room,
+.w-thought,
+.w-bubble,
+.w-dream {
   position: absolute;
   inset: 0;
 }
-.w-bubble {
+.w-room {
+  transform-origin: 0 0;
+}
+.w-night {
+  opacity: 0;
+}
+.w-thought {
+  visibility: hidden;
+  pointer-events: none;
+}
+.w-thought.still {
+  visibility: visible;
+}
+.w-dream .crowd {
+  visibility: hidden;
+}
+/* more of the hall than the screen holds, for while its edge is further out */
+.w-dream .scn {
+  overflow: visible;
+}
+.w-cloud,
+.w-puff,
+.w-start,
+.w-burst {
   position: absolute;
-  left: 41%;
-  top: calc(6% + var(--e-t));
-  width: 46%;
-  height: 52%;
-  border: 4px solid var(--cream);
-  border-radius: 50%;
-  overflow: hidden;
-  background: var(--plum);
+  overflow: visible;
 }
-.w-thought i {
+.w-fill {
+  fill: var(--cream);
+}
+.w-line {
+  fill: var(--plum);
+}
+.w-face {
   position: absolute;
-  border-radius: 50%;
-  background: var(--cream);
+  color: var(--cream);
+  line-height: 1;
 }
-.w-thought i:nth-child(1) {
-  left: 39%;
-  top: 48%;
-  width: 34px;
-  height: 34px;
+.w-face b {
+  position: absolute;
+  left: -1em;
+  top: -2.2em;
+  opacity: 0;
 }
-.w-thought i:nth-child(2) {
-  left: 35.5%;
-  top: 53%;
-  width: 22px;
-  height: 22px;
-}
-.w-thought i:nth-child(3) {
-  left: 33%;
-  top: 57%;
-  width: 14px;
-  height: 14px;
-}
-.upright .w-bubble {
-  left: 10%;
-  top: calc(2% + var(--e-t));
-  width: 80%;
-  height: 21%;
-}
-.upright .w-thought i:nth-child(1) {
-  left: 40%;
-  top: 32%;
-}
-.upright .w-thought i:nth-child(2) {
-  left: 38%;
-  top: 36.5%;
-}
-.upright .w-thought i:nth-child(3) {
-  left: 37%;
-  top: 39.5%;
+.w-start,
+.w-burst {
+  opacity: 0;
 }
 .paper {
   position: absolute;

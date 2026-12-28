@@ -27,7 +27,7 @@ import {KIC, esc, ic, starPic, tableau} from '../draw/art.js';
 import {fingering} from '../draw/fingering.js';
 import {MEMBERS} from '../content/members.js';
 import {band} from '../draw/people.js';
-import {duo} from '../music.js';
+import {barName, duo} from '../music.js';
 import {connect} from '../piano/input.js';
 import {onTurn, win} from '../screens/edges.js';
 import {rouse} from '../sound.js';
@@ -152,9 +152,9 @@ function comeBack() {
 }
 
 // The tune of a lesson comes after its parts (content/sections.js), so that nothing in it is new. Each says what it takes from the steps before.
-const STEPS = 'Watch it, then play it at your own pace, then in time.';
+// How it goes on from there is said step by step on the strip (teach.js), not here.
 const taughtPart = (icon, x, more) =>
-  own(icon, x.t, () => x, {taught: true, bit: true, hands: places(x), hear: false, why: STEPS, ...more}); // it is played for you anyway, so there is no ear
+  own(icon, x.t, () => x, {taught: true, bit: true, hands: places(x), hear: false, why: '', ...more}); // it is played for you anyway, so there is no ear
 const buildUp = p => (p.taught ? sections(p) : []).map(x => taughtPart('tune', x, {what: x.why}));
 const TITLE = 26; // letters of a song's name over the music: with more, a narrow phone has no room for the hand
 // One stop on the road of song p, which you added. What you had already is left out, until you had all of it.
@@ -261,9 +261,11 @@ export const warmup = () => starts({parts: plan()});
 export function rehearse(l) {
   const done = stepsDone(l),
     all = learned(l),
-    missed = p => p === tuneOf(l) && !yours(p); // had already, so without its parts
+    missed = p => p === tuneOf(l) && !yours(p); // had already, so its parts wait behind a button
   starts({
-    parts: l.parts.flatMap((p, k) => (!done[k] || all ? [...buildUp(p), step(l, k)] : missed(p) ? [step(l, k)] : [])),
+    parts: l.parts.flatMap((p, k) =>
+      !done[k] || all ? [...buildUp(p), step(l, k)] : missed(p) ? [{...step(l, k), recap: p}] : [],
+    ),
     lesson: l,
     place: venueOf(l.id),
   });
@@ -296,7 +298,7 @@ const fullSong = o => ({
 // o: a booking from the list. First its song in parts, each at your own pace and then in time.
 export function learnSong(o) {
   const parts = sections(fingered(byId(o.id))).map(p =>
-    taughtPart('tune', p, {bit: false, step: true, what: STEPS, why: ''}),
+    taughtPart('tune', p, {bit: false, step: true, what: 'Watch it, then play it at your own pace, then in time.'}),
   );
   starts({parts: [...parts, fullSong(o)], job: o});
 }
@@ -427,7 +429,7 @@ function countOn(what) {
   if (!quiet)
     document
       .querySelector(telling() ? '#teach .words' : '#warm .tell')
-      .insertAdjacentHTML('beforeend', '<p class="auto">Starts by itself. Tap the page to wait.</p>');
+      .insertAdjacentHTML('beforeend', '<p class="auto">Tap the page to wait.</p>');
   timer = setTimeout(() => {
     if (!now) return hold();
     hold();
@@ -544,6 +546,12 @@ function drawSigns() {
         (!!song && parts.length < 2) ||
         (!!chosen && !parts[k].bit && !parts[k].mix) ||
         (show && k === parts.length - 1);
+  // back at a tune you had before: its parts first, if you like
+  if (!over && !all && parts[k].recap) {
+    past.dataset.w = 'recap';
+    past.textContent = 'Practice with the lesson';
+    past.hidden = false;
+  }
   box.querySelector('.tell [data-w=hear]').hidden = over || all || !parts[k].hear;
 }
 onTurn(() => {
@@ -580,6 +588,11 @@ box.onclick = e => {
     toChoice();
   } else if (what === 'again') {
     now.k = now.just;
+    goOn();
+  } else if (what === 'recap') {
+    const part = now.parts[now.k];
+    now.parts.splice(now.k, 0, ...buildUp(part.recap));
+    part.recap = null; // once: after its parts comes the tune
     goOn();
   } else if (what === 'skip' && !toShow()) skip();
   else if (what === 'skip' || part) {
@@ -646,8 +659,8 @@ function later() {
   if (toShow() || next < 0 || parts[k].spot || kind(p) !== 'Tune' || p.part) return;
   const bars = fixBars(p, 'b');
   if (!bars.length) return;
-  const from = bars[0] + 1,
-    last = bars.at(-1) + 1;
+  const from = barName(bars[0]),
+    last = barName(bars.at(-1));
   parts.splice(next + 1, 0, {
     sign: 'tune',
     name: `${short(p)}, once more`,

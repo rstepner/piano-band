@@ -54,7 +54,7 @@ const {SONG, back, low, n, score} = await import('./song.js');
 const {bit} = await import('../js/content/hear.js');
 const {asked, struck, touched} = await import('../js/play/touch.js');
 const {count, even, gigScore, needed, played, stars} = await import('../js/play/score.js');
-const {tempo, well} = await import('../js/play/modes.js');
+const {fixBars, tempo, well} = await import('../js/play/modes.js');
 const {due, grow, levelOf, lifted, turn} = await import('../js/play/keys.js');
 const {levelledUp} = await import('../js/play/why.js');
 const {CH, SC1, SCB, SCL} = await import('../js/content/scales.js');
@@ -568,6 +568,21 @@ for (const [width, height] of [
     });
     return out;
   });
+test('the letters stand under the staff of their notes', () => {
+  const p = byId('L14b'),
+    lettersOf = hand => {
+      const {svg, rows, events} = sheet(p, {width: 1100, height: 480, many: true, hand}),
+        out = [[], []];
+      for (const [, i, g] of svg.matchAll(/<g class="ev" data-i="(\d+)">(.*?)(?=<g class="ev"|<g class="sys"|$)/gs))
+        for (const [, y, name] of g.matchAll(/<text class="name" x="[^"]+" y="([^"]+)"[^>]*>([^<]+)</g))
+          out[+(+y > rows[events[i].system].staves[1])].push(name);
+      return out;
+    },
+    want = [false, true].map(lh => p.ev.flatMap(e => e.n.filter(n => !!n.lh === lh).map(n => n.s)));
+  assert.deepEqual(lettersOf('b'), want);
+  assert.deepEqual(lettersOf('r'), [want[0], []]);
+  assert.deepEqual(lettersOf('l'), [[], want[1]]);
+});
 // The bit a lesson starts with (hear.js): short, on the piano, and its notes fit on the page it is read from.
 every('every lesson has a short bit to hear, copy and read', LESSONS, l => {
   const {p, hand} = bit(l),
@@ -1115,4 +1130,9 @@ test('the tunes after a scale fit every key and hand', () => {
       assert.ok(!p.ev.some(e => e.n.some(n => n.acc === 'bb')), `${what}: a double flat`);
       if (s.side === 'b') assert.ok(p.ev.some(e => e.n[0].lh) && tune.every(n => !n.lh), `${what}: both hands`);
     }
+});
+test('a slip in the pickup alone is a bit to fix', () => {
+  save.mode.nowell = {slips: [-1]};
+  assert.deepEqual(fixBars(byId('nowell'), 'b'), [-1]);
+  delete save.mode.nowell;
 });

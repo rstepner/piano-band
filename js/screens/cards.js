@@ -1,14 +1,14 @@
 // The result, and the Play, Next and Again buttons.
 
 import {$, cur, flow, g, md, save, src, store, to} from '../state.js';
-import {song} from '../music.js';
+import {barName, song} from '../music.js';
 import {isPiece, short} from '../content/pieces.js';
 import {HALL, ROOM, VENUE} from '../content/venues.js';
 import {brings, levelledUp} from '../play/why.js';
 import {ic, placePic, ringPic, roadPic, roadY, starPic, tableau} from '../draw/art.js';
 import {MEMBERS} from '../content/members.js';
 import {band, member, shadow, you} from '../draw/people.js';
-import {page, veil} from '../draw/sheet.js';
+import {onPage, page, veil} from '../draw/sheet.js';
 import {sharps} from '../draw/wheel.js';
 import {begin} from '../play/copy.js';
 import {LEVELS, grewToday, lifted} from '../play/keys.js';
@@ -68,10 +68,11 @@ const prize = () =>
 // The bit to fix, on its lines of the page, as you will see it when you play it: its bars are clear, the wrong notes pink, and the rest is faint. Over it, how much of the tune went well.
 function missed() {
   const {hand, slip} = how(cur),
-    bars = fixBars(cur, hand),
+    fix = fixBars(cur, hand),
+    bars = onPage(cur, fix),
     all = $('score').querySelectorAll('.bar').length;
   if (!bars.length || bars.at(-1) >= all || slip) return '';
-  const wrong = slipBars(cur, hand),
+  const wrong = onPage(cur, slipBars(cur, hand)),
     wide = +$('score').getAttribute('width'),
     lines = [];
   let first = 0;
@@ -98,7 +99,7 @@ function missed() {
     high += h;
   }
   const well = all - wrong.length;
-  return `<div class="missed"><h2>${well ? `${well} of ${all} bars ${!missedNotes.size ? 'good' : src === 'mic' ? 'heard' : 'right'}` : 'A tricky one'}</h2><svg viewBox="0 0 ${wide} ${high}" preserveAspectRatio="${win.up ? 'xMidYMin' : 'xMinYMin'}" role="img" aria-label="To fix: bars ${bars[0] + 1} to ${bars.at(-1) + 1}">${music}</svg></div>`;
+  return `<div class="missed"><h2>${well ? `${well} of ${all} bars ${!missedNotes.size ? 'good' : src === 'mic' ? 'heard' : 'right'}` : 'A tricky one'}</h2><svg viewBox="0 0 ${wide} ${high}" preserveAspectRatio="${win.up ? 'xMidYMin' : 'xMinYMin'}" role="img" aria-label="To fix: bars ${barName(fix[0])} to ${barName(fix.at(-1))}">${music}</svg></div>`;
 }
 
 // A piece of the road under the picture, at the end of a gig: what you just finished, large and with its stars under it, and what comes next, under the Next button.

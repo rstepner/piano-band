@@ -714,9 +714,9 @@ function startRobot(cfg) {
       })
       .sort((a, b) => a.st - b.st);
     if (!heads.length) return [];
-    const name = ev.querySelector(P.name)?.textContent;
-    if (name && !heads.some(x => name[0] === LET[x.st % 7] && nameSign(name.slice(1)) === x.a))
-      throw new Error(`event ${i}: named ${name} but drawn as ${heads.map(x => LET[x.st % 7] + x.a).join(' ')}`);
+    for (const {textContent: name} of ev.querySelectorAll(P.name))
+      if (!heads.some(x => name[0] === LET[x.st % 7] && nameSign(name.slice(1)) === x.a))
+        throw new Error(`event ${i}: named ${name} but drawn as ${heads.map(x => LET[x.st % 7] + x.a).join(' ')}`);
     return heads.map(x => SEMI[x.st % 7] + 12 * (Math.floor(x.st / 7) + 1) + x.a);
   }
   const has = s => !!$1(s),

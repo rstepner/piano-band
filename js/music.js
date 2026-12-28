@@ -97,6 +97,8 @@ export const barNo = (p, x) => {
   const [first, from, len] = p.meters?.findLast(m => m[1] < x + 1e-6) || [0, 0, p.bar];
   return first + Math.floor((x - from) / len + 1e-6);
 };
+// the number of bar b as you read it, from 1. The notes that lead in belong to bar 1
+export const barName = b => Math.max(0, b) + 1;
 // how far into its bar beat x is
 export const inBar = (p, x) => x - barFrom(p, barNo(p, x));
 export const mine = (p, n, hand) => hand === 'b' || left(p, n) === (hand === 'l');

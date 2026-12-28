@@ -26,6 +26,8 @@ const PLUM = '#35102e',
   LIGHT = '#bfe3dc',
   PALE = '#e6efe4', // a key for later, when the hand has moved
   TEAL = '#3fb0a2';
+// a lit black key is a shade darker, or it runs into the lit white keys beside it
+export const ON_BLACK = {[PALE]: '#bdd0c6', [LIGHT]: '#86c4ba', [TEAL]: '#2a8c80'};
 const REST = [0, 129, 81, 66, 74, 106]; // where each fingertip rests on a white key, thumb first: the thumb only just reaches the keys
 const KNUCKLE = [0, [-26, 102], [-32, 3], [0, 0], [31, 7], [58, 20]]; // where each finger starts, seen from the middle knuckle
 const BONES = [0, [67, 47, 36], [58, 33, 26], [65, 39, 28], [61, 38, 28], [48, 26, 25]]; // the three bones of each finger, from its root
@@ -39,6 +41,10 @@ const white = m => Math.floor(m / 12) * 7 + [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6]
 const keyX = m => (white(m) + (isBlack(m) ? 1 : 0.5)) * U;
 const ease = k => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
 const mix = (a, b, k) => a + (b - a) * k;
+const spin = ([x, y], deg) => {
+  const a = (deg * Math.PI) / 180;
+  return [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
+};
 const n1 = x => Math.round(x * 10) / 10;
 
 export function fingering(host, {keys, hand, steps, chord, loop}) {
@@ -130,13 +136,16 @@ function poseOf(at) {
   // the palm stands behind the fingers that play, with some pull from the ones that wait
   const mean = l => l.reduce((a, f) => a + PULL[f] * (tip[f][0] - (f - 3) * U), 0) / l.reduce((a, f) => a + PULL[f], 0),
     middle = (mean(known) + mean([2, 3, 4])) / 2 + 4;
+  // a thumb that stretches turns the hand at the wrist, or it would lie flat with a sharp knee
+  const turn = at[1] ? Math.max(0, Math.min(16, (middle - tip[1][0] - 95) * 0.27)) : 0,
+    knuckle = f => spin(KNUCKLE[f], turn);
   // the hand goes in as far as the finger with the longest way needs it to
   const y = Math.max(
     100,
     Math.min(
       ROOT,
       ...known.map(f => {
-        const [kx, ky] = KNUCKLE[f];
+        const [kx, ky] = knuckle(f);
         return tip[f][1] - ky + Math.sqrt(Math.max(0, REACH[f] ** 2 - (tip[f][0] - middle - kx) ** 2));
       }),
     ),
@@ -144,10 +153,10 @@ function poseOf(at) {
   for (let f = 1; f <= 5; f++)
     if (!at[f]) {
       // a finger that waits hangs loose, a bit curled
-      if (f > 1) tip[f][0] = mix(tip[f][0], middle + (f - 3) * U, 0.5);
+      if (f > 1) tip[f][0] = mix(tip[f][0], middle + (f - 3) * U, 0.5) + (f > Math.max(...known) ? turn * 1.2 : 0);
       tip[f][1] = REST[f] + (y - ROOT) * 0.8 + 6;
     } else if (!isBlack(at[f].m)) tip[f][1] += Math.min(0, y - ROOT + 14) * 0.6;
-  return [middle, y, 0, 0, ...tip.slice(1).flat()];
+  return [middle, y, turn, 0, ...tip.slice(1).flat()];
 }
 // A crossing has two poses. finger: the hand when finger f plays, thumb: the hand when the thumb plays.
 // tucked: finger f is on its key, and the thumb is under the hand, on its way to the next key or still on it.
@@ -426,7 +435,7 @@ function draw(host, keys, side, {turns, from, to, bare}) {
         num(nx, 24, lab, 17, m);
     // the colour of a key, and apart from it its line and its number
     if (isBlack(m)) {
-      blacks += `<g data-m="${m}"><rect x="${x - 12}" y="-8" width="24" height="${BLACK + 8}" fill="${lab ? LIGHT : PLUM}"/></g>`;
+      blacks += `<g data-m="${m}"><rect x="${x - 12}" y="-8" width="24" height="${BLACK + 8}" fill="${lab ? ON_BLACK[LIGHT] : PLUM}"/></g>`;
       lines += `<rect x="${x - 12}" y="-8" width="24" height="${BLACK + 8}" rx="3" fill="none"/>`;
     } else {
       whites += `<g data-m="${m}"><rect x="${x - U / 2}" y="-8" width="${U + 0.6}" height="${KEY + 8}" fill="${lab ? LIGHT : IVORY}"/></g>`;
@@ -450,8 +459,9 @@ function draw(host, keys, side, {turns, from, to, bare}) {
       for (const g of svg.querySelectorAll('[data-m]')) {
         const m = +g.dataset.m;
         if (m in keys) {
-          const rest = bare ? (isBlack(m) ? PLUM : IVORY) : near.includes(m) ? LIGHT : PALE;
-          g.firstChild.setAttribute('fill', down.includes(m) ? TEAL : rest);
+          const rest = bare ? IVORY : near.includes(m) ? LIGHT : PALE,
+            fill = down.includes(m) ? TEAL : rest;
+          g.firstChild.setAttribute('fill', isBlack(m) ? ON_BLACK[fill] || PLUM : fill);
           g.setAttribute('transform', `translate(0 ${down.includes(m) ? 3 : 0})`);
         }
       }

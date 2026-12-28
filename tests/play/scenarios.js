@@ -882,6 +882,26 @@ export const SCENARIOS = {
       must('then the whole tune', (await running(t)) && !(await bars()));
     },
   },
+  // the bit to fix in a tune with a pickup: every bar you play is clear, and all others are pale
+  'fix-pickup': {
+    store: J({...FULL, mode: {nowell: {slips: [3, 4]}}}),
+    async run(t) {
+      await choose(t, 'nowell');
+      await t.evalIn(async () => ((await import('/js/state.js')).md.slip = true));
+      await t.tap('play');
+      const [played, clear] = await t.evalIn(async () => {
+        const [{g}, {page}] = await Promise.all([import('/js/state.js'), import('/js/draw/sheet.js')]),
+          pale = [...document.querySelectorAll('.fence rect')],
+          bars = [...document.querySelectorAll('#score .bar')],
+          under = b =>
+            pale.some(
+              r => r.closest('.sys') === b.closest('.sys') && +r.getAttribute('x') === +b.getAttribute('x') - 2,
+            );
+        return [[...new Set(g.ev.map(e => page.barOf[e.k]))], bars.flatMap((b, q) => (under(b) ? [] : [q]))];
+      });
+      must(`played ${played}, clear ${clear}`, played.length === 3 && J(played) === J(clear));
+    },
+  },
   // the phone is turned while a part is shown: the hands are drawn for the room there is now
   turnTaught: {
     store: J({...FULL, piece: '?', open: 2, book: {offer: [{id: 'bk2', place: 'party'}], played: []}, ...doneTo(8)}),
@@ -1334,6 +1354,18 @@ export const SCENARIOS = {
       must('played: ' + (await label('L3')), (await label('L3')) === 'Long and short, played');
       await t.tap('big');
       must('only the tune is left', (await signs(t)) === 1);
+      await t.tap('recap');
+      const strip = await words(t, SEL.taught);
+      must(
+        'its parts first: ' + strip,
+        strip.includes('Watch and listen') && strip.includes(sections(byId('odeEven'))[0].part),
+      );
+      const left = await t.evalIn(async () => (await import('/js/play/part.js')).now.parts.length);
+      must('and then the tune: ' + left, left === 1 + sections(byId('odeEven')).length);
+      await t.tap('pauseBtn');
+      await t.tap('leave');
+      await t.tap('big');
+      must('or straight to the tune', await shown(t, SEL.recap));
       await t.tap('warmGo');
       await t.play('odeEven', {...slow, slips: slips(2, 8, 11, 16, 19, 26)});
       await says('22 of 28 notes right. 24 makes it yours.', 'Bar 3 slipped the most. We play it slowly');

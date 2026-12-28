@@ -1,5 +1,6 @@
 // Pictures as strings: icons, the signs of the places, marks on the road, the keyboard.
 
+import {ON_BLACK} from './fingering.js';
 import {GLYPH} from './glyphs.js';
 import {scene} from './places.js';
 
@@ -35,7 +36,7 @@ export function keysSvg(want, lab = {}) {
         white += `<text x="${x + W / 2}" y="${H - 4}" text-anchor="middle" font-size="9" font-weight="800" fill="#35102e">C</text>`;
       if (k !== 4 && k !== 11)
         black +=
-          `<rect x="${x + W - 4.5}" width="9" height="${H * 0.62}" rx="1.5" fill="${lit(m + 1) || '#35102e'}" stroke="#35102e"/>` +
+          `<rect x="${x + W - 4.5}" width="9" height="${H * 0.62}" rx="1.5" fill="${ON_BLACK[lit(m + 1)] || '#35102e'}" stroke="#35102e"/>` +
           num(m + 1, x + W, H * 0.62 - 5, '#35102e');
     }
   return `<svg viewBox="-4 -4 ${i * W + 8} ${H + 8}">${white + black}</svg>`;

@@ -4,7 +4,7 @@ import {$, cur, dreaming, flow, g, paused, save, seq, setG, src, to} from '../st
 import {NN, isLong, octaveOff, span, top} from '../music.js';
 import {crash, ctx, struckAt, vol} from '../sound.js';
 import {band} from '../draw/people.js';
-import {bare, clearPage, draw, el, evs, mark, oops, page, pg, strayed, uncover} from '../draw/sheet.js';
+import {bare, clearPage, draw, el, evs, mark, onPage, oops, page, pg, strayed, uncover} from '../draw/sheet.js';
 import {WHO, dance, hideKeys, hold, say, scene, setStage, show, showKeys, strike} from '../draw/stage.js';
 import {coach, startHand, where} from '../draw/hands.js';
 import {aim, hearMic} from '../piano/mic.js';
@@ -223,7 +223,7 @@ function begin() {
   clearPage();
   $('prog').style.width = 0;
   setG(newRun(p, o));
-  if (g.bars) g.tint = new Set(g.bars);
+  if (g.bars) g.tint = new Set(onPage(p, g.bars));
   vol.gain.setTargetAtTime(0.8, ctx.currentTime, 0.05);
   awake();
   g.shift = p.read && !o.lead ? flow.readShift : null; // the drummer does not wait while you find the octave

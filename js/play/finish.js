@@ -1,13 +1,13 @@
 // Laps and the end of a run: the numbers, and what they prove.
 
 import {$, cur, dreaming, flow, g, md, save, seq, src, store, to, today} from '../state.js';
-import {barNo} from '../music.js';
+import {barName, barNo} from '../music.js';
 import {chime, crash, ctx} from '../sound.js';
 import {POS, climbed, readLine} from '../content/reading.js';
 import {kind, short} from '../content/pieces.js';
 import {MEMBERS, SOLOIST} from '../content/members.js';
 import {band, comeIn} from '../draw/people.js';
-import {clearPage, mark, pg} from '../draw/sheet.js';
+import {clearPage, mark, onPage, pg} from '../draw/sheet.js';
 import {WHO, crew, say, show, spot as light} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
 import {
@@ -343,7 +343,7 @@ function finishTune(run, old, best) {
     won = stars(gigScore([run])),
     signs = touched(g);
   let tip = longs ? ` Long notes held: ${held} of ${longs}. ` : ' ';
-  if (slow.q > beat * 1.5 && !o.lead) tip += `Slowest spot: bar ${barNo(p, slow.p) + 1}. `;
+  if (slow.q > beat * 1.5 && !o.lead) tip += `Slowest spot: bar ${barName(barNo(p, slow.p))}. `;
   if (best) tip += old ? `New best speed, up from ${old}.` : 'That is your speed to beat.';
   else if (old) tip += `Best clean speed: ${old}.`;
   if (whole) {
@@ -444,7 +444,7 @@ function secOver() {
   const {a, b, drill} = g.sec;
   stopTeaching();
   g.sec = null;
-  g.tint = g.bars && new Set(g.bars);
+  g.tint = g.bars && new Set(onPage(g.p, g.bars));
   if (g.o.lead && g.p.part) return speedUp();
   if (g.o.lead) return inTime(drill ? 0 : a, g.ev[b]);
   secGo('Now from the top');
