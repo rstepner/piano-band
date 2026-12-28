@@ -69,11 +69,11 @@ const tuned = (out, name, notes, m, t, v, how) => {
 };
 
 // The levels put each recording as loud as the made sound it stands in for.
-export const kick = (out, t) => play(out, 'kick', t, 0.71);
-export const snare = (out, t) => play(out, 'snare', t, 0.26);
+export const kick = (out, t, v = 0.71) => play(out, 'kick', t, v);
+export const snare = (out, t, v = 0.26) => play(out, 'snare', t, v);
 export const hat = (out, t, v) => play(out, 'hat', t, v * 1.64);
 export const crash = (out, t) => play(out, 'crash', t, 0.38);
-export const bass = (out, m, t, len) => tuned(out, 'bass', BASS, m, t, 1.58, {len: len * 0.92});
+export const bass = (out, m, t, len, v = 1.58) => tuned(out, 'bass', BASS, m, t, v, {len: len * 0.92});
 export const guitar = (out, m, t, v = 0.245, len = 0.63) => tuned(out, 'guitar', GUITAR, m, t, v, {len});
 
 // The orchestra, with the balance of the clip Rob chose, not that of the made one.

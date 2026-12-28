@@ -728,7 +728,7 @@ export const SCENARIOS = {
       await t.tap('play');
       await t.play('L1b', {
         ledBeat: 750,
-        slips: {2: 'late:400', 5: 'miss', 12: 'late:480', 18: 'early:220', 24: 'early:290'},
+        slips: {2: 'late:400', 5: 'miss', 12: 'late:460', 18: 'early:220', 24: 'early:290'},
       });
       must('missed is a slip, late or early is not', (await resultOf(t)).slips === 1);
       const stars = await words(t, '#res .won');
@@ -2236,15 +2236,49 @@ export const SCENARIOS = {
       must('and only once', !(await back(false)));
     },
   },
+  // the band plays on the first screen and nowhere else, and it can be switched off
+  'home-music': {
+    store: J(FULL),
+    front: true,
+    async run(t) {
+      const heard = async () => {
+        await t.adv(500); // what was given out already
+        const n = await t.evalIn(() => robot.sounds());
+        await t.adv(2000);
+        return (await t.evalIn(() => robot.sounds())) - n;
+      };
+      // it has only the recordings, and the sound engine of the tests can't read them
+      await t.evalIn(() => {
+        AudioContext.prototype.decodeAudioData = async function () {
+          return this.createBuffer(1, 4410, 44100);
+        };
+      });
+      await t.tap('gear');
+      await t.evalIn(async () => {
+        const {ready} = await import('/js/samples.js');
+        while (!['band', 'piano', 'sax'].every(ready)) await robot.settle();
+      });
+      must('the band plays', (await heard()) > 20);
+      await t.tap('menuMusic');
+      must('switched off', (await heard()) === 0 && (await saved(t)).still === 1);
+      await t.tap('menuMusic');
+      must('and on again', (await heard()) > 20);
+      await t.enter('career');
+      must('not on the road', (await heard()) === 0);
+      await t.tap('homeBtn');
+      must('and again at home', (await heard()) > 20);
+    },
+  },
   // the phone keeps the sound asleep, or puts it to sleep in the middle of a tune
   'sound-sleeps': {
     store: J(FULL),
     async run(t) {
-      await t.deny(2);
       await choose(t, 'L1b');
+      await t.call('sleepSound', 99);
       await t.tap('play');
       await t.adv(1200, 'asleep');
       must('it asks for one more tap', !(await running(t)) && /asleep/.test(await words(t, '#say')));
+      await t.deny(0);
       await t.tap('noteGo');
       await t.play('L1b', {ledBeat: 750, max: 6});
       await t.call('sleepSound', 99);

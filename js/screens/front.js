@@ -9,6 +9,7 @@ import {lastOpen} from '../play/progress.js';
 import {offRehearsal} from '../play/rehearsal.js';
 import {bookingsOpen, openBookings} from './bookings.js';
 import {win} from './edges.js';
+import {lounge} from './lounge.js';
 import {menu} from './menu.js';
 import {askBookings} from './needs.js';
 import {openRehearsal} from './rehearse.js';
@@ -40,6 +41,7 @@ export function drawFront() {
     'front',
     `<div class="front">${scene(v, win.w / win.h, band(), {view: stageView(v)})}<div class="ways">${sign('rehearsal', 'Rehearsal', 'Warm up and practise')}${sign('career', 'Career', 'Lessons and gigs')}${sign('bookings', 'Bookings', 'Play songs for coins', !bookingsOpen())}</div></div>`,
   );
+  lounge();
 }
 
 $('card').addEventListener('click', e => {

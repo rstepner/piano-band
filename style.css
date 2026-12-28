@@ -1158,6 +1158,12 @@ body:is(.run, :has(#copy:not([hidden]), #warm:not([hidden]))) :is(#hm, #gear) {
   background: var(--plum2);
   color: var(--cream);
 }
+/* all five fit on a phone on its side */
+@media (max-height: 400px) {
+  #menu button {
+    height: 43px;
+  }
+}
 #mpia {
   display: grid;
   gap: 4px;
