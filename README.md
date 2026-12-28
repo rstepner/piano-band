@@ -102,7 +102,7 @@ Progress is saved in the browser under `band-game-3` (songs you added under `ban
 
 ## The recordings
 
-`sounds/` holds real drums, a double bass and a strumstick (a small three-string guitar), about 0.2 MB, an orchestra, about 0.5 MB, a flute, about 0.2 MB, a violin and a sax, about 0.1 MB each, a group of cellos, about 0.2 MB, and a grand piano, about 1.1 MB, for your own keys and the notes the game plays. The band, the piano and the flute load at the first tap, the other instruments of the soloist with the first tune that needs them (`js/content/soloist.js` says which tune has which), the orchestra when the opening of the dream is on the screen or you reach the concert hall. Until then, if they fail to load, and always in microphone mode, `js/sound.js` makes the sounds itself.
+`sounds/` holds real drums, a double bass and a strumstick (a small three-string guitar), about 0.2 MB, an orchestra with a hall that claps, about 0.6 MB, a flute, about 0.2 MB, a violin and a sax, about 0.1 MB each, a group of cellos, about 0.2 MB, and a grand piano, about 1.1 MB, for your own keys and the notes the game plays. The band, the piano and the flute load at the first tap, the other instruments of the soloist with the first tune that needs them (`js/content/soloist.js` says which tune has which), the orchestra when the opening of the dream is on the screen or you reach the concert hall. Until then, if they fail to load, and always in microphone mode, `js/sound.js` makes the sounds itself.
 
 All were trimmed and levelled. The band is free of copyright claims (CC0):
 
@@ -110,6 +110,7 @@ All were trimmed and levelled. The band is free of copyright claims (CC0):
 - strumstick: [Versilian Community Sample Library](https://github.com/sgossner/VCSL)
 - double bass: [Otto Rubner double bass](https://github.com/sfzinstruments/dsmolken.double-bass), played by D. Smolken
 - cellos: [VS Chamber Orchestra: Community Edition](https://github.com/sgossner/VSCO-2-CE), recorded by Sam Gossner and Simon Dalzell
+- applause: [Concert audience applause 4](https://freesound.org/people/thaighaudio/sounds/478411), recorded by thaighaudio
 
 The orchestra needs this credit to stay here: strings, flute, violin, sax, brass and timpani are from the FluidR3 soundfont by Frank Wen, as rendered in [MIDI.js Soundfonts](https://github.com/gleitz/midi-js-soundfonts), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
 

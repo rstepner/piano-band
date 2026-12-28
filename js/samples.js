@@ -20,7 +20,7 @@ export const SETS = {
   band: ['kick', 'snare', 'hat', 'crash', ...files('bass', BASS), ...files('guitar', GUITAR)],
   // the soloist of your band. The flute is in the orchestra too
   ...Object.fromEntries(Object.entries(SOLO).map(([k, notes]) => [k, files(k, notes)])),
-  orchestra: [...files('strings', STRINGS), ...files('brass', BRASS), ...files('timpani', TIMPANI)],
+  orchestra: [...files('strings', STRINGS), ...files('brass', BRASS), ...files('timpani', TIMPANI), 'claps'],
 };
 const sounds = {}; // name -> sound
 const starts = {}; // name -> seconds of silence before it. Some browsers put a little there, and your own key has to sound at once
@@ -47,8 +47,8 @@ export function load(ctx, set) {
     });
 }
 
-// len: how long it is held; without it, it rings out. rise: how long it takes to swell. fade: how long it takes to die away.
-function play(out, name, t, v, {rate = 1, len = 0, rise = 0, fade = 0.09} = {}) {
+// len: how long it is held; without it, it rings out. rise: how long it takes to swell. fade: how long it takes to die away. from: where in the recording it begins.
+function play(out, name, t, v, {rate = 1, len = 0, rise = 0, fade = 0.09, from = starts[name] || 0} = {}) {
   const c = out.context,
     s = c.createBufferSource(),
     g = c.createGain();
@@ -57,7 +57,7 @@ function play(out, name, t, v, {rate = 1, len = 0, rise = 0, fade = 0.09} = {}) 
   g.gain.setValueAtTime(rise ? 0 : v, t);
   if (rise) g.gain.linearRampToValueAtTime(v, t + rise);
   s.connect(g).connect(out);
-  s.start(t, starts[name] || 0);
+  s.start(t, from);
   if (!len) return {s, g};
   g.gain.setValueAtTime(v, t + len);
   g.gain.linearRampToValueAtTime(0, t + len + fade);
@@ -84,6 +84,9 @@ export const soloist = (out, name, m, t, len, v) =>
 export const flute = (out, ...how) => soloist(out, 'flute', ...how);
 export const brass = (out, m, t, len) => tuned(out, 'brass', BRASS, m, t, 0.37, held(len));
 export const timpani = (out, m, t, v) => tuned(out, 'timpani', TIMPANI, m, t, v);
+
+// Half a second of the hall that claps, out of 5 seconds. The next half goes on where this one fades, so together they are one long applause.
+export const claps = (out, t, v) => play(out, 'claps', t, v, {len: 0.5, rise: 0.25, fade: 0.25, from: t % 4});
 
 // The piano. Without len it rings until its string is still, or until whoever struck it ends it.
 export const piano = (out, m, t, v, len) => tuned(out, 'piano', PIANO, m, t, v, {len, fade: 0.18});

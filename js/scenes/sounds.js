@@ -1,18 +1,80 @@
 // What the scenes sound like, all with the game's own instruments. Every sound takes the time to start at.
 // None lasts much longer than a second, and longer ones are cued in pieces, so a skipped scene is quiet at once.
 
-import {bass, clap, click, crash, soloist, guitar, hat, kick, orch, pno, root, snare, violins} from '../sound.js';
+import {
+  bass,
+  brush,
+  clap,
+  click,
+  crash,
+  soloist,
+  guitar,
+  hat,
+  kick,
+  orch,
+  pno,
+  root,
+  snare,
+  violins,
+} from '../sound.js';
 import {pc} from '../music.js';
 
 const some = (n, f) => Array.from({length: n}, (_, k) => f(k));
 
-// half a second of a hall that claps, loud enough to follow a whole orchestra
-export const claps = t => some(18, k => clap(t + Math.random() / 2, 0.2, [1200, 1600, 2000][k % 3]));
+export {claps} from '../sound.js';
 // the whole orchestra on one chord, sec seconds long, and one note of the violins over it
 export const full = (ch, sec) => t => some(4, k => orch(k, ch, t, sec / 2, 0));
 export const violin = (m, sec) => t => violins(m, t, sec);
-export const hum = t => orch(1, 'C', t, 0.7, 0);
 export const switchOn = t => click(t, true, 0.3);
+// The dream as a piano remembers it, high and soft: the tune of the orchestra, then Brahms' lullaby up to its highest note, in one pulse of so many ms.
+// [pulse, sound], for the 24 pulses until your hands fall on the keys. Each note of the tunes: [pulse, note, how many pulses]
+const TUNES = [
+  ...[76, 76, 77, 79, 79, 77, 76, 74].map((m, k) => [k, m, 1]),
+  ...[
+    [8, 76, 1],
+    [9, 76, 1],
+    [10, 79, 3],
+    [13, 76, 1],
+    [14, 76, 2],
+    [16, 79, 4],
+    [20, 76, 1],
+    [21, 79, 1],
+    [22, 84, 2],
+  ],
+];
+const UNDER = [
+  [0, 48],
+  [1, 55],
+  [2, 64],
+  [3, 55],
+  [4, 47],
+  [5, 55],
+  [6, 62],
+  [7, 55],
+  [8, 59],
+  [10, 48],
+  [12, 55],
+  [14, 64],
+  [16, 48],
+  [18, 55],
+  [20, 62],
+  [22, 48],
+  [23, 55],
+];
+export const lullaby = ms => [
+  ...TUNES.map(([k, m, d]) => {
+    const len = Math.max(0.5, (d * ms) / 1000);
+    // the octave over it is what makes it a music box
+    return [k, t => (pno(m, t, len, 0.14), pno(m + 12, t, len * 0.7, 0.03))];
+  }),
+  ...UNDER.map(([k, m]) => [k, t => pno(m, t, 0.9, 0.065)]),
+];
+// awake: one last chord, from the bottom to the top
+export const settle = t => [48, 55, 60, 64, 67, 76].forEach((m, k) => pno(m, t + k * 0.07, 1.2, 0.09));
+// asleep: a slow breath. Then both hands fall on the keys, and the thought bursts.
+export const snore = t => brush(t, 0.05, 0.8);
+export const slump = t => [46, 47, 50, 53, 58, 59, 61, 64].forEach(m => pno(m, t, 0.9, 0.2));
+export const pop = t => clap(t, 0.5, 900);
 export const tap = t => click(t, false, 0.4);
 export const note =
   (m, v = 0.22) =>

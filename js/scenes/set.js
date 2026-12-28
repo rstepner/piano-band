@@ -47,7 +47,7 @@ export const strike = (move, at, sides = 'LR', ms = 420) => {
     up = {transform: 'none'};
   for (const s of sides) {
     move(`.me .b-hand${s}`, at, ms, [up, {...down, offset: 0.15}, {...down, offset: 0.7}, up], {fill: 'none'});
-    move(`.me .b-key${s}`, at + ms * 0.12, ms * 0.6, [{visibility: 'visible'}, {visibility: 'visible'}], {
+    move(`.me .b-key${s}`, at + ms * 0.12, ms * 0.6, [{visibility: 'inherit'}, {visibility: 'inherit'}], {
       fill: 'none',
     });
   }
