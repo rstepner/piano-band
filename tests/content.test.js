@@ -48,6 +48,7 @@ const {SETS} = await import('../js/samples.js');
 const {sheet} = await import('../js/draw/engrave.js');
 const {readFile} = await import('../js/content/musicxml.js');
 const {addSong, addedSong, build, dropSong} = await import('../js/content/added.js');
+const {bows} = await import('../js/content/strings.js');
 const {ahead, chordPart, chordsOf, rounds, scaleOf, stopsOf} = await import('../js/content/path.js');
 const {PASS, earn, gigPassed, gigStars, tuneOf} = await import('../js/play/progress.js');
 const {SONG, back, low, n, score} = await import('./song.js');
@@ -972,6 +973,38 @@ test('the road of a song: you hear it, each part goes right, left and both, its 
   const minor = {...p, k: 2, h: 'Bm Em F# Bm'.split(' ').flatMap(c => [c, c])};
   assert.equal(scaleOf(minor).of, 'Bm');
   for (const {of, k} of SC1) assert.equal(scaleOf({...p, k, h: [of, of]}).of, of);
+});
+test('a song you added has strings for a band: they hold its chords where it is still, and bow every beat where it moves', async () => {
+  // 8 bars of held chords, then 8 where the right hand runs
+  const lows = b => back(48) + n(['A2+E3', 'D3+A3'][b % 2], 48, 2),
+    still = b => n('A4+C#5', 48) + lows(b),
+    runs = b => [0, 1, 2, 3, 4, 5, 6, 7].map(i => n(['A4', 'C#5'][i % 2], 6)).join('') + lows(b),
+    {song} = await open(
+      score(
+        'Still and moving',
+        Array.from({length: 16}, (_, b) => (b < 8 ? still(b) : runs(b))),
+      ),
+    ),
+    p = build({...song, id: 'my3'}),
+    at = x => bows(p, x).map(([low, m, len]) => [low, m, round(len)]),
+    loud = x => bows(p, x)[0][3];
+  assert.deepEqual(p.strings.moving, [...Array(8).fill(false), ...Array(8).fill(true)]);
+  // still: the cellos on the lowest note of the left hand and the others on its notes, for as long as the chord
+  assert.deepEqual(at(0), [[true, 45, 4], [false, 57, 4], [false, 64, 4]]); // prettier-ignore
+  assert.deepEqual(at(4), [[true, 50, 4], [false, 62, 4], [false, 57, 4]]); // prettier-ignore
+  assert.deepEqual([at(-1), at(0.5), at(1), at(2), at(64)], [[], [], [], [], []]);
+  // moving: the cellos on beats 1 and 3, the others on every beat, and nothing between
+  assert.deepEqual(at(32), [[true, 45, 2], [false, 57, 0.85], [false, 64, 0.85]]); // prettier-ignore
+  assert.deepEqual(at(33), [[false, 57, 0.85], [false, 64, 0.85]]); // prettier-ignore
+  assert.deepEqual(at(34), at(32));
+  assert.deepEqual(at(32.5), []);
+  assert.ok(loud(40) > loud(8) && loud(40) <= 1, 'louder where it moves');
+  // a part plays what the song plays there
+  const [part] = sections({...p, parts: [['End', 13, 16]]});
+  assert.deepEqual([bows(part, 0), bows(part, 5)], [bows(p, 48), bows(p, 53)]);
+  // one hand alone has no chords to hold: it keeps the band
+  const {song: solo} = await open(score('Solo', Array(8).fill(n('A4', 12) + n('B4', 12) + n('C#5', 24))));
+  assert.equal(build({...solo, id: 'my4'}).strings, undefined);
 });
 
 // one bar with each of these notes, and what else stands in it

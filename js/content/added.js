@@ -5,6 +5,7 @@ import {save, store} from '../state.js';
 import {findFingers} from './findfingers.js';
 import {barFrom, barNo, layout, note} from '../music.js';
 import {upper} from '../util.js';
+import {plan} from './strings.js';
 
 export const SONGS = 'band-game-songs';
 let kept = [],
@@ -82,6 +83,7 @@ export function build(s) {
   });
   layout(p);
   for (const e of p.ev) e.p = exact(e.p);
+  p.strings = plan(p); // what the band plays under it. Its parts take it along
   findFingers(p);
   p.parts = cut(p);
   return p;

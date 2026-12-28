@@ -253,6 +253,23 @@ export function orch(k, ch, t, per, b) {
     if (half) tone('sine', hz(root(ch)) * 1.5, hz(root(ch)), t, 0.5, b ? 0.2 : 0.35);
   }
 }
+// The strings under a song you added (content/strings.js): the cellos, or the others over them. They are fetched when such a song starts.
+export const stringsUp = () => {
+  if (ctx && src !== 'mic') ['orchestra', 'cello'].forEach(set => rec.load(ctx, set));
+};
+const BOW = 2.2; // seconds: a longer note is bowed anew, as the recordings are under 3
+export function bow(low, m, t, len, v) {
+  // with the mic open only a low, pure note is safe, as for the orchestra
+  if (src === 'mic') return low && tone('sine', hz(m - 12), hz(m - 12), t, Math.min(3, len), 0.45 * v, 200);
+  const n = Math.ceil(len / BOW - 1e-6);
+  for (let i = 0; i < n; i++) {
+    const at = t + (i * len) / n;
+    if (low && real('cello')) rec.soloist(out, 'cello', m, at, len / n, v);
+    else if (low) pad('triangle', m, at, len / n, v * 0.3, 700);
+    else if (real('orchestra')) rec.strings(out, m, at, len / n, v);
+    else pad('sawtooth', m, at, len / n, v * 0.17, 1300);
+  }
+}
 // The violins play a tune over the orchestra. Not with the mic open, which would take it for your piano.
 export const violins = (m, t, len) => {
   if (real('orchestra')) rec.strings(out, m, t, len, 0.8);

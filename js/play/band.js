@@ -1,12 +1,14 @@
 // What the band plays: the drums, the bass and the chords of half a beat, and the notes of the other hand. When you lead it plays up to your next note, and waits.
+// Under a song you added it is strings and nobody else (content/strings.js).
 
 import {dreaming, g, seq, src} from '../state.js';
-import {bass, ctx, guitar, hat, kick, orch, pluck, pno, root, snare, soloist, under} from '../sound.js';
+import {bass, bow, ctx, guitar, hat, kick, orch, pluck, pno, root, snare, soloist, under} from '../sound.js';
 import {barFrom, barLen, barNo, inBar, song, span} from '../music.js';
 import {heard} from './touch.js';
 import {fill, rich} from './ladder.js';
 import {feel} from './change.js';
 import {SOLOIST} from '../content/members.js';
+import {bows} from '../content/strings.js';
 // a note the band plays: the other hand, softly, its own turn, on the guitar, or the tune of the soloist you play for
 export const other = (h, T) =>
   g.p.duet && src !== 'mic'
@@ -19,7 +21,12 @@ export const startOf = k => (k ? Math.max(g.p0, barFrom(g.p, barNo(g.p, g.ev[k].
 // The plain band on half beat x of piece p, with n players: the drums, the bass and the chords. The tape plays it too (tape.js).
 // per: seconds a beat.
 // more(): what a scale puts on top of the drums. True when that takes the place of the bass and the chords, and then this returns true.
+// It is true as well for a song with strings: they are all of its band.
 export function groove(p, x, ch, T, per, n, more) {
+  if (p.strings) {
+    if (n > 0) for (const [low, m, len, v] of bows(p, x)) bow(low, m, T, len * per, v);
+    return true;
+  }
   const b = inBar(p, x),
     len = barLen(p, barNo(p, x)),
     on = b % 1 === 0,

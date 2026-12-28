@@ -2,7 +2,7 @@
 
 import {$, cur, dreaming, flow, g, paused, save, seq, setG, src, to} from '../state.js';
 import {NN, isLong, octaveOff, span, top} from '../music.js';
-import {crash, ctx, struckAt, vol} from '../sound.js';
+import {crash, ctx, stringsUp, struckAt, vol} from '../sound.js';
 import {band} from '../draw/people.js';
 import {bare, clearPage, draw, el, evs, mark, onPage, oops, page, pg, strayed, uncover} from '../draw/sheet.js';
 import {WHO, dance, hideKeys, hold, say, scene, setStage, show, showKeys, strike} from '../draw/stage.js';
@@ -231,6 +231,7 @@ function begin() {
   show(g.n);
   mark();
   setStage(p);
+  if (p.strings) stringsUp();
   if (listening()) {
     Object.assign(g, {hear: heard, ...lineup(p, o, true), n: band()});
     show(g.n);
