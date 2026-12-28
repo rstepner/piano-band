@@ -152,9 +152,9 @@ function comeBack() {
 }
 
 // The tune of a lesson comes after its parts (content/sections.js), so that nothing in it is new. Each says what it takes from the steps before.
-const STEPS = 'Watch it, then play it at your own pace, then in time.';
+// How it goes on from there is said step by step on the strip (teach.js), not here.
 const taughtPart = (icon, x, more) =>
-  own(icon, x.t, () => x, {taught: true, bit: true, hands: places(x), hear: false, why: STEPS, ...more}); // it is played for you anyway, so there is no ear
+  own(icon, x.t, () => x, {taught: true, bit: true, hands: places(x), hear: false, why: '', ...more}); // it is played for you anyway, so there is no ear
 const buildUp = p => (p.taught ? sections(p) : []).map(x => taughtPart('tune', x, {what: x.why}));
 const TITLE = 26; // letters of a song's name over the music: with more, a narrow phone has no room for the hand
 // One stop on the road of song p, which you added. What you had already is left out, until you had all of it.
@@ -298,7 +298,7 @@ const fullSong = o => ({
 // o: a booking from the list. First its song in parts, each at your own pace and then in time.
 export function learnSong(o) {
   const parts = sections(fingered(byId(o.id))).map(p =>
-    taughtPart('tune', p, {bit: false, step: true, what: STEPS, why: ''}),
+    taughtPart('tune', p, {bit: false, step: true, what: 'Watch it, then play it at your own pace, then in time.'}),
   );
   starts({parts: [...parts, fullSong(o)], job: o});
 }
@@ -429,7 +429,7 @@ function countOn(what) {
   if (!quiet)
     document
       .querySelector(telling() ? '#teach .words' : '#warm .tell')
-      .insertAdjacentHTML('beforeend', '<p class="auto">Starts by itself. Tap the page to wait.</p>');
+      .insertAdjacentHTML('beforeend', '<p class="auto">Tap the page to wait.</p>');
   timer = setTimeout(() => {
     if (!now) return hold();
     hold();
