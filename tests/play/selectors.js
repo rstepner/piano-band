@@ -26,6 +26,7 @@ export const SEL = {
   warmGo: '#warm .tell .go',
   warmSkip: '#warm .skip',
   warmBack: '#warm [data-w=back]',
+  recap: '#warm [data-w=recap]:not([hidden])',
   warmup: '#card [data-warmup]',
   told: '#teach[data-step=told]:not([hidden])', // how a part went
   taught: '#teach .words',

@@ -1334,6 +1334,18 @@ export const SCENARIOS = {
       must('played: ' + (await label('L3')), (await label('L3')) === 'Long and short, played');
       await t.tap('big');
       must('only the tune is left', (await signs(t)) === 1);
+      await t.tap('recap');
+      const strip = await words(t, SEL.taught);
+      must(
+        'its parts first: ' + strip,
+        strip.includes('Watch and listen') && strip.includes(sections(byId('odeEven'))[0].part),
+      );
+      const left = await t.evalIn(async () => (await import('/js/play/part.js')).now.parts.length);
+      must('and then the tune: ' + left, left === 1 + sections(byId('odeEven')).length);
+      await t.tap('pauseBtn');
+      await t.tap('leave');
+      await t.tap('big');
+      must('or straight to the tune', await shown(t, SEL.recap));
       await t.tap('warmGo');
       await t.play('odeEven', {...slow, slips: slips(2, 8, 11, 16, 19, 26)});
       await says('22 of 28 notes right. 24 makes it yours.', 'Bar 3 slipped the most. We play it slowly');
