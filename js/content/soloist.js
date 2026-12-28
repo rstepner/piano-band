@@ -3,7 +3,7 @@
 // The tunes for each. A tune that is not here goes by its style (the bookings, and your own song), and the others get the flute.
 const TUNES = {
   sax: 'rag L22b L23b L23c L24b L25b sg3',
-  violin: 'minuet L1b L3b L7b L11b L14b L15b L15c L16b L20b L30b L31b sg2 finale',
+  violin: 'minuet L1b L3b L7b L11b nowell L14b L15b L15c L16b L20b L30b L31b sg2 finale',
   cello: 'elise prelude king moonEasy L19b L21b L32b L33b bk1 own-hall',
 };
 const STYLES = {jazz: 'sax', classical: 'violin'};

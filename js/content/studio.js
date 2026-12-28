@@ -116,6 +116,75 @@ export const STUDIO = [
   },
 
   {
+    t: 'Minor chords by name',
+    learn: 'A small m after the letter means minor. Am is A minor: A, C and E.',
+    nick: 'Minor chords',
+    hear: {from: 5, n: 1}, // A minor: the other three are known
+    card: {
+      big: 'Chords by name',
+      keys: {48: 5, 52: 3, 55: 1},
+      shapes: [
+        {48: 5, 52: 3, 55: 1},
+        {48: 5, 53: 2, 57: 1},
+        {47: 5, 50: 3, 55: 1},
+        {48: 5, 52: 3, 57: 1},
+      ],
+    },
+    parts: [
+      tune({
+        id: 'L18a',
+        kind: 'Chords',
+        t: 'Four chords by name',
+        bar: 4,
+        bpm: 66,
+        def: 0.5,
+        lh: true,
+        loop: true,
+        sym: true,
+        hand: {keys: {48: 5, 52: 3, 55: 1}, text: 'Left hand. Play the chord, then rock it.'},
+        h: 'C Am F G',
+        x: 'C3+E3+G3:2 C3 G3 E3 G3 C3+E3+A3:2 C3 A3 E3 A3 C3+F3+A3:2 C3 A3 F3 A3 B2+D3+G3:2 B2 G3 D3 G3',
+      }),
+      er(1),
+      // the tune, over plain chords
+      tune({
+        id: 'L18b',
+        t: 'Amazing Grace, from chord names',
+        parts: [
+          ['Right hand', 1, 4, 1, 'The tune alone. It begins on the notes of C: G, C and E.', 'r'],
+          ['Left hand', 1, 4, 1, 'The chords alone, by their names: the same four you just played.', 'l'],
+          ['Both hands', 1, 4, 1, 'Now together. Two of the bars have a second chord, on beat 3.'],
+          [
+            'High line',
+            9,
+            12,
+            1,
+            'It starts on the high G. Just before, a small arc ties two notes together: play one, and hold it for both.',
+          ],
+        ],
+        src: 'New Britain, set by E. O. Excell, 1900. "Joy to the World", 1915, no. 209, read from a typed copy (Open Hymnal Project). Printed in G, moved to C. Left hand written for the game, its chords after Excell',
+        bar: 3,
+        pick: 1,
+        hb: 1,
+        bpm: 76,
+        sym: true,
+        rf: '1 353 54 31 21 353 52 5 3 5353 11 2442 11 353 54 3',
+        hand: {
+          keys: {48: 5, 52: 3, 55: 1, 67: 1, 72: 3, 74: 4, 76: 5},
+          text: 'Read the chord names. Right thumb on the G above middle C.',
+        },
+        h: 'C C C C C G Am Am F C C C C C C C C G C C C C C C C C C C C C F F F C C C Am Am Am C C G C C C C C',
+        right: `G4 C5:2 E5:.5 C5:.5 E5:2 D5 C5:2 A4 G4:2 G4 C5:2 E5:.5 C5:.5 E5:2 D5 G5:5 E5
+          G5:1.5 E5:.5 G5:.5 E5:.5 C5:2 G4 A4:1.5 C5:.5 C5:.5 A4:.5 G4:2 G4 C5:2 E5:.5 C5:.5 E5:2 D5 C5:5`,
+        left: `r C3+E3+G3:3 C3+E3+G3:2 B2+D3+G3 C3+E3+A3:2 C3+F3+A3 C3+E3+G3:3
+          C3+E3+G3:3 C3+E3+G3:2 B2+D3+G3 C3+E3+G3:3 C3+E3+G3:3
+          C3+E3+G3:3 C3+E3+G3:3 C3+F3+A3:3 C3+E3+G3:3
+          C3+E3+A3:3 C3+E3+G3:2 B2+D3+G3 C3+E3+G3:3 C3+E3+G3:2`,
+      }),
+    ],
+  },
+
+  {
     t: 'One chord, three shapes',
     learn: 'A chord can stand on any of its notes. This is D, with F sharp at the bottom.',
     nick: 'Chord shapes',
@@ -183,75 +252,6 @@ export const STUDIO = [
         left: GROUND.repeat(4) + 'D3 r',
         right: `D5 C#5 B4 A4 G4 F#4 G4 B4 F#4 A3 D4 F#4 B4 D5 B4 C#5 F#5 E5 D5 C#5 B4 A4 B4 C#5:1 C#5:1
     ${'D5 C#5 D5 D4 C#4 A4 E4 F#4 D4 D5 C#5 B4 C#5 F#4 A4 B4 G4 F#4 E4 G4 F#4 E4 D4 C#5 B4 A4 G4 F#4 E4 G4 F#4 E4 '.replace(/ /g, ':.5 ')}D4:1 r:3`,
-      }),
-    ],
-  },
-
-  {
-    t: 'Play from chord names',
-    learn: 'The letters over the music name the chord. Am is A minor: A, C and E.',
-    nick: 'Chord names',
-    hear: {from: 5, n: 1}, // A minor: the other three are known
-    card: {
-      big: 'Chords by name',
-      keys: {48: 5, 52: 3, 55: 1},
-      shapes: [
-        {48: 5, 52: 3, 55: 1},
-        {48: 5, 53: 2, 57: 1},
-        {47: 5, 50: 3, 55: 1},
-        {48: 5, 52: 3, 57: 1},
-      ],
-    },
-    parts: [
-      tune({
-        id: 'L18a',
-        kind: 'Chords',
-        t: 'Four chords by name',
-        bar: 4,
-        bpm: 66,
-        def: 0.5,
-        lh: true,
-        loop: true,
-        sym: true,
-        hand: {keys: {48: 5, 52: 3, 55: 1}, text: 'Left hand. Play the chord, then rock it.'},
-        h: 'C Am F G',
-        x: 'C3+E3+G3:2 C3 G3 E3 G3 C3+E3+A3:2 C3 A3 E3 A3 C3+F3+A3:2 C3 A3 F3 A3 B2+D3+G3:2 B2 G3 D3 G3',
-      }),
-      er(1),
-      // the tune, over plain chords
-      tune({
-        id: 'L18b',
-        t: 'Amazing Grace, from chord names',
-        parts: [
-          ['Right hand', 1, 4, 1, 'The tune alone. It begins on the notes of C: G, C and E.', 'r'],
-          ['Left hand', 1, 4, 1, 'The chords alone, by their names: the same four you just played.', 'l'],
-          ['Both hands', 1, 4, 1, 'Now together. Two of the bars have a second chord, on beat 3.'],
-          [
-            'High line',
-            9,
-            12,
-            1,
-            'It starts on the high G. Just before, a small arc ties two notes together: play one, and hold it for both.',
-          ],
-        ],
-        src: 'New Britain, set by E. O. Excell, 1900. "Joy to the World", 1915, no. 209, read from a typed copy (Open Hymnal Project). Printed in G, moved to C. Left hand written for the game, its chords after Excell',
-        bar: 3,
-        pick: 1,
-        hb: 1,
-        bpm: 76,
-        sym: true,
-        rf: '1 353 54 31 21 353 52 5 3 5353 11 2442 11 353 54 3',
-        hand: {
-          keys: {48: 5, 52: 3, 55: 1, 67: 1, 72: 3, 74: 4, 76: 5},
-          text: 'Read the chord names. Right thumb on the G above middle C.',
-        },
-        h: 'C C C C C G Am Am F C C C C C C C C G C C C C C C C C C C C C F F F C C C Am Am Am C C G C C C C C',
-        right: `G4 C5:2 E5:.5 C5:.5 E5:2 D5 C5:2 A4 G4:2 G4 C5:2 E5:.5 C5:.5 E5:2 D5 G5:5 E5
-          G5:1.5 E5:.5 G5:.5 E5:.5 C5:2 G4 A4:1.5 C5:.5 C5:.5 A4:.5 G4:2 G4 C5:2 E5:.5 C5:.5 E5:2 D5 C5:5`,
-        left: `r C3+E3+G3:3 C3+E3+G3:2 B2+D3+G3 C3+E3+A3:2 C3+F3+A3 C3+E3+G3:3
-          C3+E3+G3:3 C3+E3+G3:2 B2+D3+G3 C3+E3+G3:3 C3+E3+G3:3
-          C3+E3+G3:3 C3+E3+G3:3 C3+F3+A3:3 C3+E3+G3:3
-          C3+E3+A3:3 C3+E3+G3:2 B2+D3+G3 C3+E3+G3:3 C3+E3+G3:2`,
       }),
     ],
   },

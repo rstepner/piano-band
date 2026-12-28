@@ -88,7 +88,7 @@ export const KEYTUNE = {
   C: ['L6b', 'L1b', 'L2b', 'L3b', 'L4b'],
   G: ['L7b', 'minuet'],
   F: ['L8c'],
-  D: ['L11b'],
+  D: ['nowell', 'L11b'],
   Am: ['chorale', 'elise'],
   Bm: ['king'],
 };
