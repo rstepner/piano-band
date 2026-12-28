@@ -2023,6 +2023,14 @@ export const SCENARIOS = {
       await t.tap('warmGo');
       await t.adv(4000, 'the band plays it');
       must('the page goes along', (await run('lead')) && (await t.evalIn(() => robot.at())) > 3);
+      // nobody is in the band yet, but the strings are no part of it: all four play, as shapes in the dark
+      const seen = await t.evalIn(() =>
+        ['.s', '.p'].map(
+          q => [...document.querySelectorAll('#stage ' + q)].filter(x => x.getClientRects().length).length,
+        ),
+      );
+      must(`the strings are on the stage, not the band: ${seen}`, seen.join() === '4,0' && (await run('n')) === 4);
+      await t.shot('strings');
       must('your keys are off', !(await keySounds(t, 60)));
       await t.tap('music');
       must('a tap ends it: ' + (await page()), !(await running(t)) && (await page()).includes('Next: bars 1 to 16.'));

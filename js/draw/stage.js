@@ -8,7 +8,7 @@ import {HALL, ROOM, VENUE} from '../content/venues.js';
 import {esc, ic, keysSvg, pianoPic} from './art.js';
 import {fingering} from './fingering.js';
 import {MEMBERS, SOLOIST} from '../content/members.js';
-import {band, dress, member, parts, pianist, put, turnBy, you} from './people.js';
+import {band, dress, image, member, parts, pianist, put, turnBy, you} from './people.js';
 import {DREAM, NIGHT, beam, frame, matOf, matYou, room, spotOf, standing, things} from './places.js';
 import {bare, dots, draw, evs, fence, here, mark, page, pg, redraw} from './sheet.js';
 import {heard} from '../play/touch.js';
@@ -60,18 +60,27 @@ export const hideKeys = () => {
   if (!$('stage').classList.contains('jam')) $('keys').hidden = true; // the keys for your solo stay
 };
 
-// the stage, from the back to the front: the room, what stands in it, the dark, a lamp, you, the band
+// the stage, from the back to the front: the room, what stands in it, the dark, a lamp, the strings, you, the band
+// The strings of a song you added are four dark shapes where the band stands, and the lamp is on you (.strings on the stage).
+const QUARTET = ['violin', 'violin', 'violin', 'cello'], // in the places of MEMBERS
+  TURNED = [true, false, false, true]; // and who looks the other way, so no two are alike
 const svg = $('stage').querySelector('svg');
 svg.innerHTML =
-  `<g id="room"></g><g id="things"></g>${NIGHT}<g id="lamp">${beam([0, 0, 1])}</g><g id="you"></g>` +
+  `<g id="room"></g><g id="things"></g>${NIGHT}<g id="lamp">${beam([0, 0, 1])}</g>` +
+  QUARTET.map(
+    (plays, i) => `<g class="s"><g${TURNED[i] ? ' transform="scale(-1 1)"' : ''}>${image(plays)}</g></g>`,
+  ).join('') +
+  `<g id="you"></g>` +
   MEMBERS.map((_, i) => `<g class="p on" id="p${i}">${member(i)}</g>`).join('');
 export const WHO = MEMBERS.map(m => m.plays);
 const people = MEMBERS.map((_, i) => $('p' + i)),
   bobs = people.map(p => p.querySelector('.b-body')),
   heads = people.map(p => parts(p, 'head')),
   strums = people.map(p => parts(p, 'foreL')),
-  sticks = parts(people[0], 'foreR');
-let me, // you, in the drawing that belongs to the place
+  sticks = parts(people[0], 'foreR'),
+  quartet = [...svg.querySelectorAll('.s')];
+let strung = false, // the strings are on the stage, in place of the band
+  me, // you, in the drawing that belongs to the place
   at = null, // the place that is drawn: its number in VENUE, or DREAM
   wide = 0; // the stage is so many times wider than high
 
@@ -80,7 +89,7 @@ function arrange() {
   const box = $('stage').getBoundingClientRect();
   if (!box.height) return;
   if (at === null) return place(ROOM); // nothing was played yet
-  const n = at === DREAM ? 0 : there ? MEMBERS.length : band();
+  const n = at === DREAM ? 0 : there || strung ? MEMBERS.length : band();
   wide = box.width / box.height;
   const [x, ...size] = frame(at, wide, n);
   // held upright, the pause button would lie on the face at the left of the hall
@@ -92,6 +101,7 @@ function arrange() {
   );
   put($('you'), 'transform', spotOf(at, wide, -1));
   people.forEach((p, i) => put(p, 'transform', spotOf(at, wide, i)));
+  quartet.forEach((s, i) => put(s, 'transform', spotOf(at, wide, i)));
   spot(-1);
 }
 // something new from the shop is in use
@@ -137,6 +147,8 @@ export function setStage(p) {
     heads[SOLOIST] = parts(people[SOLOIST], 'head');
     warmUp();
   }
+  strung = !!p.strings && !dreaming();
+  $('stage').classList.toggle('strings', strung);
   place(dreaming() ? DREAM : (seq?.v ?? ROOM));
   document.body.classList.toggle('bare', bare(p));
   draw(p);
@@ -158,6 +170,7 @@ export function strike(on) {
   $('turn').hidden = true;
   document.body.classList.remove('hush', 'fix', 'words');
   bobs.forEach(b => put(b, 'transform', ''));
+  sway(0);
   [...heads, ...strums, sticks].forEach(l => turnBy(l, 0));
   me?.rest();
   spot(-1);
@@ -309,11 +322,21 @@ function hint(text) {
   const el = $('teach')?.querySelector('.hint');
   if (el && el.textContent !== text) el.textContent = text;
 }
+// the strings lean into the bow, each the other way than the one beside
+const sway = lean =>
+  quartet.forEach((s, i) =>
+    put(
+      s.firstChild,
+      'transform',
+      (TURNED[i] ? 'scale(-1 1)' : '') + (lean ? ` skewX(${((i % 2 ? 2.5 : -2.5) * lean).toFixed(1)})` : ''),
+    ),
+  );
 export function dance(pos, n) {
   if (calm) return;
   const s = Math.sin(Math.PI * (((pos % 1) + 1) % 1)); // up and down once a beat
   me.dance(s);
   if (dreaming()) return;
+  if (strung) return sway(n ? Math.sin(Math.PI * pos) : 0); // over two beats, as the soloist
   // the soloist sways instead, over two beats, with the head still at the instrument
   const lean = n > SOLOIST || g?.p?.duet ? Math.sin(Math.PI * pos) : 0;
   put(bobs[SOLOIST], 'transform', lean ? `skewX(${(-2.5 * lean).toFixed(1)})` : '');

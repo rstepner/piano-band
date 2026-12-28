@@ -307,11 +307,16 @@ body.words.led #small {
   transition: opacity 0.5s;
 }
 /* a solo: the light is on the one who plays it, a member of the band or you */
-#stage:is(.call, .jam, .over) .night {
+/* a song you added: the light is on you, the strings are shapes in the dark and the band is away */
+#stage:is(.call, .jam, .over, .strings) .night {
   opacity: 0.62;
 }
-#stage:is(.call, .jam, .over) #lamp {
+#stage:is(.call, .jam, .over, .strings) #lamp {
   opacity: 1;
+}
+#stage.strings .p,
+#stage:not(.strings) .s {
+  display: none;
 }
 #stage:is(.call, .jam, .over) .p:not(.solo),
 #stage.call #you {
