@@ -80,10 +80,13 @@ export const learn = p => {
 };
 // the lessons to rehearse for the gig of venue v
 export const setFor = v => LESSONS.filter((l, i) => VENUE[v].ids.includes(l.id) && i >= first());
-// The lesson you are at, or none when all are learned. One whose tune was missed today has had enough for today: the one after it comes first.
+// in the middle of it: it is picked, or some of its steps are done
+const begun = l => !played(l) && (l.id === save.piece || stepsDone(l).includes(true));
+// The lesson you are at, or none when all are learned. One you have begun goes on, before a tune that was missed on another day.
+// One whose tune was missed today has had enough for today: the one after it comes first.
 export const lessonNow = () => {
   const left = setFor(lastOpen()).filter(l => !learned(l));
-  return left.find(l => !(played(l) && lastDay(tuneOf(l).id) === today())) || left[0];
+  return left.find(begun) || left.find(l => !(played(l) && lastDay(tuneOf(l).id) === today())) || left[0];
 };
 // What the gig of venue v asks for, one after another, and which of it is done. screens/needs.js puts it in words.
 export const needs = v => {

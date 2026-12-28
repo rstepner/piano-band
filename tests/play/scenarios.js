@@ -1371,6 +1371,37 @@ export const SCENARIOS = {
       must('learned: ' + (await label('L2')), (await label('L2')) === 'Five keys, learned');
     },
   },
+  // a lesson you are in the middle of stays the next one, though an older tune was missed on another day
+  'lesson-begun': {
+    front: true,
+    store: J({
+      ...FULL,
+      ...doneTo(upTo(2) - 1),
+      open: 2,
+      piece: at('L7b'),
+      mine: {...doneTo(upTo(2) - 1).mine, L7b: 0},
+      last: {L7b: '2026-01-14'},
+    }),
+    async run(t) {
+      await lesson(t);
+      must('nothing begun: the missed tune', (await words(t, SEL.warm)).includes('Minuet in G'));
+      await t.tap('warmBack');
+      await playStep(t, at('D1'), 0);
+      await t.tap('copyHome');
+      await t.enter('career');
+      await t.tap('big');
+      must('D major is on: ' + (await bigNow(t)), (await bigNow(t)) === at('D1'));
+      await t.evalIn(async id => {
+        const {save, store} = await import('/js/state.js');
+        save.pd[id] = {0: 1};
+        save.piece = 'C1'; // something else was played in between
+        store();
+      }, at('D1'));
+      await t.reload();
+      await lesson(t);
+      must('and goes on', (await words(t, SEL.warm)).includes('Lesson 14. D major'));
+    },
+  },
   // the lock of a gig: it leads to the lesson that is missing, and then the gig is open
   lock: {
     front: true,
