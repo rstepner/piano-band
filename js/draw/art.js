@@ -44,6 +44,10 @@ export function keysSvg(want, lab = {}) {
 
 // The band at place v in a picture of so many by so many pixels: the band cheers when up.
 export const tableau = (v, [w, h], n, how) => scene(v, w / h, n, how);
+// fetch the pictures of a drawing that comes up soon
+export const fetchArt = art => {
+  for (const [, file] of art.matchAll(/href="([^"]*)"/g)) new Image().src = file;
+};
 
 const HAND =
   '<rect x="7" y="11.500" width="13" height="10.500" rx="4.500"/><path class="l" d="M8.700 13V6.500M12 12V3.500M15.300 12V4.500M18.500 13V7.500M8.500 18.500L4 13.500"/>';

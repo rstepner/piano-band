@@ -316,6 +316,10 @@ export const SCENARIOS = {
       await dream(t, id => ['L1b', 'L3b', 'C1', 'D1', 'chC', 'chG', 0, 1].includes(id));
       await t.adv(900);
       await t.tap('orchestra');
+      must(
+        'it says the level: ' + (await words(t, '.w-level')),
+        /^Level 14 .*start here/.test(await words(t, '.w-level')),
+      );
       await skipScene(t);
       must('the first screen', (await screen(t)) === 'front');
       await warmUp(t);
@@ -402,6 +406,26 @@ export const SCENARIOS = {
       await lesson(t);
       await t.tap('warmGo');
       must('it begins with lesson 1', (await stepNow(t)) === 'show' && (await saved(t)).piece === 'L1');
+    },
+  },
+  // the dream again, for who was put at lesson 14 and had a bad day: the road stays open, and the card tells where the lessons go on
+  'dream-again': {
+    store: J({...NEW, from: at('D1'), first: 'L8c', rp: 2, open: 2, star: {gig0: 2}}),
+    async run(t) {
+      await t.tap('gear');
+      await t.tap('menuStats');
+      await t.tap('findLevel');
+      await toTheDream(t);
+      await dream(t, () => false);
+      await t.adv(900);
+      await t.tap('orchestra');
+      const says = await words(t, '.w-level');
+      must('it says what changed: ' + says, /^Level 1 .*go on at level 10\./.test(says));
+      await skipScene(t);
+      const {open, star, rp} = await saved(t);
+      must('the road and the stars stay, reading is easier', open === 2 && star.gig0 === 2 && rp === 0);
+      await lesson(t);
+      must('that is the next lesson', (await words(t, SEL.warm)).includes('Lesson 10.'));
     },
   },
 

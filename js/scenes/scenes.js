@@ -1,5 +1,5 @@
 // The animated scenes: which one plays when, one after another, over everything else.
-// A scene plays in full the first time and is remembered in save.seen. After that only its last beat plays.
+// A scene plays in full the first time and is remembered in save.seen. After that only its last beat plays. Waking up is always in full.
 
 import {$, calm, save, store} from '../state.js';
 import {HALL, VENUE} from '../content/venues.js';
@@ -21,7 +21,7 @@ const queue = [];
 let on = null, // the scene that is up: {make, player, since}. since: when it began, or came to rest
   stood; // the last venue home stood at, since the page was opened
 
-// key: its name in save.seen. label: what it is, for a screen reader. make(): the scene
+// key: its name in save.seen, '' for one that always plays in full. label: what it is, for a screen reader. make(): the scene
 function put(key, label, make) {
   queue.push({key, label, make});
   if (!on) go();
@@ -32,8 +32,10 @@ function go() {
   if (!on) return;
   $('scene').setAttribute('aria-label', on.label);
   const seen = !!save.seen?.[on.key];
-  (save.seen ||= {})[on.key] = 1;
-  store();
+  if (on.key) {
+    (save.seen ||= {})[on.key] = 1;
+    store();
+  }
   draw({short: seen, still: calm});
 }
 function draw(how) {
@@ -67,8 +69,8 @@ onTurn(() => on?.player && draw({still: true}));
 const crew = () => [...Array(band()).keys()];
 
 // ---------- when ----------
-// after the dream
-export const wakeUp = label => put('wake', label, () => wake({place: 0, band: crew()}));
+// After the dream. It goes on from the picture of the hall, so its last beat alone would be a jump. level: {name, says}, the words on its card
+export const wakeUp = level => put('', `${level.name}. ${level.says}`, () => wake({place: 0, band: crew(), level}));
 
 // member i is in. place: the stage of the tune that brought them
 export const joined = (i, place) => put('join' + i, `${MEMBERS[i].name} joins the band`, () => join({joins: i, place}));

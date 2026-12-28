@@ -3781,16 +3781,16 @@ body[data-kind='step']:has(.nm) {
   opacity: 0;
   transition: opacity 0.6s;
 }
-.hall > .crowd {
+.hall .crowd {
   opacity: 0;
-  transform: translateY(30px);
+  translate: 0 60px;
   transition:
     opacity 0.3s,
-    transform 0.3s;
+    translate 0.3s;
 }
-.hall > .crowd.on {
+.hall .crowd.on {
   opacity: 1;
-  transform: none;
+  translate: none;
 }
 
 /* ---------- the scenes of the story ---------- */
@@ -3889,6 +3889,31 @@ body[data-kind='step']:has(.nm) {
 .w-start,
 .w-burst {
   opacity: 0;
+}
+.w-level {
+  position: absolute;
+  left: 50%;
+  bottom: calc(14px + var(--e-b));
+  translate: -50%;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 8px 24px 10px;
+  border: var(--line);
+  border-radius: 24px;
+  background: var(--cream);
+  color: var(--plum);
+  text-align: center;
+  text-wrap: balance;
+}
+.w-level h2 {
+  font-size: 24px;
+}
+.w-level p {
+  margin: 0;
+  font-size: 18px;
+}
+.upright .w-level {
+  bottom: calc(110px + var(--e-b));
 }
 .paper {
   position: absolute;
@@ -3989,6 +4014,22 @@ body[data-kind='step']:has(.nm) {
   }
   .front .me .b-handL {
     animation: press 1s infinite ease-in-out;
+  }
+  /* in the dream you play with the orchestra until the hall claps, on its beat (js/play/theme.js) */
+  .hall[data-ob='on']:not(:has(.on)) .b-body {
+    animation: breathe 0.72s infinite alternate ease-in-out;
+  }
+  .hall[data-ob='on']:not(:has(.on)) .b-head {
+    animation: nod 0.72s infinite alternate ease-in-out;
+  }
+  .hall[data-ob='on']:not(:has(.on)) .b-handL {
+    animation: press 0.72s infinite ease-in-out;
+  }
+  .hall[data-ob='on']:not(:has(.on)) .b-handR {
+    animation: press 0.72s -0.36s infinite ease-in-out;
+  }
+  .hall .crowd.on {
+    animation: press 0.5s infinite ease-in-out;
   }
   .front .me .b-handR {
     animation: press 1s -0.5s infinite ease-in-out;

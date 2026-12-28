@@ -6,15 +6,16 @@ import {POS, line} from '../content/reading.js';
 import {LESSONS, nick} from '../content/lessons.js';
 import {byId} from '../content/pieces.js';
 import {venueOf} from '../content/venues.js';
+import {band} from '../draw/people.js';
 import {wakeUp} from '../scenes/scenes.js';
 import {claps} from '../scenes/sounds.js';
 import {hold, say} from '../draw/stage.js';
 import {PARTS, nextPart, placeOf, well, won} from './placing.js';
-import {openTo} from './progress.js';
+import {lessonNow, openTo} from './progress.js';
 import {pick, seqShow} from './sets.js';
 import {BARS, playTheme} from './theme.js';
 import {wired} from '../piano/input.js';
-import {tableau} from '../draw/art.js';
+import {fetchArt, tableau} from '../draw/art.js';
 import {DREAM} from '../draw/places.js';
 import {win} from '../screens/edges.js';
 
@@ -83,13 +84,13 @@ function inHall({clap, ...how}) {
         go();
       };
     // the orchestra stands there pale, and takes on its colours group by group
-    o.innerHTML = `<button class="hall" data-ob="on" aria-label="Go on">${dreamHall({quiet: true})}<div class="lit">${dreamHall()}</div>${clap ? `<div class="crowd">${dreamHall({crowd: true, clap: true})}</div>` : ''}</button>`;
+    o.innerHTML = `<button class="hall" data-ob="on" aria-label="Go on">${dreamHall({quiet: true})}<div class="lit">${dreamHall({crowd: clap, clap})}</div></button>`;
     o.hidden = false;
     const lit = o.querySelector('.lit');
     const applaud = () => {
       o.querySelector('.crowd').classList.add('on');
       const beat = k => {
-        if (k > 3) return over();
+        if (k > 1) return over(); // the scene of waking up claps on
         claps(ctx.currentTime);
         on.timer = setTimeout(beat, 500, k + 1);
       };
@@ -115,8 +116,10 @@ export function onward() {
 }
 
 // The dream is over. The start level and the reading position are set. However it went, the whole orchestra plays the end of the theme and the hall claps.
-// Then the scene of waking up plays, and the first screen opens underneath.
+// Then the scene of waking up plays and says your level, and the first screen opens underneath.
 async function woke({res}) {
+  const begun = save.from || Object.keys(save.pd).length,
+    was = begun && lessonNow();
   const {lesson, first} = placeOf(res),
     i = LESSONS.findIndex(l => l.parts.some(p => p.id === lesson)),
     l = LESSONS[i];
@@ -128,12 +131,26 @@ async function woke({res}) {
   flow.part = 0;
   pick();
   say(`Level ${i + 1}`, nick(l));
+  fetchArt(tableau(0, [win.w, win.h], band())); // you wake up there
   flow.busy = true;
   await inHall({from: BARS / 2, groups: () => [0, 1, 2, 3], clap: true});
   flow.busy = false;
   obEnd();
-  wakeUp(`You start at level ${i + 1}: ${nick(l)}`);
+  wakeUp({
+    name: `Level ${i + 1} of ${LESSONS.length}: ${nick(l)}`,
+    says: begun ? changed(l, was) : 'Your lessons in Career start here.',
+  });
   to.front();
+}
+// What the dream changed for who had begun already. l: the lesson it found, was: the one you were at.
+// The road never closes behind you, so after a lower level it can go on at a later lesson than l.
+function changed(l, was) {
+  const now = lessonNow(),
+    level = l => 'level ' + (LESSONS.indexOf(l) + 1);
+  if (!now) return 'Your place in Career stays the same.';
+  if (now !== l) return `Your lessons in Career ${now === was ? 'stay' : 'go on'} at ${level(now)}.`;
+  if (was === l) return 'The same as before.';
+  return `${was ? `You were at ${level(was)}. ` : ''}Your lessons in Career go on here.`;
 }
 
 // ---------- the screen of the dream (screens/first-run.js) ----------
