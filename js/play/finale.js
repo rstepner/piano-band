@@ -4,10 +4,11 @@
 import {flow, save, setSeq, store, to} from '../state.js';
 import {FINALE} from '../content/finale.js';
 import {HALL} from '../content/venues.js';
-import {hold, place} from '../draw/stage.js';
+import {dressUp, hold, place} from '../draw/stage.js';
 import {theEnd} from '../scenes/scenes.js';
 import {gigPassed} from './progress.js';
 import {seqShow} from './sets.js';
+import {wearPrizes} from './shop.js';
 
 // the beat each group comes in on: strings with the second line, low strings halfway through it, woodwind where the tune starts again, brass and timpani with the last line
 const ENTER = [16, 24, 32, 48];
@@ -24,6 +25,10 @@ export function finale() {
   setSeq(seq);
   hold(true); // the hall is there at once, not only when the sound is ready
   place(HALL);
+  if (!ended()) {
+    wearPrizes(); // later on you play it in what you like
+    dressUp();
+  }
   seqShow();
 }
 

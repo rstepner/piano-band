@@ -1347,6 +1347,11 @@ body[data-at=''] #play .ring {
   position: fixed;
   z-index: 9;
 }
+.flown {
+  fill: var(--cream);
+  stroke: var(--cream);
+  stroke-width: 2;
+}
 .bus {
   position: absolute;
   left: 0;
@@ -2138,6 +2143,21 @@ body[data-at='shop'] #hm {
 .shelf .coins .ic {
   height: calc(22 * var(--u));
 }
+/* a prize says where you win it */
+.shelf .prize {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: max(11px, calc(14 * var(--u)));
+  line-height: 1;
+  text-align: left;
+}
+.shelf .prize .ic {
+  height: calc(18 * var(--u));
+}
+.shelf .alone .b-board {
+  display: none;
+}
 .shelf .tick {
   display: grid;
   place-items: center;
@@ -2569,8 +2589,8 @@ body[data-kind='step']:has(.nm) {
     background: var(--yellow);
   }
 }
-/* there it would only play the whole tune again */
-[data-kind='weak'] #again[hidden] ~ #play {
+/* there it would only play the whole tune again. Only on the result: the kind stays when the music is up, and Play is needed there */
+[data-kind='weak'][data-at='res'] #again[hidden] ~ #play {
   display: none;
 }
 [data-kind='faster'] #again[hidden] ~ #play {

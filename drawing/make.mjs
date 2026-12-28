@@ -143,7 +143,7 @@ const ARMS = ['armL', 'foreL', 'armR', 'foreR'],
     flute: {'-': ['body', 'head', 'front']},
     ...Object.fromEntries(['violin', 'cello', 'sax'].map(k => [k, {'-': ['head', 'front']}])),
   },
-  PIANO = {you: {'-': ['piano']}};
+  PIANO = {you: {'-': ['piano'], hall: ['piano']}};
 const LOOKS = {
   sun: {
     ...LONG,

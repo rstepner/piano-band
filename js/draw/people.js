@@ -13,8 +13,12 @@ export const LEFT_TO_RIGHT = [1, 0, 2, 3];
 
 // ---------- the drawings ----------
 // The clothes and the piano from the shop are other drawings of the same parts, with the name of the look after their own. A part that has none stays as it is.
+// The prizes are the drawings of the dream. Next to your tail coat the band wears its evening clothes.
 const worn = key => {
-  const other = `${key}-${look(key === 'you-piano' ? 'piano' : 'clothes')}`;
+  const now = look(key.endsWith('-piano') ? 'piano' : 'clothes'),
+    dreamt = now === 'dream' || now === 'tails',
+    other =
+      dreamt && key.startsWith('you-') ? key.replace(/^you-(hall-)?/, 'you-gala-') : `${key}-${dreamt ? 'night' : now}`;
   return PARTS[other] ? other : key;
 };
 export const image = key => {

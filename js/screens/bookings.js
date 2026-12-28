@@ -2,10 +2,10 @@
 
 import {$, calm, flow, g, to} from '../state.js';
 import {ctx, pno, rouse} from '../sound.js';
-import {BOOKED, HALL, gigNameOf} from '../content/venues.js';
+import {BOOKED, HALL, VENUE, gigNameOf} from '../content/venues.js';
 import {SHELVES} from '../content/shop.js';
 import {confetti, ic, tableau} from '../draw/art.js';
-import {allLooks, band, image, member} from '../draw/people.js';
+import {allLooks, band, image, member, you} from '../draw/people.js';
 import {frame, scene} from '../draw/places.js';
 import {dressUp} from '../draw/stage.js';
 import {fee, offers, opened, shut, tip, titleOf} from '../play/bookings.js';
@@ -60,19 +60,23 @@ function openShop(id = '') {
 }
 // a picture of the thing by itself
 const PICTURE = {
-  piano: id => `<svg viewBox="-68 -186 136 192">${wearing('piano', id, () => image('you-piano'))}</svg>`,
+  piano: id => `<svg viewBox="-72 -186 144 192">${wearing('piano', id, () => image('you-piano'))}</svg>`,
   clothes: id =>
-    `<svg viewBox="-60 -172 120 178">${wearing('clothes', id, () => member(Math.max(0, band() - 1)))}</svg>`,
+    id === 'tails'
+      ? `<svg class="alone" viewBox="-60 -172 120 178">${you('gala')}</svg>`
+      : `<svg viewBox="-60 -172 120 178">${wearing('clothes', id, () => member(Math.max(0, band() - 1)))}</svg>`,
   stage: id =>
     `<svg viewBox="${{lights: '100 40 250 200', spots: '60 40 200 200', star: '340 30 208 214'}[id]}"><image href="art/stage-${id}.webp" width="844" height="450"/></svg>`,
 };
-// What a thing is good for: more coins for each booking, and one that it opens.
-function perk({id, pays}) {
+// What a thing is good for: more coins for each booking, and one that it opens. Of a prize, how you win it.
+function perk({id, pays, prize}) {
+  if (prize) return `<p class="perk">Pass the ${lower(VENUE[HALL].name)} gig to win it</p>`;
   const p = opened(id);
   return `<p class="perk">+${pays} coins a booking${p ? `, opens ${titleOf(p.id)}` : ''}</p>`;
 }
-// The one button: buy what you try on, or see the bookings that pay for it. Once it is yours it leads back to them.
+// The one button: buy what you try on, or see the bookings that pay for it, or the road that leads to a prize. Once it is yours it leads back to them.
 function button(now, news) {
+  if (now?.prize) return `<button class="main" data-road aria-label="To the road">${ic('next')}</button>`;
   if (now && now.price <= money())
     return `<button class="main" data-buy aria-label="Buy ${now.name}">${coins(now.price)}</button>`;
   if (now || news) return `<button class="main" data-back aria-label="To the bookings">${ic('next')}</button>`;
@@ -82,7 +86,7 @@ function button(now, news) {
 export function shop(news) {
   const shelf = SHELVES[on],
     now = shelf.items.find(x => x.id === tried),
-    v = Math.min(lastOpen(), HALL - 1), // the hall has a piano of its own
+    v = Math.min(lastOpen(), HALL - 1), // what you buy for the stage does not stand in the hall
     size = win.up ? [win.w, win.h * 0.38] : [win.w * 0.45, win.h],
     wide = size[0] / size[1],
     close = shelf.id === 'piano', // the picture comes to you
@@ -96,10 +100,10 @@ export function shop(news) {
       `<button class="round back" data-back aria-label="Back to the bookings">${ic('back')}</button>${purse()}` +
       `<div class="sell"><nav>${SHELVES.map(({name, icon}, k) => `<button class="round" data-shelf="${k}" aria-label="${name}" aria-pressed="${k === on}">${ic(icon)}</button>`).join('')}</nav>` +
       `<div class="shelf">${shelf.items
-        .map(({id, name, price}) => {
+        .map(({id, name, price, prize}) => {
           const own = owns(id),
             used = own && inUse(shelf, id);
-          return `<button data-thing="${id}" aria-pressed="${id === tried || used}" aria-label="${name}, ${own ? (used ? 'in use' : 'yours') : price + ' coins'}" class="${own ? 'own' : ''}${!own && price > money() ? ' dear' : ''}${id === tried ? ' try' : ''}">${PICTURE[shelf.id](id)}<span class="${own ? 'tick' + (used ? ' on' : '') : 'coins'}">${own ? ic('ok') : coins(price)}</span></button>`;
+          return `<button data-thing="${id}" aria-pressed="${id === tried || used}" aria-label="${name}, ${own ? (used ? 'in use' : 'yours') : prize ? `closed. ${VENUE[HALL].name}` : price + ' coins'}" class="${own ? 'own' : ''}${!own && price > money() ? ' dear' : ''}${id === tried ? ' try' : ''}">${PICTURE[shelf.id](id)}<span class="${own ? 'tick' + (used ? ' on' : '') : prize ? 'prize' : 'coins'}">${own ? ic('ok') : prize ? `${ic('lock')}${VENUE[HALL].name}` : coins(price)}</span></button>`;
         })
         .join('')}</div>` +
       (now ? perk(now) : '') +

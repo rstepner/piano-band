@@ -7,7 +7,7 @@ import {HALL, ROOM, VENUE} from '../content/venues.js';
 import {brings, levelledUp} from '../play/why.js';
 import {ic, placePic, ringPic, roadPic, roadY, starPic, tableau} from '../draw/art.js';
 import {MEMBERS} from '../content/members.js';
-import {band, member, shadow} from '../draw/people.js';
+import {band, member, shadow, you} from '../draw/people.js';
 import {page, veil} from '../draw/sheet.js';
 import {sharps} from '../draw/wheel.js';
 import {begin} from '../play/copy.js';
@@ -17,7 +17,7 @@ import {play} from '../play/run.js';
 import {between, fixSong, goOn, partOver, toChoice, warmup} from '../play/rehearsal.js';
 import {grown, meet, missedNotes} from '../play/finish.js';
 import {PASS, dotsOf, gigPassed, gigStars, near} from '../play/progress.js';
-import {finale} from '../play/finale.js';
+import {finale, finaleLeft} from '../play/finale.js';
 import {STARS, UNHEARD, apart, count} from '../play/score.js';
 import {gig, pick} from '../play/sets.js';
 import {playTape, taped} from '../play/tape.js';
@@ -60,6 +60,10 @@ function nextMember() {
     `<div>${Array.from({length: dots}, dot).join('')}</div></div>`
   );
 }
+
+// the last concert went well: you at the piano of the dream, in its coat
+const prize = () =>
+  `<div class="nm" role="img" aria-label="The dream piano and the tail coat are yours"><svg viewBox="-74 -174 148 178">${you('gala')}</svg><b>Yours</b></div>`;
 
 // The bit to fix, on its lines of the page, as you will see it when you play it: its bars are clear, the wrong notes pink, and the rest is faint. Over it, how much of the tune went well.
 function missed() {
@@ -143,7 +147,7 @@ to.result = function (won, crowd, v, signs, pay, takes, silent) {
     pay,
     takes,
     silent,
-    next: pay === undefined ? nextMember() : '',
+    next: crowd && v === HALL && finaleLeft() ? prize() : pay === undefined ? nextMember() : '',
   };
   put();
   if (pay) countUp($('res').querySelector('.pay b'), pay);
