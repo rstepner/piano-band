@@ -7,7 +7,7 @@
 
 import {$, calm, flow, g, save, seq, setG, src, to} from '../state.js';
 import {chordOf, layout, octaveOff, swung} from '../music.js';
-import {crash, ctx, guitar, pluck, pno, vol} from '../sound.js';
+import {chime, ctx, guitar, pluck, pno, vol} from '../sound.js';
 import {bit} from '../content/hear.js';
 import {lesson} from '../content/lessons.js';
 import {tune} from '../content/tune.js';
@@ -134,7 +134,7 @@ function tell(intro, k) {
   c.open = src === 'mic' ? c.t0 + c.rings.at(-1)[0] + 1.2 : 0; // when the last one has died away
 }
 function told() {
-  crash(ctx.currentTime);
+  chime(c.run.p);
   box.querySelector('.dots .now').className = 'ok';
   later(0.6, () => (c.intro[c.run.i + 1] ? tell(c.intro, c.run.i + 1) : c.hear()));
 }
@@ -364,7 +364,7 @@ function right(k) {
   box.classList.remove('no');
   if (c.run.i === c.ev.length) {
     c.run.i--; // the keys still coming in are for no note
-    crash(ctx.currentTime);
+    chime(c.run.p);
     return later(0.9, () => (c.step === 'page' ? c.after() : c.copied(c.p, c.tries, c.at)));
   }
   if (c.step === 'page') mark(c.run.i, 'now');

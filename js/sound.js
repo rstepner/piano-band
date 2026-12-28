@@ -186,6 +186,13 @@ export const root = ch => {
   const m = 36 + chordOf(ch).bass;
   return m > 45 ? m - 12 : m;
 };
+// A part is over: its last chord, soft and rolled. It comes many times in a sitting, so it is quieter than your own playing.
+// It has died away within a second, before the microphone listens again.
+export const chime = p => {
+  const ch = p?.h?.at(-1) || 'C',
+    r = 48 + ((pc(ch) + 12) % 12);
+  [r, r + 7, r + 12 + chordOf(ch).mid].forEach((m, k) => pno(m, ctx.currentTime + k * 0.07, 0.6, 0.13));
+};
 
 // The orchestra of the dream, quiet under your piano. pad: a note that swells and dies. orch: what group k plays on beat b (strings, low strings, woodwind, brass with timpani).
 // The recorded orchestra is large, so it is fetched only when a run needs it: call this as soon as you know.
