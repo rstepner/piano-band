@@ -5,7 +5,7 @@ import {g, seq, src, store} from '../state.js';
 import {chordOf} from '../music.js';
 import {bass, crash, guitar, hat, pluck, root, snare} from '../sound.js';
 import {SOLOIST} from '../content/members.js';
-import {band} from '../draw/people.js';
+import {band, bandOf} from '../draw/people.js';
 import {pm, tempo} from './modes.js';
 import {rounds, tuneLast} from './part.js';
 
@@ -17,6 +17,7 @@ export const full = () => Math.max(1, Math.min(SOLOIST, band()));
 // While you drill a weak spot, nobody plays. A reading line has the drummer only. In a set there is one lap only, so there a scale has everybody.
 export function players() {
   if (g.sec?.drill) return 0;
+  if (g.p.strings) return bandOf(g.p);
   if (g.o.line) return Math.min(1, band());
   return g.o.scale && !seq && g.rung < full() ? Math.min(band(), 1 + g.rung) : band();
 }

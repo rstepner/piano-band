@@ -22,7 +22,7 @@ import {offRehearsal} from '../play/rehearsal.js';
 import {seqShow} from '../play/sets.js';
 import {notYet} from '../play/teach.js';
 import {resting} from './cards.js';
-import {band} from '../draw/people.js';
+import {band, bandOf} from '../draw/people.js';
 import {choseIt, forBooking, rehearsing, wayName, wayOut} from '../play/part.js';
 
 export function stop() {
@@ -259,7 +259,7 @@ function hear() {
   setPaused(false);
   $('pause').hidden = true;
   ctx.resume().catch(() => {});
-  setG({p, o, hear: hearEnd, held, cls, t: ctx.currentTime, ...lineup(p, o, true), tp: q, laps: [], n: band()});
+  setG({p, o, hear: hearEnd, held, cls, t: ctx.currentTime, ...lineup(p, o, true), tp: q, laps: [], n: bandOf(p)});
   clearPage();
   hideKeys();
   say('');

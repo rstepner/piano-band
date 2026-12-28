@@ -2,8 +2,8 @@
 
 import {$, cur, dreaming, flow, g, paused, save, seq, setG, src, to} from '../state.js';
 import {NN, isLong, octaveOff, span, top} from '../music.js';
-import {crash, ctx, struckAt, vol} from '../sound.js';
-import {band} from '../draw/people.js';
+import {crash, ctx, stringsUp, struckAt, vol} from '../sound.js';
+import {band, bandOf} from '../draw/people.js';
 import {bare, clearPage, draw, el, evs, mark, onPage, oops, page, pg, strayed, uncover} from '../draw/sheet.js';
 import {WHO, dance, hideKeys, hold, say, scene, setStage, show, showKeys, strike} from '../draw/stage.js';
 import {coach, startHand, where} from '../draw/hands.js';
@@ -151,7 +151,7 @@ function newRun(p, o) {
     foot: {used: false, ok: new Set()}, // the pedal in this run, and the marks where it was in time, see pedal.js
     covered: false, // the left hand is louder than the tune
 
-    n: seq?.finale ? band() : 0, // how many of the band play
+    n: seq?.finale || p.strings ? bandOf(p) : 0, // how many of the band play. The strings are there from the first note
     flow: 0, // notes in time since somebody joined: enough of them and the next one joins
     grid: -99, // the last half beat the band played, so that none is played twice
 
@@ -231,8 +231,9 @@ function begin() {
   show(g.n);
   mark();
   setStage(p);
+  if (p.strings) stringsUp();
   if (listening()) {
-    Object.assign(g, {hear: heard, ...lineup(p, o, true), n: band()});
+    Object.assign(g, {hear: heard, ...lineup(p, o, true), n: bandOf(p)});
     show(g.n);
     say(p.t, 'Tap the music when you have heard enough.');
     roll(g.p0, Math.floor(g.p0), 1);
@@ -377,7 +378,8 @@ function waitForYou() {
     w = noNames ? where(top(due).step) : due.n.map(n => n.s).join(' and ');
   if (!noNames) el(g.i).classList.add('help');
   if (g.sec || g.bars || seq?.finale) return say(w); // nobody walks off while you practise a hard spot, or in the finale
-  if (!g.n) return say(`Next: ${w}`, 'Stuck? Tap the music to pause, then skip the note.');
+  // the strings stay: nobody of them joins or leaves
+  if (!g.n || g.p.strings) return say(`Next: ${w}`, 'Stuck? Tap the music to pause, then skip the note.');
   g.n--;
   show(g.n);
   say(`${WHO[g.n]} walked off`, `Next note: ${w}. Stuck? Tap the music to pause, then skip it.`);

@@ -414,9 +414,10 @@ export const TURN = 1.8; // seconds: long enough to read, and to take your hands
 // in time again from event k, after the last note, which event e is
 export function inTime(k, e) {
   const wait = Math.max(TURN, breath(e)),
-    words = band() ? 'Now with the band' : 'Now in time';
+    drums = band() && !g.p.strings, // the strings have none
+    words = drums ? 'Now with the band' : 'Now in time';
   countIn(k, words, wait);
-  turn(band() ? 'drum' : 'bpm', words, wait);
+  turn(drums ? 'drum' : 'bpm', words, wait);
 }
 
 // The band stops. You play from the bar before event a to the end of the bar of event b, at your own speed.

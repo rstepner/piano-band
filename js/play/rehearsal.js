@@ -26,7 +26,7 @@ import {gigNow, levelledUp, ofNew, ofPiece, ofStep, titleOf} from './why.js';
 import {KIC, esc, ic, starPic, tableau} from '../draw/art.js';
 import {fingering} from '../draw/fingering.js';
 import {MEMBERS} from '../content/members.js';
-import {band} from '../draw/people.js';
+import {band, bandOf} from '../draw/people.js';
 import {barName, duo} from '../music.js';
 import {connect} from '../piano/input.js';
 import {onTurn, win} from '../screens/edges.js';
@@ -578,7 +578,7 @@ box.onclick = e => {
     part = e.target.closest('[data-p]')?.dataset.p; // of a song: play this one, again or already
   if (what === 'hear') {
     const {hear} = now.parts[now.k];
-    playPiece(hear, now.job ? hear.bpm / hear.q : tempo(hear), band(), e.target.closest('[data-w]'), box);
+    playPiece(hear, now.job ? hear.bpm / hear.q : tempo(hear), bandOf(hear), e.target.closest('[data-w]'), box);
     return countDown();
   }
   hush();

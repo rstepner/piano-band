@@ -160,6 +160,8 @@ const shown = () => {
   return next < 0 ? MEMBERS.length : next;
 };
 export const band = () => Math.min(save.band ?? MEMBERS.length, shown());
+// How many play under piece p. The strings of a song you added are not of your band: all four are there, whoever has joined.
+export const bandOf = p => (p.strings ? MEMBERS.length : band());
 // The next one comes in, if that skill has been shown.
 export const comeIn = () => {
   save.band = Math.min(band() + 1, shown());
