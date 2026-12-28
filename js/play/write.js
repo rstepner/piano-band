@@ -112,7 +112,12 @@ function comp(x, at) {
   if (!b) for (const m of chordNotes(ch)) pno(note(m).m, at, PER * 3.6, 0.16);
 }
 function start(step) {
-  const run = {o: {}, laps: [], bad: new Set(), copy: {key, move: by => (w.t0 += by)}};
+  const run = {
+    o: {},
+    laps: [],
+    bad: new Set(),
+    copy: {key, move: by => (w.t0 += by), hearing: () => w?.step === 'hear'},
+  };
   setG(run);
   vol.gain.setTargetAtTime(0.8, ctx.currentTime, 0.05);
   awake();

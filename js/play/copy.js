@@ -73,7 +73,7 @@ export async function copy(l) {
 // the screen, before there is anything on it
 export function open(use) {
   c = {...use, run: {o: {}, laps: [], bad: new Set()}};
-  c.run.copy = {key, move};
+  c.run.copy = {key, move, hearing: () => c?.step === 'ear'};
   setG(c.run);
   vol.gain.setTargetAtTime(0.8, ctx.currentTime, 0.05);
   awake();
@@ -333,10 +333,6 @@ function key(m) {
     off = printed ? 0 : (c.shift ?? octaveOff(e, m) ?? 0),
     x = m - off,
     ok = e.n.some(n => n.m === x);
-  if (c.step === 'ear') {
-    if (!ok) return; // you are looking for the keys while the game plays
-    yours();
-  }
   if (!ok) {
     const before = c.ev[c.run.i - 1];
     return before?.n.some(n => n.m === x) ? undefined : wrong(x);

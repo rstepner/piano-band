@@ -932,6 +932,15 @@ body.nap #nap {
   font-weight: 800;
   white-space: nowrap;
 }
+#nap b {
+  flex-direction: column;
+  gap: 0;
+  height: auto;
+  padding: 8px 28px 10px;
+}
+#nap small {
+  font-size: 18px;
+}
 
 /* ---------- pause: play on, what else you can do with the music, settings, and the way out last. A word under each sign ---------- */
 #pause {
