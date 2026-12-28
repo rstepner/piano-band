@@ -1347,6 +1347,11 @@ body[data-at=''] #play .ring {
   position: fixed;
   z-index: 9;
 }
+.flown {
+  fill: var(--cream);
+  stroke: var(--cream);
+  stroke-width: 2;
+}
 .bus {
   position: absolute;
   left: 0;
