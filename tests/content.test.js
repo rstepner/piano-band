@@ -661,6 +661,18 @@ test('every venue has its picture, and every picture the game asks for is there'
         for (const [, file] of scene(v, w, 4, how).matchAll(/href="([^"]*)"/g))
           assert.ok(fs.existsSync(new URL('../' + file, import.meta.url)), file);
 });
+test('a piano from the shop is a grand in the hall, and the dream keeps its own', () => {
+  const piano = v => scene(v, 2, 0).match(/band\/(you-[^"]*piano[^"]*)\.webp/)[1];
+  for (const {id} of SHELVES[0].items) {
+    save.look = {piano: id};
+    assert.equal(piano(0), `you-piano-${id}`);
+    assert.equal(piano(HALL), `you-hall-piano-${id}`);
+    assert.equal(piano(DREAM), 'you-gala-piano');
+    assert.ok(fs.existsSync(new URL(`../art/band/you-hall-piano-${id}.webp`, import.meta.url)), id);
+  }
+  delete save.look;
+  assert.equal(piano(HALL), 'you-hall-piano');
+});
 test('no file imports itself, not even by way of others', () => {
   // what lies higher up is called through `to` in js/state.js
   const root = new URL('../js/', import.meta.url),

@@ -148,6 +148,9 @@ export const PARTS = {
   'you-piano-blue': [-67, -174, 133, 176],
   'you-piano-white': [-67, -169, 133, 171],
   'you-piano-gold': [-74, -174, 147, 176],
+  'you-hall-piano-blue': [-69, -164, 138, 164],
+  'you-hall-piano-white': [-69, -164, 138, 164],
+  'you-hall-piano-gold': [-74, -164, 147, 164],
 };
 // The point an arm or a head turns round.
 export const PIVOT = {

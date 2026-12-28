@@ -1572,7 +1572,7 @@ export function band(pic, K) {
       return fig('you', s);
     }
     s.order = [
-      ['piano', [0, 86], grand ? K.grand : () => K.upright(piano)],
+      ['piano', [0, 86], () => (grand ? K.grand(piano) : K.upright(piano))],
       'legs',
       'uL',
       'fL',

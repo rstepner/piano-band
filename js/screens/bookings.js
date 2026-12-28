@@ -82,7 +82,7 @@ function button(now, news) {
 export function shop(news) {
   const shelf = SHELVES[on],
     now = shelf.items.find(x => x.id === tried),
-    v = Math.min(lastOpen(), HALL - 1), // the hall has a piano of its own
+    v = Math.min(lastOpen(), HALL - 1), // what you buy for the stage does not stand in the hall
     size = win.up ? [win.w, win.h * 0.38] : [win.w * 0.45, win.h],
     wide = size[0] / size[1],
     close = shelf.id === 'piano', // the picture comes to you

@@ -14,7 +14,7 @@ export const LEFT_TO_RIGHT = [1, 0, 2, 3];
 // ---------- the drawings ----------
 // The clothes and the piano from the shop are other drawings of the same parts, with the name of the look after their own. A part that has none stays as it is.
 const worn = key => {
-  const other = `${key}-${look(key === 'you-piano' ? 'piano' : 'clothes')}`;
+  const other = `${key}-${look(key.endsWith('-piano') ? 'piano' : 'clothes')}`;
   return PARTS[other] ? other : key;
 };
 export const image = key => {

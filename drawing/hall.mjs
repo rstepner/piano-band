@@ -3,6 +3,7 @@
 // They are a calm drawing: brown ink, two close pale colours, and only the instruments in gold and warm wood.
 import {PLUM, R, arc, chain, circ, curve, frame, ln, map, rpoly} from './lib.mjs';
 import {C} from './kit.mjs';
+import {uprights} from './uprights.mjs';
 
 export const H = {
   INK: '#2b0c22', // the orchestra's line
@@ -16,9 +17,13 @@ export const H = {
 };
 
 export function hallKit(pic, K) {
-  const {S, L, F, flat} = pic;
+  const {S, L, F, flat} = pic,
+    shop = uprights(pic);
   // the grand piano from the player's side: lid up, desk with sheets, keys, legs
-  K.grand = () => {
+  // look: one from the shop (uprights.mjs), or none for the dark one of the hall
+  K.grand = look => {
+    const {body = C.PIANO, light = C.PIANO_L, edge = C.PIANO, lid, bed} = shop[look] || {},
+      rail = look ? body : light;
     S(
       rpoly(
         [
@@ -31,28 +36,31 @@ export function hallKit(pic, K) {
         ],
         1,
       ),
-      C.PIANO,
+      body,
     );
-    L(
-      [
-        curve([
-          [-55, 60],
-          [-52, 36],
-          [-8, 15],
-          [56, 8],
-        ]),
-        ln([60, 12], [61, 58]),
-      ],
-      {lw: 0.6},
-    );
-    K.grain([
-      [-40, 40, 20, -0.7],
-      [-20, 30, 22, -0.8],
-      [8, 22, 20, -0.6],
-      [34, 20, 16],
-      [-46, 52, 14],
-      [20, 34, 18, -0.6],
-    ]);
+    if (lid) lid();
+    else {
+      L(
+        [
+          curve([
+            [-55, 60],
+            [-52, 36],
+            [-8, 15],
+            [56, 8],
+          ]),
+          ln([60, 12], [61, 58]),
+        ],
+        {lw: 0.6},
+      );
+      K.grain([
+        [-40, 40, 20, -0.7],
+        [-20, 30, 22, -0.8],
+        [8, 22, 20, -0.6],
+        [34, 20, 16],
+        [-46, 52, 14],
+        [20, 34, 18, -0.6],
+      ]);
+    }
     // the stick that holds the lid
     S(
       chain(
@@ -63,10 +71,10 @@ export function hallKit(pic, K) {
         1.8,
         'ff',
       ),
-      C.PIANO_L,
+      light,
       {lw: 0.6},
     );
-    S(R(-64.6, 59, 64.6, 70, 1.6), C.PIANO_L);
+    S(R(-64.6, 59, 64.6, 70, 1.6), rail);
     S(
       rpoly(
         [
@@ -77,7 +85,7 @@ export function hallKit(pic, K) {
         ],
         1.2,
       ),
-      C.PIANO_L,
+      light,
       {lw: 0.95},
     );
     L([ln([-30, 41], [-30, 57]), ln([29, 41], [29, 57])], {lw: 0.5});
@@ -94,7 +102,7 @@ export function hallKit(pic, K) {
           [8.6, 5.6],
           'ff',
         ),
-        C.PIANO,
+        edge,
       );
       S(circ(s * 58.2, 158.6, 3.4), C.BRASS, {lw: 0.7});
     }
@@ -108,7 +116,7 @@ export function hallKit(pic, K) {
         ],
         1,
       ),
-      C.PIANO,
+      edge,
       {lw: 0.95},
     );
     F(
@@ -125,8 +133,9 @@ export function hallKit(pic, K) {
       ),
       C.BRASS,
     );
-    S(R(-65.6, 69, 65.6, 89.6, 2), C.PIANO_L);
+    S(R(-65.6, 69, 65.6, 89.6, 2), light);
     K.keys();
+    if (bed) bed();
   };
 
   // the piano of the dream: ivory and gold, a red lid with a gold scroll, turned legs, a candlestick

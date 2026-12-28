@@ -1,5 +1,6 @@
-// The upright pianos from the shop. K.upright in kit.mjs draws the case and the keys, the same for all; here are the colours and the ornaments.
+// The pianos from the shop. K.upright in kit.mjs draws the case and the keys, the same for all, and K.grand in hall.mjs the same piano as a grand, for the concert hall. Here are the colours and the ornaments.
 // body, light, edge: the case, its lid and key bed, the feet and ledge. under and over: what is painted on the lower and the upper case. top: what stands on the lid and rises over it.
+// Of the grand, lid: what is painted inside its lid. bed: what is on the rail, the key bed and the legs.
 import {PLUM, R, circ, curve, ln, rad, rpoly} from './lib.mjs';
 import {C} from './kit.mjs';
 import {leaf, petals, star} from './clothes.mjs';
@@ -212,6 +213,72 @@ export function uprights(pic) {
     clock: GOLD,
   };
 
+  // the inside of the lid of the grand
+  const inside = (col, o) =>
+    S(
+      rpoly(
+        [
+          [-58.6, 60],
+          [-55.6, 36, 10],
+          [-5, 14, 12],
+          [58, 7, 3],
+          [62, 10.6, 2],
+          [61.4, 60],
+        ],
+        1,
+      ),
+      col,
+      o,
+    );
+  blue.lid = () => {
+    const o = {clip: inside('#a6dcec', {lw: 0.8})};
+    F(circ(52, 62, 34, 22), '#58b368', o);
+    F(circ(-56, 62, 26, 16), '#58b368', o);
+    cloud(-24, 31, 0.9, o);
+    cloud(12, 20, 0.9, o);
+    cloud(34, 27, 0.6, o);
+    flower(-50, 47, 5.6, C.PINK, C.BUTTER, o);
+    flower(-42, 54, 4.6, C.IVORY, '#f08a2c', o);
+    flower(42, 45, 6, C.BUTTER, C.ROSE, o);
+    flower(56, 40, 6.4, C.PINK, C.BUTTER, o);
+    flower(57, 54, 4.8, C.IVORY, '#f08a2c', o);
+  };
+  blue.bed = () => {
+    both(() => {
+      flower(-59.2, 79.4, 3.8, C.PINK, C.IVORY);
+      flower(-57.4, 99, 3.6, C.BUTTER, C.ROSE);
+    });
+    flat(
+      [-52, -39, -26, -13, 0, 13, 26, 39, 52].map(x => circ(x, 64.6, 1.3)),
+      C.PINK,
+    );
+  };
+  white.lid = () => {
+    const o = {clip: inside('#f6d9cd', {lw: 0.7})};
+    F([curl(-45, 47, 6, 60, 1), curl(-30, 33, 5, 200, 1), curl(24, 20, 5, 200, 1), curl(56, 24, 5, 160, -1)], null, {
+      stroke: GOLD_D,
+      sw: 1.7,
+      cap: 'round',
+      ...o,
+    });
+    F(
+      [-64, -32, 0, 32, 64].map(a => leaf(-2, 31, 13, a - 90)),
+      GOLD,
+      o,
+    );
+    F(circ(-2, 30.6, 2.6), GOLD_D, o);
+    flower(42, 28, 5, '#f7a3b5', C.BUTTER, o);
+    flower(55, 45, 5.4, C.PINK, C.BUTTER, o);
+  };
+  white.bed = () => {
+    F([R(-63, 87.2, 63, 89.1, 0.4), R(-63.4, 60.6, 63.4, 62.2, 0.4)], GOLD);
+    both(() => {
+      S(circ(-59.2, 79, 3.2), GOLD, {lw: 0.7});
+      flat(circ(-59.2, 79, 1.2), C.IVORY);
+      S([R(-62.4, 92, -52.4, 97, 1), R(-61.6, 148, -54.4, 152.6, 1)], GOLD, {lw: 0.7});
+    });
+  };
+
   const candles = () =>
     both(() => {
       // an arm from the upper case, a dish and a candle
@@ -383,6 +450,32 @@ export function uprights(pic) {
         {lw: 0.8},
       );
     },
+  };
+  gold.lid = () => {
+    const o = {clip: inside('#7d0f2c', {lw: 0.8})};
+    F(
+      [curl(-46, 47, 6.4, 60, 1), curl(-27, 32, 6, 200, 1), curl(27, 20, 5.6, 200, 1), curl(55, 45, 6, 120, -1)],
+      null,
+      {
+        stroke: GOLD,
+        sw: 2.2,
+        cap: 'round',
+        ...o,
+      },
+    );
+    F([leaf(-37, 40, 9, -40), leaf(16, 27, 9, 150), leaf(40, 24, 9, 30), leaf(55, 33, 8, -80)], GOLD, o);
+    S(star(-1, 25.4, 8), GOLD, {lw: 0.8});
+    F(ln([-4, 23.6], [-1.8, 20.4]), null, {stroke: SHINE, sw: 1.4, cap: 'round'});
+  };
+  gold.bed = () => {
+    F([R(-62.6, 86.8, 62.6, 88.7, 0.4)], GOLD_D);
+    F([R(-63.4, 60.6, 63.4, 62.4, 0.4)], GOLD);
+    both(() => {
+      S(circ(-59.2, 79, 3.4), '#b3173a', {lw: 0.7});
+      flat(star(-59.2, 79, 2.2), SHINE);
+      S([R(-62.8, 92, -52, 97.4, 1.2), R(-61.8, 147.6, -54.2, 152.6, 1.2)], '#b3173a', {lw: 0.75});
+    });
+    candles();
   };
   return {blue, white, gold};
 }
