@@ -1,7 +1,7 @@
 // The part of the rehearsal that is on, as the runs and the screens see it: how long it is, whether the band stays, how it went, and where the way back leads. rehearsal.js makes the parts and shows them.
 
 import {cur, flow, g, save, seq, src, to} from '../state.js';
-import {barNo} from '../music.js';
+import {barName, barNo} from '../music.js';
 import {short} from '../content/pieces.js';
 import {esc} from '../draw/art.js';
 import {brings, levelledUp} from './why.js';
@@ -124,8 +124,8 @@ export function tried(run, counts) {
       n: N,
       need: needed(N),
       was,
-      from: some[0] + 1,
-      to: some.at(-1) + 1,
+      from: barName(some[0]),
+      to: barName(some.at(-1)),
       most,
       can: l ? l.can || `You used it in real music: ${l.nick}.` : 'You can play it from start to end.',
       added: !!p.added,

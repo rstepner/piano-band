@@ -882,6 +882,26 @@ export const SCENARIOS = {
       must('then the whole tune', (await running(t)) && !(await bars()));
     },
   },
+  // the bit to fix in a tune with a pickup: every bar you play is clear, and all others are pale
+  'fix-pickup': {
+    store: J({...FULL, mode: {nowell: {slips: [3, 4]}}}),
+    async run(t) {
+      await choose(t, 'nowell');
+      await t.evalIn(async () => ((await import('/js/state.js')).md.slip = true));
+      await t.tap('play');
+      const [played, clear] = await t.evalIn(async () => {
+        const [{g}, {page}] = await Promise.all([import('/js/state.js'), import('/js/draw/sheet.js')]),
+          pale = [...document.querySelectorAll('.fence rect')],
+          bars = [...document.querySelectorAll('#score .bar')],
+          under = b =>
+            pale.some(
+              r => r.closest('.sys') === b.closest('.sys') && +r.getAttribute('x') === +b.getAttribute('x') - 2,
+            );
+        return [[...new Set(g.ev.map(e => page.barOf[e.k]))], bars.flatMap((b, q) => (under(b) ? [] : [q]))];
+      });
+      must(`played ${played}, clear ${clear}`, played.length === 3 && J(played) === J(clear));
+    },
+  },
   // the phone is turned while a part is shown: the hands are drawn for the room there is now
   turnTaught: {
     store: J({...FULL, piece: '?', open: 2, book: {offer: [{id: 'bk2', place: 'party'}], played: []}, ...doneTo(8)}),

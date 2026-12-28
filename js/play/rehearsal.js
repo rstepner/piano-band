@@ -27,7 +27,7 @@ import {KIC, esc, ic, starPic, tableau} from '../draw/art.js';
 import {fingering} from '../draw/fingering.js';
 import {MEMBERS} from '../content/members.js';
 import {band} from '../draw/people.js';
-import {duo} from '../music.js';
+import {barName, duo} from '../music.js';
 import {connect} from '../piano/input.js';
 import {onTurn, win} from '../screens/edges.js';
 import {rouse} from '../sound.js';
@@ -659,8 +659,8 @@ function later() {
   if (toShow() || next < 0 || parts[k].spot || kind(p) !== 'Tune' || p.part) return;
   const bars = fixBars(p, 'b');
   if (!bars.length) return;
-  const from = bars[0] + 1,
-    last = bars.at(-1) + 1;
+  const from = barName(bars[0]),
+    last = barName(bars.at(-1));
   parts.splice(next + 1, 0, {
     sign: 'tune',
     name: `${short(p)}, once more`,
