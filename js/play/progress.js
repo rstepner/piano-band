@@ -125,5 +125,23 @@ export function dotsOf(i) {
 // can member i join by now, as far as the road goes?
 export const near = i => isOpen(MEMBERS[i].from ?? 0);
 
+// The last hand position that the warm-up may read in, by its place in POS: the scale with its sharps or flat has been played in its lesson, or the dream skipped that lesson.
+const TAUGHT = ['G1', 'F1', 'D1'];
+const knows = id => {
+  const i = LESSONS.findIndex(l => l.parts.some(p => p.id === id)),
+    l = LESSONS[i];
+  return i < first() || !!save.pd[l.id]?.[l.parts.findIndex(p => p.id === id)];
+};
+const readTo = () => [...TAUGHT.map(knows), false].indexOf(false);
+// The position your reading has come to: the warm-up reads there, and a good line there moves you on, once the next one is taught.
+// Without the dream you start in C and climb in save.rpOwn, as save.rp would hold back the lines of your lessons too.
+export const readAt = () => Math.min(save.rp ?? save.rpOwn ?? 0, readTo());
+// a line went well there. Returns the next position, or 0 when it has to wait or there is none
+export function readOn() {
+  const at = readAt() + 1;
+  if (at > readTo()) return 0;
+  save[save.rp === undefined ? 'rpOwn' : 'rp'] = at;
+  return at;
+}
 // a reading line went well in this hand position, by its place in POS. save.lines keeps them, also when the dream sets save.rp anew.
 export const readWell = pos => ((save.lines ||= {})[pos] = 1);

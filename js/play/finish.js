@@ -3,14 +3,27 @@
 import {$, cur, dreaming, flow, g, md, save, seq, src, store, to, today} from '../state.js';
 import {barNo} from '../music.js';
 import {crash, ctx} from '../sound.js';
-import {POS, climbed, readAt, readLine} from '../content/reading.js';
+import {POS, climbed, readLine} from '../content/reading.js';
 import {kind, short} from '../content/pieces.js';
 import {MEMBERS, SOLOIST} from '../content/members.js';
 import {band, comeIn} from '../draw/people.js';
 import {clearPage, mark, pg} from '../draw/sheet.js';
 import {WHO, crew, say, show, spot as light} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
-import {PASS, dotsOf, earn, keepComing, learn, learned, near, playedToday, readWell, yours} from './progress.js';
+import {
+  PASS,
+  dotsOf,
+  earn,
+  keepComing,
+  learn,
+  learned,
+  near,
+  playedToday,
+  readAt,
+  readOn,
+  readWell,
+  yours,
+} from './progress.js';
 import {grow, levelFor} from './keys.js';
 import {farKeys, inTime as counts, keepPace, partPace, pickUp, pm, well} from './modes.js';
 import {change, learnt} from './change.js';
@@ -285,11 +298,8 @@ function finishLine(run) {
     // good: right and in time. poor: lost for much of it
     const by = climbed(won[0] && won[1], score < 60);
     if (by) up = by > 0 ? ' Your reading lines get a step harder.' : ' Your reading lines get a step easier.';
-    const at = readAt();
-    if (won[0] && !p.tap && p.pi === at && at < 3) {
-      save[save.rp === undefined ? 'rpOwn' : 'rp'] = at + 1;
-      up += ` They move on to ${POS[at + 1][0]}.`;
-    }
+    const next = won[0] && !p.tap && p.pi === readAt() && readOn();
+    if (next) up += ` They move on to ${POS[next][0]}.`;
     if (won[0] && !p.tap) readWell(p.pi);
     up += proved();
   }
