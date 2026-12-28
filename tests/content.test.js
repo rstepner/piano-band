@@ -54,7 +54,7 @@ const {SONG, back, low, n, score} = await import('./song.js');
 const {bit} = await import('../js/content/hear.js');
 const {asked, struck, touched} = await import('../js/play/touch.js');
 const {count, even, gigScore, needed, played, stars} = await import('../js/play/score.js');
-const {tempo, well} = await import('../js/play/modes.js');
+const {fixBars, tempo, well} = await import('../js/play/modes.js');
 const {due, grow, levelOf, lifted, turn} = await import('../js/play/keys.js');
 const {levelledUp} = await import('../js/play/why.js');
 const {CH, SC1, SCB, SCL} = await import('../js/content/scales.js');
@@ -1115,4 +1115,9 @@ test('the tunes after a scale fit every key and hand', () => {
       assert.ok(!p.ev.some(e => e.n.some(n => n.acc === 'bb')), `${what}: a double flat`);
       if (s.side === 'b') assert.ok(p.ev.some(e => e.n[0].lh) && tune.every(n => !n.lh), `${what}: both hands`);
     }
+});
+test('a slip in the pickup alone is a bit to fix', () => {
+  save.mode.nowell = {slips: [-1]};
+  assert.deepEqual(fixBars(byId('nowell'), 'b'), [-1]);
+  delete save.mode.nowell;
 });

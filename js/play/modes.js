@@ -71,7 +71,7 @@ export function fixBars(p, hand) {
     from = b => bad.filter(x => x >= b && x < b + LONG),
     best = bad.map(from).reduce((a, b) => (b.length > a.length ? b : a), []);
   if (!best.length) return [];
-  const first = Math.max(0, best[0] - 1);
+  const first = Math.max(barNo(p, p.ev[0].p), best[0] - 1); // a pickup is a bar before the first
   return Array.from({length: best.at(-1) - first + 1}, (_, k) => first + k);
 }
 

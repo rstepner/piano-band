@@ -1,7 +1,7 @@
 // Laps and the end of a run: the numbers, and what they prove.
 
 import {$, cur, dreaming, flow, g, md, save, seq, src, store, to, today} from '../state.js';
-import {barNo} from '../music.js';
+import {barName, barNo} from '../music.js';
 import {crash, ctx} from '../sound.js';
 import {POS, climbed, readLine} from '../content/reading.js';
 import {kind, short} from '../content/pieces.js';
@@ -343,7 +343,7 @@ function finishTune(run, old, best) {
     won = stars(gigScore([run])),
     signs = touched(g);
   let tip = longs ? ` Long notes held: ${held} of ${longs}. ` : ' ';
-  if (slow.q > beat * 1.5 && !o.lead) tip += `Slowest spot: bar ${barNo(p, slow.p) + 1}. `;
+  if (slow.q > beat * 1.5 && !o.lead) tip += `Slowest spot: bar ${barName(barNo(p, slow.p))}. `;
   if (best) tip += old ? `New best speed, up from ${old}.` : 'That is your speed to beat.';
   else if (old) tip += `Best clean speed: ${old}.`;
   if (whole) {

@@ -1,7 +1,7 @@
 // How a part went, in two lines: one thing that went well, and one to work on. Picked by rule from what was measured, the first that fits.
 // Nothing here is saved or drawn.
 
-import {LET, barNo, left, spell} from '../music.js';
+import {LET, barName, barNo, left, spell} from '../music.js';
 import {plays} from '../content/fingers.js';
 import {list} from '../util.js';
 
@@ -29,8 +29,8 @@ export function tale(g, run, {again, comesBack, mic} = {}) {
     right = mic ? 'heard' : 'right',
     none = mic ? 'Nothing was missed.' : 'Nothing to fix.',
     weak = !again && ok < WEAK * run.N,
-    // the notes that lead in belong to bar 1. In a song you added, a part says the bars of the song, as its name does
-    bar = k => Math.max(0, barNo(p, ev[k].p)) + 1 + (p.added ? p.from : 0),
+    // in a song you added, a part says the bars of the song, as its name does
+    bar = k => barName(barNo(p, ev[k].p)) + (p.added ? p.from : 0),
     bars = [...new Set(ev.map((_, k) => bar(k)))],
     inBar = (b, set) => [...set.keys()].filter(k => bar(k) === b).length;
   return {

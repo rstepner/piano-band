@@ -1,7 +1,7 @@
 // The result, and the Play, Next and Again buttons.
 
 import {$, cur, flow, g, md, save, src, store, to} from '../state.js';
-import {song} from '../music.js';
+import {barName, song} from '../music.js';
 import {isPiece, short} from '../content/pieces.js';
 import {HALL, ROOM, VENUE} from '../content/venues.js';
 import {brings, levelledUp} from '../play/why.js';
@@ -99,7 +99,7 @@ function missed() {
     high += h;
   }
   const well = all - wrong.length;
-  return `<div class="missed"><h2>${well ? `${well} of ${all} bars ${!missedNotes.size ? 'good' : src === 'mic' ? 'heard' : 'right'}` : 'A tricky one'}</h2><svg viewBox="0 0 ${wide} ${high}" preserveAspectRatio="${win.up ? 'xMidYMin' : 'xMinYMin'}" role="img" aria-label="To fix: bars ${fix[0] + 1} to ${fix.at(-1) + 1}">${music}</svg></div>`;
+  return `<div class="missed"><h2>${well ? `${well} of ${all} bars ${!missedNotes.size ? 'good' : src === 'mic' ? 'heard' : 'right'}` : 'A tricky one'}</h2><svg viewBox="0 0 ${wide} ${high}" preserveAspectRatio="${win.up ? 'xMidYMin' : 'xMinYMin'}" role="img" aria-label="To fix: bars ${barName(fix[0])} to ${barName(fix.at(-1))}">${music}</svg></div>`;
 }
 
 // A piece of the road under the picture, at the end of a gig: what you just finished, large and with its stars under it, and what comes next, under the Next button.
