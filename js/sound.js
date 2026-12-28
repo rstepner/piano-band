@@ -42,10 +42,14 @@ export async function nudge() {
   if (it === ctx) dead = it.state === 'running' && it.currentTime === from;
 }
 const STILL = 600; // ms
-export function moving() {
+// stood: it stood still when last asked. Then only a clock that moves will do, as a new engine may take a while to start or not start at all.
+export function moving(stood) {
   const now = performance.now(),
-    t = ctx.currentTime;
-  if (ctx !== last.ctx || t !== last.t || now - last.seen > STILL / 2) last = {ctx, t, since: now};
+    t = ctx.currentTime,
+    fresh = ctx !== last.ctx,
+    moved = fresh ? t > 0 : t !== last.t;
+  if (moved) dead = false; // it was only slow
+  if (moved || (!stood && (fresh || now - last.seen > STILL / 2))) last = {ctx, t, since: now};
   last.seen = now;
   return now - last.since < STILL;
 }

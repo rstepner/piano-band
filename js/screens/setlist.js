@@ -82,8 +82,10 @@ function start(p) {
 
 // Its first bars, at its own speed. The notes are given out one by one, so that it can stop at once.
 let timer = 0;
+export const trying = () => !!timer;
 function hush() {
   clearInterval(timer);
+  timer = 0;
 }
 function hear(p) {
   hush();

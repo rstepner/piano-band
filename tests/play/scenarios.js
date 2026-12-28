@@ -91,7 +91,10 @@ const steadyLaps = t => t.evalIn(async () => (await import('/js/play/finish.js')
 // a gig: the two tunes that are chosen already, or those given
 const playGig = async (t, v, ...ids) => {
   await playStop(t, v, 'gig' + v);
-  for (const id of ids) await t.tap(SEL.tune(id));
+  for (const id of ids) {
+    await t.tap(SEL.tune(id));
+    must('your keys are off while a tune is tried', !(await keySounds(t, 60)));
+  }
   await t.tap('playSet');
   await t.tap('warmSkip'); // the refresher
 };
@@ -229,6 +232,13 @@ const heardIt = async t => {
   must('after the bit it is your turn', (await stepNow(t)) === 'hand');
   await t.adv(0, 'your turn');
 };
+// does key m make a sound of its own? No time goes by, so nothing else can sound
+const keySounds = (t, m) =>
+  t.evalIn(async m => {
+    const before = robot.sounds();
+    await robot.press(m, 80, 0);
+    return robot.sounds() > before;
+  }, m);
 // one after the other, without a checkpoint for each
 const notes = (t, ...keys) =>
   t.evalIn(async keys => {
@@ -487,6 +497,10 @@ export const SCENARIOS = {
         return robot.sounds() - before;
       });
       must(`from the start again: ${burst} at once`, burst <= 2 && (await stepNow(t)) === 'ear');
+      must('your keys are off while it plays', !(await keySounds(t, 72)) && (await stepNow(t)) === 'ear');
+      await heardIt(t);
+      must('and on when it is your turn', await keySounds(t, 72));
+      await t.tap('copyEar');
       await heardIt(t);
       await notes(t, 72, 74, 73);
       must('a wrong key keeps your place', (await stepNow(t)) === 'hand' && !(await lit(t)));
@@ -1223,8 +1237,10 @@ export const SCENARIOS = {
       await t.tap('[data-w=hear]');
       await t.adv(3000);
       must('it can be heard first', await sounding());
+      must('with your keys off, the far ones too', !(await keySounds(t, 96)) && (await sounding()));
       await t.tap('[data-w=hear]');
       must('and stopped', !(await sounding()));
+      must('then your keys sound again', await keySounds(t, 61));
       // the tape's bass in a tune in three lasts two beats, as when the band plays it live
       const bass = await t.evalIn(async () => {
         const [{playPiece, hush}, {byId}] = await Promise.all([
@@ -1621,6 +1637,7 @@ export const SCENARIOS = {
       await t.tap('warmGo');
       await t.adv(1000, 'the verse');
       must('it is shown first', (await words(t, SEL.taught)).includes('Watch and listen'));
+      must('with your keys off', !(await keySounds(t, 60)));
       await t.tap('taughtMore');
       // the first note starts it, and counts
       await t.press(parts[0].ev[0].n[0].m);
@@ -1724,6 +1741,10 @@ export const SCENARIOS = {
       }
       await t.adv(1500, 'written down');
       must('it is yours to keep', await shown(t, '#write [data-wr=keep]'));
+      await t.tap('#write [data-wr=hear]');
+      must('your keys are off while you hear it', !(await keySounds(t, 60)));
+      await t.tap('#write [data-wr=stop]');
+      must('and on again', await keySounds(t, 60));
       await t.tap('#write [data-wr=keep]');
       const {song} = await saved(t);
       must(
@@ -2011,6 +2032,7 @@ export const SCENARIOS = {
       await t.tap('warmGo');
       await t.adv(4000, 'the band plays it');
       must('the page goes along', (await run('lead')) && (await t.evalIn(() => robot.at())) > 3);
+      must('your keys are off', !(await keySounds(t, 60)));
       await t.tap('music');
       must('a tap ends it: ' + (await page()), !(await running(t)) && (await page()).includes('Next: bars 1 to 16.'));
       must('it was heard', (await saved(t)).parts[id].join() === 'hear');
@@ -2306,7 +2328,7 @@ export const SCENARIOS = {
       await t.tap('noteGo');
       await t.play('L1b', {ledBeat: 750, max: 6});
       await t.call('sleepSound', 99);
-      await t.adv(700);
+      await t.adv(2500);
       must('it says so when the sound stops', await shown(t, '#nap'));
       await t.deny(0);
       await t.tap('#nap');
@@ -2315,7 +2337,22 @@ export const SCENARIOS = {
       await t.call('freeze');
       await t.adv(2500);
       must('also when only the clock stands still', await shown(t, '#nap'));
+      await t.call('phone');
       await t.tap('#nap');
+      await t.adv(1500);
+      must('one tap is enough on a phone, and the sign stays away', !(await shown(t, '#nap')));
+      await t.call('sleepSound', 99);
+      await t.adv(2500);
+      await t.tap('#nap');
+      await t.adv(100);
+      must('it stays while the sound does not come', await shown(t, '#nap'));
+      await t.tap('#nap');
+      must(
+        'the next tap opens the pause panel, with no sign over it',
+        (await shown(t, SEL.resume)) && !(await shown(t, '#nap')),
+      );
+      await t.deny(0);
+      await t.tap('resume');
       await t.adv(100);
       await t.call('hide', true);
       await t.call('hide', false);

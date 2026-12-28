@@ -5,7 +5,7 @@ import {met} from '../scenes/scenes.js';
 import {away, pause, restart} from './pause.js';
 import {goOn, stopped} from '../play/clock.js';
 import {DREAMING, dream, onward} from '../play/dream.js';
-import {record} from '../play/tape.js';
+import {record, taping} from '../play/tape.js';
 import {ctx, struckAt, vol} from '../sound.js';
 import {firstKey, notYet} from '../play/teach.js';
 import {key} from '../play/lead.js';
@@ -15,14 +15,19 @@ import {judge} from '../play/run.js';
 import {reach, top} from '../music.js';
 import {between} from '../play/rehearsal.js';
 import {again, next, resting} from './cards.js';
+import {trying} from './setlist.js';
 import {finish} from '../play/finish.js';
+
+// The game plays something for you to hear. Your keys are off meanwhile: they make no sound and start nothing, so that you do not play over it.
+to.hearing = () =>
+  !paused && !!(g?.hear || g?.teach?.step === 'watch' || g?.copy?.hearing() || (!g && (taping() || trying())));
 
 // a key goes down: m the key, ts when, v how hard
 to.onKey = function (m, ts, v) {
   if (!g && (met() || onward())) return; // a scene is on, or the orchestra plays: any key moves on
   if (paused) return away ? pause(false) : undefined;
   if (g && stopped()) return goOn(); // the sound sleeps, and this key wakes it
-  if (g?.hear) return;
+  if (to.hearing()) return;
   if (src !== 'midi' && src !== 'ble') return;
   if (g?.copy) return g.copy.key(m, ts); // hear it, copy it, read it (copy.js)
   if (flow.ob >= 0) {
