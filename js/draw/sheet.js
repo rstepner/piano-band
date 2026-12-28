@@ -8,6 +8,7 @@ import {edge, onTurn, win} from '../screens/edges.js';
 import {sheet} from './engrave.js';
 import {ghost} from './ghost.js';
 import {lapsLeft} from '../play/part.js';
+import {lettersFor} from '../play/progress.js';
 
 const running = () => document.body.classList.contains('run');
 // how high the band is over the music, at least: a slim strip on a phone, more in a large window. What the music does not need goes to the band too.
@@ -159,13 +160,14 @@ export function draw(p, keep) {
         ? Math.min(660, high - above)
         : Math.max(170, high - (teaching() ? TAUGHT() : strip())) - bar,
     hand = how(p).hand,
-    names = save.names !== 'off', // without the names there is more room for the notes
-    lay = (height, letters = names) =>
+    names = lettersFor(p),
+    printed = names !== 'off', // without the names there is more room for the notes
+    lay = (height, letters = printed) =>
       sheet(p, {width, height, names: letters, hand, full, many: !full, few: faded(p)});
   let s = lay(room);
   if (!full && !keep && !teaching() && (s.n > 1 || p.loop) && (s.K < 2 || s.h < 4.4)) {
     const most = high - SLIM - bar,
-      two = [names, !!p.loop && names].map(letters => lay(most, letters)).find(o => o.K > 1); // in a tune the next line helps more than the letters. Scales and chords keep them
+      two = [printed, !!p.loop && printed].map(letters => lay(most, letters)).find(o => o.K > 1); // in a tune the next line helps more than the letters. Scales and chords keep them
     if (two && (two.K > s.K || two.h > s.h)) [s, room] = [two, most];
   }
   const {places} = s,
@@ -183,6 +185,7 @@ export function draw(p, keep) {
     rest = alone ? (tall - height - gap * (s.K + 1)) / 2 : 0;
   places.forEach((r, k) => (r.y += rest + gap * (k + 1)));
   s.rows.forEach((r, L) => (r.y = places[L % s.K].y));
+  lane.dataset.names = names;
   lane.style.height = (full ? high : tall + bar) + 'px';
   page = {
     sheet: s,
@@ -260,10 +263,6 @@ export function redraw() {
 }
 // here and not on a page: it comes before all that is laid out in the room the music leaves
 onTurn(redraw);
-// the names were switched off or on again: the page has another size with them
-new MutationObserver(() => {
-  if (page && page.names !== (save.names !== 'off')) redraw();
-}).observe($('lane'), {attributes: true, attributeFilter: ['data-names']});
 
 // Events in playing order. A note's stem can sit in its own group, so one event may be several elements.
 export const evs = () => {

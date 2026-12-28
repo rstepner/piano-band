@@ -85,7 +85,6 @@ const IC = {
     '<path class="l" d="M2 5h20v14H2zM7.500 13v6M12 13v6M16.500 13v6"/><path d="M6 5h3v8H6zM10.500 5h3v8h-3zM15 5h3v8h-3z"/>',
   book: '<path class="l" d="M5 3h14v18H7q-2 0-2-2zM5 18q0-2 2-2h12M9 7h6"/>',
   stats: '<path class="l" d="M5 21v-7M12 21V4M19 21V9"/>',
-  names: '<ellipse cx="6" cy="18" rx="4" ry="3"/><path class="l" d="M9.500 18V6M14 13l3.500-9L21 13M15.200 10h4.600"/>',
   sun: '<circle cx="12" cy="12" r="5"/><path class="l" d="M12 1.500v2M12 20.500v2M1.500 12h2M20.500 12h2M4.600 4.600l1.400 1.400M18 18l1.400 1.400M4.600 19.400l1.400-1.400M18 6l1.400-1.400"/>',
   moon: '<path d="M14 3a9 9 0 1 0 7 13A8 8 0 0 1 14 3z"/>',
   pen: '<path class="l" d="M4 20l1.200-5L16 4.200l3.800 3.800L9 18.800zM13.500 6.700l3.800 3.800"/>',

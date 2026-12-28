@@ -158,7 +158,7 @@ new MutationObserver(() => setTimeout(renew, 1500)).observe(document.body, {attr
 renew(); // another tab may have stored something while this page was still loading, before it listened
 
 if (on) {
-  $('hint').insertAdjacentHTML('afterend', '<button id="keepb"></button>');
+  $('stats').insertAdjacentHTML('afterend', '<button id="keepb"></button>');
   $('keepb').onclick = open;
   label();
   onStore(() => later(3000)); // a few things are stored at the end of a piece: once is enough

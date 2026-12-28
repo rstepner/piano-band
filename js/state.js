@@ -34,13 +34,12 @@ export const setMd = x => {
 };
 export const SAVED = 'band-game-3'; // 3: the lessons moved to the rehearsal, and everybody starts anew
 // star: the most stars by step or gig. open: the last venue that is open. pd: the steps played of each lesson. mine: the tunes and scales that are yours, by id (progress.js).
-export let save = {piece: 'L1', names: 'after', best: {}, read: {}, star: {}, open: 0};
+export let save = {piece: 'L1', best: {}, read: {}, star: {}, open: 0};
 let known = null; // the save as this page last read or stored it
 try {
   known = localStorage.getItem(SAVED);
   Object.assign(save, JSON.parse(known || '{}'));
 } catch (e) {}
-if (!['on', 'after', 'off'].includes(save.names)) save.names = 'after';
 save.fin = save.fin || {};
 save.pd = save.pd || {};
 save.mine = save.mine || {};

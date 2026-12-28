@@ -85,7 +85,7 @@ function hint(e, need, x, octaves) {
   }
   const not = octaves ? 'Right note, wrong octave' : `Not ${NN[pitch(x)]}`,
     finger = need.f ?? need.finger ?? ((need.l ?? need.lh) && e.lf ? e.lf : need === top(e) && e.f),
-    named = g.sec || g.miss > 1 || save.names === 'on';
+    named = g.sec || g.miss > 1 || page.names === 'on';
   if (named) el(g.i).classList.add('help');
   if (g.miss > (g.sec ? 1 : 2))
     showKeys(
@@ -373,7 +373,7 @@ function waitForYou() {
   wentWrong(g.i);
   g.flow = 0;
   const due = g.ev[g.i],
-    noNames = save.names === 'off',
+    noNames = page.names === 'off',
     w = noNames ? where(top(due).step) : due.n.map(n => n.s).join(' and ');
   if (!noNames) el(g.i).classList.add('help');
   if (g.sec || g.bars || seq?.finale) return say(w); // nobody walks off while you practise a hard spot, or in the finale

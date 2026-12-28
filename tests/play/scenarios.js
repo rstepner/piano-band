@@ -29,7 +29,7 @@ const J = o => JSON.stringify(o),
 // the lesson that has a piece, and how many lessons there are up to the gig of venue v: their numbers move when one goes in between
 const at = piece => LESSONS.find(l => l.parts.some(p => p.id === piece)).id;
 const upTo = v => VENUE.slice(0, v + 1).flatMap(x => x.ids).length;
-const NEW = {ob: 1, piece: 'L1', names: 'after', best: {}, read: {}, slow: 1};
+const NEW = {ob: 1, piece: 'L1', best: {}, read: {}, slow: 1};
 const SEASONED = {
   ...NEW,
   piece: 'L2',
@@ -1963,9 +1963,6 @@ export const SCENARIOS = {
       await t.tap('warmBack');
       await t.tap('homeBtn');
       await t.tap('homeBtn');
-      await t.tap('gear');
-      await t.tap('menuNames');
-      must('the names are kept', (await saved(t)).names !== 'after');
     },
   },
   // a song from a file of your own: it is in the songbook, its road is made of the song alone, and it can be taken out again
@@ -2110,7 +2107,7 @@ export const SCENARIOS = {
   },
   // read every tune from the page, by its place on the staff, clef and signs: it must say the keys the game waits for
   'printed-notes': {
-    store: J({...NEW, names: 'on'}),
+    store: J(NEW),
     async run(t) {
       const wrong = await t.evalIn(async () => {
         const {ALL} = await import('/js/content/pieces.js'),
@@ -2336,7 +2333,7 @@ for (const [n, size] of [
   // every piece in the picker, drawn once
   SCENARIOS['pieces-' + n] = {
     full: true,
-    store: J({...FULL, names: 'on'}),
+    store: J(FULL),
     size,
     async run(t) {
       for (const {id} of [...LESSONS, ...SONGBOOK, ...SC1, ...CH, ...READ, ...LINES, ...EARLINES]) {
