@@ -23,3 +23,6 @@ jobs:
       # without --with-deps: the machine has what Chromium needs, and installing it again takes 10 seconds
       - run: npx playwright install --only-shell chromium
       - run: npm test
+      # takes 50 seconds, and nobody has a save to lose yet: put it back on pull requests once there are players
+      - if: github.event_name == 'push'
+        run: npm run test:sync
