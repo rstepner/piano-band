@@ -9,7 +9,6 @@ export const SEL = {
   byKeys: '#bykeys',
   byMic: '#bymic',
   menuStats: '#stats',
-  menuNames: '#hint',
   menuMusic: '#lull',
   menuFx: '#fx',
   menuOwn: '#own',

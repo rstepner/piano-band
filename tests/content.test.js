@@ -30,7 +30,7 @@ const {LINES, POS, READ, STEPS, climbed, drill, line, readLine, realTune, rl} =
 const {EARS, earTune} = await import('../js/content/ear.js');
 const run = await import('../js/state.js'); // run.g changes
 const {save, setG} = run;
-const {dotsOf, readAt, readOn, readWell} = await import('../js/play/progress.js');
+const {dotsOf, lettersFor, levelNow, readAt, readOn, readWell} = await import('../js/play/progress.js');
 const {MEMBERS} = await import('../js/content/members.js');
 const {HALL, VENUE} = await import('../js/content/venues.js');
 const {SHELVES} = await import('../js/content/shop.js');
@@ -392,6 +392,24 @@ test('the warm-up reads no sharp or flat before its scale was played in a lesson
   Object.assign(save, {pd: {}, rp: 0, from: LESSONS.find(l => l.parts.some(p => p.id === 'L10a')).id});
   assert.deepEqual([readOn(), readOn(), readOn(), readOn()], [1, 2, 3, 0], 'the dream skipped those lessons');
   Object.assign(save, was);
+});
+test('the letters go as your level goes up, and never tell you what a reading line asks', () => {
+  const {open} = save,
+    at = v => {
+      save.open = v;
+      save.from = VENUE[v].ids[0];
+      return [lettersFor(byId('L1b')), lettersFor(READ[0])];
+    };
+  assert.equal(LESSONS.indexOf(levelNow()), 0, 'you begin at the first level');
+  assert.deepEqual([0, 2, 3, 4, 5].map(at), [
+    ['on', 'after'],
+    ['on', 'after'],
+    ['after', 'after'],
+    ['after', 'after'],
+    ['off', 'off'],
+  ]);
+  save.open = open;
+  save.from = undefined;
 });
 test('the real tunes of an old save move out of the hand positions', async () => {
   const old = {lines: {0: 1, real: true, ids: ['a', 'b']}, unseen: {real: false, ids: ['b', 'c']}, flag: {lines: 1}};
