@@ -34,6 +34,7 @@ const {dotsOf, readAt, readOn, readWell} = await import('../js/play/progress.js'
 const {MEMBERS} = await import('../js/content/members.js');
 const {HALL, VENUE} = await import('../js/content/venues.js');
 const {SHELVES} = await import('../js/content/shop.js');
+const {buy, owns, wearPrizes} = await import('../js/play/shop.js');
 const {BOOKINGS} = await import('../js/content/bookings.js');
 const {FINGERS, places, plays} = await import('../js/content/fingers.js');
 const {MAJOR, MINOR, inKey} = await import('../js/content/aftertune.js');
@@ -663,7 +664,7 @@ test('every venue has its picture, and every picture the game asks for is there'
 });
 test('a piano from the shop is a grand in the hall, and the dream keeps its own', () => {
   const piano = v => scene(v, 2, 0).match(/band\/(you-[^"]*piano[^"]*)\.webp/)[1];
-  for (const {id} of SHELVES[0].items) {
+  for (const {id} of SHELVES[0].items.filter(x => !x.prize)) {
     save.look = {piano: id};
     assert.equal(piano(0), `you-piano-${id}`);
     assert.equal(piano(HALL), `you-hall-piano-${id}`);
@@ -672,6 +673,35 @@ test('a piano from the shop is a grand in the hall, and the dream keeps its own'
   }
   delete save.look;
   assert.equal(piano(HALL), 'you-hall-piano');
+});
+test('the piano and the coat of the dream are won at the concert hall, never bought, and go with you everywhere', () => {
+  const [piano, clothes] = SHELVES,
+    prizes = [piano, clothes].map(s => s.items.find(x => x.prize)),
+    was = save.star;
+  save.coins = 9999;
+  save.star = {};
+  assert.deepEqual(
+    prizes.map(x => [owns(x.id), buy(piano, x)]),
+    Array(2).fill([false, false]),
+  );
+  assert.equal(save.coins, 9999);
+  save.star = {['gig' + HALL]: 2};
+  assert.ok(prizes.every(x => owns(x.id)));
+  wearPrizes();
+  for (const v of [...VENUE.keys(), 'party']) {
+    const files = [...scene(v, 2, 4).matchAll(/data-part="([^"]*)" href="([^"]*)"/g)];
+    for (const [, part, file] of files) {
+      assert.ok(fs.existsSync(new URL('../' + file, import.meta.url)), file);
+      if (part.startsWith('you-')) assert.match(file, /you-gala-/, `${v}: ${part}`);
+    }
+    assert.ok(
+      files.some(x => x[2].includes('bass-body-night')),
+      'the band in evening clothes',
+    );
+  }
+  save.star = was;
+  save.coins = 0;
+  delete save.look;
 });
 test('no file imports itself, not even by way of others', () => {
   // what lies higher up is called through `to` in js/state.js

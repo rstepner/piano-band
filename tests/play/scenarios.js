@@ -1519,6 +1519,9 @@ export const SCENARIOS = {
       await t.tap('.offer.closed');
       must('a closed one leads to what it needs', await shown(t, SEL.thing('lights')));
       await t.tap(SEL.shelf(1));
+      await t.tap(SEL.thing('tails'));
+      must('the coat of the dream can be tried on', await shown(t, '.see [href*="you-gala-torso"]'));
+      must('but not bought', !(await shown(t, SEL.buy)) && (await words(t, '.perk')).includes('concert hall gig'));
       await t.tap(SEL.thing('sun'));
       await t.tap('buy');
       const mine = await saved(t);
@@ -1768,8 +1771,14 @@ export const SCENARIOS = {
         await t.adv(1700, 'after ' + id);
       }
       must('passed', (await resultOf(t)).stars === 3);
+      must('the dream piano and the coat are won', await shown(t, '#res .nm [href*="you-gala-piano"]'));
       await t.tap('play');
       await allInSight(t, 4);
+      const worn = () => t.evalIn(() => [...document.querySelectorAll('#you image')].map(i => i.getAttribute('href')));
+      must(
+        'you wear them in the finale: ' + (await worn()),
+        (await worn()).every(f => f.includes('you-gala-')),
+      );
       await t.evalIn(async () => (window.__set = (await import('/js/state.js')).seq));
       await run(t, 'finale');
       const seen = await t.evalIn(() => window.__set.in.join());
@@ -1778,6 +1787,14 @@ export const SCENARIOS = {
       must('paper falls', await shown(t, '#scene .bit'));
       await t.tap('sceneNext');
       must('home stands at the gold hall', (await bigNow(t)) === hall && (await shown(t, '.hs .bit')));
+      must('still in the coat of the dream', await shown(t, '.hs [href*="you-gala-torso"]'));
+      // from now on they are things like any other
+      await t.evalIn(async () => (await import('/js/screens/bookings.js')).openBookings());
+      await t.tap('#card [data-shop]');
+      await t.tap(SEL.thing('dream'));
+      must('the piano can be put away', !(await saved(t)).look.piano);
+      await t.tap(SEL.thing('dream'));
+      must('and taken out again', (await saved(t)).look.piano === 'dream');
     },
   },
   // a phone that asks for no motion gets the last picture of a scene, and no hand moves

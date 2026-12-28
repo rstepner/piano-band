@@ -3,13 +3,16 @@
 
 import {save, store} from '../state.js';
 import {SHELVES} from '../content/shop.js';
+import {HALL} from '../content/venues.js';
+import {gigPassed} from './progress.js';
 
 export const money = () => save.coins || 0;
 export function earnCoins(n) {
   save.coins = money() + n;
   store();
 }
-export const owns = id => !!save.own?.includes(id);
+const PRIZES = SHELVES.flatMap(s => s.items.filter(x => x.prize).map(x => [s.id, x.id])); // [shelf, thing]
+export const owns = id => (PRIZES.some(x => x[1] === id) ? gigPassed(HALL) : !!save.own?.includes(id));
 
 let trying = null; // a shelf with something else on it, for one picture
 export const look = shelf => trying?.[shelf] ?? save.look?.[shelf] ?? (shelf === 'stage' ? [] : '');
@@ -36,9 +39,14 @@ export function use(shelf, id) {
   (save.look ||= {})[shelf.id] = swapped(shelf, id);
   store();
 }
-// buys it and puts it to use. False: too dear
-export function buy(shelf, {id, price}) {
-  if (owns(id) || money() < price) return false;
+// for the finale you get dressed as in the dream
+export function wearPrizes() {
+  Object.assign((save.look ||= {}), Object.fromEntries(PRIZES));
+  store();
+}
+// buys it and puts it to use. False: too dear, or not for sale
+export function buy(shelf, {id, price, prize}) {
+  if (prize || owns(id) || money() < price) return false;
   save.coins -= price;
   (save.own ||= []).push(id);
   if (!inUse(shelf, id)) use(shelf, id);

@@ -2138,6 +2138,21 @@ body[data-at='shop'] #hm {
 .shelf .coins .ic {
   height: calc(22 * var(--u));
 }
+/* a prize says where you win it */
+.shelf .prize {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: max(11px, calc(14 * var(--u)));
+  line-height: 1;
+  text-align: left;
+}
+.shelf .prize .ic {
+  height: calc(18 * var(--u));
+}
+.shelf .alone .b-board {
+  display: none;
+}
 .shelf .tick {
   display: grid;
   place-items: center;
