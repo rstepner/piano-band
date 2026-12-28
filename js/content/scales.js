@@ -129,7 +129,7 @@ const SHAPES = {
 const RIGHT = ['135', '125', '135'],
   LEFT = ['531', '531', '521'],
   FOUR = ['1235', '1245', '1245'];
-// The chords next to each other: only one or two fingers move at each change, as in lesson 6. The seventh chord 5 is without its root in the left hand.
+// The chords next to each other: only one or two fingers move at each change, as in L6a. The seventh chord 5 is without its root in the left hand.
 const CLOSE = [
     ['I', 0],
     ['IV', 2],

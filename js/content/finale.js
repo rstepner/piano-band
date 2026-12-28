@@ -7,7 +7,7 @@ const eighths = s => s.trim().replace(/\s+/g, ':.5 ') + ':.5 ';
 export const FINALE = tune({
   id: 'finale',
   t: 'Ode to Joy (Beethoven)',
-  src: 'The theme as in lesson 11. The left hand and the thirds are written for the game',
+  src: 'The theme as in L11b. The left hand and the thirds are written for the game',
   k: 2,
   bar: 4,
   hb: 2,

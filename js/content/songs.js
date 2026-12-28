@@ -30,7 +30,7 @@ export const SONGS = [
         1,
         2,
         1,
-        'E and D sharp take turns. Then the A minor chord, one note at a time, from left hand to right.',
+        'Three eighth notes fill a bar. E and D sharp take turns: a natural sign makes D plain again.',
       ],
       ['The answer', 3, 4, 0, 'The same move on E major, with G sharp, and back to A minor.'],
       ['Ending', 7, 8, 0, 'The bar on E major again. Then C, B, and home to A.'],
@@ -52,10 +52,16 @@ export const SONGS = [
         1,
         4,
         0,
-        'A broken chord in every bar, as you just played. Two notes in the left hand, three in the right.',
+        'A broken chord in every bar, now four notes to a beat. These are sixteenth notes: they have two beams.',
       ],
       ['Higher shapes', 5, 8, 0, 'The same pattern. The right hand goes up to the high A, and F sharp comes in.'],
-      ['Low notes', 9, 12, 0, 'The left hand goes down to A, then D, then G, and home to C.'],
+      [
+        'Low notes',
+        9,
+        12,
+        0,
+        'The left hand goes down to A, D and G, then home to C. Each staff has rests while the other plays.',
+      ],
     ],
     bar: 4,
     q: 1,
@@ -112,7 +118,13 @@ export const SONGS = [
     id: 'king',
     t: 'Mountain King (Grieg)',
     parts: [
-      ['Up the scale', 1, 2, 0, 'The first five notes of your B minor scale. Then it slips down to E sharp, and to E.'],
+      [
+        'Up the scale',
+        1,
+        2,
+        0,
+        'The first five notes of your B minor scale. Then down to E sharp, which is the same key as F, and to E.',
+      ],
       ['The top', 3, 4, 0, 'The same start, then up to B and back through the notes of a D chord.'],
       ['One octave up', 5, 8, 0, 'All of it again, one octave higher.'],
     ],
@@ -174,6 +186,46 @@ export const SONGS = [
       'C4 F4 A4 '.repeat(2) +
       'B3 D#4 A4 B3 E4 G4 B3 E4 F#4 A3 D#4 F#4 G3 B3 E4 ' +
       'r:2 B4:.75 B4:.25 B4:3 B4:.75 B4:.25 B4:2 C5:2 B4:2 A4:1 D5:1 G4:1 r:3',
+  }),
+  tune({
+    id: 'L11b',
+    t: 'Ode to Joy in D',
+    // No lesson has it: it has no C sharp.
+    taught: true,
+    parts: [
+      ['The tune in D', 1, 4, 0, 'Ode to Joy again. Thumb on D, on the first five notes of your D scale.'],
+      ['New ending', 7, 8, 0, 'The same steps as the Ode to Joy you know, and it stops on D.'],
+    ],
+    k: 2,
+    bar: 4,
+    bpm: 80,
+    pos: 29,
+    hand: {
+      keys: {62: 1, 64: 2, 66: 3, 67: 4, 69: 5},
+      text: 'Right hand in D position: thumb on D, finger 3 on F sharp.',
+    },
+    h: 'D D D A D D D D',
+    x: 'F#4 F#4 G4 A4 A4 G4 F#4 E4 D4 D4 E4 F#4 F#4:1.5 E4:.5 E4:2 F#4 F#4 G4 A4 A4 G4 F#4 E4 D4 D4 E4 F#4 E4:1.5 D4:.5 D4:2',
+  }),
+  tune({
+    id: 'L2b',
+    t: 'Jingle Bells',
+    // The lessons have it made even (bellsEven), and this is the one for the gig.
+    taught: true,
+    parts: [
+      ['One key', 1, 2, 0, 'Short, short, long, all on E: this is as you know it.'],
+      ['The jump', 3, 4, 0, 'E up to G, then down to C. The C has a dot here, and a quick D follows it.'],
+      ['Ending', 5, 8, 0, 'First F, then E, with two quick notes. Then down to D and up to G.'],
+    ],
+    bar: 4,
+    bpm: 90,
+    pos: 28,
+    hand: {
+      keys: {60: 1, 62: 2, 64: 3, 65: 4, 67: 5},
+      text: 'Right hand in C position: thumb on middle C, one finger per key.',
+    },
+    h: 'C C C C F C G G',
+    x: 'E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4:1.5 D4:.5 E4:4 F4 F4 F4:1.5 F4:.5 F4 E4 E4 E4:.5 E4:.5 E4 D4 D4 E4 D4:2 G4:2',
   }),
 ];
 SONGS.forEach(s => (s.ev ??= parse(s.x, s.def)));

@@ -1,6 +1,6 @@
-// Lessons 26 to 29, the pop city: the four-chord loop, a ballad left hand, waiting chords, changing key.
+// The lessons of the pop city: the four-chord loop, waiting chords, changing key, seventh chords with the pedal, a ballad left hand.
 //
-// The tunes are from printed music, their left hands were written for the game.
+// The tunes are from printed music. Their left hands were written for the game, but not that of the Gymnopédie.
 
 import {rl} from './reading.js';
 import {tune} from './tune.js';
@@ -30,10 +30,13 @@ const birthR = notes => {
 };
 const birthL = (one, five, four) => `${one}:3 ${five}:3 ${five}:3 ${one}:3 ${one}:3 ${four}:3 ${one}:2 ${five}:1 `;
 
+// Gymnopédie: two bars of the left hand.
+const gym = 'G2~3:1 ^B3+D4+F#4:2 D2~3:1 ^A3+C#4+F#4:2 ',
+  gymThin = 'G2~3:1 ^B3+D4:2 D2~3:1 ^A3+C#4:2 ';
+
 export const POP = [
   {
-    id: 'L26',
-    t: '26. The four-chord loop',
+    t: 'The four-chord loop',
     learn: 'Four chords that fit many songs. The first one is C, with E at the bottom.',
     nick: 'Four chords',
     card: {
@@ -101,62 +104,7 @@ export const POP = [
   },
 
   {
-    id: 'L27',
-    t: '27. Pop ballad left hand',
-    learn: 'The left hand for slow songs: low, middle, high, with fingers 5, 2 and 1.',
-    nick: 'Ballad hand',
-    card: {big: 'Low, middle, high', keys: {38: 5, 45: 2, 50: 1}},
-    parts: [
-      tune({
-        id: 'L27a',
-        kind: 'Drill',
-        t: 'Rolling left hand',
-        src: SRC,
-        k: 2,
-        bar: 4,
-        hb: 2,
-        bpm: 60,
-        def: 0.5,
-        lh: true,
-        allF: true,
-        loop: true,
-        f: '521'.repeat(8),
-        hand: {
-          keys: {38: 5, 45: 2, 50: 1},
-          text: 'Left hand. Little finger on low D, finger 2 on A, thumb on D.',
-        },
-        h: 'D A Bm F#m G D G A',
-        x: roll,
-      }),
-      rl(3),
-      tune({
-        id: 'L27b',
-        t: 'Canon in D, pop style (Pachelbel)',
-        parts: [
-          ['Left hand', 1, 4, 0, 'The rolling hand you just played, with the same eight chords.', 'l'],
-          ['Slow tune', 1, 4, 0, 'One long note over each chord, mostly one key down at a time.'],
-          ['Moving tune', 5, 9, 0, 'Now the tune moves with the left hand, two notes on a beat.'],
-        ],
-        src: CANON,
-        k: 2,
-        bar: 4,
-        hb: 2,
-        bpm: 72,
-        def: 0.5,
-        hand: {
-          keys: {38: 5, 45: 2, 50: 1},
-          text: 'Left hand: little finger, finger 2, thumb. The right hand starts on the high F sharp.',
-        },
-        h: 'D A Bm F#m G D G A D A Bm F#m G D G A D D',
-        left: roll + roll + 'D2 A2 D3:3',
-        right: melody,
-      }),
-    ],
-  },
-
-  {
-    id: 'L28',
-    t: '28. Waiting chords',
+    t: 'Waiting chords',
     learn: 'A chord that waits. G wants to go down to F sharp, and then it is home.',
     nick: 'Waiting chords',
     hear: {n: 2}, // the chord that waits, and the one it goes to
@@ -173,7 +121,8 @@ export const POP = [
       tune({
         id: 'L28a',
         kind: 'Chords',
-        t: 'Wait, then home',
+        t: 'Wait then home',
+        why: 'sus4 in a name means that the chord waits. G/B is a G chord with a B at the bottom.',
         src: SRC,
         sym: true,
         k: 2,
@@ -195,7 +144,7 @@ export const POP = [
         id: 'L28b',
         t: 'Amazing Grace, richer chords',
         parts: [
-          ['Right hand', 1, 4, 1, 'You know this tune from lesson 18. Now it is in G.', 'r'],
+          ['Right hand', 1, 4, 1, 'You know this tune. Now it is in G.', 'r'],
           ['Left hand', 1, 4, 1, 'The chords alone, one or two in each bar.', 'l'],
           ['The waiting chord', 5, 8, 1, 'D waits, with a G in it, and then goes home. You just played this.'],
           ['Ending', 13, 16, 1, 'The last G chord waits too, with a C in it.'],
@@ -224,8 +173,7 @@ export const POP = [
   },
 
   {
-    id: 'L29',
-    t: '29. Changing key',
+    t: 'Changing key',
     learn: 'The same five fingers in a new place. Here the thumb is on F.',
     nick: 'New keys',
     hear: {from: 5, n: 5}, // the same five fingers in their second place
@@ -290,6 +238,129 @@ export const POP = [
           birthL('D3+G3+B3', 'D3+F#3+A3', 'E3+G3+C4') +
           'D3+G3+B3:2',
         right: birthR('C4 D4 E4 F4 G4 A4 Bb4 C5') + birthR('D4 E4 F#4 G4 A4 B4 C5 D5'),
+      }),
+    ],
+  },
+
+  {
+    t: 'Seventh chords',
+    learn: 'A seventh chord has four notes. Here F sharp comes on top of G, B and D.',
+    nick: 'Seventh chords',
+    hear: {from: 1, n: 1}, // the chord with the seventh
+    card: {big: 'Seventh chords', keys: {38: 5, 57: 5, 61: 3, 66: 1}},
+    parts: [
+      tune({
+        id: 'L21a',
+        kind: 'Drill',
+        t: 'Add one more note',
+        k: 2,
+        bar: 3,
+        bpm: 60,
+        lh: true,
+        loop: true,
+        hand: {keys: {55: 5, 59: 3, 62: 2, 66: 1}, text: 'Left hand. Play three notes, then add one more on top.'},
+        h: 'G Gmaj7 D Dmaj7',
+        x: 'G3+B3+D4:3 G3+B3+D4+F#4:3 D3+F#3+A3:3 D3+F#3+A3+C#4:3',
+      }),
+      tune({
+        id: 'L21d',
+        kind: 'Drill',
+        t: 'Jump to the chord',
+        why: 'Ped. means: the right pedal goes down. It holds the low note while your hand jumps.',
+        k: 2,
+        bar: 3,
+        bpm: 60,
+        lh: true,
+        allF: true,
+        loop: true,
+        pedal: true,
+        f: '51 51 51 51',
+        hand: {keys: {43: 5, 59: 5, 62: 3, 66: 1}, text: 'Left hand. Low G, then jump up to the chord.'},
+        h: 'Gmaj7 Dmaj7 Gmaj7 Dmaj7',
+        left: gym + gym,
+      }),
+      rl(3),
+      // Left out: the F sharp in the left hand chords of bars 9 to 12. The right hand is still holding that key.
+      tune({
+        id: 'L21b',
+        t: 'Gymnopédie No. 1 (Satie)',
+        parts: [
+          ['Left hand', 1, 4, 0, 'The jump you just practised: a low note, then the chord. pp means very soft.'],
+          ['Right hand', 5, 8, 0, 'The tune alone, slow and even. It starts on beat 2.', 'r'],
+          ['Both hands', 5, 8, 0, 'The tune over the same two chords.'],
+        ],
+        k: 2,
+        bar: 3,
+        bpm: 66,
+        dyn: [
+          [0, 'pp'],
+          [13, '<'],
+          [19, ''],
+          [20, '>'],
+          [24, ''],
+        ],
+        pedal: true,
+        src: 'ftp/SatieE/gymnopedie_1/gymnopedie_1.ly, bars 1 to 12',
+        hand: {
+          keys: {43: 5, 59: 5, 62: 3, 66: 1},
+          text: 'Slow and soft. The left hand starts. The right hand joins in bar 5.',
+        },
+        h: 'Gmaj7 Dmaj7 Gmaj7 Dmaj7 Gmaj7 Dmaj7 Gmaj7 Dmaj7 Gmaj7 Dmaj7 Gmaj7 Dmaj7',
+        left: gym.repeat(4) + gymThin.repeat(2),
+        right: 'r:13 F#5 A5 G5 F#5 C#5 B4 C#5 D5 A4:3 F#4:12',
+      }),
+    ],
+  },
+
+  {
+    t: 'Pop ballad left hand',
+    learn: 'The left hand for slow songs: low, middle, high, with fingers 5, 2 and 1.',
+    nick: 'Ballad hand',
+    card: {big: 'Low, middle, high', keys: {38: 5, 45: 2, 50: 1}},
+    parts: [
+      tune({
+        id: 'L27a',
+        kind: 'Drill',
+        t: 'Rolling left hand',
+        src: SRC,
+        k: 2,
+        bar: 4,
+        hb: 2,
+        bpm: 60,
+        def: 0.5,
+        lh: true,
+        allF: true,
+        loop: true,
+        f: '521'.repeat(8),
+        hand: {
+          keys: {38: 5, 45: 2, 50: 1},
+          text: 'Left hand. Little finger on low D, finger 2 on A, thumb on D.',
+        },
+        h: 'D A Bm F#m G D G A',
+        x: roll,
+      }),
+      rl(3),
+      tune({
+        id: 'L27b',
+        t: 'Canon in D, pop style (Pachelbel)',
+        parts: [
+          ['Left hand', 1, 4, 0, 'The rolling hand you just played, with the same eight chords.', 'l'],
+          ['Slow tune', 1, 4, 0, 'One long note over each chord, mostly one key down at a time.'],
+          ['Moving tune', 5, 9, 0, 'Now the tune moves with the left hand, two notes on a beat.'],
+        ],
+        src: CANON,
+        k: 2,
+        bar: 4,
+        hb: 2,
+        bpm: 72,
+        def: 0.5,
+        hand: {
+          keys: {38: 5, 45: 2, 50: 1},
+          text: 'Left hand: little finger, finger 2, thumb. The right hand starts on the high F sharp.',
+        },
+        h: 'D A Bm F#m G D G A D A Bm F#m G D G A D D',
+        left: roll + roll + 'D2 A2 D3:3',
+        right: melody,
       }),
     ],
   },

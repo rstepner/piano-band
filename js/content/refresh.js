@@ -9,6 +9,7 @@ import {chordNotes, wideNotes} from './own.js';
 import {sections} from './sections.js';
 import {HALL, VENUE} from './venues.js';
 import {left, note} from '../music.js';
+import {save} from '../state.js';
 
 const EASE = 'At your own pace, then once in time.';
 
@@ -40,8 +41,8 @@ const opening = p => ({
   name: `${short(p)}: the start`,
   why: EASE,
 });
-// the left hand of your own song in the style of the place
-function ownLeft(v, lesson, wide) {
+// the left hand of your own song in the style of the place. taught: a piece of the lesson that teaches it
+function ownLeft(v, taught, wide) {
   const song = byId(VENUE[v].own),
     h = song.h.slice(0, 4),
     hands = shapes(h, wide),
@@ -55,21 +56,19 @@ function ownLeft(v, lesson, wide) {
     e.lf = ch.keys[own[0].m];
     e.pl = true;
   }
-  return {lesson: LESSONS.find(l => l.id === lesson), p, hands, name: 'Your song: left hand', why: EASE};
+  return {lesson: taught && lessonOf(byId(taught)), p, hands, name: 'Your song: left hand', why: EASE};
 }
 
 // For each venue: goal, what it tests, and plays(tunes, scale), what to play for it. tunes: the ones you chose. scale: the one they will ask for.
 // lesson: where it is taught. what: the line for one that has its own, in place of the goal.
 const REFRESH = [
-  {goal: 'a steady beat. After a slip, play on.', plays: ps => [opening(ps.find(p => p.parts))]},
+  {goal: 'a steady beat. After a slip, play on.', plays: ps => [opening(ps.find(p => !save.fin[p.id]) || ps[0])]},
   {
     goal: 'changing chords in time, and waiting at the pause sign.',
     plays(ps) {
       const p = ps.find(p => p.h.includes('F')), // two of the three have all the chords in their first eight bars
         hands = shapes(['C', 'F', 'G']);
-      return [
-        {lesson: LESSONS.find(l => l.id === 'L6'), p: cut(p, 'The chords', 1, 8), hands, name: 'The chords', why: EASE},
-      ];
+      return [{lesson: lessonOf(byId('L6a')), p: cut(p, 'The chords', 1, 8), hands, name: 'The chords', why: EASE}];
     },
   },
   {
@@ -91,12 +90,12 @@ const REFRESH = [
   },
   {goal: 'a clean take: right notes, even timing, long notes held.', plays: ([p]) => [opening(p)]},
   {goal: 'your own song, with its chords on the beat.', plays: () => [ownLeft(4)]},
-  {goal: 'the shuffle, steady under your song.', plays: () => [ownLeft(5, 'L24', ch => wideNotes(ch).slice(0, 3))]},
+  {goal: 'the shuffle, steady under your song.', plays: () => [ownLeft(5, 'L24b', ch => wideNotes(ch).slice(0, 3))]},
   {
     goal: 'the wide left hand, even under your song.',
-    plays: () => [ownLeft(6, 'L27', ch => [0, 1, 3].map(i => wideNotes(ch)[i]))],
+    plays: () => [ownLeft(6, 'L27b', ch => [0, 1, 3].map(i => wideNotes(ch)[i]))],
   },
-  {goal: 'low, high, middle, high: a quiet, even left hand.', plays: () => [ownLeft(7, 'L14')]},
+  {goal: 'low, high, middle, high: a quiet, even left hand.', plays: () => [ownLeft(7, 'L14b')]},
   {
     goal: 'playing by heart. The second time, the page is empty.',
     plays() {

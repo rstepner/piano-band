@@ -229,6 +229,65 @@ button:disabled {
   overflow: hidden;
   clip-path: inset(50%);
 }
+/* the same words to see, while the music waits for you: play/run.js says them, draw/stage.js tells when */
+body.words #say {
+  z-index: 2;
+  left: 50%;
+  bottom: 8px;
+  width: max-content;
+  max-width: min(calc(560 * var(--u)), 100% - 2 * var(--side-l));
+  height: auto;
+  padding: calc(5 * var(--u)) calc(14 * var(--u));
+  border: var(--line);
+  border-radius: 14px;
+  background: var(--cream);
+  clip-path: none;
+  transform: translateX(-50%);
+  font-size: calc(16 * var(--u));
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+}
+#say p {
+  margin: 0;
+}
+#big {
+  font-weight: 800;
+}
+/* on the left of the keyboard */
+body.words:not(.bare, .slim, .upright *) #stage:has(#keys:not([hidden])) #say {
+  left: calc(var(--side-l) + 64px);
+  max-width: calc(100% - var(--side-l) - var(--side-r) - 326px);
+  transform: none;
+}
+/* three lines of words reach up to the beads of the rounds */
+body.words:not(.bare, .slim, .upright *) #stage:has(#keys:not([hidden])) #laps {
+  visibility: hidden;
+}
+/* no room on the stage: stage.js finds a line you are not on, and the keyboard there makes room */
+body.words:is(.bare, .slim, .upright *) #say {
+  position: fixed;
+  z-index: 5;
+  left: 50%;
+  bottom: calc(6px + var(--e-b));
+  max-width: min(calc(560 * var(--u)), 100% - 2 * var(--side-l));
+  transform: translateX(-50%);
+}
+body.words:is(.bare, .slim, .upright *) #say.up {
+  top: var(--y);
+  bottom: auto;
+}
+body.words:is(.bare, .slim) #keys {
+  translate: 0 -40px;
+}
+body.words:is(.bare, .slim):has(#say.up) #keys {
+  translate: 0 40px;
+}
+/* between two rounds there is only time for the short line */
+body.words.led #small {
+  display: none;
+}
 #stage .p {
   transition: opacity 0.3s;
 }
@@ -655,6 +714,10 @@ body.run:is(.bare, .slim) #keys {
   border: 2.5px solid var(--cream);
   border-radius: 50%;
 }
+#teach .hint {
+  margin-left: 6px;
+  line-height: 12px; /* the row is as high with it as without */
+}
 .rounds .now {
   border-color: var(--mint);
   background: var(--mint);
@@ -766,8 +829,13 @@ body.teach:has([data-step='told']) .ev.slip .name {
   height: auto;
   border-width: 3px 0 0;
 }
+/* a long title leaves room for the hand */
+.upright #teach h2 {
+  font-size: calc(21 * var(--u));
+}
 .upright #teach .words {
   min-height: calc(140 * var(--u));
+  padding-bottom: 6px;
   padding-left: calc(var(--side-l) + 60px);
 }
 /* a bead for each time round, full when it was clean */
@@ -1278,28 +1346,6 @@ body[data-at=''] #play .ring {
 .upright .ways button {
   width: calc(340 * var(--u));
 }
-.day-ring {
-  position: relative;
-  display: flex;
-  align-items: center;
-  font-style: normal;
-  justify-content: center;
-  width: calc(34 * var(--u));
-  height: calc(34 * var(--u));
-}
-.day-ring .ring {
-  position: absolute;
-  inset: 0;
-}
-.day-ring .ring :is(.rim, .under) {
-  display: none;
-}
-.day-ring .ring :is(.on, .off) {
-  stroke-width: 13;
-}
-.day-ring .ic {
-  height: 50%;
-}
 /* the ways from there to the three parts: js/screens/ways.js */
 #way {
   position: fixed;
@@ -1384,6 +1430,12 @@ body[data-at=''] #play .ring {
 }
 .stop > .star {
   width: calc(64 * var(--u));
+}
+/* played, but not learned yet, or a star of a gig that waits for the one for the notes */
+.star.hollow > path,
+.hollow > .star > path {
+  stroke: var(--coral);
+  stroke-width: 11;
 }
 .stop > svg:not(.star, .ring) {
   width: calc(90 * var(--u));
@@ -1488,23 +1540,32 @@ body[data-at=''] #play .ring {
   text-align: center;
   white-space: normal;
 }
-/* the name of the place whose small road is up, on the line under the band, clear of all faces */
+/* the name of the place whose small road is up, on the line under the band, clear of all faces and of the ring of the big stop */
 .home h2 {
   position: absolute;
   z-index: 1;
   left: 50%;
-  top: 55%;
+  top: 51.5%;
   padding: calc(3 * var(--u)) calc(16 * var(--u));
   border: var(--line);
   border-radius: calc(20 * var(--u));
   background: var(--cream);
   font-size: calc(17 * var(--u));
   font-weight: 800;
-  white-space: nowrap;
+  width: max-content; /* a long title of a song takes two lines on a phone held upright */
+  max-width: calc(100% - 32px);
+  text-align: center;
+  text-wrap: balance;
   translate: -50% calc(-50% - 6 * var(--u));
 }
 .upright .home h2 {
   top: 44%;
+}
+/* what its lessons are about */
+.home h2 small {
+  display: block;
+  font-size: calc(12 * var(--u));
+  font-weight: 600;
 }
 /* ---------- why something is locked ---------- */
 /* your account. In plain pixels: --u gets small while the keyboard of a phone is up. */
@@ -1609,7 +1670,8 @@ body:has(#keep) {
 #needs {
   width: min(calc(560 * var(--u)), 100% - 32px);
   max-width: none;
-  max-height: none;
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
   margin: auto;
   padding: calc(20 * var(--u));
   border: var(--line);
@@ -2817,6 +2879,22 @@ body[data-kind='step']:has(.nm) {
 .signs .ic {
   height: 52%;
 }
+/* what the lesson is about: a bead for each step, and no signs yet of what comes after */
+#copy[data-step='show'] .signs > i {
+  display: none;
+}
+#copy[data-step='show'] .signs > .dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  width: 60px;
+  height: auto;
+  background: none;
+}
+.dots .now {
+  background: var(--mint);
+}
 /* a round by ear: a bead for each tune in place of the page */
 .signs > .dots,
 #copy.by-ear [data-c='page'] {
@@ -2920,6 +2998,9 @@ body[data-kind='step']:has(.nm) {
 .pills span:has(i + i) i {
   height: 18px;
   border-radius: 9px;
+}
+.pills span:has(:nth-child(4)) i {
+  height: 12px;
 }
 .pills .ok i {
   background: #735c6d;
@@ -3074,7 +3155,7 @@ body[data-kind='step']:has(.nm) {
 .choose header {
   display: grid;
   align-content: center;
-  height: calc(80px + var(--e-t));
+  min-height: calc(80px + var(--e-t));
   padding: var(--e-t) calc(var(--side-r) + 64px) 0 calc(var(--side-l) + 72px);
 }
 .choose p {
@@ -3919,7 +4000,8 @@ body[data-kind='step']:has(.nm) {
   .ev.no {
     animation: no 0.3s;
   }
-  #copy.no .low {
+  #copy.no .low,
+  #copy[data-step='show'].no .pic {
     animation: no 0.3s;
   }
   #lane.yours .ev.now:not(.no),

@@ -8,6 +8,7 @@ import {EARLINES} from '../content/ear.js';
 import {LESSONS} from '../content/lessons.js';
 import {readFile} from '../content/musicxml.js';
 import {byId, short} from '../content/pieces.js';
+import {ahead} from '../content/path.js';
 import {LINES, READ} from '../content/reading.js';
 import {CH, SC1} from '../content/scales.js';
 import {SONGBOOK} from '../content/pieces.js';
@@ -17,7 +18,7 @@ import {esc, ic, tableau} from '../draw/art.js';
 import {standing} from '../draw/places.js';
 import {wheel} from '../draw/wheel.js';
 import {LEVELS, due, levelFor} from '../play/keys.js';
-import {lastOpen} from '../play/progress.js';
+import {lastOpen, tuneOf} from '../play/progress.js';
 import {canMix, mixKeys, practise, putAway, warmup, warmupSays} from '../play/rehearsal.js';
 import {openPage, view} from './page.js';
 import {many} from '../util.js';
@@ -60,6 +61,12 @@ const row = ({id, t, added}) => {
     ? `<div class="mine"><button data-keep>Keep</button><button data-drop="${id}">Delete</button></div>`
     : `<div class="mine">${play}<button data-going="${id}" aria-label="Delete ${esc(t)}">${ic('close')}</button></div>`;
 };
+// the tunes you can play: those that are yours, and those of the lessons before the one the dream put you at
+const known = () => {
+  const from = LESSONS.findIndex(l => l.id === save.from),
+    skipped = LESSONS.slice(0, Math.max(0, from));
+  return [...Object.keys(save.mine).map(byId), ...skipped.map(tuneOf)].filter(p => p && !p.kind);
+};
 // No list of file types: a phone would grey out the ones it does not know.
 document.body.insertAdjacentHTML('beforeend', '<input type="file" id="file" hidden>');
 $('file').onchange = async () => {
@@ -74,6 +81,7 @@ $('file').onchange = async () => {
       news = `${song.t} is in: ${bars} bars, ${many(n, 'part')} to learn.`;
       if (lost) news += ` ${many(lost, 'very fast note')} left out.`;
       if (odd) news += ` ${many(odd, 'short bar')} filled up.`;
+      news += ' ' + ahead(addedSong(id), known());
     } else news = 'There is no room for this song. Delete one you added.';
   } catch (e) {
     news = e.constructor === Error ? e.message : 'This file could not be read.';

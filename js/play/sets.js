@@ -6,8 +6,8 @@ import {LINES} from '../content/reading.js';
 import {HALL, VENUE, eventOf, gigNameOf} from '../content/venues.js';
 import {draw} from '../draw/sheet.js';
 import {guest, say, seats, show} from '../draw/stage.js';
-import {PASS, earn, openTo} from './progress.js';
-import {count, gigScore, stars, tellApart} from './score.js';
+import {PASS, earn, gigStars, openTo} from './progress.js';
+import {gigScore, stars, tellApart} from './score.js';
 import {end} from './clock.js';
 import {buttons, card} from '../screens/page.js';
 import {any} from '../util.js';
@@ -112,7 +112,7 @@ function gigEnd(s) {
     crowd = Math.round(cap * share),
     old = save.gig[s.v] || 0,
     won = stars({first, steady, held}),
-    n = count(won),
+    n = gigStars(won),
     pct = x => Math.round(x * 100) + '%';
   if (crowd > old) save.gig[s.v] = crowd;
   if (n >= PASS) openTo(s.v + 1);
@@ -128,7 +128,7 @@ function gigEnd(s) {
   buttons();
   // what they thought of each part of the audition
   const signs = s.items
-    .map(({part}, i) => part && [...part, count(stars(gigScore([s.res[i]]))) >= PASS])
+    .map(({part}, i) => part && [...part, gigStars(stars(gigScore([s.res[i]]))) >= PASS])
     .filter(Boolean);
   to.result(won, [crowd, cap], s.v, signs, undefined, s.takes ? takes : undefined);
 }

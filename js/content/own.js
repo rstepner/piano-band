@@ -11,7 +11,7 @@ export const BARS = 8,
   END = BARS * 4; // beats of the tune
 export const CHORDS = ['C', 'Dm', 'Em', 'F', 'G', 'Am'];
 
-// the chords as in lesson 6, close together: little finger, middle, thumb
+// the chords as in L6a, close together: little finger, middle, thumb
 const CLOSE = {
   C: ['C3', 'E3', 'G3'],
   Dm: ['D3', 'F3', 'A3'],
@@ -48,19 +48,19 @@ export const STYLE = {
     bpm: 96,
     swing: true,
     left: c => (([a, b, d]) => `${a}+${b} ${a}+${d} ${a}+${b} ${a}+${d} `)(OPEN[c]),
-    text: 'Left hand: the shuffle of lesson 24. The little finger stays, finger 2 and the thumb take turns.',
+    text: 'Left hand: the shuffle of When the Saints. The little finger stays, finger 2 and the thumb take turns.',
   },
   'own-pop': {
     name: 'pop style',
     bpm: 92,
     left: c => (([a, b, , d]) => `${a} ${b} ${d}:2 `)(OPEN[c]),
-    text: 'Left hand: little finger, finger 2, thumb, as in lesson 27.',
+    text: 'Left hand: little finger, finger 2, thumb, as in the Canon in pop style.',
   },
   'own-classical': {
     name: 'classical style',
     bpm: 72,
     left: c => (([a, b, d]) => `${a}:.5 ${d}:.5 ${b}:.5 ${d}:.5 `.repeat(2))(CLOSE[c]),
-    text: 'Left hand: low, high, middle, high, as Mozart did in lesson 14.',
+    text: 'Left hand: low, high, middle, high, as in the Mozart Sonata.',
   },
   'own-hall': {
     name: 'half by heart',

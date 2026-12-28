@@ -1,7 +1,7 @@
 // The songs of the bookings: short paid gigs. Twelve tunes of 30 to 60 seconds, played once through. All are out of copyright.
 //
 // style   'jazz', 'classical' or 'pop'
-// level   1: lessons 1 to 6. 2: lessons 7 to 13. 3: from lesson 14 on
+// level   1: up to the open mic. 2: up to the bar tour. 3: from the studio on
 // opens   the venue your career must have reached, by its place in VENUE (venues.js)
 // gear    what you must own from the shop (shop.js). The first ones need nothing, so there are always coins to earn
 // places  where it suits, best first: 'books' (book store), 'party', 'wedding', 'lobby' (hotel), 'mall'
@@ -111,7 +111,7 @@ export const BOOKINGS = [
   // The low G of the tune is under the left thumb, so neither hand has to move.
   tune({
     id: 'bk2',
-    t: 'Good Night, Ladies',
+    t: 'Good Night Ladies',
     style: 'pop',
     level: 1,
     opens: 1,

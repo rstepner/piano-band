@@ -3,16 +3,29 @@
 import {$, cur, dreaming, flow, g, md, save, seq, src, store, to, today} from '../state.js';
 import {barNo} from '../music.js';
 import {crash, ctx} from '../sound.js';
-import {POS, climbed, readAt, readLine} from '../content/reading.js';
+import {POS, climbed, readLine} from '../content/reading.js';
 import {kind, short} from '../content/pieces.js';
 import {MEMBERS, SOLOIST} from '../content/members.js';
 import {band, comeIn} from '../draw/people.js';
 import {clearPage, mark, pg} from '../draw/sheet.js';
 import {WHO, crew, say, show, spot as light} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
-import {PASS, dotsOf, earn, keepComing, near, playedToday, readWell} from './progress.js';
+import {
+  PASS,
+  dotsOf,
+  earn,
+  keepComing,
+  learn,
+  learned,
+  near,
+  playedToday,
+  readAt,
+  readOn,
+  readWell,
+  yours,
+} from './progress.js';
 import {grow, levelFor} from './keys.js';
-import {farKeys, keepPace, partPace, pickUp, pm, well} from './modes.js';
+import {farKeys, inTime as counts, keepPace, partPace, pickUp, pm, well} from './modes.js';
 import {change, learnt} from './change.js';
 import {climb, faster, length, players, tuneComes, tuneOver} from './ladder.js';
 import {STOPS, TURN, breath, countIn, drill, fromTop, inTime, secGo, turn} from './lead.js';
@@ -21,7 +34,7 @@ import {nextTune} from './after.js';
 import {putUp, seqNext} from './sets.js';
 import {closeRound, newRound} from './tale.js';
 import {touched} from './touch.js';
-import {counted, keepRung, lapsOver, mostLaps, now, onlySpot, steadyLaps, told, went, wentOn} from './part.js';
+import {counted, keepRung, lapsOver, mostLaps, now, onlySpot, steadyLaps, told, tried, went, wentOn} from './part.js';
 import {end, keepSlips} from './clock.js';
 import {buttons} from '../screens/page.js';
 import {stopTeaching} from './teach.js';
@@ -79,19 +92,17 @@ export function lap() {
   light(tuneOver() ? SOLOIST - 1 : -1);
   const fresh = g.o.scale && change(then === 'change' || (clean && left === 1)); // the last round has one too
   if (spot >= 0) return drill(spot);
-  let news = clean
-    ? `${g.o.scale ? 'Steady' : 'Clean'} lap at ${bpm}.`
-    : slips
-      ? `${slipped(slips)} last lap.`
-      : 'Not steady yet.';
-  if (then === 'slower') news += ' The band slows down a little.';
+  // the short line first: it is all there is time to read between two rounds
+  const how = clean ? `${g.o.scale ? 'steady' : 'clean'} lap at ${bpm}` : slips ? slipped(slips) : 'not steady yet';
+  let news = '';
+  if (then === 'slower') news += 'The band slows down a little.';
   news += clean ? lapJoin() : lapLeave();
   if (tuneOver()) news += ' The guitarist plays a tune over your chords.';
   fromTop(fresh ? g.p.bar : 0);
   if (!g.lead) mark();
   if (src === 'mic') aim(0, true);
   const stop = farKeys() && src !== 'mic' ? 'A top key ends it, or pause and leave.' : 'To end it, pause and leave.';
-  say(`Lap ${g.laps.length + 1}`, `${news} Keep going. ${stop}`);
+  say(`Lap ${g.laps.length}: ${how}.`, `${news} Keep going. ${stop}`.trim());
 }
 // The note of a scale that was hard in this lap and in the one before. Each has its practice once in a run, and a run at most STOPS of them. A steady lap needs none.
 // Not with the microphone: it can't tell late from not heard.
@@ -138,6 +149,13 @@ export function notDone() {
 }
 
 const NONE = [false, false, false];
+
+// The song of the stop Hear it was heard, or you had enough of it.
+export function heard() {
+  curtain();
+  counted(NONE);
+  to.result(NONE);
+}
 
 let afterTune = null; // the result of the scale, while the tune after it is played
 // tune: one follows. What the laps proved is saved before it, and the result comes when it is over.
@@ -225,6 +243,7 @@ export function finish() {
 const provedBeat = ({p, steady, miss}) => proved(p.ev.length >= 20 && steady >= 75 && miss <= 2 ? 'beat' : '');
 
 function finishInSet(run) {
+  makeYours(run);
   keepComing(run.p);
   save.fin[run.p.id] = 1;
   missedNotes = new Set([...g.bad].map(pg));
@@ -279,11 +298,8 @@ function finishLine(run) {
     // good: right and in time. poor: lost for much of it
     const by = climbed(won[0] && won[1], score < 60);
     if (by) up = by > 0 ? ' Your reading lines get a step harder.' : ' Your reading lines get a step easier.';
-    const at = readAt();
-    if (won[0] && !p.tap && p.pi === at && at < 3) {
-      save[save.rp === undefined ? 'rpOwn' : 'rp'] = at + 1;
-      up += ` They move on to ${POS[at + 1][0]}.`;
-    }
+    const next = won[0] && !p.tap && p.pi === readAt() && readOn();
+    if (next) up += ` They move on to ${POS[next][0]}.`;
     if (won[0] && !p.tap) readWell(p.pi);
     up += proved();
   }
@@ -313,11 +329,15 @@ function finishDrill(run) {
   to.result(won);
 }
 
+// The notes star in time makes a tune yours, and its lesson learned.
+const makeYours = run => stars(gigScore([run]))[0] && counts(g.p, g.o) && learn(run.p);
+
 // old: the best speed before this run. best: this run beat it.
 function finishTune(run, old, best) {
   const {p, miss, beat, bpm, steady, longs, cuts} = run,
     {r, o} = g,
     whole = o.hand === 'b' || !!p.duet, // one hand alone does not finish a lesson
+    open = whole && !yours(p),
     slow = r.reduce((a, b) => (b.q > a.q ? b : a), {q: 0, p: 0}),
     held = Math.max(0, longs - cuts),
     won = stars(gigScore([run])),
@@ -328,12 +348,14 @@ function finishTune(run, old, best) {
   else if (old) tip += `Best clean speed: ${old}.`;
   if (whole) {
     if (g.lead && pickUp(p, o.bpm, well(g.wrong + g.skips, g.ev))) tip += ' Next time it goes a little faster.';
+    makeYours(run);
     keepComing(p);
     save.fin[p.id] = 1;
   }
   store();
-  curtain();
   went(run.N - run.bad, run.N);
+  if (open) tried(run, counts(p, o));
+  curtain();
   if (whole) tip += provedBeat(run);
   say(`${bpm} beats a minute`, `${steady}% steady, ${slipped(miss)}.${tip}`);
   if (whole) done(won);
@@ -488,7 +510,7 @@ export function done(won) {
     $('small').textContent += ` Next: ${l.parts[flow.part + 1].t.split(',')[0]}.`;
   } else {
     flow.pending = 'over';
-    $('small').textContent += ' Lesson done.';
+    $('small').textContent += ` Lesson ${learned(l) ? 'learned' : 'played'}.`;
   }
   buttons();
 }

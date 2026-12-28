@@ -1,7 +1,7 @@
 // Everything you practise, one part after another, with a row of signs between them. It has three beginnings:
-// A lesson, from its star on the road (rehearse()): the steps of it that are still to do, or all of them once it is learnt.
+// A lesson, from its star on the road (rehearse()): the steps of it that are still to do, its tune while that is not yours, or all of them once it is learned.
 // The warm-up, from the rehearsal, one of the three signs on the first screen (warmup()): the basics. A piece for the next member of the band, a tune that was new last time or a week ago (dueBack() in progress.js),
-// a scale or the chords of two keys you know, a tune by ear, a fresh reading line, and a tune you know, from the next gig once its set is learnt.
+// a scale or the chords of two keys you know, a tune by ear, a fresh reading line, and a tune you know, from the next gig once its lessons are learned.
 // One piece that you choose (practise()), or your own song, from its star on the road.
 // The short lesson before a booking has the same row of signs: the parts of its song, one after another, and then the whole song, which is the booking itself.
 // The refresher before a gig of your own too: what the evening tests (content/refresh.js), and then the gig.
@@ -14,10 +14,10 @@ import {$, cur, flow, g, md, save, store, to, today} from '../state.js';
 import {er} from '../content/ear.js';
 import {LESSONS} from '../content/lessons.js';
 import {ALL, byId, kind, piece, short} from '../content/pieces.js';
-import {POS, readAt, rl} from '../content/reading.js';
+import {POS, rl} from '../content/reading.js';
 import {CH, SC1} from '../content/scales.js';
 import {places} from '../content/fingers.js';
-import {chordPart, had, hardPart, scaleOf, stopsOf} from '../content/path.js';
+import {chordPart, had, rounds, scaleOf, stopsOf} from '../content/path.js';
 import {fingered} from '../content/findfingers.js';
 import {sections} from '../content/sections.js';
 import {goalOf, refreshers} from '../content/refresh.js';
@@ -27,6 +27,7 @@ import {KIC, esc, ic, starPic, tableau} from '../draw/art.js';
 import {fingering} from '../draw/fingering.js';
 import {MEMBERS} from '../content/members.js';
 import {band} from '../draw/people.js';
+import {duo} from '../music.js';
 import {connect} from '../piano/input.js';
 import {onTurn, win} from '../screens/edges.js';
 import {rouse} from '../sound.js';
@@ -39,16 +40,20 @@ import {
   dueBack,
   lastDay,
   lastOpen,
-  learnt,
+  learned,
   lessonNow,
   longestAgo,
+  played,
+  readAt,
   setFor,
   songNow,
   starsOf,
   stepsDone,
+  tuneOf,
+  yours,
 } from './progress.js';
 import {fixBars, pm, tempo} from './modes.js';
-import {STARS, count} from './score.js';
+import {STARS, count, needed} from './score.js';
 import {drawScale, gig, pick, putUp, setOf} from './sets.js';
 import {hush, playPiece} from './tape.js';
 import {WAIT, ringOf, stopTelling, tell, telling} from './teach.js';
@@ -84,6 +89,7 @@ const step = (l, k) => {
   const p = l.parts[k];
   return {
     step: true,
+    ...(p.loop && {laps: LAPS}),
     hear: !(!k && isNew(l)) && tone(p), // a new thing has its own way to be heard (copy.js)
     go: () => start(l, k),
     ...(!k && isNew(l)
@@ -129,14 +135,18 @@ export function mixKeys(list) {
   });
 }
 const tune = (p, more) => own('tune', short(p), () => p, {id: p.id, ...more});
+const notYours = p => `It is not yours yet. ${needed(p.ev.length)} of its ${p.ev.length} notes make it yours.`;
 // the tune that was new last time, or a week ago
 function comeBack() {
-  const back = dueBack();
+  const back = dueBack(),
+    p = back && byId(back.id);
   return (
-    back &&
-    byId(back.id) &&
-    tune(byId(back.id), {
-      why: `${back.week ? 'You learned it a week or more ago.' : 'It was new last time.'} Play it once more, so that it stays.`,
+    p &&
+    tune(p, {
+      missed: back.missed,
+      why: back.missed
+        ? notYours(p)
+        : `${back.week ? 'You learned it a week or more ago.' : 'It was new last time.'} Play it once more, so that it stays.`,
     })
   );
 }
@@ -146,49 +156,74 @@ const STEPS = 'Watch it, then play it at your own pace, then in time.';
 const taughtPart = (icon, x, more) =>
   own(icon, x.t, () => x, {taught: true, bit: true, hands: places(x), hear: false, why: STEPS, ...more}); // it is played for you anyway, so there is no ear
 const buildUp = p => (p.taught ? sections(p) : []).map(x => taughtPart('tune', x, {what: x.why}));
+const TITLE = 26; // letters of a song's name over the music: with more, a narrow phone has no room for the hand
 // One stop on the road of song p, which you added. What you had already is left out, until you had all of it.
 export function learnStop(p, id) {
   if (id === 'whole') return practise(p.id);
-  const {name, icon, parts, from, to, done} = stopsOf(p).find(s => s.id === id),
+  const {icon, from, to, parts, done} = stopsOf(p).find(s => s.id === id),
     // it counts when it is played to its end
     learns = x => () => {
       (save.parts ||= {})[p.id] = [...new Set([...had(p), x])];
       store();
     },
-    part = (x, k, more) =>
-taughtPart(icon, x, {bit: parts.length > 1, learns: learns(parts[k]), ...more}),
-    scale = () =>
-      own(icon, titleOf(scaleOf(p)), () => turn(scaleOf(p)), {
-        laps: LAPS,
-        why: 'The notes of this song come from it.',
-        learns: learns(id),
-      }),
+    title =
+      short(p).length > TITLE
+        ? short(p)
+            .slice(0, TITLE)
+            .replace(/\s+\S*$/, '') + '…'
+        : short(p),
+    part = (x, more) => {
+      const name = `${title}, ${x.t.replace(/^(Bar|Hardest|Its)/, lower)}`; // over the music it says which song it is from
+      return taughtPart(icon, {...x, part: name}, {bit: parts.length > 1, learns: learns(x.t), what: x.why, ...more});
+    },
+    hand = x => ({r: ', the right hand', l: ', the left hand'})[x.one] || (duo(x) ? ', both hands' : ''),
+    round = (x, k) => part(x, !x.why && {what: `Part ${k + 1} of ${p.parts.length}${hand(x)}.`}),
     of = {
-      scale: () => [scale()],
-      chords: () => [part(chordPart(p), 0, {what: 'The song uses these the most.'})],
-      hard: () => [part(hardPart(p), 0, {name, what: hardPart(p).why})],
+      hear: () =>
+        own(icon, 'Hear it', () => p, {
+          listen: true,
+          hear: false, // the ear on the page would play the same
+          learns: learns(id),
+          what: 'The band plays the whole song. The page goes along.',
+          why: 'Tap the music when you have heard enough.',
+        }),
+      scale: () =>
+        own(icon, titleOf(scaleOf(p)), () => turn(scaleOf(p)), {
+          laps: LAPS,
+          tune: false,
+          learns: learns(id),
+          why: 'A warm-up for this song. Its notes come from this scale.',
+        }),
+      chords: () =>
+        part(chordPart(p), {learns: learns(id), why: 'A warm-up for this song. It uses these chords the most.'}),
     }[id],
-    all = of ? of() : sections(p).slice(from, to).map((x, k) => part(x, k, {what: `Part ${from + k + 1} of ${p.parts.length}.`})); // prettier-ignore
+    all = of
+      ? [of()]
+      : rounds(p)
+          .slice(from, to)
+          .flatMap((list, k) => list.map(x => round(x, from + k)));
   starts({parts: done.every(Boolean) ? all : all.filter((_, k) => !done[k]), song: p, stop: id, place: p.id});
 }
 // two stars for the tune of a lesson: when you choose it, it needs no parts any more
 const playsWell = p => LESSONS.some(l => starsOf(`${l.id}.${l.parts.indexOf(p)}`) > 1);
 
-// The warm-up. What was new comes back first, before you are warm, but the piece for a new player is even before it.
+// The warm-up. What was new comes back first, before you are warm. The piece for a new player is even before it, but not before a tune that you missed.
 function plan() {
   const next = offer(),
     back = comeBack(),
     known = ALL.filter(p => kind(p) === 'Tune' && save.fin[p.id]),
     old = lessonNow() ? known.length >= KNOWN && longestAgo(known) : longestAgo(VENUE[lastOpen()].gig.map(byId)),
-    met = [next?.id, back?.id]; // no tune twice
+    met = [next?.id, back?.id], // no tune twice
+    again = back?.id !== next?.id && back;
   return [
+    again?.missed && again,
     next &&
       own(MEMBERS[band()].icon, titleOf(next), () => next, {
         member: true,
         id: next.id,
         why: `Play it well, and it helps to bring a new player: the ${MEMBERS[band()].name.toLowerCase()}.`,
       }),
-    back?.id !== next?.id && back,
+    !again?.missed && again,
     ...keysInTurn(),
     lastOpen() && fresh('ear', 'Play it back', er(Math.min(readAt(), POS.length - 1)).gen),
     fresh('read', 'Reading line', () => rl(readAt()).gen()), // asked each time, as a good line moves you on
@@ -200,7 +235,7 @@ export function warmupSays() {
   const parts = plan(),
     keys = new Set(parts.filter(x => ['scales', 'chords'].includes(x.sign) && !x.member).map(x => x.name)).size,
     has = sign => parts.some(x => x.sign === sign && !x.member);
-  if (parts[0].member) return `It can bring a new player: the ${MEMBERS[band()].name.toLowerCase()}`;
+  if (parts.some(x => x.member)) return `It can bring a new player: the ${MEMBERS[band()].name.toLowerCase()}`;
   const says = [
     keys && (keys > 1 ? 'two keys' : 'one key'),
     has('ear') && 'one tune by ear',
@@ -225,9 +260,10 @@ export const warmup = () => starts({parts: plan()});
 // A lesson, from the road: what is still to do of it, or all of it again.
 export function rehearse(l) {
   const done = stepsDone(l),
-    all = learnt(l);
+    all = learned(l),
+    missed = p => p === tuneOf(l) && !yours(p); // had already, so without its parts
   starts({
-    parts: l.parts.flatMap((p, k) => (done[k] && !all ? [] : [...buildUp(p), step(l, k)])),
+    parts: l.parts.flatMap((p, k) => (!done[k] || all ? [...buildUp(p), step(l, k)] : missed(p) ? [step(l, k)] : [])),
     lesson: l,
     place: venueOf(l.id),
   });
@@ -242,7 +278,7 @@ export function practise(id) {
   flow.part = 0;
   const p = piece(),
     laps = p.of ? LAPS : 0;
-  const part = own(KIC[kind(p)] || 'read', titleOf(p), piece, {laps});
+  const part = own(KIC[kind(p)] || 'read', titleOf(p), piece, {laps, ...(p.added && !yours(p) && {why: notYours(p)})});
   starts({parts: [...(p.added || playsWell(p) ? [] : buildUp(p)), part], chosen: true, ...(p.added && {place: p.id})});
 }
 // the last part of the lesson for booking o: the booking itself
@@ -339,8 +375,22 @@ function signs(over) {
   meet();
   countDown();
 }
+// the bars of p that went wrong, slowly
+const slowly = p => {
+  putUp(p);
+  md.slip = fixBars(p, 'b').length > 0;
+  to.play();
+};
+// a tune that was missed the first time: its worst bars slowly, and then all of it follows (whole() in finish.js)
+const onceMore = () => now.over && !!now.parts[now.just].tried?.again;
 function showNext() {
+  const again = onceMore();
   now.over = false;
+  if (again) {
+    box.hidden = true;
+    return slowly(cur);
+  }
+  if (now.chosen && now.k === now.parts.length) return toChoice();
   drawSigns();
   countDown();
 }
@@ -350,7 +400,15 @@ let timer = 0,
   ring = null; // button: the one with the ring. secs: how long it takes. then(): what it does by itself. wait(): not yet. quiet: no words about it
 function countDown() {
   hold();
-  if (now.over) return countOn({button: box.querySelector('.tell .go'), secs: WENT, quiet: true, then: showNext});
+  if (now.over) {
+    const {tried} = now.parts[now.just]; // more to read than how a part went
+    return countOn({
+      button: box.querySelector('.tell .go'),
+      secs: tried ? READ : WENT,
+      quiet: !tried,
+      then: showNext,
+    });
+  }
   if (now.just < 0 || now.k === now.parts.length || (toShow() && now.k === now.parts.length - 1)) return;
   countOn({
     button: box.querySelector('.tell .go'),
@@ -396,20 +454,22 @@ const wentWords = ({went: {head, how, read}}, next) => {
 // what the page says when all is played
 function overWords({lesson, song, stop, grew}) {
   if (song) {
-    const next = stopsOf(song).find(s => !s.done.every(Boolean)),
-      name = next && lower(next.name);
+    const next = stopsOf(song).find(s => !s.side && !s.done.every(Boolean)),
+      name = next && ({hear: 'hear it once', whole: 'the whole song'}[next.id] || lower(next.name));
     return {
       head: grew ? levelledUp(grew) : '',
-      name: 'Well played',
-      what:
-        next?.id === stop ? '' : next ? `Next: the ${name}.`.replace('the bars', 'bars') : 'You have played all of it.',
+      name: stop === 'hear' ? `That was ${esc(short(song))}` : 'Well played',
+      what: next?.id === stop ? '' : next ? `Next: ${name}.` : 'You have played all of it.',
       why: '',
     };
   }
-  const left = setFor(lastOpen()).filter(l => !learnt(l)).length;
+  const left = setFor(lastOpen()).filter(l => !learned(l)).length;
   return {
     head: grew ? levelledUp(grew) : '',
-    name: lesson && learnt(lesson) ? `Lesson ${parseInt(lesson.t)} done` : 'Well played',
+    name:
+      lesson && played(lesson)
+        ? `Lesson ${parseInt(lesson.t)} ${learned(lesson) ? 'learned' : 'played'}`
+        : 'Well played',
     what: left
       ? `${many(left, 'more lesson')} before your ${gigNow()}.`
       : songNow()
@@ -426,23 +486,23 @@ function drawSigns() {
     last = parts[just], // you come from it
     hands = (!all && !over && parts[k].hands) || [],
     {
-      head = k
-        ? `Next, ${k + 1} of ${parts.length}`
-        : lesson
-          ? `Lesson ${lesson.t}`
-          : job
-            ? titleOf(byId(job.id))
-            : forGig()
-              ? k < parts.length - 1 && gigNameOf(gig)
-              : song
-                ? esc(titleOf(song))
+      head = song
+        ? esc(short(song)) + (k ? `, ${k + 1} of ${parts.length}` : '')
+        : k
+          ? `Next, ${k + 1} of ${parts.length}`
+          : lesson
+            ? `Lesson ${lesson.t}`
+            : job
+              ? titleOf(byId(job.id))
+              : forGig()
+                ? k < parts.length - 1 && gigNameOf(gig)
                 : chosen
                   ? ''
                   : `Warm up for your ${gigNow()}`,
       name,
       what,
       why,
-    } = over ? wentWords(last, parts[k]) : all ? overWords(now) : parts[k];
+    } = over ? wentWords(last, !onceMore() && parts[k]) : all ? overWords(now) : parts[k];
   box.querySelector('.today').innerHTML = parts
     .map(({sign, name, step, bit, again, won, done}, i) => {
       const state = over && i === just ? 'done now' : done ? 'done' : i === k && !over ? 'now' : '',
@@ -459,14 +519,14 @@ function drawSigns() {
     `${head ? `<small>${head}</small>` : ''}<h2>${name}</h2><p>${what}</p>${why ? `<p>${why}</p>` : ''}`;
   const go = box.querySelector('.tell .go'),
     past = box.querySelector('.skip');
-  go.innerHTML = ic(over ? 'next' : all ? 'ok' : 'play');
-  go.setAttribute('aria-label', over ? 'Go on' : all ? 'Done' : `Start: ${name}`);
+  go.innerHTML = ic(onceMore() ? 'again' : over ? 'next' : all ? 'ok' : 'play');
+  go.setAttribute('aria-label', onceMore() ? 'Once more' : over ? 'Go on' : all ? 'Done' : `Start: ${name}`);
   const place = box.querySelector('.rp');
   place.className = hands.length ? 'rp hands' : 'rp';
   place.innerHTML = hands.length
     ? ''
     : tableau(job ? job.place : (gig ?? ROOM), [win.w, win.h * (win.up ? 0.4 : 0.36)], band(), {
-        up: all || over,
+        up: all || (over && (!last.tried || yours(cur))),
       });
   hands.forEach(x => {
     fingering(place.appendChild(document.createElement('div')), x);
@@ -475,9 +535,9 @@ function drawSigns() {
   // straight after a refresher, you can have it once more. A part of a tune asks that on its own page. The lesson before a booking can be left out
   const more = !!last && !last.taught && forGig() && k === parts.length - 1;
   past.dataset.w = more ? 'again' : 'skip';
-  past.textContent = more ? 'Again' : job ? 'Full song' : show ? 'Play the gig' : 'Skip';
+  past.textContent = onceMore() ? 'Go on' : more ? 'Again' : job ? 'Full song' : show ? 'Play the gig' : 'Skip';
   past.hidden = over
-    ? true
+    ? !onceMore()
     : more
       ? false
       : all ||
@@ -542,10 +602,11 @@ $('pnx').onclick = () => {
 
 // In place of the result. False: no rehearsal is on.
 export function partOver() {
-  if (!now || choseIt()) return false;
-  later();
+  const {tried} = now?.parts[now.k] || {};
+  if (!now || (choseIt() && !tried)) return false;
+  if (!tried || yours(cur)) later(); // a tune that was missed comes back by itself
   now.just = now.k;
-  now.k = after(now.k);
+  if (!tried?.again) now.k = after(now.k);
   now.parts[now.just].story ? howItWent() : signs(true);
   return true;
 }
@@ -594,11 +655,7 @@ function later() {
     why: 'After something else in between, it stays with you longer.',
     again: true,
     spot: true,
-    go() {
-      putUp(p);
-      md.slip = true;
-      to.play();
-    },
+    go: () => slowly(p),
   });
 }
 

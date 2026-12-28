@@ -1,4 +1,4 @@
-// Lessons 30 to 33, the classical city: two voices, a waltz, a tune over soft chords, triplets.
+// The lessons of the classical city: two voices, a tune over soft chords, a waltz, six eight time, triplets.
 //
 // The Blue Danube here is made from a file by Nikos Kouremenos for the Mutopia Project, under CC BY-SA 4.0, and stays under that licence.
 
@@ -14,8 +14,7 @@ const moon = (three, beats = 1) => `${three} `.repeat(beats).replace(/ /g, `:${1
 
 export const CLASSICAL = [
   {
-    id: 'L30',
-    t: '30. Two tunes at once',
+    t: 'Two tunes at once',
     learn: 'Two parts at once. The left hand holds its note while the right hand moves on.',
     nick: 'Two tunes',
     card: {
@@ -26,7 +25,7 @@ export const CLASSICAL = [
       tune({
         id: 'L30a',
         kind: 'Drill',
-        t: 'One hand moves, one hand holds',
+        t: 'One hand moves and one holds',
         src: 'Written for the game',
         k: 1,
         bar: 3,
@@ -47,7 +46,7 @@ export const CLASSICAL = [
         t: 'Minuet in G, both hands (Petzold)',
         parts: [
           ['Left hand', 1, 4, 0, 'This hand is new. It holds one long note in most bars.', 'l'],
-          ['Both hands', 1, 4, 0, 'The right hand is the Minuet from lesson 7. The left hand holds, as in your drill.'],
+          ['Both hands', 1, 4, 0, 'The right hand is the Minuet you know. The left hand holds, as in your drill.'],
           ['Second line', 5, 8, 0, 'At the end the left hand moves too, and leads you back to the start.'],
           ['Ending', 13, 16, 0, 'Both hands move more here, and they stop on G.'],
         ],
@@ -72,8 +71,98 @@ export const CLASSICAL = [
   },
 
   {
-    id: 'L31',
-    t: '31. Waltz left hand',
+    t: 'A tune over soft chords',
+    learn: 'The right hand sings the tune. The left hand plays the chord softly under it.',
+    nick: 'Soft chords',
+    hear: {n: 3}, // the tune moves, the chord stays
+    card: {
+      big: 'A tune over soft chords',
+      keys: {52: 5, 55: 3, 59: 1},
+    },
+    parts: [
+      tune({
+        id: 'L32a',
+        kind: 'Drill',
+        t: 'One finger moves',
+        src: 'Written for the game',
+        k: 1,
+        bar: 4,
+        bpm: 60,
+        loop: true,
+        hand: {
+          keys: {52: 5, 55: 3, 59: 1, 67: 1, 69: 2, 71: 3, 72: 4},
+          text: 'Left hand on E, G and B. One finger moves for each new chord.',
+        },
+        h: 'Em C Am C',
+        left: four('E3+G3+B3', 'E3+G3+C4', 'E3+A3+C4', 'E3+G3+C4'),
+        right: 'B4:2 G4:2 C5:2 G4:2 C5:2 A4:2 G4:4',
+      }),
+      er(1),
+      // Left out: the small grace note before beat 4 of bar 11.
+      tune({
+        id: 'L32b',
+        t: 'Prelude in E minor (Chopin)',
+        parts: [
+          [
+            'Left hand',
+            1,
+            4,
+            1,
+            'Soft chords, two on a beat. The 2 over 2 at the start still means four quarter notes in a bar.',
+            'l',
+          ],
+          ['Both hands', 1, 4, 1, 'One long note sings over the chords. Keep the left hand soft.'],
+          ['Lower down', 5, 8, 1, 'The tune now stays around A, and the chords go on down.'],
+          [
+            'Last line',
+            9,
+            12,
+            0,
+            'The tune goes up to D two times. The last three notes share one beat: that is a triplet.',
+          ],
+        ],
+        src: 'ftp/ChopinFF/O28/Chop-28-4/Chop-28-4.ly, the pickup and bars 1 to 12',
+        k: 1,
+        bar: 4,
+        sig: [2, 2],
+        hb: 2,
+        pick: 1,
+        bpm: 56,
+        def: 0.5,
+        dyn: [
+          [-1, 'p'],
+          [33, '<'],
+          [34, '>'],
+          [35.5, ''],
+          [45, '<'],
+          [46.5, ''],
+          [47, '>'],
+          [47 + 2 / 3, ''],
+        ],
+        hand: {keys: {59: 1, 71: 5}, text: 'Right thumb on B, little finger on the next B.'},
+        h: 'Em Em F#m B F Dm E Em C Am Am B D D Dm E Am Am B Am B Am B B',
+        left:
+          'r:1 ' +
+          four('G3+B3+E4', 'G3+B3+E4', 'F#3+A3+E4', 'F#3+A3+D#4', 'F3+A3+D#4') +
+          'F3+A3+D4 F3+A3+D4 F3+G#3+D4 F3+G#3+D4 ' +
+          four('E3+G#3+D4') +
+          'E3+G3+D4 E3+G3+D4 E3+G3+C#4 E3+G3+C#4 ' +
+          four('E3+G3+C4', 'E3+F#3+C4', 'E3+F#3+C4', 'D#3+F#3+C4') +
+          four('D3+F#3+C4', 'D3+F#3+C4', 'D3+F3+C4', 'D3+F3+B3') +
+          'C3+E3+B3 C3+E3+B3 ' +
+          'C3+E3+A3 '.repeat(6) +
+          'B2+E3+A3 B2+E3+A3 B2+D#3+A3 B2+D#3+A3 ' +
+          four('C3+E3+A3', 'B2+D#3+A3', 'C3+E3+A3') +
+          'B2+D#3+A3:1 r:3',
+        right: `B3:.75 B4:.25 B4:3 C5:1 B4:3 C5:1 B4:3 C5:1 B4:3 Bb4:1
+    A4:3 B4:1 A4:3 B4:1 A4:3 B4:.75 A4:.25 A4:3 G#4:2
+    A4 B4 D5 C5 E4 A4 F#4:3 A4:1 F#4:3 A4:1 G4 F#4 C4 B3 D#4 F#4 D5:${1 / 3} C5:${1 / 3} B4:${1 / 3}`,
+      }),
+    ],
+  },
+
+  {
+    t: 'Waltz left hand',
     learn: 'Waltz left hand. One low note, then the chord twice. Count to three.',
     nick: 'Waltz',
     card: {big: 'Waltz left hand', keys: {48: 5, 52: 3, 55: 1}},
@@ -81,7 +170,7 @@ export const CLASSICAL = [
       tune({
         id: 'L31a',
         kind: 'Drill',
-        t: 'Low, chord, chord',
+        t: 'Low note and two chords',
         src: 'Written for the game',
         bar: 3,
         bpm: 80,
@@ -96,6 +185,7 @@ export const CLASSICAL = [
         h: 'C G C C',
         x: waltz(1, 'C3', 'E3+G3') + waltz(1, 'D3', 'F3+G3') + waltz(1, 'E3', 'G3+C4') + waltz(1, 'C3', 'E3+G3'),
       }),
+      er(2),
       // Left out of the left hand, because the right hand needs the same key: C4 on beat 3 of bar 20, D4 in bar 24.
       tune({
         id: 'L31b',
@@ -137,99 +227,70 @@ export const CLASSICAL = [
     C4 E4 G4 C5:2 A5+C6 A5+C6:2 F5+A5 F5+A5:2 D4 D4 F4 A4 A4:4 F#4 G4 E5:4 C5 E4
     E4:2 D4 A4:2 G4 C4:1.5 C5:.5 C5 C5 r:2`,
       }),
-      er(2),
     ],
   },
 
   {
-    id: 'L32',
-    t: '32. A tune over soft chords',
-    learn: 'The right hand sings the tune. The left hand plays the chord softly under it.',
-    nick: 'Soft chords',
-    hear: {n: 3}, // the tune moves, the chord stays
-    card: {
-      big: 'A tune over soft chords',
-      keys: {52: 5, 55: 3, 59: 1},
-    },
+    t: 'Six eight time',
+    learn: 'Six quick counts in a bar, but two big beats. Here each big beat is long, short.',
+    nick: 'Six eight',
+    hear: {from: 12, n: 4}, // long short, long short
+    card: {big: 'Two big beats', keys: {64: 1, 66: 2, 67: 3, 69: 4, 71: 5}},
     parts: [
       tune({
-        id: 'L32a',
+        id: 'L17a',
         kind: 'Drill',
-        t: 'One finger moves',
-        src: 'Written for the game',
+        t: 'Two big beats in a bar',
         k: 1,
-        bar: 4,
-        bpm: 60,
+        bar: 6,
+        q: 2,
+        big: 3,
+        hb: 3,
+        bpm: 120,
+        pos: 30,
+        allF: true,
         loop: true,
         hand: {
-          keys: {52: 5, 55: 3, 59: 1, 67: 1, 69: 2, 71: 3, 72: 4},
-          text: 'Left hand on E, G and B. One finger moves for each new chord.',
+          keys: {64: 1, 66: 2, 67: 3, 69: 4, 71: 5},
+          text: 'Right hand. Thumb on E, one finger for each key. Every F is sharp.',
         },
-        h: 'Em C Am C',
-        left: four('E3+G3+B3', 'E3+G3+C4', 'E3+A3+C4', 'E3+G3+C4'),
-        right: 'B4:2 G4:2 C5:2 G4:2 C5:2 A4:2 G4:4',
+        h: 'Em D G Em Em D Em Em',
+        x: 'E4 F#4 G4 A4 G4 F#4 G4 A4 B4 B4 A4 G4 E4:2 G4 F#4:2 A4 G4:1.5 F#4:.5 E4 E4:3',
       }),
-      // Left out: the small grace note before beat 4 of bar 11.
+      rl(1),
+      // soprano and bass of a hymn in four voices: the two middle voices are left out
       tune({
-        id: 'L32b',
-        t: 'Prelude in E minor (Chopin)',
+        id: 'L17b',
+        t: 'Greensleeves',
         parts: [
-          [
-            'Left hand',
-            1,
-            4,
-            1,
-            'Soft chords, two on a beat. Most of the time one finger moves, as in your drill.',
-            'l',
-          ],
-          ['Both hands', 1, 4, 1, 'One long note sings over the chords. Keep the left hand soft.'],
-          ['Lower down', 5, 8, 1, 'The tune now stays around A, and the chords go on down.'],
-          ['Last line', 9, 12, 0, 'The tune moves more here. It goes up to D two times.'],
+          ['Right hand', 1, 4, 1, 'Long, short, long, short: the two big beats you just played.', 'r'],
+          ['Left hand', 1, 4, 1, 'One or two low notes on each big beat.', 'l'],
+          ['Both hands', 1, 4, 1, 'Both hands move on the same big beats.'],
+          ['Ending', 7, 8, 0, 'D sharp and C sharp come in, and the tune stops on E.'],
         ],
-        src: 'ftp/ChopinFF/O28/Chop-28-4/Chop-28-4.ly, the pickup and bars 1 to 12',
+        src: 'ftp/Traditional/greensleeves/greensleeves.ly bars 1-8 and the pickup, Soprano and Bass',
         k: 1,
-        bar: 4,
-        sig: [2, 2],
-        hb: 2,
+        bar: 6,
+        q: 2,
+        big: 3,
         pick: 1,
-        bpm: 56,
-        def: 0.5,
-        dyn: [
-          [-1, 'p'],
-          [33, '<'],
-          [34, '>'],
-          [35.5, ''],
-          [45, '<'],
-          [46.5, ''],
-          [47, '>'],
-          [47 + 2 / 3, ''],
-        ],
-        hand: {keys: {59: 1, 71: 5}, text: 'Right thumb on B, little finger on the next B.'},
-        h: 'Em Em F#m B F Dm E Em C Am Am B D D Dm E Am Am B Am B Am B B',
-        left:
-          'r:1 ' +
-          four('G3+B3+E4', 'G3+B3+E4', 'F#3+A3+E4', 'F#3+A3+D#4', 'F3+A3+D#4') +
-          'F3+A3+D4 F3+A3+D4 F3+G#3+D4 F3+G#3+D4 ' +
-          four('E3+G#3+D4') +
-          'E3+G3+D4 E3+G3+D4 E3+G3+C#4 E3+G3+C#4 ' +
-          four('E3+G3+C4', 'E3+F#3+C4', 'E3+F#3+C4', 'D#3+F#3+C4') +
-          four('D3+F#3+C4', 'D3+F#3+C4', 'D3+F3+C4', 'D3+F3+B3') +
-          'C3+E3+B3 C3+E3+B3 ' +
-          'C3+E3+A3 '.repeat(6) +
-          'B2+E3+A3 B2+E3+A3 B2+D#3+A3 B2+D#3+A3 ' +
-          four('C3+E3+A3', 'B2+D#3+A3', 'C3+E3+A3') +
-          'B2+D#3+A3:1 r:3',
-        right: `B3:.75 B4:.25 B4:3 C5:1 B4:3 C5:1 B4:3 C5:1 B4:3 Bb4:1
-    A4:3 B4:1 A4:3 B4:1 A4:3 B4:.75 A4:.25 A4:3 G#4:2
-    A4 B4 D5 C5 E4 A4 F#4:3 A4:1 F#4:3 A4:1 G4 F#4 C4 B3 D#4 F#4 D5:${1 / 3} C5:${1 / 3} B4:${1 / 3}`,
+        hb: 3,
+        bpm: 120,
+        hand: {
+          keys: {64: 1, 66: 2, 67: 3, 69: 4, 71: 5},
+          text: 'Right thumb on E. The left hand starts on the E below.',
+        },
+        h: 'Em G D D Em Am B B Em G D D Em B Em Em',
+        right: `E4 G4:2 A4 B4:1.5 C5:.5 B4 A4:2 F#4 D4:1.5 E4:.5 F#4 G4:2 E4 E4:1.5 D#4:.5 E4 F#4:3 B3:2
+    E4 G4:2 A4 B4:1.5 C5:.5 B4 A4:2 F#4 D4:1.5 E4:.5 F#4 G4:1.5 F#4:.5 E4 D#4:1.5 C#4:.5 D#4 E4:3 E4:2`,
+        left: `E3 E3:2 F#3 G3:2 G3 D3:2 D3 D3:2 D#3 E3:2 E3 C3:2 C3 B2:3 B2:2
+    E3 E3:2 F#3 G3:2 G3 D3 D3 D3 D3:2 F#3 E3:2 A2 B2:2 B2 E3:3 E3:2`,
       }),
-      er(1),
     ],
   },
 
   {
-    id: 'L33',
-    t: '33. Triplets',
+    t: 'Triplets',
     learn: 'Three even notes on each beat. The hand keeps its shape: fingers 1, 2 and 5.',
     nick: 'Triplets',
     hear: {n: 6}, // two beats of three

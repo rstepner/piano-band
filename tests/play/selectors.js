@@ -43,7 +43,9 @@ export const SEL = {
   left: '#phl',
   everyNumber: '#pf1',
   slips: '#psl',
-  copyNext: '#copy [data-c=next]',
+  copyNext: '#copy [data-c=next]', // in an intro it says Skip
+  copyEar: '#copy [data-c=ear]',
+  copyHome: '#copy [data-c=home]',
   stop: id => `#card [data-stop="${id}"]`, // at0 for the first place, gig0 for its gig, song4 for your song at the fifth, L1 for a lesson
   big: '#card .big',
   needed: '#needs .first', // the list of what a locked gig waits for

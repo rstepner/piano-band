@@ -16,7 +16,7 @@ import {fixBars, how, pm, slipBars, slowed, tempo} from '../play/modes.js';
 import {play} from '../play/run.js';
 import {between, fixSong, goOn, partOver, toChoice, warmup} from '../play/rehearsal.js';
 import {grown, meet, missedNotes} from '../play/finish.js';
-import {PASS, dotsOf, gigPassed, near} from '../play/progress.js';
+import {PASS, dotsOf, gigPassed, gigStars, near} from '../play/progress.js';
 import {finale} from '../play/finale.js';
 import {STARS, UNHEARD, apart, count} from '../play/score.js';
 import {gig, pick} from '../play/sets.js';
@@ -117,7 +117,7 @@ function little({done, name, next, to}, near) {
 function over(v, won) {
   const {gigName = `${VENUE[v].name} gig`} = VENUE[v];
   return (
-    count(won) >= PASS &&
+    gigStars(won) >= PASS &&
     v + 1 < VENUE.length && {done: starPic('tune', '', true), name: gigName, next: VENUE[v + 1].name, to: v + 1}
   );
 }
@@ -159,7 +159,7 @@ function chips({crowd, signs, takes, v}, best) {
     ? takes
         .map(
           (t, k) =>
-            `<span class="${t === best ? 'ok' : ''}" aria-label="Take ${k + 1}: ${count(t)} of 3 stars${t === best ? ', the best' : ''}">Take ${k + 1}<b>${'★'.repeat(count(t)) || '–'}</b></span>`,
+            `<span class="${t === best ? 'ok' : ''}" aria-label="Take ${k + 1}: ${gigStars(t)} of 3 stars${t === best ? ', the best' : ''}">Take ${k + 1}<b>${'★'.repeat(gigStars(t)) || '–'}</b></span>`,
         )
         .join('') + (taped() ? `<button data-tape aria-label="Hear this take">${ic('hear')}Hear it</button>` : '')
     : crowd && signs?.length
@@ -170,7 +170,7 @@ function chips({crowd, signs, takes, v}, best) {
           )
           .join('')
       : '';
-  const all = said + (crowd && !gigPassed(v) ? '<span>A gig needs two stars</span>' : '');
+  const all = said + (crowd && !gigPassed(v) ? '<span>A gig needs two stars, and one must be Notes</span>' : '');
   return all && `<div class="chips">${all}</div>`;
 }
 $('res').addEventListener('click', e => e.target.closest('[data-tape]') && playTape());
@@ -199,16 +199,18 @@ function put() {
   const {key, won, crowd, v, bars, pay, next, takes, silent} = last,
     signs = crowd ? [] : last.signs,
     res = $('res'),
-    n = count(won),
+    n = crowd ? gigStars(won) : count(won),
     // no star, though nothing was far off the beat: it was uneven
     under = [
       last.mic ? apart.notes.map(t => t + ' heard') : apart.notes,
       apart.timing.length || won[1] || !apart.notes.length ? apart.timing : ['uneven'],
       [],
     ],
+    // at a gig without the star for the notes only one counts. The other one is won, but it waits: it is hollow
+    waits = i => won[i] && count(won.slice(0, i + 1)) > n,
     well = n >= PASS,
     job = pay !== undefined,
-    best = takes?.reduce((a, b) => (count(b) > count(a) ? b : a)),
+    best = takes?.reduce((a, b) => (gigStars(b) > gigStars(a) ? b : a)),
     end = !!crowd && over(v, best || won),
     more = !job && song(cur) && !crowd && well && how(cur).lead && !slowed(cur) && lifted(cur) > tempo(cur);
   // the buttons lie among them, where style.css puts them for this kind of result
@@ -234,7 +236,7 @@ function put() {
         ? keyWords(key)
         : silent
           ? `<div class="unheard"><h2>${UNHEARD[0]}</h2><p>${UNHEARD[1]}</p></div>`
-          : `<div class="won">${STARS.map(([icon, what, word], i) => starPic(icon, `${[what, ...under[i]].join(', ')}: ${won[i] ? 'star' : 'no star'}`, won[i], word, under[i])).join('')}${(
+          : `<div class="won">${STARS.map(([icon, what, word], i) => starPic(icon, `${[what, ...under[i]].join(', ')}: ${waits(i) ? 'waits for the notes star' : won[i] ? 'star' : 'no star'}`, won[i] && !waits(i), word, under[i], waits(i))).join('')}${(
               signs || []
             )
               .map(

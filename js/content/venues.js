@@ -1,15 +1,17 @@
 // The places on the road, each with its gig, and the lessons you rehearse for it. Crowds are saved by place, so add at the end.
 // The last one is the concert hall of the dream. It has no lessons, only the last concert and the finale after it (play/finale.js).
 
-// a venue: its name, the lessons that are its set (ids), how many people fit in (cap), and the tunes of its gig.
+// a venue: its name, how many lessons are its set (lessons), taken in their order, how many people fit in (cap), and the tunes of its gig.
+// topics: the one or two things its lessons are about, for its road. Keep a new lesson to them.
 // gig: three tunes that suit the place and what you can play by then. You choose one or two of them (screens/setlist.js), and the first ones are chosen until you do. In the hall you play the first two, then your own song.
 // kind: what kind of evening it is, as in the life of a pianist: EVENT says what you play then. own: your own song is part of it, in this style (own.js).
 // Its picture and where everybody stands are in draw/places.js. gigName: what its gig is called when that is not "(name) gig".
 export const VENUE = [
-  {name: 'Garage', ids: ['L1', 'L2', 'L3'], cap: 12, gig: ['L1b', 'L2b', 'star']},
+  {name: 'Garage', topics: 'Right hand on five keys; counting', lessons: 5, cap: 12, gig: ['L1b', 'buns', 'L2b']},
   {
     name: 'Open mic',
-    ids: ['L4', 'L5', 'L6'],
+    topics: 'Left hand; three chords',
+    lessons: 4,
     cap: 60,
     kind: 'duet',
     gig: ['sg1', 'sg2', 'sg3'],
@@ -17,33 +19,37 @@ export const VENUE = [
   },
   {
     name: 'Local bar tour',
-    ids: ['L7', 'L8', 'L9', 'L10', 'L11', 'L12', 'L13'],
+    topics: 'Scales; sharps and flats',
+    lessons: 5,
     cap: 200,
     kind: 'audition',
-    gig: ['L7b', 'L8c', 'king'],
+    gig: ['L7b', 'L8c', 'nowell'],
     gigName: 'Bar tour audition',
   },
   {
     name: 'Studio',
-    ids: ['L14', 'L15', 'L16', 'L17', 'L18', 'L19'],
+    topics: 'Chord patterns; touch',
+    lessons: 5,
     cap: 8, // a recording: only a few people, behind the glass
     kind: 'takes',
-    gig: ['L15c', 'L16b', 'L19b'],
+    gig: ['L16b', 'L19b', 'L18b'],
     gigName: 'Record deal',
   },
   {
     name: 'Send-off',
-    ids: ['L20', 'L21', 'L22'],
+    topics: 'Minor keys; runs',
+    lessons: 6,
     cap: 1000,
     kind: 'own',
     own: 'own',
-    gig: ['L20b', 'L22b', 'L21b'],
+    gig: ['L20b', 'king', 'L15c'],
     gigName: 'World tour send-off',
   },
   // the world tour: one city for each style
   {
     name: 'Jazz city',
-    ids: ['L23', 'L24', 'L25'],
+    topics: 'Off-beat rhythm; blues',
+    lessons: 5,
     cap: 1500,
     kind: 'own',
     own: 'own-jazz',
@@ -52,7 +58,8 @@ export const VENUE = [
   },
   {
     name: 'Pop city',
-    ids: ['L26', 'L27', 'L28', 'L29'],
+    topics: 'Chord loops; wide left hand with pedal',
+    lessons: 5,
     cap: 8000,
     kind: 'own',
     own: 'own-pop',
@@ -61,7 +68,8 @@ export const VENUE = [
   },
   {
     name: 'Classical city',
-    ids: ['L30', 'L31', 'L32', 'L33'],
+    topics: 'Two voices; threes',
+    lessons: 5,
     cap: 2500,
     kind: 'own',
     own: 'own-classical',
@@ -70,7 +78,6 @@ export const VENUE = [
   },
   {
     name: 'Concert hall',
-    ids: [],
     cap: 3000,
     kind: 'own',
     own: 'own-hall',
@@ -78,6 +85,8 @@ export const VENUE = [
     gigName: 'Concert hall',
   },
 ];
+let n = 0;
+for (const v of VENUE) v.ids = Array.from({length: v.lessons || 0}, () => `L${++n}`);
 // The kinds of evening. set: how many of the three tunes you choose. what: the line that says what happens.
 const EVENT = {
   gig: {set: 2, what: 'Your first gig, for friends. Pick two tunes.'},

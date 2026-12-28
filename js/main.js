@@ -10,7 +10,7 @@ import {front} from './screens/front.js';
 import {ob} from './screens/first-run.js';
 import './screens/onkey.js';
 import {names} from './screens/menu.js';
-import {hearEnd, pause, stop, wake} from './screens/pause.js';
+import {pause, stop, wake} from './screens/pause.js';
 import {awake} from './play/clock.js';
 import {pick} from './play/sets.js';
 import {intro} from './screens/home.js';
@@ -26,7 +26,7 @@ document.addEventListener('visibilitychange', () => {
       if (g) stop();
       else closeMic();
     } else if (g && !g.copy) {
-      if (g.hear) hearEnd();
+      if (g.hear) g.hear();
       pause(true, true);
     }
     return;

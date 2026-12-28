@@ -100,5 +100,5 @@ function tune(x, ch, T) {
 // the beats of one lap, with the last note held to its end
 export const length = () => g.ev.at(-1).p + g.ev.at(-1).d;
 
-// Does a tune in the same key follow this run (after.js)? After every scale that goes round, but not after chords.
-export const tuneComes = () => !!g.o.scale && !seq && g.p.kind === 'Scale' && tuneLast();
+// Does a tune in the same key follow this run (after.js)? After every scale of the circle that goes round, but not after chords, and not in a lesson. The scales written for a lesson have no key there (of), so no tune fits them.
+export const tuneComes = () => !!g.o.scale && !seq && g.p.kind === 'Scale' && !!g.p.of && tuneLast();

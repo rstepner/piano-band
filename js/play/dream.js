@@ -118,11 +118,11 @@ export function onward() {
 // Then the scene of waking up plays, and the first screen opens underneath.
 async function woke({res}) {
   const {lesson, first} = placeOf(res),
-    i = LESSONS.findIndex(l => l.id === lesson),
+    i = LESSONS.findIndex(l => l.parts.some(p => p.id === lesson)),
     l = LESSONS[i];
   save.rp = won(res, 3);
-  openTo(venueOf(lesson));
-  save.from = save.piece = lesson;
+  openTo(venueOf(l.id));
+  save.from = save.piece = l.id;
   save.first = first;
   store();
   flow.part = 0;

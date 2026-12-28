@@ -15,11 +15,12 @@ import {
   gigPassed,
   isOpen,
   lastOpen,
-  learnt,
+  learned,
   lessonNow,
   lockOf,
   locked,
   needs,
+  played,
   starsOf,
   stepsDone,
 } from '../play/progress.js';
@@ -86,7 +87,7 @@ const lessonOf = id => LESSONS.find(l => l.id === id);
 
 // what comes next at venue v. A place you have not come to has nothing that is next.
 function nextAt(v) {
-  if (song()) return stopsOf(song()).find(s => !s.done.every(Boolean))?.id || 'whole';
+  if (song()) return stopsOf(song()).find(s => !s.side && !s.done.every(Boolean))?.id || 'whole';
   if (!isOpen(v)) return '';
   if (!locked(v)) return 'gig' + v;
   return lessonNow()?.id || 'song' + v;
@@ -127,12 +128,15 @@ const places = () =>
     open: isOpen(v),
   }));
 const songStops = () =>
-  stopsOf(song()).map(({id, name, icon, done}) => {
-    const all = done.every(Boolean);
+  stopsOf(song()).map(({id, name, icon, done, side}) => {
+    const all = done.every(Boolean),
+      hollow = id === 'whole' && done[0] && !all; // played, and not yours yet
     return {
       id,
       name,
-      label: all ? ', done' : '',
+      side,
+      hollow,
+      label: all ? ', done' : hollow ? ', played' : '',
       pic: starPic(all ? 'ok' : icon, '', all),
       ring: () => done,
       inside: ic(icon),
@@ -145,9 +149,10 @@ function stopsAt(v) {
     ...ids.map(lessonOf).map(l => ({
       id: l.id,
       name: l.nick,
-      label: learnt(l) ? ', done' : '',
-      pic: starPic(learnt(l) ? 'ok' : '', '', learnt(l)),
-      ring: () => stepsDone(l),
+      label: learned(l) ? ', learned' : played(l) ? ', played' : '',
+      pic: starPic(learned(l) ? 'ok' : '', '', learned(l)),
+      hollow: played(l) && !learned(l),
+      ring: () => [...stepsDone(l), learned(l)],
       inside: ic('play'),
     })),
     ...(own
@@ -165,7 +170,7 @@ function stopsAt(v) {
     {
       id: 'gig' + v,
       name: gigNameOf(v),
-      label: isOpen(v) && !locked(v) ? won(starsOf('gig' + v)) : ', locked',
+      label: isOpen(v) && !locked(v) ? (gigPassed(v) ? won(starsOf('gig' + v)) : '') : ', locked',
       pic: sign(v) + (isOpen(v) && !locked(v) ? '' : LOCK),
       ring: () => [gigPassed(v)],
       inside: `${sign(v)}<b>${ic('play')}</b>`,
@@ -177,33 +182,33 @@ function stopsAt(v) {
 const SLOT = 100, // the least room for a stop of a small road, and the most
   WIDE = 170,
   TIGHT = 130, // with less, the large name of a gig needs two lines
-  APART = 150; // from place to place
+  APART = 150, // from place to place
+  HALF = 50; // from the middle of a large sign to its edge
 function road() {
   const u = unit(),
     small = here !== -1,
     stops = song() ? songStops() : small ? stopsAt(here) : places(),
     n = stops.length,
     room = win.w - edge.l - edge.r - 24 * u,
-    slot = small ? Math.max(SLOT * u, Math.min(WIDE * u, room / n)) : APART * u,
-    fits = n * slot <= win.w - edge.l - edge.r;
+    slot = small ? Math.max(SLOT * u, Math.min(WIDE * u, room / n)) : APART * u;
   // a small road stands in the middle when all of it fits, a little to the left if the name of its gig would come too near the edge
-  let start = Math.max(16, edge.l) + 6 * u;
-  if (fits) {
-    start = (win.w - n * slot) / 2;
-    if (small) start -= Math.max(0, start + (n - 0.5) * slot + 84 * u - (win.w - Math.max(16, edge.r)));
-  }
+  let start = (win.w - n * slot) / 2;
+  if (small) start -= Math.max(0, start + (n - 0.5) * slot + 84 * u - (win.w - Math.max(16, edge.r)));
+  // it scrolls when there are too many stops, or when the first one would be off the page
+  const fits = n * slot <= win.w - edge.l - edge.r && start + slot / 2 >= edge.l + HALF * u;
+  if (!fits) start = Math.max(16, edge.l) + 6 * u;
   const mid = i => start + (i + 0.5) * slot,
     big = stops.findIndex(s => s.id === at),
     come = small ? (song() || isOpen(here) ? mid(big) : 0) : mid(stops.findLastIndex(s => s.open)),
     end = fits ? win.w : mid(n - 1) + slot / 2 + Math.max(16, edge.r);
-  const html = stops.map(({id, name, label, pic, ring, inside, gig}, i) => {
+  const html = stops.map(({id, name, label, pic, ring, inside, gig, hollow}, i) => {
     const pos = `style="--x:${mid(i).toFixed(1)}px;--y:${roadY(mid(i), u).toFixed(1)}px"`,
-      kind = id.startsWith('at') ? ' place' : gig ? ' gig' : '';
+      kind = id.startsWith('at') ? ' place' : gig ? ' gig' : hollow ? ' hollow' : '';
     return i === big
       ? `<button class="stop big${kind}" data-stop="${id}" aria-label="${name}${label}, next" aria-current="true" ${pos}>${ringPic(ring())}<i class="go">${inside}</i></button><div class="tag${gig && slot < TIGHT * u ? ' two' : ''}" ${pos}>${name}</div>`
       : `<button class="stop${kind}" data-stop="${id}" aria-label="${name}${label}" ${pos}>${pic}<span class="nick">${name}</span></button>`;
   });
-  return `<div class="road" style="--u:${u.toFixed(3)}px;--slot:${slot.toFixed(1)}px;width:${end}px"><svg class="line" width="${end}" height="1" aria-hidden="true">${roadPic(mid(0), mid(n - 1), come, u)}</svg>${html.join('')}</div>`;
+  return `<div class="road" style="--u:${u.toFixed(3)}px;--slot:${slot.toFixed(1)}px;width:${end}px"><svg class="line" width="${end}" height="1" aria-hidden="true">${roadPic(mid(0), mid(stops.findLastIndex(s => !s.side)), come, u)}</svg>${html.join('')}</div>`;
 }
 
 // When you looked along the road and stopped, it goes back by itself, so that home always has its play sign.
@@ -217,6 +222,8 @@ function watch(row, home) {
   };
   row.onscroll();
 }
+// what the lessons of venue v are about. The hall has none
+const topics = v => (VENUE[v].topics ? `<small>${VENUE[v].topics}</small>` : '');
 // draw the road that is up as it stands
 function show() {
   const small = here !== -1,
@@ -226,7 +233,7 @@ function show() {
   // new: nothing done yet, the big sign beats
   openPage(
     small ? 'place' : 'path',
-    `<div class="home${Object.keys(save.pd).length ? '' : ' new'}"><div class="hs"></div>${small ? `<h2>${song() ? esc(short(song())) : VENUE[v].name}</h2>` : ''}<div class="row">${road()}</div></div>`,
+    `<div class="home${Object.keys(save.pd).length ? '' : ' new'}"><div class="hs"></div>${small ? `<h2>${song() ? esc(short(song())) : VENUE[v].name + topics(v)}</h2>` : ''}<div class="row">${road()}</div></div>`,
   );
   const box = $('ckeys'),
     row = box.querySelector('.row');

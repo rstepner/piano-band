@@ -4,7 +4,9 @@ import {$, flow, save, src, to} from '../state.js';
 import {rouse, tuneUp} from '../sound.js';
 import {ic, pianoPic} from '../draw/art.js';
 import {canKeys, connect, useKeys, useMic, wantMic, wire} from '../piano/input.js';
+import {LESSONS} from '../content/lessons.js';
 import {DREAMING, dream, dreamHall, obEnd, onward} from '../play/dream.js';
+import {rehearse} from '../play/rehearsal.js';
 import {onTurn} from './edges.js';
 import {front} from './front.js';
 import {menu} from './menu.js';
@@ -40,12 +42,13 @@ export function ob(k, failed) {
     for (const [, file] of dreamHall().matchAll(/href="([^"]*)"/g)) new Image().src = file;
     o.innerHTML = `<div class="find">${pianoPic()}<h2>Your piano</h2>${pianos(failed)}</div><button class="round" data-ob="skip" aria-label="Skip">${ic('next')}</button>`;
   } else if (k === DREAMING) {
-    // the hall, and one key of the piano to press. Who is new begins at lesson 1. Who comes back for the test only skips it. The piano is asked for now, so that its keys start it.
+    // the hall, and one key of the piano to press. Who is new is in the first lesson at once. Who comes back for the test only skips it. The piano is asked for now, so that its keys start it.
     o.innerHTML = `<button class="hall" data-ob="aud" aria-label="Play the piano">${dreamHall()}${PRESS}</button><div class="quiz"><p>Play what you can. This finds your level.</p><button data-ob="skip">${save.ob ? 'Skip' : "I'm new to piano"}</button></div>`;
     if (!src && !wantMic) wire();
   } else {
+    const fresh = !save.ob;
     obEnd();
-    front();
+    fresh ? rehearse(LESSONS[0]) : front();
   }
 }
 onTurn(() => flow.ob === DREAMING && $('ob').querySelector('[data-ob=aud]') && ob(flow.ob));

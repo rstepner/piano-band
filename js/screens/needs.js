@@ -4,24 +4,29 @@
 import {$, flow, g, to} from '../state.js';
 import {STYLE} from '../content/own.js';
 import {gigNameOf} from '../content/venues.js';
-import {ic, ringPic} from '../draw/art.js';
-import {lastOpen, learnt, lessonNow, needs, setFor} from '../play/progress.js';
+import {ic, starPic} from '../draw/art.js';
+import {lastOpen, needs, played, tuneOf} from '../play/progress.js';
+import {needed} from '../play/score.js';
 import {rehearse, rehearseSong} from '../play/rehearsal.js';
 import {openWriting} from '../play/write.js';
 import {lower, many} from '../util.js';
 
 // Of each need: its picture, what it says, how far you are, and where a tap leads.
 const LINE = {
-  learn({v, left}) {
-    const set = setFor(v),
-      more = left < set.length ? 'more ' : '';
+  // the star it has on the road, and what one that was played still takes
+  learn({l}) {
+    const tune = tuneOf(l),
+      n = tune.ev.length,
+      had = played(l);
     return {
-      pic: `<i class="day-ring">${ringPic(set.map(learnt))}${ic('sun')}</i>`,
-      text: left ? `Learn ${many(left, more + 'lesson')}` : many(set.length, 'lesson') + ' done',
-      far: left ? `${set.length - left} of ${set.length}` : '',
-      go: () => rehearse(lessonNow()),
+      pic: starPic('', ''),
+      hollow: had,
+      text: `Learn ${l.nick}`,
+      far: had ? `needs ${needed(n)} of ${n} notes` : '',
+      go: () => rehearse(l),
     };
   },
+  lessons: ({n}) => ({pic: starPic('ok', '', true), text: `${many(n, 'lesson')} learned`, far: ''}),
   song({own, written, done}) {
     const {name} = STYLE[own],
       text = !written ? 'Write your own song' : (done ? 'Your song' : 'Rehearse your song') + (name && `, ${name}`);
@@ -53,8 +58,8 @@ function open(head, list) {
     'beforeend',
     `<dialog id="needs" aria-label="${head}"><button class="round" data-need="-1" aria-label="Close">${ic('close')}</button><h2>${head}</h2>${lines
       .map(
-        ({pic, text, far}, i) =>
-          `<button data-need="${i}" class="${list[i].done ? 'done' : i === first ? 'first' : ''}"${list[i].done ? ' disabled' : ''}><em>${pic}</em><b>${text}</b><span>${far}</span>${ic(list[i].done ? 'ok' : 'next')}</button>`,
+        ({pic, text, far, hollow}, i) =>
+          `<button data-need="${i}" class="${list[i].done ? 'done' : i === first ? 'first' : ''}"${list[i].done ? ' disabled' : ''}><em${hollow ? ' class="hollow"' : ''}>${pic}</em><b>${text}</b><span>${far}</span>${ic(list[i].done ? 'ok' : 'next')}</button>`,
       )
       .join('')}</dialog>`,
   );

@@ -29,7 +29,8 @@ export function tale(g, run, {again, comesBack, mic} = {}) {
     right = mic ? 'heard' : 'right',
     none = mic ? 'Nothing was missed.' : 'Nothing to fix.',
     weak = !again && ok < WEAK * run.N,
-    bar = k => Math.max(0, barNo(p, ev[k].p)) + 1, // the notes that lead in belong to bar 1
+    // the notes that lead in belong to bar 1. In a song you added, a part says the bars of the song, as its name does
+    bar = k => Math.max(0, barNo(p, ev[k].p)) + 1 + (p.added ? p.from : 0),
     bars = [...new Set(ev.map((_, k) => bar(k)))],
     inBar = (b, set) => [...set.keys()].filter(k => bar(k) === b).length;
   return {
@@ -92,4 +93,24 @@ export function tale(g, run, {again, comesBack, mic} = {}) {
       name = LET[((s.step % 7) + 7) % 7] + s.acc;
     return `${where}${what} You played ${name === n.s ? 'it in another octave' : name}.`;
   }
+}
+
+// The same for the tune of a lesson, or a whole song you added, while it is not yours yet. It has two tries in a sitting.
+// ok of n notes were right, and it takes need. was: how many in the try before, if there was one. from, to: the bars that are played slowly now, as far as they slipped. most: they are the worst.
+// can: what you can do now that it is yours. added: it is a song you added. more: a lesson comes after it. how: the first line, read: the one under it.
+export function verdict({name, ok, n, need, was, from, to, most, can, added, more, mic}) {
+  const of = `${ok} of ${n}${mic ? ' heard' : ''}.`;
+  if (ok >= need) return {how: `${of} ${name} is yours.`, read: can};
+  if (was !== undefined)
+    return {
+      how: `${of} ${ok > was ? 'Closer. ' : ''}That is enough for today.`,
+      read: added
+        ? 'The whole song is here when you come back.'
+        : `${name} comes first next time.${more ? ' The next lesson is open.' : ''}`,
+    };
+  const [bars, them] = from === to ? [`Bar ${from}`, 'it'] : [`Bars ${from} to ${to}`, 'them'];
+  return {
+    how: `${ok} of ${n} notes ${mic ? 'heard' : 'right'}. ${need} makes it yours.`,
+    read: `${bars} slipped${most ? ' the most' : ''}. We play ${them} slowly, then the tune once more.`,
+  };
 }

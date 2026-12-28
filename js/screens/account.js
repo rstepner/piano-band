@@ -5,7 +5,7 @@ import {$, SAVED, closeStore, flow, g, isOld, onStore} from '../state.js';
 import {newSongs} from '../content/added.js';
 import {LESSONS} from '../content/lessons.js';
 import {esc, ic} from '../draw/art.js';
-import {learnt} from '../play/progress.js';
+import {played} from '../play/progress.js';
 import {me, note, on, pick, sendCode, signIn, signOut, sync, waiting} from '../sync.js';
 import {idle} from './fresh.js';
 import {menu} from './menu.js';
@@ -142,7 +142,7 @@ function home() {
   if (pick === 'ask') return open(); // nothing is saved until you choose
   if (user) return;
   if (Date.now() - sent < HOUR) return open(); // the phone dropped the page while you were reading the email
-  if (asked || !LESSONS.some(learnt)) return;
+  if (asked || !LESSONS.some(played)) return;
   note({asked: 1});
   open();
 }

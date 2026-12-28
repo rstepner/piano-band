@@ -152,7 +152,7 @@ function own(struck) {
       'read',
       'At your own pace',
       all ? `The hand${teach.hands.length > 1 ? 's show' : ' shows'} the next finger.` : 'The keys show the next note.',
-      '<div class="rounds"><i class="now"></i><i></i><i></i></div>',
+      '<div class="rounds"><i class="now"></i><i></i><i></i><p class="hint" aria-hidden="true"></p></div>',
     ),
   );
   ownPace(struck);

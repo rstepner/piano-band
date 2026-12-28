@@ -1,7 +1,8 @@
-// Lessons 20 to 22, the rehearsals before the world tour.
+// The lessons of the send-off, the rehearsals before the world tour.
 
 import {er} from './ear.js';
 import {rl} from './reading.js';
+import {K545, MOZ1} from './studio.js';
 import {tune} from './tune.js';
 
 // Arabesque, bars 3 to 9. They come twice: first with bar 10 (first ending), then with bar 11 (second ending).
@@ -15,23 +16,132 @@ const arabR =
   'r:.5 E5:.5 E5:.5 F5:.5 D5:.5 r:.5 D5:1.5 G5:.5 D5:.5 E5:.5 ';
 const arabF = '12321 12345 12345 12345 0334 22 0523 ';
 
-// Gymnopédie: two bars of the left hand.
-const gym = 'G2~3:1 ^B3+D4+F#4:2 D2~3:1 ^A3+C#4+F#4:2 ',
-  gymThin = 'G2~3:1 ^B3+D4:2 D2~3:1 ^A3+C#4:2 ';
-
-// The Entertainer: patterns that come back.
-const ragOpen = 'E4 C5:.5 E4 C5:.5 E4 ',
-  ragClose = 'E5 C5 D5 E5:.5 B4 D5:.5 ',
-  ragTurn = 'E5 C5 D5 E5:.5 C5 D5 C5 ';
-const ragOpenL = 'C3 E3+G3+C4 G2 G3+Bb3+C4 F2 A3+C4 E2 ',
-  ragCloseL = 'G2 E3+G3+C4 G2 F3+G3+B3 ';
+// ---------- Mozart, Sonata in C, K.545. Its first four bars are in studio.js ----------
+const MOZ2 = {
+  // bars 5 to 12
+  right: `A4:.5 B4 C5 D5 E5 F5 G5 A5 G5 F5 E5 D5 C5 B4 A4 G4:.5 A4 B4 C5 D5 E5 F5 G5 F5 E5 D5 C5 B4 A4 G4
+   F4:.5 G4 A4 B4 C5 D5 E5 F5 E5 D5 C5 B4 A4 G4 F4 E4:.5 F4 G4 A4 B4 C5 D5 E5 D5 C5 B4 A4 G4 F4 E4
+   D4:.5 E4 F4 G4 A4 B4 C#5 D5 A4 B4 C#5 D5 E5 F5 G5 A5 B5 C6 B5 A5 G5 F5 E5 F5 G5 A5 G5 F5 E5 D5 C5
+   B4:.5 G5:.5 E5:.5 C5:.5 D5:.5 G5:.5 E5:.5 C5:.5 D5:1 B4+D5+G5:1 G4:1 r:1`,
+  left: `F4:1 r:2 F3+C4:1 E3+C4:1 r:2 E3+C4:1 D3+C4:1 r:2 D3+B3:1 C3+C4:1 r:2 C3+E3:1
+   F3+A3:4 F3:1.5 G3:.5 A3:1.5 F#3:.5
+   G2 B2 D3 G3 G2 C3 E3 G3 G2 B2 D3 G3 G2 C3 E3 G3 G2:1 G3:1 G2:1 r:1`,
+  // the printed numbers, with the steps between them filled in
+  rf: `123 12345432 1432 123 12345432 1432 123 12345432 1432 123 12345432 1432
+   123 12345 2341234 1232 1432 3454321 2 15312 531 252`,
+  h: 'F F F F C C C C Dm Dm Dm G C C C C Dm Dm Dm Dm Dm Dm Dm D G C G C G G G G',
+  // the four runs grow to their top note and fade again
+  dyn: [
+    [0, 'p'],
+    ...[0, 4, 8, 12].flatMap(x => [
+      [x + 0.5, '<'],
+      [x + 1.75, ''],
+      [x + 2, '>'],
+      [x + 3.75, ''],
+    ]),
+    [16, 'p'],
+    [18, '<'],
+    [19.75, ''],
+    [24, 'f'],
+  ],
+};
+// the first tune counts in quarters and the second in sixteenths, so give the first its lengths in full
+const full = txt =>
+  txt
+    .trim()
+    .split(/\s+/)
+    .map(t => (t.includes(':') ? t : t + ':1'))
+    .join(' ') + ' ';
 
 export const REHEARSALS = [
   {
-    id: 'L20',
-    t: '20. Fast runs',
+    t: 'A minor',
+    learn: 'The A minor scale. All white keys, from A to A. After finger 3, the thumb goes under.',
+    nick: 'A minor',
+    card: {
+      big: 'A minor',
+      keys: {57: 1, 59: 2, 60: 3, 62: 1, 64: 2, 65: 3, 67: 4, 69: 5},
+    },
+    parts: [
+      tune({
+        id: 'L9a',
+        kind: 'Scale',
+        t: 'A natural minor scale',
+        bar: 4,
+        bpm: 60,
+        def: 0.5,
+        allF: true,
+        loop: true,
+        f: '12312345 4321321',
+        h: 'Am Am',
+        x: 'A3 B3 C4 D4 E4 F4 G4 A4 G4 F4 E4 D4 C4 B3 A3:1',
+      }),
+      tune({
+        id: 'chorale',
+        t: 'Chorale in A minor (Bach)',
+        parts: [
+          ['First line', 1, 2, 1, 'The notes of your A minor scale, down from A to D.'],
+          ['Second line', 3, 4, 1, 'Up to C, then home to A. All white keys.'],
+        ],
+        src: 'Befiehl du deine Wege, from the Bach chorales of CCARH, on CPDL. The typed copy is in the Eyes and Ears anthology (github.com/PaulMorris/eyes-and-ears-clairnote)',
+        bar: 4,
+        pick: 1,
+        hb: 2,
+        bpm: 70,
+        f: '2543212 4554343',
+        hand: {keys: {62: 1, 64: 2, 65: 3, 67: 4, 69: 5}, text: 'Right hand. Finger 2 on E, little finger on A.'},
+        h: 'Am Am Dm E Am E Am Am',
+        x: 'E4 A4 G4 F4 E4 D4:2 E4 B4 C5 C5 B4:.5 A4:.5 B4 A4:3',
+      }),
+    ],
+  },
+
+  {
+    t: 'A minor with G sharp',
+    learn: 'A minor again, but G is now G sharp, just below A. This is harmonic minor.',
+    nick: 'G sharp',
+    hear: {from: 4, n: 4}, // E, F, G sharp, A
+    card: {
+      big: 'G sharp',
+      keys: {57: 1, 59: 2, 60: 3, 62: 1, 64: 2, 65: 3, 68: 4, 69: 5},
+    },
+    parts: ['Am1', 'chAm', er(0), 'elise'],
+  },
+
+  {
+    t: 'B minor',
+    learn: 'The B minor scale. F and C are sharp. After finger 3, the thumb goes under to E.',
+    nick: 'B minor',
+    card: {
+      big: 'B minor',
+      keys: {59: 1, 61: 2, 62: 3, 64: 1, 66: 2, 67: 3, 69: 4, 71: 5},
+    },
+    parts: [
+      tune({
+        id: 'L12a',
+        kind: 'Scale',
+        t: 'B natural minor scale',
+        k: 2,
+        bar: 4,
+        bpm: 60,
+        def: 0.5,
+        allF: true,
+        loop: true,
+        f: '12312345 4321321',
+        h: 'Bm Bm',
+        x: 'B3 C#4 D4 E4 F#4 G4 A4 B4 A4 G4 F#4 E4 D4 C#4 B3:1',
+      }),
+      'Bm1',
+      'chBm',
+      er(3),
+      'king',
+    ],
+  },
+
+  {
+    t: 'Fast runs',
     learn: 'Four quick notes on one beat. One finger for each key, starting on A.',
-    nick: 'Faster runs',
+    nick: 'Fast runs',
     card: {big: 'Fast runs', keys: {69: 1, 71: 2, 72: 3, 74: 4, 76: 5}},
     parts: [
       tune({
@@ -75,179 +185,80 @@ export const REHEARSALS = [
   },
 
   {
-    id: 'L21',
-    t: '21. Seventh chords',
-    learn: 'A seventh chord has four notes. Here F sharp comes on top of G, B and D.',
-    nick: 'Seventh chords',
-    hear: {from: 1, n: 1}, // the chord with the seventh
-    card: {big: 'Seventh chords', keys: {38: 5, 57: 5, 61: 3, 66: 1}},
+    t: 'Long runs',
+    learn: 'A scale over two octaves. In the middle the thumb goes under to C, and you go on up.',
+    nick: 'Long runs',
+    hear: {from: 5, n: 4}, // where the thumb goes on into the second octave
+    card: {
+      big: 'Two octaves',
+      keys: {60: 1, 62: 2, 64: 3, 65: 1, 67: 2, 69: 3, 71: 4, 72: 1, 74: 2, 76: 3, 77: 1, 79: 2, 81: 3, 83: 4, 84: 5},
+    },
     parts: [
+      'C',
       tune({
-        id: 'L21a',
-        kind: 'Drill',
-        t: 'Add one more note',
+        id: 'L15a',
+        kind: 'Scale',
+        t: 'D major scale, two octaves, left hand',
         k: 2,
-        bar: 3,
+        bar: 4,
+        hb: 2,
         bpm: 60,
-        lh: true,
-        loop: true,
-        hand: {keys: {55: 5, 59: 3, 62: 2, 66: 1}, text: 'Left hand. Play three notes, then add one more on top.'},
-        h: 'G Gmaj7 D Dmaj7',
-        x: 'G3+B3+D4:3 G3+B3+D4+F#4:3 D3+F#3+A3:3 D3+F#3+A3+C#4:3',
-      }),
-      tune({
-        id: 'L21d',
-        kind: 'Drill',
-        t: 'Jump to the chord',
-        k: 2,
-        bar: 3,
-        bpm: 60,
+        def: 0.5,
         lh: true,
         allF: true,
         loop: true,
-        pedal: true,
-        f: '51 51 51 51',
-        hand: {keys: {43: 5, 59: 5, 62: 3, 66: 1}, text: 'Left hand. Low G, then jump up to the chord.'},
-        h: 'Gmaj7 Dmaj7 Gmaj7 Dmaj7',
-        left: gym + gym,
+        f: '54321321 4321321 23123412 312345',
+        h: 'D A D A A D A D',
+        x: 'D2 E2 F#2 G2 A2 B2 C#3 D3 E3 F#3 G3 A3 B3 C#4 D4 C#4 B3 A3 G3 F#3 E3 D3 C#3 B2 A2 G2 F#2 E2 D2:2',
       }),
-      rl(3),
-      // Left out: the F sharp in the left hand chords of bars 9 to 12. The right hand is still holding that key.
       tune({
-        id: 'L21b',
-        t: 'Gymnopédie No. 1 (Satie)',
+        id: 'L15b',
+        t: 'Sonata runs (Mozart)',
         parts: [
-          ['Left hand', 1, 4, 0, 'The jump you just practised: a low note, then the chord.'],
-          ['Right hand', 5, 8, 0, 'The tune alone, slow and even. It starts on beat 2.', 'r'],
-          ['Both hands', 5, 8, 0, 'The tune over the same two chords.'],
+          ['Runs from A and G', 1, 2, 0, 'A scale up and down again. The next one does the same, one key lower.'],
+          ['Runs from F and E', 3, 4, 0, 'The same run, one key lower each time.'],
+          ['Up to high C', 5, 6, 0, 'The run from D has a C sharp in it. Then it climbs to the high C.'],
+          ['Ending', 7, 8, 0, 'The runs are over. The left hand plays broken chords, low to high.'],
         ],
-        k: 2,
-        bar: 3,
-        bpm: 66,
-        dyn: [
-          [0, 'pp'],
-          [13, '<'],
-          [19, ''],
-          [20, '>'],
-          [24, ''],
-        ],
-        pedal: true,
-        src: 'ftp/SatieE/gymnopedie_1/gymnopedie_1.ly, bars 1 to 12',
-        hand: {
-          keys: {43: 5, 59: 5, 62: 3, 66: 1},
-          text: 'Slow and soft. The left hand starts. The right hand joins in bar 5.',
-        },
-        h: 'Gmaj7 Dmaj7 Gmaj7 Dmaj7 Gmaj7 Dmaj7 Gmaj7 Dmaj7 Gmaj7 Dmaj7 Gmaj7 Dmaj7',
-        left: gym.repeat(4) + gymThin.repeat(2),
-        right: 'r:13 F#5 A5 G5 F#5 C#5 B4 C#5 D5 A4:3 F#4:12',
+        src: `${K545} bars 5-12`,
+        bar: 4,
+        hb: 1,
+        bpm: 60,
+        def: 0.25,
+        hand: {keys: {69: 1, 71: 2, 72: 3, 74: 1}, text: 'Right thumb on A. After finger 3 the thumb goes under to D.'},
+        ...MOZ2,
       }),
     ],
   },
 
   {
-    id: 'L22',
-    t: '22. Ragtime',
-    learn: 'Ragtime left hand. Finger 5 plays a low note, then the hand jumps up to the chord.',
-    nick: 'Ragtime',
-    hear: {n: 4}, // low, chord, low, chord
-    card: {big: 'Ragtime left hand', keys: {48: 5, 52: 5, 55: 3, 60: 1}},
+    t: 'Both halves',
+    learn: 'You know both halves. Now the opening goes straight on into the runs.',
+    nick: 'Whole sonata',
+    hear: {part: 1, n: 3},
+    card: {big: 'Both halves', keys: {60: 5, 64: 3, 67: 1, 72: 1, 76: 3, 79: 5}},
     parts: [
+      er(2),
       tune({
-        id: 'L22a',
-        kind: 'Drill',
-        t: 'Low note, then chord',
-        bar: 2,
-        bpm: 60,
-        def: 0.5,
-        lh: true,
-        allF: true,
-        loop: true,
-        f: '5151 5151 5151 51',
-        hand: {
-          keys: {48: 5, 52: 5, 55: 3, 60: 1},
-          text: 'Left hand. Finger 5 on the low note, then jump up to the chord.',
-        },
-        h: 'C G7 C C',
-        x: 'C3 E3+G3+C4 G2 E3+G3+C4 G2 F3+G3+B3 G2 F3+G3+B3 C3 E3+G3+C4 G2 E3+G3+C4 C3 E3+G3+C4:1.5',
-      }),
-      tune({
-        id: 'L22d',
-        kind: 'Drill',
-        t: 'Between the beats',
-        bar: 2,
-        bpm: 50,
-        def: 0.5,
-        loop: true,
-        hand: {keys: {48: 5, 67: 1, 72: 4}, text: 'The left hand keeps the beat. The right hand plays in between.'},
-        h: 'C C',
-        left: 'C3 E3+G3+C4 G2 E3+G3+C4 C3 E3+G3+C4 C3:1',
-        right: 'G4:.25 C5 G4:.25 G4:.25 C5 G4:.25 G4:.25 C5 G4:.25 C5:1',
-      }),
-      // Left out: in the right hand, all but the lowest note of each octave or chord, which leaves the tune of lesson 13.
-      // In the left hand, the upper note of each octave, the low D of the chord in bar 11, and the pickup chord.
-      // Also the three notes at the end that lead on to the next part of the piece.
-      tune({
-        id: 'L22b',
-        t: 'The Entertainer (Joplin)',
-        parts: [
-          ['Left hand', 1, 4, 0.5, 'Low note, then chord, as you just played. Only the low note moves more.', 'l'],
-          ['Both hands', 1, 4, 0.5, 'The right hand is the tune of lesson 13.'],
-          ['Second line', 5, 8, 0.5, 'The left hand steps down here: F, E, E flat, D.'],
-          ['Round and round', 13, 16, 0.5, 'The tune goes round, and the left hand steps down from C to G.'],
-        ],
-        bar: 2,
-        pick: 0.5,
-        bpm: 60,
+        id: 'L15c',
+        t: 'Sonata in C, so far (Mozart)',
+        parts: [['The join', 4, 5, 0, 'You know both halves. This is where the opening goes on into the first run.']],
+        src: `${K545} bars 1-12`,
+        bar: 4,
+        hb: 1,
+        bpm: 66,
         def: 0.25,
-        dyn: [
-          [-0.5, 'p'],
-          [3, '<'],
-          [4, 'f'],
-          [7, '>'],
-          [8, 'p'],
-          [11, '<'],
-          [12, 'f'],
-          [15, '>'],
-          [16, 'p'],
-          [19, '<'],
-          [20, 'f'],
-        ],
-        src: 'ftp/JoplinS/entertainer/entertainer.ly, bars 5 to 19 and 21, with the pickup from bar 4',
-        hand: {keys: {48: 5, 52: 5, 55: 3, 60: 1}, text: 'Right hand starts on D. Left little finger goes to low C.'},
-        h: 'C F G7 C C F D7 G C F G7 C C F G7 C',
-        left:
-          (
-            'r ' +
-            ragOpenL +
-            'G3+C4 ' +
-            ragCloseL +
-            'C3 E3+G3+C4 E3+G3+C4 G3+B3 ' +
-            ragOpenL +
-            'Eb2 D2 F#3+A3+C4 D3 F#3+A3+C4 G3+B3 G2 A2 B2 ' +
-            ragOpenL +
-            'G3+C4 ' +
-            ragCloseL +
-            'C3 E3+G3+C4 G3+C4+E4 r ' +
-            'C3 G3+C4+E4 Bb2 G3+C4+E4 A2 A3+C4+F4 Ab2 Ab3+C4+F4 G2 G3+C4+E4 G2 G3+B3 C3+G3+C4 G2 C2 r'
-          ).replace(/ (?=\S)/g, ':.5 ') + ':.5',
-        right:
-          'D4 D#4 ' +
-          ragOpen +
-          'C5:1.5 C5 D5 D#5 ' +
-          ragClose +
-          'C5:1.5 D4 D#4 ' +
-          ragOpen +
-          'C5:1.75 A4 G4 F#4 A4 C5 E5:.5 D5 C5 A4 D5:1.5 D4 D#4 ' +
-          ragOpen +
-          'C5:1.5 C5 D5 D#5 ' +
-          ragClose +
-          'C5:1.5 C5 D5 ' +
-          ragTurn +
-          ragTurn +
-          ragClose +
-          'C5:1.25 r:.75',
+        lclef: {0: 'treble', 4: 'bass'},
+        hand: {
+          keys: {60: 5, 64: 3, 67: 1, 72: 1, 76: 3, 79: 5},
+          text: 'Left little finger on middle C. Right thumb on the next C up.',
+        },
+        right: full(MOZ1.right) + MOZ2.right,
+        left: MOZ1.left + MOZ2.left,
+        rf: MOZ1.rf + MOZ2.rf,
+        h: MOZ1.h + ' ' + MOZ2.h,
+        dyn: MOZ2.dyn.map(([t, m]) => [t + 16, m]),
       }),
-      er(0),
     ],
   },
 ];

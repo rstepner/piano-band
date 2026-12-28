@@ -6,7 +6,7 @@ import {LESSONS} from '../content/lessons.js';
 import {KEYTUNE, byId, kind, short} from '../content/pieces.js';
 import {VENUE, gigNameOf} from '../content/venues.js';
 import {LEVELS, levelFor} from './keys.js';
-import {lastDay, lastOpen} from './progress.js';
+import {lastDay, lastOpen, tuneOf} from './progress.js';
 import {list, lower} from '../util.js';
 
 // The kinds of practice you can choose. what: what it is good for.
@@ -51,13 +51,14 @@ function handsOf(p) {
 // its name on the page: 'G major' alone does not say that it is a scale
 export const titleOf = p =>
   (kind(p) === 'Drill' ? p.t : short(p)) + (kind(p) === 'Scale' && !/scale/i.test(p.t) ? ' scale' : '');
-// p: the piece, or the step of a lesson. laps: how many rounds, when the rehearsal says so. tune: the last of several keys, which a tune follows
+// p: the piece, or the step of a lesson. laps: how many rounds, when the rehearsal says so. tune: one in the same key follows
 function what(p, laps, tune) {
-  const rounds =
-    {
-      1: ` One round, then ${tune ? 'a short tune in this key' : 'something else'}.`,
-      3: ' Three rounds with the band, then a short tune in this key.',
-    }[laps] || ' Round and round with the band, then a short tune in this key.';
+  const then = tune ? ', then a short tune in this key' : '',
+    rounds =
+      {
+        1: ` One round${then || ', then something else'}.`,
+        3: ` Three rounds with the band${then}.`,
+      }[laps] || ` Round and round with the band${then}.`;
   switch (kind(p)) {
     case 'Scale':
       return `Up and down with ${handsOf(p)}.${rounds}`;
@@ -78,27 +79,20 @@ const SKILL = {
 };
 const inGig = p => VENUE[lastOpen()].gig.includes(p.id) || VENUE[lastOpen()].own === p.id;
 
-// the tune that a lesson works towards
-const goalOf = l => l.parts.findLast(x => kind(x) === 'Tune');
 // how a lesson begins
 export const ofNew = l => ({
   what: l.learn,
-  why: `${goalOf(l) ? `You need it for ${short(goalOf(l))}. ` : ''}Hear it, find it on your piano, then read it.`,
+  why: `You need it for ${short(tuneOf(l))}. Hear it, find it on your piano, then read it.`,
 });
 // a step of lesson l
 export function ofStep(l, p) {
-  const goal = goalOf(l);
+  const goal = tuneOf(l);
   return {
-    what: what(p),
-    why:
-      p === goal
-        ? `Here you use it in real music: ${l.nick}.`
-        : ['Read', 'Ear'].includes(kind(p)) || !goal
-          ? SKILL[kind(p)]
-          : `It gets you ready for ${short(goal)}.`,
+    what: what(p, 3),
+    why: p === goal ? `Here you use it in real music: ${l.nick}.` : p.why || SKILL[kind(p)],
   };
 }
-// any other piece
+// any other piece. afterwards: when keys take turns, the last one, which a tune follows
 export function ofPiece(p, laps, afterwards) {
   const k = kind(p),
     from = LESSONS.find(l => l.parts.includes(p)),
@@ -114,7 +108,7 @@ export function ofPiece(p, laps, afterwards) {
       : lastDay(p.id)
         ? 'You know this one. Playing it again keeps it in your fingers.'
         : from
-          ? `It uses what lesson ${parseInt(from.t)} teaches: ${from.nick}.`
+          ? `It uses what you learned in: ${from.nick}.`
           : 'Scales and chords are for this: a whole piece.';
-  return {what: what(p, laps, afterwards), why};
+  return {what: what(p, laps, !!p.of && (afterwards ?? laps !== 1)), why};
 }

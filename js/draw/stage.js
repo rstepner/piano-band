@@ -78,7 +78,8 @@ let me, // you, in the drawing that belongs to the place
 // Everybody to their places, for the size the stage has now.
 function arrange() {
   const box = $('stage').getBoundingClientRect();
-  if (!box.height || at === null) return;
+  if (!box.height) return;
+  if (at === null) return place(ROOM); // nothing was played yet
   const n = at === DREAM ? 0 : there ? MEMBERS.length : band();
   wide = box.width / box.height;
   const [x, ...size] = frame(at, wide, n);
@@ -114,7 +115,8 @@ export function spot(i) {
 }
 
 // the play screen
-// While you play there are no messages: say() is only read out by a screen reader, and everything here is said by a picture.
+// say() is read out by a screen reader. While the music waits for you it is written on the stage too, until you play the note it was said at,
+// and its first line between two rounds. Never while a tune goes by in time, nor in a gig, the dream or a reading line: there all is said by a picture.
 // A gig is at its venue, what you practise is in the garage, and the dream in its concert hall, whatever the place.
 export function place(i) {
   if (i === at) return arrange();
@@ -154,7 +156,7 @@ export function strike(on) {
   $('stage').classList.remove('lit', 'count', 'nap', 'call', 'jam', 'over');
   $('lane').classList.remove('yours', 'back');
   $('turn').hidden = true;
-  document.body.classList.remove('hush', 'fix');
+  document.body.classList.remove('hush', 'fix', 'words');
   bobs.forEach(b => put(b, 'transform', ''));
   [...heads, ...strums, sticks].forEach(l => turnBy(l, 0));
   me?.rest();
@@ -184,6 +186,11 @@ export function scene() {
     document.body.classList.toggle('hush', hush);
   }
   document.body.classList.toggle('fix', !!g.sec || !!g.bars);
+  const waits = !g.lead || (g.round && pos < 0),
+    words = waits && !hush && !seq && !g.teach && !g.hear && !g.p.read && said === g.i && !!$('big').textContent;
+  document.body.classList.toggle('words', words);
+  if (words) wordsClear();
+  if (g.teach && said !== g.i) hint('');
   st.classList.toggle('lit', !g.sec && g.n >= band());
   st.classList.toggle('count', count);
   // your turn: the note that waits for you pulses until you play it
@@ -194,6 +201,15 @@ export function scene() {
   } else dots(0);
   if (!dreaming()) row(g.p.loop && !seq && !g.hear ? rounds() : whose());
   if (!calm) hands();
+}
+
+// Where the music needs the room, or on a phone held upright, the words lie at the foot of the screen, over a line you are not on.
+// On the last line they lie at the top of the music, below the pause button.
+function wordsClear() {
+  const {shown, lineOf} = page,
+    {classList, style} = $('say');
+  classList.toggle('up', !(shown[shown.indexOf(lineOf[pg(g.i)]) + 1] >= 0));
+  style.setProperty('--y', Math.max($('lane').getBoundingClientRect().top, win.up ? edge.t + 64 : 0) + 6 + 'px');
 }
 
 // Your hands on the stage go down with each right key. The run says how far it is: every step on is a note you played or one that was skipped.
@@ -279,11 +295,19 @@ export function tell(a, b = '', kind = 'lost') {
   n.innerHTML = `<button class="round" data-n="home" aria-label="Back">${ic('back')}</button><div>${kind === 'none' ? pianoPic(true) : ''}${kind === 'sound' ? '' : `<h2>${esc(a)}</h2><p>${esc(b)}</p>`}<button class="main" data-n="go"${go}</button>${kind === 'sound' ? `<h2 class="tag">${esc(b)}</h2>` : ''}</div>`;
   n.hidden = false;
 }
+let said = null; // the note it was said at
 export function say(a, b = '') {
   // Anything new to say belongs on the stage, so it takes the result down. Only when it is up: page.js watches it.
   if (!$('res').hidden) $('res').hidden = true;
   $('big').textContent = a;
   $('small').textContent = b;
+  said = g && g.i;
+  hint([a, b].filter(Boolean).join('. '));
+}
+// the same on the strip, at your own pace (play/teach.js)
+function hint(text) {
+  const el = $('teach')?.querySelector('.hint');
+  if (el && el.textContent !== text) el.textContent = text;
 }
 export function dance(pos, n) {
   if (calm) return;
