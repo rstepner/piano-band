@@ -1,6 +1,7 @@
 // The sheet music: a still page, laid out in lines of bars, and the marks on it.
 
 import {$, calm, cur, g, save, seq} from '../state.js';
+import {barNo} from '../music.js';
 import {faded} from '../play/keys.js';
 import {how} from '../play/modes.js';
 import {edge, onTurn, win} from '../screens/edges.js';
@@ -55,7 +56,9 @@ export function dots(n, c) {
   $('score').append(d);
 }
 
-// A veil over the bars of line s that are not the ones to fix. The clef stays clear: you still need it. on: is this bar, by its number in the tune, one to fix?
+// These bars of tune p, by their place on the page: a pickup stands there as a bar of its own, so all after it are one further on.
+export const onPage = (p, bars) => bars.map(b => b + page.barOf[0] - barNo(p, p.ev[0].p));
+// A veil over the bars of line s that are not the ones to fix. The clef stays clear: you still need it. on: is this bar, by its place on the page, one to fix?
 export function veil(s, high, first, on) {
   const f = document.createElementNS('http://www.w3.org/2000/svg', 'g');
   f.setAttribute('class', 'fence');

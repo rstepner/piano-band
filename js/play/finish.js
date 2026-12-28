@@ -7,7 +7,7 @@ import {POS, climbed, readLine} from '../content/reading.js';
 import {kind, short} from '../content/pieces.js';
 import {MEMBERS, SOLOIST} from '../content/members.js';
 import {band, comeIn} from '../draw/people.js';
-import {clearPage, mark, pg} from '../draw/sheet.js';
+import {clearPage, mark, onPage, pg} from '../draw/sheet.js';
 import {WHO, crew, say, show, spot as light} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
 import {
@@ -444,7 +444,7 @@ function secOver() {
   const {a, b, drill} = g.sec;
   stopTeaching();
   g.sec = null;
-  g.tint = g.bars && new Set(g.bars);
+  g.tint = g.bars && new Set(onPage(g.p, g.bars));
   if (g.o.lead && g.p.part) return speedUp();
   if (g.o.lead) return inTime(drill ? 0 : a, g.ev[b]);
   secGo('Now from the top');
