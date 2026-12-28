@@ -2,7 +2,7 @@
 
 import {$, cur, dreaming, flow, g, md, save, seq, src, store, to, today} from '../state.js';
 import {barNo} from '../music.js';
-import {crash, ctx} from '../sound.js';
+import {chime, crash, ctx} from '../sound.js';
 import {POS, climbed, readLine} from '../content/reading.js';
 import {kind, short} from '../content/pieces.js';
 import {MEMBERS, SOLOIST} from '../content/members.js';
@@ -132,11 +132,11 @@ function lapLeave() {
 // the key of the laps that are just over: its level before and now, how many were steady, and in read how the tune after them went
 export let grown = null;
 export let missedNotes = new Set(); // the notes on the page that went wrong in the last run, for the result
-// the run is over: a last crash, and the band stays on the stage as it was
+// the run is over: a last soft chord, and the band stays on the stage as it was
 function curtain() {
   missedNotes = new Set([...g.bad].map(pg));
   const n = g.n;
-  crash(ctx.currentTime);
+  chime(g.p);
   end();
   show(n);
 }
@@ -202,7 +202,7 @@ function finishLaps(tune) {
     next = nextTune(scale, was);
   next.after = `Now a tune in ${short(scale).replace(' harmonic', '')}`;
   afterTune = {scale, over};
-  crash(ctx.currentTime);
+  chime(g.p);
   end(true);
   putUp(next);
   show(n);
@@ -254,7 +254,7 @@ function finishInSet(run) {
       true,
       [...g.timing.keys(), ...g.cut].map(k => +k.split(':')[1]),
     );
-  crash(ctx.currentTime);
+  chime(g.p);
   seqNext(run, g.n);
 }
 
