@@ -22,7 +22,13 @@ export const tag = (name, icon, more = '') =>
 // ---------- moves ----------
 export const FADE_IN = [{opacity: 0}, {opacity: 1}],
   FADE_OUT = [{opacity: 1}, {opacity: 0}],
-  HOP = [{transform: 'none'}, {transform: 'translateY(-5px)'}, {transform: 'none'}];
+  HOP = [{transform: 'none'}, {transform: 'translateY(-5px)'}, {transform: 'none'}],
+  // a card comes up, a little too far, and back
+  CARD_IN = [
+    {opacity: 0, transform: 'translateY(22px)'},
+    {opacity: 1, transform: 'translateY(-4px)', offset: 0.7},
+    {opacity: 1, transform: 'none'},
+  ];
 export const turns = (...list) => list.map(deg => ({transform: `rotate(${deg}deg)`}));
 export const nod = (move, who, at) => move(`${who} .b-head`, at, 460, turns(0, 8, 0));
 // member i plays, for so many times: the drummer with both sticks, the others with the arm that strums, and the soloist only sways

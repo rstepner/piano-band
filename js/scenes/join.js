@@ -4,7 +4,7 @@ import {MEMBERS, SOLOIST} from '../content/members.js';
 import {shadow} from '../draw/people.js';
 import {spotOf} from '../draw/places.js';
 import {win} from '../screens/edges.js';
-import {FADE_IN, FADE_OUT, across, nod, playing, tag, together, turns, whole} from './set.js';
+import {CARD_IN, FADE_IN, FADE_OUT, across, nod, playing, tag, together, turns, whole} from './set.js';
 import {FILL, RISE, chord} from './sounds.js';
 
 // joins: the new member. Those before are in already. place: the stage the lights go down on.
@@ -44,11 +44,7 @@ export function join({joins, place}) {
       cue(chord('C', crew), 5500);
       together(move, [joins], 5500);
       nod(move, '.me', 5900);
-      move('.tag', 6300, 500, [
-        {opacity: 0, transform: 'translateY(22px)'},
-        {opacity: 1, transform: 'translateY(-4px)', offset: 0.7},
-        {opacity: 1, transform: 'none'},
-      ]);
+      move('.tag', 6300, 500, CARD_IN);
     },
   };
 }

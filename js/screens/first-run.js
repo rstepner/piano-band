@@ -2,7 +2,7 @@
 
 import {$, flow, save, src, to} from '../state.js';
 import {rouse, tuneUp} from '../sound.js';
-import {ic, pianoPic} from '../draw/art.js';
+import {fetchArt, ic, pianoPic} from '../draw/art.js';
 import {canKeys, connect, useKeys, useMic, wantMic, wire} from '../piano/input.js';
 import {LESSONS} from '../content/lessons.js';
 import {DREAMING, dream, dreamHall, obEnd, onward} from '../play/dream.js';
@@ -38,8 +38,7 @@ export function ob(k, failed) {
   menu(false);
   tuneUp(); // the orchestra plays as soon as the dream begins
   if (k === 0) {
-    // the hall comes next: fetch its pictures now
-    for (const [, file] of dreamHall().matchAll(/href="([^"]*)"/g)) new Image().src = file;
+    fetchArt(dreamHall()); // the hall comes next
     o.innerHTML = `<div class="find">${pianoPic()}<h2>Your piano</h2>${pianos(failed)}</div><button class="round" data-ob="skip" aria-label="Skip">${ic('next')}</button>`;
   } else if (k === DREAMING) {
     // the hall, and one key of the piano to press. Who is new is in the first lesson at once. Who comes back for the test only skips it. The piano is asked for now, so that its keys start it.

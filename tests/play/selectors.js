@@ -10,6 +10,7 @@ export const SEL = {
   byMic: '#bymic',
   menuStats: '#stats',
   menuNames: '#hint',
+  menuMusic: '#lull',
   menuOwn: '#own',
   findLevel: '#card [data-find]',
   obPiano: '#ob [data-ob=piano]',

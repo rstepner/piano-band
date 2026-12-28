@@ -1,22 +1,25 @@
-// Waking from the dream, 9.7 seconds. The hall is cut out as a thought and shrinks to its place over your head: you are at home, asleep at your piano, in the dark.
+// Waking from the dream, 9.3 seconds. The hall draws back, is cut out as a thought and shrinks to its place over your head: you are at home, asleep at your piano, in the dark.
 // Your head sinks until your hands fall on the keys. That wakes you, the thought bursts and the light goes on.
+// Last comes a card with the level that the dream found.
 
 import {DREAM, NIGHT, frame, standing} from '../draw/places.js';
 import {look} from '../play/shop.js';
 import {edge, win} from '../screens/edges.js';
 import {calm} from '../state.js';
-import {FADE_OUT, HOP, leftToRight, nod, strike, turns, whole} from './set.js';
+import {CARD_IN, FADE_OUT, HOP, leftToRight, nod, strike, turns, whole} from './set.js';
 import {claps, lullaby, pop, settle, slump, snore, switchOn} from './sounds.js';
 
-const CUT = 2100, // an edge closes in on the hall
+const CUT = 1700, // the lullaby has its sixth beat, and the hall is on its way to a thought
   STEP = 800, // it gets smaller in three goes, this far apart
   GO = 300, // one of them
+  EDGE = 1100, // an edge closes in on the hall, and is there with the first of them
   HOME = CUT + 2 * STEP + GO, // the hall is all in the thought
   AWAKE = HOME + 2900, // your hands fall on the keys
   LIGHT = AWAKE + 750,
   PULSE = STEP / 3, // of the music, so each go lands on a beat
   CLOSE = 1.6; // how much nearer you are while you sleep
-const SNAP = 'cubic-bezier(.34,1.56,.64,1)'; // a little too far, and back
+const SNAP = 'cubic-bezier(.34,1.56,.64,1)', // a little too far, and back
+  BACK = 'cubic-bezier(.8,0,.7,1)'; // slow at first: the edge is there before the picture of the hall ends at the sides
 const FACE = [22, -125]; // the middle of it, from where you stand
 // a closed eye, over the open one in the drawing of your head
 const LID =
@@ -80,8 +83,8 @@ const drawn = (cls, x, y, hw, hh, px, art) =>
   `<svg class="${cls}" viewBox="${[-hw, -hh, 2 * hw, 2 * hh]}" style="left:${x - hw * px}px;top:${y - hh * px}px;width:${2 * hw * px}px;height:${2 * hh * px}px">${art}</svg>`;
 
 // It goes on from the end of the dream: the whole orchestra has just played, and the hall claps.
-// place: the garage. band: who is in already, when the dream is dreamt again
-export function wake({place, band}) {
+// place: the garage. band: who is in already, when the dream is dreamt again. level: {name, says}, the words on the card
+export function wake({place, band, level}) {
   // held upright: from further away, with room for the thought over your head
   const {w: W, h: H} = win,
     high = (420 * H) / W,
@@ -148,9 +151,8 @@ export function wake({place, band}) {
       drawn('w-cloud', W / 2, H / 2, W / 2 / big, H / 2 / big, big, printed(cloud(rx + RIM, ry + RIM, 11))) +
       `<div class="w-dream" style="clip-path:${cut(1, 1)}">${whole(DREAM, 0, {crowd: true, clap: true})}</div></div>` +
       drawn('w-burst', cx, cy, rx + 20, ry + 20, size, shreds.join('')) +
-      '</div>',
+      `</div><div class="w-level"><h2>${level.name}</h2><p>${level.says}</p></div>`,
     length: LIGHT + 2050,
-    last: AWAKE - 500,
     act({all, move, cue}) {
       const me = '.w-room .me ',
         // the thought on its way: how far home from the middle of the screen, and how much of the way down to its size
@@ -165,19 +167,22 @@ export function wake({place, band}) {
         ),
         wide = [(1.6 * W * z) / bw, (1.6 * H * z) / bh]; // the edge is out of sight
       // ---------- the hall is cut out, and gets small in three goes ----------
-      // the applause fades under the piano
+      // It moves from the start, so that nothing stands still between the dream and this. The applause fades under the piano.
       [0.5, 0.4, 0.25, 0.12].forEach((v, k) => cue(t => claps(t, v), 100 + k * 500));
       for (const [k, sound] of lullaby(PULSE)) cue(sound, AWAKE + (k - 24) * PULSE);
-      move('.w-dream .crowd', 0, CUT, seen);
+      move('.w-dream .crowd', 0, CUT + 200, seen);
       move(
         '.w-dream .crowd',
-        CUT - 350,
-        350,
+        CUT - 200,
+        400,
         [{transform: 'none'}, {transform: `translateY(${frame(DREAM, W / H, 0)[3] / 2}px)`}],
         {easing: 'ease-in'},
       );
-      move('.w-dream', CUT, GO, [{clipPath: cut(...wide)}, {clipPath: cut(1, 1)}], {easing: 'ease-out'});
-      move('.w-cloud', CUT, GO, [{transform: `scale(${wide})`}, {transform: 'none'}], {easing: 'ease-out'});
+      move('.w-dream .crowd', 0, 500, HOP, {iterations: 3, fill: 'none'});
+      move('.w-dream', CUT + GO - EDGE, EDGE, [{clipPath: cut(...wide)}, {clipPath: cut(1, 1)}], {easing: 'ease-out'});
+      move('.w-cloud', CUT + GO - EDGE, EDGE, [{transform: `scale(${wide})`}, {transform: 'none'}], {
+        easing: 'ease-out',
+      });
       move(
         '.w-bubble',
         0,
@@ -185,7 +190,7 @@ export function wake({place, band}) {
         way
           .flatMap((transform, i) => [
             {transform, offset: i ? (CUT + (i - 1) * STEP + GO) / HOME : 0},
-            {transform, offset: (CUT + i * STEP) / HOME, easing: SNAP},
+            {transform, offset: i && (CUT + i * STEP) / HOME, easing: i ? SNAP : BACK},
           ])
           .slice(0, -1),
         {easing: 'linear'},
@@ -302,6 +307,7 @@ export function wake({place, band}) {
       leftToRight(band).forEach((i, k) => nod(move, '.m' + i, LIGHT + 700 + k * 200));
       cue(settle, LIGHT + 1500);
       strike(move, LIGHT + 1480, 'LR', 460);
+      move('.w-level', LIGHT + 1480, 500, CARD_IN);
     },
   };
 }

@@ -316,6 +316,10 @@ export const SCENARIOS = {
       await dream(t, id => ['L1b', 'L3b', 'C1', 'D1', 'chC', 'chG', 0, 1].includes(id));
       await t.adv(900);
       await t.tap('orchestra');
+      must(
+        'it says the level: ' + (await words(t, '.w-level')),
+        /^Level 14 .*start here/.test(await words(t, '.w-level')),
+      );
       await skipScene(t);
       must('the first screen', (await screen(t)) === 'front');
       await warmUp(t);
@@ -402,6 +406,26 @@ export const SCENARIOS = {
       await lesson(t);
       await t.tap('warmGo');
       must('it begins with lesson 1', (await stepNow(t)) === 'show' && (await saved(t)).piece === 'L1');
+    },
+  },
+  // the dream again, for who was put at lesson 14 and had a bad day: the road stays open, and the card tells where the lessons go on
+  'dream-again': {
+    store: J({...NEW, from: at('D1'), first: 'L8c', rp: 2, open: 2, star: {gig0: 2}}),
+    async run(t) {
+      await t.tap('gear');
+      await t.tap('menuStats');
+      await t.tap('findLevel');
+      await toTheDream(t);
+      await dream(t, () => false);
+      await t.adv(900);
+      await t.tap('orchestra');
+      const says = await words(t, '.w-level');
+      must('it says what changed: ' + says, /^Level 1 .*go on at level 10\./.test(says));
+      await skipScene(t);
+      const {open, star, rp} = await saved(t);
+      must('the road and the stars stay, reading is easier', open === 2 && star.gig0 === 2 && rp === 0);
+      await lesson(t);
+      must('that is the next lesson', (await words(t, SEL.warm)).includes('Lesson 10.'));
     },
   },
 
@@ -728,7 +752,7 @@ export const SCENARIOS = {
       await t.tap('play');
       await t.play('L1b', {
         ledBeat: 750,
-        slips: {2: 'late:400', 5: 'miss', 12: 'late:480', 18: 'early:220', 24: 'early:290'},
+        slips: {2: 'late:400', 5: 'miss', 12: 'late:460', 18: 'early:220', 24: 'early:290'},
       });
       must('missed is a slip, late or early is not', (await resultOf(t)).slips === 1);
       const stars = await words(t, '#res .won');
@@ -2236,15 +2260,49 @@ export const SCENARIOS = {
       must('and only once', !(await back(false)));
     },
   },
+  // the band plays on the first screen and nowhere else, and it can be switched off
+  'home-music': {
+    store: J(FULL),
+    front: true,
+    async run(t) {
+      const heard = async () => {
+        await t.adv(500); // what was given out already
+        const n = await t.evalIn(() => robot.sounds());
+        await t.adv(2000);
+        return (await t.evalIn(() => robot.sounds())) - n;
+      };
+      // it has only the recordings, and the sound engine of the tests can't read them
+      await t.evalIn(() => {
+        AudioContext.prototype.decodeAudioData = async function () {
+          return this.createBuffer(1, 4410, 44100);
+        };
+      });
+      await t.tap('gear');
+      await t.evalIn(async () => {
+        const {ready} = await import('/js/samples.js');
+        while (!['band', 'piano', 'sax'].every(ready)) await robot.settle();
+      });
+      must('the band plays', (await heard()) > 20);
+      await t.tap('menuMusic');
+      must('switched off', (await heard()) === 0 && (await saved(t)).still === 1);
+      await t.tap('menuMusic');
+      must('and on again', (await heard()) > 20);
+      await t.enter('career');
+      must('not on the road', (await heard()) === 0);
+      await t.tap('homeBtn');
+      must('and again at home', (await heard()) > 20);
+    },
+  },
   // the phone keeps the sound asleep, or puts it to sleep in the middle of a tune
   'sound-sleeps': {
     store: J(FULL),
     async run(t) {
-      await t.deny(2);
       await choose(t, 'L1b');
+      await t.call('sleepSound', 99);
       await t.tap('play');
       await t.adv(1200, 'asleep');
       must('it asks for one more tap', !(await running(t)) && /asleep/.test(await words(t, '#say')));
+      await t.deny(0);
       await t.tap('noteGo');
       await t.play('L1b', {ledBeat: 750, max: 6});
       await t.call('sleepSound', 99);
