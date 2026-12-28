@@ -214,7 +214,7 @@ function newRun(p, o) {
 const PEDAL = 'Foot down. At each notch, lift and press again.',
   TIP = 4.5,
   NOW = 3.5, // and so long it says that a tune comes after the scale
-  LOOK = 3; // seconds between the page of a rehearsal and the sticks, to find the first note and put your hand there
+  LOOK = 1; // seconds between the page of a rehearsal and the sticks. The page has said what comes, and the count gives you a bar to find the first note
 function begin() {
   if (cur.kind === 'Ear') return ear(cur);
   const p = cur,

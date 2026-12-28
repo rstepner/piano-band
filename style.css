@@ -385,6 +385,28 @@ body.run.bare #lane::before {
 body.run #pz {
   display: flex;
 }
+/* the number of the count-in, beside the pause button and over the first note */
+#count {
+  position: fixed;
+  z-index: 4;
+  left: calc(var(--side-l) + 68px);
+  top: calc(14px + var(--e-t));
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 3px solid var(--plum);
+  background: var(--teal);
+  color: #fff6e9;
+  font-size: 34px;
+  line-height: 1;
+  font-weight: 800;
+}
+#count[hidden] {
+  display: none;
+}
 /* while you fix some bars: on with the tune */
 #on {
   display: none;

@@ -253,7 +253,7 @@ const alone = async (t, keysUp) => {
   const [stage, keys, clear, wide] = await t.evalIn(() => {
     const box = s => document.querySelector(s).getBoundingClientRect(),
       k = box('#keys'),
-      n = box('#score .ev.now'),
+      n = box(robot.has('#score .ev.now') ? '#score .ev.now' : '#score .ev'), // in the count-in no note is marked
       seen = s => document.querySelector(s).checkVisibility();
     return [
       ['#stage > svg', '#prog'].some(seen),
@@ -1130,6 +1130,9 @@ export const SCENARIOS = {
         await t.resize(...size);
         await alone(t, false);
       }
+      for (let i = 0; i < 40 && !(await shown(t, '#count')); i++) await t.evalIn(() => robot.advance(100));
+      must('the count is in sight', (await words(t, '#count')) === '1' && (await shown(t, '#count')));
+      must('and no note is marked before beat 1', await t.evalIn(() => !robot.has('#score .ev.now')));
       await t.play('line');
       must('all right first time', (await resultOf(t)).first === 100);
       must('it is kept', (await saved(t)).hist.line.at(-1)[1] === 100);
