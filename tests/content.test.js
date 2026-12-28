@@ -568,6 +568,21 @@ for (const [width, height] of [
     });
     return out;
   });
+test('the letters stand under the staff of their notes', () => {
+  const p = byId('L14b'),
+    lettersOf = hand => {
+      const {svg, rows, events} = sheet(p, {width: 1100, height: 480, many: true, hand}),
+        out = [[], []];
+      for (const [, i, g] of svg.matchAll(/<g class="ev" data-i="(\d+)">(.*?)(?=<g class="ev"|<g class="sys"|$)/gs))
+        for (const [, y, name] of g.matchAll(/<text class="name" x="[^"]+" y="([^"]+)"[^>]*>([^<]+)</g))
+          out[+(+y > rows[events[i].system].staves[1])].push(name);
+      return out;
+    },
+    want = [false, true].map(lh => p.ev.flatMap(e => e.n.filter(n => !!n.lh === lh).map(n => n.s)));
+  assert.deepEqual(lettersOf('b'), want);
+  assert.deepEqual(lettersOf('r'), [want[0], []]);
+  assert.deepEqual(lettersOf('l'), [[], want[1]]);
+});
 // The bit a lesson starts with (hear.js): short, on the piano, and its notes fit on the page it is read from.
 every('every lesson has a short bit to hear, copy and read', LESSONS, l => {
   const {p, hand} = bit(l),
