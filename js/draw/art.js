@@ -105,6 +105,7 @@ const IC = {
   pause: '<rect x="5" y="4" width="5" height="16"/><rect x="14" y="4" width="5" height="16"/>',
   skip: '<path d="M3 4v16l12.500-8zM16.500 4H20v16h-3.500z"/>',
   home: '<path d="M12 2L1.500 11.500h3V21h5.500v-6h4v6h5.500v-9.500h3z"/>',
+  leave: '<path class="l" d="M12 3H4v18h8M9 12h12M16.500 7.500L21 12l-4.500 4.500"/>',
 };
 const WIDE = {hands: 48, whole: 40, missed: 40};
 export const ic = k => `<svg class="ic" viewBox="0 0 ${WIDE[k] || 24} 24" aria-hidden="true">${IC[k]}</svg>`;

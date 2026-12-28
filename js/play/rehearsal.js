@@ -71,7 +71,7 @@ const LAPS = 3, // of the scale or the chords: when all are steady, their key gr
 
 document.body.insertAdjacentHTML(
   'beforeend',
-  `<section id="warm" hidden><button class="round" data-w="back" aria-label="Back">${ic('back')}</button><div class="rp"></div><div class="today"></div><div class="tell"><div role="status"></div><button class="round" data-w="hear" aria-label="Hear it first">${ic('hear')}</button><button class="skip" data-w="skip">Skip</button><button class="go" data-w="go"></button></div></section>`,
+  `<section id="warm" hidden><button class="round" data-w="back" aria-label="Back">${ic('back')}</button><div class="rp"></div><div class="today"></div><div class="tell"><div role="status"></div><button class="go" data-w="go"></button><button class="round" data-w="hear" aria-label="Hear it first">${ic('hear')}</button><button class="skip" data-w="skip">Skip</button></div></section>`,
 );
 const box = $('warm');
 
@@ -590,7 +590,7 @@ box.onclick = e => {
 };
 
 // the same next sign in the pause panel
-$('pst').insertAdjacentHTML('afterend', `<button id="pnx">${ic('next')}<span>Skip</span></button>`);
+$('pre').insertAdjacentHTML('afterend', `<button id="pnx">${ic('next')}<span>Skip</span></button>`);
 $('pnx').onclick = () => {
   if (g.p.after || (g.p.loop && g.laps.length)) return finish(); // laps already played still count
   end();
