@@ -42,7 +42,7 @@ const midiIn = () =>
 const noteOnMsg = ({data: [a, m, v], timeStamp}) => {
   const k = a & 240;
   if (k === 144 && v > 0) {
-    keyDown(m, v);
+    if (!to.hearing()) keyDown(m, v);
     to.onKey(m, timeStamp, v);
   } else if (k === 128 || k === 144) {
     keyUp(m);

@@ -23,6 +23,7 @@ export const taped = () => !!tape?.notes.length;
 
 let timer = 0,
   lit = null; // the button that is on while it sounds
+export const taping = () => !!timer;
 export function hush() {
   clearInterval(timer);
   timer = 0;
