@@ -26,6 +26,8 @@ const PLUM = '#35102e',
   LIGHT = '#bfe3dc',
   PALE = '#e6efe4', // a key for later, when the hand has moved
   TEAL = '#3fb0a2';
+// a lit black key is a shade darker, or it runs into the lit white keys beside it
+export const ON_BLACK = {[PALE]: '#bdd0c6', [LIGHT]: '#86c4ba', [TEAL]: '#2a8c80'};
 const REST = [0, 129, 81, 66, 74, 106]; // where each fingertip rests on a white key, thumb first: the thumb only just reaches the keys
 const KNUCKLE = [0, [-26, 102], [-32, 3], [0, 0], [31, 7], [58, 20]]; // where each finger starts, seen from the middle knuckle
 const BONES = [0, [67, 47, 36], [58, 33, 26], [65, 39, 28], [61, 38, 28], [48, 26, 25]]; // the three bones of each finger, from its root
@@ -433,7 +435,7 @@ function draw(host, keys, side, {turns, from, to, bare}) {
         num(nx, 24, lab, 17, m);
     // the colour of a key, and apart from it its line and its number
     if (isBlack(m)) {
-      blacks += `<g data-m="${m}"><rect x="${x - 12}" y="-8" width="24" height="${BLACK + 8}" fill="${lab ? LIGHT : PLUM}"/></g>`;
+      blacks += `<g data-m="${m}"><rect x="${x - 12}" y="-8" width="24" height="${BLACK + 8}" fill="${lab ? ON_BLACK[LIGHT] : PLUM}"/></g>`;
       lines += `<rect x="${x - 12}" y="-8" width="24" height="${BLACK + 8}" rx="3" fill="none"/>`;
     } else {
       whites += `<g data-m="${m}"><rect x="${x - U / 2}" y="-8" width="${U + 0.6}" height="${KEY + 8}" fill="${lab ? LIGHT : IVORY}"/></g>`;
@@ -457,8 +459,9 @@ function draw(host, keys, side, {turns, from, to, bare}) {
       for (const g of svg.querySelectorAll('[data-m]')) {
         const m = +g.dataset.m;
         if (m in keys) {
-          const rest = bare ? (isBlack(m) ? PLUM : IVORY) : near.includes(m) ? LIGHT : PALE;
-          g.firstChild.setAttribute('fill', down.includes(m) ? TEAL : rest);
+          const rest = bare ? IVORY : near.includes(m) ? LIGHT : PALE,
+            fill = down.includes(m) ? TEAL : rest;
+          g.firstChild.setAttribute('fill', isBlack(m) ? ON_BLACK[fill] || PLUM : fill);
           g.setAttribute('transform', `translate(0 ${down.includes(m) ? 3 : 0})`);
         }
       }
