@@ -10,7 +10,7 @@
 //   holds:[[beat,more],...] (a pause sign over that beat: the soloist stays on it)
 //   calls:[bar,...] (the band plays them for you, so they are faint)
 //   dyn:[[beat,'pp'|'p'|'mf'|'f'|'<'|'>'|''],...], phr:[[beat of the first note, beat of the last note],...]
-// names: draw the letter under each event, or the chord's name under a chord. A tune over chords has its letters in a row above theirs. hand: 'l' or 'r' makes the other hand faint.
+// names: draw the letter of the top note, or the chord's name, under the staff the notes are on, for each staff. A tune over chords has its letters in a row above theirs. hand: 'l' or 'r' makes the other hand faint.
 // full: the music has the page to itself: bigger, over two lines when they fit, and a left hand alone gets only its own staff.
 //
 // many: as many lines as fit, each only as high as its own notes need, with the notes no smaller than you can read. Two at least, if it can be.
@@ -280,6 +280,24 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
     sig = p.sig || [p.bar, 4 * q],
     wideSig = sig.some(d => d > 9),
     sounds = s => !s.rest;
+  for (const b of bars) for (const s of b.segs) s.bar = b.b;
+  // what the band plays for you is faint: the hand you leave out, and the bars you only listen to
+  const call = s => p.calls?.includes(s.bar),
+    away = s => call(s) || (hand !== 'b' && s.left !== (hand === 'l')),
+    faint = (s, g) => (g && away(s) ? `<g opacity="${call(s) ? 0.45 : 0.25}">${g}</g>` : g);
+  // your notes of each event, and what is written under them, for each staff
+  const yours = p.ev.map(() => staves.map(() => []));
+  for (const s of bars.flatMap(b => b.segs))
+    if (sounds(s) && !s.from && !away(s)) yours[s.i][s.staff].push(...s.heads.map(a => a.n));
+  const letters = new Map(
+    p.ev.map((e, i) => [
+      e,
+      yours[i].map(own => {
+        const n = e.n.filter(a => own.includes(a));
+        return {n, ...namesOf(p, n, e.p)};
+      }),
+    ]),
+  );
   // ---------- up and down, in staff steps ----------
   // On two staves there is a gap between them, as in printed music, wide enough for what hangs into it.
   const reach = (list, staff, k) =>
@@ -289,13 +307,15 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
         0,
       ),
     dyn = p.dyn || [];
-  // the room these bars need: over the staff, between the two, under them, in all, and how far down the loud and soft signs are
+  // the room these bars need: over the staff, between the two, under them, in all, and how far down the loud and soft signs are.
+  // low: how far the notes hang under the upper staff. free: what the gap has left for the letters there
   const room = some => {
     const segs = some.flatMap(b => b.segs),
       loud = dyn.length
         ? some.filter(b => b.to > dyn[0][0] + EPS && b.at <= dyn[dyn.length - 1][0] + EPS).flatMap(b => b.segs)
         : [],
-      dynRow = reach(loud, 0, 0) + 3,
+      low = reach(segs, 0, 0),
+      dynRow = (grand && names ? low : reach(loud, 0, 0)) + 3, // under the letters
       over = Math.max(3, reach(segs, 0, 1) + (p.phr || p.holds ? 4 : 0)), // the treble sign itself needs 3
       gap = grand
         ? Math.max(
@@ -313,10 +333,17 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
               : 3.4,
           grand ? reach(segs, 1, 0) : Math.max(reach(segs, 0, 0), dyn.length ? dynRow + 2.5 : 0),
         ) + (p.pedal ? 5 : 0);
-    return {over, gap, span: over + (grand ? 16 + gap : 8) + under, dynRow};
+    return {
+      over,
+      gap,
+      span: over + (grand ? 16 + gap : 8) + under,
+      dynRow,
+      low,
+      free: grand && !dyn.length ? gap - low - reach(segs, 1, 1) : 0,
+    };
   };
   const all = room(bars),
-    {span} = all;
+    {span, free} = all;
   const lefts = p.ev.some(e => e.lf && e.pl !== false) && p.ev.map(e => inHand(e, true)), // the fingers of the left hand
     over = grand && p.ev.some(e => e.pf && !e.lh && !e.n[0].f), // on two staves the right hand has its fingers over the music, and the left hand under it
     under = e => (e.pf && (!over || e.lh)) || (e.lf && e.pl !== false),
@@ -348,24 +375,25 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
     if (rightUp) head = signsUp + (rightHigh && 5 + 13 * big * rightHigh);
   };
   if (worked) print('stack');
-  // What stands under the notes of these events, the letters z times as large: nameRow is how far the chords' names are under the letters, foot how high it all is.
+  // What stands under the notes of these events, the letters z times as large: nameRow is how far the chords' names are under the letters, for each staff, foot how high it all is, and upper how high the letters under the upper of two staves are.
   const below = (ev, z) => {
-    const both = ev.some(e => {
-        const a = namesOf(p, e.n, e.p);
-        return a.chord && a.note;
-      }),
-      nameRow = both ? 15 * z : 0,
+    const nameRow = staves.map(st => (ev.some(e => letters.get(e)[st].chord && letters.get(e)[st].note) ? 15 * z : 0)),
+      high = st => (names && ev.some(e => letters.get(e)[st].n.length) ? 20 * z + nameRow[st] : 0),
       stack = worked
         ? stackOf(ev.flatMap(e => (rightUp ? [1] : [0, 1]).map(k => worked[k].get(e))))
         : Math.max(0, ...ev.filter(under).map(e => (e.pf && e.n[0].f ? e.n.length : 1))); // the fingers of a chord stand over each other
-    return {nameRow, foot: (names ? 20 * z + nameRow : 4) + (stack && (3 + 13 * stack) * z)};
+    return {nameRow, upper: grand ? high(0) : 0, foot: (high(+grand) || 4) + (stack && (3 + 13 * stack) * z)};
   };
-  const {foot: footAll, nameRow: nameRowAll} = below(p.ev, big);
+  const belowAll = below(p.ev, big),
+    apart = ({upper, free}, h) => Math.max(0, upper - free * h); // how much further apart the letters push the two staves
   // ---------- sizes ----------
   // One line or two on the page, and the size of a staff step (h). Two lines only when they stay readable.
   const wide = L => 16 + 26 * L ** 0.6,
     most = K => (full ? (W < 500 ? 7.6 : 12) : W < 500 ? 6.5 : K === 2 ? 7 : 8.5),
-    size = K => Math.min(most(K), (H / K - 8 - (full ? TICK : 0) - head - footAll) / span);
+    size = K => {
+      const left = H / K - 8 - (full ? TICK : 0) - head - belowAll.foot;
+      return Math.min(most(K), left / span, (left - belowAll.upper) / (span - free));
+    };
   const signs = k => Math.abs(k) * (k > 0 ? 2.05 : 1.85);
   bars.forEach((b, j) => {
     const nx = bars[j + 1];
@@ -485,8 +513,7 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
       places: Array.from({length: K}, (_, k) => ({high: H / K, y: (k * H) / K})),
       set: lines.map((_, L) => ({
         ...all,
-        foot: footAll,
-        nameRow: nameRowAll,
+        ...belowAll,
         z: big,
         high: H / K,
         y: ((L % K) * H) / K,
@@ -521,7 +548,7 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
             ),
             z,
           })),
-          highs = set.map(r => Math.ceil(head + r.span * h + r.foot + (z < 1 ? 0 : 5) + TICK));
+          highs = set.map(r => Math.ceil(head + r.span * h + apart(r, h) + r.foot + (z < 1 ? 0 : 5) + TICK));
         // the lines of a piece that goes round come in every place, and the one after its last is its first again
         const places = K =>
           Array.from({length: K}, (_, k) => Math.max(...highs.filter((_, L) => p.loop || L % K === k)));
@@ -545,17 +572,18 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
 
   // ---------- pens ----------
   // where the line that is being drawn has its parts. line0: the top line of the upper staff. foot0: under the lowest note
-  let SH, y0, line0, foot0, gap, dynRow, foot, nameRow, z;
+  let SH, y0, line0, foot0, gap, mid, low, dynRow, foot, nameRow, z;
   const ruled = r => {
-    ({high: SH, gap, dynRow, foot, nameRow, z} = r);
+    ({high: SH, gap, low, dynRow, foot, nameRow, z} = r);
+    mid = apart(r, h);
     const top = many || full ? TICK : 0;
-    y0 = Math.max(z < 1 ? 0 : 4, (SH - top - head - r.span * h - foot) / 2) + top;
+    y0 = Math.max(z < 1 ? 0 : 4, (SH - top - head - r.span * h - mid - foot) / 2) + top;
     line0 = y0 + head + r.over * h;
-    foot0 = y0 + head + r.span * h;
+    foot0 = y0 + head + r.span * h + mid;
     r.foot = foot0 + foot; // the lowest it reaches
-    r.staves = [line0, line0 + (8 + gap) * h];
+    r.staves = [line0, line0 + (8 + gap) * h + mid];
   };
-  const y = (pos, staff) => line0 + (8 - pos + (staff ? 16 + gap - 8 : 0)) * h,
+  const y = (pos, staff) => line0 + (8 - pos + (staff ? 8 + gap : 0)) * h + (staff ? mid : 0),
     f = v => +v.toFixed(1);
   const glyph = (g, x, y, s = h, ink = ' fill="currentColor"') =>
       `<path data-g="${g}" transform="translate(${f(x)} ${f(y)}) scale(${+s.toFixed(3)})" d="${GLYPH[g]}"${ink}/>`,
@@ -566,10 +594,6 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
   const stroke = (d, w = 1.6) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="${f(w)}"/>`,
     rule = (d, w = 1, o = 1) =>
       `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${f(w)}"${o < 1 ? ` stroke-opacity="${o}"` : ''}/>`;
-  // what the band plays for you is faint: the hand you leave out, and the bars you only listen to
-  const call = s => p.calls?.includes(s.bar),
-    away = s => call(s) || (hand !== 'b' && s.left !== (hand === 'l')),
-    faint = (s, g) => (g && away(s) ? `<g opacity="${call(s) ? 0.45 : 0.25}">${g}</g>` : g);
   // a tie or a phrase: thin at the ends, thick in the middle. lift < 0 bends up.
   const arc = (
     x1,
@@ -824,7 +848,6 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
       }
       for (const o of b.segs) {
         o.L = L;
-        o.bar = b.b;
         o.x = o.slot?.x;
         o.end = xEnd;
         ink.push(o);
@@ -839,14 +862,15 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
       }
     }
     // the same chord struck again in the same bar: its name stands under the first one
-    const again = i => {
+    const again = (i, st) => {
       const [a, b] = [p.ev[i - 1], p.ev[i]],
-        low = e =>
-          e.n
-            .slice(0, 3)
+        first = e =>
+          letters
+            .get(e)
+            [st].n.slice(0, 3)
             .map(n => n.m)
             .join();
-      return !!a && barNo(p, a.p) === barNo(p, b.p) && low(a) === low(b);
+      return !!a && barNo(p, a.p) === barNo(p, b.p) && first(a) === first(b);
     };
     const xAt = t => {
       const j = times.findIndex(([a]) => a >= t - EPS);
@@ -871,12 +895,13 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
           u = Math.max(...own.map(o => o.bottom));
         if (!events[i]) {
           events[i] = {x: own[0].x, system: L, bar: bar0 + j, top: t, bottom: u};
-          if (names) {
-            const {chord, note} = namesOf(p, mineHere, e.p),
+          for (const st of names ? staves : []) {
+            const {chord, note} = letters.get(e)[st],
+              under = grand && !st ? y(-low, 0) : foot0,
               name = (s, v, of = '') =>
-                `<text class="name${of}" x="${f(own[0].x)}" y="${f(foot0 + v)}" text-anchor="middle" font-size="${f((s.length > 2 ? 12 : 14) * z)}">${pretty(s)}</text>`;
+                `<text class="name${of}" x="${f(own[0].x)}" y="${f(under + v)}" text-anchor="middle" font-size="${f((s.length > 2 ? 12 : 14) * z)}">${pretty(s)}</text>`;
             if (note) g += name(note, 15 * z);
-            if (chord && !again(+i)) g += name(chord, 15 * z + nameRow, ' chord');
+            if (chord && !again(+i, st)) g += name(chord, 15 * z + nameRow[st], ' chord');
           }
           if (worked && style !== 'none')
             for (const [k, list] of worked.entries()) {
@@ -930,7 +955,7 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
       s += `<g class="pause">${stroke(`M${f(X - 2.6 * h)} ${f(Y)}A${f(2.6 * h)} ${f(2.6 * h)} 0 0 1 ${f(X + 2.6 * h)} ${f(Y)}`, 0.5 * h)}<circle cx="${f(X)}" cy="${f(Y - 0.5 * h)}" r="${f(0.5 * h)}" fill="currentColor"/></g>`;
     }
     // loud and soft: letters, and hairpins up to the next entry. An empty one ends a hairpin without a letter.
-    const row0 = y(-dynRow, 0),
+    const row0 = y(-dynRow, 0) + mid,
       wideOf = m => [...m].reduce((a, c) => a + (WIDE[c] ?? 0), 0);
     dyn.forEach(([t, m], j) => {
       if (m !== '<' && m !== '>') {
