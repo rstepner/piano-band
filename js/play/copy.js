@@ -20,6 +20,7 @@ import {onTurn} from '../screens/edges.js';
 import {menu} from '../screens/menu.js';
 import {awake, end, getReady, ticking} from './clock.js';
 import {wayOut} from './part.js';
+import {lettersFor} from './progress.js';
 
 document.body.insertAdjacentHTML(
   'beforeend',
@@ -205,7 +206,7 @@ function paper() {
   // only an intro has two bars: they get smaller until they stand on one line
   do {
     [width, height] = [paper.clientWidth / big, paper.clientHeight / big];
-    c.sheet = sheet(c.p, {width, height, names: save.names === 'on', full: one});
+    c.sheet = sheet(c.p, {width, height, names: lettersFor(c.p) === 'on', full: one});
     big *= 0.9;
   } while (c.sheet.n > 1);
   big /= 0.9;
