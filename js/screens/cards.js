@@ -159,7 +159,7 @@ function chips({crowd, signs, takes, v}, best) {
     ? takes
         .map(
           (t, k) =>
-            `<span class="${t === best ? 'ok' : ''}" aria-label="Take ${k + 1}: ${count(t)} of 3 stars${t === best ? ', the best' : ''}">Take ${k + 1}<b>${'★'.repeat(count(t)) || '–'}</b></span>`,
+            `<span class="${t === best ? 'ok' : ''}" aria-label="Take ${k + 1}: ${gigStars(t)} of 3 stars${t === best ? ', the best' : ''}">Take ${k + 1}<b>${'★'.repeat(gigStars(t)) || '–'}</b></span>`,
         )
         .join('') + (taped() ? `<button data-tape aria-label="Hear this take">${ic('hear')}Hear it</button>` : '')
     : crowd && signs?.length
@@ -206,6 +206,8 @@ function put() {
       apart.timing.length || won[1] || !apart.notes.length ? apart.timing : ['uneven'],
       [],
     ],
+    // at a gig without the star for the notes only one counts. The other one is won, but it waits: it is hollow
+    waits = i => won[i] && count(won.slice(0, i + 1)) > n,
     well = n >= PASS,
     job = pay !== undefined,
     best = takes?.reduce((a, b) => (gigStars(b) > gigStars(a) ? b : a)),
@@ -234,7 +236,7 @@ function put() {
         ? keyWords(key)
         : silent
           ? `<div class="unheard"><h2>${UNHEARD[0]}</h2><p>${UNHEARD[1]}</p></div>`
-          : `<div class="won">${STARS.map(([icon, what, word], i) => starPic(icon, `${[what, ...under[i]].join(', ')}: ${won[i] ? 'star' : 'no star'}`, won[i], word, under[i])).join('')}${(
+          : `<div class="won">${STARS.map(([icon, what, word], i) => starPic(icon, `${[what, ...under[i]].join(', ')}: ${waits(i) ? 'waits for the notes star' : won[i] ? 'star' : 'no star'}`, won[i] && !waits(i), word, under[i], waits(i))).join('')}${(
               signs || []
             )
               .map(

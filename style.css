@@ -1431,7 +1431,8 @@ body[data-at=''] #play .ring {
 .stop > .star {
   width: calc(64 * var(--u));
 }
-/* played, but not learned yet */
+/* played, but not learned yet, or a star of a gig that waits for the one for the notes */
+.star.hollow > path,
 .hollow > .star > path {
   stroke: var(--coral);
   stroke-width: 11;
