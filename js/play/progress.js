@@ -1,9 +1,9 @@
 // What you have earned for good: stars, how far the road is open, and what the next gig still asks for.
 
-import {save, store, today} from '../state.js';
+import {dreaming, save, store, today} from '../state.js';
 import {LESSONS} from '../content/lessons.js';
 import {SC, SC1} from '../content/scales.js';
-import {VENUE} from '../content/venues.js';
+import {VENUE, venueOf} from '../content/venues.js';
 import {isAdded} from '../content/added.js';
 import {MEMBERS} from '../content/members.js';
 import {count} from './score.js';
@@ -85,6 +85,18 @@ export const lessonNow = () => {
   const left = setFor(lastOpen()).filter(l => !learned(l));
   return left.find(l => !(played(l) && lastDay(tuneOf(l).id) === today())) || left[0];
 };
+// Your level: the first lesson you have not learned. When all are, it is the last one, until the road opens further.
+export const levelNow = () => {
+  const set = setFor(lastOpen());
+  return set.find(l => !learned(l)) || set.at(-1) || LESSONS.at(-1);
+};
+// The letters under the notes of p go as your level goes up. 'on': they are printed beside the finger numbers, so you learn both at once, up to the end of the bar tour.
+// 'after': a letter comes once its note is played, up to the send-off. 'off': none. Reading practice and the dream ask what you can read, so nothing is told before you play.
+const [ON, AFTER] = [2, 4]; // the last places with them
+export function lettersFor(p) {
+  const v = venueOf(levelNow().id);
+  return v > AFTER ? 'off' : v > ON || p.read || dreaming() ? 'after' : 'on';
+}
 // What the gig of venue v asks for, one after another, and which of it is done. screens/needs.js puts it in words.
 export const needs = v => {
   const set = setFor(v),

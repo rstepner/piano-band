@@ -9,7 +9,6 @@ import {ownSign, silence, tuneKeys, wakeKeys} from './piano/own.js';
 import {front} from './screens/front.js';
 import {ob} from './screens/first-run.js';
 import './screens/onkey.js';
-import {names} from './screens/menu.js';
 import {pause, stop, wake} from './screens/pause.js';
 import {awake} from './play/clock.js';
 import {pick} from './play/sets.js';
@@ -38,7 +37,6 @@ document.addEventListener('visibilitychange', () => {
     wake();
   }
 });
-names();
 ownSign();
 tuneKeys();
 if (save.ob) greet(); // the first time, the first screen asks for the piano

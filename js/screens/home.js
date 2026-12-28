@@ -1,7 +1,7 @@
-// The road, which is your career: its places, and in each one a small road with the lessons and the gig. Also the stats page with your keys. The first screen is front.js.
+// The road, which is your career: its places, and in each one a small road with the lessons and the gig. Also your profile: your level, your account, your numbers and your keys. The first screen is front.js.
 
 import {$, calm, cur, flow, g, save, seq, setSeq, store, to} from '../state.js';
-import {LESSONS, lesson} from '../content/lessons.js';
+import {LESSONS, lesson, nick} from '../content/lessons.js';
 import {CIRCLE, KEYTUNE, REL, byId, piece, short} from '../content/pieces.js';
 import {stopsOf} from '../content/path.js';
 import {HALL, ROOM, VENUE, gigNameOf} from '../content/venues.js';
@@ -17,6 +17,7 @@ import {
   lastOpen,
   learned,
   lessonNow,
+  levelNow,
   lockOf,
   locked,
   needs,
@@ -54,7 +55,7 @@ const keySteps = k => {
   if (t) o.push([t.some(id => save.fin[id] || save.best[id]), t[0]]);
   return o;
 };
-function stats() {
+function profile() {
   menu(false);
   const from = $('card').dataset.home; // also when it is closed by now
   if (from && from !== 'keys') cameFrom = {shop: 'gigs', list: 'pick'}[from] || from;
@@ -66,11 +67,13 @@ function stats() {
     const steps = keySteps(k);
     return `${byId(k + '1').t.replace(' harmonic', '')}, ${steps.filter(x => x[0]).length} of ${steps.length} begun`;
   };
+  const l = levelNow();
   openPage(
     'keys',
-    `<div class="nums">${nums()}</div><div class="wheel">${wheel(fields, k => `data-k="${k}" aria-label="${label(k)}"`)}<button data-find>${ic('moon')}Find my level</button></div>`,
+    `<h2 class="level">Level ${LESSONS.indexOf(l) + 1} of ${LESSONS.length}<small>${nick(l)}</small></h2><div class="nums">${nums()}<button id="keepb" hidden></button></div><div class="wheel">${wheel(fields, k => `data-k="${k}" aria-label="${label(k)}"`)}<button data-find>${ic('moon')}Find my level</button></div>`,
     text,
   );
+  to.account?.();
 }
 
 // ---------- the road ----------
@@ -250,7 +253,7 @@ function show() {
   watch(row, () => go(true));
 }
 
-// Top left: from a small road to the big one, and from there, the list of gigs and the rehearsal to the first screen. From the stats back to where they were opened, and from anything else to the road or the list.
+// Top left: from a small road to the big one, and from there, the list of gigs and the rehearsal to the first screen. From the profile back to where it was opened, and from anything else to the road or the list.
 let cameFrom = 'path';
 $('hm').onclick = () => {
   if (g || flow.busy) return;
@@ -314,7 +317,7 @@ $('card').onclick = e => {
 
 // the page is laid out for the screen's width, so lay it out again when that changes
 onTurn(() => {
-  ({front: drawFront, path: show, place: show, keys: stats, gigs, shop, pick: pickPage, list})[view()]?.();
+  ({front: drawFront, path: show, place: show, keys: profile, gigs, shop, pick: pickPage, list})[view()]?.();
 });
 export function choose(id) {
   if (id === 'own' && !save.song) return openWriting(front); // nothing to play yet
@@ -331,8 +334,9 @@ export const intro = () => {
   const l = lesson();
   say(l.t.replace(/^\d+\. /, ''));
 };
-$('stats').onclick = () => {
+$('profile').onclick = () => {
   if (g || flow.busy) return;
+  if (view() === 'keys') return $('hm').click(); // a second tap closes it
   // out of a gig or the rehearsal: back to the piece that is picked
   offRehearsal();
   if (seq || flow.pending === 'gig') {
@@ -340,6 +344,6 @@ $('stats').onclick = () => {
     putUp(piece());
   }
   $('res').hidden = true;
-  stats();
+  profile();
 };
 Object.assign(to, {path, bigRoad, openPlace});
