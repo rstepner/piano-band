@@ -38,10 +38,11 @@ export function dots(n, c) {
   const k = pg(g.i0 || 0),
     bar = $('score').querySelectorAll('.bar')[page.barOf[k]],
     row = page.rows[page.lineOf[k]],
-    sm = row.high < 150 || +bar.getAttribute('x') < 100, // little room
-    r = sm ? 5 : 7,
-    w = sm ? 16 : 22;
-  const x = Math.max(r + 7, +bar.getAttribute('x') - r - 6 - (n - 1) * w),
+    edge = +bar.getAttribute('x'),
+    sm = row.high < 150 || edge < 100, // little room
+    w = Math.min(sm ? 16 : 22, (edge - 14) / (n - 1)), // they end before the bar, where the fingers begin
+    r = Math.min(sm ? 5 : 7, w / 3);
+  const x = Math.max(r + 5, edge - r - 6 - (n - 1) * w),
     // inside a line, the names and fingers of the bar before are at the foot
     y = bar.previousElementSibling?.matches('.bar') ? row.y + r + 8 : row.y + Math.min(row.foot, row.high - 3) - r;
   d = document.createElementNS('http://www.w3.org/2000/svg', 'g');
@@ -52,7 +53,7 @@ export function dots(n, c) {
     Array.from(
       {length: n},
       (_, i) =>
-        `<circle${i < c ? ' class="on"' : ''} cx="${x + i * w}" cy="${y}" r="${r}" stroke-width="${sm ? 2.5 : 3}"/>`,
+        `<circle${i < c ? ' class="on"' : ''} cx="${x + i * w}" cy="${y}" r="${r}" stroke-width="${Math.min(sm ? 2.5 : 3, r / 2)}"/>`,
     ).join('');
   $('score').append(d);
 }
