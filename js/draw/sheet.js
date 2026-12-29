@@ -185,6 +185,11 @@ export function draw(p, keep) {
     gap = alone ? Math.min(44, (tall - height) / (s.K + 1)) : 0,
     rest = alone ? (tall - height - gap * (s.K + 1)) / 2 : 0;
   places.forEach((r, k) => (r.y += rest + gap * (k + 1)));
+  // the left hand alone stands at the foot of the page, where its staff is in music for two hands
+  const last = places.at(-1),
+    foot = Math.max(...s.rows.filter((_, L) => p.loop || L % s.K === s.K - 1).map(r => r.foot)),
+    drop = s.bass ? Math.max(0, tall - last.y - Math.min(last.high, foot + 6)) : 0;
+  places.forEach(r => (r.y += drop));
   s.rows.forEach((r, L) => (r.y = places[L % s.K].y));
   lane.dataset.names = names;
   lane.style.height = (full ? high : tall + bar) + 'px';
@@ -311,13 +316,16 @@ function lineAt(k, i, base, again) {
 }
 // Show the lines around event i. A line that comes into the place of one that is played slides in from the right.
 // In a scale each round begins one place further on than the last one ended: you read on, as in any other music, and never jump back.
+// The left hand alone never has its only line at the top, where the right hand is in music for two hands.
 export function move(i) {
   if (!page) return;
   const {lineOf, rows, places, K, n, loop} = page,
     at = Math.min(i, lineOf.length - 1),
     done = (loop && !seq && g?.laps?.length) || 0,
-    again = loop && !seq && running() && !!g && !g.hear && !g.sec && lapsLeft(done) > 1,
-    base = (done * n) % K,
+    left = loop && !seq && running() && !!g && !g.hear && !g.sec ? lapsLeft(done) : 1, // rounds, with this one
+    again = left > 1,
+    // one line for the left hand alone: its last round, with nothing after it, is in the lowest place
+    base = page.bass && n === 1 ? (((K - left) % K) + K) % K : (done * n) % K,
     now = places.map((_, k) => lineAt(k, at, base, again)),
     was = page.shown;
   page.shown = now;

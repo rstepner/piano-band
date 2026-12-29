@@ -825,6 +825,16 @@ export const SCENARIOS = {
         `round two is in the next line: ${first}, ${await places()}`,
         first === 'over,under' && (await places()) === 'under,over',
       );
+      // the left hand alone: a line with no other beside it is in the lower place, before the run, in a hard spot and in the last round
+      await t.tap('music');
+      await t.tap('leave');
+      await choose(t, 'A1l');
+      must('one line for the left hand is low: ' + (await places()), (await places()) === 'under,none');
+      await t.tap('play');
+      must('with the next round under it: ' + (await places()), (await places()) === 'over,under');
+      await run(t, 'A1l', {max: 3});
+      await t.evalIn(async () => (await import('/js/play/lead.js')).drill(2));
+      must('a hard spot is low: ' + (await places()), (await places()) === 'under,none');
     },
   },
   // the pause: time stands still, the game plays it for you, another speed, one hand alone
