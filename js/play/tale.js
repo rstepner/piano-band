@@ -51,7 +51,7 @@ export function tale(g, run, {again, comesBack, mic} = {}) {
         : `Bar${clean.length > 1 ? 's' : ''} ${list(clean)} ${clean.length > 1 ? 'were' : 'was'} ${right}, and steady in time.`;
     if (rounds[0].bad.size > last.bad.size)
       return `${rounds[0].bad.size} slips the first time, only ${last.bad.size} now.`;
-    if (g.lead && g.rate >= 1) return 'You got to full speed.';
+    if (g.lead && g.rate >= 1 && rounds.at(-2)?.slow) return 'You got to full speed.';
     return 'You kept going to the end.';
   }
 

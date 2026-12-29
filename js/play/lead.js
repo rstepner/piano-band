@@ -200,9 +200,13 @@ function dropLate(now) {
   return false;
 }
 
-// mark the note the clock is on, and show its line
+// mark the note the clock is on, and show its line. In the count-in no note is marked yet: the first one is on beat 1
 function clockMark(pos) {
   if (g.round && pos < 0) return; // the last note of the lap before still sounds
+  if (!g.round && !g.hear && pos < g.from - 1e-6) {
+    if (g.v !== g.i0) move(pg((g.v = g.i0)));
+    return;
+  }
   let c = Math.max(g.i0 || 0, g.c);
   while (c + 1 < g.ev.length && g.ev[c + 1].p <= pos + 1e-6) c++;
   if (c !== g.c) {
@@ -474,6 +478,13 @@ export function ownPace(struck) {
   if (!g.teach) secGo('At your own pace', 'read');
   else begins(struck);
   if (src === 'mic') aim(0);
+}
+// The parts you know, joined (growing() in content/sections.js): in time from the start, and without a stop.
+export function together() {
+  g.stops = STOPS;
+  g.rounds = [newRound()];
+  countIn(0, g.p.part, TURN);
+  turn('whole', g.p.part, TURN);
 }
 // The strip over the music has said what comes, so it begins at once.
 function begins(struck) {

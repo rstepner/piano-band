@@ -263,7 +263,7 @@ function finishPart(run) {
   const won = stars(gigScore([run])),
     share = (g.rate * g.o.bpm) / (g.p.bpm / g.p.q),
     good = well(g.wrong + g.skips, g.ev);
-  if (g.lead && !g.p.quick) keepPace(g.p, good || g.rate < 1 ? share : Math.max(0.6, share - 0.2)); // where its next lesson starts
+  if (g.lead && !g.p.quick && !g.p.taught) keepPace(g.p, good || g.rate < 1 ? share : Math.max(0.6, share - 0.2)); // where its next lesson starts
   store();
   closeRound(g);
   told(g, run);
@@ -420,7 +420,8 @@ function drillEnd(ok) {
 }
 // A part of a song (content/sections.js): all of it is a stretch at your own speed first. Then it goes by in time, without a stop: slowly, and up to the real speed.
 // When the slow round went well the real speed comes next. When it did not, that is enough for today: nothing goes round again, and the next time starts at that speed.
-// Only the last round counts for its stars. The speed of the slow round is a share of the printed speed (partPace() in modes.js), and never faster than yours.
+// Only the last round counts for its stars. A part of a lesson has no slow round: there one speed goes from watching to the whole tune.
+// The speed of the slow round is a share of the printed speed (partPace() in modes.js), and never faster than yours.
 function speedUp() {
   const last = g.ev.at(-1),
     full = g.o.bpm / (g.p.bpm / g.p.q), // your speed, as a share of the printed one
@@ -428,7 +429,7 @@ function speedUp() {
     wait = Math.max(TURN, breath(last));
   if (!first && !well(g.wrong + g.skips, g.ev)) return finish();
   closeRound(g);
-  g.rate = first && !g.p.quick ? Math.min(1, partPace(g.p) / full) : 1; // quick: a reminder has one round in time
+  g.rate = first && !g.p.quick && !g.p.taught ? Math.min(1, partPace(g.p) / full) : 1; // quick: a reminder has one round in time
   const words = g.rate < 1 ? 'Slowly, in time' : full >= 1 ? 'Full speed' : first ? 'In time' : 'A little faster';
   g.rounds.push(newRound(g.rate < 1));
   g.tp = 60 / (g.o.bpm * g.p.q) / g.rate;

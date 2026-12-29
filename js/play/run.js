@@ -9,7 +9,7 @@ import {WHO, dance, hideKeys, hold, say, scene, setStage, show, showKeys, strike
 import {coach, startHand, where} from '../draw/hands.js';
 import {aim, hearMic} from '../piano/mic.js';
 import {how, lineup, okey} from './modes.js';
-import {clock, comeBack, countIn, goAlong, inBar, ownPace, roll, secGo, touch, turn} from './lead.js';
+import {clock, comeBack, countIn, goAlong, inBar, ownPace, roll, secGo, together, touch, turn} from './lead.js';
 import {awake, getReady, ticking} from './clock.js';
 import {deaf, turns} from './feel.js';
 import {finish, heard, lap, notDone, over, round, secEnd} from './finish.js';
@@ -214,7 +214,7 @@ function newRun(p, o) {
 const PEDAL = 'Foot down. At each notch, lift and press again.',
   TIP = 4.5,
   NOW = 3.5, // and so long it says that a tune comes after the scale
-  LOOK = 3; // seconds between the page of a rehearsal and the sticks, to find the first note and put your hand there
+  LOOK = 1; // seconds between the page of a rehearsal and the sticks. The page has said what comes, and the count gives you a bar to find the first note
 function begin() {
   if (cur.kind === 'Ear') return ear(cur);
   const p = cur,
@@ -241,7 +241,8 @@ function begin() {
     if (p.quick) {
       ownPace(); // a refresher: you know it
       startHand(p);
-    } else teach(seenIt());
+    } else if (p.joined && o.lead && !seenIt()) together();
+    else teach(p.joined || seenIt()); // a joined one that went badly comes again with the hand
   } else if (o.lead) {
     startHand(p);
     const keys = $('keys').hidden;

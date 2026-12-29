@@ -175,6 +175,7 @@ export function strike(on) {
   me?.rest();
   spot(-1);
   dots(0);
+  counted(0);
   here(-1);
   fence();
   if (on) return;
@@ -183,6 +184,15 @@ export function strike(on) {
   $('stage').classList.remove('dream');
   document.body.classList.remove('bare', 'slim');
   redraw();
+}
+
+// the number of the count-in. say() reads it out too
+let shownCount = 0;
+function counted(n) {
+  if (n === shownCount) return;
+  shownCount = n;
+  $('count').hidden = !n;
+  $('count').textContent = n || '';
 }
 
 // once a frame: the lights, the count and the laps follow the state of the run
@@ -212,6 +222,7 @@ export function scene() {
     st.style.setProperty('--up', (calm ? 0 : 26 * Math.abs(Math.sin(Math.PI * pos))) + 'deg');
     dots(Math.ceil(g.from - g.c0 - 1e-6), Math.max(0, Math.floor(pos - g.c0) + 1));
   } else dots(0);
+  counted((count && !hush && g.count) || 0);
   if (!dreaming()) row(g.p.loop && !seq && !g.hear ? rounds() : whose());
   if (!calm) hands();
 }
