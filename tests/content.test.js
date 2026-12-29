@@ -1213,3 +1213,21 @@ test('a slip in the pickup alone is a bit to fix', () => {
   assert.deepEqual(fixBars(byId('nowell'), 'b'), [-1]);
   delete save.mode.nowell;
 });
+
+test('the race test: you always have to play, and there is always a way through', async () => {
+  const {holds, next, signs} = await import('../race/road.js');
+  for (let i = 0; i < 2000; i++) {
+    const n = i % 40,
+      lane = i % 3,
+      it = next(n, lane, i % 2);
+    if (it.wall) {
+      const keys = it.chord.map(c => c.m);
+      assert.ok(holds(keys, it.chord) && !holds(keys.slice(1), it.chord));
+      continue;
+    }
+    assert.ok(it.free.length && !it.free.includes(lane));
+    const s = signs(n, 'C');
+    assert.equal(new Set(s.map(x => x.notes[0].s)).size, 3, 'the first key tells which sign you mean');
+    assert.ok(s.every(x => x.notes.every(Boolean) && x.notes.length === s[0].notes.length));
+  }
+});
