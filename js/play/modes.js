@@ -10,7 +10,8 @@ export const pm = p => (save.mode[p.id] = save.mode[p.id] || {});
 const SLOW = 40;
 
 // The tune of a lesson, and its parts, start at the first of these shares of the printed speed. It goes to the next one when you played it well, and stays there for the next day.
-// save.pace: the share of each tune, and for each part of a song the one its first round in time has (speedUp() in lead.js).
+// A lesson has that one speed from watching a part to the whole tune.
+// save.pace: the share of each tune, and for each part of a booking the one its first round in time has (speedUp() in finish.js).
 const PACE = [0.7, 0.85, 1];
 const printed = p => p.bpm / p.q;
 const wholeId = p => (p.part ? p.id.replace(/\.part$/, '') : p.id);
@@ -40,7 +41,9 @@ export const slowest = p => Math.round((p.taught ? PACE[0] : 1) * printed(p));
 export const inTime = (p, o) => src === 'mic' || (o.lead && o.bpm >= slowest(p));
 // a tune that is not at its printed speed yet: it gets faster by itself
 export const slowed = p => !!p.taught && paceOf(p) < 1;
-export const tempo = p => (save.mode[p.id] || {}).bpm || start(p);
+// The speed you choose for a part of a lesson's tune is that of the tune too.
+export const chosen = p => pm(p.taught ? {id: wholeId(p)} : p);
+export const tempo = p => save.mode[p.taught ? wholeId(p) : p.id]?.bpm || start(p);
 // a scale, or chords that go on from the first step: the drummer leads, and the band has its ladder (ladder.js)
 export const scale = p => !!p.loop && (p.kind === 'Scale' || p.step > 0);
 export function how(p) {

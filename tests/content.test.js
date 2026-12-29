@@ -39,7 +39,7 @@ const {BOOKINGS} = await import('../js/content/bookings.js');
 const {FINGERS, places, plays} = await import('../js/content/fingers.js');
 const {MAJOR, MINOR, inKey} = await import('../js/content/aftertune.js');
 const {fingered} = await import('../js/content/findfingers.js');
-const {sections} = await import('../js/content/sections.js');
+const {growing, sections} = await import('../js/content/sections.js');
 const {DREAM, placeFile, scene} = await import('../js/draw/places.js');
 const {LAPS, PARTS, nextPart, placeOf, won} = await import('../js/play/placing.js');
 const {barFrom, barLen, barNo, chordName, chordOf, inBar, inHand, left, namesOf, parse, spell} =
@@ -271,7 +271,7 @@ test('every tune of a lesson is taught in parts, each with what it takes from be
 const TAUGHT = [...BOOKINGS, ...ALL.filter(p => p.taught)];
 test('every part can be drawn, and where the fingers are known each note you play has one', () => {
   for (const p of ALL.filter(p => p.parts))
-    for (const s of sections(p)) {
+    for (const s of p.taught ? growing(p) : sections(p)) {
       const {svg} = sheet(s, {width: 932, height: 280, full: true});
       assert.ok(svg.length > 100, `${p.id} ${s.t}`);
       for (const {hand, keys, steps} of places(s))
@@ -325,6 +325,11 @@ every('the parts of a song are short, in order, begin on a note and hold what th
     ];
   }),
 );
+test('the parts of a lesson are joined as you learn them, from the first bar you know', () => {
+  const names = id => growing(byId(id)).map(s => (s.joined ? [s.from + 1, s.ev.length] : s.part));
+  assert.deepEqual(names('prelude'), ['First shapes', 'Higher shapes', [1, 128], 'Low notes']);
+  assert.equal(names('L27b').length, 3); // one hand, and then both: nothing to join
+});
 test('every tune of the circle of fifths exists', () =>
   Object.values(KEYTUNE)
     .flat()

@@ -4,7 +4,7 @@
 // why: for the tune of a lesson, what it takes from the steps before. hand: 'l' or 'r' when you play only that one, and the band plays the other.
 // A part that comes back in the song is there once.
 
-import {barFrom, barLen, layout} from '../music.js';
+import {barFrom, barLen, barNo, layout} from '../music.js';
 
 const EPS = 1e-6;
 
@@ -74,5 +74,35 @@ export function sections(p) {
     };
     layout(part);
     return part;
+  });
+}
+
+// The parts of the tune of a lesson, and between them the piece as far as you know it, so that no part waits for the whole tune to be played again.
+// After each part for both hands but the last: from the first bar that you can play without a gap up to its end. A bar that comes back is known too, and one bar more is not worth it.
+// joined: you have learned all of it, so it goes in time at once.
+export function growing(p) {
+  const sounds = b => {
+      const at = barFrom(p, b - 1);
+      return JSON.stringify(
+        p.ev.filter(e => barNo(p, e.p) === b - 1).map(e => [+(e.p - at).toFixed(3), e.n.map(n => n.m)]),
+      );
+    },
+    known = new Set();
+  return sections(p).flatMap((part, k) => {
+    const [, first, last, , , one] = p.parts[k],
+      next = p.parts[k + 1];
+    for (let b = first; b <= last; b++) known.add(sounds(b));
+    if (one || !next) return [part];
+    let from = first;
+    while (from > 1 && known.has(sounds(from - 1))) from--;
+    if (first - from < 2) return [part];
+    const up = p.parts.find(x => x[1] === from)?.[3];
+    return [
+      part,
+      {
+        ...sections({...p, parts: [['The piece so far', from, last, up, 'What you know now, in one go.'], next]})[0],
+        joined: true,
+      },
+    ];
   });
 }
