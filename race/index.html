@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Race test</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@600;800&display=swap" />
+    <link rel="stylesheet" href="race.css" />
+  </head>
+  <body>
+    <canvas id="road" aria-hidden="true"></canvas>
+    <div id="signs" aria-live="off"></div>
+    <div id="hats" aria-hidden="true"></div>
+    <section id="card">
+      <h1 id="head">Play a sign to swerve into its lane</h1>
+      <p id="line">At a wall, play the chord when its sign turns yellow.</p>
+      <button id="go" aria-label="Go">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l15 9-15 9z" /></svg>
+      </button>
+      <p id="piano" role="status"></p>
+    </section>
+    <script type="module" src="race.js"></script>
+  </body>
+</html>
