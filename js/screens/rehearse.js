@@ -4,6 +4,7 @@
 import {$, flow, g, save, to} from '../state.js';
 import {addSong, addedSong, addedSongs, dropSong, isAdded} from '../content/added.js';
 import {openChase} from '../chase/chase.js';
+import {fromSign} from '../chase/daily.js';
 import {BOOKINGS} from '../content/bookings.js';
 import {EARLINES} from '../content/ear.js';
 import {LESSONS} from '../content/lessons.js';
@@ -173,7 +174,7 @@ $('card').addEventListener('click', e => {
   if (g || flow.busy) return;
   const hit = q => e.target.closest(q)?.dataset;
   if (hit('[data-warmup]')) return warmup();
-  if (hit('[data-chase]')) return openChase();
+  if (hit('[data-chase]')) return openChase(fromSign);
   if (hit('[data-list]')) {
     on = hit('[data-list]').list;
     key = going = '';

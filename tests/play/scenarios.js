@@ -62,11 +62,19 @@ const choose = async (t, id) => {
   await t.adv(100, 'choose ' + id);
 };
 // from how a part of a sitting went to the page of the next one
-const toNext = t => t.tap('warmGo');
+const toNext = async t => {
+  await t.tap('warmGo');
+  await passChase(t);
+};
+// the minute of the chase that opens the warm-up: only its own scenario plays it
+const passChase = async t => {
+  if ((await words(t, '#warm .tell h2')) === 'A minute of the chase') await t.tap('warmSkip');
+};
 // from the first screen to the warm-up of the rehearsal, and to the lesson that comes next on the road
 const warmUp = async t => {
   await t.enter('daily');
   await t.tap('warmup');
+  await passChase(t);
 };
 const lesson = async t => {
   await t.enter('career');
@@ -1271,8 +1279,11 @@ export const SCENARIOS = {
     }),
     async run(t) {
       await warmUp(t);
-      must("yesterday's tune, two scales in turn, a line, an old tune: " + (await signs(t)), (await signs(t)) === 6);
-      must("yesterday's tune first", (await words(t, '#warm .tell')).includes('new last time'));
+      must(
+        "the chase, yesterday's tune, two scales in turn, a line, an old tune: " + (await signs(t)),
+        (await signs(t)) === 7,
+      );
+      must("yesterday's tune next", (await words(t, '#warm .tell')).includes('new last time'));
       const sounding = () => t.evalIn(() => !!document.querySelector('#warm [data-w=hear].on'));
       await t.tap('[data-w=hear]');
       await t.adv(3000);
@@ -1308,12 +1319,12 @@ export const SCENARIOS = {
         (await page()).includes('notes right') && (await page()).includes('Next: '),
       );
       await t.adv(4500, 'by itself to the next one');
-      must('what comes next: ' + (await page()), (await page()).startsWith('Next, 2 of '));
+      must('what comes next: ' + (await page()), (await page()).startsWith('Next, 3 of '));
       await t.adv(9000);
       must('there is time to read', await shown(t, SEL.warm));
       await t.adv(1500);
       must('and then it starts by itself', await running(t));
-      must('the bar that went wrong will come back: ' + (await signs(t)), (await signs(t)) === 7);
+      must('the bar that went wrong will come back: ' + (await signs(t)), (await signs(t)) === 8);
       await t.play('scale1', {ledBeat: 1500, until: '#warm:not([hidden])'});
       await toNext(t);
       must('only those bars', (await words(t, '#warm .tell')).includes('where it went wrong'));
@@ -2449,6 +2460,32 @@ export const SCENARIOS = {
       must('how far you came: ' + (await said()), best > 200 && (await said()).startsWith(`${best} metres`));
       await t.tap('chaseBack');
       must('back where you chose it', (await screen(t)) === 'pick' && !(await inert(t)));
+    },
+  },
+  // the warm-up opens with a minute of the chase, for who has learned a lesson: it starts and ends by itself, and the next part follows
+  'warm-chase': {
+    front: true,
+    store: J({...NEW, ...doneTo(1)}),
+    async run(t) {
+      const page = () => words(t, '#warm .tell');
+      await t.tap('daily');
+      await t.adv(3000);
+      await t.tap('warmup');
+      must('it comes first: ' + (await page()), (await page()).includes('A minute of the chase'));
+      await t.tap('warmGo');
+      await t.adv(500);
+      must('no second tap', await t.evalIn(async () => !!(await import('/js/chase/run.js')).run));
+      for (let i = 0; i < 62 && !(await shown(t, '#chase .said')); i++) await t.adv(1000);
+      const said = await words(t, '#chase .said'),
+        [metres] = said.match(/^\d+ metres/) || [];
+      must('how far you came: ' + said, metres);
+      await t.adv(5200, 'the page goes by itself');
+      must('how it went: ' + (await page()), (await page()).includes(metres) && (await page()).includes('Next: '));
+      must('and it is done', await t.evalIn(() => !!document.querySelector('#warm .today .done')));
+      await t.adv(4200);
+      must('then what comes next: ' + (await page()), (await page()).startsWith('Next, 2 of '));
+      await t.tap('warmGo');
+      must('and it plays', await running(t));
     },
   },
   // the phone keeps the sound asleep, or puts it to sleep in the middle of a tune

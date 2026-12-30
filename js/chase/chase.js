@@ -6,9 +6,11 @@ import {$, flow, sleep, src} from '../state.js';
 import {audio, ctx, rouse, struckAt, vol} from '../sound.js';
 import {ic} from '../draw/art.js';
 import {awake, drowse, forget, goOn, stopped, ticking} from '../play/clock.js';
+import {ringOf} from '../play/teach.js';
 import {useKeys, useMic, wantMic} from '../piano/input.js';
 import {onTurn, win} from '../screens/edges.js';
 import './features.js';
+import {leftAt} from './daily.js';
 import {endPage} from './end.js';
 import {drawHud} from './hud.js';
 import {fit} from './picture/view.js';
@@ -19,10 +21,11 @@ import {drawSigns} from './signs.js';
 document.body.insertAdjacentHTML(
   'beforeend',
   `<section id="chase" hidden role="dialog" aria-modal="true" aria-label="Chase" tabindex="-1"><canvas aria-hidden="true"></canvas><div class="boards"></div><div class="hud" aria-hidden="true"></div>
-  <button class="round" data-h="back" aria-label="Back">${ic('back')}</button><div class="said"><div role="status"></div><button class="go" data-h="go" aria-label="Go">${ic('play')}</button></div></section>`,
+  <button class="round" data-h="back" aria-label="Back">${ic('back')}</button><div class="said"><div role="status"></div><button class="go" data-h="go" aria-label="Go"></button><button class="skip" data-h="skip">Skip</button></div></section>`,
 );
 const box = $('chase'),
-  part = s => box.querySelector(s);
+  part = s => box.querySelector(s),
+  STAY = 5; // seconds the page after a run stays in the rehearsal
 
 // use: what the chase was opened with, or null while it is closed. now: 'start' the page before a run, 'run', 'pause', or 'over'.
 // still: the last picture of a run, which stays under the page after it.
@@ -32,11 +35,16 @@ let use = null,
   raf = 0,
   before = 0, // the time of the picture before
   since = 0, // when the run was over
+  timer = 0, // until the rehearsal goes on
   held = 0, // where the clock of the sound engine was at the pause
   away = false; // another app was in front, so any key goes on
 export const chasing = () => !!use;
 
-// options: those of begin() in run.js, and back(): where the way out leads, if not to the page that lies under it
+// options: those of begin() in run.js, over(facts) for whoever wants to know how a run ended, and
+// back(): where the way out leads, if not to the page that lies under it
+// line(): one more line on the page before a run. route(): asked before each run, gives more options of begin() for that one
+// now: the first run starts at once, as the tap was on a page before this one
+// onward(): there is one run, and after its page this comes by itself. skip(): a pause has a button for it. The chase is closed before either of them
 export function openChase(options = {}) {
   if (use || flow.busy) return;
   use = options;
@@ -44,20 +52,23 @@ export function openChase(options = {}) {
   box.hidden = false;
   say(
     'start',
-    `<h2>Play a sign to swerve into its lane</h2><p>At a wall, play the chord when its sign lights up.</p>${keyed() ? '' : '<p>You need a keyboard for this.</p>'}`,
+    `<h2>Play a sign to swerve into its lane</h2><p>At a wall, play the chord when its sign lights up.</p>${use.line ? `<p>${use.line()}</p>` : ''}${keyed() ? '' : '<p>You need a keyboard for this.</p>'}`,
   );
   look();
   box.focus(); // Tab goes on from here, and a screen reader begins to read
+  if (!use.now) return;
+  part('.said').hidden = true; // until something is missing
+  go();
 }
-export function leaveChase() {
-  const {back} = use;
+export function leaveChase(then = use.back) {
   stop();
+  if (run) leftAt(Math.max(0, Math.round(run.p * 10))); // the metres, as finish() in run.js counts them
   drop();
   use = still = null;
   drawSigns(part('.boards'), null);
   drawHud(part('.hud'), null);
   box.hidden = true;
-  back?.();
+  then?.();
 }
 
 // ---------- the page ----------
@@ -65,6 +76,8 @@ function say(what, html) {
   now = what;
   part('[role=status]').innerHTML = html;
   part('.said').hidden = false;
+  part('.go').innerHTML = ic(what === 'over' && use.onward ? 'next' : 'play');
+  part('.skip').hidden = !use.skip || what === 'over';
 }
 // the size of the screen, and the picture that stands on it
 function look() {
@@ -95,6 +108,7 @@ async function ready() {
 }
 async function go() {
   if (flow.busy) return;
+  if (now === 'over' && use.onward) return leaveChase(use.onward);
   flow.busy = true;
   rouse(); // sound can only be asked for inside the tap
   let ok = false;
@@ -109,7 +123,7 @@ async function go() {
     breathe();
   } else {
     vol.gain.setTargetAtTime(0.8, ctx.currentTime, 0.05);
-    begin({...use, over});
+    begin({...use, ...use.route?.(), over});
   }
   now = 'run';
   part('.said').hidden = true;
@@ -121,10 +135,23 @@ function over(facts) {
   stop();
   since = performance.now();
   drawSigns(part('.boards'), null);
-  say('over', endPage(facts));
+  say('over', endPage({...facts, onward: use.onward}));
   use.over?.(facts);
+  if (use.onward) stay();
 }
+// In the rehearsal the page goes by itself, as those between two parts do. A tap beside the button stops the ring, and then it waits.
+function stay() {
+  part('.go').insertAdjacentHTML('beforeend', ringOf(`animation-duration:${STAY}s`));
+  // away in another app: the seconds begin again
+  const count = () => (timer = setTimeout(() => (document.hidden ? count() : go()), STAY * 1000));
+  count();
+}
+const wait = () => {
+  clearTimeout(timer);
+  part('.go .wait')?.remove();
+};
 const stop = () => {
+  clearTimeout(timer);
   cancelAnimationFrame(raf);
   forget();
   drowse();
@@ -157,7 +184,9 @@ document.addEventListener('visibilitychange', () => {
 box.onclick = e => {
   const what = e.target.closest('[data-h]')?.dataset.h;
   if (what === 'back') leaveChase();
+  else if (what === 'skip') leaveChase(use.skip);
   else if (what === 'go') go();
+  else if (now === 'over') wait();
   else if (now === 'run') pause('<h2>Paused</h2>');
 };
 

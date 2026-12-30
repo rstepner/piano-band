@@ -4797,7 +4797,7 @@ body[data-kind='step']:has(.nm) {
 .said > div {
   display: grid;
   flex: 1;
-  gap: calc(8 * var(--u));
+  gap: calc(4 * var(--u));
 }
 .said h2 {
   font-size: calc(34 * var(--u));
@@ -4815,6 +4815,42 @@ body[data-kind='step']:has(.nm) {
 }
 .said .go .ic {
   height: 46%;
+}
+.said h2 small {
+  display: inline-block;
+  font-size: max(16px, calc(22 * var(--u)));
+}
+.said .paid {
+  color: var(--coral);
+  font-weight: 700;
+}
+/* the seconds until the rehearsal goes on */
+.said .go {
+  position: relative;
+}
+.said .wait {
+  position: absolute;
+  inset: 0;
+  rotate: -90deg;
+  pointer-events: none;
+}
+.said .skip {
+  flex: none;
+  min-height: max(44px, calc(44 * var(--u)));
+  font-size: max(16px, calc(18 * var(--u)));
+}
+.said .skip[hidden] {
+  display: none;
+}
+/* upright the words have the whole width, and the buttons lie under them */
+.upright .said {
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  padding-inline: 24px;
+}
+.upright .said > div {
+  flex-basis: 100%;
 }
 
 /* the chase on a phone held upright */
