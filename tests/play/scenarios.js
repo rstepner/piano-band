@@ -6,6 +6,7 @@
 // full: only for npm run compare.
 import {KEY, PAGE, SEL} from './selectors.js';
 import {growing, sections} from '../../js/content/sections.js';
+import {LIST} from '../../js/renumber.js';
 import {SONG as FILE} from '../song.js';
 import {
   byId,
@@ -30,7 +31,7 @@ const J = o => JSON.stringify(o),
 // the lesson that has a piece, and how many lessons there are up to the gig of venue v: their numbers move when one goes in between
 const at = piece => LESSONS.find(l => l.parts.some(p => p.id === piece)).id;
 const upTo = v => VENUE.slice(0, v + 1).flatMap(x => x.ids).length;
-const NEW = {ob: 1, piece: 'L1', best: {}, read: {}, slow: 1};
+const NEW = {ob: 1, piece: 'L1', best: {}, read: {}, slow: 1, list: LIST};
 const SEASONED = {
   ...NEW,
   piece: 'L2',
@@ -687,7 +688,7 @@ export const SCENARIOS = {
   },
   // every step of lesson 1, right: stars, the drummer joins, the lesson is done and leads to the first screen
   lesson: {
-    store: J({...NEW, pd: {L1: {}}}),
+    store: J({...NEW, pd: {L1: {0: 1}}}), // so that it is not shown first
     async run(t) {
       await playStep(t, 'L1', 0);
       await t.play('cde', {dur: lengths(byId('cde')), beat: 1000});
@@ -2320,6 +2321,44 @@ export const SCENARIOS = {
       await t.evalIn(([k, s]) => (localStorage[k] = s), [KEY, J({...NEW, piece: 'no-such-piece', best: {minuet: 88}})]);
       await t.reload();
       must('what was won is still there', (await bigNow(t)) === 'at0' && (await saved(t)).best.minuet === 88);
+    },
+  },
+  // from when the studio had five lessons: the road goes on where it was, and the browser has the new numbers. The Prelude, played but not yours, does not come back
+  'old-numbers': {
+    front: true,
+    store: J({
+      ...FULL,
+      list: undefined, // there was no such mark
+      open: 3,
+      from: 'L15',
+      piece: 'L16',
+      mine: {},
+      fin: {L1b: 1, L3b: 1, L7b: 1, prelude: 1},
+      last: {L1b: '2026-01-02', L3b: '2026-01-03', L7b: '2026-01-04'},
+      back: {prelude: ['2026-01-01', 0]},
+      pd: {L15: {0: 1, 1: 1, 2: 1}, L16: {0: 1, 1: 1, 2: 1, 3: 1}},
+      star: {gig0: 2, 'L15.2': 1, 'L16.3': 1},
+    }),
+    async run(t) {
+      const {pd, star, piece, from} = await saved(t);
+      must('the steps moved: ' + J(pd), J(pd) === J({L16: {0: 1, 1: 1}, L17: {0: 1}, L20: {1: 1, 2: 1, 3: 1}}));
+      must('and their stars: ' + J(star), J(star) === J({gig0: 2, 'L20.3': 1}));
+      must(`you were at ${piece}, and began at ${from}`, piece === 'L17' && from === 'L15');
+      const now = await t.evalIn(async () => (await import('/js/play/progress.js')).lessonNow().id);
+      must('the new first lesson comes next: ' + now, now === at('susannaRight'));
+      const fresh = await t.evalIn(async () => {
+        const [{isNew}, {LESSONS}] = await Promise.all([import('/js/play/copy.js'), import('/js/content/lessons.js')]);
+        return ['L17', 'L20'].map(id => isNew(LESSONS.find(l => l.id === id)));
+      });
+      must(
+        'a lesson still shows its new thing when only later steps of it are done: ' + fresh,
+        J(fresh) === J([false, true]),
+      );
+      await warmUp(t);
+      const names = await t.evalIn(async () =>
+        (await import('/js/play/part.js')).now.parts.map(p => p.id).filter(Boolean),
+      );
+      must('a tune you know, and not the Prelude: ' + names, J(names) === J(['L1b']));
     },
   },
 

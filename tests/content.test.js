@@ -52,7 +52,9 @@ const {readFile} = await import('../js/content/musicxml.js');
 const {addSong, addedSong, build, dropSong} = await import('../js/content/added.js');
 const {bows} = await import('../js/content/strings.js');
 const {ahead, chordPart, chordsOf, rounds, scaleOf, stopsOf} = await import('../js/content/path.js');
-const {PASS, earn, gigPassed, gigStars, tuneOf} = await import('../js/play/progress.js');
+const {PASS, dueBack, earn, gigPassed, gigStars, mayComeBack, tuneOf} = await import('../js/play/progress.js');
+const {LEADS} = await import('../js/renumber.js');
+const {sumOf} = await import('../js/sync.js');
 const {SONG, back, low, n, score} = await import('./song.js');
 const {bit} = await import('../js/content/hear.js');
 const {asked, struck, touched} = await import('../js/play/touch.js');
@@ -875,6 +877,22 @@ test('no file imports itself, not even by way of others', () => {
     };
   walk(new URL('main.js', root), []);
   assert.ok(seen.size > 80, `${seen.size} files`);
+});
+test('the lessons are those that js/renumber.js leads to', () => {
+  // Saved progress goes by the place of a lesson and of its steps. When this fails, add a change at the end of CHANGES that says where they went, with this sum.
+  // Only if every old lesson and step kept its place, as with a step added at the end of a lesson, is the new sum in the last change enough.
+  assert.equal(LEADS, sumOf(LESSONS.map(l => l.parts.map(p => p.id || p.kind))));
+});
+test('the big piece comes back by itself only when it is yours, and any other tune as always', () => {
+  const {back, mine} = save;
+  save.back = {prelude: ['2026-01-01', 0], minuet: ['2026-01-02', 0]};
+  save.mine = {};
+  assert.equal(dueBack().id, 'minuet');
+  assert.deepEqual(['prelude', 'minuet'].map(mayComeBack), [false, true]);
+  save.mine = {prelude: 1};
+  assert.equal(dueBack().id, 'prelude');
+  assert.equal(mayComeBack('prelude'), true);
+  Object.assign(save, {back, mine});
 });
 test('no two pieces have the same id', () => {
   const ids = [...LESSONS, ...ALL].map(p => p.id);

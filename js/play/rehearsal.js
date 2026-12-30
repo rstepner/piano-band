@@ -46,6 +46,7 @@ import {
   learned,
   lessonNow,
   longestAgo,
+  mayComeBack,
   needs,
   played,
   readAt,
@@ -218,7 +219,7 @@ const playsWell = p => LESSONS.some(l => starsOf(`${l.id}.${l.parts.indexOf(p)}`
 function plan() {
   const next = offer(),
     back = comeBack(),
-    known = ALL.filter(p => kind(p) === 'Tune' && save.fin[p.id]),
+    known = ALL.filter(p => kind(p) === 'Tune' && save.fin[p.id] && mayComeBack(p.id)),
     old = lessonNow() ? known.length >= KNOWN && longestAgo(known) : longestAgo(VENUE[lastOpen()].gig.map(byId)),
     met = [next?.id, back?.id], // no tune twice
     again = back?.id !== next?.id && back;

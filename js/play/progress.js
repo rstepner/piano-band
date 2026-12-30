@@ -41,11 +41,13 @@ export const longestAgo = ps => ps.reduce((a, b) => (a && lastDay(a.id) <= lastD
 const WAITS = [1, 7]; // days
 const waited = ([day, k]) => Math.round((Date.parse(today()) - Date.parse(day)) / 864e5) - WAITS[k];
 const missed = id => !!goalFor(id) && !save.mine[id];
+// The big piece of a place (layers.js) never comes back by itself before it is yours, also not when you played it once: its layers teach it.
+export const mayComeBack = id => !LAYERS[id] || !!save.mine[id];
 // the tune that is due, the one that waited longest first. week: it is there for the second time. missed: it is not yours yet.
 export function dueBack() {
   const [id, back] =
     Object.entries(save.back || {})
-      .filter(([, b]) => waited(b) >= 0)
+      .filter(([id, b]) => waited(b) >= 0 && mayComeBack(id))
       .sort(([x, a], [y, b]) => missed(y) - missed(x) || waited(b) - waited(a))[0] || [];
   return id && {id, week: back[1] > 0, missed: missed(id)};
 }
