@@ -125,6 +125,26 @@ export const kick = t => (real() ? rec.kick(out, t) : tone('sine', 140, 42, t, 0
 export const snare = t => (real() ? rec.snare(out, t) : shot(noise, t, 0.3, {type: 'highpass', f: 2500, len: 0.15}));
 export const hat = (t, v) => (real() ? rec.hat(out, t, v) : shot(noise, t, v, {type: 'highpass', f: 7500, len: 0.05}));
 export const brush = (t, v, len) => shot(noise, t, v, {type: 'bandpass', f: 3600, q: 0.5, len}); // a wire brush on the snare
+// the air when something goes by: it swells for so many seconds, and is gone soon after
+export function whoosh(t, secs, v = 0.3) {
+  const s = ctx.createBufferSource(),
+    f = ctx.createBiquadFilter(),
+    g = ctx.createGain(),
+    end = t + secs + 0.35;
+  s.buffer = noise;
+  s.loop = true;
+  f.type = 'bandpass';
+  f.Q.value = 0.8;
+  f.frequency.setValueAtTime(350, t);
+  f.frequency.exponentialRampToValueAtTime(1800, t + secs);
+  f.frequency.exponentialRampToValueAtTime(400, end);
+  g.gain.setValueAtTime(0.001, t);
+  g.gain.exponentialRampToValueAtTime(v, t + secs);
+  g.gain.exponentialRampToValueAtTime(0.001, end);
+  s.connect(f).connect(g).connect(out);
+  s.start(t);
+  s.stop(end + 0.02);
+}
 export const crash = t => (real() ? rec.crash(out, t) : shot(noise, t, 0.24, {type: 'highpass', f: 4500, len: 0.95}));
 export const clap = (t, v, f) => shot(noise, t, v, {type: 'bandpass', f, len: 0.07});
 // Half a second of the hall that applauds, loud enough to follow a whole orchestra. Made here, it is many soft hands, each from another bit of the noise: the same bit again and again crackles.

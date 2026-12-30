@@ -1,7 +1,7 @@
 // The van of a rival band is after you: this file says what lets it gain and what drops it back. The run is over when it has you (step() in run.js).
 // run.gap: how far ahead of it you are, in lengths. The picture is in picture/van.js, the small sign in hud.js.
 
-import {bow, ctx, pluck} from '../sound.js';
+import {bow, ctx, pluck, whoosh} from '../sound.js';
 import {fire, on} from './bus.js';
 import {up} from './key.js';
 import {per} from './moves.js';
@@ -51,6 +51,8 @@ function boost(run, it, off) {
 on('swerve', ({run, it, to, off}) => {
   if (it.free.includes(to)) boost(run, it, off);
 });
+// the air as you shoot past it
+on('rush', ({secs}) => whoosh(ctx.currentTime, secs));
 // what you do not swerve past, like a wall, is told here
 on('pass', ({run, it, clean, off}) => {
   if (clean) move(run, 'clean');

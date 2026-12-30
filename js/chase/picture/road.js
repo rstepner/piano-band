@@ -2,7 +2,7 @@
 
 import {c, CREAM, at, poly, view} from './view.js';
 
-export function road({p}) {
+export function road({p: beat, d: p = beat}) {
   const {W, H, HY} = view;
   c.fillStyle = '#8fd0e6';
   c.fillRect(-30, -30, W + 60, HY + 30);

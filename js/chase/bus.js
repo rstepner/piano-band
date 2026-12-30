@@ -6,6 +6,7 @@
 // right  {run, it, note, sign, m, v, t, took}: note: the one that was asked, m: the key. took: seconds since the sign came up, or since the right key before
 // wrong  {run, it, m, v, t}
 // swerve {run, it, from, to, off}: off: seconds from the nearest beat, below 0 when early
+// rush   {run, it, cut, secs}: it is solved, and the road shoots by until you are past it. cut: the beats that were cut out of the way, secs: until you are there
 // pass   {run, it, clean, off}: clean: no wrong key since the obstacle before. off: as for swerve, of what got you through, or null
 // boost  {run, it}: a swerve or a wall right on the beat, once for each obstacle (van.js)
 // hit    {run, it, saved}: saved: the helmet took the worst of it. The run goes on

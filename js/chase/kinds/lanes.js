@@ -2,7 +2,7 @@
 
 import {crash, ctx} from '../../sound.js';
 import {signs} from '../deck.js';
-import {mark, right, show, swerve, wrong} from '../moves.js';
+import {mark, right, rush, show, swerve, wrong} from '../moves.js';
 import {c, CREAM, PINK, PLUM, YELLOW, box, disc, poly, stand} from '../picture/view.js';
 import {pick, same} from '../road.js';
 
@@ -41,6 +41,9 @@ function helmet() {
   c.stroke();
 }
 
+// the signs you did not play, once you are through
+const SHUT = {notes: [], low: false, label: 'closed', html: '<div class="shut"></div>'};
+
 const lanes = {
   id: 'lanes',
   comes: () => true,
@@ -64,6 +67,7 @@ const lanes = {
     );
   },
   key(it, key, run) {
+    if (it.solved) return; // you are on your way past it, and the hand may still be busy
     const {list} = run.signs,
       {typed} = it,
       want = typed && list[typed.lane].notes[typed.k];
@@ -84,7 +88,10 @@ const lanes = {
     if (k < sign.notes.length) return;
     run.last = sign.notes.at(-1).s[0];
     swerve(run, lane, key.t);
-    lanes.ask(it, run);
+    if (!it.free.includes(lane)) return lanes.ask(it, run); // still in the way of something
+    run.signs.list = list.map(s => (s === sign ? s : SHUT));
+    mark(run, 'hit');
+    rush(run, it);
   },
   reach(it, run) {
     if (!it.free.includes(run.lane)) return false;

@@ -3,7 +3,7 @@
 import {YELLOW, box, poly, stand} from './view.js';
 
 const HOUSE = ['#f0b9a0', '#bfe3dc', '#f6dd9b', '#d8c3ea'];
-export function houses({p}) {
+export function houses({p: beat, d: p = beat}) {
   for (let k = 13; k >= 0; k--) {
     const b = Math.floor(p) + k,
       z = b - p;

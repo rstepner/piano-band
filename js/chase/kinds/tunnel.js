@@ -6,7 +6,7 @@ import {sharps} from '../../draw/wheel.js';
 import {lastOpen} from '../../play/progress.js';
 import {guitar, pno} from '../../sound.js';
 import {HEAR, INSIDE, room, tune} from '../ear.js';
-import {mark, pos, right, show, swerve, wrong} from '../moves.js';
+import {mark, pos, right, rush, show, swerve, wrong} from '../moves.js';
 import {walls} from '../picture/tunnel.js';
 import {CREAM, box, poly, stand} from '../picture/view.js';
 import {pick, same} from '../road.js';
@@ -94,13 +94,12 @@ export default {
     }
     it.k++;
     it.out = it.k === notes.length;
-    redraw(it, run, '');
+    redraw(it, run, it.out ? 'hit' : '');
     right(run, {...key, note, sign: run.signs.list[it.free[0]]});
     if (!it.out) return;
     run.last = note.s[0];
     swerve(run, it.free[0], key.t);
-    // the rest of the way is short, in whole bars, but you do ride into it
-    while (it.beat - 4 >= Math.max(it.struck, it.mouth) + 4) it.beat -= 4;
+    it.mouth -= rush(run, it); // all of it comes at you, so you do ride through it
   },
   reach: (it, run) => it.free.includes(run.lane),
   draw(it, z, s) {

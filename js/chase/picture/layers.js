@@ -1,5 +1,5 @@
 // The picture is painted in layers, from the far ones to the near ones. To add one, make a file with draw(s, dt) and put it where it belongs in the list.
-// s: the run, or anything with the few fields that the layers look at: p (the beat you are at) is all that the road and the houses need. A layer draws nothing when its field is missing.
+// s: the run, or anything with the few fields that the layers look at: p (the beat you are at) is all that the road and the houses need. d: the road under you, where it is not the same as p (rush() in js/chase/moves.js). A layer draws nothing when its field is missing.
 // dt: seconds since the picture before.
 
 import {calm} from '../../state.js';
@@ -9,8 +9,8 @@ import {houses} from './houses.js';
 import {pulse} from './pulse.js';
 import {rider} from './rider.js';
 import {road} from './road.js';
-import {ahead, gone} from './things.js';
-import {tunnel} from './tunnel.js';
+import {rush} from './rush.js';
+import {ahead, dark, gone} from './things.js';
 import {van} from './van.js';
 import {c} from './view.js';
 
@@ -18,6 +18,7 @@ export const LAYERS = [
   road,
   pulse,
   houses,
+  rush,
   ahead,
   // beside the rider
   rider,
@@ -27,7 +28,7 @@ export const LAYERS = [
   bits,
   boost,
   // over all of it
-  tunnel,
+  dark, // in a tunnel
 ];
 // another game gives its own list
 export function paint(s, dt = 0, layers = LAYERS) {

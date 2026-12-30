@@ -4,6 +4,7 @@
 // make(run): the obstacle, an object of its own. All chance is run.rnd(). room: beats it needs on top of the usual gap. The run adds kind, beat (when you reach it), slips and off.
 // ask(it, run): put up its signs, with show() from moves.js. Called once, when the obstacle before it is gone.
 // key(it, {m, v, t}, run): a key went down. Say what it was with right() or wrong(), and mark() the signs. off of the obstacle is how near the beat you were.
+//   Is there nothing more to do for it, rush() from moves.js takes you past it at once.
 // tick(it, left, run), if it has one: once a frame, left: beats until you reach it.
 // sound(it, left, {beat, t, per, run}), if it has one: what it adds to a beat that is given out now and sounds at t.
 // reach(it, run): you are there. True: you get through. False: you are hit.

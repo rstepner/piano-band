@@ -15,7 +15,7 @@ import {endPage} from './end.js';
 import {drawHud} from './hud.js';
 import {fit} from './picture/view.js';
 import {paint} from './picture/layers.js';
-import {begin, breathe, drop, key, run, shift, step} from './run.js';
+import {begin, breathe, drop, key, metres, run, shift, step} from './run.js';
 import {drawSigns} from './signs.js';
 
 document.body.insertAdjacentHTML(
@@ -62,7 +62,7 @@ export function openChase(options = {}) {
 }
 export function leaveChase(then = use.back) {
   stop();
-  if (run) leftAt(Math.max(0, Math.round(run.p * 10))); // the metres, as finish() in run.js counts them
+  if (run) leftAt(metres(run));
   drop();
   use = still = null;
   drawSigns(part('.boards'), null);

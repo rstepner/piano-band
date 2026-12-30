@@ -2617,7 +2617,13 @@ export const SCENARIOS = {
         const {kind, passed, to, keys} = await until('a wall comes near', r => r.kind === 'lanes' || r.left < 0.2);
         await press(kind === 'lanes' ? keys[to] : keys[0]);
         await t.adv(50, 'played ' + kind);
-        if (kind === 'lanes') must('in the lane of the sign', (await now()).lane === to);
+        if (kind === 'lanes') {
+          const {lane, left, p} = await now();
+          must('in the lane of the sign', lane === to);
+          must('and past it at once, but not before the band plays', p + left <= Math.max(0, p + 2));
+          await press([60, 62, 64, 65, 67, 69, 71]);
+          must('where no key takes you back', (await now()).lane === to);
+        }
         await until('past it', r => r.passed > passed || !r.hat);
         must('through ' + kind, (await now()).hat);
       }

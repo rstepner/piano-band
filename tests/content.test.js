@@ -1344,6 +1344,104 @@ test('the chase: you always have to play, and there is always a way through', as
   }
 });
 
+// a whole run without a page: the sound engine is made up, and its clock goes when we say so
+async function ride(options) {
+  const {setCtx} = await import('../js/sound.js'),
+    chase = await import('../js/chase/run.js');
+  await import('../js/chase/key.js');
+  const any = new Proxy(function () {}, {get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), set: () => true, apply: () => any}); // prettier-ignore
+  let now = 0;
+  setCtx(new Proxy({}, {get: (_, k) => (k === 'currentTime' ? now : any)}));
+  chase.begin({start: 80, ...options});
+  const {run} = chase;
+  return {
+    run,
+    metres: () => chase.metres(run),
+    // a sixtieth of a second, or more of them
+    go(frames = 1) {
+      while (frames-- && chase.run === run) {
+        now += 1 / 60;
+        chase.step(1 / 60);
+      }
+    },
+    play: notes => notes.forEach(n => chase.key(n.m, 80, now)),
+    signs: () => run.signs.list,
+    breathe: chase.breathe,
+    end() {
+      chase.drop();
+      setCtx(undefined);
+    },
+  };
+}
+test('the chase: a right sign into a free lane takes you past at once, and no key takes you back', async () => {
+  const {far} = await import('../js/chase/moves.js'),
+    {gap} = await import('../js/chase/road.js');
+  for (let seed = 1; seed <= 12; seed++) {
+    const r = await ride({seed}),
+      {run} = r;
+    r.go(200 + seed * 7);
+    for (let n = 0; n < 3; n++) {
+      const {it, p, d, lane} = run,
+        before = far(run, it),
+        wrongs = it.slips,
+        t = [0, 1, 2].find(l => l !== lane && !it.free.includes(l));
+      if (t !== undefined) {
+        // out of the way of one thing, and in the way of another: there is no rush, and new signs come
+        const old = r.signs();
+        r.play(old[t].notes);
+        assert.ok(run.lane === t && !it.solved && far(run, it) === before && run.it === it);
+        assert.ok(r.signs() !== old && !r.signs()[t] && r.signs().filter(s => s?.notes.length).length === 2);
+      }
+      r.play(r.signs()[it.free[0]].notes);
+      assert.ok(it.solved && run.lane === it.free[0] && Number.isInteger(it.beat));
+      const left = it.beat - run.p,
+        old = r.signs();
+      assert.ok(left > 0.4 && left < 2.1, `there in ${left} beats`);
+      assert.equal(old.filter(s => s?.notes.length).length, 1, 'only the sign that you played');
+      assert.ok(Math.abs(far(run, it) - before) < 0.1, 'it does not jump');
+      for (let m = 48; m < 72; m++) r.play([{m}]);
+      r.breathe();
+      assert.ok(run.lane === it.free[0] && it.slips === wrongs && r.signs() === old, 'no key counts');
+      // it comes nearer in every picture, and never by a leap
+      let z = far(run, it),
+        frames = 0;
+      while (run.it === it) {
+        r.go();
+        const now = far(run, it);
+        assert.ok(now < z && z - now < 0.5, `from ${z} to ${now}`);
+        z = now;
+        frames++;
+      }
+      assert.ok(frames >= 20 && frames <= 95, `${frames} pictures`);
+      assert.ok(run.gone === it && run.passed === n + 1 && z > -0.5);
+      assert.equal(run.it.beat - it.beat, gap(n + 1) + (run.it.room || 0), 'the usual gap');
+      assert.ok(far(run, run.it) >= run.it.beat - run.p - 1e-9);
+      r.go(45); // the road is slow again
+      assert.ok(run.fast === 0 && Math.abs(far(run, run.it) - (run.it.beat - run.p)) < 1e-9);
+      assert.ok(run.d - d > before && r.metres() === Math.round(run.d * 10), 'the metres count the road');
+    }
+    r.end();
+  }
+});
+test('the chase: a rush before the band plays ends on its first beat, and two in a row lose no road', async () => {
+  const {far, rush} = await import('../js/chase/moves.js'),
+    r = await ride({seed: 3}),
+    {run} = r;
+  r.go(20);
+  r.play(r.signs()[run.it.free[0]].notes);
+  assert.equal(run.it.beat, 0);
+  while (run.p < 0.05) r.go();
+  // the next one is solved while the road is still fast
+  const {it, d} = run,
+    z = far(run, it);
+  assert.ok(run.n === 1 && run.fast > 0);
+  const cut = rush(run, it);
+  assert.ok(cut > 4 && Math.abs(far(run, it) - z) < 0.1);
+  while (run.it === it) r.go();
+  assert.ok(Math.abs(run.d - d - z - (run.d - it.stands)) < 1e-9 && run.d > run.p + cut);
+  r.end();
+});
+
 test('the chase: the ramp and the walls ask for the scale and the chords of the key, where they can be read', async () => {
   const {five, seventh, shapes, struck, wall} = await import('../js/chase/inkey.js'),
     {seeded} = await import('../js/chase/road.js'),
