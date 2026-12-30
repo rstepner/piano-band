@@ -10,6 +10,7 @@
 // draw(it, z, s): its picture z beats ahead, or behind you when below 0 (picture/view.js). s: the run.
 
 import lanes from './lanes.js';
+import tunnel from './tunnel.js';
 import wall from './wall.js';
 
 export const KINDS = [
@@ -18,5 +19,6 @@ export const KINDS = [
   // what is played in time
 
   // what is played by ear
+  tunnel,
 ];
 export const kindFor = run => KINDS.findLast(k => k.comes(run));

@@ -1236,3 +1236,29 @@ test('the chase: you always have to play, and there is always a way through', as
     assert.ok(s.every(x => x.notes.every(Boolean) && x.notes.length === s[0].notes.length));
   }
 });
+test('the ear tunnel: what is heard is in reach, and comes three times', async () => {
+  const {HEAR, room, tune} = await import('../js/chase/ear.js'),
+    {gap, seeded} = await import('../js/chase/road.js'),
+    {up} = await import('../js/chase/key.js'),
+    {default: tunnel} = await import('../js/chase/kinds/tunnel.js');
+  const {open} = save;
+  save.open = 0;
+  assert.ok(!tunnel.comes({n: 9}), 'not before you play by ear in the warm-up');
+  save.open = 1;
+  assert.deepEqual([1, 5, 9, 11, 17].filter(n => tunnel.comes({n})), [9, 17]); // prettier-ignore
+  save.open = open;
+  EARS.forEach((_, step) => {
+    for (let i = 0; i < 200; i++) {
+      const key = SC1[i % SC1.length],
+        {notes, shown} = tune({key, rnd: seeded(i)}, step),
+        at = notes.map(n => up(key).indexOf(n));
+      assert.equal(notes.length, [1, 1, 2, 2, 3, 3][step]);
+      assert.ok(at.every((d, k) => d >= 0 && d < 5 && d !== at[k - 1]));
+      if (step < 4) assert.ok(at.every((d, k) => !k || Math.abs(d - at[k - 1]) === 1));
+      assert.deepEqual(shown, notes.map((_, k) => !k && notes.length > 1)); // prettier-ignore
+      const n = 9 + 8 * (i % 3),
+        beats = gap(n) + room(n, i);
+      assert.ok((i + beats) % 4 === 0 && beats > HEAR + 2 && beats < HEAR + 7);
+    }
+  });
+});

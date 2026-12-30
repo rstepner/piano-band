@@ -4768,6 +4768,49 @@ body[data-kind='step']:has(.nm) {
   height: 100%;
 }
 
+/* the signs of the ear tunnel: an ear, and a place for each note */
+.ears {
+  display: flex;
+  flex-flow: wrap;
+  align-items: center;
+  align-content: center;
+  justify-content: center;
+  gap: calc(4 * var(--u)) calc(12 * var(--u));
+  height: 100%;
+}
+.ears > .ic {
+  width: calc(64 * var(--u));
+  height: calc(64 * var(--u));
+}
+.ears > span {
+  display: flex;
+  gap: calc(6 * var(--u));
+}
+.ears i {
+  display: grid;
+  place-content: center;
+  width: calc(46 * var(--u));
+  height: calc(54 * var(--u));
+  border: var(--line);
+  border-radius: calc(10 * var(--u));
+  font-size: calc(28 * var(--u));
+  font-style: normal;
+  font-weight: 800;
+  line-height: 1;
+}
+.ears .ok {
+  background: var(--green);
+  color: var(--cream);
+}
+.boards > :has(.shut) {
+  background: var(--plum2);
+}
+.ears small {
+  flex-basis: 100%;
+  font-size: calc(18 * var(--u));
+  text-align: center;
+}
+
 /* the small signs at the lower edge */
 .hud {
   position: absolute;
@@ -4822,4 +4865,23 @@ body[data-kind='step']:has(.nm) {
   top: calc(74px + var(--e-t));
   width: calc(100% - 2 * max(8px, var(--side-l) - 8px));
   height: calc(112 * var(--u));
+}
+.upright .ears {
+  flex-flow: column;
+}
+.upright .ears > .ic {
+  height: calc(38 * var(--u));
+}
+.upright .ears > span {
+  gap: calc(3 * var(--u));
+}
+.upright .ears i {
+  width: calc(34 * var(--u));
+  height: calc(38 * var(--u));
+  font-size: calc(18 * var(--u));
+}
+.upright .ears small {
+  flex-basis: auto;
+  font-size: calc(15 * var(--u));
+  line-height: 1;
 }

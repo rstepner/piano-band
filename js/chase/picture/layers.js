@@ -8,6 +8,7 @@ import {houses} from './houses.js';
 import {rider} from './rider.js';
 import {road} from './road.js';
 import {ahead, gone} from './things.js';
+import {tunnel} from './tunnel.js';
 import {c} from './view.js';
 
 export const LAYERS = [
@@ -20,6 +21,7 @@ export const LAYERS = [
   gone,
   bits,
   // over all of it
+  tunnel,
 ];
 // another game gives its own list
 export function paint(s, dt = 0, layers = LAYERS) {
