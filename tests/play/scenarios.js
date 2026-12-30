@@ -2491,6 +2491,61 @@ export const SCENARIOS = {
       must('and it plays', await running(t));
     },
   },
+  // a scale against the clock: the first sprint makes the ghost, and a faster one beats it. A wrong key costs time, and a pause does not
+  sprint: {
+    store: J(SEASONED),
+    front: true,
+    async run(t) {
+      const said = () => words(t, '#sprint .said'),
+        ghost = async () => (await saved(t)).chase.ghost.C.l,
+        notes = () =>
+          t.evalIn(async () => {
+            const {note} = await import('/js/music.js'),
+              label = document.querySelector('#sprint .boards [role=img]').getAttribute('aria-label');
+            return label.match(/[A-G][#b]*\d/g).map(n => note(n).m);
+          }),
+        // three rounds, a key every so many ms. after(i): what happens once note i was played
+        race = async (every, after) => {
+          const round = await notes();
+          for (let i = 0; i < 45; i++) {
+            await t.evalIn(([m, ms]) => (robot.raw([0x90, m, 80]), robot.advance(ms)), [round[i % 15], every]);
+            await after?.(i);
+          }
+          await t.adv(2000, 'over');
+        };
+      await t.enter('daily');
+      await t.tap('[data-list=scales]');
+      await t.tap('sprint');
+      must('the hand whose turn it is, and no ghost yet', /left hand.*no ghost yet/.test(await said()));
+      await race(400);
+      must(
+        'the first one is the ghost: ' + (await said()),
+        /^17\.6 seconds.*your ghost now.*even\./.test(await said()),
+      );
+      must('it is kept', (await ghost()).length === 45 && (await ghost()).at(-1) === 176);
+      await t.press(50); // any key races again, and only the first note starts the clock
+      await race(380, async i => {
+        if (i === 30) {
+          await t.plug(false);
+          must('it says that the piano is gone', /Lost the piano/.test(await said()));
+          await t.plug(true);
+          await t.tap('sprintGo');
+        }
+        if (i !== 20) return;
+        must('you see how far it is behind', /Ghost 0\.[34] s behind/.test(await words(t, '#sprint .hud')));
+        await t.press(49);
+        await t.adv(600);
+        await t.call('hide', true);
+        await t.adv(3000);
+        await t.call('hide', false);
+        must('it waits while you are away', /Paused/.test(await said()));
+      });
+      must('a faster one beats it: ' + (await said()), /You beat your ghost by 0\.\d seconds/.test(await said()));
+      must('and is the next ghost', (await ghost()).at(-1) < 176);
+      await t.tap('sprintBack');
+      must('back at the wheel of keys', (await screen(t)) === 'list' && !(await inert(t)));
+    },
+  },
   // the phone keeps the sound asleep, or puts it to sleep in the middle of a tune
   'sound-sleeps': {
     store: J(FULL),

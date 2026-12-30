@@ -49,6 +49,9 @@ export const SEL = {
   copyHome: '#copy [data-c=home]',
   chaseGo: '#chase [data-h=go]',
   chaseBack: '#chase [data-h=back]',
+  sprint: '#card [data-sprint]', // on the wheel of keys
+  sprintGo: '#sprint [data-h=go]',
+  sprintBack: '#sprint [data-h=back]',
   stop: id => `#card [data-stop="${id}"]`, // at0 for the first place, gig0 for its gig, song4 for your song at the fifth, L1 for a lesson
   big: '#card .big',
   needed: '#needs .first', // the list of what a locked gig waits for
