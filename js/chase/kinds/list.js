@@ -11,6 +11,7 @@
 
 import lanes from './lanes.js';
 import leap from './leap.js';
+import tunnel from './tunnel.js';
 import wall from './wall.js';
 
 export const KINDS = [
@@ -20,5 +21,6 @@ export const KINDS = [
   leap,
 
   // what is played by ear
+  tunnel,
 ];
 export const kindFor = run => KINDS.findLast(k => k.comes(run));
