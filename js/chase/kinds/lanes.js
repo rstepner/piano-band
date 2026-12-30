@@ -3,43 +3,8 @@
 import {crash, ctx} from '../../sound.js';
 import {signs} from '../deck.js';
 import {mark, right, rush, show, swerve, wrong} from '../moves.js';
-import {c, CREAM, PINK, PLUM, YELLOW, box, disc, poly, stand} from '../picture/view.js';
+import {helmet, ramp, thing} from '../picture/obstacles.js';
 import {pick, same} from '../road.js';
-
-const THINGS = [
-  // amps in a heap
-  () => {
-    box(-42, -46, 84, 46, '#4a2440');
-    disc(-20, -22, 14, '#e3d2c6');
-    disc(20, -22, 14, '#e3d2c6');
-    box(-32, -88, 64, 42, '#5b6885');
-    disc(0, -67, 14, '#e3d2c6');
-  },
-  // the back of a parked car
-  () => {
-    box(-38, -12, 18, 12, PLUM);
-    box(20, -12, 18, 12, PLUM);
-    box(-46, -46, 92, 36, '#2f5fc8');
-    poly([[-34, -46], [-26, -76], [26, -76], [34, -46]], '#bfe3dc', 4); // prettier-ignore
-    disc(-34, -30, 6, '#d9482b');
-    disc(34, -30, 6, '#d9482b');
-  },
-  // a bass drum
-  () => {
-    disc(0, -42, 42, '#d9482b');
-    disc(0, -42, 32, CREAM);
-    disc(0, -42, 9, '#d9482b');
-  },
-];
-const ramp = () => poly([[-50, 0], [50, 0], [38, -24], [-38, -24]], YELLOW, 4); // prettier-ignore
-function helmet() {
-  c.fillStyle = PINK;
-  c.beginPath();
-  c.arc(0, -30, 32, Math.PI, 0);
-  c.closePath();
-  c.fill();
-  c.stroke();
-}
 
 // the signs you did not play, once you are through
 const SHUT = {notes: [], low: false, label: 'closed', html: '<div class="shut"></div>'};
@@ -104,9 +69,9 @@ const lanes = {
   },
   draw(it, z) {
     for (const l of [0, 1, 2]) {
-      if (!it.free.includes(l)) stand(l - 1, z, 0.72, THINGS[(it.look + l) % 3]);
-      if (it.ramp === l) stand(l - 1, z, 0.8, ramp);
-      if (it.helmet === l) stand(l - 1, z, 0.6, helmet);
+      if (!it.free.includes(l)) thing(it.look + l, l, z);
+      if (it.ramp === l) ramp(l, z);
+      if (it.helmet === l) helmet(l, z);
     }
   },
 };

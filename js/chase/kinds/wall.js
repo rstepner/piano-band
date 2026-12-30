@@ -6,7 +6,8 @@ import {levelOf} from '../../play/keys.js';
 import {struck, wall} from '../inkey.js';
 import {mark, per, pos, right, show, wrong} from '../moves.js';
 import {burst} from '../picture/bits.js';
-import {c, CREAM, box, stand, view} from '../picture/view.js';
+import {wall as draw} from '../picture/obstacles.js';
+import {CREAM, view} from '../picture/view.js';
 import {holds, same} from '../road.js';
 import {staff} from '../signs.js';
 
@@ -74,22 +75,5 @@ export default {
     smash(it, run);
   },
   reach: it => !!it.broken,
-  draw(it, z) {
-    if (it.broken) return;
-    stand(0, z, 3.3, () => {
-      c.lineWidth = 1.6;
-      box(-50, -26, 100, 26, '#d9482b');
-      c.beginPath();
-      for (const y of [-6.5, -13, -19.5]) (c.moveTo(-50, y), c.lineTo(50, y));
-      for (let r = 0; r < 4; r++)
-        for (let x = -40 + (r % 2) * 7; x < 50; x += 14) (c.moveTo(x, -6.5 * r), c.lineTo(x, -6.5 * (r + 1)));
-      c.stroke();
-      if (!it.crack) return;
-      c.strokeStyle = CREAM;
-      c.lineWidth = 2;
-      c.beginPath();
-      [[-8, -26], [-3, -17], [-9, -11], [1, 0]].forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); // prettier-ignore
-      c.stroke();
-    });
-  },
+  draw,
 };

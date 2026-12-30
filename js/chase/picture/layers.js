@@ -10,6 +10,7 @@ import {pulse} from './pulse.js';
 import {rider} from './rider.js';
 import {road} from './road.js';
 import {rush} from './rush.js';
+import {fetchAll, missing} from './sprites.js';
 import {ahead, dark, gone} from './things.js';
 import {van} from './van.js';
 import {c} from './view.js';
@@ -32,6 +33,8 @@ export const LAYERS = [
 ];
 // another game gives its own list
 export function paint(s, dt = 0, layers = LAYERS) {
+  // a page that is painted once is painted again when all its pictures are there
+  if (missing()) fetchAll(() => paint(s, 0, layers));
   c.save();
   if (s.shake && !calm) c.translate((Math.random() - 0.5) * 22 * s.shake, (Math.random() - 0.5) * 22 * s.shake);
   for (const draw of layers) draw(s, dt);
