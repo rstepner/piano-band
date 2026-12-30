@@ -52,7 +52,7 @@ export function openChase(options = {}) {
   box.hidden = false;
   say(
     'start',
-    `<h2>Play a sign to swerve into its lane</h2><p>At a wall, play the chord when its sign lights up.</p>${use.line ? `<p>${use.line()}</p>` : ''}${keyed() ? '' : '<p>You need a keyboard for this.</p>'}`,
+    `<h2>Play a sign to swerve into its lane</h2><p>At a wall, play the chord when its sign lights up. At a ramp, play its notes on the beat.</p>${use.line ? `<p>${use.line()}</p>` : ''}${keyed() ? '' : '<p>You need a keyboard for this.</p>'}`,
   );
   look();
   box.focus(); // Tab goes on from here, and a screen reader begins to read
