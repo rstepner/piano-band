@@ -81,8 +81,8 @@ const inGig = p => VENUE[lastOpen()].gig.includes(p.id) || VENUE[lastOpen()].own
 
 // the minute of the chase (js/chase/)
 export const OFCHASE = {
-  what: 'Play a sign to swerve into its lane. A wall breaks with its chord.',
-  why: 'It wakes up your fingers, and you learn to read a note at a glance.',
+  what: 'Play a sign to swerve into its lane. A wall breaks with its chord, and a ramp wants the scale.',
+  why: 'It wakes up your fingers with a scale, the chords of its key, and notes to read at a glance.',
 };
 // how a lesson begins
 export const ofNew = l => ({

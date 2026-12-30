@@ -10,6 +10,7 @@ import {far, per, pos, ride} from './moves.js';
 import {CREAM, PLUM} from './picture/view.js';
 import {burst} from './picture/bits.js';
 import {gap, seeded} from './road.js';
+import {beats} from './route.js';
 
 const LATE = 0.18, // seconds: a key this much too late still counts
   AHEAD = 0.25, // seconds that the band is given out before it sounds
@@ -19,17 +20,20 @@ const LATE = 0.18, // seconds: a key this much too late still counts
 // p: the beat of this picture. rnd(): all chance of the route. signs: what is on them, look: goes up when they have to be drawn anew. last: the letter you played last.
 // hat: the helmet is on. fell: seconds since the van caught you. jump, hurt, shake, boost go from 1 to 0, bits are the pieces in the air: only for the picture.
 // gap: how far ahead of the van you are, 0 when it has you (van.js). streak, players: clean passes in a row, and who of the band plays (band.js). key: key.js.
+// focus: what it is for (route.js). known: what you need not read any more (known.js). rung, sets: how many ramps and changes of the key are done (kinds/).
 // beat, at: the beat to give out next and when it sounds. seg: the beats given out, as each has its own speed. t0: when the run began.
 // secs: how long it lasts, if it has an end. facts: put here what the page after the run should know.
 export let run = null;
 let pace = 80; // beats a minute at the start: a short run makes the next one slower, a long one faster
 
 // seed: a whole number, and the route is the same each time. Each obstacle begins the chance anew, so more or fewer swerves before it change nothing. rnd: or a chance of your own.
+// focus: 'scales', 'chords', 'reading', or 'mix'. key: the name of its key, as 'Am', or the one you left longest.
 // secs: the run is over after so many. start: its speed at the start. over(facts): it has come to its end.
-export function begin({seed, rnd = Math.random, secs = 0, start, over} = {}) {
+export function begin({seed, rnd = Math.random, secs = 0, start, over, focus = 'mix', key} = {}) {
   const t = ctx.currentTime + 0.15;
   run = {
     ...{seed, rnd, secs, over, start: start ?? pace, ownStart: start === undefined},
+    ...{focus, key, rung: 0, sets: 0},
     ...{n: 0, passed: 0, it: null, gone: null, facts: {}},
     ...{lane: 1, x: 0, p: -4, hat: true, fell: undefined, jump: 0, hurt: 0, shake: 0, boost: 0, bits: []},
     ...{signs: null, look: 0, asked: 0, last: ''},
@@ -44,7 +48,8 @@ function place(from) {
   if (run.seed !== undefined) run.rnd = seeded(run.seed + run.n * 7919);
   const kind = kindFor(run),
     it = {slips: 0, off: null, ...kind.make(run), kind};
-  it.beat = from + (run.n ? gap(run.n) : 4) + (it.room || 0);
+  it.beat = from + (run.n ? gap(run.n) : 4) + (it.room ?? (run.n ? Math.max(0, beats(run) - gap(run.n)) : 0));
+  if (it.bar) it.beat = Math.ceil(it.beat / 4) * 4;
   run.it = it;
   kind.ask(it, run);
 }

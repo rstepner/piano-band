@@ -1,7 +1,7 @@
-// The kinds of obstacles. To add one, make a file for it here and put it in the list. The last one that says it comes is the one that comes.
+// The kinds of obstacles. To add one, make a file for it here and put it in the list. The last one that says it comes is the one that comes. When each one has its turn is in ../route.js.
 // A kind has:
 // comes(run): is it its turn? run.n is how many came before.
-// make(run): the obstacle, an object of its own. All chance is run.rnd(). room: beats it needs on top of the usual gap. The run adds kind, beat (when you reach it), slips and off.
+// make(run): the obstacle, an object of its own. All chance is run.rnd(). room: beats it needs on top of the usual gap. bar: it stands on the first beat of a bar. The run adds kind, beat (when you reach it), slips and off.
 // ask(it, run): put up its signs, with show() from moves.js. Called once, when the obstacle before it is gone.
 // key(it, {m, v, t}, run): a key went down. Say what it was with right() or wrong(), and mark() the signs. off of the obstacle is how near the beat you were.
 //   Is there nothing more to do for it, rush() from moves.js takes you past it at once.

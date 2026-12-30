@@ -231,9 +231,9 @@ const ride = () => ({
       now: true,
       back: toChoice,
       skip,
-      over({metres, slow = ''}) {
+      over({metres, practised = '', slow = ''}) {
         part.done = true;
-        part.went = {head: part.name, how: many(metres, 'metre'), read: slow};
+        part.went = {head: part.name, how: many(metres, 'metre'), read: [practised, slow].filter(Boolean).join(' ')};
       },
       onward() {
         now.just = now.k;

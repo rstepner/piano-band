@@ -1,8 +1,9 @@
 // The numbers of the chase: how far apart things come, how fast it goes, and when a key is right. Nothing here touches the page.
 
 // Beats from one obstacle to the next, and beats a minute. n: how many have come, start: the speed at the start.
+// calm: a run with scales and chords in it gets faster more slowly, and never as fast: they have to stay even.
 export const gap = n => (n < 4 ? 8 : n < 11 ? 6 : 4);
-export const speed = (n, start) => Math.min(150, start + 3 * n);
+export const speed = (n, start, calm) => (calm ? Math.min(120, start + 2 * n) : Math.min(150, start + 3 * n));
 
 // Any octave counts: the staff says which letter, and a small keyboard may not have the rest.
 export const same = (a, b) => (a - b) % 12 === 0;

@@ -34,6 +34,7 @@ export function leftAt(metres) {
 
 // what the sign opens the chase with (openChase() in chase.js)
 export const fromSign = {
+  free: tried, // a free run is for what the player chooses
   route: () => (tried() ? {} : {seed: seedOf(today()), start: SPEED}),
   line: () =>
     tried()
