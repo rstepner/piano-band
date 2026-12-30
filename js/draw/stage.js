@@ -11,7 +11,7 @@ import {MEMBERS, SOLOIST} from '../content/members.js';
 import {band, dress, image, member, parts, pianist, put, turnBy, you} from './people.js';
 import {DREAM, NIGHT, beam, frame, matOf, matYou, room, spotOf, standing, things} from './places.js';
 import {bare, dots, draw, evs, fence, here, mark, page, pg, redraw} from './sheet.js';
-import {heard} from '../play/touch.js';
+import {asked, heard} from '../play/touch.js';
 import {edge, win} from '../screens/edges.js';
 import {tuneComes} from '../play/ladder.js';
 import {lapsLeft} from '../play/part.js';
@@ -167,6 +167,8 @@ export const seats = () => {
 export function strike(on) {
   $('stage').classList.remove('lit', 'count', 'nap', 'call', 'jam', 'over');
   $('lane').classList.remove('yours', 'back');
+  delete $('stage').dataset.sky;
+  $('sky').innerHTML = '';
   $('turn').hidden = true;
   document.body.classList.remove('hush', 'fix', 'words');
   bobs.forEach(b => put(b, 'transform', ''));
@@ -225,6 +227,7 @@ export function scene() {
   counted((count && !hush && g.count) || 0);
   if (!dreaming()) row(g.p.loop && !seq && !g.hear ? rounds() : whose());
   if (!calm) hands();
+  weather(pos);
 }
 
 // Where the music needs the room, or on a phone held upright, the words lie at the foot of the screen, over a line you are not on.
@@ -238,19 +241,48 @@ function wordsClear() {
 
 // Your hands on the stage go down with each right key. The run says how far it is: every step on is a note you played or one that was skipped.
 let was = {};
-// The rounds of a scale: a bead for each, those behind you and those to come. In the last bar of a round it says what follows, and the dots of the repeat sign light up.
-const NEW = {short: 'Short notes', swell: 'Soft, loud, soft', swing: 'Long, short'};
+// A lap with a change says what it asks, and has its weather over the stage. Hail bounces, wind rises and falls as you do, snow sways one way for long and back for short.
+export const ASKS = {
+  short: 'Short notes',
+  swell: 'Soft, loud, soft',
+  swing: 'Long, short',
+  rain: 'Soft notes',
+  night: 'No numbers',
+};
+const SIGNS = {short: 'hail', swell: 'wind', swing: 'snow', rain: 'rain', night: 'moon'};
+const BITS = 36; // drops, stones or flakes
+// What falls has its place from left to right, its moment and its size, spread without a pattern. For a player who wants no motion there is a sign.
+function weather(pos) {
+  const st = $('stage'),
+    now = g.p.change || '';
+  if (st.dataset.sky !== now) {
+    st.dataset.sky = now;
+    $('sky').innerHTML = !now
+      ? ''
+      : calm
+        ? ic(SIGNS[now])
+        : Array.from(
+            {length: BITS},
+            (_, i) =>
+              `<i style="--x:${(((i * 0.618) % 1) * 100).toFixed(1)};--at:${((i * 0.755) % 1).toFixed(2)};--big:${0.7 + 0.3 * (i % 3)}"></i>`,
+          ).join('');
+  }
+  if (now !== 'swell' || calm) return;
+  const gust = ((asked(g.p.dyn, Math.max(0, g.lead ? pos : (g.ev[g.i]?.p ?? 0))) - 1) / 3).toFixed(2); // 0 where the page says soft, 1 where it says loud
+  if ($('sky').style.getPropertyValue('--gust') !== gust) $('sky').style.setProperty('--gust', gust);
+}
 // a tune in which the band has bars of its own, or you make some up
 function whose() {
   if (!g.p.calls && !g.p.jam) return '';
   const st = $('stage').classList;
   return `<b>${st.contains('call') ? 'Listen' : st.contains('jam') ? 'Make it up' : 'Read and play'}</b>`;
 }
+// The rounds of a scale: a bead for each, those behind you and those to come. In the last bar of a round it says what follows, and the dots of the repeat sign light up.
 function rounds() {
   const left = lapsLeft(g.laps.length),
     near =
       !g.sec && g.i > 0 && g.ev[g.ev.length - 1].p - (g.ev[g.i]?.p ?? Infinity) < g.p.bar && g.i >= g.ev.length / 2,
-    word = left < 2 ? (g.laps.length ? 'Last time' : '') : near ? 'Again' : NEW[g.p.change] || '';
+    word = left < 2 ? (g.laps.length ? 'Last time' : '') : near ? 'Again' : ASKS[g.p.change] || '';
   $('lane').classList.toggle('back', near && left > 1);
   return (
     (word && `<b>${word}</b>`) +

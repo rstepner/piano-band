@@ -85,7 +85,7 @@ export function pause(on, gone = false) {
     if (ctx) ctx.resume().catch(() => {});
     if (!g) return;
     if (side !== g.p.side || few !== faded(g.p)) {
-      const p = side === g.p.side ? g.p : forHand(g.p, side);
+      const p = side === g.p.side ? cur : forHand(g.p, side);
       end();
       setCur(p);
       draw(p);

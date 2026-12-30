@@ -1119,7 +1119,7 @@ test('a key you know well offers its tunes a little faster, major and minor apar
     [8, 0, 16, 0],
   );
 });
-test('a lap knows short notes, a swell and a swing from an even one', () => {
+test('a lap knows short notes, a swell, a swing and soft notes from an even one', () => {
   const {ev} = byId('C1'),
     // q is 1 for a step that is as long as the page says. On a swung page two even eighths come out as 0.75 and 1.5.
     straight = p => (p % 1 ? 0.75 : 1.5),
@@ -1127,9 +1127,10 @@ test('a lap knows short notes, a swell and a swing from an even one', () => {
       p: {swing: true},
       ev,
       lapR: 0,
+      plain: [{v: 60}],
       r: ev.slice(1).map(({p}) => ({p, q: straight(p), held: 0.95, v: 60, ...f(p)})),
     }),
-    is = f => Object.keys(played).filter(k => played[k](lap(f)));
+    is = f => Object.keys(played).filter(k => k !== 'night' && played[k](lap(f))); // the night asks for an even lap, and no more
   assert.deepEqual(
     is(() => ({})),
     [],
@@ -1145,6 +1146,10 @@ test('a lap knows short notes, a swell and a swing from an even one', () => {
   assert.deepEqual(
     is(() => ({q: 1})),
     ['swing'],
+  );
+  assert.deepEqual(
+    is(() => ({v: 45})),
+    ['rain'],
   );
   assert.ok(even(lap(() => ({}))), 'even eighths are steady too, only not the change');
 });
