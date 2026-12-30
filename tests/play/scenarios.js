@@ -2394,7 +2394,7 @@ export const SCENARIOS = {
       must('and is quiet when switched off', (await onTheWay()) === 0 && (await saved(t)).quiet === 1);
     },
   },
-  // the road you steer with your keys: a sign takes you into its lane, a chord breaks a wall, and when you do nothing you fall
+  // the road you steer with your keys: a sign takes you into its lane, a chord breaks a wall, and when you do nothing the van behind you catches you
   chase: {
     store: J(NEW),
     front: true,
@@ -2404,7 +2404,7 @@ export const SCENARIOS = {
             const {run} = await import('/js/chase/run.js'),
               {note} = await import('/js/music.js');
             if (!run) return null;
-            const {it, lane, hat, passed, p} = run,
+            const {it, lane, hat, gap, passed, p} = run,
               list = [...document.querySelectorAll('#chase .boards > div')].map(e => e.getAttribute('aria-label')),
               keys = i => list[i].match(/[A-G][#b]*\d/g)?.map(n => note(n).m);
             return {
@@ -2413,6 +2413,7 @@ export const SCENARIOS = {
               left: it.beat - p,
               lane,
               hat,
+              gap,
               passed,
               to: it.free[0],
               keys: list.map((_, i) => keys(i)),
@@ -2453,8 +2454,10 @@ export const SCENARIOS = {
       must('it says that the piano is gone', /Lost the piano/.test(await said()));
       await t.plug(true);
       await t.tap('chaseGo');
-      await until('the first thing you hit takes the helmet', r => !r.hat);
-      await until('the second one ends it', r => !r);
+      const {gap} = await now(),
+        hit = await until('the first thing you hit takes the helmet', r => !r.hat);
+      must('the van gains, and you ride on', hit.gap < gap && hit.gap > 0);
+      await until('it catches you in the end', r => !r);
       await t.adv(50, 'over');
       const {best} = (await saved(t)).chase;
       must('how far you came: ' + (await said()), best > 200 && (await said()).startsWith(`${best} metres`));

@@ -1,4 +1,4 @@
-// The rules of a run: it goes from obstacle to obstacle until you fall, or until its time is up. No page and no piano here: chase.js brings both.
+// The rules of a run: it goes from obstacle to obstacle until the van behind you has caught you, or until its time is up. No page and no piano here: chase.js brings both.
 // What an obstacle asks and does is in kinds/, what the signs say in deck.js, and all that only wants to know what happens listens (bus.js).
 
 import {save} from '../state.js';
@@ -13,11 +13,12 @@ import {gap, seeded} from './road.js';
 
 const LATE = 0.18, // seconds: a key this much too late still counts
   AHEAD = 0.25, // seconds that the band is given out before it sounds
-  FALL = 1.1; // seconds you lie on the road before the page comes
+  CAUGHT = 1.6; // seconds you see that it has you before the page comes
 
 // n: the obstacles that have come. passed: those you got through. it: the one ahead, gone: the one behind you. lane: 0 to 2, x: where the rider is on the way there, from -1 to 1.
 // p: the beat of this picture. rnd(): all chance of the route. signs: what is on them, look: goes up when they have to be drawn anew. last: the letter you played last.
-// hat: the helmet is on. fell: seconds since the fall. jump, hurt, shake go from 1 to 0, bits are the pieces in the air: only for the picture.
+// hat: the helmet is on. fell: seconds since the van caught you. jump, hurt, shake, boost go from 1 to 0, bits are the pieces in the air: only for the picture.
+// gap: how far ahead of the van you are, 0 when it has you (van.js). streak, players: clean passes in a row, and who of the band plays (band.js). key: key.js.
 // beat, at: the beat to give out next and when it sounds. seg: the beats given out, as each has its own speed. t0: when the run began.
 // secs: how long it lasts, if it has an end. facts: put here what the page after the run should know.
 export let run = null;
@@ -30,7 +31,7 @@ export function begin({seed, rnd = Math.random, secs = 0, start, over} = {}) {
   run = {
     ...{seed, rnd, secs, over, start: start ?? pace, ownStart: start === undefined},
     ...{n: 0, passed: 0, it: null, gone: null, facts: {}},
-    ...{lane: 1, x: 0, p: -4, hat: true, fell: undefined, jump: 0, hurt: 0, shake: 0, bits: []},
+    ...{lane: 1, x: 0, p: -4, hat: true, fell: undefined, jump: 0, hurt: 0, shake: 0, boost: 0, bits: []},
     ...{signs: null, look: 0, asked: 0, last: ''},
     ...{beat: -4, at: t, t0: t, seg: [{b: -4, t, per: 60 / (start ?? pace)}]},
   };
@@ -72,13 +73,9 @@ function hit(it) {
   burst(run, ['#c4823c', CREAM, PLUM], 26);
   run.shake = 1;
   snare(ctx.currentTime);
-  if (saved) {
-    run.hat = false;
-    run.hurt = 1;
-  } else {
-    run.fell = 0;
-    crash(ctx.currentTime);
-  }
+  run.hurt = 1;
+  run.hat = false;
+  if (!saved) crash(ctx.currentTime);
   fire('hit', {run, it, saved});
 }
 function reached(it) {
@@ -88,18 +85,22 @@ function reached(it) {
   } else hit(it);
   run.gone = it;
   run.n++;
-  if (run.fell === undefined) place(it.beat);
+  place(it.beat);
 }
 // what happens between two pictures. dt: seconds
 export function step(dt) {
   const r = run;
   r.x += (r.lane - 1 - r.x) * Math.min(1, dt * 14);
-  for (const k of ['shake', 'hurt']) r[k] = Math.max(0, r[k] - dt * 2);
+  for (const k of ['shake', 'hurt', 'boost']) r[k] = Math.max(0, r[k] - dt * 2);
   r.jump = Math.max(0, r.jump - dt * 1.6);
   if (r.fell !== undefined) {
     r.fell += dt;
-    if (r.fell > FALL) finish('fell');
+    if (r.fell > CAUGHT) finish('caught');
     return;
+  }
+  if (r.gap <= 0) {
+    r.fell = 0;
+    return fire('caught', {run: r});
   }
   give();
   r.p = pos(r);
@@ -108,7 +109,7 @@ export function step(dt) {
   r.it.kind.tick?.(r.it, left, r);
   if (left < -LATE / per(r)) reached(r.it);
 }
-// why: 'fell' or 'time'
+// why: 'caught' or 'time'
 function finish(why) {
   const r = run,
     facts = {
@@ -117,7 +118,7 @@ function finish(why) {
       best: save.chase.best || 0, // before this run
       ...r.facts,
     };
-  if (r.ownStart && why === 'fell') {
+  if (r.ownStart && why === 'caught') {
     if (r.n < 6) pace = Math.max(60, pace - 8);
     else if (r.n > 18) pace = Math.min(110, pace + 8);
   }
