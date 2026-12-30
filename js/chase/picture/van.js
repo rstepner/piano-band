@@ -3,34 +3,28 @@
 
 import {calm} from '../../state.js';
 import {drawRider} from './rider.js';
-import {c, CREAM, PLUM, YELLOW, at, box, disc, poly, view} from './view.js';
+import {stamp} from './sprites.js';
+import {c, at, view} from './view.js';
 
-const BODY = '#4f3f94', // violet: your own band's van is pink
-  ROOF = '#cfc3ec',
-  GLASS = '#26315e',
-  WIDE = 0.95, // lanes
+const WIDE = 0.95, // lanes: 100 units of its drawing
   FAR = 5;
 
-// its nose at 0, 0, and the rest of it below. It is wider where it is nearer
-function drawVan() {
-  for (const s of [-1, 1]) {
-    // the light of a lamp on the road
-    const light = c.createLinearGradient(0, 0, 0, -48);
-    light.addColorStop(0, 'rgb(255 224 130 / .75)');
-    light.addColorStop(1, 'rgb(255 224 130 / 0)');
-    poly([[s * 25, 0], [s * 43, 0], [s * 58, -48], [s * 12, -48]], light); // prettier-ignore
-    disc(s * 34, 1, 9, YELLOW);
-  }
-  box(-49, 1, 98, 9, PLUM);
-  poly([[-44, 3], [44, 3], [53, 34], [-53, 34]], BODY, 4); // prettier-ignore
-  poly([[5, 7], [-10, 21], [-1, 21], [-6, 31], [11, 17], [2, 17]], CREAM, 2); // prettier-ignore
-  for (const s of [-1, 1]) box(s * 63 - 7, 36, 14, 10, BODY); // the mirrors
-  poly([[-53, 34], [53, 34], [59, 60], [-59, 60]], GLASS, 4); // prettier-ignore
-  poly([[-36, 38], [-27, 38], [-36, 56], [-45, 56]], '#6f7fb8'); // prettier-ignore
-  poly([[-59, 60], [59, 60], [84, 160], [-84, 160]], ROOF, 4); // prettier-ignore
-  box(-44, 76, 40, 30, '#c4823c');
-  disc(28, 94, 20, '#d9482b');
-  disc(28, 94, 14, CREAM);
+// what its lamps throw on the road, in two tones. Its nose is at 0, 0
+function light() {
+  for (const s of [-1, 1])
+    for (const [end, wide, fill] of [
+      [54, 21, 'rgb(255 224 130 / .16)'],
+      [36, 13, 'rgb(255 224 130 / .22)'],
+    ]) {
+      // prettier-ignore
+      c.fillStyle = fill;
+      c.beginPath();
+      c.moveTo(s * 35 - 5, 2);
+      c.lineTo(s * 38 - wide, -end);
+      c.ellipse(s * 38, -end, wide, wide * 0.32, 0, Math.PI, 0);
+      c.lineTo(s * 35 + 5, 2);
+      c.fill();
+    }
 }
 export function van(s, dt) {
   if (s.gap === undefined) return;
@@ -47,10 +41,8 @@ export function van(s, dt) {
   c.save();
   c.translate(x, y + k * (low - (1 - v.gap / FAR) * (low + 46) + bob));
   c.scale(k, k);
-  c.lineWidth = 4;
-  c.strokeStyle = PLUM;
-  c.lineJoin = c.lineCap = 'round';
-  drawVan();
+  light();
+  stamp('van', 0, 0, 100 / WIDE);
   c.restore();
   if (!caught) return;
   const lies = Math.min(1, s.fell / 0.5);

@@ -2,7 +2,8 @@
 // The obstacle says where: mouth, the beat it begins on, and beat, where it ends. out: the lane is found, and light comes in at the end.
 
 import {calm} from '../../state.js';
-import {c, CREAM, PLUM, YELLOW, at, poly, view} from './view.js';
+import {airAt, put} from './sprites.js';
+import {c, CREAM, PLUM, YELLOW, at, over, poly, strip, view} from './view.js';
 
 const WIDE = 1.75, // lanes from the middle to its wall
   DARK = '24 8 22',
@@ -49,6 +50,7 @@ export function walls(it, s) {
     const edge = side < 0 ? -30 : W + 30;
     poly([at(side * 1.65, 60), at(side * 1.65, -NEAR), [edge, H + 30], [edge, -30], [W / 2, -30], [W / 2, HY]], '#4a2f48'); // prettier-ignore
   }
+  inner(Math.max(-NEAR, z), end);
   c.restore();
   c.beginPath();
   arch(end);
@@ -58,32 +60,96 @@ export function walls(it, s) {
   c.fillRect(-30, -30, W + 60, H + 60);
   c.restore();
 }
+// what is on its walls from one beat to another: a band of tiles, and a kerb along the road
+function inner(from, to) {
+  for (const side of [-1, 1]) {
+    const x = side * 1.72,
+      band = (low, high, fill) => poly([over(x, from, low), over(x, to, low), over(x, to, high), over(x, from, high)], fill); // prettier-ignore
+    band(0.3, 0.62, '#6b4a63');
+    band(0.4, 0.46, '#c4853c');
+    strip(side * 1.6, side * 1.75, from, to, '#8d7484');
+  }
+}
 // the hill it goes through, z beats ahead
 function hill(z) {
   const {W, HY, LANE} = view,
-    [, y, s] = at(0, z);
+    [, y, s] = at(0, z),
+    top = y - HY + high() * 1.62 * s,
+    // a round back, wide k times the hill, with its middle a little to one side
+    back = (k, tall, dx) => {
+      c.beginPath();
+      c.ellipse(W / 2 + dx * LANE * s, y, 3.5 * k * LANE * s, top * tall, 0, Math.PI, 0);
+    };
+  // trees behind it
+  for (const [name, x, up] of [
+    ['tree', -2.1, 0.74],
+    ['poplar', -1.2, 0.95],
+    ['tree', 1.5, 0.9],
+    ['poplar', 2.4, 0.66],
+  ])
+    // prettier-ignore
+    put(name, x, z, {high: (top * up) / (LANE * s) - 0.12, size: 0.62, air: airAt(z)});
   c.save();
+  // the mouth is left out
+  c.beginPath();
+  all();
+  arch(z);
+  c.clip('evenodd');
   c.lineJoin = 'round';
   c.strokeStyle = PLUM;
-  c.lineWidth = 3;
-  c.beginPath();
-  c.ellipse(W / 2, y, 2.9 * LANE * s, y - HY + high() * 1.6 * s, 0, Math.PI, 0);
-  c.closePath();
-  arch(z);
-  c.closePath();
-  c.fillStyle = '#2f7a5b';
-  c.fill('evenodd');
+  c.lineWidth = 0.8 + 1.6 * s;
+  back(1, 1, 0);
+  c.fillStyle = '#4f9f74';
+  c.fill();
   c.stroke();
-  // the stones round it
+  c.save();
+  c.clip();
+  // the side in the sun
   c.beginPath();
-  arch(z, 1.12);
-  c.closePath();
-  arch(z);
-  c.closePath();
-  c.fillStyle = '#b8a6b4';
-  c.fill('evenodd');
+  c.ellipse(W / 2 - 1.6 * LANE * s, y - top * 0.62, 2.3 * LANE * s, top * 0.62, -0.3, 0, 7);
+  c.fillStyle = '#6bb47f';
+  c.fill();
+  c.strokeStyle = '#2f6a4c';
+  c.lineWidth = 0.6 + 0.8 * s;
+  c.beginPath();
+  for (let i = 0; i < 16; i++) {
+    const tx = W / 2 + (i % 2 ? 1 : -1) * (0.3 + ((i * 0.37) % 2.7)) * LANE * s,
+      ty = y - top * (0.12 + ((i * 0.29) % 0.8)),
+      u = LANE * s * 0.05;
+    c.moveTo(tx - u, ty);
+    c.lineTo(tx - u * 0.4, ty - u * 1.8);
+    c.lineTo(tx, ty);
+    c.lineTo(tx + u * 0.7, ty - u * 2.2);
+    c.lineTo(tx + u, ty);
+  }
   c.stroke();
   c.restore();
+  stones(z, y, s);
+  c.restore();
+}
+// the stones round its mouth, the one in the middle larger
+function stones(z, y, s) {
+  const {W, HY, LANE} = view,
+    w = WIDE * LANE * s,
+    tall = high() * s,
+    side = HY - tall * 0.3,
+    N = 13,
+    turn = i => Math.PI * (1 + i / N),
+    p = (a, k) => [W / 2 + Math.cos(a) * w * k, side + Math.sin(a) * tall * 0.7 * k],
+    line = Math.max(0.8, 2 * s);
+  for (let i = 0; i < N; i++) {
+    const key = i === (N - 1) / 2,
+      [a, b, far] = [turn(i), turn(i + 1), key ? 1.24 : 1.14];
+    poly([p(a, 0.99), p((a + b) / 2, 1), p(b, 0.99), p(b, far), p((a + b) / 2, far + 0.01), p(a, far)], key ? '#ffecc2' : i % 2 ? '#d8c4b4' : '#c4ada6', line); // prettier-ignore
+  }
+  const rows = 4;
+  for (const k of [-1, 1])
+    for (let i = 0; i < rows; i++) {
+      const [y0, y1] = [i, i + 1].map(r => side + ((y - side) * r) / rows),
+        x = W / 2 + k * w,
+        more = k * w * (i % 2 ? 0.14 : 0.18);
+      poly([[x, y0], [x + more, y0], [x + more, y1], [x, y1]], i % 2 ? '#c4ada6' : '#d8c4b4', line); // prettier-ignore
+    }
 }
 
 // The dark, with a little light round the rider. deep: from 0 to 1
@@ -95,6 +161,18 @@ function shade(deep, x) {
   g.addColorStop(1, `rgb(${DARK} / ${deep})`);
   c.fillStyle = g;
   c.fillRect(-30, -30, W + 60, H + 60);
+}
+// the light round a lamp, made once
+let glow = null;
+function makeGlow() {
+  const pen = document.createElement('canvas').getContext('2d');
+  pen.canvas.width = pen.canvas.height = 96;
+  const g = pen.createRadialGradient(48, 48, 8, 48, 48, 48);
+  g.addColorStop(0, 'rgb(255 208 90 / .5)');
+  g.addColorStop(1, 'rgb(255 208 90 / 0)');
+  pen.fillStyle = g;
+  pen.fillRect(0, 0, 96, 96);
+  return pen.canvas;
 }
 // lamps on both walls, one every two beats, and the arch they hang on
 function lamps(p, end, deep) {
@@ -113,15 +191,19 @@ function lamps(p, end, deep) {
     c.stroke();
     for (const side of [-1, 1]) {
       const x = W / 2 + side * (WIDE - 0.08) * LANE * s,
-        g = c.createRadialGradient(x, y, r, x, y, r * 6);
-      g.addColorStop(0, 'rgb(255 208 90 / .5)');
-      g.addColorStop(1, 'rgb(255 208 90 / 0)');
-      c.fillStyle = g;
-      c.fillRect(x - r * 6, y - r * 6, r * 12, r * 12);
+        cage = r * 0.55;
+      c.drawImage((glow ??= makeGlow()), x - r * 6, y - r * 6, r * 12, r * 12);
+      c.strokeStyle = PLUM;
+      c.lineWidth = 0.6 + 1.2 * s;
+      c.fillStyle = '#c4853c';
+      c.fillRect(x - cage, y - r * 1.7, cage * 2, r * 0.8);
       c.fillStyle = YELLOW;
       c.beginPath();
-      c.arc(x, y, r, 0, 7);
+      c.ellipse(x, y, r * 0.85, r * 1.1, 0, 0, 7);
       c.fill();
+      c.stroke();
+      c.fillStyle = CREAM;
+      c.fillRect(x - r * 0.4, y - r * 0.5, r * 0.3, r * 0.6);
     }
   }
   c.globalAlpha = 1;

@@ -1,8 +1,9 @@
-// Makes every picture of the game from the drawings here: node drawing/make.mjs [rooms | people | looks | bookings | bus]
+// Makes every picture of the game from the drawings here: node drawing/make.mjs [rooms | people | looks | bookings | bus | chase]
 // art/<place>.webp: the places, without the band. art/band/<who>-<part>.webp: the band in parts that move. js/draw/parts.js: where each part goes.
 // looks: only the clothes and the pianos of the shop, art/band/<who>-<part>-<look>.webp. people makes those too.
 // bus: only the van that drives over the first screen, art/bus.webp. rooms makes that too.
 // bookings: only the rooms of the gigs and what stands on the stage there, art/stage-<item>.webp. rooms makes those too.
+// chase: only the things on and beside the road of the chase, art/chase/<thing>.webp, and js/chase/picture/parts.js: how large each one is.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -89,6 +90,21 @@ if (!only || only === 'rooms') {
   await save('strip-hall', svg('hall-strip.mjs', 'band'), 3, {quality: 0.8});
   await save('strip-dream', svg('hall-strip.mjs', 'dream'), 3, {quality: 0.8});
 }
+if (!only || only === 'chase') {
+  fs.mkdirSync(path.join(art, 'chase'), {recursive: true});
+  const {ROAD, X, Y} = JSON.parse(svg('chase.mjs', 'list')),
+    lines = [];
+  for (const [name, [lanes, dots]] of Object.entries(ROAD)) {
+    const country = name === 'hills' || name === 'woods',
+      [x, y, w, h] = await save('chase/' + name, svg('chase.mjs', name), dots, {trim: true, quality: 0.8}),
+      at = country ? [x - 500, y - 150, w, h] : [x - X, y - Y, w, h];
+    lines.push(`  ${name}: [${at.map(v => (lanes ? +((v * lanes) / 100).toFixed(4) : v)).join(', ')}],\n`);
+  }
+  fs.writeFileSync(
+    path.join(here, '../js/chase/picture/parts.js'),
+    `// Made by drawing/make.mjs: change the drawings there, not this file.\n// Where each picture in art/chase goes: x, y, width, height in lanes of the road, with its foot at 0, 0. What is in the sky has units of its own (far.js).\nexport const PARTS = {\n${lines.join('')}};\n`,
+  );
+}
 
 // Which groups of the drawing make one part of the game, in the order they are drawn. Those that turn have the point they turn round in PIVOT.
 const ARM = side => ({[`arm${side}`]: [`arm${side}-upper`], [`fore${side}`]: [`arm${side}-fore`]});
@@ -159,7 +175,7 @@ const LOOKS = {
   white: PIANO,
   gold: PIANO,
 };
-if (!['rooms', 'bookings', 'bus'].includes(only)) {
+if (!['rooms', 'bookings', 'bus', 'chase'].includes(only)) {
   const old = only === 'looks' ? await import('../js/draw/parts.js') : {},
     PARTS = {...old.PARTS},
     PIVOT = {...old.PIVOT},

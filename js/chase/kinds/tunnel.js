@@ -6,9 +6,9 @@ import {sharps} from '../../draw/wheel.js';
 import {lastOpen} from '../../play/progress.js';
 import {guitar, pno} from '../../sound.js';
 import {HEAR, INSIDE, room, tune} from '../ear.js';
-import {mark, pos, right, show, swerve, wrong} from '../moves.js';
+import {mark, pos, right, rush, show, swerve, wrong} from '../moves.js';
+import {gate} from '../picture/obstacles.js';
 import {walls} from '../picture/tunnel.js';
-import {CREAM, box, poly, stand} from '../picture/view.js';
 import {pick, same} from '../road.js';
 
 const LOUD = 0.42;
@@ -46,17 +46,10 @@ function redraw(it, run, state) {
   mark(run, state);
 }
 
-const barrier = () => {
-  box(-34, -30, 8, 30, '#5b6885');
-  box(26, -30, 8, 30, '#5b6885');
-  box(-46, -58, 92, 30, CREAM);
-  for (const x of [-46, -10, 26]) poly([[x, -28], [x + 10, -28], [x + 20, -58], [x + 10, -58]], '#d9482b', 2); // prettier-ignore
-};
-
 export default {
   id: 'tunnel',
   quiet: true,
-  comes: run => run.n % 8 === 1 && run.n > 8 && lastOpen() > 0,
+  comes: ({n, focus = 'mix'}) => n % 8 === 1 && n > 8 && lastOpen() > 0 && ['reading', 'mix'].includes(focus),
   // k: how many of its notes you have. missed: how often each one went wrong. struck: the beat of your last key. heard: this bar is played, as you are not in the middle of them. out: you found the lane.
   // mouth: the beat it begins on
   make: run => ({
@@ -94,17 +87,16 @@ export default {
     }
     it.k++;
     it.out = it.k === notes.length;
-    redraw(it, run, '');
+    redraw(it, run, it.out ? 'hit' : '');
     right(run, {...key, note, sign: run.signs.list[it.free[0]]});
     if (!it.out) return;
     run.last = note.s[0];
     swerve(run, it.free[0], key.t);
-    // the rest of the way is short, in whole bars, but you do ride into it
-    while (it.beat - 4 >= Math.max(it.struck, it.mouth) + 4) it.beat -= 4;
+    it.mouth -= rush(run, it); // all of it comes at you, so you do ride through it
   },
   reach: (it, run) => it.free.includes(run.lane),
   draw(it, z, s) {
-    for (const l of [0, 1, 2]) if (!it.free.includes(l)) stand(l - 1, z, 0.8, barrier);
+    for (const l of [0, 1, 2]) if (!it.free.includes(l)) gate(l, z);
     if (s.it === it) walls(it, s); // not when it is behind you
   },
 };

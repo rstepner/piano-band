@@ -4747,15 +4747,37 @@ body[data-kind='step']:has(.nm) {
 .boards.long {
   max-width: calc(1000 * var(--u));
 }
-/* a wall for both hands has two staves side by side */
-.boards.wall:has(.hands) {
-  max-width: calc(640 * var(--u));
+/* the changes: four chords, a bar each */
+.boards.bars {
+  max-width: calc(760 * var(--u));
 }
 .boards > div {
   position: relative;
   border: var(--line);
   border-radius: calc(12 * var(--u));
   background: var(--cream);
+}
+/* the notes, and over them a line of words where the sign has one */
+.boards > :has(> span) {
+  display: flex;
+  flex-direction: column;
+}
+.boards > div > span {
+  flex: 1;
+  min-height: 0;
+}
+.boards > div > p {
+  overflow: hidden;
+  margin: calc(3 * var(--u)) 6px 0;
+  font-size: max(13px, calc(17 * var(--u)));
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+  white-space: nowrap;
+}
+.boards > div > p b {
+  font-size: 1.3em;
+  font-weight: 800;
 }
 .boards > .here {
   background: var(--mint);
@@ -4777,7 +4799,7 @@ body[data-kind='step']:has(.nm) {
   height: 100%;
 }
 /* it spells a tune you know: a note on its lower edge */
-.boards > .tune > .ic {
+.boards > .tune .ic {
   position: absolute;
   left: 50%;
   bottom: calc(-20 * var(--u));
@@ -4826,6 +4848,10 @@ body[data-kind='step']:has(.nm) {
 }
 .boards > :has(.shut) {
   background: var(--plum2);
+}
+/* a sign you did not play, while you ride past: it fades, so the green one stands out */
+.boards > :has(.past) {
+  opacity: 0.3;
 }
 .ears small {
   flex-basis: 100%;
@@ -4920,6 +4946,29 @@ body[data-kind='step']:has(.nm) {
 .said .skip[hidden] {
   display: none;
 }
+/* what a free run is for, and its key */
+.picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+.picks[hidden],
+.picks > [hidden],
+.said [data-h='choose'][hidden] {
+  display: none;
+}
+.picks button {
+  font-size: max(16px, calc(19 * var(--u)));
+}
+.picks [aria-pressed='true'] {
+  background: var(--teal);
+  color: var(--cream);
+}
+.picks [data-h='key'] {
+  margin-left: auto;
+  border-style: dashed;
+}
 /* upright the words have the whole width, and the buttons lie under them */
 .upright .said {
   flex-wrap: wrap;
@@ -4979,6 +5028,19 @@ body[data-kind='step']:has(.nm) {
   top: calc(74px + var(--e-t));
   width: calc(100% - 2 * max(8px, var(--side-l) - 8px));
   height: calc(112 * var(--u));
+}
+/* the lane you are in has nothing to read, so the others get its room */
+.upright .boards:has(> .here:nth-child(1)) {
+  grid-template-columns: 1fr 2.6fr 2.6fr;
+}
+.upright .boards:has(> .here:nth-child(2)) {
+  grid-template-columns: 2.6fr 1fr 2.6fr;
+}
+.upright .boards:has(> .here:nth-child(3)) {
+  grid-template-columns: 2.6fr 2.6fr 1fr;
+}
+.upright .picks [data-h='key'] {
+  margin-left: 0;
 }
 .upright .ears {
   flex-flow: column;

@@ -1,11 +1,16 @@
 // The deck: what the signs of the chase can ask for. The obstacles take their notes here and nowhere else.
 // To ask for something else, change what signs() gives back. It gets the run, and the obstacle with its open lanes (free). What a ramp and a wall ask for is in inkey.js.
+// What the signs practise goes by the route (route.js): pieces of the scale, chords note by note, or notes to read.
 // A sign is {notes, low, k}: notes as note() in js/music.js makes them, low: it is written in the bass clef, k: its key signature. signs.js draws it, and tells what else it can have.
 // All chance is run.rnd(), or a route could not come out the same twice.
 
 import {SC1} from '../content/scales.js';
+import {levelOf} from '../play/keys.js';
+import {broken, pieces} from './inkey.js';
+import {held} from './known.js';
 import {inScale, long, plain, slow, steps} from './reads.js';
 import {pick, same} from './road.js';
+import {long as piece, task} from './route.js';
 import {inParts, known, missedBars, near} from './tunes.js';
 
 const PLAIN = 4, // so many obstacles have the white keys, then the scale of the run comes
@@ -22,7 +27,9 @@ export function signs(run, it = {}) {
     end = played?.notes.at(-1),
     // may a sign not begin with n? The letter is all that the run keeps, and E sharp is the key of F too.
     last = n => n.s[0] === run.last || (end?.s[0] === run.last && same(n.m, end.m)),
-    part = song(run, it, played, last),
+    own = OF[task(run).of];
+  if (own) return (deck.list = own(run, last).map(s => ({...s, blank: held(run, s.ids)})));
+  const part = song(run, it, played, last),
     list = usual(run, last, part);
   if (part) {
     const lane = pick(run.rnd, open(run, it));
@@ -30,6 +37,24 @@ export function signs(run, it = {}) {
   }
   return (deck.list = list);
 }
+// The signs that practise something of the key. The notes you know already are held back (known.js).
+const OF = {
+  // three pieces of the scale for the hand whose turn it is. Those where the hand moves come twice as often.
+  scales(run, last) {
+    const all = pieces(run.key || SC1[0], piece(run.n)).filter(s => !last(s.notes[0])),
+      three = [];
+    while (three.length < 3) {
+      const hat = all.filter(s => !three.some(t => same(t.notes[0].m, s.notes[0].m)));
+      three.push(pick(run.rnd, [...hat, ...hat.filter(s => s.moves)]));
+    }
+    return three;
+  },
+  // chords 1, 4 and 5, each with its name
+  chords(run, last) {
+    const key = run.key || SC1[0];
+    return broken(key, levelOf('ch' + key.of), run.rnd, last);
+  },
+};
 const open = (run, it) => (it.free || []).filter(l => l !== run.lane);
 
 // Signs with notes that you read: three, or two beside a part of a tune, with as many notes as that and none that begins with its first key.

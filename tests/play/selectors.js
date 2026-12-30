@@ -48,6 +48,7 @@ export const SEL = {
   copyEar: '#copy [data-c=ear]',
   copyHome: '#copy [data-c=home]',
   chaseGo: '#chase [data-h=go]',
+  chaseChoose: '#chase [data-h=choose]',
   chaseBack: '#chase [data-h=back]',
   sprint: '#card [data-sprint]', // on the wheel of keys
   sprintGo: '#sprint [data-h=go]',

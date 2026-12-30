@@ -10,12 +10,17 @@ export function bars(key) {
     minor = key.of.endsWith('m');
   return minor ? [one + 'm', six, four + 'm', five] : [one, six + 'm', four, five];
 }
+// The chord of the bar. A wall stands on the first beat of one, and the band plays its chord under it and on to the next wall.
+export function chordAt({it, gone, key}, beat) {
+  const wall = [it, gone].find(w => w?.chord && beat >= w.beat && beat < w.beat + 4);
+  return wall ? wall.chord.name : bars(key)[Math.floor(beat / 4) % 4];
+}
 // beat: which one, below 0 in the count-in. t: when it sounds, per: seconds a beat, run: how it goes
 export function beat({run, beat, t, per}) {
   if (run.it.kind.quiet) return hat(t, 0.1); // there is something to listen to
   if (beat < 0) return click(t, beat === -4, 0.5);
   const {players} = run,
-    chord = bars(run.key)[Math.floor(beat / 4) % 4],
+    chord = chordAt(run, beat),
     q = beat % 4;
   if (!players) return click(t, !q, 0.3);
   q % 2 ? snare(t) : kick(t);
