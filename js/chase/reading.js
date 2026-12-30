@@ -1,5 +1,5 @@
 // What a run says about your reading: for each note you had to read, how long you looked for it, and whether a wrong key came first.
-// Only the signs that you swerve by count, while you are not in a free lane yet. A wall goes by the beat, so its times say nothing, and a sign without notes has none to read.
+// Only the signs that you swerve by count, while you are not in a free lane yet. A wall goes by the beat, so its times say nothing, and a sign without notes has none to read. A piece of the scale or a chord is no reading either.
 // save.chase.runs: the last few runs, each {note: [looks, slow ones, missed ones]}. save.chase.slow: up to three notes that stand out in them, the worst first.
 // A note is its clef and its name: 'lA' in the bass clef, 'hF#' in the treble clef. The deck (deck.js) asks for the slow ones again.
 
@@ -25,7 +25,7 @@ on('begin', () => {
   list = null;
 });
 on('sign', ({run, it, list: signs}) => {
-  list = signs.length > 1 && !it.free?.includes(run.lane) ? signs : null;
+  list = signs.length > 1 && !it.free?.includes(run.lane) && !signs.some(s => s?.ids) ? signs : null;
   half = null;
   slips = 0;
 });

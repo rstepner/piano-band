@@ -6,6 +6,8 @@ import './band.js';
 
 // what a run knows about you, and what it is worth
 import './key.js';
+import './known.js';
+import './practice.js';
 import './best.js';
 import './reading.js';
 import './coins.js';

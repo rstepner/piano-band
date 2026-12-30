@@ -2572,55 +2572,65 @@ export const SCENARIOS = {
       must('and is quiet when switched off', (await onTheWay()) === 0 && (await saved(t)).quiet === 1);
     },
   },
-  // the road you steer with your keys: a sign takes you into its lane, a chord breaks a wall, and when you do nothing the van behind you catches you
+  // the road you steer with your keys: a sign takes you into its lane, a ramp wants the scale, chords break the walls, and when you do nothing the van behind you catches you.
+  // The first run of a day is the route of the day, and the ones after it are for what you choose
   chase: {
     store: J(NEW),
     front: true,
     async run(t) {
       const now = () =>
           t.evalIn(async () => {
-            const {run} = await import('/js/chase/run.js'),
-              {note} = await import('/js/music.js');
+            const {run} = await import('/js/chase/run.js');
             if (!run) return null;
-            const {it, lane, hat, gap, passed, p} = run,
-              list = [...document.querySelectorAll('#chase .boards > div')].map(e => e.getAttribute('aria-label')),
-              keys = i => list[i].match(/[A-G][#b]*\d/g)?.map(n => note(n).m);
+            const {it, lane, hat, gap, passed, p, focus, n} = run,
+              sign = it.kind.id === 'lanes' ? run.signs.list[it.free[0]] : run.signs.list[0];
             return {
-              kind: it.kind.id,
-              p,
-              left: it.beat - p,
-              lane,
-              hat,
-              gap,
-              passed,
-              to: it.free[0],
-              keys: list.map((_, i) => keys(i)),
+              ...{kind: it.kind.id, p, left: it.beat - p, lane, hat, gap, passed, focus, n, to: it.free[0]},
+              ...{keys: sign?.notes.map(n => n.m), empty: sign?.blank?.filter(Boolean).length || 0, every: it.every},
             };
           }),
         said = () => words(t, '#chase .said'),
+        labels = () =>
+          t.evalIn(() =>
+            [...document.querySelectorAll('#chase .boards > div')].map(e => e.getAttribute('aria-label')).join('; '),
+          ),
         press = keys => t.evalIn(keys => keys.forEach(m => robot.raw([0x90, m, 80])), keys),
-        until = async (what, ok) => {
+        until = async (what, ok, ms = 100) => {
           for (let i = 0; i < 400; i++) {
             const r = await now();
             if (ok(r)) return r;
-            await t.evalIn(() => robot.advance(100));
+            await t.evalIn(ms => robot.advance(ms), ms);
           }
           must(what, false);
+        },
+        // what is ahead, played right. Returns what its signs said
+        pass = async () => {
+          const {kind, passed, to, keys, every, n} = await now(),
+            label = await labels();
+          if (kind === 'leap')
+            for (const [i, m] of keys.entries()) {
+              await until('the beat of its board', r => r.left <= (keys.length - 1 - i) * every + 0.1, 40);
+              await press([m]);
+            }
+          else {
+            if (kind === 'wall') await until('a wall comes near', r => r.left < 0.2, 50);
+            await press(keys);
+          }
+          await t.adv(50, 'played ' + kind);
+          if (kind === 'lanes') must('in the lane of the sign', (await now()).lane === to);
+          await until('past it', r => r.passed > passed || r.n > n, 40);
+          must(`through ${kind} ${n}: ${label}`, (await now()).passed > passed && (await now()).hat);
+          return label;
         };
       await t.tap('daily');
       await t.adv(3000);
       await t.tap('[data-chase]');
       must('what is under it is out of reach', await inert(t));
+      must('the route of the day has a bit of all: ' + (await said()), /^Scales, chords and reading in C major.*route of the day/.test(await said())); // prettier-ignore
+      must('and nothing to choose', !(await shown(t, '#chase .picks')));
       await t.tap('chaseGo');
       await t.adv(100, 'it begins');
-      while ((await now()).passed < 4) {
-        const {kind, passed, to, keys} = await until('a wall comes near', r => r.kind === 'lanes' || r.left < 0.2);
-        await press(kind === 'lanes' ? keys[to] : keys[0]);
-        await t.adv(50, 'played ' + kind);
-        if (kind === 'lanes') must('in the lane of the sign', (await now()).lane === to);
-        await until('past it', r => r.passed > passed || !r.hat);
-        must('through ' + kind, (await now()).hat);
-      }
+      while ((await now()).passed < 9) await pass();
       await t.call('hide', true);
       await t.call('hide', false);
       const {p} = await now();
@@ -2639,6 +2649,35 @@ export const SCENARIOS = {
       await t.adv(50, 'over');
       const {best} = (await saved(t)).chase;
       must('how far you came: ' + (await said()), best > 200 && (await said()).startsWith(`${best} metres`));
+      must('and what you practised', /C major, right hand: 1 of \d scale runs? clean, 4 of \d chords clean/.test(await said())); // prettier-ignore
+      // now the runs are yours
+      await t.tap('chaseChoose');
+      must('scales at first: ' + (await said()), /^Scales in C major, right hand/.test(await said()));
+      await t.tap('chaseGo');
+      await t.adv(100, 'a run of scales');
+      const signs = [];
+      while ((await now()).passed < 6) signs.push(await pass());
+      must(
+        'five notes first: ' + signs[2],
+        /C major, right hand, the first five notes: C4 D4 E4 F4 G4$/.test(signs[2]),
+      );
+      must('then the octave, by heart: ' + signs[5], /, up: C4\b.* by heart/.test(signs[5]));
+      await t.tap('chaseBack');
+      await t.tap('[data-chase]');
+      await t.tap('[data-focus=chords]');
+      must('chords: ' + (await said()), /^Chords in C major, left hand/.test(await said()));
+      must('it is kept', (await saved(t)).chase.focus === 'chords');
+      await t.tap('chaseGo');
+      await t.adv(100, 'a run of chords');
+      must(
+        'a chord by its name, note by note: ' + (await labels()),
+        /[CFG], chord [145]: \w+ \w+ \w+/.test(await labels()),
+      );
+      const changes = [];
+      while ((await now()).passed < 6) changes.push(await pass());
+      must('the changes: ' + changes[2], /^Wall: C, chord 1 .*F, chord 4 .*G, chord 5 .*C, chord 1 /.test(changes[2]));
+      while ((await now()).passed < 8) await pass();
+      must('and the next time by name alone: ' + (await labels()), (await labels()) === 'Wall: C, chord 1. F, chord 4. G, chord 5. C, chord 1'); // prettier-ignore
       await t.tap('chaseBack');
       must('back where you chose it', (await screen(t)) === 'pick' && !(await inert(t)));
     },

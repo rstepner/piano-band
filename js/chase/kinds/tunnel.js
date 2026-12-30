@@ -56,7 +56,7 @@ const barrier = () => {
 export default {
   id: 'tunnel',
   quiet: true,
-  comes: run => run.n % 8 === 1 && run.n > 8 && lastOpen() > 0,
+  comes: ({n, focus = 'mix'}) => n % 8 === 1 && n > 8 && lastOpen() > 0 && ['reading', 'mix'].includes(focus),
   // k: how many of its notes you have. missed: how often each one went wrong. struck: the beat of your last key. heard: this bar is played, as you are not in the middle of them. out: you found the lane.
   // mouth: the beat it begins on
   make: run => ({

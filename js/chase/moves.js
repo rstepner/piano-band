@@ -6,7 +6,7 @@ import {fire} from './bus.js';
 import {speed} from './road.js';
 
 // seconds a beat, now
-export const per = run => 60 / speed(run.n, run.start);
+export const per = run => 60 / speed(run.n, run.start, !!run.focus && run.focus !== 'reading');
 // the beat the run is at, or was at time t
 export function pos(run, t = ctx.currentTime) {
   const s = run.seg.findLast(s => s.t <= t) || run.seg[0];

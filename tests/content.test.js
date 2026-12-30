@@ -1333,106 +1333,341 @@ test('a slip in the pickup alone is a bit to fix', () => {
   delete save.mode.nowell;
 });
 
+const FOCUSES = ['scales', 'chords', 'reading', 'mix'];
+const signKeys = notes => notes.map(n => n.m % 12);
+// how far the scale (level) and the chords (ch) of every key are
+const setKeys = (level, ch = level) => {
+  save.keys = Object.fromEntries(SC1.flatMap(p => [[p.of, {level}], ['ch' + p.of, {level: ch}]])); // prettier-ignore
+};
 test('the chase: you always have to play, and there is always a way through', async () => {
   const {KINDS, kindFor} = await import('../js/chase/kinds/list.js'),
     {seeded} = await import('../js/chase/road.js');
   assert.equal(new Set(KINDS.map(k => k.id)).size, KINDS.length);
-  for (let i = 0; i < 2000; i++) {
-    const run = {n: i % 40, key: SC1[i % 24], lane: i % 3, hat: i % 2 > 0, last: 'C', rnd: seeded(i)},
-      it = kindFor(run).make(run);
-    if (kindFor(run).id === 'lanes') assert.ok(it.free.length && !it.free.includes(run.lane));
-  }
+  for (const focus of FOCUSES)
+    for (let i = 0; i < 1000; i++) {
+      const run = {n: i % 40, focus, key: SC1[i % 24], lane: i % 3, hat: i % 2 > 0, last: 'C', rnd: seeded(i)},
+        it = kindFor(run).make(run);
+      if (kindFor(run).id === 'lanes') assert.ok(it.free.length && !it.free.includes(run.lane));
+      else if (kindFor(run).id !== 'tunnel') assert.ok(it.notes?.length || it.sign.notes.length);
+    }
 });
-
-test('the chase: the ramp and the walls ask for the scale and the chords of the key, where they can be read', async () => {
-  const {five, seventh, shapes, struck, wall} = await import('../js/chase/inkey.js'),
-    {seeded} = await import('../js/chase/road.js'),
-    pitches = notes => notes.map(n => n.m % 12);
+test('the chase: what a run is for says what comes', async () => {
+  const {task} = await import('../js/chase/route.js'),
+    of = (focus, many) => Array.from({length: many}, (_, n) => task({n, focus})),
+    share = (focus, many, f) => of(focus, many).filter(f).length;
+  assert.equal(
+    share('scales', 12, t => t.kind === 'leap'),
+    4,
+    'every third one is a ramp',
+  );
+  assert.equal(
+    share('chords', 12, t => t.kind === 'wall'),
+    8,
+    'two sets of changes in twelve',
+  );
+  assert.ok(of('scales', 40).every(t => t.of === 'scales') && of('chords', 40).every(t => t.of === 'chords'));
+  // the four changes stand in a row in every run that has them
+  for (const focus of ['chords', 'mix'])
+    of(focus, 48).forEach((t, n, all) => t.k && assert.equal(all[n - 1].k, t.k - 1));
+  for (const what of ['scales', 'chords', 'reading']) {
+    const n = share('mix', 16, t => t.of === what);
+    assert.ok(n >= 5 && n <= 6, `about a third for ${what}: ${n}`);
+  }
+  assert.ok(
+    ['scales', 'chords'].every(what => of('mix', 9).some(t => t.of === what && t.kind !== 'lanes')),
+    'a minute has a ramp and the changes',
+  );
+});
+test('the chase: a ramp is the scale of the key for the hand whose turn it is, with its fingers', async () => {
+  const {pieces, ramp} = await import('../js/chase/inkey.js'),
+    was = save.keys;
+  for (let level = 0; level <= 5; level++) {
+    setKeys(level);
+    for (const key of SC1) {
+      const p = turn(key),
+        side = 'rlrlbb'[level],
+        evs = [[0, 4], [0, 7], [7, 14], [0, 14]].map(([a, b]) => p.ev.slice(a, b + 1)); // prettier-ignore
+      assert.equal(p.side, side);
+      evs.forEach((ev, rung) => {
+        const s = ramp(key, rung);
+        assert.deepEqual(signKeys(s.notes), signKeys(ev.map(e => e.n.at(-1))), key.of);
+        assert.equal(s.low, side === 'l');
+        const [low, high] = s.low ? [16, 30] : [27, 40];
+        assert.ok(s.notes.every(n => n.step >= low && n.step <= high), 'where it can be read'); // prettier-ignore
+        assert.ok(s.notes.every((n, i) => !i || Math.abs(n.step - s.notes[i - 1].step) === 1));
+        const right = side === 'l' ? null : s.over,
+          left = side === 'r' ? null : s.under;
+        // where a number is printed it is the one of the rehearsal, and there is always one where the hand moves
+        for (const [list, lh] of [
+          [right, false],
+          [left, true],
+        ])
+          // prettier-ignore
+          list?.forEach((f, i) => {
+            const e = inHand(ev[i], lh),
+              before = i && inHand(ev[i - 1], lh);
+            if (f) assert.equal(f, e.f, key.of);
+            if (level < 2 || !i || Math.abs(e.f - before.f) !== 1) assert.ok(f, `${key.of}: a number at ${i}`);
+          });
+        if (level > 1 && rung) assert.ok((right || left).filter(Boolean).length < ev.length / 2, 'only some of them');
+      });
+      assert.match(ramp(key, 9).head, /(right|left|both) hands?, up and down$/);
+      for (const many of [3, 4, 5]) {
+        const all = pieces(key, many);
+        assert.equal(new Set(all.map(s => s.ids.join())).size, 2 * (9 - many));
+        for (const s of all)
+          assert.deepEqual(signKeys(s.notes), signKeys(s.ids.map(i => p.ev[i].n.at(-1)))); // prettier-ignore
+      }
+    }
+  }
+  save.keys = was;
+});
+test('the chase: the walls are the changes 1, 4, 5 and 1 of the key, close to each other', async () => {
+  const {changes, struck} = await import('../js/chase/inkey.js'),
+    WAY = ['block', 'block', 'row', 'shape', 'both', 'both'];
   for (const key of SC1) {
     const scale = key.ev.slice(0, 7).map(e => e.n[0].m % 12),
-      of = (...places) => places.map(d => scale[d % 7]),
-      legible = notes => notes.every(n => n.step >= 27 && n.step <= 39); // B3 to G5
-    // five in a row, from the key note at first
-    for (let i = 0; i < 60; i++) {
-      const notes = five(key, i % 4, seeded(i)),
-        steps = notes.map(n => n.step),
-        first = scale.indexOf(notes[0].m % 12),
-        way = steps[1] - steps[0];
-      if (i % 4 < 2) assert.ok(first === 0 && way === 1);
-      assert.deepEqual(pitches(notes), of(...[0, 1, 2, 3, 4].map(k => first + 7 + k * way)), key.of);
-      assert.ok(legible(notes) && steps.every((s, k) => s === steps[0] + k * way));
-      assert.ok(notes.every((n, k) => !k || (n.m - notes[k - 1].m) * way > 0));
-    }
-    // chords 1, 4 and 5
-    const plain = [of(0, 2, 4), of(3, 5, 0), of(4, 6, 1)];
-    shapes(key).forEach((three, i) =>
-      three.forEach((notes, inv) =>
-        assert.deepEqual(pitches(notes), [...plain[i].slice(inv), ...plain[i].slice(0, inv)], key.of),
-      ),
-    );
-    assert.deepEqual(pitches(seventh(key)), of(4, 6, 1, 3));
-    for (let i = 0; i < 180; i++) {
+      of = (...places) => places.map(d => scale[d % 7]).sort((a, b) => a - b),
+      minor = key.of.endsWith('m');
+    for (let i = 0; i < 36; i++) {
       const level = i % 6,
-        sign = wall(key, level, seeded(i)),
-        keys = sign.notes.map(n => n.m),
-        both = sign.way === 'both';
-      assert.equal(sign.way, ['block', 'block', 'row', 'shape', 'both', 'both'][level]);
-      assert.ok(legible(both ? sign.notes.slice(1) : sign.notes) && (!both || sign.notes[0].m < 57));
-      assert.ok(struck(keys, sign) && !struck(keys.slice(1), sign) && !struck(keys.slice(0, -1), sign));
-      // a slip of one key is nothing, two are too many, and any octave counts
-      const strange = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].filter(m => !pitches(sign.notes).includes(m));
-      assert.ok(struck([strange[0], ...keys], sign) && !struck([...strange.slice(0, 2), ...keys], sign));
-      assert.ok(struck(keys.map(m => m - 12), sign)); // prettier-ignore
-      // another shape will not do where the shape is asked
-      if (!both) assert.equal(struck([keys[0] + 12, ...keys.slice(1)], sign), level < 3);
+        {way, low, chords} = changes(key, level, Math.floor(i / 6));
+      assert.equal(way, WAY[level]);
+      assert.equal(low, level < 3);
+      assert.deepEqual(chords.map(c => c.num), [1, 4, 5, 1]); // prettier-ignore
+      assert.ok(chords.every(c => /m$/.test(c.name) === (minor && c.num < 5)) && chords[0].name === key.of);
+      const hand = chords.map(c => (way === 'both' ? c.notes.slice(1) : c.notes)),
+        plain = [of(0, 2, 4), of(3, 5, 0), level < 5 ? of(4, 6, 1) : of(6, 1, 3), of(0, 2, 4)];
+      hand.forEach((notes, k) => {
+        assert.deepEqual(signKeys(notes).sort((a, b) => a - b), plain[k], key.of); // prettier-ignore
+        assert.ok(
+          notes.every((n, j) => n.f && (!j || (n.f - notes[j - 1].f) * (low ? -1 : 1) > 0)),
+          'fingers in order',
+        );
+        const [a, b] = low ? [16, 30] : [27, 40];
+        assert.ok(
+          notes.every(n => n.step >= a && n.step <= b),
+          'where it can be read',
+        );
+        if (k)
+          assert.ok(
+            notes.every((n, j) => Math.abs(n.step - hand[k - 1][j].step) <= 2),
+            'the hand stays close',
+          );
+      });
+      for (const {notes} of chords) {
+        const sign = {way, notes},
+          keys = notes.map(n => n.m);
+        if (way === 'both') assert.ok(notes[0].m < 57 && notes[0].m < notes[1].m);
+        assert.ok(struck(keys, sign) && !struck(keys.slice(1), sign) && !struck(keys.slice(0, -1), sign));
+        // a slip of one key is nothing, two are too many, and any octave counts
+        const strange = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].filter(m => !signKeys(notes).includes(m));
+        assert.ok(struck([strange[0], ...keys], sign) && !struck([...strange.slice(0, 2), ...keys], sign));
+        assert.ok(struck(keys.map(m => m - 12), sign)); // prettier-ignore
+        // another shape will not do where the shape is asked
+        if (way !== 'both') assert.equal(struck([keys[0] + 12, ...keys.slice(1)], sign), level < 3);
+      }
     }
   }
+  // the hand the rehearsal begins with, and its fingers
+  const c = changes(SC1[0], 0, 0).chords.map(c => c.notes.map(n => n.id + n.f).join(' '));
+  assert.deepEqual(c, ['C35 E33 G31', 'C35 F32 A31', 'B25 D33 G31', 'C35 E33 G31']);
 });
-test('the chase: the ramp wants its five notes in order, each near its beat', async () => {
+// a sound engine that takes everything and plays nothing. now(): the time on its clock
+function silent(now) {
+  const all = new Proxy(function () {}, {
+    get: (_, k) => (k === 'currentTime' ? now() : k === Symbol.toPrimitive ? () => 1 : all),
+    apply: () => all,
+    construct: () => all,
+    set: () => true,
+  });
+  return all;
+}
+// Rides one obstacle by itself, at 60 beats a minute. plays: [beat, key]
+async function rideUp(plays, more = {}, level = 1) {
   const {default: leap} = await import('../js/chase/kinds/leap.js'),
-    {seeded} = await import('../js/chase/road.js');
-  // plays: for each key the note of the ramp (or a number of its own), and how many beats too late it comes. The run goes at 60 beats a minute.
-  const ride = (plays, level = 1) => {
-    save.keys = {C: {level}};
-    const run = {n: 5, start: 45, lane: 1, key: SC1[0], rnd: seeded(1), seg: [{b: 0, t: 0, per: 1}], asked: 0},
-      it = {slips: 0, off: null, ...leap.make(run), beat: 20};
-    delete save.keys;
-    run.it = it;
-    run.signs = {list: [{notes: it.notes}], state: ''};
-    Object.assign(it, {at: 0, did: [], offs: [], bad: 0, was: 20});
-    for (const [i, late, m = it.notes[i].m] of plays) {
-      const t = 20 - (4 - i) * it.every + late;
-      leap.tick(it, 20 - t, run);
-      leap.key(it, {m, v: 80, t}, run);
-    }
-    leap.tick(it, -0.2, run);
-    return {it, run, sign: run.signs.list[0], state: run.signs.state};
-  };
-  const five = [0, 1, 2, 3, 4].map(i => [i, i % 2 ? -0.4 : 0.1]);
-  for (const level of [1, 4]) {
-    const {state, sign, it} = ride(five, level);
-    assert.ok(state === 'hit' && sign.done === 5 && !it.slips && it.every === (level < 4 ? 1 : 0.5));
+    {seeded} = await import('../js/chase/road.js'),
+    {setCtx} = await import('../js/sound.js');
+  setCtx(silent(() => 0));
+  setKeys(level);
+  const run = {n: 2, start: 56, focus: 'scales', lane: 1, key: SC1[0], rnd: seeded(1), seg: [{b: 0, t: 0, per: 1}], ...more}, // prettier-ignore
+    it = {slips: 0, off: null, ...leap.make(run), beat: 40, kind: leap};
+  Object.assign(run, {it, look: 0, asked: 0});
+  leap.ask(it, run);
+  for (const [i, late, m = it.notes[i].m] of plays) {
+    const t = 40 - (it.notes.length - 1 - i) * it.every + late;
+    leap.tick(it, 40 - t, run);
+    leap.key(it, {m, v: 80, t}, run);
   }
-  assert.equal(ride([[0, 0.1, 61], ...five]).state, 'hit', 'a slip is forgiven');
-  assert.equal(ride([[0, 0, 61], [0, 0, 63], [0, 0, 66], ...five]).state, 'slip', 'an arm on the keys is not'); // prettier-ignore
-  const {state, sign, it} = ride(five.filter(([i]) => i !== 2));
-  assert.ok(
-    state === 'slip' && sign.done === 2 && it.did[3] && it.did[4],
-    'what comes after a gap can still be played',
-  );
-  assert.equal(leap.reach(it), false);
-  assert.equal(ride(five.map(([i]) => [i, -0.8])).state, 'slip', 'too early does not count');
+  leap.tick(it, -0.2, run);
+  const over = leap.reach(it, run);
+  setCtx(undefined);
+  delete save.keys;
+  return {it, run, over, sign: run.signs.list[0], state: run.signs.state};
+}
+test('the chase: a ramp wants its notes in order, each near its beat, and a long one forgives more', async () => {
+  const good = n => Array.from({length: n}, (_, i) => [i, i % 2 ? -0.4 : 0.1]);
+  for (const [rung, n] of [5, 8, 8, 15].entries()) {
+    const {state, over, sign, it, run} = await rideUp(good(n), {rung});
+    assert.ok(state === 'hit' && over && sign.done === n && !it.slips && it.every === 1);
+    assert.equal(run.rung, rung + 1, 'the next one is longer');
+    // so many may be missing, and one more is too many
+    const spare = [0, 1, 1, 3][rung],
+      without = k => good(n).filter(([i]) => i % 2 === 0 || i > 2 * k);
+    if (spare) assert.ok((await rideUp(without(spare), {rung})).over, `${n} notes, ${spare} missing`);
+    const lost = await rideUp(without(spare + 1), {rung});
+    assert.ok(!lost.over && lost.state === 'slip' && lost.run.rung === rung, 'it comes again');
+  }
+  assert.equal((await rideUp(good(5), {}, 5)).it.every, 0.5, 'two a beat for who has come far');
+  assert.ok((await rideUp([[0, 0.1, 61], ...good(5)])).over, 'a slip is forgiven');
+  assert.ok(!(await rideUp([[0, 0, 61], [0, 0, 63], [0, 0, 66], ...good(5)])).over, 'an arm on the keys is not'); // prettier-ignore
+  const {it} = await rideUp(good(5).filter(([i]) => i !== 2));
+  assert.ok(it.did[2] === false && it.did[3] && it.did[4], 'what comes after a gap can still be played');
+  assert.ok(!(await rideUp(good(5).map(([i]) => [i, -0.8]))).over, 'too early does not count');
+  // both hands: one of them gets you over, as a keyboard may be small, but only both are clean
+  const one = await rideUp(good(5), {}, 4),
+    both = await rideUp(good(5).flatMap(([i, late]) => [[i, late], [i, late + 0.05, one.it.notes[i].m - 12]]), {}, 4); // prettier-ignore
+  assert.ok(one.over && one.it.thin && both.over && !both.it.thin && !both.it.slips);
+});
+test('the chase: what you play right loses its notes, and a miss brings them back', async () => {
+  const {fire} = await import('../js/chase/bus.js'),
+    {signs} = await import('../js/chase/deck.js'),
+    {seeded} = await import('../js/chase/road.js'),
+    {default: wall} = await import('../js/chase/kinds/wall.js');
+  await import('../js/chase/known.js');
+  const good = n => Array.from({length: n}, (_, i) => [i, 0]),
+    empty = s => (s.blank || []).filter(Boolean).length,
+    known = new Set();
+  // the ramps: the five you know are empty in the octave but for the first
+  const a = await rideUp(good(5), {known});
+  assert.equal(empty(a.sign), 0);
+  fire('pass', {...a, clean: true});
+  const b = await rideUp(good(8), {known, rung: 1});
+  assert.deepEqual(b.sign.blank, [false, true, true, true, true, false, false, false]);
+  const c = await rideUp([[0, 0, 61], ...good(8)], {known, rung: 1});
+  assert.equal(empty(c.sign), 0, 'back at once');
+  assert.equal(known.size, 0);
+  fire('pass', {...b, clean: true});
+  await rideUp(good(8).slice(1), {known, rung: 1});
+  assert.equal(known.size, 0, 'a note left out is a miss too');
+  // the signs of the lanes ask for the same notes
+  const run = {n: 1, focus: 'scales', key: SC1[0], lane: 1, last: '', known: new Set([...Array(15).keys()]), look: 0, rnd: seeded(3)}; // prettier-ignore
+  assert.ok(signs(run, {free: [0]}).every(s => !s.blank[0] && s.blank.slice(1).every(Boolean)));
+  run.signs = {list: signs(run, {free: [0]})};
+  fire('wrong', {run, it: {}});
+  assert.ok(run.signs.list.every(s => !empty(s)));
+  // chords: a wall holds back those you know, and only the one you missed comes back
+  const ch = {n: 2, focus: 'chords', key: SC1[0], lane: 1, last: '', known: new Set(), look: 0, rnd: seeded(3)};
+  ch.known = new Set(['I0', 'V1']);
+  const it = wall.make(ch);
+  assert.deepEqual(it.sign.bars.map(b => b.blank), [true, false, true, true]); // prettier-ignore
+  ch.signs = {list: [it.sign]};
+  fire('hit', {run: ch, it});
+  assert.ok(!it.sign.bars[0].blank && !ch.known.has('I0') && ch.known.has('V1'));
+});
+// Rides a whole run with a player who misses nothing, or what wrongAt(n) says, without sound. Returns what came: {id, beat, keys} for each obstacle.
+async function wholeRun(options, many, wrongAt = () => false) {
+  const chase = await import('../js/chase/run.js'), // chase.run changes
+    {begin, drop, key, step} = chase,
+    {setCtx} = await import('../js/sound.js');
+  await import('../js/chase/features.js');
+  let now = 1;
+  const came = [],
+    facts = {};
+  setCtx(silent(() => now));
+  begin({...options, over: f => Object.assign(facts, f)});
+  let plan = null,
+    seen = null;
+  for (let i = 0; i < 60 * 1200 && chase.run && came.length < many; i++) {
+    const {run} = chase,
+      {it} = run,
+      id = it.kind.id;
+    if (it !== seen) {
+      seen = it;
+      const sign = id === 'lanes' ? run.signs.list[it.free[0]] : it.sign || it,
+        n = sign.notes.length,
+        row = id === 'leap' || sign.way === 'row';
+      came.push({
+        id,
+        beat: it.beat,
+        ...{
+          keys: sign.notes.map(n => n.id).join(' '),
+          rung: run.rung,
+          blank: sign.blank,
+          k: it.k,
+          chord: it.chord?.name,
+        },
+      });
+      const at = {
+        lanes: j => run.p + 0.3 + j * 0.3,
+        leap: j => it.beat - (n - 1 - j) * it.every,
+        wall: j => it.beat - (row ? (n - 1 - j) * 0.4 : 0),
+        tunnel: j => it.beat - 3 + j * 0.5,
+      }[id];
+      plan = sign.notes.flatMap((x, j) => [{at: at(j), m: x.m}, ...(it.both ? [{at: at(j), m: x.m - 12}] : [])]);
+      if (wrongAt(run.n)) plan = [];
+    }
+    while (chase.run && plan.length && run.p >= plan[0].at) key(plan.shift().m, 80, now);
+    step(1 / 60);
+    now += 1 / 60;
+  }
+  drop();
+  setCtx(undefined);
+  return {came, facts};
+}
+test('the chase: whole runs can be played through, and one with a seed is the same twice', async () => {
+  const was = structuredClone(save);
+  save.open = 1;
+  for (const focus of FOCUSES)
+    for (let level = 0; level <= 5; level++) {
+      setKeys(level);
+      const go = () => wholeRun({seed: 20260115 + level, start: 80, focus, key: SC1[(level * 5) % 24].of}, 42),
+        {came} = await go();
+      assert.ok(came.length === 42, `${focus} at level ${level} ends at ${came.length}: ${came.at(-1).id}`);
+      assert.deepEqual((await go()).came, came, 'the same road');
+      came.forEach((c, n) => {
+        if (n) assert.ok(c.beat - came[n - 1].beat >= 4, 'a bar between them');
+        if (c.id !== 'wall') return;
+        assert.equal(c.beat % 4, 0, 'on the first beat of a bar');
+        if (c.k) assert.equal(c.beat - came[n - 1].beat, 4);
+      });
+      if (focus === 'scales') {
+        const ramps = came.filter(c => c.id === 'leap').map(c => c.keys.split(' ').length);
+        assert.deepEqual(ramps.slice(0, 5), [5, 8, 8, 15, 15]);
+      }
+    }
+  // the route of the day is the same road for everybody, whatever is on its signs
+  const roads = [];
+  for (const level of [1, 3]) {
+    setKeys(level);
+    roads.push((await wholeRun({seed: 7, start: 80}, 30)).came.map(c => c.id).join());
+  }
+  assert.equal(roads[0], roads[1]);
+  // the page after it says what was practised
+  setKeys(2, 0);
+  const ends = async (focus, wrongAt) => {
+    const {facts} = await wholeRun({seed: 5, start: 80, focus, key: 'G', secs: 60}, 99, wrongAt);
+    return facts.practised;
+  };
+  assert.match(await ends('scales'), /^G major, right hand: (\d) of \1 scale runs clean\.$/);
+  assert.match(await ends('scales', n => n === 2), /^G major, right hand: 2 of 3 scale runs clean\.$/);
+  assert.match(await ends('chords', n => n === 3), /^Chords in G major: 7 of 8 chords clean\.$/);
+  assert.match(await ends('mix'), /^G major, right hand: 1 of 1 scale run clean, 4 of 4 chords clean\.$/);
+  assert.match(await ends('reading'), /^Chords in G major|^$/);
+  Object.keys(save).forEach(k => delete save[k]);
+  Object.assign(save, was);
 });
 // a run through the deck, where you play one of the signs at each obstacle. say(n, signs): looks at them
-async function deckRun(seed, key, say) {
+async function deckRun(seed, key, say, focus = 'reading') {
   const {signs} = await import('../js/chase/deck.js'),
     {seeded} = await import('../js/chase/road.js'),
+    {task} = await import('../js/chase/route.js'),
     rnd = seeded(seed),
-    run = {rnd, key, last: '', lane: 1, facts: {}},
+    run = {rnd, key, focus, last: '', lane: 1, facts: {}},
     tune = [];
   let end;
   for (run.n = 0; run.n < 40; run.n++) {
-    if (run.n % 4 === 3) continue; // a wall
+    if (task(run).kind !== 'lanes') continue;
     const free = [0, 1, 2].filter(l => l !== run.lane).slice(run.n % 2),
       s = signs(run, {free});
     assert.equal(s.length, 3);
@@ -1507,8 +1742,35 @@ test('the signs of the chase: what you read, the bars you missed, and tunes you 
   assert.ok(starts.slow > (1.6 * starts.other) / 6, 'a note you are slow on begins more of them');
   put({});
 });
+test('the signs of the chase: pieces of the scale, and chords by their names', async () => {
+  const was = save.keys;
+  for (let i = 0; i < 24 * 6; i++) {
+    const key = SC1[i % 24],
+      level = Math.floor(i / 24),
+      scale = signKeys(key.ev.slice(0, 7).map(e => e.n[0]));
+    setKeys(level);
+    await deckRun(i, key, (n, s) => {
+      for (const {notes, ids, k, over, under, low} of s) {
+        const way = notes[1].step - notes[0].step;
+        assert.ok(notes.length === (n < 4 ? 3 : n < 10 ? 4 : 5) && Math.abs(way) === 1 && k === key.k);
+        assert.ok(notes.every((x, j) => scale.includes(x.m % 12) && (!j || x.step - notes[j - 1].step === way)));
+        assert.ok(ids.length === notes.length && (over || under)[0] && low === ['l', 'r'].includes('rlrlbb'[level]) && 'rlrlbb'[level] === 'l' || !low); // prettier-ignore
+      }
+    }, 'scales'); // prettier-ignore
+    await deckRun(i, key, (n, s) => {
+      assert.deepEqual(s.map(x => x.num).sort(), [1, 4, 5]); // prettier-ignore
+      for (const {num, notes, chord} of s) {
+        const root = {1: 0, 4: 3, 5: 4}[num];
+        assert.deepEqual(signKeys(notes).sort(), [0, 2, 4].map(d => scale[(root + d) % 7]).sort()); // prettier-ignore
+        assert.ok(chord.startsWith(key.ev[root].n[0].s) && notes.every((x, j) => !j || x.m > notes[j - 1].m));
+      }
+    }, 'chords'); // prettier-ignore
+    await deckRun(i, key, () => {}, 'mix');
+  }
+  save.keys = was;
+});
 test('the chase: the band stays in the key of the run', async () => {
-  const {bars} = await import('../js/chase/beat.js'),
+  const {bars, chordAt} = await import('../js/chase/beat.js'),
     {SC1} = await import('../js/content/scales.js'),
     {chordOf, pc} = await import('../js/music.js');
   for (const key of SC1) {
@@ -1516,6 +1778,11 @@ test('the chase: the band stays in the key of the run', async () => {
     for (const ch of bars(key))
       for (const m of [0, chordOf(ch).mid, 7]) assert.ok(scale.has((pc(ch) + m + 12) % 12), `${ch} in ${key.of}`);
   }
+  // under a wall it plays the chord of the wall, and on to the next one
+  const gone = {chord: {name: 'F'}, beat: 16},
+    it = {chord: {name: 'G'}, beat: 20},
+    at = b => chordAt({it, gone, key: SC1[0]}, b);
+  assert.deepEqual([16, 19, 20, 23, 24].map(at), ['F', 'F', 'G', 'G', 'F']);
 });
 test('the ear tunnel: what is heard is in reach, and comes three times', async () => {
   const {HEAR, room, tune} = await import('../js/chase/ear.js'),

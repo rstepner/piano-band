@@ -2,10 +2,11 @@
 // It is no run like the others (g in js/state.js stays null). This file is its page, its clock and its way in and out. The rules are in run.js, and
 // README.md, "The chase", tells where everything else goes. While it is up all keys come here first (js/screens/onkey.js).
 
-import {$, flow, sleep, src} from '../state.js';
+import {$, flow, save, sleep, src, store} from '../state.js';
 import {audio, ctx, rouse, struckAt, vol} from '../sound.js';
 import {ic} from '../draw/art.js';
 import {awake, drowse, forget, goOn, stopped, ticking} from '../play/clock.js';
+import {levelOf} from '../play/keys.js';
 import {ringOf} from '../play/teach.js';
 import {useKeys, useMic, wantMic} from '../piano/input.js';
 import {onTurn, win} from '../screens/edges.js';
@@ -13,6 +14,8 @@ import './features.js';
 import {leftAt} from './daily.js';
 import {endPage} from './end.js';
 import {drawHud} from './hud.js';
+import {nameOf, sideOf, wayOf, HANDS} from './inkey.js';
+import {keysFor, named} from './key.js';
 import {fit} from './picture/view.js';
 import {paint} from './picture/layers.js';
 import {begin, breathe, drop, key, run, shift, step} from './run.js';
@@ -21,7 +24,15 @@ import {drawSigns} from './signs.js';
 document.body.insertAdjacentHTML(
   'beforeend',
   `<section id="chase" hidden role="dialog" aria-modal="true" aria-label="Chase" tabindex="-1"><canvas aria-hidden="true"></canvas><div class="boards"></div><div class="hud" aria-hidden="true"></div>
-  <button class="round" data-h="back" aria-label="Back">${ic('back')}</button><div class="said"><div role="status"></div><button class="go" data-h="go" aria-label="Go"></button><button class="skip" data-h="skip">Skip</button></div></section>`,
+  <button class="round" data-h="back" aria-label="Back">${ic('back')}</button><div class="said"><div><div role="status"></div><div class="picks" role="group" aria-label="What to practise">${[
+    ['scales', 'Scales'],
+    ['chords', 'Chords'],
+    ['reading', 'Reading'],
+  ]
+    .map(([id, name]) => `<button data-focus="${id}">${name}</button>`)
+    .join(
+      '',
+    )}<button data-h="key">Another key</button></div></div><button class="skip" data-h="choose">Choose</button><button class="go" data-h="go" aria-label="Go"></button><button class="skip" data-h="skip">Skip</button></div></section>`,
 );
 const box = $('chase'),
   part = s => box.querySelector(s),
@@ -37,23 +48,23 @@ let use = null,
   since = 0, // when the run was over
   timer = 0, // until the rehearsal goes on
   held = 0, // where the clock of the sound engine was at the pause
-  away = false; // another app was in front, so any key goes on
+  away = false, // another app was in front, so any key goes on
+  daily = false; // this run is no free one, but the ones after it are
 export const chasing = () => !!use;
 
-// options: those of begin() in run.js, over(facts) for whoever wants to know how a run ended, and
+// options: those of begin() in run.js (focus and key among them, so another page can open a run for the chords of one key), over(facts) for whoever wants to know how a run ended, and
 // back(): where the way out leads, if not to the page that lies under it
 // line(): one more line on the page before a run. route(): asked before each run, gives more options of begin() for that one
+// free(): asked before each run too: may the player choose what it is for, and its key?
 // now: the first run starts at once, as the tap was on a page before this one
 // onward(): there is one run, and after its page this comes by itself. skip(): a pause has a button for it. The chase is closed before either of them
 export function openChase(options = {}) {
   if (use || flow.busy) return;
   use = options;
   still = {p: 0, x: 0};
+  at = 0;
   box.hidden = false;
-  say(
-    'start',
-    `<h2>Play a sign to swerve into its lane</h2><p>At a wall, play the chord when its sign lights up. At a ramp, play its notes on the beat.</p>${use.line ? `<p>${use.line()}</p>` : ''}${keyed() ? '' : '<p>You need a keyboard for this.</p>'}`,
-  );
+  startPage();
   look();
   box.focus(); // Tab goes on from here, and a screen reader begins to read
   if (!use.now) return;
@@ -71,13 +82,55 @@ export function leaveChase(then = use.back) {
   then?.();
 }
 
+// ---------- what a run is for ----------
+// at: which of the keys you know for it, the one left longest first
+let at = 0;
+const free = () => !!use.free?.(),
+  focus = () => use.focus || (free() ? save.chase.focus || 'scales' : 'mix'),
+  keys = () => keysFor(focus()),
+  keyNow = () => named(use.key) || keys()[at % keys().length];
+// The page before a run says what comes, and in which key.
+const WORDS = {
+  scales: 'Play a sign to swerve into its lane. Ride up a ramp with the scale, a note on each beat.',
+  chords: 'Play a sign to swerve into its lane. At the walls play chord 1, 4, 5 and 1, each on its beat.',
+  reading: 'Play a sign to swerve into its lane. At a wall play the chord, at a ramp a note on each beat.',
+  mix: 'Play a sign to swerve into its lane. At a wall play the chord, at a ramp a note on each beat.',
+};
+function titleNow() {
+  const key = keyNow(),
+    name = nameOf(key);
+  return {
+    scales: () => `Scales in ${name}, ${HANDS[sideOf(key)]}`,
+    chords: () => `Chords in ${name}, ${wayOf(levelOf('ch' + key.of))}`,
+    reading: () => `Reading in ${name}`,
+    mix: () => `Scales, chords and reading in ${name}`,
+  }[focus()]();
+}
+function startPage() {
+  const by = ['scales', 'chords'].includes(focus()) ? ' What you play right comes back without its notes.' : '';
+  say(
+    'start',
+    `<h2>${titleNow()}</h2><p>${WORDS[focus()]}${by}</p>${use.line ? `<p>${use.line()}</p>` : ''}${keyed() ? '' : '<p>You need a keyboard for this.</p>'}`,
+  );
+}
+function choose(what) {
+  save.chase.focus = what;
+  store();
+  at = 0;
+  startPage();
+}
+
 // ---------- the page ----------
 function say(what, html) {
   now = what;
   part('[role=status]').innerHTML = html;
   part('.said').hidden = false;
   part('.go').innerHTML = ic(what === 'over' && use.onward ? 'next' : 'play');
-  part('.skip').hidden = !use.skip || what === 'over';
+  part('[data-h=skip]').hidden = !use.skip || what === 'over';
+  part('[data-h=choose]').hidden = what !== 'over' || !free();
+  part('.picks').hidden = what !== 'start' || !free();
+  for (const b of box.querySelectorAll('[data-focus]')) b.setAttribute('aria-pressed', b.dataset.focus === focus());
+  part('[data-h=key]').hidden = !!use.key || keys().length < 2;
 }
 // the size of the screen, and the picture that stands on it
 function look() {
@@ -109,6 +162,11 @@ async function ready() {
 async function go() {
   if (flow.busy) return;
   if (now === 'over' && use.onward) return leaveChase(use.onward);
+  if (now === 'over' && daily) {
+    // the route of the day is done, and now the runs are yours: what for?
+    daily = false;
+    return startPage();
+  }
   flow.busy = true;
   rouse(); // sound can only be asked for inside the tap
   let ok = false;
@@ -123,7 +181,8 @@ async function go() {
     breathe();
   } else {
     vol.gain.setTargetAtTime(0.8, ctx.currentTime, 0.05);
-    begin({...use, ...use.route?.(), over});
+    daily = !!use.free && !free();
+    begin({...use, focus: focus(), key: keyNow().of, ...use.route?.(), over});
   }
   now = 'run';
   part('.said').hidden = true;
@@ -185,6 +244,9 @@ box.onclick = e => {
   const what = e.target.closest('[data-h]')?.dataset.h;
   if (what === 'back') leaveChase();
   else if (what === 'skip') leaveChase(use.skip);
+  else if (what === 'choose') startPage();
+  else if (what === 'key') (at++, startPage());
+  else if (e.target.closest('[data-focus]')) choose(e.target.closest('[data-focus]').dataset.focus);
   else if (what === 'go') go();
   else if (now === 'over') wait();
   else if (now === 'run') pause('<h2>Paused</h2>');

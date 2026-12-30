@@ -108,7 +108,8 @@ export const SCB = all(1, 'b');
 
 // ---------- chords ----------
 // Chords 1, 4 and 5 of a key, each in its three shapes: the notes of the scale it takes, counted from 0, from the lowest to the highest.
-const SHAPES = {
+// The chase takes its chords from here too (js/chase/inkey.js), so both teach the same shapes and fingers.
+export const SHAPES = {
   I: [
     [0, 2, 4],
     [2, 4, 7],
@@ -126,16 +127,16 @@ const SHAPES = {
   ],
 };
 // The fingers of the three shapes. Four notes: the right hand, with the lowest note again on top.
-const RIGHT = ['135', '125', '135'],
-  LEFT = ['531', '531', '521'],
-  FOUR = ['1235', '1245', '1245'];
+export const RIGHT = ['135', '125', '135'],
+  LEFT = ['531', '531', '521'];
+const FOUR = ['1235', '1245', '1245'];
 // The chords next to each other: only one or two fingers move at each change, as in L6a. The seventh chord 5 is without its root in the left hand.
-const CLOSE = [
-    ['I', 0],
-    ['IV', 2],
-    ['V', 1],
-  ],
-  SEVENTH = {low: [-1, 1, 3], high: [4, 6, 8, 10], f: '1235'};
+export const CLOSE = [
+  ['I', 0],
+  ['IV', 2],
+  ['V', 1],
+];
+const SEVENTH = {low: [-1, 1, 3], high: [4, 6, 8, 10], f: '1235'};
 
 // What a key asks for, one step for each level it can have (js/play/keys.js). All go over the same four bars: chord 1, 4, 5 and 1.
 const STEPS = [

@@ -6,6 +6,7 @@ import {many} from '../util.js';
 const metres = ({metres, why}) =>
   `<h2>${many(metres, 'metre')}${why === 'time' ? '' : ' <small>The van caught you.</small>'}</h2>`;
 const best = ({metres, best}) => (metres > best ? '<p>Your best yet.</p>' : best ? `<p>Your best is ${best}.</p>` : '');
+const practised = ({practised}) => (practised ? `<p>${practised}</p>` : ''); // practice.js
 const slow = ({slow}) => (slow ? `<p>${slow}</p>` : ''); // reading.js
 const coins = ({coins}) => (coins ? `<p class="paid">+${many(coins, 'coin')}</p>` : '');
 const daily = ({metres, daily}) =>
@@ -14,11 +15,12 @@ const daily = ({metres, daily}) =>
     : '';
 // what comes next. In the rehearsal the button shows it (chase.js)
 const next = ({onward, daily}) =>
-  onward ? '' : `<p class="next">Press any key ${daily ? 'for a free run' : 'to go again'}.</p>`;
+  onward ? '' : `<p class="next">Press any key ${daily ? 'to choose a free run' : 'to go again'}.</p>`;
 
 const SECTIONS = [
   metres,
   best,
+  practised,
   slow,
   coins,
   daily,
