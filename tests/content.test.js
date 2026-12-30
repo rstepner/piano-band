@@ -25,13 +25,14 @@ globalThis.Image = class {
 globalThis.document = {body: {classList: {add() {}, remove() {}}}};
 const {ALL, KEYTUNE, byId, kind} = await import('../js/content/pieces.js');
 const {LESSONS} = await import('../js/content/lessons.js');
-const {LAYERS, LAST_LAYERS, layerOf} = await import('../js/content/layers.js');
+const {ALL_LAYERS, LAYERS, layerOf} = await import('../js/content/layers.js');
 const {LINES, POS, READ, STEPS, climbed, drill, line, readLine, realTune, rl} =
   await import('../js/content/reading.js');
 const {EARS, earTune} = await import('../js/content/ear.js');
 const run = await import('../js/state.js'); // run.g changes
 const {save, setG} = run;
-const {dotsOf, lettersFor, levelNow, readAt, readOn, readWell} = await import('../js/play/progress.js');
+const {dotsOf, keepLayer, layersAt, lettersFor, levelNow, lockOf, locked, needs, readAt, readOn, readWell} =
+  await import('../js/play/progress.js');
 const {MEMBERS} = await import('../js/content/members.js');
 const {HALL, VENUE} = await import('../js/content/venues.js');
 const {SHELVES} = await import('../js/content/shop.js');
@@ -367,8 +368,14 @@ test('the layers of the big piece are its own notes and hands, bar by bar, and e
   assert.deepEqual([...at('prePage'), ...at('preBars5'), ...at('preBars9')], whole.slice(0, 11));
   assert.deepEqual(at('preWhole'), whole);
   const taught = LESSONS.flatMap(l => l.parts).filter(x => kind(x) === 'Layer');
-  assert.deepEqual([...taught, ...LAST_LAYERS], LAYERS);
-  for (const q of LAYERS) assert.equal(tempo(q), tempo(p), `${q.id}: one speed for all`);
+  assert.deepEqual(
+    taught,
+    VENUE.filter(v => v.big).flatMap(v => LAYERS[v.big].taught),
+  );
+  for (const {big} of VENUE.filter(v => v.big))
+    assert.equal(LAYERS[big].last.at(-1), byId(big), 'the piece comes last');
+  for (const q of ALL_LAYERS.filter(q => q === p || q.whole === p.id))
+    assert.equal(tempo(q), tempo(p), `${q.id}: one speed for all`);
   // the tune over the chords is as long as they are
   const {ev} = layerOf('preTune').solo;
   assert.deepEqual([ev[0].p, barNo(p, ev.at(-1).p)], [0, 10]);
@@ -420,6 +427,42 @@ test('each star has its limit, and two stars pass a gig', () => {
     assert.deepEqual([won(n, n - needed(n), 0)[0], won(n, n - needed(n) + 1, 0)[0]], [true, false], `needed of ${n}`);
   const ev = Array(100);
   assert.deepEqual([well(10, ev), well(11, ev)], [true, false], 'one slip in ten is still playing well');
+});
+
+test('the gig of the studio waits for its lessons and its big piece, until it is passed', () => {
+  const v = VENUE.findIndex(x => x.big === 'prelude'),
+    {pd, mine, open, from} = save,
+    big = () => needs(v).find(n => n.id === 'big'),
+    set = VENUE[v].ids.map(id => LESSONS.find(l => l.id === id));
+  Object.assign(save, {pd: {}, mine: {}, open: v, from: undefined});
+  assert.deepEqual([big().n, big().of, lockOf(v).length], [0, 14, set.length + 1]);
+  save.from = set.at(-1).id;
+  assert.equal(big().n, 7, 'what the dream skipped is done');
+  save.from = undefined;
+  for (const l of set) {
+    save.pd[l.id] = Object.fromEntries(l.parts.map((_, k) => [k, 1]));
+    save.mine[tuneOf(l).id] = 1;
+  }
+  assert.deepEqual(
+    [needs(v).map(n => [n.id, n.done]), big().n],
+    [
+      [
+        ['lessons', true],
+        ['big', false],
+      ],
+      10,
+    ],
+  );
+  assert.ok(locked(v), 'all lessons learned, and not the piece');
+  save.open = v + 1;
+  assert.ok(!locked(v), 'a gig that was passed never locks again');
+  save.open = v;
+  for (const {p} of layersAt(v).filter(x => !x.done)) keepLayer(p);
+  assert.ok(big().done && !locked(v), 'every layer played');
+  delete save.layers;
+  save.mine.prelude = 1;
+  assert.ok(big().done && !locked(v), 'or it was yours already');
+  Object.assign(save, {pd, mine, open, from});
 });
 
 test('reading lines go up a step after two good ones in a row, and down after two poor ones', () => {

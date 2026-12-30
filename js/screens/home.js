@@ -10,11 +10,12 @@ import {frame} from '../draw/places.js';
 import {wheel} from '../draw/wheel.js';
 import {meet, nums} from '../play/finish.js';
 import {play} from '../play/run.js';
-import {learnStop, offRehearsal, putAway, refresh, rehearse, rehearseSong} from '../play/rehearsal.js';
+import {learnStop, offRehearsal, putAway, refresh, rehearse, rehearseBig, rehearseSong} from '../play/rehearsal.js';
 import {
   gigPassed,
   isOpen,
   lastOpen,
+  layersAt,
   learned,
   lessonNow,
   levelNow,
@@ -77,14 +78,14 @@ function profile() {
 }
 
 // ---------- the road ----------
-// The big road has only places. Each one opens a small road: a star for each of its lessons, from the send-off on your own song, and its gig last.
+// The big road has only places. Each one opens a small road: a star for each of its lessons, the big piece where the place has one, from the send-off on your own song, and its gig last.
 // One stop is big: on the big road the place you have come to, on a small one what comes next. Every other stop can be tapped too, and a tap always leads somewhere.
 // A song you added has a small road too (content/path.js): it opens from the songbook, in the garage.
 // Lessons are never locked, not even far ahead. Those the dream skipped are white, like all you have not played, and no gig waits for them.
 
 let here = -1; // the place whose small road is up, or the id of a song you added, or -1 for the big road
 const song = () => typeof here === 'string' && byId(here);
-export let at = ''; // the big stop, by its id: 'at0' the first place, 'gig0' its gig, 'song4' your song at the fifth, 'L1' a lesson. '' when there is none
+export let at = ''; // the big stop, by its id: 'at0' the first place, 'gig0' its gig, 'big3' the big piece of the fourth, 'song4' your song at the fifth, 'L1' a lesson. '' when there is none
 const placeOf = id => +id.replace(/^\D+/, ''); // the venue of a stop that is no lesson
 const lessonOf = id => LESSONS.find(l => l.id === id);
 
@@ -93,7 +94,7 @@ function nextAt(v) {
   if (song()) return stopsOf(song()).find(s => !s.side && !s.done.every(Boolean))?.id || 'whole';
   if (!isOpen(v)) return '';
   if (!locked(v)) return 'gig' + v;
-  return lessonNow()?.id || 'song' + v;
+  return lessonNow()?.id || needs(v).find(n => !n.done).id + v; // the big piece, or your song
 }
 
 // a tap on a stop. A lesson or a gig starts at once: the browser lets sound and MIDI start only inside the tap.
@@ -104,6 +105,7 @@ export function tapStop(id) {
     v = placeOf(id);
   if (l) return rehearse(l);
   if (id.startsWith('at')) return openPlace(v);
+  if (id.startsWith('big')) return rehearseBig(v);
   if (id.startsWith('song')) return save.song ? rehearseSong(v) : openWriting(() => openPlace(v));
   if (!isOpen(v)) return locked(lastOpen()) ? askGig(lastOpen()) : openPlace(lastOpen()); // it opens with this one
   if (locked(v)) return askGig(v);
@@ -147,7 +149,7 @@ const songStops = () =>
   });
 function stopsAt(v) {
   const {ids, own} = VENUE[v],
-    song = needs(v).find(n => n.id === 'song');
+    [big, song] = ['big', 'song'].map(id => needs(v).find(n => n.id === id));
   return [
     ...ids.map(lessonOf).map(l => ({
       id: l.id,
@@ -158,6 +160,18 @@ function stopsAt(v) {
       ring: () => [...stepsDone(l), learned(l)],
       inside: ic('play'),
     })),
+    ...(big
+      ? [
+          {
+            id: 'big' + v,
+            name: short(big.p),
+            label: big.done ? ', done' : `, ${big.n} of ${big.of} steps done`,
+            pic: starPic(big.done ? 'ok' : 'tune', '', big.done),
+            ring: () => layersAt(v).map(x => x.done),
+            inside: ic('play'),
+          },
+        ]
+      : []),
     ...(own
       ? [
           {

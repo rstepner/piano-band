@@ -1,7 +1,8 @@
-// The big piece of the studio, Bach's Prelude in C (songs.js), in layers. You play all of it as plain chords first, and then add detail, a layer at a time.
-// A layer is made from the printed notes of the piece: a bar as chords, rolled, or as printed, with the same hands and fingers.
+// The big piece of a place (big in venues.js), in layers. You play all of it in a simple form first, and then add detail, a layer at a time.
+// The studio has the only one so far, Bach's Prelude in C (songs.js): first plain chords. A layer is made from the printed notes of the piece: a bar as chords, rolled, or as printed, with the same hands and fingers.
 //
-// Each is a step of a lesson, after its tune (studio.js), and the last ones come when the lessons are over. It is played as a part of a tune is (play/teach.js):
+// Most are steps of a lesson, after its tune (studio.js). The last ones come when the lessons are over, at the stop of the piece on the road (rehearseBig() in play/rehearsal.js).
+// It is played as a part of a tune is (play/teach.js):
 // the hand shows it, then you play it. joined: you know all of it, so it goes in time at once, and no hand shows it.
 // whole: the piece it is a layer of. They have one speed (wholeId() in play/modes.js).
 // Progress goes by the id, so an id stays with its layer.
@@ -10,11 +11,32 @@ import {addFingers, chord} from './fingers.js';
 import {SONGS} from './songs.js';
 import {solo} from './tune.js';
 
+// The layers of piece p. by: who wrote it. name: which part of the piece. bars: in the order they come. how(b): the notes of bar b. what: what you do. why: what it is good for
+const layersOf = (p, by) => (id, name, bars, how, what, why, more) => ({
+  id,
+  kind: 'Layer',
+  t: `${by}: ${name[0].toLowerCase()}${name.slice(1)}`,
+  part: name,
+  whole: p.id,
+  taught: true,
+  bar: p.bar,
+  q: p.q,
+  pick: 0,
+  bpm: p.bpm,
+  allF: true,
+  hand: {keys: {}, text: what},
+  why,
+  h: bars.map(b => p.h.split(' ')[b - 1]).join(' '),
+  ev: bars.flatMap(how),
+  ...more,
+});
+
+// ---------- Bach, Prelude in C ----------
 const PRELUDE = SONGS.find(p => p.id === 'prelude'),
   NOTES = 16; // in a bar
 addFingers(PRELUDE);
 
-// ---------- a bar of the piece, counted from 1 ----------
+// a bar of it, counted from 1
 const notes = b => PRELUDE.ev.slice(NOTES * (b - 1), NOTES * b);
 const copy = (e, d = e.d) => ({...e, d, pl: true, n: e.n.map(n => ({...n}))}); // pl: with the fingers of the left hand
 const printed = b => notes(b).map(e => copy(e));
@@ -34,25 +56,7 @@ const chords = b =>
     return {n, d: 2, pf: true, pl: true};
   });
 
-// name: which part of the piece. bars: in the order they come. how: one of the three above. what: what you do. why: what it is good for
-const layer = (id, name, bars, how, what, why, more) => ({
-  id,
-  kind: 'Layer',
-  t: `Bach: ${name[0].toLowerCase()}${name.slice(1)}`,
-  part: name,
-  whole: PRELUDE.id,
-  taught: true,
-  bar: PRELUDE.bar,
-  q: PRELUDE.q,
-  pick: 0,
-  bpm: PRELUDE.bpm,
-  allF: true,
-  hand: {keys: {}, text: what},
-  why,
-  h: bars.map(b => PRELUDE.h.split(' ')[b - 1]).join(' '),
-  ev: bars.flatMap(how),
-  ...more,
-});
+const layer = layersOf(PRELUDE, 'Bach');
 const TWO = 'Two notes in the left hand and three in the right, all at once.',
   AS_PRINTED = 'Two notes in the left hand, then three in the right, two times.',
   EYES = 'Straight from the page, in time with the band.',
@@ -123,7 +127,7 @@ const TAUGHT = [
   layer('preBars5', 'Bars 5 to 8 as printed', [5, 6, 7, 8], printed, AS_PRINTED, 'The chords you just played, broken.'),
 ];
 // after the lessons. The last one is the piece itself, from the page
-export const LAST_LAYERS = [
+const LAST = [
   layer(
     'preChords9',
     'Bars 9 to 11 as chords',
@@ -144,6 +148,9 @@ export const LAST_LAYERS = [
   ),
   PRELUDE,
 ];
-// all of them, in the order you meet them
-export const LAYERS = [...TAUGHT, ...LAST_LAYERS];
-export const layerOf = id => LAYERS.find(p => p.id === id);
+
+// ---------- all of them ----------
+// by the id of the big piece, in the order you meet them. taught: in the lessons. last: after them
+export const LAYERS = {[PRELUDE.id]: {taught: TAUGHT, last: LAST}};
+export const ALL_LAYERS = Object.values(LAYERS).flatMap(({taught, last}) => [...taught, ...last]);
+export const layerOf = id => ALL_LAYERS.find(p => p.id === id);

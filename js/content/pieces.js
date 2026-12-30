@@ -7,7 +7,7 @@ import {BOOKINGS} from './bookings.js';
 import {EARLINES} from './ear.js';
 import {addFingers} from './fingers.js';
 import {FINALE} from './finale.js';
-import {LAST_LAYERS} from './layers.js';
+import {ALL_LAYERS} from './layers.js';
 import {STYLE, own} from './own.js';
 import {SONGS} from './songs.js';
 import {DUETS} from './duets.js';
@@ -18,7 +18,7 @@ import {LESSONS, lesson} from './lessons.js';
 import {any} from '../util.js';
 
 const TUNES = LESSONS.flatMap(l => l.parts).filter(p => p.id);
-const LAST = LAST_LAYERS.filter(p => !SONGS.includes(p)); // the piece itself is one of them
+const LAST = ALL_LAYERS.filter(p => !SONGS.includes(p) && !TUNES.includes(p)); // those in no lesson. The piece itself is a song
 export const ALL = [
   ...SONGS,
   ...SC1,

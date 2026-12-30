@@ -1,6 +1,7 @@
 // What you have earned for good: stars, how far the road is open, and what the next gig still asks for.
 
 import {dreaming, save, store, today} from '../state.js';
+import {LAYERS} from '../content/layers.js';
 import {LESSONS} from '../content/lessons.js';
 import {SC, SC1} from '../content/scales.js';
 import {VENUE, venueOf} from '../content/venues.js';
@@ -61,7 +62,7 @@ export function keepComing(p) {
 }
 
 // ---------- what opens the gig of a venue ----------
-// Its lessons are learned, and from the send-off on your own song is written and rehearsed. Then you can play it, whatever you own, and two stars open the next venue.
+// Its lessons are learned, its big piece is played, and from the send-off on your own song is written and rehearsed. Then you can play it, whatever you own, and two stars open the next venue.
 
 // save.from: the lesson the dream put you at. What comes before it is never asked for.
 const first = () => LESSONS.findIndex(l => l.id === save.from);
@@ -97,6 +98,25 @@ export function lettersFor(p) {
   const v = venueOf(levelNow().id);
   return v > AFTER ? 'off' : v > ON || p.read || dreaming() ? 'after' : 'on';
 }
+// The big piece of venue v: its layers in their order, each with its lesson l, if it is in one. Is it done? One in a lesson is when that step was played, or skipped by the dream.
+// The last ones are when they were played to their end at the stop of the piece: save.layers keeps them, by id. When the piece is yours already, all of it is done.
+export function layersAt(v) {
+  const {big} = VENUE[v],
+    {taught, last} = LAYERS[big];
+  return [
+    ...taught.map(p => ({p, l: LESSONS.find(l => l.parts.includes(p)), done: knows(p.id)})),
+    ...last.map(p => ({p, done: !!save.layers?.[p.id]})),
+  ].map(x => ({...x, done: x.done || !!save.mine[big]}));
+}
+export const keepLayer = p => {
+  (save.layers ||= {})[p.id] = 1;
+  store();
+};
+// p: the piece itself, which is its last layer. n of its layers are done
+const bigNeed = all => {
+  const n = all.filter(x => x.done).length;
+  return {id: 'big', p: all.at(-1).p, n, of: all.length, done: n === all.length};
+};
 // What the gig of venue v asks for, one after another, and which of it is done. screens/needs.js puts it in words.
 export const needs = v => {
   const set = setFor(v),
@@ -104,6 +124,7 @@ export const needs = v => {
   return [
     ...left.map(l => ({id: 'learn', l, done: false})),
     ...(set.length && !left.length ? [{id: 'lessons', n: set.length, done: true}] : []),
+    ...(VENUE[v].big ? [bigNeed(layersAt(v))] : []),
     // written first, and then played to its end once, in the style of the place
     ...(VENUE[v].own
       ? [{id: 'song', own: VENUE[v].own, written: !!save.song, done: !!save.song && !!save.fin[VENUE[v].own]}]
@@ -117,7 +138,7 @@ export const songNow = () =>
 export const lockOf = v => [
   ...setFor(v).map(learned),
   ...needs(v)
-    .filter(n => n.id === 'song')
+    .filter(n => ['big', 'song'].includes(n.id))
     .map(n => n.done),
 ];
 // Only the newest venue can have a lock.
@@ -139,6 +160,7 @@ export const near = i => isOpen(MEMBERS[i].from ?? 0);
 
 // The last hand position that the warm-up may read in, by its place in POS: the scale with its sharps or flat has been played in its lesson, or the dream skipped that lesson.
 const TAUGHT = ['G1', 'F1', 'D1'];
+// Was the step with this piece played, or its lesson skipped by the dream?
 const knows = id => {
   const i = LESSONS.findIndex(l => l.parts.some(p => p.id === id)),
     l = LESSONS[i];
