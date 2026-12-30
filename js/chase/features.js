@@ -3,4 +3,5 @@
 // what you see and hear when things go well or badly
 
 // what a run knows about you, and what it is worth
+import './key.js';
 import './best.js';
