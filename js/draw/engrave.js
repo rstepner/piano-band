@@ -6,7 +6,7 @@
 //   n.inner    true for the lower of two voices in one hand: its stems go down
 //   n.l        true or false where the hand is not the one of the staff (Satie: left-hand chords on the upper staff)
 //   bar, q, pick, sig:[top,bottom], big:3 (beats in one big beat, for 6/8), meters (where the beat changes: barNo() in music.js), k, keyAt:[[bar,k],...], lclef:{bar:'treble'|'bass'} and rclef, the same for the upper staff. treble8 and bass8: the clef with an 8 under it
-//   loop (repeat sign), swing, short (a dot at every note shorter than a beat: play it short), pedal (true: down anew at every bar. [beat,...]: at these beats), sym with h and hb (chord names), jam:{bars} (the upper staff stays empty there)
+//   loop (repeat sign), swing, short (a dot at every note shorter than a beat: play it short), dark (no finger numbers at all), pedal (true: down anew at every bar. [beat,...]: at these beats), sym with h and hb (chord names), jam:{bars} (the upper staff stays empty there)
 //   holds:[[beat,more],...] (a pause sign over that beat: the soloist stays on it)
 //   calls:[bar,...] (the band plays them for you, so they are faint)
 //   dyn:[[beat,'pp'|'p'|'mf'|'f'|'<'|'>'|''],...], phr:[[beat of the first note, beat of the last note],...]
@@ -927,7 +927,7 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
             (pass(ev, +i)
               ? `<circle cx="${f(own[0].x)}" cy="${f(v - 4.5 * z)}" r="${f(8.5 * z)}" fill="none" stroke="#d61f5c" stroke-width="1.8"/>`
               : ''); // circled: the hand moves here
-          const told = ev => !few || !+i || pass(ev, +i);
+          const told = ev => !p.dark && (!few || !+i || pass(ev, +i));
           if (!worked && e.pf && nm === top(e) && told(p.ev))
             g += finger(p.ev, over && !e.lh ? y0 + head - 5 : foot0 + foot - 4 * z);
           if (!worked && lefts?.[i]?.f && e.pl !== false && told(lefts)) g += finger(lefts, foot0 + foot - 4 * z);

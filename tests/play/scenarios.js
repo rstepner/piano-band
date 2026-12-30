@@ -1089,6 +1089,36 @@ export const SCENARIOS = {
       must('all laps steady', (await steadyLaps(t)) === 6 && (await saved(t)).change === 0 && !(await page()));
     },
   },
+  // rain stays over the stage until the notes are softer than before. Then it is night, without a finger number, until a lap is steady
+  'scale-weather': {
+    store: J({...FULL, change: 3, keys: {C: {level: 5}}, mode: {C1b: {bpm: 70}}}),
+    async run(t) {
+      const sky = () => t.evalIn(() => document.querySelector('#stage').dataset.sky),
+        numbers = () => t.evalIn(() => document.querySelectorAll('#score .ev text:not(.name)').length),
+        lap = async vel => {
+          await t.play('scale1', {ledBeat: 857, max: 15, vel});
+          await t.adv(200);
+        };
+      await choose(t, 'C1');
+      await t.tap('play');
+      await lap([80, 80]);
+      const said = await words(t, '#small');
+      must(`rain, and it is said: ${said}`, (await sky()) === 'rain' && said.startsWith('Next: soft notes.'));
+      must(
+        'a soft sign, and finger numbers',
+        (await t.evalIn(() => robot.has('#score [data-g="p"]'))) && (await numbers()),
+      );
+      await lap([80, 80]);
+      must('loud notes do not end the rain', (await sky()) === 'rain' && (await saved(t)).change === 3);
+      await lap([45, 45]);
+      must('soft notes do', (await sky()) === 'night' && (await saved(t)).change === 4);
+      must('no finger number at night', !(await numbers()));
+      await lap([80, 80]);
+      must('then short notes again', (await sky()) === 'short' && (await saved(t)).change === 0);
+      await t.play('scale1', {ledBeat: 857, vel: [80, 80]});
+      must('six steady laps, and no weather', (await steadyLaps(t)) === 6 && !(await sky()));
+    },
+  },
   // a note that is late two laps running gets its own practice: four notes with the hand, twice even, and the band is back
   'weak-spot': {
     store: J({...FULL, keys: {C: {level: 2}}}),

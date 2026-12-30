@@ -8,7 +8,7 @@ import {kind, short} from '../content/pieces.js';
 import {MEMBERS, SOLOIST} from '../content/members.js';
 import {band, comeIn} from '../draw/people.js';
 import {clearPage, mark, onPage, pg} from '../draw/sheet.js';
-import {WHO, crew, say, show, spot as light} from '../draw/stage.js';
+import {ASKS, WHO, crew, say, show, spot as light} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
 import {
   PASS,
@@ -97,6 +97,7 @@ export function lap() {
   let news = '';
   if (then === 'slower') news += 'The band slows down a little.';
   news += clean ? lapJoin() : lapLeave();
+  if (g.p.change) news += ` Next: ${ASKS[g.p.change].toLowerCase()}.`;
   if (tuneOver()) news += ' The guitarist plays a tune over your chords.';
   fromTop(fresh ? g.p.bar : 0);
   if (!g.lead) mark();
