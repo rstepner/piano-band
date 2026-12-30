@@ -64,6 +64,7 @@ function join(a, b, path = '') {
     if (path === '.own' || path === '.unseen.ids' || path === '.lines.ids' || path.startsWith('.parts.'))
       return [...new Set([...b, ...a])];
     if (path === '.rs' || path === '.ear') return a[0] > b[0] ? a : b; // the step and the run at it belong together
+    if (path.startsWith('.chase.ghost.')) return a.at(-1) < b.at(-1) ? a : b; // the shorter time is the better one, and its notes belong to it
     if (path.startsWith('.hist.')) return [...new Map([...a, ...b])].sort(([x], [y]) => (x < y ? -1 : 1)).slice(-90);
   }
   return b;

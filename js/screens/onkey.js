@@ -1,6 +1,7 @@
 // What a key of your piano does, wherever you are: it is judged, or it starts, goes on or goes back.
 
 import {chaseKey, chasing} from '../chase/chase.js';
+import {sprintKey, sprinting} from '../chase/sprint.js';
 import {cur, flow, g, paused, seq, src, to} from '../state.js';
 import {met} from '../scenes/scenes.js';
 import {away, pause, restart} from './pause.js';
@@ -26,6 +27,7 @@ to.hearing = () =>
 // a key goes down: m the key, ts when, v how hard
 to.onKey = function (m, ts, v) {
   if (chasing()) return chaseKey(m, ts, v);
+  if (sprinting()) return sprintKey(m, ts);
   if (!g && (met() || onward())) return; // a scene is on, or the orchestra plays: any key moves on
   if (paused) return away ? pause(false) : undefined;
   if (g && stopped()) return goOn(); // the sound sleeps, and this key wakes it

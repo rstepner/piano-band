@@ -1348,7 +1348,8 @@ body[data-at='keys'] #profile,
   border-color: var(--cream);
 }
 body[data-at='front'] #hm,
-body:is(.run, :has(#copy:not([hidden]), #warm:not([hidden]), #chase:not([hidden]))) :is(#hm, #profile, #bell) {
+body:is(.run, :has(#copy:not([hidden]), #warm:not([hidden]), #chase:not([hidden]), #sprint:not([hidden])))
+  :is(#hm, #profile, #bell) {
   display: none;
 }
 #menu {
@@ -4815,6 +4816,49 @@ body[data-kind='step']:has(.nm) {
 }
 .said .go .ic {
   height: 46%;
+}
+
+/* the sprint: a road like the one of the chase, with the scale on one wide sign */
+#sprint {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  background: #8fd0e6;
+}
+#sprint > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#sprint > [data-h='back'] {
+  position: absolute;
+  left: var(--side-l);
+  top: calc(16px + var(--e-t));
+}
+#sprint .boards {
+  max-width: calc(760 * var(--u));
+}
+/* its button on the wheel of keys stands beside another one, or they would not all fit on a small phone */
+.keyring:has([data-sprint]) > div {
+  flex: none;
+  width: max(300 * var(--u), 290px);
+}
+/* the round you are in on the left, and how far the ghost is behind on its side of the road */
+#sprint .hud {
+  right: var(--side-r);
+  justify-content: space-between;
+}
+#sprint .hud b {
+  padding: calc(5 * var(--u)) calc(14 * var(--u));
+  border: var(--line);
+  border-radius: 99px;
+  background: var(--cream);
+  font-size: max(15px, calc(18 * var(--u)));
+  font-variant-numeric: tabular-nums;
+}
+.upright #sprint .boards {
+  max-width: none;
 }
 
 /* the chase on a phone held upright */

@@ -79,6 +79,17 @@ test('an almost empty browser takes the place and the song of the cloud', () => 
 test('the reading and the ear level keep the higher step, with the run that belongs to it', () => {
   assert.deepEqual(both({rs: [5, 0], ear: [1, 2]}, {rs: [2, 1], ear: [3, -1]}), {rs: [5, 0], ear: [3, -1]});
 });
+test('of two sprints in one key the shorter one stays, with all its notes, and the best run is the longer one', () => {
+  const mine = {chase: {best: 300, ghost: {C: {r: [0, 5, 9], l: [0, 8, 20]}, G: {r: [0, 4, 8]}}}},
+    cloud = {chase: {best: 420, ghost: {C: {r: [0, 3, 12], l: [0, 9, 14]}, Am: {b: [0, 6, 11]}}}},
+    all = {best: 420, ghost: {C: {r: [0, 5, 9], l: [0, 9, 14]}, G: {r: [0, 4, 8]}, Am: {b: [0, 6, 11]}}};
+  assert.deepEqual(both(mine, cloud).chase, all);
+  assert.deepEqual(both(cloud, mine).chase, all);
+  assert.deepEqual(both({}, cloud).chase, cloud.chase);
+  // two tabs that both beat the ghost they knew
+  const was = {chase: {best: 1, ghost: {C: {r: [0, 9, 30]}}}};
+  assert.deepEqual(carry(was, mine, cloud).chase, all);
+});
 test('two tabs: only what this one changed goes on top of what the other stored', () => {
   const was = {coins: 90, own: ['hat'], star: {gig0: 1}, back: {L1b: ['2026-01-11', 0]}, best: {C1: 60}, piece: 'L1'},
     mine = {...was, coins: 100, star: {gig0: 3}, piece: 'L2'},
