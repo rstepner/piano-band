@@ -69,6 +69,13 @@ export function sections(p) {
       calls: undefined,
       holds: p.holds?.filter(([b]) => b > from - EPS && b < to - EPS).map(([b, more]) => [b - start, more]),
       heart: p.heart?.filter(b => b >= first - 1 && b < last).map(b => b - first + 1),
+      // the soloist leads into a part as into the song, and not into the one after it
+      solo: p.solo && {
+        ...p.solo,
+        ev: p.solo.ev
+          .filter(h => h.p > start - p.solo.up - EPS && h.p < (stop >= end - EPS ? end : stop - p.solo.up) - EPS)
+          .map(h => ({...h, p: h.p - start})),
+      },
       hand: k ? {keys: {}, text: ''} : p.hand, // the words are about the start of the song
       reach: undefined,
     };

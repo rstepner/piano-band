@@ -95,6 +95,8 @@ const step = (l, k) => {
     ...(!k && isNew(l)
       ? {sign: 'idea', name: l.card.big, ...ofNew(l)}
       : {sign: KIC[kind(p)], name: titleOf(p), ...ofStep(l, p)}),
+    // a layer of the big piece goes as a part of a tune (run.js, teach.js)
+    ...(kind(p) === 'Layer' && {taught: true, joined: p.joined, hands: places(p), hear: false}),
   };
 };
 // any other piece. make(): the piece
@@ -155,7 +157,8 @@ function comeBack() {
 // How it goes on from there is said step by step on the strip (teach.js), not here.
 const taughtPart = (icon, x, more) =>
   own(icon, x.t, () => x, {taught: true, bit: true, hands: places(x), hear: false, why: '', ...more}); // it is played for you anyway, so there is no ear
-const buildUp = p => (p.taught ? growing(p) : []).map(x => taughtPart('tune', x, {what: x.why, joined: x.joined}));
+const buildUp = p =>
+  (p.taught && p.parts ? growing(p) : []).map(x => taughtPart('tune', x, {what: x.why, joined: x.joined}));
 const TITLE = 26; // letters of a song's name over the music: with more, a narrow phone has no room for the hand
 // One stop on the road of song p, which you added. What you had already is left out, until you had all of it.
 export function learnStop(p, id) {

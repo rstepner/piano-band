@@ -11,8 +11,8 @@ import {SOLOIST} from '../content/members.js';
 import {bows} from '../content/strings.js';
 // a note the band plays: the other hand, softly, its own turn, on the guitar, or the tune of the soloist you play for
 export const other = (h, T) =>
-  g.p.duet && src !== 'mic'
-    ? soloist(h.m + 12, T, span(g.p, h.p, h.p + h.d) * g.per, 0.41)
+  (g.p.duet || h.solo) && src !== 'mic'
+    ? soloist(h.solo ? h.m : h.m + 12, T, span(g.p, h.p, h.p + h.d) * g.per, 0.41)
     : h.call
       ? pluck(h.m, T, h.d * g.per)
       : pno(h.m, T, h.d * g.per, g.hear ? 0.3 : 0.17);

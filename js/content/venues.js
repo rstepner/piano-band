@@ -29,7 +29,7 @@ export const VENUE = [
   {
     name: 'Studio',
     topics: 'Chord patterns; touch',
-    lessons: 5,
+    lessons: 7,
     cap: 8, // a recording: only a few people, behind the glass
     kind: 'takes',
     gig: ['L16b', 'L19b', 'L18b'],

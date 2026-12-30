@@ -346,9 +346,17 @@ export const SCENARIOS = {
       must('and harder reading', (await saved(t)).rp === 2);
     },
   },
-  // placed at the first lesson of the studio, with the drummer: each warm-up begins with one good lap for what the others need. Only the lessons from there on are asked for.
+  // placed at the first lesson of the studio, with the drummer, and past its chords, which would bring the bass player too: each warm-up begins with one good lap for what the others need. Only the lessons from there on are asked for.
   garage: {
-    store: J({...NEW, from: at('L10a'), first: 'L7b', rp: 2, open: 3, flag: {beat: 1}}),
+    store: J({
+      ...NEW,
+      from: at('chordsRight'),
+      pd: {[at('chordsRight')]: {0: 1}},
+      first: 'L7b',
+      rp: 2,
+      open: 3,
+      flag: {beat: 1},
+    }),
     front: true,
     async run(t) {
       const laps = async (id, o) => {
@@ -361,8 +369,8 @@ export const SCENARIOS = {
       };
       const home = () => t.tap('warmBack').then(() => t.tap('#hm'));
       must(
-        'five lessons to learn',
-        (await t.evalIn(async () => (await import('/js/play/progress.js')).setFor(3).length)) === 5,
+        'all lessons of the studio to learn',
+        (await t.evalIn(async () => (await import('/js/play/progress.js')).setFor(3).length)) === VENUE[3].lessons,
       );
       await laps('chG');
       must('the bass player joins', (await saved(t)).flag.chords === 1);
@@ -377,7 +385,7 @@ export const SCENARIOS = {
   },
   // the chords for the bass player were clean before the drummer came: they still come one at a time, and the next one in the next sitting
   'one-at-a-time': {
-    store: J({...NEW, from: at('L10a'), first: 'L7b', open: 3, flag: {chords: 1}, best: {chG: 60}}),
+    store: J({...NEW, from: at('chordsRight'), first: 'L7b', open: 3, flag: {chords: 1}, best: {chG: 60}}),
     front: true,
     async run(t) {
       const members = () => t.evalIn(async () => (await import('/js/draw/people.js')).band()),
@@ -1394,6 +1402,58 @@ export const SCENARIOS = {
       must('its result: the key', (await screen(t)) === 'res' && (await shown(t, '#res .grown')));
       await t.tap('play');
       must('back to the list', (await screen(t)) === 'list');
+    },
+  },
+  // in the studio: a tune under the flute, which starts alone. Then layers of the big piece as steps of a lesson: the hand shows a new bar, two bars in turn go in time at once, and all of it has one speed
+  studio: {
+    store: J({
+      ...FULL,
+      ...doneTo(upTo(2)),
+      open: 3,
+      piece: at('susannaRight'),
+      mine: {...doneTo(upTo(2)).mine, L14b: 1},
+      pd: {...doneTo(upTo(2)).pd, [at('preBar')]: {0: 1, 1: 1, 2: 1, 3: 1, 6: 1, 7: 1}},
+    }),
+    async run(t) {
+      await playStep(t, at('susannaRight'), 1);
+      const [flute, first] = await t.evalIn(async () => {
+        const {g} = await import('/js/state.js');
+        return [g.gh.slice(0, 3).map(h => h.p), g.ev[0].p];
+      });
+      must(
+        `the flute leads in, and you start on beat 0: ${flute}, ${first}`,
+        J([flute, first]) === J([[-1, -0.5, 0], 0]),
+      );
+      await run(t, 'susannaRight', {ledBeat: 60000 / (0.7 * 80)});
+      must('the tune is yours', (await saved(t)).mine.susannaRight === 1);
+      await t.evalIn(async id => {
+        const [{rehearse}, {LESSONS}] = await Promise.all([
+          import('/js/play/rehearsal.js'),
+          import('/js/content/lessons.js'),
+        ]);
+        rehearse(LESSONS.find(l => l.id === id));
+      }, at('preBar'));
+      await t.adv(100, 'two layers to do');
+      must('two signs: ' + (await signs(t)), (await signs(t)) === 2);
+      const led = 60000 / (0.7 * 56);
+      await t.tap('warmGo');
+      await t.adv(1000);
+      must('the hand plays bar 1', (await words(t, SEL.taught)).includes('Watch and listen'));
+      const bar = byId('preBar'),
+        turn = byId('preTurn12');
+      await t.play('booking', {dur: lengths(bar), max: bar.ev.length, beat: 1.4 * led, ledBeat: led});
+      await t.play('booking', {dur: lengths(bar), ledBeat: led, until: SEL.told});
+      must('the step is done', (await saved(t)).pd[at('preBar')][4] === 1);
+      await t.adv(6200, 'the next one starts by itself');
+      must('no hand for bars in turn', (await running(t)) && !(await shown(t, SEL.taught)));
+      await t.play('booking', {dur: lengths(turn), ledBeat: led, until: SEL.told});
+      const {pd} = await saved(t);
+      must(
+        'that was the last step',
+        LESSONS.find(l => l.id === at('preBar')).parts.every((_, k) => pd[at('preBar')][k]),
+      );
+      await t.adv(5200);
+      must('the lesson is learned: ' + (await words(t, SEL.warm)), /Lesson \d+ learned/.test(await words(t, SEL.warm)));
     },
   },
   // the tune of a lesson has two tries in a sitting, and then it comes first another day. Played and learned are two marks on the road

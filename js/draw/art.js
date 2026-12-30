@@ -113,7 +113,15 @@ const IC = {
 };
 const WIDE = {hands: 48, whole: 40, missed: 40};
 export const ic = k => `<svg class="ic" viewBox="0 0 ${WIDE[k] || 24} 24" aria-hidden="true">${IC[k]}</svg>`;
-export const KIC = {Scale: 'scales', Chords: 'chords', Read: 'read', Ear: 'ear', Drill: 'lap', Tune: 'tune'};
+export const KIC = {
+  Scale: 'scales',
+  Chords: 'chords',
+  Read: 'read',
+  Ear: 'ear',
+  Drill: 'lap',
+  Tune: 'tune',
+  Layer: 'tune',
+};
 
 const SAND = '#e3d2c6';
 

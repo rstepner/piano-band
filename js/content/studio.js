@@ -1,8 +1,11 @@
-// The lessons of the studio.
+// The lessons of the studio. Each has one pattern of the chords, and easy tunes that need no more than that. After the tune come layers of the big piece, Bach's Prelude in C (layers.js).
 
+import {SUSANNA} from './duets.js';
 import {er} from './ear.js';
+import {layerOf} from './layers.js';
 import {rl} from './reading.js';
-import {tune} from './tune.js';
+import {up8} from './songs.js';
+import {solo, tune} from './tune.js';
 
 // ---------- Mozart, Sonata in C, K.545 ----------
 export const K545 = 'ftp/MozartWA/KV545/K545-1/K545-1.ly';
@@ -22,7 +25,94 @@ export const MOZ1 = {
 const GROUND = 'D3 A2 B2 F#2 G2 D2 G2 A2 ',
   CANON = 'D A Bm F#m G D G A';
 
+// ---------- the chords C, F and G ----------
+const SHAPES = [
+  {60: 1, 64: 3, 67: 5},
+  {60: 1, 65: 3, 69: 5},
+  {59: 1, 62: 2, 67: 5},
+];
+const [HIGH, LOW] = [
+  {C: ['C4', 'E4', 'G4'], F: ['C4', 'F4', 'A4'], G: ['B3', 'D4', 'G4']},
+  {C: ['C3', 'E3', 'G3'], F: ['C3', 'F3', 'A3'], G: ['B2', 'D3', 'G3']},
+];
+// one after another in the right hand, each as as() writes it
+const RIGHT = (names, as) => [...names].map(c => as(HIGH[c].join('+')) + ' ').join('');
+const HALVES = RIGHT('CG', c => `${c}:2`);
+// broken, half a bar for each letter: bottom, middle, top, middle. The last bar stops on C. f: the fingers of each shape
+const broken = names => {
+  const all = names.replace(/ /g, '') + 'C';
+  return {
+    def: 0.5,
+    x: [...all].map(c => [0, 1, 2, 1].map(i => HIGH[c][i]).join(' ')).join(' ') + ' C4:2',
+    f: [...all].map(c => (c === 'G' ? '1252' : '1353')).join('') + '1',
+  };
+};
+const BROKEN = {
+  sym: true,
+  bar: 4,
+  hb: 2,
+  hand: {
+    keys: {60: 1, 64: 3, 67: 5},
+    text: 'The flute has the tune. Your right hand breaks the chords: bottom, middle, top, middle.',
+  },
+};
+// and rocking in the left hand: bottom, top, middle, top
+const rock = names =>
+  [...names.replace(/ /g, '')].map(c => [0, 2, 1, 2].map(i => LOW[c][i] + ':.5 ').join('')).join('');
+
 export const STUDIO = [
+  {
+    t: 'Chords in the right hand',
+    learn: 'The three chords you know, now in the right hand. This is C, with fingers 1, 3 and 5.',
+    nick: 'Right-hand chords',
+    card: {big: 'Chords, right hand', keys: {60: 1, 64: 3, 67: 5}, shapes: SHAPES},
+    parts: [
+      tune({
+        id: 'chordsRight',
+        kind: 'Chords',
+        t: 'Chord changes, right hand',
+        why: 'The same three chords go under Oh! Susanna, and then a flute plays the tune.',
+        src: 'Written for the game',
+        bar: 4,
+        bpm: 60,
+        loop: true,
+        sym: true,
+        hand: {
+          keys: {60: 1, 64: 3, 67: 5},
+          text: 'Right hand: C is C E G, F is C F A, G is B D G. Then back to C.',
+        },
+        h: 'C F G C',
+        x: RIGHT('CFGC', c => `${c}:4`),
+      }),
+      tune({
+        id: 'susannaRight',
+        t: 'Oh! Susanna, right-hand chords',
+        parts: [
+          ['The verse', 1, 4, 0, 'The flute starts alone. Then C for three bars, and G: one chord in each bar.'],
+          ['Two chords in a bar', 5, 8, 0, 'It starts the same. Then one bar has two chords, C and G: two beats each.'],
+          ['The chorus', 9, 12, 0, 'F comes in here, for two bars. Then C, then G.'],
+        ],
+        src: SUSANNA.src + ' The flute has the tune, one octave higher. Right hand written for the game',
+        solo: solo(up8(SUSANNA.verse + SUSANNA.chorus), 1),
+        sym: true,
+        bar: 4,
+        hb: 2,
+        bpm: 80,
+        hand: {
+          keys: {60: 1, 64: 3, 67: 5},
+          text: 'The flute has the tune. You play each chord on beat 1 with your right hand.',
+        },
+        h: 'C C C C C C G G C C C C C G C C F F F F C C G G C C C C C G C C',
+        x:
+          RIGHT('CCCGCC', c => `${c}:4`) +
+          HALVES +
+          RIGHT('CFFCGCC', c => `${c}:4`) +
+          HALVES +
+          RIGHT('C', c => `${c}:4`),
+      }),
+    ],
+  },
+
   {
     t: 'Broken chords',
     learn: 'A broken chord. The notes of C one after the other, with fingers 1, 3 and 5.',
@@ -44,7 +134,40 @@ export const STUDIO = [
         x: 'C4 E4 G4 E4 C4 E4 G4 E4 C4 F4 A4 F4 C4 F4 A4 F4 B3 D4 G4 D4 B3 D4 G4 D4 C4 E4 G4 E4 C4:2',
       }),
       er(0),
-      'prelude',
+      tune({
+        id: 'susannaBroken',
+        t: 'Oh! Susanna, broken chords',
+        parts: [
+          ['F, then C', 1, 4, 0, 'Two bars on F, one on C, one on G. The same way up and down as in your drill.'],
+          ['The ending', 5, 8, 0, 'In bar 7 the chord changes in the middle: half a bar of C, then half a bar of G.'],
+        ],
+        src:
+          SUSANNA.src +
+          ' Here only the chorus. The flute has the tune, one octave higher. Right hand written for the game',
+        solo: solo('r ' + up8(SUSANNA.chorus), 1),
+        ...BROKEN,
+        bpm: 80,
+        h: 'F F F F C C G G C C C C C G C C',
+        ...broken('FF FF CC GG CC CC CG'),
+      }),
+      // Printed in B flat for four men, with the tune in the second tenor. Its bars 2 and 6 have D minor over F there: the F and A of our F chord, and the D of the tune.
+      // The chorus after it needs other chords, so it is left out.
+      tune({
+        id: 'aura',
+        t: 'Aura Lee (Poulton)',
+        parts: [
+          ['First line', 1, 4, 0, 'C, then F. Bar 3 has two chords, C and G. The flute sings over them.'],
+          ['Second line', 5, 8, 0, 'The same chords again. The last one is long: let it ring.'],
+        ],
+        src: 'College Songs, arranged by George Rosey, Remick, New York, 1909, page 26, read from a scan (archive.org, collegesongs00rose): the verse, second tenor. Printed in B flat, moved to C, and higher for the flute. Right hand written for the game, its chords after Rosey, with F for his D minor over F',
+        solo: solo(
+          up8('G4 C5 B4 C5 D5 A4 D5:2 C5:1.5 B4:.5 A4 B4 C5:2 G4:2 G4 C5 B4 C5 D5:1.5 D5:.5 D5:2 C5 B4 A4 B4 C5:3'),
+        ),
+        ...BROKEN,
+        bpm: 76,
+        h: 'C C F F C G C C C C F F C G C C',
+        ...broken('CC FF CG CC CC FF CG'),
+      }),
     ],
   },
 
@@ -70,48 +193,49 @@ export const STUDIO = [
         x: 'C3 G3 E3 G3 C3 G3 E3 G3 C3 A3 F3 A3 C3 A3 F3 A3 B2 G3 D3 G3 B2 G3 D3 G3 C3 G3 E3 G3 C3:2',
       }),
       tune({
-        id: 'rests',
-        kind: 'Drill',
-        t: 'Play and rest',
-        why: 'A rest is a beat of silence. Count it. The Sonata has rests too.',
-        src: 'Written for the game',
+        id: 'odeRock',
+        t: 'Ode to Joy, rocking left hand',
+        parts: [
+          ['Left hand', 1, 4, 0, 'The chord you just rocked: C for three bars. Bar 4 is half C, half G.', 'l'],
+          ['Both hands', 1, 4, 0, 'The right hand has the tune you know. The left hand just keeps rocking.'],
+          ['The ending', 5, 8, 0, 'It starts the same. The last bar goes from G home to C.'],
+        ],
+        src: 'ftp/BeethovenLv/ode/ode.ly bars 1-8, soprano, as in L1b. Printed in G, moved to C. Left hand written for the game',
         bar: 4,
-        bpm: 70,
+        hb: 2,
+        bpm: 80,
         pos: 28,
         hand: {
-          keys: {60: 1, 64: 3, 67: 5},
-          text: 'Right hand. Thumb on middle C. Lift your hand at each rest.',
+          keys: {48: 5, 52: 3, 55: 1, 60: 1, 62: 2, 64: 3, 65: 4, 67: 5},
+          text: 'Both hands in C position. The left hand rocks: bottom, top, middle, top.',
         },
-        h: 'C C C C',
-        right: 'C4 r E4 r G4 r E4 r C4 E4 G4 r C4:2 r:2',
+        h: 'C C C C C C C G C C C C C C G C',
+        right:
+          'E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4:1.5 D4:.5 D4:2 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4:1.5 C4:.5 C4:2',
+        left: rock('CC CC CC CG CC CC CC G') + 'C3+E3+G3:2',
       }),
-      rl(0),
       tune({
-        id: 'L14b',
-        t: 'Sonata in C, opening (Mozart)',
+        id: 'bellsRock',
+        t: 'Jingle Bells, rocking left hand',
         parts: [
-          [
-            'Left hand',
-            1,
-            4,
-            0,
-            'Your rocking chord, one octave higher. So here the left hand reads the treble clef too.',
-            'l',
-          ],
-          ['Right hand', 1, 4, 0, 'C, E, G: a broken C chord, one note at a time. Then a quick turn.', 'r'],
-          ['Both hands', 1, 2, 0, 'Put them together. The left hand just keeps rocking.'],
+          ['Right hand', 1, 4, 0, 'The tune you know, with its dot in bar 3.', 'r'],
+          ['Left hand', 5, 8, 0, 'F, C and G, the three shapes of your drill. The last bar is one long chord.', 'l'],
+          ['Both hands', 1, 4, 0, 'The left hand stays on C all the way.'],
+          ['The ending', 5, 8, 0, 'Now the left hand changes in every bar, and the tune comes down to C.'],
         ],
-        src: `${K545} bars 1-4`,
+        src: 'The tune of L2b (songs.js), with the ending of the second time. College Songs, Remick, New York, 1909, page 49, read from a scan (archive.org, collegesongs00rose), has it in G in 2/4, with bar 5 even. Left hand written for the game',
         bar: 4,
-        hb: 1,
-        bpm: 80,
-        lclef: {0: 'treble'},
+        bpm: 90,
+        pos: 28,
         hand: {
-          keys: {60: 5, 64: 3, 67: 1, 72: 1, 76: 3, 79: 5},
-          text: 'Left little finger on middle C. Right thumb on the next C up.',
+          keys: {48: 5, 52: 3, 55: 1, 60: 1, 62: 2, 64: 3, 65: 4, 67: 5},
+          text: 'Both hands in C position. The left hand rocks: bottom, top, middle, top.',
         },
-        ...MOZ1,
+        h: 'C C C C F C G C',
+        right: 'E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4:1.5 D4:.5 E4:4 F4 F4 F4:1.5 F4:.5 F4 E4 E4 E4:.5 E4:.5 G4 G4 F4 D4 C4:4',
+        left: rock('CC CC CC CC FF CC GG') + 'C3+E3+G3:4',
       }),
+      layerOf('preChords'),
     ],
   },
 
@@ -181,6 +305,7 @@ export const STUDIO = [
           C3+E3+G3:3 C3+E3+G3:3 C3+F3+A3:3 C3+E3+G3:3
           C3+E3+A3:3 C3+E3+G3:2 B2+D3+G3 C3+E3+G3:3 C3+E3+G3:2`,
       }),
+      layerOf('preTune'),
     ],
   },
 
@@ -253,6 +378,82 @@ export const STUDIO = [
         right: `D5 C#5 B4 A4 G4 F#4 G4 B4 F#4 A3 D4 F#4 B4 D5 B4 C#5 F#5 E5 D5 C#5 B4 A4 B4 C#5:1 C#5:1
     ${'D5 C#5 D5 D4 C#4 A4 E4 F#4 D4 D5 C#5 B4 C#5 F#4 A4 B4 G4 F#4 E4 G4 F#4 E4 D4 C#5 B4 A4 G4 F#4 E4 G4 F#4 E4 '.replace(/ /g, ':.5 ')}D4:1 r:3`,
       }),
+      layerOf('preRolled'),
+    ],
+  },
+
+  {
+    t: 'Four notes on a beat',
+    learn: 'Sixteenth notes: four of them fit on one beat. They have two beams.',
+    nick: 'Sixteenth notes',
+    hear: {from: 3, n: 5},
+    card: {big: 'Four notes on a beat', keys: {60: 1, 62: 2, 64: 3, 65: 4, 67: 5}},
+    parts: [
+      tune({
+        id: 'sixteenths',
+        kind: 'Drill',
+        t: 'One, two and four on a beat',
+        why: 'A note with two beams is a sixteenth note. The Sonata has some, and the Prelude is made of them.',
+        src: 'Written for the game',
+        bar: 4,
+        bpm: 60,
+        pos: 28,
+        allF: true,
+        hand: {
+          keys: {60: 1, 62: 2, 64: 3, 65: 4, 67: 5},
+          text: 'Right hand in C position. The beat stays the same: one note on it, then two, then four.',
+        },
+        h: 'C C C C',
+        x: `C4 C4:.5 D4:.5 C4:.25 D4:.25 E4:.25 F4:.25 G4 G4 G4:.5 F4:.5 G4:.25 F4:.25 E4:.25 D4:.25 C4
+          C4:.25 D4:.25 E4:.25 D4:.25 C4 E4:.25 F4:.25 G4:.25 F4:.25 E4 G4:.25 F4:.25 E4:.25 D4:.25 C4:.25 D4:.25 E4:.25 D4:.25 C4:2`,
+      }),
+      tune({
+        id: 'rests',
+        kind: 'Drill',
+        t: 'Play and rest',
+        why: 'A rest is a beat of silence. Count it. The Sonata has rests too.',
+        src: 'Written for the game',
+        bar: 4,
+        bpm: 70,
+        pos: 28,
+        hand: {
+          keys: {60: 1, 64: 3, 67: 5},
+          text: 'Right hand. Thumb on middle C. Lift your hand at each rest.',
+        },
+        h: 'C C C C',
+        right: 'C4 r E4 r G4 r E4 r C4 E4 G4 r C4:2 r:2',
+      }),
+      rl(0),
+      tune({
+        id: 'L14b',
+        t: 'Sonata in C, opening (Mozart)',
+        parts: [
+          [
+            'Left hand',
+            1,
+            4,
+            0,
+            'Your rocking chord, one octave higher. So here the left hand reads the treble clef too.',
+            'l',
+          ],
+          ['Right hand', 1, 4, 0, 'C, E, G: a broken C chord, one note at a time. Then a quick turn.', 'r'],
+          ['Both hands', 1, 2, 0, 'Put them together. The left hand just keeps rocking.'],
+        ],
+        src: `${K545} bars 1-4`,
+        bar: 4,
+        hb: 1,
+        bpm: 80,
+        lclef: {0: 'treble'},
+        hand: {
+          keys: {60: 5, 64: 3, 67: 1, 72: 1, 76: 3, 79: 5},
+          text: 'Left little finger on middle C. Right thumb on the next C up.',
+        },
+        ...MOZ1,
+      }),
+      layerOf('preBar'),
+      layerOf('preTurn12'),
+      layerOf('preTurn23'),
+      layerOf('preTurn34'),
     ],
   },
 
@@ -349,6 +550,9 @@ export const STUDIO = [
         left: `C3 F2 A3 C3 F2 A3 C3 F2 C4 C3 F2 G3 C3 F2 G3 C3 F2 G3 C3 F2 C4 C3 F2 C4 F3
     F2 Bb3 Bb2 F2 A3 C3 F2 G3 C3 F2 A3 C3 F2 Bb3 Bb2 F2 A3 C3 F2 C4 C3 F2 C3+F3+A3`,
       }),
+      layerOf('prePage'),
+      layerOf('preChords5'),
+      layerOf('preBars5'),
     ],
   },
 ];
