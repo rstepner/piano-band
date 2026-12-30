@@ -20,7 +20,7 @@ const twoHands = ([low, ...notes], k) =>
 function signOf({key, rnd}) {
   const {way, notes} = wall(key, levelOf('ch' + key.of), rnd),
     sign = {way, notes, low: false, k: key.k};
-  if (way === 'row') return {...sign, row: true, done: 0};
+  if (way === 'row') return {...sign, row: true, done: 0, name: 'Wall'};
   return way === 'both' ? {...sign, html: twoHands(notes, key.k)} : sign;
 }
 // Note by note, a key: is it the one that comes next? One wrong key is a slip, the second one makes you begin anew.

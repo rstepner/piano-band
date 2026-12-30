@@ -4743,7 +4743,15 @@ body[data-kind='step']:has(.nm) {
   grid-template-columns: 100%;
   max-width: calc(420 * var(--u));
 }
+.boards.long {
+  max-width: calc(1000 * var(--u));
+}
+/* a wall for both hands has two staves side by side */
+.boards.wall:has(.hands) {
+  max-width: calc(640 * var(--u));
+}
 .boards > div {
+  position: relative;
   border: var(--line);
   border-radius: calc(12 * var(--u));
   background: var(--cream);
@@ -4766,6 +4774,19 @@ body[data-kind='step']:has(.nm) {
   display: block;
   width: 100%;
   height: 100%;
+}
+/* it spells a tune you know: a note on its lower edge */
+.boards > .tune > .ic {
+  position: absolute;
+  left: 50%;
+  bottom: calc(-20 * var(--u));
+  width: calc(36 * var(--u));
+  height: calc(36 * var(--u));
+  padding: calc(5 * var(--u));
+  border: var(--line);
+  border-radius: 50%;
+  background: var(--cream);
+  translate: -50%;
 }
 
 /* the small signs at the lower edge */

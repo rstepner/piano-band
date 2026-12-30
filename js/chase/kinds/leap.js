@@ -66,7 +66,7 @@ export default {
   },
   ask(it, run) {
     fresh(it);
-    show(run, [{notes: it.notes, low: false, k: it.k, row: true, done: 0, due: -1}], true);
+    show(run, [{notes: it.notes, low: false, k: it.k, row: true, done: 0, due: -1, name: 'Ramp'}], true);
   },
   tick(it, left, run) {
     const p = it.beat - left;
