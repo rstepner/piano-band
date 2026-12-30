@@ -1231,8 +1231,90 @@ test('the chase: you always have to play, and there is always a way through', as
     const {notes} = chord(run),
       keys = notes.map(n => n.m);
     assert.ok(holds(keys, notes) && !holds(keys.slice(1), notes));
-    const s = signs(run, it);
-    assert.equal(new Set(s.map(x => x.notes[0].s)).size, 3, 'the first key tells which sign you mean');
-    assert.ok(s.every(x => x.notes.every(Boolean) && x.notes.length === s[0].notes.length));
   }
+});
+
+// a run through the deck, where you play one of the signs at each obstacle. say(n, signs): looks at them
+async function deckRun(seed, key, say) {
+  const {signs} = await import('../js/chase/deck.js'),
+    {seeded} = await import('../js/chase/road.js'),
+    rnd = seeded(seed),
+    run = {rnd, key, last: '', lane: 1, facts: {}},
+    tune = [];
+  let end;
+  for (run.n = 0; run.n < 40; run.n++) {
+    if (run.n % 4 === 3) continue; // a wall
+    const free = [0, 1, 2].filter(l => l !== run.lane).slice(run.n % 2),
+      s = signs(run, {free});
+    assert.equal(s.length, 3);
+    for (const [i, a] of s.entries()) {
+      assert.ok(a.notes.every(Boolean) && a.notes.length === s[0].notes.length);
+      assert.ok(a.notes[0].s[0] !== run.last && !(end && (a.notes[0].m - end.m) % 12 === 0), 'not the last key again');
+      assert.ok(
+        s.slice(i + 1).every(b => (a.notes[0].m - b.notes[0].m) % 12),
+        'the first key tells which sign you mean',
+      );
+    }
+    say(run.n, s, free);
+    run.lane = free.find(l => s[l].mark || s[l].k !== s[(l + 1) % 3].k) ?? free[0];
+    const to = s[run.lane];
+    if (to.mark) tune.push(...to.notes.map(n => n.id));
+    to.done = to.notes.length;
+    end = to.notes.at(-1);
+    run.last = end.s[0];
+  }
+  return {run, tune: tune.join(' ')};
+}
+test('the signs of the chase: what you read, the bars you missed, and tunes you know in the key of the run', async () => {
+  const {SC1} = await import('../js/content/scales.js'),
+    key = of => SC1.find(s => s.of === of),
+    was = structuredClone(save),
+    put = x => (Object.keys(save).forEach(k => delete save[k]), Object.assign(save, structuredClone(was), x));
+  // a beginner: five notes, one at a time, and no tune
+  put({fin: {}, pd: {}, mode: {}, chase: {}, rs: undefined, rp: 0, rpOwn: undefined, mine: {}, last: {}});
+  for (let i = 0; i < 40; i++) {
+    const {run} = await deckRun(i, key('C'), (n, s) =>
+      assert.ok(
+        s.every(x => !x.low && !x.k && x.notes.every(a => a.step >= 28 && a.step <= 32) && (n > 12 || !x.notes[1])),
+      ),
+    );
+    assert.deepEqual(run.facts, {});
+  }
+  // one who has come far, in keys with sharps and with flats
+  const lessons = Object.fromEntries(LESSONS.map(l => [l.id, Object.fromEntries(l.parts.map((_, i) => [i, 1]))])),
+    far = {pd: lessons, rs: [8, 0], rp: 3, rpOwn: undefined, mine: {}, last: {nowell: '2026-01-02', L1b: '2026-01-01'}};
+  const starts = {slow: 0, other: 0};
+  for (const [of, ode] of [
+    ['E', 'G#4 G#4 A4 B4 B4 A4 G#4 F#4 E4'],
+    ['Ab', 'C5 C5 Db5 Eb5 Eb5 Db5 C5 Bb4 Ab4'],
+  ]) {
+    const names = key(of).ev.map(e => e.n[0].s);
+    for (let i = 0; i < 60; i++) {
+      put({
+        ...far,
+        fin: {L1b: 1, L3b: 1},
+        mode: {nowell: {slips: [1]}, L1b: {slips: [2]}},
+        chase: {slow: ['hD#', 'hEb']},
+      });
+      const missed = [];
+      const {run, tune} = await deckRun(i, key(of), (n, s, free) => {
+        const m = s.findIndex(x => n < 4 && x.k === 2);
+        if (m >= 0) missed.push(...s[m].notes.map(a => a.id)) && assert.ok(free.includes(m), 'in an open lane');
+        if (n < 4) return;
+        for (const x of s.filter(x => x.k !== 2)) {
+          assert.equal(x.k, key(of).k);
+          assert.ok(x.mark || x.notes.every(a => names.includes(a.s)), 'the notes of the scale');
+          if (!x.mark && !x.low) starts[['D#', 'Eb'].includes(x.notes[0].s) ? 'slow' : 'other']++;
+        }
+      });
+      assert.ok(tune.startsWith(ode), `${of}: ${tune}`);
+      const bar = byId('nowell').ev.filter(e => barNo(byId('nowell'), e.p) === 1).map(e => e.n.at(-1).id); // prettier-ignore
+      assert.ok(missed.length && bar.join(' ').startsWith(missed.join(' ')), `the bar as written: ${missed}`);
+      assert.deepEqual([run.facts.missed, run.facts.tune], ['The First Noel', 'Ode to Joy']);
+      const again = await deckRun(i, key(of), () => {});
+      assert.equal(again.run.facts.missed, undefined, 'the same bars come once');
+    }
+  }
+  assert.ok(starts.slow > (1.6 * starts.other) / 6, 'a note you are slow on begins more of them');
+  put({});
 });
