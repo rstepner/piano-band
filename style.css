@@ -4849,6 +4849,10 @@ body[data-kind='step']:has(.nm) {
 .boards > :has(.shut) {
   background: var(--plum2);
 }
+/* a sign you did not play, while you ride past: it fades, so the green one stands out */
+.boards > :has(.past) {
+  opacity: 0.3;
+}
 .ears small {
   flex-basis: 100%;
   font-size: calc(18 * var(--u));

@@ -7,7 +7,7 @@ import {helmet, ramp, thing} from '../picture/obstacles.js';
 import {pick, same} from '../road.js';
 
 // the signs you did not play, once you are through
-const SHUT = {notes: [], low: false, label: 'closed', html: '<div class="shut"></div>'};
+const SHUT = {notes: [], low: false, label: 'not played', html: '<div class="past"></div>'};
 
 const lanes = {
   id: 'lanes',
