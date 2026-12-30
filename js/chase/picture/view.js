@@ -7,8 +7,8 @@ export const PLUM = '#35102e',
   PINK = '#f2577f';
 
 export let c = null; // the pen
-// W, H: the size in pixels. HY: how far down the sky ends. LANE: how wide a lane is where the rider is
-export const view = {W: 0, H: 0, HY: 0, LANE: 0};
+// W, H: the size in pixels. HY: how far down the sky ends. LANE: how wide a lane is where the rider is. dots: how many the screen has in a pixel
+export const view = {W: 0, H: 0, HY: 0, LANE: 0, dots: 1};
 // draw on this canvas from now on, w by h pixels
 export function fit(canvas, w, h) {
   const k = Math.min(2, devicePixelRatio || 1);
@@ -16,7 +16,7 @@ export function fit(canvas, w, h) {
   canvas.height = h * k;
   c = canvas.getContext('2d');
   c.setTransform(k, 0, 0, k, 0, 0);
-  Object.assign(view, {W: w, H: h, HY: h * 0.42, LANE: Math.min(w * 0.26, h * 0.62)});
+  Object.assign(view, {W: w, H: h, HY: h * 0.42, LANE: Math.min(w * 0.26, h * 0.62), dots: k});
 }
 
 // From the road to the screen: [x, y, how large things are there]. x: lanes from the middle, z: beats ahead. Behind -0.6 there is nothing to see.
@@ -36,6 +36,33 @@ export function poly(pts, fill, line) {
   c.lineWidth = line;
   c.lineJoin = 'round';
   c.stroke();
+}
+// a flat piece of the ground, from x0 to x1 and from z0 to z1
+export function strip(x0, x1, z0, z1, fill) {
+  if (z1 <= -0.6) return;
+  poly([at(x0, z1), at(x1, z1), at(x1, z0), at(x0, z0)], fill);
+}
+// a point so many lanes over the road
+export function over(x, z, high) {
+  const [X, Y, s] = at(x, z);
+  return [X, Y - high * view.LANE * s];
+}
+// chance that is the same each time for the same whole number: what stands at a beat of the road stays there
+export function seeded(n) {
+  let a = (n * 2654435761) | 0;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+// draw on something else for a moment
+export function onto(pen, draw) {
+  const was = c;
+  c = pen;
+  draw();
+  c = was;
 }
 // a thing that stands on the road, so many lanes wide: draw() works in a box 100 wide, with its foot in the middle at 0, 0
 export function stand(x, z, wide, draw) {

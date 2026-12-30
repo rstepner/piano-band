@@ -5,10 +5,10 @@ import {CREAM, c, at, poly} from './view.js';
 export function pulse({p}) {
   for (let b = Math.floor(p + 9); b > p - 0.6; b--) {
     const z = b - p,
-      deep = b % 4 ? 0.035 : 0.07,
+      deep = b % 4 ? 0.025 : 0.05,
       lit = Math.max(0, 1 - Math.abs(z) / 0.25);
-    c.globalAlpha = 0.3 + 0.7 * lit;
-    poly([at(-1.62, z + deep), at(1.62, z + deep), at(1.62, z - deep), at(-1.62, z - deep)], CREAM);
+    c.globalAlpha = (b % 4 ? 0.16 : 0.26) + 0.6 * lit;
+    poly([at(-1.48, z + deep), at(1.48, z + deep), at(1.48, z - deep), at(-1.48, z - deep)], CREAM);
   }
   c.globalAlpha = 1;
 }

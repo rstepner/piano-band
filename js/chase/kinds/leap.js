@@ -5,7 +5,7 @@ import {crash, ctx, hat} from '../../sound.js';
 import {levelOf} from '../../play/keys.js';
 import {five} from '../inkey.js';
 import {mark, per, pos, right, show, wrong} from '../moves.js';
-import {c, CREAM, PLUM, at, box, poly, stand, view} from '../picture/view.js';
+import {leap} from '../picture/leap.js';
 import {gap, same} from '../road.js';
 
 const NEAR = 0.5, // beats: a note this much too early or too late still counts
@@ -39,21 +39,6 @@ const fresh = it => Object.assign(it, {at: 0, did: [], offs: [], bad: 0, was: it
 // how high the rider is on the ramp, so many beats before its end, as a moment of the jump (picture/rider.js): the way up goes over into the flight
 const RIDER = 0.44 * 0.9; // lanes: how high a jump goes
 const climb = left => 1 - Math.asin((HIGH / RIDER) * (1 - Math.max(0, left) / LONG)) / Math.PI;
-
-const TEAL = '#12857b',
-  GREEN = '#43931f',
-  WOOD = '#c98b52';
-// a point over the road, so many lanes high
-const over3 = (x, z, high) => {
-  const [X, Y, s] = at(x, z);
-  return [X, Y - high * view.LANE * s];
-};
-const barrier = () => {
-  box(-38, -30, 7, 30, PLUM);
-  box(31, -30, 7, 30, PLUM);
-  box(-46, -32, 92, 18, CREAM);
-  for (const x of [-38, -8, 22]) poly([[x, -14], [x + 9, -14], [x + 17, -32], [x + 8, -32]], '#d9482b'); // prettier-ignore
-};
 
 export default {
   id: 'leap',
@@ -113,17 +98,7 @@ export default {
     return true;
   },
   draw(it, z) {
-    const x = it.lane - 1,
-      near = z - 0.7,
-      end = z + 0.4;
-    poly([at(-1.65, near), at(-0.8, near + 0.08), at(0.3, near - 0.04), at(1.65, near), at(1.65, end), at(0.5, end - 0.06), at(-0.6, end), at(-1.65, end)], PLUM); // prettier-ignore
-    for (const l of [-1, 0, 1]) if (l !== x && near > -0.5) stand(l, near, 0.9, barrier);
-    it.notes.forEach((_, i) => {
-      if (it.did[i] === false) return; // this board is out
-      const [a, b] = [i / 5, (i + 1) / 5].map(k => [z - LONG + k * LONG, k * HIGH]),
-        now = i === it.at && it.beat - z >= due(it, i) - NEAR;
-      poly([over3(x - 0.4, ...a), over3(x + 0.4, ...a), over3(x + 0.4, ...b), over3(x - 0.4, ...b)], it.did[i] ? GREEN : now ? TEAL : WOOD, 2); // prettier-ignore
-    });
-    c.lineWidth = 4;
+    const now = it.at < it.notes.length && it.beat - z >= due(it, it.at) - NEAR ? it.at : -1;
+    leap(it, z, {long: LONG, high: HIGH, now});
   },
 };
