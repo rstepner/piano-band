@@ -1236,3 +1236,13 @@ test('the chase: you always have to play, and there is always a way through', as
     assert.ok(s.every(x => x.notes.every(Boolean) && x.notes.length === s[0].notes.length));
   }
 });
+test('the chase: the band stays in the key of the run', async () => {
+  const {bars} = await import('../js/chase/beat.js'),
+    {SC1} = await import('../js/content/scales.js'),
+    {chordOf, pc} = await import('../js/music.js');
+  for (const key of SC1) {
+    const scale = new Set(key.ev.map(e => e.n[0].m % 12));
+    for (const ch of bars(key))
+      for (const m of [0, chordOf(ch).mid, 7]) assert.ok(scale.has((pc(ch) + m + 12) % 12), `${ch} in ${key.of}`);
+  }
+});

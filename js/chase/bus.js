@@ -7,7 +7,9 @@
 // wrong  {run, it, m, v, t}
 // swerve {run, it, from, to, off}: off: seconds from the nearest beat, below 0 when early
 // pass   {run, it, clean, off}: clean: no wrong key since the obstacle before. off: as for swerve, of what got you through, or null
-// hit    {run, it, saved}: saved: the helmet took it, and the run goes on
+// boost  {run, it}: a swerve or a wall right on the beat, once for each obstacle (van.js)
+// hit    {run, it, saved}: saved: the helmet took the worst of it. The run goes on
+// caught {run}: the van has you. The run is over in a moment
 // over   {run, facts}: what is put in facts here is on the page after the run too (end.js)
 
 const heard = new Map();

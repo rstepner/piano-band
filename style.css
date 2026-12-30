@@ -4781,6 +4781,19 @@ body[data-kind='step']:has(.nm) {
   display: block;
   width: calc(56 * var(--u));
 }
+.hud > .gap {
+  width: calc(88 * var(--u));
+  padding: calc(5 * var(--u));
+  box-sizing: content-box;
+  border: var(--line);
+  border-radius: calc(12 * var(--u));
+  background: var(--cream);
+}
+/* upright there is no room beside the rider, but in the sky */
+.upright .hud {
+  top: calc(86px + 112 * var(--u) + var(--e-t));
+  bottom: auto;
+}
 
 /* before a run, in a pause and after it */
 .said {

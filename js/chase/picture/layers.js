@@ -4,21 +4,27 @@
 
 import {calm} from '../../state.js';
 import {bits} from './bits.js';
+import {boost} from './boost.js';
 import {houses} from './houses.js';
+import {pulse} from './pulse.js';
 import {rider} from './rider.js';
 import {road} from './road.js';
 import {ahead, gone} from './things.js';
+import {van} from './van.js';
 import {c} from './view.js';
 
 export const LAYERS = [
   road,
+  pulse,
   houses,
   ahead,
   // beside the rider
   rider,
   // nearer than the rider
   gone,
+  van,
   bits,
+  boost,
   // over all of it
 ];
 // another game gives its own list

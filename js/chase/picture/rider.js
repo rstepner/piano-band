@@ -50,4 +50,5 @@ export function drawRider({x, z = 0, p = 0, lane = x + 1, jump = 0, hurt = 0, ha
     disc(0, -124, 17, hat ? PINK : '#3b2230');
   });
 }
-export const rider = s => s.x !== undefined && drawRider(s);
+// when the van has caught you, it draws you on its bonnet (van.js)
+export const rider = s => s.x !== undefined && s.fell === undefined && drawRider(s);
