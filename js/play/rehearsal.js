@@ -1,6 +1,6 @@
 // Everything you practise, one part after another, with a row of signs between them. It has three beginnings:
 // A lesson, from its star on the road (rehearse()): the steps of it that are still to do, its tune while that is not yours, or all of them once it is learned.
-// The warm-up, from the rehearsal, one of the three signs on the first screen (warmup()): the basics. A piece for the next member of the band, a tune that was new last time or a week ago (dueBack() in progress.js),
+// The warm-up, from the rehearsal, one of the three signs on the first screen (warmup()): the basics. A minute of the chase (js/chase/), a piece for the next member of the band, a tune that was new last time or a week ago (dueBack() in progress.js),
 // a scale or the chords of two keys you know, a tune by ear, a fresh reading line, and a tune you know, from the next gig once its lessons are learned.
 // One piece that you choose (practise()), or your own song, from its star on the road.
 // The short lesson before a booking has the same row of signs: the parts of its song, one after another, and then the whole song, which is the booking itself.
@@ -10,7 +10,8 @@
 // A song you added yourself (content/added.js) has a small road of its own (content/path.js), and each stop of it is a short rehearsal: learnStop().
 // You can also choose one piece yourself (screens/rehearse.js): then there is only that part, and its result is shown as always.
 
-import {$, cur, flow, g, md, save, store, to, today} from '../state.js';
+import {$, cur, flow, g, md, save, src, store, to, today} from '../state.js';
+import {openChase} from '../chase/chase.js';
 import {er} from '../content/ear.js';
 import {LESSONS} from '../content/lessons.js';
 import {ALL, byId, kind, piece, short} from '../content/pieces.js';
@@ -22,7 +23,7 @@ import {fingered} from '../content/findfingers.js';
 import {growing, sections} from '../content/sections.js';
 import {goalOf, refreshers} from '../content/refresh.js';
 import {ROOM, VENUE, gigNameOf, venueOf} from '../content/venues.js';
-import {gigNow, levelledUp, ofNew, ofPiece, ofStep, titleOf} from './why.js';
+import {OFCHASE, gigNow, levelledUp, ofNew, ofPiece, ofStep, titleOf} from './why.js';
 import {KIC, esc, ic, starPic, tableau} from '../draw/art.js';
 import {fingering} from '../draw/fingering.js';
 import {MEMBERS} from '../content/members.js';
@@ -207,7 +208,35 @@ export function learnStop(p, id) {
 // two stars for the tune of a lesson: when you choose it, it needs no parts any more
 const playsWell = p => LESSONS.some(l => starsOf(`${l.id}.${l.parts.indexOf(p)}`) > 1);
 
-// The warm-up. What was new comes back first, before you are warm. The piece for a new player is even before it, but not before a tune that you missed.
+// A minute of the chase. It is no run of a piece, so what the others have from counted() and partOver() is done here.
+// It needs a keyboard, and whoever plays it has read some notes before: a lesson is learned, or the dream skipped one.
+const canRide = () =>
+  (src === 'midi' || src === 'ble') && (LESSONS.findIndex(l => l.id === save.from) > 0 || LESSONS.some(learned));
+const ride = () => ({
+  sign: 'chase',
+  name: 'A minute of the chase',
+  ...OFCHASE,
+  go() {
+    const part = now.parts[now.k];
+    openChase({
+      secs: 60,
+      now: true,
+      back: toChoice,
+      skip,
+      over({metres, slow = ''}) {
+        part.done = true;
+        part.went = {head: part.name, how: many(metres, 'metre'), read: slow};
+      },
+      onward() {
+        now.just = now.k;
+        now.k = after(now.k);
+        signs(true);
+      },
+    });
+  },
+});
+
+// The warm-up. The chase wakes you up, and then what was new comes back, before you are warm. The piece for a new player is even before that. A tune that you missed is before them all.
 function plan() {
   const next = offer(),
     back = comeBack(),
@@ -217,6 +246,7 @@ function plan() {
     again = back?.id !== next?.id && back;
   return [
     again?.missed && again,
+    canRide() && ride(),
     next &&
       own(MEMBERS[band()].icon, titleOf(next), () => next, {
         member: true,
@@ -237,6 +267,7 @@ export function warmupSays() {
     has = sign => parts.some(x => x.sign === sign && !x.member);
   if (parts.some(x => x.member)) return `It can bring a new player: the ${MEMBERS[band()].name.toLowerCase()}`;
   const says = [
+    has('chase') && 'a chase',
     keys && (keys > 1 ? 'two keys' : 'one key'),
     has('ear') && 'one tune by ear',
     has('read') && 'one line to read',
@@ -256,7 +287,7 @@ const starts = o => {
   setNow({k: 0, just: -1, ready: false, ...o});
   begin();
 };
-export const warmup = () => starts({parts: plan()});
+export const warmup = () => starts({parts: plan(), plan});
 // A lesson, from the road: what is still to do of it, or all of it again.
 export function rehearse(l) {
   const done = stepsDone(l),
@@ -362,6 +393,7 @@ async function begin() {
   }
   card();
   if (!now.ready) return; // the message about the piano is up, and Play tries again
+  if (now.plan) now.parts = now.plan(); // only now it is known what hears you, and the chase needs a keyboard
   signs();
 }
 

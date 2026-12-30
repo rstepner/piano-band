@@ -11,6 +11,14 @@ globalThis.matchMedia ??= () => ({matches: false});
 const {carry, merge, sumOf} = await import('../js/sync.js');
 const both = (mine, cloud) => merge({save: mine, songs: []}, {save: cloud, songs: []}).save;
 
+test('the route of the day and its coins: the later day counts, and on the same day the larger number', () => {
+  const chase = (route, paid, dayBest) => ({chase: {route, paid, dayBest}}),
+    old = chase(['2026-01-14', 900], ['2026-01-15', 4], 900),
+    late = chase(['2026-01-15', 300], ['2026-01-15', 9], 700),
+    want = chase(['2026-01-15', 300], ['2026-01-15', 9], 900);
+  assert.deepEqual(both(old, late), want);
+  assert.deepEqual(both(late, old), want);
+});
 test('two saves that both went on: nothing earned gets lost', () => {
   const mine = {
     star: {gig0: 3, 'L1.0': 1},

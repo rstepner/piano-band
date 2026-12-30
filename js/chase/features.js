@@ -5,3 +5,6 @@
 // what a run knows about you, and what it is worth
 import './key.js';
 import './best.js';
+import './reading.js';
+import './coins.js';
+import './daily.js';
