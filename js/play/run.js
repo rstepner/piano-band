@@ -168,6 +168,7 @@ function newRun(p, o) {
     laps: [], // laps done: clean or not (a scale: steady too), and how fast
     lapR: 0, // where this lap starts in r
     lapMiss: 0, // slips before this lap
+    plain: [], // the part of r with your last steady lap without a change, see change.js
     level: o.scale ? levelFor(p) : 0, // of its key, see keys.js
     rung: o.scale && levelFor(p) === LEVELS ? full() : Math.min(rungNow(), full()), // a scale: how far the groove is up its ladder, see ladder.js
     ragged: 0, // ragged laps in a row

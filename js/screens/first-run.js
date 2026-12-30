@@ -8,6 +8,8 @@ import {LESSONS} from '../content/lessons.js';
 import {DREAMING, dream, dreamHall, obEnd, onward} from '../play/dream.js';
 import {rehearse} from '../play/rehearsal.js';
 import {onTurn} from './edges.js';
+import '../chase/chase.js'; // its page has to be there, see covers
+import '../chase/sprint.js'; // and so has this one
 import {front} from './front.js';
 import {menu} from './menu.js';
 
@@ -52,9 +54,9 @@ export function ob(k, failed) {
 }
 onTurn(() => flow.ob === DREAMING && $('ob').querySelector('[data-ob=aud]') && ob(flow.ob));
 
-// The setup and the warm-up page cover the game: Tab and a screen reader must not reach what is under them.
-// Not what can come over them, as #note. It follows the two pages themselves, so every way out of them undoes it.
-const covers = [$('ob'), $('warm')];
+// The setup, the warm-up page, the chase and the sprint cover the game: Tab and a screen reader must not reach what is under them.
+// Not what can come over them, as #note. It follows the pages themselves, so every way out of them undoes it.
+const covers = [$('ob'), $('warm'), $('chase'), $('sprint')];
 const cover = () => {
   const on = covers.some(e => !e.hidden);
   for (const id of ['app', 'card', 'setup', 'hm', 'profile', 'bell', 'menu', 'pz', 'on']) $(id).inert = on;

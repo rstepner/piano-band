@@ -1,8 +1,11 @@
-// The rehearsal: what do you want to practise? The warm-up is the large card, and under it is a sign for each kind of practice.
+// The rehearsal: what do you want to practise? The warm-up is the large card, and under it is a sign for each kind of practice, with the chase (js/chase/) as the last.
 // The songbook is one of them, and there you can add songs from your own files (content/musicxml.js). A tap on a kind opens the list of it, and a tap there leads to the page that tells about the piece (play/rehearsal.js). Nothing here is locked.
 
 import {$, flow, g, save, to} from '../state.js';
 import {addSong, addedSong, addedSongs, dropSong, isAdded} from '../content/added.js';
+import {openChase} from '../chase/chase.js';
+import {fromSign} from '../chase/daily.js';
+import {openSprint} from '../chase/sprint.js';
 import {BOOKINGS} from '../content/bookings.js';
 import {EARLINES} from '../content/ear.js';
 import {LESSONS} from '../content/lessons.js';
@@ -45,7 +48,7 @@ export function pickPage() {
   openPage(
     'pick',
     `<div class="pick"><button class="next" data-warmup><em></em><span><b>Warm up</b><small>${warmupSays()}</small></span><i class="go">${ic('play')}</i></button>` +
-      `<div class="kinds">${KINDS.map(({id, name, icon}) => `<button data-list="${id}">${ic(icon)}<b>${name}</b></button>`).join('')}</div></div>`,
+      `<div class="kinds">${KINDS.map(({id, name, icon}) => `<button data-list="${id}">${ic(icon)}<b>${name}</b></button>`).join('')}<button data-chase>${ic('chase')}<b>Chase</b></button></div></div>`,
   );
   const em = $('ckeys').querySelector('em'),
     size = [em.clientWidth, em.clientHeight];
@@ -165,7 +168,7 @@ function keyPage() {
       key,
     )}<div><h2>${name(p)}</h2><p>${level ? (level < LEVELS ? `Next: ${brings(p, level + 1)}.` : 'All five pieces are yours.') : 'New to you. One steady round makes it yours.'}</p>` +
       `<button class="go" data-practise="${p.id}" aria-label="Practise ${name(p)}">${ic('play')}</button>` +
-      `<span>${canMix(pieces) ? '<button data-practise="mix">Mix the keys you know</button>' : ''}${on === 'scales' ? `<button data-practise="${key}">Two octaves</button>` : ''}</span></div></div>`,
+      `<span>${canMix(pieces) ? '<button data-practise="mix">Mix the keys you know</button>' : ''}${on === 'scales' ? `<button data-practise="${key}">Two octaves</button>` : ''}${on === 'scales' && level ? '<button data-sprint>Race your ghost</button>' : ''}</span></div></div>`,
   );
 }
 
@@ -173,6 +176,8 @@ $('card').addEventListener('click', e => {
   if (g || flow.busy) return;
   const hit = q => e.target.closest(q)?.dataset;
   if (hit('[data-warmup]')) return warmup();
+  if (hit('[data-chase]')) return openChase(fromSign);
+  if (hit('[data-sprint]')) return openSprint(SC1.find(p => p.of === key));
   if (hit('[data-list]')) {
     on = hit('[data-list]').list;
     key = going = '';

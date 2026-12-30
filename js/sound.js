@@ -141,21 +141,22 @@ export const claps = (t, v = 0.6) => {
 };
 
 // With the mic open the bass is a pure tone: a triangle's overtones land on the notes the mic waits for.
-export const bass = (m, t, len) =>
+// v: a share of the loudness, for a soft lap. The same for the guitar.
+export const bass = (m, t, len, v = 1) =>
   real()
-    ? rec.bass(out, m, t, len)
-    : tone(src === 'mic' ? 'sine' : 'triangle', hz(m), hz(m), t, len, 0.6, src === 'mic' ? 200 : 500);
+    ? rec.bass(out, m, t, len, 1.58 * v)
+    : tone(src === 'mic' ? 'sine' : 'triangle', hz(m), hz(m), t, len, 0.6 * v, src === 'mic' ? 200 : 500);
 
 // With the mic open the guitar only scratches, so it can't be mistaken for the piano.
 // len: seconds, for a chop or a long chord
-export function guitar(ch, t, len) {
+export function guitar(ch, t, len, v = 1) {
   if (src === 'mic') return shot(noise, t, 0.22, {type: 'bandpass', f: 3200, q: 2, len: 0.07});
   const r = 48 + ((pc(ch) + 12) % 12),
     {mid, top} = chordOf(ch);
   [r, r + 7, r + top, r + 12 + mid].forEach((m, i) =>
     real()
-      ? rec.guitar(out, m, t + i * 0.012, undefined, len)
-      : shot(pluckBuf(m), t + i * 0.012, 0.2, {type: 'lowpass', f: 3000, len: len || 0.7}),
+      ? rec.guitar(out, m, t + i * 0.012, 0.245 * v, len)
+      : shot(pluckBuf(m), t + i * 0.012, 0.2 * v, {type: 'lowpass', f: 3000, len: len || 0.7}),
   );
 }
 // one string of the guitar: the band's own tune, for you to answer

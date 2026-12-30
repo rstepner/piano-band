@@ -3,6 +3,7 @@
 import {$, cur, dreaming, flow, g, md, paused, seq, setCur, setG, setPaused, setSeq, src, store, to} from '../state.js';
 import {duo} from '../music.js';
 import {lesson} from '../content/lessons.js';
+import {chasing, leaveChase} from '../chase/chase.js';
 import {ctx} from '../sound.js';
 import {piece, short} from '../content/pieces.js';
 import {ic} from '../draw/art.js';
@@ -85,7 +86,7 @@ export function pause(on, gone = false) {
     if (ctx) ctx.resume().catch(() => {});
     if (!g) return;
     if (side !== g.p.side || few !== faded(g.p)) {
-      const p = side === g.p.side ? g.p : forHand(g.p, side);
+      const p = side === g.p.side ? cur : forHand(g.p, side);
       end();
       setCur(p);
       draw(p);
@@ -178,7 +179,8 @@ $('nap').onclick = () => {
   if (waking) {
     waking = false;
     goOn(true); // some phones only listen to the click
-  } else if (g?.copy) {
+  } else if (chasing()) leaveChase();
+  else if (g?.copy) {
     const to = wayOut();
     leave();
     to();

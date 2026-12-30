@@ -59,6 +59,7 @@ save.flag = save.flag || {};
 save.gig = save.gig || {};
 save.mode = save.mode || {};
 save.hist = save.hist || {};
+save.chase = save.chase || {}; // best: the metres of your best run (js/chase/)
 // Once: scales and chords not played steadily yet lose the speed kept for them. It came from the days when they started fast, and now they start slowly.
 if (!save.slow) {
   for (const id in save.mode) if (/^(ch)?[A-G][#b]?m?\d?[lb]?$/.test(id) && !save.best[id]) delete save.mode[id].bpm;

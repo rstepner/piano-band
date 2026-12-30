@@ -28,11 +28,12 @@ const ask = async () => {
 export const goOn = tap => (tap && src !== 'mic' ? rouse() : ask());
 
 // Once a frame, before anything else. False: the clock stands still, so this frame does nothing.
-export function ticking(back) {
+// back(): it runs again. shift(by): there is a new sound engine, and all times have to move by so many seconds.
+export function ticking(back, shift = move) {
   const ok = moving(still);
   if (!ok && !still) ask();
   if (ok) {
-    if (seen.ctx && seen.ctx !== ctx) move(ctx.currentTime - seen.t);
+    if (seen.ctx && seen.ctx !== ctx) shift(ctx.currentTime - seen.t);
     seen = {ctx, t: ctx.currentTime};
   }
   const awake = ok && still;
@@ -46,7 +47,7 @@ export const signOff = () => {
   still = false;
   nap(false);
 };
-const forget = () => {
+export const forget = () => {
   signOff();
   seen = {};
 };
@@ -83,7 +84,7 @@ export const awake = async () => {
     wl = await navigator.wakeLock?.request('screen');
   } catch (e) {}
 };
-const drowse = () => {
+export const drowse = () => {
   wl?.release().catch(() => {});
   wl = null;
 };

@@ -308,19 +308,193 @@ body.words.led #small {
 }
 /* a solo: the light is on the one who plays it, a member of the band or you */
 /* a song you added: the light is on you, the strings are shapes in the dark and the band is away */
-#stage:is(.call, .jam, .over, .strings) .night {
+#stage:is(.call, .jam, .over, .strings, [data-sky='night']) .night {
   opacity: 0.62;
 }
-#stage:is(.call, .jam, .over, .strings) #lamp {
+#stage:is(.call, .jam, .over, .strings, [data-sky='night']) #lamp {
   opacity: 1;
 }
 #stage.strings .p,
 #stage:not(.strings) .s {
   display: none;
 }
-#stage:is(.call, .jam, .over) .p:not(.solo),
+#stage:is(.call, .jam, .over, [data-sky='night']) .p:not(.solo),
 #stage.call #you {
   opacity: 0.4;
+}
+/* A lap of a scale with a change: its weather over the stage (weather() in draw/stage.js). At night there is only the lamp.
+   --x: where from left to right, in hundredths. --at: how far it is on its way at first. --big: its size. --long: seconds for one time round. */
+#sky {
+  position: absolute;
+  inset: calc(-1 * var(--e-t)) 0 0;
+  overflow: hidden;
+  container-type: size;
+  pointer-events: none;
+}
+#stage:is([data-sky='rain'], [data-sky='swell'], [data-sky='swing']) #sky {
+  background: rgb(43 12 34 / 0.3);
+}
+#sky i {
+  position: absolute;
+  left: calc(var(--x) * 1%);
+  top: 0;
+}
+[data-sky='night'] #sky i {
+  display: none;
+}
+[data-sky='short'] #sky i {
+  --long: 1s;
+  width: calc(11px * var(--big));
+  height: calc(11px * var(--big));
+  border: 2px solid var(--plum);
+  border-radius: 50%;
+  background: var(--cream);
+}
+[data-sky='swell'] #sky i {
+  --long: 1.6s;
+  left: 0;
+  top: calc(var(--x) * 1%);
+  width: calc(110px * var(--big));
+  height: 14px;
+  border-bottom: 3px solid var(--cream);
+  border-radius: 50%;
+  opacity: calc(0.12 + 0.88 * var(--gust, 0));
+}
+[data-sky='swing'] #sky i {
+  --long: 6s;
+  width: calc(17px * var(--big));
+  height: calc(17px * var(--big));
+  background: var(--cream);
+  clip-path: polygon(
+    44% 0,
+    56% 0,
+    56% 39%,
+    90% 20%,
+    96% 30%,
+    62% 50%,
+    96% 70%,
+    90% 80%,
+    56% 61%,
+    56% 100%,
+    44% 100%,
+    44% 61%,
+    10% 80%,
+    4% 70%,
+    38% 50%,
+    4% 30%,
+    10% 20%,
+    44% 39%
+  );
+}
+[data-sky='rain'] #sky i {
+  --long: 0.8s;
+  width: 2.5px;
+  height: calc(20px * var(--big));
+  border-radius: 2px;
+  background: var(--cream);
+  opacity: 0.75;
+}
+/* without motion: a sign, where the number of the count-in comes too */
+#sky .ic {
+  position: absolute;
+  left: calc(var(--side-l) + 68px);
+  top: calc(14px + var(--e-t));
+  width: 56px;
+  height: 56px;
+  padding: 9px;
+  border-radius: 50%;
+  background: var(--plum);
+  color: var(--cream);
+}
+/* the rounds reach up to the pause button there */
+.upright #sky .ic {
+  left: var(--side-l);
+  top: calc(76px + var(--e-t));
+  width: 48px;
+  height: 48px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #sky i {
+    animation: var(--does) var(--long) calc(-1 * var(--at) * var(--long)) infinite linear;
+  }
+  [data-sky='short'] {
+    --does: hail;
+  }
+  [data-sky='swell'] {
+    --does: wind;
+  }
+  [data-sky='swing'] {
+    --does: snow;
+  }
+  [data-sky='rain'] {
+    --does: rain;
+  }
+}
+/* down, and two small hops */
+@keyframes hail {
+  0% {
+    transform: translateY(-14px);
+    animation-timing-function: ease-in;
+  }
+  50% {
+    transform: translateY(calc(100cqh - 12px));
+    animation-timing-function: ease-out;
+  }
+  65% {
+    transform: translate(5px, calc(100cqh - 42px));
+    animation-timing-function: ease-in;
+  }
+  80% {
+    transform: translate(10px, calc(100cqh - 12px));
+    animation-timing-function: ease-out;
+  }
+  88% {
+    transform: translate(13px, calc(100cqh - 22px));
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: translate(16px, 100cqh);
+  }
+}
+@keyframes wind {
+  from {
+    transform: translateX(-150px);
+  }
+  to {
+    transform: translateX(100cqw);
+  }
+}
+/* to the right for long and back for short, as it comes down */
+@keyframes snow {
+  0% {
+    transform: translate(0, -24px);
+  }
+  22% {
+    transform: translate(48px, 22cqh);
+  }
+  33% {
+    transform: translate(0, 33cqh);
+  }
+  55% {
+    transform: translate(48px, 55cqh);
+  }
+  66% {
+    transform: translate(0, 66cqh);
+  }
+  88% {
+    transform: translate(48px, 88cqh);
+  }
+  100% {
+    transform: translate(0, 101cqh);
+  }
+}
+@keyframes rain {
+  from {
+    transform: translate(20px, -30px) rotate(14deg);
+  }
+  to {
+    transform: translate(-20px, 100cqh) rotate(14deg);
+  }
 }
 /* counting in: the drummer's sticks are up, and meet on each beat */
 #stage.count #p0 .b-armL {
@@ -1174,7 +1348,8 @@ body[data-at='keys'] #profile,
   border-color: var(--cream);
 }
 body[data-at='front'] #hm,
-body:is(.run, :has(#copy:not([hidden]), #warm:not([hidden]))) :is(#hm, #profile, #bell) {
+body:is(.run, :has(#copy:not([hidden]), #warm:not([hidden]), #chase:not([hidden]), #sprint:not([hidden])))
+  :is(#hm, #profile, #bell) {
   display: none;
 }
 #menu {
@@ -3190,7 +3365,7 @@ body[data-kind='step']:has(.nm) {
 }
 .kinds {
   display: grid;
-  grid-template-columns: repeat(5, calc(112 * var(--u)));
+  grid-template-columns: repeat(6, calc(103 * var(--u)));
   gap: calc(14 * var(--u));
 }
 .kinds button {
@@ -4531,4 +4706,296 @@ body[data-kind='step']:has(.nm) {
 :root:not(.upright) .gigs:has(.closed) .offer > span {
   padding-inline: calc(14 * var(--u));
   font-size: calc(20 * var(--u));
+}
+
+/* ---------- the chase ---------- */
+#chase {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  background: #8fd0e6;
+}
+#chase > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#chase > [data-h='back'] {
+  position: absolute;
+  left: var(--side-l);
+  top: calc(16px + var(--e-t));
+}
+
+/* the signs of the lanes, or the one of a wall. As far from both sides, so that each stands over its lane */
+.boards {
+  position: absolute;
+  top: calc(8px + var(--e-t));
+  left: 50%;
+  translate: -50%;
+  display: grid;
+  grid-template: 100% / repeat(3, minmax(0, 1fr));
+  gap: calc(12 * var(--u));
+  width: calc(100% - 2 * max(var(--side-l), var(--side-r)) - 120px);
+  max-width: calc(1000 * var(--u));
+  height: 34%;
+}
+.boards.wall {
+  grid-template-columns: 100%;
+  max-width: calc(420 * var(--u));
+}
+.boards.long {
+  max-width: calc(1000 * var(--u));
+}
+/* a wall for both hands has two staves side by side */
+.boards.wall:has(.hands) {
+  max-width: calc(640 * var(--u));
+}
+.boards > div {
+  position: relative;
+  border: var(--line);
+  border-radius: calc(12 * var(--u));
+  background: var(--cream);
+}
+.boards > .here {
+  background: var(--mint);
+}
+.boards > .now {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px var(--teal);
+  background: var(--mint);
+}
+.boards > .hit {
+  background: #b9dfa6;
+}
+.boards > .slip {
+  border-color: var(--pink);
+}
+.boards svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* it spells a tune you know: a note on its lower edge */
+.boards > .tune > .ic {
+  position: absolute;
+  left: 50%;
+  bottom: calc(-20 * var(--u));
+  width: calc(36 * var(--u));
+  height: calc(36 * var(--u));
+  padding: calc(5 * var(--u));
+  border: var(--line);
+  border-radius: 50%;
+  background: var(--cream);
+  translate: -50%;
+}
+
+/* the signs of the ear tunnel: an ear, and a place for each note */
+.ears {
+  display: flex;
+  flex-flow: wrap;
+  align-items: center;
+  align-content: center;
+  justify-content: center;
+  gap: calc(4 * var(--u)) calc(12 * var(--u));
+  height: 100%;
+}
+.ears > .ic {
+  width: calc(64 * var(--u));
+  height: calc(64 * var(--u));
+}
+.ears > span {
+  display: flex;
+  gap: calc(6 * var(--u));
+}
+.ears i {
+  display: grid;
+  place-content: center;
+  width: calc(46 * var(--u));
+  height: calc(54 * var(--u));
+  border: var(--line);
+  border-radius: calc(10 * var(--u));
+  font-size: calc(28 * var(--u));
+  font-style: normal;
+  font-weight: 800;
+  line-height: 1;
+}
+.ears .ok {
+  background: var(--green);
+  color: var(--cream);
+}
+.boards > :has(.shut) {
+  background: var(--plum2);
+}
+.ears small {
+  flex-basis: 100%;
+  font-size: calc(18 * var(--u));
+  text-align: center;
+}
+
+/* the small signs at the lower edge */
+.hud {
+  position: absolute;
+  left: var(--side-l);
+  bottom: calc(12px + var(--e-b));
+  display: flex;
+  align-items: end;
+  gap: 12px;
+}
+.hud > svg {
+  display: block;
+  width: calc(56 * var(--u));
+}
+.hud > .gap {
+  width: calc(88 * var(--u));
+  padding: calc(5 * var(--u));
+  box-sizing: content-box;
+  border: var(--line);
+  border-radius: calc(12 * var(--u));
+  background: var(--cream);
+}
+/* upright there is no room beside the rider, but in the sky */
+.upright .hud {
+  top: calc(86px + 112 * var(--u) + var(--e-t));
+  bottom: auto;
+}
+
+/* before a run, in a pause and after it */
+.said {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  gap: calc(24 * var(--u));
+  min-height: 46%;
+  padding: calc(16 * var(--u)) calc(40px + var(--side-r)) calc(16 * var(--u) + var(--e-b)) calc(40px + var(--side-l));
+  border-top: var(--line);
+  background: var(--cream);
+}
+.said > div {
+  display: grid;
+  flex: 1;
+  gap: calc(4 * var(--u));
+}
+.said h2 {
+  font-size: calc(34 * var(--u));
+  line-height: 1.1;
+}
+.said p {
+  margin: 0;
+  font-size: max(16px, calc(20 * var(--u)));
+}
+.said .go {
+  flex: none;
+  width: calc(100 * var(--u));
+  height: calc(100 * var(--u));
+  padding: 0;
+}
+.said .go .ic {
+  height: 46%;
+}
+.said h2 small {
+  display: inline-block;
+  font-size: max(16px, calc(22 * var(--u)));
+}
+.said .paid {
+  color: var(--coral);
+  font-weight: 700;
+}
+/* the seconds until the rehearsal goes on */
+.said .go {
+  position: relative;
+}
+.said .wait {
+  position: absolute;
+  inset: 0;
+  rotate: -90deg;
+  pointer-events: none;
+}
+.said .skip {
+  flex: none;
+  min-height: max(44px, calc(44 * var(--u)));
+  font-size: max(16px, calc(18 * var(--u)));
+}
+.said .skip[hidden] {
+  display: none;
+}
+/* upright the words have the whole width, and the buttons lie under them */
+.upright .said {
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  padding-inline: 24px;
+}
+.upright .said > div {
+  flex-basis: 100%;
+}
+
+/* the sprint: a road like the one of the chase, with the scale on one wide sign */
+#sprint {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  background: #8fd0e6;
+}
+#sprint > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#sprint > [data-h='back'] {
+  position: absolute;
+  left: var(--side-l);
+  top: calc(16px + var(--e-t));
+}
+#sprint .boards {
+  max-width: calc(760 * var(--u));
+}
+/* its button on the wheel of keys stands beside another one, or they would not all fit on a small phone */
+.keyring:has([data-sprint]) > div {
+  flex: none;
+  width: max(300 * var(--u), 290px);
+}
+/* the round you are in on the left, and how far the ghost is behind on its side of the road */
+#sprint .hud {
+  right: var(--side-r);
+  justify-content: space-between;
+}
+#sprint .hud b {
+  padding: calc(5 * var(--u)) calc(14 * var(--u));
+  border: var(--line);
+  border-radius: 99px;
+  background: var(--cream);
+  font-size: max(15px, calc(18 * var(--u)));
+  font-variant-numeric: tabular-nums;
+}
+.upright #sprint .boards {
+  max-width: none;
+}
+
+/* the chase on a phone held upright */
+.upright .boards {
+  top: calc(74px + var(--e-t));
+  width: calc(100% - 2 * max(8px, var(--side-l) - 8px));
+  height: calc(112 * var(--u));
+}
+.upright .ears {
+  flex-flow: column;
+}
+.upright .ears > .ic {
+  height: calc(38 * var(--u));
+}
+.upright .ears > span {
+  gap: calc(3 * var(--u));
+}
+.upright .ears i {
+  width: calc(34 * var(--u));
+  height: calc(38 * var(--u));
+  font-size: calc(18 * var(--u));
+}
+.upright .ears small {
+  flex-basis: auto;
+  font-size: calc(15 * var(--u));
+  line-height: 1;
 }

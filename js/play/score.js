@@ -54,6 +54,10 @@ export const played = {
       ratio = mean(b.map(a => a.long)) / mean(b.map(a => a.brief));
     return ratio >= 1.3 && ratio <= 4;
   },
+  // your last steady lap without a change was a fifth louder
+  rain: ({r, lapR, plain = []}) =>
+    mean(plain.map(a => a.v)) >= 1.2 * mean(r.slice(lapR).map(a => a.v)) && !!plain.length,
+  night: even, // the numbers are gone, and it goes on as before
 };
 
 // The notes of this lap that were hard, the hardest first: those that went wrong, and those that came late.

@@ -64,11 +64,19 @@ const choose = async (t, id) => {
   await t.adv(100, 'choose ' + id);
 };
 // from how a part of a sitting went to the page of the next one
-const toNext = t => t.tap('warmGo');
+const toNext = async t => {
+  await t.tap('warmGo');
+  await passChase(t);
+};
+// the minute of the chase that opens the warm-up: only its own scenario plays it
+const passChase = async t => {
+  if ((await words(t, '#warm .tell h2')) === 'A minute of the chase') await t.tap('warmSkip');
+};
 // from the first screen to the warm-up of the rehearsal, and to the lesson that comes next on the road
 const warmUp = async t => {
   await t.enter('daily');
   await t.tap('warmup');
+  await passChase(t);
 };
 const lesson = async t => {
   await t.enter('career');
@@ -1101,6 +1109,36 @@ export const SCENARIOS = {
       must('all laps steady', (await steadyLaps(t)) === 6 && (await saved(t)).change === 0 && !(await page()));
     },
   },
+  // rain stays over the stage until the notes are softer than before. Then it is night, without a finger number, until a lap is steady
+  'scale-weather': {
+    store: J({...FULL, change: 3, keys: {C: {level: 5}}, mode: {C1b: {bpm: 70}}}),
+    async run(t) {
+      const sky = () => t.evalIn(() => document.querySelector('#stage').dataset.sky),
+        numbers = () => t.evalIn(() => document.querySelectorAll('#score .ev text:not(.name)').length),
+        lap = async vel => {
+          await t.play('scale1', {ledBeat: 857, max: 15, vel});
+          await t.adv(200);
+        };
+      await choose(t, 'C1');
+      await t.tap('play');
+      await lap([80, 80]);
+      const said = await words(t, '#small');
+      must(`rain, and it is said: ${said}`, (await sky()) === 'rain' && said.startsWith('Next: soft notes.'));
+      must(
+        'a soft sign, and finger numbers',
+        (await t.evalIn(() => robot.has('#score [data-g="p"]'))) && (await numbers()),
+      );
+      await lap([80, 80]);
+      must('loud notes do not end the rain', (await sky()) === 'rain' && (await saved(t)).change === 3);
+      await lap([45, 45]);
+      must('soft notes do', (await sky()) === 'night' && (await saved(t)).change === 4);
+      must('no finger number at night', !(await numbers()));
+      await lap([80, 80]);
+      must('then short notes again', (await sky()) === 'short' && (await saved(t)).change === 0);
+      await t.play('scale1', {ledBeat: 857, vel: [80, 80]});
+      must('six steady laps, and no weather', (await steadyLaps(t)) === 6 && !(await sky()));
+    },
+  },
   // a note that is late two laps running gets its own practice: four notes with the hand, twice even, and the band is back
   'weak-spot': {
     store: J({...FULL, keys: {C: {level: 2}}}),
@@ -1253,8 +1291,11 @@ export const SCENARIOS = {
     }),
     async run(t) {
       await warmUp(t);
-      must("yesterday's tune, two scales in turn, a line, an old tune: " + (await signs(t)), (await signs(t)) === 6);
-      must("yesterday's tune first", (await words(t, '#warm .tell')).includes('new last time'));
+      must(
+        "the chase, yesterday's tune, two scales in turn, a line, an old tune: " + (await signs(t)),
+        (await signs(t)) === 7,
+      );
+      must("yesterday's tune next", (await words(t, '#warm .tell')).includes('new last time'));
       const sounding = () => t.evalIn(() => !!document.querySelector('#warm [data-w=hear].on'));
       await t.tap('[data-w=hear]');
       await t.adv(3000);
@@ -1290,12 +1331,12 @@ export const SCENARIOS = {
         (await page()).includes('notes right') && (await page()).includes('Next: '),
       );
       await t.adv(4500, 'by itself to the next one');
-      must('what comes next: ' + (await page()), (await page()).startsWith('Next, 2 of '));
+      must('what comes next: ' + (await page()), (await page()).startsWith('Next, 3 of '));
       await t.adv(9000);
       must('there is time to read', await shown(t, SEL.warm));
       await t.adv(1500);
       must('and then it starts by itself', await running(t));
-      must('the bar that went wrong will come back: ' + (await signs(t)), (await signs(t)) === 7);
+      must('the bar that went wrong will come back: ' + (await signs(t)), (await signs(t)) === 8);
       await t.play('scale1', {ledBeat: 1500, until: '#warm:not([hidden])'});
       await toNext(t);
       must('only those bars', (await words(t, '#warm .tell')).includes('where it went wrong'));
@@ -2529,6 +2570,158 @@ export const SCENARIOS = {
       await t.tap('bell');
       await t.tap('menuFx');
       must('and is quiet when switched off', (await onTheWay()) === 0 && (await saved(t)).quiet === 1);
+    },
+  },
+  // the road you steer with your keys: a sign takes you into its lane, a chord breaks a wall, and when you do nothing the van behind you catches you
+  chase: {
+    store: J(NEW),
+    front: true,
+    async run(t) {
+      const now = () =>
+          t.evalIn(async () => {
+            const {run} = await import('/js/chase/run.js'),
+              {note} = await import('/js/music.js');
+            if (!run) return null;
+            const {it, lane, hat, gap, passed, p} = run,
+              list = [...document.querySelectorAll('#chase .boards > div')].map(e => e.getAttribute('aria-label')),
+              keys = i => list[i].match(/[A-G][#b]*\d/g)?.map(n => note(n).m);
+            return {
+              kind: it.kind.id,
+              p,
+              left: it.beat - p,
+              lane,
+              hat,
+              gap,
+              passed,
+              to: it.free[0],
+              keys: list.map((_, i) => keys(i)),
+            };
+          }),
+        said = () => words(t, '#chase .said'),
+        press = keys => t.evalIn(keys => keys.forEach(m => robot.raw([0x90, m, 80])), keys),
+        until = async (what, ok) => {
+          for (let i = 0; i < 400; i++) {
+            const r = await now();
+            if (ok(r)) return r;
+            await t.evalIn(() => robot.advance(100));
+          }
+          must(what, false);
+        };
+      await t.tap('daily');
+      await t.adv(3000);
+      await t.tap('[data-chase]');
+      must('what is under it is out of reach', await inert(t));
+      await t.tap('chaseGo');
+      await t.adv(100, 'it begins');
+      while ((await now()).passed < 4) {
+        const {kind, passed, to, keys} = await until('a wall comes near', r => r.kind === 'lanes' || r.left < 0.2);
+        await press(kind === 'lanes' ? keys[to] : keys[0]);
+        await t.adv(50, 'played ' + kind);
+        if (kind === 'lanes') must('in the lane of the sign', (await now()).lane === to);
+        await until('past it', r => r.passed > passed || !r.hat);
+        must('through ' + kind, (await now()).hat);
+      }
+      await t.call('hide', true);
+      await t.call('hide', false);
+      const {p} = await now();
+      await t.adv(3000);
+      must('it waits while you are away', /Paused/.test(await said()) && (await now()).p === p);
+      await t.press(60);
+      must('and a key goes on', !(await shown(t, '#chase .said')));
+      await t.plug(false);
+      must('it says that the piano is gone', /Lost the piano/.test(await said()));
+      await t.plug(true);
+      await t.tap('chaseGo');
+      const {gap} = await now(),
+        hit = await until('the first thing you hit takes the helmet', r => !r.hat);
+      must('the van gains, and you ride on', hit.gap < gap && hit.gap > 0);
+      await until('it catches you in the end', r => !r);
+      await t.adv(50, 'over');
+      const {best} = (await saved(t)).chase;
+      must('how far you came: ' + (await said()), best > 200 && (await said()).startsWith(`${best} metres`));
+      await t.tap('chaseBack');
+      must('back where you chose it', (await screen(t)) === 'pick' && !(await inert(t)));
+    },
+  },
+  // the warm-up opens with a minute of the chase, for who has learned a lesson: it starts and ends by itself, and the next part follows
+  'warm-chase': {
+    front: true,
+    store: J({...NEW, ...doneTo(1)}),
+    async run(t) {
+      const page = () => words(t, '#warm .tell');
+      await t.tap('daily');
+      await t.adv(3000);
+      await t.tap('warmup');
+      must('it comes first: ' + (await page()), (await page()).includes('A minute of the chase'));
+      await t.tap('warmGo');
+      await t.adv(500);
+      must('no second tap', await t.evalIn(async () => !!(await import('/js/chase/run.js')).run));
+      for (let i = 0; i < 62 && !(await shown(t, '#chase .said')); i++) await t.adv(1000);
+      const said = await words(t, '#chase .said'),
+        [metres] = said.match(/^\d+ metres/) || [];
+      must('how far you came: ' + said, metres);
+      await t.adv(5200, 'the page goes by itself');
+      must('how it went: ' + (await page()), (await page()).includes(metres) && (await page()).includes('Next: '));
+      must('and it is done', await t.evalIn(() => !!document.querySelector('#warm .today .done')));
+      await t.adv(4200);
+      must('then what comes next: ' + (await page()), (await page()).startsWith('Next, 2 of '));
+      await t.tap('warmGo');
+      must('and it plays', await running(t));
+    },
+  },
+  // a scale against the clock: the first sprint makes the ghost, and a faster one beats it. A wrong key costs time, and a pause does not
+  sprint: {
+    store: J(SEASONED),
+    front: true,
+    async run(t) {
+      const said = () => words(t, '#sprint .said'),
+        ghost = async () => (await saved(t)).chase.ghost.C.l,
+        notes = () =>
+          t.evalIn(async () => {
+            const {note} = await import('/js/music.js'),
+              label = document.querySelector('#sprint .boards [role=img]').getAttribute('aria-label');
+            return label.match(/[A-G][#b]*\d/g).map(n => note(n).m);
+          }),
+        // three rounds, a key every so many ms. after(i): what happens once note i was played
+        race = async (every, after) => {
+          const round = await notes();
+          for (let i = 0; i < 45; i++) {
+            await t.evalIn(([m, ms]) => (robot.raw([0x90, m, 80]), robot.advance(ms)), [round[i % 15], every]);
+            await after?.(i);
+          }
+          await t.adv(2000, 'over');
+        };
+      await t.enter('daily');
+      await t.tap('[data-list=scales]');
+      await t.tap('sprint');
+      must('the hand whose turn it is, and no ghost yet', /left hand.*no ghost yet/.test(await said()));
+      await race(400);
+      must(
+        'the first one is the ghost: ' + (await said()),
+        /^17\.6 seconds.*your ghost now.*even\./.test(await said()),
+      );
+      must('it is kept', (await ghost()).length === 45 && (await ghost()).at(-1) === 176);
+      await t.press(50); // any key races again, and only the first note starts the clock
+      await race(380, async i => {
+        if (i === 30) {
+          await t.plug(false);
+          must('it says that the piano is gone', /Lost the piano/.test(await said()));
+          await t.plug(true);
+          await t.tap('sprintGo');
+        }
+        if (i !== 20) return;
+        must('you see how far it is behind', /Ghost 0\.[34] s behind/.test(await words(t, '#sprint .hud')));
+        await t.press(49);
+        await t.adv(600);
+        await t.call('hide', true);
+        await t.adv(3000);
+        await t.call('hide', false);
+        must('it waits while you are away', /Paused/.test(await said()));
+      });
+      must('a faster one beats it: ' + (await said()), /You beat your ghost by 0\.\d seconds/.test(await said()));
+      must('and is the next ghost', (await ghost()).at(-1) < 176);
+      await t.tap('sprintBack');
+      must('back at the wheel of keys', (await screen(t)) === 'list' && !(await inert(t)));
     },
   },
   // the phone keeps the sound asleep, or puts it to sleep in the middle of a tune
