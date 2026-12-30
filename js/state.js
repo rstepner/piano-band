@@ -1,5 +1,7 @@
-// Saved progress, and what is going on now. Imports nothing, so every file can use it.
+// Saved progress, and what is going on now. Imports only renumber.js, which imports nothing, so every file can use it.
 // Other files may read g, cur, seq, src, md and paused, and change them with the set functions.
+
+import {LIST, renumber} from './renumber.js';
 
 // A file never imports one that imports it back, however long the way round (tests/content.test.js looks). Where one that others build on has to call up,
 // as when a run is over and the result comes, it calls to.name() here. The file that has the function puts it in.
@@ -34,11 +36,21 @@ export const setMd = x => {
 };
 export const SAVED = 'band-game-3'; // 3: the lessons moved to the rehearsal, and everybody starts anew
 // star: the most stars by step or gig. open: the last venue that is open. pd: the steps played of each lesson. mine: the tunes and scales that are yours, by id (progress.js).
-export let save = {piece: 'L1', best: {}, read: {}, star: {}, open: 0};
+// list: which list of lessons its numbers go by (renumber.js).
+export let save = {piece: 'L1', best: {}, read: {}, star: {}, open: 0, list: LIST};
 let known = null; // the save as this page last read or stored it
+export let before = null; // the save by the old numbers, when it was carried over just now
+const parsed = text => renumber(JSON.parse(text || '{}'));
 try {
   known = localStorage.getItem(SAVED);
-  Object.assign(save, JSON.parse(known || '{}'));
+  const now = parsed(known);
+  Object.assign(save, now);
+  // stored at once, as js/sync.js and other tabs read what is in the browser
+  if (known && JSON.parse(known).list !== now.list) {
+    const text = JSON.stringify(now);
+    localStorage.setItem(SAVED, text);
+    [before, known] = [known, text];
+  }
 } catch (e) {}
 save.fin = save.fin || {};
 save.pd = save.pd || {};
@@ -77,7 +89,7 @@ export const store = () => {
       mine = JSON.stringify(save);
     if (now === null && known !== null) return closeStore(); // signed out in another tab
     // Another tab stored too: only what changed here goes on top. This page keeps its own save until it loads anew, so a run never sees it change.
-    const all = now === known ? mine : JSON.stringify(to.carry(JSON.parse(known || '{}'), save, JSON.parse(now)));
+    const all = now === known ? mine : JSON.stringify(to.carry(parsed(known), save, parsed(now)));
     localStorage.setItem(SAVED, all);
     known = mine;
   } catch (e) {}

@@ -9,6 +9,7 @@ import {serve} from './serve.js';
 globalThis.localStorage ??= {getItem: () => null, setItem() {}};
 globalThis.matchMedia ??= () => ({matches: false});
 const {carry, merge, sumOf} = await import('../js/sync.js');
+const {LIST, renumber} = await import('../js/renumber.js');
 const both = (mine, cloud) => merge({save: mine, songs: []}, {save: cloud, songs: []}).save;
 
 test('the route of the day and its coins: the later day counts, and on the same day the larger number', () => {
@@ -112,6 +113,61 @@ test('two tabs: only what this one changed goes on top of what the other stored'
   });
   // begun anew on another device: only what was earned since is added
   assert.deepEqual(JSON.parse(JSON.stringify(carry(was, mine, {star: {}}))), {coins: 10, star: {gig0: 3}, piece: 'L2'});
+});
+// ---------- the studio went from five lessons to seven ----------
+// the steps of an old lesson, and where each is now
+const OLD = {
+  L15: ['L16.0', 'L16.1', null],
+  L16: ['L17.0', 'L20.1', 'L20.2', 'L20.3'],
+  L17: ['L18.0', 'L18.1', 'L18.2'],
+  L18: ['L19.0', 'L19.1', 'L19.2', 'L19.3'],
+  L19: ['L21.0', 'L21.1', 'L21.2'],
+};
+for (let i = 1; i <= 40; i++) OLD['L' + i] ||= [0, 1, 2, 3].map(k => `L${i < 15 ? i : i + 2}.${k}`);
+test('an old save: each step goes to its new place, alone, with its stars', () => {
+  for (const [id, steps] of Object.entries(OLD))
+    steps.forEach((to, k) => {
+      const {pd, star} = renumber({pd: {[id]: {[k]: 1}}, star: {[`${id}.${k}`]: 2, gig3: 3}}),
+        [l, at] = to?.split('.') || [];
+      assert.deepEqual([pd, star], to ? [{[l]: {[at]: 1}}, {[to]: 2, gig3: 3}] : [{}, {gig3: 3}], `${id}.${k}`);
+    });
+});
+test('an old save: the lesson you were at and the one the dream found, and nothing else moves', () => {
+  const at = id => [renumber({piece: id}).piece, renumber({from: id}).from];
+  assert.deepEqual(['L14', 'L15', 'L16', 'L17', 'L18', 'L19', 'L20', 'L40'].map(at), [
+    ['L14', 'L14'],
+    ['L16', 'L15'],
+    ['L17', 'L17'],
+    ['L18', 'L18'],
+    ['L19', 'L19'],
+    ['L21', 'L21'],
+    ['L22', 'L22'],
+    ['L42', 'L42'],
+  ]);
+  // these are pieces, not lessons
+  const pieces = {
+    piece: 'L20b',
+    mine: {prelude: 1, L16b: 1},
+    fin: {prelude: 1},
+    best: {L15a: 60},
+    back: {L18b: ['2026-01-11', 0]},
+  };
+  assert.deepEqual(renumber(pieces), {...pieces, list: LIST});
+});
+test('a save is carried over only once, and one of today not at all', () => {
+  const old = {piece: 'L16', from: 'L15', pd: {L15: {0: 1, 2: 1}, L16: {0: 1}}, star: {'L15.2': 3, 'L20.1': 2}},
+    kept = structuredClone(old),
+    now = renumber(old);
+  assert.deepEqual(old, kept);
+  assert.deepEqual(now, {
+    piece: 'L17',
+    from: 'L15',
+    pd: {L16: {0: 1}, L17: {0: 1}},
+    star: {'L22.1': 2},
+    list: LIST,
+  });
+  assert.equal(renumber(now), now);
+  assert.deepEqual(renumber({}), {list: LIST});
 });
 test('songs of both, each once', () => {
   const list = (...ids) => ids.map(id => ({id}));
@@ -546,4 +602,69 @@ test('songs you added come along to another device', async () => {
   await until('and a', async () => (await a.songs()).join() === 'From a,From b');
   assert.deepEqual([...a.errors, ...b.errors], []);
   await Promise.all([a.context.close(), b.context.close()]);
+});
+
+test('an old save here and one of today in the cloud, or the other way round: each step counts once, in its new place', async () => {
+  const old = {ob: 1, piece: 'L17', pd: {L16: {0: 1, 1: 1}, L20: {0: 1}}, star: {'L16.1': 2}},
+    now = {ob: 1, list: LIST, piece: 'L16', pd: {L16: {0: 1, 2: 1}, L20: {1: 1}}, star: {'L20.1': 1}},
+    pd = {L16: {0: 1, 2: 1}, L17: {0: 1}, L20: {1: 1}, L22: {0: 1}};
+  for (const [email, here, cloud] of [
+    ['j@x.test', old, now],
+    ['k@x.test', now, old],
+  ]) {
+    rows[email] = {user_id: email, data: {save: cloud, songs: []}, rev: 4};
+    const a = await device(here);
+    assert.equal((await a.save()).list, LIST); // stored at once
+    await a.profile();
+    await a.signIn(email);
+    await a.page.click('text=Load saved progress');
+    await until('they are together', async () => rows[email].rev > 4);
+    for (const save of [await a.save(), rows[email].data.save]) {
+      assert.deepEqual(save.pd, pd);
+      assert.deepEqual([save.star, save.list], [{'L20.1': 2}, LIST]);
+    }
+    assert.deepEqual(a.errors, []);
+    await a.context.close();
+  }
+});
+
+test('the first visit after the lessons moved: what another device did since is taken in as it is', async () => {
+  const save = {ob: 1, coins: 90, pd: {L16: {0: 1}}},
+    a = await device(save);
+  await a.profile();
+  await a.signIn('l@x.test');
+  await a.page.getByText('Your progress is kept').waitFor();
+  // as the last version left it: the old save here, and its sum
+  const all = {...(await a.save()), pd: {L16: {0: 1}}};
+  delete all.list;
+  rows['l@x.test'].data.save = {...all, coins: 40, own: ['hat'], pd: {L16: {0: 1, 1: 1}}};
+  rows['l@x.test'].rev = 9;
+  await a.page.route('**/js/main.js', r => r.fulfill({contentType: 'text/javascript', body: ''})); // the old game is gone, and the new one is not there yet
+  await a.page.reload();
+  await a.page.evaluate(
+    ([save, sum]) => {
+      localStorage['band-game-3'] = JSON.stringify(save);
+      localStorage['band-game-sync'] = JSON.stringify({...JSON.parse(localStorage['band-game-sync']), sum});
+    },
+    [all, sumOf({save: all, songs: []})],
+  );
+  await a.page.unroute('**/js/main.js');
+  await a.page.reload();
+  await until('it is taken in', async () => (await a.save()).own?.[0] === 'hat');
+  const {coins, pd} = await a.save();
+  assert.deepEqual([coins, pd], [40, {L17: {0: 1}, L20: {1: 1}}]); // the coins spent there are gone here too
+  assert.deepEqual(a.errors, []);
+  await a.context.close();
+});
+
+test('two tabs: an old save that another one stored is carried over before the two are put together', async () => {
+  const a = await device({ob: 1, pd: {L16: {0: 1}}});
+  await a.ready();
+  await a.playing(true);
+  await a.page.evaluate(() => (localStorage['band-game-3'] = '{"ob":1,"pd":{"L16":{"0":1,"3":1}}}'));
+  await a.earn('gig0', 2);
+  const {pd, star} = await a.save();
+  assert.deepEqual([pd, star], [{L17: {0: 1}, L20: {3: 1}}, {gig0: 2}]);
+  assert.deepEqual(a.errors, []);
+  await a.context.close();
 });

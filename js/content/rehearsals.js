@@ -147,7 +147,7 @@ export const REHEARSALS = [
       tune({
         id: 'L20a',
         kind: 'Drill',
-        t: 'Four notes on a beat',
+        t: 'Runs of four notes',
         bar: 2,
         bpm: 50,
         def: 0.25,

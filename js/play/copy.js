@@ -34,7 +34,8 @@ const box = $('copy'),
   learn = box.querySelector('.learn');
 
 const heard = new Set(); // the lessons shown to the end since the page was opened: leaving their first step and coming back does not show it again
-export const isNew = l => !save.pd[l.id] && !heard.has(l.id);
+// By its first step, which shows its new thing. Later ones may be done before it: skipped to, or played when they were in another lesson (renumber.js).
+export const isNew = l => !save.pd[l.id]?.[0] && !heard.has(l.id);
 
 // what Play starts: this, for a lesson that is new, or the step on the page
 export const begin = () => (!seq && lesson() && !flow.part && isNew(lesson()) ? copy(lesson()) : to.play()); // a set that waits for a piano goes on as it was

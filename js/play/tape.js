@@ -36,13 +36,14 @@ export function playTape() {
 // Piece p as it is written, before you play it, with n players of the band. button, box: as in sound()
 export function playPiece(p, bpm, n, button, box) {
   const per = 60 / (bpm * p.q),
-    from = Math.min(0, p.ev[0].p), // notes that lead in come before beat 0
+    solo = (p.solo?.ev || []).map(h => ({m: h.m, t: swung(p, h.p) * per, len: span(p, h.p, h.p + h.d) * per, v: 90})),
+    from = Math.min(0, p.ev[0].p, p.solo?.ev[0].p ?? 0), // notes that lead in come before beat 0
     notes = p.ev.flatMap(e =>
       e.n
         .filter(x => !p.one || mine(p, x, p.one))
         .map(({m, len}) => ({m, t: swung(p, e.p) * per, len: span(p, e.p, e.p + (len ?? e.d)) * per, v: 90})),
     );
-  sound({p, per, n, notes, from}, button, box);
+  sound({p, per, n, notes: [...notes, ...solo], from}, button, box);
 }
 // button: it is lit meanwhile, and a second tap stops the sound. box: the page it is on. The sound stops when that goes away.
 function sound({p, per, n, notes, from = 0}, button, box) {

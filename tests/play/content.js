@@ -6,6 +6,7 @@ export const {CH, SC1} = await import('../../js/content/scales.js');
 export const {LINES, READ} = await import('../../js/content/reading.js');
 export const {EARLINES} = await import('../../js/content/ear.js');
 export const {HALL, VENUE} = await import('../../js/content/venues.js');
+export const {LAYERS} = await import('../../js/content/layers.js');
 export const {LESSONS} = await import('../../js/content/lessons.js');
 export const {tuneOf} = await import('../../js/play/progress.js');
 export const {PARTS, nextPart} = await import('../../js/play/placing.js');

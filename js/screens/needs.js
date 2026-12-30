@@ -3,11 +3,12 @@
 
 import {$, flow, g, to} from '../state.js';
 import {STYLE} from '../content/own.js';
+import {short} from '../content/pieces.js';
 import {gigNameOf} from '../content/venues.js';
 import {ic, starPic} from '../draw/art.js';
 import {lastOpen, needs, played, tuneOf} from '../play/progress.js';
 import {needed} from '../play/score.js';
-import {rehearse, rehearseSong} from '../play/rehearsal.js';
+import {rehearse, rehearseBig, rehearseSong} from '../play/rehearsal.js';
 import {openWriting} from '../play/write.js';
 import {lower, many} from '../util.js';
 
@@ -27,6 +28,12 @@ const LINE = {
     };
   },
   lessons: ({n}) => ({pic: starPic('ok', '', true), text: `${many(n, 'lesson')} learned`, far: ''}),
+  big: ({p, n, of, done}) => ({
+    pic: starPic(done ? 'ok' : 'tune', '', done),
+    text: done ? `${short(p)} learned` : `Learn ${short(p)}`,
+    far: done ? '' : `${n} of ${of} steps`,
+    go: () => rehearseBig(lastOpen()),
+  }),
   song({own, written, done}) {
     const {name} = STYLE[own],
       text = !written ? 'Write your own song' : (done ? 'Your song' : 'Rehearse your song') + (name && `, ${name}`);

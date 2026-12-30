@@ -1,10 +1,19 @@
 // The tunes of the open mic: the soloist plays the tune, and you play the chords under it.
 //
+// In the studio the right hand is yours under the soloist: solo in tune.js.
 // duet   the right hand is the soloist's: it is printed faint, and the flute, the violin or the sax plays it (soloist.js). You play the left hand.
 // holds  [[beat, more], ...] the soloist stays on this beat, for so many beats more. It is printed as a pause sign, and the band waits too.
 // The chords are the three of L6a. The tunes stand in the game already: Oh! Susanna is L6b, Jingle Bells L2b, the Saints L24b.
 
 import {tune} from './tune.js';
+
+// The song as the lessons have it: the first half of the verse, then the chorus, which ends with the second line of the verse
+const line2 = 'C4:.5 D4:.5 E4 G4 G4:1.5 A4:.5 G4 E4 C4:1.5 D4:.5 E4 E4 D4 D4 C4:4 ';
+export const SUSANNA = {
+  verse: `C4:.5 D4:.5 E4 G4 G4:1.5 A4:.5 G4 E4 C4:1.5 D4:.5 E4 E4 D4 C4 D4:3 ${line2}`,
+  chorus: `F4:2 F4:2 A4 A4:2 A4 G4 G4 E4 C4 D4:3 ${line2}`,
+  src: 'F. D. Benteen, Baltimore, about 1850, read from a scan (archive.org, OhSusanna_201611): the first half of the verse, then the chorus. Printed in G in 2/4, moved to C with every note twice as long.',
+};
 
 const C = 'C3+E3+G3',
   F = 'C3+F3+A3',

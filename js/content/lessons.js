@@ -13,6 +13,7 @@ import {save} from '../state.js';
 import {CLASSICAL} from './classical.js';
 import {JAZZ} from './jazz.js';
 import {POP} from './pop.js';
+import {SUSANNA} from './duets.js';
 import {er} from './ear.js';
 import {rl} from './reading.js';
 import {REHEARSALS} from './rehearsals.js';
@@ -36,9 +37,6 @@ const UP = 7;
 const ode = (a, b) => `${a}E4 E4 F4 G4 ${a}G4 F4 E4 D4 ${a}C4 C4 D4 E4 ${b}`;
 const sus = 'C3~4+E3~4+G3~4+';
 const [C, F, G] = ['C3+E3+G3', 'C3+F3+A3', 'B2+D3+G3'];
-// The verse of Oh! Susanna, all but its last note
-const susanna =
-  'C4:.5 D4:.5 E4 G4 G4:1.5 A4:.5 G4 E4 C4:1.5 D4:.5 E4 E4 D4 C4 D4:3 C4:.5 D4:.5 E4 G4 G4:1.5 A4:.5 G4 E4 C4:1.5 D4:.5 E4 E4 D4 D4 ';
 export const LESSONS = [
   {
     t: 'Find your keys',
@@ -501,7 +499,7 @@ export const LESSONS = [
           ['Two chords in a bar', 5, 8, 1, 'It starts the same. Then one bar has two chords, C and G: two beats each.'],
           ['The chorus', 9, 12, 0, 'F comes in here, for two bars. Then C, then G.'],
         ],
-        src: 'F. D. Benteen, Baltimore, about 1850, read from a scan (archive.org, OhSusanna_201611): the first half of the verse, then the chorus. Printed in G in 2/4, moved to C with every note twice as long. Left hand written for the game',
+        src: SUSANNA.src + ' Left hand written for the game',
         duet: true,
         duo: false,
         sym: true,
@@ -515,8 +513,7 @@ export const LESSONS = [
         },
         h: 'C C C C C C G G C C C C C G C C F F F F C C G G C C C C C G C C',
         left: `r:1 ${C}:4 ${C}:4 ${C}:4 ${G}:4 ${C}:4 ${C}:4 ${C}:2 ${G}:2 ${C}:4 ${F}:4 ${F}:4 ${C}:4 ${G}:4 ${C}:4 ${C}:4 ${C}:2 ${G}:2 ${C}:4`,
-        // the chorus, and then the second line of the verse again
-        right: `${susanna}C4:4 F4:2 F4:2 A4 A4:2 A4 G4 G4 E4 C4 D4:3 ${susanna.slice(susanna.lastIndexOf('C4:.5'))}C4:4`,
+        right: SUSANNA.verse + SUSANNA.chorus,
       }),
     ],
   },

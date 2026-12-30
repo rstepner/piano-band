@@ -15,7 +15,7 @@ import {buttons} from '../screens/page.js';
 // k: the part that is on, or comes next while the signs are up. ready: the piano is there, so the rehearsal has begun. just: the part played just now.
 // Each part has its sign, a name for a screen reader, and go() to play it. done: it was played to its end.
 // what, why: the lines that tell about it. fresh(): its piece, when that is new every time. member: it can bring the next one. won: the stars of the step. bit: a part of the tune that comes after it.
-// lesson: the one that is on, if there is one. place: the venue, or the id of the song you added, whose road it was tapped on, and where it leads back to. chosen: you chose the piece yourself. job: the booking this is the lesson for. gig: the venue whose gig comes last. plan(): the warm-up makes its parts once more when the piano is there. Either of them waits for a tap.
+// lesson: the one that is on, if there is one. big: the big piece whose last layers these are. place: the venue, or the id of the song you added, whose road it was tapped on, and where it leads back to. chosen: you chose the piece yourself. job: the booking this is the lesson for. gig: the venue whose gig comes last. plan(): the warm-up makes its parts once more when the piano is there. Either of them waits for a tap.
 // hands: where the hands go at its start (content/fingers.js). went: how it went, {head: which part, how: in a few words}. over: the page says that now, before it shows what comes next. story: the same for a part of a tune (tale.js). seen: it was shown and played already. listen: the band plays it, and you listen. tried: a try at a tune that was not yours yet, {ok: notes right, again: it comes once more now}. taught: a part of a tune. recap: the tune whose parts you can have first, when you come back to it.
 export let now = null;
 export const setNow = x => {
@@ -101,6 +101,8 @@ export function wentOn(words) {
   const part = now?.parts[now.k];
   if (part?.went) part.went.read = words;
 }
+// it was too slow, or without the band
+export const noTry = p => wentOn(`It counts with the band, at ${slowest(p)} beats a minute or more.`);
 // The tune of a lesson, or a whole song you added, that was not yours before this run. Call it after went(), while the run is still there. counts: it was in time, and not too slow. If not, it was no try.
 export function tried(run, counts) {
   const part = now?.parts[now.k];
@@ -109,7 +111,7 @@ export function tried(run, counts) {
     was = part.tried?.ok,
     l = goalFor(p.id);
   part.tried = counts ? {ok: N - bad, again: !yours(p) && was === undefined} : null;
-  if (!counts) return wentOn(`It counts with the band, at ${slowest(p)} beats a minute or more.`);
+  if (!counts) return noTry(p);
   const bars = [...g.bad].map(i => barNo(p, g.ev[i].p)).sort((a, b) => a - b),
     times = b => bars.filter(x => x === b).length,
     worst = bars.reduce((a, b) => (times(b) > times(a) ? b : a), bars[0]),
