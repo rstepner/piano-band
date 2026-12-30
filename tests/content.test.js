@@ -1225,7 +1225,7 @@ test('the chase: you always have to play, and there is always a way through', as
     {holds, seeded} = await import('../js/chase/road.js');
   assert.equal(new Set(KINDS.map(k => k.id)).size, KINDS.length);
   for (let i = 0; i < 2000; i++) {
-    const run = {n: i % 40, lane: i % 3, hat: i % 2 > 0, last: 'C', rnd: seeded(i)},
+    const run = {n: i % 40, key: SC1[i % 24], lane: i % 3, hat: i % 2 > 0, last: 'C', rnd: seeded(i)},
       it = kindFor(run).make(run);
     if (kindFor(run).id === 'lanes') assert.ok(it.free.length && !it.free.includes(run.lane));
     const {notes} = chord(run),
@@ -1235,4 +1235,84 @@ test('the chase: you always have to play, and there is always a way through', as
     assert.equal(new Set(s.map(x => x.notes[0].s)).size, 3, 'the first key tells which sign you mean');
     assert.ok(s.every(x => x.notes.every(Boolean) && x.notes.length === s[0].notes.length));
   }
+});
+
+test('the chase: the ramp and the walls ask for the scale and the chords of the key, where they can be read', async () => {
+  const {five, seventh, shapes, struck, wall} = await import('../js/chase/inkey.js'),
+    {seeded} = await import('../js/chase/road.js'),
+    pitches = notes => notes.map(n => n.m % 12);
+  for (const key of SC1) {
+    const scale = key.ev.slice(0, 7).map(e => e.n[0].m % 12),
+      of = (...places) => places.map(d => scale[d % 7]),
+      legible = notes => notes.every(n => n.step >= 27 && n.step <= 39); // B3 to G5
+    // five in a row, from the key note at first
+    for (let i = 0; i < 60; i++) {
+      const notes = five(key, i % 4, seeded(i)),
+        steps = notes.map(n => n.step),
+        first = scale.indexOf(notes[0].m % 12),
+        way = steps[1] - steps[0];
+      if (i % 4 < 2) assert.ok(first === 0 && way === 1);
+      assert.deepEqual(pitches(notes), of(...[0, 1, 2, 3, 4].map(k => first + 7 + k * way)), key.of);
+      assert.ok(legible(notes) && steps.every((s, k) => s === steps[0] + k * way));
+      assert.ok(notes.every((n, k) => !k || (n.m - notes[k - 1].m) * way > 0));
+    }
+    // chords 1, 4 and 5
+    const plain = [of(0, 2, 4), of(3, 5, 0), of(4, 6, 1)];
+    shapes(key).forEach((three, i) =>
+      three.forEach((notes, inv) =>
+        assert.deepEqual(pitches(notes), [...plain[i].slice(inv), ...plain[i].slice(0, inv)], key.of),
+      ),
+    );
+    assert.deepEqual(pitches(seventh(key)), of(4, 6, 1, 3));
+    for (let i = 0; i < 180; i++) {
+      const level = i % 6,
+        sign = wall(key, level, seeded(i)),
+        keys = sign.notes.map(n => n.m),
+        both = sign.way === 'both';
+      assert.equal(sign.way, ['block', 'block', 'row', 'shape', 'both', 'both'][level]);
+      assert.ok(legible(both ? sign.notes.slice(1) : sign.notes) && (!both || sign.notes[0].m < 57));
+      assert.ok(struck(keys, sign) && !struck(keys.slice(1), sign) && !struck(keys.slice(0, -1), sign));
+      // a slip of one key is nothing, two are too many, and any octave counts
+      const strange = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].filter(m => !pitches(sign.notes).includes(m));
+      assert.ok(struck([strange[0], ...keys], sign) && !struck([...strange.slice(0, 2), ...keys], sign));
+      assert.ok(struck(keys.map(m => m - 12), sign)); // prettier-ignore
+      // another shape will not do where the shape is asked
+      if (!both) assert.equal(struck([keys[0] + 12, ...keys.slice(1)], sign), level < 3);
+    }
+  }
+});
+test('the chase: the ramp wants its five notes in order, each near its beat', async () => {
+  const {default: leap} = await import('../js/chase/kinds/leap.js'),
+    {seeded} = await import('../js/chase/road.js');
+  // plays: for each key the note of the ramp (or a number of its own), and how many beats too late it comes. The run goes at 60 beats a minute.
+  const ride = (plays, level = 1) => {
+    save.keys = {C: {level}};
+    const run = {n: 5, start: 45, lane: 1, key: SC1[0], rnd: seeded(1), seg: [{b: 0, t: 0, per: 1}], asked: 0},
+      it = {slips: 0, off: null, ...leap.make(run), beat: 20};
+    delete save.keys;
+    run.it = it;
+    run.signs = {list: [{notes: it.notes}], state: ''};
+    Object.assign(it, {at: 0, did: [], offs: [], bad: 0, was: 20});
+    for (const [i, late, m = it.notes[i].m] of plays) {
+      const t = 20 - (4 - i) * it.every + late;
+      leap.tick(it, 20 - t, run);
+      leap.key(it, {m, v: 80, t}, run);
+    }
+    leap.tick(it, -0.2, run);
+    return {it, run, sign: run.signs.list[0], state: run.signs.state};
+  };
+  const five = [0, 1, 2, 3, 4].map(i => [i, i % 2 ? -0.4 : 0.1]);
+  for (const level of [1, 4]) {
+    const {state, sign, it} = ride(five, level);
+    assert.ok(state === 'hit' && sign.done === 5 && !it.slips && it.every === (level < 4 ? 1 : 0.5));
+  }
+  assert.equal(ride([[0, 0.1, 61], ...five]).state, 'hit', 'a slip is forgiven');
+  assert.equal(ride([[0, 0, 61], [0, 0, 63], [0, 0, 66], ...five]).state, 'slip', 'an arm on the keys is not'); // prettier-ignore
+  const {state, sign, it} = ride(five.filter(([i]) => i !== 2));
+  assert.ok(
+    state === 'slip' && sign.done === 2 && it.did[3] && it.did[4],
+    'what comes after a gap can still be played',
+  );
+  assert.equal(leap.reach(it), false);
+  assert.equal(ride(five.map(([i]) => [i, -0.8])).state, 'slip', 'too early does not count');
 });

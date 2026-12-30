@@ -10,12 +10,14 @@
 // draw(it, z, s): its picture z beats ahead, or behind you when below 0 (picture/view.js). s: the run.
 
 import lanes from './lanes.js';
+import leap from './leap.js';
 import wall from './wall.js';
 
 export const KINDS = [
   lanes,
   wall,
   // what is played in time
+  leap,
 
   // what is played by ear
 ];
