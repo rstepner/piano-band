@@ -99,6 +99,7 @@ function taughtAt(id) {
     job = BOOKINGS.find(p => p.id === id),
     at =
       lessonWith(p => p.id === id) ||
+      LESSONS.findLast(l => l.parts.some(p => p.whole === id))?.id || // its last layer
       venue?.ids.at(-1) || // known by the last lesson of the set
       (job
         ? job.level < 3

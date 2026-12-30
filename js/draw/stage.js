@@ -349,7 +349,7 @@ export function dance(pos, n) {
   if (dreaming()) return;
   if (strung) return sway(n ? Math.sin(Math.PI * pos) : 0); // over two beats, as the soloist
   // the soloist sways instead, over two beats, with the head still at the instrument
-  const lean = n > SOLOIST || g?.p?.duet ? Math.sin(Math.PI * pos) : 0;
+  const lean = n > SOLOIST || g?.p?.duet || g?.p?.solo ? Math.sin(Math.PI * pos) : 0;
   put(bobs[SOLOIST], 'transform', lean ? `skewX(${(-2.5 * lean).toFixed(1)})` : '');
   bobs.forEach((b, i) => {
     if (i === SOLOIST) return;

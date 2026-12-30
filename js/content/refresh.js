@@ -95,7 +95,7 @@ const REFRESH = [
     goal: 'the wide left hand, even under your song.',
     plays: () => [ownLeft(6, 'L27b', ch => [0, 1, 3].map(i => wideNotes(ch)[i]))],
   },
-  {goal: 'low, high, middle, high: a quiet, even left hand.', plays: () => [ownLeft(7, 'L14b')]},
+  {goal: 'low, high, middle, high: a quiet, even left hand.', plays: () => [ownLeft(7, 'L14a')]},
   {
     goal: 'playing by heart. The second time, the page is empty.',
     plays() {

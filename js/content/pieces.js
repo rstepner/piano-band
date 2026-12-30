@@ -7,6 +7,7 @@ import {BOOKINGS} from './bookings.js';
 import {EARLINES} from './ear.js';
 import {addFingers} from './fingers.js';
 import {FINALE} from './finale.js';
+import {ALL_LAYERS} from './layers.js';
 import {STYLE, own} from './own.js';
 import {SONGS} from './songs.js';
 import {DUETS} from './duets.js';
@@ -17,7 +18,20 @@ import {LESSONS, lesson} from './lessons.js';
 import {any} from '../util.js';
 
 const TUNES = LESSONS.flatMap(l => l.parts).filter(p => p.id);
-export const ALL = [...SONGS, ...SC1, ...SC, ...SCL, ...SCB, ...TUNES, ...CHS.flat(), FINALE, ...BOOKINGS, ...DUETS];
+const LAST = ALL_LAYERS.filter(p => !SONGS.includes(p) && !TUNES.includes(p)); // those in no lesson. The piece itself is a song
+export const ALL = [
+  ...SONGS,
+  ...SC1,
+  ...SC,
+  ...SCL,
+  ...SCB,
+  ...TUNES,
+  ...LAST,
+  ...CHS.flat(),
+  FINALE,
+  ...BOOKINGS,
+  ...DUETS,
+];
 const set = s => {
   s.h = s.h.split(' ');
   layout(s);
@@ -28,12 +42,6 @@ for (const l of LESSONS) l.parts = l.parts.map(p => (typeof p === 'string' ? ALL
 
 // The tune of a lesson that is taught in parts first. Until you have played it once, it goes slower (play/modes.js).
 for (const p of LESSONS.flatMap(l => l.parts)) if (p.parts) p.taught = true;
-
-// Which hand a note is for: the staff it is printed on, except in the Prelude, where the left hand takes the first two notes of every eight.
-{
-  const ev = SONGS[1].ev;
-  ev.slice(0, -1).forEach((e, i) => e.n.forEach(n => (n.l = i % 8 < 2)));
-}
 
 // Print a finger number where print would: at the start, where the hand moves, after a skip, and on every note of a scale or first drill.
 // So only steps and repeated notes under one hand go without, and a broken chord always has all its numbers.
@@ -95,7 +103,7 @@ export const KEYTUNE = {
 export const byId = id => (STYLE[id] ? ownSong(id) : ALL.find(x => x.id === id) || addedSong(id));
 export const short = p => p.t.split(',')[0].split(' (')[0];
 
-// what kind of step a part of a lesson is, for its sign on home: Scale, Chords, Drill or Read. One that names none is a tune.
+// what kind of step a part of a lesson is, for its sign on home: Scale, Chords, Drill, Read, or Layer (layers.js). One that names none is a tune.
 export const kind = p => p.kind || 'Tune';
 
 // The songbook: every tune, with its name without what it is for, where no other one has the same name.

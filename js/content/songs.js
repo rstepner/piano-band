@@ -3,18 +3,16 @@
 import {parse} from '../music.js';
 import {tune} from './tune.js';
 
-const arp = s =>
-  s
-    .split('|')
-    .map(b => {
-      const [a, c, d, e, f] = b.trim().split(' ');
-      const h = [a, c, d, e, f, d, e, f].join(' ');
-      return h + ' ' + h;
-    })
-    .join(' ');
+// The five notes of each bar of the Prelude, from the bottom up. The left hand has the first two, the right hand goes twice over the others, and all of it comes two times.
+const BACH =
+  'C4 E4 G4 C5 E5|C4 D4 A4 D5 F5|B3 D4 G4 D5 F5|C4 E4 G4 C5 E5|C4 E4 A4 E5 A5|C4 D4 F#4 A4 D5|B3 D4 G4 D5 G5|B3 C4 E4 G4 C5|A3 C4 E4 G4 C5|D3 A3 D4 F#4 C5|G3 B3 D4 G4 B4';
+const twice = half =>
+  BACH.split('|')
+    .map(b => `${half(...b.split(' '))} `.repeat(2))
+    .join('');
 const elise = 'E5 D#5 E5 B4 D5 C5 A2+A4~1 E3 A3 C4 E4 A4 E2+B4~1 E3 G#3 ';
 const king = 'B3 C#4 D4 E4 F#4 D4 F#4:1 E#4 C#4 E#4:1 E4 C4 E4:1 B3 C#4 D4 E4 F#4 D4 F#4 B4 A4 F#4 D4 F#4 A4:2 ';
-const up8 = s => s.replace(/([A-G]#?)(\d)/g, (_, l, o) => l + (+o + 1));
+export const up8 = s => s.replace(/([A-G]#?)(\d)/g, (_, l, o) => l + (+o + 1));
 const rag = 'E4 C5:.5 E4 C5:.5 E4 ';
 const rag2 = rag + 'C5:1.5 C5 D5 D#5 E5 C5 D5 E5:.5 B4 D5:.5 ';
 const rag3 = 'E5 C5 D5 E5:.5 C5 D5 C5 ';
@@ -43,9 +41,11 @@ export const SONGS = [
     h: 'Am Am E Am Am Am E Am',
     x: 'E5 D#5 ' + elise + 'E4 G#4 B4 A2+C5~1 E3 A3 E4 E5 D#5 ' + elise + 'E4 C5 B4 A2+A4~2 E3 A3~.5:2',
   },
-  {
+  // The big piece of the studio: its lessons bring it in layers (layers.js).
+  tune({
     id: 'prelude',
     t: 'Prelude in C, first part (Bach)',
+    taught: true,
     parts: [
       [
         'First shapes',
@@ -64,16 +64,13 @@ export const SONGS = [
       ],
     ],
     bar: 4,
-    q: 1,
-    pick: 0,
+    src: 'ftp/BachJS/BWV846/wtk1-prelude1/wtk1-prelude1.ly bars 1-11. The long notes of the left hand made short, and the last bar written for the game',
     def: 0.25,
     bpm: 56,
     h: 'C Dm G C Am D G C Am D G C',
-    x:
-      arp(
-        'C4 E4 G4 C5 E5|C4 D4 A4 D5 F5|B3 D4 G4 D5 F5|C4 E4 G4 C5 E5|C4 E4 A4 E5 A5|C4 D4 F#4 A4 D5|B3 D4 G4 D5 G5|B3 C4 E4 G4 C5|A3 C4 E4 G4 C5|D3 A3 D4 F#4 C5|G3 B3 D4 G4 B4',
-      ) + ' C3+C4:4',
-  },
+    left: twice((a, b) => `${a} ${b} r:1.5`) + 'C3:4',
+    right: twice((a, b, c, d, e) => `r:.5 ${c} ${d} ${e} ${c} ${d} ${e}`) + 'C4:4',
+  }),
   {
     id: 'minuet',
     t: 'Minuet in G, right hand (Petzold)',

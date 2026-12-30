@@ -25,12 +25,14 @@ globalThis.Image = class {
 globalThis.document = {body: {classList: {add() {}, remove() {}}}};
 const {ALL, KEYTUNE, byId, kind} = await import('../js/content/pieces.js');
 const {LESSONS} = await import('../js/content/lessons.js');
+const {ALL_LAYERS, LAYERS, layerOf} = await import('../js/content/layers.js');
 const {LINES, POS, READ, STEPS, climbed, drill, line, readLine, realTune, rl} =
   await import('../js/content/reading.js');
 const {EARS, earTune} = await import('../js/content/ear.js');
 const run = await import('../js/state.js'); // run.g changes
 const {save, setG} = run;
-const {dotsOf, lettersFor, levelNow, readAt, readOn, readWell} = await import('../js/play/progress.js');
+const {dotsOf, keepLayer, layersAt, lettersFor, levelNow, lockOf, locked, needs, readAt, readOn, readWell} =
+  await import('../js/play/progress.js');
 const {MEMBERS} = await import('../js/content/members.js');
 const {HALL, VENUE} = await import('../js/content/venues.js');
 const {SHELVES} = await import('../js/content/shop.js');
@@ -50,7 +52,9 @@ const {readFile} = await import('../js/content/musicxml.js');
 const {addSong, addedSong, build, dropSong} = await import('../js/content/added.js');
 const {bows} = await import('../js/content/strings.js');
 const {ahead, chordPart, chordsOf, rounds, scaleOf, stopsOf} = await import('../js/content/path.js');
-const {PASS, earn, gigPassed, gigStars, tuneOf} = await import('../js/play/progress.js');
+const {PASS, dueBack, earn, gigPassed, gigStars, mayComeBack, tuneOf} = await import('../js/play/progress.js');
+const {LEADS} = await import('../js/renumber.js');
+const {sumOf} = await import('../js/sync.js');
 const {SONG, back, low, n, score} = await import('./song.js');
 const {bit} = await import('../js/content/hear.js');
 const {asked, struck, touched} = await import('../js/play/touch.js');
@@ -268,7 +272,7 @@ test('every tune of a lesson is taught in parts, each with what it takes from be
   for (const p of LESSONS.flatMap(l => l.parts).filter(p => p.id && kind(p) === 'Tune'))
     assert.ok(alone.includes(p.id) || p.parts?.every(([name, , , , why]) => name && why && why.length < 110), p.id);
 });
-const TAUGHT = [...BOOKINGS, ...ALL.filter(p => p.taught)];
+const TAUGHT = [...BOOKINGS, ...ALL.filter(p => p.taught && p.parts)];
 test('every part can be drawn, and where the fingers are known each note you play has one', () => {
   for (const p of ALL.filter(p => p.parts))
     for (const s of p.taught ? growing(p) : sections(p)) {
@@ -330,12 +334,70 @@ test('the parts of a lesson are joined as you learn them, from the first bar you
   assert.deepEqual(names('prelude'), ['First shapes', 'Higher shapes', [1, 128], 'Low notes']);
   assert.equal(names('L27b').length, 3); // one hand, and then both: nothing to join
 });
+test('the layers of the big piece are its own notes and hands, bar by bar, and each comes once', () => {
+  const p = byId('prelude'),
+    has = (e, lh) =>
+      e.n
+        .filter(n => left(p, n) === lh)
+        .map(n => n.id)
+        .join('+'),
+    both = e => `${has(e, true)}|${has(e, false)}`,
+    bars = (q, all = q.ev) => Object.values(Object.groupBy(all, e => barNo(q, e.p))).map(ev => ev.map(both).join(' ')),
+    whole = bars(p),
+    at = id => bars(layerOf(id)),
+    solid = [
+      'C4+E4|G4+C5+E5',
+      'C4+D4|A4+D5+F5',
+      'B3+D4|G4+D5+F5',
+      'C4+E4|G4+C5+E5',
+      'C4+E4|A4+E5+A5',
+      'C4+D4|F#4+A4+D5',
+      'B3+D4|G4+D5+G5',
+      'B3+C4|E4+G4+C5',
+      'A3+C4|E4+G4+C5',
+      'D3+A3|D4+F#4+C5',
+      'G3+B3|D4+G4+B4',
+    ].map(x => `${x} ${x}`);
+  assert.deepEqual([...at('preChords'), ...at('preChords5'), ...at('preChords9')], solid);
+  assert.deepEqual(at('preTune'), solid);
+  assert.equal(at('preRolled')[0], 'C4| E4| |G4 |C5 |E5 |G4 |C5 |E5');
+  assert.deepEqual(at('preBar'), [whole[0], whole[0], whole[0]]);
+  for (const [a, b] of ['12', '23', '34'])
+    assert.deepEqual(
+      at(`preTurn${a}${b}`),
+      [a, b, a, b].map(k => whole[k - 1]),
+    );
+  assert.deepEqual([...at('prePage'), ...at('preBars5'), ...at('preBars9')], whole.slice(0, 11));
+  assert.deepEqual(at('preWhole'), whole);
+  const taught = LESSONS.flatMap(l => l.parts).filter(x => kind(x) === 'Layer');
+  assert.deepEqual(
+    taught,
+    VENUE.filter(v => v.big).flatMap(v => LAYERS[v.big].taught),
+  );
+  for (const {big} of VENUE.filter(v => v.big))
+    assert.equal(LAYERS[big].last.at(-1), byId(big), 'the piece comes last');
+  for (const q of ALL_LAYERS.filter(q => q === p || q.whole === p.id))
+    assert.equal(tempo(q), tempo(p), `${q.id}: one speed for all`);
+  // the tune over the chords is as long as they are
+  const {ev} = layerOf('preTune').solo;
+  assert.deepEqual([ev[0].p, barNo(p, ev.at(-1).p)], [0, 10]);
+});
+test('the soloist leads into a part of a tune as in the song, and is not in your notes', () => {
+  const p = byId('susannaRight'),
+    parts = sections(p);
+  assert.deepEqual(
+    parts.map(s => s.solo.ev[0].p),
+    [-1, -1, 0], // nothing leads into the chorus
+  );
+  for (const [k, s] of parts.entries()) assert.ok(s.solo.ev.at(-1).p < (k < 2 ? 15 : 16), s.part);
+  assert.ok(p.ev.every(e => e.n.every(n => !left(p, n) && n.m < 72)));
+});
 test('every tune of the circle of fifths exists', () =>
   Object.values(KEYTUNE)
     .flat()
     .forEach(id => assert.ok(byId(id), id)));
-test('the last step of every lesson is its tune, and every gig has tunes that were taught by then', () => {
-  for (const l of LESSONS) assert.ok(tuneOf(l) && l.parts.at(-1) === tuneOf(l), l.id);
+test('every lesson ends with its tune, or with layers of a big piece after it, and every gig has tunes that were taught by then', () => {
+  for (const l of LESSONS) assert.ok(tuneOf(l) && l.parts.findLast(p => kind(p) !== 'Layer') === tuneOf(l), l.id);
   VENUE.forEach(({name, gig}, v) => {
     const last = VENUE.slice(0, v + 1).flatMap(x => x.ids).length;
     // the bells and the tunes with the soloist are in no lesson (songs.js, duets.js)
@@ -367,6 +429,42 @@ test('each star has its limit, and two stars pass a gig', () => {
     assert.deepEqual([won(n, n - needed(n), 0)[0], won(n, n - needed(n) + 1, 0)[0]], [true, false], `needed of ${n}`);
   const ev = Array(100);
   assert.deepEqual([well(10, ev), well(11, ev)], [true, false], 'one slip in ten is still playing well');
+});
+
+test('the gig of the studio waits for its lessons and its big piece, until it is passed', () => {
+  const v = VENUE.findIndex(x => x.big === 'prelude'),
+    {pd, mine, open, from} = save,
+    big = () => needs(v).find(n => n.id === 'big'),
+    set = VENUE[v].ids.map(id => LESSONS.find(l => l.id === id));
+  Object.assign(save, {pd: {}, mine: {}, open: v, from: undefined});
+  assert.deepEqual([big().n, big().of, lockOf(v).length], [0, 14, set.length + 1]);
+  save.from = set.at(-1).id;
+  assert.equal(big().n, 7, 'what the dream skipped is done');
+  save.from = undefined;
+  for (const l of set) {
+    save.pd[l.id] = Object.fromEntries(l.parts.map((_, k) => [k, 1]));
+    save.mine[tuneOf(l).id] = 1;
+  }
+  assert.deepEqual(
+    [needs(v).map(n => [n.id, n.done]), big().n],
+    [
+      [
+        ['lessons', true],
+        ['big', false],
+      ],
+      10,
+    ],
+  );
+  assert.ok(locked(v), 'all lessons learned, and not the piece');
+  save.open = v + 1;
+  assert.ok(!locked(v), 'a gig that was passed never locks again');
+  save.open = v;
+  for (const {p} of layersAt(v).filter(x => !x.done)) keepLayer(p);
+  assert.ok(big().done && !locked(v), 'every layer played');
+  delete save.layers;
+  save.mine.prelude = 1;
+  assert.ok(big().done && !locked(v), 'or it was yours already');
+  Object.assign(save, {pd, mine, open, from});
 });
 
 test('reading lines go up a step after two good ones in a row, and down after two poor ones', () => {
@@ -780,6 +878,22 @@ test('no file imports itself, not even by way of others', () => {
   walk(new URL('main.js', root), []);
   assert.ok(seen.size > 80, `${seen.size} files`);
 });
+test('the lessons are those that js/renumber.js leads to', () => {
+  // Saved progress goes by the place of a lesson and of its steps. When this fails, add a change at the end of CHANGES that says where they went, with this sum.
+  // Only if every old lesson and step kept its place, as with a step added at the end of a lesson, is the new sum in the last change enough.
+  assert.equal(LEADS, sumOf(LESSONS.map(l => l.parts.map(p => p.id || p.kind))));
+});
+test('the big piece comes back by itself only when it is yours, and any other tune as always', () => {
+  const {back, mine} = save;
+  save.back = {prelude: ['2026-01-01', 0], minuet: ['2026-01-02', 0]};
+  save.mine = {};
+  assert.equal(dueBack().id, 'minuet');
+  assert.deepEqual(['prelude', 'minuet'].map(mayComeBack), [false, true]);
+  save.mine = {prelude: 1};
+  assert.equal(dueBack().id, 'prelude');
+  assert.equal(mayComeBack('prelude'), true);
+  Object.assign(save, {back, mine});
+});
 test('no two pieces have the same id', () => {
   const ids = [...LESSONS, ...ALL].map(p => p.id);
   assert.equal(new Set(ids).size, ids.length);
@@ -1170,7 +1284,7 @@ test('every place can be reached, is a lesson, and has a steady tune from before
   const places = new Set(dreams().map(placeOf));
   assert.deepEqual(
     [...places].map(p => at(p.lesson) + 1).sort((a, b) => a - b),
-    [1, 6, 12, 14, 15, 17, 20],
+    [1, 6, 12, 14, 15, 18, 22],
   );
   for (const {lesson, first} of places) {
     const p = byId(first);

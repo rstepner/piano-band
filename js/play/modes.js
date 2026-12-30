@@ -14,7 +14,7 @@ const SLOW = 40;
 // save.pace: the share of each tune, and for each part of a booking the one its first round in time has (speedUp() in finish.js).
 const PACE = [0.7, 0.85, 1];
 const printed = p => p.bpm / p.q;
-const wholeId = p => (p.part ? p.id.replace(/\.part$/, '') : p.id);
+const wholeId = p => p.whole || (p.part ? p.id.replace(/\.part$/, '') : p.id); // whole: of a layer (content/layers.js)
 const paceOf = p => save.pace?.[wholeId(p)] ?? (save.fin[wholeId(p)] ? 1 : PACE[0]);
 export const partPace = p => save.pace?.[`${wholeId(p)}/${p.part}`] ?? 0.6;
 export const keepPace = (p, x) => ((save.pace ||= {})[p.part ? `${wholeId(p)}/${p.part}` : p.id] = +x.toFixed(2));
@@ -85,9 +85,15 @@ export function lineup(p, o, all) {
     gh = [];
   let ev = p.ev.map((e, k) => ({...e, k}));
   if (bars) ev = ev.filter(e => bars.includes(barNo(p, e.p)));
-  const p0 = bars ? Math.max(p.ev[0].p, barFrom(p, bars[0])) : ev[0].p,
+  const solo = p.solo?.ev || [], // the soloist may start before you
+    first = Math.min(p.ev[0].p, solo[0]?.p ?? Infinity),
+    p0 = bars ? Math.max(first, barFrom(p, bars[0])) : first,
     yours = (n, e) => !all && !e.call && mine(p, n, o.hand); // in a call, the band plays every note
   for (const e of ev) for (const n of e.n) if (!yours(n, e)) gh.push({p: e.p, m: n.m, d: n.len ?? e.d, call: e.call});
+  if (solo.length) {
+    gh.push(...solo.filter(h => !bars || bars.includes(barNo(p, h.p))));
+    gh.sort((a, b) => a.p - b.p);
+  }
   if (!all && (o.hand !== 'b' || p.calls)) ev = ev.filter(e => oneHand(e, yours));
   ev.forEach((e, i) => (e.sp = ev[i + 1] ? ev[i + 1].p - e.p : e.d));
   return {ev, gh, p0, bars};

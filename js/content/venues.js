@@ -4,6 +4,7 @@
 // a venue: its name, how many lessons are its set (lessons), taken in their order, how many people fit in (cap), and the tunes of its gig.
 // topics: the one or two things its lessons are about, for its road. Keep a new lesson to them.
 // gig: three tunes that suit the place and what you can play by then. You choose one or two of them (screens/setlist.js), and the first ones are chosen until you do. In the hall you play the first two, then your own song.
+// big: its big piece, by id, which grows beside the lessons in layers (layers.js). The gig waits for it.
 // kind: what kind of evening it is, as in the life of a pianist: EVENT says what you play then. own: your own song is part of it, in this style (own.js).
 // Its picture and where everybody stands are in draw/places.js. gigName: what its gig is called when that is not "(name) gig".
 export const VENUE = [
@@ -29,7 +30,8 @@ export const VENUE = [
   {
     name: 'Studio',
     topics: 'Chord patterns; touch',
-    lessons: 5,
+    lessons: 7,
+    big: 'prelude',
     cap: 8, // a recording: only a few people, behind the glass
     kind: 'takes',
     gig: ['L16b', 'L19b', 'L18b'],
