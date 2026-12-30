@@ -2353,6 +2353,74 @@ export const SCENARIOS = {
       must('and is quiet when switched off', (await onTheWay()) === 0 && (await saved(t)).quiet === 1);
     },
   },
+  // the road you steer with your keys: a sign takes you into its lane, a chord breaks a wall, and when you do nothing you fall
+  chase: {
+    store: J(NEW),
+    front: true,
+    async run(t) {
+      const now = () =>
+          t.evalIn(async () => {
+            const {run} = await import('/js/chase/run.js'),
+              {note} = await import('/js/music.js');
+            if (!run) return null;
+            const {it, lane, hat, passed, p} = run,
+              list = [...document.querySelectorAll('#chase .boards > div')].map(e => e.getAttribute('aria-label')),
+              keys = i => list[i].match(/[A-G][#b]*\d/g)?.map(n => note(n).m);
+            return {
+              kind: it.kind.id,
+              p,
+              left: it.beat - p,
+              lane,
+              hat,
+              passed,
+              to: it.free[0],
+              keys: list.map((_, i) => keys(i)),
+            };
+          }),
+        said = () => words(t, '#chase .said'),
+        press = keys => t.evalIn(keys => keys.forEach(m => robot.raw([0x90, m, 80])), keys),
+        until = async (what, ok) => {
+          for (let i = 0; i < 400; i++) {
+            const r = await now();
+            if (ok(r)) return r;
+            await t.evalIn(() => robot.advance(100));
+          }
+          must(what, false);
+        };
+      await t.tap('daily');
+      await t.adv(3000);
+      await t.tap('[data-chase]');
+      must('what is under it is out of reach', await inert(t));
+      await t.tap('chaseGo');
+      await t.adv(100, 'it begins');
+      while ((await now()).passed < 4) {
+        const {kind, passed, to, keys} = await until('a wall comes near', r => r.kind === 'lanes' || r.left < 0.2);
+        await press(kind === 'lanes' ? keys[to] : keys[0]);
+        await t.adv(50, 'played ' + kind);
+        if (kind === 'lanes') must('in the lane of the sign', (await now()).lane === to);
+        await until('past it', r => r.passed > passed || !r.hat);
+        must('through ' + kind, (await now()).hat);
+      }
+      await t.call('hide', true);
+      await t.call('hide', false);
+      const {p} = await now();
+      await t.adv(3000);
+      must('it waits while you are away', /Paused/.test(await said()) && (await now()).p === p);
+      await t.press(60);
+      must('and a key goes on', !(await shown(t, '#chase .said')));
+      await t.plug(false);
+      must('it says that the piano is gone', /Lost the piano/.test(await said()));
+      await t.plug(true);
+      await t.tap('chaseGo');
+      await until('the first thing you hit takes the helmet', r => !r.hat);
+      await until('the second one ends it', r => !r);
+      await t.adv(50, 'over');
+      const {best} = (await saved(t)).chase;
+      must('how far you came: ' + (await said()), best > 200 && (await said()).startsWith(`${best} metres`));
+      await t.tap('chaseBack');
+      must('back where you chose it', (await screen(t)) === 'pick' && !(await inert(t)));
+    },
+  },
   // the phone keeps the sound asleep, or puts it to sleep in the middle of a tune
   'sound-sleeps': {
     store: J(FULL),

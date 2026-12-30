@@ -1,0 +1,143 @@
+// The rules of a run: it goes from obstacle to obstacle until you fall, or until its time is up. No page and no piano here: chase.js brings both.
+// What an obstacle asks and does is in kinds/, what the signs say in deck.js, and all that only wants to know what happens listens (bus.js).
+
+import {save} from '../state.js';
+import {crash, ctx, snare} from '../sound.js';
+import {beat} from './beat.js';
+import {fire} from './bus.js';
+import {kindFor} from './kinds/list.js';
+import {per, pos} from './moves.js';
+import {CREAM, PLUM} from './picture/view.js';
+import {burst} from './picture/bits.js';
+import {gap, seeded} from './road.js';
+
+const LATE = 0.18, // seconds: a key this much too late still counts
+  AHEAD = 0.25, // seconds that the band is given out before it sounds
+  FALL = 1.1; // seconds you lie on the road before the page comes
+
+// n: the obstacles that have come. passed: those you got through. it: the one ahead, gone: the one behind you. lane: 0 to 2, x: where the rider is on the way there, from -1 to 1.
+// p: the beat of this picture. rnd(): all chance of the route. signs: what is on them, look: goes up when they have to be drawn anew. last: the letter you played last.
+// hat: the helmet is on. fell: seconds since the fall. jump, hurt, shake go from 1 to 0, bits are the pieces in the air: only for the picture.
+// beat, at: the beat to give out next and when it sounds. seg: the beats given out, as each has its own speed. t0: when the run began.
+// secs: how long it lasts, if it has an end. facts: put here what the page after the run should know.
+export let run = null;
+let pace = 80; // beats a minute at the start: a short run makes the next one slower, a long one faster
+
+// seed: a whole number, and the route is the same each time. Each obstacle begins the chance anew, so more or fewer swerves before it change nothing. rnd: or a chance of your own.
+// secs: the run is over after so many. start: its speed at the start. over(facts): it has come to its end.
+export function begin({seed, rnd = Math.random, secs = 0, start, over} = {}) {
+  const t = ctx.currentTime + 0.15;
+  run = {
+    ...{seed, rnd, secs, over, start: start ?? pace, ownStart: start === undefined},
+    ...{n: 0, passed: 0, it: null, gone: null, facts: {}},
+    ...{lane: 1, x: 0, p: -4, hat: true, fell: undefined, jump: 0, hurt: 0, shake: 0, bits: []},
+    ...{signs: null, look: 0, asked: 0, last: ''},
+    ...{beat: -4, at: t, t0: t, seg: [{b: -4, t, per: 60 / (start ?? pace)}]},
+  };
+  fire('begin', {run});
+  place(4);
+  give();
+}
+// the next obstacle, so many beats after the last one
+function place(from) {
+  if (run.seed !== undefined) run.rnd = seeded(run.seed + run.n * 7919);
+  const kind = kindFor(run),
+    it = {slips: 0, off: null, ...kind.make(run), kind};
+  it.beat = from + (run.n ? gap(run.n) : 4) + (it.room || 0);
+  run.it = it;
+  kind.ask(it, run);
+}
+// the band is written a little ahead, one beat at a time, and each beat has one speed
+function give() {
+  while (run.at < ctx.currentTime + AHEAD) {
+    const now = {run, beat: run.beat, t: run.at, per: per(run)},
+      {it} = run;
+    run.seg.push({b: now.beat, t: now.t, per: now.per});
+    if (run.seg.length > 8) run.seg.shift();
+    beat(now);
+    it.kind.sound?.(it, it.beat - now.beat, now);
+    fire('beat', now);
+    run.beat++;
+    run.at += now.per;
+  }
+}
+
+// a key: m which, v how hard, t when, on the clock of the sound engine
+export function key(m, v, t) {
+  if (run && run.fell === undefined) run.it.kind.key(run.it, {m, v, t}, run);
+}
+
+function hit(it) {
+  const saved = run.hat;
+  burst(run, ['#c4823c', CREAM, PLUM], 26);
+  run.shake = 1;
+  snare(ctx.currentTime);
+  if (saved) {
+    run.hat = false;
+    run.hurt = 1;
+  } else {
+    run.fell = 0;
+    crash(ctx.currentTime);
+  }
+  fire('hit', {run, it, saved});
+}
+function reached(it) {
+  if (it.kind.reach(it, run)) {
+    run.passed++;
+    fire('pass', {run, it, clean: !it.slips, off: it.off});
+  } else hit(it);
+  run.gone = it;
+  run.n++;
+  if (run.fell === undefined) place(it.beat);
+}
+// what happens between two pictures. dt: seconds
+export function step(dt) {
+  const r = run;
+  r.x += (r.lane - 1 - r.x) * Math.min(1, dt * 14);
+  for (const k of ['shake', 'hurt']) r[k] = Math.max(0, r[k] - dt * 2);
+  r.jump = Math.max(0, r.jump - dt * 1.6);
+  if (r.fell !== undefined) {
+    r.fell += dt;
+    if (r.fell > FALL) finish('fell');
+    return;
+  }
+  give();
+  r.p = pos(r);
+  if (r.secs && ctx.currentTime - r.t0 >= r.secs) return finish('time');
+  const left = r.it.beat - r.p;
+  r.it.kind.tick?.(r.it, left, r);
+  if (left < -LATE / per(r)) reached(r.it);
+}
+// why: 'fell' or 'time'
+function finish(why) {
+  const r = run,
+    facts = {
+      metres: Math.max(0, Math.round(r.p * 10)),
+      ...{n: r.n, passed: r.passed, why, seed: r.seed},
+      best: save.chase.best || 0, // before this run
+      ...r.facts,
+    };
+  if (r.ownStart && why === 'fell') {
+    if (r.n < 6) pace = Math.max(60, pace - 8);
+    else if (r.n > 18) pace = Math.min(110, pace + 8);
+  }
+  run = null;
+  fire('over', {run: r, facts});
+  r.over?.(facts);
+}
+// left before its end: it counts for nothing
+export const drop = () => {
+  run = null;
+};
+
+// ---------- when the clock was not ours ----------
+// the run stood still for so many seconds, or a new sound engine counts from 0 again
+export function shift(by) {
+  run.at += by;
+  run.t0 += by;
+  for (const s of run.seg) s.t += by;
+}
+// Your hands were away: what comes next is a bar further off, at least. So a kind counts all its times from it.beat.
+export function breathe() {
+  while (run.it.beat - run.p < 4) run.it.beat += 4;
+}

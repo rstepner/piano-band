@@ -3,6 +3,7 @@
 import {$, cur, dreaming, flow, g, md, paused, seq, setCur, setG, setPaused, setSeq, src, store, to} from '../state.js';
 import {duo} from '../music.js';
 import {lesson} from '../content/lessons.js';
+import {chasing, leaveChase} from '../chase/chase.js';
 import {ctx} from '../sound.js';
 import {piece, short} from '../content/pieces.js';
 import {ic} from '../draw/art.js';
@@ -178,7 +179,8 @@ $('nap').onclick = () => {
   if (waking) {
     waking = false;
     goOn(true); // some phones only listen to the click
-  } else if (g?.copy) {
+  } else if (chasing()) leaveChase();
+  else if (g?.copy) {
     const to = wayOut();
     leave();
     to();

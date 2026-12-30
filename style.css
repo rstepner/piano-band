@@ -1174,7 +1174,7 @@ body[data-at='keys'] #profile,
   border-color: var(--cream);
 }
 body[data-at='front'] #hm,
-body:is(.run, :has(#copy:not([hidden]), #warm:not([hidden]))) :is(#hm, #profile, #bell) {
+body:is(.run, :has(#copy:not([hidden]), #warm:not([hidden]), #chase:not([hidden]))) :is(#hm, #profile, #bell) {
   display: none;
 }
 #menu {
@@ -3190,7 +3190,7 @@ body[data-kind='step']:has(.nm) {
 }
 .kinds {
   display: grid;
-  grid-template-columns: repeat(5, calc(112 * var(--u)));
+  grid-template-columns: repeat(6, calc(103 * var(--u)));
   gap: calc(14 * var(--u));
 }
 .kinds button {
@@ -4531,4 +4531,121 @@ body[data-kind='step']:has(.nm) {
 :root:not(.upright) .gigs:has(.closed) .offer > span {
   padding-inline: calc(14 * var(--u));
   font-size: calc(20 * var(--u));
+}
+
+/* ---------- the chase ---------- */
+#chase {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  background: #8fd0e6;
+}
+#chase > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#chase > [data-h='back'] {
+  position: absolute;
+  left: var(--side-l);
+  top: calc(16px + var(--e-t));
+}
+
+/* the signs of the lanes, or the one of a wall. As far from both sides, so that each stands over its lane */
+.boards {
+  position: absolute;
+  top: calc(8px + var(--e-t));
+  left: 50%;
+  translate: -50%;
+  display: grid;
+  grid-template: 100% / repeat(3, minmax(0, 1fr));
+  gap: calc(12 * var(--u));
+  width: calc(100% - 2 * max(var(--side-l), var(--side-r)) - 120px);
+  max-width: calc(1000 * var(--u));
+  height: 34%;
+}
+.boards.wall {
+  grid-template-columns: 100%;
+  max-width: calc(420 * var(--u));
+}
+.boards > div {
+  border: var(--line);
+  border-radius: calc(12 * var(--u));
+  background: var(--cream);
+}
+.boards > .here {
+  background: var(--mint);
+}
+.boards > .now {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px var(--teal);
+  background: var(--mint);
+}
+.boards > .hit {
+  background: #b9dfa6;
+}
+.boards > .slip {
+  border-color: var(--pink);
+}
+.boards svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* the small signs at the lower edge */
+.hud {
+  position: absolute;
+  left: var(--side-l);
+  bottom: calc(12px + var(--e-b));
+  display: flex;
+  align-items: end;
+  gap: 12px;
+}
+.hud > svg {
+  display: block;
+  width: calc(56 * var(--u));
+}
+
+/* before a run, in a pause and after it */
+.said {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  gap: calc(24 * var(--u));
+  min-height: 46%;
+  padding: calc(16 * var(--u)) calc(40px + var(--side-r)) calc(16 * var(--u) + var(--e-b)) calc(40px + var(--side-l));
+  border-top: var(--line);
+  background: var(--cream);
+}
+.said > div {
+  display: grid;
+  flex: 1;
+  gap: calc(8 * var(--u));
+}
+.said h2 {
+  font-size: calc(34 * var(--u));
+  line-height: 1.1;
+}
+.said p {
+  margin: 0;
+  font-size: max(16px, calc(20 * var(--u)));
+}
+.said .go {
+  flex: none;
+  width: calc(100 * var(--u));
+  height: calc(100 * var(--u));
+  padding: 0;
+}
+.said .go .ic {
+  height: 46%;
+}
+
+/* the chase on a phone held upright */
+.upright .boards {
+  top: calc(74px + var(--e-t));
+  width: calc(100% - 2 * max(8px, var(--side-l) - 8px));
+  height: calc(112 * var(--u));
 }

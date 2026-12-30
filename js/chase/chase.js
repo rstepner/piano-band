@@ -1,0 +1,168 @@
+// The chase: practice that you steer with your keys. Three lanes with a sign each: play its notes to swerve into it. A wall takes its chord, in time.
+// It is no run like the others (g in js/state.js stays null). This file is its page, its clock and its way in and out. The rules are in run.js, and
+// README.md, "The chase", tells where everything else goes. While it is up all keys come here first (js/screens/onkey.js).
+
+import {$, flow, sleep, src} from '../state.js';
+import {audio, ctx, rouse, struckAt, vol} from '../sound.js';
+import {ic} from '../draw/art.js';
+import {awake, drowse, forget, goOn, stopped, ticking} from '../play/clock.js';
+import {useKeys, useMic, wantMic} from '../piano/input.js';
+import {onTurn, win} from '../screens/edges.js';
+import './features.js';
+import {endPage} from './end.js';
+import {drawHud} from './hud.js';
+import {fit} from './picture/view.js';
+import {paint} from './picture/layers.js';
+import {begin, breathe, drop, key, run, shift, step} from './run.js';
+import {drawSigns} from './signs.js';
+
+document.body.insertAdjacentHTML(
+  'beforeend',
+  `<section id="chase" hidden role="dialog" aria-modal="true" aria-label="Chase" tabindex="-1"><canvas aria-hidden="true"></canvas><div class="boards"></div><div class="hud" aria-hidden="true"></div>
+  <button class="round" data-h="back" aria-label="Back">${ic('back')}</button><div class="said"><div role="status"></div><button class="go" data-h="go" aria-label="Go">${ic('play')}</button></div></section>`,
+);
+const box = $('chase'),
+  part = s => box.querySelector(s);
+
+// use: what the chase was opened with, or null while it is closed. now: 'start' the page before a run, 'run', 'pause', or 'over'.
+// still: the last picture of a run, which stays under the page after it.
+let use = null,
+  now = '',
+  still = null,
+  raf = 0,
+  before = 0, // the time of the picture before
+  since = 0, // when the run was over
+  held = 0, // where the clock of the sound engine was at the pause
+  away = false; // another app was in front, so any key goes on
+export const chasing = () => !!use;
+
+// options: those of begin() in run.js, and back(): where the way out leads, if not to the page that lies under it
+export function openChase(options = {}) {
+  if (use || flow.busy) return;
+  use = options;
+  still = {p: 0, x: 0};
+  box.hidden = false;
+  say(
+    'start',
+    `<h2>Play a sign to swerve into its lane</h2><p>At a wall, play the chord when its sign lights up.</p>${keyed() ? '' : '<p>You need a keyboard for this.</p>'}`,
+  );
+  look();
+  box.focus(); // Tab goes on from here, and a screen reader begins to read
+}
+export function leaveChase() {
+  const {back} = use;
+  stop();
+  drop();
+  use = still = null;
+  drawSigns(part('.boards'), null);
+  drawHud(part('.hud'), null);
+  box.hidden = true;
+  back?.();
+}
+
+// ---------- the page ----------
+function say(what, html) {
+  now = what;
+  part('[role=status]').innerHTML = html;
+  part('.said').hidden = false;
+}
+// the size of the screen, and the picture that stands on it
+function look() {
+  fit(part('canvas'), win.w, win.h);
+  paint(run || still);
+}
+onTurn(() => use && look());
+
+// ---------- the way into a run ----------
+const keyed = () => src === 'midi' || src === 'ble'; // a microphone is too slow for this
+async function ready() {
+  if (!keyed()) {
+    const mic = wantMic;
+    say(now, '<h2>Looking for your keyboard</h2>');
+    await useKeys();
+    $('note').hidden = true; // it is said here
+    if (!keyed()) {
+      if (mic) useMic(); // as it was
+      say(now, '<h2>No keyboard found</h2><p>You need one for this. Connect it, then tap play.</p>');
+      return false;
+    }
+  }
+  audio();
+  await Promise.race([ctx.resume().catch(() => {}), sleep(900)]);
+  if (ctx.state === 'running') return true;
+  say(now, '<h2>The sound is asleep</h2><p>Tap play once more.</p>');
+  return false;
+}
+async function go() {
+  if (flow.busy) return;
+  flow.busy = true;
+  rouse(); // sound can only be asked for inside the tap
+  let ok = false;
+  try {
+    ok = await ready();
+  } finally {
+    flow.busy = false;
+  }
+  if (!ok || !use) return; // or you left meanwhile
+  if (run) {
+    shift(ctx.currentTime - held);
+    breathe();
+  } else {
+    vol.gain.setTargetAtTime(0.8, ctx.currentTime, 0.05);
+    begin({...use, over});
+  }
+  now = 'run';
+  part('.said').hidden = true;
+  before = performance.now();
+  awake();
+  raf = requestAnimationFrame(frame);
+}
+function over(facts) {
+  stop();
+  since = performance.now();
+  drawSigns(part('.boards'), null);
+  say('over', endPage(facts));
+  use.over?.(facts);
+}
+const stop = () => {
+  cancelAnimationFrame(raf);
+  forget();
+  drowse();
+};
+
+function frame(t) {
+  raf = requestAnimationFrame(frame);
+  if (!keyed()) return pause('<h2>Lost the piano</h2><p>Connect it again, then play on.</p>');
+  if (!ticking(null, shift)) return (before = t);
+  const dt = Math.min(0.05, (t - before) / 1000);
+  before = t;
+  still = run;
+  step(dt);
+  paint(still, dt);
+  drawHud(part('.hud'), still);
+  if (run) drawSigns(part('.boards'), run);
+}
+
+// ---------- a pause ----------
+// The sound engine goes on, and the run is moved along by the time that went by.
+function pause(html) {
+  held = ctx.currentTime;
+  stop();
+  away = document.hidden;
+  say('pause', html);
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && now === 'run' && use) pause('<h2>Paused</h2><p>Press any key to go on.</p>');
+});
+box.onclick = e => {
+  const what = e.target.closest('[data-h]')?.dataset.h;
+  if (what === 'back') leaveChase();
+  else if (what === 'go') go();
+  else if (now === 'run') pause('<h2>Paused</h2>');
+};
+
+// a key goes down, wherever the chase is: m the key, ts when, v how hard
+export function chaseKey(m, ts, v) {
+  if (now === 'run') return stopped() ? goOn() : key(m, v, struckAt(ts));
+  if ((now === 'pause' && away) || (now === 'over' && performance.now() - since > 1500)) go(); // not with the last key of the run
+}

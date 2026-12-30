@@ -1214,19 +1214,19 @@ test('a slip in the pickup alone is a bit to fix', () => {
   delete save.mode.nowell;
 });
 
-test('the race test: you always have to play, and there is always a way through', async () => {
-  const {holds, next, signs} = await import('../race/road.js');
+test('the chase: you always have to play, and there is always a way through', async () => {
+  const {KINDS, kindFor} = await import('../js/chase/kinds/list.js'),
+    {chord, signs} = await import('../js/chase/deck.js'),
+    {holds, seeded} = await import('../js/chase/road.js');
+  assert.equal(new Set(KINDS.map(k => k.id)).size, KINDS.length);
   for (let i = 0; i < 2000; i++) {
-    const n = i % 40,
-      lane = i % 3,
-      it = next(n, lane, i % 2);
-    if (it.wall) {
-      const keys = it.chord.map(c => c.m);
-      assert.ok(holds(keys, it.chord) && !holds(keys.slice(1), it.chord));
-      continue;
-    }
-    assert.ok(it.free.length && !it.free.includes(lane));
-    const s = signs(n, 'C');
+    const run = {n: i % 40, lane: i % 3, hat: i % 2 > 0, last: 'C', rnd: seeded(i)},
+      it = kindFor(run).make(run);
+    if (kindFor(run).id === 'lanes') assert.ok(it.free.length && !it.free.includes(run.lane));
+    const {notes} = chord(run),
+      keys = notes.map(n => n.m);
+    assert.ok(holds(keys, notes) && !holds(keys.slice(1), notes));
+    const s = signs(run, it);
     assert.equal(new Set(s.map(x => x.notes[0].s)).size, 3, 'the first key tells which sign you mean');
     assert.ok(s.every(x => x.notes.every(Boolean) && x.notes.length === s[0].notes.length));
   }
