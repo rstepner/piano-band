@@ -1,0 +1,13 @@
+# A dream finds the level, and the hall holds the story together
+
+The game opens with a dream: you are the soloist in a concert hall, and how you play decides where your lessons begin. Then you wake up alone in a garage. The hall is the last place of the road, and the finale there is the theme of the dream, now with your own band. The game had a good core, but the player could not see where it was going. The hall is the goal, and it is the first thing you see.
+
+## Considered options
+
+- An audition in the garage in front of three listeners, and a test on a bare page of music.
+
+## Consequences
+
+- The dream sets only the level and how hard the reading is. Nobody joins the band in it, so every member is still earned.
+- It ends in applause however it went. Who is new to the piano can skip it and start at lesson 1.
+- The hall is no ordinary place: it has no lessons, and nobody can fail the finale.
