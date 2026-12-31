@@ -1,7 +1,7 @@
 // The band plays, you play it back: four new short tunes in one key. The guitarist strums the chord of the key, and then plays the tune twice.
 // The screen and the keys are those of copy.js. How long the tunes are is in content/ear.js.
 
-import {src, store, to} from '../state.js';
+import {save, src, store, to} from '../state.js';
 import {earTune, heardWell} from '../content/ear.js';
 import {say} from '../draw/stage.js';
 import {bring, leave, open} from './copy.js';
@@ -17,7 +17,10 @@ export function ear(piece) {
   let up = 0;
   const next = () => {
     if (got.length === TUNES) return finish();
-    bring(earTune(piece.ear), {plays: 2, dots: [...Array(TUNES)].map((_, i) => got[i] || '')});
+    bring(earTune(piece.ear, Math.min(save.ear[0], piece.most)), {
+      plays: 2,
+      dots: [...Array(TUNES)].map((_, i) => got[i] || ''),
+    });
   };
   // a tune is over. at: when each of its notes was played, or nothing when it was left out. tries: how often it went wrong
   const over = (p, tries, at) => {

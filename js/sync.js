@@ -72,6 +72,8 @@ function join(a, b, path = '') {
     // [day, how much on it]
     if (path === '.chase.route' || path === '.chase.paid')
       return a[0] === b[0] ? [a[0], Math.max(a[1], b[1])] : a[0] > b[0] ? a : b;
+    // the sitting of today: the later day, or the one that is further on
+    if (path === '.day') return a[0] === b[0] ? (a[3] > b[3] ? a : b) : a[0] > b[0] ? a : b;
     if (path === '.rs' || path === '.ear') return a[0] > b[0] ? a : b; // the step and the run at it belong together
     if (path.startsWith('.chase.ghost.')) return a.at(-1) < b.at(-1) ? a : b; // the shorter time is the better one, and its notes belong to it
     if (path.startsWith('.hist.')) return [...new Map([...a, ...b])].sort(([x], [y]) => (x < y ? -1 : 1)).slice(-90);

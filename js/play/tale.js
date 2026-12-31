@@ -37,6 +37,7 @@ export function tale(g, run, {again, comesBack, mic} = {}) {
     head: `${p.part}: ${ok} of ${run.N} notes ${right}`,
     good: good(),
     fix: fix(),
+    clean: fix().startsWith(none),
     weak,
     slips: [...last.bad].map(k => ev[k].k), // on the page
   };

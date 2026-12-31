@@ -518,6 +518,7 @@ body.words.led #small {
   top: 0;
 }
 #score text,
+#warm .music text,
 #copy .page text {
   font-family: Figtree, system-ui, sans-serif;
   font-weight: 800;
@@ -884,26 +885,6 @@ body.run:is(.bare, .slim) #keys {
   font-size: calc(16.5 * var(--u));
   line-height: 1.3;
 }
-#teach .line {
-  display: flex;
-  gap: calc(9 * var(--u));
-  margin-top: calc(9 * var(--u));
-}
-.line b {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: calc(22 * var(--u));
-  height: calc(22 * var(--u));
-  border-radius: 50%;
-  background: var(--green);
-}
-.line .fix {
-  background: var(--pink);
-}
-.line .ic {
-  height: calc(13 * var(--u));
-}
 .rounds {
   display: flex;
   gap: 6px;
@@ -955,11 +936,6 @@ body.run:is(.bare, .slim) #keys {
   width: 100%;
   height: 100%;
 }
-/* closer to you and the band */
-#teach .band > svg {
-  scale: 1.6;
-  transform-origin: 34% 48%;
-}
 #teach .acts {
   display: flex;
   flex-direction: column;
@@ -995,30 +971,8 @@ body.run:is(.bare, .slim) #keys {
   rotate: -90deg;
   pointer-events: none;
 }
-#teach [data-t='back'] {
-  position: absolute;
-  left: var(--side-l);
-  top: calc(14px + var(--e-t));
-  width: 56px;
-  height: 56px;
-}
-body.teach:has([data-step='told']) #pz,
 body.teach :is(#keys, #laps) {
   display: none;
-}
-body.teach:has([data-step='told']) #prog,
-body.teach:has([data-step='told']) #lane::before {
-  display: none;
-}
-/* how it went: only the notes that slipped keep their colour and their letter */
-body.teach:has([data-step='told']) .ev:not(.slip) {
-  color: #735c6d;
-}
-body.teach:has([data-step='told']) .ev:not(.slip) .name {
-  display: none;
-}
-body.teach:has([data-step='told']) .ev.slip .name {
-  display: inline !important;
 }
 .upright #teach {
   grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) calc(118 * var(--u));
@@ -1498,7 +1452,7 @@ body[data-at=''] #play .ring {
   height: 72px;
 }
 
-/* ---------- the first screen: your stage, and three signs in front of it ---------- */
+/* ---------- the first screen: your stage, and four signs in front of it ---------- */
 .front,
 #way {
   position: absolute;
@@ -1509,9 +1463,10 @@ body[data-at=''] #play .ring {
   position: absolute;
   inset: auto 0 calc(12 * var(--u) + var(--e-b));
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: calc(16 * var(--u));
+  gap: calc(10 * var(--u)) calc(16 * var(--u));
 }
 .ways button {
   display: flex;
@@ -1519,7 +1474,7 @@ body[data-at=''] #play .ring {
   justify-content: center;
   gap: calc(10 * var(--u));
   width: calc(232 * var(--u));
-  height: calc(64 * var(--u));
+  height: calc(60 * var(--u));
   border: var(--line);
   border-radius: calc(38 * var(--u));
   background: var(--cream);
@@ -1542,12 +1497,39 @@ body[data-at=''] #play .ring {
 .ways .shut span {
   opacity: 0.7;
 }
-/* the career is what the game is about */
-.ways .career {
-  width: calc(262 * var(--u));
-  height: calc(78 * var(--u));
+/* today is what the game is about: it stands over the other three */
+.ways .today-sign {
+  flex-shrink: 0;
+  gap: calc(16 * var(--u));
+  width: calc(728 * var(--u)); /* as wide as the three */
+  height: calc(82 * var(--u));
+  border-radius: calc(41 * var(--u));
   background: var(--yellow);
-  font-size: calc(28 * var(--u));
+  font-size: calc(32 * var(--u));
+}
+.ways .today-sign small {
+  font-size: calc(20 * var(--u));
+}
+.ways .today-sign.over {
+  background: var(--cream);
+}
+.today-sign i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: calc(52 * var(--u));
+  height: calc(52 * var(--u));
+  border-radius: 50%;
+  background: var(--coral);
+  color: var(--cream);
+}
+.today-sign .ic {
+  height: 60%;
+}
+.front .purse {
+  position: absolute;
+  left: var(--side-l);
+  top: calc(16px + var(--e-t));
 }
 .upright .ways {
   bottom: calc(24 * var(--u) + var(--e-b));
@@ -1556,6 +1538,12 @@ body[data-at=''] #play .ring {
 }
 .upright .ways button {
   width: calc(340 * var(--u));
+}
+.upright .ways .today-sign {
+  width: calc(398 * var(--u));
+  height: calc(124 * var(--u));
+  border-radius: calc(48 * var(--u));
+  white-space: normal;
 }
 /* the ways from there to the three parts: js/screens/ways.js */
 #way {
@@ -2158,6 +2146,11 @@ body[data-at='keys'] #ckeys {
   stroke: var(--plum);
   stroke-width: 1.5;
   stroke-linejoin: round;
+}
+.circle .shut {
+  fill: none;
+  stroke: var(--sand);
+  stroke-width: 1;
 }
 .circle text {
   fill: var(--plum);
@@ -3365,8 +3358,22 @@ body[data-kind='step']:has(.nm) {
 }
 .kinds {
   display: grid;
-  grid-template-columns: repeat(6, calc(103 * var(--u)));
+  grid-template-columns: repeat(auto-fit, calc(103 * var(--u)));
+  justify-content: center;
+  align-items: center;
+  width: calc(688 * var(--u));
   gap: calc(14 * var(--u));
+}
+.kinds button {
+  height: 100%;
+}
+/* there is more to come */
+.kinds p {
+  grid-column: span 2;
+  margin: 0 0 0 calc(8 * var(--u));
+  font-size: calc(18 * var(--u));
+  font-weight: 600;
+  line-height: 1.3;
 }
 .kinds button {
   flex-direction: column;
@@ -3494,12 +3501,28 @@ body[data-kind='step']:has(.nm) {
 #warm > .rp {
   position: relative;
   flex: none;
-  height: 36%;
+  height: 31%;
+}
+/* the music of the last part, with what went wrong in pink */
+#warm > .slips {
+  padding-left: calc(var(--side-l) + 56px);
+  border-bottom: 3px solid var(--plum);
+  background: var(--cream);
+}
+#warm .music {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#warm .music .ev:not(.slip) {
+  color: #735c6d;
+}
+#warm .music .ev:not(.slip) .name {
+  display: none;
 }
 /* before a part: where the hands go, each on its own keys */
 #warm > .hands {
   display: flex;
-  height: 40%;
   border-bottom: 3px solid var(--plum);
   background: #5a2a50;
 }
@@ -3536,8 +3559,11 @@ body[data-kind='step']:has(.nm) {
   flex: none;
   display: flex;
   justify-content: center;
-  height: calc(92 * var(--u));
+  height: calc(86 * var(--u));
   margin: 0 var(--e-r) 0 var(--e-l);
+}
+.today.none {
+  visibility: hidden;
 }
 .today > span {
   position: relative;
@@ -3621,16 +3647,36 @@ body[data-kind='step']:has(.nm) {
 .tell {
   position: relative;
   flex: 1;
+  min-height: 0;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: calc(18 * var(--u));
-  width: min(100%, calc(860 * var(--u)));
+  width: min(100%, calc(900 * var(--u)));
   margin: 0 auto;
-  padding: 0 max(var(--side-r), calc(24 * var(--u))) calc(max(8px, var(--e-b)) + 12 * var(--u))
+  padding: 0 max(var(--side-r), calc(24 * var(--u))) calc(max(8px, var(--e-b)) + 28 * var(--u))
     max(var(--side-l), calc(24 * var(--u)));
 }
-.tell > div {
+.tell > div:first-child {
   flex: 1;
+  min-width: 0;
+  padding-top: calc(10 * var(--u)); /* clear of the stars under the road */
+}
+/* the yellow button is in the same place on every page, and the others stand under it */
+.tell .acts {
+  flex: none;
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(8 * var(--u));
+  width: calc(250 * var(--u));
+}
+.acts > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(10 * var(--u));
+  min-height: calc(50 * var(--u));
 }
 .tell h2 {
   font-size: calc(30 * var(--u));
@@ -3641,13 +3687,36 @@ body[data-kind='step']:has(.nm) {
   font-size: calc(19 * var(--u));
   line-height: 1.3;
 }
+/* how the last part went */
+.tell .line {
+  display: flex;
+  gap: calc(9 * var(--u));
+  margin: 0 0 calc(6 * var(--u));
+  font-weight: 600;
+}
+.line b {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: calc(24 * var(--u));
+  height: calc(24 * var(--u));
+  border-radius: 50%;
+  background: var(--green);
+  color: var(--cream);
+}
+.line .fix {
+  background: var(--pink);
+}
+.line .ic {
+  height: calc(14 * var(--u));
+}
 .tell .round,
 .tell .skip {
   flex: none;
 }
 .tell .round {
-  width: max(48px, calc(56 * var(--u)));
-  height: max(48px, calc(56 * var(--u)));
+  width: max(44px, calc(48 * var(--u)));
+  height: max(44px, calc(48 * var(--u)));
 }
 .tell .round.on {
   background: var(--teal);
@@ -3689,25 +3758,17 @@ body[data-kind='step']:has(.nm) {
     stroke-dashoffset: 0;
   }
 }
-/* and what those seconds are */
-.tell .auto {
+/* what the piano does here, and a tap */
+.tell .foot {
   position: absolute;
+  left: max(var(--side-l), calc(24 * var(--u)));
   right: max(var(--side-r), calc(24 * var(--u)));
-  bottom: max(6px, var(--e-b));
-  font-size: max(13px, calc(15 * var(--u)));
+  bottom: calc(max(6px, var(--e-b)) + 2 * var(--u));
+  margin: 0;
+  color: var(--soft, #735c6d);
+  font-size: max(14px, calc(16 * var(--u)));
   font-weight: 600;
   pointer-events: none;
-}
-.upright .tell .auto {
-  left: 0;
-  right: 0;
-  text-align: center;
-}
-#teach .auto {
-  position: static;
-  margin-top: calc(8 * var(--u));
-  font-size: max(12px, calc(14 * var(--u)));
-  text-align: left;
 }
 .upright #warm > .rp {
   height: 40%;
@@ -3721,12 +3782,22 @@ body[data-kind='step']:has(.nm) {
   padding: 0 calc(16 * var(--u));
 }
 .upright .tell {
-  flex-wrap: wrap;
-  align-content: center;
-  justify-content: center;
+  flex-direction: column;
+  align-items: stretch;
+  padding-bottom: calc(max(8px, var(--e-b)) + 52 * var(--u));
 }
-.upright .tell > div {
-  flex: 0 0 100%;
+.upright .tell > div:first-child {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 0;
+}
+.upright .tell .acts {
+  align-self: center;
+  width: 100%;
+}
+.upright .tell .foot {
+  text-align: center;
 }
 
 /* ---------- the tunes of a gig ---------- */

@@ -14,7 +14,7 @@ import {begin} from '../play/copy.js';
 import {LEVELS, grewToday, lifted} from '../play/keys.js';
 import {fixBars, how, pm, slipBars, slowed, tempo} from '../play/modes.js';
 import {play} from '../play/run.js';
-import {between, fixSong, goOn, partOver, toChoice, warmup} from '../play/rehearsal.js';
+import {between, fixSong, goOn, partOver, playAgain, toChoice, warmup} from '../play/rehearsal.js';
 import {grown, meet, missedNotes} from '../play/finish.js';
 import {PASS, dotsOf, gigPassed, gigStars, near} from '../play/progress.js';
 import {finale, finaleLeft} from '../play/finale.js';
@@ -271,7 +271,7 @@ export function next() {
   if (between()) return goOn();
   if (choosing()) return startSet();
   if (asking()) return goFirst();
-  if (view() === 'front') return enter('career');
+  if (view() === 'front') return enter('today');
   if (flow.pending === 'gig' && flow.lastGig === HALL && gigPassed(HALL)) {
     finale(); // the last concert went well
     return play();
@@ -296,6 +296,7 @@ export function next() {
 
 // The Again button, or a key at the bottom of the keyboard.
 export function again() {
+  if (between()) return playAgain();
   if (
     g ||
     flow.busy ||

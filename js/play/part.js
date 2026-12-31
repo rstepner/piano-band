@@ -15,8 +15,8 @@ import {buttons} from '../screens/page.js';
 // k: the part that is on, or comes next while the signs are up. ready: the piano is there, so the rehearsal has begun. just: the part played just now.
 // Each part has its sign, a name for a screen reader, and go() to play it. done: it was played to its end.
 // what, why: the lines that tell about it. fresh(): its piece, when that is new every time. member: it can bring the next one. won: the stars of the step. bit: a part of the tune that comes after it.
-// lesson: the one that is on, if there is one. big: the big piece whose last layers these are. place: the venue, or the id of the song you added, whose road it was tapped on, and where it leads back to. chosen: you chose the piece yourself. job: the booking this is the lesson for. gig: the venue whose gig comes last. plan(): the warm-up makes its parts once more when the piano is there. Either of them waits for a tap.
-// hands: where the hands go at its start (content/fingers.js). went: how it went, {head: which part, how: in a few words}. over: the page says that now, before it shows what comes next. story: the same for a part of a tune (tale.js). seen: it was shown and played already. listen: the band plays it, and you listen. tried: a try at a tune that was not yours yet, {ok: notes right, again: it comes once more now}. taught: a part of a tune. recap: the tune whose parts you can have first, when you come back to it.
+// lesson: the one that is on, if there is one. big: the big piece whose last layers these are. place: the venue, or the id of the song you added, whose road it was tapped on, and where it leads back to. chosen: you chose the piece yourself. job: the booking this is the lesson for. gig: the venue whose gig comes last. plan(): the warm-up makes its parts once more when the piano is there. day: 'today' for the sitting of today, or 'more' for a lesson after it.
+// hands: where the hands go at its start (content/fingers.js). went: how it went, {head: which part, how: in a few words, good: most of it was right, read: more about it, fine: and that is nothing to fix}. story: the same for a part of a tune (tale.js). seen: it was shown and played already. as: what it is made from, to make it again tomorrow or after a reload (day.js). real: the gig itself, so it waits for you. listen: the band plays it, and you listen. tried: a try at a tune that was not yours yet, {ok: notes right, again: it comes once more now}. taught: a part of a tune. recap: the tune whose parts you can have first, when you come back to it.
 export let now = null;
 export const setNow = x => {
   now = x;
@@ -29,14 +29,15 @@ export const toShow = () => forBooking() || forGig(); // the last part is the re
 export const choseIt = () => !!now?.chosen && now.k === now.parts.length - 1 && !now.parts[now.k].bit;
 // One step back from here: the page where you chose, or the road. A function that goes there, also when the rehearsal is over by then.
 export function wayBack() {
-  const {gig, job, place = gig, chosen} = now || {};
+  const {gig, job, place = gig, chosen, day} = now || {};
+  if (day) return to.front;
   if (job) return to.openBookings;
   if (place !== undefined) return () => to.openPlace(place);
   return chosen ? to.openList : to.openRehearsal;
 }
 // what the way back is called: your career, or the road of the song
 export const wayName = () =>
-  now?.place === undefined ? 'Rehearsal' : typeof now.place === 'string' ? 'Song' : 'Career';
+  now?.day ? 'Home' : now?.place === undefined ? 'Rehearsal' : typeof now.place === 'string' ? 'Song' : 'Career';
 export const seenIt = () => !!now?.parts[now.k]?.seen;
 export const listening = () => !!now?.parts[now.k]?.listen;
 export const freshPiece = () => now?.parts[now.k]?.fresh?.();
@@ -94,12 +95,13 @@ export function went(ok, n, what = 'notes right', grown) {
   part.went = {
     head: part.name,
     how: part.mix ? (ok ? 'A steady round' : 'Not steady yet') : `${ok} of ${n} ${what}`,
+    good: part.mix ? ok > 0 : ok >= 0.75 * n,
   };
 }
-// and what is said after that, about the tune that followed a scale
-export function wentOn(words) {
+// and what is said after that. fine: it is nothing to fix, as about the tune that followed a scale
+export function wentOn(words, fine) {
   const part = now?.parts[now.k];
-  if (part?.went) part.went.read = words;
+  if (part?.went) Object.assign(part.went, {read: words, fine});
 }
 // it was too slow, or without the band
 export const noTry = p => wentOn(`It counts with the band, at ${slowest(p)} beats a minute or more.`);

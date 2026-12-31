@@ -20,6 +20,11 @@ test('the route of the day and its coins: the later day counts, and on the same 
   assert.deepEqual(both(old, late), want);
   assert.deepEqual(both(late, old), want);
 });
+test('the sitting of today: the later day counts, and on the same day the one that is further on', () => {
+  const day = (on, k) => ({day: [on, [['step', 'L1', 0]], [+!!k], k]});
+  assert.deepEqual(both(day('2026-01-14', 1), day('2026-01-15', 0)), day('2026-01-15', 0));
+  assert.deepEqual(both(day('2026-01-15', 1), day('2026-01-15', 0)), day('2026-01-15', 1));
+});
 test('two saves that both went on: nothing earned gets lost', () => {
   const mine = {
     star: {gig0: 3, 'L1.0': 1},

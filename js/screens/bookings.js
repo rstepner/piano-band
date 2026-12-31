@@ -18,8 +18,8 @@ import {arrive} from './rehearse.js';
 import {lower} from '../util.js';
 export {bookingsOpen} from '../play/bookings.js';
 
-const coins = n => `${ic('coin')}<b>${n}</b>`,
-  purse = () => `<div class="purse" role="img" aria-label="${money()} coins">${coins(money())}</div>`;
+const coins = n => `${ic('coin')}<b>${n}</b>`;
+export const purse = () => `<div class="purse" role="img" aria-label="${money()} coins">${coins(money())}</div>`;
 
 // ---------- the list ----------
 export const openBookings = () => arrive(gigs);

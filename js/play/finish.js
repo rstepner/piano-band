@@ -189,7 +189,7 @@ function finishLaps(tune) {
   const over = () => {
     went(clean.length, N, `laps ${good}`, grown);
     say(many(N, 'lap'), tip);
-    if (grown?.read) wentOn(grown.read);
+    if (grown?.read) wentOn(grown.read, true);
     if (N) done(won);
     else notDone();
     to.result(won);
@@ -298,7 +298,7 @@ function finishLine(run) {
   readLine(p);
   if (src !== 'mic') {
     // good: right and in time. poor: lost for much of it
-    const by = climbed(won[0] && won[1], score < 60);
+    const by = climbed(won[0] && won[1], score < 60, p.most);
     if (by) up = by > 0 ? ' Your reading lines get a step harder.' : ' Your reading lines get a step easier.';
     const next = won[0] && !p.tap && p.pi === readAt() && readOn();
     if (next) up += ` They move on to ${POS[next][0]}.`;

@@ -18,17 +18,19 @@ export const SEL = {
   orchestra: '#ob [data-ob=on]', // it plays, and a tap goes on
   scene: '#scene',
   sceneNext: '#scene .next',
-  career: '#card [data-door=career]', // the three signs of the first screen
+  today: '#card [data-door=today]', // the yellow button of the first screen
+  career: '#card [data-door=career]', // and the three signs under it
   way: '#way', // what plays between it and the page behind it
   daily: '#card [data-door=rehearsal]',
   bookings: '#card [data-door=bookings]',
   warm: '#warm .tell',
   warmGo: '#warm .tell .go',
   warmSkip: '#warm .skip',
+  warmAgain: '#warm [data-w=again]:not([hidden])',
   warmBack: '#warm [data-w=back]',
   recap: '#warm [data-w=recap]:not([hidden])',
   warmup: '#card [data-warmup]',
-  told: '#teach[data-step=told]:not([hidden])', // how a part went
+  told: '#warm:not([hidden]) .tell', // the page after a part: how it went, and what comes next
   taught: '#teach .words',
   taughtMore: '#teach [data-t=more]',
   note: '#note',

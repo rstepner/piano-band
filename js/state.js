@@ -104,7 +104,13 @@ export const isOld = () => {
   }
 };
 // the day it is where you are, as 2026-01-15
-export const today = () => new Date().toLocaleDateString('en-CA');
+const dayIn = n => {
+  const at = new Date();
+  at.setDate(at.getDate() + n);
+  return at.toLocaleDateString('en-CA');
+};
+export const today = () => dayIn(0);
+export const tomorrow = () => dayIn(1);
 export const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 // input: a keyboard first (Web MIDI, or Bluetooth MIDI where the browser has Web Bluetooth), then the microphone

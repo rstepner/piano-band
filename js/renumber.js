@@ -31,6 +31,7 @@ function change(save, {steps, from, by, start}) {
     lesson = id => (steps[id] ? steps[id][0].split('.')[0] : moved(id)),
     step = (id, k) => (steps[id] ? steps[id][k] : `${moved(id)}.${k}`),
     out = {...save};
+  delete out.day; // the sitting of today names lessons by their old numbers, so it begins again
   if (save.piece) out.piece = lesson(save.piece); // the id of a piece stays as it is
   if (save.from) out.from = start[save.from] || lesson(save.from);
   if (save.pd) {

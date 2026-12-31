@@ -3,10 +3,11 @@
 import {dreaming, save, store, today} from '../state.js';
 import {LAYERS} from '../content/layers.js';
 import {LESSONS} from '../content/lessons.js';
-import {SC, SC1} from '../content/scales.js';
+import {CH, SC, SC1} from '../content/scales.js';
 import {VENUE, venueOf} from '../content/venues.js';
 import {isAdded} from '../content/added.js';
 import {MEMBERS} from '../content/members.js';
+import {levelFor} from './keys.js';
 import {count} from './score.js';
 
 // The most stars of one run. id: a step of a lesson, as 'L1.2', or the gig of a venue, as 'gig0'.
@@ -39,16 +40,16 @@ export const longestAgo = ps => ps.reduce((a, b) => (a && lastDay(a.id) <= lastD
 // One that is not yours yet comes back every day, before all others. A song you added never does: it waits on its own road, and is no part of the career.
 // A later day is as good: nothing is lost. save.back: for each tune on its way, the day it was played and which of the waits it is in.
 const WAITS = [1, 7]; // days
-const waited = ([day, k]) => Math.round((Date.parse(today()) - Date.parse(day)) / 864e5) - WAITS[k];
+const waited = ([day, k], on = today()) => Math.round((Date.parse(on) - Date.parse(day)) / 864e5) - WAITS[k];
 const missed = id => !!goalFor(id) && !save.mine[id];
 // The big piece of a place (layers.js) never comes back by itself before it is yours, also not when you played it once: its layers teach it.
 export const mayComeBack = id => !LAYERS[id] || !!save.mine[id];
-// the tune that is due, the one that waited longest first. week: it is there for the second time. missed: it is not yours yet.
-export function dueBack() {
+// the tune that is due, the one that waited longest first. week: it is there for the second time. missed: it is not yours yet. on: the day, today if left out
+export function dueBack(on = today()) {
   const [id, back] =
     Object.entries(save.back || {})
-      .filter(([id, b]) => waited(b) >= 0 && mayComeBack(id))
-      .sort(([x, a], [y, b]) => missed(y) - missed(x) || waited(b) - waited(a))[0] || [];
+      .filter(([id, b]) => waited(b, on) >= 0 && mayComeBack(id))
+      .sort(([x, a], [y, b]) => missed(y) - missed(x) || waited(b, on) - waited(a, on))[0] || [];
   return id && {id, week: back[1] > 0, missed: missed(id)};
 }
 // Tune p was played to its end. Call it before save.fin knows, and after learn().
@@ -83,11 +84,17 @@ export const learn = p => {
 };
 // the lessons to rehearse for the gig of venue v
 export const setFor = v => LESSONS.filter((l, i) => VENUE[v].ids.includes(l.id) && i >= first());
-// The lesson you are at, or none when all are learned. One whose tune was missed today has had enough for today: the one after it comes first.
-export const lessonNow = () => {
+// The lesson you are at, or none when all are learned. One whose tune was missed today has had enough for today: the one after it comes first. had: so has the one with this tune.
+export const lessonNow = had => {
   const left = setFor(lastOpen()).filter(l => !learned(l));
-  return left.find(l => !(played(l) && lastDay(tuneOf(l).id) === today())) || left[0];
+  return left.find(l => !(played(l) && (lastDay(tuneOf(l).id) === today() || tuneOf(l).id === had))) || left[0];
 };
+// What comes next on the road at venue v, which is open: a lesson, the big piece, your song or the gig. The road and the sitting of the day (play/rehearsal.js) both ask here, so there is one answer. had: as in lessonNow()
+export function nextUp(v = lastOpen(), had) {
+  if (!locked(v)) return {id: 'gig', v};
+  const l = lessonNow(had);
+  return l ? {id: 'lesson', l, v} : {id: needs(v).find(n => !n.done).id, v};
+}
 // Your level: the first lesson you have not learned. When all are, it is the last one, until the road opens further.
 export const levelNow = () => {
   const set = setFor(lastOpen());
@@ -163,12 +170,69 @@ export const near = i => isOpen(MEMBERS[i].from ?? 0);
 // The last hand position that the warm-up may read in, by its place in POS: the scale with its sharps or flat has been played in its lesson, or the dream skipped that lesson.
 const TAUGHT = ['G1', 'F1', 'D1'];
 // Was the step with this piece played, or its lesson skipped by the dream?
-const knows = id => {
+export const knows = id => {
   const i = LESSONS.findIndex(l => l.parts.some(p => p.id === id)),
     l = LESSONS[i];
   return i < first() || !!save.pd[l.id]?.[l.parts.findIndex(p => p.id === id)];
 };
-const readTo = () => [...TAUGHT.map(knows), false].indexOf(false);
+export const readTo = () => [...TAUGHT.map(knows), false].indexOf(false);
+// Was the lesson with this piece learned, or skipped by the dream?
+export const taught = id => past(LESSONS.findIndex(l => l.parts.some(p => p.id === id)));
+// the same for lesson number i, from 0
+export const past = i => i < first() || learned(LESSONS[i]);
+
+// ---------- what the warm-up may ask for ----------
+// Each thing is taught in a lesson, found by a piece of it. The warm-up, the sitting of the day and the lists of the rehearsal ask for nothing before that.
+// The last step of the reading lines (STEPS in content/reading.js) that you know the rhythms and the hands for, or -1: no line yet.
+const RHYTHMS = [
+  ['L1a', 1], // five notes on the page
+  ['eighths', 3],
+  ['dots', 5],
+  ['L3a', 6], // the left hand
+  ['C1', 9], // the hand moves along the keys
+];
+export function readMost() {
+  const next = RHYTHMS.findIndex(([id]) => !knows(id));
+  return next < 0 ? RHYTHMS.at(-1)[1] : next ? RHYTHMS[next - 1][1] : -1;
+}
+// playing back by ear: from the first round of it in a lesson, and in minor from the minor chords on
+export const earMost = () => (!knows('joyLeft') ? -1 : knows('L18a') ? 9 : 2);
+// a scale with the left hand, alone or with the right one
+export const leftScales = () => knows('L5a');
+// how far the chords of a key may go: the last step of STEPS in content/scales.js that you know from a lesson
+const CHORDS = ['L10a', 'L16a', 'chordsRight', 'L16a', 'L21a'];
+export const chordMost = () => [...CHORDS.map(knows), false].indexOf(false);
+// The chase asks for the scale with the thumb under, so it waits for the lesson that teaches it.
+export const canChase = () => taught('C1');
+// The lists of the rehearsal show what is open by now, and the rest comes as you reach it: the kinds of practice (KINDS in why.js), the lines to read, and the tunes by ear in so many hand positions.
+export const kindOpen = kind =>
+  ({
+    scales: () => knows('C1') || SC1.some(levelFor),
+    chords: () => knows('L6a') || CH.some(levelFor),
+    read: () => readMost() >= 0,
+    ear: () => earMost() >= 0,
+  })[kind]?.() ?? true;
+export function lineOpen(id) {
+  const at = /^ln(\d)(.)$/.exec(id);
+  if (at) return +at[1] <= readTo() && (at[2] === 'r' || knows('L3a'));
+  return {
+    lnreal: () => readTo() === TAUGHT.length, // it can be in any of the positions
+    'r-treble': () => knows('C1'),
+    'r-bass': leftScales,
+    'r-both': leftScales,
+  }[id]();
+}
+export const earOpen = i => i <= readTo();
+// A key (its scale or its chords) is there once you have played it, or a lesson of it. From the studio on, so are the major keys with few signs, from the send-off on the minor ones too, and in the end all.
+export function keyOpen(p) {
+  const v = lastOpen(),
+    [STUDIO, SENDOFF] = [3, 4],
+    key = p.of.replace('ch', ''),
+    minor = key.endsWith('m');
+  if (levelFor(p) || LESSONS.some((l, i) => l.parts.some(x => x.of === p.of) && (i < first() || save.pd[l.id])))
+    return true;
+  return v > SENDOFF || (v >= (minor ? SENDOFF : STUDIO) && Math.abs(p.k || 0) <= v);
+}
 // The position your reading has come to: the warm-up reads there, and a good line there moves you on, once the next one is taught.
 // Without the dream you start in C and climb in save.rpOwn, as save.rp would hold back the lines of your lessons too.
 export const readAt = () => Math.min(save.rp ?? save.rpOwn ?? 0, readTo());

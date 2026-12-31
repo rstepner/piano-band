@@ -17,11 +17,11 @@ import {
   lastOpen,
   layersAt,
   learned,
-  lessonNow,
   levelNow,
   lockOf,
   locked,
   needs,
+  nextUp,
   played,
   starsOf,
   stepsDone,
@@ -71,7 +71,7 @@ function profile() {
   const l = levelNow();
   openPage(
     'keys',
-    `<h2 class="level">Level ${LESSONS.indexOf(l) + 1} of ${LESSONS.length}<small>${nick(l)}</small></h2><div class="nums">${nums()}<button id="keepb" hidden></button></div><div class="wheel">${wheel(fields, k => `data-k="${k}" aria-label="${label(k)}"`)}<button data-find>${ic('moon')}Find my level</button></div>`,
+    `<h2 class="level">Lesson ${LESSONS.indexOf(l) + 1} of ${LESSONS.length}<small>${nick(l)}</small></h2><div class="nums">${nums()}<button id="keepb" hidden></button></div><div class="wheel">${wheel(fields, k => `data-k="${k}" aria-label="${label(k)}"`)}<button data-find>${ic('moon')}Find my level</button></div>`,
     text,
   );
   to.account?.();
@@ -93,8 +93,8 @@ const lessonOf = id => LESSONS.find(l => l.id === id);
 function nextAt(v) {
   if (song()) return stopsOf(song()).find(s => !s.side && !s.done.every(Boolean))?.id || 'whole';
   if (!isOpen(v)) return '';
-  if (!locked(v)) return 'gig' + v;
-  return lessonNow()?.id || needs(v).find(n => !n.done).id + v; // the big piece, or your song
+  const {id, l} = nextUp(v);
+  return l ? l.id : id + v; // the big piece, your song or the gig
 }
 
 // a tap on a stop. A lesson or a gig starts at once: the browser lets sound and MIDI start only inside the tap.
@@ -114,6 +114,12 @@ export function tapStop(id) {
   finale();
   play();
 }
+
+// from the sitting of today: the gig of venue v, on its road
+to.toGig = v => {
+  openPlace(v);
+  tapStop('gig' + v);
+};
 
 const unit = () => win.u * (win.up ? 1.35 : 1); // held upright there is more room under the band, so the road is larger there
 const LOCK = `<span class="lock">${ic('lock')}</span>`,
