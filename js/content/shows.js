@@ -1,0 +1,287 @@
+// The short animation at the start of a lesson: its new thing on the keys, on the page and in sound, all at once, before you play anything.
+// js/draw/show.js draws one, js/play/copy.js plays it. Here is only what is in it.
+//
+// SHOWS has one for each lesson, by the id of a piece in that lesson: its first step, if that has no other lesson. A lesson without one starts with its intro or its bit.
+// It takes 6 to 12 seconds with everything, and shows one thing. Its notes are the ones the lesson teaches: look at its first step.
+// tests/content.test.js tells what is wrong with one.
+//
+// THE MUSIC, written as in tune() (tune.js):
+//   right, left    the notes of each hand: 'C4 D4:2 C4+E4+G4 r'. A note without a length lasts one beat. inner: a second voice of the right hand, under the first.
+//   bpm            beats a minute, 60 when left out. So a beat is a second: 8 beats and the start and the end make about 10 seconds.
+//   bar, big, q    beats in a bar, 4 when left out. For 6/8: bar: 6, big: 3, q: 2, and a beat is an eighth note.
+//   def            how long a note without a length is
+//   pick           beats before the first bar
+//   k, keyAt       sharps (flats below 0) at the start of the line, and [[bar, k], ...] where that changes. Bars count from 0.
+//   lclef, rclef   another clef, as {0: 'treble'}
+//   sym, h         the names of the chords, one for each bar (or for each hb beats): sym: true, h: 'C Am'. A name shows where it changes, and one space more leaves a bar without: ' C'.
+//   dyn            loud and soft: [[beat, 'p'], [beat, '<'], [beat, 'f']]. You hear it, and the blocks of 'beats' are as high as the notes are loud.
+//   phr            smooth: an arc over the right hand, [[beat of its first note, beat of its last], ...]
+//   short          true: every note shorter than a beat is played short, and has its dot
+//   pedal          true, or the beats where it goes down anew. What it holds rings on, and 'beats' has a line for it.
+//   swing          true: pairs of eighths are played long and short, with the sign for it on the page. A number: only from that beat on, without the sign, to hear even ones first.
+//
+// THE FINGERS: rightHand and leftHand, one group for each time that hand plays, with a finger for each of its keys from low to high: '1 2 3 135'.
+//   With them a hand is drawn that plays it, and its thumb crosses by itself. Without them only the keys light up, which is enough when the fingers are not the point.
+//   The keyboard is as wide as the notes and marks need: within two and a half octaves the keys stay large on a phone.
+//
+// THE WORDS: say, one to three captions, [[beat it comes at, 'words'], ...], the first at 0. Each stands until the next one comes.
+//   Small plain words, true at that moment. The test counts if there is time to read it. All of them in a row are also what a player reads who asked for less motion.
+//
+// THE MARKS: marks, a list of {show, at, till}. at: the beat it comes at. till: the beat it goes, else it stays. show is one of these:
+//   arrow  {from, to, word}  from key to key (midi numbers) over the keyboard, and on the page to the note at that beat from the one before, when those are its two notes, one higher than the other.
+//                            For a sharp or a flat, a step, a leap, a thumb that crosses, a note of a chord that moves. word: a short one, like '♯'
+//   keys   {keys, word}      a bracket over these keys of the keyboard, played or not
+//   chord  {hand}            a bracket around the notes of the chord at that beat, on the page and over the keys. hand: 'left' or 'right', when both play there
+//   group  {to, word}        a bracket over the music from that beat up to beat to: a pattern that comes back, notes that share a beat.
+//                            No word where the names of the chords are printed (sym): they stand there
+//   ring   {sign}            a ring around the note at that beat, with its dot and its sharp or flat. sign: around the signs just before it instead, by their name in
+//                            draw/glyphs.js: 's' and 'b' the sharps and flats, 'bass' and 'treble' the clefs
+//   beats  {to, word}        a row under the music that counts the beats from there up to beat to. In it each note is a block that grows for as long as it sounds,
+//                            with a line for each hand and voice. For long and short, dots, quick notes, notes between the beats, triplets, a waltz.
+//                            Up to three rows stand under each other, so that two ways to play can be compared: even over swung. word: what this row is
+
+import {barNo, layout, left, pedals, swung} from '../music.js';
+import {tune} from './tune.js';
+
+export const MARKS = ['arrow', 'keys', 'chord', 'group', 'ring', 'beats'];
+
+export const SHOWS = {
+  // ---------- the garage ----------
+  cde: {
+    right: 'C4:4 D4 E4:3',
+    rightHand: '1 2 3',
+    say: [
+      [0, 'Middle C is just left of the two black keys.'],
+      [4, 'D and E are the next two white keys.'],
+    ],
+    marks: [{show: 'keys', at: 0, keys: [61, 63], word: 'two black keys'}],
+  },
+  L1a: {
+    right: 'C4 D4 E4 F4 G4:4',
+    rightHand: '1 2 3 4 5',
+    say: [
+      [0, 'One step up on the page is the next key.'],
+      [4, 'Five keys, and one finger for each.'],
+    ],
+    marks: [
+      {show: 'arrow', at: 1, from: 60, to: 62},
+      {show: 'arrow', at: 2, from: 62, to: 64},
+      {show: 'arrow', at: 3, from: 64, to: 65},
+      {show: 'arrow', at: 4, from: 65, to: 67},
+    ],
+  },
+  beats: {
+    bpm: 80,
+    right: 'C4 C4 C4 C4 D4:2 D4:2 E4:4',
+    rightHand: '1 1 1 1 2 2 3',
+    say: [
+      [0, 'A filled note lasts one beat.'],
+      [4, 'An open note with a stem lasts two.'],
+      [8, 'An open note with no stem lasts four.'],
+    ],
+    marks: [
+      {show: 'beats', at: 0, to: 4},
+      {show: 'beats', at: 4, to: 8},
+      {show: 'beats', at: 8, to: 12},
+    ],
+  },
+  eighths: {
+    right: 'C4 C4 C4 C4 C4 C4 C4:.5 C4:.5 C4',
+    rightHand: '1 1 1 1 1 1 1 1 1',
+    say: [
+      [0, 'One note on each beat.'],
+      [4, 'Now two quick notes share beat 3.'],
+    ],
+    marks: [
+      {show: 'beats', at: 0, to: 4},
+      {show: 'beats', at: 4, to: 8},
+      {show: 'group', at: 6, to: 7, word: 'one beat'},
+    ],
+  },
+  dots: {
+    bpm: 56,
+    right: 'E4 D4 D4:2 E4:1.5 D4:.5 D4:2',
+    rightHand: '3 2 2 3 2 2',
+    say: [
+      [0, 'Two even notes, one beat each.'],
+      [4, 'A dot: half as long again.'],
+      [6, 'The quick note comes on the and.'],
+    ],
+    marks: [
+      {show: 'beats', at: 0, to: 4},
+      {show: 'beats', at: 4, to: 8},
+      {show: 'ring', at: 4},
+    ],
+  },
+  L3a: {
+    left: 'C3 D3 E3 F3 G3:4',
+    leftHand: '5 4 3 2 1',
+    say: [
+      [0, 'This is the bass clef, for low notes.'],
+      [4, 'Little finger on C, thumb on G.'],
+    ],
+    marks: [{show: 'ring', at: 0, sign: 'bass'}],
+  },
+  hold: {
+    left: 'C3:4 C3:4',
+    right: 'C4 D4 E4 D4 E4 F4 G4 E4',
+    leftHand: '5 5',
+    rightHand: '1 2 3 2 3 4 5 3',
+    say: [
+      [0, 'Both hands start together.'],
+      [2, 'The left hand holds its note for the whole bar.'],
+    ],
+    marks: [{show: 'beats', at: 0, to: 8}],
+  },
+
+  // ---------- the open mic ----------
+  L6a: {
+    left: 'C3 E3 G3 r C3+E3+G3:4',
+    leftHand: '5 3 1 531',
+    sym: true,
+    h: ' C',
+    say: [
+      [0, 'C, E and G, one after the other.'],
+      [4, 'All at once: a chord.'],
+      [6, 'Its name is C.'],
+    ],
+    marks: [{show: 'chord', at: 4}],
+  },
+  chordHold: {
+    left: 'C3+E3+G3:4 C3+E3+G3:4',
+    right: 'C4 D4 E4 D4 E4 F4 G4 E4',
+    leftHand: '531 531',
+    rightHand: '1 2 3 2 3 4 5 3',
+    say: [
+      [0, 'The chord comes on beat 1.'],
+      [2, 'It holds on while the right hand plays the tune.'],
+    ],
+    marks: [
+      {show: 'chord', at: 0, hand: 'left'},
+      {show: 'beats', at: 0, to: 8},
+    ],
+  },
+
+  // ---------- the bar tour ----------
+  C1: {
+    right: 'C4 D4 E4 F4 G4 A4 B4 C5',
+    rightHand: '1 2 3 1 2 3 4 5',
+    say: [
+      [0, 'Eight keys, but only five fingers.'],
+      [2, 'After finger 3, the thumb goes under to F.'],
+      [5, 'Now four more fingers reach up to C.'],
+    ],
+    marks: [{show: 'arrow', at: 3, from: 64, to: 65, word: 'thumb under'}],
+  },
+  L5a: {
+    left: 'C3 D3 E3 F3 G3 A3 B3 C4',
+    leftHand: '5 4 3 2 1 3 2 1',
+    say: [
+      [0, 'The left hand starts with finger 5.'],
+      [3, 'After the thumb, finger 3 goes over to A.'],
+      [6, 'And the thumb ends on middle C.'],
+    ],
+    marks: [{show: 'arrow', at: 5, from: 55, to: 57, word: '3 goes over'}],
+  },
+  G1: {
+    right: 'F4 F#4:3 E4 F#4 G4:2',
+    rightHand: '4 4 3 4 5',
+    keyAt: [[1, 1]],
+    say: [
+      [0, 'This is F.'],
+      [1, 'A sharp: the next key to the right.'],
+      [4, 'Here it is for every F that comes.'],
+    ],
+    marks: [
+      {show: 'arrow', at: 1, from: 65, to: 66, word: '♯'},
+      {show: 'ring', at: 1, till: 4},
+      {show: 'ring', at: 4, sign: 's'},
+    ],
+  },
+  F1: {
+    right: 'B4 Bb4:3 G4 A4 Bb4:2',
+    rightHand: '4 4 2 3 4',
+    keyAt: [[1, -1]],
+    say: [
+      [0, 'This is B.'],
+      [1, 'A flat: the next key to the left.'],
+      [4, 'Here it is for every B that comes.'],
+    ],
+    marks: [
+      {show: 'arrow', at: 1, from: 71, to: 70, word: '♭'},
+      {show: 'ring', at: 1, till: 4},
+      {show: 'ring', at: 4, sign: 'b'},
+    ],
+  },
+  D1: {
+    k: 2,
+    right: 'D4 E4 F#4 G4 A4 B4 C#5 D5',
+    rightHand: '1 2 3 1 2 3 4 5',
+    say: [
+      [0, 'Two sharps at the start.'],
+      [2, 'So F is the black key, F sharp.'],
+      [5, 'And C is C sharp.'],
+    ],
+    marks: [
+      {show: 'ring', at: 0, sign: 's'},
+      {show: 'arrow', at: 2, from: 65, to: 66, word: '♯'},
+      {show: 'arrow', at: 6, from: 72, to: 73, word: '♯'},
+    ],
+  },
+};
+
+// the one of lesson l, if it has one
+export const showOf = l => l && SHOWS[l.parts.find(p => SHOWS[p.id])?.id];
+
+export const LEAD = 0.7, // seconds before the first beat
+  TAIL = 1.6; // and after the last one
+// A show made ready to be played: p is its music as a piece, notes all that sounds, hands what the drawn hands do, all in seconds from its start.
+// when(beat) is the second a beat comes at. secs: how long it all takes.
+export function ready(show) {
+  const {right, left: low, inner, rightHand, leftHand, say, marks = [], swing, ...rest} = show,
+    p = tune({id: 'show', bar: 4, bpm: 60, dyn: [], ...rest, right, left: low, inner, swing: swing === true});
+  p.h = (p.h || '').split(' ');
+  if (!right && !inner) p.side = 'l'; // only its own staff
+  layout(p);
+  const per = 60 / p.bpm,
+    from = swing === true ? 0 : (swing ?? Infinity),
+    // where beat b falls when it is played, in beats
+    felt = b => (b >= from ? swung({swing: true}, b) : b),
+    when = b => LEAD + (felt(b) + (p.pick || 0)) * per,
+    last = p.ev.at(-1),
+    end = last.p + last.d,
+    lifts = pedals(p);
+  const notes = p.ev.flatMap((e, i) =>
+    e.n.map(n => {
+      const long = n.len ?? e.d,
+        to = e.p + (p.short && long < 1 ? long / 2 : long), // the key comes up
+        held = lifts.some(b => b < to - 1e-6);
+      return {
+        i,
+        m: n.m,
+        left: left(p, n),
+        inner: !!n.inner,
+        from: e.p,
+        to,
+        rings: held ? (lifts.find(b => b >= to - 1e-6) ?? end) : to, // and the sound is over
+      };
+    }),
+  );
+  const hands = [
+    [true, leftHand],
+    [false, rightHand],
+  ].flatMap(([lh, groups]) => {
+    const own = notes.filter(n => n.left === lh).sort((a, b) => a.from - b.from || a.m - b.m),
+      steps = [...new Set(own.map(n => n.from))].map(b => own.filter(n => n.from === b));
+    return steps.length
+      ? {
+          hand: lh ? 'left' : 'right',
+          steps: steps.map(s => s.map(n => n.m)),
+          fingers: groups ? groups.split(/\s+/).map(f => [...f].map(Number)) : null,
+          when: steps.map(s => when(s[0].from)),
+          until: steps.map(s => s.map(n => when(n.to) - 0.07)), // a key comes up just before it goes down again
+        }
+      : [];
+  });
+  return {p, say, marks, notes, hands, felt, when, end, secs: when(end) + TAIL, bars: barNo(p, end - 1e-3) + 1};
+}

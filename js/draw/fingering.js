@@ -18,6 +18,9 @@
 // follow(host, {hand, steps, fingers, when}) draws a hand that goes along with music, and gives {at}: at(t) shows it at t seconds, quiet: with no key down.
 //   fingers  for each step the finger of each of its notes, so a key may have another one the next time. null: they are not known, and only the keys are shown
 //   when     when each step goes down, in seconds
+// together(host, hands, {over, tall, also, middleC}) draws one hand or two on one keyboard, for the start of a lesson (draw/show.js), and gives {at}: at(t) shows them at t seconds.
+//   hands   a list of what follow() takes, each with until: for each step, when each of its keys comes up again
+//   over    room over the keys for marks. tall: how much is seen from the top of the keys down. also: more keys that must be in the picture. middleC: where its name stands: 'over' the key, 'beside' it on the left, or '' for nowhere
 const U = 40,
   KEY = 142,
   BLACK = 50; // width of a white key, length of a white and a black key
@@ -38,7 +41,7 @@ const ROOT = 161; // the knuckle line, when every finger is on a white key
 const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 const isBlack = m => [1, 3, 6, 8, 10].includes(m % 12);
 const white = m => Math.floor(m / 12) * 7 + [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6][m % 12]; // the white key at or just under a note
-const keyX = m => (white(m) + (isBlack(m) ? 1 : 0.5)) * U;
+export const keyX = m => (white(m) + (isBlack(m) ? 1 : 0.5)) * U;
 const ease = k => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
 const mix = (a, b, k) => a + (b - a) * k;
 const spin = ([x, y], deg) => {
@@ -90,6 +93,51 @@ export function follow(host, {hand, steps, fingers, when}) {
   const line = fingers ? timeline(steps, (i, m) => fingers[i][steps[i].indexOf(m)], side, when) : noHand(steps, when),
     art = draw(host, keys, side, line);
   return {at: (t, quiet) => art({...line.at(t), ...(quiet && {down: [], lit: []})})};
+}
+export function together(host, hands, more) {
+  const keys = {},
+    list = hands.map(({hand, steps, fingers, when, until}) => {
+      const side = hand === 'left' ? -1 : 1;
+      steps.forEach((s, i) => s.forEach((m, j) => (keys[m] ||= fingers ? fingers[i][j] : '')));
+      return {
+        side,
+        steps,
+        fingers,
+        when,
+        until,
+        line: fingers ? timeline(steps, (i, m) => fingers[i][steps[i].indexOf(m)], side, when) : noHand(steps, when),
+      };
+    }),
+    lines = list.map(h => h.line);
+  const all = {
+      from: Math.min(...lines.map(l => l.from)),
+      to: Math.max(...lines.map(l => l.to)),
+      turns: lines.flatMap(l => l.turns),
+      bare: lines.every(l => l.bare),
+    },
+    art = draw(host, keys, 1, all, {...more, hands: list.length});
+  return {
+    at(t) {
+      const now = list.map(({side, steps, fingers, when, until, line}) => {
+        const down = [],
+          lit = [];
+        steps.forEach((s, i) =>
+          s.forEach((m, j) => {
+            if (t < when[i] || t >= until[i][j]) return;
+            down.push(m);
+            if (fingers) lit.push(fingers[i][j]);
+          }),
+        );
+        return {...line.at(Math.min(t, when.at(-1) + 1)), side, down, lit}; // after its last note the hand stays
+      });
+      art({
+        hands: now,
+        down: now.flatMap(h => h.down),
+        near: now.flatMap(h => h.near),
+        place: now.map(h => h.place || {}),
+      });
+    },
+  };
 }
 // the keys go down, and there is no hand to see
 function noHand(steps, when) {
@@ -396,27 +444,34 @@ function chain(f, a, c) {
   });
 }
 
-function draw(host, keys, side, {turns, from, to, bare}) {
-  const all = Object.keys(keys).map(Number),
+function draw(
+  host,
+  keys,
+  side,
+  {turns, from, to, bare},
+  {over = 0, tall: seen, also = [], middleC = 'over', hands = 1} = {},
+) {
+  const all = [...Object.keys(keys).map(Number), ...also],
     wl = Math.min(...all.map(white)),
     wr = Math.max(...all.map(m => white(m) + (isBlack(m) ? 1 : 0)));
   const pad = Math.max(0.9, (8 - (wr - wl + 1)) / 2),
     x0 = Math.min((wl - pad) * U, from),
     W = Math.max((wr + 1 + pad) * U, to) - x0,
     tall = host.clientHeight,
-    small = tall && tall < 120,
-    H = small || bare ? 150 : 312; // in the small box while you play there is only room for the keys and the fingers
+    small = !over && tall && tall < 120,
+    H = small || bare ? 150 : seen || 312; // in the small box while you play there is only room for the keys and the fingers
   // over the keys: which one is middle C, or on which side it is
-  const top = small ? 0 : 36,
+  const top = small ? 0 : 36 + over,
     wide = Math.max(W, ((H + top) * host.clientWidth) / (tall || 1)),
     [from0, to0] = [x0 + W / 2 - wide / 2, x0 + W / 2 + wide / 2],
     c = keyX(60),
     off = c < from0 + U / 2 ? -1 : c > to0 - U / 2 ? 1 : 0,
     at = off < 0 ? from0 + 66 : off ? to0 - 66 : Math.max(from0 + 40, Math.min(to0 - 40, c)),
-    tip = off ? `M${at + off * 40} -21l${off * 12} 7l${-off * 12} 7z` : `M${c - 7} -10h14l-7 9z`;
+    up = off && over && also.some(m => Math.abs(keyX(m) - at) < 90) ? 24 : 0, // a mark is there: its name goes over it
+    tip = off ? `M${at + off * 40} ${-21 - up}l${off * 12} 7l${-off * 12} 7z` : `M${c - 7} -10h14l-7 9z`;
   const middle =
     top &&
-    `<rect x="-999" y="-60" width="9999" height="60" fill="${GROUND}"/><text x="${n1(at)}" y="${off ? -8 : -14}" fill="${IVORY}">middle C</text><path d="${tip}" fill="${IVORY}"/><path d="M-999 0H9999" stroke="${PLUM}" stroke-width="2"/>`;
+    `<rect x="-999" y="${-top - 24}" width="9999" height="${top + 24}" fill="${GROUND}"/>${!middleC ? '' : `<text x="${n1(middleC === 'beside' && !off ? c : at)}"${middleC === 'beside' && !off ? ' text-anchor="end"' : ''} y="${off ? -8 - up : -14}" fill="${IVORY}">middle C</text><path d="${tip}" fill="${IVORY}"/>`}<path d="M-999 0H9999" stroke="${PLUM}" stroke-width="2"/>`;
   const num = (x, y, n, size, m) => `<text data-n="${m}" x="${n1(x)}" y="${y}" font-size="${size}">${n}</text>`;
   // the keyboard runs on past both sides, so any box shape is filled
   let whites = '',
@@ -443,19 +498,20 @@ function draw(host, keys, side, {turns, from, to, bare}) {
     }
     if (lab && !turns.includes(m)) lines += num(isBlack(m) ? nx : nx - 2.2, 23, lab, l && r ? 14 : 17, m);
   }
-  host.innerHTML = `<svg viewBox="${n1(x0)} ${-top} ${n1(W)} ${H + top}" preserveAspectRatio="xMidYMin meet" aria-hidden="true" style="display:block;width:100%;height:100%;overflow:hidden;background:${GROUND};font:800 17px Figtree,system-ui,sans-serif" text-anchor="middle" fill="${PLUM}">
+  host.innerHTML = `<svg viewBox="${n1(x0)} ${-top} ${n1(W)} ${H + top}" preserveAspectRatio="xMidY${seen && bare ? 'Mid' : 'Min'} meet" aria-hidden="true" style="display:block;width:100%;height:100%;overflow:hidden;background:${GROUND};font:800 17px Figtree,system-ui,sans-serif" text-anchor="middle" fill="${PLUM}">
     <g transform="translate(${OFF})">${whites}${blacks}<rect x="-999" y="-20" width="9999" height="16" fill="#4d1b43"/></g>
     <g stroke="${PLUM}" stroke-width="2" stroke-linecap="round"><g stroke-width="2">${lines.replace(/<text/g, '<text stroke="none"')}</g><path d="M-999 ${KEY}H9999" fill="none"/></g>
     ${rings}${middle || ''}
-    <g class="hand" stroke-linejoin="round" stroke-linecap="round"></g></svg>`;
+    ${'<g class="hand" stroke-linejoin="round" stroke-linecap="round"></g>'.repeat(hands)}</svg>`;
   const svg = host.firstChild,
-    box = svg.querySelector('.hand');
+    boxes = svg.querySelectorAll('.hand');
   let shown = '';
-  return ({pose, down, near, named, lit, place = {}}) => {
-    const now = down + ' ' + near + ' ' + Object.keys(place);
+  return ({pose, down, near, named, lit, place = {}, hands: both = [{pose, lit, named, side}]}) => {
+    const places = [place].flat().flatMap(Object.entries),
+      now = down + ' ' + near + ' ' + places.map(([f]) => f);
     if (shown !== now) {
       shown = now;
-      for (const [f, {m}] of Object.entries(place)) svg.querySelector(`[data-n="${m}"]`).textContent = f; // it may have had another one
+      for (const [f, {m}] of places) svg.querySelector(`[data-n="${m}"]`).textContent = f; // it may have had another one
       for (const g of svg.querySelectorAll('[data-m]')) {
         const m = +g.dataset.m;
         if (m in keys) {
@@ -466,7 +522,7 @@ function draw(host, keys, side, {turns, from, to, bare}) {
         }
       }
     }
-    if (pose) box.innerHTML = handArt(pose, lit, named, side);
+    both.forEach((h, i) => h.pose && (boxes[i].innerHTML = handArt(h.pose, h.lit, h.named, h.side)));
   };
 }
 
