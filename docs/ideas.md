@@ -1,6 +1,6 @@
 # Ideas
 
-What was asked for and is not built. An idea that is taken up becomes an issue and leaves this list. What was turned down is in `.out-of-scope/` and in the decisions in `docs/adr/`.
+What was asked for and is not built. An idea that is taken up becomes an issue and leaves this list. What was turned down is in [ADR 0012](adr/0012-ideas-that-were-turned-down.md) and in the other decisions in `docs/adr/`.
 
 ## Choose what type of musician to become
 
