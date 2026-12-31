@@ -16,8 +16,9 @@ globalThis.Image ??= class {
 globalThis.document ??= {body: {classList: {add() {}, remove() {}}}};
 const {LESSONS} = await import('../js/content/lessons.js');
 await import('../js/content/pieces.js'); // puts the pieces that lessons only name in their place
-const {VENUE} = await import('../js/content/venues.js');
-const {behind, learned, lessonNow, markOf, ready, tuneOf, whyNow} = await import('../js/play/progress.js');
+const {VENUE, venueOf} = await import('../js/content/venues.js');
+const {LAYERS} = await import('../js/content/layers.js');
+const {behind, learned, lessonNow, locked, markOf, ready, tuneOf, whyNow} = await import('../js/play/progress.js');
 const {save: state} = await import('../js/state.js');
 const both = (mine, cloud) => merge({save: mine, songs: []}, {save: cloud, songs: []}).save;
 
@@ -150,6 +151,12 @@ const WAS =
   L30a rl L30b | L32a er L32b | L31a er L31b | L17a rl L17b | L33a L33b`
     .split('|')
     .map(l => l.trim().split(/\s+/));
+// what an old save has as yours: the last tune of a lesson, never another tune in it, nor a layer of the big piece
+const GOAL = WAS.map(steps => steps.findLast(id => !/^(pre|er$|rl$)/.test(id)));
+const learnt = list => ({
+  pd: Object.fromEntries(list.map(i => [`L${i + 1}`, {...WAS[i].map(() => 1)}])),
+  mine: Object.fromEntries(list.map(i => [GOAL[i], 1])),
+});
 const stepAt = place => {
   const [id, k] = place.split('.'),
     p = LESSONS.find(l => l.id === id)?.parts[k];
@@ -177,6 +184,57 @@ test('a save from before both changes goes through the two of them', () => {
         assert.deepEqual(save, renumber({list: 1, pd: {[l]: {[n]: 1}}, star: {[to]: 2, gig3: 3}}), `${id}.${k}`);
     });
 });
+test('an old lesson that was learned: what was made of it is learned, passed or behind you, and no gig that was open is locked', () => {
+  const was = structuredClone(state),
+    all = WAS.map((_, i) => i),
+    carried = (list, more = {}) => {
+      Object.keys(state).forEach(k => delete state[k]);
+      Object.assign(state, structuredClone(was), {open: 0}, renumber({list: 1, ...learnt(list), ...more}));
+    },
+    // the old lessons that each lesson of today has its steps from
+    from = Object.fromEntries(
+      LESSONS.map(l => [l.id, all.filter(i => l.id in renumber({list: 1, ...learnt([i])}).pd)]),
+    );
+  const closed = [];
+  for (const i of all)
+    for (const l of LESSONS.filter(l => from[l.id].includes(i))) {
+      carried(from[l.id]); // that lesson alone, or with the others that share this one
+      if (!ready(l)) closed.push(`old ${i + 1}: ${l.id} ${l.nick}`);
+    }
+  assert.deepEqual(closed, []);
+  // each place with its old lessons learned, its big piece played and your song rehearsed, as its gig asked
+  const ENDS = [5, 9, 14, 21, 27, 32, 37, 42];
+  ENDS.forEach((n, v) => {
+    const {own, big} = VENUE[v],
+      layers = big && Object.fromEntries(LAYERS[big].last.map(p => [p.id, 1]));
+    carried(all.slice(0, n), {open: v, song: {}, layers, fin: {[own]: 1}});
+    const waits = LESSONS.filter(l => venueOf(l.id) <= v && !ready(l)).map(l => l.nick);
+    assert.deepEqual([waits, locked(v)], [[], false], VENUE[v].name);
+  });
+  Object.keys(state).forEach(k => delete state[k]);
+  Object.assign(state, was);
+});
+test('a lesson from behind you: the half done one first, and after three of them only every other day', () => {
+  const was = structuredClone(state),
+    day = n => new Date(Date.now() + n * 864e5).toLocaleDateString('en-CA'),
+    odd = (Date.parse(day(0)) / 864e5) % 2 === 1,
+    waltz = LESSONS.find(l => tuneOf(l).id === 'L31b'),
+    done = l => (state.pd[l.id] = {...l.parts.map(() => 1)});
+  Object.assign(state, renumber({list: 1, ...learnt(WAS.slice(0, 39).map((_, i) => i))}), {open: 7});
+  state.pd[waltz.id] = {0: 1};
+  assert.equal(whyNow(behind()), `Not finished yet: ${waltz.nick}`);
+  done(waltz);
+  assert.equal(whyNow(behind()), 'New since you were here: Rests');
+  state.last = {L1b: day(-1)};
+  done(behind());
+  assert.ok(behind(), 'the third comes the day after');
+  done(behind());
+  assert.equal(!behind(), odd);
+  state.last = {L1b: day(-2)};
+  assert.ok(behind(), 'after a day without the piano there is one');
+  Object.keys(state).forEach(k => delete state[k]);
+  Object.assign(state, was);
+});
 test('an old save from the middle of the road: you go on with the next thing you do not know', () => {
   // all that was learned up to old lesson n, and the lesson of today that is the first one not learned in the place you are at
   const upTo = n => {
@@ -184,7 +242,7 @@ test('an old save from the middle of the road: you go on with the next thing you
       pd = {};
     for (let i = 0; i < n; i++) {
       pd[`L${i + 1}`] = Object.fromEntries(WAS[i].map((_, k) => [k, 1]));
-      for (const id of WAS[i]) mine[id] = 1;
+      mine[GOAL[i]] = 1;
     }
     return renumber({list: 1, piece: `L${n + 1}`, pd, mine});
   };
@@ -264,7 +322,7 @@ test('an old save from the middle of the road: you go on with the next thing you
   // those that ask for less than a tune they have are behind them, on the road too
   assert.deepEqual(
     LESSONS.filter(l => markOf(l) === 'behind you').map(l => l.nick),
-    ['Find your keys', 'Hands together', 'Two chords', 'G major', 'D major', 'Four sharps'],
+    ['Find your keys', 'Hands together', 'Two chords', 'G major', 'D major', 'Slow rocking', 'Four sharps'],
   );
   // today brings the others one by one, each until it is played
   const brought = [];
@@ -279,7 +337,6 @@ test('an old save from the middle of the road: you go on with the next thing you
       'Ties',
       'Three beats',
       'Touch',
-      'Slow rocking',
       'Sixteenth notes',
       'Loud and soft',
       'G sharp',
@@ -294,8 +351,6 @@ test('an old save from the middle of the road: you go on with the next thing you
   const waltz = LESSONS.find(l => tuneOf(l).id === 'L31b');
   state.pd[waltz.id] = {0: 1};
   assert.ok(ready(waltz) && !learned(waltz));
-  for (let l; (l = behind()) !== waltz; state.fin[tuneOf(l).id] = 1)
-    state.pd[l.id] = Object.fromEntries(l.parts.map((_, k) => [k, 1]));
   assert.equal(whyNow(waltz), `Not finished yet: ${waltz.nick}`);
   Object.keys(state).forEach(k => delete state[k]);
   Object.assign(state, fresh);

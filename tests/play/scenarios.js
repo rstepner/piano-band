@@ -1537,6 +1537,8 @@ export const SCENARIOS = {
         SEL.stop(at('bellsBoth')),
       );
       must('an easier one is behind you: ' + label, /behind you/.test(label));
+      const star = await words(t, SEL.stop(at('bunsRest')));
+      must('and a new one says so: ' + star, star.includes('New: Rests'));
       await t.tap('homeBtn');
       await t.tap('homeBtn');
       await t.tap('today');

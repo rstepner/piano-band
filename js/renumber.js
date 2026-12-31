@@ -8,7 +8,7 @@
 // from, by: old lesson number `from` and all after it only moved, by so many places.
 // start: where the lesson that the dream put you at (save.from) is now, if that is not where its first step went.
 // stay: the lesson you are at (save.piece, save.from) when the one you were at went to another place on the road.
-// passed: tunes that the road now has behind you, each with the old one that shows it: when that one is yours, the road and its gig do not wait for the new one.
+// passed: tunes that the road now has behind you, each with the old one that shows it, or any of a few. That is the last tune of an old lesson, as no other one was ever kept as yours. When it is yours, the road and its gig do not wait for the new one.
 // You never played it, so it is not yours and its lesson is not done: save.passed keeps it, and the sitting of today brings it (behind() in js/play/progress.js).
 // older: the same, for a tune the game had before, so you may have begun its lesson.
 // easier: the same, for a tune that asks for less than the old one did. The road shows it as behind you, and the sitting does not bring it.
@@ -84,11 +84,10 @@ const CHANGES = [
     stay: {L19: 'L27', L25: 'L31', L26: 'L31', L27: 'L31', L29: 'L38', L38: 'L49', L40: 'L49'},
     // The tunes that are new, and those that stand earlier on the road now
     passed: {
-      bunsRest: 'susannaChords',
+      bunsRest: ['susannaChords', 'L14b'], // two old lessons came after its place, one with its drill
       saintsEven: 'L6b',
       lavender: 'L7b',
       yankee: 'susannaRight',
-      starBroken: 'odeRock',
       tell: 'L14b',
       surprise: 'L19b',
       nunSich: 'elise',
@@ -105,6 +104,7 @@ const CHANGES = [
       maryChords: 'susannaChords',
       goodKing: 'L7b',
       joyD: 'nowell',
+      starBroken: 'bellsRock',
       nunSharp: 'L33b',
     },
     leads: '1575:2070891054',
@@ -144,7 +144,7 @@ function change(save, {steps, from, by, start, stay = {}, passed = {}, easier = 
     [easier, 2],
     [older, 3],
   ])
-    for (const id in list) if (has(list[id]) && !has(id)) out.passed = {...out.passed, [id]: how};
+    for (const id in list) if ([list[id]].flat().some(has) && !has(id)) out.passed = {...out.passed, [id]: how};
   return out;
 }
 // The save by the list of today. One that is already comes back as it is.

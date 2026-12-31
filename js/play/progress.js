@@ -125,20 +125,32 @@ export function nextUp(v = lastOpen(), had) {
   const l = lessonNow(had);
   return l ? {id: 'lesson', l, v} : {id: needs(v).find(n => !n.done).id, v};
 }
-// The first lesson behind you that you have not played to its end: a new one, or one you left half done. The sitting of today brings it before what is next, one each time. Not one that would only be easier than what you play (2, see js/renumber.js).
+// A lesson that is new to you, though the road is past it: nothing of it was played before it came. The road and the sitting of today both say so.
+export const newBehind = l => {
+  const mark = save.passed?.[tuneOf(l).id];
+  return !played(l) && (mark === 1 || (mark === 3 && !stepsDone(l).includes(true)));
+};
+// The lesson behind you that the sitting of today brings before what is next, one each time: first one you left half done, then the new ones as the road has them. Not one that would only be easier than what you play (2, see js/renumber.js).
 // A tune you missed is none of them: that comes back by itself. Nor is a lesson you never opened though the road is past it, as after a dream that put you further back.
-export const behind = () =>
-  LESSONS.find((l, i) => {
-    const mark = save.passed?.[tuneOf(l).id];
-    return (
-      i >= first() && !played(l) && (mark ? mark !== 2 : venueOf(l.id) < lastOpen() && stepsDone(l).includes(true))
-    );
-  });
+// The first three come one day after another. From then on, who plays every day gets one every other day, so that it does not feel like being sent back. After a day without the piano there is always one.
+const EASY = 3;
+export const behind = () => {
+  const left = LESSONS.filter(
+      (l, i) =>
+        i >= first() &&
+        !played(l) &&
+        (newBehind(l) ||
+          (stepsDone(l).includes(true) && (isPassed(l) ? markOf(l) !== 'behind you' : venueOf(l.id) < lastOpen()))),
+    ),
+    had = LESSONS.filter(l => isPassed(l) && save.passed[tuneOf(l).id] !== 2 && played(l)).length,
+    day = Date.parse(today()) / 864e5,
+    yesterday = new Date((day - 1) * 864e5).toISOString().slice(0, 10);
+  if (had >= EASY && day % 2 && Object.values(save.last || {}).includes(yesterday)) return undefined;
+  return left.find(l => !newBehind(l)) || left[0];
+};
 // why lesson l comes, or '' when it is not that one
 export const whyNow = l =>
-  !l || l !== behind()
-    ? ''
-    : `${stepsDone(l).includes(true) && save.passed?.[tuneOf(l).id] !== 1 ? 'Not finished yet' : 'New since you were here'}: ${l.nick}`;
+  !l || l !== behind() ? '' : `${newBehind(l) ? 'New since you were here' : 'Not finished yet'}: ${l.nick}`;
 // Your level: the first lesson you are not through with. When all are, it is the last one, until the road opens further.
 export const levelNow = () => {
   const set = setFor(lastOpen());

@@ -24,6 +24,7 @@ import {
   locked,
   markOf,
   needs,
+  newBehind,
   nextUp,
   starsOf,
   stepsDone,
@@ -162,7 +163,7 @@ function stopsAt(v) {
   return [
     ...ids.map(lessonOf).map(l => ({
       id: l.id,
-      name: l.nick,
+      name: newBehind(l) ? `New: ${l.nick}` : l.nick, // it came into the list behind you
       label: markOf(l) && `, ${markOf(l)}`,
       pic: starPic({learned: 'ok', 'played through': 'mic', 'behind you': 'ok'}[markOf(l)] || '', '', learned(l)), // by microphone it is played through, and one that is only behind you has a tick: each a hollow star with its sign in it
       hollow: !!markOf(l) && !learned(l),
