@@ -8,7 +8,8 @@ const metres = ({metres, why}) =>
 const best = ({metres, best}) => (metres > best ? '<p>Your best yet.</p>' : best ? `<p>Your best is ${best}.</p>` : '');
 const practised = ({practised}) => (practised ? `<p>${practised}</p>` : ''); // practice.js
 const slow = ({slow}) => (slow ? `<p>${slow}</p>` : ''); // reading.js
-const coins = ({coins}) => (coins ? `<p class="paid">+${many(coins, 'coin')}</p>` : '');
+const coins = ({coins, coinWords}) =>
+  coins ? `<p class="paid">+${many(coins, 'coin')}.${coinWords ? ` ${coinWords}` : ''}</p>` : '';
 const daily = ({metres, daily}) =>
   daily
     ? `<p>That was the route of the day.${!daily.best ? '' : metres > daily.best ? ' Your best yet.' : ` Your best is ${daily.best}.`}</p>`

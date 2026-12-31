@@ -351,7 +351,7 @@ export function practise(id) {
 const fullSong = o => ({
   sign: 'coin',
   name: 'Full song',
-  what: 'This is the gig: the whole song, one take, and then you are paid.',
+  what: 'The booking: the whole song in one take. The more notes are right, the better it pays.',
   why: `Each star adds ${tip(o.id)} coins.`,
   hear: byId(o.id),
   go() {

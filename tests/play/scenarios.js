@@ -1740,7 +1740,7 @@ export const SCENARIOS = {
       await t.evalIn(async () => (await import('/js/screens/bookings.js')).openBookings());
       const list = () => t.all('.offer:not(.closed)', 'gig');
       must('three gigs on the list', (await list()).length === 3);
-      must('what the first can pay', (await words(t, SEL.gig(0))).includes('20 to 35'));
+      must('what the first can pay', (await words(t, SEL.gig(0))).includes('up to 35'));
       await t.tap(SEL.gig(0));
       must('the song in three parts, then all of it', (await t.all('#warm [data-p]', 'p')).length === 4);
       await t.tap('warmSkip');
@@ -1758,14 +1758,14 @@ export const SCENARIOS = {
         'silence pays nothing, and it stays on the list',
         quiet.coins === 130 && quiet.book.offer.some(o => o.id === 'bk1') && !quiet.book.played.length,
       );
-      // a third of the notes: half the pay, the bars to fix, and then the full song again
+      // a third of the notes: a quarter of the pay, the bars to fix, and then the full song again
       await t.tap('again');
       await t.play('booking', {
         ...well,
         slips: Object.fromEntries(p.ev.flatMap((_, i) => (i % 3 ? [[i, 'miss']] : []))),
       });
       await t.adv(1500, 'poor');
-      must('a third right pays half', (await saved(t)).coins === 140);
+      must('a third right pays a quarter', (await saved(t)).coins === 135);
       must('it can be fixed', await shown(t, '#missed'));
       await t.tap('#missed');
       await t.play('booking', {beat: 1100, until: '#warm:not([hidden])'});
@@ -1801,7 +1801,7 @@ export const SCENARIOS = {
       const now = (await saved(t)).book.offer.map(o => o.id);
       must('it opened a booking: ' + now, now.includes('bk5'));
       const pay = await t.evalIn(async () => (await import('/js/play/bookings.js')).fee('bk5'));
-      must('that pays more', pay === 50);
+      must('that pays a fifth more: ' + pay, pay === 48);
       must('your own lesson is still yours', mine.piece === piece);
     },
   },
@@ -1993,6 +1993,28 @@ export const SCENARIOS = {
       await t.adv(4100, 'there');
       await t.tap('sceneNext');
       must('the big road, at the new venue', (await bigNow(t)) === 'at1');
+    },
+  },
+  // a gig that is passed pays coins, and says what they are for the first time. The same again pays nothing more
+  'gig-pay': {
+    store: J({...FULL, piece: at('L1b'), ...doneTo(upTo(0)), open: 1}),
+    async run(t) {
+      const pay = async () => {
+        await playGig(t, 0);
+        for (const id of ['L1b', 'buns']) {
+          await run(t, id);
+          await t.adv(2000, 'after ' + id);
+        }
+        must('passed: ' + J(await resultOf(t)), (await resultOf(t)).stars === 3);
+        return words(t, '#res .pay');
+      };
+      const said = await pay();
+      must('a fee and three tips: ' + said, said.startsWith('+70') && said.includes('Coins buy clothes'));
+      must('they are yours', (await saved(t)).coins === 70);
+      await t.tap('play');
+      await skipScene(t);
+      const again = await pay();
+      must('the same again pays nothing more: ' + again, again === '+0' && (await saved(t)).coins === 70);
     },
   },
   // the studio's gig brings the record deal, then the next place. Keys do what taps do.

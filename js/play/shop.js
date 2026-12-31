@@ -7,10 +7,25 @@ import {HALL} from '../content/venues.js';
 import {gigPassed} from './progress.js';
 
 export const money = () => save.coins || 0;
+// The first ones of all say what they are for: earnCoins() returns that line, or '' from then on.
 export function earnCoins(n) {
+  const first = n > 0 && !money() && !save.own?.length;
   save.coins = money() + n;
   store();
+  return first ? 'Coins buy clothes, pianos and lights for the band.' : '';
 }
+// What a booking or a gig pays goes by the notes that were right first time, in four steps: with a quarter of them right it pays a quarter of its fee, and all of it when nearly every note was right.
+const STEPS = [
+  [0.95, 1],
+  [0.75, 0.75],
+  [0.5, 0.5],
+  [0.25, 0.25],
+];
+const share = first => STEPS.find(([from]) => first >= from - 1e-9)?.[1] || 0;
+// what each star adds to a fee, in whole coins
+export const tipOf = fee => Math.round(fee / 4);
+// first: how much was right first time, as gigScore() gives it. n: the stars. Under a quarter of the notes there is no pay at all.
+export const payFor = (fee, first, n) => share(first) && Math.round(fee * share(first)) + tipOf(fee) * n;
 const PRIZES = SHELVES.flatMap(s => s.items.filter(x => x.prize).map(x => [s.id, x.id])); // [shelf, thing]
 export const owns = id => (PRIZES.some(x => x[1] === id) ? gigPassed(HALL) : !!save.own?.includes(id));
 
@@ -32,7 +47,7 @@ export function swapped({id: shelf, many}, id) {
   return now === id ? '' : id;
 }
 export const inUse = (shelf, id) => [look(shelf.id)].flat().includes(id);
-// what a booking pays more for all that is in use
+// how much more a booking pays for all that is in use, in percent of its fee: so a harder tune always pays clearly more
 export const bonus = () =>
   SHELVES.flatMap(s => s.items.filter(x => inUse(s, x.id))).reduce((sum, x) => sum + x.pays, 0);
 export function use(shelf, id) {

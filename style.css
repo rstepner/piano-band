@@ -2327,6 +2327,11 @@ body[data-at='shop'] #hm {
   flex: 1;
   height: 100%;
 }
+.upright .offer .coins {
+  gap: 6px;
+  font-size: calc(20 * var(--u));
+  white-space: nowrap;
+}
 .shop {
   position: relative;
   display: grid;
@@ -2603,6 +2608,44 @@ body[data-kind='step']:has(.nm) {
 }
 .pay .ic {
   height: calc(52 * var(--u));
+}
+/* what coins are for, with the first ones */
+.pay small {
+  position: absolute;
+  top: calc(98 * var(--u));
+  left: 0;
+  width: max-content;
+  color: var(--plum);
+  font-size: calc(18 * var(--u));
+  font-weight: 600;
+}
+/* a gig that opens the next place: in one line under the road */
+[data-kind='end'] .pay {
+  left: calc((380 - 466) * var(--u));
+  top: calc((394 - 220) * var(--u));
+  gap: calc(8 * var(--u));
+  height: calc(32 * var(--u));
+  font-size: calc(28 * var(--u));
+  .ic {
+    height: calc(30 * var(--u));
+  }
+  small {
+    position: static;
+    margin-left: calc(8 * var(--u));
+    font-size: calc(17 * var(--u));
+  }
+}
+/* the last gig */
+body[data-kind='step'] {
+  .won:is(div):has(~ .pay) {
+    --star: 68;
+    --x: 59;
+  }
+  .pay {
+    left: calc((292 - 466) * var(--u));
+    top: calc((280 - 220) * var(--u));
+    font-size: calc(40 * var(--u));
+  }
 }
 [data-kind='paid'] {
   .won:is(div) {
@@ -3080,6 +3123,31 @@ body[data-kind='step']:has(.nm) {
     --x: 254;
     --y: 34;
     --w: 92;
+  }
+}
+/* the coins: of a booking over the buttons, of a gig under all of it, of the last gig over the prize. What they are for stands lowest */
+.upright .pay small {
+  position: absolute;
+  top: calc(224 * var(--u));
+  left: 50%;
+  margin: 0;
+  font-size: calc(17 * var(--u));
+  translate: -50%;
+}
+.upright body[data-kind='end'] .pay {
+  left: 0;
+  top: calc(396 * var(--u));
+  small {
+    top: calc(40 * var(--u));
+  }
+}
+.upright body[data-kind='step'] .pay {
+  left: 0;
+  top: calc(112 * var(--u));
+  height: calc(40 * var(--u));
+  font-size: calc(32 * var(--u));
+  .ic {
+    height: calc(34 * var(--u));
   }
 }
 

@@ -130,13 +130,13 @@ function over(v, won) {
 // won: which of the three stars. crowd: a gig, [stayed, room]
 // signs: how the tune was touched, see touched() in touch.js
 let last = null; // what is up, to draw it again when the phone is turned
-// pay: a booking, the coins it brought
+// pay: a booking, or a gig that was passed, {more: the coins it brought, words: what coins are for, the first time}
 // takes: the stars of each take of a recording so far
 // silent: a booking in which no note was heard
 to.result = function (won, crowd, v, signs, pay, takes, silent) {
   if (partOver()) return;
   const bars = song(cur) && !crowd && !silent && count(won) < PASS ? missed() : '';
-  const key = cur.of && cur.loop && !crowd && pay === undefined && grown;
+  const key = cur.of && cur.loop && !crowd && !pay && grown;
   last = {
     key,
     mic: src === 'mic',
@@ -148,10 +148,10 @@ to.result = function (won, crowd, v, signs, pay, takes, silent) {
     pay,
     takes,
     silent,
-    next: crowd && v === HALL && finaleLeft() ? prize() : pay === undefined ? nextMember() : '',
+    next: crowd && v === HALL && finaleLeft() ? prize() : crowd || !pay ? nextMember() : '',
   };
   put();
-  if (pay) countUp($('res').querySelector('.pay b'), pay);
+  if (pay?.more) countUp($('res').querySelector('.pay b'), pay.more);
   $('res').hidden = false;
   if (how(cur).slip) md.slip = false; // Again is the whole tune
   ui();
@@ -214,7 +214,7 @@ function put() {
     // at a gig without the star for the notes only one counts. The other one is won, but it waits: it is hollow
     waits = i => won[i] && count(won.slice(0, i + 1)) > n,
     well = n >= PASS,
-    job = pay !== undefined,
+    job = !!pay && !crowd,
     best = takes?.reduce((a, b) => (gigStars(b) > gigStars(a) ? b : a)),
     end = !!crowd && over(v, best || won),
     more = !job && song(cur) && !crowd && well && how(cur).lead && !slowed(cur) && lifted(cur) > tempo(cur);
@@ -249,7 +249,7 @@ function put() {
                   `<span class="touch">${starPic(icon, `${what}: ${ok ? 'yes' : 'not yet'}`, ok, WORD[icon])}</span>`,
               )
               .join('')}</div>`
-    }${job && !silent ? `<div class="pay">${ic('coin')}<b>+${pay}</b></div>` : ''}${next}</div>`;
+    }${pay && !silent ? `<div class="pay">${ic('coin')}<b>+${pay.more}</b>${pay.words ? `<small>${pay.words}</small>` : ''}</div>` : ''}${next}</div>`;
   $('faster').hidden = !more || !!end;
   if (more) {
     $('faster').innerHTML = `${ic('bpm')}${tempo(cur)} to ${lifted(cur)}`;

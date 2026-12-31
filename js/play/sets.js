@@ -9,6 +9,7 @@ import {guest, say, seats, show} from '../draw/stage.js';
 import {PASS, earn, gigStars, openTo} from './progress.js';
 import {gigScore, stars, tellApart} from './score.js';
 import {end} from './clock.js';
+import {earnCoins, payFor} from './shop.js';
 import {buttons, card} from '../screens/page.js';
 import {any} from '../util.js';
 
@@ -105,6 +106,18 @@ export function gig(v, again) {
   seqShow();
 }
 
+// What the gig of venue v pays when it is passed, more from place to place. The notes and the stars count as in a booking (payFor() in shop.js). Nothing from the shop adds to it.
+const FEE = [40, 20]; // coins in the garage, and for each place after it
+export const gigFee = v => FEE[0] + FEE[1] * v;
+// save.paid: what the gig of each venue has paid so far. Played again, it pays only what it is better than that.
+function payGig(v, first, n) {
+  const had = save.paid?.[v] || 0,
+    pay = payFor(gigFee(v), first, n);
+  if (pay <= had) return {more: 0, words: ''};
+  (save.paid ||= {})[v] = pay;
+  return {more: pay - had, words: earnCoins(pay - had)};
+}
+
 // The crowd is the score of one run. More tries do not add to it.
 function gigEnd(s) {
   const {name, cap} = VENUE[s.v],
@@ -117,11 +130,12 @@ function gigEnd(s) {
   if (crowd > old) save.gig[s.v] = crowd;
   if (n >= PASS) openTo(s.v + 1);
   earn('gig' + s.v, n);
+  const pay = n >= PASS ? payGig(s.v, first, n) : undefined;
   if (s.takes) flow.takes = TAKES - takes.push(won);
   const best = old ? ` Best crowd at the ${name.toLowerCase()}: ${Math.max(old, crowd)}.` : '';
   say(
     s.takes ? `Take ${takes.length} is on tape` : `${crowd} of ${cap} stayed to the end`,
-    `Right first time ${pct(first)}, steady ${pct(steady)}, long notes held ${pct(held)}.${best}${s.joined}`,
+    `Right first time ${pct(first)}, steady ${pct(steady)}, long notes held ${pct(held)}.${best}${pay?.more ? ` ${pay.more} coins. ${pay.words}` : ''}${s.joined}`,
   );
   flow.pending = 'gig';
   flow.lastGig = s.v;
@@ -130,7 +144,7 @@ function gigEnd(s) {
   const signs = s.items
     .map(({part}, i) => part && [...part, gigStars(stars(gigScore([s.res[i]]))) >= PASS])
     .filter(Boolean);
-  to.result(won, [crowd, cap], s.v, signs, undefined, s.takes ? takes : undefined);
+  to.result(won, [crowd, cap], s.v, signs, pay, s.takes ? takes : undefined);
 }
 
 // the ids of the tunes played at venue v: those of the last time there, or the first ones. The concert in the hall has no choice.
