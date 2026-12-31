@@ -108,11 +108,12 @@ export const today = () => new Date().toLocaleDateString('en-CA');
 export const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 // input: a keyboard first (Web MIDI, or Bluetooth MIDI where the browser has Web Bluetooth), then the microphone
-// src says what is listening: '' nothing, 'midi', 'ble' or 'mic'. Only the mic hears the room, so only 'mic' quiets the band.
+// src says what is listening: '' nothing, 'midi', 'ble', 'mic', or 'screen', the keyboard on the screen. Only the mic hears the room, so only 'mic' quiets the band.
 export let src = '';
 export const setSrc = x => {
   src = x;
 };
+export const byKeys = () => src === 'midi' || src === 'ble'; // a real keyboard
 export let paused = false;
 export const setPaused = x => {
   paused = x;

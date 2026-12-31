@@ -307,7 +307,10 @@ export const SCENARIOS = {
     async run(t) {
       must('what the setup covers is out of reach', await inert(t));
       await t.tap('obPiano');
-      must('it says that it is a test', /finds your level.*new to piano/.test(await words(t, '.quiz')));
+      must(
+        'who is new is asked first, and it says who the test is for',
+        /^I'm new to piano.*Find my level.*can read notes/.test(await words(t, '.quiz')),
+      );
       await toTheDream(t);
       await t.play('L1b', {max: 4, beat: 750});
       await t.tap('music');
@@ -326,14 +329,67 @@ export const SCENARIOS = {
       await t.tap('obPiano');
       await t.tap('[data-ob=skip]');
       must('lesson 1 is up', (await words(t, SEL.warm)).includes('Lesson 1. Find your keys'));
+      // and who took the test and is lost in it gets there with the lowest key
+      await t.evalIn(() => localStorage.clear());
+      await t.reload();
+      await t.tap('obPiano');
+      await toTheDream(t);
+      await t.adv(600);
+      must('no offer at first', !(await shown(t, '#offer')));
+      await notes(t, 61, 61, 61);
+      must('three wrong keys bring it', (await words(t, '#offer')).startsWith('Start from lesson 1'));
+      await notes(t, 28);
+      must('and it leads there', (await words(t, SEL.warm)).includes('Lesson 1. Find your keys'));
+    },
+  },
+  // no piano, and no microphone either: the keyboard on the screen, as far as the first right key
+  'on-screen': {
+    size: UP,
+    cfg: {midi: false},
+    async run(t) {
+      must(
+        'it says what the game is: ' + (await words(t, '#ob h2')),
+        /piano with a band/.test(await words(t, '#ob h2')),
+      );
+      await t.tap('obPiano');
+      must(
+        'what to check, and the other ways: ' + (await words(t, '#ob')),
+        /No keyboard found.*cable.*Bluetooth.*Try again.*Microphone.*on the screen/.test(await words(t, '#ob')),
+      );
+      await t.tap('[data-ob=mic]');
+      must('no microphone, and the screen is offered there too', /on the screen/.test(await words(t, SEL.note)));
+      await t.tap('[data-n=screen]');
+      must('it is up, and says what it is for', /made for a real piano/.test(await words(t, '#glass')));
+      const press = m =>
+        t.evalIn(async m => {
+          const key = document.querySelector(`#glass [data-m="${m}"]`),
+            send = (type, on) => on.dispatchEvent(new PointerEvent(type, {bubbles: true, pointerId: 1}));
+          send('pointerdown', key);
+          await robot.advance(120);
+          send('pointerup', key);
+          await robot.advance(900);
+        }, m);
+      await t.tap(SEL.obSkip);
+      await t.tap('warmGo');
+      const step = () => t.evalIn(() => document.querySelectorAll('#copy .dots .ok').length);
+      await press(65);
+      must('a wrong key says which way', /^Not F. Further left/.test(await words(t, '#copy .off')));
+      await press(61);
+      must('the first right key', (await step()) === 1);
+      await t.plug(true);
+      must('a real piano takes over', !(await shown(t, '#glass')));
+      await notes(t, 60);
+      await t.adv(900);
+      must('and goes on from there', (await step()) === 2);
     },
   },
   // the easy parts go well: the lesson of D major, but first the tune for the drummer
   'dream-well': {
     async run(t) {
       await t.tap('obPiano');
-      await t.press(60);
-      await t.adv(900, 'a key starts the orchestra');
+      await t.adv(1300);
+      await t.press(28);
+      await t.adv(900, 'the lowest key starts the orchestra');
       await t.press(60);
       await dream(t, id => ['L1b', 'L3b', 'C1', 'D1', 'chC', 'chG', 0, 1].includes(id));
       await t.adv(900);
@@ -474,6 +530,8 @@ export const SCENARIOS = {
       await t.adv(9000);
       await notes(t, 63);
       must('a wrong key and a long wait change nothing', (await said()) === first);
+      const help = await words(t, '#copy .off');
+      must('it says which key that was, and the way: ' + help, /^Not D#. Further left. You need C/.test(help));
       await notes(t, 72);
       await t.adv(700);
       const second = await said();
@@ -1193,6 +1251,11 @@ export const SCENARIOS = {
       for (let i = 0; i < 40 && !(await shown(t, '#count')); i++) await t.evalIn(() => robot.advance(100));
       must('the count is in sight', (await words(t, '#count')) === '1' && (await shown(t, '#count')));
       must('and no note is marked before beat 1', await t.evalIn(() => !robot.has('#score .ev.now')));
+      await t.adv(12000); // nobody plays: it stops after a bar and waits, and any key counts in again
+      const held = () => t.evalIn(async () => (await import('/js/state.js')).paused);
+      must('it holds when no key comes', await held());
+      await notes(t, 60);
+      must('and a key starts it over', !(await held()) && (await shown(t, '#count')));
       await t.play('line');
       must('all right first time', (await resultOf(t)).first === 100);
       must('it is kept', (await saved(t)).hist.line.at(-1)[1] === 100);
@@ -1213,6 +1276,20 @@ export const SCENARIOS = {
       await t.play('line', {dur: ev});
       must('its name', (await t.evalIn(() => document.body.innerText)).includes(real.t));
       must('it is not new any more', (await saved(t)).unseen.ids.includes(real.id));
+      // a warm-up of one line, and only wrong keys: the last page says so, and praises nobody
+      await t.evalIn(([k, v]) => localStorage.setItem(k, v), [KEY, J({ob: 1, rp: 0, pd: {L1: {0: 1}}})]);
+      await t.reload();
+      await t.tap('homeBtn');
+      await warmUp(t);
+      await t.tap('warmGo');
+      await t.adv(4000);
+      for (let i = 0; i < 60 && !(await shown(t, SEL.warm)); i++) {
+        await t.press(66);
+        await t.adv(400);
+      }
+      must('how it went: ' + (await words(t, SEL.warm)), /^Reading line ?0 of/.test(await words(t, SEL.warm)));
+      await t.adv(5500);
+      must('no praise: ' + (await words(t, SEL.warm)), /^No note was right yet/.test(await words(t, SEL.warm)));
     },
   },
   // a drill finds out in which octave the keyboard is set, helps with a hard note, and remembers how long each one took

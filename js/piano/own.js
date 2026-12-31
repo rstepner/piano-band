@@ -1,10 +1,12 @@
 // Your own keys, sounded by the game on every screen: a keyboard with headphones or with its speaker off is silent otherwise.
-// A note rings while its key or the pedal is down. A keyboard that is heard by itself can do without: its switch is behind the bell.
+// A note rings while its key or the pedal is down. A keyboard that is heard by itself can do without: its switch is in the menu of sounds.
 
 import {$, save, src, store} from '../state.js';
 import {hz} from '../sound.js';
 import * as rec from '../samples.js';
 
+// Not wanted: you hear the piano itself. The keyboard on the screen has no sound but this one.
+const off = () => src === 'mic' || (save.mute && src !== 'screen');
 const ringing = new Map(); // key -> what lets it go
 const waiting = new Set(); // keys that came up while the pedal was down
 const held = new Set(); // keys that are down
@@ -24,7 +26,7 @@ function close() {
 }
 // Have the sound ready. A phone may let it start only from a tap, so every tap asks again.
 export function tuneKeys() {
-  if (save.mute || src === 'mic') return;
+  if (off()) return;
   if (engine && dead()) close(); // only a new one helps
   if (!engine) {
     engine = new (window.AudioContext || window.webkitAudioContext)({latencyHint: 'interactive'});
@@ -86,7 +88,7 @@ const damp = m => {
 export function keyDown(m, v) {
   damp(m);
   held.add(m);
-  if (save.mute || src === 'mic') return;
+  if (off()) return;
   if (engine?.state === 'running') return ringing.set(m, strike(m, v));
   // It rests: some browsers let a key wake it. A note that would come late does not sound, or they would all come at once.
   tuneKeys();

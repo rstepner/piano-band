@@ -3,7 +3,7 @@
 // A few slips close together: the band stops, you go back a bar and play that stretch at your own speed (g.sec), once or twice. Then in time again.
 // Each of these turns has a moment of its own, in which nothing sounds and no key counts: turn() says what comes now.
 
-import {$, g, seq, src} from '../state.js';
+import {$, g, seq, src, to} from '../state.js';
 import {barFrom, barLen, barNo, inBar as into, octaveOff, span, straight, swung, top} from '../music.js';
 import {click, ctx, struckAt} from '../sound.js';
 import {ic} from '../draw/art.js';
@@ -135,9 +135,18 @@ export function clock() {
   dance(pos, g.n);
   if (!g.hear) countAloud(pos);
   clockMark(pos);
+  if (untouched(pos)) return to.pause(true, true); // you were not there yet: any key, and it counts in again
   if (!g.hear) return !dropLate(now) && g.i >= g.ev.length;
   const e = g.ev.at(-1);
   return now > g.t0 + swung(g.p, e.p + e.d) * g.per;
+}
+
+// A reading line went by for a bar, and no key yet. It goes back to its start.
+function untouched(pos) {
+  if (!g.o.line || g.hear || g.vel || pos < g.from + g.p.bar) return false;
+  g.i = g.skips = 0;
+  g.bad.clear();
+  return true;
 }
 
 // 0 on the beats that the sticks play louder. The count-in goes by the bar that comes after it.

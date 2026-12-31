@@ -1,6 +1,6 @@
-// The piano: Web MIDI, Bluetooth MIDI, or the microphone.
+// The piano: Web MIDI, Bluetooth MIDI, or the microphone. To try the game without one, there is a keyboard on the screen (screen.js).
 
-import {$, flow, g, seq, setSrc, sleep, src, to} from '../state.js';
+import {$, byKeys, flow, g, seq, setSrc, sleep, src, to} from '../state.js';
 import {audio, ctx, rouse, setCtx, tuneUp} from '../sound.js';
 import {tell} from '../draw/stage.js';
 import {listenTo} from './mic.js';
@@ -18,9 +18,9 @@ export const canKeys = !!(navigator.requestMIDIAccess || navigator.bluetooth);
 // What the piano page of the settings shows: which of the two listens, and its name.
 const chip = t => {
   const mic = src === 'mic' || (wantMic && !src);
-  $('eart').textContent = t || (mic ? 'Microphone' : 'Not connected');
+  $('eart').textContent = t || (mic ? 'Microphone' : src === 'screen' ? 'Keyboard on the screen' : 'Not connected');
   $('bykeys').hidden = !canKeys;
-  $('bykeys').setAttribute('aria-pressed', !!src && !mic);
+  $('bykeys').setAttribute('aria-pressed', byKeys());
   $('bymic').setAttribute('aria-pressed', mic);
   $('deaf').hidden = !mic;
   $('own').hidden = mic; // the game does not sound a piano that it hears by microphone
@@ -49,6 +49,10 @@ const noteOnMsg = ({data: [a, m, v], timeStamp}) => {
     onOff(m);
   } else if (k === 176 && m === 64) onPedal(v, timeStamp);
 };
+// the keyboard on the screen: a key goes down, struck so hard, and comes up again
+const now = data => noteOnMsg({data, timeStamp: performance.now()});
+export const pressed = (m, v) => now([144, m, v]);
+export const released = m => now([128, m, 0]);
 // change what is listening. Another piano may be set to another octave.
 function listen(to) {
   if (to !== src) {
@@ -57,6 +61,7 @@ function listen(to) {
     silence();
   }
   setSrc(to);
+  document.body.classList.toggle('keyed', to === 'screen');
   if (to) $('note').hidden = true; // whatever was missing is here now
 }
 function lost(what, next = 'Connect it again, then play on.') {
@@ -173,6 +178,7 @@ export async function greet() {
   if (may !== 'prompt' && may !== 'denied') ask();
 }
 export const connect = single(async () => {
+  if (src === 'screen') return true; // it asks for nothing
   if (!wantMic) {
     await wire();
     if (!src && !bleNo && navigator.bluetooth?.requestDevice && (await bluetooth()) === false) return false;
@@ -215,12 +221,14 @@ async function openMic() {
   return true;
 }
 // where a keyboard works, when this browser has no MIDI
-const keysApp = () =>
+export const keysApp = () =>
   /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.maxTouchPoints > 1 ? 'the MIDIWeb Browser app' : 'Chrome';
 function noPianoHelp() {
   if (window.top !== window.self) return 'Open this page in Safari or Chrome and allow the microphone.';
-  if (canKeys) return "Turn on your keyboard, or allow the microphone in your browser's site settings.";
-  return `Allow the microphone in your browser's site settings. For a Bluetooth keyboard, open this page in ${keysApp()}.`;
+  const mic = "Allow the microphone in your browser's site settings.";
+  return canKeys
+    ? `Is your keyboard on, and its cable or Bluetooth connected? Without either: ${mic[0].toLowerCase()}${mic.slice(1)}`
+    : `${mic} With a cable or Bluetooth, open this page in ${keysApp()}.`;
 }
 export function closeMic() {
   if (!stream) return;
@@ -239,10 +247,17 @@ export function useMic() {
   listen('');
   chip('');
 }
+// Play on the screen, for now. A keyboard that turns up meanwhile takes over (hook).
+export function useScreen() {
+  wantMic = false;
+  closeMic();
+  listen('screen');
+  chip('');
+}
 $('bymic').onclick = () => {
   if (!g && !flow.busy && !wantMic && src !== 'mic') useMic();
 };
-// Only a keyboard, without going on to the microphone.
+// Only a keyboard, without going on to the microphone. The one on the screen stays until there is one.
 export async function useKeys() {
   wantMic = bleNo = false;
   closeMic();
@@ -254,13 +269,13 @@ export async function useKeys() {
   chip('Looking…');
   try {
     await wire();
-    if (!src && navigator.bluetooth?.requestDevice) await bluetooth();
+    if (!byKeys() && navigator.bluetooth?.requestDevice) await bluetooth();
   } catch (e) {}
   flow.busy = false;
-  if (!src) chip('No keyboard found');
+  if (!byKeys()) chip('No keyboard found');
 }
 $('bykeys').onclick = () => {
-  if (!g && !flow.busy && src !== 'midi' && src !== 'ble') useKeys();
+  if (!g && !flow.busy && !byKeys()) useKeys();
 };
 chip('');
 

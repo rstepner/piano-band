@@ -1,7 +1,7 @@
 // One run of a piece: it starts, your keys are judged, the band follows you, it ends.
 
 import {$, cur, dreaming, flow, g, paused, save, seq, setG, src, to} from '../state.js';
-import {NN, isLong, octaveOff, span, top} from '../music.js';
+import {isLong, octaveOff, span, top} from '../music.js';
 import {crash, ctx, stringsUp, struckAt, vol} from '../sound.js';
 import {band, bandOf} from '../draw/people.js';
 import {bare, clearPage, draw, el, evs, mark, onPage, oops, page, pg, strayed, uncover} from '../draw/sheet.js';
@@ -19,13 +19,13 @@ import {ear} from './ear.js';
 import {struck} from './touch.js';
 import {cut, inStep, tellPedal} from './pedal.js';
 import {strayKey} from './tale.js';
+import {needed, notThat} from './hint.js';
+import {offer} from './offer.js';
 import {notYet, shutStrip, teach, teachTick} from './teach.js';
 import {menu} from '../screens/menu.js';
 import {listening, rehearsing, rungNow, seenIt} from './part.js';
 import {backing, ghosts, upTo} from './band.js';
 import {buttons, card} from '../screens/page.js';
-
-const pitch = x => ((x % 12) + 12) % 12;
 
 // you lead: is this the key the music waits for?
 export function judge(m, ts) {
@@ -83,7 +83,7 @@ function hint(e, need, x, octaves) {
       `Play it ${n > 1 ? n + ' octaves' : 'one octave'} ${octaves < 0 ? 'higher' : 'lower'}.`,
     );
   }
-  const not = octaves ? 'Right note, wrong octave' : `Not ${NN[pitch(x)]}`,
+  const not = octaves ? 'Right note, wrong octave' : notThat(x),
     finger = need.f ?? need.finger ?? ((need.l ?? need.lh) && e.lf ? e.lf : need === top(e) && e.f),
     named = g.sec || g.miss > 1 || page.names === 'on';
   if (named) el(g.i).classList.add('help');
@@ -93,8 +93,7 @@ function hint(e, need, x, octaves) {
       finger ? {[need.m]: finger} : {},
     );
   if (g.sec) return say(not);
-  if (g.miss > 2) return say(not, `You need ${need.s}, the lit key${finger ? ', with finger ' + finger : ''}.`);
-  say(not, named ? `You need ${need.s}.` : `Look again. It is ${where(need.step)}.`);
+  say(not, named || g.miss > 2 ? needed(need.s, g.miss > 2, finger) : `Look again. It is ${where(need.step)}.`);
 }
 
 // what goes wrong while you practise a hard spot is not held against you
@@ -353,6 +352,7 @@ export function frame() {
     return;
   }
   scene();
+  offer();
   turns();
   carryOn();
   if (!g) return; // the last note of a bit to fix went by

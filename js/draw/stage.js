@@ -20,6 +20,7 @@ export function showKeys(want, lab) {
   $('keys').innerHTML = keysSvg(want, lab);
   $('keys').hidden = false;
   if (page?.full || page?.slim) beside();
+  placed = '';
 }
 // the drawn hand, or both, plays these notes over and over, until the keyboard goes
 let drawn = [];
@@ -42,16 +43,48 @@ export function showHand(ev) {
     });
   drawn.forEach(h => h.play());
 }
-// The music has the whole screen, or all but a slim strip: the keyboard lies on a line you are not on. With one line, it is at the end away from your note.
+// The music has the whole screen, or all but a slim strip: the keyboard lies where no music is, right under your line if there is room, else between other lines or under the last one.
+// Where the lines are too close for that, on a line you have played, and on the first one at the end of it away from your note. Never on the next line: you read ahead there.
 function beside() {
-  const {places, shown, top, lineOf, x} = page,
+  const {places, shown, top, lineOf} = page,
     i = pg(g.i),
-    other = places.find((_, k) => shown[k] >= 0 && shown[k] !== lineOf[i]),
-    {offsetWidth: w, offsetHeight: h, style} = $('keys');
-  const left = other ? (win.w - w) / 2 : x[i] < $('score').clientWidth / 2 ? win.w - edge.r - w - 8 : edge.l + 8,
-    over = other
-      ? $('lane').getBoundingClientRect().top + top + other.y + (other.high - h) / 2
-      : win.h - edge.b - h - 8;
+    {offsetWidth: w, offsetHeight: h, style} = $('keys'),
+    words = document.body.classList.contains('words') && $('say').getBoundingClientRect(),
+    up = $('say').classList.contains('up'),
+    from = $('lane').getBoundingClientRect().top + top,
+    notes = evs();
+  // from where to where the notes of each line reach, with what stands under them
+  const lines = places
+    .map((place, k) => {
+      const own = notes
+        .filter((_, j) => lineOf[j] === shown[k])
+        .flatMap(e => e.els)
+        .map(e => e.getBoundingClientRect());
+      return {
+        L: shown[k],
+        low: Math.max(...own.map(r => r.bottom)),
+        high: Math.min(from + place.y + place.high / 2 - 30, ...own.map(r => r.top)),
+        end: from + place.y + place.high,
+      };
+    })
+    .filter(l => l.L >= 0);
+  const mine = lines.findIndex(l => l.L === lineOf[i]),
+    foot = (words && !up ? words.top : win.h - edge.b) - 4,
+    gap = k => (lines[k + 1]?.high ?? foot) - lines[k].low,
+    free = [mine, ...lines.keys()].find(k => k >= 0 && gap(k) >= h + 8),
+    played = lines.findLast(l => l.L < lineOf[i]);
+  let left = (win.w - w) / 2,
+    over;
+  if (free !== undefined) over = lines[free].low + Math.min(gap(free) - h - 4, (gap(free) - h) / 2);
+  else if (played) over = Math.max(played.end - h, words && up ? words.bottom + 4 : 0);
+  else {
+    const note = notes[i].els[0].getBoundingClientRect();
+    left =
+      note.right < win.w - edge.r - w - 16
+        ? win.w - edge.r - w - 8
+        : Math.max(edge.l + 4, Math.min(edge.l + 84, note.left - w - 8)); // clear of the pause button, if it can be
+    over = Math.max(edge.t + 4, lines[mine].low - h);
+  }
   style.setProperty('--x', left + 'px');
   style.setProperty('--y', over + 'px');
 }
@@ -232,11 +265,16 @@ export function scene() {
 
 // Where the music needs the room, or on a phone held upright, the words lie at the foot of the screen, over a line you are not on.
 // On the last line they lie at the top of the music, below the pause button.
+let placed = ''; // the words the keyboard has made room for
 function wordsClear() {
   const {shown, lineOf} = page,
     {classList, style} = $('say');
   classList.toggle('up', !(shown[shown.indexOf(lineOf[pg(g.i)]) + 1] >= 0));
   style.setProperty('--y', Math.max($('lane').getBoundingClientRect().top, win.up ? edge.t + 64 : 0) + 6 + 'px');
+  const now = $('big').textContent + $('small').textContent;
+  if ($('keys').hidden || placed === now || !(page.full || page.slim)) return;
+  placed = now;
+  beside();
 }
 
 // Your hands on the stage go down with each right key. The run says how far it is: every step on is a note you played or one that was skipped.
@@ -338,7 +376,7 @@ export function show(n) {
   MEMBERS.forEach((_, i) => $('p' + i).classList.toggle('on', i < n || (there && i === SOLOIST)));
 }
 // Something is wrong, and you can put it right: it is said over everything, with one button to try again.
-// kind: 'none' no piano, with a picture of one. 'lost' it was there. 'sound' the phone keeps the sound asleep.
+// kind: 'none' no piano, with a picture of one, and the way to play without it. 'lost' it was there. 'sound' the phone keeps the sound asleep.
 export function tell(a, b = '', kind = 'lost') {
   say(a, b);
   const n = $('note'),
@@ -346,9 +384,10 @@ export function tell(a, b = '', kind = 'lost') {
     go =
       kind === 'none'
         ? `>${ic('again')}Try again`
-        : ` aria-label="${kind === 'sound' ? esc(b) : 'Try again'}">${ic(kind === 'sound' ? 'hear' : 'play')}`;
+        : ` aria-label="${kind === 'sound' ? esc(b) : 'Try again'}">${ic(kind === 'sound' ? 'hear' : 'play')}`,
+    other = kind === 'none' ? `<button data-n="screen">${ic('piano')}Try it on the screen</button>` : '';
   n.dataset.kind = kind;
-  n.innerHTML = `<button class="round" data-n="home" aria-label="Back">${ic('back')}</button><div>${kind === 'none' ? pianoPic(true) : ''}${kind === 'sound' ? '' : `<h2>${esc(a)}</h2><p>${esc(b)}</p>`}<button class="main" data-n="go"${go}</button>${kind === 'sound' ? `<h2 class="tag">${esc(b)}</h2>` : ''}</div>`;
+  n.innerHTML = `<button class="round" data-n="home" aria-label="Back">${ic('back')}</button><div>${kind === 'none' ? pianoPic(true) : ''}${kind === 'sound' ? '' : `<h2>${esc(a)}</h2><p>${esc(b)}</p>`}<button class="main" data-n="go"${go}</button>${other}${kind === 'sound' ? `<h2 class="tag">${esc(b)}</h2>` : ''}</div>`;
   n.hidden = false;
 }
 let said = null; // the note it was said at
