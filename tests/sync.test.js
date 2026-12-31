@@ -320,9 +320,10 @@ async function until(what, f) {
   assert.fail('never: ' + what);
 }
 
-test('asked once after a lesson, kept, wiped, and back again', async () => {
+test('signed in from the profile, kept, wiped, and back again', async () => {
   const a = await device(LEARNT);
-  await a.page.waitForSelector('#keep');
+  await a.ready();
+  await a.profile();
   await a.signIn('a@x.test');
   await until('the first save is there', async () => rows['a@x.test']?.data.save.pd.L1[0] === 1);
   await a.page.click('#keep .round');
@@ -344,14 +345,22 @@ test('asked once after a lesson, kept, wiped, and back again', async () => {
   await a.context.close();
 });
 
-test('closed without an answer, it does not ask again', async () => {
+test('it never asks by itself, and after the first gig the profile says what it is for', async () => {
   const a = await device(LEARNT);
-  await a.page.click('#keep .round');
   await a.page.clock.install();
   await a.page.reload();
   await a.ready();
   await a.page.clock.runFor(5000);
   assert.equal(await a.page.locator('#keep').count(), 0);
+  await a.page.click('#profile');
+  assert.equal(await a.page.textContent('#keepb'), 'Sign in');
+  await a.earn('gig0', 2);
+  await a.page.reload();
+  await a.ready();
+  await a.page.clock.runFor(5000);
+  assert.equal(await a.page.locator('#keep').count(), 0);
+  await a.page.click('#profile');
+  assert.equal(await a.page.textContent('#keepb'), 'Keep your progress: sign in');
   await a.context.close();
 });
 
