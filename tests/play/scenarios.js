@@ -1888,10 +1888,10 @@ export const SCENARIOS = {
       );
       await warmUp(t);
       must('there is always something to rehearse', (await signs(t)) > 1);
-      // or a piece you choose: it says why, has its own result, and leads back to the list
+      // or a key of your profile: it says why, has its own result, and leads back to the wheel, and from there to the profile
       await t.tap('warmBack');
-      await t.tap('[data-list=scales]');
-      await t.tap('[data-key=G]');
+      await t.tap('profile');
+      await t.tap('[data-k=G]');
       await t.tap('[data-practise=G1]');
       must('what it is', (await words(t, SEL.warm)).includes('G major scale'));
       await t.tap('warmGo');
@@ -1899,7 +1899,11 @@ export const SCENARIOS = {
       must('it ends in a tune', /notes right/.test(await words(t, '#res .grown')));
       must('its result: the key', (await screen(t)) === 'res' && (await shown(t, '#res .grown')));
       await t.tap('play');
-      must('back to the list', (await screen(t)) === 'list');
+      must('back to the wheel, on the same key', await shown(t, '[data-key=G][aria-pressed=true]'));
+      await t.tap('homeBtn');
+      must('then the profile', (await screen(t)) === 'keys');
+      await t.tap('homeBtn');
+      must('and the page it was opened from', (await screen(t)) === 'pick');
     },
   },
   // in the studio: a tune under the flute, which starts alone. Then layers of the big piece as steps of a lesson: the hand shows a new bar, two bars in turn go in time at once, and all of it has one speed
@@ -2763,7 +2767,7 @@ export const SCENARIOS = {
         'the band is there before the first Play',
         await t.evalIn(() => !!document.querySelector('#room').innerHTML),
       );
-      // the rehearsal has a list for each kind of practice, and the songbook is one of them
+      // every list that the rehearsal has a sign for: the songbook
       await t.evalIn(async () => (await import('/js/screens/rehearse.js')).openRehearsal());
       const kinds = await t.all('[data-list]', 'list');
       for (const k of kinds) {
@@ -2775,6 +2779,40 @@ export const SCENARIOS = {
       await t.tap('[data-practise=L1b]');
       must('the tune is chosen', (await saved(t)).piece === 'L1b' && (await shown(t, SEL.warm)));
       await t.tap('warmBack');
+    },
+  },
+  // the lines to read and the tunes by ear stand in the songbook, each once its lesson is behind you. The wheel of a key has its chords, and one that is not there yet opens too
+  songbook: {
+    store: J(NEW),
+    async run(t) {
+      const open = async (done = {}) => {
+        await t.evalIn(async done => {
+          Object.assign((await import('/js/state.js')).save, done);
+          (await import('/js/screens/rehearse.js')).openRehearsal();
+        }, done);
+        await t.tap('[data-list=pieces]');
+        return t.evalIn(() => [...document.querySelectorAll('.songs h3')].map(h => h.textContent).join());
+      };
+      const first = await open();
+      must('neither at first: ' + first, !/read|One note|by ear/.test(first));
+      const reads = await open(through('L1a'));
+      must('the lines: ' + reads, reads.includes('New bars to read') && !reads.includes('by ear'));
+      const both = await open(through('joyLeft'));
+      must(
+        'and the tunes by ear, last: ' + both,
+        both.endsWith('New bars to read,One note at a time,Play it back by ear'),
+      );
+      await t.tap('profile');
+      await t.tap('[data-k="C#m"]');
+      const name = () => words(t, '.keyring h2');
+      must('a key that is not there yet: ' + (await name()), (await name()).startsWith('C sharp minor'));
+      await t.tap('[data-list=chords]');
+      must(
+        'its chords: ' + (await name()),
+        (await name()).startsWith('C sharp minor') && (await name()).endsWith('chords'),
+      );
+      await t.tap('[data-list=scales]');
+      must('its scale: ' + (await name()), !(await name()).endsWith('chords'));
     },
   },
   // a song from a file of your own: it is in the songbook, its road is made of the song alone, and it can be taken out again

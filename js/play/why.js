@@ -1,4 +1,4 @@
-// What a piece practises and why, in one or two short lines: they stand on the page before it starts (play/rehearsal.js) and on the page where you choose (screens/rehearse.js).
+// What a piece practises and why, in one or two short lines: they stand on the page before it starts (play/rehearsal.js). Also what a key brings as it grows, for the wheel of keys (screens/rehearse.js).
 
 import {save} from '../state.js';
 import {left} from '../music.js';
@@ -8,15 +8,6 @@ import {VENUE, gigNameOf} from '../content/venues.js';
 import {LEVELS, levelFor} from './keys.js';
 import {lastDay, lastOpen, tuneOf} from './progress.js';
 import {list, lower} from '../util.js';
-
-// The kinds of practice you can choose. what: what it is good for.
-export const KINDS = [
-  {id: 'scales', name: 'Scales', icon: 'scales', what: 'For quick, even fingers'},
-  {id: 'chords', name: 'Chords', icon: 'chords', what: 'To go with any tune'},
-  {id: 'read', name: 'Reading', icon: 'read', what: 'Music you have never seen'},
-  {id: 'ear', name: 'By ear', icon: 'ear', what: 'Hear a tune, then find it'},
-  {id: 'pieces', name: 'Songbook', icon: 'book', what: 'Real music, start to end'},
-];
 
 // what a key brings when it grows to this level (play/keys.js): a scale in the hand that comes next and what the band plays with it, chords with a new thing to do
 const BRINGS = {

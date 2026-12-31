@@ -31,12 +31,12 @@ import {
 } from '../play/progress.js';
 import {openWriting} from '../play/write.js';
 import {ended, finale, finaleLeft} from '../play/finale.js';
-import {due, levelOf} from '../play/keys.js';
+import {levelOf} from '../play/keys.js';
 import {gigs, openBookings, shop} from './bookings.js';
 import {edge, onTurn, win} from './edges.js';
 import {ob} from './first-run.js';
 import {drawFront, front} from './front.js';
-import {list, openList, openRehearsal, pickPage} from './rehearse.js';
+import {list, openKey, openRehearsal, openSongbook, pickPage} from './rehearse.js';
 import {menu} from './menu.js';
 import {askGig} from './needs.js';
 import {chooseSet} from './setlist.js';
@@ -62,7 +62,8 @@ const keySteps = k => {
 function profile() {
   menu(false);
   const from = $('card').dataset.home; // also when it is closed by now
-  if (from && from !== 'keys') cameFrom = {shop: 'gigs', list: 'pick'}[from] || from;
+  // back from the page of a key: the way out of the profile stays as it was
+  if (from && from !== 'keys' && !onKeyPage()) cameFrom = {shop: 'gigs', list: 'pick'}[from] || from;
   const all = [...CIRCLE, ...REL],
     begun = all.filter(k => keySteps(k).some(x => x[0])).length;
   const text = `Each key fills in as you learn its scale, its three chords and its tune. Major keys are outside, their minor partners inside. A scale and its chords fill in ring by ring, one for each new day of steady rounds. ${begun} of 24 begun. Tap a key to work on it.`;
@@ -278,14 +279,15 @@ function show() {
   watch(row, () => go(true));
 }
 
-// Top left: from a small road to the big one, and from there, the list of gigs and the rehearsal to the first screen. From the profile back to where it was opened, and from anything else to the road or the list.
+// Top left: from a small road to the big one, and from there, the list of gigs and the rehearsal to the first screen. From the page of a key to the profile, from there back to where it was opened, and from anything else to the road or the list.
 let cameFrom = 'path';
+const onKeyPage = () => !!$('ckeys').querySelector('.keyring'); // is it up, or was it the last page?
 $('hm').onclick = () => {
   if (g || flow.busy) return;
   const page = view();
-  if (page === 'place') song() ? openList() : bigRoad();
+  if (page === 'place') song() ? openSongbook() : bigRoad();
   else if (['path', 'gigs', 'pick'].includes(page)) front();
-  else if (page === 'list') openRehearsal();
+  else if (page === 'list') onKeyPage() ? profile() : openRehearsal();
   else
     (page === 'keys'
       ? {front, path: bigRoad, place: () => openPlace(here), gigs: openBookings, pick: openRehearsal}[cameFrom]
@@ -319,16 +321,11 @@ export function path() {
   else openPlace(gig ? played : (seq?.v ?? lastOpen()), played);
 }
 
-// a tap on a key opens the first thing not yet done in it, and after that its scale or its chords, whichever you left longest
-function go(k) {
-  const st = keySteps(k);
-  choose(st.find(x => !x[0])?.[1] ?? due([byId(k + '1'), byId('ch' + k)]).id);
-}
 $('card').onclick = e => {
   e.stopPropagation();
   const on = q => e.target.closest(q);
   if (['gigs', 'shop', 'pick', 'list'].includes(view())) return;
-  if (on('[data-k]')) return go(on('[data-k]').dataset.k);
+  if (on('[data-k]')) return openKey(on('[data-k]').dataset.k);
   if (['path', 'place'].includes(view())) {
     if (on('[data-stop]')) tapStop(on('[data-stop]').dataset.stop);
     return;

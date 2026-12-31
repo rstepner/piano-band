@@ -81,7 +81,7 @@ All that the game has planned for today, behind the career sign: what comes back
 _Avoid_: Session, daily rehearsal, Today
 
 **Rehearsal**:
-The way in for the basics: the warm-up, the chase, and practice you choose yourself.
+The way in for the basics: the warm-up, the chase and the songbook.
 _Avoid_: Practice mode
 
 **Warm-up**:
@@ -106,7 +106,7 @@ A short line to read unseen. Some are made by the game, some are real tunes the 
 _Avoid_: Sight-reading test
 
 **Songbook**:
-The list of pieces the player can choose from, with only what the lessons have come to.
+The list of pieces the player can choose from, with only what the lessons have come to. The lines to read and the tunes by ear stand at its end.
 
 **Added song**:
 A song the player opened from a file of their own. It has a small road to itself.

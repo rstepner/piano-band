@@ -2224,7 +2224,7 @@ body[data-at='keys'] #ckeys {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: calc(20 * var(--u));
+  margin: calc(20 * var(--u)) calc(-60 * var(--u)) 0 0; /* wider than the words, so that two short buttons stand side by side */
 }
 .keyring span button {
   min-height: 44px;
@@ -3982,7 +3982,7 @@ body[data-kind='step'] {
 }
 .upright .kinds {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   width: 100%;
 }
 .upright .kinds button {
