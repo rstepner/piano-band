@@ -40,7 +40,7 @@ import {perform, tip} from './bookings.js';
 import {copy, isNew} from './copy.js';
 import {finish, meet, notDone} from './finish.js';
 import {offer} from './garage.js';
-import {dayNow, keepDay, nextToday, oneMore, tomorrowSays, untilGig} from './day.js';
+import {dayNow, halfBehind, keepDay, nextToday, oneMore, tomorrowSays, untilGig} from './day.js';
 import {dues, turn} from './keys.js';
 import {knows} from './known.js';
 import {
@@ -371,13 +371,22 @@ export function rehearse(l, alone) {
 const only = l => starts({parts: stepsLeft(l), lesson: l, place: venueOf(l.id)});
 
 // ---------- the sitting of today ----------
-// What is next on the road, as parts: a lesson, a step of the big piece, your own song or the gig.
-// Before it, a lesson that is new behind you, or half done (behind() in progress.js): one each time.
-function nextParts() {
+// So many parts are enough for a day, about ten minutes when it all goes well.
+const FULL = 14;
+// As many of these as there is room for. It stops only after a step of a lesson, never between a tune and its parts, and one step always comes.
+function fitting(parts, room) {
+  const ends = parts.map((x, i) => (x.as?.[0] === 'bit' ? 0 : i + 1)).filter(Boolean);
+  return parts.slice(0, Math.max(ends[0], ...ends.filter(n => n <= room)));
+}
+// What is next on the road, in so many parts. Before it, a lesson that is new behind you, or half done (behind() in progress.js): one each time. When the two are too long for one day, only that one comes, and the road goes on after it.
+function nextParts(room = FULL) {
   const old = behind(),
     next = roadParts();
-  return old ? [...stepsLeft(old), ...next] : next;
+  if (!old) return fitting(next, room);
+  const first = stepsLeft(old);
+  return first.length + next.length > room ? fitting(first, room) : [...first, ...next];
 }
+// what is next on the road, as parts: a lesson, a step of the big piece, your own song or the gig
 function roadParts() {
   const {id, l, v} = nextToday();
   if (id === 'lesson') return stepsLeft(l);
@@ -435,15 +444,20 @@ const MAKE = {
   fix: id => fixPart(byId(id)),
 };
 const lessonOf = id => LESSONS.find(l => l.id === id);
+// all the parts of a new day
+function newDay() {
+  const back = comeBack(),
+    warm = [back, ...keysInTurn()].filter(Boolean),
+    next = nextParts(FULL - warm.length).filter(x => !(x.recap && back?.missed)); // no tune twice
+  return [...warm, ...next];
+}
+// what a new day would hold, for the words on the first screen
+export const dayAhead = () => newDay().map(p => p.as);
 const saveDay = () => now.day === 'today' && keepDay(now.parts, now.k);
 // Begin the day, or go on where you left it. When it is done, its last page is there again, and leads to one more lesson.
 export function sitting() {
   const day = dayNow();
-  if (!day) {
-    const back = comeBack(),
-      next = nextParts().filter(x => !(x.recap && back?.missed)); // no tune twice
-    return starts({parts: [back, ...keysInTurn(), ...next].filter(Boolean), day: 'today'});
-  }
+  if (!day) return starts({parts: newDay(), day: 'today'});
   const parts = day.parts.map(([id, ...as], i) => ({...MAKE[id](...as), done: day.done[i]}));
   if (!day.over) return starts({parts, day: 'today', k: day.k});
   setNow({parts, day: 'today', k: parts.length, just: -1, ready: true});
@@ -463,9 +477,11 @@ function inDay(id, l) {
         what === 'layer' || (['step', 'bit'].includes(what) && layersAt(lastOpen()).some(a => a.l?.id === x)),
       song: ([what]) => what === 'song',
     }[id];
-  if (day?.over) return isNext && (goFurther(), true);
-  // a tune that was missed is the next stop of the road, and the day begins with it
-  const ours = day ? day.parts.some((as, i) => !day.done[i] && ofIt(as)) : isNext || (!!l && nextUp().l === l);
+  if (day?.over) return isNext && (further(roadParts()), true);
+  // a tune that was missed is the next stop of the road, and the day begins with it. Not when a lesson from behind you takes all of the day
+  const ours = day
+    ? day.parts.some((as, i) => !day.done[i] && ofIt(as))
+    : (isNext || (!!l && nextUp().l === l)) && dayAhead().some(ofIt);
   if (ours) sitting();
   return ours;
 }
@@ -487,8 +503,9 @@ function countsToday() {
   Object.assign(now, {parts, k: parts.length, just: parts.indexOf(all.at(-1)), day: 'today'});
   return true;
 }
-// one more lesson, or whatever is next on the road, after the day is done
-const goFurther = () => starts({parts: roadParts(), day: 'more'});
+// After the day is done: the rest of a lesson that was too long for it, or whatever is next on the road.
+const further = parts => starts({parts: fitting(parts, FULL), day: 'more'}),
+  goFurther = () => further(halfBehind() ? stepsLeft(halfBehind()) : roadParts());
 
 // your own song in the style of venue v, from its road
 export const rehearseSong = (v, alone) =>
@@ -770,14 +787,18 @@ function dayWords({grew, parts}) {
 // How the part before went, over what comes next. Of a part of a tune there are two lines: what went well, and what to work on.
 const line = (how, text) =>
   `<p class="line">${how && `<b class="${how}">${ic(how === 'ok' ? 'ok' : 'again')}</b>`}<span>${text}</span></p>`;
-function wentLines(part) {
+// brief: there is little room. 1: the name of a tune is said once. 2: only the numbers and what to work on.
+function wentLines(part, brief) {
   const {story, went} = part;
   if (story)
-    return `<small>${esc(story.head)}</small>${story.good && line('ok', esc(story.good))}${line(story.clean ? 'ok' : 'fix', esc(story.fix))}`;
+    return `<small>${esc(story.head)}</small>${story.good && (brief !== 2 || story.clean) ? line('ok', esc(story.good)) : ''}${line(story.clean ? 'ok' : 'fix', esc(story.fix))}`;
   if (!went) return '';
   const sign = toFix(part) && !part.tried?.easy ? 'fix' : went.good === false ? '' : 'ok',
     then = !onceMore() && !(now.day && now.k === now.parts.length) && went.then; // what comes once more says it under its own name, and the end of the day says what comes tomorrow
-  return line(sign, [`${went.head}: ${went.how}`, went.read, then, went.also].filter(Boolean).join('<br>'));
+  // what is said only once stands in place of the rest of it: there is no room for both
+  const how = brief && went.how.includes(went.head) ? went.how : `${went.head}: ${went.how}`,
+    more = went.also ? [went.also] : brief === 2 ? [went.fix || went.read] : [went.read, then];
+  return line(sign, [how, ...more].filter(Boolean).join('<br>'));
 }
 // The notes that went wrong, in pink on their music: as many lines as there is room for, with the worst one.
 function slipped({p, slips}, place) {
@@ -841,13 +862,13 @@ function drawSigns() {
         ? {
             head: was.went.head,
             name: was.went.how,
-            what: was.went.read || was.went.then || '',
-            why: [was.went.read && was.went.then, was.went.also].filter(Boolean).join(' '),
+            what: was.went.also || was.went.read || was.went.then || '',
+            why: (!was.went.also && was.went.read && was.went.then) || '',
           }
         : all
           ? nothingYet(now) || (day ? dayWords(now) : overWords(now))
           : parts[k],
-    before = was && !alone ? wentLines(was) : '';
+    before = !!was && !alone && !!(was.story || was.went);
   box.querySelector('.today').innerHTML = parts
     .map(({sign, name, step, bit, again, won, done}, i) => {
       const state = done ? (i === just && more ? 'done now' : 'done') : i === k && !more ? 'now' : '',
@@ -861,12 +882,14 @@ function drawSigns() {
   box.querySelector('.today').classList.toggle('none', parts.length < 2);
   box.querySelector('.today').classList.toggle('many', parts.length > 9);
   // With a part behind you, why you play the next one is left out: there is enough to read
-  box.querySelector('.tell > div').innerHTML =
-    before +
-    (more ? '' : `${head ? `<small>${head}</small>` : ''}<h2>${name}</h2>`) +
-    (what && (all || more || !(was?.story || was?.went?.then)) ? `<p>${what}</p>` : '') +
-    (why && (!before || waits()) ? `<p>${why}</p>` : '');
-  box.querySelector('.tell').classList.toggle('much', !!before && !!was.went?.read); // smaller, where the page is low
+  const write = brief =>
+    (box.querySelector('.tell > div').innerHTML =
+      (before ? wentLines(was, brief) : '') +
+      (more ? '' : `${head ? `<small>${head}</small>` : ''}<h2>${name}</h2>`) +
+      (what && (all || more || !(was?.story || was?.went?.then)) ? `<p>${what}</p>` : '') +
+      (why && (!before || waits()) ? `<p>${why}</p>` : ''));
+  write();
+  box.querySelector('.tell').classList.toggle('much', before && !!was.went?.read); // smaller, where the page is low
   const go = box.querySelector('.go'),
     past = box.querySelector('.skip'),
     again = box.querySelector('[data-w=again]');
@@ -875,13 +898,13 @@ function drawSigns() {
   const place = box.querySelector('.rp'),
     music = was?.story?.slips.length && !all;
   place.className = `rp${hands.length ? ' hands' : ''}${music ? ' slips' : ''}`;
+  const picture = high =>
+    (place.innerHTML = tableau(job ? job.place : (gig ?? ROOM), [win.w, win.h * high], band(), {
+      up: all || (!!was && !more && !was.tried) || (!!was?.tried && mine()),
+    }));
   if (music) slipped(was.story, place);
-  else
-    place.innerHTML = hands.length
-      ? ''
-      : tableau(job ? job.place : (gig ?? ROOM), [win.w, win.h * (win.up ? 0.4 : 0.31)], band(), {
-          up: all || (!!was && !more && !was.tried) || (!!was?.tried && mine()),
-        });
+  else if (hands.length) place.innerHTML = '';
+  else picture(win.up ? 0.4 : 0.31);
   hands.forEach(x => {
     fingering(place.appendChild(document.createElement('div')), x);
     if (x.name) place.lastChild.insertAdjacentHTML('beforeend', `<b>${x.name}</b>`);
@@ -910,6 +933,34 @@ function drawSigns() {
   box.querySelector('[data-w=hand]').hidden = !duo(cur);
   box.querySelector('[data-w=hear]').hidden = more || all || ease || !parts[k].hear;
   foot();
+  fit(before && write, !music && !hands.length && picture);
+}
+// The words never run into the buttons or the line at the foot: while they are too long for their room, one thing after another gives way.
+// Smaller letters, and held upright a lower picture (0.4 and 0.26 of the page, as in style.css). Then how it went is said in short, what comes is said in fewer words, and at the very last lines are cut. brief(1) or brief(2): says it in short, see wentLines(). picture(high): draws it anew. Either is false when there is none
+function fit(brief, picture) {
+  const tell = box.querySelector('.tell'),
+    text = tell.querySelector('div'),
+    over = () => text.scrollHeight > text.clientHeight + 1,
+    drop = () => text.querySelector('h2 ~ p:last-child')?.remove();
+  box.classList.remove('flat');
+  tell.classList.remove('short', 'least');
+  for (const step of [
+    () => tell.classList.add('much'),
+    () => {
+      if (!win.up || !picture) return;
+      box.classList.add('flat');
+      picture(0.26);
+    },
+    () => brief && brief(1),
+    () => brief && brief(2),
+    drop,
+    () => tell.classList.add('short'),
+    drop,
+    () => tell.classList.add('least'),
+  ]) {
+    if (!over()) return;
+    step();
+  }
 }
 onTurn(() => {
   if (!now || box.hidden) return;

@@ -9,7 +9,7 @@ import {takeUp} from '../content/soloist.js';
 import {ic} from '../draw/art.js';
 import {frame, scene} from '../draw/places.js';
 import {lastOpen} from '../play/progress.js';
-import {offRehearsal, sitting} from '../play/rehearsal.js';
+import {dayAhead, offRehearsal, sitting} from '../play/rehearsal.js';
 import {daySays} from '../play/day.js';
 import {bookingsOpen, openBookings, purse} from './bookings.js';
 import {win} from './edges.js';
@@ -40,7 +40,7 @@ const sign = (id, name, line, shut) =>
   `<button class="${id}${shut ? ' shut' : ''}" data-door="${id}" aria-label="${name}: ${line}${shut ? ', closed' : ''}"><span><b>${name}</b><small>${line}</small></span>${shut ? ic('lock') : ''}</button>`;
 
 function todaySign() {
-  const {name, line, done} = daySays();
+  const {name, line, done} = daySays(dayAhead);
   return `<button class="today-sign${done ? ' over' : ''}" data-door="today" aria-label="${name}: ${line}">${done ? `<i>${ic('ok')}</i>` : ''}<span><b>${name}</b><small>${line}</small></span></button>`;
 }
 
