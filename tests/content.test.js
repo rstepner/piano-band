@@ -1982,3 +1982,20 @@ test('the ear tunnel: what is heard is in reach, and comes three times', async (
     }
   });
 });
+
+test('the songbook: no new tune asks for a key, a time, a length of note, a hand or the pedal before a lesson had it, and every tune has its place', async () => {
+  const {SONGBOOK} = await import('../js/content/pieces.js'),
+    {asks, taughtAt} = await import('../js/content/asks.js'),
+    had = new Set();
+  // your own song has no notes yet
+  const tunes = SONGBOOK.filter(p => p.id !== 'own' && !p.added);
+  LESSONS.forEach((l, i) => {
+    for (const p of l.parts) if (p.ev) asks(p).forEach(x => had.add(x));
+    for (const {id, t} of tunes.filter(p => taughtAt(p.id) === i)) {
+      const early = [...asks(byId(id))].filter(x => !had.has(x));
+      assert.deepEqual(early, [], `${t} comes with lesson ${i + 1}, and asks for this`);
+    }
+  });
+  for (const {id, t} of tunes)
+    assert.ok(taughtAt(id) < LESSONS.length, `${t} has no place: see AFTER in js/content/asks.js`);
+});

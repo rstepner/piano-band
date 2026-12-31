@@ -4,7 +4,7 @@
 import {save, store, today, tomorrow} from '../state.js';
 import {LESSONS, nick} from '../content/lessons.js';
 import {byId, short} from '../content/pieces.js';
-import {many} from '../util.js';
+import {lower, many} from '../util.js';
 import {
   behind,
   dueBack,
@@ -66,7 +66,7 @@ const upNext = () => {
   return {
     id,
     name: {
-      lesson: () => `Lesson ${LESSONS.indexOf(l) + 1}: ${nick(l)}`,
+      lesson: () => lessonSays(l),
       big: () => short(layersAt(v).at(-1).p),
       song: () => 'Your own song',
       gig: () => `Your ${gigNow()}`,
@@ -88,9 +88,13 @@ export function tomorrowSays() {
   const back = dueBack(tomorrow());
   return back ? `Tomorrow ${short(byId(back.id))} comes back.` : `Next time: ${upNext().name}.`;
 }
-// With the road behind you for today, what is left: the tune that comes back, or a key. '' while something of the road is still to do.
+const isOf = l => as => ['step', 'bit'].includes(as[0]) && as[1] === l.id;
+const lessonSays = l => `Lesson ${LESSONS.indexOf(l) + 1}: ${nick(l)}`;
+// What is left of today: the lesson that comes first in it, or with the road behind you the tune that comes back, or a key. '' for anything else of the road.
 function leftOf({parts, done, k}) {
-  const left = parts.filter((_, i) => i >= k && !done[i]);
+  const left = parts.filter((_, i) => i >= k && !done[i]),
+    l = LESSONS.find(l => l.id === left.find(as => ['step', 'bit'].includes(as[0]))?.[1]);
+  if (l) return lessonSays(l);
   if (left.some(([id]) => !['back', 'key', 'fix'].includes(id))) return '';
   const [id, piece] = left[0];
   return id === 'back'
@@ -99,8 +103,8 @@ function leftOf({parts, done, k}) {
       ? titleOf(byId(piece))
       : `${short(byId(piece))}, once more`;
 }
-// what the first screen says on the button of today
-export function daySays() {
+// What the first screen says on the button of today. ahead(): what a new day would hold (rehearsal.js), as a lesson from behind you can take all of it.
+export function daySays(ahead) {
   const day = dayNow();
   if (day?.over) return {done: true, name: 'Done for today', line: tomorrowSays()};
   const {name} = upNext();
@@ -109,8 +113,20 @@ export function daySays() {
       name: 'Go on with today',
       line: `${leftOf(day) || name}. ${many(day.done.slice(day.k).filter(x => !x).length, 'part')} to go.`,
     };
-  return {name: 'Today', line: `${name}. ${whyNow(behind()) || untilGig()}`.trim()};
+  const old = behind();
+  if (!old) return {name: 'Today', line: `${name}. ${untilGig()}`.trim()};
+  const both = ahead().some(as => !['back', 'key'].includes(as[0]) && !isOf(old)(as));
+  return {name: 'Today', line: both ? `${name}. First, ${lower(whyNow(old))}.` : `${whyNow(old)}.`};
 }
+// Today stopped in the middle of lesson l, as it was too long for one day.
+const stoppedIn = l =>
+  !!l && !!dayNow()?.parts.some(isOf(l)) && stepsDone(l).includes(true) && stepsDone(l).includes(false);
+// the lesson from behind you that this happened to, if any
+export const halfBehind = () => (stoppedIn(behind()) ? behind() : null);
 // what one more is, on the button of the page at the end
-export const oneMore = () =>
-  ({lesson: 'One more lesson', big: 'The big piece', song: 'Your own song', gig: 'Play the gig'})[nextToday().id];
+export function oneMore() {
+  const {id, l} = nextToday();
+  return halfBehind() || stoppedIn(l)
+    ? 'Rest of the lesson'
+    : {lesson: 'One more lesson', big: 'The big piece', song: 'Your own song', gig: 'Play the gig'}[id];
+}

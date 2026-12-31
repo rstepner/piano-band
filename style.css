@@ -3657,7 +3657,7 @@ body[data-kind='step'] {
 /* ---------- the rehearsal: what do you want to practise? ---------- */
 .pick {
   display: grid;
-  grid-template-rows: minmax(0, calc(274 * var(--u))) calc(100 * var(--u));
+  grid-template-rows: minmax(0, calc(274 * var(--u))) auto;
   align-content: center;
   justify-items: center;
   gap: calc(19 * var(--u));
@@ -3714,25 +3714,25 @@ body[data-kind='step'] {
   height: 50%;
 }
 .kinds {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, calc(103 * var(--u)));
+  display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  align-items: center;
   width: calc(688 * var(--u));
-  gap: calc(14 * var(--u));
+  gap: calc(10 * var(--u)) calc(14 * var(--u));
 }
-.kinds button {
-  height: 100%;
-}
-/* there is more to come */
+/* there is more to come: a line of its own under the buttons, however many there are */
 .kinds p {
-  grid-column: span 2;
-  margin: 0 0 0 calc(8 * var(--u));
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 0;
   font-size: calc(18 * var(--u));
   font-weight: 600;
   line-height: 1.3;
+  text-align: center;
 }
 .kinds button {
+  width: calc(103 * var(--u));
+  height: calc(100 * var(--u));
   flex-direction: column;
   gap: calc(8 * var(--u));
   border-radius: calc(20 * var(--u));
@@ -3765,9 +3765,15 @@ body[data-kind='step'] {
   padding-block: calc(24 * var(--u));
 }
 .upright .kinds {
+  display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-auto-rows: calc(100 * var(--u));
   width: 100%;
+}
+.upright .kinds button {
+  width: auto;
+}
+.upright .kinds p {
+  text-align: left;
 }
 .choose {
   display: grid;
@@ -4016,6 +4022,8 @@ body[data-kind='step'] {
 .tell > div:first-child {
   flex: 1;
   min-width: 0;
+  max-height: 100%;
+  overflow: hidden; /* fit() in play/rehearsal.js sees to it that nothing is cut */
   padding-top: calc(10 * var(--u)); /* clear of the stars under the road */
 }
 /* the yellow button is in the same place on every page, and the others stand under it */
@@ -4045,7 +4053,7 @@ body[data-kind='step'] {
   line-height: 1.3;
 }
 /* a whole tune was before it: what was said of that and what comes next, over the line at the foot */
-html:not(.upright) .tell.much {
+.tell.much {
   p:not(.foot) {
     font-size: calc(17 * var(--u));
     line-height: 1.22;
@@ -4053,9 +4061,19 @@ html:not(.upright) .tell.much {
   h2 {
     font-size: calc(26 * var(--u));
   }
-  > div:first-child {
-    padding-top: calc(6 * var(--u));
-  }
+}
+html:not(.upright) .tell.much > div:first-child {
+  padding-top: calc(6 * var(--u));
+}
+/* and in so many lines, when there is no room for more */
+.tell:is(.short, .least) .line span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.tell.least .line span {
+  -webkit-line-clamp: 2;
 }
 /* how the last part went */
 .tell .line {
@@ -4165,6 +4183,9 @@ html:not(.upright) .tell:has(.ease:not([hidden])) {
 .upright #warm > .rp {
   height: 40%;
 }
+.upright #warm.flat > .rp:not(.slips, .hands) {
+  height: 26%;
+}
 /* a long road on a narrow screen */
 .upright .many i {
   scale: 0.7;
@@ -4181,8 +4202,11 @@ html:not(.upright) .tell:has(.ease:not([hidden])) {
 .upright .tell > div:first-child {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: safe center;
   min-height: 0;
+}
+.upright .tell > div:first-child > * {
+  flex: none;
 }
 .upright .tell .acts {
   align-self: center;

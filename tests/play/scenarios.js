@@ -1529,7 +1529,7 @@ export const SCENARIOS = {
       );
       await t.reload();
       const button = await words(t, SEL.today);
-      must('the button says it: ' + button, button.includes('New since you were here: Rests'));
+      must('the button says it: ' + button, button.includes('First, new since you were here: Rests.'));
       await t.enter('career');
       await t.tap('big');
       const label = await t.evalIn(
@@ -1558,6 +1558,38 @@ export const SCENARIOS = {
         'both are yours, and the day is done: ' + (await page()),
         mine.bunsRest && mine.L6b && /Done for today/.test(await page()),
       );
+    },
+  },
+  // a lesson that is too long for one day: it stops after a step, and the rest is one tap away
+  'long-day': {
+    front: true,
+    store: J({
+      ...NEW,
+      ...doneTo(17),
+      ...{open: 2, star: {gig0: 2, gig1: 2}, flag: {beat: 1, chords: 1, scales: 1}},
+      best: {C1: 80, G1: 72},
+      last: {C1: '2026-01-10', G1: '2026-01-12'},
+      back: {L7b: ['2026-01-14', 0]}, // due today
+    }),
+    async run(t) {
+      const id = at('L8c'); // F major: four drills, and a tune with eight parts
+      await t.tap('today');
+      const {day} = await saved(t);
+      must('the tune waits: ' + J(day[1]), day[1].length <= 14 && day[1].at(-1).join() === `step,${id},3,`);
+      await t.evalIn(async id => {
+        const {save, store} = await import('/js/state.js');
+        save.day[2] = save.day[1].map(() => 1);
+        save.day[3] = save.day[1].length;
+        save.pd[id] = {0: 1, 1: 1, 2: 1, 3: 1};
+        store();
+      }, id);
+      await t.reload();
+      await t.tap('today');
+      const page = await words(t, SEL.warm);
+      must('the day is done: ' + page, page.includes('Done for today') && page.includes('Rest of the lesson'));
+      await t.tap('warmSkip');
+      const parts = await t.evalIn(async () => (await import('/js/play/part.js')).now.parts.map(p => p.as.join()));
+      must('and the tune follows: ' + parts, parts.length === 9 && parts.at(-1).startsWith(`step,${id},4`));
     },
   },
   // a tune of today that has a hard stretch: that goes round until it is clean twice, with the band after it, and then all of it. However it went, the day has its end
@@ -1589,6 +1621,7 @@ export const SCENARIOS = {
   },
   // the warm-up: what was new last time, two scales, a line to read. Then a lesson from the road: its steps, with the parts of the tune before it. One left in the middle goes on there. The last lesson of the set opens the gig.
   rehearsal: {
+    size: {width: 932, height: 430}, // on a lower page the words are fewer, see fit() in js/play/rehearsal.js
     front: true,
     store: J({
       ...NEW,
@@ -1885,6 +1918,7 @@ export const SCENARIOS = {
   },
   // the tune of a lesson has two tries in a sitting, and then it comes first another day. Played and learned are two marks on the road
   'two-tries': {
+    size: {width: 932, height: 430}, // on a lower page the words are fewer, see fit() in js/play/rehearsal.js
     front: true,
     store: J({...NEW, pd: doneTo(4).pd, mine: doneTo(2).mine}),
     async run(t) {

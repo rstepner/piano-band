@@ -192,7 +192,7 @@ export const tellHow = x => {
 // The same for the tune of a lesson, or a whole song you added, while it is not yours yet. It has two tries in a sitting.
 // ok of n were right, and it takes need. what: 'right', or 'in time' when that is what is missing, or 'heard' by microphone. passed: it is yours now. was: how many in the try before, if that missed the same thing.
 // second: it was the last try for today. from, to: the bars that are played slowly now, or nothing.
-// can: what you can do now that it is yours. added: it is a song you added. more: a lesson comes after it. good, fix: from review(). how: the first line, read: the one under it, mend: that says what to work on, then: the last.
+// can: what you can do now that it is yours. added: it is a song you added. more: a lesson comes after it. good, fix: from review(). how: the first line, read: the one under it, mend: that says what to work on, fix: only that, for where there is little room, then: the last.
 export function verdict({name, ok, n, need, what, passed, second, was, from, to, can, added, more, good, fix}) {
   const none = fix.startsWith('Nothing');
   if (passed)
@@ -201,7 +201,12 @@ export function verdict({name, ok, n, need, what, passed, second, was, from, to,
           how: `${ok} of ${n} heard. ${name} is played through.`,
           read: 'The microphone cannot hear your timing, or a wrong key. On a keyboard it can become yours.',
         }
-      : {how: `${ok} of ${n}. ${name} is yours.`, read: none ? can : `${can} ${fix}`, mend: !none};
+      : {
+          how: `${ok} of ${n}. ${name} is yours.`,
+          read: none ? can : `${can} ${fix}`,
+          fix: none ? '' : fix,
+          mend: !none,
+        };
   if (second)
     return {
       how: `${ok} of ${n} ${what}. ${ok > was ? 'Closer. ' : ''}That is enough for today.`,
@@ -214,6 +219,7 @@ export function verdict({name, ok, n, need, what, passed, second, was, from, to,
   return {
     how: `${ok} of ${n} notes ${what}. ${what === 'heard' ? `It takes ${need}` : `${need} makes it yours`}.`,
     read: [good, fix].filter(Boolean).join(' '),
+    fix,
     then: `${bars ? `We play ${bars} slowly, then` : 'We play'} the tune once more.`,
   };
 }
