@@ -9,7 +9,7 @@ import {FILL, RISE, chord} from './sounds.js';
 
 // joins: the new member. Those before are in already. place: the stage the lights go down on.
 export function join({joins, place}) {
-  const {name, icon} = MEMBERS[joins],
+  const {name, icon, why} = MEMBERS[joins],
     n = joins + 1,
     crew = [...Array(n).keys()],
     them = '.m' + joins,
@@ -19,7 +19,7 @@ export function join({joins, place}) {
       whole(place, n, {
         only: [-1, joins],
         extra: `<g transform="${spotOf(place, win.w / win.h, joins)}"><g class="j-ghost" opacity="0">${shadow(joins)}</g></g>`,
-      }) + tag(name, icon, `style="--at:${x.toFixed(1)}%"`),
+      }) + tag(name, icon, `style="--at:${x.toFixed(1)}%"`, `Joins because ${why}`),
     length: 7000,
     last: 5500,
     act({move, cue}) {
