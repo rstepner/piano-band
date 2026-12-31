@@ -5,7 +5,7 @@ Scales and drills felt like work, even with a band that grows and keys that leve
 ## Considered options
 
 - **The request:** learn an unknown tune in five ways, by its scale, its chords, by ear, by reading, then whole. Turned down as the same practice the app already has, when the wish was for something fun beside it.
-- **Small games around a scale:** a hidden tune that grows bar by bar, a band that cuts out, a wrong note to find. None was built. The first two are kept in `docs/ideas.md`.
+- **Small games around a scale:** a hidden tune that grows bar by bar, a band that cuts out, a wrong note to find. None was built. The first two are kept in issue #151.
 - **Gremlins, a piano duel, one more amp:** drawn up as games beside the race and not picked.
 
 ## Consequences

@@ -5,4 +5,4 @@ The band, the places and the scenes are made by the scripts in `drawing/`, in fl
 ## Considered options
 
 - A richer look with glows, shine and soft light: tried and dropped, as it looked like glossy AI art.
-- A jazz record cover in cut paper, a carved poster print, and pen with watercolour: drawn as studies and kept for later. See `docs/ideas.md`.
+- A jazz record cover in cut paper, a carved poster print, and pen with watercolour: drawn as studies and kept for later. See issue #152.
