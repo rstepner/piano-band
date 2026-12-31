@@ -915,8 +915,9 @@ every(
       if (m.show === 'keys') ask(m.keys?.length && m.keys.every(isKey), `${name}: which keys?`);
       if (m.show === 'chord')
         ask(on(m.at).filter(n => !m.hand || n.left === (m.hand === 'left')).length > 1, `${name}: no chord there`);
-      if (m.show === 'ring') ask(on(m.at).length, `${name}: no note there`);
-      if (m.show === 'ring' && m.sign) ask(['s', 'b', 'n', 'bass', 'treble'].includes(m.sign), `${name}: which sign?`);
+      if (m.show === 'ring') ask(!!on(m.at).length === (m.sign !== 'r1'), `${name}: no note there, or no rest`);
+      if (m.show === 'ring' && m.sign)
+        ask(['s', 'b', 'n', 'r1', 'bass', 'treble'].includes(m.sign), `${name}: which sign?`);
       if (m.show === 'group' || m.show === 'beats') ask(m.to > m.at && m.to <= end, `${name}: to which beat?`);
       if (m.show === 'group')
         ask(
