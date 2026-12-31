@@ -82,9 +82,18 @@ function beats(show, m) {
       `<b class="${cls}" style="left:${x(a)}%;width:calc(${(x(z) - x(a)).toFixed(2)}% - 3px);${more}"><i data-a="${a}" data-z="${z}"></i></b>`,
     line = own => {
       const all = own.filter((n, i) => own.findIndex(o => o.from === n.from && o.to === n.to) === i); // a chord is one block
-      return all.length
-        ? `<div>${all.map(n => (n.rings > n.to + EPS ? block(n.to, Math.min(n.rings, m.to), 'rings', high(n)) : '') + block(n.from, Math.min(n.to, m.to), '', high(n))).join('')}</div>`
-        : '';
+      // a note that the pedal still holds keeps its line, and the next one has a line above it
+      const lines = [];
+      for (const n of all) {
+        const free = lines.find(l => l.at(-1).rings <= n.from + EPS);
+        free ? free.push(n) : lines.unshift([n]);
+      }
+      return lines
+        .map(
+          l =>
+            `<div>${l.map(n => (n.rings > n.to + EPS ? block(n.to, Math.min(n.rings, m.to), 'rings', high(n)) : '') + block(n.from, Math.min(n.to, m.to), '', high(n))).join('')}</div>`,
+        )
+        .join('');
     };
   const lifts = pedals(p),
     foot = lifts
@@ -172,10 +181,11 @@ function onPage(m, paper, {h, events}, p) {
   }
   if (m.show === 'ring') {
     if (m.sign) {
-      const from = i ? events[i - 1].x + h : 0,
-        all = [...paper.querySelectorAll(`[data-g="${m.sign}"]`)]
-          .map(place)
-          .filter(([x]) => x > from && x < events[i].x);
+      // a rest stands where no note starts: after the note before it
+      const before = i < 0 ? p.ev.findLastIndex(e => e.p < m.at) : i - 1,
+        from = before >= 0 ? events[before].x + h : 0,
+        to = events[before + 1]?.x ?? Infinity,
+        all = [...paper.querySelectorAll(`[data-g="${m.sign}"]`)].map(place).filter(([x]) => x > from && x < to);
       if (!all.length) return '';
       const clef = ['bass', 'treble'].includes(m.sign),
         [w, top, foot] = clef ? [6, m.sign === 'bass' ? 3 : 11, m.sign === 'bass' ? 6 : 6] : [2, 3.4, 3.4],

@@ -657,6 +657,7 @@ export const SCENARIOS = {
     async run(t) {
       await choose(t, at('twoChords'));
       await t.tap('play');
+      await pastShow(t);
       await t.tap('copyNext'); // its intro
       await heardIt(t);
       await notes(t, 55, 48);

@@ -147,7 +147,7 @@ function roll(now) {
     t = now - c.t0;
   for (let n; (n = notes[c.next]) && when(n.from) <= t + 0.02; c.next++) {
     const lasts = when(n.rings) - when(n.from);
-    pno(n.m, now, lasts, loudAt(p, n.from) * (n.left && p.right ? 0.8 : 1), p.short ? 0.15 : undefined);
+    pno(n.m, now, lasts, loudAt(p, n.from) * (n.left && p.right ? 0.8 : 1), n.brief ? 0.15 : undefined);
     c.rung = Math.max(c.rung || 0, now + Math.min(3, lasts) + 0.4);
   }
   const k = calm ? 0 : say.findLastIndex(([b]) => !b || when(b) <= t);
