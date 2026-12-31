@@ -4251,6 +4251,47 @@ body[data-kind='step']:has(.nm) {
   transform-box: fill-box;
   transform-origin: center;
 }
+/* where the dream puts you (js/scenes/placed.js): the map stays, and held upright it ends above the card and the next button. --k: the pixels in a unit of the map */
+.v-map.stays {
+  visibility: visible;
+}
+/* the sign of the send-off is a van too: pale, so that yours is the one you see */
+.stays .v-sign {
+  opacity: 0.4;
+}
+.upright .v-map.stays {
+  bottom: calc(128px + var(--e-b));
+}
+.v-card {
+  position: absolute;
+  top: calc(var(--y) * 1px);
+  left: calc(var(--x) * 1px);
+  width: calc(340px * var(--k));
+  translate: 0 -50%;
+  padding: 4px 12px 6px;
+  border: var(--line);
+  border-radius: 24px;
+  background: var(--cream);
+  color: var(--plum);
+  text-align: center;
+  text-wrap: balance;
+  line-height: 1.25;
+}
+.v-card h2 {
+  font-size: calc(26px * var(--k));
+}
+.v-card p {
+  margin: 0;
+  font-size: max(14px, 17px * var(--k));
+}
+.upright .v-card {
+  top: auto;
+  bottom: calc(14px + var(--e-b));
+  left: 12px;
+  width: auto;
+  right: calc(var(--side-r) + 92px);
+  translate: none;
+}
 
 /* ---------- what moves by itself ---------- */
 @media (prefers-reduced-motion: no-preference) {
