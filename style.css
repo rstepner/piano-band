@@ -1549,7 +1549,7 @@ body[data-at=''] #play .ring {
   height: 72px;
 }
 
-/* ---------- the first screen: your stage, and four signs in front of it ---------- */
+/* ---------- the first screen: your stage, and three signs in front of it ---------- */
 .front,
 #way {
   position: absolute;
@@ -1570,7 +1570,7 @@ body[data-at=''] #play .ring {
   align-items: center;
   justify-content: center;
   gap: calc(10 * var(--u));
-  width: calc(232 * var(--u));
+  width: calc(356 * var(--u));
   height: calc(60 * var(--u));
   border: var(--line);
   border-radius: calc(38 * var(--u));
@@ -1594,11 +1594,11 @@ body[data-at=''] #play .ring {
 .ways .shut span {
   opacity: 0.7;
 }
-/* today is what the game is about: it stands over the other three */
-.ways .today-sign {
+/* the career is what the game is about, and has the day in it: it stands over the other two, yellow while the day has something left */
+.ways .career {
   flex-shrink: 0;
   gap: calc(16 * var(--u));
-  width: calc(728 * var(--u)); /* as wide as the three */
+  width: calc(728 * var(--u)); /* as wide as the two */
   height: auto; /* a long line under it takes two */
   min-height: calc(82 * var(--u));
   padding-block: calc(5 * var(--u));
@@ -1607,14 +1607,19 @@ body[data-at=''] #play .ring {
   font-size: calc(32 * var(--u));
   white-space: normal;
 }
-.ways .today-sign small {
+.ways .career small {
   font-size: calc(20 * var(--u));
   text-wrap: balance;
 }
-.ways .today-sign.over {
+/* Today, Go on with today, Done for today: before what the day holds */
+.ways .career em {
+  font-style: normal;
+  font-weight: 800;
+}
+.ways .career.over {
   background: var(--cream);
 }
-.today-sign i {
+.career i {
   flex: none;
   display: grid;
   place-items: center;
@@ -1624,7 +1629,7 @@ body[data-at=''] #play .ring {
   background: var(--coral);
   color: var(--cream);
 }
-.today-sign .ic {
+.career i .ic {
   height: 60%;
 }
 .front .purse {
@@ -1640,7 +1645,7 @@ body[data-at=''] #play .ring {
 .upright .ways button {
   width: calc(340 * var(--u));
 }
-.upright .ways .today-sign {
+.upright .ways .career {
   width: calc(398 * var(--u));
   min-height: calc(124 * var(--u));
   border-radius: calc(48 * var(--u));

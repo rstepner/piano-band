@@ -1,7 +1,7 @@
-// The first screen: the stage you have come to, with everybody who is in the band moving gently (style.css), and four signs in front.
-// The yellow one is today: the sitting that is made for you (sitting() in play/rehearsal.js). It says what it holds, and when it is done it has a tick until tomorrow (play/day.js).
-// The three under it are the ways into the parts of the game:
-// rehearsal is where you learn and practise (rehearse.js), bookings are the paid gigs (bookings.js), and career is the road, with your own gigs (home.js). ways.js takes you there.
+// The first screen: the stage you have come to, with everybody who is in the band moving gently (style.css), and three signs in front: the ways into the parts of the game.
+// Career is the large one, and yellow while the day has something left. It is the road with your lessons and gigs (home.js), and a tap begins what the road has for today:
+// the sitting that is made for you (sitting() in play/rehearsal.js), or goes on with it. One step back from there is the road. The sign says what the day holds, and when it is done it has a tick until tomorrow (play/day.js), and leads to the road.
+// Under it, rehearsal is where you practise what you like (rehearse.js), and bookings are the paid gigs (bookings.js). ways.js takes you there.
 // A sign is a name, and a small line that says what it is for. Your coins are there too, once the bookings are open. Only the bookings can be shut, until the first gig: they have a lock.
 
 import {$, flow, g, to} from '../state.js';
@@ -10,7 +10,7 @@ import {ic} from '../draw/art.js';
 import {frame, scene} from '../draw/places.js';
 import {lastOpen} from '../play/progress.js';
 import {dayAhead, offRehearsal, sitting} from '../play/rehearsal.js';
-import {daySays} from '../play/day.js';
+import {dayNow, daySays} from '../play/day.js';
 import {bookingsOpen, openBookings, purse} from './bookings.js';
 import {win} from './edges.js';
 import {lounge} from './lounge.js';
@@ -39,9 +39,10 @@ function stageView(v) {
 const sign = (id, name, line, shut) =>
   `<button class="${id}${shut ? ' shut' : ''}" data-door="${id}" aria-label="${name}: ${line}${shut ? ', closed' : ''}"><span><b>${name}</b><small>${line}</small></span>${shut ? ic('lock') : ''}</button>`;
 
-function todaySign() {
+// the career, with the day in its small line: Today, Go on with today or Done for today, and what that is
+function careerSign() {
   const {name, line, done} = daySays(dayAhead);
-  return `<button class="today-sign${done ? ' over' : ''}" data-door="today" aria-label="${name}: ${line}">${done ? `<i>${ic('ok')}</i>` : ''}<span><b>${name}</b><small>${line}</small></span></button>`;
+  return `<button class="career${done ? ' over' : ''}" data-door="career" aria-label="Career: ${name}. ${line}">${done ? `<i>${ic('ok')}</i>` : ''}<span><b>Career</b><small><em>${name}.</em> ${line}</small></span></button>`;
 }
 
 export function drawFront() {
@@ -49,7 +50,7 @@ export function drawFront() {
   takeUp();
   openPage(
     'front',
-    `<div class="front">${scene(v, win.w / win.h, band(), {view: stageView(v)})}${bookingsOpen() ? purse() : ''}<div class="ways">${todaySign()}${sign('rehearsal', 'Rehearsal', 'Warm up and practise')}${sign('career', 'Career', 'Lessons and gigs')}${sign('bookings', 'Bookings', 'Play songs for coins', !bookingsOpen())}</div></div>`,
+    `<div class="front">${scene(v, win.w / win.h, band(), {view: stageView(v)})}${bookingsOpen() ? purse() : ''}<div class="ways">${careerSign()}${sign('rehearsal', 'Rehearsal', 'Warm up and practise')}${sign('bookings', 'Bookings', 'Play songs for coins', !bookingsOpen())}</div></div>`,
   );
   lounge();
 }
@@ -62,10 +63,11 @@ $('card').addEventListener('click', e => {
     askBookings(); // why it is closed, and the way to open it
   else enter(id);
 });
+// The career begins the day, or goes on with it. When the day is done, it is the road itself.
 export function enter(id) {
-  if (id === 'today') sitting();
-  else if (id === 'rehearsal') toRehearsal(openRehearsal);
+  if (id === 'rehearsal') toRehearsal(openRehearsal);
   else if (id === 'bookings') toBookings(openBookings);
-  else toRoad();
+  else if (dayNow()?.over) toRoad();
+  else sitting();
 }
 to.front = front;

@@ -1,4 +1,4 @@
-// The sitting of today, as it is kept: the tune that comes back, a round of keys, and what is next on the road. rehearsal.js makes it and plays it, the first screen (screens/front.js) says what it holds.
+// The sitting of today, as it is kept: the tune that comes back, a round of keys, and what is next on the road. rehearsal.js makes it and plays it, the career sign of the first screen (screens/front.js) says what it holds and begins it.
 // It is there once a day. You can leave in the middle and go on where you stopped, also in a browser that was closed. When all is done, so is the day, until tomorrow.
 
 import {save, store, today, tomorrow} from '../state.js';
@@ -107,7 +107,7 @@ function leftOf({parts, done, k}) {
       ? titleOf(byId(piece))
       : `${short(byId(piece))}, once more`;
 }
-// What the first screen says on the button of today. ahead(): what a new day would hold (rehearsal.js), as a lesson from behind you can take all of it.
+// What the first screen says of today, on its career sign. ahead(): what a new day would hold (rehearsal.js), as a lesson from behind you can take all of it.
 export function daySays(ahead) {
   const day = dayNow();
   if (day?.over) return {done: true, name: 'Done for today', line: tomorrowSays()};

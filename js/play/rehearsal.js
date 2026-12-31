@@ -1,5 +1,5 @@
 // Everything you practise, one part after another, with a row of signs between them. It has four beginnings:
-// The sitting of today, from the yellow button on the first screen (sitting()): the tune that comes back, one round of keys, and what is next on the road. It is there once a day, and goes on where you left it (day.js).
+// The sitting of today, from the career sign on the first screen (sitting()): the tune that comes back, one round of keys, and what is next on the road. It is there once a day, and goes on where you left it (day.js).
 // A lesson, from its star on the road (rehearse()), when it is not the next one, which begins the sitting of today: the steps of it that are still to do, its tune while that is not yours, or all of them once it is learned.
 // The warm-up, from the rehearsal, one of the three signs on the first screen (warmup()): the basics, and only what your lessons have taught (readMost() and its neighbours in progress.js). A minute of the chase (js/chase/), a piece for the next member of the band, a tune that was new last time or a week ago (dueBack() in progress.js),
 // a scale or the chords of two keys you know, a tune by ear, a fresh reading line, and a tune you know, from the next gig once its lessons are learned.
@@ -430,7 +430,7 @@ const MAKE = {
           why: '',
           go() {
             setNow(null);
-            openWriting(() => (save.song ? sitting() : to.front()));
+            openWriting(() => (save.song ? sitting() : to.path()));
           },
         }),
     as: ['song', v],
@@ -983,7 +983,7 @@ export function goOn() {
   if (onceMore()) return playAgain();
   box.hidden = true;
   const part = now.parts[now.k];
-  part ? part.go() : toChoice();
+  part ? part.go() : now.day ? to.front() : toChoice(); // the day is done: home. Its back button leads to the road, like every page of the day
 }
 // The part you come from, once more. A tune that was missed begins with the bars that went wrong. At the end of the day there is nothing to repeat: one more lesson comes instead.
 export function playAgain() {

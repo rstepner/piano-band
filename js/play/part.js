@@ -28,16 +28,17 @@ export const toShow = () => forBooking() || forGig(); // the last part is the re
 // the piece you chose itself, not a part of it
 export const choseIt = () => !!now?.chosen && now.k === now.parts.length - 1 && !now.parts[now.k].bit;
 // One step back from here: the page where you chose, or the road. A function that goes there, also when the rehearsal is over by then.
+// The sitting of today begins at the career sign of the first screen, and the road is behind it: so one step back from the day is the road.
 export function wayBack() {
   const {gig, job, place = gig, chosen, day} = now || {};
-  if (day) return to.front;
+  if (day) return to.path;
   if (job) return to.openBookings;
   if (place !== undefined) return () => to.openPlace(place);
   return chosen ? to.openList : to.openRehearsal;
 }
 // what the way back is called: your career, or the road of the song
 export const wayName = () =>
-  now?.day ? 'Home' : now?.place === undefined ? 'Rehearsal' : typeof now.place === 'string' ? 'Song' : 'Career';
+  now?.place === undefined && !now?.day ? 'Rehearsal' : typeof now.place === 'string' ? 'Song' : 'Career';
 export const seenIt = () => !!now?.parts[now.k]?.seen;
 export const listening = () => !!now?.parts[now.k]?.listen;
 export const freshPiece = () => now?.parts[now.k]?.fresh?.();

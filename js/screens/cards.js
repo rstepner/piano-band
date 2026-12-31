@@ -314,7 +314,7 @@ export function next() {
   if (between()) return goOn();
   if (choosing()) return startSet();
   if (asking()) return goFirst();
-  if (view() === 'front') return enter('today');
+  if (view() === 'front') return enter('career');
   if (flow.pending === 'gig' && flow.lastGig === HALL && gigPassed(HALL)) {
     finale(); // the last concert went well
     return play();

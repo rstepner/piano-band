@@ -136,7 +136,7 @@ function gigEnd(s) {
   const fresh = n >= PASS && save.open === s.v ? WON.find(x => x.from === s.v) : undefined;
   flow.taken = band() > SOLOIST ? fresh : undefined;
   if (n >= PASS) openTo(s.v + 1);
-  // what it still needs, for the button of today (day.js)
+  // what it still needs, for the career sign of the first screen (day.js)
   if (n >= PASS) delete save.lacks?.[s.v];
   else if (!gigPassed(s.v)) (save.lacks ||= {})[s.v] = won[0] ? 'time' : 'notes';
   earn('gig' + s.v, n);
