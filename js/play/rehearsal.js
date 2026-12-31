@@ -37,7 +37,8 @@ import {connect} from '../piano/input.js';
 import {onTurn, win} from '../screens/edges.js';
 import {rouse} from '../sound.js';
 import {perform, tip} from './bookings.js';
-import {copy, isNew} from './copy.js';
+import {copy, isNew, rewatch} from './copy.js';
+import {showOf} from '../content/shows.js';
 import {finish, meet, notDone} from './finish.js';
 import {offer} from './garage.js';
 import {dayNow, halfBehind, keepDay, nextToday, oneMore, tomorrowSays, untilGig} from './day.js';
@@ -76,8 +77,9 @@ import {
 } from './progress.js';
 import {easier, fixBars, how, inTime, pm, tempo} from './modes.js';
 import {STARS, count, needed} from './score.js';
-import {drawScale, gig, pick, putUp, setOf} from './sets.js';
+import {TAKES, drawScale, gig, pick, putUp, setOf} from './sets.js';
 import {said} from './tale.js';
+import {opening} from '../scenes/scenes.js';
 import {hush, playPiece} from './tape.js';
 import {ringOf} from './teach.js';
 import {openWriting} from './write.js';
@@ -94,7 +96,7 @@ const LAPS = 3, // of the scale or the chords: when all are steady, their key gr
 
 document.body.insertAdjacentHTML(
   'beforeend',
-  `<section id="warm" hidden><button class="round" data-w="back" aria-label="Back">${ic('back')}</button><div class="rp"></div><div class="today"></div><div class="tell"><div role="status"></div><div class="acts"><button class="go" data-w="go"></button><div><button class="round" data-w="again" aria-label="Play it again">${ic('again')}</button><button class="skip" data-w="skip">Skip</button><span class="ease"><button data-w="slower">Slower</button><button data-w="hand">One hand</button></span><button class="round" data-w="hear" aria-label="Hear it first">${ic('hear')}</button></div></div><p class="foot"></p></div></section>`,
+  `<section id="warm" hidden><button class="round" data-w="back" aria-label="Back">${ic('back')}</button><div class="rp"></div><div class="today"></div><div class="tell"><div role="status"></div><div class="acts"><button class="go" data-w="go"></button><div><button class="round" data-w="again" aria-label="Play it again">${ic('again')}</button><button class="round" data-w="idea" aria-label="See the new thing of this lesson again">${ic('idea')}</button><button class="skip" data-w="skip">Skip</button><span class="ease"><button data-w="slower">Slower</button><button data-w="hand">One hand</button></span><button class="round" data-w="hear" aria-label="Hear it first">${ic('hear')}</button></div></div><p class="foot"></p></div></section>`,
 );
 const box = $('warm');
 
@@ -456,6 +458,11 @@ const MAKE = {
   fix: id => fixPart(byId(id)),
 };
 const lessonOf = id => LESSONS.find(l => l.id === id);
+// the lesson that the next part is of: the one of the page, or in the sitting of today the one of its step
+function lessonAt() {
+  const {as} = now.parts[now.k] || {};
+  return now.lesson || (['step', 'bit'].includes(as?.[0]) && lessonOf(as[1]));
+}
 // all the parts of a new day
 function newDay() {
   const back = comeBack(),
@@ -614,9 +621,17 @@ const wholeGig = (v, again) => ({
   what: goalOf(v),
   why: '',
   go() {
+    const take = again && flow.takes ? TAKES - flow.takes + 1 : 1;
     setNow(null);
-    gig(v, again);
-    to.play();
+    // sound and piano are there since the first page (begin()), so the gig can also start without a tap
+    opening(
+      v,
+      () => {
+        gig(v, again);
+        to.play();
+      },
+      take,
+    );
   },
 });
 // Before the gig of venue v: a reminder of what it tests. A lesson for it that was never opened is taught first.
@@ -943,6 +958,9 @@ function drawSigns() {
   box.querySelector('[data-w=slower]').hidden = src === 'mic'; // there you go at your own speed anyway
   box.querySelector('[data-w=hand]').hidden = !duo(cur);
   box.querySelector('[data-w=hear]').hidden = more || all || ease || !parts[k].hear;
+  // the animation its lesson started with, once more. While you choose how to put a tune right it stays out of the way
+  const l = lessonAt();
+  box.querySelector('[data-w=idea]').hidden = more || all || ease || !l || isNew(l) || !showOf(l);
   foot();
   fit(before && (() => write(true)), !music && !hands.length && picture);
 }
@@ -1024,6 +1042,10 @@ box.onclick = e => {
     return countDown();
   }
   hush();
+  if (what === 'idea') {
+    hold();
+    return rewatch(lessonAt(), countDown);
+  }
   if (what === 'back') {
     hold();
     toChoice();

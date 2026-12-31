@@ -3662,6 +3662,202 @@ body[data-kind='step'] {
   bottom: calc(12px + var(--e-b));
 }
 
+/* ---------- the animation at the start of a lesson ---------- */
+#copy > [data-c='watch'] {
+  left: calc(101px + var(--side-l));
+  bottom: calc(max(8px, var(--e-b) - 3px));
+}
+.upright #copy > [data-c='watch'] {
+  left: 16px;
+  bottom: calc(12px + var(--e-b));
+}
+#copy[data-step='watch'] :is(.signs > i, .signs > .dots, [data-c='watch']),
+#copy[data-step='watch'] > .low {
+  display: none;
+}
+#copy[data-step='watch'] {
+  z-index: 7; /* also over the page before a step */
+  cursor: pointer;
+}
+.upright #copy[data-step='watch'] {
+  grid-template: calc(108px + var(--e-t)) minmax(0, 1fr) auto calc(80px + var(--e-b)) / minmax(0, 1fr);
+}
+#copy[data-step='watch'] > .pic {
+  grid-row: 1 / 3;
+  padding-top: calc(12px + var(--e-t));
+}
+/* its words stand under the picture */
+#copy[data-step='watch'] > .learn {
+  grid-area: 3 / 2;
+  align-self: center;
+  justify-self: center;
+  padding: 0 calc(var(--side-r) + 96px) var(--e-b) 20px;
+  font-weight: 700;
+}
+.upright #copy[data-step='watch'] > .pic {
+  grid-row: 2;
+  height: 100%;
+  padding-top: 16px;
+}
+.upright #copy[data-step='watch'] > .learn {
+  grid-area: 3 / 1;
+  min-height: 3.4em;
+  padding: 0 16px;
+}
+.film {
+  container-type: size;
+  display: flex;
+  gap: 12px;
+}
+.film > * {
+  flex: 1;
+  min-height: 0;
+}
+.film > .sheet-music {
+  flex-grow: 1.25;
+}
+.sheet-music {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.film .page {
+  flex: 1;
+  min-height: 0;
+}
+.board {
+  border: var(--line);
+  border-radius: 24px;
+  background: var(--plum2);
+  overflow: hidden;
+}
+/* a picture that is not so wide has the keys under the page */
+@container (max-aspect-ratio: 17 / 10) {
+  .sheet-music {
+    height: 52%;
+  }
+  .board {
+    position: absolute;
+    inset: calc(52% + 12px) 0 0;
+  }
+}
+.film .ev.on {
+  color: var(--teal);
+}
+.mark {
+  opacity: 0;
+}
+.mark.on {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mark {
+    transition: opacity 0.2s;
+  }
+  .mark .way {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 0.4s;
+  }
+  .mark.on .way {
+    stroke-dashoffset: 0;
+  }
+}
+.mark .way {
+  fill: none;
+  stroke: var(--teal);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mark .tip,
+#copy .page .mark text {
+  fill: var(--teal);
+}
+.mark text {
+  text-anchor: middle;
+}
+.board .mark .way {
+  stroke: var(--mint);
+  stroke-width: 5;
+}
+.board .mark :is(.tip, text) {
+  fill: var(--mint);
+}
+/* a row that counts the beats, with a block for each note, as long as it sounds */
+.beats {
+  position: relative;
+  flex: none;
+  width: min(100%, 720px);
+  margin: 0 auto;
+  padding: 0 4px;
+  font-size: clamp(13px, 2.6cqh, 20px);
+  font-weight: 800;
+  line-height: 1.15;
+}
+.beats em {
+  display: block;
+  font-style: normal;
+}
+.tracks {
+  position: relative;
+  display: grid;
+  gap: 3px;
+  padding: 2px 0;
+}
+.tracks > div {
+  position: relative;
+  height: clamp(12px, 4cqh, 26px);
+}
+.tracks u {
+  position: absolute;
+  inset: 0 auto;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--sand);
+}
+.tracks u.one {
+  background: var(--plum);
+}
+.tracks b {
+  position: absolute;
+  bottom: 0;
+  height: 100%;
+  margin-left: 2px;
+  overflow: hidden;
+}
+.tracks i {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  background: #735c6d;
+  transform-origin: left;
+}
+.tracks i.on {
+  background: var(--teal);
+}
+.tracks .rings i {
+  opacity: 0.4;
+}
+.tracks .foot i {
+  background: var(--plum);
+}
+.counted {
+  position: relative;
+  height: 1.15em;
+}
+.counted span {
+  position: absolute;
+  padding-left: 3px;
+  color: #735c6d;
+}
+.counted .one {
+  color: var(--plum);
+}
+.counted .on {
+  color: var(--teal);
+}
+
 /* ---------- the rehearsal: what do you want to practise? ---------- */
 .pick {
   display: grid;
@@ -4152,6 +4348,12 @@ html:not(.upright) .tell:has(.ease:not([hidden])) {
   > div:first-child {
     margin-right: calc(98 * var(--u));
   }
+}
+/* again, the lamp and the ear at once: the row is wider than its column */
+html:not(.upright)
+  .tell:has([data-w='again']:not([hidden]) ~ [data-w='idea']:not([hidden]) ~ [data-w='hear']:not([hidden]))
+  > div:first-child {
+  margin-right: calc(46 * var(--u));
 }
 /* the seconds until it starts by itself */
 .tell .go {
@@ -4804,6 +5006,10 @@ html:not(.upright) .tell:has(.ease:not([hidden])) {
   translate: 50%;
   bottom: calc(116px + var(--e-b));
 }
+/* the openings of the gigs (js/scenes/openings.js): the stick of the slate turns round its end */
+.o-stick {
+  transform-origin: 0 13px;
+}
 .v-map {
   background: #f7dfae;
 }
@@ -4840,6 +5046,47 @@ html:not(.upright) .tell:has(.ease:not([hidden])) {
 .v-hall {
   transform-box: fill-box;
   transform-origin: center;
+}
+/* where the dream puts you (js/scenes/placed.js): the map stays, and held upright it ends above the card and the next button. --k: the pixels in a unit of the map */
+.v-map.stays {
+  visibility: visible;
+}
+/* the sign of the send-off is a van too: pale, so that yours is the one you see */
+.stays .v-sign {
+  opacity: 0.4;
+}
+.upright .v-map.stays {
+  bottom: calc(128px + var(--e-b));
+}
+.v-card {
+  position: absolute;
+  top: calc(var(--y) * 1px);
+  left: calc(var(--x) * 1px);
+  width: calc(340px * var(--k));
+  translate: 0 -50%;
+  padding: 4px 12px 6px;
+  border: var(--line);
+  border-radius: 24px;
+  background: var(--cream);
+  color: var(--plum);
+  text-align: center;
+  text-wrap: balance;
+  line-height: 1.25;
+}
+.v-card h2 {
+  font-size: calc(26px * var(--k));
+}
+.v-card p {
+  margin: 0;
+  font-size: max(14px, 17px * var(--k));
+}
+.upright .v-card {
+  top: auto;
+  bottom: calc(14px + var(--e-b));
+  left: 12px;
+  width: auto;
+  right: calc(var(--side-r) + 92px);
+  translate: none;
 }
 
 /* ---------- what moves by itself ---------- */

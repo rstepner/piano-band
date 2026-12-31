@@ -1,20 +1,22 @@
 // Hear it, copy it, then read it: how a lesson shows its new thing, before its first step.
 // The game plays a short bit (content/hear.js), you find it on the piano by ear, then the same notes stand on the staff and you read them.
 // A wrong key never sends you back: what you played stays, and the game waits on the note you missed.
+// Before all that a lesson may have an animation of its new thing (content/shows.js), with one line of words at a time. A tap or a key ends it, and the lamp shows it again.
 // A lesson with an intro first says what it is about, in a few short steps: a line, its picture, and a key to press.
 // The ear round (ear.js) uses the same screen for its tunes, without the staff.
 // It looks like a run to the rest of the game: g is set, and g.copy takes the keys. A lost piano or a closed microphone ends it like any other run.
 
 import {$, calm, flow, g, save, seq, setG, src, to} from '../state.js';
-import {NN, chordOf, layout, octaveOff, swung} from '../music.js';
+import {LOUD, NN, chordOf, layout, loudAt, octaveOff, swung} from '../music.js';
 import {chime, ctx, guitar, pluck, pno, vol} from '../sound.js';
 import {bit} from '../content/hear.js';
 import {lesson} from '../content/lessons.js';
+import {ready, showOf} from '../content/shows.js';
 import {tune} from '../content/tune.js';
 import {ic, keysSvg, sitSvg} from '../draw/art.js';
-import {sheet} from '../draw/engrave.js';
 import {ghost} from '../draw/ghost.js';
 import {fingering} from '../draw/fingering.js';
+import {oneLine, showPic} from '../draw/show.js';
 import {aim, hearMic} from '../piano/mic.js';
 import {onTurn} from '../screens/edges.js';
 import {menu} from '../screens/menu.js';
@@ -27,7 +29,7 @@ document.body.insertAdjacentHTML(
   'beforeend',
   `<section id="copy" hidden role="dialog" aria-modal="true" aria-describedby="copysay" tabindex="-1"><button class="round" data-c="home" aria-label="Back">${ic('back')}</button>
   <div class="signs"><button data-c="ear" aria-label="Hear it again">${ic('ear')}</button><i data-c="hand">${ic('right')}</i><i data-c="page">${ic('page')}</i><div class="dots"></div></div>
-  <p class="learn" id="copysay" role="status"></p><div class="pic"></div><div class="low"></div><p class="off" role="status"></p><button class="round" data-c="next" aria-label="Next">${ic('next')}</button></section>`,
+  <p class="learn" id="copysay" role="status"></p><div class="pic"></div><div class="low"></div><p class="off" role="status"></p><button class="round" data-c="watch" aria-label="See the new thing again">${ic('idea')}</button><button class="round" data-c="next" aria-label="Next">${ic('next')}</button></section>`,
 );
 const box = $('copy'),
   pic = box.querySelector('.pic'),
@@ -42,7 +44,7 @@ export const isNew = l => !save.pd[l.id]?.[0] && !heard.has(l.id);
 // what Play starts: this, for a lesson that is new, or the step on the page
 export const begin = () => (!seq && lesson() && !flow.part && isNew(lesson()) ? copy(lesson()) : to.play()); // a set that waits for a piano goes on as it was
 
-// c: what is on the screen now. step: 'show' it says what the lesson is about, 'ear' the game plays, 'hand' you play by ear, 'page' you read.
+// c: what is on the screen now. step: 'watch' the animation plays, 'show' it says what the lesson is about, 'ear' the game plays, 'hand' you play by ear, 'page' you read.
 // tries: how many notes went wrong. miss: how often the note you are on did.
 // What it is used for says what comes next: copied(p, tries, at) when you have played it back, skip(p, tries) after a tap on the arrow, after() when you have read it.
 let c = null;
@@ -60,6 +62,7 @@ export async function copy(l) {
   open({
     label: l.card.big,
     learn: l.learn,
+    show: showOf(l),
     copied: read,
     skip: read,
     // on to the first step of the lesson
@@ -71,7 +74,20 @@ export async function copy(l) {
   });
   c.run.p = p; // whoever ends a run looks at its piece, also during the intro
   c.hear = () => bring(p, {hand});
-  l.intro ? tell(l.intro, 0) : c.hear();
+  const first = () => (l.intro ? tell(l.intro, 0) : c.hear());
+  c.show ? watch(first) : first();
+}
+// The animation of lesson l once more, from the page before one of its steps (rehearsal.js). after(): it is over.
+export function rewatch(l, after) {
+  if (g || flow.busy) return;
+  open({label: l.card.big, show: showOf(l)});
+  const over = () => {
+    leave();
+    after();
+  };
+  c.home = over;
+  watch(over);
+  c.run.p = c.film.p;
 }
 // the screen, before there is anything on it
 export function open(use) {
@@ -80,6 +96,7 @@ export function open(use) {
   setG(c.run);
   vol.gain.setTargetAtTime(0.8, ctx.currentTime, 0.05);
   awake();
+  box.querySelector('[data-c=watch]').hidden = !c.show;
   box.setAttribute('aria-label', c.label);
   box.hidden = false;
   box.focus(); // Tab goes on from here, and a screen reader begins to read
@@ -103,6 +120,68 @@ export function bring(p, {hand, plays = 1, dots = []}) {
   }
   listen();
 }
+
+// ---------- the animation ----------
+// Plays c.show from its start. then(): what comes after it, also after a skip.
+function watch(then) {
+  dropHand();
+  c.wait = 0;
+  box.classList.remove('no');
+  low.innerHTML = '';
+  c.film = ready(c.show);
+  c.over = then;
+  c.shown = -1;
+  show('watch');
+  film();
+  c.t0 = ctx.currentTime;
+  c.next = 0;
+  roll(c.t0); // its first words at once
+}
+function film() {
+  pic.innerHTML = '<div class="film"></div>';
+  c.pic = showPic(pic.firstChild, c.film, lettersFor(c.film.p) === 'on');
+  c.pic.at(calm ? c.film.secs : 0); // asked for less motion: its last picture, and the sound
+}
+function roll(now) {
+  const {notes, when, say, secs, p} = c.film,
+    t = now - c.t0;
+  for (let n; (n = notes[c.next]) && when(n.from) <= t + 0.02; c.next++) {
+    const lasts = when(n.rings) - when(n.from);
+    pno(n.m, now, lasts, loudAt(p, n.from) * (n.left && p.right ? 0.8 : 1), p.short ? 0.15 : undefined);
+    c.rung = Math.max(c.rung || 0, now + Math.min(3, lasts) + 0.4);
+  }
+  const k = calm ? 0 : say.findLastIndex(([b]) => !b || when(b) <= t);
+  if (k !== c.shown) {
+    c.shown = k;
+    learn.textContent = calm ? say.map(x => x[1]).join(' ') : say[k][1];
+  }
+  if (!calm) c.pic.at(t);
+  if (t >= secs) c.over();
+}
+// Once more, at any time. What was on the screen comes back as it was, with what you had played.
+function seeAgain() {
+  if (c.wait || c.step === 'watch') return; // a step has just ended, and the next one comes in a moment
+  const {step, hand} = c,
+    art = [...pic.childNodes],
+    under = [...low.childNodes];
+  c.hand = null; // it stays as it is, out of sight
+  hand?.stop();
+  watch(() => {
+    if (step === 'show') return tell(c.intro, c.run.i);
+    pic.replaceChildren(...art);
+    low.replaceChildren(...under);
+    c.hand = hand;
+    c.step = step;
+    if (step === 'ear') return again();
+    show(step);
+    if (step === 'page') page();
+    else hand?.play();
+    c.since = ctx.currentTime;
+    c.open = src === 'mic' ? dieAway(0.1) : 0;
+  });
+}
+// The microphone must not take the end of the animation for your playing: it opens after so many seconds, and not before the last note has died away.
+const dieAway = secs => Math.max(ctx.currentTime + secs, c.rung || 0);
 
 // ---------- what the lesson is about ----------
 // Step k of an intro (content/lessons.js). The key sounds once, or all that lead to it, and then it waits for you as long as you like.
@@ -136,7 +215,7 @@ function tell(intro, k) {
   } else pic.innerHTML = sit ? `<div class="hand sit">${sitSvg()}</div>` : lit;
   c.t0 = ctx.currentTime;
   c.rings = steps.map((m, j) => [c.hand?.times[j] ?? 0.6, m]);
-  c.open = src === 'mic' ? c.t0 + c.rings.at(-1)[0] + 1.2 : 0; // when the last one has died away
+  c.open = src === 'mic' ? dieAway(c.rings.at(-1)[0] + 1.2) : 0; // when the last one has died away
 }
 function told() {
   off.textContent = '';
@@ -152,11 +231,12 @@ const button = (what, label, html) => {
   b.innerHTML = html;
 };
 const show = step => {
-  const first = step === 'show';
+  const watching = step === 'watch',
+    first = watching || step === 'show';
   // as the screen was left, maybe by another lesson
-  if (first !== (box.dataset.step === 'show')) {
+  if (step !== box.dataset.step) {
     button('ear', first ? 'Start over' : 'Hear it again', ic(first ? 'again' : 'ear'));
-    button('next', first ? 'Skip the intro' : 'Next', first ? 'Skip' : ic('next'));
+    button('next', watching ? 'Skip the animation' : first ? 'Skip the intro' : 'Next', first ? 'Skip' : ic('next'));
     for (const e of [pic, low]) e.ariaHidden = first; // the line says it all
   }
   c.step = step;
@@ -167,6 +247,7 @@ const show = step => {
 // what to do now, and what this lesson brings
 const TODO = {ear: 'Listen.', hand: 'Your turn.', page: 'Now read it.'};
 function words() {
+  if (c.step === 'watch') return; // roll() has its words
   if (c.step === 'show') return (learn.textContent = c.intro[c.run.i].say);
   const o = Math.abs(c.shift || 0) / 12,
     far =
@@ -203,36 +284,11 @@ function page() {
 }
 function paper() {
   pic.innerHTML = '<div class="page"></div>';
-  const paper = pic.firstChild,
-    notes = c.ev.map(e => e.n.map(n => n.id).join(' ')).join(', '),
-    one = c.ev.reduce((a, e) => a + e.d, 0) <= c.p.bar;
-  let big = Math.max(1, paper.clientWidth / 580), // a few notes only: on a wide page all of it grows
-    width,
-    height;
-  // only an intro has two bars: they get smaller until they stand on one line
-  do {
-    [width, height] = [paper.clientWidth / big, paper.clientHeight / big];
-    c.sheet = sheet(c.p, {width, height, names: lettersFor(c.p) === 'on', full: one});
-    big *= 0.9;
-  } while (c.sheet.n > 1);
-  big /= 0.9;
-  paper.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${notes}">${c.sheet.svg}</svg>`;
-  const ends = [...paper.querySelectorAll('.bar')].map(b => +b.getAttribute('x') + +b.getAttribute('width'));
-  paper.firstChild.style.translate = ((width - Math.max(...ends)) / 2) * big + 'px'; // it is short: in the middle
+  c.sheet = oneLine(pic.firstChild, c.p, lettersFor(c.p) === 'on');
 }
 const mark = (k, cls) => pic.querySelectorAll(`.ev[data-i="${k}"]`).forEach(e => e.setAttribute('class', 'ev ' + cls));
 
 // ---------- the game plays ----------
-// how loud beat b is, from the signs p, f and the ones that grow or fade
-const LOUD = {pp: 0.14, p: 0.18, mf: 0.32, f: 0.46};
-function loud(b) {
-  const at = c.p.dyn.filter(([t, m]) => m in LOUD),
-    a = at.findLast(d => d[0] <= b),
-    z = at.find(d => d[0] > b);
-  if (!a) return LOUD.mf;
-  const moves = z && c.p.dyn.some(([t, m]) => !(m in LOUD) && t >= a[0] && t <= b);
-  return moves ? LOUD[a[1]] + ((LOUD[z[1]] - LOUD[a[1]]) * (b - a[0])) / (z[0] - a[0]) : LOUD[a[1]];
-}
 // With the hand on the screen the notes come when its fingers go down, else at the speed of the piece.
 // from: the event it starts at. What was played before it stays.
 function listen(from = 0) {
@@ -276,7 +332,7 @@ function yours() {
   show('hand');
   c.ev.forEach((_, k) => pill(k, 'on', false));
   c.since = ctx.currentTime;
-  c.open = src === 'mic' ? ctx.currentTime + 0.4 : 0;
+  c.open = src === 'mic' ? dieAway(0.4) : 0;
 }
 
 function frame() {
@@ -284,13 +340,14 @@ function frame() {
   if (g !== c.run) return shut(); // something else ended it: the piano is gone
   if (!ticking()) return requestAnimationFrame(frame);
   const now = ctx.currentTime;
-  if (c.wait && now > c.wait) c.then();
+  if (c.step === 'watch') roll(now);
+  else if (c.wait && now > c.wait) c.then();
   else if (c.step === 'ear') {
     for (; c.next < c.ev.length && now >= c.t0 + c.times[c.next] - 0.02; c.next++) {
       const e = c.ev[c.next];
       for (const n of e.n)
         if (c.guitar) pluck(n.m, now, c.lens[c.next]);
-        else pno(n.m, now, Math.min(c.lens[c.next], (n.len / e.d) * c.lens[c.next]), loud(e.p));
+        else pno(n.m, now, Math.min(c.lens[c.next], (n.len / e.d) * c.lens[c.next]), loudAt(c.p, e.p));
       pill(c.next - 1, 'on', false);
       pill(c.next, 'on');
     }
@@ -303,7 +360,7 @@ function frame() {
 }
 // the clock is another one now, see clock.js
 function move(by) {
-  for (const k of ['t0', 'end', 'wait', 'since', 'open']) if (c[k]) c[k] += by;
+  for (const k of ['t0', 'end', 'wait', 'since', 'open', 'rung']) if (c[k]) c[k] += by;
   c.at = c.at.map(t => t + by);
 }
 // The microphone hears the right note and never a wrong one, so a long silence counts as a wrong try.
@@ -326,6 +383,7 @@ const later = (s, then) => {
 
 // ---------- you play ----------
 function key(m) {
+  if (c.step === 'watch') return c.over(); // any key ends it, and is not judged
   if (c.wait) return;
   if (c.step === 'show') {
     const {press} = c.intro[c.run.i];
@@ -415,6 +473,7 @@ function wrong(x) {
 }
 // after a tap on the ear: the bit once more, and yours again
 function again() {
+  if (c.step === 'watch') return watch(c.over);
   if (c.step === 'show') return tell(c.intro, 0);
   box.classList.remove('no');
   if (c.step === 'page') low.innerHTML = pills();
@@ -430,6 +489,7 @@ function read() {
   low.innerHTML = '';
   page();
   c.since = ctx.currentTime;
+  c.open = src === 'mic' ? dieAway(0) : 0;
   if (src === 'mic') aim(0);
 }
 
@@ -445,25 +505,30 @@ export function leave() {
 }
 box.onclick = e => {
   const what = e.target.closest('[data-c]')?.dataset.c;
-  if (!c || !what) return;
+  if (!c) return;
+  if (!what) return c.step === 'watch' ? c.over() : undefined; // a tap anywhere ends it
   if (what === 'home') {
+    if (c.home) return c.home();
     const to = wayOut();
     leave();
     return to();
   }
+  if (what === 'watch') return seeAgain();
+  if (what === 'next' && c.step === 'watch') return c.over();
   if (what === 'next' && c.step === 'show') return c.hear();
   if (what === 'next') return c.step === 'page' ? c.after() : c.skip(c.p, c.tries);
   if (what === 'ear') again();
 };
 onTurn(() => {
-  if (c?.step === 'page') page();
+  if (c?.step === 'watch') film();
+  else if (c?.step === 'page') page();
   else if (c?.step === 'show' && c.intro[c.run.i].page) paper();
 });
 // Away in another app no frame runs, and back again all the notes missed would sound at once.
 // An intro stays at its step, and says it anew.
 document.addEventListener('visibilitychange', () => {
   if (document.hidden || !c) return;
-  if (c.step === 'ear') again();
+  if (c.step === 'ear' || c.step === 'watch') again();
   else if (c.step === 'show') tell(c.intro, c.run.i);
 });
 

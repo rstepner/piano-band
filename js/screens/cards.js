@@ -20,8 +20,9 @@ import {grown, meet, missedNotes} from '../play/finish.js';
 import {PASS, dotsOf, gigPassed, enough, gigStars, near} from '../play/progress.js';
 import {finale, finaleLeft} from '../play/finale.js';
 import {STARS, UNHEARD, apart, count} from '../play/score.js';
-import {gig, pick} from '../play/sets.js';
+import {TAKES, gig, pick} from '../play/sets.js';
 import {said, tellHow} from '../play/tale.js';
+import {opening} from '../scenes/scenes.js';
 import {playTape, taped} from '../play/tape.js';
 import {useScreen} from '../piano/input.js';
 import {performAgain} from '../play/bookings.js';
@@ -351,8 +352,15 @@ export function again() {
     return;
   if (flow.pending === 'gig') {
     if (!flow.takes) return;
-    gig(flow.lastGig, true);
-    return play();
+    const take = TAKES - flow.takes + 1;
+    return opening(
+      flow.lastGig,
+      () => {
+        gig(flow.lastGig, true);
+        play();
+      },
+      take,
+    );
   }
   if (flow.pending === 'booking') return performAgain();
   flow.redo = flow.pending;

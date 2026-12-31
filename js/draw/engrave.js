@@ -1,4 +1,4 @@
-// Sheet music, drawn as SVG. One function: sheet(piece, {width, height, names, hand, full}). few: finger numbers only at the start and where the hand moves. It reads nothing but its arguments, so it also runs in the tests.
+// Sheet music, drawn as SVG. One function: sheet(piece, {width, height, names, hand, full, line}). few: finger numbers only at the start and where the hand moves. It reads nothing but its arguments, so it also runs in the tests.
 //
 // piece: as tune() makes it, with e.p set on every event (layout()). What decides the page:
 //   ev         events {n:[{step,acc,s,len?,lh?,l?}],d,p,f,pf}. A note lasts n.len beats, or the whole event. The rests come from what is left.
@@ -13,6 +13,7 @@
 // names: draw the letter of the top note, or the chord's name, under the staff the notes are on, for each staff. A tune over chords has its letters in a row above theirs. hand: 'l' or 'r' makes the other hand faint.
 // full: the music has the page to itself: bigger, over two lines when they fit, and a left hand alone gets only its own staff.
 //
+// line: all of it on one line, the bars as close as that takes. For a few bars.
 // many: as many lines as fit, each only as high as its own notes need, with the notes no smaller than you can read. Two at least, if it can be.
 //
 // Gives {svg, K, SH, n, rows, grand, bass, events, drawn}. grand: two staves. bass: one staff, for the left hand.
@@ -277,7 +278,10 @@ function sides(s) {
   return [Math.min(...s.heads.map(h => h.off)), Math.max(...s.heads.map(h => h.off))];
 }
 
-export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = false, many = false, few = false}) {
+export function sheet(
+  p,
+  {width: W, height: H, names = true, hand = 'b', full = false, many = false, few = false, line = false},
+) {
   const {q, bars, grand, bass, staves, end} = read(p, full),
     sig = p.sig || [p.bar, 4 * q],
     wideSig = sig.some(d => d > 9),
@@ -480,7 +484,7 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
       lastRow.unshift(prevRow.pop()); // no bar alone at the end
     return lines;
   };
-  const plan = many ? (worked ? withFingers() : pages()) : two();
+  const plan = many ? (worked ? withFingers() : pages()) : line ? single() : two();
   const {h, lines, K} = plan;
 
   // The fingers must not cost the second line, or make the notes too small. In a part, where you learn them, they are always there.
@@ -496,6 +500,19 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
     if (row && (p.part || good(row))) return row;
     print('none');
     return bare;
+  }
+  // One line, with large notes.
+  function single() {
+    let h = fit(size(1));
+    while (h > 2 && pre(bars[0], h, true) + bars.reduce((a, b) => a + barW(b, h, 0), 0) > W - 8) h *= 0.97;
+    h *= 0.85; // some air between the notes
+    return {
+      h,
+      lines: [bars],
+      K: 1,
+      places: [{high: H, y: 0}],
+      set: [{...all, ...belowAll, z: big, high: H, y: 0, page: 0}],
+    };
   }
   // One size for every line, and one or two lines on the page.
   function two() {

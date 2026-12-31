@@ -57,6 +57,7 @@ const {LEADS} = await import('../js/renumber.js');
 const {sumOf} = await import('../js/sync.js');
 const {SONG, back, low, n, score} = await import('./song.js');
 const {bit} = await import('../js/content/hear.js');
+const {MARKS, SHOWS, ready} = await import('../js/content/shows.js');
 const {asked, struck, touched} = await import('../js/play/touch.js');
 const {count, even, gigScore, needed, played, stars} = await import('../js/play/score.js');
 const {fixBars, tempo, well} = await import('../js/play/modes.js');
@@ -867,6 +868,70 @@ every('call and solo bars are in the tune, and the last bar is yours', ALL, p =>
   if (p.jam && !/^[A-G][#b]?( [A-G][#b]?){4,}$/.test(p.jam.notes)) out.push(`solo notes ${p.jam.notes}`);
   return out;
 });
+// The animation a lesson starts with (shows.js). The header there says what each of these is.
+const IN_SHOW =
+  'right left inner bpm bar big q def pick k keyAt lclef rclef sym h hb dyn phr short pedal swing rightHand leftHand say marks';
+every(
+  'the animation of a lesson is short, can be read in time, and its marks point at something',
+  Object.entries(SHOWS).map(([id, show]) => ({id, t: 'its animation', show})),
+  ({id, show}) => {
+    const wrong = [],
+      ask = (ok, what) => ok || wrong.push(what),
+      of = LESSONS.filter(l => l.parts.some(p => p.id === id));
+    ask(of.length === 1, `${of.length} lessons have this piece, and it must be one`);
+    ask(!of[0] || of[0].parts.filter(p => SHOWS[p.id]).length === 1, 'its lesson has two animations');
+    for (const key in show) ask(IN_SHOW.split(' ').includes(key), `what is ${key}?`);
+    ask(show.right || show.left, 'it has no notes');
+    if (wrong.length) return wrong;
+    const {p, say, marks, notes, hands, when, secs, end} = ready(show),
+      on = b => notes.filter(n => Math.abs(n.from - b) < 1e-6);
+    ask(secs >= 6 && secs <= 12, `it takes ${secs.toFixed(1)} seconds, and may take 6 to 12`);
+    ask(
+      notes.every(n => n.m >= 28 && n.m <= 96),
+      'a note is far off the middle of the piano',
+    );
+    for (const {hand, steps, fingers} of hands)
+      ask(
+        !fingers ||
+          (fingers.length === steps.length &&
+            fingers.every((f, i) => f.length === steps[i].length && f.every(x => x >= 1 && x <= 5))),
+        `the fingers of the ${hand} hand do not fit its ${steps.length} notes and chords`,
+      );
+    ask(say?.length >= 1 && say.length <= 3 && say[0][0] === 0, 'it needs one to three captions, the first at beat 0');
+    say?.forEach(([b, words], i) => {
+      const stands = (say[i + 1] ? when(say[i + 1][0]) : secs) - (i ? when(b) : 0),
+        needs = 0.5 + words.length / 17;
+      ask(stands >= needs, `"${words}" stands ${stands.toFixed(1)} seconds and needs ${needs.toFixed(1)}`);
+      ask(words.length <= 60, `"${words}" is too long for one line`);
+    });
+    ask(marks.length, 'nothing is marked');
+    ask(marks.filter(m => m.show === 'beats').length <= 3, 'more than three rows of beats');
+    for (const m of marks) {
+      const name = `${m.show} at ${m.at}`,
+        isKey = x => Number.isInteger(x) && x >= 21 && x <= 108;
+      ask(MARKS.includes(m.show), `there is no mark ${m.show}`);
+      ask(m.at >= p.ev[0].p && m.at < end && (m.till === undefined || m.till > m.at), `${name}: not in the music`);
+      if (m.show === 'arrow') ask(isKey(m.from) && isKey(m.to) && m.from !== m.to, `${name}: from and to are keys`);
+      if (m.show === 'keys') ask(m.keys?.length && m.keys.every(isKey), `${name}: which keys?`);
+      if (m.show === 'chord')
+        ask(on(m.at).filter(n => !m.hand || n.left === (m.hand === 'left')).length > 1, `${name}: no chord there`);
+      if (m.show === 'ring') ask(on(m.at).length, `${name}: no note there`);
+      if (m.show === 'ring' && m.sign) ask(['s', 'b', 'n', 'bass', 'treble'].includes(m.sign), `${name}: which sign?`);
+      if (m.show === 'group' || m.show === 'beats') ask(m.to > m.at && m.to <= end, `${name}: to which beat?`);
+      if (m.show === 'group')
+        ask(
+          notes.some(n => n.from >= m.at && n.from < m.to),
+          `${name}: no notes in it`,
+        );
+    }
+    ask(
+      !show.sym || !marks.some(m => m.show === 'group' && m.word),
+      'the word of a group stands on the names of the chords',
+    );
+    for (const width of [330, 580]) sheet(p, {width, height: 200}); // it can be drawn
+    return wrong;
+  },
+);
 test('every venue has its picture, and every picture the game asks for is there', () => {
   assert.equal(new Set(VENUE.map((_, v) => placeFile(v))).size, VENUE.length);
   const wide = [1, 2, 8];

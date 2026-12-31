@@ -93,8 +93,14 @@ const playStop = async (t, v, id) => {
 };
 // how many laps of the scale that is over were steady
 const steadyLaps = t => t.evalIn(async () => (await import('/js/play/finish.js')).grown.steady);
-// a gig: the two tunes that are chosen already, or those given
-const playGig = async (t, v, ...ids) => {
+// The scene that opens a gig. The first time a tap ends it and its next button goes on, later one tap does.
+const opened = async t => {
+  must('the gig opens with a scene, and nothing starts under it', (await shown(t, SEL.scene)) && !(await running(t)));
+  await t.tap('scene');
+  if (await shown(t, SEL.scene)) await t.tap('sceneNext');
+};
+// a gig up to its opening: the two tunes that are chosen already, or those given
+const toGig = async (t, v, ...ids) => {
   await playStop(t, v, 'gig' + v);
   for (const id of ids) {
     await t.tap(SEL.tune(id));
@@ -102,6 +108,10 @@ const playGig = async (t, v, ...ids) => {
   }
   await t.tap('playSet');
   await t.tap('warmSkip'); // the refresher
+};
+const playGig = async (t, v, ...ids) => {
+  await toGig(t, v, ...ids);
+  await opened(t);
 };
 // one step of a lesson, and from there on to the next ones
 const playStep = async (t, id, k) => {
@@ -240,6 +250,11 @@ const stepNow = t =>
     const c = document.querySelector('#copy');
     return c.hidden ? 'away' : c.dataset.step;
   });
+// a new lesson starts with its animation: past it
+const pastShow = async t => {
+  must('the animation first', (await stepNow(t)) === 'watch');
+  await t.tap('copyNext');
+};
 // wait until the game has played its bit
 const heardIt = async t => {
   for (let i = 0; i < 40 && (await stepNow(t)) === 'ear'; i++) await t.evalIn(() => robot.advance(250));
@@ -373,6 +388,7 @@ export const SCENARIOS = {
         }, m);
       await t.tap(SEL.obSkip);
       await t.tap('warmGo');
+      await pastShow(t);
       const step = () => t.evalIn(() => document.querySelectorAll('#copy .dots .ok').length);
       await press(65);
       must('a wrong key says which way', /^Not F. Further left/.test(await words(t, '#copy .off')));
@@ -401,6 +417,11 @@ export const SCENARIOS = {
         /^Lesson 19 .*start here/.test(await words(t, '.w-level')),
       );
       await skipScene(t);
+      await t.adv(1900, 'the van drives');
+      const road = await words(t, '.v-card');
+      must('the road, to where you start: ' + road, /^Local bar tourLesson 19 .*start here/.test(road));
+      must('no tick for what the dream skipped', !(await shown(t, '#scene .v-tick')));
+      await skipScene(t);
       must('the first screen', (await screen(t)) === 'front');
       await warmUp(t);
       await t.tap('warmGo');
@@ -411,7 +432,7 @@ export const SCENARIOS = {
       await t.tap('homeBtn');
       await lesson(t);
       await t.tap('warmGo');
-      must('its new thing', (await stepNow(t)) === 'show' && (await saved(t)).piece === at('D1'));
+      must('its new thing', (await stepNow(t)) === 'watch' && (await saved(t)).piece === at('D1'));
       must('at the bar tour', (await saved(t)).open === 2);
       must('and harder reading', (await saved(t)).rp === 2);
     },
@@ -489,10 +510,12 @@ export const SCENARIOS = {
       must('applause', await t.evalIn(() => robot.has('.crowd.on')));
       await t.tap('orchestra');
       await skipScene(t);
+      must('the van stays: ' + (await words(t, '.v-card')), /^GarageLesson 1 /.test(await words(t, '.v-card')));
+      await skipScene(t);
       must('no harder reading', (await saved(t)).rp === 0);
       await lesson(t);
       await t.tap('warmGo');
-      must('it begins with lesson 1', (await stepNow(t)) === 'show' && (await saved(t)).piece === 'L1');
+      must('it begins with lesson 1', (await stepNow(t)) === 'watch' && (await saved(t)).piece === 'L1');
     },
   },
   // the dream again, for who was put at lesson 19 and had a bad day: the road stays open, and the card tells where the lessons go on
@@ -509,6 +532,9 @@ export const SCENARIOS = {
       const says = await words(t, '.w-level');
       must('it says what changed: ' + says, /^Lesson 1 .*go on at lesson 13\./.test(says));
       await skipScene(t);
+      const road = await words(t, '.v-card');
+      must('and where that is on the road: ' + road, /^Local bar tourLesson 13 .*go on at lesson 13\./.test(road));
+      await skipScene(t);
       const {open, star, rp} = await saved(t);
       must('the road and the stars stay, reading is easier', open === 2 && star.gig0 === 2 && rp === 0);
       await lesson(t);
@@ -517,7 +543,7 @@ export const SCENARIOS = {
   },
 
   // ---------- a lesson: hear it, copy it, read it, then its steps ----------
-  // First its intro: each step waits for its key, in any octave, and a skip ends it. Then the bit.
+  // First its animation, which ends by itself, with a key, or with a tap, and comes back with the lamp. Then its intro: each step waits for its key, in any octave, and a skip ends it. Then the bit.
   // A wrong key keeps your place, a second one lights the key. On the staff the note stays until it is right. An octave off is fine.
   copy: {
     store: J(NEW),
@@ -526,6 +552,11 @@ export const SCENARIOS = {
       const said = () => words(t, '#copy .learn'),
         written = () => t.evalIn(() => document.querySelector('#say').offsetHeight > 1);
       await playStep(t, at('L1a'), 0);
+      const caption = await said();
+      must('the animation, with words: ' + caption, (await stepNow(t)) === 'watch' && caption);
+      await t.adv(5500);
+      must('other words come', (await stepNow(t)) === 'watch' && (await said()) !== caption);
+      await t.adv(5000);
       const steps = await t.evalIn(() => document.querySelectorAll('#copy .dots i').length),
         first = await said();
       must(`it says what the lesson is about: ${first}`, (await stepNow(t)) === 'show' && steps === 4);
@@ -542,6 +573,11 @@ export const SCENARIOS = {
       await t.adv(8000);
       await t.call('hide', false);
       must('back from another app it is at the same step', (await said()) === second);
+      await t.tap('copyWatch');
+      must('the animation once more', (await said()) === caption);
+      await t.adv(3000);
+      await notes(t, 60);
+      must('a key ends it, and the step is still there', (await said()) === second);
       await t.tap('copyEar');
       must('it starts over', (await said()) === first);
       for (const m of [60, 67, 64, 67]) {
@@ -552,6 +588,7 @@ export const SCENARIOS = {
       must('and then the bit', (await stepNow(t)) === 'ear');
       await t.tap('copyHome');
       await playStep(t, at('L1a'), 0);
+      await pastShow(t);
       await t.tap('copyNext');
       must('a skip leads there too', (await stepNow(t)) === 'ear');
       await t.tap('copyHome');
@@ -559,11 +596,13 @@ export const SCENARIOS = {
       const arrow = () =>
         t.evalIn(s => document.querySelector(s).ariaLabel + document.querySelector(s).textContent, SEL.copyNext);
       await playStep(t, at('L6b'), 0);
+      await pastShow(t);
       must('the arrow is a word in an intro: ' + (await arrow()), (await arrow()) === 'Skip the introSkip');
       await t.tap('copyNext');
       must('and an arrow again: ' + (await arrow()), (await arrow()) === 'Next');
       await t.tap('copyHome');
       await playStep(t, at('L1a'), 0);
+      await pastShow(t);
       await t.tap('copyNext');
       // another app in the middle of the bit: it starts over, and the notes missed do not come all at once
       await t.adv(700);
@@ -583,6 +622,9 @@ export const SCENARIOS = {
       await heardIt(t);
       await notes(t, 72, 74, 73);
       must('a wrong key keeps your place', (await stepNow(t)) === 'hand' && !(await lit(t)));
+      await t.tap('copyWatch');
+      await t.tap('copyNext');
+      must('also after the animation', (await stepNow(t)) === 'hand');
       await notes(t, 73);
       must('the second one lights the key', await lit(t));
       await notes(t, 76);
@@ -615,6 +657,7 @@ export const SCENARIOS = {
     async run(t) {
       await choose(t, at('twoChords'));
       await t.tap('play');
+      await pastShow(t);
       await t.tap('copyNext'); // its intro
       await heardIt(t);
       await notes(t, 55, 48);
@@ -1772,6 +1815,7 @@ export const SCENARIOS = {
       await t.adv(6000, 'the first page');
       must('the first page waits', (await shown(t, SEL.warm)) && !(await running(t)) && (await stepNow(t)) === 'away');
       await t.tap('warmGo');
+      await pastShow(t);
       must('what it is about first', (await stepNow(t)) === 'show');
       await t.tap('copyNext');
       must('then hear it', (await stepNow(t)) === 'ear');
@@ -2408,6 +2452,7 @@ export const SCENARIOS = {
       await t.play('both hands', {beat: 700, ledBeat: 60000 / 92, until: '#warm:not([hidden])'});
       must('then the gig', (await words(t, SEL.warm)).includes('Night with a soloist'));
       await t.tap('warmGo');
+      await opened(t);
       const hands = await t.evalIn(async () => {
         const {g} = await import('/js/state.js');
         const at = lh => g.ev.filter(e => e.n.some(n => n.lh === lh)).map(e => e.at ?? e.p),
@@ -2460,7 +2505,14 @@ export const SCENARIOS = {
       let short = false; // the long notes too
       const letGo = id => Object.fromEntries(byId(id).ev.flatMap((e, i) => (e.d > 1 ? [[i, 'short']] : [])));
       const both = async (slips, ...ids) => {
-        await playGig(t, 0, ...ids);
+        const again = !!(await saved(t)).seen?.gig0;
+        await toGig(t, 0, ...ids);
+        await t.adv(again ? 2700 : 9000, 'the opening');
+        must(
+          'it waits for you the first time, and is short and goes on by itself after that',
+          (await shown(t, SEL.scene)) !== again && (await running(t)) === again,
+        );
+        if (!again) await t.tap('sceneNext');
         await t.play('bellsEven', {ledBeat: 667, slips: {...slips, ...(short && letGo('bellsEven'))}});
         await t.adv(2000, 'second tune');
         await t.play('odeEven', {ledBeat: 750, slips: {...slips, ...(short && letGo('odeEven'))}});
@@ -2537,6 +2589,8 @@ export const SCENARIOS = {
       await t.adv(300, 'first take');
       must('not passed, and another take', (await saved(t)).open === 3 && (await shown(t, SEL.again)));
       await t.tap('again');
+      must('the slate says so', (await words(t, '#scene .o-slate')).includes('Take 2'));
+      await opened(t);
       await t.play('drill', {ledBeat: 500});
       await t.adv(300, 'second take');
       must('the best take counts', (await words(t, '.chips .ok')).startsWith('Take 2') && (await saved(t)).open === 4);
@@ -2568,6 +2622,7 @@ export const SCENARIOS = {
       must('home stands at the hall', (await bigNow(t)) === hall);
       await t.tap('big');
       await t.tap('warmSkip');
+      await opened(t);
       for (const id of [...VENUE[HALL].gig.slice(0, 2), 'own-hall']) {
         if (id === 'own-hall')
           must('half of it by heart', (await t.evalIn(() => document.querySelectorAll('.heart').length)) === 8);
@@ -2991,6 +3046,9 @@ export const SCENARIOS = {
     cfg: {midi: false, mic: true},
     async run(t) {
       await playStep(t, at('L1a'), 0);
+      await t.adv(1600);
+      must('the animation does not hear itself', (await stepNow(t)) === 'watch');
+      await pastShow(t);
       await t.adv(1600, 'quiet');
       const said = () => words(t, '#copy .learn'),
         first = await said();
@@ -3384,6 +3442,9 @@ for (const [n, size] of [
       await t.tap('scene');
       await t.shot('awake');
       await t.tap('sceneNext');
+      await t.tap('scene');
+      await t.shot('on the road');
+      await t.tap('sceneNext');
       await t.shot('home, new');
     },
   };
@@ -3394,6 +3455,9 @@ for (const [n, size] of [
     async run(t) {
       await t.shot('home');
       await playStep(t, at('C1'), 0);
+      await t.adv(3500);
+      await t.shot('the animation');
+      await pastShow(t);
       await t.shot('what it is about');
       await t.tap('copyNext');
       await t.shot('hear it');
