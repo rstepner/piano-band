@@ -789,8 +789,8 @@ export const SCENARIOS = {
       const r = await resultOf(t),
         won = await wonStars(t);
       must(
-        `five slips, and the one star for the long note: ${J([r, won])}`,
-        r.slips === 5 && J(won) === J(['Long notes held']),
+        `five slips, and the pause at one note costs no star: ${J([r, won])}`,
+        r.slips === 5 && J(won) === J(['Steady timing', 'Long notes held']),
       );
       await t.tap('again');
       await t.play('L1a', {shift: 12, beat: 800});
@@ -1943,6 +1943,37 @@ export const SCENARIOS = {
       must('yours', (await saved(t)).mine.odeEven === 1);
     },
   },
+  // One early, one late is out of time at any speed. A piano without wires is late by the same bit on every note: that is not the player, and the band waits for it, from the first note of the next run on.
+  'late-piano': {
+    front: true,
+    store: J({...NEW, pd: doneTo(3).pd, mine: doneTo(2).mine}),
+    async run(t) {
+      const page = () => words(t, '#warm .tell'),
+        n = byId('odeEven').ev.length,
+        slow = {ledBeat: 60000 / 56, until: '#warm:not([hidden])'},
+        all = kind => Object.fromEntries(Array.from({length: n}, (_, i) => [i, kind(i)]));
+      await t.enter('career');
+      await t.tap('big');
+      await t.tap('big');
+      await t.tap('warmGo');
+      await t.play('odeEven', {...slow, slips: all(i => (i % 2 ? 'late:200' : 'early:200'))});
+      const how = await page();
+      must('early and late by turns is not in time: ' + how, /\d+ of 28 notes in time\. 21 makes it yours/.test(how));
+      must('and it is said: ' + how, how.includes('The notes came early and late'));
+      must('not yours', !(await saved(t)).mine.odeEven);
+      must('it says nothing about the piano', !(await saved(t)).lag);
+      await t.adv(1000);
+      await t.press(96);
+      await t.play('odeEven', {beat: 900, until: 'body.led'});
+      await t.play('odeEven', {ledBeat: slow.ledBeat / 0.8, until: 'body:not(.fix)'});
+      await t.play('odeEven', {...slow, slips: all(() => 'late:150')});
+      const then = await page(),
+        {mine, lag} = await saved(t);
+      must('always as late is in time: ' + then, then.includes('28 of 28') && mine.odeEven === 1);
+      must('said once: ' + then, /about 1[3-5]0 ms late/.test(then));
+      must('kept for the next run: ' + JSON.stringify(lag), Object.values(lag)[0] > 0.12);
+    },
+  },
   // the lock of a gig: it leads to the lesson that is missing, and then the gig is open
   lock: {
     front: true,
@@ -2021,7 +2052,7 @@ export const SCENARIOS = {
       must('under two stars: ' + stars, stars < 2);
       must('it can be fixed', await shown(t, '#missed'));
       const said = await words(t, '#res');
-      must('no note was wrong: ' + said, / of \d+ bars good/.test(said));
+      must('the same words as after a tune: ' + said, /44 of 66 notes in time\s*Every note was right\./.test(said));
       const bars = J((await saved(t)).mode.bk1.slips);
       must('the bars let go or late: ' + bars, bars === '[0,2,3,5,6,7,8,9,10,11]');
       await t.tap('#missed');

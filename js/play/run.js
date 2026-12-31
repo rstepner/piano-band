@@ -209,7 +209,14 @@ function newRun(p, o) {
     tint: null, // the bars in colour: the stretch, or the bit to fix
     teach: null, // a part is being shown, or played with the hand beside it, see teach.js
     step: null, // the same stretch, a little slower than the band, before it goes on: see stepUp() in lead.js
-    lags: [], // how late the last notes came, in seconds
+    lag: save.lag?.[src] || 0, // how late your piano sounds, in seconds, see lead.js
+    by: new Map(), // how late each note came, as lap:event
+    place: -1, // the event you played last, wherever the band is
+    near: new Set(), // the keys of it
+    ahead: 0, // so many notes one after the other came well before their time
+    rush: null, // the event where you got ahead of the band
+    apart: new Map(), // by how much the left hand came after the right, by event
+    stalls: 0, // how often you got help
     stray: new Map(), // the wrong key struck at an event, the last one
     body: false, // a word about how you sit was said
     rounds: null, // and how each time through it went, see tale.js
@@ -290,7 +297,14 @@ function hit(k, t) {
       dt = Math.max(0.03, t - g.last),
       q = dt / (beats * g.per); // 1: as fast as you were playing
     if (inOrder && g.r.length > 2 && isLong(g.p, before) && q < 0.6) cut(g.i - 1); // the next note came before the long one was over
-    if (inOrder) (g.sec || g).r.push({q: dt / beats, p: e.p, gap: g.got.size ? t - g.got.from : 0, ...touch(dt)});
+    if (inOrder)
+      (g.sec || g).r.push({
+        q: dt / beats,
+        p: e.p,
+        gap: g.got.size ? t - g.got.from : 0,
+        wait: !!g.stall || q > WAITS,
+        ...touch(dt),
+      });
     if (inOrder && g.p.read && !dreaming()) remember(e.n[0].id, dt);
     follow(dt / beats, q);
     // A note counts toward the band when it is roughly in time. In reading practice it only has to come before the hint.
@@ -372,7 +386,8 @@ export function frame() {
 
 // You lead: the band dances up to your next note, and waits. A pause to think is no slip. When it takes long you get help, a little more each time: where the note sits, its name, the key.
 // In the dream, which asks what you can do, a long pause counts and there is only the first help.
-const MORE = 5; // seconds until there is more help
+const MORE = 5, // seconds until there is more help
+  WAITS = 2.5; // a step so many times as long as it should be was a pause
 function waitForYou() {
   const e = g.ev[g.i - 1];
   if (!e || ctx.currentTime < g.hush) return;
@@ -382,7 +397,7 @@ function waitForYou() {
   const early = dreaming() ? page.names !== 'off' : page.names === 'on' || g.sec || g.bars || seq?.finale,
     most = dreaming() ? 1 : early ? 2 : 3;
   if (g.stall >= most || over <= e.sp * g.per * 2.5 + 1.5 + g.stall * MORE) return;
-  g.stall++;
+  if (!g.stall++) g.stalls++;
   if (dreaming()) wentWrong(g.i);
   const due = g.ev[g.i],
     left = due.n.filter(n => !g.got.has(n.m)), // of a chord: what is still missing
@@ -403,7 +418,7 @@ function waitForYou() {
       : named
         ? `Next: ${notes}`
         : `Next: ${where(top(due).step)}`,
-    g.p.read || dreaming() ? '' : posture(),
+    g.p.read || dreaming() || g.stalls < 2 ? '' : posture(), // a first pause is only a pause
   );
 }
 

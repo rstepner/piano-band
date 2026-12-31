@@ -85,7 +85,8 @@ function steadiness(run, laps) {
   const {r, i, ev, o, st = []} = run;
   if (o.lead && !laps) return Math.floor((100 * inTime(run)) / ev.length + 1e-9);
   const missed = o.lead ? st.filter(x => x > 1).length : 0;
-  return Math.max(0, Math.round((100 - (100 * spread(r) * i) / ev.length) * (1 - missed / ev.length)));
+  const own = laps ? r : r.filter(a => !a.wait); // to stop and think costs nothing when no band goes on without you
+  return Math.max(0, Math.round((100 - (100 * spread(own) * i) / ev.length) * (1 - missed / ev.length)));
 }
 
 // The numbers of a run. beat: seconds for each beat, at the slowest speed the band played when it led.

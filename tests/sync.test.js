@@ -273,6 +273,10 @@ test('an old save: the sitting of today begins again, as its parts name lessons 
   assert.deepEqual(renumber(old), {list: LIST, through: {mary: 1, L7b: 1, maryEven: 1, lavender: 1}});
   assert.deepEqual(renumber({...old, list: LIST}).day, day);
 });
+test('how late the piano sounds belongs to this device', () => {
+  assert.deepEqual(both({lag: {midi: 0.02}}, {lag: {midi: 0.15}}).lag, {midi: 0.02});
+  assert.deepEqual(both({}, {lag: {midi: 0.15}}).lag, {midi: 0.15});
+});
 test('songs of both, each once', () => {
   const list = (...ids) => ids.map(id => ({id}));
   assert.deepEqual(

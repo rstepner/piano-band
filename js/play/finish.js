@@ -41,17 +41,20 @@ import {
   fromTop,
   inTime,
   secGo,
+  settle,
   stepAgain,
   stepOver,
   stepUp,
+  tellLag,
   turn,
 } from './lead.js';
 import {count, even, gigScore, hard, lapNumbers, numbers, stars, tellApart, usual} from './score.js';
 import {nextTune} from './after.js';
 import {putUp, seqNext} from './sets.js';
-import {closeRound, newRound, review, tellHow} from './tale.js';
+import {closeRound, gotAhead, newRound, review, tellHow} from './tale.js';
 import {touched} from './touch.js';
 import {
+  alsoThen,
   cameBack,
   counted,
   eased,
@@ -257,6 +260,7 @@ function finishAfter() {
 }
 
 export function finish() {
+  if (g.lead) settle();
   if (g.p.after) return finishAfter();
   if (g.p.part) return finishPart(numbers(g));
   if (!g.p.read && !dreaming() && (!g.p.loop || g.laps.length)) playedToday(g.p.id);
@@ -267,8 +271,19 @@ export function finish() {
     best = (g.o.hand === 'b' || !!g.p.duet) && g.r.length > 0 && run.miss <= 1 && run.bpm > old;
   if (best) save.best[run.p.id] = run.bpm;
   const won = stars(gigScore([run]));
-  // right but not in time: those are the bars to fix
-  keepSlips(true, g.o.lead && won[0] && !won[1] ? [...g.bad, ...offBeat()] : undefined);
+  // The bars to fix. Ahead of the band: from where it began, as the rest came of that. Right but not in time: those out of time. A weak booking with every note right and in time: also those with a note let go too soon.
+  const untimely = g.o.lead && won[0] && !won[1],
+    weak = seq?.booking && !g.bad.size && count(won) < PASS;
+  keepSlips(
+    true,
+    gotAhead(g)
+      ? fromRush()
+      : weak
+        ? [...offBeat(), ...eventsOf(g.cut)]
+        : untimely
+          ? [...g.bad, ...offBeat()]
+          : undefined,
+  );
   store();
   tellApart([run]);
   run.said = review(g, run, won, src === 'mic');
@@ -278,7 +293,12 @@ export function finish() {
   else finishTune(run, old, best);
 }
 
-const offBeat = () => [...g.timing.keys()].map(k => +k.split(':')[1]);
+const eventsOf = at => [...at].map(k => +k.split(':')[1]); // of lap:event
+const fromRush = () => {
+  const bar = i => barNo(g.p, g.ev[i].p);
+  return [g.rush, ...g.bad, ...offBeat()].filter(i => bar(i) >= bar(g.rush) && bar(i) < bar(g.rush) + 4);
+};
+const offBeat = () => eventsOf(g.timing.keys());
 
 // steady time through a whole tune is what brings the drummer
 const provedBeat = ({p, steady, miss}) => proved(p.ev.length >= 20 && steady >= 75 && miss <= 2 ? 'beat' : '');
@@ -290,12 +310,7 @@ function finishInSet(run) {
   save.fin[run.p.id] = 1;
   missedNotes = new Set([...g.bad].map(pg));
   seq.joined += provedBeat(run);
-  // a weak booking with every note right still needs a bit to fix: the notes out of time or let go too soon
-  if (seq.booking && !g.bad.size && count(stars(gigScore([run]))) < PASS)
-    keepSlips(
-      true,
-      [...g.timing.keys(), ...g.cut].map(k => +k.split(':')[1]),
-    );
+  if (seq.booking) tellHow(run.said); // a booking says what a tune says
   chime(g.p);
   seqNext(run, g.n);
 }
@@ -413,6 +428,12 @@ function finishTune(run, old, best) {
     cameBack(run, back, run.said);
     note = {held: 'Still yours.', again: 'It comes back tomorrow.'}[back] || '';
   }
+  const late = tellLag();
+  if (late) {
+    note = [note, late].filter(Boolean).join(' ');
+    alsoThen(late);
+    store();
+  }
   curtain();
   if (whole) tip += provedBeat(run);
   const {good, fix} = run.said;
@@ -491,6 +512,7 @@ function speedUp() {
     first = !g.rate,
     wait = Math.max(TURN, breath(last));
   if (!first && !well(g.wrong + g.skips, g.ev)) return finish();
+  if (g.lead) settle();
   closeRound(g);
   g.rate = first && !g.p.quick && !g.p.taught ? Math.min(1, partPace(g.p) / full) : 1; // quick: a reminder has one round in time
   const words = g.rate < 1 ? 'Slowly, in time' : full >= 1 ? 'Full speed' : first ? 'In time' : 'A little faster';
