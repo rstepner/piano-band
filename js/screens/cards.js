@@ -1,25 +1,26 @@
 // The result, and the Play, Next and Again buttons.
 
 import {$, cur, flow, g, md, save, src, store, to} from '../state.js';
-import {barName, song} from '../music.js';
+import {barName, duo, song} from '../music.js';
 import {isPiece, short} from '../content/pieces.js';
 import {HALL, ROOM, VENUE} from '../content/venues.js';
 import {brings, levelledUp} from '../play/why.js';
-import {ic, placePic, ringPic, roadPic, roadY, starPic, tableau} from '../draw/art.js';
+import {esc, ic, placePic, ringPic, roadPic, roadY, starPic, tableau} from '../draw/art.js';
 import {MEMBERS} from '../content/members.js';
 import {band, member, shadow, you} from '../draw/people.js';
 import {onPage, page, veil} from '../draw/sheet.js';
 import {sharps} from '../draw/wheel.js';
 import {begin} from '../play/copy.js';
 import {LEVELS, grewToday, lifted} from '../play/keys.js';
-import {fixBars, how, pm, slipBars, slowed, tempo} from '../play/modes.js';
+import {easier, fixBars, how, pm, slipBars, slowed, tempo} from '../play/modes.js';
 import {play} from '../play/run.js';
-import {between, fixSong, goOn, partOver, toChoice, warmup} from '../play/rehearsal.js';
+import {between, fixGig, fixSong, goOn, partOver, toChoice, warmup} from '../play/rehearsal.js';
 import {grown, meet, missedNotes} from '../play/finish.js';
-import {PASS, dotsOf, gigPassed, gigStars, near} from '../play/progress.js';
+import {PASS, dotsOf, gigPassed, enough, gigStars, near} from '../play/progress.js';
 import {finale, finaleLeft} from '../play/finale.js';
 import {STARS, UNHEARD, apart, count} from '../play/score.js';
 import {gig, pick} from '../play/sets.js';
+import {said, tellHow} from '../play/tale.js';
 import {playTape, taped} from '../play/tape.js';
 import {performAgain} from '../play/bookings.js';
 import {countUp, highKey, openBookings} from './bookings.js';
@@ -66,7 +67,8 @@ const prize = () =>
   `<div class="nm" role="img" aria-label="The dream piano and the tail coat are yours"><svg viewBox="-74 -174 148 178">${you('gala')}</svg><b>Yours</b></div>`;
 
 // The bit to fix, on its lines of the page, as you will see it when you play it: its bars are clear, the wrong notes pink, and the rest is faint. Over it, how much of the tune went well.
-function missed() {
+// talk: what is said about it, from review() in tale.js
+function missed(talk) {
   const {hand, slip} = how(cur),
     fix = fixBars(cur, hand),
     bars = onPage(cur, fix),
@@ -84,7 +86,7 @@ function missed() {
       if (bars.some(b => wrong.includes(b) && b >= from && b < first)) lines.push([s, page.rows[L].high, from]);
     });
   // the lines with something wrong, as many as can still be read in the room there is for them in style.css
-  const most = Math.max(1, Math.floor((wide * (win.up ? 0.68 : 0.53)) / lines[0][1]));
+  const most = Math.max(1, Math.floor((wide * (win.up ? 0.47 : 0.35)) / lines[0][1]));
   let high = 0,
     music = '';
   for (const [s, h, from] of lines.slice(0, most)) {
@@ -99,7 +101,7 @@ function missed() {
     high += h;
   }
   const well = all - wrong.length;
-  return `<div class="missed"><h2>${well ? `${well} of ${all} bars ${!missedNotes.size ? 'good' : src === 'mic' ? 'heard' : 'right'}` : 'A tricky one'}</h2><svg viewBox="0 0 ${wide} ${high}" preserveAspectRatio="${win.up ? 'xMidYMin' : 'xMinYMin'}" role="img" aria-label="To fix: bars ${barName(fix[0])} to ${barName(fix.at(-1))}">${music}</svg></div>`;
+  return `<div class="missed"><h2>${talk?.head || (well ? `${well} of ${all} bars ${!missedNotes.size ? 'good' : src === 'mic' ? 'heard' : 'right'}` : 'A tricky one')}</h2>${talk ? block([talk.note || talk.good, talk.fix], 'review') : ''}<svg viewBox="0 0 ${wide} ${high}" preserveAspectRatio="${win.up ? 'xMidYMin' : 'xMinYMin'}" role="img" aria-label="To fix: bars ${barName(fix[0])} to ${barName(fix.at(-1))}">${music}</svg></div>`;
 }
 
 // A piece of the road under the picture, at the end of a gig: what you just finished, large and with its stars under it, and what comes next, under the Next button.
@@ -135,7 +137,13 @@ let last = null; // what is up, to draw it again when the phone is turned
 // silent: a booking in which no note was heard
 to.result = function (won, crowd, v, signs, pay, takes, silent) {
   if (partOver()) return;
-  const bars = song(cur) && !crowd && !silent && count(won) < PASS ? missed() : '';
+  // what was said of this run (tale.js). A booking, a scale and a drill have their own words
+  const talk = !silent && pay === undefined && (crowd || song(cur)) ? said : null;
+  tellHow(null);
+  const short = pay === undefined ? !enough(won) : count(won) < PASS, // of what makes a tune yours, or a booking good
+    fix = crowd ? talk?.id : '',
+    bars = fix ? gigTalk(talk) : song(cur) && !crowd && !silent && short ? missed(talk) : '',
+    open = !crowd && !!talk?.open;
   const key = cur.of && cur.loop && !crowd && pay === undefined && grown;
   last = {
     key,
@@ -145,6 +153,10 @@ to.result = function (won, crowd, v, signs, pay, takes, silent) {
     v: v ?? ROOM,
     signs,
     bars,
+    fix,
+    talk,
+    hand: open && duo(cur) && (talk.hand || 'r'),
+    open,
     pay,
     takes,
     silent,
@@ -154,12 +166,14 @@ to.result = function (won, crowd, v, signs, pay, takes, silent) {
   if (pay) countUp($('res').querySelector('.pay b'), pay);
   $('res').hidden = false;
   if (how(cur).slip) md.slip = false; // Again is the whole tune
+  if (md.once) Object.assign(md, {hand: 'b', bpm: undefined, once: false}); // and with both hands, at its speed
   ui();
   meet();
 };
 // On the picture: what they thought of each part of an audition, or the takes of a recording, the best one marked, and a button to hear the last one.
 // After a gig that has not passed yet, also what it takes.
-function chips({crowd, signs, takes, v}, best) {
+// talk: when it went well, what to work on all the same.
+function chips({crowd, signs, takes, v, talk}, best) {
   const said = takes
     ? takes
         .map(
@@ -175,9 +189,23 @@ function chips({crowd, signs, takes, v}, best) {
           )
           .join('')
       : '';
-  const all = said + (crowd && !gigPassed(v) ? '<span>A gig needs two stars, and one must be Notes</span>' : '');
+  const all =
+    said +
+    (crowd && !gigPassed(v)
+      ? `<span>To pass: the Notes star${src === 'mic' ? '' : ' and the Timing star'}</span>`
+      : '') +
+    (crowd && talk && !talk.need ? block([talk.good, talk.fix], 'talk') : '');
   return all && `<div class="chips">${all}</div>`;
 }
+// one thing under the other, in a box
+const block = (all, cls) =>
+  `<div class="${cls}">${all
+    .filter(Boolean)
+    .map(x => `<p>${esc(x)}</p>`)
+    .join('')}</div>`;
+// a gig that was not enough: what it takes, what went well, and what cost the most. It stands where the bars to fix of one tune would be
+const gigTalk = ({need: [how, need], good, fix}) =>
+  `<div class="missed"><h2>${how}</h2>${block([need, good, fix], 'review')}</div>`;
 $('res').addEventListener('click', e => e.target.closest('[data-tape]') && playTape());
 // after the laps of a key: its ring, what it won or needs, and how the tune after it went
 function keyWords({p, was, level, steady, n, read}) {
@@ -201,7 +229,7 @@ function keyWords({p, was, level, steady, n, read}) {
   )}<b>${sharps(p.of.replace(/^ch/, ''))}</b></span><div><h2>${grew ? levelledUp([p]) : name}</h2><p>${words}</p>${read ? `<p>${read}</p>` : ''}</div></div>`;
 }
 function put() {
-  const {key, won, crowd, v, bars, pay, next, takes, silent} = last,
+  const {key, won, crowd, v, bars, pay, next, takes, silent, talk, open, hand} = last,
     signs = crowd ? [] : last.signs,
     res = $('res'),
     n = crowd ? gigStars(won) : count(won),
@@ -211,10 +239,9 @@ function put() {
       apart.timing.length || won[1] || !apart.notes.length ? apart.timing : ['uneven'],
       [],
     ],
-    // at a gig without the star for the notes only one counts. The other one is won, but it waits: it is hollow
-    waits = i => won[i] && count(won.slice(0, i + 1)) > n,
-    well = n >= PASS,
     job = pay !== undefined,
+    // a tune, as a gig, has gone well with the notes star and the timing star. A star that was earned is full, also when the other one is missing: the words say what it takes
+    well = !job && !crowd && song(cur) ? enough(won) : n >= PASS,
     best = takes?.reduce((a, b) => (gigStars(b) > gigStars(a) ? b : a)),
     end = !!crowd && over(v, best || won),
     more = !job && song(cur) && !crowd && well && how(cur).lead && !slowed(cur) && lifted(cur) > tempo(cur);
@@ -241,7 +268,7 @@ function put() {
         ? keyWords(key)
         : silent
           ? `<div class="unheard"><h2>${UNHEARD[0]}</h2><p>${UNHEARD[1]}</p></div>`
-          : `<div class="won">${STARS.map(([icon, what, word], i) => starPic(icon, `${[what, ...under[i]].join(', ')}: ${waits(i) ? 'waits for the notes star' : won[i] ? 'star' : 'no star'}`, won[i] && !waits(i), word, under[i], waits(i))).join('')}${(
+          : `${talk && !crowd && !bars ? block([talk.good, [talk.fix, talk.note].filter(Boolean).join(' ')], 'review') : ''}${crowd && talk?.need && !bars ? block([talk.need.join('. '), talk.good, talk.fix], 'review') : ''}<div class="won">${STARS.map(([icon, what, word], i) => starPic(icon, `${[what, ...under[i]].join(', ')}: ${won[i] ? 'star' : 'no star'}`, won[i], word, under[i])).join('')}${(
               signs || []
             )
               .map(
@@ -256,6 +283,11 @@ function put() {
     $('faster').setAttribute('aria-label', `Again, faster: ${lifted(cur)} beats a minute`);
   }
   $('missed').hidden = !bars;
+  // slower, or one hand: for a tune that is not yours yet
+  $('slower').hidden = !open || well || last.mic; // by microphone you go at your own speed anyway
+  $('onehand').hidden = !open || well || !hand;
+  document.body.toggleAttribute('data-ease', !$('slower').hidden || !$('onehand').hidden);
+  document.body.toggleAttribute('data-takes', !!takes);
   if (!flow.pending) $('play').innerHTML = `<i class="go">${ic('again')}</i>`; // nothing comes next: the one button plays it again
 }
 onTurn(() => !$('res').hidden && put());
@@ -318,9 +350,19 @@ export function again() {
 $('missed').onclick = () => {
   if (g || flow.busy) return;
   if (flow.pending === 'booking') return fixSong(flow.booking);
+  if (flow.pending === 'gig') return last.fix && fixGig(flow.lastGig, last.fix);
   md.slip = true;
   again();
 };
+for (const [id, hand] of [
+  ['slower', () => ''],
+  ['onehand', () => last.hand],
+])
+  $(id).onclick = () => {
+    if (g || flow.busy) return;
+    easier(cur, hand());
+    again();
+  };
 // You know the scale of this key well, so the band can take the tune faster. It stays that way until you change it on the pause panel.
 $('faster').onclick = () => {
   if (g || flow.busy) return;

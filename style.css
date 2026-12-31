@@ -1647,8 +1647,7 @@ body[data-at=''] #play .ring {
 .stop > .star {
   width: calc(64 * var(--u));
 }
-/* played, but not learned yet, or a star of a gig that waits for the one for the notes */
-.star.hollow > path,
+/* played, but not learned yet */
 .hollow > .star > path {
   stroke: var(--coral);
   stroke-width: 11;
@@ -2498,11 +2497,48 @@ body[data-at='shop'] #hm {
 .missed h2 {
   font-size: calc(28 * var(--u));
 }
+.missed p {
+  margin: calc(3 * var(--u)) 0 0;
+  font-size: calc(18 * var(--u));
+  line-height: 1.2;
+  font-weight: 600;
+}
 .missed svg {
   display: block;
   width: 100%;
-  height: calc(134 * var(--u));
+  height: calc(88 * var(--u));
   margin-top: calc(6 * var(--u));
+}
+/* what went well, and what to work on, over the stars */
+.review {
+  left: calc((59 - 466) * var(--u));
+  top: calc((227 - 220) * var(--u));
+  width: calc(440 * var(--u));
+}
+.review p {
+  margin: 0 0 calc(2 * var(--u));
+  font-size: calc(17 * var(--u));
+  line-height: 1.18;
+  font-weight: 600;
+}
+.review ~ .won:is(div) {
+  translate: 0 calc(12 * var(--u));
+}
+/* slower, or one hand: one over the other at the end of the line. The next member of the band waits until the tune is yours */
+body[data-ease] {
+  .nm {
+    display: none;
+  }
+  :is(#slower, #onehand) {
+    --x: 690;
+    --y: 280;
+    --w: 104;
+    --h: 40;
+    font-size: calc(17 * var(--u));
+  }
+  #onehand {
+    --y: 328;
+  }
 }
 .missed text,
 .won text {
@@ -2768,6 +2804,10 @@ body[data-kind='step']:has(.nm) {
   #missed .ic {
     height: calc(20 * var(--u));
   }
+  .review {
+    position: static;
+    width: auto;
+  }
   /* the whole tune again is not offered beside the bit to fix: it was not clear how the two differ */
   #again {
     display: none;
@@ -2776,6 +2816,23 @@ body[data-kind='step']:has(.nm) {
     --x: 750;
     --y: 346;
     --w: 56;
+  }
+  /* but another take of a recording is */
+  &[data-takes] #again {
+    --x: 820;
+    --y: 346;
+    --w: 56;
+    display: grid;
+  }
+  &[data-ease] :is(#slower, #onehand) {
+    --x: 820;
+    --y: 332;
+  }
+  &[data-ease] #onehand {
+    --y: 378;
+  }
+  &[data-ease]:has(#again[hidden]) :is(#slower, #onehand) {
+    --x: 752;
   }
   .nm {
     display: none;
@@ -2934,6 +2991,20 @@ body[data-kind='step']:has(.nm) {
 .upright .won:is(div):has(.touch) {
   --star: 76;
 }
+.upright .review {
+  left: calc(-195 * var(--u));
+  top: calc(12 * var(--u));
+  width: calc(390 * var(--u));
+  text-align: center;
+}
+.upright .review ~ .won:is(div) {
+  translate: -50% calc(76 * var(--u));
+}
+.upright .review ~ .nm {
+  scale: 0.75;
+  translate: 0 calc(60 * var(--u));
+  transform-origin: 50% 0;
+}
 .upright .nm {
   left: calc(-66 * var(--u));
   top: calc(158 * var(--u));
@@ -2997,6 +3068,20 @@ body[data-kind='step']:has(.nm) {
     --y: 366;
     --w: 60;
   }
+  :is(#slower, #onehand) {
+    --x: 302;
+    --y: 352;
+    --w: 110;
+  }
+  #onehand {
+    --y: 400;
+  }
+  &[data-ease] #again {
+    --x: 60;
+  }
+  &[data-ease] #play {
+    --x: 206;
+  }
 }
 .upright body[data-kind='faster'][data-at='res'] {
   #faster {
@@ -3027,7 +3112,32 @@ body[data-kind='step']:has(.nm) {
     text-align: center;
   }
   .missed svg {
-    height: calc(150 * var(--u));
+    height: calc(94 * var(--u));
+  }
+  .review {
+    width: auto;
+  }
+  &[data-takes] #again {
+    --x: 361;
+    --y: 328;
+    --w: 56;
+  }
+  &[data-ease] {
+    #missed {
+      --x: 24;
+    }
+    #play {
+      --x: 228;
+    }
+    :is(#slower, #onehand),
+    &:has(#again[hidden]) :is(#slower, #onehand) {
+      --x: 294;
+      --y: 314;
+    }
+    #onehand,
+    &:has(#again[hidden]) #onehand {
+      --y: 360;
+    }
   }
   #missed {
     --x: 83;
@@ -3665,6 +3775,22 @@ body[data-kind='step']:has(.nm) {
 }
 .tell .go .ic {
   height: 48%;
+}
+/* slower, or one hand */
+.tell .ease {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: calc(8 * var(--u));
+}
+.ease button {
+  min-height: max(44px, calc(44 * var(--u)));
+  padding: 0 calc(14 * var(--u));
+  font-size: calc(18 * var(--u));
+}
+.upright .tell .ease {
+  flex-direction: row;
+  justify-content: center;
 }
 /* the seconds until it starts by itself */
 .tell .go {
@@ -4525,6 +4651,26 @@ body[data-kind='step']:has(.nm) {
 .chips .on {
   background: var(--teal);
   color: var(--cream);
+}
+
+/* what was said of a gig that went well: a box of its own over the picture */
+.chips:has(.talk) {
+  flex-direction: column;
+  align-items: center;
+}
+.chips .talk {
+  display: block;
+  padding: 6px 14px;
+  text-align: center;
+  font-weight: 600;
+}
+.chips .talk p {
+  margin: 0;
+  line-height: 1.3;
+}
+.upright .chips .talk {
+  width: calc(398 * var(--u));
+  white-space: normal;
 }
 
 /* bars to play by heart */

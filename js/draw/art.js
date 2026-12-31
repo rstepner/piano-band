@@ -165,9 +165,9 @@ export function ringPic(done, fresh = -1) {
     .join('')}</svg>`;
 }
 // a star with a sign on it. label: what it is, for a screen reader. won: it is yours. word: under it
-// word: what it is for, under it. more: small lines under that. hollow: won, but it does not count yet
-export const starPic = (icon, label, won, word = '', more = [], hollow) =>
-  `<svg class="star${won ? ' won' : hollow ? ' hollow' : ''}" viewBox="-52 -52 104 104" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><path d="M0-48L13-15 48-12 21 11 30 46 0 27-30 46-21 11-48-12-13-15z"/><g transform="translate(-15 -14) scale(1.25)">${IC[icon] || ''}</g>${word && `<text y="76" text-anchor="middle">${word}</text>`}${more.map((t, i) => `<text class="more" y="${102 + 23 * i}" text-anchor="middle">${t}</text>`).join('')}</svg>`;
+// word: what it is for, under it. more: small lines under that.
+export const starPic = (icon, label, won, word = '', more = []) =>
+  `<svg class="star${won ? ' won' : ''}" viewBox="-52 -52 104 104" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><path d="M0-48L13-15 48-12 21 11 30 46 0 27-30 46-21 11-48-12-13-15z"/><g transform="translate(-15 -14) scale(1.25)">${IC[icon] || ''}</g>${word && `<text y="76" text-anchor="middle">${word}</text>`}${more.map((t, i) => `<text class="more" y="${102 + 23 * i}" text-anchor="middle">${t}</text>`).join('')}</svg>`;
 // The road from x = a to b, in pixels, at a scale: a plum line with sand in it, coral as far as you have come.
 export const roadY = (x, u, high = 8) => high * u * Math.sin(x / (75 * u) - 0.6);
 export function roadPic(a, b, to, u, {high} = {}) {

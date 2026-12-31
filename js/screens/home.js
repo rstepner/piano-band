@@ -14,6 +14,7 @@ import {learnStop, offRehearsal, putAway, refresh, rehearse, rehearseBig, rehear
 import {
   gigPassed,
   isOpen,
+  isThrough,
   lastOpen,
   layersAt,
   learned,
@@ -21,6 +22,7 @@ import {
   levelNow,
   lockOf,
   locked,
+  markOf,
   needs,
   played,
   starsOf,
@@ -62,7 +64,7 @@ function profile() {
   if (from && from !== 'keys') cameFrom = {shop: 'gigs', list: 'pick'}[from] || from;
   const all = [...CIRCLE, ...REL],
     begun = all.filter(k => keySteps(k).some(x => x[0])).length;
-  const text = `Each key fills in as you learn its scale, its three chords and its tune. Major keys are outside, their minor partners inside. A scale and its chords fill in ring by ring, one for each new day of steady laps. ${begun} of 24 begun. Tap a key to work on it.`;
+  const text = `Each key fills in as you learn its scale, its three chords and its tune. Major keys are outside, their minor partners inside. A scale and its chords fill in ring by ring, one for each new day of steady rounds. ${begun} of 24 begun. Tap a key to work on it.`;
   const fields = k => keySteps(k).map((x, j) => (j > 1 ? !!x[0] : levelOf((j ? 'ch' : '') + k) || +!!x[0]));
   const label = k => {
     const steps = keySteps(k);
@@ -135,14 +137,15 @@ const places = () =>
 const songStops = () =>
   stopsOf(song()).map(({id, name, icon, done, side}) => {
     const all = done.every(Boolean),
-      hollow = id === 'whole' && done[0] && !all; // played, and not yours yet
+      hollow = id === 'whole' && done[0] && !all, // played, and not yours yet
+      through = hollow && isThrough(song()); // by microphone
     return {
       id,
       name,
       side,
       hollow,
-      label: all ? ', done' : hollow ? ', played' : '',
-      pic: starPic(all ? 'ok' : icon, '', all),
+      label: all ? ', done' : through ? ', played through' : hollow ? ', played' : '',
+      pic: starPic(all ? 'ok' : through ? 'mic' : icon, '', all),
       ring: () => done,
       inside: ic(icon),
     };
@@ -154,8 +157,8 @@ function stopsAt(v) {
     ...ids.map(lessonOf).map(l => ({
       id: l.id,
       name: l.nick,
-      label: learned(l) ? ', learned' : played(l) ? ', played' : '',
-      pic: starPic(learned(l) ? 'ok' : '', '', learned(l)),
+      label: markOf(l) && `, ${markOf(l)}`,
+      pic: starPic(learned(l) ? 'ok' : markOf(l) === 'played through' ? 'mic' : '', '', learned(l)), // by microphone it is played through: a hollow star with that sign in it
       hollow: played(l) && !learned(l),
       ring: () => [...stepsDone(l), learned(l)],
       inside: ic('play'),

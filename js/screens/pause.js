@@ -158,8 +158,12 @@ const tap = (id, f) =>
   });
 tap('pl1', m => delete m.me);
 tap('pl0', m => (m.me = 1));
-tap('pb0', () => (chosen(g.p).bpm = tempo(g.p) - STEP));
-tap('pb1', () => (chosen(g.p).bpm = tempo(g.p) + STEP));
+const speed = by => {
+  chosen(g.p).bpm = (md.bpm ?? tempo(g.p)) + by;
+  delete md.bpm;
+};
+tap('pb0', () => speed(-STEP));
+tap('pb1', () => speed(STEP));
 for (const h of ['l', 'b', 'r']) tap('ph' + h, () => (g.p.side ? (side = h) : (md.hand = h)));
 tap('pf0', () => allNumbers(g.p, false));
 tap('pf1', () => allNumbers(g.p, true));

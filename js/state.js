@@ -29,7 +29,7 @@ export const flow = {
 export const $ = i => document.getElementById(i);
 export const sleep = ms => new Promise(z => setTimeout(z, ms));
 
-// chosen in the pause panel, for this piece only; who leads and the speed are kept in save.mode
+// chosen in the pause panel, for this piece only; who leads and the speed are kept in save.mode. bpm: slower for the next run only, with once, from the buttons after a tune that is not yours yet (easier() in modes.js)
 export let md = {hand: 'b', slip: false};
 export const setMd = x => {
   md = x;

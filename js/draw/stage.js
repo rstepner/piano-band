@@ -210,7 +210,7 @@ export function scene() {
     $('turn').hidden = !hush;
     document.body.classList.toggle('hush', hush);
   }
-  document.body.classList.toggle('fix', !!g.sec || !!g.bars);
+  document.body.classList.toggle('fix', !!g.sec || !!g.step || !!g.bars);
   const waits = !g.lead || (g.round && pos < 0),
     words = waits && !hush && !seq && !g.teach && !g.hear && !g.p.read && said === g.i && !!$('big').textContent;
   document.body.classList.toggle('words', words);
