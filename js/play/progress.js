@@ -8,6 +8,7 @@ import {VENUE, venueOf} from '../content/venues.js';
 import {isAdded} from '../content/added.js';
 import {MEMBERS} from '../content/members.js';
 import {levelFor} from './keys.js';
+import {first, knows, leftScales} from './known.js';
 import {count} from './score.js';
 
 // The most stars of one run. id: a step of a lesson, as 'L1.2', or the gig of a venue, as 'gig0'.
@@ -78,8 +79,6 @@ export function keepComing(p, ok, fresh) {
 // ---------- what opens the gig of a venue ----------
 // Its lessons are learned (or, by microphone, played through), its big piece is played, and from the send-off on your own song is written and rehearsed. Then you can play it, whatever you own, and two stars open the next venue.
 
-// save.from: the lesson the dream put you at. What comes before it is never asked for.
-const first = () => LESSONS.findIndex(l => l.id === save.from);
 // A lesson has two marks. Played: every step was played to its end, however it went.
 export const stepsDone = l => l.parts.map((_, k) => !!save.pd[l.id]?.[k]);
 export const played = l => stepsDone(l).every(Boolean);
@@ -102,9 +101,17 @@ export const isThrough = p => !!save.through?.[p.id] && !save.mine[p.id];
 const isPassed = l => !!save.passed?.[tuneOf(l).id];
 // What the road goes on for: the lesson is learned, or played through, so that nobody without a keyboard is locked out.
 export const ready = l => learned(l) || (played(l) && isThrough(tuneOf(l))) || isPassed(l);
-// its mark in a word, or '' when some of it was not played yet
+// its mark in a word, or '' when some of it was not played yet. Behind you: it is easier than a tune that is yours (2, see js/renumber.js), so the road shows it as past, and no sitting brings it
 export const markOf = l =>
-  learned(l) ? 'learned' : !played(l) ? '' : isThrough(tuneOf(l)) ? 'played through' : 'played';
+  learned(l)
+    ? 'learned'
+    : played(l)
+      ? isThrough(tuneOf(l))
+        ? 'played through'
+        : 'played'
+      : save.passed?.[tuneOf(l).id] === 2
+        ? 'behind you'
+        : '';
 // the lessons to rehearse for the gig of venue v
 export const setFor = v => LESSONS.filter((l, i) => VENUE[v].ids.includes(l.id) && i >= first());
 // The lesson you are at, or none when you are through with all. One whose tune was missed today has had enough for today: the one after it comes first. had: so has the one with this tune.
@@ -119,11 +126,13 @@ export function nextUp(v = lastOpen(), had) {
   return l ? {id: 'lesson', l, v} : {id: needs(v).find(n => !n.done).id, v};
 }
 // The first lesson behind you that you have not played to its end: a new one, or one you left half done. The sitting of today brings it before what is next, one each time. Not one that would only be easier than what you play (2, see js/renumber.js).
-// A tune you missed is none of them: that comes back by itself.
+// A tune you missed is none of them: that comes back by itself. Nor is a lesson you never opened though the road is past it, as after a dream that put you further back.
 export const behind = () =>
   LESSONS.find((l, i) => {
     const mark = save.passed?.[tuneOf(l).id];
-    return i >= first() && !played(l) && (mark ? mark !== 2 : venueOf(l.id) < lastOpen());
+    return (
+      i >= first() && !played(l) && (mark ? mark !== 2 : venueOf(l.id) < lastOpen() && stepsDone(l).includes(true))
+    );
   });
 // why lesson l comes, or '' when it is not that one
 export const whyNow = l =>
@@ -204,12 +213,6 @@ export const near = i => isOpen(MEMBERS[i].from ?? 0);
 
 // The last hand position that the warm-up may read in, by its place in POS: the scale with its sharps or flat has been played in its lesson, or the dream skipped that lesson.
 const TAUGHT = ['G1', 'F1', 'D1'];
-// Was the step with this piece played, or its lesson skipped by the dream?
-export const knows = id => {
-  const i = LESSONS.findIndex(l => l.parts.some(p => p.id === id)),
-    l = LESSONS[i];
-  return i < first() || !!save.pd[l.id]?.[l.parts.findIndex(p => p.id === id)];
-};
 export const readTo = () => [...TAUGHT.map(knows), false].indexOf(false);
 // Are you through with the lesson that has this piece, or did the dream skip it?
 export const taught = id => past(LESSONS.findIndex(l => l.parts.some(p => p.id === id)));
@@ -233,11 +236,7 @@ export function readMost() {
 }
 // playing back by ear: from the first round of it in a lesson, and in minor from the minor chords on
 export const earMost = () => (!knows('joyLeft') ? -1 : knows('L18a') ? 9 : 2);
-// a scale with the left hand, alone or with the right one
-export const leftScales = () => knows('L5a');
-// how far the chords of a key may go: the last step of STEPS in content/scales.js that you know from a lesson. The three shapes come in the pop city, so until then the chords stay at the two steps before them
-const CHORDS = ['L10a', 'L16a', 'chordsRight', 'L16a', 'L21a'];
-export const chordMost = () => [...CHORDS.map(knows), false].indexOf(false);
+// How far the scales and the chords of a key go is in known.js, as turn() asks there too.
 // The chase asks for the scale with the thumb under, so it waits for the lesson that teaches it.
 export const canChase = () => taught('C1');
 // The lists of the rehearsal show what is open by now, and the rest comes as you reach it: the kinds of practice (KINDS in why.js), the lines to read, and the tunes by ear in so many hand positions.

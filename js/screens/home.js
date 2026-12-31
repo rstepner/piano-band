@@ -25,7 +25,6 @@ import {
   markOf,
   needs,
   nextUp,
-  played,
   starsOf,
   stepsDone,
 } from '../play/progress.js';
@@ -165,8 +164,8 @@ function stopsAt(v) {
       id: l.id,
       name: l.nick,
       label: markOf(l) && `, ${markOf(l)}`,
-      pic: starPic(learned(l) ? 'ok' : markOf(l) === 'played through' ? 'mic' : '', '', learned(l)), // by microphone it is played through: a hollow star with that sign in it
-      hollow: played(l) && !learned(l),
+      pic: starPic({learned: 'ok', 'played through': 'mic', 'behind you': 'ok'}[markOf(l)] || '', '', learned(l)), // by microphone it is played through, and one that is only behind you has a tick: each a hollow star with its sign in it
+      hollow: !!markOf(l) && !learned(l),
       ring: () => [...stepsDone(l), learned(l)],
       inside: ic('play'),
     })),

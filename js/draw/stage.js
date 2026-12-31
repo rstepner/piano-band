@@ -44,7 +44,7 @@ export function showHand(ev) {
   drawn.forEach(h => h.play());
 }
 // The music has the whole screen, or all but a slim strip: the keyboard lies where no music is, right under your line if there is room, else between other lines or under the last one.
-// Where the lines are too close for that, on a line you have played, and on the first one at the end of it away from your note. Never on the next line: you read ahead there.
+// Where the lines are too close for that, on a line you have played, else at the far end of the last line, as you read ahead on yours and at the start of the next. With one line only, at the end of it away from your note.
 function beside() {
   const {places, shown, top, lineOf} = page,
     i = pg(g.i),
@@ -75,9 +75,14 @@ function beside() {
     played = lines.findLast(l => l.L < lineOf[i]);
   let left = (win.w - w) / 2,
     over;
+  $('say').classList.remove('far');
   if (free !== undefined) over = lines[free].low + Math.min(gap(free) - h - 4, (gap(free) - h) / 2);
   else if (played) over = Math.max(played.end - h, words && up ? words.bottom + 4 : 0);
-  else {
+  else if (lines.length > 1 && lines.at(-1).L > lineOf[i]) {
+    $('say').classList.add('far'); // the words lie under it, so both cover the same notes
+    left = win.w - edge.r - w - 8;
+    over = foot - h;
+  } else {
     const note = notes[i].els[0].getBoundingClientRect();
     left =
       note.right < win.w - edge.r - w - 16
@@ -268,16 +273,49 @@ export function scene() {
 
 // Where the music needs the room, or on a phone held upright, the words lie at the foot of the screen, over a line you are not on.
 // On the last line they lie at the top of the music, below the pause button.
-let placed = ''; // the words the keyboard has made room for
+// If they would cover notes there, and there is room for them between two lines or under the keyboard, they go there.
+let placed = '', // the words the keyboard has made room for
+  settled = ''; // the words that have found their own place, and what was on the page then
 function wordsClear() {
   const {shown, lineOf} = page,
     {classList, style} = $('say');
   classList.toggle('up', !(shown[shown.indexOf(lineOf[pg(g.i)]) + 1] >= 0));
   style.setProperty('--y', Math.max($('lane').getBoundingClientRect().top, win.up ? edge.t + 64 : 0) + 6 + 'px');
-  const now = $('big').textContent + $('small').textContent;
-  if ($('keys').hidden || placed === now || !(page.full || page.slim)) return;
-  placed = now;
-  beside();
+  if (!(page.full || page.slim)) return;
+  const now = $('big').textContent + $('small').textContent,
+    all = [now, $('keys').hidden, lineOf[pg(g.i)], shown, win.w, win.h].join();
+  if (settled === all && ($('keys').hidden || placed === now))
+    return classList.toggle('free', !!style.getPropertyValue('--fy'));
+  classList.remove('free');
+  if (!$('keys').hidden && placed !== now) {
+    placed = now;
+    beside();
+  }
+  settled = all;
+  const spot = clearSpot();
+  style.setProperty('--fx', spot ? spot[0] + 'px' : '');
+  style.setProperty('--fy', spot ? spot[1] + 'px' : '');
+  classList.toggle('free', !!spot);
+}
+// Where the words cover nothing, when they do where they are now: from there upwards, in the middle or on the right. Nothing when they are clear, or when no place is.
+function clearSpot() {
+  const box = $('say').getBoundingClientRect(),
+    GAP = 2,
+    taken = [
+      ...evs().flatMap(e => e.els),
+      ...document.querySelectorAll('#pz'),
+      ...($('keys').hidden ? [] : [$('keys')]),
+    ]
+      .map(e => e.getBoundingClientRect())
+      .filter(r => r.width && r.bottom > 0 && r.top < win.h),
+    free = (x, y) =>
+      taken.every(
+        r => r.right + GAP < x || r.left - GAP > x + box.width || r.bottom + GAP < y || r.top - GAP > y + box.height,
+      );
+  if (free(box.left, box.top)) return null;
+  const xs = [box.left, win.w - Math.max(8, edge.r) - box.width]; // on the left is the clef
+  for (let y = win.h - edge.b - 6 - box.height; y > edge.t + 4; y--) for (const x of xs) if (free(x, y)) return [x, y];
+  return null;
 }
 
 // Your hands on the stage go down with each right key. The run says how far it is: every step on is a note you played or one that was skipped.

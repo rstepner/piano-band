@@ -60,6 +60,7 @@ function join(a, b, path = '') {
   if (b === undefined || b === null) return a;
   if (a === undefined || a === null) return b;
   if (path === '.song') return b; // its chords and its tune belong together
+  if (path === '.lag') return a; // how late the piano of this device sounds
   if (plain(a) && plain(b))
     return Object.fromEntries(
       [...new Set([...Object.keys(b), ...Object.keys(a)])].map(k => [k, join(a[k], b[k], `${path}.${k}`)]),

@@ -16,7 +16,7 @@ import {buttons} from '../screens/page.js';
 // Each part has its sign, a name for a screen reader, and go() to play it. done: it was played to its end.
 // what, why: the lines that tell about it. fresh(): its piece, when that is new every time. member: it can bring the next one. won: the stars of the step. bit: a part of the tune that comes after it.
 // lesson: the one that is on, if there is one. big: the big piece whose last layers these are. place: the venue, or the id of the song you added, whose road it was tapped on, and where it leads back to. chosen: you chose the piece yourself. job: the booking this is the lesson for. gig: the venue whose gig comes last. plan(): the warm-up makes its parts once more when the piano is there. day: 'today' for the sitting of today, or 'more' for a lesson after it.
-// hands: where the hands go at its start (content/fingers.js). went: how it went, {head: which part, how: in a few words, good: most of it was right, read: more about it, fine: and that is nothing to fix, then: what comes of it, none: not one note was right}. story: the same for a part of a tune (tale.js). seen: it was shown and played already. as: what it is made from, to make it again tomorrow or after a reload (day.js). real: the gig itself, so it waits for you. listen: the band plays it, and you listen. tried: a try at a tune that was not yours yet, {ok: notes right, or in time, what: which of the two, again: it comes once more now, easy: that was practice, with one hand or slower}. taught: a part of a tune. recap: the tune whose parts you can have first, when you come back to it.
+// hands: where the hands go at its start (content/fingers.js). went: how it went, {head: which part, how: in a few words, good: most of it was right, read: more about it, fine: and that is nothing to fix, mend: it says what to work on, so the page waits until you have read it, then: what comes of it, none: not one note was right}. story: the same for a part of a tune (tale.js). seen: it was shown and played already. as: what it is made from, to make it again tomorrow or after a reload (day.js). real: the gig itself, so it waits for you. listen: the band plays it, and you listen. tried: a try at a tune that was not yours yet, {ok: notes right, or in time, what: which of the two, again: it comes once more now, easy: that was practice, with one hand or slower}. taught: a part of a tune. recap: the tune whose parts you can have first, when you come back to it.
 export let now = null;
 export const setNow = x => {
   now = x;
@@ -164,7 +164,13 @@ export function cameBack(run, held, {good, fix}) {
   if (held === 'held') part.went.how = `${ok} of ${N}. ${esc(short(p))} is still yours.`;
   const none = fix.startsWith('Nothing');
   wentOn(none ? good : [good, fix].filter(Boolean).join(' '), none || (held !== 'again' && ok >= needed(N)));
+  part.went.mend = !none;
   if (held === 'again') part.went.then = 'It comes back tomorrow.';
+}
+// one more line at the end of it, which is said once and so stays also where the day ends: went.also
+export function alsoThen(words) {
+  const went = now?.parts[now.k]?.went;
+  if (went) went.also = [went.also, words].filter(Boolean).join(' ');
 }
 // The same for a part of a tune: it has a page of its own.
 export function told(run, numbers) {

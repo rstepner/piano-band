@@ -369,6 +369,18 @@ body.words:is(.bare, .slim, .upright *) #say.up {
   top: var(--y);
   bottom: auto;
 }
+body.words:is(.bare, .slim, .upright *) #say.free {
+  top: var(--fy);
+  bottom: auto;
+  left: var(--fx);
+  transform: none;
+}
+/* under the keyboard at the end of the last line */
+body.words:is(.bare, .slim, .upright *) #stage:has(#keys:not([hidden])) #say.far {
+  right: calc(8px + var(--e-r));
+  left: auto;
+  transform: none;
+}
 /* between two rounds there is only time for the short line */
 body.words.led #small {
   display: none;
@@ -2972,6 +2984,13 @@ body[data-kind='step'] {
   .ic {
     height: calc(34 * var(--u));
   }
+  small {
+    top: 0;
+    left: calc(100% + 14 * var(--u));
+    width: calc(90 * var(--u));
+    font-size: calc(14 * var(--u));
+    line-height: 1.2;
+  }
 }
 /* and one in which nothing was heard */
 .unheard {
@@ -3314,6 +3333,13 @@ body[data-kind='step'] {
     --y: 34;
     --w: 92;
   }
+}
+/* what coins are for: under the buttons */
+.upright body[data-kind='weak'] .pay small {
+  top: calc(384 * var(--u));
+  left: calc(-60 * var(--u));
+  width: calc(300 * var(--u));
+  text-align: center;
 }
 /* the coins: of a booking over the buttons, of a gig under all of it, of the last gig over the prize. What they are for stands lowest */
 .upright .pay small {
@@ -3674,13 +3700,17 @@ body[data-kind='step'] {
   font-size: max(15px, calc(16 * var(--u)));
   font-weight: 700;
 }
-.pick .next .go {
+.pick .next > i {
+  display: grid;
   flex: none;
+  place-items: center;
+  border: var(--line);
+  border-radius: 50%;
   width: calc(92 * var(--u));
   height: calc(92 * var(--u));
   margin-right: calc(22 * var(--u));
 }
-.pick .next .go .ic {
+.pick .next > i .ic {
   height: 50%;
 }
 .kinds {

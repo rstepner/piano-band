@@ -131,14 +131,14 @@ async function woke({res}) {
   store();
   flow.part = 0;
   pick();
-  say(`Level ${i + 1}`, nick(l));
+  say(`Lesson ${i + 1}`, nick(l));
   fetchArt(tableau(0, [win.w, win.h], band())); // you wake up there
   flow.busy = true;
   await inHall({from: BARS / 2, groups: () => [0, 1, 2, 3], clap: true});
   flow.busy = false;
   obEnd();
   wakeUp({
-    name: `Level ${i + 1} of ${LESSONS.length}: ${nick(l)}`,
+    name: `Lesson ${i + 1} of ${LESSONS.length}: ${nick(l)}`,
     says: begun ? changed(l, was) : 'Your lessons in Career start here.',
   });
   to.front();
@@ -147,11 +147,11 @@ async function woke({res}) {
 // The road never closes behind you, so after a lower level it can go on at a later lesson than l.
 function changed(l, was) {
   const now = lessonNow(),
-    level = l => 'level ' + (LESSONS.indexOf(l) + 1);
+    number = l => 'lesson ' + (LESSONS.indexOf(l) + 1);
   if (!now) return 'Your place in Career stays the same.';
-  if (now !== l) return `Your lessons in Career ${now === was ? 'stay' : 'go on'} at ${level(now)}.`;
+  if (now !== l) return `Your lessons in Career ${now === was ? 'stay' : 'go on'} at ${number(now)}.`;
   if (was === l) return 'The same as before.';
-  return `${was ? `You were at ${level(was)}. ` : ''}Your lessons in Career go on here.`;
+  return `${was ? `You were at ${number(was)}. ` : ''}Your lessons in Career go on here.`;
 }
 
 // ---------- the screen of the dream (screens/first-run.js) ----------

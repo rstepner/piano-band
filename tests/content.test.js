@@ -63,6 +63,7 @@ const {fixBars, tempo, well} = await import('../js/play/modes.js');
 const {due, grow, levelOf, lifted, turn} = await import('../js/play/keys.js');
 const {levelledUp} = await import('../js/play/why.js');
 const {CH, SC1, SCB, SCL} = await import('../js/content/scales.js');
+const all = () => (save.from = LESSONS.at(-1).id); // every lesson before the last one is behind you
 const dueKey = () => turn(due([...SC1, ...CH]) || SC1[0]).id;
 
 const TIED = [
@@ -153,7 +154,24 @@ test('a new scale starts slowly, a known one near your best speed', () => {
   save.fin = {};
 });
 
+test('a part with not one note right gets no praise', async () => {
+  const {newRound, tale} = await import('../js/play/tale.js'),
+    p = byId('maryEven'),
+    N = p.ev.length,
+    told = missed => {
+      const slow = newRound(),
+        fast = newRound();
+      for (let k = 0; k < missed; k++) fast.bad.add(k);
+      const g = {p, ev: p.ev, rounds: [slow, fast], lead: true, rate: 1};
+      return tale(g, {N, bad: missed, steady: 0});
+    };
+  assert.equal(told(N).good, '');
+  assert.equal(told(N).clean, false);
+  assert.equal(told(1).good, 'You kept going to the end.');
+});
+
 test('a key grows once a day, and the one left longest is due', () => {
+  all();
   save.best = {};
   save.keys = {};
   assert.equal(dueKey(), 'C1');
@@ -175,6 +193,23 @@ test('a key grows once a day, and the one left longest is due', () => {
   assert.equal(dueKey(), 'A1l');
   save.best = {};
   save.keys = {};
+  save.from = undefined;
+});
+
+test('a key asks for the left hand, and for more of its chords, only after their lessons', () => {
+  const was = save.pd,
+    [scale, chords] = [byId('C1'), CH[0]],
+    after = id => {
+      const i = LESSONS.findIndex(l => l.parts.some(p => p.id === id));
+      save.pd = Object.fromEntries(LESSONS.slice(0, i + 1).map(l => [l.id, {...l.parts.map(() => 1)}]));
+      return [turn(scale).id, turn(chords).id];
+    };
+  save.keys = {C: {level: 1}, chC: {level: 4}};
+  assert.deepEqual(after('C1'), ['C1', 'chC']);
+  assert.deepEqual(after('L5a'), ['C1l', 'chC']);
+  assert.deepEqual(after(LESSONS.at(-1).parts[0].id), ['C1l', 'chC5']);
+  save.pd = was;
+  save.keys = {};
 });
 
 test('keys that went up a level are named in plain words', () => {
@@ -187,6 +222,7 @@ test('keys that went up a level are named in plain words', () => {
 });
 
 test('chords grow with what they ask for, and take turns with the scales', () => {
+  all();
   save.best = {chG: 60}; // from before there were levels
   save.keys = {C: {level: 2, day: '2026-01-03'}, chC: {level: 2, day: '2026-01-02'}};
   assert.equal(dueKey(), 'chG2');
@@ -199,6 +235,7 @@ test('chords grow with what they ask for, and take turns with the scales', () =>
   assert.equal(dueKey(), 'C1');
   save.best = {};
   save.keys = {};
+  save.from = undefined;
 });
 every(
   'the chords of a key stay under the hand: a finger for each note, and the next notes of a hand are not far',
@@ -1361,6 +1398,7 @@ const FOCUSES = ['scales', 'chords', 'reading', 'mix'];
 const signKeys = notes => notes.map(n => n.m % 12);
 // how far the scale (level) and the chords (ch) of every key are
 const setKeys = (level, ch = level) => {
+  all();
   save.keys = Object.fromEntries(SC1.flatMap(p => [[p.of, {level}], ['ch' + p.of, {level: ch}]])); // prettier-ignore
 };
 test('the chase: you always have to play, and there is always a way through', async () => {
@@ -1544,6 +1582,7 @@ test('the chase: a ramp is the scale of the key for the hand whose turn it is, w
     }
   }
   save.keys = was;
+  save.from = undefined;
 });
 test('the chase: the walls are the changes 1, 4, 5 and 1 of the key, close to each other', async () => {
   const {changes, struck} = await import('../js/chase/inkey.js'),
@@ -1626,6 +1665,7 @@ async function rideUp(plays, more = {}, level = 1) {
   const over = leap.reach(it, run);
   setCtx(undefined);
   delete save.keys;
+  save.from = undefined;
   return {it, run, over, sign: run.signs.list[0], state: run.signs.state};
 }
 test('the chase: a ramp wants its notes in order, each near its beat, and a long one forgives more', async () => {
@@ -1899,6 +1939,7 @@ test('the signs of the chase: pieces of the scale, and chords by their names', a
     await deckRun(i, key, () => {}, 'mix');
   }
   save.keys = was;
+  save.from = undefined;
 });
 test('the chase: the band stays in the key of the run', async () => {
   const {bars, chordAt} = await import('../js/chase/beat.js'),

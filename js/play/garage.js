@@ -7,7 +7,8 @@ import {byId, kind} from '../content/pieces.js';
 import {MEMBERS} from '../content/members.js';
 import {band} from '../draw/people.js';
 import {LAPS} from './placing.js';
-import {dotsOf, keyOpen, knows, lessonNow, stepsDone} from './progress.js';
+import {knows} from './known.js';
+import {dotsOf, keyOpen, lessonNow, stepsDone} from './progress.js';
 
 const [DRUMS, BASS, GUITAR] = [0, 1, 2],
   SOON = 3; // plays. What the lessons bring by then is not offered here.

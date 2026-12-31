@@ -4,14 +4,14 @@
 // Imports nothing, as js/state.js needs it first of all.
 
 // steps: for each old lesson that was taken apart, where each of its steps is now, or null when that step is gone. Its number itself goes where its first step went.
-// More than one place: the first is the step itself, and the others are new steps that whoever played it need not play any more. Its stars go only to the first.
+// More than one place: the first is the step itself, and the others are new steps that whoever played it need not play any more. Steps that lead to a tune stand with that tune, so that they stay to do as long as it does. Its stars go only to the first.
 // from, by: old lesson number `from` and all after it only moved, by so many places.
 // start: where the lesson that the dream put you at (save.from) is now, if that is not where its first step went.
 // stay: the lesson you are at (save.piece, save.from) when the one you were at went to another place on the road.
 // passed: tunes that the road now has behind you, each with the old one that shows it: when that one is yours, the road and its gig do not wait for the new one.
 // You never played it, so it is not yours and its lesson is not done: save.passed keeps it, and the sitting of today brings it (behind() in js/play/progress.js).
 // older: the same, for a tune the game had before, so you may have begun its lesson.
-// easier: the same, for a tune that asks for less than the old one did. It waits on the road, and the sitting does not bring it.
+// easier: the same, for a tune that asks for less than the old one did. The road shows it as behind you, and the sitting does not bring it.
 // leads: the list it leads to, as tests/content.test.js writes it: that test fails when the lessons are no longer the ones of the last change.
 const CHANGES = [
   // The studio: seven lessons and not five, and the Prelude is no step any more
@@ -42,9 +42,9 @@ const CHANGES = [
       L9: ['L11.0', 'L11.2 L11.1'],
       L10: ['L13.0', 'L13.1'],
       L11: ['L14.0', 'L14.1', 'L14.2'],
-      L12: ['L16.0 L17.1', 'L16.1 L17.2', 'L17.3 L17.0'],
-      L13: ['L18.0 L18.1', 'L18.3 L18.2', 'L18.4'],
-      L14: ['L19.0 L20.0 L20.1', 'L19.1 L20.2', 'L20.3'],
+      L12: ['L16.0', 'L16.1', 'L17.3 L17.0 L17.1 L17.2'],
+      L13: ['L18.0', 'L18.3', 'L18.4 L18.1 L18.2'],
+      L14: ['L19.0', 'L19.1', 'L20.3 L20.0 L20.1 L20.2'],
       // the studio
       L15: ['L22.0', 'L22.1'],
       L16: ['L23.0', 'L23.1', 'L23.2', 'L23.3'],

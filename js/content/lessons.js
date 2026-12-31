@@ -74,7 +74,7 @@ export const LESSONS = [
         keys: {64: 3},
       },
       {
-        say: 'The curly sign is the treble clef. It is for high notes: your right hand. Middle C has a short line of its own. Press it.',
+        say: 'The curly sign is the treble clef, for your right hand. The 4 on top says: count 1, 2, 3, 4. Middle C has a short line of its own. Press it.',
         press: 60,
         page: {x: 'C4'},
       },

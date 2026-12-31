@@ -17,7 +17,7 @@ globalThis.document ??= {body: {classList: {add() {}, remove() {}}}};
 const {LESSONS} = await import('../js/content/lessons.js');
 await import('../js/content/pieces.js'); // puts the pieces that lessons only name in their place
 const {VENUE} = await import('../js/content/venues.js');
-const {behind, learned, lessonNow, ready, tuneOf, whyNow} = await import('../js/play/progress.js');
+const {behind, learned, lessonNow, markOf, ready, tuneOf, whyNow} = await import('../js/play/progress.js');
 const {save: state} = await import('../js/state.js');
 const both = (mine, cloud) => merge({save: mine, songs: []}, {save: cloud, songs: []}).save;
 
@@ -225,6 +225,13 @@ test('an old save from the middle of the road: you go on with the next thing you
       ['Six eight', R],
     ],
   );
+  // a new drill counts as played only with the tune it leads to
+  const drills = steps => {
+    const {pd} = renumber({list: 1, pd: {L12: steps}});
+    return ['G1', 'G1l', 'gHigh'].map(id => LESSONS.some(l => pd[l.id]?.[l.parts.findIndex(p => p.id === id)]));
+  };
+  assert.deepEqual(drills({0: 1, 1: 1}), [true, false, false]);
+  assert.deepEqual(drills({0: 1, 1: 1, 2: 1}), [true, true, true]);
   // whoever had learned every lesson: the road waits for no new tune, and none of them counts as learned
   Object.assign(state, upTo(42), {open: 7});
   assert.deepEqual(
@@ -254,7 +261,12 @@ test('an old save from the middle of the road: you go on with the next thing you
       'Four sharps',
     ],
   );
-  // today brings them one by one, each until it is played
+  // those that ask for less than a tune they have are behind them, on the road too
+  assert.deepEqual(
+    LESSONS.filter(l => markOf(l) === 'behind you').map(l => l.nick),
+    ['Find your keys', 'Hands together', 'Two chords', 'G major', 'D major', 'Four sharps'],
+  );
+  // today brings the others one by one, each until it is played
   const brought = [];
   for (let l; (l = behind()); state.fin[tuneOf(l).id] = 1) {
     brought.push(whyNow(l));
@@ -334,6 +346,10 @@ test('an old save: the sitting of today begins again, as its parts name lessons 
     passed: {lavender: 1, maryEven: 2, goodKing: 2},
   });
   assert.deepEqual(renumber({...old, list: LIST}).day, day);
+});
+test('how late the piano sounds belongs to this device', () => {
+  assert.deepEqual(both({lag: {midi: 0.02}}, {lag: {midi: 0.15}}).lag, {midi: 0.02});
+  assert.deepEqual(both({}, {lag: {midi: 0.15}}).lag, {midi: 0.15});
 });
 test('songs of both, each once', () => {
   const list = (...ids) => ids.map(id => ({id}));
