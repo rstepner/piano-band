@@ -3,18 +3,16 @@
 import {parse} from '../music.js';
 import {tune} from './tune.js';
 
-const arp = s =>
-  s
-    .split('|')
-    .map(b => {
-      const [a, c, d, e, f] = b.trim().split(' ');
-      const h = [a, c, d, e, f, d, e, f].join(' ');
-      return h + ' ' + h;
-    })
-    .join(' ');
+// The five notes of each bar of the Prelude, from the bottom up. The left hand has the first two, the right hand goes twice over the others, and all of it comes two times.
+const BACH =
+  'C4 E4 G4 C5 E5|C4 D4 A4 D5 F5|B3 D4 G4 D5 F5|C4 E4 G4 C5 E5|C4 E4 A4 E5 A5|C4 D4 F#4 A4 D5|B3 D4 G4 D5 G5|B3 C4 E4 G4 C5|A3 C4 E4 G4 C5|D3 A3 D4 F#4 C5|G3 B3 D4 G4 B4';
+const twice = half =>
+  BACH.split('|')
+    .map(b => `${half(...b.split(' '))} `.repeat(2))
+    .join('');
 const elise = 'E5 D#5 E5 B4 D5 C5 A2+A4~1 E3 A3 C4 E4 A4 E2+B4~1 E3 G#3 ';
 const king = 'B3 C#4 D4 E4 F#4 D4 F#4:1 E#4 C#4 E#4:1 E4 C4 E4:1 B3 C#4 D4 E4 F#4 D4 F#4 B4 A4 F#4 D4 F#4 A4:2 ';
-const up8 = s => s.replace(/([A-G]#?)(\d)/g, (_, l, o) => l + (+o + 1));
+export const up8 = s => s.replace(/([A-G]#?)(\d)/g, (_, l, o) => l + (+o + 1));
 const rag = 'E4 C5:.5 E4 C5:.5 E4 ';
 const rag2 = rag + 'C5:1.5 C5 D5 D#5 E5 C5 D5 E5:.5 B4 D5:.5 ';
 const rag3 = 'E5 C5 D5 E5:.5 C5 D5 C5 ';
@@ -43,9 +41,11 @@ export const SONGS = [
     h: 'Am Am E Am Am Am E Am',
     x: 'E5 D#5 ' + elise + 'E4 G#4 B4 A2+C5~1 E3 A3 E4 E5 D#5 ' + elise + 'E4 C5 B4 A2+A4~2 E3 A3~.5:2',
   },
-  {
+  // The big piece of the studio: its lessons bring it in layers (layers.js).
+  tune({
     id: 'prelude',
     t: 'Prelude in C, first part (Bach)',
+    taught: true,
     parts: [
       [
         'First shapes',
@@ -64,16 +64,13 @@ export const SONGS = [
       ],
     ],
     bar: 4,
-    q: 1,
-    pick: 0,
+    src: 'ftp/BachJS/BWV846/wtk1-prelude1/wtk1-prelude1.ly bars 1-11. The long notes of the left hand made short, and the last bar written for the game',
     def: 0.25,
     bpm: 56,
     h: 'C Dm G C Am D G C Am D G C',
-    x:
-      arp(
-        'C4 E4 G4 C5 E5|C4 D4 A4 D5 F5|B3 D4 G4 D5 F5|C4 E4 G4 C5 E5|C4 E4 A4 E5 A5|C4 D4 F#4 A4 D5|B3 D4 G4 D5 G5|B3 C4 E4 G4 C5|A3 C4 E4 G4 C5|D3 A3 D4 F#4 C5|G3 B3 D4 G4 B4',
-      ) + ' C3+C4:4',
-  },
+    left: twice((a, b) => `${a} ${b} r:1.5`) + 'C3:4',
+    right: twice((a, b, c, d, e) => `r:.5 ${c} ${d} ${e} ${c} ${d} ${e}`) + 'C4:4',
+  }),
   {
     id: 'minuet',
     t: 'Minuet in G, right hand (Petzold)',
@@ -88,21 +85,25 @@ export const SONGS = [
       'D5:1 G4 A4 B4 C5 D5:1 G4:1 G4:1 E5:1 C5 D5 E5 F#5 G5:1 G4:1 G4:1 C5:1 D5 C5 B4 A4 B4:1 C5 B4 A4 G4 F#4:1 G4 A4 B4 G4 A4:3 ' +
       'D5:1 G4 A4 B4 C5 D5:1 G4:1 G4:1 E5:1 C5 D5 E5 F#5 G5:1 G4:1 G4:1 C5:1 D5 C5 B4 A4 B4:1 C5 B4 A4 G4 A4:1 B4 A4 G4 F#4 G4:3',
   },
-  {
+  tune({
     id: 'rag',
-    t: 'The Entertainer, right hand (Joplin)',
+    t: 'The Entertainer, first version (Joplin)',
     parts: [
-      ['First line', 1, 4, 0.5, 'E and C take turns, and C comes between the beats. Then a quick run up to E.'],
+      ['First line', 1, 4, 0.5, 'E and C take turns, and C comes between the beats. Then a quick run up to E.', 'r'],
+      ['Left hand', 1, 8, 0, 'One note in each bar, right on beat 1: C, F, G and D, in C position.', 'l'],
+      ['Both hands', 1, 4, 0.5, 'The left hand is your beat. The long notes of the tune come in between.'],
       ['Second line', 5, 8, 0.5, 'The same start. Then from F sharp up in skips, and a stop on D.'],
       ['Round and round', 13, 16, 0.5, 'E, C, D, E goes round two times. Then the ending you know.'],
     ],
+    src: 'The tune of L22b (pop.js). Left hand written for the game',
     bar: 2,
     q: 1,
     pick: 0.5,
     def: 0.25,
     bpm: 66,
     h: 'C F G C C F D G C F G C C F G C',
-    x:
+    left: 'r:.5 ' + 'CFGCCFDGCFGCCFGC'.replace(/./g, c => `${c}3:2 `),
+    right:
       'D4 D#4 ' +
       rag2 +
       'C5:1.5 D4 D#4 ' +
@@ -113,7 +114,7 @@ export const SONGS = [
       rag3 +
       rag3 +
       'E5 C5 D5 E5:.5 B4 D5:.5 C5:2',
-  },
+  }),
   {
     id: 'king',
     t: 'Mountain King (Grieg)',
@@ -153,6 +154,12 @@ export const SONGS = [
   tune({
     id: 'moonEasy',
     t: 'Moonlight Sonata, easy (Beethoven)',
+    parts: [
+      ['Right hand', 1, 4, 0, 'Three notes on each beat, all in one shape at a time: fingers 1, 3 and 5.', 'r'],
+      ['Both hands', 1, 4, 0, 'One long low note under the groups. The pedal holds it.'],
+      ['The tune', 5, 7, 0, 'The groups go to the left hand, and the right hand sings a tune over them.'],
+      ['Ending', 8, 9, 0, 'The left hand goes on alone, evenly, and the tune comes to rest on G.'],
+    ],
     src: 'Op. 27 no. 2, first movement, bars 1 to 9. Durand, Paris, 1915, page 244 (github.com/craigsapp/beethoven-piano-sonatas). Moved from C sharp minor to E minor, and made easier for the game: single bass notes, and from bar 5 the three-note groups in the left hand',
     k: 1,
     bar: 4,

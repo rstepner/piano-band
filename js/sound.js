@@ -125,6 +125,26 @@ export const kick = t => (real() ? rec.kick(out, t) : tone('sine', 140, 42, t, 0
 export const snare = t => (real() ? rec.snare(out, t) : shot(noise, t, 0.3, {type: 'highpass', f: 2500, len: 0.15}));
 export const hat = (t, v) => (real() ? rec.hat(out, t, v) : shot(noise, t, v, {type: 'highpass', f: 7500, len: 0.05}));
 export const brush = (t, v, len) => shot(noise, t, v, {type: 'bandpass', f: 3600, q: 0.5, len}); // a wire brush on the snare
+// the air when something goes by: it swells for so many seconds, and is gone soon after
+export function whoosh(t, secs, v = 0.3) {
+  const s = ctx.createBufferSource(),
+    f = ctx.createBiquadFilter(),
+    g = ctx.createGain(),
+    end = t + secs + 0.35;
+  s.buffer = noise;
+  s.loop = true;
+  f.type = 'bandpass';
+  f.Q.value = 0.8;
+  f.frequency.setValueAtTime(350, t);
+  f.frequency.exponentialRampToValueAtTime(1800, t + secs);
+  f.frequency.exponentialRampToValueAtTime(400, end);
+  g.gain.setValueAtTime(0.001, t);
+  g.gain.exponentialRampToValueAtTime(v, t + secs);
+  g.gain.exponentialRampToValueAtTime(0.001, end);
+  s.connect(f).connect(g).connect(out);
+  s.start(t);
+  s.stop(end + 0.02);
+}
 export const crash = t => (real() ? rec.crash(out, t) : shot(noise, t, 0.24, {type: 'highpass', f: 4500, len: 0.95}));
 export const clap = (t, v, f) => shot(noise, t, v, {type: 'bandpass', f, len: 0.07});
 // Half a second of the hall that applauds, loud enough to follow a whole orchestra. Made here, it is many soft hands, each from another bit of the noise: the same bit again and again crackles.
@@ -141,21 +161,22 @@ export const claps = (t, v = 0.6) => {
 };
 
 // With the mic open the bass is a pure tone: a triangle's overtones land on the notes the mic waits for.
-export const bass = (m, t, len) =>
+// v: a share of the loudness, for a soft lap. The same for the guitar.
+export const bass = (m, t, len, v = 1) =>
   real()
-    ? rec.bass(out, m, t, len)
-    : tone(src === 'mic' ? 'sine' : 'triangle', hz(m), hz(m), t, len, 0.6, src === 'mic' ? 200 : 500);
+    ? rec.bass(out, m, t, len, 1.58 * v)
+    : tone(src === 'mic' ? 'sine' : 'triangle', hz(m), hz(m), t, len, 0.6 * v, src === 'mic' ? 200 : 500);
 
 // With the mic open the guitar only scratches, so it can't be mistaken for the piano.
 // len: seconds, for a chop or a long chord
-export function guitar(ch, t, len) {
+export function guitar(ch, t, len, v = 1) {
   if (src === 'mic') return shot(noise, t, 0.22, {type: 'bandpass', f: 3200, q: 2, len: 0.07});
   const r = 48 + ((pc(ch) + 12) % 12),
     {mid, top} = chordOf(ch);
   [r, r + 7, r + top, r + 12 + mid].forEach((m, i) =>
     real()
-      ? rec.guitar(out, m, t + i * 0.012, undefined, len)
-      : shot(pluckBuf(m), t + i * 0.012, 0.2, {type: 'lowpass', f: 3000, len: len || 0.7}),
+      ? rec.guitar(out, m, t + i * 0.012, 0.245 * v, len)
+      : shot(pluckBuf(m), t + i * 0.012, 0.2 * v, {type: 'lowpass', f: 3000, len: len || 0.7}),
   );
 }
 // one string of the guitar: the band's own tune, for you to answer
@@ -172,8 +193,9 @@ export const click = (t, hi, v) => {
 };
 
 // the piano for the hand you leave out and for "hear it"
-export const pno = (m, t, len, v) => {
-  const l = Math.max(0.45, Math.min(3, len * 1.15));
+// least: the shortest it sounds. Less than that is for a note that has to sound short.
+export const pno = (m, t, len, v, least = 0.45) => {
+  const l = Math.max(least, Math.min(3, len * 1.15));
   if (real('piano')) return rec.piano(out, m, t, v * 2, l * 0.9);
   tone(src === 'mic' ? 'sine' : 'triangle', hz(m), hz(m), t, l, v, 2400);
   if (src === 'mic') return;

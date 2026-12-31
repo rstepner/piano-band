@@ -1,5 +1,5 @@
 // The music of the first screen: a slow tune of smooth jazz, played softly by the whole band, also before all of them are in.
-// It plays from the recordings only, at a volume of its own, and fades when you leave. Its switch is behind the bell.
+// It plays from the recordings only, at a volume of its own, and fades when you leave. Its switch is in the menu of sounds.
 
 import {$, save, src, store} from '../state.js';
 import {ctx, nudge, rouse} from '../sound.js';

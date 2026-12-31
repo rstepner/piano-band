@@ -64,11 +64,14 @@ function ownLeft(v, taught, wide) {
 const REFRESH = [
   {goal: 'a steady beat. After a slip, play on.', plays: ps => [opening(ps.find(p => !save.fin[p.id]) || ps[0])]},
   {
-    goal: 'changing chords in time, and waiting at the pause sign.',
+    goal: 'changing chords in time, alone and under a tune, and waiting at the pause sign.',
     plays(ps) {
-      const p = ps.find(p => p.h.includes('F')), // two of the three have all the chords in their first eight bars
+      const p = ps.find(p => p.h.includes('F')), // two of the three have all the chords, in these eight bars
         hands = shapes(['C', 'F', 'G']);
-      return [{lesson: lessonOf(byId('L6a')), p: cut(p, 'The chords', 1, 8), hands, name: 'The chords', why: EASE}];
+      return [
+        {lesson: lessonOf(byId('L6a')), p: cut(p, 'The chords', 5, 12, 'l'), hands, name: 'The chords', why: EASE},
+        {p: cut(p, 'Your turn', 9, 12), name: 'Your turn', what: 'The tune over its chords, both hands.', why: EASE},
+      ];
     },
   },
   {
@@ -95,7 +98,7 @@ const REFRESH = [
     goal: 'the wide left hand, even under your song.',
     plays: () => [ownLeft(6, 'L27b', ch => [0, 1, 3].map(i => wideNotes(ch)[i]))],
   },
-  {goal: 'low, high, middle, high: a quiet, even left hand.', plays: () => [ownLeft(7, 'L14b')]},
+  {goal: 'low, high, middle, high: a quiet, even left hand.', plays: () => [ownLeft(7, 'L14a')]},
   {
     goal: 'playing by heart. The second time, the page is empty.',
     plays() {

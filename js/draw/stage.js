@@ -3,7 +3,7 @@
 import {$, calm, dreaming, g, seq} from '../state.js';
 import {inHand, left} from '../music.js';
 import {ctx, warmUp} from '../sound.js';
-import {takeUp} from '../content/soloist.js';
+import {solo, takeUp} from '../content/soloist.js';
 import {HALL, ROOM, VENUE} from '../content/venues.js';
 import {esc, ic, keysSvg, pianoPic} from './art.js';
 import {fingering} from './fingering.js';
@@ -11,7 +11,7 @@ import {MEMBERS, SOLOIST} from '../content/members.js';
 import {band, dress, image, member, parts, pianist, put, turnBy, you} from './people.js';
 import {DREAM, NIGHT, beam, frame, matOf, matYou, room, spotOf, standing, things} from './places.js';
 import {bare, dots, draw, evs, fence, here, mark, page, pg, redraw} from './sheet.js';
-import {heard} from '../play/touch.js';
+import {asked, heard} from '../play/touch.js';
 import {edge, win} from '../screens/edges.js';
 import {tuneComes} from '../play/ladder.js';
 import {lapsLeft} from '../play/part.js';
@@ -20,6 +20,7 @@ export function showKeys(want, lab) {
   $('keys').innerHTML = keysSvg(want, lab);
   $('keys').hidden = false;
   if (page?.full || page?.slim) beside();
+  placed = '';
 }
 // the drawn hand, or both, plays these notes over and over, until the keyboard goes
 let drawn = [];
@@ -42,16 +43,53 @@ export function showHand(ev) {
     });
   drawn.forEach(h => h.play());
 }
-// The music has the whole screen, or all but a slim strip: the keyboard lies on a line you are not on. With one line, it is at the end away from your note.
+// The music has the whole screen, or all but a slim strip: the keyboard lies where no music is, right under your line if there is room, else between other lines or under the last one.
+// Where the lines are too close for that, on a line you have played, else at the far end of the last line, as you read ahead on yours and at the start of the next. With one line only, at the end of it away from your note.
 function beside() {
-  const {places, shown, top, lineOf, x} = page,
+  const {places, shown, top, lineOf} = page,
     i = pg(g.i),
-    other = places.find((_, k) => shown[k] >= 0 && shown[k] !== lineOf[i]),
-    {offsetWidth: w, offsetHeight: h, style} = $('keys');
-  const left = other ? (win.w - w) / 2 : x[i] < $('score').clientWidth / 2 ? win.w - edge.r - w - 8 : edge.l + 8,
-    over = other
-      ? $('lane').getBoundingClientRect().top + top + other.y + (other.high - h) / 2
-      : win.h - edge.b - h - 8;
+    {offsetWidth: w, offsetHeight: h, style} = $('keys'),
+    words = document.body.classList.contains('words') && $('say').getBoundingClientRect(),
+    up = $('say').classList.contains('up'),
+    from = $('lane').getBoundingClientRect().top + top,
+    notes = evs();
+  // from where to where the notes of each line reach, with what stands under them
+  const lines = places
+    .map((place, k) => {
+      const own = notes
+        .filter((_, j) => lineOf[j] === shown[k])
+        .flatMap(e => e.els)
+        .map(e => e.getBoundingClientRect());
+      return {
+        L: shown[k],
+        low: Math.max(...own.map(r => r.bottom)),
+        high: Math.min(from + place.y + place.high / 2 - 30, ...own.map(r => r.top)),
+        end: from + place.y + place.high,
+      };
+    })
+    .filter(l => l.L >= 0);
+  const mine = lines.findIndex(l => l.L === lineOf[i]),
+    foot = (words && !up ? words.top : win.h - edge.b) - 4,
+    gap = k => (lines[k + 1]?.high ?? foot) - lines[k].low,
+    free = [mine, ...lines.keys()].find(k => k >= 0 && gap(k) >= h + 8),
+    played = lines.findLast(l => l.L < lineOf[i]);
+  let left = (win.w - w) / 2,
+    over;
+  $('say').classList.remove('far');
+  if (free !== undefined) over = lines[free].low + Math.min(gap(free) - h - 4, (gap(free) - h) / 2);
+  else if (played) over = Math.max(played.end - h, words && up ? words.bottom + 4 : 0);
+  else if (lines.length > 1 && lines.at(-1).L > lineOf[i]) {
+    $('say').classList.add('far'); // the words lie under it, so both cover the same notes
+    left = win.w - edge.r - w - 8;
+    over = foot - h;
+  } else {
+    const note = notes[i].els[0].getBoundingClientRect();
+    left =
+      note.right < win.w - edge.r - w - 16
+        ? win.w - edge.r - w - 8
+        : Math.max(edge.l + 4, Math.min(edge.l + 84, note.left - w - 8)); // clear of the pause button, if it can be
+    over = Math.max(edge.t + 4, lines[mine].low - h);
+  }
   style.setProperty('--x', left + 'px');
   style.setProperty('--y', over + 'px');
 }
@@ -79,7 +117,8 @@ const people = MEMBERS.map((_, i) => $('p' + i)),
   strums = people.map(p => parts(p, 'foreL')),
   sticks = parts(people[0], 'foreR'),
   quartet = [...svg.querySelectorAll('.s')];
-let strung = false, // the strings are on the stage, in place of the band
+let plays = solo, // the instrument the soloist is drawn with here
+  strung = false, // the strings are on the stage, in place of the band
   me, // you, in the drawing that belongs to the place
   at = null, // the place that is drawn: its number in VENUE, or DREAM
   wide = 0; // the stage is so many times wider than high
@@ -141,7 +180,9 @@ export function place(i) {
   arrange();
 }
 export function setStage(p) {
-  if (takeUp(p)) {
+  takeUp(p);
+  if (plays !== solo) {
+    plays = solo;
     people[SOLOIST].innerHTML = member(SOLOIST);
     bobs[SOLOIST] = people[SOLOIST].querySelector('.b-body');
     heads[SOLOIST] = parts(people[SOLOIST], 'head');
@@ -167,6 +208,8 @@ export const seats = () => {
 export function strike(on) {
   $('stage').classList.remove('lit', 'count', 'nap', 'call', 'jam', 'over');
   $('lane').classList.remove('yours', 'back');
+  delete $('stage').dataset.sky;
+  $('sky').innerHTML = '';
   $('turn').hidden = true;
   document.body.classList.remove('hush', 'fix', 'words');
   bobs.forEach(b => put(b, 'transform', ''));
@@ -208,7 +251,7 @@ export function scene() {
     $('turn').hidden = !hush;
     document.body.classList.toggle('hush', hush);
   }
-  document.body.classList.toggle('fix', !!g.sec || !!g.bars);
+  document.body.classList.toggle('fix', !!g.sec || !!g.step || !!g.bars);
   const waits = !g.lead || (g.round && pos < 0),
     words = waits && !hush && !seq && !g.teach && !g.hear && !g.p.read && said === g.i && !!$('big').textContent;
   document.body.classList.toggle('words', words);
@@ -225,32 +268,100 @@ export function scene() {
   counted((count && !hush && g.count) || 0);
   if (!dreaming()) row(g.p.loop && !seq && !g.hear ? rounds() : whose());
   if (!calm) hands();
+  weather(pos);
 }
 
 // Where the music needs the room, or on a phone held upright, the words lie at the foot of the screen, over a line you are not on.
 // On the last line they lie at the top of the music, below the pause button.
+// If they would cover notes there, and there is room for them between two lines or under the keyboard, they go there.
+let placed = '', // the words the keyboard has made room for
+  settled = ''; // the words that have found their own place, and what was on the page then
 function wordsClear() {
   const {shown, lineOf} = page,
     {classList, style} = $('say');
   classList.toggle('up', !(shown[shown.indexOf(lineOf[pg(g.i)]) + 1] >= 0));
   style.setProperty('--y', Math.max($('lane').getBoundingClientRect().top, win.up ? edge.t + 64 : 0) + 6 + 'px');
+  if (!(page.full || page.slim)) return;
+  const now = $('big').textContent + $('small').textContent,
+    all = [now, $('keys').hidden, lineOf[pg(g.i)], shown, win.w, win.h].join();
+  if (settled === all && ($('keys').hidden || placed === now))
+    return classList.toggle('free', !!style.getPropertyValue('--fy'));
+  classList.remove('free');
+  if (!$('keys').hidden && placed !== now) {
+    placed = now;
+    beside();
+  }
+  settled = all;
+  const spot = clearSpot();
+  style.setProperty('--fx', spot ? spot[0] + 'px' : '');
+  style.setProperty('--fy', spot ? spot[1] + 'px' : '');
+  classList.toggle('free', !!spot);
+}
+// Where the words cover nothing, when they do where they are now: from there upwards, in the middle or on the right. Nothing when they are clear, or when no place is.
+function clearSpot() {
+  const box = $('say').getBoundingClientRect(),
+    GAP = 2,
+    taken = [
+      ...evs().flatMap(e => e.els),
+      ...document.querySelectorAll('#pz'),
+      ...($('keys').hidden ? [] : [$('keys')]),
+    ]
+      .map(e => e.getBoundingClientRect())
+      .filter(r => r.width && r.bottom > 0 && r.top < win.h),
+    free = (x, y) =>
+      taken.every(
+        r => r.right + GAP < x || r.left - GAP > x + box.width || r.bottom + GAP < y || r.top - GAP > y + box.height,
+      );
+  if (free(box.left, box.top)) return null;
+  const xs = [box.left, win.w - Math.max(8, edge.r) - box.width]; // on the left is the clef
+  for (let y = win.h - edge.b - 6 - box.height; y > edge.t + 4; y--) for (const x of xs) if (free(x, y)) return [x, y];
+  return null;
 }
 
 // Your hands on the stage go down with each right key. The run says how far it is: every step on is a note you played or one that was skipped.
 let was = {};
-// The rounds of a scale: a bead for each, those behind you and those to come. In the last bar of a round it says what follows, and the dots of the repeat sign light up.
-const NEW = {short: 'Short notes', swell: 'Soft, loud, soft', swing: 'Long, short'};
+// A lap with a change says what it asks, and has its weather over the stage. Hail bounces, wind rises and falls as you do, snow sways one way for long and back for short.
+export const ASKS = {
+  short: 'Short notes',
+  swell: 'Soft, loud, soft',
+  swing: 'Long, short',
+  rain: 'Soft notes',
+  night: 'No numbers',
+};
+const SIGNS = {short: 'hail', swell: 'wind', swing: 'snow', rain: 'rain', night: 'moon'};
+const BITS = 36; // drops, stones or flakes
+// What falls has its place from left to right, its moment and its size, spread without a pattern. For a player who wants no motion there is a sign.
+function weather(pos) {
+  const st = $('stage'),
+    now = g.p.change || '';
+  if (st.dataset.sky !== now) {
+    st.dataset.sky = now;
+    $('sky').innerHTML = !now
+      ? ''
+      : calm
+        ? ic(SIGNS[now])
+        : Array.from(
+            {length: BITS},
+            (_, i) =>
+              `<i style="--x:${(((i * 0.618) % 1) * 100).toFixed(1)};--at:${((i * 0.755) % 1).toFixed(2)};--big:${0.7 + 0.3 * (i % 3)}"></i>`,
+          ).join('');
+  }
+  if (now !== 'swell' || calm) return;
+  const gust = ((asked(g.p.dyn, Math.max(0, g.lead ? pos : (g.ev[g.i]?.p ?? 0))) - 1) / 3).toFixed(2); // 0 where the page says soft, 1 where it says loud
+  if ($('sky').style.getPropertyValue('--gust') !== gust) $('sky').style.setProperty('--gust', gust);
+}
 // a tune in which the band has bars of its own, or you make some up
 function whose() {
   if (!g.p.calls && !g.p.jam) return '';
   const st = $('stage').classList;
   return `<b>${st.contains('call') ? 'Listen' : st.contains('jam') ? 'Make it up' : 'Read and play'}</b>`;
 }
+// The rounds of a scale: a bead for each, those behind you and those to come. In the last bar of a round it says what follows, and the dots of the repeat sign light up.
 function rounds() {
   const left = lapsLeft(g.laps.length),
     near =
       !g.sec && g.i > 0 && g.ev[g.ev.length - 1].p - (g.ev[g.i]?.p ?? Infinity) < g.p.bar && g.i >= g.ev.length / 2,
-    word = left < 2 ? (g.laps.length ? 'Last time' : '') : near ? 'Again' : NEW[g.p.change] || '';
+    word = left < 2 ? (g.laps.length ? 'Last time' : '') : near ? 'Again' : ASKS[g.p.change] || '';
   $('lane').classList.toggle('back', near && left > 1);
   return (
     (word && `<b>${word}</b>`) +
@@ -306,7 +417,7 @@ export function show(n) {
   MEMBERS.forEach((_, i) => $('p' + i).classList.toggle('on', i < n || (there && i === SOLOIST)));
 }
 // Something is wrong, and you can put it right: it is said over everything, with one button to try again.
-// kind: 'none' no piano, with a picture of one. 'lost' it was there. 'sound' the phone keeps the sound asleep.
+// kind: 'none' no piano, with a picture of one, and the way to play without it. 'lost' it was there. 'sound' the phone keeps the sound asleep.
 export function tell(a, b = '', kind = 'lost') {
   say(a, b);
   const n = $('note'),
@@ -314,9 +425,10 @@ export function tell(a, b = '', kind = 'lost') {
     go =
       kind === 'none'
         ? `>${ic('again')}Try again`
-        : ` aria-label="${kind === 'sound' ? esc(b) : 'Try again'}">${ic(kind === 'sound' ? 'hear' : 'play')}`;
+        : ` aria-label="${kind === 'sound' ? esc(b) : 'Try again'}">${ic(kind === 'sound' ? 'hear' : 'play')}`,
+    other = kind === 'none' ? `<button data-n="screen">${ic('piano')}Try it on the screen</button>` : '';
   n.dataset.kind = kind;
-  n.innerHTML = `<button class="round" data-n="home" aria-label="Back">${ic('back')}</button><div>${kind === 'none' ? pianoPic(true) : ''}${kind === 'sound' ? '' : `<h2>${esc(a)}</h2><p>${esc(b)}</p>`}<button class="main" data-n="go"${go}</button>${kind === 'sound' ? `<h2 class="tag">${esc(b)}</h2>` : ''}</div>`;
+  n.innerHTML = `<button class="round" data-n="home" aria-label="Back">${ic('back')}</button><div>${kind === 'none' ? pianoPic(true) : ''}${kind === 'sound' ? '' : `<h2>${esc(a)}</h2><p>${esc(b)}</p>`}<button class="main" data-n="go"${go}</button>${other}${kind === 'sound' ? `<h2 class="tag">${esc(b)}</h2>` : ''}</div>`;
   n.hidden = false;
 }
 let said = null; // the note it was said at
@@ -349,7 +461,7 @@ export function dance(pos, n) {
   if (dreaming()) return;
   if (strung) return sway(n ? Math.sin(Math.PI * pos) : 0); // over two beats, as the soloist
   // the soloist sways instead, over two beats, with the head still at the instrument
-  const lean = n > SOLOIST || g?.p?.duet ? Math.sin(Math.PI * pos) : 0;
+  const lean = n > SOLOIST || g?.p?.duet || g?.p?.solo ? Math.sin(Math.PI * pos) : 0;
   put(bobs[SOLOIST], 'transform', lean ? `skewX(${(-2.5 * lean).toFixed(1)})` : '');
   bobs.forEach((b, i) => {
     if (i === SOLOIST) return;

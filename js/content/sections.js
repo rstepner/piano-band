@@ -65,10 +65,18 @@ export function sections(p) {
       lclef: p.lclef && clefs(p.lclef, first - 1),
       pedal: Array.isArray(p.pedal) ? p.pedal.filter(x => x > from - EPS && x < to - EPS).map(x => x - start) : p.pedal,
       phr: p.phr?.filter(([a, b]) => a > from - EPS && b < to - EPS).map(([a, b]) => [a - start, b - start]),
+      short: Array.isArray(p.short) ? p.short.map(([a, b]) => [a - start, b - start]) : p.short,
       jam: undefined, // a part is all printed
       calls: undefined,
       holds: p.holds?.filter(([b]) => b > from - EPS && b < to - EPS).map(([b, more]) => [b - start, more]),
       heart: p.heart?.filter(b => b >= first - 1 && b < last).map(b => b - first + 1),
+      // the soloist leads into a part as into the song, and not into the one after it
+      solo: p.solo && {
+        ...p.solo,
+        ev: p.solo.ev
+          .filter(h => h.p > start - p.solo.up - EPS && h.p < (stop >= end - EPS ? end : stop - p.solo.up) - EPS)
+          .map(h => ({...h, p: h.p - start})),
+      },
       hand: k ? {keys: {}, text: ''} : p.hand, // the words are about the start of the song
       reach: undefined,
     };

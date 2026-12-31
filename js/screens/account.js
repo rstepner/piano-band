@@ -1,11 +1,11 @@
-// Your account, where your progress is kept: the page behind the button on your profile, which also comes by itself after your first lesson, and when it is saved.
+// Your account, where your progress is kept: the page behind the button on your profile, and when it is saved. It never opens by itself, but for a sign-in that was under way.
 // A code and no link: a link in an email opens in another browser than the one you play in.
 
 import {$, SAVED, closeStore, flow, g, isOld, onStore, to} from '../state.js';
 import {newSongs} from '../content/added.js';
-import {LESSONS} from '../content/lessons.js';
+import {VENUE} from '../content/venues.js';
 import {esc, ic} from '../draw/art.js';
-import {played} from '../play/progress.js';
+import {starsOf} from '../play/progress.js';
 import {me, note, on, pick, sendCode, signIn, signOut, sync, waiting} from '../sync.js';
 import {idle} from './fresh.js';
 import {menu} from './menu.js';
@@ -117,12 +117,13 @@ function draw(box, at = step()) {
   };
 }
 
-// the button on your profile (home.js): who is signed in, with a tick when the progress is saved
+// The button on your profile (home.js): who is signed in, with a tick when the progress is saved. After your first gig it says what it is for.
+const gigged = () => VENUE.some((_, v) => starsOf('gig' + v));
 function label() {
   const b = $('keepb'),
     {email, refresh, user, rev} = me();
   if (!b) return;
-  b.innerHTML = `${ic('you')}<span>${refresh ? esc(email) : user ? 'Sign in again' : 'Sign in'}</span>${refresh && rev ? ic('ok') : ''}`;
+  b.innerHTML = `${ic('you')}<span>${refresh ? esc(email) : user ? 'Sign in again' : gigged() ? 'Keep your progress: sign in' : 'Sign in'}</span>${refresh && rev ? ic('ok') : ''}`;
   b.onclick = open;
   b.hidden = false;
 }
@@ -140,14 +141,11 @@ function later(ms) {
 }
 function home() {
   if (waiting) later(0);
-  const {asked, user, sent, pick} = me();
+  const {user, sent, pick} = me();
   if (!idle()) return;
   if (pick === 'ask') return open(); // nothing is saved until you choose
   if (user) return;
-  if (Date.now() - sent < HOUR) return open(); // the phone dropped the page while you were reading the email
-  if (asked || !LESSONS.some(played)) return;
-  note({asked: 1});
-  open();
+  if (Date.now() - sent < HOUR) open(); // the phone dropped the page while you were reading the email
 }
 
 // Another tab stored something or signed out, so what is remembered here is old. Never while you play.

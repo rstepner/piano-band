@@ -1,6 +1,6 @@
 // tune(): a piece written as text becomes the events the game plays.
 //
-// kind         what kind of step it is, when it is not a tune: Drill, Chords or Scale
+// kind         what kind of step it is, when it is not a tune: Drill, Chords, Scale or Layer (layers.js)
 // x            both hands in one line, as parse() in music.js reads it
 // left, right  or each hand alone, when they move at different times. r is a rest.
 //              ^ before a left-hand chord: it is printed on the upper staff.
@@ -13,6 +13,7 @@
 // calls        [bar, ...] the band plays these bars and you listen. Bars count from 0. They are written as any other bar.
 // jam          {bars: [bar, ...], notes: 'C Eb F'} bars for your own solo, where these notes are right in any octave. Write the left hand only,
 //              with a rest over it, and end on a bar that is no solo, to land on.
+// solo         solo('C5 D5', up): the soloist's tune, when both hands or the right one are yours. You hear it, and the page does not print it. duets.js has the other way.
 // What the page prints from sym, dyn, phr, pedal, lclef, swing and keyAt is told in draw/engrave.js.
 //
 // Kept with the music: src, the printed source: a file of the Mutopia Project (github.com/MutopiaProject/MutopiaProject) and the bars used,
@@ -61,6 +62,13 @@ function hand(txt, def, lh, inner) {
       return e;
     });
 }
+
+// The soloist's tune as the band plays it: each note m, for d beats from beat p on. It is written as it sounds.
+// up: so many beats lead in, here and before each part of the tune (sections.js).
+export const solo = (txt, up = 0) => ({
+  up,
+  ev: hand(txt, 1).flatMap(({n, p, d}) => n.map(({m}) => ({m, p: p - up, d, solo: true}))),
+});
 
 // Two hands as one list of events. The left hand comes first in each, so the last note is always the tune.
 // A note that is longer or shorter than its event keeps its own length, n.len.

@@ -79,6 +79,11 @@ const SKILL = {
 };
 const inGig = p => VENUE[lastOpen()].gig.includes(p.id) || VENUE[lastOpen()].own === p.id;
 
+// the minute of the chase (js/chase/)
+export const OFCHASE = {
+  what: 'Today’s route to your next gig. Play a sign to swerve into its lane. A wall breaks with its chord, and a ramp wants the scale.',
+  why: 'Clean scales and chords count as practice of their key. The van behind you is another band after the same booking.',
+};
 // how a lesson begins
 export const ofNew = l => ({
   what: l.learn,

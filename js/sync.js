@@ -1,7 +1,8 @@
 // Progress is also kept in Supabase, for players who signed in with their email: Safari throws away what a page keeps after a week without a visit.
 // The browser's own copy is still the one that is played from, so everything works without a network. Nothing is drawn here, that is screens/account.js.
 
-import {SAVED, closeStore, to} from './state.js';
+import {SAVED, before, closeStore, to} from './state.js';
+import {renumber} from './renumber.js';
 import {SONGS} from './content/added.js';
 import {KEY, PROJECT} from './supabase.js';
 
@@ -15,13 +16,16 @@ const read = (key, none) => {
   }
 };
 // Who is signed in, read anew each time, as another tab may have changed it. email, user: whose it is. token, refresh, until: the way in. refresh is '' when it was refused.
-// rev, sum: the save this browser and the cloud last agreed on. sent: when a code was sent. asked: the question was shown.
+// rev, sum: the save this browser and the cloud last agreed on. sent: when a code was sent.
 // pick: 'ask' when the email had a save already and the player has to say which one counts, 'new' when the one in the cloud has to go. Nothing is sent or taken in while it is 'ask'.
 const ME = 'band-game-sync';
 export const me = () => read(ME, {});
 export const note = x => localStorage.setItem(ME, JSON.stringify({...me(), ...x}));
 
-const here = () => ({save: read(SAVED, {}), songs: read(SONGS, [])});
+// A save may still go by an old list of lessons: the one in the cloud, or one that a tab left open stored here. Each is carried over where it is read,
+// so merge(), carry(), put() and the sums only ever see the numbers of today.
+const today = data => ({...data, save: renumber(data.save || {})});
+const here = () => today({save: read(SAVED, {}), songs: read(SONGS, [])});
 function put({save, songs}) {
   localStorage.setItem(SONGS, JSON.stringify(songs || []));
   localStorage.setItem(SAVED, JSON.stringify(save));
@@ -45,6 +49,8 @@ export function sumOf(x) {
   for (let i = 0; i < text.length; i++) h = (Math.imul(h, 31) + text.charCodeAt(i)) | 0;
   return `${text.length}:${h}`;
 }
+// This page has just carried the save over. If it was the one agreed on, it still is: else what another device did since would be merged with it, and not simply taken in.
+if (before && sumOf({...here(), save: JSON.parse(before)}) === me().sum) note({sum: sumOf(here())});
 
 // Both were played on since they last agreed. Nothing that was earned may get lost: of two numbers or days the larger counts, and lists of things you have are put together.
 // For the rest the cloud is right. So money spent on one device only can come back.
@@ -54,6 +60,7 @@ function join(a, b, path = '') {
   if (b === undefined || b === null) return a;
   if (a === undefined || a === null) return b;
   if (path === '.song') return b; // its chords and its tune belong together
+  if (path === '.lag') return a; // how late the piano of this device sounds
   if (plain(a) && plain(b))
     return Object.fromEntries(
       [...new Set([...Object.keys(b), ...Object.keys(a)])].map(k => [k, join(a[k], b[k], `${path}.${k}`)]),
@@ -63,7 +70,13 @@ function join(a, b, path = '') {
   if (Array.isArray(a) && Array.isArray(b)) {
     if (path === '.own' || path === '.unseen.ids' || path === '.lines.ids' || path.startsWith('.parts.'))
       return [...new Set([...b, ...a])];
+    // [day, how much on it]
+    if (path === '.chase.route' || path === '.chase.paid')
+      return a[0] === b[0] ? [a[0], Math.max(a[1], b[1])] : a[0] > b[0] ? a : b;
+    // the sitting of today: the later day, or the one that is further on
+    if (path === '.day') return a[0] === b[0] ? (a[3] > b[3] ? a : b) : a[0] > b[0] ? a : b;
     if (path === '.rs' || path === '.ear') return a[0] > b[0] ? a : b; // the step and the run at it belong together
+    if (path.startsWith('.chase.ghost.')) return a.at(-1) < b.at(-1) ? a : b; // the shorter time is the better one, and its notes belong to it
     if (path.startsWith('.hist.')) return [...new Map([...a, ...b])].sort(([x], [y]) => (x < y ? -1 : 1)).slice(-90);
   }
   return b;
@@ -163,7 +176,8 @@ async function once(may) {
       data = here();
     if (pick === 'new') [rev, sum] = [seen.rev, ''];
     else if (seen.rev !== rev) {
-      const [cloud] = await get('rev,data'),
+      const [row] = await get('rev,data'),
+        cloud = {rev: row.rev, data: today(row.data)},
         mine = here(),
         next = sumOf(mine) === me().sum ? cloud.data : merge(mine, cloud.data),
         agreed = {rev: cloud.rev, sum: sumOf(cloud.data)};

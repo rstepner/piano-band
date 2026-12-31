@@ -16,6 +16,7 @@
     <main id="app">
       <section id="stage" data-n="3" aria-label="The stage">
         <svg preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+        <div id="sky" aria-hidden="true"></div>
         <div id="say" aria-live="polite">
           <p id="big"></p>
           <p id="small"></p>
@@ -37,11 +38,12 @@
     </section>
     <div id="setup">
       <button id="missed" hidden>Fix this bit<i data-ic="play"></i></button><button id="faster" hidden></button
+      ><button id="slower" hidden>Slower</button><button id="onehand" hidden>One hand</button
       ><button id="again" aria-label="Again" data-ic="again" hidden></button><button id="play">Play</button>
     </div>
-    <button id="hm" class="round" aria-label="Back"></button>
+    <button id="hm" class="round" aria-label="Back" data-ic="back"></button>
     <button id="profile" class="round" aria-label="Profile" data-ic="you"></button>
-    <button id="bell" class="round" aria-label="Sound and piano" aria-expanded="false" data-ic="bell"></button>
+    <button id="bell" class="round" aria-label="Sound and piano" aria-expanded="false" data-ic="settings"></button>
     <div id="menu" hidden>
       <button id="lull" data-ic="tune">Music<i data-ic="ok"></i></button>
       <button id="fx" data-ic="play">Animation sounds<i data-ic="ok"></i></button>

@@ -1,4 +1,4 @@
-// The menu behind the bell: all that sounds, which is the music, the scenes and your piano.
+// The menu behind the sign with the two sliders (#bell): all that sounds, which is the music, the scenes and your piano.
 
 import {$, save, store} from '../state.js';
 import {ic} from '../draw/art.js';

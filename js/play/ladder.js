@@ -51,7 +51,7 @@ export function faster() {
 
 // Half beat x at time T, on top of the groove: a roll into the next lap, and a crash on its first beat.
 export function fill(x, T) {
-  if (!g.o.scale || seq || g.rung < full()) return;
+  if (!g.o.scale || seq || g.rung < full() || g.p.change === 'rain') return; // too loud for a soft lap
   const left = length() - x;
   if (left <= 1.5 && x % 1) snare(T);
   if (left <= 1 && !g.p.swing) snare(T + g.per / 4);

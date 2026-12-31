@@ -1,4 +1,4 @@
-// Sheet music, drawn as SVG. One function: sheet(piece, {width, height, names, hand, full}). few: finger numbers only at the start and where the hand moves. It reads nothing but its arguments, so it also runs in the tests.
+// Sheet music, drawn as SVG. One function: sheet(piece, {width, height, names, hand, full, line}). few: finger numbers only at the start and where the hand moves. It reads nothing but its arguments, so it also runs in the tests.
 //
 // piece: as tune() makes it, with e.p set on every event (layout()). What decides the page:
 //   ev         events {n:[{step,acc,s,len?,lh?,l?}],d,p,f,pf}. A note lasts n.len beats, or the whole event. The rests come from what is left.
@@ -6,13 +6,14 @@
 //   n.inner    true for the lower of two voices in one hand: its stems go down
 //   n.l        true or false where the hand is not the one of the staff (Satie: left-hand chords on the upper staff)
 //   bar, q, pick, sig:[top,bottom], big:3 (beats in one big beat, for 6/8), meters (where the beat changes: barNo() in music.js), k, keyAt:[[bar,k],...], lclef:{bar:'treble'|'bass'} and rclef, the same for the upper staff. treble8 and bass8: the clef with an 8 under it
-//   loop (repeat sign), swing, short (a dot at every note shorter than a beat: play it short), pedal (true: down anew at every bar. [beat,...]: at these beats), sym with h and hb (chord names), jam:{bars} (the upper staff stays empty there)
+//   loop (repeat sign), swing, short (a dot at every note shorter than a beat: play it short. [[from,to],...]: only between these beats), dark (no finger numbers at all), pedal (true: down anew at every bar. [beat,...]: at these beats), sym with h and hb (chord names), jam:{bars} (the upper staff stays empty there)
 //   holds:[[beat,more],...] (a pause sign over that beat: the soloist stays on it)
 //   calls:[bar,...] (the band plays them for you, so they are faint)
 //   dyn:[[beat,'pp'|'p'|'mf'|'f'|'<'|'>'|''],...], phr:[[beat of the first note, beat of the last note],...]
 // names: draw the letter of the top note, or the chord's name, under the staff the notes are on, for each staff. A tune over chords has its letters in a row above theirs. hand: 'l' or 'r' makes the other hand faint.
 // full: the music has the page to itself: bigger, over two lines when they fit, and a left hand alone gets only its own staff.
 //
+// line: all of it on one line, the bars as close as that takes. For a few bars.
 // many: as many lines as fit, each only as high as its own notes need, with the notes no smaller than you can read. Two at least, if it can be.
 //
 // Gives {svg, K, SH, n, rows, grand, bass, events, drawn}. grand: two staves. bass: one staff, for the left hand.
@@ -35,6 +36,8 @@ const TICK = 9; // the room over a line for the dots of the beat (here() in shee
 // Places on a staff are counted from its bottom line, 0, to its top line, 8. BOTTOM: the step (C0=0) of the bottom line.
 export const BOTTOM = {treble: 30, bass: 18, treble8: 23, bass8: 11};
 const isBass = clef => clef.startsWith('bass');
+const isShort = ({short}, o) =>
+  o.d < 1 && !!short && (short === true || short.some(([a, b]) => o.t >= a - 0.01 && o.t <= b + 0.01));
 export const SIGN = {'': 'n', '#': 's', b: 'b', x: 'x'},
   WIDE = {n: 1.34, s: 1.99, b: 1.81, x: 2, p: 2.92, m: 3.5, f: 2.91};
 const PLAIN = [4, 3, 2, 1.5, 1, 0.75, 0.5, 0.25], // lengths one sign can say, in quarter notes
@@ -275,7 +278,10 @@ function sides(s) {
   return [Math.min(...s.heads.map(h => h.off)), Math.max(...s.heads.map(h => h.off))];
 }
 
-export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = false, many = false, few = false}) {
+export function sheet(
+  p,
+  {width: W, height: H, names = true, hand = 'b', full = false, many = false, few = false, line = false},
+) {
   const {q, bars, grand, bass, staves, end} = read(p, full),
     sig = p.sig || [p.bar, 4 * q],
     wideSig = sig.some(d => d > 9),
@@ -478,7 +484,7 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
       lastRow.unshift(prevRow.pop()); // no bar alone at the end
     return lines;
   };
-  const plan = many ? (worked ? withFingers() : pages()) : two();
+  const plan = many ? (worked ? withFingers() : pages()) : line ? single() : two();
   const {h, lines, K} = plan;
 
   // The fingers must not cost the second line, or make the notes too small. In a part, where you learn them, they are always there.
@@ -494,6 +500,19 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
     if (row && (p.part || good(row))) return row;
     print('none');
     return bare;
+  }
+  // One line, with large notes.
+  function single() {
+    let h = fit(size(1));
+    while (h > 2 && pre(bars[0], h, true) + bars.reduce((a, b) => a + barW(b, h, 0), 0) > W - 8) h *= 0.97;
+    h *= 0.85; // some air between the notes
+    return {
+      h,
+      lines: [bars],
+      K: 1,
+      places: [{high: H, y: 0}],
+      set: [{...all, ...belowAll, z: big, high: H, y: 0, page: 0}],
+    };
   }
   // One size for every line, and one or two lines on the page.
   function two() {
@@ -891,7 +910,7 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
         notes = b.segs.filter(sounds);
       for (const o of notes) if (o.run[0] === o && o.run.length > 1) beams += faint(o, beam(o.run));
       for (const o of notes)
-        groups[o.i] = (groups[o.i] || '') + faint(o, chord(o) + (p.short && o.d < 1 ? shortDot(o) : ''));
+        groups[o.i] = (groups[o.i] || '') + faint(o, chord(o) + (isShort(p, o) ? shortDot(o) : ''));
       for (const i in groups) {
         const e = p.ev[i],
           own = notes.filter(o => o.i == i),
@@ -927,7 +946,7 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
             (pass(ev, +i)
               ? `<circle cx="${f(own[0].x)}" cy="${f(v - 4.5 * z)}" r="${f(8.5 * z)}" fill="none" stroke="#d61f5c" stroke-width="1.8"/>`
               : ''); // circled: the hand moves here
-          const told = ev => !few || !+i || pass(ev, +i);
+          const told = ev => !p.dark && (!few || !+i || pass(ev, +i));
           if (!worked && e.pf && nm === top(e) && told(p.ev))
             g += finger(p.ev, over && !e.lh ? y0 + head - 5 : foot0 + foot - 4 * z);
           if (!worked && lefts?.[i]?.f && e.pl !== false && told(lefts)) g += finger(lefts, foot0 + foot - 4 * z);

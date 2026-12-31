@@ -195,10 +195,10 @@ const svg = ([x, y, w, h], art, cls = '') =>
 
 // A picture of the band at place v, for a window so many times wider than high.
 // n: how many are in. up: arms in the air. quiet, guests, clap: see room() and guests(). dim: the lights are low.
-// only: the light is on these alone, -1 for you. extra: more on top. view: another part of the picture.
-export function scene(v, wide, n, {up, quiet, crowd, clap, dim, only, extra = '', view} = {}) {
+// only: the light is on these alone, -1 for you. extra: more on top. back: more behind the band. view: another part of the picture. who: these of the band, not the first n.
+export function scene(v, wide, n, {up, quiet, crowd, clap, dim, only, extra = '', back = '', view, who} = {}) {
   const st = standing(v, wide),
-    band = v === DREAM ? [] : MEMBERS.map((_, i) => i).filter(i => i < n),
+    band = v === DREAM ? [] : MEMBERS.map((_, i) => i).filter(i => (who ? who.includes(i) : i < n)),
     me = `<g class="me"><g transform="${move(st.you)}">${you(v === DREAM ? 'gala' : v === HALL ? 'hall' : '')}</g></g>`,
     one = i =>
       i < 0 ? me : `<g class="m m${i}${up ? ' up' : ''}"><g transform="${move(st.band[i])}">${member(i)}</g></g>`,
@@ -207,7 +207,7 @@ export function scene(v, wide, n, {up, quiet, crowd, clap, dim, only, extra = ''
     lit = i => only?.includes(i);
   return svg(
     view || frame(v, wide, n),
-    `<g class="room">${room(v, wide, {quiet})}</g>${things(v, n)}` +
+    `<g class="room">${room(v, wide, {quiet})}</g>${back}${things(v, n)}` +
       here.map(i => (i < 0 ? matYou(v, wide) : matOf(v, wide, i))).join('') +
       here
         .filter(i => !lit(i))

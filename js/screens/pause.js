@@ -2,7 +2,8 @@
 
 import {$, cur, dreaming, flow, g, md, paused, seq, setCur, setG, setPaused, setSeq, src, store, to} from '../state.js';
 import {duo} from '../music.js';
-import {lesson} from '../content/lessons.js';
+import {LESSONS, lesson} from '../content/lessons.js';
+import {chasing, leaveChase} from '../chase/chase.js';
 import {ctx} from '../sound.js';
 import {piece, short} from '../content/pieces.js';
 import {ic} from '../draw/art.js';
@@ -18,7 +19,7 @@ import {end, goOn, keepSlips, signOff, stopped} from '../play/clock.js';
 import {countIn, roll} from '../play/lead.js';
 import {handSign, leave} from '../play/copy.js';
 import {finish, notDone, onward} from '../play/finish.js';
-import {offRehearsal} from '../play/rehearsal.js';
+import {offRehearsal, rehearse} from '../play/rehearsal.js';
 import {seqShow} from '../play/sets.js';
 import {notYet} from '../play/teach.js';
 import {resting} from './cards.js';
@@ -85,7 +86,7 @@ export function pause(on, gone = false) {
     if (ctx) ctx.resume().catch(() => {});
     if (!g) return;
     if (side !== g.p.side || few !== faded(g.p)) {
-      const p = side === g.p.side ? g.p : forHand(g.p, side);
+      const p = side === g.p.side ? cur : forHand(g.p, side);
       end();
       setCur(p);
       draw(p);
@@ -157,8 +158,12 @@ const tap = (id, f) =>
   });
 tap('pl1', m => delete m.me);
 tap('pl0', m => (m.me = 1));
-tap('pb0', () => (chosen(g.p).bpm = tempo(g.p) - STEP));
-tap('pb1', () => (chosen(g.p).bpm = tempo(g.p) + STEP));
+const speed = by => {
+  chosen(g.p).bpm = (md.bpm ?? tempo(g.p)) + by;
+  delete md.bpm;
+};
+tap('pb0', () => speed(-STEP));
+tap('pb1', () => speed(STEP));
 for (const h of ['l', 'b', 'r']) tap('ph' + h, () => (g.p.side ? (side = h) : (md.hand = h)));
 tap('pf0', () => allNumbers(g.p, false));
 tap('pf1', () => allNumbers(g.p, true));
@@ -178,7 +183,8 @@ $('nap').onclick = () => {
   if (waking) {
     waking = false;
     goOn(true); // some phones only listen to the click
-  } else if (g?.copy) {
+  } else if (chasing()) leaveChase();
+  else if (g?.copy) {
     const to = wayOut();
     leave();
     to();
@@ -199,6 +205,13 @@ $('pst').onclick = () => {
   $('res').hidden = true;
   to();
 };
+// out of the test, to the first lesson (offer.js)
+export function firstLesson() {
+  stop();
+  $('res').hidden = true;
+  rehearse(LESSONS[0]);
+}
+$('offer').onclick = firstLesson;
 $('psk').onclick = () => {
   pause(false);
   if (!g) return;

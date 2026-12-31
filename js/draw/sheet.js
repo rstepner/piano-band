@@ -280,7 +280,7 @@ export const evs = () => {
 };
 
 // event i of the run, on the page
-export const pg = i => g.ev[i]?.k ?? i;
+export const pg = i => g.ev?.[i]?.k ?? i; // the start of a lesson has no events yet
 export const el = i => evs()[pg(i)];
 class Ev {
   els = [];

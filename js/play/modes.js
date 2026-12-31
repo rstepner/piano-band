@@ -14,7 +14,7 @@ const SLOW = 40;
 // save.pace: the share of each tune, and for each part of a booking the one its first round in time has (speedUp() in finish.js).
 const PACE = [0.7, 0.85, 1];
 const printed = p => p.bpm / p.q;
-const wholeId = p => (p.part ? p.id.replace(/\.part$/, '') : p.id);
+const wholeId = p => p.whole || (p.part ? p.id.replace(/\.part$/, '') : p.id); // whole: of a layer (content/layers.js)
 const paceOf = p => save.pace?.[wholeId(p)] ?? (save.fin[wholeId(p)] ? 1 : PACE[0]);
 export const partPace = p => save.pace?.[`${wholeId(p)}/${p.part}`] ?? 0.6;
 export const keepPace = (p, x) => ((save.pace ||= {})[p.part ? `${wholeId(p)}/${p.part}` : p.id] = +x.toFixed(2));
@@ -44,6 +44,14 @@ export const slowed = p => !!p.taught && paceOf(p) < 1;
 // The speed you choose for a part of a lesson's tune is that of the tune too.
 export const chosen = p => pm(p.taught ? {id: wholeId(p)} : p);
 export const tempo = p => save.mode[p.taught ? wholeId(p) : p.id]?.bpm || start(p);
+// Slower, or one hand alone, for the next run only: practice for a tune that is not yours yet.
+export function easier(p, hand) {
+  md.once = true;
+  if (hand) md.hand = hand;
+  else md.bpm = Math.max(28, Math.round(0.8 * tempo(p)));
+}
+// is this run such practice? Then it can't make the tune yours: it has one of two hands, or it is slower than counts.
+export const practising = (p, o) => (duo(p) && o.hand !== 'b' ? 'hand' : md.bpm < slowest(p) ? 'slow' : '');
 // a scale, or chords that go on from the first step: the drummer leads, and the band has its ladder (ladder.js)
 export const scale = p => !!p.loop && (p.kind === 'Scale' || p.step > 0);
 export function how(p) {
@@ -56,7 +64,7 @@ export function how(p) {
   if (scale(p)) return {scale: true, lead: lead && (!!seq || !m.me), hand: 'b', bpm: tempo(p)};
   const own = p.one || (p.duet ? 'l' : 'b'); // the soloist has the tune, and you have the chords
   if (seq) return {song: true, lead, hand: own, bpm: printed(p)};
-  const o = {song: true, lead: lead && !m.me, hand: duo(p) ? md.hand : own, bpm: tempo(p)};
+  const o = {song: true, lead: lead && !m.me, hand: duo(p) ? md.hand : own, bpm: md.bpm ?? tempo(p)};
   if (md.slip && slipBars(p, o.hand).length) Object.assign(o, {slip: true, lead: false}); // the bit to fix is played slowly, and the band waits for you
   return o;
 }
@@ -85,9 +93,15 @@ export function lineup(p, o, all) {
     gh = [];
   let ev = p.ev.map((e, k) => ({...e, k}));
   if (bars) ev = ev.filter(e => bars.includes(barNo(p, e.p)));
-  const p0 = bars ? Math.max(p.ev[0].p, barFrom(p, bars[0])) : ev[0].p,
+  const solo = p.solo?.ev || [], // the soloist may start before you
+    first = Math.min(p.ev[0].p, solo[0]?.p ?? Infinity),
+    p0 = bars ? Math.max(first, barFrom(p, bars[0])) : first,
     yours = (n, e) => !all && !e.call && mine(p, n, o.hand); // in a call, the band plays every note
   for (const e of ev) for (const n of e.n) if (!yours(n, e)) gh.push({p: e.p, m: n.m, d: n.len ?? e.d, call: e.call});
+  if (solo.length) {
+    gh.push(...solo.filter(h => !bars || bars.includes(barNo(p, h.p))));
+    gh.sort((a, b) => a.p - b.p);
+  }
   if (!all && (o.hand !== 'b' || p.calls)) ev = ev.filter(e => oneHand(e, yours));
   ev.forEach((e, i) => (e.sp = ev[i + 1] ? ev[i + 1].p - e.p : e.d));
   return {ev, gh, p0, bars};

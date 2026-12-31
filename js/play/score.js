@@ -54,6 +54,10 @@ export const played = {
       ratio = mean(b.map(a => a.long)) / mean(b.map(a => a.brief));
     return ratio >= 1.3 && ratio <= 4;
   },
+  // your last steady lap without a change was a fifth louder
+  rain: ({r, lapR, plain = []}) =>
+    mean(plain.map(a => a.v)) >= 1.2 * mean(r.slice(lapR).map(a => a.v)) && !!plain.length,
+  night: even, // the numbers are gone, and it goes on as before
 };
 
 // The notes of this lap that were hard, the hardest first: those that went wrong, and those that came late.
@@ -68,11 +72,21 @@ export function hard({r, lapR, ev, bad}) {
   return [...new Set([...bad, ...late.map(a => a.i)])];
 }
 
+// How many notes of a run came in time with the band: all but those with a red mark (lead.js), and those that never came.
+function inTime({ev, st, timing}) {
+  const off = new Set([...timing.keys()].map(k => +k.split(':')[1]));
+  st.forEach((x, k) => x === 2 && off.add(k));
+  return ev.length - off.size;
+}
 // How steady a run is, 0 to 100. While it lasts, as if the rest goes well.
-// The band keeps the beat for you when it leads, so there the notes you missed or played far too late count against steady.
-function steadiness({r, i, ev, o, st = []}) {
+// When the band leads, steady is what a teacher means by it: with the beat. It is the share of the notes that came in time. Even steps alone would not do: who is always half a beat behind has those too.
+// When you lead there is no beat but your own, so there it is how even your steps are. The laps of a scale are looked at that way too.
+function steadiness(run, laps) {
+  const {r, i, ev, o, st = []} = run;
+  if (o.lead && !laps) return Math.floor((100 * inTime(run)) / ev.length + 1e-9);
   const missed = o.lead ? st.filter(x => x > 1).length : 0;
-  return Math.max(0, Math.round((100 - (100 * spread(r) * i) / ev.length) * (1 - missed / ev.length)));
+  const own = laps ? r : r.filter(a => !a.wait); // to stop and think costs nothing when no band goes on without you
+  return Math.max(0, Math.round((100 - (100 * spread(own) * i) / ev.length) * (1 - missed / ev.length)));
 }
 
 // The numbers of a run. beat: seconds for each beat, at the slowest speed the band played when it led.
@@ -87,6 +101,7 @@ export function numbers(run) {
     beat,
     bpm: Math.round(60 / (beat * p.q)),
     steady: steadiness(run),
+    onTime: run.o.lead ? inTime(run) : undefined, // notes in time with the band
     longs: longNotes(p, ev),
     cuts: run.cut.size,
     timing: [...(run.timing?.values() || [])], // the ear rounds have none
@@ -102,7 +117,7 @@ export function lapNumbers(run) {
     p: run.p,
     N: run.ev.length * L,
     bad: run.lapMiss,
-    steady: steadiness({...run, r, i: run.ev.length}),
+    steady: steadiness({...run, r, i: run.ev.length}, true),
     longs: longNotes(run.p, run.ev) * L,
     cuts: [...run.cut].filter(k => parseInt(k) < L).length,
     timing: [...run.timing].filter(([k]) => parseInt(k) < L).map(([, v]) => v),
@@ -115,7 +130,8 @@ export function gigScore(tunes) {
   const sum = k => tunes.reduce((a, t) => a + t[k], 0);
   const longs = sum('longs');
   const first = 1 - sum('bad') / sum('N');
-  const steady = sum('steady') / tunes.length / 100;
+  // of notes in time with the band, all tunes are counted as one
+  const steady = tunes.reduce((a, t) => a + (t.onTime ?? (t.steady / 100) * t.N), 0) / sum('N');
   const held = longs ? 1 - Math.min(1, sum('cuts') / longs) : 1;
   return {first, steady, held, share: 0.55 * first + 0.3 * steady + 0.15 * held};
 }
@@ -134,11 +150,14 @@ export function tellApart(tunes = []) {
   };
 }
 
-// The line for the notes star, and for a tune to be yours (progress.js): this share of the notes right first time. needed: how many that is of n.
+// The lines for the notes star and the timing star. A tune is yours, and a gig is passed, with both of them (progress.js): so many of the notes right first time, and so many in time.
+// Four notes in five in time is a beginner who goes with the band and slips now and then, not a machine. With three in four, every fourth note could be late. needed, neededInTime: how many that is of n.
 const RIGHT = 0.85;
+export const STEADY = 0.8;
 export const needed = n => Math.ceil(RIGHT * n - 1e-9);
+export const neededInTime = n => Math.ceil(STEADY * n - 1e-9);
 // One star for each of the three, in the same order. A tune without long notes gives you that star, once half of the notes are right.
-export const stars = ({first, steady, held}) => [first >= RIGHT, steady >= 0.75, held >= 0.75 && first >= 0.5];
+export const stars = ({first, steady, held}) => [first >= RIGHT, steady >= STEADY, held >= 0.75 && first >= 0.5];
 export const count = won => won.filter(Boolean).length;
 
 // Each star has the sign and the word of what it is for, so one that is missing says what to work on.
