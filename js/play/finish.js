@@ -48,7 +48,7 @@ import {
   tellLag,
   turn,
 } from './lead.js';
-import {count, even, gigScore, hard, lapNumbers, numbers, stars, tellApart, usual} from './score.js';
+import {STEADY, count, even, gigScore, hard, lapNumbers, numbers, stars, tellApart, usual} from './score.js';
 import {nextTune} from './after.js';
 import {putUp, seqNext} from './sets.js';
 import {closeRound, gotAhead, newRound, review, tellHow} from './tale.js';
@@ -301,7 +301,8 @@ const fromRush = () => {
 const offBeat = () => eventsOf(g.timing.keys());
 
 // steady time through a whole tune is what brings the drummer
-const provedBeat = ({p, steady, miss}) => proved(p.ev.length >= 20 && steady >= 75 && miss <= 2 ? 'beat' : '');
+const provedBeat = ({p, steady, miss}) =>
+  proved(p.ev.length >= 20 && steady >= 100 * STEADY && miss <= 2 ? 'beat' : '');
 
 function finishInSet(run) {
   const was = yours(run.p);
@@ -439,7 +440,7 @@ function finishTune(run, old, best) {
   const {good, fix} = run.said;
   say(
     `${bpm} beats a minute`,
-    `${[good, fix, note].filter(Boolean).join(' ')} ${steady}% steady, ${slipped(miss)}.${tip}`,
+    `${[good, fix, note].filter(Boolean).join(' ')} ${steady}% ${o.lead ? 'in time' : 'steady'}, ${slipped(miss)}.${tip}`,
   );
   tellHow({...run.said, note, open: !yours(p)});
   if (whole) done(won);

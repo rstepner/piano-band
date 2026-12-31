@@ -210,6 +210,8 @@ function newRun(p, o) {
     teach: null, // a part is being shown, or played with the hand beside it, see teach.js
     step: null, // the same stretch, a little slower than the band, before it goes on: see stepUp() in lead.js
     lag: save.lag?.[src] || 0, // how late your piano sounds, in seconds, see lead.js
+    drift: 0, // by how much you fell behind through the run, in seconds
+    wobble: false, // in time, but not evenly
     by: new Map(), // how late each note came, as lap:event
     place: -1, // the event you played last, wherever the band is
     near: new Set(), // the keys of it

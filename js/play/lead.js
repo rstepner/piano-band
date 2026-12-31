@@ -28,7 +28,8 @@ import {aim} from '../piano/mic.js';
 import {loose} from './feel.js';
 import {length, players} from './ladder.js';
 import {inStep} from './pedal.js';
-import {newRound, strayKey} from './tale.js';
+import {STEADY} from './score.js';
+import {APART, WOBBLE, newRound, strayKey} from './tale.js';
 import {struck} from './touch.js';
 import {band} from '../draw/people.js';
 import {other, slot, startOf, upTo} from './band.js';
@@ -39,29 +40,57 @@ const dueAt = i => g.t0 + swung(g.p, g.ev[i].p) * g.per;
 // On one key the rhythm is all there is to get right, so there late is as strict as early.
 const slack = () => Math.max(0.16, Math.min(0.4, 0.4 * g.per));
 const late = () => slack() * (g.p.tap ? 1 : 1.5);
-// A note is in time a fifth of a beat before or after your usual place, but never less than 120 milliseconds, as a wireless piano is not exact, nor more than 140, or a slow tune would forgive everything. Beyond that it gets a red mark.
+// A note is in time a fifth of a beat before or after your usual place, but never less than 90 milliseconds, as a wireless piano is not exact, nor more than 105, or a slow tune would forgive everything. Beyond that it gets a red mark.
 // Your usual place: what is always late by the same bit is the way of the sound, a piano or a speaker without wires, and not the player. Bad time is what lies around it. g.lag: how late that is, in seconds, WAY at most.
 // It is the mean of the middle half of the notes, so a few far off do not move it, and one early, one late has its middle on the beat. g.by: how late each note came, by lap and event. The first notes of a run go by the last run: save.lag keeps it for each kind of piano.
 const TIGHT = 0.2,
-  FLOOR = 0.12,
-  CEIL = 0.14,
+  FLOOR = 0.09,
+  CEIL = 0.105,
   WAY = 0.15,
   SOON = 0.05, // and so much too early, as most of us play a little before the beat
-  FEW = 8; // from so many notes on this run knows better than the last one
+  FEW = 5, // from so many notes on this run knows better than the last one
+  DRIFT = 0.06, // a piano is as late at the end of the tune as at its start. Who is not, slows down or speeds up
+  TORN = 0.15; // two hands so far apart are not in time, wherever their middle is
+const torn = k => Math.abs(g.apart.get(k) || 0) >= TORN;
 const wide = by => Math.abs(by - g.lag) > Math.max(FLOOR, Math.min(CEIL, TIGHT * g.per));
+const median = all => [...all].sort((a, b) => a - b)[all.length >> 1] ?? 0;
 function middle(all) {
   const by = [...all].sort((a, b) => a - b),
     cut = by.length >> 2,
     half = by.slice(cut, by.length - cut);
-  return Math.max(-SOON, Math.min(WAY, half.reduce((a, b) => a + b, 0) / half.length));
+  return half.reduce((a, b) => a + b, 0) / half.length;
 }
-// Who is all over the place says nothing about the piano: then the last run knows better, if there was one. True when this run does say it.
+const allowed = x => Math.max(-SOON, Math.min(WAY, x));
+// Sets g.lag. True when this run says how late the piano is. g.drift: by how much you fell behind from the first third of it to the last, less than nothing when you sped up.
 function findLag() {
-  if (g.by.size < FEW) return false;
-  g.lag = middle(g.by.values());
-  const sure = [...g.by.values()].filter(wide).length < g.by.size / 4;
-  if (!sure) g.lag = save.lag?.[src] || 0;
-  return sure;
+  const by = [...g.by.values()],
+    n = by.length,
+    kept = save.lag?.[src] || 0;
+  g.drift = 0;
+  g.lag = kept;
+  if (n < FEW) {
+    // so few notes only take back what was allowed before, when they lie close together
+    if (n < 2 || Math.max(...by) - Math.min(...by) > DRIFT || Math.abs(middle(by)) >= Math.abs(kept)) return false;
+    g.lag = allowed(middle(by));
+    return true;
+  }
+  const third = Math.max(2, Math.round(n / 3)),
+    first = middle(by.slice(0, third)),
+    drift = middle(by.slice(-third)) - first;
+  if (Math.abs(drift) >= DRIFT) {
+    // the thirds lie two thirds of the run apart. The way there has to be clearer than what lies around it
+    const start = first - drift / 4,
+      around = median(by.map((x, i) => Math.abs(x - start - (1.5 * drift * i) / (n - 1))));
+    if (Math.abs(drift) < 2 * around) return false;
+    g.drift = drift;
+    g.lag = allowed(start);
+    return false;
+  }
+  g.lag = allowed(middle(by));
+  // who is all over the place says nothing about the piano: then the last run knows better, if there was one
+  if (by.filter(wide).length <= n * (1 - STEADY)) return true;
+  g.lag = kept;
+  return false;
 }
 function offBeat(k, t) {
   const by = t - heardLate() - dueAt(k);
@@ -69,22 +98,30 @@ function offBeat(k, t) {
     g.by.set(g.laps.length + ':' + k, by);
     findLag();
   }
-  return wide(by);
+  return wide(by) || torn(k);
 }
 // The run, or a round of a part, is over: now your usual place is known, and every note is looked at once more. Half of what is new is kept for the next run, so it follows when you change your piano.
+let measured = 0; // how late the notes of the last run came, when they say something about the piano
 export function settle() {
-  if (findLag()) {
+  const sure = findLag() && median([...g.apart.values()].map(Math.abs)) < APART,
+    by = [...g.by.values()];
+  measured = sure ? middle(by) : 0;
+  if (sure) {
     const was = save.lag?.[src] ?? g.lag;
     (save.lag ||= {})[src] = +((was + g.lag) / 2).toFixed(3);
   }
-  for (const [at, by] of g.by) wide(by) ? g.timing.set(at, by < g.lag ? 'early' : 'late') : g.timing.delete(at);
+  g.wobble = !g.drift && median(by.map(x => Math.abs(x - g.lag))) >= WOBBLE;
+  for (const [at, x] of g.by) {
+    const apart = torn(+at.split(':')[1]);
+    wide(x) || apart ? g.timing.set(at, x < g.lag && !apart ? 'early' : 'late') : g.timing.delete(at);
+  }
   g.by.clear();
 }
-// Said once: how late your notes come, when that is enough to hear.
+// Said once: how late your notes came in this run, when that is enough to hear.
 export function tellLag() {
-  if (save.flag.lag || src === 'mic' || !(save.lag?.[src] >= 0.08)) return '';
+  if (save.flag.lag || src === 'mic' || measured < 0.08) return '';
   save.flag.lag = 1;
-  return `Your notes come about ${Math.round(100 * save.lag[src]) * 10} ms late, as on a wireless piano. The band waits for that.`;
+  return `Your notes come about ${Math.round(100 * measured) * 10} ms late, as on a wireless piano. The band waits for that.`;
 }
 // Where you are in the tune, by the keys you strike: g.place. Three notes one after the other, each well before its time, and you got ahead of the band: g.rush is where that began.
 const AHEAD = 0.4; // beats
@@ -420,6 +457,7 @@ function played(k, x, m, t) {
   if (!e.n.every(n => have.has(n.m))) return;
   if (g.st[k] === 2) {
     forgive(k);
+    if (!g.step) g.by.set(g.laps.length + ':' + k, t - heardLate() - dueAt(k));
     outOfTime(k, t);
   } else {
     g.st[k] = 1;

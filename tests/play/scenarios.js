@@ -289,7 +289,7 @@ const resultOf = t =>
     return {
       slips: n(/(\d+) slips?/),
       laps: n(/^(\d+) rounds/),
-      steady: n(/(\d+)% steady/),
+      steady: n(/(\d+)% (?:steady|in time)/),
       first: n(/(\d+)% right first time/),
       stars: document.querySelectorAll('#res [aria-label$=": star"]').length,
     };
@@ -789,8 +789,8 @@ export const SCENARIOS = {
       const r = await resultOf(t),
         won = await wonStars(t);
       must(
-        `five slips, and the pause at one note costs no star: ${J([r, won])}`,
-        r.slips === 5 && J(won) === J(['Steady timing', 'Long notes held']),
+        `five slips, and the one star for the long note: ${J([r, won])}`,
+        r.slips === 5 && J(won) === J(['Long notes held']),
       );
       await t.tap('again');
       await t.play('L1a', {shift: 12, beat: 800});
@@ -846,7 +846,7 @@ export const SCENARIOS = {
       await t.tap('play');
       await t.play('L1b', {
         ledBeat: 750,
-        slips: {2: 'late:130', 5: 'miss', 12: 'late:200', 18: 'early:110', 24: 'early:200'},
+        slips: {2: 'late:90', 5: 'miss', 12: 'late:200', 18: 'early:80', 24: 'early:200'},
       });
       must('missed is a slip, late or early is not', (await resultOf(t)).slips === 1);
       const stars = await words(t, '#res .won');
@@ -2019,7 +2019,7 @@ export const SCENARIOS = {
       await t.tap('warmGo');
       await t.play('odeEven', {...slow, slips: late(380)});
       const how = await page();
-      must('what is missing: ' + how, /\d+ of 28 notes in time\. 21 makes it yours/.test(how));
+      must('what is missing: ' + how, /\d+ of 28 notes in time\. 23 makes it yours/.test(how));
       must('and what to do: ' + how, /Every note was right\. The notes came late, most of all in bar \d/.test(how));
       must('the bars out of time, slowly: ' + how, /We play bars? .* slowly/.test(how));
       must('not yours', !(await saved(t)).mine.odeEven);
@@ -2047,7 +2047,7 @@ export const SCENARIOS = {
       await t.tap('warmGo');
       await t.play('odeEven', {...slow, slips: all(i => (i % 2 ? 'late:200' : 'early:200'))});
       const how = await page();
-      must('early and late by turns is not in time: ' + how, /\d+ of 28 notes in time\. 21 makes it yours/.test(how));
+      must('early and late by turns is not in time: ' + how, /\d+ of 28 notes in time\. 23 makes it yours/.test(how));
       must('and it is said: ' + how, how.includes('The notes came early and late'));
       must('not yours', !(await saved(t)).mine.odeEven);
       must('it says nothing about the piano', !(await saved(t)).lag);
@@ -2061,6 +2061,24 @@ export const SCENARIOS = {
       must('always as late is in time: ' + then, then.includes('28 of 28') && mine.odeEven === 1);
       must('said once: ' + then, /about 1[3-5]0 ms late/.test(then));
       must('kept for the next run: ' + JSON.stringify(lag), Object.values(lag)[0] > 0.12);
+    },
+  },
+  // On time at the start and 250 milliseconds behind at the end: that is the player, and not the piano.
+  'slowing-down': {
+    front: true,
+    store: J({...NEW, pd: doneTo(3).pd, mine: doneTo(2).mine}),
+    async run(t) {
+      const n = byId('odeEven').ev.length,
+        sagging = Object.fromEntries(Array.from({length: n}, (_, i) => [i, 'late:' + Math.round((250 * i) / (n - 1))]));
+      await t.enter('career');
+      await t.tap('big');
+      await t.tap('big');
+      await t.tap('warmGo');
+      await t.play('odeEven', {ledBeat: 60000 / 56, until: '#warm:not([hidden])', slips: sagging});
+      const sag = await words(t, '#warm .tell');
+      must('slower and slower is not in time: ' + sag, sag.includes('You slowed down through the tune'));
+      must('nor the piano: ' + sag, !sag.includes('wireless') && !(await saved(t)).lag);
+      must('still not yours', !(await saved(t)).mine.odeEven);
     },
   },
   // the lock of a gig: it leads to the lesson that is missing, and then the gig is open
