@@ -93,9 +93,9 @@ export const levelNow = () => {
   const set = setFor(lastOpen());
   return set.find(l => !learned(l)) || set.at(-1) || LESSONS.at(-1);
 };
-// The letters under the notes of p go as your level goes up. 'on': they are printed beside the finger numbers, so you learn both at once, up to the end of the bar tour.
-// 'after': a letter comes once its note is played, up to the send-off. 'off': none. Reading practice and the dream ask what you can read, so nothing is told before you play.
-const [ON, AFTER] = [2, 4]; // the last places with them
+// The letters under the notes of p go as your level goes up. 'on': they are printed beside the finger numbers, so you learn both at once, in the garage.
+// 'after': a letter comes once its note is played, in the open mic. 'off': none. Reading practice and the dream ask what you can read, so nothing is told before you play.
+const [ON, AFTER] = [0, 1]; // the last places with them
 export function lettersFor(p) {
   const v = venueOf(levelNow().id);
   return v > AFTER ? 'off' : v > ON || p.read || dreaming() ? 'after' : 'on';

@@ -542,11 +542,10 @@ test('the letters go as your level goes up, and never tell you what a reading li
       return [lettersFor(byId('L1b')), lettersFor(READ[0])];
     };
   assert.equal(LESSONS.indexOf(levelNow()), 0, 'you begin at the first level');
-  assert.deepEqual([0, 2, 3, 4, 5].map(at), [
-    ['on', 'after'],
+  assert.deepEqual([0, 1, 2, 5].map(at), [
     ['on', 'after'],
     ['after', 'after'],
-    ['after', 'after'],
+    ['off', 'off'],
     ['off', 'off'],
   ]);
   save.open = open;
