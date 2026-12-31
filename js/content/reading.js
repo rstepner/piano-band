@@ -7,13 +7,15 @@ import {any} from '../util.js';
 
 // a level's reading line: in the level's hand position, or an easier one while reading is still catching up (save.rp, set by the dream)
 // step: the rhythm that the lesson is about, by its place in STEPS. Then the line is always made up.
-export const rl = (i, lh, step) => ({
+// most: the last step it may go to, so that the warm-up asks for no rhythm before its lesson (readMost() in play/progress.js).
+// three: tunes with three beats may come too.
+export const rl = (i, lh, step, most, three = true) => ({
   t: 'Reading line',
   kind: 'Read',
   gen() {
     const at = Math.min(i, save.rp ?? 9);
     if (step !== undefined) return line(POS[at], lh, step);
-    return (!save.unseen?.real && unseen(at, lh)) || line(POS[at], lh, stepNow());
+    return {...((!save.unseen?.real && unseen(at, lh, most, three)) || line(POS[at], lh, stepNow(most))), most};
   },
 });
 
@@ -76,9 +78,10 @@ export const STEPS = [
   {bars: [], both: true},
   {bars: [], both: true, long: true},
 ];
+const LEFT = STEPS.findIndex(s => s.pass); // from here on the left hand reads too
 // save.rs: [the step, good lines in a row, or poor ones when below 0]. It starts where the dream or earlier lines put your reading.
 const climb = () => save.rs || [Math.min(save.rp || 0, 3), 0];
-const stepNow = () => climb()[0];
+const stepNow = (most = STEPS.length) => Math.min(climb()[0], most);
 // The rule of the steps, for reading lines and tunes by ear: two good ones in a row go up one, two poor ones go down one.
 // Takes and returns what is saved: [the step, good ones in a row, or poor ones when below 0]. steps: how many there are
 export function moved([step, run], good, poor, steps) {
@@ -86,9 +89,10 @@ export function moved([step, run], good, poor, steps) {
     turn = Math.abs(now) > 1;
   return [Math.max(0, Math.min(steps - 1, step + (turn ? Math.sign(now) : 0))), turn ? 0 : now];
 }
-// After a line. Returns 1 or -1 when the step changed.
-export function climbed(good, poor) {
-  const step = stepNow();
+// After a line. Returns 1 or -1 when the step changed. most: of the line, see rl()
+export function climbed(good, poor, most = STEPS.length) {
+  const [step] = climb();
+  if (good && step >= most) return 0;
   save.rs = moved(climb(), good, poor, STEPS.length);
   return save.rs[0] - step;
 }
@@ -104,9 +108,15 @@ function rhythm(step) {
 
 // A real tune you have not read yet, easy for your step, in one of the first keys of POS. None when you have read them all.
 // save.unseen: {real: the last line was one, ids: the ones you have read}
-function unseen(keys, lh) {
+function unseen(keys, lh, most, three) {
   const next = UNSEEN.find(
-    x => x.need <= stepNow() && (!lh || x.lh) && posFor(x) <= keys && !(save.unseen?.ids || []).includes(x.id),
+    x =>
+      x.need <= stepNow(most) &&
+      (!lh || x.lh) &&
+      (three || x.bar !== 3) &&
+      !(x.lh && most < LEFT) &&
+      posFor(x) <= keys &&
+      !(save.unseen?.ids || []).includes(x.id),
   );
   return next && realTune(next);
 }

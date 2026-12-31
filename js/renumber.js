@@ -102,6 +102,7 @@ function change(save, {steps, from, by, start, stay = {}, tunes = {}}) {
     lesson = id => stay[id] || (steps[id] ? steps[id][0].split('.')[0] : moved(id)),
     places = (id, k) => (steps[id] ? steps[id][k]?.split(' ') || [] : [`${moved(id)}.${k}`]),
     out = {...save};
+  delete out.day; // the sitting of today names lessons by their old numbers, so it begins again
   if (save.piece) out.piece = lesson(save.piece); // the id of a piece stays as it is
   if (save.from) out.from = start[save.from] || lesson(save.from);
   if (save.pd) {
@@ -121,7 +122,8 @@ function change(save, {steps, from, by, start, stay = {}, tunes = {}}) {
       if (to) out.star[to] = save.star[key];
     }
   }
-  for (const id in tunes) if (save.mine?.[tunes[id]]) out.mine = {...out.mine, [id]: save.mine[tunes[id]]};
+  for (const kept of ['mine', 'through'])
+    for (const id in tunes) if (save[kept]?.[tunes[id]]) out[kept] = {...out[kept], [id]: save[kept][tunes[id]]};
   return out;
 }
 // The save by the list of today. One that is already comes back as it is.

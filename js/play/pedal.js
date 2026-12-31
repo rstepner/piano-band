@@ -71,10 +71,11 @@ export function cut(i) {
   holdBar(i);
   const e = g.ev[i],
     nm =
-      {1.5: 'dotted quarter note', 2: 'half note', 3: 'dotted half note', 4: 'whole note'}[e.d / g.p.q] || 'long note';
+      {1.5: 'dotted quarter note', 2: 'half note', 3: 'dotted half note', 4: 'whole note'}[lasts(e) / g.p.q] ||
+      'long note';
   say(
     'Hold the long notes',
-    g.lead || g.sec ? '' : `That ${nm} lasts ${many(e.d, 'beat')}. Count them out before you move on.`,
+    g.lead || g.sec ? '' : `That ${nm} lasts ${many(lasts(e), 'beat')}. Count them out before you move on.`,
   );
 }
 export function onOff(m) {

@@ -44,6 +44,14 @@ export const slowed = p => !!p.taught && paceOf(p) < 1;
 // The speed you choose for a part of a lesson's tune is that of the tune too.
 export const chosen = p => pm(p.taught ? {id: wholeId(p)} : p);
 export const tempo = p => save.mode[p.taught ? wholeId(p) : p.id]?.bpm || start(p);
+// Slower, or one hand alone, for the next run only: practice for a tune that is not yours yet.
+export function easier(p, hand) {
+  md.once = true;
+  if (hand) md.hand = hand;
+  else md.bpm = Math.max(28, Math.round(0.8 * tempo(p)));
+}
+// is this run such practice? Then it can't make the tune yours: it has one of two hands, or it is slower than counts.
+export const practising = (p, o) => (duo(p) && o.hand !== 'b' ? 'hand' : md.bpm < slowest(p) ? 'slow' : '');
 // a scale, or chords that go on from the first step: the drummer leads, and the band has its ladder (ladder.js)
 export const scale = p => !!p.loop && (p.kind === 'Scale' || p.step > 0);
 export function how(p) {
@@ -56,7 +64,7 @@ export function how(p) {
   if (scale(p)) return {scale: true, lead: lead && (!!seq || !m.me), hand: 'b', bpm: tempo(p)};
   const own = p.one || (p.duet ? 'l' : 'b'); // the soloist has the tune, and you have the chords
   if (seq) return {song: true, lead, hand: own, bpm: printed(p)};
-  const o = {song: true, lead: lead && !m.me, hand: duo(p) ? md.hand : own, bpm: tempo(p)};
+  const o = {song: true, lead: lead && !m.me, hand: duo(p) ? md.hand : own, bpm: md.bpm ?? tempo(p)};
   if (md.slip && slipBars(p, o.hand).length) Object.assign(o, {slip: true, lead: false}); // the bit to fix is played slowly, and the band waits for you
   return o;
 }

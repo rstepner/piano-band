@@ -28,6 +28,11 @@ test('the route of the day and its coins: the later day counts, and on the same 
   assert.deepEqual(both(old, late), want);
   assert.deepEqual(both(late, old), want);
 });
+test('the sitting of today: the later day counts, and on the same day the one that is further on', () => {
+  const day = (on, k) => ({day: [on, [['step', 'L1', 0]], [+!!k], k]});
+  assert.deepEqual(both(day('2026-01-14', 1), day('2026-01-15', 0)), day('2026-01-15', 0));
+  assert.deepEqual(both(day('2026-01-15', 1), day('2026-01-15', 0)), day('2026-01-15', 1));
+});
 test('two saves that both went on: nothing earned gets lost', () => {
   const mine = {
     star: {gig0: 3, 'L1.0': 1},
@@ -262,6 +267,12 @@ test('a save is carried over only once, and one of today not at all', () => {
   assert.equal(renumber(now), now);
   assert.deepEqual(renumber({}), {list: LIST});
 });
+test('an old save: the sitting of today begins again, as its parts name lessons by their old numbers, and a tune played through brings its new one', () => {
+  const day = ['2026-01-15', [['step', 'L4', 1, false]], [0], 0],
+    old = {list: 1, day, through: {mary: 1, L7b: 1}};
+  assert.deepEqual(renumber(old), {list: LIST, through: {mary: 1, L7b: 1, maryEven: 1, lavender: 1}});
+  assert.deepEqual(renumber({...old, list: LIST}).day, day);
+});
 test('songs of both, each once', () => {
   const list = (...ids) => ids.map(id => ({id}));
   assert.deepEqual(
@@ -413,9 +424,10 @@ async function until(what, f) {
   assert.fail('never: ' + what);
 }
 
-test('asked once after a lesson, kept, wiped, and back again', async () => {
+test('signed in from the profile, kept, wiped, and back again', async () => {
   const a = await device(LEARNT);
-  await a.page.waitForSelector('#keep');
+  await a.ready();
+  await a.profile();
   await a.signIn('a@x.test');
   await until('the first save is there', async () => rows['a@x.test']?.data.save.pd.L1[0] === 1);
   await a.page.click('#keep .round');
@@ -437,14 +449,22 @@ test('asked once after a lesson, kept, wiped, and back again', async () => {
   await a.context.close();
 });
 
-test('closed without an answer, it does not ask again', async () => {
+test('it never asks by itself, and after the first gig the profile says what it is for', async () => {
   const a = await device(LEARNT);
-  await a.page.click('#keep .round');
   await a.page.clock.install();
   await a.page.reload();
   await a.ready();
   await a.page.clock.runFor(5000);
   assert.equal(await a.page.locator('#keep').count(), 0);
+  await a.page.click('#profile');
+  assert.equal(await a.page.textContent('#keepb'), 'Sign in');
+  await a.earn('gig0', 2);
+  await a.page.reload();
+  await a.ready();
+  await a.page.clock.runFor(5000);
+  assert.equal(await a.page.locator('#keep').count(), 0);
+  await a.page.click('#profile');
+  assert.equal(await a.page.textContent('#keepb'), 'Keep your progress: sign in');
   await a.context.close();
 });
 

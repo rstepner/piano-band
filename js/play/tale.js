@@ -1,14 +1,17 @@
 // How a part went, in two lines: one thing that went well, and one to work on. Picked by rule from what was measured, the first that fits.
 // Nothing here is saved or drawn.
 
-import {LET, barName, barNo, left, spell} from '../music.js';
+import {LET, barName, barNo, duo, left, spell} from '../music.js';
 import {plays} from '../content/fingers.js';
 import {list} from '../util.js';
 
 // g.rounds: one for each time through the part: at your own pace, then in time. bad: the events that went wrong. keys: the wrong key struck at an event, the last one.
 // off: the events that came early or late. slow: it was a slow one.
 export const newRound = (slow = false) => ({bad: new Set(), keys: new Map(), off: new Map(), slow});
-export const strayKey = (g, k, x) => g.rounds?.at(-1).keys.set(k, x);
+export const strayKey = (g, k, x) => {
+  g.rounds?.at(-1).keys.set(k, x);
+  if (!g.sec && !g.step) g.stray.set(k, x); // for the whole tune, see review()
+};
 // Before the marks of a round in time are wiped, they are kept. At your own pace only a wrong key counts: there you may take as long as you like.
 export function closeRound(g) {
   const r = g.rounds.at(-1);
@@ -37,7 +40,9 @@ export function tale(g, run, {again, comesBack, mic} = {}) {
     head: `${p.part}: ${ok} of ${run.N} notes ${right}`,
     good: good(),
     fix: fix(),
+    clean: fix().startsWith(none),
     weak,
+    none: !ok, // not one note
     slips: [...last.bad].map(k => ev[k].k), // on the page
   };
 
@@ -62,7 +67,7 @@ export function tale(g, run, {again, comesBack, mic} = {}) {
       worst = set => bars.map(b => ({b, n: inBar(b, set)})).sort((a, b) => b.n - a.n || a.b - b.b)[0];
     if (weak) return `Bar ${worst(last.bad).b} slipped the most. Once more, slowly, with the hand.`;
     const more = again && comesBack && ok < WEAK * run.N ? ' It comes back in the tune.' : '';
-    if (most?.n > rounds.length / 2) return aNote(most.k) + more;
+    if (most?.n > rounds.length / 2) return note(most.k) + more;
     const off = worst(last.off);
     if (off?.n > 1) {
       const late = [...last.off].filter(([k, how]) => bar(k) === off.b && how === 'late').length * 2 >= off.n;
@@ -74,43 +79,121 @@ export function tale(g, run, {again, comesBack, mic} = {}) {
       faster = worst(last.bad);
     if (faster?.n > 1 && before?.slow && !last.slow && !inBar(faster.b, before.bad))
       return `Bar ${faster.b} was right slowly, and slipped when it got faster.`;
-    if (most) return aNote(most.k) + more;
+    if (most) return note(most.k) + more;
     if (last.slow) return `${none} Slow is right for today.`;
     return none;
   }
 
-  // the note that went wrong, its finger, and the key that was struck
-  function aNote(k) {
-    const e = ev[k],
-      x = rounds.findLast(r => r.keys.has(k))?.keys.get(k),
-      n = x === undefined ? e.n.at(-1) : [...e.n].sort((a, b) => Math.abs(a.m - x) - Math.abs(b.m - x))[0],
-      own = plays(p, left(p, n)).find(a => a.i === e.k),
-      finger = own?.f?.[own.n.findIndex(a => a.m === n.m)],
-      where = `Bar ${bar(k)}: `,
-      what = finger ? `the ${n.s} is finger ${finger}.` : `the note is ${n.s}.`;
-    if (x === undefined) return `${where}${what} ${mic ? 'It was not heard' : 'You missed it'}.`;
-    const s = spell(x, p, p.k, e.k),
-      name = LET[((s.step % 7) + 7) % 7] + s.acc;
-    return `${where}${what} You played ${name === n.s ? 'it in another octave' : name}.`;
+  function note(k) {
+    return aNote(p, ev[k], rounds.findLast(r => r.keys.has(k))?.keys.get(k), `Bar ${bar(k)}`, mic);
   }
 }
 
+// The note of event e that went wrong, its finger, and x, the key that was struck, if one was. where: the bar. hand: say the hand too, when the tune has two
+function aNote(p, e, x, where, mic, hand) {
+  const n = x === undefined ? e.n.at(-1) : [...e.n].sort((a, b) => Math.abs(a.m - x) - Math.abs(b.m - x))[0],
+    own = plays(p, left(p, n)).find(a => a.i === e.k),
+    finger = own?.f?.[own.n.findIndex(a => a.m === n.m)],
+    from = `${where}${hand && duo(p) ? `, ${left(p, n) ? 'left' : 'right'} hand` : ''}: `,
+    what = finger ? `the ${n.s} is finger ${finger}.` : `the note is ${n.s}.`;
+  if (x === undefined) return `${from}${what} ${mic ? 'It was not heard' : 'You missed it'}.`;
+  const s = spell(x, p, p.k, e.k),
+    name = LET[((s.step % 7) + 7) % 7] + s.acc;
+  return `${from}${what} You played ${name === n.s ? 'it in another octave' : name}.`;
+}
+
+// A whole tune, alone or at a gig, by the same rules: good, what went well, and fix, what to work on, with its bar. The thing that keeps it from being yours comes first: the notes, then the time.
+// run: its numbers. won: its stars. head: how it was in one number, when the time is what is missing. bars: the ones that cost the most, three at most. hand: the one that slipped more, 'l' or 'r'. cost: the share of it that went wrong.
+export function review(g, run, won, mic) {
+  const {p, ev, bad} = g,
+    off = new Map([...(g.lead ? g.timing : [])].map(([k, how]) => [+k.split(':')[1], how])),
+    barAt = k => barName(barNo(p, ev[k].p)),
+    all = [...new Set(ev.map((_, k) => barAt(k)))],
+    inBar = (b, set) => [...set.keys()].filter(k => barAt(k) === b).length,
+    most = set => all.map(b => ({b, n: inBar(b, set)})).sort((a, b) => b.n - a.n || a.b - b.b),
+    timing = won[0] && !won[1] && off.size,
+    lefts = [...bad, ...off.keys()].filter(k => ev[k].n.every(n => left(p, n))).length,
+    worst = most(timing ? off : new Map([...bad].map(k => [k])))
+      .filter(x => x.n)
+      .slice(0, 3)
+      .map(x => x.b);
+  return {
+    head: timing && `${run.onTime} of ${run.N} notes in time`,
+    good: good(),
+    fix: fix(),
+    bars: worst.sort((a, b) => a - b),
+    hand: lefts * 2 > bad.size + off.size ? 'l' : 'r',
+    cost: (bad.size + off.size) / run.N,
+  };
+
+  function good() {
+    const right = `${mic ? 'heard' : 'right'}${g.lead ? ', and in time' : ''}`;
+    if (run.bad >= run.N) return '';
+    if (!bad.size) return `Every note was ${off.size ? (mic ? 'heard' : 'right') : right}.`;
+    // the longest row of bars without a slip
+    let best = [],
+      row = [];
+    for (const b of all) {
+      row = inBar(b, bad) || inBar(b, off) ? [] : [...row, b];
+      if (row.length > best.length) best = row;
+    }
+    if (best.length > 1) return `Bars ${best[0]} to ${best.at(-1)} were ${right}.`;
+    if (g.lead && won[1]) return 'You stayed with the band.';
+    if (best.length) return `Bar ${best[0]} was ${right}.`;
+    return run.bad * 2 < run.N ? 'You kept going to the end.' : '';
+  }
+
+  function fix() {
+    if (bad.size && !timing) {
+      const [{b}] = most(new Map([...bad].map(k => [k]))),
+        k = [...bad].filter(k => barAt(k) === b).sort((x, y) => x - y)[0];
+      return aNote(p, ev[k], g.stray.get(k), `Bar ${b}`, mic, true);
+    }
+    if (off.size) {
+      const [{b}] = most(off),
+        late = [...off.values()].filter(x => x === 'late').length / off.size,
+        how = late > 0.7 ? 'late' : late < 0.3 ? 'early' : '',
+        then = {late: 'Keep going with the band.', early: 'Wait for the beat.'}[how] || 'Count along with the drums.';
+      return timing
+        ? `The notes came ${how || 'early and late'}, most of all in bar ${b}. ${then}`
+        : `Bar ${b} came a little ${how || 'uneven'}. ${then}`;
+    }
+    if (g.cut.size) return `Bar ${barAt(+[...g.cut][0].split(':')[1])}: hold the long note to its end.`;
+    if (!g.lead && !mic && !won[1]) return 'It was uneven. Count along, one beat like the other.';
+    return 'Nothing to fix.';
+  }
+}
+// what the result says of the run that is just over: from review(), or a gig's own words. note: one more line. need: what a gig asks for. id: the tune to fix
+export let said = null;
+export const tellHow = x => {
+  said = x;
+};
+
 // The same for the tune of a lesson, or a whole song you added, while it is not yours yet. It has two tries in a sitting.
-// ok of n notes were right, and it takes need. was: how many in the try before, if there was one. from, to: the bars that are played slowly now, as far as they slipped. most: they are the worst.
-// can: what you can do now that it is yours. added: it is a song you added. more: a lesson comes after it. how: the first line, read: the one under it.
-export function verdict({name, ok, n, need, was, from, to, most, can, added, more, mic}) {
-  const of = `${ok} of ${n}${mic ? ' heard' : ''}.`;
-  if (ok >= need) return {how: `${of} ${name} is yours.`, read: can};
-  if (was !== undefined)
+// ok of n were right, and it takes need. what: 'right', or 'in time' when that is what is missing, or 'heard' by microphone. passed: it is yours now. was: how many in the try before, if that missed the same thing.
+// second: it was the last try for today. from, to: the bars that are played slowly now, or nothing.
+// can: what you can do now that it is yours. added: it is a song you added. more: a lesson comes after it. good, fix: from review(). how: the first line, read: the one under it, then: the last.
+export function verdict({name, ok, n, need, what, passed, second, was, from, to, can, added, more, good, fix}) {
+  const none = fix.startsWith('Nothing');
+  if (passed)
+    return what === 'heard'
+      ? {
+          how: `${ok} of ${n} heard. ${name} is played through.`,
+          read: 'The microphone cannot hear your timing, or a wrong key. On a keyboard it can become yours.',
+        }
+      : {how: `${ok} of ${n}. ${name} is yours.`, read: none ? can : `${can} ${fix}`};
+  if (second)
     return {
-      how: `${of} ${ok > was ? 'Closer. ' : ''}That is enough for today.`,
-      read: added
+      how: `${ok} of ${n} ${what}. ${ok > was ? 'Closer. ' : ''}That is enough for today.`,
+      read: fix,
+      then: added
         ? 'The whole song is here when you come back.'
         : `${name} comes first next time.${more ? ' The next lesson is open.' : ''}`,
     };
-  const [bars, them] = from === to ? [`Bar ${from}`, 'it'] : [`Bars ${from} to ${to}`, 'them'];
+  const bars = from === undefined ? '' : from === to ? `bar ${from}` : `bars ${from} to ${to}`;
   return {
-    how: `${ok} of ${n} notes ${mic ? 'heard' : 'right'}. ${need} makes it yours.`,
-    read: `${bars} slipped${most ? ' the most' : ''}. We play ${them} slowly, then the tune once more.`,
+    how: `${ok} of ${n} notes ${what}. ${what === 'heard' ? `It takes ${need}` : `${need} makes it yours`}.`,
+    read: [good, fix].filter(Boolean).join(' '),
+    then: `${bars ? `We play ${bars} slowly, then` : 'We play'} the tune once more.`,
   };
 }

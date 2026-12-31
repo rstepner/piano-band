@@ -35,13 +35,8 @@ export function card() {
 // the header and style.css follow what is up
 export function ui() {
   const page = view(),
-    at = {path: 'home', place: 'home'}[page] || page || ($('res').hidden ? '' : 'res'),
-    sign = ['path', 'gigs', 'pick'].includes(page) ? 'home' : 'back'; // the house leads to the first screen, the arrow back to where you were
+    at = {path: 'home', place: 'home'}[page] || page || ($('res').hidden ? '' : 'res');
   document.body.dataset.at = at;
   document.body.classList.toggle('full', !!at);
-  if ($('hm').dataset.ic === sign) return;
-  $('hm').dataset.ic = sign;
-  $('hm').innerHTML = ic(sign);
-  $('hm').setAttribute('aria-label', sign === 'home' ? 'Home' : 'Back');
 }
 new MutationObserver(ui).observe($('card'), {attributeFilter: ['hidden']});

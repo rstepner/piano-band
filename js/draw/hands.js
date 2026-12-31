@@ -72,6 +72,20 @@ export function startHand(p) {
   } else if (p.allF && p.ev[0].f) handStart(p);
 }
 
+// A word about how you sit, after a long pause or a stretch that would not go: that is when a player gets tense. One of these at most in a run, and the next one the time after.
+const BODY = [
+  'Drop your shoulders.',
+  'Keep your wrist soft.',
+  'Curve your fingers.',
+  'Sit so that your elbows are level with the keys.',
+];
+let next = 0;
+export function posture() {
+  if (g.body) return '';
+  g.body = true;
+  return BODY[next++ % BODY.length];
+}
+
 // While playing: say what the hand does next when it has to move.
 export function coach(i) {
   const both = g.ev[0].lf,

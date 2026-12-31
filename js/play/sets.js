@@ -3,14 +3,19 @@
 import {$, cur, dreaming, flow, save, seq, setCur, setMd, setSeq, to} from '../state.js';
 import {byId, piece, short} from '../content/pieces.js';
 import {LINES} from '../content/reading.js';
+import {WON} from '../content/soloist.js';
 import {HALL, VENUE, eventOf, gigNameOf} from '../content/venues.js';
+import {SOLOIST} from '../content/members.js';
+import {band} from '../draw/people.js';
 import {draw} from '../draw/sheet.js';
 import {guest, say, seats, show} from '../draw/stage.js';
 import {PASS, earn, gigStars, openTo} from './progress.js';
-import {gigScore, stars, tellApart} from './score.js';
+import {gigScore, needed, neededInTime, stars, tellApart} from './score.js';
+import {tellHow} from './tale.js';
 import {end} from './clock.js';
+import {earnCoins, payFor} from './shop.js';
 import {buttons, card} from '../screens/page.js';
-import {any} from '../util.js';
+import {any, list, lower} from '../util.js';
 
 // A set is seq: items, each {p} or {gen}, the piece or how to make it, with what to say. k: the one it is at. res: the numbers of those that were played. over(seq): what comes after the last one.
 // next(numbers): in the dream, where what you played decides what comes.
@@ -105,6 +110,18 @@ export function gig(v, again) {
   seqShow();
 }
 
+// What the gig of venue v pays when it is passed, more from place to place. The notes and the stars count as in a booking (payFor() in shop.js). Nothing from the shop adds to it.
+const FEE = [40, 20]; // coins in the garage, and for each place after it
+export const gigFee = v => FEE[0] + FEE[1] * v;
+// save.paid: what the gig of each venue has paid so far. Played again, it pays only what it is better than that.
+function payGig(v, first, n) {
+  const had = save.paid?.[v] || 0,
+    pay = payFor(gigFee(v), first, n);
+  if (pay <= had) return {more: 0, words: ''};
+  (save.paid ||= {})[v] = pay;
+  return {more: pay - had, words: earnCoins(pay - had)};
+}
+
 // The crowd is the score of one run. More tries do not add to it.
 function gigEnd(s) {
   const {name, cap} = VENUE[s.v],
@@ -115,13 +132,18 @@ function gigEnd(s) {
     n = gigStars(won),
     pct = x => Math.round(x * 100) + '%';
   if (crowd > old) save.gig[s.v] = crowd;
+  // a gig of the tour brings the soloist an instrument, the first time (meet() in finish.js)
+  const fresh = n >= PASS && save.open === s.v ? WON.find(x => x.from === s.v) : undefined;
+  flow.taken = band() > SOLOIST ? fresh : undefined;
   if (n >= PASS) openTo(s.v + 1);
   earn('gig' + s.v, n);
+  const pay = n >= PASS ? payGig(s.v, first, n) : undefined;
   if (s.takes) flow.takes = TAKES - takes.push(won);
+  tellHow(howItWas(s, won, n >= PASS));
   const best = old ? ` Best crowd at the ${name.toLowerCase()}: ${Math.max(old, crowd)}.` : '';
   say(
     s.takes ? `Take ${takes.length} is on tape` : `${crowd} of ${cap} stayed to the end`,
-    `Right first time ${pct(first)}, steady ${pct(steady)}, long notes held ${pct(held)}.${best}${s.joined}`,
+    `Right first time ${pct(first)}, steady ${pct(steady)}, long notes held ${pct(held)}.${best}${pay?.more ? ` ${pay.more} coins. ${pay.words}` : ''}${flow.taken ? ` The soloist takes up the ${flow.taken.name.toLowerCase()}: ${flow.taken.why}.` : ''}${s.joined}`,
   );
   flow.pending = 'gig';
   flow.lastGig = s.v;
@@ -130,7 +152,36 @@ function gigEnd(s) {
   const signs = s.items
     .map(({part}, i) => part && [...part, gigStars(stars(gigScore([s.res[i]]))) >= PASS])
     .filter(Boolean);
-  to.result(won, [crowd, cap], s.v, signs, undefined, s.takes ? takes : undefined);
+  to.result(won, [crowd, cap], s.v, signs, pay, s.takes ? takes : undefined);
+}
+
+// How the evening went, in words, out of what each tune says of itself (review() in tale.js). need: what was missing, when it was not enough: how it was, and what it takes. id: the tune that cost the most, when it has bars to fix.
+function howItWas({res}, won, passed) {
+  const all = res.map(run => ({p: run.p, ...run.said, song: run.p.ev.length && !run.p.loop && !run.p.read})),
+    by = [...all].sort((a, b) => a.cost - b.cost),
+    [best, worst] = [by[0], by.at(-1)],
+    name = x => (all.length > 1 ? `${short(x.p)}: ` : ''),
+    N = res.reduce((a, t) => a + t.N, 0),
+    right = N - res.reduce((a, t) => a + t.bad, 0),
+    onTime = res.every(t => t.onTime !== undefined) && res.reduce((a, t) => a + t.onTime, 0);
+  return {
+    need: passed
+      ? ''
+      : !won[0]
+        ? [`${right} of ${N} notes right`, `A gig needs ${needed(N)}.`]
+        : onTime === false
+          ? ['It was uneven', 'A gig needs steady time.']
+          : [`${onTime} of ${N} notes in time`, `A gig needs ${neededInTime(N)}.`],
+    good: best.good && (all.length > 1 ? `${name(best)}${lower(best.good)}` : best.good),
+    // the bars once, by their numbers, and then the worst of it
+    fix:
+      !passed && worst.bars.length > 1
+        ? `${name(worst)}bars ${list(worst.bars)} cost the most. ${worst.fix}`
+        : all.length > 1 && worst.fix.startsWith('Bar ')
+          ? `${short(worst.p)}, ${lower(worst.fix)}`
+          : name(worst) + worst.fix,
+    id: !passed && worst.song && worst.bars.length ? worst.p.id : '',
+  };
 }
 
 // the ids of the tunes played at venue v: those of the last time there, or the first ones. The concert in the hall has no choice.

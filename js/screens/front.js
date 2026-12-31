@@ -1,13 +1,17 @@
-// The first screen: the stage you have come to, with everybody who is in the band moving gently (style.css), and three signs in front. Each is a way into one part of the game:
+// The first screen: the stage you have come to, with everybody who is in the band moving gently (style.css), and four signs in front.
+// The yellow one is today: the sitting that is made for you (sitting() in play/rehearsal.js). It says what it holds, and when it is done it has a tick until tomorrow (play/day.js).
+// The three under it are the ways into the parts of the game:
 // rehearsal is where you learn and practise (rehearse.js), bookings are the paid gigs (bookings.js), and career is the road, with your own gigs (home.js). ways.js takes you there.
-// A sign is a name, and a small line that says what it is for. Career is the yellow one, always. Only the bookings can be shut, until the first gig: they have a lock.
+// A sign is a name, and a small line that says what it is for. Your coins are there too, once the bookings are open. Only the bookings can be shut, until the first gig: they have a lock.
 
 import {$, flow, g, to} from '../state.js';
+import {takeUp} from '../content/soloist.js';
 import {ic} from '../draw/art.js';
 import {frame, scene} from '../draw/places.js';
 import {lastOpen} from '../play/progress.js';
-import {offRehearsal} from '../play/rehearsal.js';
-import {bookingsOpen, openBookings} from './bookings.js';
+import {offRehearsal, sitting} from '../play/rehearsal.js';
+import {daySays} from '../play/day.js';
+import {bookingsOpen, openBookings, purse} from './bookings.js';
 import {win} from './edges.js';
 import {lounge} from './lounge.js';
 import {menu} from './menu.js';
@@ -28,18 +32,24 @@ export function front() {
 function stageView(v) {
   const wide = win.w / win.h,
     [x, y, w, h] = frame(v, wide, band());
-  return [x, y + h * (win.up ? 0.06 : 0.04), w, h];
+  return [x, y + h * (win.up ? 0.06 : 0.17), w, h];
 }
 
 // shut: the first gig opens it
 const sign = (id, name, line, shut) =>
   `<button class="${id}${shut ? ' shut' : ''}" data-door="${id}" aria-label="${name}: ${line}${shut ? ', closed' : ''}"><span><b>${name}</b><small>${line}</small></span>${shut ? ic('lock') : ''}</button>`;
 
+function todaySign() {
+  const {name, line, done} = daySays();
+  return `<button class="today-sign${done ? ' over' : ''}" data-door="today" aria-label="${name}: ${line}">${done ? `<i>${ic('ok')}</i>` : ''}<span><b>${name}</b><small>${line}</small></span></button>`;
+}
+
 export function drawFront() {
   const v = lastOpen();
+  takeUp();
   openPage(
     'front',
-    `<div class="front">${scene(v, win.w / win.h, band(), {view: stageView(v)})}<div class="ways">${sign('rehearsal', 'Rehearsal', 'Warm up and practise')}${sign('career', 'Career', 'Lessons and gigs')}${sign('bookings', 'Bookings', 'Play songs for coins', !bookingsOpen())}</div></div>`,
+    `<div class="front">${scene(v, win.w / win.h, band(), {view: stageView(v)})}${bookingsOpen() ? purse() : ''}<div class="ways">${todaySign()}${sign('rehearsal', 'Rehearsal', 'Warm up and practise')}${sign('career', 'Career', 'Lessons and gigs')}${sign('bookings', 'Bookings', 'Play songs for coins', !bookingsOpen())}</div></div>`,
   );
   lounge();
 }
@@ -53,7 +63,8 @@ $('card').addEventListener('click', e => {
   else enter(id);
 });
 export function enter(id) {
-  if (id === 'rehearsal') toRehearsal(openRehearsal);
+  if (id === 'today') sitting();
+  else if (id === 'rehearsal') toRehearsal(openRehearsal);
   else if (id === 'bookings') toBookings(openBookings);
   else toRoad();
 }

@@ -16,8 +16,8 @@ export const across = (v, n, i) => {
 };
 export const leftToRight = band => LEFT_TO_RIGHT.filter(i => band.includes(i));
 // a name with its sign, on a card
-export const tag = (name, icon, more = '') =>
-  `<h2 class="tag" ${more}>${icon ? ic(icon) : ''}<span>${name}</span></h2>`;
+export const tag = (name, icon, more = '', why = '') =>
+  `<h2 class="tag" ${more}>${icon ? ic(icon) : ''}<span>${name}${why ? `<small>${why}</small>` : ''}</span></h2>`;
 
 // ---------- moves ----------
 export const FADE_IN = [{opacity: 0}, {opacity: 1}],

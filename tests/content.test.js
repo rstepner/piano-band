@@ -426,7 +426,7 @@ every('every step of a lesson exists', LESSONS, l =>
 );
 
 // ---------- stars and passing ----------
-test('each star has its limit, and two stars pass a gig', () => {
+test('each star has its limit, and notes and timing pass a gig', () => {
   const won = (N, bad, steady, longs, cuts) => stars(gigScore([{N, bad, steady, longs, cuts}]));
   assert.deepEqual(won(20, 3, 75, 4, 1), [true, true, true], '85% right, 75% steady, 75% held');
   assert.deepEqual(won(100, 16, 74, 100, 26), [false, false, false]);
@@ -440,7 +440,15 @@ test('each star has its limit, and two stars pass a gig', () => {
   earn('gig0', 2);
   assert.deepEqual([gigPassed(0), PASS], [true, 2]);
   save.star = {};
-  assert.deepEqual([gigStars([false, true, true]), gigStars([true, false, true])], [1, 2], 'one of them for the notes');
+  assert.deepEqual(
+    [
+      [false, true, true],
+      [true, false, true],
+      [true, true, false],
+    ].map(gigStars),
+    [1, 1, 2],
+    'notes and timing, and the free star for long notes stands in for neither',
+  );
   for (let n = 1; n < 300; n++)
     assert.deepEqual([won(n, n - needed(n), 0)[0], won(n, n - needed(n) + 1, 0)[0]], [true, false], `needed of ${n}`);
   const ev = Array(100);
@@ -1761,8 +1769,8 @@ test('the chase: whole runs can be played through, and one with a seed is the sa
   }
   assert.equal(roads[0], roads[1]);
   // the page after it says what was practised
-  setKeys(2, 0);
   const ends = async (focus, wrongAt) => {
+    setKeys(2, 0); // a clean run brings a key further
     const {facts} = await wholeRun({seed: 5, start: 80, focus, key: 'G', secs: 60}, 99, wrongAt);
     return facts.practised;
   };
