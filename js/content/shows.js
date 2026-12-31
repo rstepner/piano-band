@@ -45,6 +45,7 @@ import {tune} from './tune.js';
 
 export const MARKS = ['arrow', 'keys', 'chord', 'group', 'ring', 'beats'];
 
+// They are not in the order of the lessons: many lessons have moved since, and the headings here say where they once were.
 export const SHOWS = {
   // ---------- the garage ----------
   cde: {
@@ -136,16 +137,20 @@ export const SHOWS = {
 
   // ---------- the open mic ----------
   L6a: {
-    left: 'C3 E3 G3 r C3+E3+G3:4',
-    leftHand: '5 3 1 531',
+    left: 'C3+E3+G3:4 C3+F3+A3:4',
+    leftHand: '531 521',
     sym: true,
-    h: ' C',
+    h: 'C F',
     say: [
-      [0, 'C, E and G, one after the other.'],
-      [4, 'All at once: a chord.'],
-      [6, 'Its name is C.'],
+      [0, 'You know this chord: C.'],
+      [4, 'The little finger stays.'],
+      [6, 'With F and A over it, this is the chord of F.'],
     ],
-    marks: [{show: 'chord', at: 4}],
+    marks: [
+      {show: 'keys', at: 4, keys: [48], word: 'stays'},
+      {show: 'arrow', at: 4, from: 52, to: 53},
+      {show: 'arrow', at: 4, from: 55, to: 57},
+    ],
   },
   chordHold: {
     left: 'C3+E3+G3:4 C3+E3+G3:4',
@@ -269,18 +274,14 @@ export const SHOWS = {
   L14a: {
     left: 'C3 G3 E3 G3 C3:.5 G3:.5 E3:.5 G3:.5 C3:.5 G3:.5 E3:.5 G3:.5',
     leftHand: '5 1 3 1 5 1 3 1 5 1 3 1',
-    sym: true,
-    h: 'C C',
     say: [
-      [0, 'The three keys of C: bottom, top, middle, top.'],
-      [4, 'Quicker now. The hand rocks from side to side.'],
+      [0, 'You know this: bottom, top, middle, top.'],
+      [4, 'Now two notes share each beat. The hand rocks.'],
     ],
     marks: [
-      {show: 'arrow', at: 1, till: 2, from: 48, to: 55},
-      {show: 'arrow', at: 2, till: 3, from: 55, to: 52},
-      {show: 'arrow', at: 3, till: 4, from: 52, to: 55},
-      {show: 'group', at: 4, to: 6},
-      {show: 'group', at: 6, to: 8},
+      {show: 'beats', at: 0, to: 4},
+      {show: 'beats', at: 4, to: 8},
+      {show: 'group', at: 4, to: 5, word: 'one beat'},
     ],
   },
   L18a: {
@@ -418,21 +419,21 @@ export const SHOWS = {
     ],
     marks: [{show: 'arrow', at: 3.5, from: 71, to: 72, word: 'thumb under'}],
   },
-  // the right hand of bars 4 and 5 of the sonata
-  L15c: {
+  L15a: {
     bpm: 54,
-    def: 0.25,
-    right: 'G5:1 F5:.5 E5 F5 E5:1 r:1 A4:.5 B4 C5 D5 E5 F5 G5 A5 G5 F5 E5 D5 C5 B4 A4',
-    rightHand: '3 2 1 2 1 1 2 3 1 2 3 4 5 4 3 2 1 4 3 2',
+    k: 2,
+    def: 0.5,
+    left: 'D2 E2 F#2 G2 A2 B2 C#3 D3 E3 F#3 G3 A3 B3 C#4 D4:1',
+    leftHand: '5 4 3 2 1 3 2 1 4 3 2 1 3 2 1',
     say: [
-      [0, 'This is how the opening ends.'],
-      [3, 'The rest is time to bring the thumb down to A.'],
-      [6, 'The run goes straight on, with no stop.'],
+      [0, 'D major in the left hand, two octaves.'],
+      [2, 'Finger 3 goes over the thumb.'],
+      [4, 'Next time it is finger 4. Then 3 again.'],
     ],
     marks: [
-      {show: 'group', at: 0, to: 4, word: 'the opening'},
-      {show: 'arrow', at: 4, from: 76, to: 69},
-      {show: 'group', at: 4, to: 8, word: 'the run'},
+      {show: 'arrow', at: 2.5, till: 4, from: 45, to: 47, word: '3 goes over'},
+      {show: 'arrow', at: 4, till: 6, from: 50, to: 52, word: '4 goes over'},
+      {show: 'arrow', at: 6, from: 57, to: 59, word: '3 goes over'},
     ],
   },
   // ---------- jazz city ----------
@@ -655,15 +656,20 @@ export const SHOWS = {
     bpm: 44,
     bar: 2,
     k: 4,
-    right: `G#4:.5 B4:.5 G#4:.5 B4:.5 ${'G#4 B4 E5 '.repeat(2).replace(/ /g, `:${1 / 3} `)}`,
-    rightHand: '1 2 1 2 1 2 5 1 2 5',
+    left: 'C#2 C#3 C#2+C#3:2 C#2+C#3:2',
+    right: `r:2 r:2 ${'G#3 C#4 E4 '.repeat(2).replace(/ /g, `:${1 / 3} `)}`,
+    leftHand: '5 1 51 51',
+    rightHand: '1 2 4 1 2 4',
     say: [
-      [0, 'Two even notes on each beat.'],
-      [2, 'Now three even notes on each beat: triplets.'],
+      [0, 'C sharp two times: low, then high.'],
+      [2, 'Both at once: that is an octave.'],
+      [4, 'The right hand opens: fingers 1, 2 and 4.'],
     ],
     marks: [
-      {show: 'beats', at: 0, to: 2, word: 'two notes'},
-      {show: 'beats', at: 2, to: 4, word: 'three notes'},
+      {show: 'chord', at: 2, hand: 'left'},
+      {show: 'keys', at: 4, keys: [56], word: '1'},
+      {show: 'keys', at: 4 + 1 / 3, keys: [61], word: '2'},
+      {show: 'keys', at: 4 + 2 / 3, keys: [64], word: '4'},
     ],
   },
 };

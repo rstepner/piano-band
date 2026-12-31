@@ -3482,15 +3482,15 @@ body[data-kind='step'] {
 .off:empty {
   display: none;
 }
-/* under the picture, where nothing else is */
-#copy:has(.low:empty) .off {
+/* under the picture, where nothing else is. >: the notes of the lower staff are .low too */
+#copy:has(> .low:empty) .off {
   grid-area: 3 / 2;
   align-self: center;
   max-width: calc(100% - 200px);
   margin: 0 0 var(--e-b);
 }
 .upright .off,
-.upright #copy:has(.low:empty) .off {
+.upright #copy:has(> .low:empty) .off {
   grid-area: 4 / 1;
   align-self: start;
   max-width: calc(100% - 40px);
@@ -3670,6 +3670,18 @@ body[data-kind='step'] {
 .upright #copy > [data-c='watch'] {
   left: 16px;
   bottom: calc(12px + var(--e-b));
+}
+/* the line about a wrong key, where it stands beside the small keyboard: over the lamp, or right of it where there is room */
+@media (min-width: 900px) {
+  :root:not(.upright) #copy:has(.low .keys) .off {
+    margin-bottom: calc(76px + var(--e-b));
+  }
+}
+@media (min-width: 1200px) {
+  :root:not(.upright) #copy:has(.low .keys) .off {
+    max-width: calc(50% - 280px);
+    margin: 0 0 calc(10px + var(--e-b)) 88px;
+  }
 }
 #copy[data-step='watch'] :is(.signs > i, .signs > .dots, [data-c='watch']),
 #copy[data-step='watch'] > .low {
