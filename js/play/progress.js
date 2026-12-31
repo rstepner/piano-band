@@ -251,14 +251,14 @@ export const earMost = () => (!knows('joyLeft') ? -1 : knows('L18a') ? 9 : 2);
 // How far the scales and the chords of a key go is in known.js, as turn() asks there too.
 // The chase asks for the scale with the thumb under, so it waits for the lesson that teaches it.
 export const canChase = () => taught('C1');
-// The lists of the rehearsal show what is open by now, and the rest comes as you reach it: the kinds of practice (KINDS in why.js), the lines to read, and the tunes by ear in so many hand positions.
+// The songbook and the wheel of keys show what is open by now, and the rest comes as you reach it: the kinds of practice, the lines to read, and the tunes by ear in so many hand positions.
 export const kindOpen = kind =>
   ({
     scales: () => knows('C1') || SC1.some(levelFor),
     chords: () => knows('L6a') || CH.some(levelFor),
     read: () => readMost() >= 0,
     ear: () => earMost() >= 0,
-  })[kind]?.() ?? true;
+  })[kind]();
 export function lineOpen(id) {
   const at = /^ln(\d)(.)$/.exec(id);
   if (at) return +at[1] <= readTo() && (at[2] === 'r' || knows('L3a'));

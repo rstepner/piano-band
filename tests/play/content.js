@@ -1,7 +1,7 @@
 // The lessons and venues themselves, for the scenarios that need their numbers. They need two things of a browser.
 globalThis.localStorage ??= {getItem: () => null, setItem() {}};
 globalThis.matchMedia ??= () => ({matches: false});
-export const {SONGBOOK, byId} = await import('../../js/content/pieces.js');
+export const {SONGBOOK, byId, short} = await import('../../js/content/pieces.js');
 export const {CH, SC1} = await import('../../js/content/scales.js');
 export const {LINES, READ} = await import('../../js/content/reading.js');
 export const {EARLINES} = await import('../../js/content/ear.js');

@@ -1,5 +1,6 @@
-// The rehearsal: what do you want to practise? The warm-up is the large card, and under it is a sign for each kind of practice, with the chase (js/chase/) as the last.
-// The songbook is one of them, and there you can add songs from your own files (content/musicxml.js). A tap on a kind opens the list of it, and a tap there leads to the page that tells about the piece (play/rehearsal.js).
+// The rehearsal: the warm-up is the large card, and under it are the signs of the songbook and the chase (js/chase/).
+// The songbook has the lines to read and the tunes by ear too, and there you can add songs from your own files (content/musicxml.js). A tap on a piece leads to the page that tells about it (play/rehearsal.js).
+// The wheel of keys, for one scale or its chords, opens from your profile (home.js).
 // Only what your lessons have come to is here, and the rest comes as you reach it: kindOpen() and its neighbours in play/progress.js.
 
 import {$, flow, g, save, to} from '../state.js';
@@ -16,7 +17,7 @@ import {LINES, READ} from '../content/reading.js';
 import {CH, SC1} from '../content/scales.js';
 import {SONGBOOK} from '../content/pieces.js';
 import {ROOM, VENUE} from '../content/venues.js';
-import {KINDS, brings, gigNow} from '../play/why.js';
+import {brings, gigNow} from '../play/why.js';
 import {esc, ic, tableau} from '../draw/art.js';
 import {standing} from '../draw/places.js';
 import {wheel} from '../draw/wheel.js';
@@ -26,7 +27,7 @@ import {canMix, mixKeys, practise, putAway, warmup, warmupSays} from '../play/re
 import {openPage, view} from './page.js';
 import {many} from '../util.js';
 
-let on = 'scales'; // the list that is open, or was last
+let on = 'pieces'; // the list that is open, or was last: the songbook, or the wheel of the scales or the chords
 
 // from anywhere: whatever was played is put away first. The bookings open this way too.
 export function arrive(show) {
@@ -36,8 +37,18 @@ export function arrive(show) {
 }
 export const openRehearsal = () => arrive(pickPage);
 export const openList = () => arrive(list);
+export const openSongbook = () => {
+  on = 'pieces';
+  arrive(list);
+};
+// a key of your profile: its scale or its chords, whichever you left longest
+export const openKey = k => {
+  on = kindOpen('chords') && CH.includes(due([byId(k + '1'), byId('ch' + k)])) ? 'chords' : 'scales';
+  key = k;
+  arrive(list);
+};
 
-// ---------- what do you want to practise? ----------
+// ---------- the page of the rehearsal ----------
 // you at the piano, near, in a window so many times wider than high
 function near(wide) {
   const h = Math.min(236, 700 / wide),
@@ -45,11 +56,10 @@ function near(wide) {
   return [Math.max(4, standing(ROOM, 2).you[0] - w / 2), 254 - h, w, h];
 }
 export function pickPage() {
-  const kinds = KINDS.filter(({id}) => kindOpen(id));
   openPage(
     'pick',
     `<div class="pick"><button class="next" data-warmup><em></em><span><b>Warm up</b><small>${warmupSays()}</small></span><i>${ic('play')}</i></button>` +
-      `<div class="kinds">${kinds.map(({id, name, icon}) => `<button data-list="${id}">${ic(icon)}<b>${name}</b></button>`).join('')}${canChase() ? `<button data-chase>${ic('chase')}<b>Chase</b></button>` : ''}${kinds.length < KINDS.length ? '<p>More comes with your lessons.</p>' : ''}</div></div>`,
+      `<div class="kinds"><button data-list="pieces">${ic('book')}<b>Songbook</b></button>${canChase() ? `<button data-chase>${ic('chase')}<b>Chase</b></button>` : ''}${canChase() ? '' : '<p>More comes with your lessons.</p>'}</div></div>`,
   );
   const em = $('ckeys').querySelector('em'),
     size = [em.clientWidth, em.clientHeight];
@@ -94,50 +104,32 @@ $('file').onchange = async () => {
   if (view() === 'list' && on === 'pieces' && !g && !flow.busy) list(news);
 };
 
-// ---------- the list of one kind ----------
-// Scales and chords have the wheel of keys. The others have rows: the id of a piece and its name. Heads without a row are left out.
-const lines = (head, all) => [head, all.map(({id, t}) => ({id, t}))];
-const LISTS = {
-  read: () => [
-    lines(
-      'New bars to read',
-      LINES.filter(x => lineOpen(x.id)),
-    ),
-    lines(
-      'One note at a time',
-      READ.filter(x => lineOpen(x.id)),
-    ),
-  ],
-  ear: () => [
-    lines(
-      'Where your hand is',
-      EARLINES.filter((_, i) => earOpen(i)),
-    ),
-  ],
-  pieces() {
-    const {gig, own} = VENUE[lastOpen()],
-      ids = [...gig, ...(own && save.song ? [own] : [])],
-      l = levelNow(),
-      here = LESSONS.indexOf(l) + ready(l), // the lessons before this one are behind you. The tune of the lesson you are at comes with that lesson
-      open = SONGBOOK.filter(p => save.fin[p.id] || taughtAt(p.id) < here),
-      rest = open.filter(p => !ids.includes(p.id));
-    return [
-      ['Songs you added', addedSongs().map(p => ({...p, added: true}))],
-      [`For your ${gigNow()}`, open.filter(p => ids.includes(p.id))],
-      ['Songs you know', rest.filter(p => save.fin[p.id])],
-      ['New songs', rest.filter(p => !save.fin[p.id]).sort((a, b) => taughtAt(a.id) - taughtAt(b.id))],
-    ];
-  },
-};
+// ---------- the songbook ----------
+// Rows: the id of a piece and its name. Heads without a row are left out. The lines to read and the tunes by ear wait for their lesson.
+function songs() {
+  const {gig, own} = VENUE[lastOpen()],
+    ids = [...gig, ...(own && save.song ? [own] : [])],
+    l = levelNow(),
+    here = LESSONS.indexOf(l) + ready(l), // the lessons before this one are behind you. The tune of the lesson you are at comes with that lesson
+    open = SONGBOOK.filter(p => save.fin[p.id] || taughtAt(p.id) < here),
+    rest = open.filter(p => !ids.includes(p.id)),
+    [read, ear] = ['read', 'ear'].map(kindOpen);
+  return [
+    ['Songs you added', addedSongs().map(p => ({...p, added: true}))],
+    [`For your ${gigNow()}`, open.filter(p => ids.includes(p.id))],
+    ['Songs you know', rest.filter(p => save.fin[p.id])],
+    ['New songs', rest.filter(p => !save.fin[p.id]).sort((a, b) => taughtAt(a.id) - taughtAt(b.id))],
+    ['New bars to read', LINES.filter(x => read && lineOpen(x.id))],
+    ['One note at a time', READ.filter(x => read && lineOpen(x.id))],
+    ['Play it back by ear', EARLINES.filter((_, i) => ear && earOpen(i))],
+  ];
+}
 // news: in place of the line under the name
 export function list(news) {
   if (WHEELS[on]) return keyPage();
-  const {name, what} = KINDS.find(k => k.id === on);
   openPage(
     'list',
-    `<div class="choose"><header><h2>${name}</h2><p role="status">${esc(news || what)}</p>${on === 'pieces' ? `<button data-add aria-label="Add a song">${ic('plus')}<b>Add a song</b></button>` : ''}</header><div class="songs">${LISTS[
-      on
-    ]()
+    `<div class="choose"><header><h2>Songbook</h2><p role="status">${esc(news || 'Real music, start to end')}</p><button data-add aria-label="Add a song">${ic('plus')}<b>Add a song</b></button></header><div class="songs">${songs()
       .filter(([, rows]) => rows.length)
       .map(([head, rows]) => `<h3>${head}</h3>` + rows.map(row).join(''))
       .join('')}</div></div>`,
@@ -145,21 +137,21 @@ export function list(news) {
 }
 
 // ---------- the wheel of keys ----------
-// It fills in as your keys grow. One key is chosen, at first the one you left longest, and beside it stands what it brings next.
+// It fills in as your keys grow. One key is chosen, at first the one you tapped on your profile, and beside it stands what it brings next.
 const WHEELS = {scales: SC1, chords: CH};
 let key = ''; // the chosen one, as 'Am'
 const keyOf = p => p.of.replace(/^ch/, '');
 function keyPage() {
   const pieces = WHEELS[on],
     at = k => pieces.find(p => keyOf(p) === k),
-    p = at(key) || due(pieces) || pieces[0],
+    p = at(key),
+    other = on === 'scales' ? 'chords' : 'scales',
     level = levelFor(p),
     name = p =>
       p.t
         .split(',')[0]
         .replace(' harmonic', '')
         .replace(/^Chords in (.*)/, '$1 chords');
-  key = keyOf(p);
   openPage(
     'list',
     `<div class="keyring">${wheel(
@@ -169,7 +161,7 @@ function keyPage() {
       k => keyOpen(at(k)),
     )}<div><h2>${name(p)}</h2><p>${level ? (level < LEVELS ? `Next: ${brings(p, level + 1)}.` : 'All five pieces are yours.') : 'New to you. One steady round makes it yours.'}</p>` +
       `<button class="go" data-practise="${p.id}" aria-label="Practise ${name(p)}">${ic('play')}</button>` +
-      `<span>${canMix(pieces) ? '<button data-practise="mix">Mix the keys you know</button>' : ''}${on === 'scales' ? `<button data-practise="${key}">Two octaves</button>` : ''}</span></div></div>`,
+      `<span>${canMix(pieces) ? '<button data-practise="mix">Mix the keys you know</button>' : ''}${on === 'scales' ? `<button data-practise="${key}">Two octaves</button>` : ''}${kindOpen(other) ? `<button data-list="${other}">Its ${other === 'chords' ? 'chords' : 'scale'}</button>` : ''}</span></div></div>`,
   );
 }
 
@@ -180,7 +172,7 @@ $('card').addEventListener('click', e => {
   if (hit('[data-chase]')) return openChase(fromSign);
   if (hit('[data-list]')) {
     on = hit('[data-list]').list;
-    key = going = '';
+    going = '';
     return list();
   }
   if (hit('[data-add]')) return $('file').click();
@@ -206,7 +198,7 @@ $('card').addEventListener('keydown', e => {
   e.preventDefault();
   if (e.repeat) return;
   k.dispatchEvent(new MouseEvent('click', {bubbles: true}));
-  // the wheel of the rehearsal is drawn anew: stay on the key
+  // the wheel here is drawn anew: stay on the key
   if (k.dataset.key) $('ckeys').querySelector(`[data-key="${key}"]`)?.focus();
 });
 Object.assign(to, {openRehearsal, openList});
