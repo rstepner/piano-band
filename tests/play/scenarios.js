@@ -98,8 +98,14 @@ const playStop = async (t, v, id) => {
 };
 // how many laps of the scale that is over were steady
 const steadyLaps = t => t.evalIn(async () => (await import('/js/play/finish.js')).grown.steady);
-// a gig: the two tunes that are chosen already, or those given
-const playGig = async (t, v, ...ids) => {
+// The scene that opens a gig. The first time a tap ends it and its next button goes on, later one tap does.
+const opened = async t => {
+  must('the gig opens with a scene, and nothing starts under it', (await shown(t, SEL.scene)) && !(await running(t)));
+  await t.tap('scene');
+  if (await shown(t, SEL.scene)) await t.tap('sceneNext');
+};
+// a gig up to its opening: the two tunes that are chosen already, or those given
+const toGig = async (t, v, ...ids) => {
   await playStop(t, v, 'gig' + v);
   for (const id of ids) {
     await t.tap(SEL.tune(id));
@@ -107,6 +113,10 @@ const playGig = async (t, v, ...ids) => {
   }
   await t.tap('playSet');
   await t.tap('warmSkip'); // the refresher
+};
+const playGig = async (t, v, ...ids) => {
+  await toGig(t, v, ...ids);
+  await opened(t);
 };
 // one step of a lesson, and from there on to the next ones
 const playStep = async (t, id, k) => {
@@ -1921,6 +1931,7 @@ export const SCENARIOS = {
       await t.play('chords', {beat: 700, ledBeat: 60000 / 92, until: '#warm:not([hidden])'});
       must('then the gig', (await words(t, SEL.warm)).includes('Night with a soloist'));
       await t.tap('warmGo');
+      await opened(t);
       const hands = await t.evalIn(async () => {
         const {g} = await import('/js/state.js');
         return [g.ev.every(e => e.n.every(n => n.lh)), g.gh.length > 40];
@@ -1971,7 +1982,14 @@ export const SCENARIOS = {
       let short = false; // the long notes too
       const letGo = id => Object.fromEntries(byId(id).ev.flatMap((e, i) => (e.d > 1 ? [[i, 'short']] : [])));
       const both = async (slips, ...ids) => {
-        await playGig(t, 0, ...ids);
+        const again = !!(await saved(t)).seen?.gig0;
+        await toGig(t, 0, ...ids);
+        await t.adv(again ? 2700 : 9000, 'the opening');
+        must(
+          'it waits for you the first time, and is short and goes on by itself after that',
+          (await shown(t, SEL.scene)) !== again && (await running(t)) === again,
+        );
+        if (!again) await t.tap('sceneNext');
         await t.play('L2b', {ledBeat: 667, slips: {...slips, ...(short && letGo('L2b'))}});
         await t.adv(2000, 'second tune');
         await t.play('L1b', {ledBeat: 750, slips: {...slips, ...(short && letGo('L1b'))}});
@@ -2025,6 +2043,8 @@ export const SCENARIOS = {
       await t.adv(300, 'first take');
       must('not passed, and another take', (await saved(t)).open === 3 && (await shown(t, SEL.again)));
       await t.tap('again');
+      must('the slate says so', (await words(t, '#scene .o-slate')).includes('Take 2'));
+      await opened(t);
       await t.play('drill', {ledBeat: 500});
       await t.adv(300, 'second take');
       must('the best take counts', (await words(t, '.chips .ok')).startsWith('Take 2') && (await saved(t)).open === 4);
@@ -2056,6 +2076,7 @@ export const SCENARIOS = {
       must('home stands at the hall', (await bigNow(t)) === hall);
       await t.tap('big');
       await t.tap('warmSkip');
+      await opened(t);
       for (const id of [...VENUE[HALL].gig.slice(0, 2), 'own-hall']) {
         if (id === 'own-hall')
           must('half of it by heart', (await t.evalIn(() => document.querySelectorAll('.heart').length)) === 8);

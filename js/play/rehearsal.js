@@ -61,6 +61,7 @@ import {
 import {fixBars, how, inTime, pm, tempo} from './modes.js';
 import {STARS, count, needed} from './score.js';
 import {drawScale, gig, pick, putUp, setOf} from './sets.js';
+import {opening} from '../scenes/scenes.js';
 import {hush, playPiece} from './tape.js';
 import {WAIT, ringOf, stopTelling, tell, telling} from './teach.js';
 import {openWriting} from './write.js';
@@ -410,8 +411,11 @@ export function refresh(v) {
       why: '',
       go() {
         setNow(null);
-        gig(v);
-        to.play();
+        // sound and piano are there since the first page (begin()), so the gig can also start without a tap
+        opening(v, () => {
+          gig(v);
+          to.play();
+        });
       },
     };
   starts({parts: [...parts, whole], gig: v});

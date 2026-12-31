@@ -76,7 +76,7 @@ const ITEMS = {
   ],
 };
 // The takes of a recording: the stars of each one, and the crowd. again: one more take of the same recording.
-const TAKES = 3;
+export const TAKES = 3;
 let takes = [];
 
 export function gig(v, again) {

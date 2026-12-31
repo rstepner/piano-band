@@ -16,6 +16,7 @@ import {
   root,
   snare,
   violins,
+  whoosh,
 } from '../sound.js';
 import {pc} from '../music.js';
 
@@ -125,3 +126,23 @@ export const FILL = [
   ['C', 'C', 'F', 'F', 'C', 'G', 'G', 'G'].map((ch, k) => [k * beat, t => guitar(ch, t)]),
   TRILL.map(([m, at, ms]) => [at, t => soloist(m, t, ms / 1000, 0.41)]),
 ];
+
+// ---------- before a gig (openings.js) ----------
+export const count =
+  (hi = false) =>
+  t =>
+    click(t, hi, 0.45); // one stroke of the sticks that count in
+export const hiss = t => hat(t, 0.3); // the same on the hi-hat
+// a roll door goes up by one more slat, and is at the top
+export const rattle = t => (brush(t, 0.16, 0.12), click(t + 0.05, false, 0.1));
+export const thud = t => kick(t);
+export const swish = sec => t => whoosh(t, sec, 0.12); // a curtain, or a lamp that turns
+export const clack = t => (clap(t, 0.7, 1500), click(t, true, 0.4));
+export const buzz = t => clap(t, 0.25, 6000); // a neon light that is not sure yet
+export const snap = t => clap(t, 0.6, 2300); // fingers
+export const low = (m, sec) => t => bass(m, t, sec);
+export const horn = t => orch(3, 'F', t, 0.16, 0); // of the van
+export const cough = t => (brush(t, 0.14, 0.1), brush(t + 0.17, 0.09, 0.14));
+export const murmur = t => some(3, k => brush(t + k * 0.13, 0.03, 0.11));
+export const lead = (m, sec) => t => soloist(m, t, sec, 0.3);
+export const strings = (ch, sec) => t => [0, 1].forEach(k => orch(k, ch, t, sec / 2, 0));
