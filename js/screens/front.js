@@ -5,6 +5,7 @@
 // A sign is a name, and a small line that says what it is for. Your coins are there too, once the bookings are open. Only the bookings can be shut, until the first gig: they have a lock.
 
 import {$, flow, g, to} from '../state.js';
+import {takeUp} from '../content/soloist.js';
 import {ic} from '../draw/art.js';
 import {frame, scene} from '../draw/places.js';
 import {lastOpen} from '../play/progress.js';
@@ -45,6 +46,7 @@ function todaySign() {
 
 export function drawFront() {
   const v = lastOpen();
+  takeUp();
   openPage(
     'front',
     `<div class="front">${scene(v, win.w / win.h, band(), {view: stageView(v)})}${bookingsOpen() ? purse() : ''}<div class="ways">${todaySign()}${sign('rehearsal', 'Rehearsal', 'Warm up and practise')}${sign('career', 'Career', 'Lessons and gigs')}${sign('bookings', 'Bookings', 'Play songs for coins', !bookingsOpen())}</div></div>`,

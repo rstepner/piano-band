@@ -48,6 +48,97 @@ body {
 [hidden] {
   display: none !important;
 }
+/* the keyboard on the screen (js/piano/screen.js). The page ends above it: whatever is fixed to the page is laid out in what is left */
+:root {
+  --glass: calc(clamp(128px, 24vh, 210px) + var(--under, 0px));
+}
+body.keyed {
+  height: calc(100% - var(--glass));
+  transform: translateZ(0);
+}
+#glass {
+  position: fixed;
+  inset: auto 0 0;
+  display: none;
+  flex-direction: column;
+  height: var(--glass);
+  padding: 0 var(--side-r) calc(6px + var(--under, 0px)) var(--side-l);
+  background: var(--plum);
+  color: var(--cream);
+  font:
+    600 15px/1.15 Figtree,
+    system-ui,
+    sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+body.keyed ~ #glass {
+  display: flex;
+}
+#glass p {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 32px;
+  margin: 0;
+}
+#glass button {
+  min-height: 26px;
+  padding: 0 12px;
+  border: 2px solid var(--cream);
+  border-radius: 13px;
+  background: none;
+  color: var(--cream);
+  font: inherit;
+  white-space: nowrap;
+  flex: none;
+}
+.upright #glass p {
+  gap: 8px;
+  font-size: 14px;
+}
+/* not while you play */
+body:is(.run, :has(#copy:not([hidden]))) ~ #glass button {
+  display: none;
+}
+#glass > div {
+  position: relative;
+  flex: 1;
+  display: flex;
+  width: 100%;
+  max-width: calc(var(--n) * 62px);
+  margin: 0 auto;
+  touch-action: none;
+  cursor: pointer;
+}
+#glass i {
+  flex: 1;
+  display: grid;
+  place-items: end center;
+  padding-bottom: 4px;
+  border: solid var(--plum);
+  border-width: 0 1px;
+  border-radius: 0 0 6px 6px;
+  background: var(--cream);
+  color: var(--plum);
+  font-size: 15px;
+  font-style: normal;
+  font-weight: 800;
+}
+#glass .black {
+  position: absolute;
+  z-index: 1;
+  left: calc((var(--at) - 0.3) * 100% / var(--n));
+  width: calc(60% / var(--n));
+  height: 60%;
+  border-width: 0 2px 3px;
+  background: var(--plum);
+}
+#glass .down {
+  background: var(--teal);
+  color: var(--cream);
+}
 h1 {
   position: absolute;
   width: 1px;
@@ -277,12 +368,6 @@ body.words:is(.bare, .slim, .upright *) #say {
 body.words:is(.bare, .slim, .upright *) #say.up {
   top: var(--y);
   bottom: auto;
-}
-body.words:is(.bare, .slim) #keys {
-  translate: 0 -40px;
-}
-body.words:is(.bare, .slim):has(#say.up) #keys {
-  translate: 0 40px;
 }
 /* between two rounds there is only time for the short line */
 body.words.led #small {
@@ -1635,8 +1720,7 @@ body[data-at=''] #play .ring {
 .stop > .star {
   width: calc(64 * var(--u));
 }
-/* played, but not learned yet, or a star of a gig that waits for the one for the notes */
-.star.hollow > path,
+/* played, but not learned yet */
 .hollow > .star > path {
   stroke: var(--coral);
   stroke-width: 11;
@@ -2320,6 +2404,11 @@ body[data-at='shop'] #hm {
   flex: 1;
   height: 100%;
 }
+.upright .offer .coins {
+  gap: 6px;
+  font-size: calc(20 * var(--u));
+  white-space: nowrap;
+}
 .shop {
   position: relative;
   display: grid;
@@ -2491,11 +2580,48 @@ body[data-at='shop'] #hm {
 .missed h2 {
   font-size: calc(28 * var(--u));
 }
+.missed p {
+  margin: calc(3 * var(--u)) 0 0;
+  font-size: calc(18 * var(--u));
+  line-height: 1.2;
+  font-weight: 600;
+}
 .missed svg {
   display: block;
   width: 100%;
-  height: calc(134 * var(--u));
+  height: calc(88 * var(--u));
   margin-top: calc(6 * var(--u));
+}
+/* what went well, and what to work on, over the stars */
+.review {
+  left: calc((59 - 466) * var(--u));
+  top: calc((227 - 220) * var(--u));
+  width: calc(440 * var(--u));
+}
+.review p {
+  margin: 0 0 calc(2 * var(--u));
+  font-size: calc(17 * var(--u));
+  line-height: 1.18;
+  font-weight: 600;
+}
+.review ~ .won:is(div) {
+  translate: 0 calc(12 * var(--u));
+}
+/* slower, or one hand: one over the other at the end of the line. The next member of the band waits until the tune is yours */
+body[data-ease] {
+  .nm {
+    display: none;
+  }
+  :is(#slower, #onehand) {
+    --x: 690;
+    --y: 280;
+    --w: 104;
+    --h: 40;
+    font-size: calc(17 * var(--u));
+  }
+  #onehand {
+    --y: 328;
+  }
 }
 .missed text,
 .won text {
@@ -2533,6 +2659,8 @@ body[data-at='shop'] #hm {
   display: flex;
   justify-content: center;
   gap: calc(4 * var(--u));
+  font-size: calc(17 * var(--u));
+  font-weight: 700;
 }
 .nm i {
   display: grid;
@@ -2596,6 +2724,44 @@ body[data-kind='step']:has(.nm) {
 }
 .pay .ic {
   height: calc(52 * var(--u));
+}
+/* what coins are for, with the first ones */
+.pay small {
+  position: absolute;
+  top: calc(98 * var(--u));
+  left: 0;
+  width: max-content;
+  color: var(--plum);
+  font-size: calc(18 * var(--u));
+  font-weight: 600;
+}
+/* a gig that opens the next place: in one line under the road */
+[data-kind='end'] .pay {
+  left: calc((380 - 466) * var(--u));
+  top: calc((394 - 220) * var(--u));
+  gap: calc(8 * var(--u));
+  height: calc(32 * var(--u));
+  font-size: calc(28 * var(--u));
+  .ic {
+    height: calc(30 * var(--u));
+  }
+  small {
+    position: static;
+    margin-left: calc(8 * var(--u));
+    font-size: calc(17 * var(--u));
+  }
+}
+/* the last gig */
+body[data-kind='step'] {
+  .won:is(div):has(~ .pay) {
+    --star: 68;
+    --x: 59;
+  }
+  .pay {
+    left: calc((292 - 466) * var(--u));
+    top: calc((280 - 220) * var(--u));
+    font-size: calc(40 * var(--u));
+  }
 }
 [data-kind='paid'] {
   .won:is(div) {
@@ -2761,6 +2927,10 @@ body[data-kind='step']:has(.nm) {
   #missed .ic {
     height: calc(20 * var(--u));
   }
+  .review {
+    position: static;
+    width: auto;
+  }
   /* the whole tune again is not offered beside the bit to fix: it was not clear how the two differ */
   #again {
     display: none;
@@ -2769,6 +2939,23 @@ body[data-kind='step']:has(.nm) {
     --x: 750;
     --y: 346;
     --w: 56;
+  }
+  /* but another take of a recording is */
+  &[data-takes] #again {
+    --x: 820;
+    --y: 346;
+    --w: 56;
+    display: grid;
+  }
+  &[data-ease] :is(#slower, #onehand) {
+    --x: 820;
+    --y: 332;
+  }
+  &[data-ease] #onehand {
+    --y: 378;
+  }
+  &[data-ease]:has(#again[hidden]) :is(#slower, #onehand) {
+    --x: 752;
   }
   .nm {
     display: none;
@@ -2927,6 +3114,20 @@ body[data-kind='step']:has(.nm) {
 .upright .won:is(div):has(.touch) {
   --star: 76;
 }
+.upright .review {
+  left: calc(-195 * var(--u));
+  top: calc(12 * var(--u));
+  width: calc(390 * var(--u));
+  text-align: center;
+}
+.upright .review ~ .won:is(div) {
+  translate: -50% calc(76 * var(--u));
+}
+.upright .review ~ .nm {
+  scale: 0.75;
+  translate: 0 calc(60 * var(--u));
+  transform-origin: 50% 0;
+}
 .upright .nm {
   left: calc(-66 * var(--u));
   top: calc(158 * var(--u));
@@ -2990,6 +3191,20 @@ body[data-kind='step']:has(.nm) {
     --y: 366;
     --w: 60;
   }
+  :is(#slower, #onehand) {
+    --x: 302;
+    --y: 352;
+    --w: 110;
+  }
+  #onehand {
+    --y: 400;
+  }
+  &[data-ease] #again {
+    --x: 60;
+  }
+  &[data-ease] #play {
+    --x: 206;
+  }
 }
 .upright body[data-kind='faster'][data-at='res'] {
   #faster {
@@ -3020,7 +3235,32 @@ body[data-kind='step']:has(.nm) {
     text-align: center;
   }
   .missed svg {
-    height: calc(150 * var(--u));
+    height: calc(94 * var(--u));
+  }
+  .review {
+    width: auto;
+  }
+  &[data-takes] #again {
+    --x: 361;
+    --y: 328;
+    --w: 56;
+  }
+  &[data-ease] {
+    #missed {
+      --x: 24;
+    }
+    #play {
+      --x: 228;
+    }
+    :is(#slower, #onehand),
+    &:has(#again[hidden]) :is(#slower, #onehand) {
+      --x: 294;
+      --y: 314;
+    }
+    #onehand,
+    &:has(#again[hidden]) #onehand {
+      --y: 360;
+    }
   }
   #missed {
     --x: 83;
@@ -3073,6 +3313,31 @@ body[data-kind='step']:has(.nm) {
     --x: 254;
     --y: 34;
     --w: 92;
+  }
+}
+/* the coins: of a booking over the buttons, of a gig under all of it, of the last gig over the prize. What they are for stands lowest */
+.upright .pay small {
+  position: absolute;
+  top: calc(224 * var(--u));
+  left: 50%;
+  margin: 0;
+  font-size: calc(17 * var(--u));
+  translate: -50%;
+}
+.upright body[data-kind='end'] .pay {
+  left: 0;
+  top: calc(396 * var(--u));
+  small {
+    top: calc(40 * var(--u));
+  }
+}
+.upright body[data-kind='step'] .pay {
+  left: 0;
+  top: calc(112 * var(--u));
+  height: calc(40 * var(--u));
+  font-size: calc(32 * var(--u));
+  .ic {
+    height: calc(34 * var(--u));
   }
 }
 
@@ -3164,11 +3429,50 @@ body[data-kind='step']:has(.nm) {
 .dots .no {
   opacity: 0.4;
 }
+.off {
+  grid-area: 2 / 2;
+  align-self: end;
+  justify-self: center;
+  z-index: 1;
+  max-width: calc(100% - 40px);
+  margin: 0 var(--side-r) 14px 20px;
+  padding: 6px 18px;
+  border: var(--line);
+  border-radius: 18px;
+  background: var(--cream);
+  font-size: max(16px, 18 * var(--u));
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+}
+.off:empty {
+  display: none;
+}
+/* under the picture, where nothing else is */
+#copy:has(.low:empty) .off {
+  grid-area: 3 / 2;
+  align-self: center;
+  max-width: calc(100% - 200px);
+  margin: 0 0 var(--e-b);
+}
+.upright .off,
+.upright #copy:has(.low:empty) .off {
+  grid-area: 4 / 1;
+  align-self: start;
+  max-width: calc(100% - 40px);
+}
+/* the key you pressed in place of the one that is lit */
+:is(rect, g).stray,
+.stray rect {
+  fill: var(--pink);
+}
 .pic {
+  grid-area: 2 / 2;
   min-height: 0;
   padding: 10px var(--side-r) 8px 20px;
 }
 .learn {
+  grid-area: 1 / 2;
   max-width: 1200px;
   margin: 0;
   padding: calc(14px + var(--e-t)) var(--side-r) 0 20px;
@@ -3212,6 +3516,7 @@ body[data-kind='step']:has(.nm) {
   padding: 12px 16px;
 }
 .low {
+  grid-area: 3 / 2;
   container-type: inline-size;
   display: grid;
   place-items: center;
@@ -3278,12 +3583,14 @@ body[data-kind='step']:has(.nm) {
   top: calc(26px + var(--e-t));
 }
 .upright .pic {
+  grid-area: 3 / 1;
   align-self: center;
   width: 100%;
   height: min(100%, 78vw);
   padding: 16px;
 }
 .upright .learn {
+  grid-area: 2 / 1;
   padding: 18px 16px 0;
 }
 .upright .learn b {
@@ -3291,6 +3598,7 @@ body[data-kind='step']:has(.nm) {
   font-size: calc(26 * var(--u));
 }
 .upright .low {
+  grid-area: 4 / 1;
   margin: 0 16px calc(80px + var(--e-b));
 }
 .upright .low .keys {
@@ -3687,6 +3995,19 @@ body[data-kind='step']:has(.nm) {
   font-size: calc(19 * var(--u));
   line-height: 1.3;
 }
+/* a whole tune was before it: what was said of that and what comes next, over the line at the foot */
+html:not(.upright) .tell.much {
+  p:not(.foot) {
+    font-size: calc(17 * var(--u));
+    line-height: 1.22;
+  }
+  h2 {
+    font-size: calc(26 * var(--u));
+  }
+  > div:first-child {
+    padding-top: calc(6 * var(--u));
+  }
+}
 /* how the last part went */
 .tell .line {
   display: flex;
@@ -3734,6 +4055,28 @@ body[data-kind='step']:has(.nm) {
 }
 .tell .go .ic {
   height: 48%;
+}
+/* slower, or one hand. They stand in the row of the others, which gets wider to the left, so the yellow button keeps its place */
+.tell .ease {
+  display: contents;
+}
+.tell .ease[hidden] {
+  display: none;
+}
+.ease button {
+  flex: none;
+  min-height: max(44px, calc(44 * var(--u)));
+  padding: 0 calc(12 * var(--u));
+  font-size: calc(18 * var(--u));
+}
+html:not(.upright) .tell:has(.ease:not([hidden])) {
+  .acts > div {
+    align-self: flex-end;
+    width: max-content;
+  }
+  > div:first-child {
+    margin-right: calc(98 * var(--u));
+  }
 }
 /* the seconds until it starts by itself */
 .tell .go {
@@ -3954,6 +4297,10 @@ body[data-kind='step']:has(.nm) {
   gap: 10px;
   width: min(560px, 100%);
 }
+#note [data-n='screen'] {
+  min-height: 56px;
+  border-radius: 28px;
+}
 #note[data-kind='lost'] > div {
   width: min(500px, 100%);
   padding: 24px;
@@ -4008,20 +4355,32 @@ body[data-kind='step']:has(.nm) {
 .find {
   display: grid;
   justify-items: center;
-  gap: 22px;
+  align-content: center;
+  gap: calc(14 * var(--u));
   width: 100%;
+  padding: 0 var(--side-r) 0 var(--side-l);
 }
 .find .pianopic {
-  width: min(600px, 86%, 140vh);
+  width: min(calc(300 * var(--u)), 70%);
+}
+.find.none .pianopic {
+  width: min(calc(260 * var(--u)), 50%);
 }
 .find h2 {
-  font-size: 30px;
+  font-size: calc(28 * var(--u));
 }
-.find p {
-  margin: -12px 16px 0;
-  font-size: 19px;
+.find > p,
+.find ul {
+  max-width: calc(640 * var(--u));
+  margin: 0;
+  padding: 0;
+  font-size: max(16px, 17 * var(--u));
+  text-wrap: balance;
 }
-.find .kept {
+.find ul {
+  list-style: none;
+}
+.find > .kept {
   font-size: 15px;
 }
 .pianos {
@@ -4031,9 +4390,33 @@ body[data-kind='step']:has(.nm) {
   gap: 12px;
 }
 .pianos button {
-  min-width: 210px;
-  min-height: 64px;
-  border-radius: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  min-width: 250px;
+  min-height: 70px;
+  margin: 0;
+  padding: 8px 20px;
+  border-radius: 35px;
+  text-align: left;
+}
+.pianos span {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.pianos small {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+}
+.upright .pianos {
+  flex-direction: column;
+}
+#ob > .back {
+  right: auto;
+  left: var(--side-l);
 }
 /* what the dream is for, over the hall */
 .quiz {
@@ -4057,6 +4440,11 @@ body[data-kind='step']:has(.nm) {
   font-size: 20px;
   font-weight: 700;
 }
+.quiz small {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+}
 .quiz button {
   flex: none;
 }
@@ -4066,6 +4454,36 @@ body[data-kind='step']:has(.nm) {
   padding: 14px 20px;
   text-align: center;
   text-wrap: balance;
+}
+/* two ways to begin, side by side */
+.quiz.new {
+  top: auto;
+  bottom: calc(16px + var(--e-b));
+  align-items: stretch;
+  gap: 28px;
+  padding: 16px 24px;
+  text-align: center;
+}
+.quiz.new > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 290px;
+}
+.quiz.new button {
+  min-height: 60px;
+  padding: 0 28px;
+  border-radius: 30px;
+}
+.quiz.new p {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.upright .quiz.new {
+  gap: 16px;
 }
 #ob .hall {
   position: absolute;
@@ -4140,6 +4558,26 @@ body[data-kind='step']:has(.nm) {
   left: clamp(140px + var(--e-l), var(--at), 100% - 250px);
   bottom: calc(26px + var(--e-b));
   translate: -50%;
+}
+/* why they join */
+#scene > .tag small {
+  display: block;
+  max-width: 330px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+#scene > .tag:has(small) {
+  left: clamp(220px + var(--e-l), var(--at), 100% - 330px);
+  width: max-content;
+  height: auto;
+  padding-block: 8px;
+  text-align: left;
+  white-space: normal;
+}
+.upright #scene > .tag:has(small) {
+  left: 50%;
+  max-width: calc(100% - 32px);
 }
 #scene > .tag .ic {
   height: 32px;
@@ -4325,11 +4763,6 @@ body[data-kind='step']:has(.nm) {
 
 /* ---------- what moves by itself ---------- */
 @media (prefers-reduced-motion: no-preference) {
-  /* the bell rings when you open it, from the point it hangs on */
-  #bell[aria-expanded='true'] .ic {
-    transform-origin: 50% 12%;
-    animation: ring 1s ease-in-out;
-  }
   /* The band on the first screen plays quietly to itself, one beat a second. Each part turns round its own point: draw/people.js. */
   .front .b-body {
     animation: breathe 1s infinite alternate ease-in-out;
@@ -4420,23 +4853,6 @@ body[data-kind='step']:has(.nm) {
   *,
   *::before {
     transition: none !important;
-  }
-}
-@keyframes ring {
-  15% {
-    transform: rotate(24deg);
-  }
-  32% {
-    transform: rotate(-20deg);
-  }
-  49% {
-    transform: rotate(14deg);
-  }
-  66% {
-    transform: rotate(-9deg);
-  }
-  83% {
-    transform: rotate(4deg);
   }
 }
 @keyframes breathe {
@@ -4596,6 +5012,26 @@ body[data-kind='step']:has(.nm) {
 .chips .on {
   background: var(--teal);
   color: var(--cream);
+}
+
+/* what was said of a gig that went well: a box of its own over the picture */
+.chips:has(.talk) {
+  flex-direction: column;
+  align-items: center;
+}
+.chips .talk {
+  display: block;
+  padding: 6px 14px;
+  text-align: center;
+  font-weight: 600;
+}
+.chips .talk p {
+  margin: 0;
+  line-height: 1.3;
+}
+.upright .chips .talk {
+  width: calc(398 * var(--u));
+  white-space: normal;
 }
 
 /* bars to play by heart */
@@ -5072,11 +5508,6 @@ body[data-kind='step']:has(.nm) {
 #sprint .boards {
   max-width: calc(760 * var(--u));
 }
-/* its button on the wheel of keys stands beside another one, or they would not all fit on a small phone */
-.keyring:has([data-sprint]) > div {
-  flex: none;
-  width: max(300 * var(--u), 290px);
-}
 /* the round you are in on the left, and how far the ghost is behind on its side of the road */
 #sprint .hud {
   right: var(--side-r);
@@ -5131,4 +5562,35 @@ body[data-kind='step']:has(.nm) {
   flex-basis: auto;
   font-size: calc(15 * var(--u));
   line-height: 1;
+}
+
+/* in the test, for who gets lost in it (js/play/offer.js) */
+#offer {
+  position: fixed;
+  z-index: 5;
+  left: calc(var(--side-l) + 62px);
+  top: calc(12px + var(--e-t));
+  flex-direction: column;
+  gap: 0;
+  min-height: 54px;
+  padding: 4px 16px;
+  border-radius: 27px;
+  font-size: 17px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+#offer small {
+  font-size: 14px;
+  font-weight: 600;
+}
+.upright #offer {
+  left: calc(var(--side-l) + 56px);
+  padding: 4px 8px;
+  font-size: 16px;
+}
+.upright #offer small {
+  font-size: 13px;
+}
+body:not(.run) #offer {
+  display: none;
 }

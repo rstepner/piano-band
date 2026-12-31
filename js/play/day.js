@@ -11,9 +11,10 @@ import {
   lastDay,
   lastOpen,
   layersAt,
-  learned,
   needs,
   nextUp,
+  isThrough,
+  ready,
   setFor,
   stepsDone,
   yours,
@@ -33,7 +34,7 @@ const DONE = {
   back: id => lastDay(id) === today(),
   step(id, k, recap) {
     const l = LESSONS.find(l => l.id === id);
-    return recap ? yours(l.parts[k]) : !!stepsDone(l)[k];
+    return recap ? yours(l.parts[k]) || isThrough(l.parts[k]) : !!stepsDone(l)[k];
   },
   bit: (id, k) => DONE.step(id, k),
   layer: (v, id) => !!layersAt(v).find(x => x.p.id === id)?.done,
@@ -73,7 +74,7 @@ const upNext = () => {
 // how far the gig is
 export function untilGig() {
   const v = lastOpen(),
-    left = setFor(v).filter(l => !learned(l)).length,
+    left = setFor(v).filter(l => !ready(l)).length,
     {id} = nextToday();
   if (left) return `${many(left, 'lesson')} left before your ${gigNow()}.`;
   return id === 'gig' ? (gigPassed(v) ? '' : 'You are ready for it.') : `One more thing before your ${gigNow()}.`;

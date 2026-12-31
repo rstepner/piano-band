@@ -29,7 +29,7 @@ export function gigs() {
     `<div class="gigs"><div class="top">${purse()}<button class="round" data-shop aria-label="Shop">${ic('shop')}</button></div>${offers()
       .map(({id, place}, k) => {
         const name = titleOf(id),
-          pay = `${fee(id)} to ${fee(id) + 3 * tip(id)}`; // with no star, and with all three
+          pay = `up to ${fee(id) + 3 * tip(id)}`; // with nearly every note right, and all three stars
         return `<button class="offer" data-gig="${k}" aria-label="${BOOKED[place]}: ${name}, ${pay} coins"><em>${tableau(place, win.up ? [1, 1] : [258, 190], 0)}</em><span><b>${name}</b><i class="coins">${coins(pay)}</i></span></button>`;
       })
       .join('')}${closed()}</div>`,
@@ -68,11 +68,13 @@ const PICTURE = {
   stage: id =>
     `<svg viewBox="${{lights: '100 40 250 200', spots: '60 40 200 200', star: '340 30 208 214'}[id]}"><image href="art/stage-${id}.webp" width="844" height="450"/></svg>`,
 };
-// What a thing is good for: more coins for each booking, and one that it opens. Of a prize, how you win it.
-function perk({id, pays, prize}) {
+// What a thing is good for: more coins for each booking, and one that it opens. Of a prize, how you win it. With no thing chosen, what all of it is for.
+function perk(thing) {
+  if (!thing) return '<p class="perk">What is in use makes every booking pay more</p>';
+  const {id, pays, prize} = thing;
   if (prize) return `<p class="perk">Pass the ${lower(VENUE[HALL].name)} gig to win it</p>`;
   const p = opened(id);
-  return `<p class="perk">+${pays} coins a booking${p ? `, opens ${titleOf(p.id)}` : ''}</p>`;
+  return `<p class="perk">Every booking pays ${pays}% more${p ? `, opens ${titleOf(p.id)}` : ''}</p>`;
 }
 // The one button: buy what you try on, or see the bookings that pay for it, or the road that leads to a prize. Once it is yours it leads back to them.
 function button(now, news) {
@@ -106,7 +108,7 @@ export function shop(news) {
           return `<button data-thing="${id}" aria-pressed="${id === tried || used}" aria-label="${name}, ${own ? (used ? 'in use' : 'yours') : prize ? `closed. ${VENUE[HALL].name}` : price + ' coins'}" class="${own ? 'own' : ''}${!own && price > money() ? ' dear' : ''}${id === tried ? ' try' : ''}">${PICTURE[shelf.id](id)}<span class="${own ? 'tick' + (used ? ' on' : '') : prize ? 'prize' : 'coins'}">${own ? ic('ok') : prize ? `${ic('lock')}${VENUE[HALL].name}` : coins(price)}</span></button>`;
         })
         .join('')}</div>` +
-      (now ? perk(now) : '') +
+      perk(now) +
       button(now, news) +
       `</div></div>`,
   );

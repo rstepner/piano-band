@@ -5,6 +5,7 @@ import {g, save, src} from './state.js';
 import {lesson} from './content/lessons.js';
 import {crew} from './draw/stage.js';
 import {again, closeMic, greet} from './piano/input.js';
+import './piano/screen.js';
 import {ownSign, silence, tuneKeys, wakeKeys} from './piano/own.js';
 import {front} from './screens/front.js';
 import {ob} from './screens/first-run.js';

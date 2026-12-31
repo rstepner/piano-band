@@ -30,13 +30,13 @@ export function keysSvg(want, lab = {}) {
       const m = 12 * (o + 1) + k,
         x = i++ * W;
       white +=
-        `<rect x="${x}" width="${W}" height="${H}" fill="${lit(m) || '#fff6ea'}" stroke="#35102e"/>` +
+        `<rect data-m="${m}" x="${x}" width="${W}" height="${H}" fill="${lit(m) || '#fff6ea'}" stroke="#35102e"/>` +
         num(m, x + W / 2, H - 14, '#35102e');
       if (m === 60)
         white += `<text x="${x + W / 2}" y="${H - 4}" text-anchor="middle" font-size="9" font-weight="800" fill="#35102e">C</text>`;
       if (k !== 4 && k !== 11)
         black +=
-          `<rect x="${x + W - 4.5}" width="9" height="${H * 0.62}" rx="1.5" fill="${ON_BLACK[lit(m + 1)] || '#35102e'}" stroke="#35102e"/>` +
+          `<rect data-m="${m + 1}" x="${x + W - 4.5}" width="9" height="${H * 0.62}" rx="1.5" fill="${ON_BLACK[lit(m + 1)] || '#35102e'}" stroke="#35102e"/>` +
           num(m + 1, x + W, H * 0.62 - 5, '#35102e');
     }
   return `<svg viewBox="-4 -4 ${i * W + 8} ${H + 8}">${white + black}</svg>`;
@@ -96,9 +96,8 @@ const IC = {
   again: '<path class="l" d="M5 5v5.500h5.500M5.500 10.500a7.500 7.500 0 1 1-1 5"/>',
   close: '<path class="l" d="M5 5l14 14M19 5L5 19"/>',
   hear: '<path d="M2 9v6h4l6 5V4L6 9z"/><path class="l" d="M15.500 9q2.500 3 0 6M18.500 6q5 6 0 12"/>',
-  bell: '<path class="l" d="M4.500 17.500q2.500-2.500 2.500-7.500a5 5 0 0 1 10 0q0 5 2.500 7.500zM12 5V3M10 21h4"/>',
   drum: '<path class="l" d="M3.500 11v7c0 4 17 4 17 0v-7M8 2.500l5 7M20 3l-6 6.500"/><ellipse class="l" cx="12" cy="11" rx="8.500" ry="3"/>',
-  coin: '<circle class="l" cx="12" cy="12" r="10"/><path d="M12 5.500l2 4.300 4.700.500-3.500 3.200 1 4.700-4.200-2.400-4.200 2.400 1-4.700-3.500-3.200 4.700-.500z"/>',
+  coin: '<circle class="l" cx="12" cy="12" r="10"/><rect x="10" y="6.500" width="4" height="11" rx="1.500"/>',
   shirt: '<path class="l" d="M8.500 3L2 7l2.500 4.500L7 10.500V21h10V10.500l2.500 1L22 7l-6.500-4q-3.500 3.500-7 0z"/>',
   gear: '<path class="l" d="M2.500 8h19v12h-19zM8.500 8V4h7v4M2.500 13.500h19M12 12v3.500"/>',
   shop: '<path class="l" d="M4 8.500h16L21 21H3zM8 11V7a4 4 0 0 1 8 0v4"/>',
@@ -165,9 +164,9 @@ export function ringPic(done, fresh = -1) {
     .join('')}</svg>`;
 }
 // a star with a sign on it. label: what it is, for a screen reader. won: it is yours. word: under it
-// word: what it is for, under it. more: small lines under that. hollow: won, but it does not count yet
-export const starPic = (icon, label, won, word = '', more = [], hollow) =>
-  `<svg class="star${won ? ' won' : hollow ? ' hollow' : ''}" viewBox="-52 -52 104 104" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><path d="M0-48L13-15 48-12 21 11 30 46 0 27-30 46-21 11-48-12-13-15z"/><g transform="translate(-15 -14) scale(1.25)">${IC[icon] || ''}</g>${word && `<text y="76" text-anchor="middle">${word}</text>`}${more.map((t, i) => `<text class="more" y="${102 + 23 * i}" text-anchor="middle">${t}</text>`).join('')}</svg>`;
+// word: what it is for, under it. more: small lines under that.
+export const starPic = (icon, label, won, word = '', more = []) =>
+  `<svg class="star${won ? ' won' : ''}" viewBox="-52 -52 104 104" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><path d="M0-48L13-15 48-12 21 11 30 46 0 27-30 46-21 11-48-12-13-15z"/><g transform="translate(-15 -14) scale(1.25)">${IC[icon] || ''}</g>${word && `<text y="76" text-anchor="middle">${word}</text>`}${more.map((t, i) => `<text class="more" y="${102 + 23 * i}" text-anchor="middle">${t}</text>`).join('')}</svg>`;
 // The road from x = a to b, in pixels, at a scale: a plum line with sand in it, coral as far as you have come.
 export const roadY = (x, u, high = 8) => high * u * Math.sin(x / (75 * u) - 0.6);
 export function roadPic(a, b, to, u, {high} = {}) {

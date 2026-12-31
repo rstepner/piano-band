@@ -6,7 +6,6 @@ import {$, flow, g, save, to} from '../state.js';
 import {addSong, addedSong, addedSongs, dropSong, isAdded} from '../content/added.js';
 import {openChase} from '../chase/chase.js';
 import {fromSign} from '../chase/daily.js';
-import {openSprint} from '../chase/sprint.js';
 import {BOOKINGS} from '../content/bookings.js';
 import {EARLINES} from '../content/ear.js';
 import {LESSONS} from '../content/lessons.js';
@@ -187,7 +186,7 @@ function keyPage() {
       k => keyOpen(at(k)),
     )}<div><h2>${name(p)}</h2><p>${level ? (level < LEVELS ? `Next: ${brings(p, level + 1)}.` : 'All five pieces are yours.') : 'New to you. One steady round makes it yours.'}</p>` +
       `<button class="go" data-practise="${p.id}" aria-label="Practise ${name(p)}">${ic('play')}</button>` +
-      `<span>${canMix(pieces) ? '<button data-practise="mix">Mix the keys you know</button>' : ''}${on === 'scales' ? `<button data-practise="${key}">Two octaves</button>` : ''}${on === 'scales' && level ? '<button data-sprint>Race your ghost</button>' : ''}</span></div></div>`,
+      `<span>${canMix(pieces) ? '<button data-practise="mix">Mix the keys you know</button>' : ''}${on === 'scales' ? `<button data-practise="${key}">Two octaves</button>` : ''}</span></div></div>`,
   );
 }
 
@@ -196,7 +195,6 @@ $('card').addEventListener('click', e => {
   const hit = q => e.target.closest(q)?.dataset;
   if (hit('[data-warmup]')) return warmup();
   if (hit('[data-chase]')) return openChase(fromSign);
-  if (hit('[data-sprint]')) return openSprint(SC1.find(p => p.of === key));
   if (hit('[data-list]')) {
     on = hit('[data-list]').list;
     key = going = '';

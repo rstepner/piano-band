@@ -23,15 +23,36 @@ export function turn(p) {
 // A scale or chords are over, with so many steady laps. One brings a new key to its first level, three on a new day bring any other key further.
 // Call it before the best speed is saved. Returns true when the band has more to play in this key from now on.
 // need: fewer laps are enough when other keys came between them.
-export function grow(p, steady, need = 3) {
+const NEED = 3;
+export function grow(p, steady, need = NEED) {
   const key = p.of,
     level = levelFor(p),
+    all = steady && steady + rodeToday(key), // what the chase has done today counts with it
     most = p.step === undefined ? LEVELS - (p.side !== 'b') : Math.min(LEVELS, p.step + 1); // the last level of a scale is for both hands
-  if (!key || steady < (level ? need : 1) || grewToday(p)) return false;
+  if (!key || all < (level ? need : 1) || !all || grewToday(p)) return false;
   save.keys = save.keys || {};
   save.keys[key] = {...save.keys[key], level: Math.max(level, Math.min(most, level + 1)), day: today()};
   store();
   return level > 0 && level < most;
+}
+
+// Rounds you played in the chase today (js/chase/practice.js), of each key: a second way to do the same work. They add up with the rounds of the rehearsal, until the page is closed.
+let rode = {};
+const rodeToday = key => (rode.day === today() && rode[key]) || 0;
+// So many steady rounds of p in a run of the chase, at bpm: they count as in the rehearsal, three for a level and one for a new key.
+// The walls ask for the chords as you know them, not for the new thing of this level. So there the last round has to be one of the rehearsal: short.
+// Returns {p, was, level, rounds: of today, need, short, before: had it grown today already?}.
+export function ride(p, rounds, bpm) {
+  const key = p.of,
+    was = levelOf(key),
+    before = grewToday(p),
+    short = was > 0 && p.kind === 'Chords';
+  if (!short) grow(p, rounds);
+  if (rode.day !== today()) rode = {day: today()};
+  rode[key] = Math.min(rodeToday(key) + rounds, short ? NEED - 1 : NEED);
+  if (rounds && !was) save.best[p.id] ||= bpm; // the scales you have a speed for bring the guitarist (progress.js)
+  store();
+  return {p, was, level: levelOf(key), rounds: rode[key], need: NEED, short, before};
 }
 
 // it has grown today, and does so once a day

@@ -14,6 +14,7 @@
 
 import {$, cur, flow, g, md, save, src, store, to, today} from '../state.js';
 import {openChase} from '../chase/chase.js';
+import {routeToday} from '../chase/daily.js';
 import {er} from '../content/ear.js';
 import {LESSONS} from '../content/lessons.js';
 import {ALL, byId, kind, piece, short} from '../content/pieces.js';
@@ -55,12 +56,15 @@ import {
   leftScales,
   lessonNow,
   lettersFor,
+  isThrough,
   longestAgo,
+  markOf,
   mayComeBack,
   needs,
   played,
   readAt,
   readMost,
+  ready,
   setFor,
   songNow,
   starsOf,
@@ -68,9 +72,10 @@ import {
   tuneOf,
   yours,
 } from './progress.js';
-import {fixBars, how, inTime, pm, tempo} from './modes.js';
+import {easier, fixBars, how, inTime, pm, tempo} from './modes.js';
 import {STARS, count, needed} from './score.js';
 import {drawScale, gig, pick, putUp, setOf} from './sets.js';
+import {said} from './tale.js';
 import {hush, playPiece} from './tape.js';
 import {ringOf} from './teach.js';
 import {openWriting} from './write.js';
@@ -87,7 +92,7 @@ const LAPS = 3, // of the scale or the chords: when all are steady, their key gr
 
 document.body.insertAdjacentHTML(
   'beforeend',
-  `<section id="warm" hidden><button class="round" data-w="back" aria-label="Back">${ic('back')}</button><div class="rp"></div><div class="today"></div><div class="tell"><div role="status"></div><div class="acts"><button class="go" data-w="go"></button><div><button class="round" data-w="again" aria-label="Play it again">${ic('again')}</button><button class="skip" data-w="skip">Skip</button><button class="round" data-w="hear" aria-label="Hear it first">${ic('hear')}</button></div></div><p class="foot"></p></div></section>`,
+  `<section id="warm" hidden><button class="round" data-w="back" aria-label="Back">${ic('back')}</button><div class="rp"></div><div class="today"></div><div class="tell"><div role="status"></div><div class="acts"><button class="go" data-w="go"></button><div><button class="round" data-w="again" aria-label="Play it again">${ic('again')}</button><button class="skip" data-w="skip">Skip</button><span class="ease"><button data-w="slower">Slower</button><button data-w="hand">One hand</button></span><button class="round" data-w="hear" aria-label="Hear it first">${ic('hear')}</button></div></div><p class="foot"></p></div></section>`,
 );
 const box = $('warm');
 
@@ -168,7 +173,8 @@ export function mixKeys(list) {
   });
 }
 const tune = (p, more) => own('tune', short(p), () => p, {id: p.id, ...more});
-const notYours = p => `It is not yours yet. ${needed(p.ev.length)} of its ${p.ev.length} notes make it yours.`;
+const notYours = p =>
+  `It is not yours yet. Play ${needed(p.ev.length)} of its ${p.ev.length} notes right, and in time with the band.`;
 // the tune that was new last time, or a week ago
 function comeBack() {
   const back = dueBack();
@@ -176,9 +182,18 @@ function comeBack() {
 }
 const backAgain = (id, how) => {
   const p = byId(id),
-    missed = how === 'missed';
+    missed = how === 'missed',
+    hard = pm(p).hard && fixBars(p, 'b').length > 0; // a stretch of it would not go the last time: that comes first, and then all of it
   return tune(p, {
     missed,
+    ...(hard && {
+      what: 'Its hard bars first, slowly. Then all of it.',
+      go() {
+        flow.played = false;
+        delete pm(p).hard;
+        slowly(p);
+      },
+    }),
     why: missed
       ? notYours(p)
       : `${how === 'week' ? 'You learned it a week or more ago.' : 'It was new last time.'} Play it once more, so that it stays.`,
@@ -243,8 +258,8 @@ export function learnStop(p, id) {
 // two stars for the tune of a lesson: when you choose it, it needs no parts any more
 const playsWell = p => LESSONS.some(l => starsOf(`${l.id}.${l.parts.indexOf(p)}`) > 1);
 
-// A minute of the chase. It is no run of a piece, so what the others have from counted() and partOver() is done here.
-// It needs a keyboard, and the scale that its ramps ask for: the lesson of it is learned, or the dream skipped it.
+// A minute of the chase, on the route of the day (js/chase/daily.js). It is no run of a piece, so what the others have from counted() and partOver() is done here.
+// It needs a keyboard, and the scale that its ramps ask for: you are through with the lesson of it, or the dream skipped it.
 const canRide = () => (src === 'midi' || src === 'ble') && canChase();
 const ride = () => ({
   sign: 'chase',
@@ -253,13 +268,18 @@ const ride = () => ({
   go() {
     const part = now.parts[now.k];
     openChase({
-      secs: 60,
+      route: routeToday,
       now: true,
       back: toChoice,
       skip,
-      over({metres, practised = '', slow = ''}) {
+      over({metres, practised = '', counted, slow = ''}) {
         part.done = true;
-        part.went = {head: part.name, how: many(metres, 'metre'), read: [practised, slow].filter(Boolean).join(' ')};
+        if (counted?.grew.length) (now.grew ||= []).push(...counted.grew);
+        part.went = {
+          head: part.name,
+          how: many(metres, 'metre'),
+          read: [practised, counted?.words, slow].filter(Boolean).join(' '),
+        };
       },
       onward() {
         now.just = now.k;
@@ -454,7 +474,7 @@ export function practise(id) {
 const fullSong = o => ({
   sign: 'coin',
   name: 'Full song',
-  what: 'This is the gig: the whole song, one take, and then you are paid.',
+  what: 'The booking: the whole song in one take. The more notes are right, the better it pays.',
   why: `Each star adds ${tip(o.id)} coins.`,
   hear: byId(o.id),
   go() {
@@ -469,25 +489,47 @@ export function learnSong(o) {
   );
   starts({parts: [...parts, fullSong(o)], job: o});
 }
+// the bars of a tune that went wrong, as a part of its own
+function badBars(id) {
+  const p = byId(id),
+    {slips} = pm(p);
+  return {
+    sign: 'missed',
+    name: 'Fix this bit',
+    spot: true,
+    go() {
+      flow.played = false;
+      putUp(p);
+      pm(p).slips = slips; // also when you tap its sign to play it once more
+      md.slip = true;
+      to.play();
+    },
+  };
+}
 // Booking o went badly: the bars that went wrong, slowly, and then the full song is offered again.
 export function fixSong(o) {
-  const p = byId(o.id),
-    {slips} = pm(p),
-    fix = {
-      sign: 'missed',
-      name: 'Fix this bit',
-      spot: true,
-      go() {
-        flow.played = false;
-        putUp(p);
-        pm(p).slips = slips; // also when you tap its sign to play it once more
-        md.slip = true;
-        to.play();
-      },
-    };
+  const fix = badBars(o.id);
   setNow({k: 0, just: -1, ready: true, parts: [fix, fullSong(o)], job: o});
   fix.go();
 }
+// The gig of venue v went badly: the bars of tune id that cost the most, slowly, and then the gig is offered again. Of a recording that is the next take.
+export function fixGig(v, id) {
+  const fix = badBars(id);
+  setNow({k: 0, just: -1, ready: true, parts: [fix, wholeGig(v, true)], gig: v});
+  fix.go();
+}
+// the gig of venue v itself, as the last part of a rehearsal for it
+const wholeGig = (v, again) => ({
+  sign: 'mic',
+  name: gigNameOf(v),
+  what: goalOf(v),
+  why: '',
+  go() {
+    setNow(null);
+    gig(v, again);
+    to.play();
+  },
+});
 // Before the gig of venue v: a reminder of what it tests. A lesson for it that was never opened is taught first.
 export function refresh(v) {
   const ids = setOf(v),
@@ -505,19 +547,8 @@ export function refresh(v) {
       const taught = isNew ? [{...step(l, 0), laps: LAPS, ...(hands && {hands})}] : [];
       if (scale) return isNew ? taught : {...oneRound(scale), ...words};
       return [...taught, ...(isNew && all ? all : [p]).map(part)];
-    }),
-    whole = {
-      sign: 'mic',
-      name: gigNameOf(v),
-      what: goalOf(v),
-      why: '',
-      go() {
-        setNow(null);
-        gig(v);
-        to.play();
-      },
-    };
-  starts({parts: [...parts, whole], gig: v});
+    });
+  starts({parts: [...parts, wholeGig(v)], gig: v});
 }
 async function begin() {
   flow.busy = true;
@@ -554,6 +585,7 @@ const slowly = p => {
   to.play();
 };
 const last = () => now.parts[now.just]; // the part you come from
+const mine = () => yours(cur) || isThrough(cur); // its tune is yours, or played through by microphone
 // A tune that was missed the first time: its worst bars slowly, and then all of it follows (whole() in finish.js). A weak part of a tune comes once more too. Each only once.
 const onceMore = () => !!last()?.tried?.again || !!last()?.story?.weak;
 // Is there something to put right on the page? Then it waits until you have read it.
@@ -561,7 +593,7 @@ const toFix = part =>
   part?.story
     ? !part.story.clean
     : part?.tried
-      ? part.tried.again
+      ? part.tried.again || !mine()
       : !!part?.went?.read && !part.went.fine && part.sign !== 'chase';
 // The page waits for you: at the beginning, as you have just tapped and there is much to read, at the end, and before the whole song of a booking or a gig, which is the real thing.
 const waits = () =>
@@ -607,11 +639,26 @@ function foot() {
           ? 'starts it'
           : 'goes on',
     low = end && now.day ? 'brings one more' : now.just >= 0 && !onceMore() ? 'plays the last one again' : '',
-    tap = timer ? 'Tap the page to wait.' : waits() ? '' : 'Tap the page to go on.';
+    tap = timer
+      ? 'Tap the page to wait.'
+      : waits() || (onceMore() && piano)
+        ? ''
+        : `Tap the page to ${onceMore() ? 'play it once more' : 'go on'}.`;
   const says = [piano && now.ready && `A key at the top ${top}${low ? `, one at the bottom ${low}` : ''}.`, tap]
     .filter(Boolean)
     .join(' ');
   if (says !== box.querySelector('.foot').textContent) box.querySelector('.foot').textContent = says;
+}
+// not one note was right: no praise, but what to do
+function nothingYet({grew, parts}) {
+  const tries = parts.map(p => p.story || p.went).filter(Boolean);
+  if (grew || !tries.length || !tries.every(x => x.none)) return null;
+  return {
+    head: '',
+    name: `No note was ${src === 'mic' ? 'heard' : 'right'} yet`,
+    what: 'Is your piano on, and does the game hear it? Then play it again, slowly.',
+    why: '',
+  };
 }
 // what the page says when all is played
 function overWords({lesson, song, stop, grew, big, place}) {
@@ -625,13 +672,13 @@ function overWords({lesson, song, stop, grew, big, place}) {
       why: '',
     };
   }
-  const left = setFor(lastOpen()).filter(l => !learned(l)).length,
+  const left = setFor(lastOpen()).filter(l => !ready(l)).length,
     piece = needs(lastOpen()).find(n => n.id === 'big' && !n.done)?.p;
   return {
     head: grew ? levelledUp(grew) : '',
     name:
       lesson && played(lesson)
-        ? `Lesson ${parseInt(lesson.t)} ${learned(lesson) ? 'learned' : 'played'}`
+        ? `Lesson ${parseInt(lesson.t)} ${markOf(lesson)}`
         : big && layersAt(place).every(x => x.done)
           ? `That was all of ${short(big)}`
           : 'Well played',
@@ -649,7 +696,7 @@ function overWords({lesson, song, stop, grew, big, place}) {
 function dayWords({grew, parts}) {
   const l = lessonOf(parts.find(p => p.as?.[0] === 'step')?.as[1]);
   return {
-    head: grew ? levelledUp(grew) : l && learned(l) ? `Lesson ${parseInt(l.t)} learned` : '',
+    head: grew ? levelledUp(grew) : l && ready(l) ? `Lesson ${parseInt(l.t)} ${markOf(l)}` : '',
     name: 'Done for today',
     what: tomorrowSays(),
     why: untilGig(),
@@ -663,8 +710,9 @@ function wentLines(part) {
   if (story)
     return `<small>${esc(story.head)}</small>${line('ok', esc(story.good))}${line(story.clean ? 'ok' : 'fix', esc(story.fix))}`;
   if (!went) return '';
-  const sign = toFix(part) || (part.tried && !yours(cur)) ? 'fix' : went.good === false ? '' : 'ok';
-  return line(sign, `${went.head}: ${went.how}${went.read ? `<br>${went.read}` : ''}`);
+  const sign = toFix(part) && !part.tried?.easy ? 'fix' : went.good === false ? '' : 'ok',
+    then = !onceMore() && !(now.day && now.k === now.parts.length) && went.then; // what comes once more says it under its own name, and the end of the day says what comes tomorrow
+  return line(sign, [`${went.head}: ${went.how}`, went.read, then].filter(Boolean).join('<br>'));
 }
 // The notes that went wrong, in pink on their music: as many lines as there is room for, with the worst one.
 function slipped({p, slips}, place) {
@@ -721,13 +769,16 @@ function drawSigns() {
       what,
       why,
     } = more
-      ? {head: '', name: 'Once more', what: '', why: ''}
+      ? {head: '', name: 'Once more', what: was.went?.then || '', why: ''}
       : alone
-        ? {head: was.went.head, name: was.went.how, what: was.went.read || '', why: ''}
+        ? {
+            head: was.went.head,
+            name: was.went.how,
+            what: was.went.read || was.went.then || '',
+            why: (was.went.read && was.went.then) || '',
+          }
         : all
-          ? day
-            ? dayWords(now)
-            : overWords(now)
+          ? nothingYet(now) || (day ? dayWords(now) : overWords(now))
           : parts[k],
     before = was && !alone ? wentLines(was) : '';
   box.querySelector('.today').innerHTML = parts
@@ -746,8 +797,9 @@ function drawSigns() {
   box.querySelector('.tell > div').innerHTML =
     before +
     (more ? '' : `${head ? `<small>${head}</small>` : ''}<h2>${name}</h2>`) +
-    (what && !(was?.story && !all) ? `<p>${what}</p>` : '') +
+    (what && (all || more || !(was?.story || was?.went?.then)) ? `<p>${what}</p>` : '') +
     (why && (!before || waits()) ? `<p>${why}</p>` : '');
+  box.querySelector('.tell').classList.toggle('much', !!before && !!was.went?.read); // smaller, where the page is low
   const go = box.querySelector('.go'),
     past = box.querySelector('.skip'),
     again = box.querySelector('[data-w=again]');
@@ -761,7 +813,7 @@ function drawSigns() {
     place.innerHTML = hands.length
       ? ''
       : tableau(job ? job.place : (gig ?? ROOM), [win.w, win.h * (win.up ? 0.4 : 0.31)], band(), {
-          up: all || (!!was && !more && !was.tried) || (!!was?.tried && yours(cur)),
+          up: all || (!!was && !more && !was.tried) || (!!was?.tried && mine()),
         });
   hands.forEach(x => {
     fingering(place.appendChild(document.createElement('div')), x);
@@ -784,7 +836,12 @@ function drawSigns() {
     past.textContent = 'Its parts first';
     past.hidden = false;
   }
-  box.querySelector('[data-w=hear]').hidden = more || all || !parts[k].hear;
+  // a tune that is not yours yet: the next run slower, or with one hand. It is practice, and then the tune comes once more
+  const ease = !!was?.tried && !mine() && !was.tried.easy && !(all && day);
+  box.querySelector('.ease').hidden = !ease;
+  box.querySelector('[data-w=slower]').hidden = src === 'mic'; // there you go at your own speed anyway
+  box.querySelector('[data-w=hand]').hidden = !duo(cur);
+  box.querySelector('[data-w=hear]').hidden = more || all || ease || !parts[k].hear;
   foot();
 }
 onTurn(() => {
@@ -807,7 +864,11 @@ export function playAgain() {
   if (!part) return;
   hold();
   box.hidden = true;
-  if (part.tried?.again) return slowly(cur);
+  if (part.tried?.again) {
+    if (!part.tried.easy) return slowly(cur);
+    putUp(cur); // that was practice, and now it is the tune itself
+    return to.play();
+  }
   now.k = now.just;
   part.go();
 }
@@ -840,7 +901,14 @@ box.onclick = e => {
     toChoice();
   } else if (what === 'again') playAgain();
   else if (what === 'more') goFurther();
-  else if (what === 'recap') {
+  else if (what === 'slower' || what === 'hand') {
+    hold();
+    now.k = now.just;
+    box.hidden = true;
+    putUp(cur);
+    easier(cur, what === 'hand' && (said?.hand || 'r'));
+    to.play();
+  } else if (what === 'recap') {
     const part = now.parts[now.k],
       {as} = part;
     now.parts.splice(now.k, 0, ...bitsOf(lessonOf(as[1]), as[2]));
@@ -879,7 +947,7 @@ $('pnx').onclick = () => {
 export function partOver() {
   const {tried} = now?.parts[now.k] || {};
   if (!now || (choseIt() && !tried)) return false;
-  if (!tried || yours(cur)) later(); // a tune that was missed comes back by itself
+  if (!tried || mine()) later(); // a tune that was missed comes back by itself
   now.just = now.k;
   const part = last();
   if (part.story) {
@@ -906,7 +974,7 @@ const fixPart = p => {
   return {
     sign: 'tune',
     name: `${short(p)}, once more`,
-    what: `Only ${from === to ? `bar ${from}` : `bars ${from} to ${to}`}, where it went wrong. The band waits for you.`,
+    what: `Only ${from === to ? `bar ${from}` : `bars ${from} to ${to}`}, where it went wrong. Slowly first, then with the band.`,
     why: 'After something else in between, it stays with you longer.',
     again: true,
     spot: true,

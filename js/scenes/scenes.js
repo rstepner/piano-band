@@ -73,7 +73,13 @@ const crew = () => [...Array(band()).keys()];
 export const wakeUp = level => put('', `${level.name}. ${level.says}`, () => wake({place: 0, band: crew(), level}));
 
 // member i is in. place: the stage of the tune that brought them
-export const joined = (i, place) => put('join' + i, `${MEMBERS[i].name} joins the band`, () => join({joins: i, place}));
+// won: the soloist was there before, and takes up this instrument (content/soloist.js)
+export const joined = (i, place, won) =>
+  put(
+    'join' + (won?.plays || i),
+    won ? `The soloist takes up the ${won.name.toLowerCase()}: ${won.why}` : `${MEMBERS[i].name} joins the band`,
+    () => join({joins: i, place, won}),
+  );
 
 // the finale is played
 export const theEnd = () => put('end', VENUE[HALL].name, () => end({place: HALL, band: crew()}));

@@ -1,6 +1,6 @@
 // What you have earned for good: stars, how far the road is open, and what the next gig still asks for.
 
-import {dreaming, save, store, today} from '../state.js';
+import {dreaming, save, src, store, today} from '../state.js';
 import {LAYERS} from '../content/layers.js';
 import {LESSONS} from '../content/lessons.js';
 import {CH, SC, SC1} from '../content/scales.js';
@@ -17,10 +17,14 @@ export function earn(id, n) {
   store();
 }
 
-// The band moves on to the next venue with two stars at the gig, and one of them is for the notes. Without that one a gig counts as one star at most.
+// Right and in time: the notes star and the timing star. It makes a tune yours and passes a gig. The star for long notes never stands in for one of them, as a tune without any gives it away.
+export const good = won => won[0] && won[1];
+// The band moves on to the next venue with these two at the gig. Without them a gig counts as one star at most.
 // save.open: the last venue that is open. It goes past the end after the last gig, so a venue added later is open at once.
 export const PASS = 2;
-export const gigStars = won => Math.min(count(won), won[0] ? 3 : 1);
+// By microphone there is no band to be in time with, so there the notes star alone is enough. Nobody is locked out for want of a keyboard.
+export const enough = won => (src === 'mic' ? won[0] : good(won));
+export const gigStars = won => (enough(won) ? Math.max(PASS, count(won)) : Math.min(count(won), 1));
 export const gigPassed = v => starsOf('gig' + v) >= PASS;
 export const isOpen = v => v <= save.open;
 export const lastOpen = () => Math.min(save.open, VENUE.length - 1);
@@ -41,7 +45,7 @@ export const longestAgo = ps => ps.reduce((a, b) => (a && lastDay(a.id) <= lastD
 // A later day is as good: nothing is lost. save.back: for each tune on its way, the day it was played and which of the waits it is in.
 const WAITS = [1, 7]; // days
 const waited = ([day, k], on = today()) => Math.round((Date.parse(on) - Date.parse(day)) / 864e5) - WAITS[k];
-const missed = id => !!goalFor(id) && !save.mine[id];
+const missed = id => !!goalFor(id) && !save.mine[id] && !save.through?.[id];
 // The big piece of a place (layers.js) never comes back by itself before it is yours, also not when you played it once: its layers teach it.
 export const mayComeBack = id => !LAYERS[id] || !!save.mine[id];
 // the tune that is due, the one that waited longest first. week: it is there for the second time. missed: it is not yours yet. on: the day, today if left out
@@ -52,27 +56,34 @@ export function dueBack(on = today()) {
       .sort(([x, a], [y, b]) => missed(y) - missed(x) || waited(b, on) - waited(a, on))[0] || [];
   return id && {id, week: back[1] > 0, missed: missed(id)};
 }
-// Tune p was played to its end. Call it before save.fin knows, and after learn().
-export function keepComing(p) {
+export const tomorrow = p => {
+  (save.back ||= {})[p.id] = [today(), 0];
+};
+// Tune p was played to its end. Call it before save.fin knows, and after learn(). ok: right and in time. No answer when it was too slow, or without the band: then it still waits.
+// fresh: this run made it yours. Learned is confirmed on the day it comes back: 'held' when it went well, 'again' when it did not, and then it comes once more the day after. It stays yours either way.
+export function keepComing(p, ok, fresh) {
   const back = save.back?.[p.id];
-  if (missed(p.id)) (save.back ||= {})[p.id] = [today(), 0];
+  if (missed(p.id) || (fresh && !p.added)) tomorrow(p);
   else if (!back) {
-    if (p.taught && !p.added && !save.fin[p.id]) (save.back ||= {})[p.id] = [today(), 0];
-  } else if (waited(back) >= 0) {
-    if (back[1] < WAITS.length - 1) save.back[p.id] = [today(), back[1] + 1];
+    if (p.taught && !p.added && !save.fin[p.id]) tomorrow(p);
+  } else if (waited(back) >= 0 && ok !== undefined) {
+    if (!ok) tomorrow(p);
+    else if (back[1] < WAITS.length - 1) save.back[p.id] = [today(), back[1] + 1];
     else delete save.back[p.id];
+    return ok ? 'held' : 'again';
   }
+  return '';
 }
 
 // ---------- what opens the gig of a venue ----------
-// Its lessons are learned, its big piece is played, and from the send-off on your own song is written and rehearsed. Then you can play it, whatever you own, and two stars open the next venue.
+// Its lessons are learned (or, by microphone, played through), its big piece is played, and from the send-off on your own song is written and rehearsed. Then you can play it, whatever you own, and two stars open the next venue.
 
 // save.from: the lesson the dream put you at. What comes before it is never asked for.
 const first = () => LESSONS.findIndex(l => l.id === save.from);
 // A lesson has two marks. Played: every step was played to its end, however it went.
 export const stepsDone = l => l.parts.map((_, k) => !!save.pd[l.id]?.[k]);
 export const played = l => stepsDone(l).every(Boolean);
-// Learned: its last tune is yours too. A tune is yours with the notes star, in time and at the speed of the band (finish.js).
+// Learned: its last tune is yours too. A tune is yours with the notes star and the timing star, with the band and at its speed (finish.js).
 // save.mine keeps them by the id of the piece, and nothing takes one away.
 export const tuneOf = l => l.parts.findLast(p => !p.kind);
 export const goalFor = id => LESSONS.find(l => tuneOf(l).id === id); // the lesson that this piece is the goal of
@@ -82,11 +93,21 @@ export const learned = l => played(l) && yours(tuneOf(l));
 export const learn = p => {
   if (isGoal(p.id)) save.mine[p.id] = 1;
 };
+// By microphone the game hears neither timing nor wrong keys, so there no tune becomes yours. One with the notes star is played through: save.through keeps it, and a keyboard can still make it yours.
+export const playThrough = p => {
+  if (isGoal(p.id)) (save.through ||= {})[p.id] = 1;
+};
+export const isThrough = p => !!save.through?.[p.id] && !save.mine[p.id];
+// What the road goes on for: the lesson is learned, or played through, so that nobody without a keyboard is locked out.
+export const ready = l => learned(l) || (played(l) && isThrough(tuneOf(l)));
+// its mark in a word, or '' when some of it was not played yet
+export const markOf = l =>
+  learned(l) ? 'learned' : !played(l) ? '' : isThrough(tuneOf(l)) ? 'played through' : 'played';
 // the lessons to rehearse for the gig of venue v
 export const setFor = v => LESSONS.filter((l, i) => VENUE[v].ids.includes(l.id) && i >= first());
-// The lesson you are at, or none when all are learned. One whose tune was missed today has had enough for today: the one after it comes first. had: so has the one with this tune.
+// The lesson you are at, or none when you are through with all. One whose tune was missed today has had enough for today: the one after it comes first. had: so has the one with this tune.
 export const lessonNow = had => {
-  const left = setFor(lastOpen()).filter(l => !learned(l));
+  const left = setFor(lastOpen()).filter(l => !ready(l));
   return left.find(l => !(played(l) && (lastDay(tuneOf(l).id) === today() || tuneOf(l).id === had))) || left[0];
 };
 // What comes next on the road at venue v, which is open: a lesson, the big piece, your song or the gig. The road and the sitting of the day (play/rehearsal.js) both ask here, so there is one answer. had: as in lessonNow()
@@ -95,10 +116,10 @@ export function nextUp(v = lastOpen(), had) {
   const l = lessonNow(had);
   return l ? {id: 'lesson', l, v} : {id: needs(v).find(n => !n.done).id, v};
 }
-// Your level: the first lesson you have not learned. When all are, it is the last one, until the road opens further.
+// Your level: the first lesson you are not through with. When all are, it is the last one, until the road opens further.
 export const levelNow = () => {
   const set = setFor(lastOpen());
-  return set.find(l => !learned(l)) || set.at(-1) || LESSONS.at(-1);
+  return set.find(l => !ready(l)) || set.at(-1) || LESSONS.at(-1);
 };
 // The letters under the notes of p go as your level goes up. 'on': they are printed beside the finger numbers, so you learn both at once, up to the end of the bar tour.
 // 'after': a letter comes once its note is played, up to the send-off. 'off': none. Reading practice and the dream ask what you can read, so nothing is told before you play.
@@ -129,10 +150,10 @@ const bigNeed = all => {
 // What the gig of venue v asks for, one after another, and which of it is done. screens/needs.js puts it in words.
 export const needs = v => {
   const set = setFor(v),
-    left = set.filter(l => !learned(l));
+    left = set.filter(l => !ready(l));
   return [
     ...left.map(l => ({id: 'learn', l, done: false})),
-    ...(set.length && !left.length ? [{id: 'lessons', n: set.length, done: true}] : []),
+    ...(set.length && !left.length ? [{id: 'lessons', n: set.length, all: set.every(learned), done: true}] : []),
     ...(VENUE[v].big ? [bigNeed(layersAt(v))] : []),
     // written first, and then played to its end once, in the style of the place
     ...(VENUE[v].own
@@ -145,7 +166,7 @@ export const songNow = () =>
   needs(lastOpen()).some(n => n.id === 'song' && !n.done) && save.song ? VENUE[lastOpen()].own : '';
 // for the ring of its lock: each lesson, and each other thing it asks for. Is it done?
 export const lockOf = v => [
-  ...setFor(v).map(learned),
+  ...setFor(v).map(ready),
   ...needs(v)
     .filter(n => ['big', 'song'].includes(n.id))
     .map(n => n.done),
@@ -176,10 +197,10 @@ export const knows = id => {
   return i < first() || !!save.pd[l.id]?.[l.parts.findIndex(p => p.id === id)];
 };
 export const readTo = () => [...TAUGHT.map(knows), false].indexOf(false);
-// Was the lesson with this piece learned, or skipped by the dream?
+// Are you through with the lesson that has this piece, or did the dream skip it?
 export const taught = id => past(LESSONS.findIndex(l => l.parts.some(p => p.id === id)));
 // the same for lesson number i, from 0
-export const past = i => i < first() || learned(LESSONS[i]);
+export const past = i => i < first() || ready(LESSONS[i]);
 
 // ---------- what the warm-up may ask for ----------
 // Each thing is taught in a lesson, found by a piece of it. The warm-up, the sitting of the day and the lists of the rehearsal ask for nothing before that.
