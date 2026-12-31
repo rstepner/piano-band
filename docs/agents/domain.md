@@ -6,7 +6,7 @@ How the engineering skills should consume this repo's domain documentation when 
 
 - **`GLOSSARY.md`** at the repo root.
 - **`docs/adr/`**: read ADRs that touch the area you're about to work in.
-- **`docs/ideas.md`**: what was asked for and is not built yet.
+- **The open issues on GitHub**: what was asked for and is not built yet. See `issue-tracker.md`.
 - **`docs/adr/0012-ideas-that-were-turned-down.md`**: rejected ideas, and why. This repo has no `.out-of-scope/` folder: where a skill reads or writes there, use this file, with one heading for each idea.
 
 `README.md` tells how the game works today. Where a decision and the README disagree, the README is newer.
@@ -21,8 +21,7 @@ This repo is single-context:
 /
 ├── GLOSSARY.md
 ├── docs/
-│   ├── adr/
-│   └── ideas.md
+│   └── adr/
 └── js/
 ```
 
