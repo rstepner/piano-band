@@ -167,10 +167,10 @@ export function cameBack(run, held, {good, fix}) {
   part.went.mend = !none;
   if (held === 'again') part.went.then = 'It comes back tomorrow.';
 }
-// one more line at the end of it
+// one more line at the end of it, which is said once and so stays also where the day ends: went.also
 export function alsoThen(words) {
   const went = now?.parts[now.k]?.went;
-  if (went) went.then = [went.then, words].filter(Boolean).join(' ');
+  if (went) went.also = [went.also, words].filter(Boolean).join(' ');
 }
 // The same for a part of a tune: it has a page of its own.
 export function told(run, numbers) {

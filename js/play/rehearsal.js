@@ -756,7 +756,7 @@ function wentLines(part) {
   if (!went) return '';
   const sign = toFix(part) && !part.tried?.easy ? 'fix' : went.good === false ? '' : 'ok',
     then = !onceMore() && !(now.day && now.k === now.parts.length) && went.then; // what comes once more says it under its own name, and the end of the day says what comes tomorrow
-  return line(sign, [`${went.head}: ${went.how}`, went.read, then].filter(Boolean).join('<br>'));
+  return line(sign, [`${went.head}: ${went.how}`, went.read, then, went.also].filter(Boolean).join('<br>'));
 }
 // The notes that went wrong, in pink on their music: as many lines as there is room for, with the worst one.
 function slipped({p, slips}, place) {
@@ -821,7 +821,7 @@ function drawSigns() {
             head: was.went.head,
             name: was.went.how,
             what: was.went.read || was.went.then || '',
-            why: (was.went.read && was.went.then) || '',
+            why: [was.went.read && was.went.then, was.went.also].filter(Boolean).join(' '),
           }
         : all
           ? nothingYet(now) || (day ? dayWords(now) : overWords(now))
