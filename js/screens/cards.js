@@ -4,6 +4,7 @@ import {$, cur, flow, g, md, save, src, store, to} from '../state.js';
 import {barName, song} from '../music.js';
 import {isPiece, short} from '../content/pieces.js';
 import {HALL, ROOM, VENUE} from '../content/venues.js';
+import {nextWon} from '../content/soloist.js';
 import {brings, levelledUp} from '../play/why.js';
 import {ic, placePic, ringPic, roadPic, roadY, starPic, tableau} from '../draw/art.js';
 import {MEMBERS} from '../content/members.js';
@@ -42,11 +43,12 @@ const WORD = {shade: 'Shades', over: 'Tune', ped: 'Pedal'};
 // Who comes next: a shadow that takes on its colours from the feet up, with a dot for each thing that brings them: the sign of the skill, gold once it is done. What this run did pops in.
 // Nobody is shown when all are in, or when the next one cannot be found yet.
 let had = MEMBERS.map((_, i) => dotsOf(i)); // the dots at the last result
-function nextMember() {
+function nextMember(crowd) {
   const was = had,
     i = band();
   had = MEMBERS.map((_, k) => dotsOf(k));
-  if (i === MEMBERS.length || !near(i)) return '';
+  if (i === MEMBERS.length) return crowd ? nextInstrument() : '';
+  if (!near(i)) return '';
   const {name, icon, dots} = MEMBERS[i],
     [left, top, w, h] = [-60, -166, 120, 170],
     lit = (h * had[i]) / dots, // so much of them has its colours
@@ -118,6 +120,13 @@ function little({done, name, next, to}, near) {
     `<h2 style="left:calc(${at[1]} * var(--u))">${name}</h2><h3 style="left:calc(${at[2]} * var(--u))">${next}</h3></div>`
   );
 }
+// all are in: what the soloist takes up next, as a shadow, and the place whose gig brings it
+function nextInstrument() {
+  const x = nextWon();
+  if (!x) return '';
+  const {name} = VENUE[x.from];
+  return `<div class="nm" role="img" aria-label="Next: the ${x.name.toLowerCase()}, with the gig of ${name}"><svg viewBox="-60 -166 120 170">${shadow(band() - 1, x.plays)}</svg><div>${name}</div></div>`;
+}
 // a gig that went well: what is over, and the venue that comes next
 function over(v, won) {
   const {gigName = `${VENUE[v].name} gig`} = VENUE[v];
@@ -148,7 +157,7 @@ to.result = function (won, crowd, v, signs, pay, takes, silent) {
     pay,
     takes,
     silent,
-    next: crowd && v === HALL && finaleLeft() ? prize() : crowd || !pay ? nextMember() : '',
+    next: crowd && v === HALL && finaleLeft() ? prize() : crowd || !pay ? nextMember(crowd) : '',
   };
   put();
   if (pay?.more) countUp($('res').querySelector('.pay b'), pay.more);

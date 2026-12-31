@@ -54,7 +54,8 @@ const ART = {
 };
 export const member = i => ART[MEMBERS[i].art]();
 // somebody who is still to come: a dark shape
-export const shadow = i => image(i === SOLOIST ? solo : MEMBERS[i].art);
+// plays: another instrument for the soloist
+export const shadow = (i, plays = solo) => image(i === SOLOIST ? plays : MEMBERS[i].art);
 
 // ---------- you ----------
 // The white keys of the piano in your picture, and how far each hand goes, lowest first: outside the body, so it is always in sight.

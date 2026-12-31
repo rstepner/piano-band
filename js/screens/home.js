@@ -4,6 +4,7 @@ import {$, calm, cur, flow, g, save, seq, setSeq, store, to} from '../state.js';
 import {LESSONS, lesson, nick} from '../content/lessons.js';
 import {CIRCLE, KEYTUNE, REL, byId, piece, short} from '../content/pieces.js';
 import {stopsOf} from '../content/path.js';
+import {takeUp} from '../content/soloist.js';
 import {HALL, ROOM, VENUE, gigNameOf} from '../content/venues.js';
 import {confetti, esc, ic, placePic, ringPic, roadPic, roadY, starPic, tableau} from '../draw/art.js';
 import {frame} from '../draw/places.js';
@@ -258,6 +259,7 @@ function show() {
   const hs = box.querySelector('.hs'),
     size = [hs.clientWidth, hs.clientHeight],
     gold = v === HALL && ended();
+  takeUp();
   hs.innerHTML = tableau(v, size, band(), {extra: gold ? confetti(46, frame(v, size[0] / size[1], band())) : ''});
   const big = row.querySelector('.big');
   if (!big) return;

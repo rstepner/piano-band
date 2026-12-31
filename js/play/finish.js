@@ -517,7 +517,11 @@ export function done(won) {
   }
   buttons();
 }
-export const meet = () => joins.splice(0).forEach(i => joined(i, flow.pending === 'gig' ? flow.lastGig : ROOM));
+export function meet() {
+  joins.splice(0).forEach(i => joined(i, flow.pending === 'gig' ? flow.lastGig : ROOM));
+  if (flow.taken) joined(SOLOIST, flow.lastGig, flow.taken);
+  flow.taken = undefined;
+}
 // The band leads, and its last note is over.
 export function over() {
   if (g.hear) g.hear();

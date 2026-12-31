@@ -3,7 +3,10 @@
 import {$, cur, dreaming, flow, save, seq, setCur, setMd, setSeq, to} from '../state.js';
 import {byId, piece, short} from '../content/pieces.js';
 import {LINES} from '../content/reading.js';
+import {WON} from '../content/soloist.js';
 import {HALL, VENUE, eventOf, gigNameOf} from '../content/venues.js';
+import {SOLOIST} from '../content/members.js';
+import {band} from '../draw/people.js';
 import {draw} from '../draw/sheet.js';
 import {guest, say, seats, show} from '../draw/stage.js';
 import {PASS, earn, gigStars, openTo} from './progress.js';
@@ -128,6 +131,9 @@ function gigEnd(s) {
     n = gigStars(won),
     pct = x => Math.round(x * 100) + '%';
   if (crowd > old) save.gig[s.v] = crowd;
+  // a gig of the tour brings the soloist an instrument, the first time (meet() in finish.js)
+  const fresh = n >= PASS && save.open === s.v ? WON.find(x => x.from === s.v) : undefined;
+  flow.taken = band() > SOLOIST ? fresh : undefined;
   if (n >= PASS) openTo(s.v + 1);
   earn('gig' + s.v, n);
   const pay = n >= PASS ? payGig(s.v, first, n) : undefined;
@@ -135,7 +141,7 @@ function gigEnd(s) {
   const best = old ? ` Best crowd at the ${name.toLowerCase()}: ${Math.max(old, crowd)}.` : '';
   say(
     s.takes ? `Take ${takes.length} is on tape` : `${crowd} of ${cap} stayed to the end`,
-    `Right first time ${pct(first)}, steady ${pct(steady)}, long notes held ${pct(held)}.${best}${pay?.more ? ` ${pay.more} coins. ${pay.words}` : ''}${s.joined}`,
+    `Right first time ${pct(first)}, steady ${pct(steady)}, long notes held ${pct(held)}.${best}${pay?.more ? ` ${pay.more} coins. ${pay.words}` : ''}${flow.taken ? ` The soloist takes up the ${flow.taken.name.toLowerCase()}: ${flow.taken.why}.` : ''}${s.joined}`,
   );
   flow.pending = 'gig';
   flow.lastGig = s.v;

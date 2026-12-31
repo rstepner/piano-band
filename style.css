@@ -2545,6 +2545,8 @@ body[data-at='shop'] #hm {
   display: flex;
   justify-content: center;
   gap: calc(4 * var(--u));
+  font-size: calc(17 * var(--u));
+  font-weight: 700;
 }
 .nm i {
   display: grid;
@@ -4141,6 +4143,19 @@ body[data-kind='step'] {
 #scene > .tag .ic {
   height: 32px;
   color: var(--coral);
+}
+:root:not(.upright) #scene > .tag:has(small) {
+  left: clamp(200px + var(--e-l), var(--at), 100% - 300px - var(--e-r));
+}
+#scene > .tag:has(small) {
+  height: 64px;
+  border-radius: 32px;
+  line-height: 1.1;
+}
+#scene > .tag small {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
 }
 .upright #scene > .tag {
   left: 50%;
