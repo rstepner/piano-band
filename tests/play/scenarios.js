@@ -1394,7 +1394,7 @@ export const SCENARIOS = {
       await t.play('mary', led('mary'));
       await says(
         'page',
-        'Mary Had a Little Lamb: 26 of 26. Mary Had a Little Lamb is still yours.',
+        '26 of 26. Mary Had a Little Lamb is still yours.', // with wider letters its name is said only once (fit() in rehearsal.js)
         `Next, 2 of ${all}`,
         'C position',
       );
@@ -1674,7 +1674,7 @@ export const SCENARIOS = {
       const page = () => words(t, '#warm .tell');
       must(
         'how it went: ' + (await page()),
-        /^Twinkle Twinkle Little Star: \d+ of 42\. .* is still yours/.test(await page()),
+        /^(Twinkle Twinkle Little Star: )?\d+ of 42\. .* is still yours/.test(await page()), // the name once, where the letters are wider
       );
       must('and what comes next, on the same page: ' + (await page()), (await page()).includes('Next, 2 of '));
       must('what the piano does there', (await page()).includes('A key at the top goes on, one at the bottom'));
