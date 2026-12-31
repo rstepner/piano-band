@@ -1,4 +1,4 @@
-// The lessons of the pop city: changing key, one chord in three shapes, the four-chord loop, waiting chords, the pedal, seventh chords, a ballad left hand, ragtime.
+// The lessons of Seoul: changing key, one chord in three shapes, the four-chord loop, waiting chords, the pedal, seventh chords, a ballad left hand, ragtime.
 //
 // The tunes are from printed music. Their left hands were written for the game, but not that of the Gymnopédie.
 

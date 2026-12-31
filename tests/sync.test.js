@@ -362,7 +362,7 @@ test('an old save: the lesson you were at and the one the dream found, and nothi
     ['L23', 'L22'],
     ['L25', 'L25'],
     ['L26', 'L26'],
-    ['L27', 'L27'], // the Canon went on to the pop city, and you did not
+    ['L27', 'L27'], // the Canon went on to Seoul, and you did not
     ['L28', 'L28'],
     ['L29', 'L29'],
     ['L58', 'L58'],

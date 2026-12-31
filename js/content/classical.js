@@ -1,4 +1,4 @@
-// The lessons of the classical city: six eight and three eight time, runs, triplets, a tune over soft chords.
+// The lessons of Vienna: six eight and three eight time, runs, triplets, a tune over soft chords.
 
 import {er} from './ear.js';
 import {rl} from './reading.js';

@@ -2604,7 +2604,7 @@ export const SCENARIOS = {
       must('the big road, at the new venue', (await bigNow(t)) === 'at4');
     },
   },
-  // the end of the story: the hall is closed until the classical gig is passed. A concert under two stars leads back to it, a good one to the finale,
+  // the end of the story: the hall is closed until the Schubertiade is passed. A concert under two stars leads back to it, a good one to the finale,
   // where the four groups come in one by one with all five on the stage, and home ends up at the gold hall
   finale: {
     store: J({

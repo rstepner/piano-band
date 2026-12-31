@@ -1,12 +1,14 @@
 // The places on the road, each with its gig, and the lessons you rehearse for it. Crowds are saved by place, so add at the end.
 // The last one is the concert hall of the dream. It has no lessons, only the last concert and the finale after it (play/finale.js).
 
+import {lower} from '../util.js';
+
 // a venue: its name, how many lessons are its set (lessons), taken in their order, how many people fit in (cap), and the tunes of its gig.
 // topics: the one or two things its lessons are about, for its road. Keep a new lesson to them.
 // gig: three tunes that suit the place and what you can play by then. From the open mic on each is for both hands, and each asks for what the place is about, so no choice goes round it. You choose one or two of them (screens/setlist.js), and the first ones are chosen until you do. In the hall you play the first two, then your own song.
 // big: its big piece, by id, which grows beside the lessons in layers (layers.js). The gig waits for it.
 // kind: what kind of evening it is, as in the life of a pianist: EVENT says what you play then. own: your own song is part of it, in this style (own.js).
-// Its picture and where everybody stands are in draw/places.js. gigName: what its gig is called when that is not "(name) gig".
+// Its picture and where everybody stands are in draw/places.js. gigName: what its gig is called when that is not "(name) gig". proper: that is a proper name, so it keeps its capital inside a sentence.
 export const VENUE = [
   {
     name: 'Garage',
@@ -55,34 +57,35 @@ export const VENUE = [
   },
   // the world tour: one city for each style
   {
-    name: 'Jazz city',
+    name: 'New Orleans',
     topics: 'Off-beat rhythm; blues',
     lessons: 4,
     cap: 1500,
     kind: 'own',
     own: 'own-jazz',
     gig: ['rag', 'L25b', 'L24b'],
-    gigName: 'Jazz gig',
+    gigName: 'Second line',
   },
   {
-    name: 'Pop city',
+    name: 'Seoul',
     topics: 'Songs over chords; the pedal',
     lessons: 8,
     cap: 8000,
     kind: 'own',
     own: 'own-pop',
     gig: ['L27b', 'L29b', 'L26b'],
-    gigName: 'Pop gig',
+    gigName: 'Debut stage',
   },
   {
-    name: 'Classical city',
+    name: 'Vienna',
     topics: 'Fast runs; threes',
     lessons: 10,
     cap: 2500,
     kind: 'own',
     own: 'own-classical',
     gig: ['L20b', 'L33b', 'L15c'],
-    gigName: 'Classical gig',
+    gigName: 'Schubertiade',
+    proper: true,
   },
   {
     name: 'Concert hall',
@@ -108,6 +111,8 @@ export const ROOM = 0; // you rehearse in the garage, wherever the road has come
 export const HALL = VENUE.findIndex(v => !v.ids.length);
 // what its gig is called
 export const gigNameOf = v => VENUE[v].gigName || `${VENUE[v].name} gig`;
+// the same inside a sentence
+export const gigInText = v => (VENUE[v].proper ? gigNameOf(v) : lower(gigNameOf(v)));
 export const venueOf = id =>
   Math.max(
     0,

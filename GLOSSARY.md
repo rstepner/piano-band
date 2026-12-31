@@ -13,7 +13,7 @@ The map of the career. The big road has the places, and each place opens a small
 _Avoid_: Path, journey line, level map
 
 **Place**:
-One of the nine stops of the big road: garage, open mic, local bar tour, studio, send-off, jazz city, pop city, classical city, concert hall. The code still says `VENUE`.
+One of the nine stops of the big road: garage, open mic, local bar tour, studio, send-off, New Orleans, Seoul, Vienna, concert hall. The code still says `VENUE`.
 _Avoid_: Venue, stage, world, level
 
 **Stop**:

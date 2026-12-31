@@ -4,13 +4,13 @@
 import {$, flow, g, to} from '../state.js';
 import {STYLE} from '../content/own.js';
 import {short} from '../content/pieces.js';
-import {gigNameOf} from '../content/venues.js';
+import {gigInText} from '../content/venues.js';
 import {ic, starPic} from '../draw/art.js';
 import {lastOpen, needs, played, tuneOf} from '../play/progress.js';
 import {needed} from '../play/score.js';
 import {rehearse, rehearseBig, rehearseSong} from '../play/rehearsal.js';
 import {openWriting} from '../play/write.js';
-import {lower, many} from '../util.js';
+import {many} from '../util.js';
 
 // Of each need: its picture, what it says, how far you are, and where a tap leads.
 const LINE = {
@@ -51,7 +51,7 @@ const LINE = {
   },
   play: ({v}) => ({
     pic: ic('play'),
-    text: `Play your ${lower(gigNameOf(v))}`,
+    text: `Play your ${gigInText(v)}`,
     far: '',
     go: to.path,
   }),
@@ -96,6 +96,6 @@ function open(head, list) {
 }
 
 // the locked gig of venue v
-export const askGig = v => open(`Before the ${lower(gigNameOf(v))}`, needs(v));
+export const askGig = v => open(`Before the ${gigInText(v)}`, needs(v));
 // the bookings, while they are closed
 export const askBookings = () => open('Before your first booking', [...needs(0), {id: 'play', v: 0}]);
