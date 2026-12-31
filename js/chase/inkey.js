@@ -126,7 +126,8 @@ export const wayOf = level =>
 
 // The changes: chord 1, 4, 5 and 1, close to each other. {way, low, chords}. In both hands the first note of a chord is the one of the left hand.
 // time: how many sets of them came before. The right hand has two sets in each of its places, so the second one can be by heart.
-export function changes(key, level, time) {
+// names: the chords of a tune (walltune.js), which come in place of 1, 4, 5 and 1, played the same way.
+export function changes(key, level, time, names) {
   const way = WAYS[level],
     lh = level <= LEFTS,
     at = lh ? 0 : Math.floor(time / 2) % 3,
@@ -137,7 +138,10 @@ export function changes(key, level, time) {
     const notes = c.notes.map(n => moved(n, by));
     return {...c, way, ids: [c.id], notes: way === 'both' ? [...from(BASS, [root]), ...notes] : notes};
   });
-  return {way, low: lh, chords: [...all, {...all[0]}]};
+  // a tune may write chord 5 without the seventh that the level gives it
+  const plain = s => s.replace(/7$/, ''),
+    row = names ? names.map(s => all.find(c => plain(c.name) === plain(s))) : [...all, all[0]];
+  return {way, low: lh, chords: row.map(c => ({...c}))};
 }
 // Chords 1, 4 and 5 note by note, for the three lanes: each in a shape of its own, so that no two begin with the same key. not(n): may none begin with this note?
 export function broken(key, level, rnd, not) {

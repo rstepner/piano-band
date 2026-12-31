@@ -3266,6 +3266,11 @@ export const SCENARIOS = {
       while ((await now()).passed < 6) changes.push(await pass());
       must('the changes: ' + changes[2], /^Wall: C, chord 1 .*F, chord 4 .*G, chord 5 .*C, chord 1 /.test(changes[2]));
       while ((await now()).passed < 8) await pass();
+      const tune = await labels();
+      must('then a real tune: ' + tune, /^Wall, (Jingle Bells: (C, chord 1\W*){4}|Oh! Susanna: (C, chord 1\W*){3}G, chord 5)$/.test(tune)); // prettier-ignore
+      while ((await now()).passed < 12) await pass();
+      must('and its other half: ' + (await labels()), (await labels()).startsWith(tune.split(':')[0] + ':'));
+      while ((await now()).passed < 18) await pass();
       must('and the next time by name alone: ' + (await labels()), (await labels()) === 'Wall: C, chord 1. F, chord 4. G, chord 5. C, chord 1'); // prettier-ignore
       await t.tap('chaseBack');
       must('back where you chose it', (await screen(t)) === 'pick' && !(await inert(t)));

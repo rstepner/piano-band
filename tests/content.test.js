@@ -1593,12 +1593,12 @@ test('the chase: what a run is for says what comes', async () => {
     'every third one is a ramp',
   );
   assert.equal(
-    share('chords', 12, t => t.kind === 'wall'),
-    8,
-    'two sets of changes in twelve',
+    share('chords', 16, t => t.kind === 'wall'),
+    12,
+    'the changes and a tune of eight bars in sixteen',
   );
   assert.ok(of('scales', 40).every(t => t.of === 'scales') && of('chords', 40).every(t => t.of === 'chords'));
-  // the four changes stand in a row in every run that has them
+  // the four changes stand in a row in every run that has them, and so do the walls of a tune
   for (const focus of ['chords', 'mix'])
     of(focus, 48).forEach((t, n, all) => t.k && assert.equal(all[n - 1].k, t.k - 1));
   for (const what of ['scales', 'chords', 'reading']) {
@@ -1833,6 +1833,7 @@ async function wholeRun(options, many, wrongAt = () => false) {
           blank: sign.blank,
           k: it.k,
           chord: it.chord?.name,
+          tune: it.tune?.name,
         },
       });
       const at = {
@@ -1896,6 +1897,65 @@ test('the chase: whole runs can be played through, and one with a seed is the sa
   lost(await ends('chords', n => n === 3), /^Chords in G major: (\d+) of (\d+) chords clean\.$/);
   assert.match(await ends('mix'), /^G major, right hand: (\d+) of \1 scale runs? clean, (\d+) of \2 chords clean\.$/);
   assert.match(await ends('reading'), /^Chords in G major|^$/);
+  Object.keys(save).forEach(k => delete save[k]);
+  Object.assign(save, was);
+});
+test('the chase: in a run for chords the walls carry a real tune after the changes, and only the changes are a round', async () => {
+  const {notesAt, tuneFor} = await import('../js/chase/walltune.js'),
+    {fire} = await import('../js/chase/bus.js'),
+    {changes} = await import('../js/chase/inkey.js'),
+    {seeded} = await import('../js/chase/road.js'),
+    was = structuredClone(save),
+    names = new Set();
+  for (const key of SC1)
+    for (let i = 0; i < 8; i++) {
+      const tune = tuneFor({key, rnd: seeded(i)});
+      if (key.of.endsWith('m')) {
+        assert.equal(tune, undefined, 'none fits a minor key yet');
+        continue;
+      }
+      const own = changes(key, 0, 0).chords.map(c => c.name);
+      assert.equal(tune.chords.length, 8);
+      assert.ok(
+        tune.chords.every(c => own.includes(c)),
+        `${tune.name} in ${key.of}`,
+      );
+      assert.equal(tune.notes.at(-1).m % 12, key.ev[0].n[0].m % 12, 'it ends on the key note');
+      assert.notEqual(tuneFor({key, rnd: seeded(i), tune}).name, tune.name, 'the other one comes next');
+      names.add(tune.name);
+      // each note once, from what leads in to the end of bar 8, wherever the first wall stands
+      const at = k => ({tune, k, beat: 40 + 4 * k}),
+        heard = [notesAt(at(0), 39), ...Array.from({length: 32}, (_, b) => notesAt(at(b >> 2), 40 + b))].flat();
+      assert.deepEqual(heard.map(n => [n.m, n.p]), tune.notes.map(n => [n.m, n.p])); // prettier-ignore
+      assert.ok(heard.every(n => n.on >= 0 && n.on < 1));
+    }
+  assert.equal(names.size, 2);
+  const songs = {'Jingle Bells': 'C C C C F C G C', 'Oh! Susanna': 'C C C G C C G C'};
+  for (let level = 0; level <= 5; level++) {
+    setKeys(level);
+    const {came} = await wholeRun({seed: 3 + level, start: 80, focus: 'chords', key: 'C'}, 34),
+      walls = came.slice(8, 16);
+    assert.ok(walls.every((c, k) => c.id === 'wall' && c.k === k && (!k || c.beat - walls[k - 1].beat === 4)));
+    assert.equal(walls.map(c => c.chord.replace('7', '')).join(' '), songs[walls[0].tune]);
+    assert.notEqual(came[24].tune, walls[0].tune);
+    // both halves in the place of the hand that the changes before them had
+    for (const c of walls) assert.ok(came.slice(2, 6).some(d => d.keys === c.keys));
+  }
+  // clean walls of a tune are no round, whatever came before them. In a key without a tune they are the changes twice
+  setKeys(2);
+  const counted = (key, walls) => {
+    const run = {key: SC1.find(s => s.of === key), n: 0, start: 80, focus: 'chords', facts: {}};
+    fire('begin', {run});
+    for (const [k, tune] of walls)
+      fire('pass', {run, it: {kind: {id: 'wall'}, k, tune, slips: 0, off: null}, clean: true});
+    fire('over', {run, facts: run.facts});
+    return run.facts.counted.words;
+  };
+  const eight = tune => Array.from({length: 8}, (_, k) => [k, tune]);
+  assert.match(counted('C', eight({})), /^Chord 1, 4, 5 and 1 in a row/);
+  assert.match(counted('C', [[0], [1], [2], ...eight({})]), /^Chord 1, 4, 5 and 1 in a row/);
+  assert.match(counted('D', [...eight().slice(0, 4), ...eight({})]), /^1 of 3 rounds/);
+  assert.match(counted('Dm', eight()), /^2 of 3 rounds/);
   Object.keys(save).forEach(k => delete save[k]);
   Object.assign(save, was);
 });

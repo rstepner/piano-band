@@ -154,7 +154,7 @@ _Avoid_: Race, runner, mini game
 In the chase, the notes that stand over a lane and say what to play. On the first screen, one of the three ways in.
 
 **Ramp, wall, tunnel**:
-Obstacles of the chase. A ramp takes a scale, a wall takes a chord in time, a tunnel is played by ear.
+Obstacles of the chase. A ramp takes a scale, a wall takes a chord in time, a tunnel is played by ear. In a run for chords the walls also carry the chords of a real tune, a tune on the walls.
 
 **Route of the day**:
 The first run of a day: one minute, on the same road for everybody.
