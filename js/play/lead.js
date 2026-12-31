@@ -46,7 +46,7 @@ const late = () => slack() * (g.p.tap ? 1 : 1.5);
 const TIGHT = 0.2,
   FLOOR = 0.09,
   CEIL = 0.105,
-  WAY = 0.15,
+  WAY = 0.25, // sound without wires can be this late: headphones, a speaker
   SOON = 0.05, // and so much too early, as most of us play a little before the beat
   FEW = 5, // from so many notes on this run knows better than the last one
   DRIFT = 0.06, // a piano is as late at the end of the tune as at its start. Who is not, slows down or speeds up
