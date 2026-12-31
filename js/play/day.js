@@ -85,8 +85,12 @@ export function untilGig() {
 }
 // what tomorrow begins with
 export function tomorrowSays() {
-  const back = dueBack(tomorrow());
-  return back ? `Tomorrow ${short(byId(back.id))} comes back.` : `Next time: ${upNext().name}.`;
+  const back = dueBack(tomorrow()),
+    comes = back && `Tomorrow ${short(byId(back.id))} comes back`,
+    l = cutShort(),
+    goesOn = l && `esson ${LESSONS.indexOf(l) + 1} goes on`;
+  if (l) return back ? `${comes}, and l${goesOn}.` : `L${goesOn} tomorrow.`;
+  return back ? `${comes}.` : `Next time: ${upNext().name}.`;
 }
 const isOf = l => as => ['step', 'bit'].includes(as[0]) && as[1] === l.id;
 const lessonSays = l => `Lesson ${LESSONS.indexOf(l) + 1}: ${nick(l)}`;
@@ -123,10 +127,11 @@ const stoppedIn = l =>
   !!l && !!dayNow()?.parts.some(isOf(l)) && stepsDone(l).includes(true) && stepsDone(l).includes(false);
 // the lesson from behind you that this happened to, if any
 export const halfBehind = () => (stoppedIn(behind()) ? behind() : null);
+// the lesson that today stopped in, that one or the next on the road
+const cutShort = () => halfBehind() || LESSONS.find(l => l === nextToday().l && stoppedIn(l));
 // what one more is, on the button of the page at the end
 export function oneMore() {
-  const {id, l} = nextToday();
-  return halfBehind() || stoppedIn(l)
+  return cutShort()
     ? 'Rest of the lesson'
-    : {lesson: 'One more lesson', big: 'The big piece', song: 'Your own song', gig: 'Play the gig'}[id];
+    : {lesson: 'One more lesson', big: 'The big piece', song: 'Your own song', gig: 'Play the gig'}[nextToday().id];
 }

@@ -161,7 +161,7 @@ export function cameBack(run, held, {good, fix}) {
   if (!part?.went) return;
   const {p, N, bad} = run,
     ok = N - bad;
-  if (held === 'held') part.went.how = `${ok} of ${N}. ${esc(short(p))} is still yours.`;
+  if (held === 'held') part.went.how = `${ok} of ${N}. Still yours.`;
   const none = fix.startsWith('Nothing');
   wentOn(none ? good : [good, fix].filter(Boolean).join(' '), none || (held !== 'again' && ok >= needed(N)));
   part.went.mend = !none;

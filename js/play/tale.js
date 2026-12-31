@@ -211,11 +211,11 @@ export function verdict({name, ok, n, need, what, passed, second, was, from, to,
   if (passed)
     return what === 'heard'
       ? {
-          how: `${ok} of ${n} heard. ${name} is played through.`,
+          how: `${ok} of ${n} heard. Played through.`,
           read: 'The microphone cannot hear your timing, or a wrong key. On a keyboard it can become yours.',
         }
       : {
-          how: `${ok} of ${n}. ${name} is yours.`,
+          how: `${ok} of ${n}. Now it is yours.`,
           read: none ? can : `${can} ${fix}`,
           fix: none ? '' : fix,
           mend: !none,

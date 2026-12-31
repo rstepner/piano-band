@@ -1392,12 +1392,7 @@ export const SCENARIOS = {
       const all = await signs(t);
       await t.tap('warmGo');
       await t.play('mary', led('mary'));
-      await says(
-        'page',
-        '26 of 26. Mary Had a Little Lamb is still yours.', // with wider letters its name is said only once (fit() in rehearsal.js)
-        `Next, 2 of ${all}`,
-        'C position',
-      );
+      await says('page', 'Mary Had a Little Lamb: 26 of 26. Still yours.', `Next, 2 of ${all}`, 'C position');
       await t.tap('warmBack');
       must('back on the first screen', (await screen(t)) === 'front');
       await says('button', 'Go on with today', `${all - 1} parts to go`);
@@ -1429,7 +1424,7 @@ export const SCENARIOS = {
       }
       await says(
         'page',
-        'Ode to Joy is yours',
+        'Ode to Joy: 28 of 28. Now it is yours.',
         'Lesson 3 learned',
         'Done for today',
         'Tomorrow Jingle Bells comes back.',
@@ -1486,7 +1481,7 @@ export const SCENARIOS = {
       await t.tap('needed');
       must('the next one alone: ' + (await page()), (await page()).includes('Lesson 3. Five keys'));
       const tune = {dur: lengths(byId('odeEven')), ledBeat: 60000 / (0.7 * byId('odeEven').bpm)};
-      while (!(await page()).includes('Ode to Joy is yours')) {
+      while (!/Ode to Joy: \d+ of 28\. Now it is yours\./.test(await page())) {
         await t.tap('warmGo');
         await run(t, 'odeEven', tune);
       }
@@ -1572,7 +1567,8 @@ export const SCENARIOS = {
       back: {L7b: ['2026-01-14', 0]}, // due today
     }),
     async run(t) {
-      const id = at('L8c'); // F major: four drills, and a tune with eight parts
+      const id = at('L8c'), // F major: four drills, and a tune with eight parts
+        n = LESSONS.findIndex(l => l.id === id) + 1;
       await t.tap('today');
       const {day} = await saved(t);
       must('the tune waits: ' + J(day[1]), day[1].length <= 14 && day[1].at(-1).join() === `step,${id},3,`);
@@ -1586,7 +1582,10 @@ export const SCENARIOS = {
       await t.reload();
       await t.tap('today');
       const page = await words(t, SEL.warm);
-      must('the day is done: ' + page, page.includes('Done for today') && page.includes('Rest of the lesson'));
+      must(
+        'the day is done, and where it goes on: ' + page,
+        ['Done for today', `and lesson ${n} goes on.`, 'Rest of the lesson'].every(x => page.includes(x)),
+      );
       await t.tap('warmSkip');
       const parts = await t.evalIn(async () => (await import('/js/play/part.js')).now.parts.map(p => p.as.join()));
       must('and the tune follows: ' + parts, parts.length === 9 && parts.at(-1).startsWith(`step,${id},4`));
@@ -1615,7 +1614,7 @@ export const SCENARIOS = {
       await t.play('odeEven', {ledBeat: 60000 / 56 / 0.8, until: 'body:not(.fix)'});
       must('then all of it', (await running(t)) && !(await bars()));
       await t.play('odeEven', {ledBeat: 60000 / 56, until: SEL.told});
-      must('it is yours: ' + (await page()), (await page()).includes('Ode to Joy is yours'));
+      must('it is yours: ' + (await page()), /Ode to Joy: \d+ of 28\. Now it is yours\./.test(await page()));
       must('and the sitting goes on: ' + (await page()), /Next, 2 of|Done for today/.test(await page()));
     },
   },
@@ -1674,7 +1673,7 @@ export const SCENARIOS = {
       const page = () => words(t, '#warm .tell');
       must(
         'how it went: ' + (await page()),
-        /^(Twinkle Twinkle Little Star: )?\d+ of 42\. .* is still yours/.test(await page()), // the name once, where the letters are wider
+        /^Twinkle Twinkle Little Star: \d+ of 42\. Still yours\./.test(await page()),
       );
       must('and what comes next, on the same page: ' + (await page()), (await page()).includes('Next, 2 of '));
       must('what the piano does there', (await page()).includes('A key at the top goes on, one at the bottom'));
@@ -1996,7 +1995,7 @@ export const SCENARIOS = {
       await says('Ode to Joy', 'It is not yours yet. Play 24 of its 28 notes right, and in time with the band.');
       await t.tap('warmGo');
       await t.play('odeEven', {...slow, slips: slips(2, 8, 11, 19)});
-      await says('24 of 28. Ode to Joy is yours.', 'You can read five notes and play them in time.');
+      await says('Ode to Joy: 24 of 28. Now it is yours.', 'You can read five notes and play them in time.');
       must('it is kept', (await saved(t)).mine.odeEven === 1);
       await t.tap('warmBack');
       await t.tap('homeBtn');
@@ -2028,7 +2027,10 @@ export const SCENARIOS = {
       await t.play('odeEven', {beat: 900, until: 'body.led'});
       await t.play('odeEven', {ledBeat: slow.ledBeat / 0.8, until: 'body:not(.fix)'});
       await t.play('odeEven', {...slow, slips: late(160)});
-      must('a little late is with the band: ' + (await page()), (await page()).includes('Ode to Joy is yours'));
+      must(
+        'a little late is with the band: ' + (await page()),
+        /Ode to Joy: \d+ of 28\. Now it is yours\./.test(await page()),
+      );
       must('yours', (await saved(t)).mine.odeEven === 1);
     },
   },

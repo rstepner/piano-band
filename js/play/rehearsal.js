@@ -98,6 +98,13 @@ document.body.insertAdjacentHTML(
 );
 const box = $('warm');
 
+// About how many seconds a part takes when it all goes well. A part of a tune is shown, played at your own pace, and then in time. One you know all of (joined) goes in time at once. tune: a short tune follows the scale.
+function secondsOf(p, {laps, taught, joined, tune} = {}) {
+  const e = p.ev?.at(-1);
+  if (!e || kind(p) === 'Ear') return 40;
+  const once = ((e.p + e.d) * 60) / p.bpm;
+  return taught ? (joined ? 1.5 * once + 6 : 3 * once + 8) : (laps || 1) * once + 12 + (tune ? 18 : 0);
+}
 // a step of a lesson: on the page, and playing. A new lesson first shows its new thing (copy.js).
 export function start(l, k) {
   save.piece = l.id;
@@ -112,6 +119,7 @@ const step = (l, k) => {
   const p = l.parts[k];
   return {
     step: true,
+    secs: secondsOf(p, {laps: p.loop && LAPS, taught: kind(p) === 'Layer', joined: p.joined}),
     ...(p.loop && {laps: LAPS}),
     hear: !(!k && isNew(l)) && tone(p), // a new thing has its own way to be heard (copy.js)
     go: () => start(l, k),
@@ -126,6 +134,7 @@ const step = (l, k) => {
 const own = (sign, name, make, more) => ({
   sign,
   name,
+  secs: secondsOf(make(), more),
   ...ofPiece(make(), more?.laps, more?.tune),
   hear: !more?.fresh && tone(make()),
   go() {
@@ -371,20 +380,23 @@ export function rehearse(l, alone) {
 const only = l => starts({parts: stepsLeft(l), lesson: l, place: venueOf(l.id)});
 
 // ---------- the sitting of today ----------
-// So many parts are enough for a day, about ten minutes when it all goes well.
-const FULL = 14;
-// As many of these as there is room for. It stops only after a step of a lesson, never between a tune and its parts, and one step always comes.
-function fitting(parts, room) {
-  const ends = parts.map((x, i) => (x.as?.[0] === 'bit' ? 0 : i + 1)).filter(Boolean);
-  return parts.slice(0, Math.max(ends[0], ...ends.filter(n => n <= room)));
+// A day has at most so many parts, and goes on for so many seconds when it all goes well.
+const FULL = 14,
+  LONG = 640;
+const inOneDay = parts => parts.length <= FULL && parts.reduce((sum, x) => sum + (x.secs || 60), 0) <= LONG;
+// As many of these as there is room for after the parts in warm. It stops only after a step of a lesson, never between a tune and its parts, and one step always comes. When only one or two parts would be left, they come too.
+function fitting(parts, warm = []) {
+  const ends = parts.map((x, i) => (x.as?.[0] === 'bit' ? 0 : i + 1)).filter(Boolean),
+    n = Math.max(ends[0], ...ends.filter(n => inOneDay([...warm, ...parts.slice(0, n)])));
+  return parts.length - n <= 2 ? parts : parts.slice(0, n);
 }
-// What is next on the road, in so many parts. Before it, a lesson that is new behind you, or half done (behind() in progress.js): one each time. When the two are too long for one day, only that one comes, and the road goes on after it.
-function nextParts(room = FULL) {
+// What is next on the road, as much as fits after the parts in warm. Before it, a lesson that is new behind you, or half done (behind() in progress.js): one each time. When the two are too long for one day, only that one comes, and the road goes on after it.
+function nextParts(warm = []) {
   const old = behind(),
     next = roadParts();
-  if (!old) return fitting(next, room);
+  if (!old) return fitting(next, warm);
   const first = stepsLeft(old);
-  return first.length + next.length > room ? fitting(first, room) : [...first, ...next];
+  return inOneDay([...warm, ...first, ...next]) ? [...first, ...next] : fitting(first, warm);
 }
 // what is next on the road, as parts: a lesson, a step of the big piece, your own song or the gig
 function roadParts() {
@@ -448,7 +460,7 @@ const lessonOf = id => LESSONS.find(l => l.id === id);
 function newDay() {
   const back = comeBack(),
     warm = [back, ...keysInTurn()].filter(Boolean),
-    next = nextParts(FULL - warm.length).filter(x => !(x.recap && back?.missed)); // no tune twice
+    next = nextParts(warm).filter(x => !(x.recap && back?.missed)); // no tune twice
   return [...warm, ...next];
 }
 // what a new day would hold, for the words on the first screen
@@ -504,7 +516,7 @@ function countsToday() {
   return true;
 }
 // After the day is done: the rest of a lesson that was too long for it, or whatever is next on the road.
-const further = parts => starts({parts: fitting(parts, FULL), day: 'more'}),
+const further = parts => starts({parts: fitting(parts), day: 'more'}),
   goFurther = () => further(halfBehind() ? stepsLeft(halfBehind()) : roadParts());
 
 // your own song in the style of venue v, from its road
@@ -787,18 +799,17 @@ function dayWords({grew, parts}) {
 // How the part before went, over what comes next. Of a part of a tune there are two lines: what went well, and what to work on.
 const line = (how, text) =>
   `<p class="line">${how && `<b class="${how}">${ic(how === 'ok' ? 'ok' : 'again')}</b>`}<span>${text}</span></p>`;
-// brief: there is little room. 1: the name of a tune is said once. 2: only the numbers and what to work on.
+// brief: there is little room, so only the numbers and what to work on.
 function wentLines(part, brief) {
   const {story, went} = part;
   if (story)
-    return `<small>${esc(story.head)}</small>${story.good && (brief !== 2 || story.clean) ? line('ok', esc(story.good)) : ''}${line(story.clean ? 'ok' : 'fix', esc(story.fix))}`;
+    return `<small>${esc(story.head)}</small>${story.good && (!brief || story.clean) ? line('ok', esc(story.good)) : ''}${line(story.clean ? 'ok' : 'fix', esc(story.fix))}`;
   if (!went) return '';
   const sign = toFix(part) && !part.tried?.easy ? 'fix' : went.good === false ? '' : 'ok',
     then = !onceMore() && !(now.day && now.k === now.parts.length) && went.then; // what comes once more says it under its own name, and the end of the day says what comes tomorrow
   // what is said only once stands in place of the rest of it: there is no room for both
-  const how = brief && went.how.includes(went.head) ? went.how : `${went.head}: ${went.how}`,
-    more = went.also ? [went.also] : brief === 2 ? [went.fix || went.read] : [went.read, then];
-  return line(sign, [how, ...more].filter(Boolean).join('<br>'));
+  const more = went.also ? [went.also] : brief ? [went.fix || went.read] : [went.read, then];
+  return line(sign, [`${went.head}: ${went.how}`, ...more].filter(Boolean).join('<br>'));
 }
 // The notes that went wrong, in pink on their music: as many lines as there is room for, with the worst one.
 function slipped({p, slips}, place) {
@@ -933,10 +944,10 @@ function drawSigns() {
   box.querySelector('[data-w=hand]').hidden = !duo(cur);
   box.querySelector('[data-w=hear]').hidden = more || all || ease || !parts[k].hear;
   foot();
-  fit(before && write, !music && !hands.length && picture);
+  fit(before && (() => write(true)), !music && !hands.length && picture);
 }
 // The words never run into the buttons or the line at the foot: while they are too long for their room, one thing after another gives way.
-// Smaller letters, and held upright a lower picture (0.4 and 0.26 of the page, as in style.css). Then how it went is said in short, what comes is said in fewer words, and at the very last lines are cut. brief(1) or brief(2): says it in short, see wentLines(). picture(high): draws it anew. Either is false when there is none
+// Smaller letters, and held upright a lower picture (0.4 and 0.26 of the page, as in style.css). Then how it went is said in short, what comes is said in fewer words, and at the very last lines are cut. brief(): says it in short, see wentLines(). picture(high): draws it anew. Either is false when there is none
 function fit(brief, picture) {
   const tell = box.querySelector('.tell'),
     text = tell.querySelector('div'),
@@ -951,8 +962,7 @@ function fit(brief, picture) {
       box.classList.add('flat');
       picture(0.26);
     },
-    () => brief && brief(1),
-    () => brief && brief(2),
+    () => brief && brief(),
     drop,
     () => tell.classList.add('short'),
     drop,
