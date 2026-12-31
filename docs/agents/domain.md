@@ -6,6 +6,10 @@ How the engineering skills should consume this repo's domain documentation when 
 
 - **`GLOSSARY.md`** at the repo root.
 - **`docs/adr/`**: read ADRs that touch the area you're about to work in.
+- **`docs/ideas.md`**: what was asked for and is not built yet.
+- **`.out-of-scope/`**: ideas that were turned down, and why.
+
+`README.md` tells how the game works today. Where a decision and the README disagree, the README is newer.
 
 If any of these files don't exist, **proceed silently**. Don't flag their absence; don't suggest creating them upfront. The `/domain-modeling` skill (reached via `/grill-with-docs` and `/improve-codebase-architecture`) creates them lazily when terms or decisions actually get resolved.
 
@@ -16,7 +20,10 @@ This repo is single-context:
 ```
 /
 ├── GLOSSARY.md
-├── docs/adr/
+├── .out-of-scope/
+├── docs/
+│   ├── adr/
+│   └── ideas.md
 └── js/
 ```
 
