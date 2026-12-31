@@ -67,8 +67,8 @@ export function earTune(i, step = save.ear[0]) {
   return p;
 }
 
-// What stands on the page before you play: only the chord of the key, as the tunes are not to be seen.
-function page(i) {
+// What stands on the page before you play: only the chord of the key, as the tunes are not to be seen. most: the last step it may go to
+function page(i, most = EARS.length) {
   const [name, base, , k, h] = POS[i],
     n = [0, 2, 4].map(d => keyNote(base + d, k));
   const p = {
@@ -77,6 +77,7 @@ function page(i) {
     kind: 'Ear',
     read: true, // new every time, like reading
     ear: i,
+    most,
     k,
     bar: 4,
     q: 1,
@@ -89,5 +90,5 @@ function page(i) {
   return p;
 }
 // the step of a lesson, in hand position i of POS
-export const er = i => ({t: 'Play it back', kind: 'Ear', gen: () => page(i)});
+export const er = (i, most) => ({t: 'Play it back', kind: 'Ear', gen: () => page(i, most)});
 export const EARLINES = POS.map(([name], i) => ({id: `ear${i}`, t: name, gen: () => page(i)}));

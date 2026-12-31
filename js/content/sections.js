@@ -65,6 +65,7 @@ export function sections(p) {
       lclef: p.lclef && clefs(p.lclef, first - 1),
       pedal: Array.isArray(p.pedal) ? p.pedal.filter(x => x > from - EPS && x < to - EPS).map(x => x - start) : p.pedal,
       phr: p.phr?.filter(([a, b]) => a > from - EPS && b < to - EPS).map(([a, b]) => [a - start, b - start]),
+      short: Array.isArray(p.short) ? p.short.map(([a, b]) => [a - start, b - start]) : p.short,
       jam: undefined, // a part is all printed
       calls: undefined,
       holds: p.holds?.filter(([b]) => b > from - EPS && b < to - EPS).map(([b, more]) => [b - start, more]),

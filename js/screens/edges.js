@@ -21,10 +21,12 @@ const after = [];
 export const onTurn = f => after.push(f);
 const between = (low, x, high) => Math.max(low, Math.min(x, high));
 function measure() {
-  const {width: w, height: h} = page.getBoundingClientRect();
+  const {width: w, height: h} = page.getBoundingClientRect(),
+    glass = document.getElementById('glass')?.offsetHeight || 0, // the keyboard on the screen: the page ends above it
+    all = h + glass;
   if (!w || !h || (w === win.w && h === win.h)) return;
-  const up = w < h,
-    full = camera && Math.max(w, h) >= long;
+  const up = w < all,
+    full = camera && Math.max(w, all) >= long;
   Object.assign(win, {
     w,
     h,
@@ -38,6 +40,8 @@ function measure() {
     full ? (up ? {l: 0, r: 0, t: 59, b: 34} : {l: 59, r: 59, t: 0, b: 21}) : {l: 0, r: 0, t: 0, b: 0},
   );
   const root = document.documentElement;
+  root.style.setProperty('--under', edge.b + 'px'); // for that keyboard, which is then the lowest thing
+  if (glass) edge.b = 0;
   for (const k in edge) root.style.setProperty('--e-' + k, edge[k] + 'px');
   root.style.setProperty('--u', win.u.toFixed(3) + 'px');
   root.classList.toggle('upright', up);

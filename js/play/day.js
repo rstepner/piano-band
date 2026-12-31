@@ -1,0 +1,137 @@
+// The sitting of today, as it is kept: the tune that comes back, a round of keys, and what is next on the road. rehearsal.js makes it and plays it, the career sign of the first screen (screens/front.js) says what it holds and begins it.
+// It is there once a day. You can leave in the middle and go on where you stopped, also in a browser that was closed. When all is done, so is the day, until tomorrow.
+
+import {save, store, today, tomorrow} from '../state.js';
+import {LESSONS, nick} from '../content/lessons.js';
+import {byId, short} from '../content/pieces.js';
+import {lower, many} from '../util.js';
+import {
+  behind,
+  dueBack,
+  gigPassed,
+  lastDay,
+  lastOpen,
+  layersAt,
+  needs,
+  nextUp,
+  isThrough,
+  ready,
+  setFor,
+  stepsDone,
+  whyNow,
+  yours,
+} from './progress.js';
+import {gigNow, titleOf} from './why.js';
+
+// save.day: [the day, its parts, which of them are done, the place of the one that comes next].
+// A part is kept as what it takes to make it again: the name of its maker in rehearsal.js, and what that asks for. Add new makers at the end of the list there.
+const kept = () => (save.day?.[0] === today() ? save.day : null);
+export function keepDay(parts, k) {
+  const all = parts.filter(p => p.as);
+  save.day = [today(), all.map(p => p.as), all.map(p => +!!p.done), parts.slice(0, k).filter(p => p.as).length];
+  store();
+}
+// Was this part done somewhere else meanwhile, as in the career?
+const DONE = {
+  back: id => lastDay(id) === today(),
+  step(id, k, recap) {
+    const l = LESSONS.find(l => l.id === id);
+    return recap ? yours(l.parts[k]) || isThrough(l.parts[k]) : !!stepsDone(l)[k];
+  },
+  bit: (id, k) => DONE.step(id, k),
+  layer: (v, id) => !!layersAt(v).find(x => x.p.id === id)?.done,
+  song: v => !!needs(v).find(n => n.id === 'song')?.done,
+  gig: (v, before) => !before && gigPassed(v),
+};
+// The sitting as it stands: what each part is made of, which are done, and where it goes on. over: that was all for today. Nothing at all when today has not begun.
+export function dayNow() {
+  const day = kept();
+  if (!day) return null;
+  const [, parts, was, from] = day,
+    done = parts.map((as, i) => !!was[i] || !!DONE[as[0]]?.(...as.slice(1))),
+    next = done.findIndex((x, i) => i >= from && !x),
+    k = next < 0 ? parts.length : next;
+  return {parts, done, k, over: k === parts.length && done.includes(true)};
+}
+
+// What is next on the road, for today. A tune that was missed comes first in the sitting, so its lesson has had its turn with that.
+export function nextToday() {
+  const back = dueBack();
+  return nextUp(lastOpen(), back?.missed && back.id);
+}
+
+// ---------- in words ----------
+const upNext = () => {
+  const {id, l, v} = nextToday();
+  return {
+    id,
+    name: {
+      lesson: () => lessonSays(l),
+      big: () => short(layersAt(v).at(-1).p),
+      song: () => 'Your own song',
+      gig: () => `Your ${gigNow()}`,
+    }[id](),
+  };
+};
+// how far the gig is
+export function untilGig() {
+  const v = lastOpen(),
+    left = setFor(v).filter(l => !ready(l)).length,
+    {id} = nextToday();
+  if (left) return `${many(left, 'lesson')} left before your ${gigNow()}.`;
+  if (id === 'gig' && !gigPassed(v) && save.lacks?.[v])
+    return save.lacks[v] === 'time' ? 'It still needs steadier time.' : 'It still needs more right notes.';
+  return id === 'gig' ? (gigPassed(v) ? '' : 'You are ready for it.') : `One more thing before your ${gigNow()}.`;
+}
+// what tomorrow begins with
+export function tomorrowSays() {
+  const back = dueBack(tomorrow()),
+    comes = back && `Tomorrow ${short(byId(back.id))} comes back`,
+    l = cutShort(),
+    goesOn = l && `esson ${LESSONS.indexOf(l) + 1} goes on`;
+  if (l) return back ? `${comes}, and l${goesOn}.` : `L${goesOn} tomorrow.`;
+  return back ? `${comes}.` : `Next time: ${upNext().name}.`;
+}
+const isOf = l => as => ['step', 'bit'].includes(as[0]) && as[1] === l.id;
+const lessonSays = l => `Lesson ${LESSONS.indexOf(l) + 1}: ${nick(l)}`;
+// What is left of today: the lesson that comes first in it, or with the road behind you the tune that comes back, or a key. '' for anything else of the road.
+function leftOf({parts, done, k}) {
+  const left = parts.filter((_, i) => i >= k && !done[i]),
+    l = LESSONS.find(l => l.id === left.find(as => ['step', 'bit'].includes(as[0]))?.[1]);
+  if (l) return lessonSays(l);
+  if (left.some(([id]) => !['back', 'key', 'fix'].includes(id))) return '';
+  const [id, piece] = left[0];
+  return id === 'back'
+    ? `${short(byId(piece))} comes back`
+    : id === 'key'
+      ? titleOf(byId(piece))
+      : `${short(byId(piece))}, once more`;
+}
+// What the first screen says of today, on its career sign. ahead(): what a new day would hold (rehearsal.js), as a lesson from behind you can take all of it.
+export function daySays(ahead) {
+  const day = dayNow();
+  if (day?.over) return {done: true, name: 'Done for today', line: tomorrowSays()};
+  const {name} = upNext();
+  if (day?.done.includes(true))
+    return {
+      name: 'Go on with today',
+      line: `${leftOf(day) || name}. ${many(day.done.slice(day.k).filter(x => !x).length, 'part')} to go.`,
+    };
+  const old = behind();
+  if (!old) return {name: 'Today', line: `${name}. ${untilGig()}`.trim()};
+  const both = ahead().some(as => !['back', 'key'].includes(as[0]) && !isOf(old)(as));
+  return {name: 'Today', line: both ? `${name}. First, ${lower(whyNow(old))}.` : `${whyNow(old)}.`};
+}
+// Today stopped in the middle of lesson l, as it was too long for one day.
+const stoppedIn = l =>
+  !!l && !!dayNow()?.parts.some(isOf(l)) && stepsDone(l).includes(true) && stepsDone(l).includes(false);
+// the lesson from behind you that this happened to, if any
+export const halfBehind = () => (stoppedIn(behind()) ? behind() : null);
+// the lesson that today stopped in, that one or the next on the road
+const cutShort = () => halfBehind() || LESSONS.find(l => l === nextToday().l && stoppedIn(l));
+// what one more is, on the button of the page at the end
+export function oneMore() {
+  return cutShort()
+    ? 'Rest of the lesson'
+    : {lesson: 'One more lesson', big: 'The big piece', song: 'Your own song', gig: 'Play the gig'}[nextToday().id];
+}

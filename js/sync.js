@@ -16,7 +16,7 @@ const read = (key, none) => {
   }
 };
 // Who is signed in, read anew each time, as another tab may have changed it. email, user: whose it is. token, refresh, until: the way in. refresh is '' when it was refused.
-// rev, sum: the save this browser and the cloud last agreed on. sent: when a code was sent. asked: the question was shown.
+// rev, sum: the save this browser and the cloud last agreed on. sent: when a code was sent.
 // pick: 'ask' when the email had a save already and the player has to say which one counts, 'new' when the one in the cloud has to go. Nothing is sent or taken in while it is 'ask'.
 const ME = 'band-game-sync';
 export const me = () => read(ME, {});
@@ -60,6 +60,7 @@ function join(a, b, path = '') {
   if (b === undefined || b === null) return a;
   if (a === undefined || a === null) return b;
   if (path === '.song') return b; // its chords and its tune belong together
+  if (path === '.lag') return a; // how late the piano of this device sounds
   if (plain(a) && plain(b))
     return Object.fromEntries(
       [...new Set([...Object.keys(b), ...Object.keys(a)])].map(k => [k, join(a[k], b[k], `${path}.${k}`)]),
@@ -72,6 +73,8 @@ function join(a, b, path = '') {
     // [day, how much on it]
     if (path === '.chase.route' || path === '.chase.paid')
       return a[0] === b[0] ? [a[0], Math.max(a[1], b[1])] : a[0] > b[0] ? a : b;
+    // the sitting of today: the later day, or the one that is further on
+    if (path === '.day') return a[0] === b[0] ? (a[3] > b[3] ? a : b) : a[0] > b[0] ? a : b;
     if (path === '.rs' || path === '.ear') return a[0] > b[0] ? a : b; // the step and the run at it belong together
     if (path.startsWith('.chase.ghost.')) return a.at(-1) < b.at(-1) ? a : b; // the shorter time is the better one, and its notes belong to it
     if (path.startsWith('.hist.')) return [...new Map([...a, ...b])].sort(([x], [y]) => (x < y ? -1 : 1)).slice(-90);

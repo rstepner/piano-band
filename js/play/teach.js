@@ -2,51 +2,47 @@
 //   watch  the hand plays the part, and you hear it
 //   turn   your first note starts it, or it starts by itself after a few seconds
 //   own    at your own pace: the hand shows the next finger, and waits for you
-//   told   how it went (tale.js): one thing that went well, one to work on. Then the next part
-// Between own and told the part goes by in time with the band (speedUp() in finish.js). There the strip is gone, and you read.
+// Then the part goes by in time with the band (speedUp() in finish.js). There the strip is gone, and you read. How it went is on the page between two parts (rehearsal.js).
 // The first three are in the run: g.teach holds them. It has a clock of its own, so that a pause or a sleeping sound engine only stops it.
 
 import {$, calm, g, src} from '../state.js';
 import {octaveOff, span, swung} from '../music.js';
 import {ctx, pno} from '../sound.js';
 import {plays} from '../content/fingers.js';
-import {ROOM} from '../content/venues.js';
-import {esc, ic, tableau} from '../draw/art.js';
+import {esc, ic} from '../draw/art.js';
 import {follow} from '../draw/fingering.js';
-import {clearPage, draw, el, evs, mark, redraw} from '../draw/sheet.js';
-import {hold, say} from '../draw/stage.js';
+import {clearPage, draw, el, mark, redraw} from '../draw/sheet.js';
+import {say} from '../draw/stage.js';
 import {onTurn} from '../screens/edges.js';
 import {ownPace} from './lead.js';
-import {band} from '../draw/people.js';
 
-export const WAIT = 5; // seconds until it goes on by itself
+const WAIT = 5; // seconds until it goes on by itself
 const LONG = 8, // seconds: watching a part of a booking takes about this long, but never faster than printed or slower than
   SLOWEST = 0.6, // of the printed speed
   READY = 1.2; // seconds to see where the hand is
 
 $('stage').insertAdjacentHTML(
   'beforeend',
-  `<div id="teach" hidden><button class="round" data-t="back" aria-label="Back">${ic('back')}</button><div class="words" role="status"></div><div class="pic"></div><div class="acts"><button class="go" data-t="go"></button><button data-t="more"></button></div></div>`,
+  `<div id="teach" hidden><div class="words" role="status"></div><div class="pic"></div><div class="acts"><button class="go" data-t="go"></button><button data-t="more"></button></div></div>`,
 );
 const box = $('teach'),
   pic = box.querySelector('.pic'),
   go = box.querySelector('.go'),
   more = box.querySelector('[data-t=more]');
-let acts = {}; // what the buttons do now. rest: a tap beside them
+let acts = {}; // what the buttons do now
 
 // The page of the music is lower while the strip is there: draw() in sheet.js asks for the class.
-function open(step, words, {icon, label, start, second, back} = {}) {
+function open(step, words, {icon, label, start, second} = {}) {
   box.dataset.step = step;
   box.hidden = false;
   document.body.classList.add('teach');
   box.querySelector('.words').innerHTML = words;
-  box.querySelector('[data-t=back]').hidden = !back;
   go.hidden = !start;
   go.innerHTML = icon ? ic(icon) : '';
   go.setAttribute('aria-label', label || '');
   more.hidden = !second;
   more.textContent = second?.[0] || '';
-  acts = {go: start, more: second?.[1], back};
+  acts = {go: start, more: second?.[1]};
 }
 export function shutStrip() {
   if (box.hidden) return;
@@ -56,10 +52,10 @@ export function shutStrip() {
   document.body.classList.remove('teach');
 }
 box.onclick = e => {
-  const act = acts[e.target.closest('[data-t]')?.dataset.t] || (g ? null : acts.rest);
-  if (!act && g) return; // the stage under it pauses
+  const act = acts[e.target.closest('[data-t]')?.dataset.t];
+  if (!act) return; // the stage under it pauses
   e.stopPropagation();
-  act?.();
+  act();
 };
 const heading = (icon, small, text, more = '') =>
   `<small>${ic(icon)}${small}</small><h2>${esc(g.p.part)}</h2><p>${esc(text)}</p>${more}`;
@@ -206,48 +202,9 @@ export function stopTeaching() {
   redraw();
 }
 
-// ---------- after it ----------
-let shown = null;
-export const telling = () => !g && !box.hidden;
-// t: from tale(). p: the part. place: where the band stands. onward, again: what comes next, and the same part once more
-export function tell(t, p, {at = ROOM, onward, again, back, rest}) {
-  shown = {t, p, at};
-  const line = (cls, icon, text) => `<p class="line"><b class="${cls}">${ic(icon)}</b><span>${esc(text)}</span></p>`;
-  open(
-    'told',
-    `<small>${esc(t.head)}</small>${line('ok', 'ok', t.good)}${t.fix.startsWith('Nothing') ? line('ok', 'ok', t.fix) : line('fix', 'again', t.fix)}`,
-    {
-      icon: t.weak ? 'again' : 'next',
-      label: t.weak ? 'Once more' : 'Go on',
-      start: t.weak ? again : onward,
-      second: t.weak ? ['Go on', onward] : ['Again', again],
-      back,
-    },
-  );
-  acts.rest = rest;
-  hold(true);
-  picture();
-  say(t.head, `${t.good} ${t.fix}`);
-  return go;
-}
-export function stopTelling() {
-  shutStrip();
-  hold(false);
-  redraw();
-}
-// the music with its slips in pink, and the band
-function picture() {
-  const {t, p, at} = shown;
-  draw(p);
-  evs().forEach((e, i) => t.slips.includes(i) && e.classList.add('slip'));
-  pic.className = 'pic band';
-  pic.innerHTML = tableau(at, [pic.clientWidth, pic.clientHeight], band(), {up: !t.weak});
-}
 onTurn(() => {
-  if (telling()) picture();
-  else if (g?.teach) {
-    const {hands} = g.teach;
-    drawHands();
-    g.teach.hands.forEach((h, i) => place(h, hands[i].t));
-  }
+  if (!g?.teach) return;
+  const {hands} = g.teach;
+  drawHands();
+  g.teach.hands.forEach((h, i) => place(h, hands[i].t));
 });

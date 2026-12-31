@@ -10,6 +10,16 @@ globalThis.localStorage ??= {getItem: () => null, setItem() {}};
 globalThis.matchMedia ??= () => ({matches: false});
 const {carry, merge, sumOf} = await import('../js/sync.js');
 const {LIST, renumber} = await import('../js/renumber.js');
+globalThis.Image ??= class {
+  decode = async () => {};
+};
+globalThis.document ??= {body: {classList: {add() {}, remove() {}}}};
+const {LESSONS} = await import('../js/content/lessons.js');
+await import('../js/content/pieces.js'); // puts the pieces that lessons only name in their place
+const {VENUE, venueOf} = await import('../js/content/venues.js');
+const {LAYERS} = await import('../js/content/layers.js');
+const {behind, learned, lessonNow, locked, markOf, ready, tuneOf, whyNow} = await import('../js/play/progress.js');
+const {save: state} = await import('../js/state.js');
 const both = (mine, cloud) => merge({save: mine, songs: []}, {save: cloud, songs: []}).save;
 
 test('the route of the day and its coins: the later day counts, and on the same day the larger number', () => {
@@ -19,6 +29,11 @@ test('the route of the day and its coins: the later day counts, and on the same 
     want = chase(['2026-01-15', 300], ['2026-01-15', 9], 900);
   assert.deepEqual(both(old, late), want);
   assert.deepEqual(both(late, old), want);
+});
+test('the sitting of today: the later day counts, and on the same day the one that is further on', () => {
+  const day = (on, k) => ({day: [on, [['step', 'L1', 0]], [+!!k], k]});
+  assert.deepEqual(both(day('2026-01-14', 1), day('2026-01-15', 0)), day('2026-01-15', 0));
+  assert.deepEqual(both(day('2026-01-15', 1), day('2026-01-15', 0)), day('2026-01-15', 1));
 });
 test('two saves that both went on: nothing earned gets lost', () => {
   const mine = {
@@ -114,8 +129,8 @@ test('two tabs: only what this one changed goes on top of what the other stored'
   // begun anew on another device: only what was earned since is added
   assert.deepEqual(JSON.parse(JSON.stringify(carry(was, mine, {star: {}}))), {coins: 10, star: {gig0: 3}, piece: 'L2'});
 });
-// ---------- the studio went from five lessons to seven ----------
-// the steps of an old lesson, and where each is now
+// ---------- the list of lessons changed twice ----------
+// The studio went from five lessons to seven: the steps of an old lesson, and where each went.
 const OLD = {
   L15: ['L16.0', 'L16.1', null],
   L16: ['L17.0', 'L20.1', 'L20.2', 'L20.3'],
@@ -124,25 +139,233 @@ const OLD = {
   L19: ['L21.0', 'L21.1', 'L21.2'],
 };
 for (let i = 1; i <= 40; i++) OLD['L' + i] ||= [0, 1, 2, 3].map(k => `L${i < 15 ? i : i + 2}.${k}`);
-test('an old save: each step goes to its new place, alone, with its stars', () => {
+// Then most lessons moved: the steps each had before that, by what was in them. rl and er: a reading line, a tune by ear
+const WAS =
+  `cde mary | L1a rl odeEven | beats rl bellsEven | eighths rl buns | dots rl L1b | L3a rl maryLeft | hold L3b |
+  L6a susannaChords | chordHold L6b | C1 L4b | L5a er joyLeft | G1 rl L7b | F1 rl L8c | D1 rl nowell |
+  chordsRight susannaRight | L10a er susannaBroken aura | L14a odeRock bellsRock preChords | L18a er L18b preTune | L16a L16c rl L16b preRolled |
+  sixteenths rests rl L14b preBar preTurn12 preTurn23 preTurn34 | L19a rl L19b prePage preChords5 preBars5 |
+  L9a chorale | Am1 chAm er elise | L12a Bm1 chBm er king | L20a rl L20b | C L15a L15b | er L15c |
+  offBeat er rag | L22a L22d er L22b | L23a er L23b L23c | L24a rl L24b | L25a rl L25b |
+  L26a rl L26b L26c | L28a rl L28b | L29a rl L29b | L21a L21d rl L21b | L27a rl L27b |
+  L30a rl L30b | L32a er L32b | L31a er L31b | L17a rl L17b | L33a L33b`
+    .split('|')
+    .map(l => l.trim().split(/\s+/));
+// what an old save has as yours: the last tune of a lesson, never another tune in it, nor a layer of the big piece
+const GOAL = WAS.map(steps => steps.findLast(id => !/^(pre|er$|rl$)/.test(id)));
+const learnt = list => ({
+  pd: Object.fromEntries(list.map(i => [`L${i + 1}`, {...WAS[i].map(() => 1)}])),
+  mine: Object.fromEntries(list.map(i => [GOAL[i], 1])),
+});
+const stepAt = place => {
+  const [id, k] = place.split('.'),
+    p = LESSONS.find(l => l.id === id)?.parts[k];
+  return p?.id || {Read: 'rl', Ear: 'er'}[p?.kind];
+};
+test('an old save: each step goes where its music is now, with its stars', () => {
+  WAS.forEach((steps, i) =>
+    steps.forEach((what, k) => {
+      const at = `L${i + 1}.${k}`,
+        {pd, star} = renumber({list: 1, pd: {[`L${i + 1}`]: {[k]: 1}}, star: {[at]: 2, gig3: 3}}),
+        [to] = Object.keys(star).filter(x => x !== 'gig3'),
+        [l, n] = to.split('.');
+      assert.deepEqual([stepAt(to), star[to], star.gig3], [what, 2, 3], at);
+      assert.equal(pd[l][n], 1, at);
+    }),
+  );
+});
+test('a save from before both changes goes through the two of them', () => {
   for (const [id, steps] of Object.entries(OLD))
     steps.forEach((to, k) => {
-      const {pd, star} = renumber({pd: {[id]: {[k]: 1}}, star: {[`${id}.${k}`]: 2, gig3: 3}}),
-        [l, at] = to?.split('.') || [];
-      assert.deepEqual([pd, star], to ? [{[l]: {[at]: 1}}, {[to]: 2, gig3: 3}] : [{}, {gig3: 3}], `${id}.${k}`);
+      const save = renumber({pd: {[id]: {[k]: 1}}, star: {[`${id}.${k}`]: 2, gig3: 3}});
+      if (!to) return assert.deepEqual([save.pd, save.star], [{}, {gig3: 3}], `${id}.${k}`);
+      const [l, n] = to.split('.');
+      if (WAS[l.slice(1) - 1][n])
+        assert.deepEqual(save, renumber({list: 1, pd: {[l]: {[n]: 1}}, star: {[to]: 2, gig3: 3}}), `${id}.${k}`);
     });
+});
+test('an old lesson that was learned: what was made of it is learned, passed or behind you, and no gig that was open is locked', () => {
+  const was = structuredClone(state),
+    all = WAS.map((_, i) => i),
+    carried = (list, more = {}) => {
+      Object.keys(state).forEach(k => delete state[k]);
+      Object.assign(state, structuredClone(was), {open: 0}, renumber({list: 1, ...learnt(list), ...more}));
+    },
+    // the old lessons that each lesson of today has its steps from
+    from = Object.fromEntries(
+      LESSONS.map(l => [l.id, all.filter(i => l.id in renumber({list: 1, ...learnt([i])}).pd)]),
+    );
+  const closed = [];
+  for (const i of all)
+    for (const l of LESSONS.filter(l => from[l.id].includes(i))) {
+      carried(from[l.id]); // that lesson alone, or with the others that share this one
+      if (!ready(l)) closed.push(`old ${i + 1}: ${l.id} ${l.nick}`);
+    }
+  assert.deepEqual(closed, []);
+  // each place with its old lessons learned, its big piece played and your song rehearsed, as its gig asked
+  const ENDS = [5, 9, 14, 21, 27, 32, 37, 42];
+  ENDS.forEach((n, v) => {
+    const {own, big} = VENUE[v],
+      layers = big && Object.fromEntries(LAYERS[big].last.map(p => [p.id, 1]));
+    carried(all.slice(0, n), {open: v, song: {}, layers, fin: {[own]: 1}});
+    const waits = LESSONS.filter(l => venueOf(l.id) <= v && !ready(l)).map(l => l.nick);
+    assert.deepEqual([waits, locked(v)], [[], false], VENUE[v].name);
+  });
+  Object.keys(state).forEach(k => delete state[k]);
+  Object.assign(state, was);
+});
+test('a lesson from behind you: the half done one first, and after three of them only every other day', () => {
+  const was = structuredClone(state),
+    day = n => new Date(Date.now() + n * 864e5).toLocaleDateString('en-CA'),
+    odd = (Date.parse(day(0)) / 864e5) % 2 === 1,
+    waltz = LESSONS.find(l => tuneOf(l).id === 'L31b'),
+    done = l => (state.pd[l.id] = {...l.parts.map(() => 1)});
+  Object.assign(state, renumber({list: 1, ...learnt(WAS.slice(0, 39).map((_, i) => i))}), {open: 7});
+  state.pd[waltz.id] = {0: 1};
+  assert.equal(whyNow(behind()), `Not finished yet: ${waltz.nick}`);
+  done(waltz);
+  assert.equal(whyNow(behind()), 'New since you were here: Rests');
+  state.last = {L1b: day(-1)};
+  done(behind());
+  assert.ok(behind(), 'the third comes the day after');
+  done(behind());
+  assert.equal(!behind(), odd);
+  state.last = {L1b: day(-2)};
+  assert.ok(behind(), 'after a day without the piano there is one');
+  Object.keys(state).forEach(k => delete state[k]);
+  Object.assign(state, was);
+});
+test('an old save from the middle of the road: you go on with the next thing you do not know', () => {
+  // all that was learned up to old lesson n, and the lesson of today that is the first one not learned in the place you are at
+  const upTo = n => {
+    const mine = {},
+      pd = {};
+    for (let i = 0; i < n; i++) {
+      pd[`L${i + 1}`] = Object.fromEntries(WAS[i].map((_, k) => [k, 1]));
+      mine[GOAL[i]] = 1;
+    }
+    return renumber({list: 1, piece: `L${n + 1}`, pd, mine});
+  };
+  // the game with that save: what is next on the road, and what comes before it, as it is behind you
+  const next = (n, open) => {
+    Object.assign(state, upTo(n), {open});
+    return [lessonNow()?.nick, whyNow(behind())];
+  };
+  const fresh = structuredClone(state),
+    R = 'New since you were here: Rests';
+  assert.deepEqual(
+    [
+      [3, 0], // the garage: only an easier Mary is new there, so the gig is next
+      [7, 1], // both hands together: the rests are new
+      [11, 2], // both scales of C
+      [12, 2],
+      [16, 3], // the studio
+      [18, 3],
+      [19, 3],
+      [22, 4], // the send-off
+      [27, 4],
+      [30, 5], // the cities
+      [35, 6],
+      [40, 7],
+    ].map(([n, v]) => next(n, v)),
+    [
+      ['Eighth notes', ''],
+      ['Rests', ''],
+      ['Three beats', R],
+      ['F major', R],
+      ['Slow rocking', R],
+      ['Minor chords', R],
+      ['Sixteenth notes', R],
+      ['G sharp', R],
+      [undefined, R], // every lesson of the old send-off: its gig is next, as before
+      ['Swing', R],
+      ['The pedal', R],
+      ['Six eight', R],
+    ],
+  );
+  // a new drill counts as played only with the tune it leads to
+  const drills = steps => {
+    const {pd} = renumber({list: 1, pd: {L12: steps}});
+    return ['G1', 'G1l', 'gHigh'].map(id => LESSONS.some(l => pd[l.id]?.[l.parts.findIndex(p => p.id === id)]));
+  };
+  assert.deepEqual(drills({0: 1, 1: 1}), [true, false, false]);
+  assert.deepEqual(drills({0: 1, 1: 1, 2: 1}), [true, true, true]);
+  // whoever had learned every lesson: the road waits for no new tune, and none of them counts as learned
+  Object.assign(state, upTo(42), {open: 7});
+  assert.deepEqual(
+    LESSONS.filter(l => !ready(l)).map(l => l.nick),
+    [],
+  );
+  assert.deepEqual(
+    LESSONS.filter(l => !learned(l)).map(l => l.nick),
+    [
+      'Find your keys',
+      'Hands together',
+      'Rests',
+      'Two chords',
+      'Ties',
+      'Three beats',
+      'G major',
+      'D major',
+      'Touch',
+      'Slow rocking',
+      'Sixteenth notes',
+      'Loud and soft',
+      'G sharp',
+      'E minor',
+      'Dotted eighth',
+      'The pedal',
+      'Triplets',
+      'Four sharps',
+    ],
+  );
+  // those that ask for less than a tune they have are behind them, on the road too
+  assert.deepEqual(
+    LESSONS.filter(l => markOf(l) === 'behind you').map(l => l.nick),
+    ['Find your keys', 'Hands together', 'Two chords', 'G major', 'D major', 'Slow rocking', 'Four sharps'],
+  );
+  // today brings the others one by one, each until it is played
+  const brought = [];
+  for (let l; (l = behind()); state.fin[tuneOf(l).id] = 1) {
+    brought.push(whyNow(l));
+    state.pd[l.id] = Object.fromEntries(l.parts.map((_, k) => [k, 1]));
+  }
+  assert.deepEqual(
+    brought,
+    [
+      'Rests',
+      'Ties',
+      'Three beats',
+      'Touch',
+      'Sixteenth notes',
+      'Loud and soft',
+      'G sharp',
+      'E minor',
+      'Dotted eighth',
+      'The pedal',
+      'Triplets',
+    ].map(x => `New since you were here: ${x}`),
+  );
+  // a lesson left half done, and then passed by
+  Object.assign(state, upTo(39), {open: 7});
+  const waltz = LESSONS.find(l => tuneOf(l).id === 'L31b');
+  state.pd[waltz.id] = {0: 1};
+  assert.ok(ready(waltz) && !learned(waltz));
+  assert.equal(whyNow(waltz), `Not finished yet: ${waltz.nick}`);
+  Object.keys(state).forEach(k => delete state[k]);
+  Object.assign(state, fresh);
 });
 test('an old save: the lesson you were at and the one the dream found, and nothing else moves', () => {
   const at = id => [renumber({piece: id}).piece, renumber({from: id}).from];
   assert.deepEqual(['L14', 'L15', 'L16', 'L17', 'L18', 'L19', 'L20', 'L40'].map(at), [
-    ['L14', 'L14'],
-    ['L16', 'L15'],
-    ['L17', 'L17'],
-    ['L18', 'L18'],
     ['L19', 'L19'],
-    ['L21', 'L21'],
-    ['L22', 'L22'],
-    ['L42', 'L42'],
+    ['L23', 'L22'],
+    ['L25', 'L25'],
+    ['L26', 'L26'],
+    ['L27', 'L27'], // the Canon went on to the pop city, and you did not
+    ['L28', 'L28'],
+    ['L29', 'L29'],
+    ['L58', 'L58'],
   ]);
   // these are pieces, not lessons
   const pieces = {
@@ -160,14 +383,28 @@ test('a save is carried over only once, and one of today not at all', () => {
     now = renumber(old);
   assert.deepEqual(old, kept);
   assert.deepEqual(now, {
-    piece: 'L17',
-    from: 'L15',
-    pd: {L16: {0: 1}, L17: {0: 1}},
-    star: {'L22.1': 2},
+    piece: 'L25',
+    from: 'L22',
+    pd: {L23: {0: 1}, L25: {0: 1}},
+    star: {'L29.2': 2},
     list: LIST,
   });
   assert.equal(renumber(now), now);
   assert.deepEqual(renumber({}), {list: LIST});
+});
+test('an old save: the sitting of today begins again, as its parts name lessons by their old numbers, and a new tune behind you is marked as passed, not as played', () => {
+  const day = ['2026-01-15', [['step', 'L4', 1, false]], [0], 0],
+    old = {list: 1, day, through: {mary: 1, L7b: 1}};
+  assert.deepEqual(renumber(old), {
+    list: LIST,
+    through: {mary: 1, L7b: 1},
+    passed: {lavender: 1, maryEven: 2, goodKing: 2},
+  });
+  assert.deepEqual(renumber({...old, list: LIST}).day, day);
+});
+test('how late the piano sounds belongs to this device', () => {
+  assert.deepEqual(both({lag: {midi: 0.02}}, {lag: {midi: 0.15}}).lag, {midi: 0.02});
+  assert.deepEqual(both({}, {lag: {midi: 0.15}}).lag, {midi: 0.15});
 });
 test('songs of both, each once', () => {
   const list = (...ids) => ids.map(id => ({id}));
@@ -320,9 +557,10 @@ async function until(what, f) {
   assert.fail('never: ' + what);
 }
 
-test('asked once after a lesson, kept, wiped, and back again', async () => {
+test('signed in from the profile, kept, wiped, and back again', async () => {
   const a = await device(LEARNT);
-  await a.page.waitForSelector('#keep');
+  await a.ready();
+  await a.profile();
   await a.signIn('a@x.test');
   await until('the first save is there', async () => rows['a@x.test']?.data.save.pd.L1[0] === 1);
   await a.page.click('#keep .round');
@@ -344,14 +582,22 @@ test('asked once after a lesson, kept, wiped, and back again', async () => {
   await a.context.close();
 });
 
-test('closed without an answer, it does not ask again', async () => {
+test('it never asks by itself, and after the first gig the profile says what it is for', async () => {
   const a = await device(LEARNT);
-  await a.page.click('#keep .round');
   await a.page.clock.install();
   await a.page.reload();
   await a.ready();
   await a.page.clock.runFor(5000);
   assert.equal(await a.page.locator('#keep').count(), 0);
+  await a.page.click('#profile');
+  assert.equal(await a.page.textContent('#keepb'), 'Sign in');
+  await a.earn('gig0', 2);
+  await a.page.reload();
+  await a.ready();
+  await a.page.clock.runFor(5000);
+  assert.equal(await a.page.locator('#keep').count(), 0);
+  await a.page.click('#profile');
+  assert.equal(await a.page.textContent('#keepb'), 'Keep your progress: sign in');
   await a.context.close();
 });
 
@@ -606,8 +852,8 @@ test('songs you added come along to another device', async () => {
 
 test('an old save here and one of today in the cloud, or the other way round: each step counts once, in its new place', async () => {
   const old = {ob: 1, piece: 'L17', pd: {L16: {0: 1, 1: 1}, L20: {0: 1}}, star: {'L16.1': 2}},
-    now = {ob: 1, list: LIST, piece: 'L16', pd: {L16: {0: 1, 2: 1}, L20: {1: 1}}, star: {'L20.1': 1}},
-    pd = {L16: {0: 1, 2: 1}, L17: {0: 1}, L20: {1: 1}, L22: {0: 1}};
+    now = {ob: 1, list: LIST, piece: 'L16', pd: {L8: {0: 1}, L26: {1: 1}}, star: {'L8.0': 1}},
+    pd = {L8: {0: 1}, L25: {0: 1}, L26: {1: 1}, L29: {0: 1}};
   for (const [email, here, cloud] of [
     ['j@x.test', old, now],
     ['k@x.test', now, old],
@@ -621,7 +867,7 @@ test('an old save here and one of today in the cloud, or the other way round: ea
     await until('they are together', async () => rows[email].rev > 4);
     for (const save of [await a.save(), rows[email].data.save]) {
       assert.deepEqual(save.pd, pd);
-      assert.deepEqual([save.star, save.list], [{'L20.1': 2}, LIST]);
+      assert.deepEqual([save.star, save.list], [{'L8.0': 2}, LIST]);
     }
     assert.deepEqual(a.errors, []);
     await a.context.close();
@@ -652,7 +898,7 @@ test('the first visit after the lessons moved: what another device did since is 
   await a.page.reload();
   await until('it is taken in', async () => (await a.save()).own?.[0] === 'hat');
   const {coins, pd} = await a.save();
-  assert.deepEqual([coins, pd], [40, {L17: {0: 1}, L20: {1: 1}}]); // the coins spent there are gone here too
+  assert.deepEqual([coins, pd], [40, {L8: {0: 1}, L25: {0: 1}}]); // the coins spent there are gone here too
   assert.deepEqual(a.errors, []);
   await a.context.close();
 });
@@ -664,7 +910,7 @@ test('two tabs: an old save that another one stored is carried over before the t
   await a.page.evaluate(() => (localStorage['band-game-3'] = '{"ob":1,"pd":{"L16":{"0":1,"3":1}}}'));
   await a.earn('gig0', 2);
   const {pd, star} = await a.save();
-  assert.deepEqual([pd, star], [{L17: {0: 1}, L20: {3: 1}}, {gig0: 2}]);
+  assert.deepEqual([pd, star], [{L25: {0: 1}, L52: {0: 1, 1: 1}}, {gig0: 2}]);
   assert.deepEqual(a.errors, []);
   await a.context.close();
 });

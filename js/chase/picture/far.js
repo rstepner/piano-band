@@ -2,7 +2,8 @@
 
 import {PARTS} from './parts.js';
 import {stamp} from './sprites.js';
-import {c, view} from './view.js';
+import {placeName} from '../story.js';
+import {c, CREAM, PLUM, view} from './view.js';
 
 const SKY = '#8fd0e6',
   MEADOW = '#79b76f'; // as in the lower edge of the hills
@@ -20,4 +21,29 @@ export function far({x = 0}, d) {
   c.fillRect(-30, HY, W + 60, 10);
   stamp('hills', side(6), HY + 1, k);
   stamp('woods', side(14), HY + 3, k);
+  sign(side(14));
+}
+// Where the street ends: the name of the place you are on the way to, on a board with two posts.
+function sign(x) {
+  const {W, H, HY} = view,
+    high = Math.max(13, Math.min(H * 0.036, W * 0.05)),
+    name = placeName();
+  c.save();
+  c.font = `800 ${high}px Figtree, system-ui, sans-serif`;
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.lineWidth = 2;
+  c.strokeStyle = PLUM;
+  const wide = c.measureText(name).width + high * 1.2,
+    top = HY - high * 1.5;
+  c.fillStyle = PLUM;
+  for (const s of [-1, 1]) c.fillRect(x + (s * wide) / 3 - 1.5, top, 3, HY + 3 - top);
+  c.fillStyle = CREAM;
+  c.beginPath();
+  c.roundRect(x - wide / 2, top, wide, high * 1.45, high * 0.3);
+  c.fill();
+  c.stroke();
+  c.fillStyle = PLUM;
+  c.fillText(name, x, top + high * 0.78);
+  c.restore();
 }

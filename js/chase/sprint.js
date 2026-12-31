@@ -1,5 +1,5 @@
 // The sprint: race the ghost of your best scale round. The notes stand on one wide sign, each right one takes you a step along the road, and you set the speed: there is no band and no beat.
-// It is opened from the wheel of keys (js/screens/rehearse.js). This file is its page and its way in and out, the rules are in sprint-rules.js. The road is the one of the chase.
+// It is a mode of the chase, opened from the page before a run (chase.js). This file is its page and its way in and out, the rules are in sprint-rules.js. The road is the one of the chase.
 // While it is up all keys come here first (js/screens/onkey.js). It goes by the clock of the page, not by that of the sound engine, as it plays nothing itself.
 
 import {$, calm, flow, src} from '../state.js';
@@ -10,6 +10,7 @@ import {turn} from '../play/keys.js';
 import {useKeys, useMic, wantMic} from '../piano/input.js';
 import {onTurn, win} from '../screens/edges.js';
 import {behind, ghost, line} from './picture/ghost.js';
+import {counts} from './practice.js';
 import {houses} from './picture/houses.js';
 import {paint} from './picture/layers.js';
 import {rider} from './picture/rider.js';
@@ -35,12 +36,17 @@ let s = null,
   before = 0, // the time of the picture before
   done = 0, // when the last note fell
   facts = null, // what the page after it says
+  after = null, // where the way out leads
+  key0 = null, // its key, as openSprint() got it
   away = false; // another app was in front, so any key goes on
 export const sprinting = () => !!s;
 
 // scale: a key you know, as its scale in SC1 (js/content/scales.js). It is played with the hand whose turn it is.
-export function openSprint(scale) {
+// back(): where the way out leads
+export function openSprint(scale, back) {
   if (s || flow.busy) return;
+  after = back;
+  key0 = scale;
   s = sprint(turn(scale));
   box.hidden = false;
   const best = s.ghost && s.ghost.at(-1) / 10;
@@ -60,6 +66,7 @@ function leave() {
   drawSign();
   drawHud();
   box.hidden = true;
+  after?.();
 }
 const stop = () => {
   cancelAnimationFrame(raf);
@@ -166,7 +173,12 @@ document.addEventListener('visibilitychange', () => {
 });
 function over() {
   stop();
-  const {secs, by, even} = facts;
+  const {secs, by, even, rounds} = facts,
+    best = by === null || by > 0,
+    // up and down, a note after the other, where the scale of the rehearsal has two on a beat
+    bpm = {scale: (30 * s.all) / secs},
+    // a new best counts for its key: each of its rounds without a wrong key, when the notes were even
+    counted = best && rounds ? `<p><b>${counts(key0, {scale: rounds, bpm}).words}</b></p>` : '';
   const against =
       by === null
         ? 'This is your ghost now. Race it next time.'
@@ -181,7 +193,7 @@ function over() {
     };
   say(
     'over',
-    `<h2>${seconds(secs)}</h2><p>${against}</p>${even ? `<p>${how[even]}</p>` : ''}<p class="next">Press any key to race again.</p>`,
+    `<h2>${seconds(secs)}</h2><p>${against}</p>${even ? `<p>${how[even]}</p>` : ''}${counted}<p class="next">Press any key to race again.</p>`,
   );
   draw();
 }

@@ -54,7 +54,17 @@ export function dropSong(id) {
   load();
   keep(kept.filter(s => s.id !== id));
   delete made[id];
-  for (const all of [save.fin, save.mode, save.best, save.last, save.back, save.pace, save.parts, save.mine])
+  for (const all of [
+    save.fin,
+    save.mode,
+    save.best,
+    save.last,
+    save.back,
+    save.pace,
+    save.parts,
+    save.mine,
+    save.through,
+  ])
     for (const x in all) if (x === id || x.startsWith(id + '/') || x === id + '.part') delete all[x];
   if (save.piece === id) save.piece = 'L1';
   store();

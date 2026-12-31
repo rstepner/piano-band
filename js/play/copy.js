@@ -7,13 +7,13 @@
 // It looks like a run to the rest of the game: g is set, and g.copy takes the keys. A lost piano or a closed microphone ends it like any other run.
 
 import {$, calm, flow, g, save, seq, setG, src, to} from '../state.js';
-import {LOUD, chordOf, layout, loudAt, octaveOff, swung} from '../music.js';
+import {LOUD, NN, chordOf, layout, loudAt, octaveOff, swung} from '../music.js';
 import {chime, ctx, guitar, pluck, pno, vol} from '../sound.js';
 import {bit} from '../content/hear.js';
 import {lesson} from '../content/lessons.js';
 import {ready, showOf} from '../content/shows.js';
 import {tune} from '../content/tune.js';
-import {ic, keysSvg} from '../draw/art.js';
+import {ic, keysSvg, sitSvg} from '../draw/art.js';
 import {ghost} from '../draw/ghost.js';
 import {fingering} from '../draw/fingering.js';
 import {oneLine, showPic} from '../draw/show.js';
@@ -21,6 +21,7 @@ import {aim, hearMic} from '../piano/mic.js';
 import {onTurn} from '../screens/edges.js';
 import {menu} from '../screens/menu.js';
 import {awake, end, getReady, ticking} from './clock.js';
+import {needed, notThat, pitch} from './hint.js';
 import {wayOut} from './part.js';
 import {lettersFor} from './progress.js';
 
@@ -28,12 +29,13 @@ document.body.insertAdjacentHTML(
   'beforeend',
   `<section id="copy" hidden role="dialog" aria-modal="true" aria-describedby="copysay" tabindex="-1"><button class="round" data-c="home" aria-label="Back">${ic('back')}</button>
   <div class="signs"><button data-c="ear" aria-label="Hear it again">${ic('ear')}</button><i data-c="hand">${ic('right')}</i><i data-c="page">${ic('page')}</i><div class="dots"></div></div>
-  <p class="learn" id="copysay" role="status"></p><div class="pic"></div><div class="low"></div><button class="round" data-c="watch" aria-label="See the new thing again">${ic('idea')}</button><button class="round" data-c="next" aria-label="Next">${ic('next')}</button></section>`,
+  <p class="learn" id="copysay" role="status"></p><div class="pic"></div><div class="low"></div><p class="off" role="status"></p><button class="round" data-c="watch" aria-label="See the new thing again">${ic('idea')}</button><button class="round" data-c="next" aria-label="Next">${ic('next')}</button></section>`,
 );
 const box = $('copy'),
   pic = box.querySelector('.pic'),
   low = box.querySelector('.low'),
-  learn = box.querySelector('.learn');
+  learn = box.querySelector('.learn'),
+  off = box.querySelector('.off'); // a wrong key in the intro: what it was, and where to go
 
 const heard = new Set(); // the lessons shown to the end since the page was opened: leaving their first step and coming back does not show it again
 // By its first step, which shows its new thing. Later ones may be done before it: skipped to, or played when they were in another lesson (renumber.js).
@@ -184,10 +186,11 @@ const dieAway = secs => Math.max(ctx.currentTime + secs, c.rung || 0);
 // ---------- what the lesson is about ----------
 // Step k of an intro (content/lessons.js). The key sounds once, or all that lead to it, and then it waits for you as long as you like.
 function tell(intro, k) {
-  const {press, look = [], keys, left, page: print} = intro[k],
+  const {press, look = [], keys, left, page: print, sit} = intro[k],
     steps = (!calm && intro[k].steps) || [press], // a hand that stands still shows only the key you press
     lit = `<div class="keys">${keysSvg([press], Object.fromEntries(look.map(m => [m, ' '])))}</div>`;
   dropHand();
+  off.textContent = '';
   // only the steps up to this one, so that the microphone does not listen for the next
   Object.assign(c.run, {i: k, ev: intro.slice(0, k + 1).map(b => ({n: [{m: b.press}], d: 1}))});
   box.classList.remove('no');
@@ -197,7 +200,7 @@ function tell(intro, k) {
   c.intro = intro;
   c.wait = 0;
   show('show');
-  low.innerHTML = print ? lit : '';
+  low.innerHTML = print || sit ? lit : '';
   if (print) {
     c.p = tune({bar: 4, h: '', dyn: [], ...print});
     c.p.h = c.p.h.split(' ');
@@ -209,12 +212,13 @@ function tell(intro, k) {
     pic.innerHTML = '<div class="hand"></div>';
     c.hand = fingering(pic.firstChild, {keys, hand: left ? 'left' : 'right', steps: steps.map(m => [m]), loop: true});
     c.hand.play();
-  } else pic.innerHTML = lit;
+  } else pic.innerHTML = sit ? `<div class="hand sit">${sitSvg()}</div>` : lit;
   c.t0 = ctx.currentTime;
   c.rings = steps.map((m, j) => [c.hand?.times[j] ?? 0.6, m]);
   c.open = src === 'mic' ? dieAway(c.rings.at(-1)[0] + 1.2) : 0; // when the last one has died away
 }
 function told() {
+  off.textContent = '';
   chime(c.run.p);
   box.querySelector('.dots .now').className = 'ok';
   later(0.6, () => (c.intro[c.run.i + 1] ? tell(c.intro, c.run.i + 1) : c.hear()));
@@ -236,6 +240,7 @@ const show = step => {
     for (const e of [pic, low]) e.ariaHidden = first; // the line says it all
   }
   c.step = step;
+  off.textContent = '';
   box.dataset.step = step;
   words();
 };
@@ -385,6 +390,7 @@ function key(m) {
     if ((m - press) % 12 === 0) return told();
     c.t0 = ctx.currentTime;
     c.rings = [[0.3, press]]; // how the right one sounds
+    astray(m, press);
     return shake();
   }
   const e = c.ev[c.run.i],
@@ -403,6 +409,14 @@ function key(m) {
   c.got.add(x);
   if (e.n.every(n => c.got.has(n.m))) right(c.run.i);
   else if (c.miss > 1) keyboard();
+}
+// The key you pressed turns pink on the picture, when it is there, and a line says what it was and which way to go. In the words of the drills.
+function astray(m, press) {
+  const {keys, page} = c.intro[c.run.i],
+    printed = page && c.ev.flatMap(e => e.n).find(n => n.m === press); // B flat is not A sharp
+  box.querySelectorAll('.stray').forEach(k => k.classList.remove('stray'));
+  box.querySelectorAll(`[data-m="${m}"]`).forEach(k => k.classList.add('stray'));
+  off.innerHTML = `<b>${notThat(m)}. Further ${m < press ? 'right' : 'left'}.</b> ${needed(printed ? printed.s : NN[pitch(press)], true, keys?.[press])}`;
 }
 // event k is played (the microphone may have missed the one before it)
 function right(k) {
@@ -483,7 +497,7 @@ function shut() {
   c = null;
   box.hidden = true;
   box.classList.remove('no');
-  pic.innerHTML = low.innerHTML = '';
+  pic.innerHTML = low.innerHTML = off.innerHTML = '';
 }
 export function leave() {
   shut();
