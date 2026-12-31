@@ -343,6 +343,11 @@ export const SCENARIOS = {
         /^Level 14 .*start here/.test(await words(t, '.w-level')),
       );
       await skipScene(t);
+      await t.adv(1900, 'the van drives');
+      const road = await words(t, '.v-card');
+      must('the road, to where you start: ' + road, /^Local bar tourLevel 14 .*start here/.test(road));
+      must('no tick for what the dream skipped', !(await shown(t, '#scene .v-tick')));
+      await skipScene(t);
       must('the first screen', (await screen(t)) === 'front');
       await warmUp(t);
       await t.tap('warmGo');
@@ -431,6 +436,8 @@ export const SCENARIOS = {
       must('applause', await t.evalIn(() => robot.has('.crowd.on')));
       await t.tap('orchestra');
       await skipScene(t);
+      must('the van stays: ' + (await words(t, '.v-card')), /^GarageLevel 1 /.test(await words(t, '.v-card')));
+      await skipScene(t);
       must('no harder reading', (await saved(t)).rp === 0);
       await lesson(t);
       await t.tap('warmGo');
@@ -450,6 +457,9 @@ export const SCENARIOS = {
       await t.tap('orchestra');
       const says = await words(t, '.w-level');
       must('it says what changed: ' + says, /^Level 1 .*go on at level 10\./.test(says));
+      await skipScene(t);
+      const road = await words(t, '.v-card');
+      must('and where that is on the road: ' + road, /^Local bar tourLevel 10 .*go on at level 10\./.test(road));
       await skipScene(t);
       const {open, star, rp} = await saved(t);
       must('the road and the stars stay, reading is easier', open === 2 && star.gig0 === 2 && rp === 0);
@@ -2855,6 +2865,9 @@ for (const [n, size] of [
       await t.tap('orchestra');
       await t.tap('scene');
       await t.shot('awake');
+      await t.tap('sceneNext');
+      await t.tap('scene');
+      await t.shot('on the road');
       await t.tap('sceneNext');
       await t.shot('home, new');
     },

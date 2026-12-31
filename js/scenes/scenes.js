@@ -1,14 +1,16 @@
 // The animated scenes: which one plays when, one after another, over everything else.
-// A scene plays in full the first time and is remembered in save.seen. After that only its last beat plays. Waking up is always in full.
+// A scene plays in full the first time and is remembered in save.seen. After that only its last beat plays. Waking up and the road after it are always in full.
 
 import {$, calm, save, store} from '../state.js';
 import {HALL, VENUE} from '../content/venues.js';
 import {MEMBERS} from '../content/members.js';
+import {fetchArt} from '../draw/art.js';
 import {band} from '../draw/people.js';
 import {gigPassed} from '../play/progress.js';
 import {playScene} from './player.js';
 import {onTurn} from '../screens/edges.js';
 import {wake} from './wake.js';
+import {placed} from './placed.js';
 import {join} from './join.js';
 import {venue} from './venue.js';
 import {deal} from './deal.js';
@@ -64,13 +66,23 @@ addEventListener(
   true,
 );
 // a turned phone: the picture is composed anew, and stands still
-onTurn(() => on?.player && draw({still: true}));
+onTurn(() => {
+  if (!on?.player) return;
+  on.player.skip(); // nothing of the old picture goes on under the new one
+  draw({still: true});
+});
 
 const crew = () => [...Array(band()).keys()];
 
 // ---------- when ----------
 // After the dream. It goes on from the picture of the hall, so its last beat alone would be a jump. level: {name, says}, the words on its card
-export const wakeUp = level => put('', `${level.name}. ${level.says}`, () => wake({place: 0, band: crew(), level}));
+// Then the van drives to where you are on the road. road: {from, to, level, says}, as placed() takes it
+export function wakeUp(level, road) {
+  put('', `${level.name}. ${level.says}`, () => wake({place: 0, band: crew(), level}));
+  const drive = () => placed(road);
+  put('', `${VENUE[road.to].name}. ${road.level}. ${road.says}`, drive);
+  fetchArt(drive().html); // its pictures are there when you have woken up
+}
 
 // member i is in. place: the stage of the tune that brought them
 export const joined = (i, place) => put('join' + i, `${MEMBERS[i].name} joins the band`, () => join({joins: i, place}));
