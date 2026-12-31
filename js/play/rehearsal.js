@@ -304,8 +304,12 @@ function plan() {
     back = comeBack(),
     known = ALL.filter(p => kind(p) === 'Tune' && save.fin[p.id] && mayComeBack(p.id)),
     read = readMost(),
-    old = lessonNow() ? known.length >= KNOWN && longestAgo(known) : longestAgo(VENUE[lastOpen()].gig.map(byId)),
     met = [next?.id, back?.id], // no tune twice
+    pool = (lessonNow() ? (known.length >= KNOWN ? known : []) : VENUE[lastOpen()].gig.map(byId)).filter(
+      p => !met.includes(p.id),
+    ),
+    old = longestAgo(pool),
+    other = longestAgo(pool.filter(p => p !== old)),
     again = back?.id !== next?.id && back;
   const parts = [
     again?.missed && again,
@@ -320,7 +324,7 @@ function plan() {
     ...keysInTurn(),
     earMost() >= 0 && fresh('ear', 'Play it back', er(Math.min(readAt(), POS.length - 1), earMost()).gen),
     read >= 0 && fresh('read', 'Reading line', () => rl(readAt(), undefined, undefined, read, knows('three')).gen()), // asked each time, as a good line moves you on
-    old && !met.includes(old.id) && tune(old),
+    old && tune(old, {or: other}),
   ].filter(Boolean);
   if (parts.length) return parts;
   // In your first days there is little to warm up with: a tune you know, or the first lesson itself
@@ -952,6 +956,14 @@ function drawSigns() {
     past.textContent = 'Its parts first';
     past.hidden = false;
   }
+  // the tune that ends the warm-up: the one you left next longest, if you like that better
+  past.removeAttribute('aria-label');
+  if (!more && !all && parts[k].or) {
+    past.dataset.w = 'or';
+    past.textContent = 'Another tune';
+    past.setAttribute('aria-label', `Another tune: ${short(parts[k].or)}`);
+    past.hidden = false;
+  }
   // a tune that is not yours yet: the next run slower, or with one hand. It is practice, and then the tune comes once more
   const ease = !!was?.tried && !mine() && !was.tried.easy && !(all && day);
   box.querySelector('.ease').hidden = !ease;
@@ -1064,6 +1076,11 @@ box.onclick = e => {
     now.parts.splice(now.k, 0, ...bitsOf(lessonOf(as[1]), as[2]));
     part.recap = null; // once: after its parts comes the tune
     goOn();
+  } else if (what === 'or') {
+    hold(); // you are choosing, so it waits
+    const {id, or} = now.parts[now.k];
+    now.parts[now.k] = tune(or, {or: byId(id)});
+    drawSigns();
   } else if (what === 'skip' && onceMore()) {
     // enough of it: on to the next one
     now.k = after(now.just);

@@ -22,6 +22,7 @@ import {
   LESSONS,
   lengths,
   nextPart,
+  short,
   PARTS,
   VENUE,
 } from './content.js';
@@ -1808,7 +1809,22 @@ export const SCENARIOS = {
       must('a line in C position: ' + line.pi, line.pi === 0);
       await t.play('line', {ledBeat: line.ledBeat, dur: line.dur, until: '#warm:not([hidden])'});
       must('and it stays there until G major is taught', !(await saved(t)).rpOwn);
-      await t.tap('warmBack');
+      // the set ends with one of two tunes you know
+      const closing = () => words(t, '#warm .tell h2');
+      must('the one left longest: ' + (await closing()), (await closing()) === short(byId('mary')));
+      must('it would start by itself', await shown(t, '#warm .wait'));
+      await t.tap('otherTune');
+      must('the other one: ' + (await closing()), (await closing()) === short(byId('bellsEven')));
+      await t.adv(15000);
+      must('it waits, as you are choosing', await shown(t, SEL.warm));
+      await t.tap('otherTune');
+      must('and back again: ' + (await closing()), (await closing()) === short(byId('mary')));
+      await t.tap('otherTune');
+      await t.tap('warmGo');
+      const plays = await t.evalIn(async () => (await import('/js/state.js')).cur.id);
+      must('the one on the page is played: ' + plays, (await running(t)) && plays === 'bellsEven');
+      await t.tap('pauseBtn');
+      await t.tap('leave');
       await t.tap('homeBtn');
       await lesson(t);
       must('two steps, the tune in two parts, and whole: ' + (await signs(t)), (await signs(t)) === 5);

@@ -28,6 +28,7 @@ export const SEL = {
   warmAgain: '#warm [data-w=again]:not([hidden])',
   warmBack: '#warm [data-w=back]',
   recap: '#warm [data-w=recap]:not([hidden])',
+  otherTune: '#warm [data-w=or]:not([hidden])',
   warmup: '#card [data-warmup]',
   told: '#warm:not([hidden]) .tell', // the page after a part: how it went, and what comes next
   taught: '#teach .words',
