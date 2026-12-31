@@ -19,7 +19,7 @@ import {
   stepsDone,
   yours,
 } from './progress.js';
-import {gigNow} from './why.js';
+import {gigNow, titleOf} from './why.js';
 
 // save.day: [the day, its parts, which of them are done, the place of the one that comes next].
 // A part is kept as what it takes to make it again: the name of its maker in rehearsal.js, and what that asks for. Add new makers at the end of the list there.
@@ -77,6 +77,8 @@ export function untilGig() {
     left = setFor(v).filter(l => !ready(l)).length,
     {id} = nextToday();
   if (left) return `${many(left, 'lesson')} left before your ${gigNow()}.`;
+  if (id === 'gig' && !gigPassed(v) && save.lacks?.[v])
+    return save.lacks[v] === 'time' ? 'It still needs steadier time.' : 'It still needs more right notes.';
   return id === 'gig' ? (gigPassed(v) ? '' : 'You are ready for it.') : `One more thing before your ${gigNow()}.`;
 }
 // what tomorrow begins with
@@ -84,15 +86,26 @@ export function tomorrowSays() {
   const back = dueBack(tomorrow());
   return back ? `Tomorrow ${short(byId(back.id))} comes back.` : `Next time: ${upNext().name}.`;
 }
+// With the road behind you for today, what is left: the tune that comes back, or a key. '' while something of the road is still to do.
+function leftOf({parts, done, k}) {
+  const left = parts.filter((_, i) => i >= k && !done[i]);
+  if (left.some(([id]) => !['back', 'key', 'fix'].includes(id))) return '';
+  const [id, piece] = left[0];
+  return id === 'back'
+    ? `${short(byId(piece))} comes back`
+    : id === 'key'
+      ? titleOf(byId(piece))
+      : `${short(byId(piece))}, once more`;
+}
 // what the first screen says on the button of today
 export function daySays() {
   const day = dayNow();
   if (day?.over) return {done: true, name: 'Done for today', line: tomorrowSays()};
   const {name} = upNext();
-  if (day?.k)
+  if (day?.done.includes(true))
     return {
       name: 'Go on with today',
-      line: `${name}. ${many(day.done.slice(day.k).filter(x => !x).length, 'part')} to go.`,
+      line: `${leftOf(day) || name}. ${many(day.done.slice(day.k).filter(x => !x).length, 'part')} to go.`,
     };
   return {name: 'Today', line: `${name}. ${untilGig()}`.trim()};
 }

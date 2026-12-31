@@ -9,7 +9,7 @@ import {SOLOIST} from '../content/members.js';
 import {band} from '../draw/people.js';
 import {draw} from '../draw/sheet.js';
 import {guest, say, seats, show} from '../draw/stage.js';
-import {PASS, earn, gigStars, openTo} from './progress.js';
+import {PASS, earn, gigPassed, gigStars, openTo} from './progress.js';
 import {gigScore, needed, neededInTime, stars, tellApart} from './score.js';
 import {tellHow} from './tale.js';
 import {end} from './clock.js';
@@ -136,6 +136,9 @@ function gigEnd(s) {
   const fresh = n >= PASS && save.open === s.v ? WON.find(x => x.from === s.v) : undefined;
   flow.taken = band() > SOLOIST ? fresh : undefined;
   if (n >= PASS) openTo(s.v + 1);
+  // what it still needs, for the button of today (day.js)
+  if (n >= PASS) delete save.lacks?.[s.v];
+  else if (!gigPassed(s.v)) (save.lacks ||= {})[s.v] = won[0] ? 'time' : 'notes';
   earn('gig' + s.v, n);
   const pay = n >= PASS ? payGig(s.v, first, n) : undefined;
   if (s.takes) flow.takes = TAKES - takes.push(won);

@@ -8,6 +8,7 @@ import {VENUE, venueOf} from '../content/venues.js';
 import {isAdded} from '../content/added.js';
 import {MEMBERS} from '../content/members.js';
 import {levelFor} from './keys.js';
+import {first, knows, leftScales} from './known.js';
 import {count} from './score.js';
 
 // The most stars of one run. id: a step of a lesson, as 'L1.2', or the gig of a venue, as 'gig0'.
@@ -78,8 +79,6 @@ export function keepComing(p, ok, fresh) {
 // ---------- what opens the gig of a venue ----------
 // Its lessons are learned (or, by microphone, played through), its big piece is played, and from the send-off on your own song is written and rehearsed. Then you can play it, whatever you own, and two stars open the next venue.
 
-// save.from: the lesson the dream put you at. What comes before it is never asked for.
-const first = () => LESSONS.findIndex(l => l.id === save.from);
 // A lesson has two marks. Played: every step was played to its end, however it went.
 export const stepsDone = l => l.parts.map((_, k) => !!save.pd[l.id]?.[k]);
 export const played = l => stepsDone(l).every(Boolean);
@@ -190,12 +189,6 @@ export const near = i => isOpen(MEMBERS[i].from ?? 0);
 
 // The last hand position that the warm-up may read in, by its place in POS: the scale with its sharps or flat has been played in its lesson, or the dream skipped that lesson.
 const TAUGHT = ['G1', 'F1', 'D1'];
-// Was the step with this piece played, or its lesson skipped by the dream?
-export const knows = id => {
-  const i = LESSONS.findIndex(l => l.parts.some(p => p.id === id)),
-    l = LESSONS[i];
-  return i < first() || !!save.pd[l.id]?.[l.parts.findIndex(p => p.id === id)];
-};
 export const readTo = () => [...TAUGHT.map(knows), false].indexOf(false);
 // Are you through with the lesson that has this piece, or did the dream skip it?
 export const taught = id => past(LESSONS.findIndex(l => l.parts.some(p => p.id === id)));
@@ -219,11 +212,7 @@ export function readMost() {
 }
 // playing back by ear: from the first round of it in a lesson, and in minor from the minor chords on
 export const earMost = () => (!knows('joyLeft') ? -1 : knows('L18a') ? 9 : 2);
-// a scale with the left hand, alone or with the right one
-export const leftScales = () => knows('L5a');
-// how far the chords of a key may go: the last step of STEPS in content/scales.js that you know from a lesson. The three shapes come in the pop city, so until then the chords stay at the two steps before them
-const CHORDS = ['L10a', 'L16a', 'chordsRight', 'L16a', 'L21a'];
-export const chordMost = () => [...CHORDS.map(knows), false].indexOf(false);
+// How far the scales and the chords of a key go is in known.js, as turn() asks there too.
 // The chase asks for the scale with the thumb under, so it waits for the lesson that teaches it.
 export const canChase = () => taught('C1');
 // The lists of the rehearsal show what is open by now, and the rest comes as you reach it: the kinds of practice (KINDS in why.js), the lines to read, and the tunes by ear in so many hand positions.

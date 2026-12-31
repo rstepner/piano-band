@@ -185,6 +185,7 @@ function newRun(p, o) {
     c0: 0, // the beat the count-in starts on
     from: 0, // the beat the music starts on after the count-in
     i0: 0, // the event it starts on
+    touched: false, // you struck a key since the count-in
     round: false, // the laps go on: no count-in before beat 0
     wait: 0, // beats the band plays alone before this lap
     count: null, // the number being counted

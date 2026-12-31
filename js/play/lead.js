@@ -106,7 +106,7 @@ export function roll(P, c0, wait) {
   g.t0 = ctx.currentTime + wait - c0 * g.per;
   g.c0 = c0;
   g.from = P;
-  g.round = false;
+  g.round = g.touched = false;
   g.nx = c0;
   g.gi = g.gh.findIndex(h => h.p > P - 1e-6);
   if (g.gi < 0) g.gi = g.gh.length;
@@ -146,17 +146,25 @@ export function clock() {
   dance(pos, g.n);
   if (!g.hear) countAloud(pos);
   clockMark(pos);
-  if (untouched(pos)) return to.pause(true, true); // you were not there yet: any key, and it counts in again
-  if (!g.hear) return !dropLate(now) && g.i >= (g.step ? g.step.b + 1 : g.ev.length);
+  if (!g.hear) {
+    const over = !dropLate(now) && g.i >= (g.step ? g.step.b + 1 : g.ev.length);
+    if (untouched(pos, over)) return to.pause(true, true); // you were not there yet: any key, and it counts in again
+    return over;
+  }
   const e = g.ev.at(-1);
   return now > g.t0 + swung(g.p, e.p + e.d) * g.per;
 }
 
-// A reading line went by for a bar, and no key yet. It goes back to its start.
-function untouched(pos) {
-  if (!g.o.line || g.hear || g.vel || pos < g.from + g.p.bar) return false;
-  g.i = g.skips = 0;
-  g.bad.clear();
+// Your notes went by for a bar since the count-in, and no key yet. It goes back to where it began, as if nothing had happened. over: that was the last of them.
+// It is asked of anything the band leads for you to learn, but not of a gig, a booking or the test: there it goes on without you. Nor of a solo, where you may keep silent.
+const AWHILE = 2; // seconds, for a very short bar
+function untouched(pos, over) {
+  const first = g.ev[g.i0];
+  if (g.touched || seq || first.jam || (!over && pos < first.p + Math.max(g.p.bar, AWHILE / g.per))) return false;
+  for (const k of g.lost) g.bad.delete(k);
+  g.skips -= g.lost.size;
+  g.lost.clear();
+  g.i = g.i0;
   return true;
 }
 
@@ -284,6 +292,7 @@ export function key(m, ts) {
   const t = struckAt(ts),
     heard = t - lat();
   if (heard < g.t0 + g.from * g.per - slack()) return; // finding the keys during the count-in
+  g.touched = true;
   if (loose(m, heard)) return;
   if (g.shift === null) g.shift = octaveOff(g.ev[g.i], m) ?? null;
   comeBack(m);
@@ -412,7 +421,7 @@ function forgive(k) {
 }
 
 // Count a slip on event k in g.wrong or g.skips. A note counts once in a run, however often it went wrong.
-// True when it began a stretch to practise: three notes within two bars, not all practised before in this run, and at most STOPS times: then the tune just goes on, and the result has the bit to fix. A gig is one take, and so is the tune after a scale.
+// True when it began a stretch to practise: three notes within two bars, not all practised before in this run, not before your first key, and at most STOPS times: then the tune just goes on, and the result has the bit to fix. A gig is one take, and so is the tune after a scale.
 export const STOPS = 2;
 function slip(k, tally) {
   if (g.err.includes(k)) return false;
@@ -420,7 +429,7 @@ function slip(k, tally) {
   if (g.p.heart) uncover(page.barOf[pg(k)]);
   if (!g.bad.has(k)) g[tally]++;
   g.bad.add(k);
-  if (seq || g.step || g.o.line || g.p.after || g.stops >= STOPS || g.err.length < 3) return false;
+  if (seq || !g.touched || g.step || g.o.line || g.p.after || g.stops >= STOPS || g.err.length < 3) return false;
   const [a, , b] = g.err.slice(-3).sort((x, y) => x - y);
   if (g.ev[b].p - g.ev[a].p >= 2 * g.p.bar || (g.practised.has(a) && g.practised.has(b))) return false;
   g.stops++;

@@ -1,6 +1,6 @@
 // Everything you practise, one part after another, with a row of signs between them. It has four beginnings:
 // The sitting of today, from the yellow button on the first screen (sitting()): the tune that comes back, one round of keys, and what is next on the road. It is there once a day, and goes on where you left it (day.js).
-// A lesson, from its star on the road (rehearse()): the steps of it that are still to do, its tune while that is not yours, or all of them once it is learned.
+// A lesson, from its star on the road (rehearse()), when it is not the next one, which begins the sitting of today: the steps of it that are still to do, its tune while that is not yours, or all of them once it is learned.
 // The warm-up, from the rehearsal, one of the three signs on the first screen (warmup()): the basics, and only what your lessons have taught (readMost() and its neighbours in progress.js). A minute of the chase (js/chase/), a piece for the next member of the band, a tune that was new last time or a week ago (dueBack() in progress.js),
 // a scale or the chords of two keys you know, a tune by ear, a fresh reading line, and a tune you know, from the next gig once its lessons are learned.
 // One piece that you choose (practise()), or your own song, from its star on the road.
@@ -19,7 +19,7 @@ import {er} from '../content/ear.js';
 import {LESSONS} from '../content/lessons.js';
 import {ALL, byId, kind, piece, short} from '../content/pieces.js';
 import {POS, rl} from '../content/reading.js';
-import {CH, CHS, SC1} from '../content/scales.js';
+import {CH, SC1} from '../content/scales.js';
 import {places} from '../content/fingers.js';
 import {chordPart, had, rounds, scaleOf, stopsOf} from '../content/path.js';
 import {fingered} from '../content/findfingers.js';
@@ -41,20 +41,18 @@ import {copy, isNew} from './copy.js';
 import {finish, meet, notDone} from './finish.js';
 import {offer} from './garage.js';
 import {dayNow, keepDay, nextToday, oneMore, tomorrowSays, untilGig} from './day.js';
-import {dues, levelFor, turn} from './keys.js';
+import {dues, turn} from './keys.js';
+import {knows} from './known.js';
 import {
   canChase,
-  chordMost,
   dueBack,
   earMost,
   gigPassed,
   keepLayer,
-  knows,
   lastDay,
   lastOpen,
   layersAt,
   learned,
-  leftScales,
   lessonNow,
   lettersFor,
   isThrough,
@@ -62,6 +60,7 @@ import {
   markOf,
   mayComeBack,
   needs,
+  nextUp,
   played,
   readAt,
   readMost,
@@ -142,7 +141,7 @@ const oneRound = (p, more) => own(KIC[kind(p)], titleOf(p), () => p, {laps: 1, m
 function keysInTurn() {
   const [a, b] = dues([...SC1, ...CH])
     .filter(p => !playedNow(p))
-    .map(asTaught);
+    .map(turn);
   if (a && b) {
     const [twice, once] = kind(a) !== 'Scale' && kind(b) === 'Scale' ? [b, a] : [a, b]; // a tune follows a scale only
     return [keyPart(twice.id), keyPart(once.id), keyPart(twice.id, 'last')];
@@ -159,11 +158,6 @@ const keyPart = (id, how) => {
     as: ['key', id, how],
   };
 };
-// What is next in a key (turn() in keys.js), as far as your lessons have come: the right hand alone before the one with the left hand, and no chords that no lesson had yet.
-function asTaught(p) {
-  if (CH.includes(p)) return CHS[Math.min(levelFor(p), chordMost())][CH.indexOf(p)];
-  return leftScales() ? turn(p) : p;
-}
 // Two or three keys in turn, twice: the ones you left longest.
 export const canMix = list => dues(list).length > 1;
 export function mixKeys(list) {
@@ -344,10 +338,11 @@ const after = k => {
   return next < 0 ? now.parts.length : next;
 };
 const starts = o => {
-  setNow({k: 0, just: -1, ready: false, ...o});
+  setNow({k: 0, just: -1, ready: false, had: !!o.lesson && ready(o.lesson), ...o});
   begin();
 };
-export const warmup = () => starts({parts: plan(), plan});
+// In your first days it is the next lesson, and that is the sitting of today.
+export const warmup = () => (plan().some(x => x.step) ? sitting() : starts({parts: plan(), plan}));
 // The steps of a lesson that are still to do, or all of them again once it is learned. Each tune comes after its parts.
 function stepsLeft(l) {
   const done = stepsDone(l),
@@ -358,8 +353,12 @@ function stepsLeft(l) {
   );
 }
 const bitsOf = (l, k) => buildUp(l.parts[k]).map((x, j) => ({...x, as: ['bit', l.id, k, j]}));
-// A lesson, from the road
-export const rehearse = l => starts({parts: stepsLeft(l), lesson: l, place: venueOf(l.id)});
+// A lesson, from its star on the road. The one that is next is what the day is about, so it comes with the rest of the day: the tune that is due before it, and the page at the end. Any other star, far ahead or behind, is that lesson and nothing else.
+// alone: only this, also when it is the next one. The list of what a gig still needs asks for it like that (screens/needs.js), as each of its lines names one thing.
+export function rehearse(l, alone) {
+  if (alone || !inDay('lesson', l)) only(l);
+}
+const only = l => starts({parts: stepsLeft(l), lesson: l, place: venueOf(l.id)});
 
 // ---------- the sitting of today ----------
 // What is next on the road, as parts: a lesson, a step of the big piece, your own song or the gig.
@@ -430,11 +429,49 @@ export function sitting() {
   card();
   signs();
 }
+// Is this stop of the road what the day is about? Then the sitting begins with it, or goes on, or after its end there is one more. False: it is not, and nothing has begun.
+// id: 'lesson', 'big' or 'song', as nextUp() has them. l: the lesson
+function inDay(id, l) {
+  const day = dayNow(),
+    next = nextToday(),
+    isNext = next.id === id && next.l === l,
+    ofIt = {
+      lesson: ([what, x]) =>
+        what === 'back' ? x === tuneOf(l).id && !ready(l) : ['step', 'bit'].includes(what) && x === l.id,
+      big: ([what, x]) =>
+        what === 'layer' || (['step', 'bit'].includes(what) && layersAt(lastOpen()).some(a => a.l?.id === x)),
+      song: ([what]) => what === 'song',
+    }[id];
+  if (day?.over) return isNext && (goFurther(), true);
+  // a tune that was missed is the next stop of the road, and the day begins with it
+  const ours = day ? day.parts.some((as, i) => !day.done[i] && ofIt(as)) : isNext || (!!l && nextUp().l === l);
+  if (ours) sitting();
+  return ours;
+}
+// A lesson from the road that was not the next one, and is learned now: it is the lesson of the day all the same. What the day had besides it stays to do. True when that is nothing, so the day is done.
+function countsToday() {
+  const l = now.lesson;
+  if (now.day || !l || now.had || !played(l) || now.k < now.parts.length) return false;
+  const day = dayNow(),
+    all = now.parts.map(p => ({...p, done: true})),
+    rest = day
+      ? day.parts
+          .map(([id, ...as], i) => ({...MAKE[id](...as), done: day.done[i]}))
+          .filter(p => p.done || ['back', 'key', 'fix'].includes(p.as[0]))
+      : [comeBack(), ...keysInTurn()].filter(p => p && p.id !== tuneOf(l).id),
+    parts = [...rest.filter(p => p.done), ...all, ...rest.filter(p => !p.done)],
+    k = parts.findIndex(p => !p.done);
+  keepDay(parts, k < 0 ? parts.length : k);
+  if (k >= 0) return false;
+  Object.assign(now, {parts, k: parts.length, just: parts.indexOf(all.at(-1)), day: 'today'});
+  return true;
+}
 // one more lesson, or whatever is next on the road, after the day is done
 const goFurther = () => starts({parts: nextParts(), day: 'more'});
 
 // your own song in the style of venue v, from its road
-export const rehearseSong = v => starts({parts: [tune(byId(VENUE[v].own))], chosen: true, place: v});
+export const rehearseSong = (v, alone) =>
+  (!alone && v === lastOpen() && inDay('song')) || starts({parts: [tune(byId(VENUE[v].own))], chosen: true, place: v});
 // one of the last layers of a big piece. Each is taught or goes in time as in a lesson, and the piece itself comes straight from the page. That one counts only in time.
 const lastLayer = p =>
   kind(p) === 'Layer'
@@ -452,12 +489,13 @@ const lastLayer = p =>
         learns: () => (inTime(p, how(p)) ? keepLayer(p) : noTry(p)),
       });
 // The big piece of venue v, from its road: the lesson with the first layer you have not played, or the last layers that are left. When all are done, the piece once more.
-export function rehearseBig(v) {
+export function rehearseBig(v, alone) {
   const all = layersAt(v),
     left = all.filter(x => !x.done),
     big = all.at(-1).p;
   if (!left.length) return starts({parts: [tune(big)], chosen: true, place: v});
-  if (left[0].l) return rehearse(left[0].l);
+  if (!alone && v === lastOpen() && inDay('big')) return;
+  if (left[0].l) return only(left[0].l);
   starts({parts: left.map(x => lastLayer(x.p)), big, place: v});
 }
 // One piece that you chose, by its id. From then on it is the piece that is picked.
@@ -572,6 +610,7 @@ export const between = () => !!now && (!now.ready || !box.hidden);
 // One page: how the part before went, and what comes next.
 let since = 0; // when it came up
 function signs() {
+  countsToday();
   saveDay();
   since = performance.now();
   box.hidden = false; // first, as the music is as wide as its box
@@ -589,7 +628,7 @@ const last = () => now.parts[now.just]; // the part you come from
 const mine = () => yours(cur) || isThrough(cur); // its tune is yours, or played through by microphone
 // A tune that was missed the first time: its worst bars slowly, and then all of it follows (whole() in finish.js). A weak part of a tune comes once more too. Each only once.
 const onceMore = () => !!last()?.tried?.again || !!last()?.story?.weak;
-// Is there something to put right on the page? Then it waits until you have read it.
+// Did it go wrong? Then there is something to put right on the page, and it waits until you have read it. It waits as well when a run that was good enough has a line about what to work on (went.mend).
 const toFix = part =>
   part?.story
     ? !part.story.clean
@@ -604,7 +643,7 @@ const waits = () =>
 let timer = 0;
 function countDown() {
   hold();
-  if (waits() || onceMore() || toFix(last())) return;
+  if (waits() || onceMore() || toFix(last()) || last()?.went?.mend) return;
   // while a new player comes in, the page under it has not been seen yet. And while you listen to what comes next, the seconds have not begun
   if (!$('scene').hidden || box.querySelector('[data-w=hear].on')) return (timer = setTimeout(countDown, 300));
   box.querySelector('.go').insertAdjacentHTML('beforeend', ringOf(`animation-duration:${READ}s`));
@@ -642,9 +681,13 @@ function foot() {
     low = end && now.day ? 'brings one more' : now.just >= 0 && !onceMore() ? 'plays the last one again' : '',
     tap = timer
       ? 'Tap the page to wait.'
-      : waits() || (onceMore() && piano)
-        ? ''
-        : `Tap the page to ${onceMore() ? 'play it once more' : 'go on'}.`;
+      : waits()
+        ? piano
+          ? ''
+          : `Tap the yellow button to ${end ? (now.day ? 'go home' : 'end') : now.just < 0 ? 'start' : 'go on'}.` // no key does it by microphone
+        : onceMore() && piano
+          ? ''
+          : `Tap the page to ${onceMore() ? 'play it once more' : 'go on'}.`;
   const says = [piano && now.ready && `A key at the top ${top}${low ? `, one at the bottom ${low}` : ''}.`, tap]
     .filter(Boolean)
     .join(' ');
@@ -695,9 +738,9 @@ function overWords({lesson, song, stop, grew, big, place}) {
 }
 // and the same when it was the sitting of today
 function dayWords({grew, parts}) {
-  const l = lessonOf(parts.find(p => p.as?.[0] === 'step')?.as[1]);
+  const l = lessonOf(parts.findLast(p => p.as?.[0] === 'step')?.as[1]);
   return {
-    head: grew ? levelledUp(grew) : l && ready(l) ? `Lesson ${parseInt(l.t)} ${markOf(l)}` : '',
+    head: grew ? levelledUp(grew) : l && played(l) ? `Lesson ${parseInt(l.t)} ${markOf(l)}` : '',
     name: 'Done for today',
     what: tomorrowSays(),
     why: untilGig(),
@@ -709,7 +752,7 @@ const line = (how, text) =>
 function wentLines(part) {
   const {story, went} = part;
   if (story)
-    return `<small>${esc(story.head)}</small>${line('ok', esc(story.good))}${line(story.clean ? 'ok' : 'fix', esc(story.fix))}`;
+    return `<small>${esc(story.head)}</small>${story.good && line('ok', esc(story.good))}${line(story.clean ? 'ok' : 'fix', esc(story.fix))}`;
   if (!went) return '';
   const sign = toFix(part) && !part.tried?.easy ? 'fix' : went.good === false ? '' : 'ok',
     then = !onceMore() && !(now.day && now.k === now.parts.length) && went.then; // what comes once more says it under its own name, and the end of the day says what comes tomorrow
@@ -760,7 +803,9 @@ function drawSigns() {
               : job
                 ? titleOf(byId(job.id))
                 : day
-                  ? 'Today'
+                  ? ['step', 'bit'].includes(parts[k]?.as?.[0])
+                    ? `Lesson ${lessonOf(parts[k].as[1]).t}`
+                    : 'Today'
                   : forGig()
                     ? k < parts.length - 1 && gigNameOf(gig)
                     : chosen

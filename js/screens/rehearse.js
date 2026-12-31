@@ -21,7 +21,7 @@ import {esc, ic, tableau} from '../draw/art.js';
 import {standing} from '../draw/places.js';
 import {wheel} from '../draw/wheel.js';
 import {LEVELS, due, levelFor} from '../play/keys.js';
-import {canChase, earOpen, keyOpen, kindOpen, lastOpen, levelNow, lineOpen, tuneOf} from '../play/progress.js';
+import {canChase, earOpen, keyOpen, kindOpen, lastOpen, levelNow, lineOpen, ready, tuneOf} from '../play/progress.js';
 import {canMix, mixKeys, practise, putAway, warmup, warmupSays} from '../play/rehearsal.js';
 import {openPage, view} from './page.js';
 import {many} from '../util.js';
@@ -48,7 +48,7 @@ export function pickPage() {
   const kinds = KINDS.filter(({id}) => kindOpen(id));
   openPage(
     'pick',
-    `<div class="pick"><button class="next" data-warmup><em></em><span><b>Warm up</b><small>${warmupSays()}</small></span><i class="go">${ic('play')}</i></button>` +
+    `<div class="pick"><button class="next" data-warmup><em></em><span><b>Warm up</b><small>${warmupSays()}</small></span><i>${ic('play')}</i></button>` +
       `<div class="kinds">${kinds.map(({id, name, icon}) => `<button data-list="${id}">${ic(icon)}<b>${name}</b></button>`).join('')}${canChase() ? `<button data-chase>${ic('chase')}<b>Chase</b></button>` : ''}${kinds.length < KINDS.length ? '<p>More comes with your lessons.</p>' : ''}</div></div>`,
   );
   const em = $('ckeys').querySelector('em'),
@@ -96,7 +96,11 @@ $('file').onchange = async () => {
 
 // ---------- the list of one kind ----------
 // The songbook shows no grade, so the new songs stand in the order of the lessons: this is the place of the one that teaches the song.
-// One that no lesson has goes by the venue whose gig it is in, a booking by its level (content/bookings.js), and any other by the lesson with the tune of its name.
+// One that no lesson has goes by the venue whose gig it is in, a booking by its level (content/bookings.js), and any other by the lesson that teaches what it asks for (ASKS), or the one with the tune of its name.
+const ASKS = {
+  star: 'L4b', // six notes, so the hand moves: the C scale
+  L11b: 'nowell', // in D major
+};
 function taughtAt(id) {
   const lessonWith = f => LESSONS.find(l => l.parts.some(f))?.id,
     venue = VENUE.find(v => v.gig.includes(id) || v.own === id),
@@ -108,9 +112,10 @@ function taughtAt(id) {
       (job
         ? job.level < 3
           ? VENUE[job.level].ids.at(-1) // level 1 ends with the second venue, level 2 with the third
-          : VENUE[job.opens].ids[0] // level 3 is all the rest, so by where your career must be
-        : lessonWith(p => p.t && short(p) === short(byId(id))));
-  return LESSONS.findIndex(l => l.id === at);
+          : VENUE[job.opens - 1].ids.at(-1) // level 3 is all the rest, so by where your career must be
+        : lessonWith(p => p.id === ASKS[id] || (p.t && short(p) === short(byId(id))))),
+    place = LESSONS.findIndex(l => l.id === at);
+  return place < 0 ? Infinity : place; // one with no place at all is never new to you
 }
 
 // Scales and chords have the wheel of keys. The others have rows: the id of a piece and its name. Heads without a row are left out.
@@ -135,8 +140,9 @@ const LISTS = {
   pieces() {
     const {gig, own} = VENUE[lastOpen()],
       ids = [...gig, ...(own && save.song ? [own] : [])],
-      here = LESSONS.indexOf(levelNow()),
-      open = SONGBOOK.filter(p => save.fin[p.id] || taughtAt(p.id) <= here),
+      l = levelNow(),
+      here = LESSONS.indexOf(l) + ready(l), // the lessons before this one are behind you. The tune of the lesson you are at comes with that lesson
+      open = SONGBOOK.filter(p => save.fin[p.id] || taughtAt(p.id) < here),
       rest = open.filter(p => !ids.includes(p.id));
     return [
       ['Songs you added', addedSongs().map(p => ({...p, added: true}))],

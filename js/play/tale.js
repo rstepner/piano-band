@@ -40,13 +40,14 @@ export function tale(g, run, {again, comesBack, mic} = {}) {
     head: `${p.part}: ${ok} of ${run.N} notes ${right}`,
     good: good(),
     fix: fix(),
-    clean: fix().startsWith(none),
+    clean: !!ok && fix().startsWith(none),
     weak,
     none: !ok, // not one note
     slips: [...last.bad].map(k => ev[k].k), // on the page
   };
 
   function good() {
+    if (!ok) return ''; // nothing was right, so there is nothing to praise
     const steady = run.steady >= 75 && g.lead,
       clean = bars.filter(b => !inBar(b, last.bad) && !inBar(b, last.off));
     if (!last.bad.size) return `Every note was ${right}${steady && !last.off.size ? ', and steady in time' : ''}.`;
@@ -172,7 +173,7 @@ export const tellHow = x => {
 // The same for the tune of a lesson, or a whole song you added, while it is not yours yet. It has two tries in a sitting.
 // ok of n were right, and it takes need. what: 'right', or 'in time' when that is what is missing, or 'heard' by microphone. passed: it is yours now. was: how many in the try before, if that missed the same thing.
 // second: it was the last try for today. from, to: the bars that are played slowly now, or nothing.
-// can: what you can do now that it is yours. added: it is a song you added. more: a lesson comes after it. good, fix: from review(). how: the first line, read: the one under it, then: the last.
+// can: what you can do now that it is yours. added: it is a song you added. more: a lesson comes after it. good, fix: from review(). how: the first line, read: the one under it, mend: that says what to work on, then: the last.
 export function verdict({name, ok, n, need, what, passed, second, was, from, to, can, added, more, good, fix}) {
   const none = fix.startsWith('Nothing');
   if (passed)
@@ -181,7 +182,7 @@ export function verdict({name, ok, n, need, what, passed, second, was, from, to,
           how: `${ok} of ${n} heard. ${name} is played through.`,
           read: 'The microphone cannot hear your timing, or a wrong key. On a keyboard it can become yours.',
         }
-      : {how: `${ok} of ${n}. ${name} is yours.`, read: none ? can : `${can} ${fix}`};
+      : {how: `${ok} of ${n}. ${name} is yours.`, read: none ? can : `${can} ${fix}`, mend: !none};
   if (second)
     return {
       how: `${ok} of ${n} ${what}. ${ok > was ? 'Closer. ' : ''}That is enough for today.`,

@@ -369,6 +369,12 @@ body.words:is(.bare, .slim, .upright *) #say.up {
   top: var(--y);
   bottom: auto;
 }
+body.words:is(.bare, .slim, .upright *) #say.free {
+  top: var(--fy);
+  bottom: auto;
+  left: var(--fx);
+  transform: none;
+}
 /* between two rounds there is only time for the short line */
 body.words.led #small {
   display: none;
@@ -3674,13 +3680,17 @@ body[data-kind='step'] {
   font-size: max(15px, calc(16 * var(--u)));
   font-weight: 700;
 }
-.pick .next .go {
+.pick .next > i {
+  display: grid;
   flex: none;
+  place-items: center;
+  border: var(--line);
+  border-radius: 50%;
   width: calc(92 * var(--u));
   height: calc(92 * var(--u));
   margin-right: calc(22 * var(--u));
 }
-.pick .next .go .ic {
+.pick .next > i .ic {
   height: 50%;
 }
 .kinds {

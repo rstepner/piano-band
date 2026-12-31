@@ -24,7 +24,7 @@ const LINE = {
       hollow: had,
       text: `Learn ${l.nick}`,
       far: had ? `needs ${needed(n)} of ${n} notes, in time` : '',
-      go: () => rehearse(l),
+      go: () => rehearse(l, true),
     };
   },
   // some may be played through by microphone
@@ -37,7 +37,7 @@ const LINE = {
     pic: starPic(done ? 'ok' : 'tune', '', done),
     text: done ? `${short(p)} learned` : `Learn ${short(p)}`,
     far: done ? '' : `${n} of ${of} steps`,
-    go: () => rehearseBig(lastOpen()),
+    go: () => rehearseBig(lastOpen(), true),
   }),
   song({own, written, done}) {
     const {name} = STYLE[own],
@@ -46,7 +46,7 @@ const LINE = {
       pic: ic(written ? 'tune' : 'pen'),
       text,
       far: '',
-      go: written ? () => rehearseSong(lastOpen()) : () => openWriting(to.path),
+      go: written ? () => rehearseSong(lastOpen(), true) : () => openWriting(to.path),
     };
   },
   play: ({v}) => ({

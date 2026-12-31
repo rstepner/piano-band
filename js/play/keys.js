@@ -5,6 +5,7 @@
 
 import {save, store, today} from '../state.js';
 import {CH, CHS, SC1, SCB, SCL} from '../content/scales.js';
+import {chordMost, leftScales} from './known.js';
 
 export const LEVELS = 5;
 
@@ -15,9 +16,10 @@ export const levelFor = p => (p.of ? levelOf(p.of) : 0); // p.of: the scale or t
 // the same scale for another hand
 export const forHand = (p, side) => ({r: SC1, l: SCL, b: SCB})[side].find(s => s.of === p.of);
 // What is next in a key: its scale of one octave for the hand whose turn it is, or its chords as its level asks. Any other piece stays as it is.
+// It goes as far as your lessons have come: the right hand alone before the lesson with the left one, and no chords that no lesson had yet. Everything that asks for a key asks here: the rehearsal, the chase and the sprint.
 export function turn(p) {
-  if (SC1.includes(p)) return forHand(p, 'rlrlb'[Math.min(4, levelFor(p))]);
-  return CH.includes(p) ? CHS[levelFor(p)][CH.indexOf(p)] : p;
+  if (SC1.includes(p)) return leftScales() ? forHand(p, 'rlrlb'[Math.min(4, levelFor(p))]) : p;
+  return CH.includes(p) ? CHS[Math.min(levelFor(p), chordMost())][CH.indexOf(p)] : p;
 }
 
 // A scale or chords are over, with so many steady laps. One brings a new key to its first level, three on a new day bring any other key further.
