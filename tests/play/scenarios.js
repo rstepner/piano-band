@@ -2463,14 +2463,59 @@ export const SCENARIOS = {
       must('the soloist is there', await shown(t, '#p3'));
     },
   },
-  // your own song: four chords, a tune you play, and it stands on the page
+  // your own song: four picks of two bars, then a tune you play, and it stands on the page
   write: {
     store: J({...FULL, ...doneTo(upTo(4)), open: 4}),
     async run(t) {
       await t.tap('big'); // the place
       await t.tap('big');
-      for (const c of ['C', 'F', 'G', 'Am']) await t.tap(`#write [data-chord="${c}"]`);
-      await t.tap('#write [data-wr=next]');
+      const take = async i => {
+        const before = await t.evalIn(() => robot.sounds());
+        await t.tap(`#write [data-card="${i}"]`);
+        must('the card is chosen', await shown(t, `#write [data-card="${i}"][aria-pressed=true]`));
+        await t.adv(1000, 'the card plays');
+        must('and heard', (await t.evalIn(() => robot.sounds())) > before);
+        must('your keys are off meanwhile', !(await keySounds(t, 60)));
+        await t.tap('#write [data-wr=take]');
+      };
+      const slots = () =>
+        t.evalIn(() => [...document.querySelectorAll('#write [data-slot]')].map(b => b.textContent).join());
+      must('nothing to keep yet', !(await shown(t, '#write [data-wr=keep]')));
+      for (const i of [0, 1, 2, 0]) await take(i);
+      must('eight bars: ' + (await slots()), (await slots()) === 'C Am,Dm G,C Am,Dm G');
+      must('and they can be kept', await shown(t, '#write [data-wr=keep]'));
+      await t.tap('#write [data-slot="1"]');
+      must('back at the second pick: ' + (await slots()), (await slots()) === 'C Am,?,?,?');
+      await t.tap('#write [data-card="1"]');
+      await t.adv(12000, 'the card is over');
+      must('it can still be taken', await shown(t, '#write [data-wr=take]'));
+      must('and your keys are on again', await keySounds(t, 60));
+      for (const i of [0, 1, 2]) await take(i);
+      await t.tap('#write [data-wr=keep]');
+      const picked = (await saved(t)).song,
+        ends = picked.tune.map(([p, d]) => p + d);
+      must(
+        'four chords and a tune over all eight bars: ' + J(picked),
+        picked.h.join() === 'C,Am,F,G' && picked.tune.every(([p], i) => p === (ends[i - 1] ?? 0)) && ends.at(-1) === 32,
+      );
+      await t.evalIn(async () =>
+        (await import('/js/play/write.js')).openWriting((await import('/js/state.js')).to.path),
+      );
+      await t.cp('open again');
+      // the piano goes after a few notes: the tune from before is back
+      await t.tap('#write [data-wr=rec]');
+      await t.adv(400 + (4 * 60000) / 84 + 100);
+      await t.evalIn(() => robot.press(60));
+      await t.plug(false);
+      await t.adv(100, 'the piano is gone');
+      await t.plug(true);
+      must('the song is still there', await shown(t, '#write [data-wr=keep]'));
+      await t.tap('#write [data-wr=keep]');
+      must('as it was', J((await saved(t)).song) === J(picked));
+      await t.evalIn(async () =>
+        (await import('/js/play/write.js')).openWriting((await import('/js/state.js')).to.path),
+      );
+      await t.cp('and once more');
       await t.tap('#write [data-wr=rec]');
       await t.adv(400 + (4 * 60000) / 84);
       for (let i = 0; i < 16; i++) {
@@ -2487,7 +2532,7 @@ export const SCENARIOS = {
       const {song} = await saved(t);
       must(
         'as it was played: ' + J(song.tune),
-        song.h.join() === 'C,F,G,Am' &&
+        song.h.join() === picked.h.join() &&
           song.tune.map(n => n[0]).join() === Array.from({length: 16}, (_, i) => 2 * i).join(),
       );
       must('and now to rehearse it', (await bigNow(t)) === 'song4');

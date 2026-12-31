@@ -428,7 +428,7 @@ const MAKE = {
       : {
           sign: 'pen',
           name: 'Your own song',
-          what: 'Pick four chords, and then a tune over them.',
+          what: 'Pick two bars at a time, until your song has eight.',
           why: '',
           go() {
             setNow(null);

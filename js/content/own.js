@@ -1,4 +1,5 @@
 // Your own song: you write it before the world tour (play/write.js), and play it at every gig from then on, in the style of the city.
+// You pick two bars at a time, chords and tune, from three cards that fit what you have (choices). You can also play a tune of your own over the chords.
 // save.song: {h: four chords, tune: [[beat, beats, key], ...]}, the tune over eight bars, the four chords twice.
 // A style changes only the left hand and the feel. All of them play the eight bars twice, and end on a bar of C.
 
@@ -9,7 +10,6 @@ import {any} from '../util.js';
 
 export const BARS = 8,
   END = BARS * 4; // beats of the tune
-export const CHORDS = ['C', 'Dm', 'Em', 'F', 'G', 'Am'];
 
 // the chords as in L6a, close together: little finger, middle, thumb
 const CLOSE = {
@@ -111,39 +111,76 @@ export function own(id, song = mySong()) {
     right: line + line + `${nameOf(home)}:4`,
   });
 }
-// The page while you write it: eight bars with the chord names, and what there is of the tune. The rest of it is rests.
-export function draft({h, tune: notes}) {
-  const p = {id: 'draft', bar: 4, q: 1, pick: 0, sym: true, h: [...h, ...h], ev: parse(written(notes, END), 1)};
+// h: the chord of each bar. notes: as in save.song. What is missing of the n beats is rests.
+function page(h, notes, n) {
+  const p = {id: 'draft', bar: 4, q: 1, pick: 0, sym: true, h, ev: parse(written(notes, n), 1)};
   layout(p);
   return p;
 }
+// The page while you write it: eight bars with the chord names, and what there is of the tune.
+export const draft = ({h, tune: notes}) => page([...h, ...h], notes, END);
+// and one card of pick k
+export const cardPage = ({h, tune: notes}, k) =>
+  page(
+    h,
+    notes.map(([p, d, m]) => [p - 8 * k, d, m]),
+    8,
+  );
 
-// A tune the game makes up over the four chords, to start from: mostly notes of the chord, by step where it can, and a long note at the end of every second bar.
-const PITCH = {C: [0, 4, 7], Dm: [2, 5, 9], Em: [4, 7, 11], F: [5, 9, 0], G: [7, 11, 2], Am: [9, 0, 4]};
-export function idea(h) {
-  const beats = [
-      any([
-        [1, 1, 2],
-        [1.5, 0.5, 2],
-        [1, 1, 1, 1],
-      ]),
-      any([[2, 2], [3, 1], [4]]),
-    ],
-    white = [60, 62, 64, 65, 67, 69, 71, 72, 74, 76],
-    out = [];
-  let now = any([64, 67, 72]);
-  for (let b = 0; b < BARS; b++) {
-    let at = b * 4;
-    for (const d of b === BARS - 1 ? [4] : beats[b % 2]) {
-      const strong = at % 2 === 0,
-        near = white.filter(m => m !== now && Math.abs(m - now) <= (strong ? 5 : 2)),
-        fit = near.filter(m => PITCH[h[b % 4]].includes(m % 12));
-      now = any(strong && fit.length ? fit : near);
+// The song is written in picks of two bars, each one of three cards. Picks 3 and 4 have the chords of 1 and 2 again, so only their tune is new.
+export const PICKS = END / 8;
+// the chords of bars 1 and 2, and what may follow each in bars 3 and 4
+const GOES = {
+  'C Am': ['F G', 'Dm G', 'Em F'],
+  'C G': ['Am F', 'Am Em', 'F G'],
+  'Am F': ['C G', 'Dm G', 'G C'],
+};
+// the rhythm of the first bar, another one on each card, and of the second, which comes to rest
+const MOVES = [
+    [1, 1, 2],
+    [1.5, 0.5, 2],
+    [1, 1, 1, 1],
+  ],
+  LANDS = [[2, 2], [3, 1], [4]];
+const PITCH = {C: [0, 4, 7], Dm: [2, 5, 9], Em: [4, 7, 11], F: [5, 9, 0], G: [7, 11, 2], Am: [9, 0, 4]},
+  WHITE = [60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79, 81],
+  HIGH = 76; // no higher than this, unless the tune is up there already: one you played may be
+// Two bars of tune over the chords two, from beat from on, coming from the note now: notes of the chord on the strong beats, steps between them.
+// The notes of a chord are never more than 5 half steps apart, so there is always one near enough.
+function twoBars(two, from, now, first) {
+  const out = [];
+  [first, from + 8 === END ? [4] : any(LANDS)].forEach((bar, b) => {
+    let at = from + b * 4;
+    for (const d of bar) {
+      const strong = at % 2 === 0;
+      now = any(
+        WHITE.filter(
+          m =>
+            m !== now &&
+            m <= Math.max(HIGH, now) &&
+            Math.abs(m - now) <= (strong ? 5 : 2) &&
+            (!strong || PITCH[two[b]].includes(m % 12)),
+        ),
+      );
       out.push([at, d, now]);
       at += d;
     }
-  }
+  });
   return out;
+}
+// the three cards of pick k, for the song as far as it is: {h: its two chords, tune: its notes}
+export function choices({h, tune: notes}, k) {
+  const last = notes.at(-1)?.[2] ?? any([64, 67, 72]),
+    pairs =
+      k === 0
+        ? Object.keys(GOES)
+        : k === 1
+          ? GOES[h.join(' ')] || GOES['C Am'] // a song from before may begin with any two
+          : Array(3).fill(h.slice(2 * (k - 2), 2 * (k - 1)).join(' '));
+  return pairs.map((pair, i) => {
+    const two = pair.split(' ');
+    return {h: two, tune: twoBars(two, 8 * k, last, MOVES[i])};
+  });
 }
 
 // What you played becomes print. hits: [beat, key], as they came. Every note starts on the nearest half beat and lasts to the next one, but not over a bar line, and with a length one sign can say.

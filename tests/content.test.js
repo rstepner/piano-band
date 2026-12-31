@@ -48,6 +48,7 @@ const {barFrom, barLen, barNo, chordName, chordOf, inBar, inHand, left, namesOf,
   await import('../js/music.js');
 const {SETS} = await import('../js/samples.js');
 const {sheet} = await import('../js/draw/engrave.js');
+const {END, PICKS, STYLE, choices, own} = await import('../js/content/own.js');
 const {readFile} = await import('../js/content/musicxml.js');
 const {addSong, addedSong, build, dropSong} = await import('../js/content/added.js');
 const {bows} = await import('../js/content/strings.js');
@@ -1020,6 +1021,51 @@ test('the big piece comes back by itself only when it is yours, and any other tu
   assert.equal(dueBack().id, 'prelude');
   assert.equal(mayComeBack('prelude'), true);
   Object.assign(save, {back, mine});
+});
+test('your own song fits together, whichever cards you take', () => {
+  const one = list => list[Math.floor(Math.random() * list.length)];
+  // the three cards of pick k. top: the highest key they may have
+  const cardsOf = (song, k, top = 76) => {
+    const cards = choices(song, k),
+      last = song.tune.at(-1)?.[2];
+    assert.equal(new Set(cards.map(c => JSON.stringify(c))).size, 3, `three cards at pick ${k + 1}`);
+    for (const {h, tune} of cards) {
+      const what = `pick ${k + 1}, ${h}: ${JSON.stringify(tune)}`;
+      let at = 8 * k;
+      for (const [p, d, m] of tune) {
+        assert.equal(p, at, what);
+        at += d;
+        assert.ok(m >= 60 && m <= top && [0, 2, 4, 5, 7, 9, 11].includes(m % 12), what);
+      }
+      assert.equal(at, 8 * k + 8, what);
+      const {bass, mid} = chordOf(h[0]),
+        first = tune[0][2];
+      assert.ok([0, mid, 7].includes((first - bass + 120) % 12), what);
+      if (last) assert.ok(Math.abs(first - last) <= 5, `${what} after ${last}`);
+    }
+    return cards;
+  };
+  for (let i = 0; i < 300; i++) {
+    const song = {h: [], tune: []};
+    for (let k = 0; k < PICKS; k++) {
+      const {h, tune} = one(cardsOf(song, k));
+      if (k < 2) song.h.push(...h);
+      else assert.deepEqual(h, song.h.slice(2 * k - 4, 2 * k - 2));
+      song.tune.push(...tune);
+    }
+    assert.equal(song.h.length, 4);
+    assert.equal(song.tune.at(-1)[0] + song.tune.at(-1)[1], END);
+    for (const id in STYLE) assert.ok(own(id, song).ev.length);
+  }
+  // a song from before: chords the table does not know, and a tune you played, on any key print can have
+  for (let m = 60; m <= 81; m++)
+    for (let k = 1; k < PICKS; k++)
+      for (const h of [
+        ['C', 'F'],
+        ['Dm', 'Em'],
+        ['G', 'Am'],
+      ])
+        cardsOf({h: k > 1 ? [...h, ...h] : h, tune: [[0, 4, m]]}, k, Math.max(76, m));
 });
 test('no two pieces have the same id', () => {
   const ids = [...LESSONS, ...ALL].map(p => p.id);
