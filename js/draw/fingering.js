@@ -467,11 +467,13 @@ function draw(
     c = keyX(60),
     off = c < from0 + U / 2 ? -1 : c > to0 - U / 2 ? 1 : 0,
     at = off < 0 ? from0 + 66 : off ? to0 - 66 : Math.max(from0 + 40, Math.min(to0 - 40, c)),
-    up = off && over && also.some(m => Math.abs(keyX(m) - at) < 90) ? 24 : 0, // a mark is there: its name goes over it
+    far = Math.min(...also.map(m => Math.abs(keyX(m) - at))), // the nearest mark
+    up = off && over && far < 90 ? (far < 20 ? 32 : 24) : 0, // a mark is there: its name goes over it, and higher when the mark is right under it
+    fits = middleC && (middleC !== 'beside' || off || c - from0 > 80), // no room for the name beside the key: no name
     tip = off ? `M${at + off * 40} ${-21 - up}l${off * 12} 7l${-off * 12} 7z` : `M${c - 7} -10h14l-7 9z`;
   const middle =
     top &&
-    `<rect x="-999" y="${-top - 24}" width="9999" height="${top + 24}" fill="${GROUND}"/>${!middleC ? '' : `<text x="${n1(middleC === 'beside' && !off ? c : at)}"${middleC === 'beside' && !off ? ' text-anchor="end"' : ''} y="${off ? -8 - up : -14}" fill="${IVORY}">middle C</text><path d="${tip}" fill="${IVORY}"/>`}<path d="M-999 0H9999" stroke="${PLUM}" stroke-width="2"/>`;
+    `<rect x="-999" y="${-top - 24}" width="9999" height="${top + 24}" fill="${GROUND}"/>${!fits ? '' : `<text x="${n1(middleC === 'beside' && !off ? c : at)}"${middleC === 'beside' && !off ? ' text-anchor="end"' : ''} y="${off ? -8 - up : -14}" fill="${IVORY}">middle C</text><path d="${tip}" fill="${IVORY}"/>`}<path d="M-999 0H9999" stroke="${PLUM}" stroke-width="2"/>`;
   const num = (x, y, n, size, m) => `<text data-n="${m}" x="${n1(x)}" y="${y}" font-size="${size}">${n}</text>`;
   // the keyboard runs on past both sides, so any box shape is filled
   let whites = '',

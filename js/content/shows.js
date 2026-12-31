@@ -228,6 +228,213 @@ export const SHOWS = {
       {show: 'arrow', at: 6, from: 72, to: 73, word: '♯'},
     ],
   },
+
+  // ---------- the studio ----------
+  chordsRight: {
+    bpm: 80,
+    left: 'C3+E3+G3:2 r:2 r:4 r:4',
+    right: 'r:2 C4+E4+G4:2 C4+F4+A4:2 B3+D4+G4:2 C4+E4+G4:4',
+    leftHand: '531',
+    rightHand: '135 135 125 135',
+    sym: true,
+    hb: 2,
+    h: 'C C F G C C',
+    say: [
+      [0, 'You know C in the left hand.'],
+      [2, 'Right hand: the thumb has the lowest key.'],
+      [6, 'For G, finger 2 plays the middle key.'],
+    ],
+    marks: [
+      {show: 'chord', at: 2, till: 4},
+      {show: 'chord', at: 6, till: 8},
+    ],
+  },
+  L10a: {
+    bpm: 54,
+    right: 'C4+E4+G4:4 C4:.5 E4:.5 G4:.5 E4:.5 C4:.5 E4:.5 G4:.5 E4:.5',
+    rightHand: '135 1 3 5 3 1 3 5 3',
+    sym: true,
+    h: 'C C',
+    say: [
+      [0, 'C, E and G, all at once.'],
+      [4, 'Broken: one note at a time.'],
+      [6, 'Up and back again. It is still C.'],
+    ],
+    marks: [
+      {show: 'chord', at: 0, till: 4},
+      {show: 'group', at: 4, to: 6},
+      {show: 'group', at: 6, to: 8},
+    ],
+  },
+  L14a: {
+    left: 'C3 G3 E3 G3 C3:.5 G3:.5 E3:.5 G3:.5 C3:.5 G3:.5 E3:.5 G3:.5',
+    leftHand: '5 1 3 1 5 1 3 1 5 1 3 1',
+    sym: true,
+    h: 'C C',
+    say: [
+      [0, 'The three keys of C: bottom, top, middle, top.'],
+      [4, 'Quicker now. The hand rocks from side to side.'],
+    ],
+    marks: [
+      {show: 'arrow', at: 1, till: 2, from: 48, to: 55},
+      {show: 'arrow', at: 2, till: 3, from: 55, to: 52},
+      {show: 'arrow', at: 3, till: 4, from: 52, to: 55},
+      {show: 'group', at: 4, to: 6},
+      {show: 'group', at: 6, to: 8},
+    ],
+  },
+  L18a: {
+    left: 'C3+E3+G3:4 C3+E3+A3:4',
+    leftHand: '531 531',
+    sym: true,
+    h: 'C Am',
+    say: [
+      [0, 'This is C: C, E and G.'],
+      [4, 'G moves up to A.'],
+      [6, 'The small m means minor: this is A minor.'],
+    ],
+    marks: [{show: 'arrow', at: 4, from: 55, to: 57}],
+  },
+  L16a: {
+    bpm: 80,
+    k: 2,
+    right: 'D4+F#4+A4:4 F#4+A4+D5:4 A4+D5+F#5:4',
+    rightHand: '135 125 135',
+    sym: true,
+    h: 'D D D',
+    say: [
+      [0, 'D, F sharp and A: this is D.'],
+      [4, 'D moves up to the top. Same three notes.'],
+      [8, 'Now F sharp too. One chord, three shapes.'],
+    ],
+    marks: [
+      {show: 'arrow', at: 4, till: 8, from: 62, to: 74},
+      {show: 'arrow', at: 8, from: 66, to: 78},
+    ],
+  },
+  sixteenths: {
+    bpm: 52,
+    right: 'C4 C4 C4:.5 D4:.5 C4:.5 D4:.5 C4:.25 D4:.25 E4:.25 F4:.25 G4:.25 F4:.25 E4:.25 D4:.25 C4:2',
+    rightHand: '1 1 1 2 1 2 1 2 3 4 5 4 3 2 1',
+    say: [
+      [0, 'One note on each beat.'],
+      [2, 'Now two on each beat.'],
+      [4, 'Now four on each beat. They have two beams.'],
+    ],
+    marks: [
+      {show: 'beats', at: 0, to: 4},
+      {show: 'beats', at: 4, to: 8},
+      {show: 'group', at: 4, to: 5, word: 'one beat'},
+    ],
+  },
+  L19a: {
+    bpm: 78,
+    k: -1,
+    right: 'F4 G4 A4 Bb4 C5 Bb4 A4 G4 F4:4',
+    rightHand: '1 2 3 4 5 4 3 2 1',
+    dyn: [
+      [0, 'p'],
+      [1, '<'],
+      [4, 'f'],
+      [5, '>'],
+      [8, 'p'],
+    ],
+    say: [
+      [0, 'p is soft. The wedge opens: louder each time.'],
+      [4, 'f is loud. The wedge closes: softer.'],
+      [8, 'And soft again.'],
+    ],
+    marks: [{show: 'beats', at: 0, to: 12}],
+  },
+
+  // ---------- the send-off ----------
+  L9a: {
+    right: 'A3 B3 C4 D4 E4 F4 G4 A4',
+    rightHand: '1 2 3 1 2 3 4 5',
+    say: [
+      [0, 'Only white keys, from A up to the next A.'],
+      [3, 'After finger 3, the thumb goes under to D.'],
+      [6, 'It sounds darker than C major: this is minor.'],
+    ],
+    marks: [
+      {show: 'keys', at: 0, till: 3, keys: [57, 69], word: 'A to A'},
+      {show: 'arrow', at: 3, from: 60, to: 62, word: 'thumb under'},
+    ],
+  },
+  Am1: {
+    right: 'G4 G#4:3 E4 F4 G#4 A4',
+    rightHand: '4 4 2 3 4 5',
+    say: [
+      [0, 'This is G.'],
+      [1, 'G sharp: the next key to the right.'],
+      [4, 'In A minor it leads up to A, the very next key.'],
+    ],
+    marks: [
+      {show: 'arrow', at: 1, till: 4, from: 67, to: 68, word: '♯'},
+      {show: 'ring', at: 1, till: 4},
+      {show: 'ring', at: 6},
+      {show: 'arrow', at: 7, from: 68, to: 69},
+    ],
+  },
+  L12a: {
+    k: 2,
+    right: 'B3 C#4 D4 E4 F#4 G4 A4 B4',
+    rightHand: '1 2 3 1 2 3 4 5',
+    say: [
+      [0, 'Start on B. Two sharps, as in D major.'],
+      [4, 'C and F are sharp. Finger 2 plays both.'],
+      [7, 'It ends on B.'],
+    ],
+    marks: [
+      {show: 'ring', at: 0, sign: 's'},
+      {show: 'arrow', at: 1, from: 60, to: 61, word: '♯'},
+      {show: 'arrow', at: 4, from: 65, to: 66, word: '♯'},
+    ],
+  },
+  L20a: {
+    bpm: 56,
+    right: 'A4 B4 C5 B4 A4:.25 B4:.25 C5:.25 B4:.25 A4 A4:.25 B4:.25 C5:.25 D5:.25 E5',
+    rightHand: '1 2 3 2 1 2 3 2 1 1 2 3 4 5',
+    say: [
+      [0, 'Slow: one finger for each key.'],
+      [4, 'The same four on one beat.'],
+      [6, 'The run lands right on the next beat.'],
+    ],
+    marks: [
+      {show: 'beats', at: 0, to: 4},
+      {show: 'beats', at: 4, to: 8},
+      {show: 'group', at: 4, to: 5, word: 'one beat'},
+    ],
+  },
+  C: {
+    bpm: 54,
+    def: 0.5,
+    right: 'C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5 A5 B5 C6:1',
+    rightHand: '1 2 3 1 2 3 4 1 2 3 1 2 3 4 5',
+    say: [
+      [0, 'It starts as the C scale you know.'],
+      [3.5, 'After finger 4, the thumb goes under to C.'],
+      [6.5, 'And on to the next C: two octaves.'],
+    ],
+    marks: [{show: 'arrow', at: 3.5, from: 71, to: 72, word: 'thumb under'}],
+  },
+  // the right hand of bars 4 and 5 of the sonata
+  L15c: {
+    bpm: 54,
+    def: 0.25,
+    right: 'G5:1 F5:.5 E5 F5 E5:1 r:1 A4:.5 B4 C5 D5 E5 F5 G5 A5 G5 F5 E5 D5 C5 B4 A4',
+    rightHand: '3 2 1 2 1 1 2 3 1 2 3 4 5 4 3 2 1 4 3 2',
+    say: [
+      [0, 'This is how the opening ends.'],
+      [3, 'The rest is time to bring the thumb down to A.'],
+      [6, 'The run goes straight on, with no stop.'],
+    ],
+    marks: [
+      {show: 'group', at: 0, to: 4, word: 'the opening'},
+      {show: 'arrow', at: 4, from: 76, to: 69},
+      {show: 'group', at: 4, to: 8, word: 'the run'},
+    ],
+  },
 };
 
 // the one of lesson l, if it has one
