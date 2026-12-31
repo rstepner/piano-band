@@ -4214,6 +4214,10 @@ body[data-kind='step']:has(.nm) {
   translate: 50%;
   bottom: calc(116px + var(--e-b));
 }
+/* the openings of the gigs (js/scenes/openings.js): the stick of the slate turns round its end */
+.o-stick {
+  transform-origin: 0 13px;
+}
 .v-map {
   background: #f7dfae;
 }

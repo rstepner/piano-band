@@ -6,6 +6,7 @@ import {DREAM, NIGHT, frame, standing} from '../draw/places.js';
 import {look} from '../play/shop.js';
 import {edge, win} from '../screens/edges.js';
 import {calm} from '../state.js';
+import {OFF, cloud, drawn, outline, printed} from './pen.js';
 import {CARD_IN, FADE_OUT, HOP, leftToRight, nod, strike, turns, whole} from './set.js';
 import {claps, lullaby, pop, settle, slump, snore, switchOn} from './sounds.js';
 
@@ -18,6 +19,7 @@ const CUT = 1700, // the lullaby has its sixth beat, and the hall is on its way 
   LIGHT = AWAKE + 750,
   PULSE = STEP / 3, // of the music, so each go lands on a beat
   CLOSE = 1.6; // how much nearer you are while you sleep
+const RIM = 3.5; // the paper round the picture in the thought
 const SNAP = 'cubic-bezier(.34,1.56,.64,1)', // a little too far, and back
   BACK = 'cubic-bezier(.8,0,.7,1)'; // slow at first: the edge is there before the picture of the hall ends at the sides
 const FACE = [22, -125]; // the middle of it, from where you stand
@@ -25,62 +27,6 @@ const FACE = [22, -125]; // the middle of it, from where you stand
 const LID =
   '<g class="w-lid" visibility="hidden"><path d="M19.800-124.600h6.400v5h-6.400z" fill="#c98a63"/><path d="M20.400-122q2.400 2.200 5 0" fill="none" stroke="#35102e" stroke-width="1.100" stroke-linecap="round"/></g>';
 const seen = [{visibility: 'visible'}, {visibility: 'visible'}];
-
-// ---------- the pen of the pictures ----------
-// What is drawn here looks like the pictures in art/, as drawing/lib.mjs makes them: an edge wanders, the weight of its line
-// swells and thins, and the colour is printed a little beside the line. In units of the drawings.
-const OFF = [-1.3, -0.9],
-  LINE = 1.2,
-  RIM = 3.5; // the paper round the picture in a thought
-const wave = t => 0.5 + 0.28 * Math.sin(t) + 0.22 * Math.sin(2.31 * t + 1.7);
-const warp = ([x, y]) => [
-  x +
-    0.55 * Math.sin(0.11 * y + 1.3) +
-    0.4 * Math.sin(0.067 * x + 0.05 * y + 4) +
-    0.22 * Math.sin(0.33 * y + 0.19 * x + 2),
-  y +
-    0.5 * Math.sin(0.093 * x + 0.7) +
-    0.4 * Math.sin(0.061 * y - 0.045 * x + 2.2) +
-    0.22 * Math.sin(0.29 * x - 0.23 * y + 5),
-];
-// The points round a cloud, rx by ry, its middle at 0 0. No bump is as long as the next, and without bumps it is a pebble.
-// nth: every shape wanders in its own way
-function cloud(rx, ry, bumps, nth = 0) {
-  const n = Math.ceil(24 + (rx + ry) * 1.4),
-    flat = (rx - ry) / (rx + ry) / 2; // a bump is as long on the flat sides as on the ends
-  return Array.from({length: n}, (_, i) => {
-    const t = (i / n) * 2 * Math.PI,
-      [c, s] = [Math.cos(t), Math.sin(t)],
-      along = t - flat * Math.sin(2 * t) + 0.12 * Math.sin(3 * t + nth),
-      dent = bumps && (ry * 0.13 * (1 - Math.abs(Math.sin((bumps / 2) * along)))) / Math.hypot(c / rx, s / ry),
-      // squarer than an ellipse
-      [x, y] = warp([
-        Math.sign(c) * Math.abs(c) ** 0.8 * rx - (dent * c) / rx + nth * 40,
-        Math.sign(s) * Math.abs(s) ** 0.8 * ry - (dent * s) / ry + nth * 25,
-      ]);
-    return [x - nth * 40, y - nth * 25];
-  });
-}
-const outline = p => `M${p.map(q => q.map(v => v.toFixed(2)).join(' ')).join('L')}Z`;
-// a shape as it is printed: the colour, and the line beside it
-function printed(p, nth = 0) {
-  const n = p.length,
-    [L, R] = [[], []];
-  let far = 0;
-  p.forEach(([x, y], i) => {
-    const [ax, ay] = p[(i + n - 1) % n],
-      [bx, by] = p[(i + 1) % n],
-      half = (LINE * (0.62 + 0.8 * wave(far / 7.5 + nth * 1.7))) / 2 / Math.hypot(bx - ax, by - ay),
-      [u, v] = [(by - ay) * half, (bx - ax) * half];
-    L.push([x - u, y + v]);
-    R.push([x + u, y - v]);
-    far += Math.hypot(bx - x, by - y);
-  });
-  return `<path class="w-fill" transform="translate(${OFF})" d="${outline(p)}"/><path class="w-line" d="${outline(L)}${outline(R.reverse())}"/>`;
-}
-// a drawing on the screen: its middle, half its size in units, and the pixels in a unit
-const drawn = (cls, x, y, hw, hh, px, art) =>
-  `<svg class="${cls}" viewBox="${[-hw, -hh, 2 * hw, 2 * hh]}" style="left:${x - hw * px}px;top:${y - hh * px}px;width:${2 * hw * px}px;height:${2 * hh * px}px">${art}</svg>`;
 
 // It goes on from the end of the dream: the whole orchestra has just played, and the hall claps.
 // place: the garage. band: who is in already, when the dream is dreamt again. level: {name, says}, the words on the card
