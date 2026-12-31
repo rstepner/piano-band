@@ -104,7 +104,7 @@ export async function record(browser, name, {url, full = false}) {
         await ev(([s, o]) => robot.tap(s, o), [sel(k), o]);
         await t.cp('tap ' + k);
       },
-      // The big road, with no day begun. The career sign begins the day, and the road is one step back from there: the scenarios doors and today go that way.
+      // The big road, with no day begun. The career sign begins the day, and the road has a button at its end: the scenarios doors and today go that way.
       async road() {
         await ev(async () => (await import('/js/state.js')).to.bigRoad());
         await t.cp('road');
