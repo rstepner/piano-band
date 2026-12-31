@@ -1,7 +1,7 @@
 // The short animation at the start of a lesson: its new thing on the keys, on the page and in sound, all at once, before you play anything.
 // js/draw/show.js draws one, js/play/copy.js plays it. Here is only what is in it.
 //
-// SHOWS has them by the id of a piece in the lesson: its first step, if that has no other lesson. A lesson without one starts with its intro or its bit.
+// SHOWS has one for each lesson, by the id of a piece in that lesson: its first step, if that has no other lesson. A lesson without one starts with its intro or its bit.
 // When a piece moves to another lesson, look if its animation still shows the new thing of that lesson.
 // It takes 6 to 12 seconds with everything, and shows one thing. Its notes are the ones the lesson teaches: look at its first step.
 // tests/content.test.js tells what is wrong with one.
@@ -17,7 +17,7 @@
 //   sym, h         the names of the chords, one for each bar (or for each hb beats): sym: true, h: 'C Am'. A name shows where it changes, and one space more leaves a bar without: ' C'.
 //   dyn            loud and soft: [[beat, 'p'], [beat, '<'], [beat, 'f']]. You hear it, and the blocks of 'beats' are as high as the notes are loud.
 //   phr            smooth: an arc over the right hand, [[beat of its first note, beat of its last], ...]
-//   short          true: every note shorter than a beat is played short, and has its dot
+//   short          true: every note shorter than a beat is played short, and has its dot. [[beat of the first, beat of the last], ...]: only these
 //   pedal          true, or the beats where it goes down anew. What it holds rings on, and 'beats' has a line for it.
 //   swing          true: pairs of eighths are played long and short, with the sign for it on the page. A number: only from that beat on, without the sign, to hear even ones first.
 //
@@ -36,7 +36,7 @@
 //   group  {to, word}        a bracket over the music from that beat up to beat to: a pattern that comes back, notes that share a beat.
 //                            No word where the names of the chords are printed (sym): they stand there
 //   ring   {sign}            a ring around the note at that beat, with its dot and its sharp or flat. sign: around the signs just before it instead, by their name in
-//                            draw/glyphs.js: 's' and 'b' the sharps and flats, 'bass' and 'treble' the clefs
+//                            draw/glyphs.js: 's' and 'b' the sharps and flats, 'bass' and 'treble' the clefs. 'r1', a rest of one beat: at is then the beat of silence
 //   beats  {to, word}        a row under the music that counts the beats from there up to beat to. In it each note is a block that grows for as long as it sounds,
 //                            with a line for each hand and voice. For long and short, dots, quick notes, notes between the beats, triplets, a waltz.
 //                            Up to three rows stand under each other, so that two ways to play can be compared: even over swung. word: what this row is
@@ -46,6 +46,7 @@ import {tune} from './tune.js';
 
 export const MARKS = ['arrow', 'keys', 'chord', 'group', 'ring', 'beats'];
 
+// They are not in the order of the lessons: many lessons have moved since, and the headings here say where they once were.
 export const SHOWS = {
   // ---------- the garage ----------
   cde: {
@@ -114,6 +115,40 @@ export const SHOWS = {
       {show: 'ring', at: 4},
     ],
   },
+  rests: {
+    bpm: 56,
+    right: 'C4:2 E4:2 C4 r E4 r',
+    rightHand: '1 3 1 3',
+    say: [
+      [0, 'Each note sounds for two beats.'],
+      [4, 'Now a rest after each note: a beat of silence.'],
+      [7.1, 'Lift your hand, and keep counting.'],
+    ],
+    marks: [
+      {show: 'beats', at: 0, to: 4},
+      {show: 'beats', at: 4, to: 8},
+      {show: 'ring', at: 5, sign: 'r1'},
+      {show: 'ring', at: 7, sign: 'r1'},
+    ],
+  },
+  twoChords: {
+    bpm: 76,
+    left: 'C3 E3 G3:2 C3+E3+G3:4 B2+D3+G3:4',
+    leftHand: '5 3 1 531 531',
+    sym: true,
+    h: ' C G',
+    say: [
+      [0, 'C, E and G, one after the other.'],
+      [4, 'All at once: a chord. Its name is C.'],
+      [8, 'The thumb stays. The other two go down: this is G.'],
+    ],
+    marks: [
+      {show: 'chord', at: 4, till: 8},
+      {show: 'arrow', at: 8, from: 48, to: 47},
+      {show: 'arrow', at: 8, from: 52, to: 50},
+      {show: 'keys', at: 8, keys: [55]},
+    ],
+  },
   L3a: {
     left: 'C3 D3 E3 F3 G3:4',
     leftHand: '5 4 3 2 1',
@@ -136,17 +171,21 @@ export const SHOWS = {
   },
 
   // ---------- the open mic ----------
-  twoChords: {
-    left: 'C3 E3 G3 r C3+E3+G3:4',
-    leftHand: '5 3 1 531',
+  L6a: {
+    left: 'C3+E3+G3:4 C3+F3+A3:4',
+    leftHand: '531 521',
     sym: true,
-    h: ' C',
+    h: 'C F',
     say: [
-      [0, 'C, E and G, one after the other.'],
-      [4, 'All at once: a chord.'],
-      [6, 'Its name is C.'],
+      [0, 'You know this chord: C.'],
+      [4, 'The little finger stays.'],
+      [6, 'With F and A over it, this is the chord of F.'],
     ],
-    marks: [{show: 'chord', at: 4}],
+    marks: [
+      {show: 'keys', at: 4, keys: [48], word: 'stays'},
+      {show: 'arrow', at: 4, from: 52, to: 53},
+      {show: 'arrow', at: 4, from: 55, to: 57},
+    ],
   },
   chordHold: {
     left: 'C3+E3+G3:4 C3+E3+G3:4',
@@ -159,6 +198,20 @@ export const SHOWS = {
     ],
     marks: [
       {show: 'chord', at: 0, hand: 'left'},
+      {show: 'beats', at: 0, to: 8},
+    ],
+  },
+  ties: {
+    left: 'C3+E3+G3:4 C3+E3+G3:4',
+    right: 'G4:5 F4 E4 D4',
+    leftHand: '531 531',
+    rightHand: '5 4 3 2',
+    say: [
+      [0, 'The curved line is a tie. Press G only once.'],
+      [4, 'A new bar, and the same G still sounds.'],
+    ],
+    marks: [
+      {show: 'group', at: 0, to: 5},
       {show: 'beats', at: 0, to: 8},
     ],
   },
@@ -184,6 +237,24 @@ export const SHOWS = {
     ],
     marks: [{show: 'arrow', at: 5, from: 55, to: 57, word: '3 goes over'}],
   },
+  three: {
+    bpm: 66,
+    bar: 3,
+    left: 'C3:3 C3:3 C3:3',
+    right: 'C4 G4 G4 C4 E4 G4 C4:3',
+    leftHand: '5 5 5',
+    rightHand: '1 5 5 1 3 5 1',
+    say: [
+      [0, 'Now each bar has three beats: 1, 2, 3.'],
+      [3, 'Lean on beat 1. It is the strongest.'],
+      [6, 'And the left hand holds for all three.'],
+    ],
+    marks: [
+      {show: 'group', at: 0, to: 3, word: 'one bar'},
+      {show: 'group', at: 3, to: 6, word: 'one bar'},
+      {show: 'beats', at: 0, to: 9},
+    ],
+  },
   G1: {
     right: 'F4 F#4:3 E4 F#4 G4:2',
     rightHand: '4 4 3 4 5',
@@ -197,6 +268,24 @@ export const SHOWS = {
       {show: 'arrow', at: 1, from: 65, to: 66, word: '♯'},
       {show: 'ring', at: 1, till: 4},
       {show: 'ring', at: 4, sign: 's'},
+    ],
+  },
+  gHigh: {
+    bpm: 56,
+    k: 1,
+    def: 0.5,
+    right: 'G4 A4 B4 C5 D5:1 G4:1 C5 D5 E5 F#5 G5:2',
+    rightHand: '1 2 3 4 5 1 1 2 3 4 5',
+    say: [
+      [0, 'Thumb on G, and five fingers up to D.'],
+      [4, 'Now the thumb goes up to C.'],
+      [6, 'Finger 5 has high G, on top of the staff.'],
+    ],
+    marks: [
+      {show: 'keys', at: 0, till: 4, keys: [67, 69, 71, 72, 74]},
+      {show: 'arrow', at: 4, till: 5, from: 67, to: 72},
+      {show: 'keys', at: 5, keys: [72, 74, 76, 78, 79], word: 'thumb on C'},
+      {show: 'ring', at: 6},
     ],
   },
   F1: {
@@ -229,8 +318,44 @@ export const SHOWS = {
       {show: 'arrow', at: 6, from: 72, to: 73, word: '♯'},
     ],
   },
+  chD: {
+    bpm: 76,
+    k: 2,
+    left: 'D3+F#3+A3:4 D3+G3+B3:4 C#3+E3+A3:2 D3+F#3+A3:2',
+    leftHand: '531 521 531 531',
+    sym: true,
+    hb: 2,
+    h: 'D D G G A D',
+    say: [
+      [0, 'D, F sharp and A: this is D.'],
+      [4, 'D stays. The other two go up: this is G.'],
+      [8, 'Finger 5 goes down to C sharp: A. Then home to D.'],
+    ],
+    marks: [
+      {show: 'chord', at: 0, till: 4},
+      {show: 'arrow', at: 4, till: 8, from: 54, to: 55},
+      {show: 'arrow', at: 4, till: 8, from: 57, to: 59},
+      {show: 'arrow', at: 8, till: 10, from: 50, to: 49, word: '♯'},
+      {show: 'chord', at: 10},
+    ],
+  },
 
   // ---------- the studio ----------
+  touch: {
+    def: 0.5,
+    right: 'C4 D4 E4 F4 G4 F4 E4 D4 C4 D4 E4 F4 G4 F4 E4 D4',
+    rightHand: '1 2 3 4 5 4 3 2 1 2 3 4 5 4 3 2',
+    short: [[0, 3.5]],
+    phr: [[4, 7.5]],
+    say: [
+      [0, 'A dot over or under a note: short. Let go at once.'],
+      [4, 'An arc: smooth. No gap from key to key.'],
+    ],
+    marks: [
+      {show: 'beats', at: 0, to: 4, word: 'short'},
+      {show: 'beats', at: 4, to: 8, word: 'smooth'},
+    ],
+  },
   chordsRight: {
     bpm: 80,
     left: 'C3+E3+G3:2 r:2 r:4 r:4',
@@ -267,21 +392,36 @@ export const SHOWS = {
       {show: 'group', at: 6, to: 8},
     ],
   },
+  slowRock: {
+    bpm: 76,
+    left: 'C3+E3+G3:4 C3 G3 E3 G3 C3 A3 F3 A3',
+    leftHand: '531 5 1 3 1 5 1 2 1',
+    sym: true,
+    h: 'C C F',
+    say: [
+      [0, 'The chord of C, all at once.'],
+      [4, 'One note at a time: bottom, top, middle, top.'],
+      [8, 'And F goes the same way.'],
+    ],
+    marks: [
+      {show: 'chord', at: 0, till: 4},
+      {show: 'arrow', at: 5, till: 6, from: 48, to: 55},
+      {show: 'arrow', at: 6, till: 7, from: 55, to: 52},
+      {show: 'arrow', at: 7, till: 8, from: 52, to: 55},
+      {show: 'group', at: 4, till: 8, to: 8},
+    ],
+  },
   L14a: {
     left: 'C3 G3 E3 G3 C3:.5 G3:.5 E3:.5 G3:.5 C3:.5 G3:.5 E3:.5 G3:.5',
     leftHand: '5 1 3 1 5 1 3 1 5 1 3 1',
-    sym: true,
-    h: 'C C',
     say: [
-      [0, 'The three keys of C: bottom, top, middle, top.'],
-      [4, 'Quicker now. The hand rocks from side to side.'],
+      [0, 'You know this: bottom, top, middle, top.'],
+      [4, 'Now two notes share each beat. The hand rocks.'],
     ],
     marks: [
-      {show: 'arrow', at: 1, till: 2, from: 48, to: 55},
-      {show: 'arrow', at: 2, till: 3, from: 55, to: 52},
-      {show: 'arrow', at: 3, till: 4, from: 52, to: 55},
-      {show: 'group', at: 4, to: 6},
-      {show: 'group', at: 6, to: 8},
+      {show: 'beats', at: 0, to: 4},
+      {show: 'beats', at: 4, to: 8},
+      {show: 'group', at: 4, to: 5, word: 'one beat'},
     ],
   },
   L18a: {
@@ -377,6 +517,21 @@ export const SHOWS = {
       {show: 'arrow', at: 7, from: 68, to: 69},
     ],
   },
+  emNat: {
+    bpm: 58,
+    k: 1,
+    right: 'E4 F#4 G4 A4 B4 C5 D5 E5',
+    rightHand: '1 2 3 1 2 3 4 5',
+    say: [
+      [0, 'Start on E. F is sharp, as in G major.'],
+      [3, 'After finger 3, the thumb goes under to A.'],
+      [6, 'It ends on E too: this is E minor.'],
+    ],
+    marks: [
+      {show: 'ring', at: 0, sign: 's'},
+      {show: 'arrow', at: 3, from: 67, to: 69, word: 'thumb'},
+    ],
+  },
   L12a: {
     k: 2,
     right: 'B3 C#4 D4 E4 F#4 G4 A4 B4',
@@ -390,6 +545,40 @@ export const SHOWS = {
       {show: 'ring', at: 0, sign: 's'},
       {show: 'arrow', at: 1, from: 60, to: 61, word: '♯'},
       {show: 'arrow', at: 4, from: 65, to: 66, word: '♯'},
+    ],
+  },
+  dotEighth: {
+    bpm: 50,
+    right: 'E4:.5 D4:.5 E4:.5 D4:.5 C4:2 E4:.75 D4:.25 E4:.75 D4:.25 C4:2',
+    rightHand: '3 2 3 2 1 3 2 3 2 1',
+    say: [
+      [0, 'Two even notes share one beat.'],
+      [4, 'The dot makes the first one longer.'],
+      [6.2, 'So the next one is very short: a sixteenth.'],
+    ],
+    marks: [
+      {show: 'beats', at: 0, to: 4},
+      {show: 'beats', at: 4, to: 8},
+      {show: 'group', at: 4, to: 5, word: 'one beat'},
+      {show: 'ring', at: 4},
+    ],
+  },
+  leaps: {
+    bpm: 63,
+    k: -1,
+    bar: 3,
+    left: 'F2:2 A3 F2:2 A3 F2 A3 C3',
+    leftHand: '5 1 5 1 5 1 5',
+    say: [
+      [0, 'Low F. Now look at A, high up.'],
+      [2, 'The whole arm jumps, and the thumb lands on A.'],
+      [6, 'Quicker now: low, high, middle.'],
+    ],
+    marks: [
+      {show: 'keys', at: 0, till: 2, keys: [57]},
+      {show: 'arrow', at: 2, till: 3, from: 41, to: 57, word: 'jump'},
+      {show: 'arrow', at: 5, till: 6, from: 41, to: 57, word: 'jump'},
+      {show: 'arrow', at: 7, till: 8, from: 41, to: 57, word: 'jump'},
     ],
   },
   L20a: {
@@ -407,6 +596,22 @@ export const SHOWS = {
       {show: 'group', at: 4, to: 5, word: 'one beat'},
     ],
   },
+  rockHigh: {
+    bpm: 56,
+    def: 0.5,
+    left: 'C3 G3 E3 G3 C3 G3 E3 G3 C4 G4 E4 G4 C4 G4 E4 G4',
+    lclef: {0: 'bass', 1: 'treble'},
+    leftHand: '5 1 3 1 5 1 3 1 5 1 3 1 5 1 3 1',
+    say: [
+      [0, 'The rocking left hand, as you know it.'],
+      [4, 'Now one octave up, from middle C.'],
+      [6.5, 'So it gets the clef of your right hand.'],
+    ],
+    marks: [
+      {show: 'arrow', at: 4, from: 48, to: 60, word: 'one octave'},
+      {show: 'ring', at: 4, sign: 'treble'},
+    ],
+  },
   C: {
     bpm: 54,
     def: 0.5,
@@ -418,6 +623,39 @@ export const SHOWS = {
       [6.5, 'And on to the next C: two octaves.'],
     ],
     marks: [{show: 'arrow', at: 3.5, from: 71, to: 72, word: 'thumb under'}],
+  },
+  L15a: {
+    bpm: 54,
+    k: 2,
+    def: 0.5,
+    left: 'D2 E2 F#2 G2 A2 B2 C#3 D3 E3 F#3 G3 A3 B3 C#4 D4:1',
+    leftHand: '5 4 3 2 1 3 2 1 4 3 2 1 3 2 1',
+    say: [
+      [0, 'D major in the left hand, two octaves.'],
+      [2, 'Finger 3 goes over the thumb.'],
+      [4, 'Next time it is finger 4. Then 3 again.'],
+    ],
+    marks: [
+      {show: 'arrow', at: 2.5, till: 4, from: 45, to: 47, word: '3 goes over'},
+      {show: 'arrow', at: 4, till: 6, from: 50, to: 52, word: '4 goes over'},
+      {show: 'arrow', at: 6, from: 57, to: 59, word: '3 goes over'},
+    ],
+  },
+  triplets: {
+    bpm: 44,
+    bar: 2,
+    k: 1,
+    right: `B3:.5 E4:.5 B3:.5 E4:.5 ${'B3 E4 G4 '.repeat(4).replace(/ /g, `:${1 / 3} `)}`,
+    rightHand: '1 3 1 3 1 3 5 1 3 5 1 3 5 1 3 5',
+    say: [
+      [0, 'Two even notes on each beat.'],
+      [2, 'A small 3: three even notes share one beat.'],
+      [4.4, 'That is a triplet. Fingers 1, 3 and 5.'],
+    ],
+    marks: [
+      {show: 'beats', at: 0, to: 2, word: 'two notes'},
+      {show: 'beats', at: 2, to: 4, word: 'three notes'},
+    ],
   },
   // ---------- jazz city ----------
   offBeat: {
@@ -525,6 +763,18 @@ export const SHOWS = {
       {show: 'arrow', at: 4, from: 67, to: 66, word: 'home'},
     ],
   },
+  pedalDown: {
+    bpm: 56,
+    left: 'C3:2 E3+G3:2 C3:2 E3+G3:2',
+    leftHand: '5 31 5 31',
+    pedal: [4],
+    say: [
+      [0, 'Low C, then the chord. The low C stops.'],
+      [4, 'Now the right pedal is down: low C rings on.'],
+      [7, 'Your foot holds it, not your hand.'],
+    ],
+    marks: [{show: 'beats', at: 0, to: 8, word: 'the dark line is the pedal'}],
+  },
   L29a: {
     bpm: 56,
     def: 0.5,
@@ -602,6 +852,24 @@ export const SHOWS = {
     ],
     marks: [{show: 'beats', at: 0, to: 8}],
   },
+  'C#m1': {
+    bpm: 58,
+    k: 4,
+    right: 'C#4 D#4 E4 F#4 G#4 A4 B#4 C#5',
+    rightHand: '3 4 1 2 3 1 2 3',
+    say: [
+      [0, 'Four sharps: F, C, G and D.'],
+      [2, 'After finger 4, the thumb goes under to E.'],
+      [6, 'B sharp: one key up from B, so the white key C.'],
+    ],
+    marks: [
+      {show: 'ring', at: 0, sign: 's'},
+      {show: 'arrow', at: 2, till: 5, from: 63, to: 64, word: 'thumb under'},
+      {show: 'arrow', at: 5, till: 6, from: 68, to: 69, word: 'thumb'},
+      {show: 'arrow', at: 6, from: 71, to: 72, word: '♯'},
+      {show: 'ring', at: 6},
+    ],
+  },
   L31a: {
     bpm: 72,
     bar: 3,
@@ -635,19 +903,44 @@ export const SHOWS = {
       {show: 'beats', at: 6, to: 12},
     ],
   },
-  triplets: {
-    bpm: 44,
-    bar: 2,
-    k: 1,
-    right: `B3:.5 E4:.5 B3:.5 E4:.5 ${'B3 E4 G4 '.repeat(2).replace(/ /g, `:${1 / 3} `)}`,
-    rightHand: '1 3 1 3 1 3 5 1 3 5',
+  overHands: {
+    bpm: 56,
+    bar: 3,
+    q: 2,
+    left: 'A3 A3 A3 A2:.5 E3:.5 A3:.5 r:1.5 A2:.5 E3:.5 A3:.5 r:1.5',
+    right: 'r:3 r:1.5 C4:.5 E4:.5 A4:.5 r:1.5 C4:.5 E4:.5 A4:.5',
+    leftHand: '1 1 1 5 2 1 5 2 1',
+    rightHand: '1 2 4 1 2 4',
     say: [
-      [0, 'Two even notes on each beat.'],
-      [2, 'Now three even notes on each beat: triplets.'],
+      [0, 'Three eighth notes fill the bar.'],
+      [3, 'Now six quick notes: three left, three right.'],
+      [6, 'From hand to hand, with no gap.'],
     ],
     marks: [
-      {show: 'beats', at: 0, to: 2, word: 'two notes'},
-      {show: 'beats', at: 2, to: 4, word: 'three notes'},
+      {show: 'keys', at: 3, keys: [45, 52, 57], word: 'left'},
+      {show: 'keys', at: 4.5, keys: [60, 64, 69], word: 'right'},
+      {show: 'beats', at: 0, to: 3},
+      {show: 'beats', at: 3, to: 6},
+    ],
+  },
+  L33a: {
+    bpm: 44,
+    bar: 2,
+    k: 4,
+    left: 'C#2 C#3 C#2+C#3:2 C#2+C#3:2',
+    right: `r:2 r:2 ${'G#3 C#4 E4 '.repeat(2).replace(/ /g, `:${1 / 3} `)}`,
+    leftHand: '5 1 51 51',
+    rightHand: '1 2 4 1 2 4',
+    say: [
+      [0, 'C sharp two times: low, then high.'],
+      [2, 'Both at once: that is an octave.'],
+      [4, 'The right hand opens: fingers 1, 2 and 4.'],
+    ],
+    marks: [
+      {show: 'chord', at: 2, hand: 'left'},
+      {show: 'keys', at: 4, keys: [56], word: '1'},
+      {show: 'keys', at: 4 + 1 / 3, keys: [61], word: '2'},
+      {show: 'keys', at: 4 + 2 / 3, keys: [64], word: '4'},
     ],
   },
 };
@@ -676,13 +969,15 @@ export function ready(show) {
   const notes = p.ev.flatMap((e, i) =>
     e.n.map(n => {
       const long = n.len ?? e.d,
-        to = e.p + (p.short && long < 1 ? long / 2 : long), // the key comes up
+        brief = p.short === true || !!p.short?.some(([a, z]) => e.p >= a - 0.01 && e.p <= z + 0.01),
+        to = e.p + (brief && long < 1 ? long / 2 : long), // the key comes up
         held = lifts.some(b => b < to - 1e-6);
       return {
         i,
         m: n.m,
         left: left(p, n),
         inner: !!n.inner,
+        brief,
         from: e.p,
         to,
         rings: held ? (lifts.find(b => b >= to - 1e-6) ?? end) : to, // and the sound is over
