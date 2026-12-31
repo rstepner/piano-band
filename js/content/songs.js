@@ -150,6 +150,12 @@ export const SONGS = [
   tune({
     id: 'moonEasy',
     t: 'Moonlight Sonata, easy (Beethoven)',
+    parts: [
+      ['Right hand', 1, 4, 0, 'Three notes on each beat, all in one shape at a time: fingers 1, 3 and 5.', 'r'],
+      ['Both hands', 1, 4, 0, 'One long low note under the groups. The pedal holds it.'],
+      ['The tune', 5, 7, 0, 'The groups go to the left hand, and the right hand sings a tune over them.'],
+      ['Ending', 8, 9, 0, 'The left hand goes on alone, evenly, and the tune comes to rest on G.'],
+    ],
     src: 'Op. 27 no. 2, first movement, bars 1 to 9. Durand, Paris, 1915, page 244 (github.com/craigsapp/beethoven-piano-sonatas). Moved from C sharp minor to E minor, and made easier for the game: single bass notes, and from bar 5 the three-note groups in the left hand',
     k: 1,
     bar: 4,

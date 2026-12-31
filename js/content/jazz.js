@@ -1,4 +1,4 @@
-// The lessons of the jazz city: notes between the beats, ragtime, the blues scale, swing, two-note chords. The Entertainer and When the Saints are from printed music, the rest was written for the game.
+// The lessons of the jazz city: notes between the beats, the blues scale, swing, two-note chords. The Entertainer and When the Saints are from printed music, the rest was written for the game.
 
 import {er} from './ear.js';
 import {rl} from './reading.js';
@@ -24,16 +24,9 @@ const F7 = 'F2+Eb3 ',
   ask = 'F4 Ab4 Bb4:1 C5:2 ',
   reply = 'Bb4 Ab4 F4:3 ';
 
-// The Entertainer: patterns that come back.
-const ragOpen = 'E4 C5:.5 E4 C5:.5 E4 ',
-  ragClose = 'E5 C5 D5 E5:.5 B4 D5:.5 ',
-  ragTurn = 'E5 C5 D5 E5:.5 C5 D5 C5 ';
-const ragOpenL = 'C3 E3+G3+C4 G2 G3+Bb3+C4 F2 A3+C4 E2 ',
-  ragCloseL = 'G2 E3+G3+C4 G2 F3+G3+B3 ';
-
 export const JAZZ = [
   {
-    t: 'Between the beats',
+    t: 'Off the beat',
     learn: 'Short, long, short. The long note comes between the beats: that is syncopation.',
     nick: 'Off the beat',
     card: {big: 'Between the beats', keys: {60: 1, 62: 2, 64: 3, 65: 4, 67: 5}},
@@ -59,112 +52,6 @@ export const JAZZ = [
       }),
       er(0),
       'rag',
-    ],
-  },
-
-  {
-    t: 'Ragtime',
-    learn: 'Ragtime left hand. Finger 5 plays a low note, then the hand jumps up to the chord.',
-    nick: 'Ragtime',
-    hear: {n: 4}, // low, chord, low, chord
-    card: {big: 'Ragtime left hand', keys: {48: 5, 52: 5, 55: 3, 60: 1}},
-    parts: [
-      tune({
-        id: 'L22a',
-        kind: 'Drill',
-        t: 'Low note then chord',
-        bar: 2,
-        bpm: 60,
-        def: 0.5,
-        lh: true,
-        allF: true,
-        loop: true,
-        f: '5151 5151 5151 51',
-        hand: {
-          keys: {48: 5, 52: 5, 55: 3, 60: 1},
-          text: 'Left hand. Finger 5 on the low note, then jump up to the chord.',
-        },
-        h: 'C G7 C C',
-        x: 'C3 E3+G3+C4 G2 E3+G3+C4 G2 F3+G3+B3 G2 F3+G3+B3 C3 E3+G3+C4 G2 E3+G3+C4 C3 E3+G3+C4:1.5',
-      }),
-      tune({
-        id: 'L22d',
-        kind: 'Drill',
-        t: 'Between the beats, both hands',
-        bar: 2,
-        bpm: 50,
-        def: 0.5,
-        loop: true,
-        hand: {keys: {48: 5, 67: 1, 72: 4}, text: 'The left hand keeps the beat. The right hand plays in between.'},
-        h: 'C C',
-        left: 'C3 E3+G3+C4 G2 E3+G3+C4 C3 E3+G3+C4 C3:1',
-        right: 'G4:.25 C5 G4:.25 G4:.25 C5 G4:.25 G4:.25 C5 G4:.25 C5:1',
-      }),
-      er(0),
-      // Left out: in the right hand, all but the lowest note of each octave or chord, which leaves the tune of rag (songs.js).
-      // In the left hand, the upper note of each octave, the low D of the chord in bar 11, and the pickup chord.
-      // Also the three notes at the end that lead on to the next part of the piece.
-      tune({
-        id: 'L22b',
-        t: 'The Entertainer (Joplin)',
-        parts: [
-          ['Left hand', 1, 4, 0.5, 'Low note, then chord, as you just played. Only the low note moves more.', 'l'],
-          ['Both hands', 1, 4, 0.5, 'The right hand is The Entertainer you know.'],
-          ['Second line', 5, 8, 0.5, 'The left hand steps down here: F, E, E flat, D.'],
-          ['Round and round', 13, 16, 0.5, 'The tune goes round, and the left hand steps down from C to G.'],
-        ],
-        bar: 2,
-        pick: 0.5,
-        bpm: 60,
-        def: 0.25,
-        dyn: [
-          [-0.5, 'p'],
-          [3, '<'],
-          [4, 'f'],
-          [7, '>'],
-          [8, 'p'],
-          [11, '<'],
-          [12, 'f'],
-          [15, '>'],
-          [16, 'p'],
-          [19, '<'],
-          [20, 'f'],
-        ],
-        src: 'ftp/JoplinS/entertainer/entertainer.ly, bars 5 to 19 and 21, with the pickup from bar 4',
-        hand: {keys: {48: 5, 52: 5, 55: 3, 60: 1}, text: 'Right hand starts on D. Left little finger goes to low C.'},
-        h: 'C F G7 C C F D7 G C F G7 C C F G7 C',
-        left:
-          (
-            'r ' +
-            ragOpenL +
-            'G3+C4 ' +
-            ragCloseL +
-            'C3 E3+G3+C4 E3+G3+C4 G3+B3 ' +
-            ragOpenL +
-            'Eb2 D2 F#3+A3+C4 D3 F#3+A3+C4 G3+B3 G2 A2 B2 ' +
-            ragOpenL +
-            'G3+C4 ' +
-            ragCloseL +
-            'C3 E3+G3+C4 G3+C4+E4 r ' +
-            'C3 G3+C4+E4 Bb2 G3+C4+E4 A2 A3+C4+F4 Ab2 Ab3+C4+F4 G2 G3+C4+E4 G2 G3+B3 C3+G3+C4 G2 C2 r'
-          ).replace(/ (?=\S)/g, ':.5 ') + ':.5',
-        right:
-          'D4 D#4 ' +
-          ragOpen +
-          'C5:1.5 C5 D5 D#5 ' +
-          ragClose +
-          'C5:1.5 D4 D#4 ' +
-          ragOpen +
-          'C5:1.75 A4 G4 F#4 A4 C5 E5:.5 D5 C5 A4 D5:1.5 D4 D#4 ' +
-          ragOpen +
-          'C5:1.5 C5 D5 D#5 ' +
-          ragClose +
-          'C5:1.5 C5 D5 ' +
-          ragTurn +
-          ragTurn +
-          ragClose +
-          'C5:1.25 r:.75',
-      }),
     ],
   },
 
@@ -319,7 +206,7 @@ export const JAZZ = [
         h: 'F7 Bb7 F7 C7',
         x: (F7 + F7 + Bb7 + Bb7 + F7 + F7 + C7 + C7).trim(),
       }),
-      rl(2),
+      rl(2, true),
       // Once round the blues, then trading fours: you solo, the band answers, you solo. The last note is where you land.
       tune({
         id: 'L25b',

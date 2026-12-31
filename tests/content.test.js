@@ -65,7 +65,23 @@ const {levelledUp} = await import('../js/play/why.js');
 const {CH, SC1, SCB, SCL} = await import('../js/content/scales.js');
 const dueKey = () => turn(due([...SC1, ...CH]) || SC1[0]).id;
 
-const TIED = ['rag', 'L18b', 'L20b', 'L21b', 'L22b', 'L28b', 'L31b', 'L32b', 'bk5', 'bk6', 'bk7', 'bk11', 'bk12']; // tunes with notes that are meant to run over a bar line
+const TIED = [
+  'ties',
+  'saintsEven',
+  'rag',
+  'L18b',
+  'L20b',
+  'L21b',
+  'L22b',
+  'L28b',
+  'L31b',
+  'L32b',
+  'bk5',
+  'bk6',
+  'bk7',
+  'bk11',
+  'bk12',
+]; // tunes with notes that are meant to run over a bar line
 
 const {UNSEEN} = await import('../js/content/unseen.js');
 
@@ -1280,22 +1296,22 @@ const at = id => LESSONS.findIndex(l => l.parts.some(p => p.id === id));
 test('the parts everyone got before the hard ones still lead to the same place', () => {
   for (const res of dreams()) {
     const [tunes, chords, scales] = [0, 1, 2].map(sec => Math.min(2, won(res, sec))),
-      before = !scales ? 1 : !chords ? 6 : scales > 1 && tunes > 1 ? 14 : 12,
+      before = !scales ? 1 : !chords ? 5 : scales > 1 && tunes > 1 ? 17 : 15,
       now = at(placeOf(res).lesson) + 1;
-    assert.ok(now === before || (before === 14 && now > 14), `${ids(res)}: ${before} is now ${now}`);
+    assert.ok(now === before || (before === 17 && now > 17), `${ids(res)}: ${before} is now ${now}`);
   }
 });
 test('every place can be reached, is a lesson, and has a steady tune from before it that can bring the drummer', () => {
   const places = new Set(dreams().map(placeOf));
   assert.deepEqual(
     [...places].map(p => at(p.lesson) + 1).sort((a, b) => a - b),
-    [1, 6, 12, 14, 15, 18, 22],
+    [1, 5, 15, 17, 18, 23, 26],
   );
   for (const {lesson, first} of places) {
     const p = byId(first);
     assert.ok(at(lesson) >= 0, lesson);
     assert.ok(!p.loop && !p.read && p.ev.length >= 20, first);
-    assert.ok(at(first) >= 0 && (at(first) < at(lesson) || lesson === 'mary'), `${first} before ${lesson}`);
+    assert.ok(at(first) >= 0 && (at(first) < at(lesson) || lesson === 'maryEven'), `${first} before ${lesson}`);
     // and laps for the bass player and the guitarist, from before it too. The first two places have lessons after them that bring both.
     const laps = LAPS[first] || [];
     assert.equal(laps.length, at(lesson) > 9 ? 4 : 0, first);

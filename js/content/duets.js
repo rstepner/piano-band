@@ -67,7 +67,6 @@ export const DUETS = [
     ...both,
     id: 'sg3',
     t: 'When the Saints, with a sax',
-    swing: true,
     pick: 1.5,
     bpm: 92,
     def: 0.5,

@@ -11,7 +11,7 @@ import {chime, ctx, guitar, pluck, pno, vol} from '../sound.js';
 import {bit} from '../content/hear.js';
 import {lesson} from '../content/lessons.js';
 import {tune} from '../content/tune.js';
-import {ic, keysSvg} from '../draw/art.js';
+import {ic, keysSvg, sitSvg} from '../draw/art.js';
 import {sheet} from '../draw/engrave.js';
 import {ghost} from '../draw/ghost.js';
 import {fingering} from '../draw/fingering.js';
@@ -105,7 +105,7 @@ export function bring(p, {hand, plays = 1, dots = []}) {
 // ---------- what the lesson is about ----------
 // Step k of an intro (content/lessons.js). The key sounds once, or all that lead to it, and then it waits for you as long as you like.
 function tell(intro, k) {
-  const {press, look = [], keys, left, page: print} = intro[k],
+  const {press, look = [], keys, left, page: print, sit} = intro[k],
     steps = (!calm && intro[k].steps) || [press], // a hand that stands still shows only the key you press
     lit = `<div class="keys">${keysSvg([press], Object.fromEntries(look.map(m => [m, ' '])))}</div>`;
   dropHand();
@@ -118,7 +118,7 @@ function tell(intro, k) {
   c.intro = intro;
   c.wait = 0;
   show('show');
-  low.innerHTML = print ? lit : '';
+  low.innerHTML = print || sit ? lit : '';
   if (print) {
     c.p = tune({bar: 4, h: '', dyn: [], ...print});
     c.p.h = c.p.h.split(' ');
@@ -130,7 +130,7 @@ function tell(intro, k) {
     pic.innerHTML = '<div class="hand"></div>';
     c.hand = fingering(pic.firstChild, {keys, hand: left ? 'left' : 'right', steps: steps.map(m => [m]), loop: true});
     c.hand.play();
-  } else pic.innerHTML = lit;
+  } else pic.innerHTML = sit ? `<div class="hand sit">${sitSvg()}</div>` : lit;
   c.t0 = ctx.currentTime;
   c.rings = steps.map((m, j) => [c.hand?.times[j] ?? 0.6, m]);
   c.open = src === 'mic' ? c.t0 + c.rings.at(-1)[0] + 1.2 : 0; // when the last one has died away

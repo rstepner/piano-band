@@ -6,7 +6,7 @@
 //   n.inner    true for the lower of two voices in one hand: its stems go down
 //   n.l        true or false where the hand is not the one of the staff (Satie: left-hand chords on the upper staff)
 //   bar, q, pick, sig:[top,bottom], big:3 (beats in one big beat, for 6/8), meters (where the beat changes: barNo() in music.js), k, keyAt:[[bar,k],...], lclef:{bar:'treble'|'bass'} and rclef, the same for the upper staff. treble8 and bass8: the clef with an 8 under it
-//   loop (repeat sign), swing, short (a dot at every note shorter than a beat: play it short), dark (no finger numbers at all), pedal (true: down anew at every bar. [beat,...]: at these beats), sym with h and hb (chord names), jam:{bars} (the upper staff stays empty there)
+//   loop (repeat sign), swing, short (a dot at every note shorter than a beat: play it short. [[from,to],...]: only between these beats), dark (no finger numbers at all), pedal (true: down anew at every bar. [beat,...]: at these beats), sym with h and hb (chord names), jam:{bars} (the upper staff stays empty there)
 //   holds:[[beat,more],...] (a pause sign over that beat: the soloist stays on it)
 //   calls:[bar,...] (the band plays them for you, so they are faint)
 //   dyn:[[beat,'pp'|'p'|'mf'|'f'|'<'|'>'|''],...], phr:[[beat of the first note, beat of the last note],...]
@@ -35,6 +35,8 @@ const TICK = 9; // the room over a line for the dots of the beat (here() in shee
 // Places on a staff are counted from its bottom line, 0, to its top line, 8. BOTTOM: the step (C0=0) of the bottom line.
 export const BOTTOM = {treble: 30, bass: 18, treble8: 23, bass8: 11};
 const isBass = clef => clef.startsWith('bass');
+const isShort = ({short}, o) =>
+  o.d < 1 && !!short && (short === true || short.some(([a, b]) => o.t >= a - 0.01 && o.t <= b + 0.01));
 export const SIGN = {'': 'n', '#': 's', b: 'b', x: 'x'},
   WIDE = {n: 1.34, s: 1.99, b: 1.81, x: 2, p: 2.92, m: 3.5, f: 2.91};
 const PLAIN = [4, 3, 2, 1.5, 1, 0.75, 0.5, 0.25], // lengths one sign can say, in quarter notes
@@ -891,7 +893,7 @@ export function sheet(p, {width: W, height: H, names = true, hand = 'b', full = 
         notes = b.segs.filter(sounds);
       for (const o of notes) if (o.run[0] === o && o.run.length > 1) beams += faint(o, beam(o.run));
       for (const o of notes)
-        groups[o.i] = (groups[o.i] || '') + faint(o, chord(o) + (p.short && o.d < 1 ? shortDot(o) : ''));
+        groups[o.i] = (groups[o.i] || '') + faint(o, chord(o) + (isShort(p, o) ? shortDot(o) : ''));
       for (const i in groups) {
         const e = p.ev[i],
           own = notes.filter(o => o.i == i),

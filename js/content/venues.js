@@ -8,11 +8,17 @@
 // kind: what kind of evening it is, as in the life of a pianist: EVENT says what you play then. own: your own song is part of it, in this style (own.js).
 // Its picture and where everybody stands are in draw/places.js. gigName: what its gig is called when that is not "(name) gig".
 export const VENUE = [
-  {name: 'Garage', topics: 'Right hand on five keys; counting', lessons: 5, cap: 12, gig: ['L1b', 'buns', 'L2b']},
+  {
+    name: 'Garage',
+    topics: 'Right hand on five keys; counting',
+    lessons: 4,
+    cap: 12,
+    gig: ['odeEven', 'buns', 'bellsEven'],
+  },
   {
     name: 'Open mic',
-    topics: 'Left hand; three chords',
-    lessons: 4,
+    topics: 'Both hands; three chords',
+    lessons: 7,
     cap: 60,
     kind: 'duet',
     gig: ['sg1', 'sg2', 'sg3'],
@@ -21,7 +27,7 @@ export const VENUE = [
   {
     name: 'Local bar tour',
     topics: 'Scales; sharps and flats',
-    lessons: 5,
+    lessons: 6,
     cap: 200,
     kind: 'audition',
     gig: ['L7b', 'L8c', 'nowell'],
@@ -30,38 +36,38 @@ export const VENUE = [
   {
     name: 'Studio',
     topics: 'Chord patterns; touch',
-    lessons: 7,
+    lessons: 8,
     big: 'prelude',
     cap: 8, // a recording: only a few people, behind the glass
     kind: 'takes',
-    gig: ['L16b', 'L19b', 'L18b'],
+    gig: ['L18b', 'surprise', 'tell'],
     gigName: 'Record deal',
   },
   {
     name: 'Send-off',
-    topics: 'Minor keys; runs',
-    lessons: 6,
+    topics: 'Minor keys; the left hand moves',
+    lessons: 8,
     cap: 1000,
     kind: 'own',
     own: 'own',
-    gig: ['L20b', 'king', 'L15c'],
+    gig: ['L31b', 'king', 'L30b'],
     gigName: 'World tour send-off',
   },
   // the world tour: one city for each style
   {
     name: 'Jazz city',
     topics: 'Off-beat rhythm; blues',
-    lessons: 5,
+    lessons: 4,
     cap: 1500,
     kind: 'own',
     own: 'own-jazz',
-    gig: ['L22b', 'L25b', 'L24b'],
+    gig: ['rag', 'L25b', 'L24b'],
     gigName: 'Jazz gig',
   },
   {
     name: 'Pop city',
-    topics: 'Chord loops; wide left hand with pedal',
-    lessons: 5,
+    topics: 'Songs over chords; the pedal',
+    lessons: 8,
     cap: 8000,
     kind: 'own',
     own: 'own-pop',
@@ -70,12 +76,12 @@ export const VENUE = [
   },
   {
     name: 'Classical city',
-    topics: 'Two voices; threes',
-    lessons: 5,
+    topics: 'Fast runs; threes',
+    lessons: 8,
     cap: 2500,
     kind: 'own',
     own: 'own-classical',
-    gig: ['L30b', 'L32b', 'L31b'],
+    gig: ['L20b', 'L32b', 'L15c'],
     gigName: 'Classical gig',
   },
   {

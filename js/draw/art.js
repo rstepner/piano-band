@@ -42,6 +42,21 @@ export function keysSvg(want, lab = {}) {
   return `<svg viewBox="-4 -4 ${i * W + 8} ${H + 8}">${white + black}</svg>`;
 }
 
+// How to sit, from the side: the bench is so high that the lower arm is level with the keys, the hand is round and the back straight.
+export const sitSvg = () =>
+  `<svg viewBox="0 0 320 200"><g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 190H300" stroke="${CREAM}" stroke-width="3"/>
+    <path d="M66 138H142M76 138V188M132 138V188" stroke="#e3d2c6" stroke-width="8"/>
+    <path d="M196 104H292V60H262V104M206 108V188M284 108V188" fill="#e3d2c6" stroke="#e3d2c6" stroke-width="6"/>
+    <path d="M200 98H258" stroke="${CREAM}" stroke-width="7"/>
+    <path d="M108 128H166L172 180H188" stroke="#12857b" stroke-width="20"/>
+    <path d="M106 126V66" stroke="#d9482b" stroke-width="28"/>
+    <path d="M106 66L112 92" stroke="#ffd05a" stroke-width="13"/>
+    <path d="M112 92H190" stroke="#f3c9a5" stroke-width="12"/>
+    <path d="M190 90Q206 78 214 94" stroke="#f3c9a5" stroke-width="9"/>
+    <path d="M128 92H252" stroke="${PLUM}" stroke-width="2.5" stroke-dasharray="6 6"/>
+  </g><circle cx="108" cy="32" r="19" fill="#f3c9a5"/><path d="M89 32A19 19 0 0 1 127 26Q112 30 100 26Q96 40 89 32Z" fill="${PLUM}"/></svg>`;
+
 // The band at place v in a picture of so many by so many pixels: the band cheers when up.
 export const tableau = (v, [w, h], n, how) => scene(v, w / h, n, how);
 // fetch the pictures of a drawing that comes up soon

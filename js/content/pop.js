@@ -1,7 +1,8 @@
-// The lessons of the pop city: the four-chord loop, waiting chords, changing key, seventh chords with the pedal, a ballad left hand.
+// The lessons of the pop city: changing key, one chord in three shapes, the four-chord loop, waiting chords, the pedal, seventh chords, a ballad left hand, ragtime.
 //
 // The tunes are from printed music. Their left hands were written for the game, but not that of the Gymnopédie.
 
+import {er} from './ear.js';
 import {rl} from './reading.js';
 import {tune} from './tune.js';
 
@@ -15,7 +16,9 @@ const LOOPC = four('E4+G4+C5', 'D4+G4+B4', 'E4+A4+C5', 'F4+A4+C5'),
   OCTG = 'G2+G3:4 D2+D3:4 E2+E3:4 C3+C4:4 ';
 const JAM = [8, 9, 10, 11, 12, 13, 14, 15]; // twice round with a chord on every beat, twice round for your solo, and a last chord
 
-// ---------- Pachelbel, Canon in D ----------
+// ---------- Pachelbel, Canon in D: first with its own low notes, then in pop style ----------
+const GROUND = 'D3 A2 B2 F#2 G2 D2 G2 A2 ',
+  EIGHT = 'D A Bm F#m G D G A';
 const CANON = 'ftp/PachelbelJ/CanonInD/CanonInD.ly, bars 9 to 17 (melody)';
 const melody =
   'F#5:2 E5:2 D5:2 C#5:2 B4:2 A4:2 B4:2 C#5:1 C#5:1 D5 C#5 D5 D4 C#4 A4 E4 F#4 D4 D5 C#5 B4 C#5 F#4 A4 B4 ' +
@@ -34,11 +37,170 @@ const birthL = (one, five, four) => `${one}:3 ${five}:3 ${five}:3 ${one}:3 ${one
 const gym = 'G2~3:1 ^B3+D4+F#4:2 D2~3:1 ^A3+C#4+F#4:2 ',
   gymThin = 'G2~3:1 ^B3+D4:2 D2~3:1 ^A3+C#4:2 ';
 
+// Aura Lee: the left hand for four bars, two beats each
+const AURA = 'C3 E3+G3 F2 D3+A3 C3+G3 G2+D3 C3 E3+G3 ';
+
+// The Entertainer: patterns that come back.
+const ragOpen = 'E4 C5:.5 E4 C5:.5 E4 ',
+  ragClose = 'E5 C5 D5 E5:.5 B4 D5:.5 ',
+  ragTurn = 'E5 C5 D5 E5:.5 C5 D5 C5 ';
+const ragOpenL = 'C3 E3+G3+C4 G2 G3+Bb3+C4 F2 A3+C4 E2 ',
+  ragCloseL = 'G2 E3+G3+C4 G2 F3+G3+B3 ';
+
 export const POP = [
+  {
+    t: 'Changing key',
+    learn: 'The same five fingers in a new place. Here the thumb is on F.',
+    nick: 'Changing key',
+    hear: {from: 5, n: 5}, // the same five fingers in their second place
+    card: {
+      big: 'Same shape, new place',
+      keys: {60: 1, 62: 2, 64: 3, 65: 4, 67: 5},
+      shapes: [
+        {60: 1, 62: 2, 64: 3, 65: 4, 67: 5},
+        {65: 1, 67: 2, 69: 3, 70: 4, 72: 5},
+        {67: 1, 69: 2, 71: 3, 72: 4, 74: 5},
+      ],
+    },
+    parts: [
+      tune({
+        id: 'L29a',
+        kind: 'Drill',
+        t: 'Five fingers in three places',
+        src: SRC,
+        bar: 4,
+        bpm: 70,
+        def: 0.5,
+        allF: true,
+        loop: true,
+        f: '12345 12345 12345 5',
+        hand: {
+          keys: {60: 1, 62: 2, 64: 3, 65: 4, 67: 5},
+          text: 'Right hand. Thumb on C, then F, then G.',
+        },
+        h: 'C F G C',
+        x: 'C4 D4 E4 F4 G4:2 F4 G4 A4 Bb4 C5:2 G4 A4 B4 C5 D5:2 C4+E4+G4:4',
+      }),
+      rl(2),
+      tune({
+        id: 'L29b',
+        t: 'Happy Birthday in two keys',
+        parts: [
+          ['In F', 1, 4, 1, 'Your first place: thumb on C.'],
+          ['The high C', 5, 8, 1, 'A jump up to C, and then down to F.'],
+          ['In G', 9, 12, 1, 'The same song with the thumb on D. Now F is sharp.'],
+          ['Ending in G', 13, 16, 1, 'The jump goes up to D now.'],
+        ],
+        src: 'Mildred and Patty Hill. "The Everyday Song Book", Chicago, 1927, no. 16, read from a typed copy (John Chambers). Printed in A flat, moved to F and G. Left hand and chords written for the game',
+        keyAt: [
+          [0, -1],
+          [8, 1],
+        ],
+        k: -1,
+        bar: 3,
+        pick: 1,
+        hb: 1,
+        bpm: 88,
+        rf: '112143 112154 1153121 443121'.repeat(2),
+        hand: {
+          keys: {48: 5, 53: 2, 57: 1, 60: 1, 62: 2, 64: 3, 65: 4},
+          text: 'First in F. Then move both hands up one key, to G.',
+        },
+        h: 'F F F C C C C C C F F F F F F Bb Bb Bb F F C F F F G G G D D D D D D G G G G G G C C C G G D G G',
+        left:
+          'r ' +
+          birthL('C3+F3+A3', 'C3+E3+G3', 'D3+F3+Bb3') +
+          'C3+F3+A3:3 ' +
+          birthL('D3+G3+B3', 'D3+F#3+A3', 'E3+G3+C4') +
+          'D3+G3+B3:2',
+        right: birthR('C4 D4 E4 F4 G4 A4 Bb4 C5') + birthR('D4 E4 F#4 G4 A4 B4 C5 D5'),
+      }),
+    ],
+  },
+
+  {
+    t: 'One chord, three shapes',
+    learn: 'A chord can stand on any of its notes. This is D, with F sharp at the bottom.',
+    nick: 'Three shapes',
+    hear: {from: 1, n: 1}, // the second shape: the first one is known
+    card: {
+      big: 'Three shapes of D',
+      keys: {62: 1, 66: 3, 69: 5},
+      shapes: [
+        {62: 1, 66: 3, 69: 5},
+        {66: 1, 69: 2, 74: 5},
+        {69: 1, 74: 3, 78: 5},
+      ],
+    },
+    intro: [
+      {
+        say: 'Here the left hand goes down to low D, under the first short line below the bass staff. Press it.',
+        press: 38,
+        page: {k: 2, left: 'F#2 E2 D2:2'},
+      },
+    ],
+    parts: [
+      tune({
+        id: 'L16a',
+        kind: 'Chords',
+        t: 'Three shapes of D',
+        k: 2,
+        bar: 4,
+        bpm: 60,
+        def: 2,
+        loop: true,
+        hand: {keys: {62: 1, 66: 3, 69: 5}, text: 'Right hand. Thumb on D, finger 3 on F sharp, little finger on A.'},
+        h: 'D D D D',
+        x: 'D4+F#4+A4 F#4+A4+D5 A4+D5+F#5 F#4+A4+D5 D4+F#4+A4 F#4+A4+D5 A4+D5+F#5:4',
+      }),
+      tune({
+        id: 'L16c',
+        kind: 'Chords',
+        t: 'The chords of the Canon',
+        k: 2,
+        bar: 4,
+        hb: 2,
+        bpm: 60,
+        def: 2,
+        loop: true, // the bass is the one the lesson plan names; the chords are the nearest shapes
+        hand: {
+          keys: {66: 1, 69: 2, 74: 5},
+          text: 'Right hand: F sharp, A and D. Then move to the nearest shape each time.',
+        },
+        h: EIGHT,
+        left: GROUND,
+        right: 'F#4+A4+D5 E4+A4+C#5 D4+F#4+B4 C#4+F#4+A4 B3+D4+G4 A3+D4+F#4 B3+D4+G4 C#4+E4+A4',
+      }),
+      rl(3),
+      // the source is the melody alone. The bass goes round under it, two beats a note, and stops on the last D
+      tune({
+        id: 'L16b',
+        t: 'Canon in D (Pachelbel)',
+        parts: [
+          ['Left hand', 1, 4, 0, 'The low notes from the chords of the Canon. These eight come round four times.', 'l'],
+          ['Down from D', 1, 4, 0, 'The right hand walks down the D scale over them.'],
+          ['In skips', 5, 8, 0, 'Now the tune takes notes out of each chord, one at a time.'],
+          ['Running notes', 13, 17, 0, 'Two notes on each beat, and the same low notes under them.'],
+        ],
+        src: 'ftp/PachelbelJ/CanonInD/CanonInD.ly bars 1-17',
+        k: 2,
+        bar: 4,
+        hb: 2,
+        bpm: 76,
+        def: 2,
+        hand: {keys: {74: 5, 73: 4, 71: 3, 69: 2, 67: 1}, text: 'Right hand comes down from D, little finger first.'},
+        h: [EIGHT, EIGHT, EIGHT, EIGHT, 'D D'].join(' '),
+        left: GROUND.repeat(4) + 'D3 r',
+        right: `D5 C#5 B4 A4 G4 F#4 G4 B4 F#4 A3 D4 F#4 B4 D5 B4 C#5 F#5 E5 D5 C#5 B4 A4 B4 C#5:1 C#5:1
+    ${'D5 C#5 D5 D4 C#4 A4 E4 F#4 D4 D5 C#5 B4 C#5 F#4 A4 B4 G4 F#4 E4 G4 F#4 E4 D4 C#5 B4 A4 G4 F#4 E4 G4 F#4 E4 '.replace(/ /g, ':.5 ')}D4:1 r:3`,
+      }),
+    ],
+  },
+
   {
     t: 'The four-chord loop',
     learn: 'Four chords that fit many songs. The first one is C, with E at the bottom.',
-    nick: 'Four chords',
+    nick: 'Four-chord loop',
     card: {
       big: 'Four chords, many songs',
       keys: {64: 1, 67: 2, 72: 5},
@@ -173,71 +335,64 @@ export const POP = [
   },
 
   {
-    t: 'Changing key',
-    learn: 'The same five fingers in a new place. Here the thumb is on F.',
-    nick: 'New keys',
-    hear: {from: 5, n: 5}, // the same five fingers in their second place
-    card: {
-      big: 'Same shape, new place',
-      keys: {60: 1, 62: 2, 64: 3, 65: 4, 67: 5},
-      shapes: [
-        {60: 1, 62: 2, 64: 3, 65: 4, 67: 5},
-        {65: 1, 67: 2, 69: 3, 70: 4, 72: 5},
-        {67: 1, 69: 2, 71: 3, 72: 4, 74: 5},
-      ],
-    },
+    t: 'The pedal',
+    learn: 'The right pedal holds the low note while your hand moves up to the chord.',
+    nick: 'The pedal',
+    card: {big: 'The right pedal', keys: {48: 5, 52: 3, 55: 1}},
+    hear: {n: 2},
+    intro: [
+      {
+        say: 'The pedal on the right keeps every note sounding. Heel on the floor, press it with your foot. Then press low C.',
+        press: 48,
+      },
+      {
+        say: 'Ped. and a line mean: pedal down. At the notch let it up, and press it again just after the new note. Press C.',
+        press: 48,
+        page: {left: 'C3:2 E3+G3:2 G2:2 D3+G3:2', pedal: [0, 4]},
+      },
+    ],
     parts: [
       tune({
-        id: 'L29a',
+        id: 'pedalDown',
         kind: 'Drill',
-        t: 'Five fingers in three places',
+        t: 'Low note, pedal, chord',
+        why: 'The pedal holds the low note while your hand jumps. No pedal on your piano? Then let the low note go.',
         src: SRC,
         bar: 4,
-        bpm: 70,
-        def: 0.5,
-        allF: true,
-        loop: true,
-        f: '12345 12345 12345 5',
+        hb: 2,
+        bpm: 60,
+        def: 2,
+        lh: true,
+        pedal: [0, 4, 8, 10, 12],
         hand: {
-          keys: {60: 1, 62: 2, 64: 3, 65: 4, 67: 5},
-          text: 'Right hand. Thumb on C, then F, then G.',
+          keys: {48: 5, 52: 3, 55: 1},
+          text: 'Left hand: low note, then two notes over it. The foot goes up and down again at each notch in the line.',
         },
-        h: 'C F G C',
-        x: 'C4 D4 E4 F4 G4:2 F4 G4 A4 Bb4 C5:2 G4 A4 B4 C5 D5:2 C4+E4+G4:4',
+        h: 'C C Dm/F Dm/F C G C C',
+        x: AURA,
       }),
-      rl(2),
       tune({
-        id: 'L29b',
-        t: 'Happy Birthday in two keys',
+        id: 'auraPedal',
+        t: 'Aura Lee, with pedal (Poulton)',
         parts: [
-          ['In F', 1, 4, 1, 'Your first place: thumb on C.'],
-          ['The high C', 5, 8, 1, 'A jump up to C, and then down to F.'],
-          ['In G', 9, 12, 1, 'The same song with the thumb on D. Now F is sharp.'],
-          ['Ending in G', 13, 16, 1, 'The jump goes up to D now.'],
+          ['Right hand', 1, 4, 0, 'The tune the flute had. Five keys, with the thumb on G.', 'r'],
+          ['Both hands', 1, 4, 0, 'A new pedal in each bar, and two in bar 3.'],
+          ['Second line', 5, 8, 0, 'The same chords again, and the tune comes home to C.'],
         ],
-        src: 'Mildred and Patty Hill. "The Everyday Song Book", Chicago, 1927, no. 16, read from a typed copy (John Chambers). Printed in A flat, moved to F and G. Left hand and chords written for the game',
-        keyAt: [
-          [0, -1],
-          [8, 1],
-        ],
-        k: -1,
-        bar: 3,
-        pick: 1,
-        hb: 1,
-        bpm: 88,
-        rf: '112143 112154 1153121 443121'.repeat(2),
+        src: 'The tune of aura (studio.js), from College Songs, arranged by George Rosey, 1909. Left hand written for the game',
+        bar: 4,
+        hb: 2,
+        bpm: 72,
+        pedal: [0, 4, 8, 10, 12, 16, 20, 24, 26, 28],
+        rf: '1434 525 4323 41 1434 555 4323 4',
         hand: {
-          keys: {48: 5, 53: 2, 57: 1, 60: 1, 62: 2, 64: 3, 65: 4},
-          text: 'First in F. Then move both hands up one key, to G.',
+          keys: {48: 5, 52: 3, 55: 1, 67: 1, 69: 2, 71: 3, 72: 4, 74: 5},
+          text: 'Right thumb on G, one finger for each key. Left little finger on C.',
         },
-        h: 'F F F C C C C C C F F F F F F Bb Bb Bb F F C F F F G G G D D D D D D G G G G G G C C C G G D G G',
-        left:
-          'r ' +
-          birthL('C3+F3+A3', 'C3+E3+G3', 'D3+F3+Bb3') +
-          'C3+F3+A3:3 ' +
-          birthL('D3+G3+B3', 'D3+F#3+A3', 'E3+G3+C4') +
-          'D3+G3+B3:2',
-        right: birthR('C4 D4 E4 F4 G4 A4 Bb4 C5') + birthR('D4 E4 F#4 G4 A4 B4 C5 D5'),
+        h: 'C C Dm/F Dm/F C G C C C C Dm/F Dm/F C G C C',
+        right: `G4 C5 B4 C5 D5 A4 D5:2 C5:1.5 B4:.5 A4 B4 C5:2 G4:2
+          G4 C5 B4 C5 D5:1.5 D5:.5 D5:2 C5 B4 A4 B4 C5:4`,
+        left: AURA.repeat(2).replace(/ /g, ':2 ').trim(),
       }),
     ],
   },
@@ -313,9 +468,9 @@ export const POP = [
   },
 
   {
-    t: 'Pop ballad left hand',
+    t: 'Ballad left hand',
     learn: 'The left hand for slow songs: low, middle, high, with fingers 5, 2 and 1.',
-    nick: 'Ballad hand',
+    nick: 'Ballad left hand',
     card: {big: 'Low, middle, high', keys: {38: 5, 45: 2, 50: 1}},
     parts: [
       tune({
@@ -339,7 +494,7 @@ export const POP = [
         h: 'D A Bm F#m G D G A',
         x: roll,
       }),
-      rl(3),
+      rl(3, true),
       tune({
         id: 'L27b',
         t: 'Canon in D, pop style (Pachelbel)',
@@ -361,6 +516,119 @@ export const POP = [
         h: 'D A Bm F#m G D G A D A Bm F#m G D G A D D',
         left: roll + roll + 'D2 A2 D3:3',
         right: melody,
+      }),
+    ],
+  },
+
+  {
+    t: 'Ragtime',
+    learn: 'Ragtime left hand. Finger 5 plays a low note, then the hand jumps up to the chord.',
+    nick: 'Ragtime',
+    hear: {n: 4}, // low, chord, low, chord
+    card: {big: 'Ragtime left hand', keys: {48: 5, 52: 5, 55: 3, 60: 1}},
+    intro: [
+      {
+        say: 'Near the end the left hand goes down to low C, on the second short line below the staff. Press it.',
+        press: 36,
+        page: {left: 'E2 D2 C2:2'},
+      },
+    ],
+    parts: [
+      tune({
+        id: 'L22a',
+        kind: 'Drill',
+        t: 'Low note then chord',
+        bar: 2,
+        bpm: 60,
+        def: 0.5,
+        lh: true,
+        allF: true,
+        loop: true,
+        f: '5151 5151 5151 51',
+        hand: {
+          keys: {48: 5, 52: 5, 55: 3, 60: 1},
+          text: 'Left hand. Finger 5 on the low note, then jump up to the chord.',
+        },
+        h: 'C G7 C C',
+        x: 'C3 E3+G3+C4 G2 E3+G3+C4 G2 F3+G3+B3 G2 F3+G3+B3 C3 E3+G3+C4 G2 E3+G3+C4 C3 E3+G3+C4:1.5',
+      }),
+      tune({
+        id: 'L22d',
+        kind: 'Drill',
+        t: 'Between the beats, both hands',
+        bar: 2,
+        bpm: 50,
+        def: 0.5,
+        loop: true,
+        hand: {keys: {48: 5, 67: 1, 72: 4}, text: 'The left hand keeps the beat. The right hand plays in between.'},
+        h: 'C C',
+        left: 'C3 E3+G3+C4 G2 E3+G3+C4 C3 E3+G3+C4 C3:1',
+        right: 'G4:.25 C5 G4:.25 G4:.25 C5 G4:.25 G4:.25 C5 G4:.25 C5:1',
+      }),
+      er(0),
+      // Left out: in the right hand, all but the lowest note of each octave or chord, which leaves the tune of rag (songs.js).
+      // In the left hand, the upper note of each octave, the low D of the chord in bar 11, and the pickup chord.
+      // Also the three notes at the end that lead on to the next part of the piece.
+      tune({
+        id: 'L22b',
+        t: 'The Entertainer (Joplin)',
+        parts: [
+          ['Left hand', 1, 4, 0.5, 'Low note, then chord, as you just played. Only the low note moves more.', 'l'],
+          ['Both hands', 1, 4, 0.5, 'The right hand is The Entertainer you know.'],
+          ['Second line', 5, 8, 0.5, 'The left hand steps down here: F, E, E flat, D.'],
+          ['Round and round', 13, 16, 0.5, 'The tune goes round, and the left hand steps down from C to G.'],
+        ],
+        bar: 2,
+        pick: 0.5,
+        bpm: 60,
+        def: 0.25,
+        dyn: [
+          [-0.5, 'p'],
+          [3, '<'],
+          [4, 'f'],
+          [7, '>'],
+          [8, 'p'],
+          [11, '<'],
+          [12, 'f'],
+          [15, '>'],
+          [16, 'p'],
+          [19, '<'],
+          [20, 'f'],
+        ],
+        src: 'ftp/JoplinS/entertainer/entertainer.ly, bars 5 to 19 and 21, with the pickup from bar 4',
+        hand: {keys: {48: 5, 52: 5, 55: 3, 60: 1}, text: 'Right hand starts on D. Left little finger goes to low C.'},
+        h: 'C F G7 C C F D7 G C F G7 C C F G7 C',
+        left:
+          (
+            'r ' +
+            ragOpenL +
+            'G3+C4 ' +
+            ragCloseL +
+            'C3 E3+G3+C4 E3+G3+C4 G3+B3 ' +
+            ragOpenL +
+            'Eb2 D2 F#3+A3+C4 D3 F#3+A3+C4 G3+B3 G2 A2 B2 ' +
+            ragOpenL +
+            'G3+C4 ' +
+            ragCloseL +
+            'C3 E3+G3+C4 G3+C4+E4 r ' +
+            'C3 G3+C4+E4 Bb2 G3+C4+E4 A2 A3+C4+F4 Ab2 Ab3+C4+F4 G2 G3+C4+E4 G2 G3+B3 C3+G3+C4 G2 C2 r'
+          ).replace(/ (?=\S)/g, ':.5 ') + ':.5',
+        right:
+          'D4 D#4 ' +
+          ragOpen +
+          'C5:1.5 C5 D5 D#5 ' +
+          ragClose +
+          'C5:1.5 D4 D#4 ' +
+          ragOpen +
+          'C5:1.75 A4 G4 F#4 A4 C5 E5:.5 D5 C5 A4 D5:1.5 D4 D#4 ' +
+          ragOpen +
+          'C5:1.5 C5 D5 D#5 ' +
+          ragClose +
+          'C5:1.5 C5 D5 ' +
+          ragTurn +
+          ragTurn +
+          ragClose +
+          'C5:1.25 r:.75',
       }),
     ],
   },
