@@ -24,9 +24,10 @@ export function join({joins, place, won}) {
         extra: `<g transform="${spotOf(place, win.w / win.h, joins)}"><g class="j-ghost" opacity="0">${shadow(joins)}</g></g>`,
       }) +
       tag(
-        name + (won ? `<small>${why[0].toUpperCase() + why.slice(1)}</small>` : ''),
+        name,
         icon,
         `style="--at:${x.toFixed(1)}%"`,
+        won ? why[0].toUpperCase() + why.slice(1) : `Joins because ${why}`,
       ),
     length: 7000,
     last: 5500,

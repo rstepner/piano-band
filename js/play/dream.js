@@ -62,6 +62,7 @@ function heard(st) {
   const {sec, rung} = seq.items[seq.k],
     ok = well(sec, st);
   seq.res.push({sec, rung, ok});
+  if (ok) seq.lost = false; // no longer lost (offer.js)
   if (ok && !seq.in.includes(sec)) {
     seq.in.push(sec);
     orch(sec, st.p.h.at(-1), ctx.currentTime + 0.05, 0.9, 0);

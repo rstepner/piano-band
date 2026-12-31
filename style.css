@@ -48,6 +48,97 @@ body {
 [hidden] {
   display: none !important;
 }
+/* the keyboard on the screen (js/piano/screen.js). The page ends above it: whatever is fixed to the page is laid out in what is left */
+:root {
+  --glass: calc(clamp(128px, 24vh, 210px) + var(--under, 0px));
+}
+body.keyed {
+  height: calc(100% - var(--glass));
+  transform: translateZ(0);
+}
+#glass {
+  position: fixed;
+  inset: auto 0 0;
+  display: none;
+  flex-direction: column;
+  height: var(--glass);
+  padding: 0 var(--side-r) calc(6px + var(--under, 0px)) var(--side-l);
+  background: var(--plum);
+  color: var(--cream);
+  font:
+    600 15px/1.15 Figtree,
+    system-ui,
+    sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+body.keyed ~ #glass {
+  display: flex;
+}
+#glass p {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 32px;
+  margin: 0;
+}
+#glass button {
+  min-height: 26px;
+  padding: 0 12px;
+  border: 2px solid var(--cream);
+  border-radius: 13px;
+  background: none;
+  color: var(--cream);
+  font: inherit;
+  white-space: nowrap;
+  flex: none;
+}
+.upright #glass p {
+  gap: 8px;
+  font-size: 14px;
+}
+/* not while you play */
+body:is(.run, :has(#copy:not([hidden]))) ~ #glass button {
+  display: none;
+}
+#glass > div {
+  position: relative;
+  flex: 1;
+  display: flex;
+  width: 100%;
+  max-width: calc(var(--n) * 62px);
+  margin: 0 auto;
+  touch-action: none;
+  cursor: pointer;
+}
+#glass i {
+  flex: 1;
+  display: grid;
+  place-items: end center;
+  padding-bottom: 4px;
+  border: solid var(--plum);
+  border-width: 0 1px;
+  border-radius: 0 0 6px 6px;
+  background: var(--cream);
+  color: var(--plum);
+  font-size: 15px;
+  font-style: normal;
+  font-weight: 800;
+}
+#glass .black {
+  position: absolute;
+  z-index: 1;
+  left: calc((var(--at) - 0.3) * 100% / var(--n));
+  width: calc(60% / var(--n));
+  height: 60%;
+  border-width: 0 2px 3px;
+  background: var(--plum);
+}
+#glass .down {
+  background: var(--teal);
+  color: var(--cream);
+}
 h1 {
   position: absolute;
   width: 1px;
@@ -277,12 +368,6 @@ body.words:is(.bare, .slim, .upright *) #say {
 body.words:is(.bare, .slim, .upright *) #say.up {
   top: var(--y);
   bottom: auto;
-}
-body.words:is(.bare, .slim) #keys {
-  translate: 0 -40px;
-}
-body.words:is(.bare, .slim):has(#say.up) #keys {
-  translate: 0 40px;
 }
 /* between two rounds there is only time for the short line */
 body.words.led #small {
@@ -3241,11 +3326,50 @@ body[data-kind='step'] {
 .dots .no {
   opacity: 0.4;
 }
+.off {
+  grid-area: 2 / 2;
+  align-self: end;
+  justify-self: center;
+  z-index: 1;
+  max-width: calc(100% - 40px);
+  margin: 0 var(--side-r) 14px 20px;
+  padding: 6px 18px;
+  border: var(--line);
+  border-radius: 18px;
+  background: var(--cream);
+  font-size: max(16px, 18 * var(--u));
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+}
+.off:empty {
+  display: none;
+}
+/* under the picture, where nothing else is */
+#copy:has(.low:empty) .off {
+  grid-area: 3 / 2;
+  align-self: center;
+  max-width: calc(100% - 200px);
+  margin: 0 0 var(--e-b);
+}
+.upright .off,
+.upright #copy:has(.low:empty) .off {
+  grid-area: 4 / 1;
+  align-self: start;
+  max-width: calc(100% - 40px);
+}
+/* the key you pressed in place of the one that is lit */
+:is(rect, g).stray,
+.stray rect {
+  fill: var(--pink);
+}
 .pic {
+  grid-area: 2 / 2;
   min-height: 0;
   padding: 10px var(--side-r) 8px 20px;
 }
 .learn {
+  grid-area: 1 / 2;
   max-width: 1200px;
   margin: 0;
   padding: calc(14px + var(--e-t)) var(--side-r) 0 20px;
@@ -3289,6 +3413,7 @@ body[data-kind='step'] {
   padding: 12px 16px;
 }
 .low {
+  grid-area: 3 / 2;
   container-type: inline-size;
   display: grid;
   place-items: center;
@@ -3355,12 +3480,14 @@ body[data-kind='step'] {
   top: calc(26px + var(--e-t));
 }
 .upright .pic {
+  grid-area: 3 / 1;
   align-self: center;
   width: 100%;
   height: min(100%, 78vw);
   padding: 16px;
 }
 .upright .learn {
+  grid-area: 2 / 1;
   padding: 18px 16px 0;
 }
 .upright .learn b {
@@ -3368,6 +3495,7 @@ body[data-kind='step'] {
   font-size: calc(26 * var(--u));
 }
 .upright .low {
+  grid-area: 4 / 1;
   margin: 0 16px calc(80px + var(--e-b));
 }
 .upright .low .keys {
@@ -3953,6 +4081,10 @@ body[data-kind='step'] {
   gap: 10px;
   width: min(560px, 100%);
 }
+#note [data-n='screen'] {
+  min-height: 56px;
+  border-radius: 28px;
+}
 #note[data-kind='lost'] > div {
   width: min(500px, 100%);
   padding: 24px;
@@ -4007,20 +4139,32 @@ body[data-kind='step'] {
 .find {
   display: grid;
   justify-items: center;
-  gap: 22px;
+  align-content: center;
+  gap: calc(14 * var(--u));
   width: 100%;
+  padding: 0 var(--side-r) 0 var(--side-l);
 }
 .find .pianopic {
-  width: min(600px, 86%, 140vh);
+  width: min(calc(300 * var(--u)), 70%);
+}
+.find.none .pianopic {
+  width: min(calc(260 * var(--u)), 50%);
 }
 .find h2 {
-  font-size: 30px;
+  font-size: calc(28 * var(--u));
 }
-.find p {
-  margin: -12px 16px 0;
-  font-size: 19px;
+.find > p,
+.find ul {
+  max-width: calc(640 * var(--u));
+  margin: 0;
+  padding: 0;
+  font-size: max(16px, 17 * var(--u));
+  text-wrap: balance;
 }
-.find .kept {
+.find ul {
+  list-style: none;
+}
+.find > .kept {
   font-size: 15px;
 }
 .pianos {
@@ -4030,9 +4174,33 @@ body[data-kind='step'] {
   gap: 12px;
 }
 .pianos button {
-  min-width: 210px;
-  min-height: 64px;
-  border-radius: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  min-width: 250px;
+  min-height: 70px;
+  margin: 0;
+  padding: 8px 20px;
+  border-radius: 35px;
+  text-align: left;
+}
+.pianos span {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.pianos small {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+}
+.upright .pianos {
+  flex-direction: column;
+}
+#ob > .back {
+  right: auto;
+  left: var(--side-l);
 }
 /* what the dream is for, over the hall */
 .quiz {
@@ -4056,6 +4224,11 @@ body[data-kind='step'] {
   font-size: 20px;
   font-weight: 700;
 }
+.quiz small {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+}
 .quiz button {
   flex: none;
 }
@@ -4065,6 +4238,36 @@ body[data-kind='step'] {
   padding: 14px 20px;
   text-align: center;
   text-wrap: balance;
+}
+/* two ways to begin, side by side */
+.quiz.new {
+  top: auto;
+  bottom: calc(16px + var(--e-b));
+  align-items: stretch;
+  gap: 28px;
+  padding: 16px 24px;
+  text-align: center;
+}
+.quiz.new > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 290px;
+}
+.quiz.new button {
+  min-height: 60px;
+  padding: 0 28px;
+  border-radius: 30px;
+}
+.quiz.new p {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.upright .quiz.new {
+  gap: 16px;
 }
 #ob .hall {
   position: absolute;
@@ -4140,22 +4343,29 @@ body[data-kind='step'] {
   bottom: calc(26px + var(--e-b));
   translate: -50%;
 }
+/* why they join */
+#scene > .tag small {
+  display: block;
+  max-width: 330px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+#scene > .tag:has(small) {
+  left: clamp(220px + var(--e-l), var(--at), 100% - 330px);
+  width: max-content;
+  height: auto;
+  padding-block: 8px;
+  text-align: left;
+  white-space: normal;
+}
+.upright #scene > .tag:has(small) {
+  left: 50%;
+  max-width: calc(100% - 32px);
+}
 #scene > .tag .ic {
   height: 32px;
   color: var(--coral);
-}
-:root:not(.upright) #scene > .tag:has(small) {
-  left: clamp(200px + var(--e-l), var(--at), 100% - 300px - var(--e-r));
-}
-#scene > .tag:has(small) {
-  height: 64px;
-  border-radius: 32px;
-  line-height: 1.1;
-}
-#scene > .tag small {
-  display: block;
-  font-size: 15px;
-  font-weight: 600;
 }
 .upright #scene > .tag {
   left: 50%;
@@ -4337,11 +4547,6 @@ body[data-kind='step'] {
 
 /* ---------- what moves by itself ---------- */
 @media (prefers-reduced-motion: no-preference) {
-  /* the bell rings when you open it, from the point it hangs on */
-  #bell[aria-expanded='true'] .ic {
-    transform-origin: 50% 12%;
-    animation: ring 1s ease-in-out;
-  }
   /* The band on the first screen plays quietly to itself, one beat a second. Each part turns round its own point: draw/people.js. */
   .front .b-body {
     animation: breathe 1s infinite alternate ease-in-out;
@@ -4432,23 +4637,6 @@ body[data-kind='step'] {
   *,
   *::before {
     transition: none !important;
-  }
-}
-@keyframes ring {
-  15% {
-    transform: rotate(24deg);
-  }
-  32% {
-    transform: rotate(-20deg);
-  }
-  49% {
-    transform: rotate(14deg);
-  }
-  66% {
-    transform: rotate(-9deg);
-  }
-  83% {
-    transform: rotate(4deg);
   }
 }
 @keyframes breathe {
@@ -5138,4 +5326,35 @@ body[data-kind='step'] {
   flex-basis: auto;
   font-size: calc(15 * var(--u));
   line-height: 1;
+}
+
+/* in the test, for who gets lost in it (js/play/offer.js) */
+#offer {
+  position: fixed;
+  z-index: 5;
+  left: calc(var(--side-l) + 62px);
+  top: calc(12px + var(--e-t));
+  flex-direction: column;
+  gap: 0;
+  min-height: 54px;
+  padding: 4px 16px;
+  border-radius: 27px;
+  font-size: 17px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+#offer small {
+  font-size: 14px;
+  font-weight: 600;
+}
+.upright #offer {
+  left: calc(var(--side-l) + 56px);
+  padding: 4px 8px;
+  font-size: 16px;
+}
+.upright #offer small {
+  font-size: 13px;
+}
+body:not(.run) #offer {
+  display: none;
 }

@@ -2,7 +2,7 @@
 
 import {$, cur, dreaming, flow, g, md, paused, seq, setCur, setG, setPaused, setSeq, src, store, to} from '../state.js';
 import {duo} from '../music.js';
-import {lesson} from '../content/lessons.js';
+import {LESSONS, lesson} from '../content/lessons.js';
 import {chasing, leaveChase} from '../chase/chase.js';
 import {ctx} from '../sound.js';
 import {piece, short} from '../content/pieces.js';
@@ -19,7 +19,7 @@ import {end, goOn, keepSlips, signOff, stopped} from '../play/clock.js';
 import {countIn, roll} from '../play/lead.js';
 import {handSign, leave} from '../play/copy.js';
 import {finish, notDone, onward} from '../play/finish.js';
-import {offRehearsal} from '../play/rehearsal.js';
+import {offRehearsal, rehearse} from '../play/rehearsal.js';
 import {seqShow} from '../play/sets.js';
 import {notYet} from '../play/teach.js';
 import {resting} from './cards.js';
@@ -201,6 +201,13 @@ $('pst').onclick = () => {
   $('res').hidden = true;
   to();
 };
+// out of the test, to the first lesson (offer.js)
+export function firstLesson() {
+  stop();
+  $('res').hidden = true;
+  rehearse(LESSONS[0]);
+}
+$('offer').onclick = firstLesson;
 $('psk').onclick = () => {
   pause(false);
   if (!g) return;

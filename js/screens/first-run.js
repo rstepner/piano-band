@@ -1,9 +1,9 @@
 // First run: your piano, then the dream.
 
-import {$, flow, save, src, to} from '../state.js';
+import {$, byKeys, flow, save, src, to} from '../state.js';
 import {rouse, tuneUp} from '../sound.js';
 import {fetchArt, ic, pianoPic} from '../draw/art.js';
-import {canKeys, connect, useKeys, useMic, wantMic, wire} from '../piano/input.js';
+import {canKeys, connect, keysApp, useKeys, useMic, useScreen, wantMic, wire} from '../piano/input.js';
 import {LESSONS} from '../content/lessons.js';
 import {DREAMING, dream, dreamHall, obEnd, onward} from '../play/dream.js';
 import {rehearse} from '../play/rehearsal.js';
@@ -22,29 +22,51 @@ const PRESS = `<svg class="hit" viewBox="0 0 412 142" aria-hidden="true"><rect w
   '',
 )}${KEYS.map(i => (i === 13 || [2, 6].includes(i % 7) ? '' : `<rect x="${29 + i * 28}" y="6" width="18" height="78" rx="2" fill="#35102e"/>`)).join('')}</svg>`;
 
-// What to do, and the ways to play: by keyboard, and by microphone. Only the microphone where the browser can't use keyboards. failed: no keyboard was found
+// What to do, and the ways to play, each with a line that says who it is for. Where the browser can't use a keyboard, it says which one can.
+// failed: what was tried just now and not found, 'piano' or 'mic'. Then it says what to look at, and the other ways are there still.
+const CHECK = [
+  'Turn the keyboard on. If the browser asks about MIDI, allow it.',
+  'By cable: from the square USB port of the keyboard to this device.',
+  'By Bluetooth: close other music apps, as only one can use it.',
+];
 function pianos(failed) {
   const mic = !canKeys || wantMic,
-    way = (id, sign, name, main) => `<button${main ? ' class="main"' : ''} data-ob="${id}">${ic(sign)}${name}</button>`,
-    line = !canKeys
-      ? 'Let the microphone listen.'
-      : failed
-        ? 'No keyboard found. Turn it on, then try again.'
-        : 'Connect a keyboard, or let the microphone listen.';
-  return `<p role="status">${line}</p><div class="pianos">${canKeys ? way('piano', src && src !== 'mic' ? 'ok' : 'piano', 'Keyboard', !mic) : ''}${way('mic', 'mic', 'Microphone', mic)}</div><p class="kept">With the microphone, your reading results are not kept.</p>`;
+    way = (id, sign, name, line, main) =>
+      `<button${main ? ' class="main"' : ''} data-ob="${id}">${ic(sign)}<span>${name}<small>${line}</small></span></button>`,
+    keys = canKeys
+      ? way(
+          'piano',
+          ...(failed === 'piano' ? ['again', 'Try again'] : ['piano', 'Keyboard']),
+          'By USB cable or Bluetooth',
+          !mic,
+        )
+      : '',
+    ways = [
+      keys,
+      way('mic', 'mic', 'Microphone', 'For a piano without either', mic),
+      way('screen', 'right', 'No piano here', 'Try it on the screen'),
+    ];
+  return `${failed === 'piano' ? `<h2>No keyboard found</h2><ul role="status">${CHECK.map(t => `<li>${t}</li>`).join('')}</ul>` : `<h2>Learn piano with a band</h2><p role="status">Play on your own piano. The game listens, shows you what to play, and a band joins in.<br>How do you want to play?</p>`}<div class="pianos">${(mic ? [ways[1], ways[0], ways[2]] : ways).join('')}</div>${canKeys ? '' : `<p>Piano with a USB cable or Bluetooth? This browser can't hear it. Open this page in ${keysApp()}.</p>`}<p class="kept">With the microphone, your reading results are not kept.</p>`;
 }
+// where it goes from the page of the piano: who plays already goes back to the first screen
+const beyond = () => (save.ob ? DREAMING + 1 : DREAMING);
+let since = 0; // when the page came up: a key that is still coming in, or the one that tries the piano, chooses nothing
 export function ob(k, failed) {
   flow.ob = k;
+  since = performance.now();
   const o = $('ob');
   o.hidden = false;
   menu(false);
   tuneUp(); // the orchestra plays as soon as the dream begins
   if (k === 0) {
     fetchArt(dreamHall()); // the hall comes next
-    o.innerHTML = `<div class="find">${pianoPic()}<h2>Your piano</h2>${pianos(failed)}</div><button class="round" data-ob="skip" aria-label="Skip">${ic('next')}</button>`;
+    const way = save.ob ? ['class="round back" ', 'Back', ic('back')] : ['', 'Skip', 'Skip'];
+    o.innerHTML = `<div class="find${failed === 'piano' ? ' none' : ''}">${pianoPic(failed === 'piano')}${pianos(failed)}</div><button ${way[0] || 'class="round" '}data-ob="skip" aria-label="${way[1]}">${way[2]}</button>`;
   } else if (k === DREAMING) {
-    // the hall, and one key of the piano to press. Who is new is in the first lesson at once. Who comes back for the test only skips it. The piano is asked for now, so that its keys start it.
-    o.innerHTML = `<button class="hall" data-ob="aud" aria-label="Play the piano">${dreamHall()}${PRESS}</button><div class="quiz"><p>Play what you can. This finds your level.</p><button data-ob="skip">${save.ob ? 'Skip' : "I'm new to piano"}</button></div>`;
+    // The hall. Who is new chooses: the first lesson, which is what any key of the piano does, or the test, which has the lowest one. Who comes back for the test only presses a key.
+    o.innerHTML = save.ob
+      ? `<button class="hall" data-ob="aud" aria-label="Play the piano">${dreamHall()}${PRESS}</button><div class="quiz"><p>Play what you can. This finds your level.<small>For who can read notes. Press any key to start.</small></p><button data-ob="skip">Skip</button></div>`
+      : `<div class="hall">${dreamHall()}</div><div class="quiz new"><div><button class="main" data-ob="skip">I'm new to piano</button><p>You start with the very first key.${keyHint('Or press any key.')}</p></div><div><button data-ob="aud">Find my level</button><p>A short test, for who can read notes and play a tune.${keyHint('Or press the lowest key.')}</p></div></div>`;
     if (!src && !wantMic) wire();
   } else {
     const fresh = !save.ob;
@@ -52,6 +74,7 @@ export function ob(k, failed) {
     fresh ? rehearse(LESSONS[0]) : front();
   }
 }
+const keyHint = t => (byKeys() ? `<small>${t}</small>` : '');
 onTurn(() => flow.ob === DREAMING && $('ob').querySelector('[data-ob=aud]') && ob(flow.ob));
 
 // The setup, the warm-up page, the chase and the sprint cover the game: Tab and a screen reader must not reach what is under them.
@@ -69,12 +92,18 @@ $('ob').onclick = async e => {
   const a = b.dataset.ob;
   if (a === 'skip') {
     rouse();
-    return ob(flow.ob + 1);
+    return ob(flow.ob ? flow.ob + 1 : beyond());
+  }
+  if (a === 'screen') {
+    useScreen();
+    rouse();
+    return ob(beyond());
   }
   if (a === 'piano' || a === 'mic') {
     rouse();
-    const mic = a === 'mic';
-    if (!src || mic !== (src === 'mic')) {
+    const mic = a === 'mic',
+      there = () => (mic ? src === 'mic' : byKeys());
+    if (!there()) {
       $('note').hidden = true;
       b.classList.add('busy');
       b.querySelector('.ic').outerHTML = ic('seek');
@@ -84,7 +113,7 @@ $('ob').onclick = async e => {
       } catch (e) {}
       if (flow.ob !== 0) return;
     }
-    return ob(src ? DREAMING : 0, !mic);
+    return src && (mic || there()) ? ob(beyond()) : ob(0, a);
   }
   if (a === 'aud') {
     rouse();
@@ -92,4 +121,11 @@ $('ob').onclick = async e => {
   }
   if (a === 'on') return onward();
 };
+// A key of the piano in the hall, before the test (onkey.js)
+export function obKey(m) {
+  if (flow.ob !== DREAMING || flow.busy || performance.now() - since < 1200) return;
+  if (save.ob || m <= 36) return dream();
+  rouse();
+  ob(DREAMING + 1);
+}
 to.ob = ob;

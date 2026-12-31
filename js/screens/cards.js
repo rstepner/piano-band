@@ -22,6 +22,7 @@ import {finale, finaleLeft} from '../play/finale.js';
 import {STARS, UNHEARD, apart, count} from '../play/score.js';
 import {gig, pick} from '../play/sets.js';
 import {playTape, taped} from '../play/tape.js';
+import {useScreen} from '../piano/input.js';
 import {performAgain} from '../play/bookings.js';
 import {countUp, highKey, openBookings} from './bookings.js';
 import {onTurn, win} from './edges.js';
@@ -343,6 +344,13 @@ $('note').onclick = e => {
   const what = e.target.closest('[data-n]')?.dataset.n;
   if (!what && $('note').dataset.kind !== 'sound') return;
   $('note').hidden = true;
-  if (flow.ob >= 0) return what !== 'home' && $('ob').querySelector('.main')?.click();
+  if (flow.ob >= 0)
+    return (
+      what !== 'home' &&
+      $('ob')
+        .querySelector(what === 'screen' ? '[data-ob=screen]' : '.main')
+        ?.click()
+    );
+  if (what === 'screen') useScreen();
   what === 'home' ? wayOut()() : next();
 };

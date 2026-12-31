@@ -4,9 +4,10 @@ import {chaseKey, chasing} from '../chase/chase.js';
 import {sprintKey, sprinting} from '../chase/sprint.js';
 import {cur, flow, g, paused, seq, src, to} from '../state.js';
 import {met} from '../scenes/scenes.js';
-import {away, pause, restart} from './pause.js';
+import {away, firstLesson, pause, restart} from './pause.js';
 import {goOn, stopped} from '../play/clock.js';
-import {DREAMING, dream, onward} from '../play/dream.js';
+import {onward} from '../play/dream.js';
+import {offered} from '../play/offer.js';
 import {record, taping} from '../play/tape.js';
 import {ctx, struckAt, vol} from '../sound.js';
 import {firstKey, notYet} from '../play/teach.js';
@@ -17,6 +18,7 @@ import {judge} from '../play/run.js';
 import {reach, top} from '../music.js';
 import {between} from '../play/rehearsal.js';
 import {again, next, resting} from './cards.js';
+import {obKey} from './first-run.js';
 import {trying} from './setlist.js';
 import {finish} from '../play/finish.js';
 
@@ -32,12 +34,10 @@ to.onKey = function (m, ts, v) {
   if (paused) return away ? pause(false) : undefined;
   if (g && stopped()) return goOn(); // the sound sleeps, and this key wakes it
   if (to.hearing()) return;
-  if (src !== 'midi' && src !== 'ble') return;
+  if (!src || src === 'mic') return;
   if (g?.copy) return g.copy.key(m, ts); // hear it, copy it, read it (copy.js)
-  if (flow.ob >= 0) {
-    if (flow.ob === DREAMING && !flow.busy) dream(); // the hall is waiting: any key starts it
-    return;
-  }
+  if (flow.ob >= 0) return obKey(m);
+  if (offered() && m <= 36) return firstLesson();
   if (g) loudness(v);
   if (g) record(m, struckAt(ts), v);
   if (g?.hold?.m === m) g.hold.up = false;

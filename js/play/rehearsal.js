@@ -525,7 +525,16 @@ const wentWords = ({went: {head, how, read}}, next) => {
   return {head, name: how, what: read || then, why: read ? then : ''};
 };
 // what the page says when all is played
-function overWords({lesson, song, stop, grew, big, place}) {
+function overWords({lesson, song, stop, grew, big, place, parts}) {
+  // not one note was right: no praise, but what to do
+  const tries = parts.filter(p => p.went);
+  if (!grew && tries.length && tries.every(p => p.went.none))
+    return {
+      head: '',
+      name: `No note was ${src === 'mic' ? 'heard' : 'right'} yet`,
+      what: 'Is your piano on, and does the game hear it? Then play it again, slowly.',
+      why: '',
+    };
   if (song) {
     const next = stopsOf(song).find(s => !s.side && !s.done.every(Boolean)),
       name = next && ({hear: 'hear it once', whole: 'the whole song'}[next.id] || lower(next.name));

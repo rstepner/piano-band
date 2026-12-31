@@ -94,6 +94,7 @@ export function went(ok, n, what = 'notes right', grown) {
   part.went = {
     head: part.name,
     how: part.mix ? (ok ? 'A steady round' : 'Not steady yet') : `${ok} of ${n} ${what}`,
+    none: !ok && !part.mix, // nothing to praise
   };
 }
 // and what is said after that, about the tune that followed a scale

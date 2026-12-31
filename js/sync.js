@@ -16,7 +16,7 @@ const read = (key, none) => {
   }
 };
 // Who is signed in, read anew each time, as another tab may have changed it. email, user: whose it is. token, refresh, until: the way in. refresh is '' when it was refused.
-// rev, sum: the save this browser and the cloud last agreed on. sent: when a code was sent. asked: the question was shown.
+// rev, sum: the save this browser and the cloud last agreed on. sent: when a code was sent.
 // pick: 'ask' when the email had a save already and the player has to say which one counts, 'new' when the one in the cloud has to go. Nothing is sent or taken in while it is 'ask'.
 const ME = 'band-game-sync';
 export const me = () => read(ME, {});

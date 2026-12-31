@@ -30,13 +30,13 @@ export function keysSvg(want, lab = {}) {
       const m = 12 * (o + 1) + k,
         x = i++ * W;
       white +=
-        `<rect x="${x}" width="${W}" height="${H}" fill="${lit(m) || '#fff6ea'}" stroke="#35102e"/>` +
+        `<rect data-m="${m}" x="${x}" width="${W}" height="${H}" fill="${lit(m) || '#fff6ea'}" stroke="#35102e"/>` +
         num(m, x + W / 2, H - 14, '#35102e');
       if (m === 60)
         white += `<text x="${x + W / 2}" y="${H - 4}" text-anchor="middle" font-size="9" font-weight="800" fill="#35102e">C</text>`;
       if (k !== 4 && k !== 11)
         black +=
-          `<rect x="${x + W - 4.5}" width="9" height="${H * 0.62}" rx="1.5" fill="${ON_BLACK[lit(m + 1)] || '#35102e'}" stroke="#35102e"/>` +
+          `<rect data-m="${m + 1}" x="${x + W - 4.5}" width="9" height="${H * 0.62}" rx="1.5" fill="${ON_BLACK[lit(m + 1)] || '#35102e'}" stroke="#35102e"/>` +
           num(m + 1, x + W, H * 0.62 - 5, '#35102e');
     }
   return `<svg viewBox="-4 -4 ${i * W + 8} ${H + 8}">${white + black}</svg>`;
@@ -96,7 +96,6 @@ const IC = {
   again: '<path class="l" d="M5 5v5.500h5.500M5.500 10.500a7.500 7.500 0 1 1-1 5"/>',
   close: '<path class="l" d="M5 5l14 14M19 5L5 19"/>',
   hear: '<path d="M2 9v6h4l6 5V4L6 9z"/><path class="l" d="M15.500 9q2.500 3 0 6M18.500 6q5 6 0 12"/>',
-  bell: '<path class="l" d="M4.500 17.500q2.500-2.500 2.500-7.500a5 5 0 0 1 10 0q0 5 2.500 7.500zM12 5V3M10 21h4"/>',
   drum: '<path class="l" d="M3.500 11v7c0 4 17 4 17 0v-7M8 2.500l5 7M20 3l-6 6.500"/><ellipse class="l" cx="12" cy="11" rx="8.500" ry="3"/>',
   coin: '<circle class="l" cx="12" cy="12" r="10"/><rect x="10" y="6.500" width="4" height="11" rx="1.500"/>',
   shirt: '<path class="l" d="M8.500 3L2 7l2.500 4.500L7 10.500V21h10V10.500l2.500 1L22 7l-6.500-4q-3.500 3.500-7 0z"/>',
@@ -113,7 +112,6 @@ const IC = {
   mic: '<rect x="9" y="2.500" width="6" height="11" rx="3"/><path class="l" d="M5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7"/>',
   pause: '<rect x="5" y="4" width="5" height="16"/><rect x="14" y="4" width="5" height="16"/>',
   skip: '<path d="M3 4v16l12.500-8zM16.500 4H20v16h-3.500z"/>',
-  home: '<path d="M12 2L1.500 11.500h3V21h5.500v-6h4v6h5.500v-9.500h3z"/>',
   leave: '<path class="l" d="M12 3H4v18h8M9 12h12M16.500 7.500L21 12l-4.500 4.500"/>',
 };
 const WIDE = {hands: 48, whole: 40, missed: 40};
