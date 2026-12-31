@@ -173,7 +173,7 @@ function howItWas({res}, won, passed) {
           ? ['It was uneven', 'A gig needs steady time.']
           : [`${onTime} of ${N} notes in time`, `A gig needs ${neededInTime(N)}.`],
     good: best.good && (all.length > 1 ? `${name(best)}${lower(best.good)}` : best.good),
-    // the bars once, by their numbers, and then the worst of it
+    // the bars once, by their numbers, and then the worst of it. They are the ones that Fix this bit plays
     fix:
       !passed && worst.bars.length > 1
         ? `${name(worst)}bars ${list(worst.bars)} cost the most. ${worst.fix}`

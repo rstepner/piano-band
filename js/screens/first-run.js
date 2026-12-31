@@ -65,8 +65,8 @@ export function ob(k, failed) {
   } else if (k === DREAMING) {
     // The hall. Who is new chooses: the first lesson, which is what any key of the piano does, or the test, which has the lowest one. Who comes back for the test only presses a key.
     o.innerHTML = save.ob
-      ? `<button class="hall" data-ob="aud" aria-label="Play the piano">${dreamHall()}${PRESS}</button><div class="quiz"><p>Play what you can. This finds your level.<small>For who can read notes. Press any key to start.</small></p><button data-ob="skip">Skip</button></div>`
-      : `<div class="hall">${dreamHall()}</div><div class="quiz new"><div><button class="main" data-ob="skip">I'm new to piano</button><p>You start with the very first key.${keyHint('Or press any key.')}</p></div><div><button data-ob="aud">Find my level</button><p>A short test, for who can read notes and play a tune.${keyHint('Or press the lowest key.')}</p></div></div>`;
+      ? `<button class="hall" data-ob="aud" aria-label="Play the piano">${dreamHall()}${PRESS}</button><div class="quiz"><p>Play what you can. This finds your level. A long wait counts as a slip.<small>For who can read notes. Press any key to start.</small></p><button data-ob="skip">Skip</button></div>`
+      : `<div class="hall">${dreamHall()}</div><div class="quiz new"><div><button class="main" data-ob="skip">I'm new to piano</button><p>You start with the very first key.${keyHint('Or press any key.')}</p></div><div><button data-ob="aud">Find my level</button><p>A short test, for who can read notes and play a tune. A long wait counts as a slip.${keyHint('Or press the lowest key.')}</p></div></div>`;
     if (!src && !wantMic) wire();
   } else {
     const fresh = !save.ob;

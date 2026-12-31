@@ -44,7 +44,7 @@ export function showHand(ev) {
   drawn.forEach(h => h.play());
 }
 // The music has the whole screen, or all but a slim strip: the keyboard lies where no music is, right under your line if there is room, else between other lines or under the last one.
-// Where the lines are too close for that, on a line you have played, and on the first one at the end of it away from your note. Never on the next line: you read ahead there.
+// Where the lines are too close for that, on a line you have played, else at the far end of the last line, as you read ahead on yours and at the start of the next. With one line only, at the end of it away from your note.
 function beside() {
   const {places, shown, top, lineOf} = page,
     i = pg(g.i),
@@ -75,9 +75,14 @@ function beside() {
     played = lines.findLast(l => l.L < lineOf[i]);
   let left = (win.w - w) / 2,
     over;
+  $('say').classList.remove('far');
   if (free !== undefined) over = lines[free].low + Math.min(gap(free) - h - 4, (gap(free) - h) / 2);
   else if (played) over = Math.max(played.end - h, words && up ? words.bottom + 4 : 0);
-  else {
+  else if (lines.length > 1 && lines.at(-1).L > lineOf[i]) {
+    $('say').classList.add('far'); // the words lie under it, so both cover the same notes
+    left = win.w - edge.r - w - 8;
+    over = foot - h;
+  } else {
     const note = notes[i].els[0].getBoundingClientRect();
     left =
       note.right < win.w - edge.r - w - 16

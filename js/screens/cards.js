@@ -148,10 +148,10 @@ let last = null; // what is up, to draw it again when the phone is turned
 to.result = function (won, crowd, v, signs, pay, takes, silent) {
   if (partOver()) return;
   const job = !!pay && !crowd; // a booking. A gig that was passed pays too, and is no job
-  // what was said of this run (tale.js). A booking, a scale and a drill have their own words
-  const talk = !silent && !job && (crowd || song(cur)) ? said : null;
+  // what was said of this run (tale.js). A scale and a drill have their own words
+  const talk = !silent && (job || crowd || song(cur)) ? said : null;
   tellHow(null);
-  const short = job ? count(won) < PASS : !enough(won), // of what makes a tune yours, or a booking good
+  const short = !enough(won) || (job && count(won) < PASS), // of what makes a tune yours, or a booking good
     fix = crowd ? talk?.id : '',
     bars = fix ? gigTalk(talk) : song(cur) && !crowd && !silent && short ? missed(talk) : '',
     open = !crowd && !!talk?.open;
