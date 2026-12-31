@@ -5420,8 +5420,7 @@ html:not(.upright)
   font-weight: 800;
 }
 #write .slots,
-#write .pads,
-#write .pads > div {
+#write .pads {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -5433,50 +5432,36 @@ html:not(.upright)
   padding: 0;
   border-radius: 16px;
   background: var(--sand);
-  font-size: calc(26 * var(--u));
+  font-size: calc(22 * var(--u));
   font-weight: 800;
 }
 #write .slots button:disabled {
   opacity: 1;
 }
-#write[data-step='chords'] .slots button {
-  width: calc(120 * var(--u));
-  height: calc(82 * var(--u));
-  font-size: calc(34 * var(--u));
-}
 #write .slots [aria-pressed='true'] {
   border-color: var(--teal);
   background: #fffdf9;
 }
-#write .keys {
-  flex: 1;
-  display: grid;
-  place-items: center;
-  min-height: 0;
-  width: min(100%, calc(520 * var(--u)));
-}
-#write:not([data-step='chords']) .keys {
-  display: none;
-}
-#write .keys svg {
-  width: 100%;
-  height: 100%;
-}
 #write .desk {
   flex: 1;
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
   width: 100%;
   min-height: 0;
   overflow: hidden;
 }
+#write .cards {
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+#write .cards button {
+  flex: 1;
+  max-width: calc(400 * var(--u));
+}
 #write .pads {
   min-height: calc(72 * var(--u));
-}
-#write [data-chord] {
-  width: calc(84 * var(--u));
-  height: calc(60 * var(--u));
-  padding: 0;
-  font-size: calc(24 * var(--u));
-  font-weight: 800;
 }
 #write .pads .main {
   width: calc(72 * var(--u));
@@ -5492,12 +5477,6 @@ html:not(.upright)
 }
 .upright #write .pads {
   flex-wrap: wrap;
-}
-.upright #write .pads > div {
-  flex-wrap: wrap;
-}
-.upright #write[data-step='chords'] .slots button {
-  width: calc(88 * var(--u));
 }
 .upright #set .what {
   left: calc(var(--side-l) + 66px);
