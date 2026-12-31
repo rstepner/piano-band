@@ -6,7 +6,7 @@ import {crash, ctx, stringsUp, struckAt, vol} from '../sound.js';
 import {band, bandOf} from '../draw/people.js';
 import {bare, clearPage, draw, el, evs, mark, onPage, oops, page, pg, strayed, uncover} from '../draw/sheet.js';
 import {WHO, dance, hideKeys, hold, say, scene, setStage, show, showKeys, strike} from '../draw/stage.js';
-import {coach, startHand, where} from '../draw/hands.js';
+import {coach, posture, startHand, where} from '../draw/hands.js';
 import {aim, hearMic} from '../piano/mic.js';
 import {how, lineup, okey} from './modes.js';
 import {clock, comeBack, countIn, goAlong, inBar, ownPace, roll, secGo, together, touch, turn} from './lead.js';
@@ -156,7 +156,7 @@ function newRun(p, o) {
 
     miss: 0, // wrong keys on this note
     off: 0, // the last one was this many keys off, when it was the right note in another octave
-    stall: false, // you have been looking for this note for a while
+    stall: 0, // you have been looking for this note for a while: how much help is up
     coached: false, // a tip about the hand is up
     wrong: 0, // notes that got a wrong key
     skips: 0, // notes skipped or missed
@@ -207,6 +207,10 @@ function newRun(p, o) {
     sec: null, // the stretch being practised: events a to b, see stretch() in lead.js
     tint: null, // the bars in colour: the stretch, or the bit to fix
     teach: null, // a part is being shown, or played with the hand beside it, see teach.js
+    step: null, // the same stretch, a little slower than the band, before it goes on: see stepUp() in lead.js
+    lags: [], // how late the last notes came, in seconds
+    stray: new Map(), // the wrong key struck at an event, the last one
+    body: false, // a word about how you sit was said
     rounds: null, // and how each time through it went, see tale.js
   };
 }
@@ -332,7 +336,7 @@ export function advance(i, t) {
   hideKeys();
   g.i = i;
   g.last = t;
-  g.stall = false;
+  g.stall = 0;
   g.miss = 0;
   g.got.clear();
   $('prog').style.width = (i / g.ev.length) * 100 + '%';
@@ -365,26 +369,41 @@ export function frame() {
   if (g && !paused) flow.raf = requestAnimationFrame(frame);
 }
 
-// You lead: the band dances up to your next note. When it takes long you get its name, and one of the band walks off.
+// You lead: the band dances up to your next note, and waits. A pause to think is no slip. When it takes long you get help, a little more each time: where the note sits, its name, the key.
+// In the dream, which asks what you can do, a long pause counts and there is only the first help.
+const MORE = 5; // seconds until there is more help
 function waitForYou() {
   const e = g.ev[g.i - 1];
   if (!e || ctx.currentTime < g.hush) return;
   const over = ctx.currentTime - g.last;
   dance(e.p + Math.min(e.d, over / g.per), g.n);
-  if (g.stall || over <= e.sp * g.per * 2.5 + 1.5) return;
-  g.stall = true;
-  wentWrong(g.i);
-  g.flow = 0;
+  // a printed name is no news, so there the help begins with it
+  const early = dreaming() ? page.names !== 'off' : page.names === 'on' || g.sec || g.bars || seq?.finale,
+    most = dreaming() ? 1 : early ? 2 : 3;
+  if (g.stall >= most || over <= e.sp * g.per * 2.5 + 1.5 + g.stall * MORE) return;
+  g.stall++;
+  if (dreaming()) wentWrong(g.i);
   const due = g.ev[g.i],
-    noNames = page.names === 'off',
-    w = noNames ? where(top(due).step) : due.n.map(n => n.s).join(' and ');
-  if (!noNames) el(g.i).classList.add('help');
-  if (g.sec || g.bars || seq?.finale) return say(w); // nobody walks off while you practise a hard spot, or in the finale
-  // the strings stay: nobody of them joins or leaves
-  if (!g.n || g.p.strings) return say(`Next: ${w}`, 'Stuck? Tap the music to pause, then skip the note.');
-  g.n--;
-  show(g.n);
-  say(`${WHO[g.n]} walked off`, `Next note: ${w}. Stuck? Tap the music to pause, then skip it.`);
+    left = due.n.filter(n => !g.got.has(n.m)), // of a chord: what is still missing
+    notes = left.map(n => n.s).join(' and '),
+    finger = due.f && left.includes(top(due)) ? `, with finger ${due.f}` : '',
+    named = early || g.stall > 1,
+    lit = g.stall > 1 && g.stall === most;
+  if (named) el(g.i).classList.add('help');
+  if (lit)
+    showKeys(
+      due.n.map(n => n.m),
+      finger ? {[top(due).m]: due.f} : {},
+    );
+  if (seq?.finale) return say(notes);
+  say(
+    lit
+      ? `${notes}, the lit key${left.length > 1 ? 's' : ''}${finger}`
+      : named
+        ? `Next: ${notes}`
+        : `Next: ${where(top(due).step)}`,
+    g.p.read || dreaming() ? '' : posture(),
+  );
 }
 
 // You lead, but a solo keeps its beat: a printed note you leave out there goes by, and the band plays on.
