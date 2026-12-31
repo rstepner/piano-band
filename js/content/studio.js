@@ -51,7 +51,7 @@ const STAR = [
   'C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2 ',
 ];
 const STAR_LOW = 'C3 G3 E3 G3 C3 A3 C3 G3 C3 A3 C3 G3 B2 G3 C3:2 ';
-const TROT = 'G4:.5 G4:.25 G4:.25 G4:.5 G4:.5 ',
+const TROT = 'G4:.5 G4:.25 G4:.25 G4:.5 G4:.25 G4:.25 ',
   GALLOP = `G4:.25 G4:.25 ${TROT}C5:.5 D5:.5 E5:.5 G4:.25 G4:.25 G4:.5 G4:.25 G4:.25 C5:.5 E5:.5 D5:.5 B4:.5 G4:.5 G4:.25 G4:.25
   ${TROT}C5:.5 D5:.5 E5:.5 C5:.25 E5:.25 G5:1.25 F5:.25 E5:.25 D5:.25 C5:.5 E5:.5 C5:.5`;
 const ANDANTE = 'C4 C4 E4 E4 G4 G4 E4:1 F4 F4 D4 D4 B3 B3 G3:1 C4 C4 E4 E4 G4 G4 E4:1 C5 C5 F#4 F#4 ',
@@ -236,7 +236,7 @@ export const STUDIO = [
         h: 'F F F F C C G G C C C C C G C C',
         ...broken('FF FF CC GG CC CC CG'),
       }),
-      // Printed in B flat for four men, with the tune in the second tenor. Its bars 2 and 6 have D minor over F there: the F and A of our F chord, and the D of the tune.
+      // The chords are those of a setting for four men (College Songs, Remick, New York, 1909, page 26). Its bars 2 and 6 have D minor over F: the F and A of our F chord, and the D of the tune.
       // The chorus after it needs other chords, so it is left out.
       tune({
         id: 'aura',
@@ -245,10 +245,8 @@ export const STUDIO = [
           ['First line', 1, 4, 0, 'C, then F. Bar 3 has two chords, C and G. The flute sings over them.'],
           ['Second line', 5, 8, 0, 'The same chords again. The last one is long: let it ring.'],
         ],
-        src: 'College Songs, arranged by George Rosey, Remick, New York, 1909, page 26, read from a scan (archive.org, collegesongs00rose): the verse, second tenor. Printed in B flat, moved to C, and higher for the flute. Right hand written for the game, its chords after Rosey, with F for his D minor over F',
-        solo: solo(
-          up8('G4 C5 B4 C5 D5 A4 D5:2 C5:1.5 B4:.5 A4 B4 C5:2 G4:2 G4 C5 B4 C5 D5:1.5 D5:.5 D5:2 C5 B4 A4 B4 C5:3'),
-        ),
+        src: 'The verse, checked against two typed copies (Wikipedia, "Aura Lea", and Beth\'s Notes, both in G). Moved to C, and higher for the flute. Right hand written for the game, its chords after George Rosey\'s setting, with F for his D minor over F',
+        solo: solo(up8('G4 C5 B4 C5 D5 A4 D5:2 C5 B4 A4 B4 C5:4 G4 C5 B4 C5 D5 A4 D5:2 C5 B4 A4 B4 C5:3')),
         ...BROKEN,
         bpm: 76,
         h: 'C C F F C G C C C C F F C G C C',
@@ -476,6 +474,18 @@ export const STUDIO = [
     nick: 'Sixteenth notes',
     hear: {from: 3, n: 5},
     card: {big: 'Four notes on a beat', keys: {60: 1, 62: 2, 64: 3, 65: 4, 67: 5}},
+    intro: [
+      {
+        say: 'Two beams make a sixteenth note, half as long as an eighth. Four of them share one beat. Press C.',
+        press: 60,
+        page: {x: 'C4:.25 D4:.25 E4:.25 F4:.25 G4'},
+      },
+      {
+        say: 'The rest with two hooks is as short: a quarter of a beat. Then three notes fill the beat. Press D.',
+        press: 62,
+        page: {right: 'r:.25 D4:.25 E4:.25 F4:.25 G4'},
+      },
+    ],
     parts: [
       tune({
         id: 'sixteenths',
@@ -493,7 +503,7 @@ export const STUDIO = [
         },
         h: 'C C C C',
         x: `C4 C4:.5 D4:.5 C4:.25 D4:.25 E4:.25 F4:.25 G4 G4 G4:.5 F4:.5 G4:.25 F4:.25 E4:.25 D4:.25 C4
-          C4:.5 C4:.25 C4:.25 C4:.5 C4:.5 E4:.5 E4:.25 E4:.25 E4:.5 E4:.5 G4:.25 F4:.25 E4:.25 D4:.25 C4:.25 D4:.25 E4:.25 D4:.25 C4:2`,
+          C4:.5 C4:.25 C4:.25 C4:.5 C4:.25 C4:.25 E4:.5 E4:.25 E4:.25 E4:.5 E4:.25 E4:.25 G4:.25 F4:.25 E4:.25 D4:.25 C4:.25 D4:.25 E4:.25 D4:.25 C4:2`,
       }),
       rl(0),
       // Printed in 2/4 with sixteenth notes; the typed copy has them as eighths in 4/4
@@ -506,11 +516,11 @@ export const STUDIO = [
           ['Both hands', 1, 4, 0.5, 'Two quick notes lead in, and the chord comes with the third one.'],
           ['Ending', 5, 8, 0.5, 'Up to high G, held over the beat, and four quick notes down to C.'],
         ],
-        src: 'The overture. The tune as typed in the Nottingham Music Database ("William Tell Overture"), its first eight bars, with every note half as long, as Rossini wrote it. Left hand written for the game',
+        src: 'The overture. The tune as typed in the Nottingham Music Database ("William Tell Overture"), its first eight bars, with every note half as long. The rhythm of bars 1 and 5 and the notes checked against the first violins of the full score (imslp.org, 22579, page 25, printed in E). Left hand written for the game',
         bar: 2,
         pick: 0.5,
         bpm: 60,
-        rf: ('11' + '11111 34511 11135 42111' + '11111 12313 5432 131').repeat(2),
+        rf: ('11' + '111111 34511 11135 42111' + '111111 12313 5432 131').repeat(2),
         hand: {
           keys: {48: 5, 52: 3, 55: 1, 67: 1, 71: 2, 72: 3, 74: 4, 76: 5},
           text: 'Right thumb on G, little finger on the high E. Left hand on the C chord.',

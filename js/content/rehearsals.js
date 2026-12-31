@@ -40,6 +40,7 @@ export const REHEARSALS = [
         h: 'Am Am',
         x: 'A3 B3 C4 D4 E4 F4 G4 A4 G4 F4 E4 D4 C4 B3 A3:1',
       }),
+      rl('Am', true, 1),
       tune({
         id: 'chorale',
         t: 'Chorale in A minor (Bach)',
@@ -149,6 +150,7 @@ export const REHEARSALS = [
         h: 'Em C B B G C B Em',
         x: 'E3+B3 C3+G3 B2+F#3:4 G2+D3 C3+G3 B2+F#3 E3+B3',
       }),
+      rl('Em', true, 1),
       tune({
         id: 'restYe',
         t: 'God Rest You Merry, Gentlemen',
@@ -188,6 +190,13 @@ export const REHEARSALS = [
       big: 'B minor',
       keys: {59: 1, 61: 2, 62: 3, 64: 1, 66: 2, 67: 3, 69: 4, 71: 5},
     },
+    intro: [
+      {
+        say: 'A natural sign takes a sharp or a flat away, up to the end of the bar. Here C is plain C again. Press C.',
+        press: 60,
+        page: {k: 2, x: 'C#4:2 C4:2'},
+      },
+    ],
     parts: [
       tune({
         id: 'L12a',

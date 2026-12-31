@@ -68,6 +68,7 @@ const dueKey = () => turn(due([...SC1, ...CH]) || SC1[0]).id;
 const TIED = [
   'ties',
   'saintsEven',
+  'sg3',
   'rag',
   'L18b',
   'L20b',
@@ -1303,16 +1304,16 @@ const at = id => LESSONS.findIndex(l => l.parts.some(p => p.id === id));
 test('the parts everyone got before the hard ones still lead to the same place', () => {
   for (const res of dreams()) {
     const [tunes, chords, scales] = [0, 1, 2].map(sec => Math.min(2, won(res, sec))),
-      before = !scales ? 1 : !chords ? 5 : scales > 1 && tunes > 1 ? 17 : 15,
+      before = !scales ? 1 : !chords ? 5 : scales > 1 && tunes > 1 ? 19 : 16,
       now = at(placeOf(res).lesson) + 1;
-    assert.ok(now === before || (before === 17 && now > 17), `${ids(res)}: ${before} is now ${now}`);
+    assert.ok(now === before || (before === 19 && now > 19), `${ids(res)}: ${before} is now ${now}`);
   }
 });
 test('every place can be reached, is a lesson, and has a steady tune from before it that can bring the drummer', () => {
   const places = new Set(dreams().map(placeOf));
   assert.deepEqual(
     [...places].map(p => at(p.lesson) + 1).sort((a, b) => a - b),
-    [1, 5, 15, 17, 18, 23, 26],
+    [1, 5, 16, 19, 21, 26, 29],
   );
   for (const {lesson, first} of places) {
     const p = byId(first);

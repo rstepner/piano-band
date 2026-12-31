@@ -43,6 +43,7 @@ import {offer} from './garage.js';
 import {dayNow, keepDay, nextToday, oneMore, tomorrowSays, untilGig} from './day.js';
 import {dues, levelFor, turn} from './keys.js';
 import {
+  behind,
   canChase,
   chordMost,
   dueBack,
@@ -71,6 +72,7 @@ import {
   starsOf,
   stepsDone,
   tuneOf,
+  whyNow,
   yours,
 } from './progress.js';
 import {easier, fixBars, how, inTime, pm, tempo} from './modes.js';
@@ -357,13 +359,21 @@ function stepsLeft(l) {
     !done[k] || all ? [...bitsOf(l, k), MAKE.step(l.id, k)] : missed(p) ? [MAKE.step(l.id, k, true)] : [],
   );
 }
-const bitsOf = (l, k) => buildUp(l.parts[k]).map((x, j) => ({...x, as: ['bit', l.id, k, j]}));
+const bitsOf = (l, k) => buildUp(l.parts[k]).map((x, j) => ({...x, ...(!j && says(l, k)), as: ['bit', l.id, k, j]}));
+// over the page with the first part of a lesson that was behind you: why it comes
+const says = (l, k) => k === stepsDone(l).indexOf(false) && whyNow(l) && {head: whyNow(l)};
 // A lesson, from the road
 export const rehearse = l => starts({parts: stepsLeft(l), lesson: l, place: venueOf(l.id)});
 
 // ---------- the sitting of today ----------
 // What is next on the road, as parts: a lesson, a step of the big piece, your own song or the gig.
+// Before it, a lesson that is new behind you, or half done (behind() in progress.js): one each time.
 function nextParts() {
+  const old = behind(),
+    next = roadParts();
+  return old ? [...stepsLeft(old), ...next] : next;
+}
+function roadParts() {
   const {id, l, v} = nextToday();
   if (id === 'lesson') return stepsLeft(l);
   if (id === 'big') {
@@ -376,7 +386,12 @@ function nextParts() {
 const MAKE = {
   back: backAgain,
   key: keyPart,
-  step: (id, k, recap) => ({...step(lessonOf(id), k), recap, as: ['step', id, k, recap]}), // recap: you had it before, so its parts wait behind a button
+  step: (id, k, recap) => ({
+    ...step(lessonOf(id), k),
+    ...(!bitsOf(lessonOf(id), k).length && says(lessonOf(id), k)),
+    recap,
+    as: ['step', id, k, recap],
+  }), // recap: you had it before, so its parts wait behind a button
   bit: (id, k, j) => bitsOf(lessonOf(id), k)[j],
   layer: (v, id) => ({...lastLayer(byId(id) || layersAt(v).find(x => x.p.id === id).p), as: ['layer', v, id]}),
   song: v => ({
@@ -431,7 +446,7 @@ export function sitting() {
   signs();
 }
 // one more lesson, or whatever is next on the road, after the day is done
-const goFurther = () => starts({parts: nextParts(), day: 'more'});
+const goFurther = () => starts({parts: roadParts(), day: 'more'});
 
 // your own song in the style of venue v, from its road
 export const rehearseSong = v => starts({parts: [tune(byId(VENUE[v].own))], chosen: true, place: v});

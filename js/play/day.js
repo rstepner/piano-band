@@ -6,6 +6,7 @@ import {LESSONS, nick} from '../content/lessons.js';
 import {byId, short} from '../content/pieces.js';
 import {many} from '../util.js';
 import {
+  behind,
   dueBack,
   gigPassed,
   lastDay,
@@ -17,6 +18,7 @@ import {
   ready,
   setFor,
   stepsDone,
+  whyNow,
   yours,
 } from './progress.js';
 import {gigNow} from './why.js';
@@ -94,7 +96,7 @@ export function daySays() {
       name: 'Go on with today',
       line: `${name}. ${many(day.done.slice(day.k).filter(x => !x).length, 'part')} to go.`,
     };
-  return {name: 'Today', line: `${name}. ${untilGig()}`.trim()};
+  return {name: 'Today', line: `${name}. ${whyNow(behind()) || untilGig()}`.trim()};
 }
 // what one more is, on the button of the page at the end
 export const oneMore = () =>

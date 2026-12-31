@@ -4,6 +4,9 @@ import {er} from './ear.js';
 import {rl} from './reading.js';
 import {tune} from './tune.js';
 
+// the evening chorale (rehearsals.js) in C sharp minor: three of its four bars in the left hand
+const EVENING = 'C#3+E3+G#3:4 B#2+D#3+G#3:4 C#3+F#3+A3:2 B#2+D#3+G#3:2 ';
+
 const four = (...chords) => chords.map(c => `${c} `.repeat(4)).join('');
 
 // three notes to a beat, for some beats
@@ -307,22 +310,6 @@ export const CLASSICAL = [
     parts: [
       'C',
       tune({
-        id: 'L15a',
-        kind: 'Scale',
-        t: 'D major scale, two octaves, left hand',
-        k: 2,
-        bar: 4,
-        hb: 2,
-        bpm: 60,
-        def: 0.5,
-        lh: true,
-        allF: true,
-        loop: true,
-        f: '54321321 4321321 23123412 312345',
-        h: 'D A D A A D A D',
-        x: 'D2 E2 F#2 G2 A2 B2 C#3 D3 E3 F#3 G3 A3 B3 C#4 D4 C#4 B3 A3 G3 F#3 E3 D3 C#3 B2 A2 G2 F#2 E2 D2:2',
-      }),
-      tune({
         id: 'L15b',
         t: 'Sonata runs (Mozart)',
         parts: [
@@ -338,6 +325,35 @@ export const CLASSICAL = [
         def: 0.25,
         hand: {keys: {69: 1, 71: 2, 72: 3, 74: 1}, text: 'Right thumb on A. After finger 3 the thumb goes under to D.'},
         ...MOZ2,
+      }),
+    ],
+  },
+
+  {
+    t: 'Left-hand runs',
+    learn: 'Two octaves in the left hand. After the thumb, finger 3 goes over, then finger 4.',
+    nick: 'Left-hand runs',
+    hear: {from: 4, n: 4}, // where finger 3 goes over
+    card: {
+      big: 'Two octaves, left hand',
+      keys: {38: 5, 40: 4, 42: 3, 43: 2, 45: 1, 47: 3, 49: 2, 50: 1, 52: 4, 54: 3, 55: 2, 57: 1, 59: 3, 61: 2, 62: 1},
+    },
+    parts: [
+      tune({
+        id: 'L15a',
+        kind: 'Scale',
+        t: 'D major scale, two octaves, left hand',
+        k: 2,
+        bar: 4,
+        hb: 2,
+        bpm: 60,
+        def: 0.5,
+        lh: true,
+        allF: true,
+        loop: true,
+        f: '54321321 4321321 23123412 312345',
+        h: 'D A D A A D A D',
+        x: 'D2 E2 F#2 G2 A2 B2 C#3 D3 E3 F#3 G3 A3 B3 C#4 D4 C#4 B3 A3 G3 F#3 E3 D3 C#3 B2 A2 G2 F#2 E2 D2:2',
       }),
       er(2),
       tune({
@@ -401,6 +417,26 @@ export const CLASSICAL = [
         h: 'Em Em C F/A Em Em B7 B7',
         right: groups('B3 E4 G4', 4) + groups('C4 E4 G4', 2) + groups('C4 F4 A4', 2) + 'B4:4 B4:2 B4:2',
         left: 'E3:4 C3:2 A2:2 ' + groups('B2 E3 G3', 4) + groups('B2 F#3 A3', 4),
+      }),
+      tune({
+        id: 'threeFour',
+        kind: 'Drill',
+        t: 'Long and very short, over three',
+        why: 'The tune of the Moonlight Sonata comes in like this. The very short note comes after the last of the three.',
+        src: 'Written for the game, from bar 5 of moonEasy (songs.js)',
+        k: 1,
+        bar: 4,
+        hb: 4,
+        bpm: 44,
+        loop: true,
+        rf: '3333 333 333333 3',
+        hand: {
+          keys: {47: 5, 52: 2, 55: 1, 71: 3},
+          text: 'Left hand: 5, 2, 1, even and soft. Right hand: finger 3 on B. The very short note comes last of all.',
+        },
+        h: 'Em Em Em Em',
+        right: 'B4 B4 B4 B4 B4:.75 B4:.25 B4:3 B4:.75 B4:.25 B4 B4:.75 B4:.25 B4 B4:4',
+        left: groups('B2 E3 G3', 12) + 'E3:4',
       }),
       'moonEasy',
     ],
@@ -499,11 +535,60 @@ export const CLASSICAL = [
 
   {
     t: 'Four sharps',
-    learn: 'C sharp minor has four sharps: F, C, G and D. The hand opens: fingers 1, 2 and 4.',
+    learn: 'C sharp minor has four sharps: F, C, G and D. After finger 4, the thumb goes under to E.',
     nick: 'Four sharps',
-    hear: {part: 1, n: 6}, // two beats of three
     card: {
       big: 'C sharp minor',
+      keys: {61: 3, 63: 4, 64: 1, 66: 2, 68: 3, 69: 1, 72: 2, 73: 3},
+    },
+    intro: [
+      {
+        say: 'Four sharps in the key signature: F, C, G and D. All four are black keys. Press C sharp.',
+        press: 61,
+        page: {k: 4, x: 'C#4 D#4 E4 F#4'},
+      },
+      {
+        say: 'B sharp is one key higher than B, and that is the white key C. Press B sharp.',
+        press: 60,
+        page: {k: 4, x: 'C#4 B#3 C#4:2'},
+      },
+    ],
+    parts: [
+      'C#m1',
+      tune({
+        id: 'nunSharp',
+        t: 'Evening Chorale in C sharp minor (Bach)',
+        parts: [
+          ['Right hand', 1, 4, 1, 'The tune you know, from C sharp up to G sharp. The thumb takes B sharp.', 'r'],
+          ['Left hand', 1, 4, 0, 'The three shapes you know, higher up: C sharp minor, G sharp, F sharp minor.', 'l'],
+          ['Both hands', 1, 4, 1, 'One note leads in. In bar 3 the chord changes in the middle.'],
+        ],
+        src: 'nunSich (rehearsals.js), moved up from A minor',
+        k: 4,
+        sym: true,
+        bar: 4,
+        pick: 1,
+        hb: 2,
+        bpm: 66,
+        rf: '5 4342 1235 4322 1'.repeat(2),
+        hand: {
+          keys: {49: 5, 52: 3, 56: 1, 73: 2, 75: 3, 76: 4, 80: 5},
+          text: 'Right hand: finger 2 on C sharp, little finger on the high G sharp. Left hand on the C sharp minor chord.',
+        },
+        h: 'C#m C#m G# G# F#m G# C#m C#m C#m C#m G# G# F#m G# C#m C#m',
+        right: 'G#5 E5 D#5 E5 C#5 B#4 C#5 D#5 G#5 F#5 E5 D#5:1.5 D#5:.5 C#5:3 '.repeat(2),
+        left: `r ${EVENING}C#3+E3+G#3:4 ${EVENING}C#3+E3+G#3:3`,
+      }),
+    ],
+  },
+
+  {
+    t: 'Octaves',
+    learn: 'The left hand plays octaves: low and high at once. The right hand opens to 1, 2 and 4.',
+    nick: 'Octaves',
+    hear: {n: 6}, // two beats of three
+    card: {
+      big: 'Octaves, and an open hand',
       keys: {56: 1, 61: 2, 64: 4},
     },
     intro: [
@@ -520,7 +605,6 @@ export const CLASSICAL = [
       },
     ],
     parts: [
-      'C#m1',
       tune({
         id: 'L33a',
         kind: 'Drill',

@@ -28,7 +28,7 @@ const suits = p =>
   'flute';
 const soloFor = p => {
   const x = WON.find(x => x.plays === suits(p));
-  return !x || p.duet || has(x) ? suits(p) : 'flute';
+  return !x || p.duet || p.guest || has(x) ? suits(p) : 'flute';
 };
 
 // The one in hand now. It stays until another tune needs another one.

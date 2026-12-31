@@ -98,8 +98,10 @@ export const playThrough = p => {
   if (isGoal(p.id)) (save.through ||= {})[p.id] = 1;
 };
 export const isThrough = p => !!save.through?.[p.id] && !save.mine[p.id];
+// A lesson that came into the list after you were past its place (js/renumber.js). It is not done, and nothing waits for it.
+const isPassed = l => !!save.passed?.[tuneOf(l).id];
 // What the road goes on for: the lesson is learned, or played through, so that nobody without a keyboard is locked out.
-export const ready = l => learned(l) || (played(l) && isThrough(tuneOf(l)));
+export const ready = l => learned(l) || (played(l) && isThrough(tuneOf(l))) || isPassed(l);
 // its mark in a word, or '' when some of it was not played yet
 export const markOf = l =>
   learned(l) ? 'learned' : !played(l) ? '' : isThrough(tuneOf(l)) ? 'played through' : 'played';
@@ -116,6 +118,18 @@ export function nextUp(v = lastOpen(), had) {
   const l = lessonNow(had);
   return l ? {id: 'lesson', l, v} : {id: needs(v).find(n => !n.done).id, v};
 }
+// The first lesson behind you that you have not played to its end: a new one, or one you left half done. The sitting of today brings it before what is next, one each time. Not one that would only be easier than what you play (2, see js/renumber.js).
+// A tune you missed is none of them: that comes back by itself.
+export const behind = () =>
+  LESSONS.find((l, i) => {
+    const mark = save.passed?.[tuneOf(l).id];
+    return i >= first() && !played(l) && (mark ? mark !== 2 : venueOf(l.id) < lastOpen());
+  });
+// why lesson l comes, or '' when it is not that one
+export const whyNow = l =>
+  !l || l !== behind()
+    ? ''
+    : `${stepsDone(l).includes(true) && save.passed?.[tuneOf(l).id] !== 1 ? 'Not finished yet' : 'New since you were here'}: ${l.nick}`;
 // Your level: the first lesson you are not through with. When all are, it is the last one, until the road opens further.
 export const levelNow = () => {
   const set = setFor(lastOpen());
@@ -266,4 +280,4 @@ export function readOn() {
   return at;
 }
 // a reading line went well in this hand position, by its place in POS. save.lines keeps them, also when the dream sets save.rp anew.
-export const readWell = pos => ((save.lines ||= {})[pos] = 1);
+export const readWell = pos => pos >= 0 && ((save.lines ||= {})[pos] = 1); // -1: a position of MINOR in reading.js, which counts for nothing

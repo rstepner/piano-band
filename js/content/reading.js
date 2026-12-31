@@ -6,6 +6,7 @@ import {UNSEEN} from './unseen.js';
 import {any} from '../util.js';
 
 // a level's reading line: in the level's hand position, or an easier one while reading is still catching up (save.rp, set by the dream)
+// i: the hand position, by its place in POS, or 'Am' or 'Em' for one of MINOR. These two are read in their lessons only.
 // step: the rhythm that the lesson is about, by its place in STEPS. Then the line is always made up.
 // most: the last step it may go to, so that the warm-up asks for no rhythm before its lesson (readMost() in play/progress.js).
 // three: tunes with three beats may come too.
@@ -13,6 +14,7 @@ export const rl = (i, lh, step, most, three = true) => ({
   t: 'Reading line',
   kind: 'Read',
   gen() {
+    if (MINOR[i]) return line(MINOR[i], lh, step);
     const at = Math.min(i, save.rp ?? 9);
     if (step !== undefined) return line(POS[at], lh, step);
     return {...((!save.unseen?.real && unseen(at, lh, most, three)) || line(POS[at], lh, stepNow(most))), most};
@@ -205,6 +207,27 @@ export const POS = [
     'Little finger on D, the middle line of the bass staff. Finger 3 is F sharp.',
   ],
 ];
+// The minor ones, the same way. The warm-up, the dream and the list of lines go by POS, so they are not in it.
+export const MINOR = {
+  Am: [
+    'A position',
+    33,
+    19,
+    0,
+    'Am Am E Am',
+    'Thumb on the A over middle C, in the second space.',
+    'Little finger on low A, the first space of the bass staff.',
+  ],
+  Em: [
+    'E position',
+    30,
+    23,
+    1,
+    'Em Em B Em',
+    'Thumb on E, the lowest line. Finger 2 is F sharp.',
+    'Little finger on E, the third space of the bass staff. Finger 4 is F sharp.',
+  ],
+};
 const SIGNS = POS.map(p => p[3]);
 // The position a real tune comes with: the one with its signs, or the last one when it has a sharp or a flat that its key has not.
 const posFor = ({k, x}) =>

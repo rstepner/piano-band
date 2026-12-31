@@ -23,7 +23,9 @@ import {tune} from './tune.js';
 // one new thing each: a short drill, then a tune that uses it
 const CPOS = {60: 1, 62: 2, 64: 3, 65: 4, 67: 5};
 const CPOSL = {48: 5, 50: 4, 52: 3, 53: 2, 55: 1};
-const CCH = {48: 5, 52: 3, 55: 1};
+const CCH = {48: 5, 52: 3, 55: 1},
+  FCH = {48: 5, 53: 2, 57: 1},
+  GCH = {47: 5, 50: 3, 55: 1};
 const RH = {keys: CPOS, text: 'Right hand in C position: thumb on middle C, one finger per key.'};
 // lessons 1 and 2 have three keys, and C position is new in lesson 3
 const CDE = {keys: {60: 1, 62: 2, 64: 3}, text: 'Right hand. Thumb on middle C, finger 2 on D, finger 3 on E.'};
@@ -194,7 +196,7 @@ export const LESSONS = [
         page: {x: 'E4'},
       },
       {
-        say: 'From a line to the next space is a step. From a line to the next line is a skip, or a third: one key left out. Press G.',
+        say: 'From a line to the next space is a step, or a second. From a line to the next line is a skip, or a third: one key left out. Press G.',
         press: 67,
         page: {x: 'E4 F4 E4 G4'},
       },
@@ -388,9 +390,9 @@ export const LESSONS = [
       },
       {say: 'Now the right thumb, on middle C. Press it.', press: 60, keys: CPOS},
       {
-        say: 'Two staffs are read together. Notes above each other are played at the same time. C up to G is a fifth: five keys. Press G with your left thumb.',
+        say: 'Two staffs are read together. Notes above each other are played at the same time. C up to F is a fourth, C up to G is a fifth: count the keys. Press G with your left thumb.',
         press: 55,
-        page: {x: 'C3+E4:4 G3+E4:4'},
+        page: {x: 'C3+E4:4 F3+F4:4 G3+E4:4'},
       },
     ],
     parts: [
@@ -523,6 +525,16 @@ export const LESSONS = [
         press: 60,
         page: {right: 'C4:2 r:2'},
       },
+      {
+        say: 'A block that hangs under a line is a rest for the whole bar. Press E, and count four beats of silence.',
+        press: 64,
+        page: {right: 'E4:4 r:4'},
+      },
+      {
+        say: 'The small sign with one hook is an eighth rest: half a beat of silence. Press G.',
+        press: 67,
+        page: {right: 'G4:.5 r:.5 G4:.5 r:.5 G4:2'},
+      },
     ],
     parts: [
       tune({
@@ -562,11 +574,11 @@ export const LESSONS = [
     ],
   },
   {
-    t: 'Three chords',
+    t: 'Two chords',
     learn: 'A chord is three notes at once. This is C, with fingers 5, 3 and 1.',
-    can: 'You can play C, F and G from their names, under a song.',
-    nick: 'Three chords',
-    card: {big: 'Chords C, F and G', keys: CCH},
+    can: 'You can play C and G from their names, under a song.',
+    nick: 'Two chords',
+    card: {big: 'Chords C and G', keys: CCH, shapes: [CCH, GCH]},
     intro: [
       {
         say: 'Three notes at once make a chord. Left little finger on C. Press it.',
@@ -586,6 +598,61 @@ export const LESSONS = [
         press: 48,
         page: {x: 'C3+E3+G3:4', h: 'C', sym: true},
       },
+      {
+        say: 'G is G, B and D. Here B is at the bottom, and the name stays G. The thumb does not move. Press B.',
+        press: 47,
+        keys: GCH,
+        left: true,
+      },
+    ],
+    parts: [
+      tune({
+        id: 'twoChords',
+        kind: 'Chords',
+        t: 'From C to G and back',
+        why: 'Mary Had a Little Lamb needs only these two chords.',
+        src: 'Written for the game',
+        bar: 4,
+        hb: 2,
+        bpm: 60,
+        loop: true,
+        lh: true,
+        sym: true,
+        hand: {keys: CCH, text: 'Left hand: C is C E G, G is B D G. The thumb stays on G.'},
+        h: 'C C G G C G C C',
+        x: `${C}:4 ${G}:4 ${C}:2 ${G}:2 ${C}:4`,
+      }),
+      tune({
+        id: 'maryChords',
+        t: 'Mary Had a Little Lamb, the chords',
+        parts: [
+          ['First line', 1, 4, 0, 'The flute has the tune. Two bars of C, then G, and back to C.'],
+          ['Second line', 5, 8, 0, 'The same chords again. The last C comes with the last note of the tune.'],
+        ],
+        src: 'The tune of mary. Left hand written for the game',
+        duet: true,
+        duo: false,
+        sym: true,
+        bar: 4,
+        bpm: 76,
+        hand: {
+          keys: CCH,
+          text: 'The flute has the tune. You play each chord on beat 1 with your left hand.',
+        },
+        h: 'C C G C C C G C',
+        left: `${C}:4 ${C}:4 ${G}:4 ${C}:4 `.repeat(2),
+        right: 'E4 D4 C4 D4 E4 E4 E4:2 D4 D4 D4:2 E4 E4 E4:2 E4 D4 C4 D4 E4 E4 E4 E4 D4 D4 E4 D4 C4:4',
+      }),
+    ],
+  },
+  {
+    t: 'Three chords',
+    learn: 'The third chord is F. The little finger stays on C, with F and A over it.',
+    can: 'You can play C, F and G from their names, under a song.',
+    nick: 'Three chords',
+    card: {big: 'The chord of F', keys: FCH},
+    hear: {from: 1, n: 1}, // F: the other two are known
+    intro: [
       {
         say: 'F is F, A and C. Here C is at the bottom, and the name stays F. Press F.',
         press: 53,
@@ -908,7 +975,7 @@ export const LESSONS = [
         id: 'three',
         kind: 'Drill',
         t: 'One low note, three beats',
-        why: "Lavender's Blue goes the same way. At the end of a big skip, finger 5 reaches one key further, to A.",
+        why: "Lavender's Blue goes the same way. At the end of a big skip, finger 5 reaches one key further, to A: C up to A is a sixth.",
         src: 'Written for the game',
         bar: 3,
         bpm: 80,
@@ -925,7 +992,7 @@ export const LESSONS = [
         id: 'lavender',
         t: "Lavender's Blue",
         parts: [
-          ['Up to G and A', 1, 4, 0, 'The skips you just played: C up to G, then C up to A.', 'r'],
+          ['Up to G and A', 1, 4, 0, 'The skips you just played: C up to G, a fifth, then C up to A, a sixth.', 'r'],
           ['Both hands', 1, 4, 0, 'Two bars on C, two bars on F. Each low note lasts three beats.'],
           ['Ending', 5, 8, 0, 'It starts the same. Then F, E, D and home to C, over G and C.'],
         ],
@@ -961,11 +1028,6 @@ export const LESSONS = [
         page: {k: 1, x: 'E4 F#4 G4:2'},
       },
       {
-        say: 'The tune sits high, up to the G on top of the staff. Press that G with your little finger.',
-        press: 79,
-        keys: {72: 1, 74: 2, 76: 3, 78: 4, 79: 5},
-      },
-      {
         say: 'The scale begins on the G below middle C. It hangs under two short lines. Press it with your thumb.',
         press: 55,
         page: {right: 'C4 B3 A3 G3'},
@@ -973,7 +1035,52 @@ export const LESSONS = [
     ],
     parts: [
       'G1',
-      'G1l',
+      rl(1, false, UP),
+      tune({
+        id: 'goodKing',
+        t: 'Good King Wenceslas',
+        parts: [
+          ['First line', 1, 4, 0, 'From G down to D is a fourth. Then E, D, E, and finger 3 on F sharp.', 'r'],
+          ['Left hand', 1, 8, 0, 'Your C position: the thumb on G, then C and D.', 'l'],
+          ['Both hands', 1, 4, 0, 'One long note under each bar, and two in bar 3.'],
+          ['Second line', 5, 8, 0, 'From the high D down to G. On that long G the hand moves back down.'],
+        ],
+        src: '"Carols Old and Carols New", 1916, no. 415, soprano, read from a typed copy (Open Hymnal Project): bars 1 to 4 and 9 to 12. Printed in A, moved to G. Left hand written for the game',
+        k: 1,
+        bar: 4,
+        hb: 2,
+        bpm: 90,
+        rf: '4445 441 2123 44 5432 321 2123 44',
+        hand: {
+          keys: {48: 5, 50: 4, 55: 1, 62: 1, 64: 2, 66: 3, 67: 4, 69: 5},
+          text: 'Right hand: finger 4 on G, thumb on D. Left hand in C position.',
+        },
+        h: 'G G G G C D G G G D G G C D G G',
+        right: 'G4 G4 G4 A4 G4 G4 D4:2 E4 D4 E4 F#4 G4:2 G4:2 D5 C5 B4 A4 B4 A4 G4:2 E4 D4 E4 F#4 G4:2 G4:2',
+        left: 'G3:4 G3:4 C3:2 D3:2 G3:4 G3:4 G3:4 C3:2 D3:2 G3:4',
+      }),
+    ],
+  },
+  {
+    t: 'High G and low G',
+    learn: 'Five keys higher up: thumb on C, and the little finger on the G over the staff.',
+    nick: 'High and low G',
+    card: {big: 'Up to high G', keys: {72: 1, 74: 2, 76: 3, 78: 4, 79: 5}},
+    hear: {part: 0, from: 6, n: 5},
+    intro: [
+      {
+        say: 'The Minuet sits high, up to the G on top of the staff. Press that G with your little finger.',
+        press: 79,
+        keys: {72: 1, 74: 2, 76: 3, 78: 4, 79: 5},
+      },
+      {
+        say: 'The left hand starts on low G, the lowest line. The five keys from there go up to D. Press low G.',
+        press: 43,
+        keys: {43: 5, 45: 4, 47: 3, 48: 2, 50: 1},
+        left: true,
+      },
+    ],
+    parts: [
       tune({
         id: 'gHigh',
         kind: 'Drill',
@@ -991,8 +1098,8 @@ export const LESSONS = [
         h: 'G C C G',
         x: 'G4 A4 B4 C5 D5:1 G4:1 C5 D5 E5 F#5 G5:1 G4:1 C5 D5 E5 F#5 G5:1 G4:1 D5 C5 B4 A4 G4:2',
       }),
+      'G1l',
       rl(1, true, 1),
-      rl(1, false, UP),
       tune({
         id: 'L7b',
         t: 'Minuet in G (Petzold)',
@@ -1085,6 +1192,40 @@ export const LESSONS = [
         press: 73,
         page: {k: 2, x: 'B4 C#5 D5:2'},
       },
+    ],
+    parts: [
+      'D1',
+      rl(3, false, UP),
+      tune({
+        id: 'joyD',
+        t: 'Joy to the World in D',
+        parts: [
+          ['Down the scale', 1, 4, 0, 'The tune you know, down your D scale. Finger 4 is on C sharp.', 'r'],
+          ['Both hands', 1, 4, 0, 'The left hand holds one note in each bar: D, D, A, D.'],
+          ['Back up', 5, 7, 0.5, 'From A back up to the high D, over G, A and D.'],
+        ],
+        src: 'The tune and the left hand of L4b, moved up to D',
+        k: 2,
+        bar: 2,
+        bpm: 70,
+        rf: '54321321 233445',
+        hand: {
+          keys: {50: 5, 55: 2, 57: 1, 74: 5, 73: 4, 71: 3, 69: 2, 67: 1},
+          text: 'Right hand: finger 5 on the high D, then down the whole scale. Left little finger on D.',
+        },
+        h: 'D D A D G A D',
+        right: 'D5 C#5:.5 B4:.5 A4:1.5 G4:.5 F#4 E4 D4:1.5 A4:.5 B4:1.5 B4:.5 C#5:1.5 C#5:.5 D5:2',
+        left: 'D3:2 D3:2 A3:2 D3:2 G3:2 A3:2 D3:2',
+      }),
+    ],
+  },
+  {
+    t: 'The chords of D',
+    learn: 'D, G and A are the three chords of D. This is D, with F sharp in the middle.',
+    nick: 'Chords of D',
+    card: {big: 'Chords D, G and A', keys: {50: 5, 54: 3, 57: 1}},
+    hear: {n: 1},
+    intro: [
       {
         say: 'Your three chords move with you. In D they are D, G and A. This is D: D, F sharp, A. Press D.',
         press: 50,
@@ -1092,11 +1233,9 @@ export const LESSONS = [
       },
     ],
     parts: [
-      'D1',
-      'D1l',
       'chD',
+      'D1l',
       rl(3, true, 1),
-      rl(3, false, UP),
       // the first verse line once, not twice, and then the refrain
       tune({
         id: 'nowell',

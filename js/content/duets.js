@@ -1,11 +1,13 @@
-// The tunes of the open mic: the soloist plays the tune, and you play the chords under it.
+// The tunes of the open mic. The soloist begins, and you play the chords. Then the tune is yours too, over the same chords, and the soloist comes back at the end.
 //
-// In the studio the right hand is yours under the soloist: solo in tune.js.
-// duet   the right hand is the soloist's: it is printed faint, and the flute, the violin or the sax plays it (soloist.js). You play the left hand.
+// solo   what the soloist plays (tune.js). The page does not print it.
+// guest  you play for somebody else, who has every instrument (soloist.js).
 // holds  [[beat, more], ...] the soloist stays on this beat, for so many beats more. It is printed as a pause sign, and the band waits too.
-// The chords are the three of L6a. The tunes stand in the game already: Oh! Susanna is L6b, Jingle Bells L2b, the Saints L24b.
+// Two lessons have the other way (lessons.js): duet: true, and the whole right hand is the soloist's. It is printed faint, and you play the left hand.
+// The chords are the three of L6a, one on beat 1 as in L6b. The tunes stand in the lessons before: Oh! Susanna is L6b, Jingle Bells bellsBoth and with its dot L2b, the Saints saintsEven.
 
-import {tune} from './tune.js';
+import {up8} from './songs.js';
+import {solo, tune} from './tune.js';
 
 // The song as the lessons have it: the first half of the verse, then the chorus, which ends with the second line of the verse
 const line2 = 'C4:.5 D4:.5 E4 G4 G4:1.5 A4:.5 G4 E4 C4:1.5 D4:.5 E4 E4 D4 D4 C4:4 ';
@@ -18,41 +20,45 @@ export const SUSANNA = {
 const C = 'C3+E3+G3',
   F = 'C3+F3+A3',
   G = 'B2+D3+G3',
-  whole = s => [...s].map(c => `${{C, F, G}[c]}:4 `).join(''),
-  halves = s => [...s].map(c => `${{C, F, G}[c]}:2 `.repeat(2)).join('');
+  whole = s => [...s].map(c => `${{C, F, G}[c]}:4 `).join('');
 const HAND = {
-  keys: {48: 5, 52: 3, 55: 1},
-  text: 'The soloist has the tune. You play the chords with your left hand, and wait when the soloist waits.',
+  keys: {48: 5, 52: 3, 55: 1, 60: 1, 62: 2, 64: 3, 65: 4, 67: 5},
+  text: 'The soloist begins, and you play the chords with your left hand. Then your right hand has the tune, in C position. Wait at each pause sign.',
 };
-const susanna =
-    'E4 G4 G4:1.5 A4:.5 G4 E4 C4:1.5 D4:.5 E4 E4 D4 C4 D4:3 C4:.5 D4:.5 E4 G4 G4:1.5 A4:.5 G4 E4 C4:1.5 D4:.5 E4 E4 D4 D4 ',
-  bells = 'E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4:1.5 D4:.5 E4:4 F4 F4 F4:1.5 F4:.5 F4 E4 E4 E4:.5 E4:.5 ',
-  saints =
-    'G4:2.5 C4 E4 F4 G4:2.5 C4 E4 F4 G4:2.5 E4 C4 E4 D4:3 E4 D4 C4:1.5 C4 E4:1 G4 G4 G4 F4:2.5 E4 F4 G4:1.5 E4 C4:1 D4:1 ';
-const both = {duet: true, duo: false, bar: 4, sym: true, hand: HAND};
+const susanna = 'E4 G4 G4:1.5 A4:.5 G4 E4 C4:1.5 D4:.5 E4 E4 D4 ',
+  susannaEnd = 'E4 G4 G4:1.5 A4:.5 G4 E4 C4:1.5 D4:.5 E4 E4 D4 D4 C4:4 ',
+  bells = 'E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4:1.5 D4:.5 E4:4 ',
+  bells2 = 'F4 F4 F4:1.5 F4:.5 F4 E4 E4 E4:.5 E4:.5 ',
+  saints = 'G4:2 E4:2 C4:2 ';
+const both = {guest: true, bar: 4, sym: true, hand: HAND};
+// the soloist: the first half, rests while you have the tune, and the last bars together with you
+const sings = (first, rests, last, up) => solo(`${up8(first)}r:${rests} ${up8(last)}`, up);
 
 export const DUETS = [
   tune({
     ...both,
     id: 'sg1',
     t: 'Oh! Susanna, with a flute',
-    pick: 1,
+    hb: 2,
     bpm: 84,
-    h: 'C C C G C C G C C C C G C C G C',
+    h: 'C C C C C C G G C C C C C G C C C C C C C C G G C C C C C G C C',
     holds: [
       [13, 1],
       [45, 1],
       [58, 0.3],
       [59, 0.6],
     ],
-    left: `r:1 ${whole('CCCGCC')}${C}:2 ${G}:2 ${C}:4 ${halves('CCCGCC')}${C}:2 ${G}:2 ${C}:4`,
-    right: `C4:.5 D4:.5 ${susanna}C4:3 C4:.5 D4:.5 ${susanna}C4:4`,
+    rf: '12 3445 4212 3321 212 3445 4212 3322 1',
+    solo: sings(`C4:.5 D4:.5 ${susanna}C4 D4:3 C4:.5 D4:.5 ${susannaEnd}`, 16, susannaEnd, 1),
+    left: `${whole('CCCGCC')}${C}:2 ${G}:2 ${C}:4 `.repeat(2),
+    right: `${'r:4 '.repeat(7)}r:3 C4:.5 D4:.5 ${susanna}C4 D4:3 C4:.5 D4:.5 ${susannaEnd}`,
   }),
   tune({
     ...both,
     id: 'sg2',
     t: 'Jingle Bells, with a violin',
     bpm: 92,
+    pos: 28,
     h: 'C C C C F C G G C C C C F C G C',
     holds: [
       [14, 1],
@@ -60,24 +66,27 @@ export const DUETS = [
       [58, 0.3],
       [59, 0.6],
     ],
-    left: `${whole('CCCCFCGG')}${halves('CCCCFCG')}${C}:4`,
-    right: `${bells}E4 D4 D4 E4 D4:2 G4:2 ${bells}G4 G4 F4 D4 C4:4`,
+    solo: sings(`${bells}${bells2}E4 D4 D4 E4 D4:2 G4:2 `, 16, `${bells2}G4 G4 F4 D4 C4:4`),
+    left: whole('CCCCFCGGCCCCFCGC'),
+    right: `${'r:4 '.repeat(8)}${bells}${bells2}G4 G4 F4 D4 C4:4`,
   }),
+  // Its rhythm is the one of saintsEven, as swing comes later
   tune({
     ...both,
     id: 'sg3',
     t: 'When the Saints, with a sax',
-    pick: 1.5,
-    bpm: 92,
-    def: 0.5,
-    h: 'C C C G C F C C C C C G C F C C',
+    hb: 2,
+    bpm: 96,
+    pos: 28,
+    h: 'C C C C C C C C C C C C G G G G C C C C F F F F C C C G C C',
     holds: [
-      [14, 1],
-      [46, 1],
-      [58, 0.3],
-      [59, 0.6],
+      [12, 1],
+      [45, 1],
+      [54, 0.3],
+      [55, 0.6],
     ],
-    left: `r:1.5 ${whole('CCCGCF')}${C}:2 ${G}:2 ${C}:4 ${halves('CCCGCF')}${C}:2 ${G}:2 ${C}:4`,
-    right: `C4 E4 F4 ${saints}C4:2.5 C4 E4 F4 ${saints}C4:4`,
+    solo: sings(`C4 E4 F4 G4:5 C4 E4 F4 G4:5 C4 E4 F4 ${saints}E4:2 D4:6 `, 16, `E4 F4 ${saints}D4:2 C4:4`, 3),
+    left: `${whole('CCCCCCGGCCFFC')}${C}:2 ${G}:2 ${C}:4`,
+    right: `${'r:4 '.repeat(7)}r:2 E4 D4 C4:3 C4 E4:2 G4:2 G4 F4:5 E4 F4 ${saints}D4:2 C4:4`,
   }),
 ];

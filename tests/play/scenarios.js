@@ -398,7 +398,7 @@ export const SCENARIOS = {
       await t.tap('orchestra');
       must(
         'it says the level: ' + (await words(t, '.w-level')),
-        /^Level 17 .*start here/.test(await words(t, '.w-level')),
+        /^Level 19 .*start here/.test(await words(t, '.w-level')),
       );
       await skipScene(t);
       must('the first screen', (await screen(t)) === 'front');
@@ -495,24 +495,24 @@ export const SCENARIOS = {
       must('it begins with lesson 1', (await stepNow(t)) === 'show' && (await saved(t)).piece === 'L1');
     },
   },
-  // the dream again, for who was put at lesson 17 and had a bad day: the road stays open, and the card tells where the lessons go on
+  // the dream again, for who was put at lesson 19 and had a bad day: the road stays open, and the card tells where the lessons go on
   'dream-again': {
     store: J({...NEW, from: at('D1'), first: 'L8c', rp: 2, open: 2, star: {gig0: 2}}),
     async run(t) {
       await t.tap('profile');
-      must('the profile says the level', (await words(t, '.level')).startsWith('Lesson 17 of '));
+      must('the profile says the level', (await words(t, '.level')).startsWith('Lesson 19 of '));
       await t.tap('findLevel');
       await toTheDream(t);
       await dream(t, () => false);
       await t.adv(900);
       await t.tap('orchestra');
       const says = await words(t, '.w-level');
-      must('it says what changed: ' + says, /^Level 1 .*go on at level 12\./.test(says));
+      must('it says what changed: ' + says, /^Level 1 .*go on at level 13\./.test(says));
       await skipScene(t);
       const {open, star, rp} = await saved(t);
       must('the road and the stars stay, reading is easier', open === 2 && star.gig0 === 2 && rp === 0);
       await lesson(t);
-      must('that is the next lesson', (await words(t, SEL.warm)).includes('Lesson 12.'));
+      must('that is the next lesson', (await words(t, SEL.warm)).includes('Lesson 13.'));
     },
   },
 
@@ -611,9 +611,9 @@ export const SCENARIOS = {
   },
   // a chord counts when all its keys were played, in any order, and a lost piano ends it
   'copy-chord': {
-    store: J({...FULL, piece: at('L6a')}),
+    store: J({...FULL, piece: at('twoChords')}),
     async run(t) {
-      await choose(t, at('L6a'));
+      await choose(t, at('twoChords'));
       await t.tap('play');
       await t.tap('copyNext'); // its intro
       await heardIt(t);
@@ -2138,7 +2138,7 @@ export const SCENARIOS = {
       must('the tour is open', (await saved(t)).open === 3);
     },
   },
-  // for the soloist you play only the chords
+  // the soloist has the first half of the tune and you the second, over your chords all the way
   duet: {
     store: J({...NEW, ...doneTo(upTo(1)), open: 1, star: {gig0: 2}}),
     async run(t) {
@@ -2152,13 +2152,18 @@ export const SCENARIOS = {
       );
       await t.tap('warmGo');
       await t.play('chords', {beat: 700, ledBeat: 60000 / 92, until: '#warm:not([hidden])'});
+      must('then the tune over them: ' + (await words(t, SEL.warm)), (await words(t, SEL.warm)).includes('Your turn'));
+      await t.tap('warmGo');
+      await t.play('both hands', {beat: 700, ledBeat: 60000 / 92, until: '#warm:not([hidden])'});
       must('then the gig', (await words(t, SEL.warm)).includes('Night with a soloist'));
       await t.tap('warmGo');
       const hands = await t.evalIn(async () => {
         const {g} = await import('/js/state.js');
-        return [g.ev.every(e => e.n.every(n => n.lh)), g.gh.length > 40];
+        const at = lh => g.ev.filter(e => e.n.some(n => n.lh === lh)).map(e => e.at ?? e.p),
+          half = Math.max(...at(true)) / 2;
+        return [Math.min(...at(true)) < 4, Math.min(...at(false)) > half - 4, g.gh.length > 20];
       });
-      must('the left hand is yours, the soloist has the tune', hands.every(Boolean));
+      must('your chords all the way, the tune is yours in the second half: ' + hands, hands.every(Boolean));
       must('the soloist is there', await shown(t, '#p3'));
     },
   },
@@ -2650,15 +2655,15 @@ export const SCENARIOS = {
       const {pd, star, piece, from} = await saved(t);
       must(
         'the steps moved: ' + J(pd),
-        J(pd) === J({L20: {0: 1, 1: 1}, L22: {0: 1}, L21: {0: 1}, L8: {0: 1}, L24: {1: 1, 2: 1}, L49: {0: 1, 1: 1}}),
+        J(pd) === J({L23: {0: 1, 1: 1}, L25: {0: 1}, L8: {0: 1}, L27: {1: 1}, L52: {0: 1, 1: 1}}),
       );
-      must('and their stars: ' + J(star), J(star) === J({gig0: 2, 'L49.1': 1}));
-      must(`you were at ${piece}, and began at ${from}`, piece === 'L22' && from === 'L19');
+      must('and their stars: ' + J(star), J(star) === J({gig0: 2, 'L52.1': 1}));
+      must(`you were at ${piece}, and began at ${from}`, piece === 'L25' && from === 'L22');
       const now = await t.evalIn(async () => (await import('/js/play/progress.js')).lessonNow().id);
       must('the new first lesson comes next: ' + now, now === at('susannaRight'));
       const fresh = await t.evalIn(async () => {
         const [{isNew}, {LESSONS}] = await Promise.all([import('/js/play/copy.js'), import('/js/content/lessons.js')]);
-        return ['L22', 'L24'].map(id => isNew(LESSONS.find(l => l.id === id)));
+        return ['L25', 'L27'].map(id => isNew(LESSONS.find(l => l.id === id)));
       });
       must(
         'a lesson still shows its new thing when only later steps of it are done: ' + fresh,
