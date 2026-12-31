@@ -4361,6 +4361,12 @@ html:not(.upright) .tell:has(.ease:not([hidden])) {
     margin-right: calc(98 * var(--u));
   }
 }
+/* again, the lamp and the ear at once: the row is wider than its column */
+html:not(.upright)
+  .tell:has([data-w='again']:not([hidden]) ~ [data-w='idea']:not([hidden]) ~ [data-w='hear']:not([hidden]))
+  > div:first-child {
+  margin-right: calc(46 * var(--u));
+}
 /* the seconds until it starts by itself */
 .tell .go {
   position: relative;

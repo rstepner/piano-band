@@ -2,6 +2,7 @@
 // js/draw/show.js draws one, js/play/copy.js plays it. Here is only what is in it.
 //
 // SHOWS has one for each lesson, by the id of a piece in that lesson: its first step, if that has no other lesson. A lesson without one starts with its intro or its bit.
+// When a piece moves to another lesson, look if its animation still shows the new thing of that lesson.
 // It takes 6 to 12 seconds with everything, and shows one thing. Its notes are the ones the lesson teaches: look at its first step.
 // tests/content.test.js tells what is wrong with one.
 //

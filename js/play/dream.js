@@ -138,12 +138,12 @@ async function woke({res}) {
   await inHall({from: BARS / 2, groups: () => [0, 1, 2, 3], clap: true});
   flow.busy = false;
   obEnd();
-  const number = l => `Lesson ${LESSONS.indexOf(l) + 1} of ${LESSONS.length}`,
+  const place = l => `Lesson ${LESSONS.indexOf(l) + 1} of ${LESSONS.length}`,
     says = begun ? changed(l, was) : 'Your lessons in Career start here.';
-  // The road shows the place that Career opens at, and the number of the lesson that comes next there. After an earlier lesson in the dream that is not l.
+  // The road shows the place that Career opens at, and the number of the lesson that comes next there. After a lower level in the dream that is not l.
   wakeUp(
-    {name: `${number(l)}: ${nick(l)}`, says},
-    {from, to: lastOpen(), level: number(lessonNow() || levelNow()), says},
+    {name: `${place(l)}: ${nick(l)}`, says},
+    {from, to: lastOpen(), level: place(lessonNow() || levelNow()), says},
   );
   to.front();
 }

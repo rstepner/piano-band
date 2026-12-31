@@ -21,8 +21,8 @@ import {PASS, dotsOf, gigPassed, enough, gigStars, near} from '../play/progress.
 import {finale, finaleLeft} from '../play/finale.js';
 import {STARS, UNHEARD, apart, count} from '../play/score.js';
 import {TAKES, gig, pick} from '../play/sets.js';
-import {opening} from '../scenes/scenes.js';
 import {said, tellHow} from '../play/tale.js';
+import {opening} from '../scenes/scenes.js';
 import {playTape, taped} from '../play/tape.js';
 import {useScreen} from '../piano/input.js';
 import {performAgain} from '../play/bookings.js';
