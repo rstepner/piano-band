@@ -228,6 +228,238 @@ export const SHOWS = {
       {show: 'arrow', at: 6, from: 72, to: 73, word: '♯'},
     ],
   },
+
+  // ---------- jazz city ----------
+  offBeat: {
+    bpm: 44,
+    bar: 2,
+    right: 'E4:.5 C4:.25 C4:.25 E4:.5 C4:.25 C4:.25 C4:.25 E4:.5 C4:.25 C4:.25 E4:.5 C4:.25',
+    rightHand: '3 1 1 3 1 1 1 3 1 1 3 1',
+    say: [
+      [0, 'The long note is on the beat.'],
+      [2, 'Short, long, short: now it comes between the beats.'],
+    ],
+    marks: [
+      {show: 'beats', at: 0, to: 2, word: 'on the beat'},
+      {show: 'beats', at: 2, to: 4, word: 'between'},
+      {show: 'ring', at: 2.25},
+    ],
+  },
+  L22a: {
+    bpm: 48,
+    bar: 2,
+    def: 0.5,
+    left: 'C3:1 E3+G3+C4:1 C3 E3+G3+C4 G2 E3+G3+C4 C3 E3+G3+C4:1.5',
+    leftHand: '5 531 5 531 5 531 5 531',
+    say: [
+      [0, 'A low note, then jump up to the chord.'],
+      [2, 'Low on the beat, and the chord in between.'],
+    ],
+    marks: [
+      {show: 'arrow', at: 1, till: 2, from: 48, to: 52, word: 'jump'},
+      {show: 'beats', at: 2, to: 6},
+    ],
+  },
+  L23a: {
+    bpm: 48,
+    right: 'C4 Eb4 F4 F#4 G4 Bb4 C5',
+    rightHand: '1 2 3 4 1 2 3',
+    say: [
+      [0, 'The blues scale leaps over some keys.'],
+      [2, 'F sharp slips in between F and G.'],
+      [4, 'After finger 4, the thumb goes under to G.'],
+    ],
+    marks: [
+      {show: 'arrow', at: 3, till: 4, from: 65, to: 66, word: '♯'},
+      {show: 'ring', at: 3, till: 4},
+      {show: 'arrow', at: 4, from: 66, to: 67, word: 'thumb under'},
+    ],
+  },
+  L24a: {
+    bpm: 66,
+    def: 0.5,
+    left: 'C3+G3 C3+G3 C3+A3 C3+A3 C3+G3 C3+G3 C3+A3 C3+A3 C3+G3 C3+G3 C3+A3 C3+A3 C3+G3 C3+G3 C3+A3 C3+A3',
+    leftHand: '52 52 51 51 52 52 51 51 52 52 51 51 52 52 51 51',
+    swing: 4,
+    say: [
+      [0, 'Even: two notes of the same length.'],
+      [4, 'Swing: the first is long, the second is short.'],
+    ],
+    marks: [
+      {show: 'beats', at: 0, to: 4, word: 'even'},
+      {show: 'beats', at: 4, to: 8, word: 'swing'},
+    ],
+  },
+  L25a: {
+    bpm: 53,
+    k: -1,
+    left: 'F2 Eb3 F2+Eb3:2 Bb2+Ab3:2 C3+Bb3:2',
+    leftHand: '5 1 51 51 51',
+    say: [
+      [0, 'Little finger on F, thumb on E flat.'],
+      [2, 'Two notes make a blues chord.'],
+      [4, 'The same shape moves up: B flat, then C.'],
+    ],
+    marks: [
+      {show: 'chord', at: 2, till: 4},
+      {show: 'chord', at: 4, till: 6},
+      {show: 'chord', at: 6},
+    ],
+  },
+
+  // ---------- pop city ----------
+  L26a: {
+    bpm: 52,
+    right: 'E4+G4+C5 D4+G4+B4 E4+A4+C5 F4+A4+C5 E4+G4+C5 D4+G4+B4 E4+A4+C5 F4+A4+C5',
+    rightHand: '125 135 135 135 125 135 135 135',
+    say: [
+      [0, 'Four chords, and the hand hardly moves.'],
+      [4, 'Then the same four again: that is the loop.'],
+    ],
+    marks: [
+      {show: 'group', at: 0, to: 4, word: 'C, G, Am, F'},
+      {show: 'group', at: 4, to: 8, word: 'again'},
+    ],
+  },
+  L28a: {
+    bpm: 66,
+    k: 2,
+    right: 'D4+G4+A4:4 D4+F#4+A4:4',
+    rightHand: '145 135',
+    say: [
+      [0, 'This chord waits. Its G wants to go down.'],
+      [4, 'Down to F sharp, and it is home.'],
+    ],
+    marks: [
+      {show: 'keys', at: 0, till: 4, keys: [67], word: 'waits'},
+      {show: 'arrow', at: 4, from: 67, to: 66, word: 'home'},
+    ],
+  },
+  L29a: {
+    bpm: 56,
+    def: 0.5,
+    right: 'C4 D4 E4 F4 G4:2 F4 G4 A4 Bb4 C5:2',
+    rightHand: '1 2 3 4 5 1 2 3 4 5',
+    say: [
+      [0, 'Five fingers, with the thumb on C.'],
+      [4, 'Now the thumb is on F.'],
+      [6, 'B flat keeps the shape the same.'],
+    ],
+    marks: [
+      {show: 'keys', at: 0, till: 4, keys: [60, 62, 64, 65, 67], word: 'thumb on C'},
+      {show: 'keys', at: 4, keys: [65, 67, 69, 70, 72], word: 'thumb on F'},
+      {show: 'ring', at: 5.5},
+    ],
+  },
+  L21a: {
+    k: 2,
+    bar: 3,
+    left: 'G3+B3+D4:3 G3+B3+D4+F#4:3 G3+B3+D4+F#4:3',
+    leftHand: '532 5321 5321',
+    say: [
+      [0, 'Three notes: a chord you know.'],
+      [3, 'One more on top makes it a seventh chord.'],
+      [6, 'Count up from G: F sharp is note seven.'],
+    ],
+    marks: [
+      {show: 'keys', at: 3, till: 6, keys: [66], word: 'one more'},
+      {show: 'keys', at: 6, keys: [55, 57, 59, 60, 62, 64, 66], word: 'seven notes'},
+    ],
+  },
+  L27a: {
+    bpm: 56,
+    k: 2,
+    def: 0.5,
+    left: 'D2 A2 D3:1 A2 E3 A3:1 B2 F#3 B3:1 F#2 C#3 F#3:1',
+    leftHand: '5 2 1 5 2 1 5 2 1 5 2 1',
+    say: [
+      [0, 'Low, middle, high: fingers 5, 2 and 1.'],
+      [2, 'The hand moves, and the pattern comes back.'],
+    ],
+    marks: [
+      {show: 'group', at: 0, to: 2, word: '5 2 1'},
+      {show: 'group', at: 2, to: 4, word: '5 2 1'},
+      {show: 'group', at: 4, to: 6, word: '5 2 1'},
+      {show: 'group', at: 6, to: 8, word: '5 2 1'},
+    ],
+  },
+
+  // ---------- classical city ----------
+  L30a: {
+    k: 1,
+    bar: 3,
+    left: 'G3:3 F#3 E3 D3 G3:3',
+    right: 'B4 C5 D5 A4:3 G4:3',
+    leftHand: '2 3 4 5 2',
+    rightHand: '3 4 5 2 1',
+    say: [
+      [0, 'The right hand moves. The left hand holds.'],
+      [3, 'Now they swap: the left hand moves.'],
+      [6, 'Two tunes at once, and they end together.'],
+    ],
+    marks: [{show: 'beats', at: 0, to: 9}],
+  },
+  L32a: {
+    bpm: 56,
+    k: 1,
+    left: 'E3+G3+B3 E3+G3+B3 E3+G3+B3 E3+G3+B3 E3+G3+C4 E3+G3+C4 E3+G3+C4 E3+G3+C4',
+    right: 'B4:2 G4:2 C5:2 G4:2',
+    leftHand: '531 531 531 531 531 531 531 531',
+    rightHand: '3 1 4 1',
+    say: [
+      [0, 'The right hand sings a slow tune.'],
+      [3, 'The left hand plays a chord on every beat, softer.'],
+    ],
+    marks: [{show: 'beats', at: 0, to: 8}],
+  },
+  L31a: {
+    bpm: 72,
+    bar: 3,
+    left: 'C3 E3+G3 E3+G3 C3 E3+G3 E3+G3 C3 E3+G3 E3+G3',
+    leftHand: '5 31 31 5 31 31 5 31 31',
+    say: [
+      [0, 'One low note, then the chord twice.'],
+      [3, 'Count to three. The low note is always on one.'],
+    ],
+    marks: [
+      {show: 'group', at: 0, to: 3, word: 'low, chord, chord'},
+      {show: 'beats', at: 0, to: 9},
+    ],
+  },
+  L17a: {
+    bpm: 84,
+    k: 1,
+    bar: 6,
+    q: 2,
+    big: 3,
+    right: 'E4 F#4 G4 A4 G4 F#4 E4:2 G4 F#4:2 A4',
+    rightHand: '1 2 3 4 3 2 1 3 2 4',
+    say: [
+      [0, 'Six quick counts in a bar, but two big beats.'],
+      [6, 'Now each big beat is long, short.'],
+    ],
+    marks: [
+      {show: 'group', at: 0, to: 3},
+      {show: 'group', at: 3, to: 6},
+      {show: 'beats', at: 0, to: 6},
+      {show: 'beats', at: 6, to: 12},
+    ],
+  },
+  L33a: {
+    bpm: 44,
+    bar: 2,
+    k: 4,
+    right: `G#4:.5 B4:.5 G#4:.5 B4:.5 ${'G#4 B4 E5 '.repeat(2).replace(/ /g, `:${1 / 3} `)}`,
+    rightHand: '1 2 1 2 1 2 5 1 2 5',
+    say: [
+      [0, 'Two even notes on each beat.'],
+      [2, 'Now three even notes on each beat: triplets.'],
+    ],
+    marks: [
+      {show: 'beats', at: 0, to: 2, word: 'two notes'},
+      {show: 'beats', at: 2, to: 4, word: 'three notes'},
+    ],
+  },
 };
 
 // the one of lesson l, if it has one
