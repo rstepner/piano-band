@@ -1,6 +1,7 @@
 // A new member joins, 7 seconds. The lights go down, a spotlight finds the empty place, and the shadow there turns into a person.
 
 import {MEMBERS, SOLOIST} from '../content/members.js';
+import {takeUp} from '../content/soloist.js';
 import {shadow} from '../draw/people.js';
 import {spotOf} from '../draw/places.js';
 import {win} from '../screens/edges.js';
@@ -8,8 +9,10 @@ import {CARD_IN, FADE_IN, FADE_OUT, across, nod, playing, tag, together, turns, 
 import {FILL, RISE, chord} from './sounds.js';
 
 // joins: the new member. Those before are in already. place: the stage the lights go down on.
-export function join({joins, place}) {
-  const {name, icon} = MEMBERS[joins],
+// won: an instrument that the soloist takes up. Then it is the newest one, and the card says what brought it.
+export function join({joins, place, won}) {
+  if (won) takeUp();
+  const {name, icon, why} = won || MEMBERS[joins],
     n = joins + 1,
     crew = [...Array(n).keys()],
     them = '.m' + joins,
@@ -19,7 +22,12 @@ export function join({joins, place}) {
       whole(place, n, {
         only: [-1, joins],
         extra: `<g transform="${spotOf(place, win.w / win.h, joins)}"><g class="j-ghost" opacity="0">${shadow(joins)}</g></g>`,
-      }) + tag(name, icon, `style="--at:${x.toFixed(1)}%"`),
+      }) +
+      tag(
+        name + (won ? `<small>${why[0].toUpperCase() + why.slice(1)}</small>` : ''),
+        icon,
+        `style="--at:${x.toFixed(1)}%"`,
+      ),
     length: 7000,
     last: 5500,
     act({move, cue}) {

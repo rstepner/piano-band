@@ -10,12 +10,12 @@ import {say} from '../draw/stage.js';
 import {isOpen} from './progress.js';
 import {UNHEARD, count, gigScore, stars} from './score.js';
 import {seqShow} from './sets.js';
-import {bonus, earnCoins, owns} from './shop.js';
+import {bonus, earnCoins, owns, payFor, tipOf} from './shop.js';
 import {buttons} from '../screens/page.js';
 import {any} from '../util.js';
 
 const SHOWN = 3, // gigs on the list
-  FEE = [20, 40, 60]; // for a tune of level 1, 2 and 3. What the band wears and plays on adds to it: bonus() in shop.js. Each star is a tip of a quarter more. With under half of the notes right it pays half, and with under a quarter nothing.
+  FEE = [20, 40, 60]; // for a tune of level 1, 2 and 3. What the band wears and plays on adds a share of it: bonus() in shop.js. Each star is a tip of a quarter more. How much of the fee is paid goes by the notes: payFor() there.
 
 // They come once the band leaves the garage.
 export const bookingsOpen = () => isOpen(1);
@@ -23,9 +23,8 @@ export const bookingsOpen = () => isOpen(1);
 const reached = p => isOpen(p.opens),
   ready = p => reached(p) && (!p.gear || owns(p.gear));
 const songOf = id => BOOKINGS.find(p => p.id === id);
-export const fee = id => FEE[songOf(id).level - 1] + bonus();
-// what each star adds, in whole coins
-export const tip = id => Math.round(fee(id) / 4);
+export const fee = id => Math.round(FEE[songOf(id).level - 1] * (1 + bonus() / 100));
+export const tip = id => tipOf(fee(id));
 // its whole name, without who wrote it
 export const titleOf = id => byId(id).t.split(' (')[0];
 
@@ -93,20 +92,18 @@ function paid(s) {
     {first, steady, held} = gigScore(s.res),
     won = stars({first, steady, held}),
     [{silent}] = s.res,
-    lost = first < 0.25,
-    full = fee(o.id),
-    pay = lost ? 0 : (first < 0.5 ? Math.round(full / 2) : full) + tip(o.id) * count(won),
+    pay = payFor(fee(o.id), first, count(won)),
     more = Math.max(0, pay - (o.paid || 0));
-  if (!lost) {
+  if (pay) {
     if (!b.played.includes(o.id)) b.played.push(o.id);
     b.offer = b.offer.filter(x => x.id !== o.id);
   }
   o.paid = (o.paid || 0) + more;
-  earnCoins(more);
+  const words = earnCoins(more);
   if (silent) say(...UNHEARD);
-  else say(`${more} coins`, `${titleOf(o.id)}, ${BOOKED[o.place]}.${s.joined}`);
+  else say(`${more} coins`, `${titleOf(o.id)}, ${BOOKED[o.place]}. ${words}${s.joined}`);
   flow.pending = 'booking';
   flow.played = false;
   buttons();
-  to.result(won, null, o.place, null, more, null, silent);
+  to.result(won, null, o.place, null, {more, words}, null, silent);
 }

@@ -2327,6 +2327,11 @@ body[data-at='shop'] #hm {
   flex: 1;
   height: 100%;
 }
+.upright .offer .coins {
+  gap: 6px;
+  font-size: calc(20 * var(--u));
+  white-space: nowrap;
+}
 .shop {
   position: relative;
   display: grid;
@@ -2540,6 +2545,8 @@ body[data-at='shop'] #hm {
   display: flex;
   justify-content: center;
   gap: calc(4 * var(--u));
+  font-size: calc(17 * var(--u));
+  font-weight: 700;
 }
 .nm i {
   display: grid;
@@ -2603,6 +2610,44 @@ body[data-kind='step']:has(.nm) {
 }
 .pay .ic {
   height: calc(52 * var(--u));
+}
+/* what coins are for, with the first ones */
+.pay small {
+  position: absolute;
+  top: calc(98 * var(--u));
+  left: 0;
+  width: max-content;
+  color: var(--plum);
+  font-size: calc(18 * var(--u));
+  font-weight: 600;
+}
+/* a gig that opens the next place: in one line under the road */
+[data-kind='end'] .pay {
+  left: calc((380 - 466) * var(--u));
+  top: calc((394 - 220) * var(--u));
+  gap: calc(8 * var(--u));
+  height: calc(32 * var(--u));
+  font-size: calc(28 * var(--u));
+  .ic {
+    height: calc(30 * var(--u));
+  }
+  small {
+    position: static;
+    margin-left: calc(8 * var(--u));
+    font-size: calc(17 * var(--u));
+  }
+}
+/* the last gig */
+body[data-kind='step'] {
+  .won:is(div):has(~ .pay) {
+    --star: 68;
+    --x: 59;
+  }
+  .pay {
+    left: calc((292 - 466) * var(--u));
+    top: calc((280 - 220) * var(--u));
+    font-size: calc(40 * var(--u));
+  }
 }
 [data-kind='paid'] {
   .won:is(div) {
@@ -3080,6 +3125,31 @@ body[data-kind='step']:has(.nm) {
     --x: 254;
     --y: 34;
     --w: 92;
+  }
+}
+/* the coins: of a booking over the buttons, of a gig under all of it, of the last gig over the prize. What they are for stands lowest */
+.upright .pay small {
+  position: absolute;
+  top: calc(224 * var(--u));
+  left: 50%;
+  margin: 0;
+  font-size: calc(17 * var(--u));
+  translate: -50%;
+}
+.upright body[data-kind='end'] .pay {
+  left: 0;
+  top: calc(396 * var(--u));
+  small {
+    top: calc(40 * var(--u));
+  }
+}
+.upright body[data-kind='step'] .pay {
+  left: 0;
+  top: calc(112 * var(--u));
+  height: calc(40 * var(--u));
+  font-size: calc(32 * var(--u));
+  .ic {
+    height: calc(34 * var(--u));
   }
 }
 
@@ -4074,6 +4144,19 @@ body[data-kind='step']:has(.nm) {
   height: 32px;
   color: var(--coral);
 }
+:root:not(.upright) #scene > .tag:has(small) {
+  left: clamp(200px + var(--e-l), var(--at), 100% - 300px - var(--e-r));
+}
+#scene > .tag:has(small) {
+  height: 64px;
+  border-radius: 32px;
+  line-height: 1.1;
+}
+#scene > .tag small {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+}
 .upright #scene > .tag {
   left: 50%;
   bottom: calc(120px + var(--e-b));
@@ -5000,11 +5083,6 @@ body[data-kind='step']:has(.nm) {
 }
 #sprint .boards {
   max-width: calc(760 * var(--u));
-}
-/* its button on the wheel of keys stands beside another one, or they would not all fit on a small phone */
-.keyring:has([data-sprint]) > div {
-  flex: none;
-  width: max(300 * var(--u), 290px);
 }
 /* the round you are in on the left, and how far the ghost is behind on its side of the road */
 #sprint .hud {

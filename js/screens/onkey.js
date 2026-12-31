@@ -26,8 +26,8 @@ to.hearing = () =>
 
 // a key goes down: m the key, ts when, v how hard
 to.onKey = function (m, ts, v) {
+  if (sprinting()) return sprintKey(m, ts); // it is opened from the page of the chase, which waits under it
   if (chasing()) return chaseKey(m, ts, v);
-  if (sprinting()) return sprintKey(m, ts);
   if (!g && (met() || onward())) return; // a scene is on, or the orchestra plays: any key moves on
   if (paused) return away ? pause(false) : undefined;
   if (g && stopped()) return goOn(); // the sound sleeps, and this key wakes it

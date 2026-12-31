@@ -50,7 +50,7 @@ export const SEL = {
   chaseGo: '#chase [data-h=go]',
   chaseChoose: '#chase [data-h=choose]',
   chaseBack: '#chase [data-h=back]',
-  sprint: '#card [data-sprint]', // on the wheel of keys
+  sprint: '#chase [data-h=sprint]', // on the page before a run
   sprintGo: '#sprint [data-h=go]',
   sprintBack: '#sprint [data-h=back]',
   stop: id => `#card [data-stop="${id}"]`, // at0 for the first place, gig0 for its gig, song4 for your song at the fifth, L1 for a lesson

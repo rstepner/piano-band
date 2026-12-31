@@ -13,6 +13,7 @@ import {onTurn, win} from '../screens/edges.js';
 import './features.js';
 import {leftAt} from './daily.js';
 import {endPage} from './end.js';
+import {openSprint} from './sprint.js';
 import {drawHud} from './hud.js';
 import {nameOf, sideOf, wayOf, HANDS} from './inkey.js';
 import {keysFor, named} from './key.js';
@@ -32,7 +33,7 @@ document.body.insertAdjacentHTML(
     .map(([id, name]) => `<button data-focus="${id}">${name}</button>`)
     .join(
       '',
-    )}<button data-h="key">Another key</button></div></div><button class="skip" data-h="choose">Choose</button><button class="go" data-h="go" aria-label="Go"></button><button class="skip" data-h="skip">Skip</button></div></section>`,
+    )}<button data-h="key">Another key</button><button data-h="sprint">Race your ghost</button></div></div><button class="skip" data-h="choose">Choose</button><button class="go" data-h="go" aria-label="Go"></button><button class="skip" data-h="skip">Skip</button></div></section>`,
 );
 const box = $('chase'),
   part = s => box.querySelector(s),
@@ -113,6 +114,15 @@ function startPage() {
     `<h2>${titleNow()}</h2><p>${WORDS[focus()]}${by}</p>${use.line ? `<p>${use.line()}</p>` : ''}${keyed() ? '' : '<p>You need a keyboard for this.</p>'}`,
   );
 }
+function race() {
+  openSprint(keyNow(), () => {
+    box.hidden = false;
+    startPage();
+    look();
+    box.focus();
+  });
+  box.hidden = true;
+}
 function choose(what) {
   save.chase.focus = what;
   store();
@@ -128,9 +138,15 @@ function say(what, html) {
   part('.go').innerHTML = ic(what === 'over' && use.onward ? 'next' : 'play');
   part('[data-h=skip]').hidden = !use.skip || what === 'over';
   part('[data-h=choose]').hidden = what !== 'over' || !free();
-  part('.picks').hidden = what !== 'start' || !free();
-  for (const b of box.querySelectorAll('[data-focus]')) b.setAttribute('aria-pressed', b.dataset.focus === focus());
-  part('[data-h=key]').hidden = !!use.key || keys().length < 2;
+  // a race against your best time (sprint.js) is for a scale you know
+  const races = what === 'start' && !use.onward && levelOf(keyNow().of) > 0;
+  part('[data-h=sprint]').hidden = !races;
+  part('.picks').hidden = what !== 'start' || !(free() || races);
+  for (const b of box.querySelectorAll('[data-focus]')) {
+    b.hidden = !free();
+    b.setAttribute('aria-pressed', b.dataset.focus === focus());
+  }
+  part('[data-h=key]').hidden = !free() || !!use.key || keys().length < 2;
 }
 // the size of the screen, and the picture that stands on it
 function look() {
@@ -246,6 +262,7 @@ box.onclick = e => {
   else if (what === 'skip') leaveChase(use.skip);
   else if (what === 'choose') startPage();
   else if (what === 'key') (at++, startPage());
+  else if (what === 'sprint') race();
   else if (e.target.closest('[data-focus]')) choose(e.target.closest('[data-focus]').dataset.focus);
   else if (what === 'go') go();
   else if (now === 'over') wait();

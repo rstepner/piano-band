@@ -45,13 +45,14 @@ function miss(it, p, run) {
 }
 // The other hand, for the note that was played last: with both hands each note wants two keys with its name. One of them holds the board, as a small keyboard may not have the other,
 // but only with both is the scale clean (thin in practice.js).
-function second(it, m, off) {
+function second(it, m, off, late) {
   if (!it.first || m === it.first || !same(m, it.first) || off > NEAR) return false;
   it.pairs++;
+  it.gaps[it.at - 1] = late;
   it.first = 0;
   return true;
 }
-const fresh = it => Object.assign(it, {at: 0, did: [], offs: [], bad: 0, first: 0, pairs: 0, was: it.beat});
+const fresh = it => Object.assign(it, {at: 0, did: [], offs: [], gaps: [], bad: 0, first: 0, pairs: 0, was: it.beat});
 // how high the rider is on the ramp, so many beats before its end, as a moment of the jump (picture/rider.js): the way up goes over into the flight
 const RIDER = 0.44 * 0.9; // lanes: how high a jump goes
 const climb = left => 1 - Math.asin((HIGH / RIDER) * (1 - Math.max(0, left) / LONG)) / Math.PI;
@@ -60,7 +61,7 @@ export default {
   id: 'leap',
   comes: run => task(run).kind === 'leap',
   // sign: what it asks for, of the scale or to read. ids: of its notes (known.js), scale: it is a run of the scale, both: for both hands. first: the key of the last note, while the other hand may still come, pairs: notes with both.
-  // notes: of the scale. every: beats from one to the next. at: the one that comes next, did: which were played, offs: seconds from the beat of each, bad: wrong keys. was: the beat it had when it began
+  // notes: of the scale. every: beats from one to the next. at: the one that comes next, did: which were played, offs: seconds from the beat of each, gaps: seconds from one hand to the other, bad: wrong keys. was: the beat it had when it began
   make(run) {
     const {n, key, lane, rnd} = run,
       scale = task(run).of === 'scales',
@@ -92,7 +93,7 @@ export default {
   key(it, key, run) {
     const p = pos(run, key.t);
     miss(it, p, run);
-    if (it.both && second(it, key.m, p - due(it, it.at - 1)))
+    if (it.both && second(it, key.m, p - due(it, it.at - 1), (p - due(it, it.at - 1)) * per(run) - it.offs.at(-1)))
       return right(run, {...key, note: it.notes[it.at - 1], sign: run.signs.list[0]});
     if (over(it)) return wrong(run, key);
     const note = it.notes[it.at],

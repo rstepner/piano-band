@@ -3,7 +3,7 @@
 import {$, calm, dreaming, g, seq} from '../state.js';
 import {inHand, left} from '../music.js';
 import {ctx, warmUp} from '../sound.js';
-import {takeUp} from '../content/soloist.js';
+import {solo, takeUp} from '../content/soloist.js';
 import {HALL, ROOM, VENUE} from '../content/venues.js';
 import {esc, ic, keysSvg, pianoPic} from './art.js';
 import {fingering} from './fingering.js';
@@ -79,7 +79,8 @@ const people = MEMBERS.map((_, i) => $('p' + i)),
   strums = people.map(p => parts(p, 'foreL')),
   sticks = parts(people[0], 'foreR'),
   quartet = [...svg.querySelectorAll('.s')];
-let strung = false, // the strings are on the stage, in place of the band
+let plays = solo, // the instrument the soloist is drawn with here
+  strung = false, // the strings are on the stage, in place of the band
   me, // you, in the drawing that belongs to the place
   at = null, // the place that is drawn: its number in VENUE, or DREAM
   wide = 0; // the stage is so many times wider than high
@@ -141,7 +142,9 @@ export function place(i) {
   arrange();
 }
 export function setStage(p) {
-  if (takeUp(p)) {
+  takeUp(p);
+  if (plays !== solo) {
+    plays = solo;
     people[SOLOIST].innerHTML = member(SOLOIST);
     bobs[SOLOIST] = people[SOLOIST].querySelector('.b-body');
     heads[SOLOIST] = parts(people[SOLOIST], 'head');

@@ -3,6 +3,7 @@
 // A sign is a name, and a small line that says what it is for. Career is the yellow one, always. Only the bookings can be shut, until the first gig: they have a lock.
 
 import {$, flow, g, to} from '../state.js';
+import {takeUp} from '../content/soloist.js';
 import {ic} from '../draw/art.js';
 import {frame, scene} from '../draw/places.js';
 import {lastOpen} from '../play/progress.js';
@@ -37,6 +38,7 @@ const sign = (id, name, line, shut) =>
 
 export function drawFront() {
   const v = lastOpen();
+  takeUp();
   openPage(
     'front',
     `<div class="front">${scene(v, win.w / win.h, band(), {view: stageView(v)})}<div class="ways">${sign('rehearsal', 'Rehearsal', 'Warm up and practise')}${sign('career', 'Career', 'Lessons and gigs')}${sign('bookings', 'Bookings', 'Play songs for coins', !bookingsOpen())}</div></div>`,
