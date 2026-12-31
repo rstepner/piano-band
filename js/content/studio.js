@@ -7,24 +7,6 @@ import {rl} from './reading.js';
 import {up8} from './songs.js';
 import {solo, tune} from './tune.js';
 
-// ---------- Mozart, Sonata in C, K.545 ----------
-export const K545 = 'ftp/MozartWA/KV545/K545-1/K545-1.ly';
-export const MOZ1 = {
-  // bars 1 to 4
-  right: 'C5:2 E5 G5 B4:1.5 C5:.25 D5:.25 C5 r A5:2 G5 C6 G5 F5:.5 E5:.25 F5:.25 E5 r ',
-  left: `C4 G4 E4 G4 C4 G4 E4 G4 D4 G4 F4 G4 C4 G4 E4 G4 C4 A4 F4 A4 C4 G4 E4 G4 B3 G4 D4 G4 C4 G4 E4 G4 `.replace(
-    / /g,
-    ':.5 ',
-  ),
-  // the printed numbers, with the steps between them filled in
-  rf: '135 1232 325 32121 ',
-  h: 'C C C C G G C C F F C C G G C C',
-};
-
-// ---------- Pachelbel, Canon in D ----------
-const GROUND = 'D3 A2 B2 F#2 G2 D2 G2 A2 ',
-  CANON = 'D A Bm F#m G D G A';
-
 // ---------- the chords C, F and G ----------
 const SHAPES = [
   {60: 1, 64: 3, 67: 5},
@@ -59,13 +41,117 @@ const BROKEN = {
 // and rocking in the left hand: bottom, top, middle, top
 const rock = names =>
   [...names.replace(/ /g, '')].map(c => [0, 2, 1, 2].map(i => LOW[c][i] + ':.5 ').join('')).join('');
+// whole chords in the left hand, each so many beats long
+const CLOSE = (names, beats) => [...names].map(c => `${LOW[c].join('+')}:${beats} `).join('');
+
+// ---------- tunes that come in pieces ----------
+const STAR = [
+  'C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2 ',
+  'G4 G4 F4 F4 E4 E4 D4:2 G4 G4 F4 F4 E4 E4 D4:2 ',
+  'C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2 ',
+];
+const STAR_LOW = 'C3 G3 E3 G3 C3 A3 C3 G3 C3 A3 C3 G3 B2 G3 C3:2 ';
+const TROT = 'G4:.5 G4:.25 G4:.25 G4:.5 G4:.25 G4:.25 ',
+  GALLOP = `G4:.25 G4:.25 ${TROT}C5:.5 D5:.5 E5:.5 G4:.25 G4:.25 G4:.5 G4:.25 G4:.25 C5:.5 E5:.5 D5:.5 B4:.5 G4:.5 G4:.25 G4:.25
+  ${TROT}C5:.5 D5:.5 E5:.5 C5:.25 E5:.25 G5:1.25 F5:.25 E5:.25 D5:.25 C5:.5 E5:.5 C5:.5`;
+const ANDANTE = 'C4 C4 E4 E4 G4 G4 E4:1 F4 F4 D4 D4 B3 B3 G3:1 C4 C4 E4 E4 G4 G4 E4:1 C5 C5 F#4 F#4 ',
+  STEPS = 'C3:1 r:1 C3:1 r:1 B2:1 r:1 B2:1 r:1 C3:1 r:1 C3:1 r:1 D3:1 r:1 ';
 
 export const STUDIO = [
   {
-    t: 'Chords in the right hand',
+    t: 'Touch: short and smooth',
+    learn: 'A dot over or under a note means short. An arc over notes means smooth.',
+    nick: 'Touch',
+    card: {big: 'Short and smooth', keys: {60: 1, 62: 2, 64: 3, 65: 4, 67: 5}},
+    hear: {n: 4},
+    intro: [
+      {
+        say: 'A dot over or under a note means staccato: play it short, and let go at once. Press C and let go.',
+        press: 60,
+        page: {x: 'C4:.5 D4:.5 E4:.5 F4:.5', short: true},
+      },
+      {
+        say: 'An arc over different notes means legato: smooth. Each key goes down as the last one comes up. Press G.',
+        press: 67,
+        page: {right: 'E4:.5 F4:.5 G4', phr: [[0, 1]]},
+      },
+    ],
+    parts: [
+      tune({
+        id: 'touch',
+        kind: 'Drill',
+        t: 'First short, then smooth',
+        why: 'In Yankee Doodle the same tune comes twice: first short, then smooth.',
+        src: 'Written for the game',
+        bar: 4,
+        bpm: 60,
+        def: 0.5,
+        pos: 28,
+        allF: true,
+        loop: true,
+        short: [
+          [0, 3.5],
+          [8, 11.5],
+        ],
+        phr: [
+          [4, 7.5],
+          [12, 15],
+        ],
+        hand: {
+          keys: {60: 1, 62: 2, 64: 3, 65: 4, 67: 5},
+          text: 'Right hand in C position. Dots: short. Arc: smooth, with no gap between the notes.',
+        },
+        h: 'C C C C',
+        x: 'C4 D4 E4 F4 G4 F4 E4 D4 C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 D4 F4 E4 G4 F4 D4 C4 E4 D4 F4 E4 D4 C4:1',
+      }),
+      tune({
+        id: 'yankee',
+        t: 'Yankee Doodle',
+        parts: [
+          ['Short', 1, 4, 0, 'A dot at each quick note: play it short. Your wrist stays loose.', 'r'],
+          ['Left hand', 1, 8, 0, 'One or two notes in each bar: low G, C and D, as in the Minuet.', 'l'],
+          ['Both hands', 1, 8, 0, 'The right hand is short. The left hand holds on.'],
+          ['Smooth', 9, 16, 0, 'The same notes with an arc over them. Now one goes over into the next.'],
+        ],
+        src: 'A tune for the fife, typed by Jack Campin (the American fife tunes in the music21 corpus): its first part. Printed in D, moved to G, and its first long notes played twice, as the words are sung. Left hand, dots and arcs written for the game',
+        k: 1,
+        bar: 2,
+        hb: 1,
+        bpm: 66,
+        def: 0.5,
+        short: [[0, 15.5]],
+        phr: [
+          [16.5, 19.5],
+          [20.5, 23],
+          [24.5, 27.5],
+          [28, 30],
+        ],
+        rf: '3345 3542 3345 32 1123 4321 3123 44'.repeat(2),
+        hand: {
+          keys: {43: 5, 48: 2, 50: 1, 66: 2, 67: 3, 69: 4, 71: 5},
+          text: 'Right hand: finger 3 on G. Left hand: little finger on low G.',
+        },
+        h: 'G G G D G G G D G G C C D D G G '.repeat(2).trim(),
+        right:
+          'G4 G4 A4 B4 G4 B4 A4 F#4 G4 G4 A4 B4 G4:1 F#4:1 G4 G4 A4 B4 C5 B4 A4 G4 F#4 D4 E4 F#4 G4:1 G4:1 '.repeat(2),
+        left: 'G2:2 G2:1 D3:1 G2:2 G2:1 D3:1 G2:2 C3:2 D3:2 G2:2 '.repeat(2),
+      }),
+    ],
+  },
+
+  {
+    t: 'Right-hand chords',
     learn: 'The three chords you know, now in the right hand. This is C, with fingers 1, 3 and 5.',
     nick: 'Right-hand chords',
     card: {big: 'Chords, right hand', keys: {60: 1, 64: 3, 67: 5}, shapes: SHAPES},
+    intro: [
+      {
+        say: 'For the chord of G your thumb goes down to B, just under the short line of middle C. Press B.',
+        press: 59,
+        keys: {59: 1, 62: 2, 67: 5},
+        page: {right: 'C4+E4+G4:2 B3+D4+G4:2'},
+      },
+    ],
     parts: [
       tune({
         id: 'chordsRight',
@@ -150,7 +236,7 @@ export const STUDIO = [
         h: 'F F F F C C G G C C C C C G C C',
         ...broken('FF FF CC GG CC CC CG'),
       }),
-      // Printed in B flat for four men, with the tune in the second tenor. Its bars 2 and 6 have D minor over F there: the F and A of our F chord, and the D of the tune.
+      // The chords are those of a setting for four men (College Songs, Remick, New York, 1909, page 26). Its bars 2 and 6 have D minor over F: the F and A of our F chord, and the D of the tune.
       // The chorus after it needs other chords, so it is left out.
       tune({
         id: 'aura',
@@ -159,10 +245,8 @@ export const STUDIO = [
           ['First line', 1, 4, 0, 'C, then F. Bar 3 has two chords, C and G. The flute sings over them.'],
           ['Second line', 5, 8, 0, 'The same chords again. The last one is long: let it ring.'],
         ],
-        src: 'College Songs, arranged by George Rosey, Remick, New York, 1909, page 26, read from a scan (archive.org, collegesongs00rose): the verse, second tenor. Printed in B flat, moved to C, and higher for the flute. Right hand written for the game, its chords after Rosey, with F for his D minor over F',
-        solo: solo(
-          up8('G4 C5 B4 C5 D5 A4 D5:2 C5:1.5 B4:.5 A4 B4 C5:2 G4:2 G4 C5 B4 C5 D5:1.5 D5:.5 D5:2 C5 B4 A4 B4 C5:3'),
-        ),
+        src: 'The verse, checked against two typed copies (Wikipedia, "Aura Lea", and Beth\'s Notes, both in G). Moved to C, and higher for the flute. Right hand written for the game, its chords after George Rosey\'s setting, with F for his D minor over F',
+        solo: solo(up8('G4 C5 B4 C5 D5 A4 D5:2 C5 B4 A4 B4 C5:4 G4 C5 B4 C5 D5 A4 D5:2 C5 B4 A4 B4 C5:3')),
         ...BROKEN,
         bpm: 76,
         h: 'C C F F C G C C C C F F C G C C',
@@ -172,10 +256,71 @@ export const STUDIO = [
   },
 
   {
+    t: 'Slow rocking left hand',
+    learn: 'The left hand plays its chord one note at a time: bottom, top, middle, top.',
+    nick: 'Slow rocking',
+    card: {big: 'Broken chords, left hand', keys: {48: 5, 52: 3, 55: 1}},
+    hear: {n: 4},
+    parts: [
+      tune({
+        id: 'slowRock',
+        kind: 'Drill',
+        t: 'One note on each beat',
+        why: 'Twinkle Twinkle goes over these same three chords.',
+        src: 'Written for the game',
+        bar: 4,
+        bpm: 66,
+        lh: true,
+        allF: true,
+        loop: true,
+        f: '5131 5121 5131 5',
+        hand: {keys: {48: 5, 52: 3, 55: 1}, text: 'Left hand. Little finger on C, finger 3 on E, thumb on G.'},
+        h: 'C F G C',
+        x: 'C3 G3 E3 G3 C3 A3 F3 A3 B2 G3 D3 G3 C3:4',
+      }),
+      tune({
+        id: 'starBroken',
+        t: 'Twinkle Twinkle, both hands',
+        parts: [
+          ['Left hand', 1, 4, 0, 'The bottom and the top of each chord. In bar 1 the middle comes too.', 'l'],
+          ['Both hands', 1, 4, 0, 'One note in each hand on every beat. Go as slowly as you need.'],
+          ['Middle', 5, 8, 0, 'From G down to D, two times. The left hand has the same chords.'],
+        ],
+        src: 'The tune of star (songs.js). Left hand written for the game',
+        bar: 4,
+        hb: 2,
+        bpm: 76,
+        rf: '1144 554 4433 221 5544 332 5544 332 1144 554 4433 221',
+        hand: {
+          keys: {48: 5, 52: 3, 55: 1, 60: 1, 67: 4, 69: 5},
+          text: 'Right hand: thumb on middle C, finger 4 on G. Left hand on the C chord.',
+        },
+        h: 'C C F C F C G C C F C G C F C G C C F C F C G C',
+        right: STAR.join(''),
+        left: STAR_LOW + 'C3 G3 C3 A3 C3 G3 B2 G3 '.repeat(2) + STAR_LOW,
+      }),
+    ],
+  },
+
+  {
     t: 'Rocking left hand',
     learn: 'The left hand rocks a chord: bottom, top, middle, top.',
-    nick: 'Rocking chord',
+    nick: 'Rocking',
     card: {big: 'Rocking chord', keys: {48: 5, 52: 3, 55: 1}},
+    intro: [
+      {
+        say: 'You know this pattern with one note on a beat. Now two notes share each beat. Press C.',
+        press: 48,
+        keys: {48: 5, 52: 3, 55: 1},
+        left: true,
+        steps: [48, 55, 52, 55],
+      },
+      {
+        say: 'In the Prelude the left hand goes up to that E again, on the second short line over the staff. Press E.',
+        press: 64,
+        page: {left: 'C4:2 E4:2'},
+      },
+    ],
     parts: [
       tune({
         id: 'L14a',
@@ -240,7 +385,7 @@ export const STUDIO = [
   },
 
   {
-    t: 'Minor chords by name',
+    t: 'Minor chords',
     learn: 'A small m after the letter means minor. Am is A minor: A, C and E.',
     nick: 'Minor chords',
     hear: {from: 5, n: 1}, // A minor: the other three are known
@@ -254,6 +399,19 @@ export const STUDIO = [
         {48: 5, 52: 3, 57: 1},
       ],
     },
+    intro: [
+      {
+        say: 'Major sounds bright, minor sounds darker. From C to A minor only the thumb moves: G goes up to A. Press A.',
+        press: 57,
+        keys: {48: 5, 52: 3, 57: 1},
+        left: true,
+      },
+      {
+        say: 'In the Prelude the right hand goes up to A, on a short line over the staff. Press that A.',
+        press: 81,
+        page: {x: 'G5:2 A5:2'},
+      },
+    ],
     parts: [
       tune({
         id: 'L18a',
@@ -306,94 +464,34 @@ export const STUDIO = [
           C3+E3+A3:3 C3+E3+G3:2 B2+D3+G3 C3+E3+G3:3 C3+E3+G3:2`,
       }),
       layerOf('preTune'),
-    ],
-  },
-
-  {
-    t: 'One chord, three shapes',
-    learn: 'A chord can stand on any of its notes. This is D, with F sharp at the bottom.',
-    nick: 'Chord shapes',
-    hear: {from: 1, n: 1}, // the second shape: the first one is known
-    card: {
-      big: 'Three shapes of D',
-      keys: {62: 1, 66: 3, 69: 5},
-      shapes: [
-        {62: 1, 66: 3, 69: 5},
-        {66: 1, 69: 2, 74: 5},
-        {69: 1, 74: 3, 78: 5},
-      ],
-    },
-    parts: [
-      tune({
-        id: 'L16a',
-        kind: 'Chords',
-        t: 'Three shapes of D',
-        k: 2,
-        bar: 4,
-        bpm: 60,
-        def: 2,
-        loop: true,
-        hand: {keys: {62: 1, 66: 3, 69: 5}, text: 'Right hand. Thumb on D, finger 3 on F sharp, little finger on A.'},
-        h: 'D D D D',
-        x: 'D4+F#4+A4 F#4+A4+D5 A4+D5+F#5 F#4+A4+D5 D4+F#4+A4 F#4+A4+D5 A4+D5+F#5:4',
-      }),
-      tune({
-        id: 'L16c',
-        kind: 'Chords',
-        t: 'The chords of the Canon',
-        k: 2,
-        bar: 4,
-        hb: 2,
-        bpm: 60,
-        def: 2,
-        loop: true, // the bass is the one the lesson plan names; the chords are the nearest shapes
-        hand: {
-          keys: {66: 1, 69: 2, 74: 5},
-          text: 'Right hand: F sharp, A and D. Then move to the nearest shape each time.',
-        },
-        h: CANON,
-        left: GROUND,
-        right: 'F#4+A4+D5 E4+A4+C#5 D4+F#4+B4 C#4+F#4+A4 B3+D4+G4 A3+D4+F#4 B3+D4+G4 C#4+E4+A4',
-      }),
-      rl(3),
-      // the source is the melody alone. The bass goes round under it, two beats a note, and stops on the last D
-      tune({
-        id: 'L16b',
-        t: 'Canon in D (Pachelbel)',
-        parts: [
-          ['Left hand', 1, 4, 0, 'The low notes from the chords of the Canon. These eight come round four times.', 'l'],
-          ['Down from D', 1, 4, 0, 'The right hand walks down the D scale over them.'],
-          ['In skips', 5, 8, 0, 'Now the tune takes notes out of each chord, one at a time.'],
-          ['Running notes', 13, 17, 0, 'Two notes on each beat, and the same low notes under them.'],
-        ],
-        src: 'ftp/PachelbelJ/CanonInD/CanonInD.ly bars 1-17',
-        k: 2,
-        bar: 4,
-        hb: 2,
-        bpm: 76,
-        def: 2,
-        hand: {keys: {74: 5, 73: 4, 71: 3, 69: 2, 67: 1}, text: 'Right hand comes down from D, little finger first.'},
-        h: [CANON, CANON, CANON, CANON, 'D D'].join(' '),
-        left: GROUND.repeat(4) + 'D3 r',
-        right: `D5 C#5 B4 A4 G4 F#4 G4 B4 F#4 A3 D4 F#4 B4 D5 B4 C#5 F#5 E5 D5 C#5 B4 A4 B4 C#5:1 C#5:1
-    ${'D5 C#5 D5 D4 C#4 A4 E4 F#4 D4 D5 C#5 B4 C#5 F#4 A4 B4 G4 F#4 E4 G4 F#4 E4 D4 C#5 B4 A4 G4 F#4 E4 G4 F#4 E4 '.replace(/ /g, ':.5 ')}D4:1 r:3`,
-      }),
       layerOf('preRolled'),
     ],
   },
 
   {
-    t: 'Four notes on a beat',
+    t: 'Sixteenth notes',
     learn: 'Sixteenth notes: four of them fit on one beat. They have two beams.',
     nick: 'Sixteenth notes',
     hear: {from: 3, n: 5},
     card: {big: 'Four notes on a beat', keys: {60: 1, 62: 2, 64: 3, 65: 4, 67: 5}},
+    intro: [
+      {
+        say: 'Two beams make a sixteenth note, half as long as an eighth. Four of them share one beat. Press C.',
+        press: 60,
+        page: {x: 'C4:.25 D4:.25 E4:.25 F4:.25 G4'},
+      },
+      {
+        say: 'The rest with two hooks is as short: a quarter of a beat. Then three notes fill the beat. Press D.',
+        press: 62,
+        page: {right: 'r:.25 D4:.25 E4:.25 F4:.25 G4'},
+      },
+    ],
     parts: [
       tune({
         id: 'sixteenths',
         kind: 'Drill',
         t: 'One, two and four on a beat',
-        why: 'A note with two beams is a sixteenth note. The Sonata has some, and the Prelude is made of them.',
+        why: 'A note with two beams is a sixteenth note. William Tell gallops on them, and the Prelude is made of them.',
         src: 'Written for the game',
         bar: 4,
         bpm: 60,
@@ -405,50 +503,31 @@ export const STUDIO = [
         },
         h: 'C C C C',
         x: `C4 C4:.5 D4:.5 C4:.25 D4:.25 E4:.25 F4:.25 G4 G4 G4:.5 F4:.5 G4:.25 F4:.25 E4:.25 D4:.25 C4
-          C4:.25 D4:.25 E4:.25 D4:.25 C4 E4:.25 F4:.25 G4:.25 F4:.25 E4 G4:.25 F4:.25 E4:.25 D4:.25 C4:.25 D4:.25 E4:.25 D4:.25 C4:2`,
-      }),
-      tune({
-        id: 'rests',
-        kind: 'Drill',
-        t: 'Play and rest',
-        why: 'A rest is a beat of silence. Count it. The Sonata has rests too.',
-        src: 'Written for the game',
-        bar: 4,
-        bpm: 70,
-        pos: 28,
-        hand: {
-          keys: {60: 1, 64: 3, 67: 5},
-          text: 'Right hand. Thumb on middle C. Lift your hand at each rest.',
-        },
-        h: 'C C C C',
-        right: 'C4 r E4 r G4 r E4 r C4 E4 G4 r C4:2 r:2',
+          C4:.5 C4:.25 C4:.25 C4:.5 C4:.25 C4:.25 E4:.5 E4:.25 E4:.25 E4:.5 E4:.25 E4:.25 G4:.25 F4:.25 E4:.25 D4:.25 C4:.25 D4:.25 E4:.25 D4:.25 C4:2`,
       }),
       rl(0),
+      // Printed in 2/4 with sixteenth notes; the typed copy has them as eighths in 4/4
       tune({
-        id: 'L14b',
-        t: 'Sonata in C, opening (Mozart)',
+        id: 'tell',
+        t: 'William Tell (Rossini)',
         parts: [
-          [
-            'Left hand',
-            1,
-            4,
-            0,
-            'Your rocking chord, one octave higher. So here the left hand reads the treble clef too.',
-            'l',
-          ],
-          ['Right hand', 1, 4, 0, 'C, E, G: a broken C chord, one note at a time. Then a quick turn.', 'r'],
-          ['Both hands', 1, 2, 0, 'Put them together. The left hand just keeps rocking.'],
+          ['The gallop', 1, 4, 0.5, 'One long, two short, like a horse. The thumb is on G.', 'r'],
+          ['Left hand', 1, 8, 0, 'C and G, one chord in each bar.', 'l'],
+          ['Both hands', 1, 4, 0.5, 'Two quick notes lead in, and the chord comes with the third one.'],
+          ['Ending', 5, 8, 0.5, 'Up to high G, held over the beat, and four quick notes down to C.'],
         ],
-        src: `${K545} bars 1-4`,
-        bar: 4,
-        hb: 1,
-        bpm: 80,
-        lclef: {0: 'treble'},
+        src: 'The overture. The tune as typed in the Nottingham Music Database ("William Tell Overture"), its first eight bars, with every note half as long. The rhythm of bars 1 and 5 and the notes checked against the first violins of the full score (imslp.org, 22579, page 25, printed in E). Left hand written for the game',
+        bar: 2,
+        pick: 0.5,
+        bpm: 60,
+        rf: ('11' + '111111 34511 11135 42111' + '111111 12313 5432 131').repeat(2),
         hand: {
-          keys: {60: 5, 64: 3, 67: 1, 72: 1, 76: 3, 79: 5},
-          text: 'Left little finger on middle C. Right thumb on the next C up.',
+          keys: {48: 5, 52: 3, 55: 1, 67: 1, 71: 2, 72: 3, 74: 4, 76: 5},
+          text: 'Right thumb on G, little finger on the high E. Left hand on the C chord.',
         },
-        ...MOZ1,
+        h: 'C C C G C C G C C C C G C C G C',
+        right: `${GALLOP} ${GALLOP}`,
+        left: 'r:.5 ' + CLOSE('CCCGCCGCCCCGCCG', 2) + 'C3+E3+G3:1.5',
       }),
       layerOf('preBar'),
       layerOf('preTurn12'),
@@ -465,6 +544,18 @@ export const STUDIO = [
       big: 'Loud and soft',
       keys: {65: 1, 67: 2, 69: 3, 70: 4, 72: 5},
     },
+    intro: [
+      {
+        say: 'p under the music means soft. Let the key go down slowly. Press F.',
+        press: 65,
+        page: {x: 'F4:4', dyn: [[0, 'p']]},
+      },
+      {
+        say: 'f means loud. The weight of your arm goes into the key. Press F.',
+        press: 65,
+        page: {x: 'F4:4', dyn: [[0, 'f']]},
+      },
+    ],
     parts: [
       tune({
         id: 'L19a',
@@ -500,55 +591,32 @@ export const STUDIO = [
         x: 'F4 G4 A4 Bb4 C5 Bb4 A4 G4 F4 A4 C5 A4 F4:4',
       }),
       rl(2),
-      // Moved up a whole step, from E flat to F. The sung melody and the piano's left hand: the two bars before the
-      // singer, the piano's right hand and the grace notes are left out. phr follows the lines of the printed verse.
-      // The source prints no loud and soft marks, so dyn is this lesson's own.
       tune({
-        id: 'L19b',
-        t: 'Lullaby (Brahms)',
+        id: 'surprise',
+        t: 'Surprise Symphony (Haydn)',
         parts: [
-          ['Left hand', 1, 4, 1, 'One note on each beat: low F, a jump up, then C.', 'l'],
-          [
-            'Right hand',
-            1,
-            4,
-            1,
-            'Short, short, long. Start soft. A long arc over the notes is a phrase: play it in one breath.',
-            'r',
-          ],
-          ['Both hands', 1, 4, 1, 'Keep the left hand softer than the tune.'],
-          ['The big jump', 9, 12, 1, 'The tune jumps from F to the next F. Play a little louder there.'],
+          ['Right hand', 1, 4, 0, 'Soft and short: C, E, G, then F, D, B, G. The notes of two chords.', 'r'],
+          ['Both hands', 1, 8, 0, 'The left hand plays one short note in each bar, and lifts.'],
+          ['The surprise', 9, 16, 0, 'pp is even softer than p. Then the last chord comes, as loud as you can.'],
         ],
-        src: 'ftp/BrahmsJ/O49/Wiegenlied/Wiegenlied-lys/Wiegenlied.ly bars 3-18 and the pickup, melody and lower',
-        k: -1,
-        bar: 3,
-        pick: 1,
-        bpm: 72,
-        hand: {keys: {69: 1, 72: 2, 77: 5}, text: 'Right thumb on A. The left hand jumps from low F up to A.'},
-        h: 'F F F C C C C F Bb F C F Bb F C F',
+        src: 'Symphony no. 94, second movement, the first violins, bars 1 to 16. Checked against a typed copy (Wikipedia, "Symphony No. 94 (Haydn)"). Left hand and last chord made easier for the game, and the low G in bar 8 left out',
+        bar: 2,
+        bpm: 52,
+        def: 0.5,
+        short: true,
         dyn: [
-          [-1, 'p'],
-          [23, 'mf'],
-          [26, '>'],
-          [29, 'p'],
-          [35, 'mf'],
-          [38, '>'],
-          [41, 'p'],
+          [0, 'p'],
+          [16, 'pp'],
+          [31, 'f'],
         ],
-        phr: [
-          [-1, 3],
-          [5, 10],
-          [11, 15],
-          [17, 21],
-          [23, 27],
-          [29, 33],
-          [35, 39],
-          [41, 45],
-        ],
-        right: `A4:.5 A4:.5 C5:1.5 A4:.5 A4 C5 r A4:.5 C5:.5 F5 E5:1.5 D5:.5 D5 C5 G4:.5 A4:.5 Bb4 G4 G4:.5 A4:.5 Bb4 r G4:.5 Bb4:.5 E5:.5 D5:.5 C5 E5 F5 r
-    F4:.5 F4:.5 F5:2 D5:.5 Bb4:.5 C5:2 A4:.5 F4:.5 Bb4 C5 D5 C5:2 F4:.5 F4:.5 F5:2 D5:.5 Bb4:.5 C5:2 A4:.5 F4:.5 Bb4 A4 G4 F4:2`,
-        left: `C3 F2 A3 C3 F2 A3 C3 F2 C4 C3 F2 G3 C3 F2 G3 C3 F2 G3 C3 F2 C4 C3 F2 C4 F3
-    F2 Bb3 Bb2 F2 A3 C3 F2 G3 C3 F2 A3 C3 F2 Bb3 Bb2 F2 A3 C3 F2 C4 C3 F2 C3+F3+A3`,
+        rf: '1133 553 5533 221 1133 553 5522 3 1133 553 5533 221 1133 553 5522 35',
+        hand: {
+          keys: {48: 5, 50: 4, 55: 1, 60: 1, 64: 3, 67: 5},
+          text: 'Both hands in C position. In bar 3 the right hand moves down, and the left hand goes one key down, to B.',
+        },
+        h: 'C C G G C C D7 G C C G G C C D7 G',
+        right: ANDANTE + 'G4:1 r:1 ' + ANDANTE + 'G4 r G4+B4+D5:1',
+        left: `${STEPS}G3:1 r:1 ${STEPS}G3 r B2+D3+G3:1`,
       }),
       layerOf('prePage'),
       layerOf('preChords5'),

@@ -99,8 +99,12 @@ function evenness({fell, flaws, piece, all}) {
 }
 
 // The last note fell. secs: your time, by: how many seconds faster than the ghost, or null when there was none. The best one is the next ghost.
+// rounds: how many of the three were without a wrong key, when the notes were even: as many steady rounds as that (practice.js).
 export function result(s) {
   const by = s.ghost ? lead(s) : null;
   if (by === null || by > 0) keep({p: s.piece, fell: s.fell});
-  return {secs: tenths(s.fell.at(-1)) / 10, by, even: evenness(s)};
+  const n = s.piece.ev.length,
+    even = evenness(s),
+    clean = [...Array(ROUNDS).keys()].filter(r => ![...s.flaws].some(k => Math.floor(k / n) === r)).length;
+  return {secs: tenths(s.fell.at(-1)) / 10, by, even, rounds: even === 1 ? clean : 0};
 }

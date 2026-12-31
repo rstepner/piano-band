@@ -18,17 +18,18 @@ export const SEL = {
   orchestra: '#ob [data-ob=on]', // it plays, and a tap goes on
   scene: '#scene',
   sceneNext: '#scene .next',
-  career: '#card [data-door=career]', // the three signs of the first screen
+  career: '#card [data-door=career]', // the three signs of the first screen. This one has the day in it, and begins it
   way: '#way', // what plays between it and the page behind it
   daily: '#card [data-door=rehearsal]',
   bookings: '#card [data-door=bookings]',
   warm: '#warm .tell',
   warmGo: '#warm .tell .go',
   warmSkip: '#warm .skip',
+  warmAgain: '#warm [data-w=again]:not([hidden])',
   warmBack: '#warm [data-w=back]',
   recap: '#warm [data-w=recap]:not([hidden])',
   warmup: '#card [data-warmup]',
-  told: '#teach[data-step=told]:not([hidden])', // how a part went
+  told: '#warm:not([hidden]) .tell', // the page after a part: how it went, and what comes next
   taught: '#teach .words',
   taughtMore: '#teach [data-t=more]',
   note: '#note',
@@ -50,7 +51,7 @@ export const SEL = {
   chaseGo: '#chase [data-h=go]',
   chaseChoose: '#chase [data-h=choose]',
   chaseBack: '#chase [data-h=back]',
-  sprint: '#card [data-sprint]', // on the wheel of keys
+  sprint: '#chase [data-h=sprint]', // on the page before a run
   sprintGo: '#sprint [data-h=go]',
   sprintBack: '#sprint [data-h=back]',
   stop: id => `#card [data-stop="${id}"]`, // at0 for the first place, gig0 for its gig, song4 for your song at the fifth, L1 for a lesson

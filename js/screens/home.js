@@ -4,6 +4,7 @@ import {$, calm, cur, flow, g, save, seq, setSeq, store, to} from '../state.js';
 import {LESSONS, lesson, nick} from '../content/lessons.js';
 import {CIRCLE, KEYTUNE, REL, byId, piece, short} from '../content/pieces.js';
 import {stopsOf} from '../content/path.js';
+import {takeUp} from '../content/soloist.js';
 import {HALL, ROOM, VENUE, gigNameOf} from '../content/venues.js';
 import {confetti, esc, ic, placePic, ringPic, roadPic, roadY, starPic, tableau} from '../draw/art.js';
 import {frame} from '../draw/places.js';
@@ -14,15 +15,17 @@ import {learnStop, offRehearsal, putAway, refresh, rehearse, rehearseBig, rehear
 import {
   gigPassed,
   isOpen,
+  isThrough,
   lastOpen,
   layersAt,
   learned,
-  lessonNow,
   levelNow,
   lockOf,
   locked,
+  markOf,
   needs,
-  played,
+  newBehind,
+  nextUp,
   starsOf,
   stepsDone,
 } from '../play/progress.js';
@@ -62,7 +65,7 @@ function profile() {
   if (from && from !== 'keys') cameFrom = {shop: 'gigs', list: 'pick'}[from] || from;
   const all = [...CIRCLE, ...REL],
     begun = all.filter(k => keySteps(k).some(x => x[0])).length;
-  const text = `Each key fills in as you learn its scale, its three chords and its tune. Major keys are outside, their minor partners inside. A scale and its chords fill in ring by ring, one for each new day of steady laps. ${begun} of 24 begun. Tap a key to work on it.`;
+  const text = `Each key fills in as you learn its scale, its three chords and its tune. Major keys are outside, their minor partners inside. A scale and its chords fill in ring by ring, one for each new day of steady rounds. ${begun} of 24 begun. Tap a key to work on it.`;
   const fields = k => keySteps(k).map((x, j) => (j > 1 ? !!x[0] : levelOf((j ? 'ch' : '') + k) || +!!x[0]));
   const label = k => {
     const steps = keySteps(k);
@@ -71,7 +74,7 @@ function profile() {
   const l = levelNow();
   openPage(
     'keys',
-    `<h2 class="level">Level ${LESSONS.indexOf(l) + 1} of ${LESSONS.length}<small>${nick(l)}</small></h2><div class="nums">${nums()}<button id="keepb" hidden></button></div><div class="wheel">${wheel(fields, k => `data-k="${k}" aria-label="${label(k)}"`)}<button data-find>${ic('moon')}Find my level</button></div>`,
+    `<h2 class="level">Lesson ${LESSONS.indexOf(l) + 1} of ${LESSONS.length}<small>${nick(l)}</small></h2><div class="nums">${nums()}<button id="keepb" hidden></button></div><div class="wheel">${wheel(fields, k => `data-k="${k}" aria-label="${label(k)}"`)}<button data-find>${ic('moon')}Find my level</button></div>`,
     text,
   );
   to.account?.();
@@ -93,8 +96,8 @@ const lessonOf = id => LESSONS.find(l => l.id === id);
 function nextAt(v) {
   if (song()) return stopsOf(song()).find(s => !s.side && !s.done.every(Boolean))?.id || 'whole';
   if (!isOpen(v)) return '';
-  if (!locked(v)) return 'gig' + v;
-  return lessonNow()?.id || needs(v).find(n => !n.done).id + v; // the big piece, or your song
+  const {id, l} = nextUp(v);
+  return l ? l.id : id + v; // the big piece, your song or the gig
 }
 
 // a tap on a stop. A lesson or a gig starts at once: the browser lets sound and MIDI start only inside the tap.
@@ -114,6 +117,12 @@ export function tapStop(id) {
   finale();
   play();
 }
+
+// from the sitting of today: the gig of venue v, on its road
+to.toGig = v => {
+  openPlace(v);
+  tapStop('gig' + v);
+};
 
 const unit = () => win.u * (win.up ? 1.35 : 1); // held upright there is more room under the band, so the road is larger there
 const LOCK = `<span class="lock">${ic('lock')}</span>`,
@@ -135,14 +144,15 @@ const places = () =>
 const songStops = () =>
   stopsOf(song()).map(({id, name, icon, done, side}) => {
     const all = done.every(Boolean),
-      hollow = id === 'whole' && done[0] && !all; // played, and not yours yet
+      hollow = id === 'whole' && done[0] && !all, // played, and not yours yet
+      through = hollow && isThrough(song()); // by microphone
     return {
       id,
       name,
       side,
       hollow,
-      label: all ? ', done' : hollow ? ', played' : '',
-      pic: starPic(all ? 'ok' : icon, '', all),
+      label: all ? ', done' : through ? ', played through' : hollow ? ', played' : '',
+      pic: starPic(all ? 'ok' : through ? 'mic' : icon, '', all),
       ring: () => done,
       inside: ic(icon),
     };
@@ -153,10 +163,10 @@ function stopsAt(v) {
   return [
     ...ids.map(lessonOf).map(l => ({
       id: l.id,
-      name: l.nick,
-      label: learned(l) ? ', learned' : played(l) ? ', played' : '',
-      pic: starPic(learned(l) ? 'ok' : '', '', learned(l)),
-      hollow: played(l) && !learned(l),
+      name: newBehind(l) ? `New: ${l.nick}` : l.nick, // it came into the list behind you
+      label: markOf(l) && `, ${markOf(l)}`,
+      pic: starPic({learned: 'ok', 'played through': 'mic', 'behind you': 'ok'}[markOf(l)] || '', '', learned(l)), // by microphone it is played through, and one that is only behind you has a tick: each a hollow star with its sign in it
+      hollow: !!markOf(l) && !learned(l),
       ring: () => [...stepsDone(l), learned(l)],
       inside: ic('play'),
     })),
@@ -258,6 +268,7 @@ function show() {
   const hs = box.querySelector('.hs'),
     size = [hs.clientWidth, hs.clientHeight],
     gold = v === HALL && ended();
+  takeUp();
   hs.innerHTML = tableau(v, size, band(), {extra: gold ? confetti(46, frame(v, size[0] / size[1], band())) : ''});
   const big = row.querySelector('.big');
   if (!big) return;

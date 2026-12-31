@@ -11,17 +11,17 @@ const [TUNE, CHORDS, SCALE, READ] = [0, 1, 2, 3],
   MOST = 8; // parts in one dream
 
 // Where you start, hardest first: a piece of the lesson, and how many parts of each kind have to go well for it: tunes, chords, scales.
-// chordsRight opens the studio, right after the scales of F, G and D. L18a names the minor chords, which no part of the dream asks for, and L9a is after the lessons with a chord in three shapes (chords 3) and the Lullaby (tune 4).
+// touch opens the studio, right after the scales of F, G and D. L18a names the minor chords, which no part of the dream asks for, and L9a opens the send-off, for whoever could play every part.
 // So nothing is left out that you have not shown, or a harder thing in its place. No one starts at a gig.
 // first: your first play after waking, a steady tune from the lessons before that one. It can bring the drummer, so it has 20 notes or more.
 const PLACES = [
-  {lesson: 'L9a', needs: [4, 3, 3], first: 'L16b'},
+  {lesson: 'L9a', needs: [4, 3, 3], first: 'L18b'},
   {lesson: 'L18a', needs: [3, 2, 2], first: 'bellsRock'},
-  {lesson: 'chordsRight', needs: [2, 2, 3], first: 'L7b'},
+  {lesson: 'touch', needs: [2, 2, 3], first: 'L7b'},
   {lesson: 'D1', needs: [2, 1, 2], first: 'L8c'},
   {lesson: 'G1', needs: [0, 1, 1], first: 'L3b'},
-  {lesson: 'L3a', needs: [0, 0, 1], first: 'L1b'},
-  {lesson: 'mary', needs: [0, 0, 0], first: 'mary'},
+  {lesson: 'L3a', needs: [0, 0, 1], first: 'odeEven'},
+  {lesson: 'maryEven', needs: [0, 0, 0], first: 'maryEven'},
 ];
 // After that tune: chords for the bass player, and scales in three keys for the guitarist.
 // The first two places have none, because the lessons after them bring both.
@@ -31,7 +31,8 @@ export const LAPS = {
   L7b: ['chG', 'G1', 'D1', 'F1'],
   bellsRock: ['chD', 'D1', 'F1', 'G1'],
   L14b: ['chD', 'D1', 'F1', 'G1'], // a save from before may have it
-  L16b: ['chD', 'D1', 'F1', 'G1'],
+  L16b: ['chD', 'D1', 'F1', 'G1'], // and this one
+  L18b: ['chD', 'D1', 'F1', 'G1'],
 };
 
 // was a part played well? tune: 2 slips or fewer and 75% steady. chords, scale: 1 slip or none and 60% steady. reading: 80% right first time.

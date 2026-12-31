@@ -8,7 +8,7 @@ const mean = list => list.reduce((a, b) => a + b, 0) / list.length;
 
 // The right key for note m of event e went down, at time t. Only the tune and the left hand count, not the notes between them.
 export function struck(e, m, t) {
-  if (!song(g.p) || g.sec) return;
+  if (!song(g.p) || g.sec || g.step) return;
   const n = e.n.find(n => n.m === m),
     low = left(g.p, n);
   if (!low && n !== top(e)) return;

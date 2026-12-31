@@ -98,7 +98,7 @@ export function known(key, told) {
   const all = {};
   for (const id of [...Object.keys(save.fin), ...Object.keys(save.mine)]) {
     const p = byId(id);
-    if (!p?.ev || kind(p) !== 'Tune' || p.loop || p.jam || p.duet || !p.h?.[0]) continue;
+    if (!p?.ev || kind(p) !== 'Tune' || p.loop || p.jam || p.duet || p.guest || !p.h?.[0]) continue;
     const from = keyOf(p),
       end = p.keyAt?.[0][0] ?? Infinity, // its first key only
       notes = right(p).filter(n => n.at < end).slice(0, TUNE); // prettier-ignore

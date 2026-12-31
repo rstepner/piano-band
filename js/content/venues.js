@@ -3,16 +3,22 @@
 
 // a venue: its name, how many lessons are its set (lessons), taken in their order, how many people fit in (cap), and the tunes of its gig.
 // topics: the one or two things its lessons are about, for its road. Keep a new lesson to them.
-// gig: three tunes that suit the place and what you can play by then. You choose one or two of them (screens/setlist.js), and the first ones are chosen until you do. In the hall you play the first two, then your own song.
+// gig: three tunes that suit the place and what you can play by then. From the open mic on each is for both hands, and each asks for what the place is about, so no choice goes round it. You choose one or two of them (screens/setlist.js), and the first ones are chosen until you do. In the hall you play the first two, then your own song.
 // big: its big piece, by id, which grows beside the lessons in layers (layers.js). The gig waits for it.
 // kind: what kind of evening it is, as in the life of a pianist: EVENT says what you play then. own: your own song is part of it, in this style (own.js).
 // Its picture and where everybody stands are in draw/places.js. gigName: what its gig is called when that is not "(name) gig".
 export const VENUE = [
-  {name: 'Garage', topics: 'Right hand on five keys; counting', lessons: 5, cap: 12, gig: ['L1b', 'buns', 'L2b']},
+  {
+    name: 'Garage',
+    topics: 'Right hand on five keys; counting',
+    lessons: 4,
+    cap: 12,
+    gig: ['odeEven', 'buns', 'bellsEven'],
+  },
   {
     name: 'Open mic',
-    topics: 'Left hand; three chords',
-    lessons: 4,
+    topics: 'Both hands; three chords',
+    lessons: 8,
     cap: 60,
     kind: 'duet',
     gig: ['sg1', 'sg2', 'sg3'],
@@ -21,7 +27,7 @@ export const VENUE = [
   {
     name: 'Local bar tour',
     topics: 'Scales; sharps and flats',
-    lessons: 5,
+    lessons: 8,
     cap: 200,
     kind: 'audition',
     gig: ['L7b', 'L8c', 'nowell'],
@@ -30,38 +36,38 @@ export const VENUE = [
   {
     name: 'Studio',
     topics: 'Chord patterns; touch',
-    lessons: 7,
+    lessons: 8,
     big: 'prelude',
     cap: 8, // a recording: only a few people, behind the glass
     kind: 'takes',
-    gig: ['L16b', 'L19b', 'L18b'],
+    gig: ['L18b', 'surprise', 'tell'],
     gigName: 'Record deal',
   },
   {
     name: 'Send-off',
-    topics: 'Minor keys; runs',
-    lessons: 6,
+    topics: 'Minor keys; the left hand moves',
+    lessons: 8,
     cap: 1000,
     kind: 'own',
     own: 'own',
-    gig: ['L20b', 'king', 'L15c'],
+    gig: ['L31b', 'restYe', 'L30b'],
     gigName: 'World tour send-off',
   },
   // the world tour: one city for each style
   {
     name: 'Jazz city',
     topics: 'Off-beat rhythm; blues',
-    lessons: 5,
+    lessons: 4,
     cap: 1500,
     kind: 'own',
     own: 'own-jazz',
-    gig: ['L22b', 'L25b', 'L24b'],
+    gig: ['rag', 'L25b', 'L24b'],
     gigName: 'Jazz gig',
   },
   {
     name: 'Pop city',
-    topics: 'Chord loops; wide left hand with pedal',
-    lessons: 5,
+    topics: 'Songs over chords; the pedal',
+    lessons: 8,
     cap: 8000,
     kind: 'own',
     own: 'own-pop',
@@ -70,12 +76,12 @@ export const VENUE = [
   },
   {
     name: 'Classical city',
-    topics: 'Two voices; threes',
-    lessons: 5,
+    topics: 'Fast runs; threes',
+    lessons: 10,
     cap: 2500,
     kind: 'own',
     own: 'own-classical',
-    gig: ['L30b', 'L32b', 'L31b'],
+    gig: ['L20b', 'L33b', 'L15c'],
     gigName: 'Classical gig',
   },
   {
@@ -92,7 +98,7 @@ for (const v of VENUE) v.ids = Array.from({length: v.lessons || 0}, () => `L${++
 // The kinds of evening. set: how many of the three tunes you choose. what: the line that says what happens.
 const EVENT = {
   gig: {set: 2, what: 'Your first gig, for friends. Pick two tunes.'},
-  duet: {set: 2, what: 'The soloist has the tune, you play the chords. Pick two.'},
+  duet: {set: 2, what: 'The soloist begins, and you play the chords. Then the tune is yours too. Pick two.'},
   audition: {set: 1, what: 'A scale, your piece, then a line you have never seen.'},
   takes: {set: 1, what: 'You get three takes. The best one goes on the record.'},
   own: {set: 1, what: 'Pick a tune for this place. Your own song comes last.'},

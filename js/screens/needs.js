@@ -23,16 +23,21 @@ const LINE = {
       pic: starPic('', ''),
       hollow: had,
       text: `Learn ${l.nick}`,
-      far: had ? `needs ${needed(n)} of ${n} notes` : '',
-      go: () => rehearse(l),
+      far: had ? `needs ${needed(n)} of ${n} notes, in time` : '',
+      go: () => rehearse(l, true),
     };
   },
-  lessons: ({n}) => ({pic: starPic('ok', '', true), text: `${many(n, 'lesson')} learned`, far: ''}),
+  // some may be played through by microphone
+  lessons: ({n, all}) => ({
+    pic: starPic('ok', '', true),
+    text: `${many(n, 'lesson')} ${all ? 'learned' : 'done'}`,
+    far: '',
+  }),
   big: ({p, n, of, done}) => ({
     pic: starPic(done ? 'ok' : 'tune', '', done),
     text: done ? `${short(p)} learned` : `Learn ${short(p)}`,
     far: done ? '' : `${n} of ${of} steps`,
-    go: () => rehearseBig(lastOpen()),
+    go: () => rehearseBig(lastOpen(), true),
   }),
   song({own, written, done}) {
     const {name} = STYLE[own],
@@ -41,7 +46,7 @@ const LINE = {
       pic: ic(written ? 'tune' : 'pen'),
       text,
       far: '',
-      go: written ? () => rehearseSong(lastOpen()) : () => openWriting(to.path),
+      go: written ? () => rehearseSong(lastOpen(), true) : () => openWriting(to.path),
     };
   },
   play: ({v}) => ({

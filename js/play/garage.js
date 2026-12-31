@@ -7,7 +7,8 @@ import {byId, kind} from '../content/pieces.js';
 import {MEMBERS} from '../content/members.js';
 import {band} from '../draw/people.js';
 import {LAPS} from './placing.js';
-import {dotsOf, lessonNow, stepsDone} from './progress.js';
+import {knows} from './known.js';
+import {dotsOf, keyOpen, lessonNow, stepsDone} from './progress.js';
 
 const [DRUMS, BASS, GUITAR] = [0, 1, 2],
   SOON = 3; // plays. What the lessons bring by then is not offered here.
@@ -18,8 +19,10 @@ export function offer() {
   if (next === DRUMS) return byId(save.first);
   const [chords, ...scales] = LAPS[save.first] || [];
   if (!chords || next > GUITAR || soon(next)) return;
-  return byId(next === BASS ? chords : scales.find(id => isNew(byId(id).of)));
+  return byId(next === BASS ? shown(chords) && chords : scales.find(id => isNew(byId(id).of) && shown(id)));
 }
+// Only what a lesson has shown you. Until then the lessons themselves are on the way there.
+const shown = id => (byId(id).of ? keyOpen(byId(id)) : knows(id));
 const isNew = key => !save.best[key] && !save.best[key + '1']; // no steady lap in this key yet
 
 // do the next steps of your lessons bring this member?

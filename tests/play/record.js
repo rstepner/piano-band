@@ -93,7 +93,7 @@ export async function record(browser, name, {url, full = false}) {
     // the game opens on the first screen, and most scenarios begin on the road behind its career sign
     const toTheRoad = async () => {
       if (!sc.front && (await ev(s => !!document.querySelector(s) && document.querySelector('#ob').hidden, SEL.career)))
-        await t.enter('career');
+        await t.road();
     };
     const t = {
       cp: n => ev(n => robot.cp(n), n),
@@ -103,6 +103,11 @@ export async function record(browser, name, {url, full = false}) {
       async tap(k, o) {
         await ev(([s, o]) => robot.tap(s, o), [sel(k), o]);
         await t.cp('tap ' + k);
+      },
+      // The big road, with no day begun. The career sign begins the day, and the road is one step back from there: the scenarios doors and today go that way.
+      async road() {
+        await ev(async () => (await import('/js/state.js')).to.bigRoad());
+        await t.cp('road');
       },
       // a sign on the first screen, and a tap that ends the way it takes you
       async enter(k) {
