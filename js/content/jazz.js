@@ -1,4 +1,4 @@
-// The lessons of the jazz city: notes between the beats, the blues scale, swing, two-note chords. The Entertainer and When the Saints are from printed music, the rest was written for the game.
+// The lessons of New Orleans: notes between the beats, the blues scale, swing, two-note chords. The Entertainer and When the Saints are from printed music, the rest was written for the game.
 
 import {er} from './ear.js';
 import {rl} from './reading.js';

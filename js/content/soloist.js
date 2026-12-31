@@ -3,7 +3,7 @@
 
 import {save} from '../state.js';
 
-// What the gigs from the send-off on bring, in the order of the road. from: the place in VENUE of that gig. why: what brought it. icon: the sign of that skill. Classical city has none yet: there is no drawing for a fifth one.
+// What the gigs from the send-off on bring, in the order of the road. from: the place in VENUE of that gig. why: what brought it. icon: the sign of that skill. Vienna has none yet: there is no drawing for a fifth one.
 export const WON = [
   {plays: 'violin', name: 'Violin', from: 4, why: 'you played minor keys and fast runs', icon: 'scales'},
   {plays: 'sax', name: 'Sax', from: 5, why: 'you played off the beat', icon: 'tune'},

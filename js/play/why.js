@@ -4,7 +4,7 @@ import {save} from '../state.js';
 import {left} from '../music.js';
 import {LESSONS} from '../content/lessons.js';
 import {KEYTUNE, byId, kind, short} from '../content/pieces.js';
-import {VENUE, gigNameOf} from '../content/venues.js';
+import {VENUE, gigInText} from '../content/venues.js';
 import {LEVELS, levelFor} from './keys.js';
 import {lastDay, lastOpen, tuneOf} from './progress.js';
 import {list, lower} from '../util.js';
@@ -25,7 +25,7 @@ const BRINGS = {
 };
 export const brings = (p, level) => BRINGS[p.of.startsWith('ch') ? 'chords' : 'scale'][level];
 
-export const gigNow = () => lower(gigNameOf(lastOpen()));
+export const gigNow = () => gigInText(lastOpen());
 
 // 'F major', for its scale and for its chords
 const keyName = p =>

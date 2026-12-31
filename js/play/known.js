@@ -13,6 +13,6 @@ export const knows = id => {
 };
 // a scale with the left hand, alone or with the right one
 export const leftScales = () => knows('L5a');
-// how far the chords of a key may go: the last step of STEPS in content/scales.js that you know from a lesson. The three shapes come in the pop city, so until then the chords stay at the two steps before them
+// how far the chords of a key may go: the last step of STEPS in content/scales.js that you know from a lesson. The three shapes come in Seoul, so until then the chords stay at the two steps before them
 const CHORDS = ['L10a', 'L16a', 'chordsRight', 'L16a', 'L21a'];
 export const chordMost = () => [...CHORDS.map(knows), false].indexOf(false);

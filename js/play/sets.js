@@ -124,7 +124,7 @@ function payGig(v, first, n) {
 
 // The crowd is the score of one run. More tries do not add to it.
 function gigEnd(s) {
-  const {name, cap} = VENUE[s.v],
+  const {cap} = VENUE[s.v],
     {first, steady, held, share} = gigScore(s.res),
     crowd = Math.round(cap * share),
     old = save.gig[s.v] || 0,
@@ -143,7 +143,7 @@ function gigEnd(s) {
   const pay = n >= PASS ? payGig(s.v, first, n) : undefined;
   if (s.takes) flow.takes = TAKES - takes.push(won);
   tellHow(howItWas(s, won, n >= PASS));
-  const best = old ? ` Best crowd at the ${name.toLowerCase()}: ${Math.max(old, crowd)}.` : '';
+  const best = old ? ` Best crowd here: ${Math.max(old, crowd)}.` : '';
   say(
     s.takes ? `Take ${takes.length} is on tape` : `${crowd} of ${cap} stayed to the end`,
     `Right first time ${pct(first)}, steady ${pct(steady)}, long notes held ${pct(held)}.${best}${pay?.more ? ` ${pay.more} coins. ${pay.words}` : ''}${flow.taken ? ` The soloist takes up the ${flow.taken.name.toLowerCase()}: ${flow.taken.why}.` : ''}${s.joined}`,

@@ -2,7 +2,7 @@
 
 import {$, calm, flow, g, to} from '../state.js';
 import {ctx, pno, rouse} from '../sound.js';
-import {BOOKED, HALL, VENUE, gigNameOf} from '../content/venues.js';
+import {BOOKED, HALL, VENUE, gigInText} from '../content/venues.js';
 import {SHELVES} from '../content/shop.js';
 import {confetti, ic, tableau} from '../draw/art.js';
 import {allLooks, band, image, member, you} from '../draw/people.js';
@@ -40,8 +40,8 @@ function closed() {
   const x = shut();
   if (!x) return '';
   const {id, place, thing, after} = x,
-    gig = after !== undefined && gigNameOf(after),
-    why = thing ? `Needs ${thing.name.toLowerCase()}` : `After your ${lower(gig)}`,
+    gig = after !== undefined && gigInText(after),
+    why = thing ? `Needs ${thing.name.toLowerCase()}` : `After your ${gig}`,
     name = titleOf(id);
   return `<button class="offer closed" ${thing ? `data-want="${thing.id}"` : 'data-road'} aria-label="${name}, closed. ${why}"><em>${tableau(place, win.up ? [1, 1] : [258, 190], 0)}<i>${ic('lock')}</i></em><span><b>${name}</b><small>${why}</small></span></button>`;
 }

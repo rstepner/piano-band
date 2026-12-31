@@ -34,7 +34,7 @@ const {save, setG} = run;
 const {dotsOf, keepLayer, layersAt, lettersFor, levelNow, lockOf, locked, needs, readAt, readOn, readWell} =
   await import('../js/play/progress.js');
 const {MEMBERS} = await import('../js/content/members.js');
-const {HALL, VENUE} = await import('../js/content/venues.js');
+const {HALL, VENUE, gigInText} = await import('../js/content/venues.js');
 const {SHELVES} = await import('../js/content/shop.js');
 const {buy, owns, wearPrizes} = await import('../js/play/shop.js');
 const {BOOKINGS} = await import('../js/content/bookings.js');
@@ -313,6 +313,11 @@ test('every venue has room for a crowd and a gig of real tunes', () =>
     assert.equal(new Set(gig).size, 3, name);
     for (const id of gig) assert.ok(byId(id) && !byId(id).loop, `${name}: no tune ${id}`);
   }));
+test('the name of a gig loses its capital inside a sentence, unless it is a proper name', () => {
+  const inText = name => gigInText(VENUE.findIndex(v => v.name === name));
+  assert.equal(inText('New Orleans'), 'second line');
+  assert.equal(inText('Vienna'), 'Schubertiade');
+});
 test('nothing is sold twice, and the first bookings ask for nothing from the shop', () => {
   const ids = SHELVES.flatMap(s => s.items).map(x => x.id);
   assert.equal(new Set(ids).size, ids.length);

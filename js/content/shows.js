@@ -657,7 +657,7 @@ export const SHOWS = {
       {show: 'beats', at: 2, to: 4, word: 'three notes'},
     ],
   },
-  // ---------- jazz city ----------
+  // ---------- New Orleans ----------
   offBeat: {
     bpm: 44,
     bar: 2,
@@ -735,7 +735,7 @@ export const SHOWS = {
     ],
   },
 
-  // ---------- pop city ----------
+  // ---------- Seoul ----------
   L26a: {
     bpm: 52,
     right: 'E4+G4+C5 D4+G4+B4 E4+A4+C5 F4+A4+C5 E4+G4+C5 D4+G4+B4 E4+A4+C5 F4+A4+C5',
@@ -824,7 +824,7 @@ export const SHOWS = {
     ],
   },
 
-  // ---------- classical city ----------
+  // ---------- Vienna ----------
   L30a: {
     k: 1,
     bar: 3,
