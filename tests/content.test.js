@@ -466,8 +466,8 @@ every('every step of a lesson exists', LESSONS, l =>
 // ---------- stars and passing ----------
 test('each star has its limit, and notes and timing pass a gig', () => {
   const won = (N, bad, steady, longs, cuts) => stars(gigScore([{N, bad, steady, longs, cuts}]));
-  assert.deepEqual(won(20, 3, 75, 4, 1), [true, true, true], '85% right, 75% steady, 75% held');
-  assert.deepEqual(won(100, 16, 74, 100, 26), [false, false, false]);
+  assert.deepEqual(won(20, 3, 80, 4, 1), [true, true, true], '85% right, 80% steady, 75% held');
+  assert.deepEqual(won(100, 16, 79, 100, 26), [false, false, false]);
   assert.equal(won(20, 10, 0, 0, 0)[2], true, 'no long notes, half of the notes right');
   assert.equal(won(100, 51, 0, 0, 0)[2], false);
   assert.equal(won(100, 51, 0, 4, 0)[2], false, 'every long note held, but under half right');

@@ -5,9 +5,15 @@ import {LET, barName, barNo, duo, left, spell} from '../music.js';
 import {plays} from '../content/fingers.js';
 import {list} from '../util.js';
 import {fixBars} from './modes.js';
+import {STEADY} from './score.js';
+
+// In seconds. How far apart two hands may usually land, how far your notes may usually lie from the beat, and how much you may slow down or speed up, before it is said.
+export const APART = 0.07,
+  WOBBLE = 0.06;
+const SAG = 0.08;
 
 // g.rounds: one for each time through the part: at your own pace, then in time. bad: the events that went wrong. keys: the wrong key struck at an event, the last one.
-// off: the events that came early or late. rush: the event where you got ahead of the band. slow: it was a slow one.
+// off: the events that came early or late. rush: the event where you got ahead of the band. drift, wobble: as in the run, see settle() in lead.js. slow: it was a slow one.
 export const newRound = (slow = false) => ({bad: new Set(), keys: new Map(), off: new Map(), rush: null, slow});
 export const strayKey = (g, k, x) => {
   g.rounds?.at(-1).keys.set(k, x);
@@ -21,6 +27,8 @@ export function closeRound(g) {
     for (const [k, how] of g.timing) r.off.set(+k.split(':')[1], how);
     r.rush = g.rush;
     g.rush = null;
+    r.drift = g.drift;
+    r.wobble = g.wobble;
   } else r.bad = new Set(r.keys.keys());
 }
 
@@ -51,7 +59,7 @@ export function tale(g, run, {again, comesBack, mic} = {}) {
 
   function good() {
     if (!ok) return ''; // nothing was right, so there is nothing to praise
-    const steady = run.steady >= 75 && g.lead,
+    const steady = run.steady >= 100 * STEADY && g.lead && !last.wobble,
       clean = bars.filter(b => !inBar(b, last.bad) && !inBar(b, last.off));
     if (!last.bad.size) return `Every note was ${right}${steady && !last.off.size ? ', and steady in time' : ''}.`;
     if (steady && clean.length)
@@ -73,6 +81,7 @@ export function tale(g, run, {again, comesBack, mic} = {}) {
     if (last.rush !== null && last.bad.size + last.off.size > 2) return rushed(bar(last.rush));
     const more = again && comesBack && ok < WEAK * run.N ? ' It comes back in the tune.' : '';
     if (most?.n > rounds.length / 2) return note(most.k) + more;
+    if (last.off.size > 2 && Math.abs(last.drift) >= SAG) return drifted(last.drift);
     const off = worst(last.off);
     if (off?.n > 1) {
       const late = [...last.off].filter(([k, how]) => bar(k) === off.b && how === 'late').length * 2 >= off.n;
@@ -96,6 +105,8 @@ export function tale(g, run, {again, comesBack, mic} = {}) {
 
 // You got ahead of the band, and it cost more than a note or two.
 export const gotAhead = g => g.rush !== null && g.bad.size + g.timing.size > 2;
+const drifted = (by, where = '') =>
+  by > 0 ? `You slowed down${where}. Keep with the band.` : `You sped up${where}. Wait for the band.`;
 const rushed = b => `Bar ${b}: you got ahead of the band. Wait for the beat.`;
 
 // The note of event e that went wrong, its finger, and x, the key that was struck, if one was. where: the bar. hand: say the hand too, when the tune has two
@@ -137,7 +148,7 @@ export function review(g, run, won, mic) {
   };
 
   function good() {
-    const right = `${mic ? 'heard' : 'right'}${g.lead ? ', and in time' : ''}`;
+    const right = `${mic ? 'heard' : 'right'}${g.lead && !g.wobble ? ', and in time' : ''}`;
     if (run.bad >= run.N) return '';
     if (!bad.size) return `Every note was ${off.size ? (mic ? 'heard' : 'right') : right}.`;
     // the longest row of bars without a slip
@@ -157,6 +168,7 @@ export function review(g, run, won, mic) {
     const lost = new Map([...bad].map(k => [k]));
     if (gotAhead(g)) return rushed(barAt(g.rush));
     if (won[0] && hands()) return hands();
+    if (g.lead && Math.abs(g.drift) >= SAG) return drifted(g.drift, ' through the tune');
     if (bad.size && !timing) {
       const [{b}] = [...those(lost), ...most(lost)],
         k = [...bad].filter(k => barAt(k) === b).sort((x, y) => x - y)[0];
@@ -173,13 +185,14 @@ export function review(g, run, won, mic) {
     }
     if (g.cut.size) return `Bar ${barAt(+[...g.cut][0].split(':')[1])}: hold the long note to its end.`;
     if (!g.lead && !mic && !won[1]) return 'It was uneven. Count along, one beat like the other.';
+    if (g.wobble) return 'It wobbled around the beat. Count along with the drums.';
     return 'Nothing to fix.';
   }
 
   // Do the two hands land together? Over a whole tune you can hear 70 milliseconds. The bar is the one where they were furthest apart.
   function hands() {
     const gaps = [...g.apart].map(([k, x]) => [k, Math.abs(x)]).sort(([, a], [, b]) => a - b);
-    if (gaps.length < 4 || gaps[gaps.length >> 1][1] < 0.07) return '';
+    if (gaps.length < 4 || gaps[gaps.length >> 1][1] < APART) return '';
     return `Bar ${barAt(gaps.at(-1)[0])}: the hands did not land together. Play it slowly and listen for one sound.`;
   }
 }

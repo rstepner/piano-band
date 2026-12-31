@@ -151,9 +151,9 @@ export function tellApart(tunes = []) {
 }
 
 // The lines for the notes star and the timing star. A tune is yours, and a gig is passed, with both of them (progress.js): so many of the notes right first time, and so many in time.
-// Three notes in four in time is a beginner who goes with the band and slips now and then, not a machine. needed, neededInTime: how many that is of n.
-const RIGHT = 0.85,
-  STEADY = 0.75;
+// Four notes in five in time is a beginner who goes with the band and slips now and then, not a machine. With three in four, every fourth note could be late. needed, neededInTime: how many that is of n.
+const RIGHT = 0.85;
+export const STEADY = 0.8;
 export const needed = n => Math.ceil(RIGHT * n - 1e-9);
 export const neededInTime = n => Math.ceil(STEADY * n - 1e-9);
 // One star for each of the three, in the same order. A tune without long notes gives you that star, once half of the notes are right.
