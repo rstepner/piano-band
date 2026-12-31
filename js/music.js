@@ -228,3 +228,14 @@ function freed(p, y) {
   return y - late;
 }
 export const span = (p, a, b) => swung(p, b) - swung(p, a);
+
+// How loud beat b of a piece is when the game plays it, from its signs p, f and the ones that grow or fade.
+export const LOUD = {pp: 0.14, p: 0.18, mf: 0.32, f: 0.46};
+export function loudAt(p, b) {
+  const at = p.dyn.filter(([, m]) => m in LOUD),
+    a = at.findLast(d => d[0] <= b),
+    z = at.find(d => d[0] > b);
+  if (!a) return LOUD.mf;
+  const moves = z && p.dyn.some(([t, m]) => !(m in LOUD) && t >= a[0] && t <= b);
+  return moves ? LOUD[a[1]] + ((LOUD[z[1]] - LOUD[a[1]]) * (b - a[0])) / (z[0] - a[0]) : LOUD[a[1]];
+}

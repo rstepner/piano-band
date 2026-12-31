@@ -193,8 +193,9 @@ export const click = (t, hi, v) => {
 };
 
 // the piano for the hand you leave out and for "hear it"
-export const pno = (m, t, len, v) => {
-  const l = Math.max(0.45, Math.min(3, len * 1.15));
+// least: the shortest it sounds. Less than that is for a note that has to sound short.
+export const pno = (m, t, len, v, least = 0.45) => {
+  const l = Math.max(least, Math.min(3, len * 1.15));
   if (real('piano')) return rec.piano(out, m, t, v * 2, l * 0.9);
   tone(src === 'mic' ? 'sine' : 'triangle', hz(m), hz(m), t, l, v, 2400);
   if (src === 'mic') return;

@@ -34,7 +34,8 @@ import {connect} from '../piano/input.js';
 import {onTurn, win} from '../screens/edges.js';
 import {rouse} from '../sound.js';
 import {perform, tip} from './bookings.js';
-import {copy, isNew} from './copy.js';
+import {copy, isNew, rewatch} from './copy.js';
+import {showOf} from '../content/shows.js';
 import {finish, meet, notDone} from './finish.js';
 import {offer} from './garage.js';
 import {dues, turn} from './keys.js';
@@ -78,7 +79,7 @@ const LAPS = 3, // of the scale or the chords: when all are steady, their key gr
 
 document.body.insertAdjacentHTML(
   'beforeend',
-  `<section id="warm" hidden><button class="round" data-w="back" aria-label="Back">${ic('back')}</button><div class="rp"></div><div class="today"></div><div class="tell"><div role="status"></div><button class="go" data-w="go"></button><button class="round" data-w="hear" aria-label="Hear it first">${ic('hear')}</button><button class="skip" data-w="skip">Skip</button></div></section>`,
+  `<section id="warm" hidden><button class="round" data-w="back" aria-label="Back">${ic('back')}</button><div class="rp"></div><div class="today"></div><div class="tell"><div role="status"></div><button class="go" data-w="go"></button><button class="round" data-w="hear" aria-label="Hear it first">${ic('hear')}</button><button class="round" data-w="idea" aria-label="See the new thing of this lesson again">${ic('idea')}</button><button class="skip" data-w="skip">Skip</button></div></section>`,
 );
 const box = $('warm');
 
@@ -629,6 +630,8 @@ function drawSigns() {
     past.hidden = false;
   }
   box.querySelector('.tell [data-w=hear]').hidden = over || all || !parts[k].hear;
+  // the animation its lesson started with, once more
+  box.querySelector('.tell [data-w=idea]').hidden = over || all || !lesson || isNew(lesson) || !showOf(lesson);
 }
 onTurn(() => {
   if (!now || box.hidden) return;
@@ -658,6 +661,10 @@ box.onclick = e => {
     return countDown();
   }
   hush();
+  if (what === 'idea') {
+    hold();
+    return rewatch(now.lesson, countDown);
+  }
   if (part) now.over = false;
   if (what === 'back') {
     hold();

@@ -248,6 +248,11 @@ const stepNow = t =>
     const c = document.querySelector('#copy');
     return c.hidden ? 'away' : c.dataset.step;
   });
+// a new lesson starts with its animation: past it
+const pastShow = async t => {
+  must('the animation first', (await stepNow(t)) === 'watch');
+  await t.tap('copyNext');
+};
 // wait until the game has played its bit
 const heardIt = async t => {
   for (let i = 0; i < 40 && (await stepNow(t)) === 'ear'; i++) await t.evalIn(() => robot.advance(250));
@@ -368,7 +373,7 @@ export const SCENARIOS = {
       await t.tap('homeBtn');
       await lesson(t);
       await t.tap('warmGo');
-      must('its new thing', (await stepNow(t)) === 'ear' && (await saved(t)).piece === at('D1'));
+      must('its new thing', (await stepNow(t)) === 'watch' && (await saved(t)).piece === at('D1'));
       must('at the bar tour', (await saved(t)).open === 2);
       must('and harder reading', (await saved(t)).rp === 2);
     },
@@ -451,7 +456,7 @@ export const SCENARIOS = {
       must('no harder reading', (await saved(t)).rp === 0);
       await lesson(t);
       await t.tap('warmGo');
-      must('it begins with lesson 1', (await stepNow(t)) === 'show' && (await saved(t)).piece === 'L1');
+      must('it begins with lesson 1', (await stepNow(t)) === 'watch' && (await saved(t)).piece === 'L1');
     },
   },
   // the dream again, for who was put at lesson 14 and had a bad day: the road stays open, and the card tells where the lessons go on
@@ -479,7 +484,7 @@ export const SCENARIOS = {
   },
 
   // ---------- a lesson: hear it, copy it, read it, then its steps ----------
-  // First its intro: each step waits for its key, in any octave, and a skip ends it. Then the bit.
+  // First its animation, which ends by itself, with a key, or with a tap, and comes back with the lamp. Then its intro: each step waits for its key, in any octave, and a skip ends it. Then the bit.
   // A wrong key keeps your place, a second one lights the key. On the staff the note stays until it is right. An octave off is fine.
   copy: {
     store: J(NEW),
@@ -488,6 +493,11 @@ export const SCENARIOS = {
       const said = () => words(t, '#copy .learn'),
         written = () => t.evalIn(() => document.querySelector('#say').offsetHeight > 1);
       await playStep(t, at('L1a'), 0);
+      const caption = await said();
+      must('the animation, with words: ' + caption, (await stepNow(t)) === 'watch' && caption);
+      await t.adv(5500);
+      must('other words come', (await stepNow(t)) === 'watch' && (await said()) !== caption);
+      await t.adv(5000);
       const steps = await t.evalIn(() => document.querySelectorAll('#copy .dots i').length),
         first = await said();
       must(`it says what the lesson is about: ${first}`, (await stepNow(t)) === 'show' && steps === 3);
@@ -502,6 +512,11 @@ export const SCENARIOS = {
       await t.adv(8000);
       await t.call('hide', false);
       must('back from another app it is at the same step', (await said()) === second);
+      await t.tap('copyWatch');
+      must('the animation once more', (await said()) === caption);
+      await t.adv(3000);
+      await notes(t, 60);
+      must('a key ends it, and the step is still there', (await said()) === second);
       await t.tap('copyEar');
       must('it starts over', (await said()) === first);
       for (const m of [60, 67, 64]) {
@@ -512,6 +527,7 @@ export const SCENARIOS = {
       must('and then the bit', (await stepNow(t)) === 'ear');
       await t.tap('copyHome');
       await playStep(t, at('L1a'), 0);
+      await pastShow(t);
       await t.tap('copyNext');
       must('a skip leads there too', (await stepNow(t)) === 'ear');
       await t.tap('copyHome');
@@ -519,11 +535,13 @@ export const SCENARIOS = {
       const arrow = () =>
         t.evalIn(s => document.querySelector(s).ariaLabel + document.querySelector(s).textContent, SEL.copyNext);
       await playStep(t, at('L6b'), 0);
+      await pastShow(t);
       must('the arrow is a word in an intro: ' + (await arrow()), (await arrow()) === 'Skip the introSkip');
       await t.tap('copyNext');
       must('and an arrow again: ' + (await arrow()), (await arrow()) === 'Next');
       await t.tap('copyHome');
       await playStep(t, at('L1a'), 0);
+      await pastShow(t);
       await t.tap('copyNext');
       // another app in the middle of the bit: it starts over, and the notes missed do not come all at once
       await t.adv(700);
@@ -543,6 +561,9 @@ export const SCENARIOS = {
       await heardIt(t);
       await notes(t, 72, 74, 73);
       must('a wrong key keeps your place', (await stepNow(t)) === 'hand' && !(await lit(t)));
+      await t.tap('copyWatch');
+      await t.tap('copyNext');
+      must('also after the animation', (await stepNow(t)) === 'hand');
       await notes(t, 73);
       must('the second one lights the key', await lit(t));
       await notes(t, 76);
@@ -575,6 +596,7 @@ export const SCENARIOS = {
     async run(t) {
       await choose(t, at('L6a'));
       await t.tap('play');
+      await pastShow(t);
       await t.tap('copyNext'); // its intro
       await heardIt(t);
       await notes(t, 55, 48);
@@ -1391,6 +1413,7 @@ export const SCENARIOS = {
       await t.adv(6000, 'the first page');
       must('the first page waits', (await shown(t, SEL.warm)) && !(await running(t)) && (await stepNow(t)) === 'away');
       await t.tap('warmGo');
+      await pastShow(t);
       must('what it is about first', (await stepNow(t)) === 'show');
       await t.tap('copyNext');
       must('then hear it', (await stepNow(t)) === 'ear');
@@ -2497,6 +2520,9 @@ export const SCENARIOS = {
     cfg: {midi: false, mic: true},
     async run(t) {
       await playStep(t, at('L1a'), 0);
+      await t.adv(1600);
+      must('the animation does not hear itself', (await stepNow(t)) === 'watch');
+      await pastShow(t);
       await t.adv(1600, 'quiet');
       const said = () => words(t, '#copy .learn'),
         first = await said();
@@ -2900,6 +2926,9 @@ for (const [n, size] of [
     async run(t) {
       await t.shot('home');
       await playStep(t, at('C1'), 0);
+      await t.adv(3500);
+      await t.shot('the animation');
+      await pastShow(t);
       await t.shot('what it is about');
       await t.tap('copyNext');
       await t.shot('hear it');
