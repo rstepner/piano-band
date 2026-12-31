@@ -20,7 +20,7 @@ const LATE = 0.18, // seconds: a key this much too late still counts
 // p: the beat of this picture. rnd(): all chance of the route. signs: what is on them, look: goes up when they have to be drawn anew. last: the letter you played last.
 // hat: the helmet is on. fell: seconds since the van caught you. jump, hurt, shake, boost go from 1 to 0, bits are the pieces in the air: only for the picture.
 // gap: how far ahead of the van you are, 0 when it has you (van.js). streak, players: clean passes in a row, and who of the band plays (band.js). key: key.js.
-// focus: what it is for (route.js). known: what you need not read any more (known.js). rung, sets: how many ramps and changes of the key are done (kinds/).
+// focus: what it is for (route.js). known: what you need not read any more (known.js). rung, sets: how many ramps and changes of the key are done (kinds/). tune: the last one on the walls (walltune.js).
 // beat, at: the beat to give out next and when it sounds. seg: the beats given out, as each has its own speed. t0: when the run began.
 // secs: how long it lasts, if it has an end. facts: put here what the page after the run should know.
 export let run = null;

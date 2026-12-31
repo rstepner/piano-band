@@ -93,7 +93,7 @@ const free = () => !!use.free?.(),
 // The page before a run says what comes, and in which key.
 const WORDS = {
   scales: 'Play a sign to swerve into its lane. Ride up a ramp with the scale, a note on each beat.',
-  chords: 'Play a sign to swerve into its lane. At the walls play chord 1, 4, 5 and 1, each on its beat.',
+  chords: 'Play a sign to swerve into its lane. At the walls play the chord on its beat. Later they carry a real tune.',
   reading: 'Play a sign to swerve into its lane. At a wall play the chord, at a ramp a note on each beat.',
   mix: 'Play a sign to swerve into its lane. At a wall play the chord, at a ramp a note on each beat.',
 };

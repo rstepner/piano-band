@@ -34,8 +34,11 @@ on('hit', ({run, it}) => {
 function rounds(run, it, clean) {
   const kind = kindOf(it);
   if (kind === 'chords') {
-    // the four walls of the changes, from the first one on
-    done.row = clean && (!it.k || done.row) ? (it.k || 0) + 1 : 0;
+    // the walls of a tune ask for its own chords, which is no round
+    if (it.tune) return;
+    // the four walls of the changes, from the first one on. In a key without a tune they come twice more, one after the other
+    const k = (it.k || 0) % 4;
+    done.row = clean && (!k || done.row) ? k + 1 : 0;
     if (done.row < 4) return;
     done.changes++;
     done.row = 0;
@@ -89,5 +92,5 @@ on('over', ({run, facts}) => {
   else if (done.scales[1])
     facts.counted = {words: 'The scale up and down, clean and even, counts as a round of practice.', grew: []};
   else if (done.chords[1] > 1)
-    facts.counted = {words: 'Four chords in a row, all clean, count as a round of practice.', grew: []};
+    facts.counted = {words: 'Chord 1, 4, 5 and 1 in a row, all clean, count as a round of practice.', grew: []};
 });

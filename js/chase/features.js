@@ -3,6 +3,7 @@
 // what you see and hear when things go well or badly
 import './van.js';
 import './band.js';
+import './walltune.js';
 
 // what a run knows about you, and what it is worth
 import './key.js';
