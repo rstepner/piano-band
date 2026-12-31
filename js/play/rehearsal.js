@@ -13,6 +13,7 @@
 
 import {$, cur, flow, g, md, save, src, store, to, today} from '../state.js';
 import {openChase} from '../chase/chase.js';
+import {routeToday} from '../chase/daily.js';
 import {er} from '../content/ear.js';
 import {LESSONS} from '../content/lessons.js';
 import {ALL, byId, kind, piece, short} from '../content/pieces.js';
@@ -216,7 +217,7 @@ export function learnStop(p, id) {
 // two stars for the tune of a lesson: when you choose it, it needs no parts any more
 const playsWell = p => LESSONS.some(l => starsOf(`${l.id}.${l.parts.indexOf(p)}`) > 1);
 
-// A minute of the chase. It is no run of a piece, so what the others have from counted() and partOver() is done here.
+// A minute of the chase, on the route of the day (js/chase/daily.js). It is no run of a piece, so what the others have from counted() and partOver() is done here.
 // It needs a keyboard, and whoever plays it has read some notes before: a lesson is learned, or the dream skipped one.
 const canRide = () =>
   (src === 'midi' || src === 'ble') && (LESSONS.findIndex(l => l.id === save.from) > 0 || LESSONS.some(learned));
@@ -227,13 +228,18 @@ const ride = () => ({
   go() {
     const part = now.parts[now.k];
     openChase({
-      secs: 60,
+      route: routeToday,
       now: true,
       back: toChoice,
       skip,
-      over({metres, practised = '', slow = ''}) {
+      over({metres, practised = '', counted, slow = ''}) {
         part.done = true;
-        part.went = {head: part.name, how: many(metres, 'metre'), read: [practised, slow].filter(Boolean).join(' ')};
+        if (counted?.grew.length) (now.grew ||= []).push(...counted.grew);
+        part.went = {
+          head: part.name,
+          how: many(metres, 'metre'),
+          read: [practised, counted?.words, slow].filter(Boolean).join(' '),
+        };
       },
       onward() {
         now.just = now.k;

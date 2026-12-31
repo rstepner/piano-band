@@ -2759,7 +2759,7 @@ export const SCENARIOS = {
           await t.adv(2000, 'over');
         };
       await t.enter('daily');
-      await t.tap('[data-list=scales]');
+      await t.tap('[data-chase]');
       await t.tap('sprint');
       must('the hand whose turn it is, and no ghost yet', /left hand.*no ghost yet/.test(await said()));
       await race(400);
@@ -2767,6 +2767,7 @@ export const SCENARIOS = {
         'the first one is the ghost: ' + (await said()),
         /^17\.6 seconds.*your ghost now.*even\./.test(await said()),
       );
+      must('and three rounds for its key: ' + (await said()), /C major scale levelled up/.test(await said()));
       must('it is kept', (await ghost()).length === 45 && (await ghost()).at(-1) === 176);
       await t.press(50); // any key races again, and only the first note starts the clock
       await race(380, async i => {
@@ -2786,9 +2787,12 @@ export const SCENARIOS = {
         must('it waits while you are away', /Paused/.test(await said()));
       });
       must('a faster one beats it: ' + (await said()), /You beat your ghost by 0\.\d seconds/.test(await said()));
+      must('once a day', /already went up today/.test(await said()) && (await saved(t)).keys.C.day);
       must('and is the next ghost', (await ghost()).at(-1) < 176);
       await t.tap('sprintBack');
-      must('back at the wheel of keys', (await screen(t)) === 'list' && !(await inert(t)));
+      must('back at the page of the chase', await shown(t, '#chase .said'));
+      await t.tap('chaseBack');
+      must('and out of it', !(await inert(t)));
     },
   },
   // the phone keeps the sound asleep, or puts it to sleep in the middle of a tune

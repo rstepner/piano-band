@@ -5069,11 +5069,6 @@ body[data-kind='step'] {
 #sprint .boards {
   max-width: calc(760 * var(--u));
 }
-/* its button on the wheel of keys stands beside another one, or they would not all fit on a small phone */
-.keyring:has([data-sprint]) > div {
-  flex: none;
-  width: max(300 * var(--u), 290px);
-}
 /* the round you are in on the left, and how far the ghost is behind on its side of the road */
 #sprint .hud {
   right: var(--side-r);

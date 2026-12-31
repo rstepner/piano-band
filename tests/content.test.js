@@ -1746,8 +1746,8 @@ test('the chase: whole runs can be played through, and one with a seed is the sa
   }
   assert.equal(roads[0], roads[1]);
   // the page after it says what was practised
-  setKeys(2, 0);
   const ends = async (focus, wrongAt) => {
+    setKeys(2, 0); // a clean run brings a key further
     const {facts} = await wholeRun({seed: 5, start: 80, focus, key: 'G', secs: 60}, 99, wrongAt);
     return facts.practised;
   };
