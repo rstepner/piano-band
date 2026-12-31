@@ -46,6 +46,7 @@ export const SEL = {
   everyNumber: '#pf1',
   slips: '#psl',
   copyNext: '#copy [data-c=next]', // in an intro it says Skip
+  copyWatch: '#copy [data-c=watch]', // the animation once more
   copyEar: '#copy [data-c=ear]',
   copyHome: '#copy [data-c=home]',
   chaseGo: '#chase [data-h=go]',

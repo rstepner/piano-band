@@ -11,7 +11,7 @@ import {wakeUp} from '../scenes/scenes.js';
 import {claps} from '../scenes/sounds.js';
 import {hold, say} from '../draw/stage.js';
 import {PARTS, nextPart, placeOf, well, won} from './placing.js';
-import {lessonNow, openTo} from './progress.js';
+import {lastOpen, lessonNow, levelNow, openTo} from './progress.js';
 import {pick, seqShow} from './sets.js';
 import {BARS, playTheme} from './theme.js';
 import {wired} from '../piano/input.js';
@@ -117,10 +117,11 @@ export function onward() {
 }
 
 // The dream is over. The start level and the reading position are set. However it went, the whole orchestra plays the end of the theme and the hall claps.
-// Then the scene of waking up plays and says your level, and the first screen opens underneath.
+// Then the scene of waking up plays and says your level, the van drives to your place on the road, and the first screen opens underneath.
 async function woke({res}) {
   const begun = save.from || Object.keys(save.pd).length,
-    was = begun && lessonNow();
+    was = begun && lessonNow(),
+    from = lastOpen(); // the place you were at
   const {lesson, first} = placeOf(res),
     i = LESSONS.findIndex(l => l.parts.some(p => p.id === lesson)),
     l = LESSONS[i];
@@ -137,10 +138,13 @@ async function woke({res}) {
   await inHall({from: BARS / 2, groups: () => [0, 1, 2, 3], clap: true});
   flow.busy = false;
   obEnd();
-  wakeUp({
-    name: `Lesson ${i + 1} of ${LESSONS.length}: ${nick(l)}`,
-    says: begun ? changed(l, was) : 'Your lessons in Career start here.',
-  });
+  const place = l => `Lesson ${LESSONS.indexOf(l) + 1} of ${LESSONS.length}`,
+    says = begun ? changed(l, was) : 'Your lessons in Career start here.';
+  // The road shows the place that Career opens at, and the number of the lesson that comes next there. After a lower level in the dream that is not l.
+  wakeUp(
+    {name: `${place(l)}: ${nick(l)}`, says},
+    {from, to: lastOpen(), level: place(lessonNow() || levelNow()), says},
+  );
   to.front();
 }
 // What the dream changed for who had begun already. l: the lesson it found, was: the one you were at.
