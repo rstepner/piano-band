@@ -10,4 +10,4 @@ The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready
 
 ### Domain docs
 
-Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. Open ideas are GitHub issues, rejected ones are in `docs/adr/0012-ideas-that-were-turned-down.md`. See `docs/agents/domain.md`.
+Each fact has one home: words in `GLOSSARY.md`, decisions in `docs/adr/`, which file to change in `docs/changes.md`, open ideas in GitHub issues, rejected ones in `docs/adr/0012-ideas-that-were-turned-down.md`. A change that goes against an ADR is flagged first, and the ADR is edited in the same pull request. See `docs/agents/domain.md`.

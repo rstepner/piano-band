@@ -1,0 +1,17 @@
+# A lesson teaches its tune in small parts, at one speed
+
+A lesson shows its new thing, lets you hear it, find it by ear and read it, drills it, and then teaches its tune in two to four parts. Each part is watched, played at your own pace, and then played in time with the band. These rules came from playing the first lessons, each with what went wrong before it.
+
+- **The hand is shown, and each part says what went well and what to work on.** Before, the player was "just fumbling through the lesson and not really learning".
+- **One speed.** Until a tune was played to its end once, watching, the parts and the whole tune all go at the same speed. Parts at different speeds added to the confusion.
+- **Each new part is joined to the ones before**, as the piece so far. Before, the first part was forgotten by the time the whole tune came.
+- **Small steps.** There are 58 lessons now, after 33 and then 40. They were rebuilt after the broken chords of the Prelude in C gave too little practice of one bar before the next one was asked for.
+- **New things start slow.** A new scale at 70 beats a minute was far too fast to learn it.
+- **A part starts without a tap**, so the hands stay on the keys.
+- **Before a piece the game says what you practise and why**, in one or two lines. Teaching pages are the one place where words come before icons (ADR 0015).
+
+## Consequences
+
+- The step before the tune practises the hardest thing in it.
+- A tune has two tries in a sitting, and nothing repeats until it is perfect (ADR 0006).
+- Not proven yet: whether 58 lessons are the right pace. The player has not said.
