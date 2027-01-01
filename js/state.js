@@ -36,6 +36,7 @@ export const setMd = x => {
 };
 export const SAVED = 'band-game-3'; // 3: the lessons moved to the rehearsal, and everybody starts anew
 // star: the most stars by step or gig. open: the last venue that is open. pd: the steps played of each lesson. mine: the tunes and scales that are yours, by id (progress.js).
+// picked: in a lesson with a choice of tune, the one you picked, by the first of the two (content/lessons.js).
 // list: which list of lessons its numbers go by (renumber.js).
 export let save = {piece: 'L1', best: {}, read: {}, star: {}, open: 0, list: LIST};
 let known = null; // the save as this page last read or stored it

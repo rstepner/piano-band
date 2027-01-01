@@ -7,7 +7,7 @@
 // The first text is for the right hand, the second for the left: one digit for every time that hand plays, 0 for none. A chord has the finger of its top note.
 // The left hand has a text where it plays single notes: where it only plays chords, the page before a part shows their fingers.
 
-import {left} from '../music.js';
+import {left, mine} from '../music.js';
 import {each} from '../util.js';
 
 const MINUET = '51234 511 31234 511 45432 34321 ';
@@ -31,9 +31,11 @@ export const FINGERS = {
   L7b: [MINUET + '21231 2', '53234511'],
   L8c: [, '51'.repeat(6) + '515515'],
   bellsBoth: [, '55552511'],
+  lightlyRow: [, '5155511511555115'],
   bunsRest: [, '55515'.repeat(2)],
   three: [, '5525'],
   lavender: [, '55225515'],
+  cuckoo: [, '551511555515'],
   starBroken: [, '5131 5151 5151 515' + '5151 5151'.repeat(2) + '5131 5151 5151 515'],
   surprise: [, '5555554 1 555555 4 10'],
   overHands: [, '521 521 521 5'],
@@ -42,6 +44,7 @@ export const FINGERS = {
   restYe: [, '00000000000000000005000050'],
   yankee: [, '5515515215'.repeat(2)],
   goodKing: [, '1154111541'],
+  skipLou: [, '11441141'],
   joyD: [, '5515215'],
   threeFour: [, '521'.repeat(12) + '2'],
   L15c: [, ROCK], // its first four bars; then the left hand has chords
@@ -89,11 +92,15 @@ export function chord(notes, lh) {
 }
 // Where the hands are when p begins: {hand, keys: {midi note: finger}, steps} for each hand that plays, as draw/fingering.js wants it.
 // It goes on until a hand has to move. A hand whose fingers are not known is left out.
-export const places = p => [true, false].filter(lh => !p.one || (p.one === 'l') === lh).flatMap(lh => place(p, lh));
-// Every time one hand plays: i: the event, n: its notes from the lowest up, f: their fingers, or nothing when they are not known.
+export const places = p => [true, false].flatMap(lh => place(p, lh));
+// Every time one hand plays, without what the band has in a part for the other hand: i: the event, n: its notes from the lowest up, f: their fingers, or nothing when they are not known.
 export const plays = (p, lh) =>
   p.ev
-    .map((e, i) => ({e, i, n: e.n.filter(n => left(p, n) === lh).sort((a, b) => a.m - b.m)}))
+    .map((e, i) => ({
+      e,
+      i,
+      n: e.n.filter(n => left(p, n) === lh && mine(p, n, p.one || 'b', e)).sort((a, b) => a.m - b.m),
+    }))
     .filter(x => x.n.length)
     .map(({e, i, n}) => {
       const f = lh ? (e.lf ?? (e.lh && e.f)) : e.f;

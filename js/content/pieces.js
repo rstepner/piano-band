@@ -14,10 +14,10 @@ import {DUETS} from './duets.js';
 import {CHS, SC, SC1, SCB, SCL} from './scales.js';
 import {turn} from '../play/keys.js';
 import {LINES, READ, drill, reader} from './reading.js';
-import {LESSONS, lesson} from './lessons.js';
+import {LESSONS, allOf, lesson, stepsOf} from './lessons.js';
 import {any} from '../util.js';
 
-const TUNES = LESSONS.flatMap(l => l.parts).filter(p => p.id);
+const TUNES = LESSONS.flatMap(allOf).filter(p => p.id);
 const LAST = ALL_LAYERS.filter(p => !SONGS.includes(p) && !TUNES.includes(p)); // those in no lesson. The piece itself is a song
 export const ALL = [
   ...SONGS,
@@ -41,7 +41,7 @@ ALL.forEach(set);
 for (const l of LESSONS) l.parts = l.parts.map(p => (typeof p === 'string' ? ALL.find(s => s.id === p) : p));
 
 // The tune of a lesson that is taught in parts first. Until you have played it once, it goes slower (play/modes.js).
-for (const p of LESSONS.flatMap(l => l.parts)) if (p.parts) p.taught = true;
+for (const p of LESSONS.flatMap(allOf)) if (p.parts) p.taught = true;
 
 // Print a finger number where print would: at the start, where the hand moves, after a skip, and on every note of a scale or first drill.
 // So only steps and repeated notes under one hand go without, and a broken chord always has all its numbers.
@@ -76,7 +76,7 @@ function ownSong(id) {
 export const piece = () => {
   const l = lesson();
   if (l) {
-    const p = l.parts[flow.part];
+    const p = stepsOf(l)[flow.part];
     return p.gen ? p.gen() : p;
   }
   const ln = [...LINES, ...EARLINES].find(x => x.id === save.piece);

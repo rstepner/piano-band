@@ -7,6 +7,8 @@
 //   Is there nothing more to do for it, rush() from moves.js takes you past it at once.
 // tick(it, left, run), if it has one: once a frame, left: beats until you reach it.
 // sound(it, left, {beat, t, per, run}), if it has one: what it adds to a beat that is given out now and sounds at t.
+// away(it, left), if it has one: is the band silent so many beats before you reach it?
+// shift of the obstacle, if it has one: so many beats later its last key may still come.
 // reach(it, run): you are there. True: you get through. False: you are hit.
 // draw(it, z, s): its picture z beats ahead, or behind you when below 0 (picture/view.js). s: the run.
 

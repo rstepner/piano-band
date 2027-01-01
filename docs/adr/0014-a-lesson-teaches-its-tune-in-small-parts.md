@@ -1,17 +1,33 @@
 # A lesson teaches its tune in small parts, at one speed
 
-A lesson shows its new thing, lets you hear it, find it by ear and read it, drills it, and then teaches its tune in two to four parts. Each part is watched, played at your own pace, and then played in time with the band. These rules came from playing the first lessons, each with what went wrong before it.
+A lesson shows its new thing, lets you hear it, find it by ear and read it, drills it, and then teaches its tune in parts of about two bars. A part has at most 12 notes of your own, and a tune has as many parts as it needs for that. Each part is watched, played at your own pace, and then played in time with the band.
 
-- **The hand is shown, and each part says what went well and what to work on.** Before, the player was "just fumbling through the lesson and not really learning".
+In the garage the first part of the tune comes sooner: right after the show and the few steps of the intro that it needs, three at most. Then come the rest of the intro, the bit to hear, find and read, and the drill, and after them the other parts and the whole tune. So you play music in the first minute, and the drill still comes before the rest of the tune. From the open mic on, a lesson still has the drill before all parts, until the garage was played this way for a few days.
+
+These rules came from playing the first lessons, each with what went wrong before it.
+
+- **The hand is shown, and a part says what to work on when something is to fix.** Before, the player was "just fumbling through the lesson and not really learning".
+- **A part that went well gets a tick**, and the next one follows. It went well by the two measures that make a tune yours (ADR 0006). If not, the page has the count of what is short, what went well and what to work on.
 - **One speed.** Until a tune was played to its end once, watching, the parts and the whole tune all go at the same speed. Parts at different speeds added to the confusion.
-- **Each new part is joined to the ones before**, as the piece so far. Before, the first part was forgotten by the time the whole tune came.
+- **Each new part is joined to the ones before**, as the piece so far. It goes by twice in time: first with a rest before the new part, as long as a count-in, then without it. The second round always follows, and only that one is judged. Before, the first part was forgotten by the time the whole tune came.
+- **The line over a part is one cue for the hand**: how to play it, with the fingers, the thumb, the wrist, the arm or the shoulders. It is about the hardest move in the part. What is new is explained in a step of the intro, with its picture and its key.
+- **The hands join step by step**, in the tunes for both hands of the open mic. Right before the first part for both hands comes one over the same bars where the left hand joins: you play all of the right hand, and the left hand of the first bar only. The band plays the rest of it. Notes that lead in before the first bar line belong to the first bar. One bar is a number to tune by playing. Like a part for one hand, it is not followed by the piece so far.
 - **Small steps.** There are 58 lessons now, after 33 and then 40. They were rebuilt after the broken chords of the Prelude in C gave too little practice of one bar before the next one was asked for.
 - **New things start slow.** A new scale at 70 beats a minute was far too fast to learn it.
 - **A part starts without a tap**, so the hands stay on the keys.
 - **Before a piece the game says what you practise and why**, in one or two lines. Teaching pages are the one place where words come before icons (ADR 0015).
 
+## Considered options
+
+- The whole intro, the bit and the drill before the first part, also in the garage. Dropped there, as the tune came too late: lesson 1 had seven steps of the intro, a bit and a drill of 16 notes before it.
+- **Two to four parts for every tune.** Dropped: 16 notes at once were too many to get in time.
+- A line over a part that says what it takes from the steps before, such as "E, D, C and back up". Dropped: the hand on the strip shows those notes at the same moment.
+- **One hand alone, and then both at once.** Dropped in the open mic: hands together is the largest jump of the road.
+- A count of the notes after every part, also when it went well. Dropped, as it felt like a mark each time.
+
 ## Consequences
 
+- The tunes of the garage, the tune of lesson 5 and the tunes for both hands of the open mic are cut this way. Many tunes after them still have larger parts, and are cut place by place.
 - The step before the tune practises the hardest thing in it.
 - A tune has two tries in a sitting, and nothing repeats until it is perfect (ADR 0006).
 - Not proven yet: whether 58 lessons are the right pace. The player has not said.

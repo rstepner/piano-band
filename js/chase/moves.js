@@ -12,6 +12,8 @@ export function pos(run, t = ctx.currentTime) {
   const s = run.seg.findLast(s => s.t <= t) || run.seg[0];
   return s.b + (t - s.t) / s.per;
 }
+// is the band silent at this beat, as the obstacle wants it so?
+export const away = ({it}, beat) => !!it?.kind?.away?.(it, it.beat - beat);
 // how many seconds from the nearest beat, below 0 when early
 export const offBeat = (run, t) => {
   const p = pos(run, t);

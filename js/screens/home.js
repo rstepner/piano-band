@@ -24,10 +24,13 @@ import {
   locked,
   markOf,
   needs,
+  needsTime,
   newBehind,
   nextUp,
   starsOf,
   stepsDone,
+  tuneOf,
+  tunesOf,
 } from '../play/progress.js';
 import {openWriting} from '../play/write.js';
 import {ended, finale, finaleLeft} from '../play/finale.js';
@@ -131,6 +134,9 @@ const LOCK = `<span class="lock">${ic('lock')}</span>`,
   sign = v => `<svg viewBox="-46 -40 92 80" aria-hidden="true">${placePic(v)}</svg>`,
   won = n => (n ? `, ${n} of 3 stars` : '');
 
+// the sign in the hollow star of a tune that is played through: it still needs the timing, or the microphone could not hear that
+const throughSign = p => (needsTime(p) ? 'bpm' : 'mic');
+
 // The stops of a road: id, the name under it, label: more of it for a screen reader, pic: what stands there, ring and inside: the same when it is big, open: the road is coloured as far as here.
 const places = () =>
   VENUE.map(({name}, v) => ({
@@ -146,14 +152,14 @@ const songStops = () =>
   stopsOf(song()).map(({id, name, icon, done, side}) => {
     const all = done.every(Boolean),
       hollow = id === 'whole' && done[0] && !all, // played, and not yours yet
-      through = hollow && isThrough(song()); // by microphone
+      through = hollow && isThrough(song());
     return {
       id,
       name,
       side,
       hollow,
       label: all ? ', done' : through ? ', played through' : hollow ? ', played' : '',
-      pic: starPic(all ? 'ok' : through ? 'mic' : icon, '', all),
+      pic: starPic(all ? 'ok' : through ? throughSign(song()) : icon, '', all),
       ring: () => done,
       inside: ic(icon),
     };
@@ -166,7 +172,13 @@ function stopsAt(v) {
       id: l.id,
       name: newBehind(l) ? `New: ${l.nick}` : l.nick, // it came into the list behind you
       label: markOf(l) && `, ${markOf(l)}`,
-      pic: starPic({learned: 'ok', 'played through': 'mic', 'behind you': 'ok'}[markOf(l)] || '', '', learned(l)), // by microphone it is played through, and one that is only behind you has a tick: each a hollow star with its sign in it
+      pic: starPic(
+        {learned: 'ok', 'played through': throughSign(tunesOf(l).find(isThrough) || tuneOf(l)), 'behind you': 'ok'}[
+          markOf(l)
+        ] || '',
+        '',
+        learned(l),
+      ), // one that is only behind you has a tick: like one played through, a hollow star with its sign in it
       hollow: !!markOf(l) && !learned(l),
       ring: () => [...stepsDone(l), learned(l)],
       inside: ic('play'),

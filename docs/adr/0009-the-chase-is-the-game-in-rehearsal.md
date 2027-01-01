@@ -7,7 +7,7 @@ A game of the rehearsal must be a real game, with its own action and something t
 ## Considered options
 
 - **The request:** learn an unknown tune in five ways, by its scale, its chords, by ear, by reading, then whole. Turned down as the same practice the app already has, when the wish was for something fun beside it.
-- **Small games around a scale:** a hidden tune that grows bar by bar, a band that cuts out, a wrong note to find. None was built. The first two are kept in issue #151, as stretches of the chase.
+- **Small games around a scale:** a hidden tune that grows bar by bar, a band that cuts out, a wrong note to find. None was built as a game of its own. The band that cuts out is now a ramp of the chase. The hidden tune is still in issue #151.
 - **A season of races in the garage, as drawings:** turned down as "just a wrapper around the same practice". The race you steer with your keys came out of it.
 - **Gremlins, a piano duel, one more amp:** drawn up as other games and not picked.
 

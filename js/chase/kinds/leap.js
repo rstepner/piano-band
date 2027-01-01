@@ -1,5 +1,6 @@
 // The road is out in all three lanes, and a ramp leads over the hole. Each board is a note of the scale, played on its beat: then you fly over.
 // It is the scale of the run for the hand whose turn it is: five notes first, then the octave up, down, and both (ramp() in inkey.js). One you did not get over comes again.
+// On some ramps the band is away: it stops after your first note and is back on the beat where you land, and nothing else gives the beat either.
 // The small yellow ramp in a free lane is another thing (lanes.js).
 
 import {crash, ctx, hat} from '../../sound.js';
@@ -16,20 +17,29 @@ const NEAR = 0.5, // beats: a note this much too early or too late still counts
   FAST = 5, // from this level of the key on there are two notes a beat. At the one before it both hands are still new
   WARN = 4, // beats to read the sign before the first note
   HIGH = 0.28, // lanes: the upper end of the ramp
-  LONG = 1; // beats from its foot to its upper end
+  LONG = 1, // beats from its foot to its upper end
+  WAY = 0.25, // seconds: without the band your first note may move your place so much later, and
+  SOON = 0.05; // so much earlier, as in the tunes (js/play/lead.js)
 
-// the beat of note i. The last one is on the beat where you get there
-const due = (it, i) => it.beat - (it.notes.length - 1 - i) * it.every;
+// beats from the first note to the last
+const span = it => (it.notes.length - 1) * it.every;
+// the beat of note i. The last one is on the beat where you get there, and without the band all of them go by your own first note
+const due = (it, i) => it.beat - span(it) + i * it.every + it.shift;
 const over = it => it.at === it.notes.length;
 // notes that may be missing: none of five, one of eight, three of fifteen
 const spare = it => Math.floor((it.notes.length - 3) / 4);
 const isLost = it => it.did.filter(ok => !ok).length > spare(it) || it.bad > SLIPS * it.notes.length;
 
+// The note that lights up as the one to play now, or -1. Without the band only the first one does, until its beat.
+function lit(it, p) {
+  if (over(it) || p < due(it, it.at) - NEAR) return -1;
+  return it.alone && (it.at || p > it.beat - span(it)) ? -1 : it.at;
+}
 // what the sign says now. done: how many notes are over, did: which of them were played, due: the one to play now
 function tell(it, run, p) {
   const [sign] = run.signs.list,
-    now = !over(it) && p >= due(it, it.at) - NEAR ? it.at : -1,
-    state = isLost(it) ? 'slip' : over(it) ? 'hit' : it.at || now === 0 ? 'now' : '',
+    now = lit(it, p),
+    state = isLost(it) ? 'slip' : over(it) ? 'hit' : it.at || p >= due(it, 0) - NEAR ? 'now' : '',
     done = it.at;
   if (sign.done === done && sign.due === now && run.signs.state === state) return;
   Object.assign(sign, {done, due: now, did: it.did});
@@ -52,7 +62,8 @@ function second(it, m, off, late) {
   it.first = 0;
   return true;
 }
-const fresh = it => Object.assign(it, {at: 0, did: [], offs: [], gaps: [], bad: 0, first: 0, pairs: 0, was: it.beat});
+const fresh = it =>
+  Object.assign(it, {at: 0, did: [], offs: [], gaps: [], bad: 0, first: 0, pairs: 0, shift: 0, was: it.beat});
 // how high the rider is on the ramp, so many beats before its end, as a moment of the jump (picture/rider.js): the way up goes over into the flight
 const RIDER = 0.44 * 0.9; // lanes: how high a jump goes
 const climb = left => 1 - Math.asin((HIGH / RIDER) * (1 - Math.max(0, left) / LONG)) / Math.PI;
@@ -62,6 +73,7 @@ export default {
   comes: run => task(run).kind === 'leap',
   // sign: what it asks for, of the scale or to read. ids: of its notes (known.js), scale: it is a run of the scale, both: for both hands. first: the key of the last note, while the other hand may still come, pairs: notes with both.
   // notes: of the scale. every: beats from one to the next. at: the one that comes next, did: which were played, offs: seconds from the beat of each, gaps: seconds from one hand to the other, bad: wrong keys. was: the beat it had when it began
+  // alone: the band is away from the first note to the landing. shift: so many beats later all notes are expected, as your first one was late
   make(run) {
     const {n, key, lane, rnd} = run,
       scale = task(run).of === 'scales',
@@ -70,12 +82,13 @@ export default {
         : {notes: five(key, Math.floor(n / 8), rnd), low: false, k: key.k, row: true},
       {notes, ids} = sign,
       every = levelOf(key.of) < FAST ? 1 : 0.5,
-      room = Math.max(0, Math.ceil(WARN + (notes.length - 1) * every) - gap(n));
-    return {free: [], lane, sign, scale, both: sign.side === 'b', notes, ids, every, room};
+      // the beat of the obstacle before is given out already, so the hats begin after it
+      room = Math.max(0, Math.floor(WARN + (notes.length - 1) * every) + 1 - gap(n));
+    return {free: [], lane, sign, scale, alone: !!sign.alone, both: sign.side === 'b', notes, ids, every, room};
   },
   ask(it, run) {
     fresh(it);
-    show(run, [{...it.sign, blank: it.ids && held(run, it.ids), done: 0, due: -1, name: 'Ramp'}], true);
+    show(run, [{...it.sign, blank: it.ids && !it.alone && held(run, it.ids), done: 0, due: -1, name: 'Ramp'}], true);
   },
   tick(it, left, run) {
     const p = it.beat - left;
@@ -87,17 +100,18 @@ export default {
   },
   // the hats count to the first note
   sound(it, left, {t}) {
-    const before = left - 4 * it.every;
+    const before = left - span(it);
     if (before > 0 && before <= WARN) hat(t, 0.5);
   },
+  away: (it, left) => it.alone && left > 0 && left < span(it),
   key(it, key, run) {
     const p = pos(run, key.t);
     miss(it, p, run);
     if (it.both && second(it, key.m, p - due(it, it.at - 1), (p - due(it, it.at - 1)) * per(run) - it.offs.at(-1)))
       return right(run, {...key, note: it.notes[it.at - 1], sign: run.signs.list[0]});
     if (over(it)) return wrong(run, key);
-    const note = it.notes[it.at],
-      off = p - due(it, it.at);
+    const note = it.notes[it.at];
+    let off = p - due(it, it.at);
     if (!same(key.m, note.m)) {
       if (p >= due(it, 0) - NEAR) it.bad++;
       wrong(run, key);
@@ -105,6 +119,11 @@ export default {
       right(run, {...key, note, sign: run.signs.list[0]});
       // tried out before its time: it still has to come
       if (off >= -NEAR) {
+        // your first note says where your place is
+        if (it.alone && !it.offs.length) {
+          it.shift = Math.max(-SOON, Math.min(WAY, off * per(run))) / per(run);
+          off -= it.shift;
+        }
         it.did[it.at++] = true;
         it.first = key.m;
         it.offs.push(off * per(run));
@@ -127,7 +146,6 @@ export default {
     return true;
   },
   draw(it, z) {
-    const now = it.at < it.notes.length && it.beat - z >= due(it, it.at) - NEAR ? it.at : -1;
-    leap(it, z, {long: LONG, high: HIGH, now});
+    leap(it, z, {long: LONG, high: HIGH, now: lit(it, it.beat - z)});
   },
 };

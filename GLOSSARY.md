@@ -37,12 +37,19 @@ Anything on a road that can be tapped: a place, a lesson, the big piece, your ow
 A star on a small road. It adds one new thing and ends with the tune that shows it is learned.
 _Avoid_: Level, unit, course
 
+**Choice of tune**:
+Two tunes for one lesson, of which the player picks one. The lesson is learned with either.
+_Avoid_: Second tune (that one is played as well)
+
 **Step**:
 One thing to play inside a lesson, such as a drill, a scale or its tune.
 
 **Show**:
 The short animation of the new thing at the start of a lesson, on the keys, on the page and in sound.
 _Avoid_: Intro video
+
+**Intro**:
+The short steps after the show that say what is new, each with a picture and the key that ends it.
 
 **Big piece**:
 A long piece that grows beside all the lessons of a place, one **layer** at a time. The studio has one.
@@ -115,8 +122,19 @@ The set of parts that the game picks inside the rehearsal. It is made of the sam
 What is played between two pages of a sitting or a warm-up. Say which part you mean, as a tune has parts too.
 
 **Part of a tune**:
-Two to four pieces cut out of a tune, learned before the whole of it.
+About two bars cut out of a tune, learned before the whole of it.
 _Avoid_: Section, chunk
+
+**Cue**:
+The line over a part of a tune, with one thing about how the hand plays it.
+_Avoid_: Tip, hint (that one comes after a wrong key)
+
+**Second tune**:
+The tune you play after the first, in a lesson whose new thing is hard. The lesson is learned with it. You play both: it is no choice between two.
+
+**Piece so far**:
+The parts of a tune you have learned, joined and played in time, before the next part comes.
+_Avoid_: Review, recap
 
 **Round**:
 Once through a scale or the chords of a key. The code often says lap.
@@ -149,7 +167,7 @@ A note that was wrong or missed. A right note at the wrong time is no slip.
 _Avoid_: Mistake, error
 
 **Stretch**:
-The bars that are practised slowly after a few slips close together.
+The bars that are practised slowly when they went wrong for the third time in a run.
 
 **Who leads**:
 Either the band leads and the player keeps up, or the player leads and the music waits.
@@ -165,10 +183,10 @@ The tune of a lesson was right and in time in the same run. The star is full. Th
 _Avoid_: Passed (that is for a gig), completed, mastered
 
 **Played through**:
-A tune with its notes right by microphone, which can't hear timing. It opens the road as learned does.
+A tune with its notes right and not yet in time, or by microphone, which can't hear timing. It opens the road as learned does. The star is hollow, with a metronome in it, or a microphone.
 
 **Coming back**:
-A new tune that returns the next day, again a week later, and once more a month after that.
+A new tune that returns the next day, again a week later, and once more a month after that. One that is not yours yet returns every day.
 _Avoid_: Review, spaced repetition
 
 ## The chase
@@ -181,7 +199,7 @@ _Avoid_: Race, runner, mini game (_Race your ghost_ is the name of a button, for
 The notes that stand over a lane and say what to play.
 
 **Ramp, wall, tunnel**:
-Obstacles of the chase. A ramp takes a scale, a wall takes a chord in time, a tunnel is played by ear. In a run for chords the walls also carry the chords of a real tune, a tune on the walls.
+Obstacles of the chase. A ramp takes a scale, and on some ramps the band stops after your first note and is back when you land. A wall takes a chord in time, a tunnel is played by ear. In a run for chords the walls also carry the chords of a real tune, a tune on the walls.
 
 **Route of the day**:
 The first run of a day: one minute, on the same road for everybody.

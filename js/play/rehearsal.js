@@ -16,7 +16,7 @@ import {$, cur, flow, g, md, save, src, store, to, today} from '../state.js';
 import {openChase} from '../chase/chase.js';
 import {routeToday} from '../chase/daily.js';
 import {er} from '../content/ear.js';
-import {LESSONS} from '../content/lessons.js';
+import {LESSONS, stepsOf} from '../content/lessons.js';
 import {ALL, byId, kind, piece, short} from '../content/pieces.js';
 import {POS, rl} from '../content/reading.js';
 import {CH, SC1} from '../content/scales.js';
@@ -37,7 +37,7 @@ import {connect} from '../piano/input.js';
 import {onTurn, win} from '../screens/edges.js';
 import {rouse} from '../sound.js';
 import {perform, tip} from './bookings.js';
-import {copy, isNew, rewatch} from './copy.js';
+import {copy, hasBegun, isNew, rewatch, unseen} from './copy.js';
 import {showOf} from '../content/shows.js';
 import {finish, meet, notDone} from './finish.js';
 import {offer} from './garage.js';
@@ -47,6 +47,7 @@ import {knows} from './known.js';
 import {
   behind,
   canChase,
+  canPick,
   dueBack,
   earMost,
   gigPassed,
@@ -63,7 +64,9 @@ import {
   markOf,
   mayComeBack,
   needs,
+  needsTime,
   nextUp,
+  pickTune,
   played,
   readAt,
   readMost,
@@ -73,6 +76,8 @@ import {
   starsOf,
   stepsDone,
   tuneOf,
+  tunesOf,
+  wentThrough,
   whyNow,
   yours,
 } from './progress.js';
@@ -93,6 +98,7 @@ import {lower, many, upper} from '../util.js';
 const LAPS = 3, // of the scale or the chords: when all are steady, their key grows
   KNOWN = 3, // tunes you can play before old ones come back
   READ = 10, // seconds to read the page between two parts
+  GLANCE = 4, // and when it has only a tick and the names
   EARLY = 800; // ms: the last keys of a part, or a second tap, do not take you past that page
 
 document.body.insertAdjacentHTML(
@@ -101,11 +107,12 @@ document.body.insertAdjacentHTML(
 );
 const box = $('warm');
 
-// About how many seconds a part takes when it all goes well. A part of a tune is shown, played at your own pace, and then in time. One you know all of (joined) goes in time at once. tune: a short tune follows the scale.
+// About how many seconds a part takes when it all goes well. A part of a tune is shown, played at your own pace, and then in time. One you know all of (joined) goes in time at once, and the piece so far twice, with a rest in it the first time. tune: a short tune follows the scale.
 function secondsOf(p, {laps, taught, joined, tune} = {}) {
   const e = p.ev?.at(-1);
   if (!e || kind(p) === 'Ear') return 40;
   const once = ((e.p + e.d) * 60) / p.bpm;
+  if (p.joint !== undefined) return 3 * once + (3 * p.bar * 60) / p.bpm + 8;
   return taught ? (joined ? 1.5 * once + 6 : 3 * once + 8) : (laps || 1) * once + 12 + (tune ? 18 : 0);
 }
 // a step of a lesson: on the page, and playing. A new lesson first shows its new thing (copy.js).
@@ -118,8 +125,7 @@ export function start(l, k) {
 }
 // the piece that the ear on the page plays. Not what you read or find by ear: there it would give the notes away.
 const tone = p => !['Read', 'Ear'].includes(kind(p)) && p;
-const step = (l, k) => {
-  const p = l.parts[k];
+const step = (l, k, p = stepsOf(l)[k]) => {
   return {
     step: true,
     secs: secondsOf(p, {laps: p.loop && LAPS, taught: kind(p) === 'Layer', joined: p.joined}),
@@ -133,17 +139,17 @@ const step = (l, k) => {
     ...(kind(p) === 'Layer' && {taught: true, joined: p.joined, hands: places(p), hear: false}),
   };
 };
-// any other piece. make(): the piece
+// any other piece. make(): the piece. go(play): play() is what starts it, when that is not the run itself
 const own = (sign, name, make, more) => ({
   sign,
   name,
   secs: secondsOf(make(), more),
   ...ofPiece(make(), more?.laps, more?.tune),
   hear: !more?.fresh && tone(make()),
-  go() {
+  go(play = to.play) {
     flow.played = false;
     putUp(make());
-    to.play();
+    play();
   },
   ...more,
 });
@@ -213,14 +219,14 @@ const backAgain = (id, how) => {
   });
 };
 
-// After a long break the sitting starts with a tune you know: of those that are yours, or played through, the one you played last. back: the part that comes back today. No tune twice in a day.
+// After a long break the sitting starts with a tune you know: of those that are yours, or played through by microphone, the one you played last. One that still needs the timing comes back on its own day. back: the part that comes back today. No tune twice in a day.
 function knownFirst(back) {
   if (!longBreak()) return null;
-  const met = nextParts().map(({as: [what, id, k]}) => what === 'step' && lessonOf(id).parts[k].id),
+  const met = nextParts().map(({as: [what, id, k]}) => what === 'step' && stepsOf(lessonOf(id))[k].id),
     known = ALL.filter(
       p =>
         kind(p) === 'Tune' &&
-        (save.mine[p.id] || isThrough(p)) &&
+        (save.mine[p.id] || (isThrough(p) && !needsTime(p))) &&
         mayComeBack(p.id) &&
         lastDay(p.id) !== today() &&
         ![back?.id, ...met].includes(p.id),
@@ -229,12 +235,14 @@ function knownFirst(back) {
 }
 const reunion = id => tune(byId(id), {why: 'It has been a while. Start with one you know.', as: ['reunion', id]});
 
-// The tune of a lesson comes after its parts (content/sections.js), so that nothing in it is new. Each says what it takes from the steps before.
+// The tune of a lesson comes after its parts (content/sections.js), so that nothing in it is new. Each has one line over it, a cue for the hand.
 // How it goes on from there is said step by step on the strip (teach.js), not here.
 const taughtPart = (icon, x, more) =>
   own(icon, x.t, () => x, {taught: true, bit: true, hands: places(x), hear: false, why: '', ...more}); // it is played for you anyway, so there is no ear
 const buildUp = p =>
-  (p.taught && p.parts ? growing(p) : []).map(x => taughtPart('tune', x, {what: x.why, joined: x.joined}));
+  (p.taught && p.parts ? growing(p) : []).map(x =>
+    taughtPart('tune', x, {what: x.why, joined: x.joined, ...(x.joined && {twice: () => how(x).lead})}),
+  );
 const TITLE = 26; // letters of a song's name over the music: with more, a narrow phone has no room for the hand
 // One stop on the road of song p, which you added. What you had already is left out, until you had all of it.
 export function learnStop(p, id) {
@@ -284,7 +292,10 @@ export function learnStop(p, id) {
   starts({parts: done.every(Boolean) ? all : all.filter((_, k) => !done[k]), song: p, stop: id, place: p.id});
 }
 // two stars for the tune of a lesson: when you choose it, it needs no parts any more
-const playsWell = p => LESSONS.some(l => starsOf(`${l.id}.${l.parts.indexOf(p)}`) > 1);
+const playsWell = p =>
+  LESSONS.some(
+    l => starsOf(`${l.id}.${stepsOf(l).indexOf(p)}`) > 1 || (tunesOf(l).includes(p) && p !== tuneOf(l) && yours(p)),
+  ); // the tune you did not pick has no stars
 
 // A minute of the chase, on the route of the day (js/chase/daily.js). It is no run of a piece, so what the others have from counted() and partOver() is done here.
 // It needs a keyboard, and the scale that its ramps ask for: you are through with the lesson of it, or the dream skipped it.
@@ -326,7 +337,7 @@ function plan() {
     read = readMost(),
     met = [next?.id, back?.id], // no tune twice
     pool = (lessonNow() ? (known.length >= KNOWN ? known : []) : VENUE[lastOpen()].gig.map(byId)).filter(
-      p => !met.includes(p.id),
+      p => !met.includes(p.id) && !needsTime(p), // those come one a day, with their own try
     ),
     old = longestAgo(pool),
     other = longestAgo(pool.filter(p => p !== old)),
@@ -379,7 +390,7 @@ const starts = o => {
     k: 0,
     just: -1,
     ready: false,
-    had: !!o.lesson && (learned(o.lesson) || (played(o.lesson) && isThrough(tuneOf(o.lesson)))),
+    had: !!o.lesson && (learned(o.lesson) || wentThrough(o.lesson)),
     ...o,
   });
   begin();
@@ -390,14 +401,58 @@ export const warmup = () => (plan().some(x => x.step) ? sitting() : starts({part
 function stepsLeft(l) {
   const done = stepsDone(l),
     all = learned(l),
-    missed = p => p === tuneOf(l) && !yours(p); // had already, so its parts wait behind a button
-  return l.parts.flatMap((p, k) =>
-    !done[k] || all ? [...bitsOf(l, k), MAKE.step(l.id, k)] : missed(p) ? [MAKE.step(l.id, k, true)] : [],
-  );
+    missed = p => p === tuneOf(l) && !yours(p), // had already, so its parts wait behind a button
+    left = stepsOf(l).flatMap((p, k) =>
+      !done[k] || all ? [...bitsOf(l, k), MAKE.step(l.id, k)] : missed(p) ? [MAKE.step(l.id, k, true)] : [],
+    );
+  return [...left.filter(x => x.leads), ...left.filter(x => !x.leads)];
 }
-const bitsOf = (l, k) => buildUp(l.parts[k]).map((x, j) => ({...x, ...(!j && says(l, k)), as: ['bit', l.id, k, j]}));
+// Where some steps of the intro wait (after, in content/lessons.js), the first part of the first tune comes before all the steps of a new lesson. Which step that tune is, or -1. Once the first step was played, all parts are together before their tune.
+function leadOf(l) {
+  const k = l.parts.findIndex(p => p.parts),
+    done = stepsDone(l);
+  return l.intro?.some(s => s.after) && !done[0] && !done[k] ? k : -1;
+}
+// that part: the start of the lesson leads into it, without a page between them
+const leading = (l, k, part) => ({
+  leads: true,
+  ...(unseen(l) && {name: l.card.big, ...ofNew(l, l.parts[k]), hands: undefined}),
+  go: () => part.go(unseen(l) ? () => copy(l, true) : undefined),
+});
+// p: the tune, which is another one than that of the lesson only while you choose
+const bitsOf = (l, k, p = stepsOf(l)[k]) =>
+  buildUp(p).map((x, j) => ({
+    ...x,
+    ...(!j && k === leadOf(l) && leading(l, k, x)),
+    ...(!j && canPick(l) && tunesOf(l).includes(p) && choosing(l, k, p)),
+    ...(!j && says(l, k)),
+    as: ['bit', l.id, k, j],
+  }));
+// A lesson with a choice of tune: on the page before the first part you pick one. It shows tune p, and with its first part the pick stands.
+const choosing = (l, k, p) => ({
+  choice: true,
+  name: short(p),
+  what: 'You pick the tune of this lesson. Its first part comes next.',
+  hands: undefined,
+  hear: tone(p),
+  or: tunesOf(l).find(x => x !== p),
+  go() {
+    pickTune(l, p);
+    putIn(l, k, p);
+    saveDay();
+    now.parts[now.k].go();
+  },
+});
+// From the page on, step k of lesson l and its parts are those of tune p.
+function putIn(l, k, p) {
+  const at = now.parts.findIndex(({as}, i) => i >= now.k && as?.[0] === 'step' && as[1] === l.id && as[2] === k);
+  now.parts.splice(now.k, at - now.k + 1, ...bitsOf(l, k, p), {...step(l, k, p), as: ['step', l.id, k]});
+}
 // over the page with the first part of a lesson that was behind you: why it comes
-const says = (l, k) => k === stepsDone(l).indexOf(false) && whyNow(l) && {head: whyNow(l)};
+const says = (l, k) => {
+  const lead = leadOf(l);
+  return k === (lead < 0 ? stepsDone(l).indexOf(false) : lead) && whyNow(l) && {head: whyNow(l)};
+};
 // A lesson, from its star on the road. The one that is next is what the day is about, so it comes with the rest of the day: the tune that is due before it, and the page at the end. Any other star, far ahead or behind, is that lesson and nothing else.
 // alone: only this, also when it is the next one. The list of what a gig still needs asks for it like that (screens/needs.js), as each of its lines names one thing.
 export function rehearse(l, alone) {
@@ -407,7 +462,7 @@ const only = l => starts({parts: stepsLeft(l), lesson: l, place: venueOf(l.id)})
 
 // ---------- the sitting of today ----------
 // A day has at most so many parts, and goes on for so many seconds when it all goes well.
-const FULL = 14,
+const FULL = 18,
   LONG = 640;
 const inOneDay = parts => parts.length <= FULL && parts.reduce((sum, x) => sum + (x.secs || 60), 0) <= LONG;
 // As many of these as there is room for after the parts in warm. It stops only after a step of a lesson, never between a tune and its parts, and one step always comes. When only one or two parts would be left, they come too.
@@ -444,7 +499,10 @@ const MAKE = {
     recap,
     as: ['step', id, k, recap],
   }), // recap: you had it before, so its parts wait behind a button
-  bit: (id, k, j) => bitsOf(lessonOf(id), k)[j],
+  bit: (id, k, j) => {
+    const all = bitsOf(lessonOf(id), k);
+    return all[j] || all.at(-1); // the other tune of a choice may have had more parts
+  },
   layer: (v, id) => ({...lastLayer(byId(id) || layersAt(v).find(x => x.p.id === id).p), as: ['layer', v, id]}),
   song: v => ({
     ...(save.song
@@ -503,13 +561,43 @@ const saveDay = () => now.day === 'today' && keepDay(now.parts, now.k);
 // Begin the day, or go on where you left it. When it is done, its last page is there again, and leads to one more lesson.
 // from: where it was begun, and so where its back button leads. {home: true} for the first screen, {place: v} for a star on the road of venue v, nothing for the rehearsal. way: what plays before its first page, see begin().
 export function sitting(from = {}) {
-  const day = dayNow();
+  const day = repicked(dayNow());
   if (!day) return starts({parts: newDay(), day: 'today', ...from});
   const parts = day.parts.map(([id, ...as], i) => ({...MAKE[id](...as), done: day.done[i]}));
+  for (const p of parts) if (p.leads && p.done) hasBegun(p.as[1]); // also after a reload the show does not come twice
   if (!day.over) return starts({parts, day: 'today', k: day.k, ...from});
   setNow({parts, day: 'today', k: parts.length, just: -1, ready: true, ...from});
   card();
   signs();
+}
+// The parts of a tune as the day kept them are those of the other tune of a choice, when the pick was made outside the sitting or on another device. Then they are made again for the picked one, and each that was done stays done.
+function repicked(day) {
+  const key = as => as.slice(0, 3).join(),
+    bits = as => bitsOf(lessonOf(as[1]), as[2]).length,
+    had = as => day.parts.filter(x => x[0] === 'bit' && key(x) === key(as)),
+    off = as => as[0] === 'bit' && had(as).length !== bits(as);
+  if (!day?.parts.some(off)) return day;
+  const parts = [],
+    done = [],
+    at = [],
+    start = {};
+  day.parts.forEach((as, i) => {
+    at[i] = parts.length;
+    if (!off(as)) return parts.push(as) && done.push(day.done[i]);
+    const n = bits(as),
+      old = had(as);
+    if (key(as) in start) return (at[i] = start[key(as)] + Math.min(as[3], n - 1));
+    start[key(as)] = parts.length;
+    at[i] += Math.min(as[3], n - 1);
+    for (let j = 0; j < n; j++) {
+      const was = old.find(x => x[3] === j) || old.at(-1);
+      parts.push([...as.slice(0, 3), j]);
+      done.push(day.done[day.parts.indexOf(was)]);
+    }
+  });
+  let k = day.k < day.parts.length ? at[day.k] : parts.length;
+  while (k < parts.length && done[k]) k++;
+  return {parts, done, k, over: k === parts.length && done.includes(true)};
 }
 // Is this stop of the road what the day is about? Then the sitting begins with it, or goes on, or after its end there is one more. False: it is not, and nothing has begun.
 // id: 'lesson', 'big' or 'song', as nextUp() has them. l: the lesson. v: the venue whose road it was tapped on
@@ -725,20 +813,31 @@ const slowly = p => {
   to.play();
 };
 const last = () => now.parts[now.just]; // the part you come from
-const mine = () => yours(cur) || isThrough(cur); // its tune is yours, or played through by microphone
+const mine = () => yours(cur) || (src === 'mic' && isThrough(cur)); // its tune is yours, or played through by microphone. On a keyboard the timing is still to fix
 // A tune that was missed the first time: its worst bars slowly, and then all of it follows (whole() in finish.js). A weak part of a tune comes once more too. Each only once.
 const onceMore = () => !!last()?.tried?.again || !!last()?.story?.weak;
 // Did it go wrong? Then there is something to put right on the page, and it waits until you have read it. It waits as well when a run that was good enough has a line about what to work on (went.mend).
 const toFix = part =>
   part?.story
-    ? !part.story.clean
+    ? !part.story.well
     : part?.tried
       ? part.tried.again || !mine()
       : !!part?.went?.read && !part.went.fine && part.sign !== 'chase';
-// The page waits for you: at the beginning, as you have just tapped and there is much to read, at the end, and before the whole song of a booking or a gig, which is the real thing.
+// The page waits for you: at the beginning, as you have just tapped and there is much to read, at the end, where you pick a tune, and before the whole song of a booking or a gig, which is the real thing.
 const waits = () =>
-  now.just < 0 || now.k === now.parts.length || now.parts[now.k].real || (toShow() && now.k === now.parts.length - 1);
+  now.just < 0 ||
+  now.k === now.parts.length ||
+  now.parts[now.k].real ||
+  now.parts[now.k].choice ||
+  (toShow() && now.k === now.parts.length - 1);
 
+// The last part went well, and there is nothing to read but its name and the next one.
+function onlyTick() {
+  const {story, went} = last() || {};
+  return (
+    !!(story || went)?.well && !went?.read && !went?.also && !box.querySelector('.tell [role=status] p:not(.line)')
+  );
+}
 // Any other page goes on by itself, so your hands can stay on the keys, unless there is something to fix on it. The ring of the button fills meanwhile. A tap beside the buttons stops it, and the next one goes on.
 let timer = 0;
 function countDown() {
@@ -746,11 +845,12 @@ function countDown() {
   if (waits() || onceMore() || toFix(last()) || last()?.went?.mend) return;
   // while a new player comes in, the page under it has not been seen yet. And while you listen to what comes next, the seconds have not begun
   if (!$('scene').hidden || box.querySelector('[data-w=hear].on')) return (timer = setTimeout(countDown, 300));
-  box.querySelector('.go').insertAdjacentHTML('beforeend', ringOf(`animation-duration:${READ}s`));
+  const secs = onlyTick() ? GLANCE : READ;
+  box.querySelector('.go').insertAdjacentHTML('beforeend', ringOf(`animation-duration:${secs}s`));
   timer = setTimeout(() => {
     hold();
     if (now && !box.hidden) goOn();
-  }, READ * 1000);
+  }, secs * 1000);
   foot();
 }
 function hold() {
@@ -846,20 +946,25 @@ function dayWords({grew, parts}) {
     why: untilGig(),
   };
 }
-// How the part before went, over what comes next. Of a part of a tune there are two lines: what went well, and what to work on.
-const line = (how, text) =>
-  `<p class="line">${how && `<b class="${how}">${ic(how === 'ok' ? 'ok' : 'again')}</b>`}<span>${text}</span></p>`;
+// How the part before went, over what comes next. When it went well that is a tick with its name. If not, a part of a tune has two lines: what went well, and what to work on.
+// more: what the sign says to a screen reader
+const line = (how, text, more = '') =>
+  `<p class="line">${how && `<b class="${how}"${more}>${ic(how === 'ok' ? 'ok' : 'again')}</b>`}<span>${text}</span></p>`;
+const tick = text => line('ok', text, ' role="img" aria-label="Went well:"');
 // brief: there is little room, so only the numbers and what to work on.
 function wentLines(part, brief) {
   const {story, went} = part;
   if (story)
-    return `<small>${esc(story.head)}</small>${story.good && (!brief || story.clean) ? line('ok', esc(story.good)) : ''}${line(story.clean ? 'ok' : 'fix', esc(story.fix))}`;
+    return story.well
+      ? tick(esc(story.head))
+      : `<small>${esc(story.head)}</small>${story.good && !brief ? line('ok', esc(story.good)) : ''}${line('fix', esc(story.fix))}`;
   if (!went) return '';
   const sign = toFix(part) && !part.tried?.easy ? 'fix' : went.good === false ? '' : 'ok',
     then = !onceMore() && !(now.day && now.k === now.parts.length) && went.then; // what comes once more says it under its own name, and the end of the day says what comes tomorrow
   // what is said only once stands in place of the rest of it: there is no room for both
   const more = went.also ? [went.also] : brief ? [went.fix || went.read] : [went.read, then];
-  return line(sign, [`${went.head}: ${went.how}`, ...more].filter(Boolean).join('<br>'));
+  const text = [[went.head, went.how].filter(Boolean).join(': '), ...more].filter(Boolean).join('<br>');
+  return went.well ? tick(text) : line(sign, text);
 }
 // The notes that went wrong, in pink on their music: as many lines as there is room for, with the worst one.
 function slipped({p, slips}, place) {
@@ -928,8 +1033,11 @@ function drawSigns() {
           }
         : all
           ? nothingYet(now) || (day ? dayWords(now) : overWords(now))
-          : parts[k],
-    before = !!was && !alone && !!(was.story || was.went);
+          : parts[k].twice?.() // the piece so far, when the band leads
+            ? {...parts[k], what: 'What you know now: first with a rest, then in one go.'}
+            : parts[k],
+    before = !!was && !alone && !!(was.story || was.went),
+    twice = !more && !alone && !all && !!parts[k].twice?.(); // this line is new each time, so it stands there also after a part of the tune
   box.querySelector('.today').innerHTML = parts
     .map(({sign, name, step, bit, again, won, done}, i) => {
       const state = done ? (i === just && more ? 'done now' : 'done') : i === k && !more ? 'now' : '',
@@ -947,7 +1055,7 @@ function drawSigns() {
     (box.querySelector('.tell > div').innerHTML =
       (before ? wentLines(was, brief) : '') +
       (more ? '' : `${head ? `<small>${head}</small>` : ''}<h2>${name}</h2>`) +
-      (what && (all || more || !(was?.story || was?.went?.then)) ? `<p>${what}</p>` : '') +
+      (what && (all || more || twice || !(was?.taught || was?.went?.then)) ? `<p>${what}</p>` : '') +
       (why && (!before || waits()) ? `<p>${why}</p>` : ''));
   write();
   box.querySelector('.tell').classList.toggle('much', before && !!was.went?.read); // smaller, where the page is low
@@ -987,7 +1095,7 @@ function drawSigns() {
     past.textContent = 'Its parts first';
     past.hidden = false;
   }
-  // the tune that ends the warm-up: the one you left next longest, if you like that better
+  // the tune that ends the warm-up: the one you left next longest, if you like that better. And the other tune of a lesson with a choice
   past.removeAttribute('aria-label');
   if (!more && !all && parts[k].or) {
     past.dataset.w = 'or';
@@ -1003,7 +1111,7 @@ function drawSigns() {
   box.querySelector('[data-w=hear]').hidden = more || all || ease || !parts[k].hear;
   // the animation its lesson started with, once more. While you choose how to put a tune right it stays out of the way
   const l = lessonAt();
-  box.querySelector('[data-w=idea]').hidden = more || all || ease || !l || isNew(l) || !showOf(l);
+  box.querySelector('[data-w=idea]').hidden = more || all || ease || !l || unseen(l) || !showOf(l);
   foot();
   fit(before && (() => write(true)), !music && !hands.length && picture);
 }
@@ -1109,15 +1217,16 @@ box.onclick = e => {
     goOn();
   } else if (what === 'or') {
     hold(); // you are choosing, so it waits
-    const {id, or} = now.parts[now.k];
-    now.parts[now.k] = tune(or, {or: byId(id)});
+    const {id, or, choice, as} = now.parts[now.k];
+    if (choice) putIn(lessonOf(as[1]), as[2], or);
+    else now.parts[now.k] = tune(or, {or: byId(id)});
     drawSigns();
   } else if (what === 'skip' && onceMore()) {
     // enough of it: on to the next one
     now.k = after(now.just);
     now.just = -1;
     const next = now.parts[now.k];
-    if (next?.taught)
+    if (next?.taught && !next.leads && !next.choice)
       goOn(); // it shows itself
     else next || !now.chosen ? signs() : toChoice();
   } else if (what === 'skip' && !toShow()) skip();

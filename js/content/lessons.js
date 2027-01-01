@@ -4,9 +4,11 @@
 // learn: one or two short lines that say what its first bit shows (see hear.js), for the start of the lesson.
 // card: its new thing. big names it, keys has the finger of each key, shapes more ways to hold the hand.
 // can: what you can do once you have learned it, in one line.
-// intro: the short steps that explain it, each ending with a key: {say, press: the key, keys: {key: finger} for the hand to draw, left: it is the left one, look: the keys to light when no hand is drawn, steps: the keys the hand plays on the way to press, page: music to print over the keyboard, as in tune(), sit: the picture of how to sit}.
+// intro: the short steps that explain it, each ending with a key: {say, press: the key, keys: {key: finger} for the hand to draw, left: it is the left one, look: the keys to light when no hand is drawn, steps: the keys the hand plays on the way to press, page: music to print over the keyboard, as in tune(), sit: the picture of how to sit, after: it waits until the first part of the tune was played}.
+// With such a step in its intro, the first part of the first tune comes right after the other steps, before the bit and the first step of the lesson (play/rehearsal.js).
 // why, on a step that is no tune: what it is good for (play/why.js).
-// hear.js picks the short bit a lesson starts with; hear: {part, from, n} picks another.
+// or, on its last tune: the other tune of a lesson with a choice. Both use the new thing, and the words before the pick name both or none.
+// hear.js picks the short bit that comes before its first step; hear: {part, from, n} picks another.
 // Progress is saved by that id, so a lesson put in between moves the ones after it.
 
 import {save} from '../state.js';
@@ -57,26 +59,20 @@ export const LESSONS = [
         sit: true,
       },
       {
-        say: 'Black keys come in twos and threes. Here are two, and then three. Press the first one of the two.',
-        press: 61,
+        say: 'Black keys come in twos and threes. C is the white key just left of the two. This one is middle C. Press it.',
+        press: 60,
         look: [61, 63, 66, 68, 70],
       },
-      {say: 'C is the white key just left of the two black keys. This one is middle C. Press it.', press: 60},
       {
         say: 'Fingers have numbers, the same in both hands: the thumb is 1, the little finger is 5. Right thumb on C. Press it.',
         press: 60,
         keys: CPOS,
       },
-      {say: 'Finger 2 goes on D, the next white key. Press it.', press: 62, keys: {62: 2}},
-      {
-        say: 'Finger 3 goes on E. C, D and E are all you need for your first tune. Press E.',
-        press: 64,
-        keys: {64: 3},
-      },
       {
         say: 'The curly sign is the treble clef, for your right hand. The 4 on top says: count 1, 2, 3, 4. Middle C has a short line of its own. Press it.',
         press: 60,
         page: {x: 'C4'},
+        after: true,
       },
     ],
     parts: [
@@ -99,8 +95,9 @@ export const LESSONS = [
         id: 'maryEven',
         t: 'Mary Had a Little Lamb, first version',
         parts: [
-          ['First half', 1, 4, 0, 'E, D, C and back up. Then each key a few times: E, D and E again.'],
-          ['Second half', 5, 8, 0, 'It starts the same. Then D, D, E, D, and home to C.'],
+          ['Down and back', 1, 2, 0, 'Let one finger up just as the next one goes down.'],
+          ['Four of each', 3, 4, 0, 'Your finger stays on the key as it comes up, ready to go down again.'],
+          ['Ending', 7, 8, 0, 'Drop your shoulders.'],
         ],
         src: 'The tune of mary, with every long note played as short ones for the game',
         bar: 4,
@@ -131,11 +128,13 @@ export const LESSONS = [
         say: 'An open note with no stem is a whole note: four beats. Press E and count: 1, 2, 3, 4.',
         press: 64,
         page: {x: 'E4:4'},
+        after: true,
       },
       {
         say: 'Thin lines cut the music into bars. The 4 on top means four beats in each bar. Press E.',
         press: 64,
         page: {x: 'E4 E4 E4 E4 E4:4'},
+        after: true,
       },
     ],
     parts: [
@@ -158,14 +157,10 @@ export const LESSONS = [
         id: 'mary',
         t: 'Mary Had a Little Lamb',
         parts: [
-          ['First half', 1, 4, 0, 'The tune you know. Now an open note is long: hold it while you count 1, 2.'],
-          [
-            'Second half',
-            5,
-            8,
-            0,
-            'It starts the same. Then D, D, E, D, and home to C. Hold the last C for four beats.',
-          ],
+          ['Down and back', 1, 2, 0, 'Once the key is down, let your arm go loose. Keep holding.'],
+          ['Short, short, long', 3, 4, 0, 'Keep your finger on the key, and your wrist soft.'],
+          ['The start again', 5, 6, 0, 'Let one finger up just as the next one goes down.'],
+          ['Ending', 7, 8, 0, 'Hold the last C with a loose arm. The other fingers rest on their keys.'],
         ],
         src: "The Child's Own Music Book, ed. Albert E. Wier, New York, 1918, page 49, read from a scan. Printed in F, moved to C. Its dotted notes made even, its pickup left out, and bar 4 kept on E, for the game",
         bar: 4,
@@ -189,16 +184,23 @@ export const LESSONS = [
         press: 60,
         keys: CPOS,
       },
-      {say: 'Finger 4 is on F, and finger 5, the little finger, is on G. Press G.', press: 67, keys: CPOS},
+      {
+        say: 'Finger 4 is on F, and finger 5, the little finger, is on G. Press G.',
+        press: 67,
+        keys: CPOS,
+        after: true,
+      },
       {
         say: 'The five lines of music are the staff. Each line and each space is one key. Press E: it is the lowest line.',
         press: 64,
         page: {x: 'E4'},
+        after: true,
       },
       {
         say: 'From a line to the next space is a step, or a second. From a line to the next line is a skip, or a third: one key left out. Press G.',
         press: 67,
         page: {x: 'E4 F4 E4 G4'},
+        after: true,
       },
     ],
     parts: [
@@ -220,9 +222,10 @@ export const LESSONS = [
         id: 'bellsEven',
         t: 'Jingle Bells, first version',
         parts: [
-          ['One key', 1, 2, 0, 'Short, short, long, all on E. Count the long notes.'],
-          ['The jump', 3, 4, 0, 'E up to G, then down to C. Hold the last E for four beats.'],
-          ['Ending', 5, 8, 0, 'First F, then E, then down to D. The last two notes get two beats each.'],
+          ['One key', 1, 2, 0, 'Keep your finger on the key, and your wrist soft.'],
+          ['The jump', 3, 4, 0, 'Keep your hand still. The finger is over its key already.'],
+          ['F, then E', 5, 6, 0, 'Keep finger 4 curved, like the others.'],
+          ['Ending', 7, 8, 0, 'Reach with the finger, not the arm: your hand stays where it is.'],
         ],
         src: 'The tune of L2b (songs.js), made even for the game',
         bar: 4,
@@ -236,9 +239,9 @@ export const LESSONS = [
         id: 'odeEven',
         t: 'Ode to Joy, first version',
         parts: [
-          ['Up and down', 1, 2, 0, 'E up to G, then back down. Each step is the next key.'],
-          ['Up from C', 3, 4, 0, 'From C back up to E. An open note is long: hold it while you count 1, 2.'],
-          ['New ending', 7, 8, 0, 'The tune comes round again, but this time it ends on C.'],
+          ['Up and down', 1, 2, 0, 'Keep finger 4 and your little finger curved too.'],
+          ['Up from C', 3, 4, 0, 'Let one finger up just as the next one goes down.'],
+          ['New ending', 7, 8, 0, 'Drop your shoulders.'],
         ],
         src: 'The tune of L1b, with bars 4 and 8 made even for the game',
         bar: 4,
@@ -258,16 +261,23 @@ export const LESSONS = [
     nick: 'Eighth notes',
     card: {big: 'Two notes on a beat', keys: CPOS},
     intro: [
-      {say: 'An eighth note is half a beat. Two of them share one beat. Press C.', press: 60, page: {x: 'C4:.5 C4:.5'}},
+      {
+        say: 'An eighth note is half a beat. Two of them share one beat. Press C.',
+        press: 60,
+        page: {x: 'C4:.5 C4:.5'},
+        after: true,
+      },
       {
         say: 'Count: 1 and 2 and. The second note comes on the and. Press D.',
         press: 62,
         page: {x: 'D4:.5 D4:.5 D4:.5 D4:.5'},
+        after: true,
       },
       {
         say: 'On the page two eighth notes are joined by a thick line, the beam. Press E.',
         press: 64,
         page: {x: 'E4:.5 E4:.5'},
+        after: true,
       },
     ],
     parts: [
@@ -289,8 +299,8 @@ export const LESSONS = [
         id: 'buns',
         t: 'Hot Cross Buns',
         parts: [
-          ['Three notes down', 1, 2, 0, 'E, D, C: the first three keys you learned. Hold the C for two beats.'],
-          ['Quick notes', 3, 4, 0, 'Four quick Cs, then four quick Ds: two notes on each beat.'],
+          ['Three notes down', 1, 2, 0, 'Let one finger up just as the next one goes down.'],
+          ['Quick notes', 3, 4, 0, 'Small moves: your finger stays close to the key.'],
         ],
         src: 'Traditional, the tune as it is taught today. Checked against a typed copy (Wikipedia, "Hot Cross Buns (song)", the second tune). No old print of it was found: books of 1878 and 1918 have another tune to these words. Moved to C, and played twice',
         bar: 4,
@@ -360,8 +370,10 @@ export const LESSONS = [
         id: 'maryLeft',
         t: 'Mary Had a Little Lamb, left hand',
         parts: [
-          ['First half', 1, 4, 0, 'E, D, C and back up, with fingers 3, 4 and 5. Then a jump up to G, the thumb.'],
-          ['Second half', 5, 8, 0, 'It starts the same. Then D, D, E, D, and home to C with the little finger.'],
+          ['Down and back', 1, 2, 0, 'E, D, C and back up, with fingers 3, 4 and 5.'],
+          ['Up to the thumb', 3, 4, 0, 'D three times. Then E, and a jump up to G, the thumb.'],
+          ['The start again', 5, 6, 0, 'It starts the same. Now E comes four times, and all four are short.'],
+          ['Ending', 7, 8, 0, 'D, D, E, D, and home to C with the little finger.'],
         ],
         src: 'The same page as mary, and bar 4 goes up to G as it is printed. Moved to C and to the left hand, its dotted notes made even and its pickup left out for the game',
         bar: 4,
@@ -414,8 +426,19 @@ export const LESSONS = [
         t: 'Jingle Bells, both hands',
         parts: [
           ['Left hand', 1, 8, 0, 'One long note in each bar: C four times, then F, C, G, G.', 'l'],
-          ['Both hands', 1, 4, 0, 'The right hand has the tune you know. The left hand stays on C.'],
-          ['Ending', 5, 8, 0, 'Now the left hand moves: finger 2 on F, then C, then the thumb on G.'],
+          [
+            'The left hand joins',
+            1,
+            2,
+            0,
+            'The right hand has the tune you know. The left hand plays the first C.',
+            'r',
+            1,
+          ],
+          ['Both hands', 1, 2, 0, 'The same bars. Now the left hand plays C in the second bar too.'],
+          ['The jump', 3, 4, 0, 'The right hand goes up to G, then down to C. The left hand stays on C.'],
+          ['F, then C', 5, 6, 0, 'Now the left hand moves: finger 2 on F, then back to C.'],
+          ['Ending', 7, 8, 0, 'The left thumb plays G in both bars. The right hand ends with two long notes.'],
         ],
         src: 'The tune of bellsEven. Left hand written for the game',
         bar: 4,
@@ -425,6 +448,28 @@ export const LESSONS = [
         h: 'C C C C F C G G',
         right: 'E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4 D4 E4:4 F4 F4 F4 F4 F4 E4 E4 E4 E4 D4 D4 E4 D4:2 G4:2',
         left: 'C3:4 C3:4 C3:4 C3:4 F3:4 C3:4 G3:4 G3:4',
+      }),
+      // the second tune: the hands were together already, so no part is for one hand
+      tune({
+        id: 'lightlyRow',
+        t: 'Lightly Row',
+        parts: [
+          ['Two skips', 1, 2, 0, 'G down to E, then F down to D. The left hand plays C, then G.'],
+          ['Up five keys', 3, 4, 0, 'From C up to G, one finger for each key. The left hand plays C in both bars.'],
+          ['Ending', 7, 8, 0, 'Two skips up, C, E, G, and a long E. The left hand plays G, then C.'],
+          ['All on D', 9, 10, 0, 'D five times, then up to F. The left thumb plays G in both bars.'],
+          ['All on E', 11, 12, 0, 'The same, one key higher. Now the left hand plays C.'],
+        ],
+        src: 'The Golden Book of Favorite Songs, Hall and McCreary, Chicago 1915 and 1923, page 86, read from a scan (archive.org, the-golden-book-of-favorite-songs): a German folk song. Printed in G in 2/4, moved to C with every note twice as long. The long notes of bars 8 and 16 fill their bar. Left hand written for the game',
+        bar: 4,
+        hb: 2,
+        bpm: 90,
+        pos: 28,
+        hand: BOTH,
+        h: 'C C G G C C C C C C G G C G C C G G G G C C C C C C G G C G C C',
+        right: `G4 E4 E4:2 F4 D4 D4:2 C4 D4 E4 F4 G4 G4 G4:2 G4 E4 E4:2 F4 D4 D4:2 C4 E4 G4 G4 E4:4
+          D4 D4 D4 D4 D4 E4 F4:2 E4 E4 E4 E4 E4 F4 G4:2 G4 E4 E4:2 F4 D4 D4:2 C4 E4 G4 G4 E4:4`,
+        left: 'C3:4 G3:4 C3:4 C3:4 C3:4 G3:4 G3:4 C3:4 G3:4 G3:4 C3:4 C3:4 C3:4 G3:4 G3:4 C3:4',
       }),
     ],
   },
@@ -494,7 +539,17 @@ export const LESSONS = [
         t: 'Ode to Joy, both hands',
         parts: [
           ['Left hand', 1, 4, 0, 'The left hand alone: little finger on C for three bars, then the thumb on G.', 'l'],
-          ['Both hands', 1, 4, 0, 'The right hand is the Ode to Joy you know. The left hand adds one note a bar.'],
+          [
+            'The left hand joins',
+            1,
+            2,
+            0,
+            'The right hand is the Ode to Joy you know. The left hand adds the first C.',
+            'r',
+            1,
+          ],
+          ['Both hands', 1, 2, 0, 'The same bars. Now the left hand adds one note in each bar.'],
+          ['The dot', 3, 4, 0, 'The left hand goes from C to G, under the long E with the dot.'],
           ['Ending', 7, 8, 0, 'The last bar has two left hand notes: G, then C.'],
         ],
         bar: 4,
@@ -558,7 +613,16 @@ export const LESSONS = [
         t: 'Hot Cross Buns, both hands',
         parts: [
           ['Left hand', 1, 4, 0, 'Three beats of C, and a rest. In bar 3 the thumb plays G.', 'l'],
-          ['Three notes down', 1, 2, 0, 'E, D, C, and a rest. Both hands lift at the same time.'],
+          [
+            'The left hand joins',
+            1,
+            2,
+            0,
+            'E, D, C, and a rest. In the first bar both hands lift at the same time.',
+            'r',
+            1,
+          ],
+          ['Three notes down', 1, 2, 0, 'The same bars. Now both hands play and lift in each bar.'],
           ['Quick notes', 3, 4, 0, 'The left hand goes to G when the right hand goes to D.'],
         ],
         src: 'The tune of buns, with a rest where the long note ended. Left hand written for the game',
@@ -746,14 +810,25 @@ export const LESSONS = [
           [
             'Right hand',
             1,
-            4,
+            2,
             1,
             'The tune alone. C and D come before beat 1: that is the pickup. Only A lies outside your five keys.',
             'r',
           ],
+          ['Right hand, down to D', 3, 4, 0.5, 'A quick D leads in. Then E twice, D, C, and a long D.', 'r'],
           ['Left hand', 1, 4, 1, 'The chords alone: C for three bars, then G, as in your chord changes.', 'l'],
-          ['Both hands', 1, 4, 1, 'Now together. Each chord comes on beat 1, and you hold it.'],
-          ['Ending', 5, 8, 1, 'It starts the same. Then one bar has two chords: C and G.'],
+          [
+            'The left hand joins',
+            1,
+            2,
+            1,
+            'The tune you know. The first chord comes on beat 1, with E, and you hold it.',
+            'r',
+            1,
+          ],
+          ['Both hands', 1, 2, 1, 'The same bars. Now each bar has its chord on beat 1.'],
+          ['On to G', 3, 4, 0.5, 'C once more, then the chord of G under the long D.'],
+          ['Ending', 7, 8, 0.5, 'One bar has two chords: C and G. Then home to C.'],
         ],
         bar: 4,
         pick: 1,
@@ -766,6 +841,29 @@ export const LESSONS = [
         },
         h: 'C C C C C C G G C C C C C G C C',
         x: `C4:.5 D4:.5 ${sus}E4 G4 G4:1.5 A4:.5 ${sus}G4 E4 C4:1.5 D4:.5 ${sus}E4 E4 D4 C4 B2~4+D3~4+G3~4+D4:3 C4:.5 D4:.5 ${sus}E4 G4 G4:1.5 A4:.5 ${sus}G4 E4 C4:1.5 D4:.5 C3~2+E3~2+G3~2+E4 E4 B2~2+D3~2+G3~2+D4 D4 C3~3+E3~3+G3~3+C4:3`,
+      }),
+      // the second tune. Its name is printed with a comma, which would cut it short here (short() in pieces.js)
+      tune({
+        id: 'longAgo',
+        t: 'Long Long Ago',
+        parts: [
+          ['Up to A', 1, 2, 0, 'The second E has finger 2, so that finger 5 gets to A. The chord is C in both bars.'],
+          ['Down twice', 3, 4, 0, 'Back to your five keys, with finger 5 on G. The last bar has two chords: G and C.'],
+          ['Ending', 7, 8, 0, 'D and E once more, then home to C. One chord in each bar: G, then C.'],
+        ],
+        src: 'Thomas H. Bayly, in The Golden Book of Favorite Songs, Hall and McCreary, Chicago 1915 and 1923, page 34, read from a scan (archive.org, the-golden-book-of-favorite-songs): the first eight bars. Printed in F, moved to C. The dotted eighth of bar 7 is made even, and the pause over it is left out. Left hand written for the game',
+        bar: 4,
+        hb: 2,
+        bpm: 80,
+        rf: '112323 4542 5432 4321 112323 4542 543232 1',
+        hand: {
+          keys: {...CCH, ...CPOS},
+          text: 'The left hand plays each chord on beat 1 and holds it. Right thumb starts on middle C.',
+        },
+        h: 'C C C C G G G C C C C C G G C C',
+        right: `C4 C4:.5 D4:.5 E4 E4:.5 F4:.5 G4 A4:.5 G4:.5 E4 r G4 F4:.5 E4:.5 D4 r F4 E4:.5 D4:.5 C4 r
+          C4 C4:.5 D4:.5 E4 E4:.5 F4:.5 G4 A4:.5 G4:.5 E4 r G4 F4:.5 E4:.5 D4 E4:.5 D4:.5 C4:2 r:2`,
+        left: `${C}:4 ${C}:4 ${G}:4 ${G}:2 ${C}:2 ${C}:4 ${C}:4 ${G}:4 ${C}:2 r:2`,
       }),
     ],
   },
@@ -809,8 +907,11 @@ export const LESSONS = [
         parts: [
           ['Right hand', 1, 4, 3, 'C, E, F and a long G. The tie takes it over the bar line: five beats.', 'r'],
           ['Left hand', 5, 12, 0, 'C, then G, back to C, and F: your three chords, one in each bar.', 'l'],
-          ['Both hands', 1, 8, 3, 'Three notes lead in, and the first chord comes with the long G.'],
-          ['Ending', 9, 16, 2, 'F comes in under the tune. Near the end one bar has two chords, C and G.'],
+          ['The left hand joins', 1, 4, 3, 'Three notes lead in, and the first chord comes with the long G.', 'r', 1],
+          ['Both hands', 1, 4, 3, 'The same bars. Now the chord of C comes in each bar.'],
+          ['Down to D', 5, 8, 3, 'Two notes in a bar, then a long D. The chord of G comes with it.'],
+          ['F comes in', 9, 12, 2, 'E and D lead in. Then C for two bars, and F for two.'],
+          ['Ending', 13, 16, 2, 'E and F lead in. One bar has two chords, C and G, and then home to C.'],
         ],
         src: 'The tune as typed in the Nottingham Music Database ("Saints"), moved from G to C. Left hand written for the game',
         sym: true,
@@ -975,7 +1076,7 @@ export const LESSONS = [
         id: 'three',
         kind: 'Drill',
         t: 'One low note, three beats',
-        why: "Lavender's Blue goes the same way. At the end of a big skip, finger 5 reaches one key further, to A: C up to A is a sixth.",
+        why: 'The tune has one low note in each bar too, and each one lasts three beats.',
         src: 'Written for the game',
         bar: 3,
         bpm: 80,
@@ -1008,6 +1109,28 @@ export const LESSONS = [
         right: `C4 G4 G4 G4 F4:.5 E4:.5 D4:.5 C4:.5 C4 A4 A4 A4:3
           C4 G4 G4 G4 F4:.5 E4:.5 D4:.5 C4:.5 F4 E4 D4 C4:3`,
         left: 'C3:3 C3:3 F3:3 F3:3 C3:3 C3:3 G3:3 C3:3',
+        or: tune({
+          id: 'cuckoo',
+          t: 'The Cuckoo',
+          parts: [
+            ['Right hand', 1, 4, 0, 'The cuckoo calls twice, G down to E: fingers 5 and 3. Then D, C, D and C.', 'r'],
+            ['Both hands', 1, 4, 0, 'One low note under each bar, C or G. Each one lasts three beats.'],
+            ['Up to G', 5, 8, 0, 'D twice, then up to a half note on F. Then the same one key higher, up to G.'],
+            ['Ending', 9, 12, 0, 'G and E twice, and now the G is the long one. Then F, E, D and home to C.'],
+          ],
+          src: 'A German folk song. "The Golden Book of Favorite Songs", Hall and McCreary, Chicago, 1915 and 1923, page 85, the upper voice: moved from A flat to C. Left hand written for the game',
+          bar: 3,
+          bpm: 96,
+          pos: 28,
+          hand: {
+            keys: {48: 5, 55: 1, ...CPOS},
+            text: 'Both hands in C position. The left hand holds its note for the whole bar.',
+          },
+          h: 'C C G C G G C C C C G C',
+          right: `G4 E4:2 G4 E4:2 D4 C4 D4 C4:2 r D4 D4 E4 F4:2 D4
+            E4 E4 F4 G4:2 E4 G4:2 E4 G4:2 E4 F4 E4 D4 C4:2 r`,
+          left: 'C3:3 C3:3 G3:3 C3:3 G3:3 G3:3 C3:3 C3:3 C3:3 C3:3 G3:3 C3:3',
+        }),
       }),
     ],
   },
@@ -1058,6 +1181,32 @@ export const LESSONS = [
         h: 'G G G G C D G G G D G G C D G G',
         right: 'G4 G4 G4 A4 G4 G4 D4:2 E4 D4 E4 F#4 G4:2 G4:2 D5 C5 B4 A4 B4 A4 G4:2 E4 D4 E4 F#4 G4:2 G4:2',
         left: 'G3:4 G3:4 C3:2 D3:2 G3:4 G3:4 G3:4 C3:2 D3:2 G3:4',
+        or: tune({
+          id: 'skipLou',
+          t: 'Skip to My Lou',
+          parts: [
+            ['First line', 1, 2, 0, 'B, G, and up to the high D: fingers 3, 1 and 5.', 'r'],
+            ['Down a key', 3, 4, 0, 'The hand moves down a key, and finger 2 plays F sharp. Then up to C.', 'r'],
+            ['Left hand', 1, 8, 0, 'Your C position: the thumb on G, and finger 4 on D.', 'l'],
+            ['Both hands', 1, 2, 1, 'One G leads in: that is the pickup. Two bars on G with the left thumb.'],
+            ['Both, down a key', 3, 4, 0, 'Two bars on D with finger 4, under A and F sharp.'],
+            ['Ending', 7, 8, 0, 'A, up to C, and down the scale to G, over D and G.'],
+          ],
+          src: 'Leah Jackson Wolford, "The Play-Party in Indiana", Indianapolis, 1916, page 89: moved from C to G, with every note twice as long. Left hand written for the game',
+          k: 1,
+          bar: 4,
+          pick: 1,
+          bpm: 96,
+          rf: '1 333111 3335 333222 3335 333111 3335 24432 11',
+          hand: {
+            keys: {48: 5, 50: 4, 55: 1, 67: 1, 69: 2, 71: 3, 72: 4, 74: 5},
+            text: 'Right thumb on the G above middle C. Left hand in C position.',
+          },
+          h: 'G G D D G G D G',
+          right: `G4 B4 B4:.5 B4:.5 G4:.5 G4:.5 G4 B4 B4:.5 B4:.5 D5:2 A4 A4:.5 A4:.5 F#4:.5 F#4:.5 F#4 A4 A4:.5 A4:.5 C5:2
+            B4 B4:.5 B4:.5 G4:.5 G4:.5 G4 B4 B4:.5 B4:.5 D5:2 A4 C5:.5 C5:.5 B4 A4 G4:2 G4:2`,
+          left: 'r G3:4 G3:4 D3:4 D3:4 G3:4 G3:4 D3:4 G3:4',
+        }),
       }),
     ],
   },
@@ -1283,3 +1432,9 @@ LESSONS.forEach((l, i) => {
 });
 export const lesson = () => LESSONS.find(l => l.id === save.piece);
 export const nick = l => l.nick; // its short name, on the road
+// The two tunes of a lesson with a choice, p and the one in its or. save.picked: the id of the one the player picked, by the id of the first, as the numbers of lessons move.
+const picked = p => (p.or && save.picked?.[p.id] === p.or.id ? p.or : p);
+// the steps of lesson l, with the tune the player picked. Without a pick it is the first one
+export const stepsOf = l => l.parts.map(picked);
+// every piece of it, with both tunes
+export const allOf = l => l.parts.flatMap(p => (p.or ? [p, p.or] : [p]));

@@ -1,10 +1,10 @@
 // The band leads: the tune goes by at its speed and you keep up. Also practice stretches after a few slips, and Hear it.
 // g.t0 is when beat 0 falls, on the sound engine's clock, so a pause stops it. g.st: 1 played, 2 missed, 3 the right note but far too late. g.err: slips since the last count-in.
-// A few slips close together: the band stops, you go back a bar and play that stretch at your own speed (g.sec), until it was clean twice in a row. Then a little slower with the band (g.step), and then in time again.
+// A few slips close together: the band stops, you go back a bar, and the tune goes on from there at the same speed. The third time at the same spot you play that stretch at your own speed (g.sec), until it was clean twice in a row. Then a little slower with the band (g.step), and then in time again.
 // Each of these turns has a moment of its own, in which nothing sounds and no key counts: turn() says what comes now.
 
 import {$, g, save, seq, src, to} from '../state.js';
-import {barFrom, barLen, barNo, inBar as into, left, octaveOff, span, straight, swung, top} from '../music.js';
+import {barFrom, barLen, barName, barNo, inBar as into, left, octaveOff, span, straight, swung, top} from '../music.js';
 import {click, ctx, struckAt} from '../sound.js';
 import {ic} from '../draw/art.js';
 import {
@@ -28,31 +28,36 @@ import {aim} from '../piano/mic.js';
 import {loose} from './feel.js';
 import {length, players} from './ladder.js';
 import {inStep} from './pedal.js';
+import {lastOpen} from './progress.js';
 import {STEADY} from './score.js';
 import {APART, WOBBLE, newRound, strayKey} from './tale.js';
 import {struck} from './touch.js';
 import {band} from '../draw/people.js';
 import {other, slot, startOf, upTo} from './band.js';
 
-const dueAt = i => g.t0 + swung(g.p, g.ev[i].p) * g.per;
+// how many beats event i is further from g.t0 than printed: before the rest of the piece so far has begun, the notes after it are, and then those before it are so much nearer
+const rested = i => (!g.rest || i >= g.rest.k === g.rest.on ? 0 : g.rest.on ? -g.rest.n : g.rest.n);
+const dueAt = i => g.t0 + (swung(g.p, g.ev[i].p) + rested(i)) * g.per;
 
 // How early a note may be, in seconds, and how late, to count as that note. The right note a little late is still the right note: whether it was in time is another question, and offBeat() asks it.
 // On one key the rhythm is all there is to get right, so there late is as strict as early.
 const slack = () => Math.max(0.16, Math.min(0.4, 0.4 * g.per));
 const late = () => slack() * (g.p.tap ? 1 : 1.5);
-// A note is in time a fifth of a beat before or after your usual place, but never less than 90 milliseconds, as a wireless piano is not exact, nor more than 105, or a slow tune would forgive everything. Beyond that it gets a red mark.
+// A note is in time a fifth of a beat before or after your usual place, but never less than 90 milliseconds, as a wireless piano is not exact, nor more than CEIL says, or a slow tune would forgive everything. Beyond that it gets a red mark.
+// CEIL goes by the newest place that is open, and not by the place of the tune: wide in the garage, then tighter from place to place. From the studio on it stays at the last of these.
 // Your usual place: what is always late by the same bit is the way of the sound, a piano or a speaker without wires, and not the player. Bad time is what lies around it. g.lag: how late that is, in seconds, WAY at most.
 // It is the mean of the middle half of the notes, so a few far off do not move it, and one early, one late has its middle on the beat. g.by: how late each note came, by lap and event. The first notes of a run go by the last run: save.lag keeps it for each kind of piano.
 const TIGHT = 0.2,
   FLOOR = 0.09,
-  CEIL = 0.105,
+  CEIL = [0.15, 0.135, 0.12, 0.105],
   WAY = 0.25, // sound without wires can be this late: headphones, a speaker
   SOON = 0.05, // and so much too early, as most of us play a little before the beat
   FEW = 5, // from so many notes on this run knows better than the last one
   DRIFT = 0.06, // a piano is as late at the end of the tune as at its start. Who is not, slows down or speeds up
   TORN = 0.15; // two hands so far apart are not in time, wherever their middle is
 const torn = k => Math.abs(g.apart.get(k) || 0) >= TORN;
-const wide = by => Math.abs(by - g.lag) > Math.max(FLOOR, Math.min(CEIL, TIGHT * g.per));
+const most = () => CEIL[lastOpen()] ?? CEIL.at(-1);
+const wide = by => Math.abs(by - g.lag) > Math.max(FLOOR, Math.min(most(), TIGHT * g.per));
 const median = all => [...all].sort((a, b) => a - b)[all.length >> 1] ?? 0;
 function middle(all) {
   const by = [...all].sort((a, b) => a - b),
@@ -177,13 +182,17 @@ function rewind(k) {
 // how long to wait after the last note before the sticks come in
 export const breath = e => Math.min(2, 0.3 + e.d * g.per);
 
-// One bar of sticks (two when a bar is only two beats), then the band and you from the start of the bar that event k is in.
+// the beats of a count-in before beat P: one bar, or two when a bar is only two beats
+function sticks(P) {
+  const len = barLen(g.p, barNo(g.p, P));
+  return len < 3 ? 2 * len : len;
+}
+// The sticks, then the band and you from the start of the bar that event k is in.
 export function countIn(k, msg = '', wait = 0.3) {
   const P = startOf(k),
-    len = barLen(g.p, barNo(g.p, P)),
-    n = len < 3 ? 2 * len : len,
-    c0 = Math.ceil(P - n - 1e-6);
+    c0 = Math.ceil(P - sticks(P) - 1e-6);
   while (k && g.ev[k - 1].p > P - 1e-6) k--;
+  if (g.rest) g.rest.on = k >= g.rest.k;
   rewind(k);
   g.i0 = k;
   roll(P, c0, wait);
@@ -207,6 +216,20 @@ export function roll(P, c0, wait) {
   document.body.classList.add('led');
   clockMark((ctx.currentTime - g.t0) / g.per);
 }
+// The rest before the newest part of the piece so far: a count-in, right on the beat. What you played before it stays, and its last note may still come.
+function takeRest() {
+  const {k, p, n} = g.rest,
+    {gi} = g,
+    c0 = Math.ceil(p - n - 1e-6);
+  if (g.c >= 0) el(g.c).classList.remove('now');
+  g.rest.on = true;
+  g.i0 = k;
+  g.at = [];
+  roll(p, c0, g.t0 + (n + c0) * g.per - ctx.currentTime);
+  g.gi = gi; // the soloist may lead in, over the end of the count
+  g.count = 0;
+  g.msg = '';
+}
 // A scale goes round without a break. The next lap starts when the last note of this one is over.
 // wait: beats the band plays alone first, counted like a count-in.
 function goRound(wait = 0) {
@@ -228,19 +251,22 @@ function goRound(wait = 0) {
   move(pg(0));
   if (!wait) el(0).classList.add('soon'); // where to go now, while the last note still sounds
 }
+const SOUND = 0.15; // seconds: sound is asked for a moment ahead
 // Once a frame while the band leads. True when the last note is over.
 export function clock() {
+  if (g.rest && !g.rest.on && straight(g.p, (ctx.currentTime - g.t0 + SOUND) / g.per) >= g.rest.p) takeRest();
   const now = ctx.currentTime,
     beat = (now - g.t0) / g.per,
     pos = straight(g.p, beat), // in beats as printed
-    soon = straight(g.p, beat + 0.15 / g.per); // sound is asked for a moment ahead
+    soon = straight(g.p, beat + SOUND / g.per);
   leadBeats(now, soon);
   leadNotes(now, soon);
   dance(pos, g.n);
   if (!g.hear) countAloud(pos);
   clockMark(pos);
   if (!g.hear) {
-    const over = !dropLate(now) && g.i >= (g.step ? g.step.b + 1 : g.ev.length);
+    if (dropLate(now)) return false;
+    const over = g.i >= (g.step ? g.step.b + 1 : g.ev.length);
     if (untouched(pos, over)) return to.pause(true, true); // you were not there yet: any key, and it counts in again
     return over;
   }
@@ -286,7 +312,8 @@ function leadBeats(now, soon) {
 
 // the notes the band plays for you
 function leadNotes(now, soon) {
-  for (; g.gi < g.gh.length && g.gh[g.gi].p < soon; g.gi++) {
+  const end = g.rest && !g.rest.on ? Math.min(soon, g.rest.p - (g.p.solo?.up || 0) - 1e-6) : soon;
+  for (; g.gi < g.gh.length && g.gh[g.gi].p < end; g.gi++) {
     const h = g.gh[g.gi],
       T = g.t0 + swung(g.p, h.p) * g.per;
     if (T > now - 0.12) other(h, Math.max(now, T));
@@ -303,7 +330,7 @@ function countAloud(pos) {
   else say(c, g.msg);
 }
 
-// Go past the notes that were played and those that are too late now. True when that began a stretch to practise.
+// Go past the notes that were played and those that are too late now. True when that stopped the band.
 function dropLate(now) {
   while (g.i < (g.step ? g.step.b + 1 : g.ev.length) && (g.st[g.i] || now - lat() > dueAt(g.i) + late())) {
     if (g.ev[g.i].jam) g.st[g.i] ||= 1; // in a solo nothing is missed
@@ -384,14 +411,15 @@ const lat = () => heardLate() + g.lag; // and so is your piano, see g.lag
 // key m was pressed at time ts of the page
 export function key(m, ts) {
   const t = struckAt(ts),
-    heard = t - lat();
-  if (heard < g.t0 + g.from * g.per - slack()) return; // finding the keys during the count-in
-  g.touched = true;
+    heard = t - lat(),
+    before = g.rest?.on && g.i < g.rest.k; // the last note before the rest may still come
+  if (!before && heard < g.t0 + g.from * g.per - slack()) return; // finding the keys during the count-in
+  if (!before) g.touched = true;
   if (loose(m, heard)) return;
   if (g.shift === null) g.shift = octaveOff(g.ev[g.i], m) ?? null;
   comeBack(m);
   const x = m - (g.shift || 0);
-  if (!g.step) follow(x, heard);
+  if (!g.step && !before) follow(x, heard);
   const {match, near, known, missed, next} = around(x, heard);
   if (match >= 0 || missed >= 0) g.off = 0;
   if (match >= 0) return played(match, x, m, t);
@@ -481,7 +509,7 @@ function played(k, x, m, t) {
 // The right note at the wrong time: it gets a red mark, and the result counts it. No slip, since the note was right.
 // g.when: the beat it was played at, by event, for this lap. g.timing: early or late, by lap and event, each note once in a run.
 function outOfTime(k, t) {
-  g.when[k] = straight(g.p, (t - lat() - g.t0) / g.per);
+  g.when[k] = straight(g.p, (t - lat() - g.t0) / g.per - rested(k));
   g.timing.set(g.laps.length + ':' + k, g.when[k] < g.ev[k].p ? 'early' : 'late');
   offTime(k, g.when[k], true);
 }
@@ -524,20 +552,47 @@ function forgive(k) {
 }
 
 // Count a slip on event k in g.wrong or g.skips. A note counts once in a run, however often it went wrong.
-// True when it began a stretch to practise: three notes within two bars, not all practised before in this run, not before your first key, and at most STOPS times: then the tune just goes on, and the result has the bit to fix. A gig is one take, and so is the tune after a scale.
-export const STOPS = 2;
+// True when it stopped the band: three notes within two bars, not before your first key, and at most STOPS times in a run: then the tune just goes on, and the result has the bit to fix. A gig is one take, and so is the tune after a scale.
+// The first BACK times at a spot the tune goes back a bar, the next time it is practised slowly, and after that the spot does not stop the band again. A scale and the chords of a key have the practice at once, and at most LOOPS of them.
+const STOPS = 4,
+  BACK = 2;
+export const LOOPS = 2;
 function slip(k, tally) {
   if (g.err.includes(k)) return false;
   g.err.push(k);
   if (g.p.heart) uncover(page.barOf[pg(k)]);
   if (!g.bad.has(k)) g[tally]++;
   g.bad.add(k);
-  if (seq || !g.touched || g.step || g.o.line || g.p.after || g.stops >= STOPS || g.err.length < 3) return false;
+  if (seq || !g.touched || g.step || g.o.line || g.p.after || g.err.length < 3) return false;
+  if (g.stops >= (g.o.scale ? LOOPS : STOPS)) return false;
   const [a, , b] = g.err.slice(-3).sort((x, y) => x - y);
-  if (g.ev[b].p - g.ev[a].p >= 2 * g.p.bar || (g.practised.has(a) && g.practised.has(b))) return false;
+  if (g.ev[b].p - g.ev[a].p >= 2 * g.p.bar) return false;
+  const spot = spotOf(a, b),
+    back = g.o.scale ? 0 : BACK;
+  if (spot.times > back) return false;
+  spot.times++;
   g.stops++;
-  practise(a, b);
+  const [from, to] = barsAround(a, b);
+  for (let i = from; i <= to; i++) if (!g.spots.has(i)) g.spots.set(i, spot);
+  if (spot.times > back) stretch(from, to, g.bad);
+  else goBack(from, g.ev[b]);
   return true;
+}
+// The spot that slips from event a to event b are at: an old one when the tune went back over both of them before, and of two such the one with more times.
+function spotOf(a, b) {
+  const [x, y] = [a, b].map(i => g.spots.get(i));
+  if (!x || !y) return {times: 0};
+  return x.times < y.times ? y : x;
+}
+// From the bar before event a, or two where a bar has only two beats, to the end of the bar of event b: the first event and the last.
+function barsAround(a, b) {
+  const p = g.p,
+    bar = i => barNo(p, g.ev[i].p),
+    from = bar(a) - (p.bar < 3 ? 2 : 1),
+    to = bar(b);
+  while (a && bar(a - 1) >= from) a--;
+  while (b + 1 < g.ev.length && bar(b + 1) === to) b++;
+  return [a, b];
 }
 
 // What comes now, in a few words over the music, for so many seconds. The music is faint until then. name: of the piece that comes, on a line below
@@ -556,16 +611,12 @@ export function inTime(k, e, first = '') {
   turn(drums ? 'drum' : 'bpm', words, wait);
 }
 
-// The band stops. You play from the bar before event a to the end of the bar of event b, at your own speed.
-function practise(a, b) {
-  const p = g.p,
-    bar = i => barNo(p, g.ev[i].p),
-    from = bar(a) - (p.bar < 3 ? 2 : 1),
-    to = bar(b);
-  while (a && bar(a - 1) >= from) a--;
-  while (b + 1 < g.ev.length && bar(b + 1) === to) b++;
-  for (let i = a; i <= b; i++) g.practised.add(i);
-  stretch(a, b, g.bad);
+// The same run goes on from event k, at the same speed, after the last note, which event e is.
+function goBack(k, e) {
+  const words = `Once more from bar ${barName(barNo(g.p, g.ev[k].p))}`,
+    wait = Math.max(TURN, breath(e));
+  countIn(k, words, wait);
+  turn('again', words, wait);
 }
 // Between your own speed and the band's: the stretch, events a to b, goes by in time at this share of the speed. What goes wrong in it is not held against you, as in the stretch itself.
 const STEP = 0.8;
@@ -597,7 +648,7 @@ export function stepAgain() {
 export function stepOver() {
   Object.assign(g, g.step.was, {step: null, rate: 1, tp: 60 / (g.o.bpm * g.p.q)});
 }
-// bad: the pink notes. The stretch has its own copy, and its own r, so that nothing in here is held against you.
+// The band stops, and you play events a to b at your own speed. bad: the pink notes. The stretch has its own copy, and its own r, so that nothing in here is held against you.
 function stretch(a, b, bad, drill) {
   g.lead = false;
   document.body.classList.remove('led');
@@ -644,9 +695,13 @@ export function ownPace(struck) {
   if (src === 'mic') aim(0);
 }
 // The parts you know, joined (growing() in content/sections.js): in time from the start, and without a stop.
+// The piece so far goes by twice: first with a rest before its newest part, then without (speedUp() in finish.js). A layer of a big piece has no such rest.
 export function together() {
   g.stops = STOPS;
   g.rounds = [newRound()];
+  const {joint} = g.p,
+    k = joint === undefined ? 0 : g.ev.findIndex(e => e.p > joint - 1e-6);
+  if (k > 0) g.rest = {k, p: joint, n: sticks(joint), on: false};
   countIn(0, g.p.part, TURN);
   turn('whole', g.p.part, TURN);
 }

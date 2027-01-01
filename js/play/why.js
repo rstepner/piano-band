@@ -2,11 +2,11 @@
 
 import {save} from '../state.js';
 import {left} from '../music.js';
-import {LESSONS} from '../content/lessons.js';
+import {LESSONS, allOf} from '../content/lessons.js';
 import {KEYTUNE, byId, kind, short} from '../content/pieces.js';
 import {VENUE, gigInText} from '../content/venues.js';
 import {LEVELS, levelFor} from './keys.js';
-import {lastDay, lastOpen, tuneOf} from './progress.js';
+import {canPick, lastDay, lastOpen, tuneOf, tunesOf} from './progress.js';
 import {list, lower} from '../util.js';
 
 // what a key brings when it grows to this level (play/keys.js): a scale in the hand that comes next and what the band plays with it, chords with a new thing to do
@@ -75,23 +75,26 @@ export const OFCHASE = {
   what: 'Today’s route to your next gig. Play a sign to swerve into its lane. A wall breaks with its chord, and a ramp wants the scale.',
   why: 'Clean scales and chords count as practice of their key. The van behind you is another band after the same booking.',
 };
-// how a lesson begins
-export const ofNew = l => ({
+// the tune of lesson l, or both while you have not picked one
+const itsTune = l => (canPick(l) ? tunesOf(l) : [tuneOf(l)]).map(short).join(' or ');
+// how a lesson begins. first: the tune whose first part comes before all else
+export const ofNew = (l, first) => ({
   what: l.learn,
-  why: `You need it for ${short(tuneOf(l))}. Hear it, find it on your piano, then read it.`,
+  why: first
+    ? `You need it for ${short(first)}, and the first part of that comes right away.`
+    : `You need it for ${itsTune(l)}. Hear it, find it on your piano, then read it.`,
 });
 // a step of lesson l
 export function ofStep(l, p) {
-  const goal = tuneOf(l);
   return {
     what: what(p, 3),
-    why: p === goal ? `Here you use it in real music: ${l.nick}.` : p.why || SKILL[kind(p)],
+    why: tunesOf(l).includes(p) ? `Here you use it in real music: ${l.nick}.` : p.why || SKILL[kind(p)],
   };
 }
 // any other piece. afterwards: when keys take turns, the last one, which a tune follows
 export function ofPiece(p, laps, afterwards) {
   const k = kind(p),
-    from = LESSONS.find(l => l.parts.includes(p)),
+    from = LESSONS.find(l => allOf(l).includes(p)),
     tune = k === 'Scale' && KEYTUNE[p.of]?.map(byId).find(t => save.fin[t.id]),
     level = p.of ? levelFor(p) : 0;
   let why = SKILL[k];
