@@ -75,10 +75,12 @@ export const OFCHASE = {
   what: 'Today’s route to your next gig. Play a sign to swerve into its lane. A wall breaks with its chord, and a ramp wants the scale.',
   why: 'Clean scales and chords count as practice of their key. The van behind you is another band after the same booking.',
 };
-// how a lesson begins
-export const ofNew = l => ({
+// how a lesson begins. first: the tune whose first part comes before all else
+export const ofNew = (l, first) => ({
   what: l.learn,
-  why: `You need it for ${short(tuneOf(l))}. Hear it, find it on your piano, then read it.`,
+  why: first
+    ? `You need it for ${short(first)}, and the first part of that comes right away.`
+    : `You need it for ${short(tuneOf(l))}. Hear it, find it on your piano, then read it.`,
 });
 // a step of lesson l
 export function ofStep(l, p) {

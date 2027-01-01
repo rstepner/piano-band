@@ -1,6 +1,10 @@
 # A lesson teaches its tune in small parts, at one speed
 
-A lesson shows its new thing, lets you hear it, find it by ear and read it, drills it, and then teaches its tune in two to four parts. Each part is watched, played at your own pace, and then played in time with the band. These rules came from playing the first lessons, each with what went wrong before it.
+A lesson shows its new thing, lets you hear it, find it by ear and read it, drills it, and then teaches its tune in two to four parts. Each part is watched, played at your own pace, and then played in time with the band.
+
+In the garage the first part of the tune comes sooner: right after the show and the few steps of the intro that it needs, three at most. Then come the rest of the intro, the bit to hear, find and read, and the drill, and after them the other parts and the whole tune. So you play music in the first minute, and the drill still comes before the rest of the tune. From the open mic on, a lesson still has the drill before all parts, until the garage was played this way for a few days.
+
+These rules came from playing the first lessons, each with what went wrong before it.
 
 - **The hand is shown, and each part says what went well and what to work on.** Before, the player was "just fumbling through the lesson and not really learning".
 - **One speed.** Until a tune was played to its end once, watching, the parts and the whole tune all go at the same speed. Parts at different speeds added to the confusion.
@@ -9,6 +13,10 @@ A lesson shows its new thing, lets you hear it, find it by ear and read it, dril
 - **New things start slow.** A new scale at 70 beats a minute was far too fast to learn it.
 - **A part starts without a tap**, so the hands stay on the keys.
 - **Before a piece the game says what you practise and why**, in one or two lines. Teaching pages are the one place where words come before icons (ADR 0015).
+
+## Considered options
+
+- The whole intro, the bit and the drill before the first part, also in the garage. Dropped there, as the tune came too late: lesson 1 had seven steps of the intro, a bit and a drill of 16 notes before it.
 
 ## Consequences
 

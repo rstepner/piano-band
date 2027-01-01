@@ -3,6 +3,7 @@
 // A wrong key never sends you back: what you played stays, and the game waits on the note you missed.
 // Before all that a lesson may have an animation of its new thing (content/shows.js), with one line of words at a time. A tap or a key ends it, and the lamp shows it again.
 // A lesson with an intro first says what it is about, in a few short steps: a line, its picture, and a key to press.
+// Where some of these steps wait (after, in content/lessons.js), the first part of the tune comes right after the others. The rest of them, and the bit, come when that was played.
 // The ear round (ear.js) uses the same screen for its tunes, without the staff.
 // It looks like a run to the rest of the game: g is set, and g.copy takes the keys. A lost piano or a closed microphone ends it like any other run.
 
@@ -22,7 +23,7 @@ import {onTurn} from '../screens/edges.js';
 import {menu} from '../screens/menu.js';
 import {awake, end, getReady, ticking} from './clock.js';
 import {needed, notThat, pitch} from './hint.js';
-import {wayOut} from './part.js';
+import {now as on, wayOut} from './part.js';
 import {lettersFor} from './progress.js';
 
 document.body.insertAdjacentHTML(
@@ -40,16 +41,26 @@ const box = $('copy'),
 const heard = new Set(); // the lessons shown to the end since the page was opened: leaving their first step and coming back does not show it again
 // By its first step, which shows its new thing. Later ones may be done before it: skipped to, or played when they were in another lesson (renumber.js).
 export const isNew = l => !save.pd[l.id]?.[0] && !heard.has(l.id);
+const begun = new Set(); // the lessons whose start led into the first part of their tune: what is left is the rest of the intro and the bit
+export const hasBegun = id => begun.add(id);
+// its animation is still to come as well
+export const unseen = l => isNew(l) && !begun.has(l.id);
 
 // what Play starts: this, for a lesson that is new, or the step on the page
-export const begin = () => (!seq && lesson() && !flow.part && isNew(lesson()) ? copy(lesson()) : to.play()); // a set that waits for a piano goes on as it was
+export const begin = () => {
+  if (seq) return to.play(); // a set that waits for a piano goes on as it was
+  const part = on?.parts[on.k];
+  if (part?.leads) return part.go(); // the first part of a tune, which the start of its lesson leads into
+  return lesson() && !flow.part && isNew(lesson()) ? copy(lesson()) : to.play();
+};
 
 // c: what is on the screen now. step: 'watch' the animation plays, 'show' it says what the lesson is about, 'ear' the game plays, 'hand' you play by ear, 'page' you read.
 // tries: how many notes went wrong. miss: how often the note you are on did.
 // What it is used for says what comes next: copied(p, tries, at) when you have played it back, skip(p, tries) after a tap on the arrow, after() when you have read it.
 let c = null;
 
-export async function copy(l) {
+// lead: the first part of its tune is on the page, and only the steps before that come now
+export async function copy(l, lead) {
   if (g || flow.busy) return;
   flow.busy = true;
   menu(false);
@@ -58,7 +69,9 @@ export async function copy(l) {
   } finally {
     flow.busy = false;
   }
-  const {p, hand} = bit(l);
+  const {p, hand} = bit(l),
+    all = unseen(l),
+    steps = (l.intro || []).filter(s => (lead ? !s.after : all || s.after));
   open({
     label: l.card.big,
     learn: l.learn,
@@ -73,9 +86,15 @@ export async function copy(l) {
     },
   });
   c.run.p = p; // whoever ends a run looks at its piece, also during the intro
-  c.hear = () => bring(p, {hand});
-  const first = () => (l.intro ? tell(l.intro, 0) : c.hear());
-  c.show ? watch(first) : first();
+  // what comes after the intro
+  c.hear = () => {
+    if (!lead) return bring(p, {hand});
+    hasBegun(l.id);
+    leave();
+    to.play();
+  };
+  const first = () => (steps.length ? tell(steps, 0) : c.hear());
+  c.show && all ? watch(first) : first();
 }
 // The animation of lesson l once more, from the page before one of its steps (rehearsal.js). after(): it is over.
 export function rewatch(l, after) {

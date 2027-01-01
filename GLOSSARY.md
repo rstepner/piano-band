@@ -44,6 +44,9 @@ One thing to play inside a lesson, such as a drill, a scale or its tune.
 The short animation of the new thing at the start of a lesson, on the keys, on the page and in sound.
 _Avoid_: Intro video
 
+**Intro**:
+The short steps after the show that say what is new, each with a picture and the key that ends it.
+
 **Big piece**:
 A long piece that grows beside all the lessons of a place, one **layer** at a time. The studio has one.
 

@@ -4,9 +4,10 @@
 // learn: one or two short lines that say what its first bit shows (see hear.js), for the start of the lesson.
 // card: its new thing. big names it, keys has the finger of each key, shapes more ways to hold the hand.
 // can: what you can do once you have learned it, in one line.
-// intro: the short steps that explain it, each ending with a key: {say, press: the key, keys: {key: finger} for the hand to draw, left: it is the left one, look: the keys to light when no hand is drawn, steps: the keys the hand plays on the way to press, page: music to print over the keyboard, as in tune(), sit: the picture of how to sit}.
+// intro: the short steps that explain it, each ending with a key: {say, press: the key, keys: {key: finger} for the hand to draw, left: it is the left one, look: the keys to light when no hand is drawn, steps: the keys the hand plays on the way to press, page: music to print over the keyboard, as in tune(), sit: the picture of how to sit, after: it waits until the first part of the tune was played}.
+// With such a step in its intro, the first part of the first tune comes right after the other steps, before the bit and the first step of the lesson (play/rehearsal.js).
 // why, on a step that is no tune: what it is good for (play/why.js).
-// hear.js picks the short bit a lesson starts with; hear: {part, from, n} picks another.
+// hear.js picks the short bit that comes before its first step; hear: {part, from, n} picks another.
 // Progress is saved by that id, so a lesson put in between moves the ones after it.
 
 import {save} from '../state.js';
@@ -57,26 +58,20 @@ export const LESSONS = [
         sit: true,
       },
       {
-        say: 'Black keys come in twos and threes. Here are two, and then three. Press the first one of the two.',
-        press: 61,
+        say: 'Black keys come in twos and threes. C is the white key just left of the two. This one is middle C. Press it.',
+        press: 60,
         look: [61, 63, 66, 68, 70],
       },
-      {say: 'C is the white key just left of the two black keys. This one is middle C. Press it.', press: 60},
       {
         say: 'Fingers have numbers, the same in both hands: the thumb is 1, the little finger is 5. Right thumb on C. Press it.',
         press: 60,
         keys: CPOS,
       },
-      {say: 'Finger 2 goes on D, the next white key. Press it.', press: 62, keys: {62: 2}},
-      {
-        say: 'Finger 3 goes on E. C, D and E are all you need for your first tune. Press E.',
-        press: 64,
-        keys: {64: 3},
-      },
       {
         say: 'The curly sign is the treble clef, for your right hand. The 4 on top says: count 1, 2, 3, 4. Middle C has a short line of its own. Press it.',
         press: 60,
         page: {x: 'C4'},
+        after: true,
       },
     ],
     parts: [
@@ -131,11 +126,13 @@ export const LESSONS = [
         say: 'An open note with no stem is a whole note: four beats. Press E and count: 1, 2, 3, 4.',
         press: 64,
         page: {x: 'E4:4'},
+        after: true,
       },
       {
         say: 'Thin lines cut the music into bars. The 4 on top means four beats in each bar. Press E.',
         press: 64,
         page: {x: 'E4 E4 E4 E4 E4:4'},
+        after: true,
       },
     ],
     parts: [
@@ -189,16 +186,23 @@ export const LESSONS = [
         press: 60,
         keys: CPOS,
       },
-      {say: 'Finger 4 is on F, and finger 5, the little finger, is on G. Press G.', press: 67, keys: CPOS},
+      {
+        say: 'Finger 4 is on F, and finger 5, the little finger, is on G. Press G.',
+        press: 67,
+        keys: CPOS,
+        after: true,
+      },
       {
         say: 'The five lines of music are the staff. Each line and each space is one key. Press E: it is the lowest line.',
         press: 64,
         page: {x: 'E4'},
+        after: true,
       },
       {
         say: 'From a line to the next space is a step, or a second. From a line to the next line is a skip, or a third: one key left out. Press G.',
         press: 67,
         page: {x: 'E4 F4 E4 G4'},
+        after: true,
       },
     ],
     parts: [
@@ -258,16 +262,23 @@ export const LESSONS = [
     nick: 'Eighth notes',
     card: {big: 'Two notes on a beat', keys: CPOS},
     intro: [
-      {say: 'An eighth note is half a beat. Two of them share one beat. Press C.', press: 60, page: {x: 'C4:.5 C4:.5'}},
+      {
+        say: 'An eighth note is half a beat. Two of them share one beat. Press C.',
+        press: 60,
+        page: {x: 'C4:.5 C4:.5'},
+        after: true,
+      },
       {
         say: 'Count: 1 and 2 and. The second note comes on the and. Press D.',
         press: 62,
         page: {x: 'D4:.5 D4:.5 D4:.5 D4:.5'},
+        after: true,
       },
       {
         say: 'On the page two eighth notes are joined by a thick line, the beam. Press E.',
         press: 64,
         page: {x: 'E4:.5 E4:.5'},
+        after: true,
       },
     ],
     parts: [

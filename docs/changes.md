@@ -42,10 +42,15 @@ One entry for each thing you may want to change: where it is, and the rules that
   - The step before the tune practises the hardest thing in it.
   - After hands together, no more than two lessons in a row are for one hand.
 - **The show at the start of a lesson:** `SHOWS` in `js/content/shows.js`, one entry for a lesson, by the id of its first step. The top of the file says how to write one. `js/draw/show.js` draws it and `js/play/copy.js` plays it. The lamp shows it again. A lesson without an entry starts with its intro or its bit.
-- **What a lesson says before its first notes:** `intro` of the lesson, one to seven short steps, each with a line (`say`) and the key that ends it (`press`). The picture is the hand (`keys`, with `left`), music over the keyboard (`page`), the keyboard alone (`look`), or how to sit (`sit`, only in lesson 1). `tell()` in `js/play/copy.js` shows them. A wrong key counts for nothing: the hint has the words of the drills, from `js/play/hint.js`.
+- **What a lesson says before its first notes:** `intro` of the lesson, a few short steps, each with a line (`say`) and the key that ends it (`press`). The picture is the hand (`keys`, with `left`), music over the keyboard (`page`), the keyboard alone (`look`), or how to sit (`sit`, only in lesson 1). `tell()` in `js/play/copy.js` shows them. A wrong key counts for nothing: the hint has the words of the drills, from `js/play/hint.js`.
+  - What is new is explained here, with its picture and its key.
+  - `after: true` on a step: it waits until the first part of the tune was played. At most three steps of a lesson in the garage come before that part. What its notes need is explained in them or in the show, and the rest waits.
+- **The first part of the tune before the drill** (ADR 0014): a lesson with `after` in its intro has it, and so far only the garage does. `leadOf()` in `js/play/rehearsal.js` finds that part, `stepsLeft()` puts it first, and `copy()` in `js/play/copy.js` leads into it without a page between.
+  - Once the drill was played, all parts stand together before their tune.
+  - A lesson without `after` has its whole intro, the bit and the drill first.
 - **The bit to hear, copy and read:** after the intro the game plays a short bit, you find it by ear, then you read the same notes (`js/play/copy.js`). `js/content/hear.js` picks the bit from the first piece. `hear: {part, from, n}` in the lesson picks another.
 - **The parts before the tune:** `parts` of the tune (`js/content/sections.js`), two to four of them, each with one line that says what it takes from the steps before. A test tells when a tune has none.
-  - `buildUp()` in `js/play/rehearsal.js` puts them in front of the tune. After each part, `growing()` puts in the piece as far as you know it.
+  - `buildUp()` in `js/play/rehearsal.js` makes them, and they stand in front of the tune. After each part, `growing()` puts in the piece as far as you know it.
   - When only the tune is left, they are behind the button "Its parts first".
   - Until the tune was played to its end once, it and its parts go at the first share of `PACE`.
 - **How a part is taught:** `js/play/teach.js`, on a strip over the music and without a tap. The hand plays the part (`follow()` in `js/draw/fingering.js`), your first note or five seconds (`WAIT`) begin it, then it goes at your own pace, then in time with the band. The two lines after it, and how weak a part must be to come once more (`WEAK`), are in `js/play/tale.js`.
