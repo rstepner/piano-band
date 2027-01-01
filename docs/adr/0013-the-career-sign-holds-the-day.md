@@ -25,12 +25,12 @@ This part of the game changed several times in the last week of December 2026, a
 - What is next on the road is decided in one place, for the road and for the sitting.
 - The sitting and the warm-up are made of the same parts. The sitting is for the road, the warm-up for the basics.
 - A sitting is about ten minutes, and 14 parts at most. These numbers are choices to tune by playing.
+- After two weeks or more without the piano the sitting is a reunion: it starts with a tune you know, and then the day goes on as always. It counts no days and takes nothing away (ADR 0003). Two weeks is a choice to tune by playing.
 - A fourth sign, or a second plan for the day, reopens this decision.
 
 ## Not settled
 
-The owner's plan of 29 December and the game differ in three points. Nothing on record says why, so ask before changing either side.
+The owner's plan of 29 December and the game differ in two points. Nothing on record says why, so ask before changing either side.
 
 - **A second sitting on the same day.** The plan: it is the sitting of the next day, and sittings adjust to how long the player practises. The game: about ten minutes, then one more lesson is offered.
 - **The basics in the rehearsal.** The plan: scales, reading, ear and the songbook are built into the games. The game: the chase covers scales, chords, reading and a little by ear, and the songbook is apart. See issue #151.
-- **After a long break.** The plan: a reunion that starts with a tune you know. It is not built.

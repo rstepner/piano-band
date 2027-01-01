@@ -1,7 +1,7 @@
 // Everything you practise, one part after another, with a row of signs between them. It has four beginnings:
-// The sitting of today, from the career sign on the first screen (sitting()): the tune that comes back, one round of keys, and what is next on the road. It is there once a day, and goes on where you left it (day.js). Its back button leads to where you began it.
+// The sitting of today, from the career sign on the first screen (sitting()): after a long break a tune you know, the tune that comes back, one round of keys, and what is next on the road. It is there once a day, and goes on where you left it (day.js). Its back button leads to where you began it.
 // A lesson, from its star on the road (rehearse()), when it is not the next one, which begins the sitting of today: the steps of it that are still to do, its tune while that is not yours, or all of them once it is learned.
-// The warm-up, from the rehearsal, one of the three signs on the first screen (warmup()): the basics, and only what your lessons have taught (readMost() and its neighbours in progress.js). A minute of the chase (js/chase/), a piece for the next member of the band, a tune that was new last time or a week ago (dueBack() in progress.js),
+// The warm-up, from the rehearsal, one of the three signs on the first screen (warmup()): the basics, and only what your lessons have taught (readMost() and its neighbours in progress.js). A minute of the chase (js/chase/), a piece for the next member of the band, a tune that was new last time, or that you learned a week or a month ago (dueBack() in progress.js),
 // a scale or the chords of two keys you know, a tune by ear, a fresh reading line, and a tune you know, from the next gig once its lessons are learned.
 // One piece that you choose (practise()), or your own song, from its star on the road.
 // The short lesson before a booking has the same row of signs: the parts of its song, one after another, and then the whole song, which is the booking itself.
@@ -58,6 +58,7 @@ import {
   lessonNow,
   lettersFor,
   isThrough,
+  longBreak,
   longestAgo,
   markOf,
   mayComeBack,
@@ -183,11 +184,16 @@ export function mixKeys(list) {
 const tune = (p, more) => own('tune', short(p), () => p, {id: p.id, ...more});
 const notYours = p =>
   `It is not yours yet. Play ${needed(p.ev.length)} of its ${p.ev.length} notes right, and in time with the band.`;
-// the tune that was new last time, or a week ago
+// the tune that was new last time, or that you learned a week or a month ago
 function comeBack() {
   const back = dueBack();
-  return back && byId(back.id) && backAgain(back.id, back.missed ? 'missed' : back.week ? 'week' : 'new');
+  return back && byId(back.id) && backAgain(back.id, back.missed ? 'missed' : back.how);
 }
+const SINCE = {
+  new: 'It was new last time.',
+  week: 'You learned it a week or more ago.',
+  month: 'You learned it a month or more ago.',
+};
 const backAgain = (id, how) => {
   const p = byId(id),
     missed = how === 'missed',
@@ -202,12 +208,26 @@ const backAgain = (id, how) => {
         slowly(p);
       },
     }),
-    why: missed
-      ? notYours(p)
-      : `${how === 'week' ? 'You learned it a week or more ago.' : 'It was new last time.'} Play it once more, so that it stays.`,
+    why: missed ? notYours(p) : `${SINCE[how]} Play it once more, so that it stays.`,
     as: ['back', id, how],
   });
 };
+
+// After a long break the sitting starts with a tune you know: of those that are yours, or played through, the one you played last. back: the part that comes back today. No tune twice in a day.
+function knownFirst(back) {
+  if (!longBreak()) return null;
+  const met = nextParts().map(({as: [what, id, k]}) => what === 'step' && lessonOf(id).parts[k].id),
+    known = ALL.filter(
+      p =>
+        kind(p) === 'Tune' &&
+        (save.mine[p.id] || isThrough(p)) &&
+        mayComeBack(p.id) &&
+        lastDay(p.id) !== today() &&
+        ![back?.id, ...met].includes(p.id),
+    );
+  return known.length ? reunion(known.reduce((a, b) => (lastDay(a.id) > lastDay(b.id) ? a : b)).id) : null;
+}
+const reunion = id => tune(byId(id), {why: 'It has been a while. Start with one you know.', as: ['reunion', id]});
 
 // The tune of a lesson comes after its parts (content/sections.js), so that nothing in it is new. Each says what it takes from the steps before.
 // How it goes on from there is said step by step on the strip (teach.js), not here.
@@ -462,6 +482,7 @@ const MAKE = {
     return part;
   },
   fix: id => fixPart(byId(id)),
+  reunion,
 };
 const lessonOf = id => LESSONS.find(l => l.id === id);
 // the lesson that the next part is of: the one of the page, or in the sitting of today the one of its step
@@ -472,7 +493,7 @@ function lessonAt() {
 // all the parts of a new day
 function newDay() {
   const back = comeBack(),
-    warm = [back, ...keysInTurn()].filter(Boolean),
+    warm = [knownFirst(back), back, ...keysInTurn()].filter(Boolean),
     next = nextParts(warm).filter(x => !(x.recap && back?.missed)); // no tune twice
   return [...warm, ...next];
 }
@@ -520,8 +541,8 @@ function countsToday() {
     rest = day
       ? day.parts
           .map(([id, ...as], i) => ({...MAKE[id](...as), done: day.done[i]}))
-          .filter(p => p.done || ['back', 'key', 'fix'].includes(p.as[0]))
-      : [comeBack(), ...keysInTurn()].filter(p => p && p.id !== tuneOf(l).id),
+          .filter(p => p.done || ['back', 'key', 'fix', 'reunion'].includes(p.as[0]))
+      : [knownFirst(comeBack()), comeBack(), ...keysInTurn()].filter(p => p && p.id !== tuneOf(l).id),
     parts = [...rest.filter(p => p.done), ...all, ...rest.filter(p => !p.done)],
     k = parts.findIndex(p => !p.done);
   keepDay(parts, k < 0 ? parts.length : k);

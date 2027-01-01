@@ -100,6 +100,10 @@ _Avoid_: Using it for a place
 All that the game has planned for today, behind the career sign: what comes back, a round of the keys you know, what is next on the road. It is the only plan for the day.
 _Avoid_: Session, daily rehearsal, Today
 
+**Reunion**:
+The first sitting after a long break. It starts with a tune you know.
+_Avoid_: Comeback, streak
+
 **Rehearsal**:
 The way in for the basics, and the second sign of the first screen: the warm-up, the songbook and the chase.
 _Avoid_: Practice mode
@@ -164,7 +168,7 @@ _Avoid_: Passed (that is for a gig), completed, mastered
 A tune with its notes right by microphone, which can't hear timing. It opens the road as learned does.
 
 **Coming back**:
-A new tune that returns the next day and again a week later.
+A new tune that returns the next day, again a week later, and once more a month after that.
 _Avoid_: Review, spaced repetition
 
 ## The chase
