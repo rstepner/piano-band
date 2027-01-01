@@ -1,5 +1,5 @@
 // Everything you practise, one part after another, with a row of signs between them. It has four beginnings:
-// The sitting of today, from the career sign on the first screen (sitting()): the tune that comes back, one round of keys, and what is next on the road. It is there once a day, and goes on where you left it (day.js).
+// The sitting of today, from the career sign on the first screen (sitting()): the tune that comes back, one round of keys, and what is next on the road. It is there once a day, and goes on where you left it (day.js). Its back button leads to where you began it.
 // A lesson, from its star on the road (rehearse()), when it is not the next one, which begins the sitting of today: the steps of it that are still to do, its tune while that is not yours, or all of them once it is learned.
 // The warm-up, from the rehearsal, one of the three signs on the first screen (warmup()): the basics, and only what your lessons have taught (readMost() and its neighbours in progress.js). A minute of the chase (js/chase/), a piece for the next member of the band, a tune that was new last time or a week ago (dueBack() in progress.js),
 // a scale or the chords of two keys you know, a tune by ear, a fresh reading line, and a tune you know, from the next gig once its lessons are learned.
@@ -83,7 +83,7 @@ import {opening} from '../scenes/scenes.js';
 import {hush, playPiece} from './tape.js';
 import {ringOf} from './teach.js';
 import {openWriting} from './write.js';
-import {choseIt, forGig, noTry, now, setNow, toShow, wayBack} from './part.js';
+import {cameIn, choseIt, forGig, noTry, now, setNow, toShow, wayBack} from './part.js';
 import {end} from './clock.js';
 import {card} from '../screens/page.js';
 import {menu} from '../screens/menu.js';
@@ -381,7 +381,7 @@ const says = (l, k) => k === stepsDone(l).indexOf(false) && whyNow(l) && {head: 
 // A lesson, from its star on the road. The one that is next is what the day is about, so it comes with the rest of the day: the tune that is due before it, and the page at the end. Any other star, far ahead or behind, is that lesson and nothing else.
 // alone: only this, also when it is the next one. The list of what a gig still needs asks for it like that (screens/needs.js), as each of its lines names one thing.
 export function rehearse(l, alone) {
-  if (alone || !inDay('lesson', l)) only(l);
+  if (alone || !inDay('lesson', l, venueOf(l.id))) only(l);
 }
 const only = l => starts({parts: stepsLeft(l), lesson: l, place: venueOf(l.id)});
 
@@ -435,8 +435,10 @@ const MAKE = {
           what: 'Pick two bars at a time, until your song has eight.',
           why: '',
           go() {
+            const from = cameIn(),
+              back = wayBack();
             setNow(null);
-            openWriting(() => (save.song ? sitting() : to.path()));
+            openWriting(() => (save.song ? sitting(from) : back()));
           },
         }),
     as: ['song', v],
@@ -478,18 +480,19 @@ function newDay() {
 export const dayAhead = () => newDay().map(p => p.as);
 const saveDay = () => now.day === 'today' && keepDay(now.parts, now.k);
 // Begin the day, or go on where you left it. When it is done, its last page is there again, and leads to one more lesson.
-export function sitting() {
+// from: where it was begun, and so where its back button leads. {home: true} for the first screen, {place: v} for a star on the road of venue v, nothing for the rehearsal. way: what plays before its first page, see begin().
+export function sitting(from = {}) {
   const day = dayNow();
-  if (!day) return starts({parts: newDay(), day: 'today'});
+  if (!day) return starts({parts: newDay(), day: 'today', ...from});
   const parts = day.parts.map(([id, ...as], i) => ({...MAKE[id](...as), done: day.done[i]}));
-  if (!day.over) return starts({parts, day: 'today', k: day.k});
-  setNow({parts, day: 'today', k: parts.length, just: -1, ready: true});
+  if (!day.over) return starts({parts, day: 'today', k: day.k, ...from});
+  setNow({parts, day: 'today', k: parts.length, just: -1, ready: true, ...from});
   card();
   signs();
 }
 // Is this stop of the road what the day is about? Then the sitting begins with it, or goes on, or after its end there is one more. False: it is not, and nothing has begun.
-// id: 'lesson', 'big' or 'song', as nextUp() has them. l: the lesson
-function inDay(id, l) {
+// id: 'lesson', 'big' or 'song', as nextUp() has them. l: the lesson. v: the venue whose road it was tapped on
+function inDay(id, l, v) {
   const day = dayNow(),
     next = nextToday(),
     isNext = next.id === id && next.l === l,
@@ -500,12 +503,12 @@ function inDay(id, l) {
         what === 'layer' || (['step', 'bit'].includes(what) && layersAt(lastOpen()).some(a => a.l?.id === x)),
       song: ([what]) => what === 'song',
     }[id];
-  if (day?.over) return isNext && (further(roadParts()), true);
+  if (day?.over) return isNext && (further(roadParts(), {place: v}), true);
   // a tune that was missed is the next stop of the road, and the day begins with it. Not when a lesson from behind you takes all of the day
   const ours = day
     ? day.parts.some((as, i) => !day.done[i] && ofIt(as))
     : (isNext || (!!l && nextUp().l === l)) && dayAhead().some(ofIt);
-  if (ours) sitting();
+  if (ours) sitting({place: v});
   return ours;
 }
 // A lesson from the road that was not the next one, and is learned now: it is the lesson of the day all the same. What the day had besides it stays to do. True when that is nothing, so the day is done.
@@ -527,12 +530,13 @@ function countsToday() {
   return true;
 }
 // After the day is done: the rest of a lesson that was too long for it, or whatever is next on the road.
-const further = parts => starts({parts: fitting(parts), day: 'more'}),
-  goFurther = () => further(halfBehind() ? stepsLeft(halfBehind()) : roadParts());
+const further = (parts, from) => starts({parts: fitting(parts), day: 'more', ...from}),
+  goFurther = () => further(halfBehind() ? stepsLeft(halfBehind()) : roadParts(), cameIn());
 
 // your own song in the style of venue v, from its road
 export const rehearseSong = (v, alone) =>
-  (!alone && v === lastOpen() && inDay('song')) || starts({parts: [tune(byId(VENUE[v].own))], chosen: true, place: v});
+  (!alone && v === lastOpen() && inDay('song', undefined, v)) ||
+  starts({parts: [tune(byId(VENUE[v].own))], chosen: true, place: v});
 // one of the last layers of a big piece. Each is taught or goes in time as in a lesson, and the piece itself comes straight from the page. That one counts only in time.
 const lastLayer = p =>
   kind(p) === 'Layer'
@@ -555,7 +559,7 @@ export function rehearseBig(v, alone) {
     left = all.filter(x => !x.done),
     big = all.at(-1).p;
   if (!left.length) return starts({parts: [tune(big)], chosen: true, place: v});
-  if (!alone && v === lastOpen() && inDay('big')) return;
+  if (!alone && v === lastOpen() && inDay('big', undefined, v)) return;
   if (left[0].l) return only(left[0].l);
   starts({parts: left.map(x => lastLayer(x.p)), big, place: v});
 }
@@ -666,10 +670,16 @@ async function begin() {
   } finally {
     flow.busy = false;
   }
-  card();
-  if (!now.ready) return; // the message about the piano is up, and Play tries again
+  // from the first screen there is a way to the page (toToday() in screens/ways.js), which puts the page under itself. Only while that screen is up: not when Play tries again
+  const way = now.ready && now.way;
+  now.way = null;
+  if (!now.ready) return card(); // the message about the piano is up, and Play tries again
   if (now.plan) now.parts = now.plan(); // only now it is known what hears you, and the chase needs a keyboard
-  signs();
+  const open = () => {
+    card();
+    signs();
+  };
+  way ? way(open) : open();
 }
 
 export const toChoice = () => wayBack()();
@@ -1013,7 +1023,7 @@ export function goOn() {
   if (onceMore()) return playAgain();
   box.hidden = true;
   const part = now.parts[now.k];
-  part ? part.go() : now.day ? to.front() : toChoice(); // the day is done: home. Its back button leads to the road, like every page of the day
+  part ? part.go() : now.day ? to.front() : toChoice(); // the day is done: home. Its back button leads to where the day was begun, like every page of the day
 }
 // The part you come from, once more. A tune that was missed begins with the bars that went wrong. At the end of the day there is nothing to repeat: one more lesson comes instead.
 export function playAgain() {

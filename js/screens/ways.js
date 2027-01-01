@@ -1,4 +1,4 @@
-// The ways from the first screen into the three parts of the game. Each one begins on the stage that stands there,
+// The ways from the first screen into the three parts of the game, and into the sitting of today. Each one begins on the stage that stands there,
 // and lies over the page it leads to, which is already there under it. A tap ends it at once.
 
 import {$, calm, save, to} from '../state.js';
@@ -67,6 +67,66 @@ const POP = [
   {transform: 'scale(1.15)', opacity: 1, offset: 0.6},
   {transform: 'none', opacity: 1},
 ];
+// The move of the camera from you on the stage to you in the picture svg, which shows the garage. The first screen is never a low strip.
+const on = (svg, [x, y, size]) => DOMMatrix.fromMatrix(svg.getScreenCTM()).translate(x, y).scale(size);
+function toYou(stage, svg) {
+  const {you} = standing(lastOpen(), 2);
+  return DOMMatrix.fromMatrix(stage.getScreenCTM())
+    .inverse()
+    .multiply(on(svg, standing(ROOM, 2).you))
+    .multiply(new DOMMatrix().translate(you[0], you[1]).scale(you[2]).inverse());
+}
+
+// Today: the camera goes to the garage, where you practise, and the stage becomes the picture over the sitting. The day comes up under it:
+// its signs one after another, up a scale, and then the yellow button, on a chord of the whole band. A page that begins with your hands on the keys has no picture: there the camera comes near your hands.
+// It begins when the piano is found (begin() in play/rehearsal.js), and go() puts the page there. When the page goes, so does the way.
+const SCALE = [60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79, 81, 83, 84],
+  RUN = 560, // ms: all the signs of a day take no longer than this,
+  APART = 90, // and so many from one to the next when they are few
+  NEAR = 2.4; // how much larger your hands get
+let leaves;
+export const toToday = go =>
+  way('today', go, 1900, (move, cue) => {
+    const page = $('warm'),
+      pic = page.querySelector('.rp'),
+      scn = pic.querySelector('.scn'),
+      stage = box.querySelector('.scn'),
+      signs = [...page.querySelectorAll('.today:not(.none) > span > i')],
+      members = [...Array(band()).keys()],
+      {left, top, width, bottom} = pic.getBoundingClientRect(),
+      inPic = (q, ...how) => pic.querySelectorAll(q).forEach(el => move(el, ...how));
+    leaves ||= new MutationObserver(() => page.hidden && over());
+    leaves.observe(page, {attributeFilter: ['hidden']});
+    if (scn) camera(move, stage, toYou(stage, scn), 180, 620);
+    else {
+      // from your hands, a little over the place where you sit, to the middle of the keys that are shown
+      const [x, y, size] = standing(lastOpen(), 2).you,
+        ctm = DOMMatrix.fromMatrix(stage.getScreenCTM()),
+        hands = ctm.transformPoint({x: x + 45 * size, y: y - 100 * size}),
+        near = new DOMMatrix()
+          .translate(left + width / 2, (top + bottom) / 2)
+          .scale(NEAR)
+          .translate(-hands.x, -hands.y);
+      camera(move, stage, ctm.inverse().multiply(near).multiply(ctm), 180, 620);
+    }
+    move('.front', 180, 620, [{clipPath: 'inset(0)'}, {clipPath: `inset(0 0 ${innerHeight - bottom}px)`}]);
+    for (const el of page.querySelectorAll('.today, .tell'))
+      move(el, 180, 620, [{transform: 'translateY(60vh)'}, {transform: 'none'}]);
+    cue(sweep, 180);
+    // the garage takes the place of the stage, or your hands on the keys do, as the camera gets there
+    move('.front', scn ? 800 : 520, 280, FADE_OUT);
+    const from = 760,
+      gap = Math.min(APART, RUN / Math.max(1, signs.length)),
+      there = from + gap * signs.length + 140;
+    signs.forEach((sign, i) => {
+      move(sign, from + gap * i, 320, POP);
+      cue(note(SCALE[i % SCALE.length], 0.16), from + gap * i);
+    });
+    move(page.querySelector('.go'), there, 360, POP);
+    // everybody in the picture plays it, as set.js has it for a scene
+    together(inPic, members, there);
+    cue(chord('C', members), there);
+  });
 
 // Career: the stage moves up to where it stands over the road, and the road comes up under it. It begins at the first place,
 // goes on through all you have played in, and the band plays a chord where you are now. Then the places to come show up.
@@ -124,13 +184,8 @@ export const toRehearsal = go =>
       card = page.querySelector('em'),
       stage = box.querySelector('.scn'),
       me = box.querySelector('.me'),
-      {you} = standing(lastOpen(), 2), // the first screen is never a low strip
-      on = (svg, [x, y, size]) => DOMMatrix.fromMatrix(svg.getScreenCTM()).translate(x, y).scale(size),
-      // from you on the stage to you on the card
-      m = DOMMatrix.fromMatrix(stage.getScreenCTM())
-        .inverse()
-        .multiply(on(card.querySelector('svg'), standing(ROOM, 2).you))
-        .multiply(new DOMMatrix().translate(you[0], you[1]).scale(you[2]).inverse());
+      {you} = standing(lastOpen(), 2),
+      m = toYou(stage, card.querySelector('svg')); // from you on the stage to you on the card
     me.parentNode.insertAdjacentHTML(
       'beforeend',
       `<g class="out">${NIGHT.replace('class="night"', '')}</g><g class="lamp">${beam(you)}</g>`,

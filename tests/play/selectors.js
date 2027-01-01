@@ -19,6 +19,7 @@ export const SEL = {
   scene: '#scene',
   sceneNext: '#scene .next',
   career: '#card [data-door=career]', // the three signs of the first screen. This one has the day in it, and begins it
+  roadDoor: '#card [data-door=road]', // at its end: the road
   way: '#way', // what plays between it and the page behind it
   daily: '#card [data-door=rehearsal]',
   bookings: '#card [data-door=bookings]',

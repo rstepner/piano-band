@@ -1619,6 +1619,34 @@ body[data-at=''] #play .ring {
 .ways .career.over {
   background: var(--cream);
 }
+/* the sign and, at its right end, the way to the road */
+.lead {
+  position: relative;
+  flex: none;
+}
+.ways .career {
+  padding-inline: calc(104 * var(--u));
+}
+.ways .toroad {
+  position: absolute;
+  right: calc(12 * var(--u));
+  top: 50%;
+  translate: 0 -50%;
+  flex-direction: column;
+  gap: 0;
+  width: calc(84 * var(--u));
+  height: calc(62 * var(--u));
+  border-radius: calc(31 * var(--u));
+  font-size: calc(15 * var(--u));
+}
+.ways .toroad > .ic {
+  height: calc(26 * var(--u));
+}
+.ways .toroad small {
+  margin: 0;
+  font-size: max(12px, calc(14 * var(--u)));
+  font-weight: 800;
+}
 .career i {
   flex: none;
   display: grid;
@@ -1648,7 +1676,11 @@ body[data-at=''] #play .ring {
 .upright .ways .career {
   width: calc(398 * var(--u));
   min-height: calc(124 * var(--u));
+  padding-inline: calc(20 * var(--u)) calc(104 * var(--u)); /* there is no room to keep the words in the middle */
   border-radius: calc(48 * var(--u));
+}
+.upright .ways .toroad {
+  width: calc(84 * var(--u));
 }
 /* the ways from there to the three parts: js/screens/ways.js */
 #way {

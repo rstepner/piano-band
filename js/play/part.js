@@ -15,7 +15,7 @@ import {buttons} from '../screens/page.js';
 // k: the part that is on, or comes next while the signs are up. ready: the piano is there, so the rehearsal has begun. just: the part played just now.
 // Each part has its sign, a name for a screen reader, and go() to play it. done: it was played to its end.
 // what, why: the lines that tell about it. fresh(): its piece, when that is new every time. member: it can bring the next one. won: the stars of the step. bit: a part of the tune that comes after it.
-// lesson: the one that is on, if there is one. big: the big piece whose last layers these are. place: the venue, or the id of the song you added, whose road it was tapped on, and where it leads back to. chosen: you chose the piece yourself. job: the booking this is the lesson for. gig: the venue whose gig comes last. plan(): the warm-up makes its parts once more when the piano is there. day: 'today' for the sitting of today, or 'more' for a lesson after it.
+// lesson: the one that is on, if there is one. big: the big piece whose last layers these are. place: the venue, or the id of the song you added, whose road it was tapped on, and where it leads back to. home: it was begun on the first screen, and leads back there. chosen: you chose the piece yourself. job: the booking this is the lesson for. gig: the venue whose gig comes last. plan(): the warm-up makes its parts once more when the piano is there. day: 'today' for the sitting of today, or 'more' for a lesson after it.
 // hands: where the hands go at its start (content/fingers.js). went: how it went, {head: which part, how: in a few words, good: most of it was right, read: more about it, fine: and that is nothing to fix, mend: it says what to work on, so the page waits until you have read it, fix: only that, for where there is little room, then: what comes of it, none: not one note was right}. story: the same for a part of a tune (tale.js). seen: it was shown and played already. as: what it is made from, to make it again tomorrow or after a reload (day.js). real: the gig itself, so it waits for you. listen: the band plays it, and you listen. tried: a try at a tune that was not yours yet, {ok: notes right, or in time, what: which of the two, again: it comes once more now, easy: that was practice, with one hand or slower}. taught: a part of a tune. recap: the tune whose parts you can have first, when you come back to it. or: the other tune you can have in its place.
 export let now = null;
 export const setNow = x => {
@@ -27,18 +27,24 @@ export const forGig = () => now?.gig !== undefined;
 export const toShow = () => forBooking() || forGig(); // the last part is the real thing
 // the piece you chose itself, not a part of it
 export const choseIt = () => !!now?.chosen && now.k === now.parts.length - 1 && !now.parts[now.k].bit;
-// One step back from here: the page where you chose, or the road. A function that goes there, also when the rehearsal is over by then.
-// The sitting of today begins at the career sign of the first screen, and the road is behind it: so one step back from the day is the road.
-export function wayBack() {
-  const {gig, job, place = gig, chosen, day} = now || {};
-  if (day) return to.path;
-  if (job) return to.openBookings;
-  if (place !== undefined) return () => to.openPlace(place);
-  return chosen ? to.openList : to.openRehearsal;
-}
-// what the way back is called: your career, or the road of the song
+// One step back from here is where you came from: the first screen, the road it was tapped on, or the page where you chose. A function that goes there, also when the rehearsal is over by then.
+// The sitting of today has three ways in, and each is its way back: the career sign of the first screen, its star on the road, and in your first days the warm-up.
+const wayOf = ({gig, job, place = gig, chosen, home} = {}) =>
+  home
+    ? to.front
+    : job
+      ? to.openBookings
+      : place !== undefined
+        ? () => to.openPlace(place)
+        : chosen
+          ? to.openList
+          : to.openRehearsal;
+export const wayBack = () => wayOf(now || {});
+// where the rehearsal that is on was begun, for one that goes on from it
+export const cameIn = () => ({home: now?.home, place: now?.place});
+// what the way back is called: the first screen, your career, or the road of the song
 export const wayName = () =>
-  now?.place === undefined && !now?.day ? 'Rehearsal' : typeof now.place === 'string' ? 'Song' : 'Career';
+  now?.home ? 'Home' : now?.place === undefined ? 'Rehearsal' : typeof now.place === 'string' ? 'Song' : 'Career';
 export const seenIt = () => !!now?.parts[now.k]?.seen;
 export const listening = () => !!now?.parts[now.k]?.listen;
 export const freshPiece = () => now?.parts[now.k]?.fresh?.();
