@@ -1557,6 +1557,65 @@ export const SCENARIOS = {
       await says('button', 'Today', 'Lesson 4: Eighth notes');
     },
   },
+  // after a long break the day starts with a tune you know, before the one that comes back, and the career sign says so. It is kept like any other part, and the next day is a day as always
+  reunion: {
+    front: true,
+    store: J({
+      ...NEW,
+      ...doneTo(3),
+      flag: {beat: 1},
+      fin: {maryEven: 1, mary: 1, odeEven: 1},
+      last: {maryEven: '2025-12-01', mary: '2025-12-02', odeEven: '2025-12-03'},
+      back: {odeEven: ['2025-12-03', 0]}, // the one you played last, but it is due anyway
+    }),
+    async run(t) {
+      const sign = () => words(t, SEL.career),
+        page = () => words(t, SEL.warm),
+        says = (there, ...all) => all.forEach(x => must(`"${x}": ${there}`, there.includes(x)));
+      says(await sign(), 'Welcome back. First Mary Had a Little Lamb, then lesson 4: Eighth notes.');
+      await t.enter('career');
+      const why = 'It has been a while. Start with one you know.';
+      says(await page(), 'Today', 'Mary Had a Little Lamb', why);
+      const all = await signs(t),
+        made = (await saved(t)).day[1].map(as => as.join());
+      must('each tune once: ' + J(made), made[0] === 'reunion,mary' && made[1] === 'back,odeEven,new');
+      // left in the middle, before it was played
+      await t.reload();
+      says(await sign(), 'Welcome back');
+      await t.enter('career');
+      says(await page(), 'Mary Had a Little Lamb', why);
+      must('the same parts', (await signs(t)) === all);
+      await t.tap('warmGo');
+      await t.play('mary', {dur: lengths(byId('mary')), ledBeat: 60000 / byId('mary').bpm, until: SEL.told});
+      says(await page(), 'Mary Had a Little Lamb: 26 of 26', `Next, 2 of ${all}`, 'Ode to Joy');
+      await t.reload();
+      says(await sign(), 'Go on with today', 'Lesson 4: Eighth notes', `${all - 1} parts to go`);
+      await t.enter('career');
+      says(await page(), `Next, 2 of ${all}`, 'Ode to Joy', 'It was new last time');
+      must(
+        'it is kept, and done',
+        (await saved(t)).day[1][0][0] === 'reunion' &&
+          (await t.evalIn(() => document.querySelectorAll('#warm .done').length)) === 1,
+      );
+      await t.tap('warmBack');
+      // the clock of the game goes on by a day
+      await t.evalIn(() => {
+        const Now = Date;
+        window.Date = class extends Now {
+          constructor(...at) {
+            super(...(at.length ? at : [Now.now() + 864e5]));
+          }
+        };
+      });
+      await t.road();
+      await t.tap('homeBtn');
+      const next = await sign();
+      must('a day like any other: ' + next, next.includes('Today. Lesson 4: Eighth notes'));
+      await t.enter('career');
+      must('it starts with what comes back: ' + (await page()), (await page()).includes('It was new last time'));
+      must('and has no reunion', !(await saved(t)).day[1].some(([id]) => id === 'reunion'));
+    },
+  },
   // One lesson and nothing else: a star that is not the next one, or a line of what the gig needs. When it is learned, it was the lesson of today all the same.
   'only-a-lesson': {
     front: true,
@@ -1565,7 +1624,7 @@ export const SCENARIOS = {
       ...without(doneTo(4), 'odeEven', {0: 1, 1: 1, 2: 1}),
       flag: {beat: 1},
       fin: {maryEven: 1, mary: 1},
-      last: {mary: '2025-12-16'},
+      last: {mary: '2025-12-16', buns: '2026-01-13'}, // the piano was played two days ago, so this is no reunion
       back: {mary: ['2025-12-16', 2]}, // due today, a month after the last time
     }),
     async run(t) {

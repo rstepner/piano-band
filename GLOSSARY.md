@@ -80,6 +80,10 @@ _Avoid_: Using it for a place
 All that the game has planned for today, behind the career sign: what comes back, a round of the keys you know, what is next on the road.
 _Avoid_: Session, daily rehearsal, Today
 
+**Reunion**:
+The first sitting after a long break. It starts with a tune you know.
+_Avoid_: Comeback, streak
+
 **Rehearsal**:
 The way in for the basics: the warm-up, the chase and the songbook.
 _Avoid_: Practice mode

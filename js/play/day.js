@@ -1,4 +1,4 @@
-// The sitting of today, as it is kept: the tune that comes back, a round of keys, and what is next on the road. rehearsal.js makes it and plays it, the career sign of the first screen (screens/front.js) says what it holds and begins it.
+// The sitting of today, as it is kept: after a long break a tune you know, the tune that comes back, a round of keys, and what is next on the road. rehearsal.js makes it and plays it, the career sign of the first screen (screens/front.js) says what it holds and begins it.
 // It is there once a day. You can leave in the middle and go on where you stopped, also in a browser that was closed. When all is done, so is the day, until tomorrow.
 
 import {save, store, today, tomorrow} from '../state.js';
@@ -12,6 +12,7 @@ import {
   lastDay,
   lastOpen,
   layersAt,
+  longBreak,
   needs,
   nextUp,
   isThrough,
@@ -42,6 +43,7 @@ const DONE = {
   layer: (v, id) => !!layersAt(v).find(x => x.p.id === id)?.done,
   song: v => !!needs(v).find(n => n.id === 'song')?.done,
   gig: (v, before) => !before && gigPassed(v),
+  reunion: id => DONE.back(id),
 };
 // The sitting as it stands: what each part is made of, which are done, and where it goes on. over: that was all for today. Nothing at all when today has not begun.
 export function dayNow() {
@@ -94,18 +96,23 @@ export function tomorrowSays() {
 }
 const isOf = l => as => ['step', 'bit'].includes(as[0]) && as[1] === l.id;
 const lessonSays = l => `Lesson ${LESSONS.indexOf(l) + 1}: ${nick(l)}`;
-// What is left of today: the lesson that comes first in it, or with the road behind you the tune that comes back, or a key. '' for anything else of the road.
+// What is left of today: the lesson that comes first in it, or with the road behind you the tune that comes back, or a key, or the tune of a reunion. '' for anything else of the road.
 function leftOf({parts, done, k}) {
   const left = parts.filter((_, i) => i >= k && !done[i]),
     l = LESSONS.find(l => l.id === left.find(as => ['step', 'bit'].includes(as[0]))?.[1]);
   if (l) return lessonSays(l);
-  if (left.some(([id]) => !['back', 'key', 'fix'].includes(id))) return '';
+  if (left.some(([id]) => !['back', 'key', 'fix', 'reunion'].includes(id))) return '';
   const [id, piece] = left[0];
   return id === 'back'
     ? `${short(byId(piece))} comes back`
-    : id === 'key'
+    : ['key', 'reunion'].includes(id)
       ? titleOf(byId(piece))
       : `${short(byId(piece))}, once more`;
+}
+// what follows the tune of a reunion. old: the lesson from behind you, if there is one. The name of a big piece stays as it is
+function afterKnown(old) {
+  const {id, name} = upNext();
+  return old ? lower(lessonSays(old)) : id === 'big' ? name : lower(name);
 }
 // What the first screen says of today, on its career sign. ahead(): what a new day would hold (rehearsal.js), as a lesson from behind you can take all of it.
 export function daySays(ahead) {
@@ -117,7 +124,10 @@ export function daySays(ahead) {
       name: 'Go on with today',
       line: `${leftOf(day) || name}. ${many(day.done.slice(day.k).filter(x => !x).length, 'part')} to go.`,
     };
-  const old = behind();
+  const old = behind(),
+    left = day ? day.parts.slice(day.k) : longBreak() ? ahead() : [], // a day that was begun, and nothing of it played yet, is as it was kept
+    known = left.find(([id]) => id === 'reunion')?.[1];
+  if (known) return {name: 'Welcome back', line: `First ${short(byId(known))}, then ${afterKnown(old)}.`};
   if (!old) return {name: 'Today', line: `${name}. ${untilGig()}`.trim()};
   const both = ahead().some(as => !['back', 'key'].includes(as[0]) && !isOf(old)(as));
   return {name: 'Today', line: both ? `${name}. First, ${lower(whyNow(old))}.` : `${whyNow(old)}.`};

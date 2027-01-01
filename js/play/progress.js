@@ -40,6 +40,15 @@ export const playedToday = id => {
 };
 export const longestAgo = ps => ps.reduce((a, b) => (a && lastDay(a.id) <= lastDay(b.id) ? a : b), null);
 
+// Days without the piano that make the next sitting a reunion, which starts with a tune you know. The number is a choice, to tune by playing.
+const LONG_BREAK = 14;
+// Was the last day you played that long ago? Today does not count, so a warm-up does not take the reunion away. A new player has no such day.
+export function longBreak() {
+  const before = [...Object.values(save.last || {}), save.day?.[0]].filter(day => day && day < today()),
+    last = before.sort().at(-1);
+  return !!last && Date.parse(today()) - Date.parse(last) >= LONG_BREAK * 864e5;
+}
+
 // ---------- a new tune comes back ----------
 // The tune of a lesson comes back in the rehearsal on the first day after it was new, again a week after that, and a last time a month after that. From then on it is one of the old tunes.
 // One that is not yours yet comes back every day, before all others. A song you added never does: it waits on its own road, and is no part of the career.

@@ -53,7 +53,7 @@ const {readFile} = await import('../js/content/musicxml.js');
 const {addSong, addedSong, build, dropSong} = await import('../js/content/added.js');
 const {bows} = await import('../js/content/strings.js');
 const {ahead, chordPart, chordsOf, rounds, scaleOf, stopsOf} = await import('../js/content/path.js');
-const {PASS, dueBack, earn, gigPassed, gigStars, keepComing, mayComeBack, tuneOf} =
+const {PASS, dueBack, earn, gigPassed, gigStars, keepComing, longBreak, mayComeBack, tuneOf} =
   await import('../js/play/progress.js');
 const {LEADS} = await import('../js/renumber.js');
 const {sumOf} = await import('../js/sync.js');
@@ -1059,6 +1059,23 @@ test('a new tune comes back after a day, a week and a month, and then no more', 
   assert.deepEqual(save.back[p.id], ['2026-02-08', 0]);
   assert.equal(save.mine[p.id], 1);
   Object.assign(save, {back, mine, fin});
+});
+test('a long break is two weeks without the piano, and what was played today does not count', () => {
+  const {last, day} = save,
+    ago = n => new Date(Date.parse(run.today()) - n * 864e5).toISOString().slice(0, 10),
+    after = (last, day) => {
+      Object.assign(save, {last, day});
+      return longBreak();
+    };
+  assert.equal(after(undefined, undefined), false, 'a new player');
+  assert.equal(after({mary: ago(13)}), false);
+  assert.equal(after({mary: ago(14)}), true);
+  assert.equal(after({mary: ago(0)}), false, 'today only');
+  assert.equal(after({mary: ago(0), C1: ago(40)}), true, 'today and long ago');
+  assert.equal(after({mary: ago(40), C1: ago(3)}), false, 'the last day counts');
+  assert.equal(after({mary: ago(40)}, [ago(3), [], [], 0]), false, 'a sitting three days ago');
+  assert.equal(after({mary: ago(40)}, [ago(0), [], [], 0]), true, 'the sitting of today');
+  Object.assign(save, {last, day});
 });
 test('your own song fits together, whichever cards you take', () => {
   const one = list => list[Math.floor(Math.random() * list.length)];
