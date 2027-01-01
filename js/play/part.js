@@ -7,7 +7,7 @@ import {esc} from '../draw/art.js';
 import {brings, levelledUp} from './why.js';
 import {fixBars, slowest} from './modes.js';
 import {tale, tally, verdict} from './tale.js';
-import {LESSONS, lesson} from '../content/lessons.js';
+import {LESSONS, lesson, stepsOf} from '../content/lessons.js';
 import {earn, goalFor, lacks, yours} from './progress.js';
 import {count, needed, neededInTime} from './score.js';
 import {buttons} from '../screens/page.js';
@@ -16,7 +16,7 @@ import {buttons} from '../screens/page.js';
 // Each part has its sign, a name for a screen reader, and go() to play it. done: it was played to its end.
 // what, why: the lines that tell about it. fresh(): its piece, when that is new every time. member: it can bring the next one. won: the stars of the step. bit: a part of the tune that comes after it.
 // lesson: the one that is on, if there is one. big: the big piece whose last layers these are. place: the venue, or the id of the song you added, whose road it was tapped on, and where it leads back to. home: it was begun on the first screen, and leads back there. chosen: you chose the piece yourself. job: the booking this is the lesson for. gig: the venue whose gig comes last. plan(): the warm-up makes its parts once more when the piano is there. day: 'today' for the sitting of today, or 'more' for a lesson after it.
-// hands: where the hands go at its start (content/fingers.js). went: how it went, {head: which part, how: in a few words, good: most of it was right, well: it went well, so the page has a tick and no count, read: more about it, fine: and that is nothing to fix, mend: it says what to work on, so the page waits until you have read it, fix: only that, for where there is little room, then: what comes of it, none: not one note was right}. story: the same for a part of a tune (tale.js). seen: it was shown and played already. as: what it is made from, to make it again tomorrow or after a reload (day.js). real: the gig itself, so it waits for you. listen: the band plays it, and you listen. tried: a try at a tune that was not yours yet, {ok: notes right, or in time, what: which of the two, again: it comes once more now, easy: that was practice, with one hand or slower}. taught: a part of a tune. leads: the first part of a tune, which the start of its lesson leads into. recap: the tune whose parts you can have first, when you come back to it. or: the other tune you can have in its place.
+// hands: where the hands go at its start (content/fingers.js). went: how it went, {head: which part, how: in a few words, good: most of it was right, well: it went well, so the page has a tick and no count, read: more about it, fine: and that is nothing to fix, mend: it says what to work on, so the page waits until you have read it, fix: only that, for where there is little room, then: what comes of it, none: not one note was right}. story: the same for a part of a tune (tale.js). seen: it was shown and played already. as: what it is made from, to make it again tomorrow or after a reload (day.js). real: the gig itself, so it waits for you. listen: the band plays it, and you listen. tried: a try at a tune that was not yours yet, {ok: notes right, or in time, what: which of the two, again: it comes once more now, easy: that was practice, with one hand or slower}. taught: a part of a tune. leads: the first part of a tune, which the start of its lesson leads into. recap: the tune whose parts you can have first, when you come back to it. or: the other tune you can have in its place. choice: with the tune of a lesson, it is picked on this page, so the page waits.
 export let now = null;
 export const setNow = x => {
   now = x;
@@ -225,7 +225,7 @@ export function counted(won) {
     return false;
   }
   for (const l of LESSONS) {
-    const k = l.parts.indexOf(cur);
+    const k = stepsOf(l).indexOf(cur); // not the tune you did not pick: the star stays as it is
     if (k >= 0 && save.pd[l.id]?.[k]) earn(`${l.id}.${k}`, count(won));
   }
   if (choseIt()) {

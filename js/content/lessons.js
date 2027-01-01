@@ -7,6 +7,7 @@
 // intro: the short steps that explain it, each ending with a key: {say, press: the key, keys: {key: finger} for the hand to draw, left: it is the left one, look: the keys to light when no hand is drawn, steps: the keys the hand plays on the way to press, page: music to print over the keyboard, as in tune(), sit: the picture of how to sit, after: it waits until the first part of the tune was played}.
 // With such a step in its intro, the first part of the first tune comes right after the other steps, before the bit and the first step of the lesson (play/rehearsal.js).
 // why, on a step that is no tune: what it is good for (play/why.js).
+// or, on its last tune: the other tune of a lesson with a choice. Both use the new thing, and the words before the pick name both or none.
 // hear.js picks the short bit that comes before its first step; hear: {part, from, n} picks another.
 // Progress is saved by that id, so a lesson put in between moves the ones after it.
 
@@ -1075,7 +1076,7 @@ export const LESSONS = [
         id: 'three',
         kind: 'Drill',
         t: 'One low note, three beats',
-        why: "Lavender's Blue goes the same way. At the end of a big skip, finger 5 reaches one key further, to A: C up to A is a sixth.",
+        why: 'The tune has one low note in each bar too. At the end of a big skip, finger 5 reaches one key further, to A: C up to A is a sixth.',
         src: 'Written for the game',
         bar: 3,
         bpm: 80,
@@ -1108,6 +1109,28 @@ export const LESSONS = [
         right: `C4 G4 G4 G4 F4:.5 E4:.5 D4:.5 C4:.5 C4 A4 A4 A4:3
           C4 G4 G4 G4 F4:.5 E4:.5 D4:.5 C4:.5 F4 E4 D4 C4:3`,
         left: 'C3:3 C3:3 F3:3 F3:3 C3:3 C3:3 G3:3 C3:3',
+        or: tune({
+          id: 'cuckoo',
+          t: 'The Cuckoo',
+          parts: [
+            ['Right hand', 1, 4, 0, 'The cuckoo calls twice, G down to E: fingers 5 and 3. Then D, C, D and C.', 'r'],
+            ['Both hands', 1, 4, 0, 'One low note under each bar, C or G. Each one lasts three beats.'],
+            ['Up to G', 5, 8, 0, 'Three steps up to a half note on F. Then the same one key higher, up to G.'],
+            ['Ending', 9, 12, 0, 'G and E twice, and now the G is the long one. Then F, E, D and home to C.'],
+          ],
+          src: 'A German folk song. "The Golden Book of Favorite Songs", Hall and McCreary, Chicago, 1915 and 1923, page 85, the upper voice: moved from A flat to C. Left hand written for the game',
+          bar: 3,
+          bpm: 96,
+          pos: 28,
+          hand: {
+            keys: {48: 5, 55: 1, ...CPOS},
+            text: 'Both hands in C position. The left hand holds its note for the whole bar.',
+          },
+          h: 'C C G C G G C C C C G C',
+          right: `G4 E4:2 G4 E4:2 D4 C4 D4 C4:2 r D4 D4 E4 F4:2 D4
+            E4 E4 F4 G4:2 E4 G4:2 E4 G4:2 E4 F4 E4 D4 C4:2 r`,
+          left: 'C3:3 C3:3 G3:3 C3:3 G3:3 G3:3 C3:3 C3:3 C3:3 C3:3 G3:3 C3:3',
+        }),
       }),
     ],
   },
@@ -1158,6 +1181,30 @@ export const LESSONS = [
         h: 'G G G G C D G G G D G G C D G G',
         right: 'G4 G4 G4 A4 G4 G4 D4:2 E4 D4 E4 F#4 G4:2 G4:2 D5 C5 B4 A4 B4 A4 G4:2 E4 D4 E4 F#4 G4:2 G4:2',
         left: 'G3:4 G3:4 C3:2 D3:2 G3:4 G3:4 G3:4 C3:2 D3:2 G3:4',
+        or: tune({
+          id: 'skipLou',
+          t: 'Skip to My Lou',
+          parts: [
+            ['Right hand', 1, 4, 0, 'B, G and D. Then the hand moves down, and finger 2 plays F sharp.', 'r'],
+            ['Left hand', 1, 8, 0, 'Your C position: the thumb on G, and finger 4 on D.', 'l'],
+            ['Both hands', 1, 4, 1, 'One G leads in: that is the pickup. Two bars on low G, two bars on D.'],
+            ['Ending', 5, 8, 0, 'It starts the same. Then A, up to C, and down the scale to G.'],
+          ],
+          src: 'Leah Jackson Wolford, "The Play-Party in Indiana", Indianapolis, 1916, page 89: moved from C to G, with every note twice as long. Left hand written for the game',
+          k: 1,
+          bar: 4,
+          pick: 1,
+          bpm: 96,
+          rf: '1 333111 3335 333222 3335 333111 3335 24432 11',
+          hand: {
+            keys: {48: 5, 50: 4, 55: 1, 67: 1, 69: 2, 71: 3, 72: 4, 74: 5},
+            text: 'Right thumb on the G above middle C. Left hand in C position.',
+          },
+          h: 'G G D D G G D G',
+          right: `G4 B4 B4:.5 B4:.5 G4:.5 G4:.5 G4 B4 B4:.5 B4:.5 D5:2 A4 A4:.5 A4:.5 F#4:.5 F#4:.5 F#4 A4 A4:.5 A4:.5 C5:2
+            B4 B4:.5 B4:.5 G4:.5 G4:.5 G4 B4 B4:.5 B4:.5 D5:2 A4 C5:.5 C5:.5 B4 A4 G4:2 G4:2`,
+          left: 'r G3:4 G3:4 D3:4 D3:4 G3:4 G3:4 D3:4 G3:4',
+        }),
       }),
     ],
   },
@@ -1383,3 +1430,9 @@ LESSONS.forEach((l, i) => {
 });
 export const lesson = () => LESSONS.find(l => l.id === save.piece);
 export const nick = l => l.nick; // its short name, on the road
+// The two tunes of a lesson with a choice, p and the one in its or. save.picked: the id of the one the player picked, by the id of the first, as the numbers of lessons move.
+const picked = p => (p.or && save.picked?.[p.id] === p.or.id ? p.or : p);
+// the steps of lesson l, with the tune the player picked. Without a pick it is the first one
+export const stepsOf = l => l.parts.map(picked);
+// every piece of it, with both tunes
+export const allOf = l => l.parts.flatMap(p => (p.or ? [p, p.or] : [p]));

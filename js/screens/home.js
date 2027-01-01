@@ -30,6 +30,7 @@ import {
   starsOf,
   stepsDone,
   tuneOf,
+  tunesOf,
 } from '../play/progress.js';
 import {openWriting} from '../play/write.js';
 import {ended, finale, finaleLeft} from '../play/finale.js';
@@ -172,7 +173,9 @@ function stopsAt(v) {
       name: newBehind(l) ? `New: ${l.nick}` : l.nick, // it came into the list behind you
       label: markOf(l) && `, ${markOf(l)}`,
       pic: starPic(
-        {learned: 'ok', 'played through': throughSign(tuneOf(l)), 'behind you': 'ok'}[markOf(l)] || '',
+        {learned: 'ok', 'played through': throughSign(tunesOf(l).find(isThrough) || tuneOf(l)), 'behind you': 'ok'}[
+          markOf(l)
+        ] || '',
         '',
         learned(l),
       ), // one that is only behind you has a tick: like one played through, a hollow star with its sign in it

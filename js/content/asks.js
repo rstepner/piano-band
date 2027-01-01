@@ -2,7 +2,7 @@
 
 import {barLen, barNo, left} from '../music.js';
 import {BOOKINGS} from './bookings.js';
-import {LESSONS} from './lessons.js';
+import {LESSONS, allOf} from './lessons.js';
 import {byId, short} from './pieces.js';
 import {VENUE} from './venues.js';
 
@@ -59,7 +59,7 @@ const AFTER = {
   minuet: 'L7b', // up to the high G
 };
 export function taughtAt(id) {
-  const lessonWith = f => LESSONS.find(l => l.parts.some(f))?.id,
+  const lessonWith = f => LESSONS.find(l => allOf(l).some(f))?.id,
     own = lessonWith(p => p.id === id),
     venue = VENUE.find(v => v.gig.includes(id) || v.own === id),
     job = BOOKINGS.find(p => p.id === id),

@@ -35,6 +35,7 @@ export const FINGERS = {
   bunsRest: [, '55515'.repeat(2)],
   three: [, '5525'],
   lavender: [, '55225515'],
+  cuckoo: [, '551511555515'],
   starBroken: [, '5131 5151 5151 515' + '5151 5151'.repeat(2) + '5131 5151 5151 515'],
   surprise: [, '5555554 1 555555 4 10'],
   overHands: [, '521 521 521 5'],
@@ -43,6 +44,7 @@ export const FINGERS = {
   restYe: [, '00000000000000000005000050'],
   yankee: [, '5515515215'.repeat(2)],
   goodKing: [, '1154111541'],
+  skipLou: [, '11441141'],
   joyD: [, '5515215'],
   threeFour: [, '521'.repeat(12) + '2'],
   L15c: [, ROCK], // its first four bars; then the left hand has chords

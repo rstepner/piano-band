@@ -13,4 +13,6 @@ A thing is hard when both hands get a new job at once, such as hands together, c
 ## Consequences
 
 - Nothing is played before it is taught. That holds for the tunes of lessons, gigs and big pieces, and for all that the rehearsal, the songbook and the chase ask for. The Minuet in G once came before its building blocks, and the player "was set up for failure".
-- Only where a player starts differs: the dream sets it (ADR 0011).
+- Two things differ from player to player:
+  - Where a player starts: the dream sets it (ADR 0011).
+  - The tune of some lessons: the player picks one of two. Both use the new thing of the lesson and nothing that was not taught by then. The lessons, their order and their other steps stay the same for all.

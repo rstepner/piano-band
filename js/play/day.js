@@ -2,7 +2,7 @@
 // It is there once a day. You can leave in the middle and go on where you stopped, also in a browser that was closed. When all is done, so is the day, until tomorrow.
 
 import {save, store, today, tomorrow} from '../state.js';
-import {LESSONS, nick} from '../content/lessons.js';
+import {LESSONS, nick, stepsOf} from '../content/lessons.js';
 import {byId, short} from '../content/pieces.js';
 import {lower, many} from '../util.js';
 import {
@@ -39,7 +39,7 @@ const DONE = {
   step(id, k, recap) {
     const l = LESSONS.find(l => l.id === id);
     if (!recap) return !!stepsDone(l)[k];
-    const p = l.parts[k];
+    const p = stepsOf(l)[k];
     return yours(p) || (isThrough(p) && (!needsTime(p) || lastDay(p.id) === today())); // one that needs the timing still gets its tries, once a day
   },
   bit: (id, k) => DONE.step(id, k),

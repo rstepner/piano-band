@@ -13,6 +13,7 @@ import {ASKS, WHO, crew, say, show, spot as light} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
 import {
   PASS,
+  canPick,
   dotsOf,
   earn,
   enough,
@@ -26,6 +27,7 @@ import {
   readOn,
   readWell,
   tomorrow,
+  tunesOf,
   yours,
 } from './progress.js';
 import {grow, levelFor} from './keys.js';
@@ -74,7 +76,7 @@ import {end, keepSlips} from './clock.js';
 import {buttons} from '../screens/page.js';
 import {stopTeaching} from './teach.js';
 import {upTo} from './band.js';
-import {LESSONS, lesson} from '../content/lessons.js';
+import {LESSONS, allOf, lesson, stepsOf} from '../content/lessons.js';
 import {joined} from '../scenes/scenes.js';
 import {ROOM} from '../content/venues.js';
 import {many} from '../util.js';
@@ -581,7 +583,7 @@ const CLEAN = 2,
   TIMES = 2;
 // It would not go today: the tune comes back tomorrow with these bars first (backAgain() in rehearsal.js). Only the tunes of the lessons have such a day.
 function leaveIt(p) {
-  if (p.added || !LESSONS.some(l => l.parts.includes(p))) return 'Enough of it for today. ';
+  if (p.added || !LESSONS.some(l => allOf(l).includes(p))) return 'Enough of it for today. ';
   tomorrow(p);
   pm(p).hard = 1;
   store();
@@ -643,7 +645,8 @@ export function done(won) {
   earn(`${l.id}.${flow.part}`, count(won));
   if (flow.part < l.parts.length - 1) {
     flow.pending = 'part';
-    $('small').textContent += ` Next: ${l.parts[flow.part + 1].t.split(',')[0]}.`;
+    const next = stepsOf(l)[flow.part + 1];
+    if (!canPick(l) || !tunesOf(l).includes(next)) $('small').textContent += ` Next: ${next.t.split(',')[0]}.`;
   } else {
     flow.pending = 'over';
     $('small').textContent += ` Lesson ${markOf(l)}.`;

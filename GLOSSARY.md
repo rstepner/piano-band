@@ -37,6 +37,10 @@ Anything on a road that can be tapped: a place, a lesson, the big piece, your ow
 A star on a small road. It adds one new thing and ends with the tune that shows it is learned.
 _Avoid_: Level, unit, course
 
+**Choice of tune**:
+Two tunes for one lesson, of which the player picks one. The lesson is learned with either.
+_Avoid_: Second tune (that one is played as well)
+
 **Step**:
 One thing to play inside a lesson, such as a drill, a scale or its tune.
 
