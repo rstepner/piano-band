@@ -14,7 +14,7 @@ import {many} from '../util.js';
 
 // Of each need: its picture, what it says, how far you are, and where a tap leads.
 const LINE = {
-  // the star it has on the road, and what one that was played still takes
+  // the star it has on the road, and what one that was played still takes: right notes are enough to go on
   learn({l}) {
     const tune = tuneOf(l),
       n = tune.ev.length,
@@ -23,11 +23,11 @@ const LINE = {
       pic: starPic('', ''),
       hollow: had,
       text: `Learn ${l.nick}`,
-      far: had ? `needs ${needed(n)} of ${n} notes, in time` : '',
+      far: had ? `needs ${needed(n)} of ${n} notes` : '',
       go: () => rehearse(l, true),
     };
   },
-  // some may be played through by microphone
+  // some may be played through
   lessons: ({n, all}) => ({
     pic: starPic('ok', '', true),
     text: `${many(n, 'lesson')} ${all ? 'learned' : 'done'}`,

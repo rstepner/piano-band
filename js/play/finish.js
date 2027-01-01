@@ -394,8 +394,12 @@ function wentWell(run) {
   const won = stars(gigScore([run]));
   return !counts(g.p, g.o) ? undefined : enough(won);
 }
-// Then it is yours, and its lesson learned. By microphone it is played through.
-const makeYours = run => wentWell(run) && (src === 'mic' ? playThrough : learn)(run.p);
+// Then it is yours, and its lesson learned. With the notes right and not in time it is played through, and by microphone that is all there is.
+function makeYours(run) {
+  if (!counts(g.p, g.o)) return;
+  if (src !== 'mic' && wentWell(run)) learn(run.p);
+  else if (stars(gigScore([run]))[0]) playThrough(run.p);
+}
 
 // old: the best speed before this run. best: this run beat it.
 function finishTune(run, old, best) {

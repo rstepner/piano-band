@@ -55,11 +55,11 @@ One entry for each thing you may want to change: where it is, and the rules that
 - **When a lesson is learned** (ADR 0006): `learned()` in `js/play/progress.js`.
   - `RIGHT` and `STEADY` in `js/play/score.js` are the one place for the 85 and the 80 percent. The run must be with the band, and no slower than the first share of `PACE`.
   - `save.mine` keeps the ids of the tunes that are yours, and nothing takes one away.
-  - By microphone the notes star makes a tune played through: `save.through` keeps that, and `ready()` lets the road go on.
+  - The notes star alone makes a tune played through: `save.through` keeps that, as 1 by microphone and 2 on a keyboard, and `ready()` lets the road go on. `needsTime()` is true for the second, which still comes back for the timing.
   - The two tries in a sitting: `tried()` in `js/play/part.js` counts them, and `verdict()` in `js/play/tale.js` has the words. After the first, the worst bars go slowly and then all of it.
 - **When a new tune comes back** (ADR 0007): `WAITS` in `js/play/progress.js`: the day after, a week after that, and a month after that. The sitting and the warm-up open with it (`comeBack()` in `js/play/rehearsal.js`).
   - When it does not go well, it comes once more the day after, and stays learned (`keepComing()`).
-  - A tune that is not yours yet comes back every day. One with a stretch that would not go starts with that stretch, slowly.
+  - A tune that is not yours yet comes back every day, one each day: first those whose notes were not right, then those played through on a keyboard (`comesDaily()`). One with a stretch that would not go starts with that stretch, slowly.
   - A song you added never comes back by itself.
 - **A reunion after a long break** (ADR 0013): `LONG_BREAK` in `js/play/progress.js` is how many days without the piano make one, and `longBreak()` there looks for the last day you played.
   - `knownFirst()` in `js/play/rehearsal.js` picks the tune that the sitting starts with: the one of yours that you played last.

@@ -63,6 +63,7 @@ import {
   markOf,
   mayComeBack,
   needs,
+  needsTime,
   nextUp,
   played,
   readAt,
@@ -213,14 +214,14 @@ const backAgain = (id, how) => {
   });
 };
 
-// After a long break the sitting starts with a tune you know: of those that are yours, or played through, the one you played last. back: the part that comes back today. No tune twice in a day.
+// After a long break the sitting starts with a tune you know: of those that are yours, or played through by microphone, the one you played last. One that still needs the timing comes back on its own day. back: the part that comes back today. No tune twice in a day.
 function knownFirst(back) {
   if (!longBreak()) return null;
   const met = nextParts().map(({as: [what, id, k]}) => what === 'step' && lessonOf(id).parts[k].id),
     known = ALL.filter(
       p =>
         kind(p) === 'Tune' &&
-        (save.mine[p.id] || isThrough(p)) &&
+        (save.mine[p.id] || (isThrough(p) && !needsTime(p))) &&
         mayComeBack(p.id) &&
         lastDay(p.id) !== today() &&
         ![back?.id, ...met].includes(p.id),
@@ -326,7 +327,7 @@ function plan() {
     read = readMost(),
     met = [next?.id, back?.id], // no tune twice
     pool = (lessonNow() ? (known.length >= KNOWN ? known : []) : VENUE[lastOpen()].gig.map(byId)).filter(
-      p => !met.includes(p.id),
+      p => !met.includes(p.id) && !needsTime(p), // those come one a day, with their own try
     ),
     old = longestAgo(pool),
     other = longestAgo(pool.filter(p => p !== old)),
@@ -725,7 +726,7 @@ const slowly = p => {
   to.play();
 };
 const last = () => now.parts[now.just]; // the part you come from
-const mine = () => yours(cur) || isThrough(cur); // its tune is yours, or played through by microphone
+const mine = () => yours(cur) || (src === 'mic' && isThrough(cur)); // its tune is yours, or played through by microphone. On a keyboard the timing is still to fix
 // A tune that was missed the first time: its worst bars slowly, and then all of it follows (whole() in finish.js). A weak part of a tune comes once more too. Each only once.
 const onceMore = () => !!last()?.tried?.again || !!last()?.story?.weak;
 // Did it go wrong? Then there is something to put right on the page, and it waits until you have read it. It waits as well when a run that was good enough has a line about what to work on (went.mend).

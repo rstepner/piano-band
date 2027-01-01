@@ -51,12 +51,13 @@ export function longBreak() {
 
 // ---------- a new tune comes back ----------
 // The tune of a lesson comes back in the rehearsal on the first day after it was new, again a week after that, and a last time a month after that. From then on it is one of the old tunes.
-// One that is not yours yet comes back every day, before all others. A song you added never does: it waits on its own road, and is no part of the career.
+// One that is not yours yet comes back every day, before all others: first those whose notes were not right, then those that only miss the timing. A song you added never does: it waits on its own road, and is no part of the career.
 // A later day is as good: nothing is lost. save.back: for each tune on its way, the day it was played and which of the waits it is in.
 const WAITS = [1, 7, 30], // days
   HOW = ['new', 'week', 'month']; // what each wait is called
 const waited = ([day, k], on = today()) => Math.round((Date.parse(on) - Date.parse(day)) / 864e5) - WAITS[k];
 const missed = id => !!goalFor(id) && !save.mine[id] && !save.through?.[id];
+const comesDaily = id => (missed(id) ? 2 : goalFor(id) && needsTime({id}) ? 1 : 0); // not yours yet: 2 for the notes, 1 for the timing
 // The big piece of a place (layers.js) never comes back by itself before it is yours, also not when you played it once: its layers teach it.
 export const mayComeBack = id => !LAYERS[id] || !!save.mine[id];
 // the tune that is due, the one that waited longest first. how: which wait is over, 'new', 'week' or 'month'. missed: it is not yours yet. on: the day, today if left out
@@ -64,8 +65,8 @@ export function dueBack(on = today()) {
   const [id, back] =
     Object.entries(save.back || {})
       .filter(([id, b]) => waited(b, on) >= 0 && mayComeBack(id))
-      .sort(([x, a], [y, b]) => missed(y) - missed(x) || waited(b, on) - waited(a, on))[0] || [];
-  return id && {id, how: HOW[back[1]], missed: missed(id)};
+      .sort(([x, a], [y, b]) => comesDaily(y) - comesDaily(x) || waited(b, on) - waited(a, on))[0] || [];
+  return id && {id, how: HOW[back[1]], missed: comesDaily(id) > 0};
 }
 export const tomorrow = p => {
   (save.back ||= {})[p.id] = [today(), 0];
@@ -74,7 +75,7 @@ export const tomorrow = p => {
 // fresh: this run made it yours. Learned is confirmed on the day it comes back: 'held' when it went well, 'again' when it did not, and then it comes once more the day after. It stays yours either way.
 export function keepComing(p, ok, fresh) {
   const back = save.back?.[p.id];
-  if (missed(p.id) || (fresh && !p.added)) tomorrow(p);
+  if (comesDaily(p.id) || (fresh && !p.added)) tomorrow(p);
   else if (!back) {
     if (p.taught && !p.added && !save.fin[p.id]) tomorrow(p);
   } else if (waited(back) >= 0 && ok !== undefined) {
@@ -87,7 +88,7 @@ export function keepComing(p, ok, fresh) {
 }
 
 // ---------- what opens the gig of a venue ----------
-// Its lessons are learned (or, by microphone, played through), its big piece is played, and from the send-off on your own song is written and rehearsed. Then you can play it, whatever you own, and two stars open the next venue.
+// Its lessons are learned or played through, its big piece is played, and from the send-off on your own song is written and rehearsed. Then you can play it, whatever you own, and two stars open the next venue.
 
 // A lesson has two marks. Played: every step was played to its end, however it went.
 export const stepsDone = l => l.parts.map((_, k) => !!save.pd[l.id]?.[k]);
@@ -102,14 +103,19 @@ export const learned = l => played(l) && yours(tuneOf(l));
 export const learn = p => {
   if (isGoal(p.id)) save.mine[p.id] = 1;
 };
-// By microphone the game hears neither timing nor wrong keys, so there no tune becomes yours. One with the notes star is played through: save.through keeps it, and a keyboard can still make it yours.
+// A tune with the notes star alone is played through: save.through keeps it, and a later run on a keyboard can still make it yours. By microphone the game hears neither timing nor wrong keys, so there no tune gets further.
+// How it was: 1 by microphone, 2 on a keyboard. The keyboard tells more, so it is the larger number, which also stays when two saves are put together (js/sync.js).
+const [BY_MIC, BY_KEYS] = [1, 2];
 export const playThrough = p => {
-  if (isGoal(p.id)) (save.through ||= {})[p.id] = 1;
+  if (isGoal(p.id) && !save.mine[p.id])
+    (save.through ||= {})[p.id] = Math.max(save.through[p.id] || 0, src === 'mic' ? BY_MIC : BY_KEYS);
 };
 export const isThrough = p => !!save.through?.[p.id] && !save.mine[p.id];
+// played through on a keyboard: its notes were right, and it still comes back for the timing
+export const needsTime = p => isThrough(p) && save.through[p.id] === BY_KEYS;
 // A lesson that came into the list after you were past its place (js/renumber.js). It is not done, and nothing waits for it.
 const isPassed = l => !!save.passed?.[tuneOf(l).id];
-// What the road goes on for: the lesson is learned, or played through, so that nobody without a keyboard is locked out.
+// What the road goes on for: the lesson is learned, or played through: right notes open the road, and timing makes the tune yours.
 export const ready = l => learned(l) || (played(l) && isThrough(tuneOf(l))) || isPassed(l);
 // its mark in a word, or '' when some of it was not played yet. Behind you: it is easier than a tune that is yours (2, see js/renumber.js), so the road shows it as past, and no sitting brings it
 export const markOf = l =>

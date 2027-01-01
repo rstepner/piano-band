@@ -204,7 +204,7 @@ export const tellHow = x => {
 
 // The same for the tune of a lesson, or a whole song you added, while it is not yours yet. It has two tries in a sitting.
 // ok of n were right, and it takes need. what: 'right', or 'in time' when that is what is missing, or 'heard' by microphone. passed: it is yours now. was: how many in the try before, if that missed the same thing.
-// second: it was the last try for today. from, to: the bars that are played slowly now, or nothing.
+// second: it was the last try for today. With the notes right and the timing short it is played through. from, to: the bars that are played slowly now, or nothing.
 // can: what you can do now that it is yours. added: it is a song you added. more: a lesson comes after it. good, fix: from review(). how: the first line, read: the one under it, mend: that says what to work on, fix: only that, for where there is little room, then: the last.
 export function verdict({name, ok, n, need, what, passed, second, was, from, to, can, added, more, good, fix}) {
   const none = fix.startsWith('Nothing');
@@ -220,13 +220,16 @@ export function verdict({name, ok, n, need, what, passed, second, was, from, to,
           fix: none ? '' : fix,
           mend: !none,
         };
+  const through = what === 'in time';
   if (second)
     return {
-      how: `${ok} of ${n} ${what}. ${ok > was ? 'Closer. ' : ''}That is enough for today.`,
+      how: `${ok} of ${n} ${what}. ${through ? 'Played through.' : `${ok > was ? 'Closer. ' : ''}That is enough for today.`}`,
       read: fix,
       then: added
         ? 'The whole song is here when you come back.'
-        : `${name} comes first next time.${more ? ' The next lesson is open.' : ''}`,
+        : through
+          ? `${name} comes back tomorrow, for the timing.`
+          : `${name} comes first next time.${more ? ' The next lesson is open.' : ''}`,
     };
   const bars = from === undefined ? '' : from === to ? `bar ${from}` : `bars ${from} to ${to}`;
   return {

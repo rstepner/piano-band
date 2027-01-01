@@ -14,6 +14,7 @@ import {
   layersAt,
   longBreak,
   needs,
+  needsTime,
   nextUp,
   isThrough,
   ready,
@@ -37,7 +38,9 @@ const DONE = {
   back: id => lastDay(id) === today(),
   step(id, k, recap) {
     const l = LESSONS.find(l => l.id === id);
-    return recap ? yours(l.parts[k]) || isThrough(l.parts[k]) : !!stepsDone(l)[k];
+    if (!recap) return !!stepsDone(l)[k];
+    const p = l.parts[k];
+    return yours(p) || (isThrough(p) && (!needsTime(p) || lastDay(p.id) === today())); // one that needs the timing still gets its tries, once a day
   },
   bit: (id, k) => DONE.step(id, k),
   layer: (v, id) => !!layersAt(v).find(x => x.p.id === id)?.done,

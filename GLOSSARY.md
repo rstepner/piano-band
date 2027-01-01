@@ -165,10 +165,10 @@ The tune of a lesson was right and in time in the same run. The star is full. Th
 _Avoid_: Passed (that is for a gig), completed, mastered
 
 **Played through**:
-A tune with its notes right by microphone, which can't hear timing. It opens the road as learned does.
+A tune with its notes right and not yet in time, or by microphone, which can't hear timing. It opens the road as learned does. The star is hollow, with a metronome in it, or a microphone.
 
 **Coming back**:
-A new tune that returns the next day, again a week later, and once more a month after that.
+A new tune that returns the next day, again a week later, and once more a month after that. One that is not yours yet returns every day.
 _Avoid_: Review, spaced repetition
 
 ## The chase

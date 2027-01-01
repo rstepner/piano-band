@@ -6,8 +6,14 @@ This replaces the first rule, by which a step counted once it was played to its 
 
 ## Consequences
 
-- The gig of a place waits until its lessons are learned (ADR 0004). A gig is passed by the same two measures: the notes star and the timing star. That "makes sure I am progressing with my learning".
+- Right notes open the road, and timing makes the tune yours. On a keyboard, a tune with its notes right and not yet in time is played through. The gig of a place waits until each of its lessons is learned or played through (ADR 0004).
+- A tune that is played through on a keyboard comes back every day until it is yours. That is where the timing is asked for.
+- A gig is passed by the same two measures: the notes star and the timing star. That "makes sure I am progressing with my learning".
 - A tune has two tries in a sitting, then it waits for the next day. Nothing loops until it is right: having to redo a tune until it is perfect "takes away the fun".
 - A right note a little off the beat is still a right note. It counts against the timing only.
-- By microphone a tune is played through, which opens the road as learned does (ADR 0005).
+- By microphone the notes star is all there is, so a tune is played through and does not come back for the timing (ADR 0005).
 - Whatever the dream skipped is never asked for.
+
+## Considered options
+
+- **The gig waits until every lesson is learned.** This was the rule until 1 January 2027. Two tries and then a wait for the next day held up the road for timing alone, and that was the largest difference to Simply Piano, which has no pass mark between steps. The check of the timing stayed, and only the wait went.
