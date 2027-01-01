@@ -11,6 +11,8 @@ Six habits of the game come from studies and not from what feels good at the tim
 
 The studies are small and mostly about students, and some were read only as a summary. The numbers, such as one in ten and a week, are choices to tune by playing.
 
+Not built: the owner's plan of 29 December 2026 also has older tunes that come back after about a month.
+
 ## Considered options
 
 - Ten-second breaks to learn faster, bars that vanish to make you look ahead, and longer sessions as a goal: left out. The gains did not hold up, or time spent did not predict better playing.

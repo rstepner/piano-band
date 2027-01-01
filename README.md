@@ -4,6 +4,10 @@ Pull in the band: a piano practice game played on your own keyboard, by USB cabl
 
 Play it at https://rstepner.github.io/piano-band/
 
+## The goal
+
+To get better at the piano and to read real sheet music, in a way that is fun. The game rewards the dull things, such as scales, and getting through its levels is not the point.
+
 ## How it plays
 
 The first screen has three signs (ADR 0013):
@@ -83,6 +87,8 @@ npm run format                  tidy the code
 ```
 
 The page must be served, so opening `index.html` as a file does not work. The tests run on every pull request.
+
+One whole feature or fix goes in each pull request, and the owner merges. The game is mostly played on an iPhone held on its side, in the MIDIWeb Browser app, with a Bluetooth MIDI keyboard, as Safari there has no Web MIDI. ADR 0015 has the sizes to check a page at.
 
 Keep the tests few:
 

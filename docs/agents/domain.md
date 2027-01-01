@@ -35,6 +35,13 @@ The code says what the game does. An ADR says what was decided and why.
 - If the change is agreed, edit the ADR in the same pull request, and keep what was dropped under its _Considered options_ with the reason.
 - If the code and an ADR already disagree, say so. Do not pick one quietly.
 - A choice that is hard to undo, or that was made against another option, gets an ADR. A number to tune does not.
+- A point under _Not settled_ in an ADR is the owner's to decide. Ask before you build on either side of it.
+
+## What is not proven
+
+- Most numbers were picked by an agent, to tune by playing: the limits of the stars, speeds, rounds, coins, prices, how the van moves. The research gives directions and no exact values.
+- Many finger numbers were worked out by code, as not every tune has a printed source.
+- Most changes were tried in a browser, and not on a real iPhone or piano.
 
 This repo has no `.out-of-scope/` folder. Where a skill reads or writes there, use ADR 0012, with one heading for each idea.
 

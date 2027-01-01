@@ -6,7 +6,8 @@ This replaces the first rule, by which a step counted once it was played to its 
 
 ## Consequences
 
-- The gig of a place waits until its lessons are learned (ADR 0004). A gig is passed by the same two measures: the notes star and the timing star.
-- A tune has two tries in a sitting, then it waits for the next day. Nothing loops until it is right.
+- The gig of a place waits until its lessons are learned (ADR 0004). A gig is passed by the same two measures: the notes star and the timing star. That "makes sure I am progressing with my learning".
+- A tune has two tries in a sitting, then it waits for the next day. Nothing loops until it is right: having to redo a tune until it is perfect "takes away the fun".
+- A right note a little off the beat is still a right note. It counts against the timing only.
 - By microphone a tune is played through, which opens the road as learned does (ADR 0005).
 - Whatever the dream skipped is never asked for.

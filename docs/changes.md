@@ -22,10 +22,11 @@ One entry for each thing you may want to change: where it is, and the rules that
 - **Colours:** yellow is only for the one main button, coral is what you have earned, green is what you played right, teal is where you are now, pink is a note to fix. The names are at the top of `style.css`.
 - **Buttons in a row:** the yellow one first, then start over, then skip or next, then other tools, settings, and the way out last. The yellow button stands in the same place on every page (`.acts` in `style.css`).
 - **The way back:** the arrow at the top left, always, and it leads one step back. `wayOut()` and `wayBack()` in `js/play/part.js` say where to.
+- **Screens** (ADR 0015): one clear thing on each, and icons before text.
 - **Sizes:** everything is laid out for a phone on its side, 932 by 430, in units of `--u`, and grows with the screen. Held upright, the page has the class `upright`, and the music gets three or four lines.
 - **Near an edge of the screen:** in full screen a phone's camera and round corners cover the edges. Add `--e-l`, `--e-r`, `--e-t` or `--e-b` to the place of a new thing in `style.css` (`js/screens/edges.js` sets them).
 - **Saved lists:** add at the end, never in between. Lessons are the exception. See _Keeping progress_ in the README.
-- **Copyright:** never put a song under copyright in this repository, not even as a test. `tests/song.js` is a made-up one.
+- **Copyright:** never put a song under copyright in this repository, not even as a test. `tests/song.js` is a made-up one. Every tune is free for all or under a free licence, and names its source in `src`.
 
 ## Lessons
 
@@ -71,6 +72,7 @@ One entry for each thing you may want to change: where it is, and the rules that
 - **How to write a tune:** the top of `js/content/tune.js`. A new tune that no lesson teaches goes in `js/content/songs.js`.
 - **A tune with the soloist:** `solo` of the piece is the soloist's tune: you hear it, and it is not on the page. In the two lessons with the first chords the soloist plays the right hand and you the left (`duet`). The tunes of the open mic are in `js/content/duets.js`. `holds` are the beats where the soloist and the band wait (`js/play/feel.js`).
 - **Swing, bars where the band plays and you answer, solos:** `swing`, `calls` and `jam` of a tune. Their rules are in `js/play/feel.js`.
+- **The three stars:** `stars()` in `js/play/score.js`. Loud and soft and the pedal are shown beside them, and never cost one.
 - **Loud and soft:** `js/play/touch.js` tells whether the tune was louder than the left hand, and loud and soft where `dyn` says so. While the left hand covers the tune, the last member who joined stops playing.
 - **The pedal:** `pedal` of a tune prints its marks: `true` for every bar, or a list of beats. `js/play/pedal.js` hears the right pedal. A piano without a pedal is never marked down.
 - **Clefs:** `lclef` and `rclef` of a tune, also with a small 8 under them (`treble8`, `bass8`).
@@ -116,7 +118,7 @@ One entry for each thing you may want to change: where it is, and the rules that
 - **How hard the reading lines get:** `STEPS` in `js/content/reading.js`. The hand position goes up on its own, and waits for the lesson with the scale of the next one (`readOn()` in `js/play/progress.js`).
 - **Real tunes to read unseen:** `js/content/unseen.js`, each with its printed source and an `id` that stays with it.
 - **Tunes to play back by ear:** `EARS` in `js/content/ear.js`. `er(i)` in a lesson is a round of four in hand position `i`. The round is in `js/play/ear.js`.
-- **The rounds of a scale:** the ladder is `js/play/ladder.js`, and keys that grow over days are `js/play/keys.js`. `FADE` there is the key level from which finger numbers stand only at the first note and where the thumb crosses.
+- **The rounds of a scale:** the ladder is `js/play/ladder.js`, and keys that grow over days are `js/play/keys.js`. A key has five levels (`LEVELS`): one steady round brings a new key to its first, and three on a new day (`NEED`) bring it one further. The hand changes with the level: right, left, right, left, then both. `FADE` there is the key level from which finger numbers stand only at the first note and where the thumb crosses.
 - **What changes from round to round:** `CHANGES` in `js/play/change.js`, with `fits` for when one is left out. What it asks in words (`ASKS`) and its weather over the stage are in `js/draw/stage.js`.
 - **What the chords of a key ask for:** `STEPS` in `js/content/scales.js`, one entry for each key level.
 - **A tune after a scale** (ADR 0012): `js/content/aftertune.js`, at the end of `MAJOR` or `MINOR`, with its source. `inKey()` moves it to the key and hand of the scale. It is played once, and nothing in it is held against the scale (`js/play/after.js`). None follows a scale in a lesson.

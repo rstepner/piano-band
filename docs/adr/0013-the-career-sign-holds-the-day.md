@@ -2,6 +2,8 @@
 
 The first screen has three ways in: the career, the rehearsal and the bookings. The game has one plan for the day, the sitting, and it is in the career sign. The other two are for when you want something else.
 
+The owner settled the split on 29 December 2026: "rehearsal becomes the fun mini games like the chase, the career becomes this new today's sitting lesson, and bookings stays the same."
+
 - **Career** is the large sign. A tap begins the sitting of today, or goes on with it. Once the day is done the sign has a tick, and a tap opens the road. A round button at the end of the sign opens the road on any day.
 - **Rehearsal** has the warm-up, the songbook and the chase, and nothing else. The scale and the chords of one key open from the wheel of keys on the profile.
 - **Bookings** are the paid jobs. They open with the first gig.
@@ -11,6 +13,8 @@ The first screen has three ways in: the career, the rehearsal and the bookings. 
 
 This part of the game changed several times in the last week of December 2026, and no decision was written down. What was tried, in order:
 
+- One busy road with everything on it. It became three signs on 27 December.
+- Lessons inside the rehearsal (27 December). They went back to the road the same day, as "everything on the road should be tied to a gig or lesson". The basics that belong to no lesson went to the rehearsal.
 - Career opened on the big road (27 December).
 - A yellow button for today beside the signs (31 December). Dropped the same day: the day went into the career sign, so the first screen has three signs.
 - Back from the sitting led to the road. Dropped: it now leads to where the day was begun. The road got a button of its own, so that it is not hidden behind the sitting (PR #159).
@@ -22,3 +26,11 @@ This part of the game changed several times in the last week of December 2026, a
 - The sitting and the warm-up are made of the same parts. The sitting is for the road, the warm-up for the basics.
 - A sitting is about ten minutes, and 14 parts at most. These numbers are choices to tune by playing.
 - A fourth sign, or a second plan for the day, reopens this decision.
+
+## Not settled
+
+The owner's plan of 29 December and the game differ in three points. Nothing on record says why, so ask before changing either side.
+
+- **A second sitting on the same day.** The plan: it is the sitting of the next day, and sittings adjust to how long the player practises. The game: about ten minutes, then one more lesson is offered.
+- **The basics in the rehearsal.** The plan: scales, reading, ear and the songbook are built into the games. The game: the chase covers scales, chords, reading and a little by ear, and the songbook is apart. See issue #151.
+- **After a long break.** The plan: a reunion that starts with a tune you know. It is not built.
