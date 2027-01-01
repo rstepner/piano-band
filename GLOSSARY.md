@@ -149,7 +149,7 @@ A note that was wrong or missed. A right note at the wrong time is no slip.
 _Avoid_: Mistake, error
 
 **Stretch**:
-The bars that are practised slowly after a few slips close together.
+The bars that are practised slowly when they went wrong for the third time in a run.
 
 **Who leads**:
 Either the band leads and the player keeps up, or the player leads and the music waits.
