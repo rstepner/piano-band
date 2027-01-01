@@ -561,7 +561,7 @@ const saveDay = () => now.day === 'today' && keepDay(now.parts, now.k);
 // Begin the day, or go on where you left it. When it is done, its last page is there again, and leads to one more lesson.
 // from: where it was begun, and so where its back button leads. {home: true} for the first screen, {place: v} for a star on the road of venue v, nothing for the rehearsal. way: what plays before its first page, see begin().
 export function sitting(from = {}) {
-  const day = dayNow();
+  const day = repicked(dayNow());
   if (!day) return starts({parts: newDay(), day: 'today', ...from});
   const parts = day.parts.map(([id, ...as], i) => ({...MAKE[id](...as), done: day.done[i]}));
   for (const p of parts) if (p.leads && p.done) hasBegun(p.as[1]); // also after a reload the show does not come twice
@@ -569,6 +569,35 @@ export function sitting(from = {}) {
   setNow({parts, day: 'today', k: parts.length, just: -1, ready: true, ...from});
   card();
   signs();
+}
+// The parts of a tune as the day kept them are those of the other tune of a choice, when the pick was made outside the sitting or on another device. Then they are made again for the picked one, and each that was done stays done.
+function repicked(day) {
+  const key = as => as.slice(0, 3).join(),
+    bits = as => bitsOf(lessonOf(as[1]), as[2]).length,
+    had = as => day.parts.filter(x => x[0] === 'bit' && key(x) === key(as)),
+    off = as => as[0] === 'bit' && had(as).length !== bits(as);
+  if (!day?.parts.some(off)) return day;
+  const parts = [],
+    done = [],
+    at = [],
+    start = {};
+  day.parts.forEach((as, i) => {
+    at[i] = parts.length;
+    if (!off(as)) return parts.push(as) && done.push(day.done[i]);
+    const n = bits(as),
+      old = had(as);
+    if (key(as) in start) return (at[i] = start[key(as)] + Math.min(as[3], n - 1));
+    start[key(as)] = parts.length;
+    at[i] += Math.min(as[3], n - 1);
+    for (let j = 0; j < n; j++) {
+      const was = old.find(x => x[3] === j) || old.at(-1);
+      parts.push([...as.slice(0, 3), j]);
+      done.push(day.done[day.parts.indexOf(was)]);
+    }
+  });
+  let k = day.k < day.parts.length ? at[day.k] : parts.length;
+  while (k < parts.length && done[k]) k++;
+  return {parts, done, k, over: k === parts.length && done.includes(true)};
 }
 // Is this stop of the road what the day is about? Then the sitting begins with it, or goes on, or after its end there is one more. False: it is not, and nothing has begun.
 // id: 'lesson', 'big' or 'song', as nextUp() has them. l: the lesson. v: the venue whose road it was tapped on
@@ -1007,7 +1036,8 @@ function drawSigns() {
           : parts[k].twice?.() // the piece so far, when the band leads
             ? {...parts[k], what: 'What you know now: first with a rest, then in one go.'}
             : parts[k],
-    before = !!was && !alone && !!(was.story || was.went);
+    before = !!was && !alone && !!(was.story || was.went),
+    twice = !more && !alone && !all && !!parts[k].twice?.(); // this line is new each time, so it stands there also after a part of the tune
   box.querySelector('.today').innerHTML = parts
     .map(({sign, name, step, bit, again, won, done}, i) => {
       const state = done ? (i === just && more ? 'done now' : 'done') : i === k && !more ? 'now' : '',
@@ -1025,7 +1055,7 @@ function drawSigns() {
     (box.querySelector('.tell > div').innerHTML =
       (before ? wentLines(was, brief) : '') +
       (more ? '' : `${head ? `<small>${head}</small>` : ''}<h2>${name}</h2>`) +
-      (what && (all || more || !(was?.taught || was?.went?.then)) ? `<p>${what}</p>` : '') +
+      (what && (all || more || twice || !(was?.taught || was?.went?.then)) ? `<p>${what}</p>` : '') +
       (why && (!before || waits()) ? `<p>${why}</p>` : ''));
   write();
   box.querySelector('.tell').classList.toggle('much', before && !!was.went?.read); // smaller, where the page is low

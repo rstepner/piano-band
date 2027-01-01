@@ -303,6 +303,7 @@ test('an old save from the middle of the road: you go on with the next thing you
       'Hands together',
       'Rests',
       'Two chords',
+      'Chords and tune',
       'Ties',
       'Three beats',
       'G major',
@@ -322,7 +323,16 @@ test('an old save from the middle of the road: you go on with the next thing you
   // those that ask for less than a tune they have are behind them, on the road too
   assert.deepEqual(
     LESSONS.filter(l => markOf(l) === 'behind you').map(l => l.nick),
-    ['Find your keys', 'Hands together', 'Two chords', 'G major', 'D major', 'Slow rocking', 'Four sharps'],
+    [
+      'Find your keys',
+      'Hands together',
+      'Two chords',
+      'Chords and tune',
+      'G major',
+      'D major',
+      'Slow rocking',
+      'Four sharps',
+    ],
   );
   // today brings the others one by one, each until it is played
   const brought = [];

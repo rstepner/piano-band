@@ -166,11 +166,13 @@ test('a part with not one note right gets no praise', async () => {
         fast = newRound();
       for (let k = 0; k < missed; k++) fast.bad.add(k);
       const g = {p, ev: p.ev, rounds: [slow, fast], lead: true, rate: 1};
-      return tale(g, {N, bad: missed, steady: 0});
+      return tale(g, {N, bad: missed, steady: 0}, {lack: missed ? 'notes' : ''});
     };
   assert.equal(told(N).good, '');
-  assert.equal(told(N).clean, false);
+  assert.equal(told(N).well, undefined);
   assert.equal(told(1).good, 'You kept going to the end.');
+  assert.equal(told(0).well, true, 'a part that went well has a tick and no count');
+  assert.equal(told(0).head, p.part);
 });
 
 test('a key grows once a day, and the one left longest is due', () => {

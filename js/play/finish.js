@@ -337,13 +337,15 @@ function finishPart(run) {
 // The bars that went wrong, played once more after something else (rehearsal.js). The tune keeps the stars it has.
 function finishSpot(left) {
   const run = numbers(g),
-    won = stars(gigScore([run]));
+    won = stars(gigScore([run])),
+    played = g.laps.length > 0,
+    ok = won[0] && !left && played; // it would not go, or not a note of it was played: that is no tick
   md.slip = false;
-  if (well(run.bad, g.ev)) pm(g.p).slips = [];
+  if (ok && well(run.bad, g.ev)) pm(g.p).slips = [];
   store();
   curtain();
-  wentBy(run, [won[0], true]); // its rounds go at your own speed, so only the notes count
-  if (left) wentOn(left, won[0]);
+  if (left || played) wentBy(run, [ok, true]); // its rounds go at your own speed, so only the notes count
+  if (left) wentOn(left, ok);
   counted(won);
   to.result(won);
 }

@@ -78,8 +78,9 @@ export const tomorrow = p => {
 // Tune p was played to its end. Call it before save.fin knows, and after learn(). ok: right and in time. No answer when it was too slow, or without the band: then it still waits.
 // fresh: this run made it yours. Learned is confirmed on the day it comes back: 'held' when it went well, 'again' when it did not, and then it comes once more the day after. It stays yours either way.
 export function keepComing(p, ok, fresh) {
-  const back = save.back?.[p.id];
-  if (comesDaily(p.id) || (fresh && !p.added)) tomorrow(p);
+  const back = save.back?.[p.id],
+    daily = comesDaily(p.id) > (src === 'mic' ? 1 : 0); // by microphone there is no timing to come back for
+  if (daily || (fresh && !p.added)) tomorrow(p);
   else if (!back) {
     if (p.taught && !p.added && !save.fin[p.id]) tomorrow(p);
   } else if (waited(back) >= 0 && ok !== undefined) {
