@@ -28,6 +28,7 @@ import {aim} from '../piano/mic.js';
 import {loose} from './feel.js';
 import {length, players} from './ladder.js';
 import {inStep} from './pedal.js';
+import {lastOpen} from './progress.js';
 import {STEADY} from './score.js';
 import {APART, WOBBLE, newRound, strayKey} from './tale.js';
 import {struck} from './touch.js';
@@ -40,19 +41,21 @@ const dueAt = i => g.t0 + swung(g.p, g.ev[i].p) * g.per;
 // On one key the rhythm is all there is to get right, so there late is as strict as early.
 const slack = () => Math.max(0.16, Math.min(0.4, 0.4 * g.per));
 const late = () => slack() * (g.p.tap ? 1 : 1.5);
-// A note is in time a fifth of a beat before or after your usual place, but never less than 90 milliseconds, as a wireless piano is not exact, nor more than 105, or a slow tune would forgive everything. Beyond that it gets a red mark.
+// A note is in time a fifth of a beat before or after your usual place, but never less than 90 milliseconds, as a wireless piano is not exact, nor more than CEIL says, or a slow tune would forgive everything. Beyond that it gets a red mark.
+// CEIL goes by the newest place that is open, and not by the place of the tune: wide in the garage, then tighter from place to place. From the studio on it stays at the last of these.
 // Your usual place: what is always late by the same bit is the way of the sound, a piano or a speaker without wires, and not the player. Bad time is what lies around it. g.lag: how late that is, in seconds, WAY at most.
 // It is the mean of the middle half of the notes, so a few far off do not move it, and one early, one late has its middle on the beat. g.by: how late each note came, by lap and event. The first notes of a run go by the last run: save.lag keeps it for each kind of piano.
 const TIGHT = 0.2,
   FLOOR = 0.09,
-  CEIL = 0.105,
+  CEIL = [0.15, 0.135, 0.12, 0.105],
   WAY = 0.25, // sound without wires can be this late: headphones, a speaker
   SOON = 0.05, // and so much too early, as most of us play a little before the beat
   FEW = 5, // from so many notes on this run knows better than the last one
   DRIFT = 0.06, // a piano is as late at the end of the tune as at its start. Who is not, slows down or speeds up
   TORN = 0.15; // two hands so far apart are not in time, wherever their middle is
 const torn = k => Math.abs(g.apart.get(k) || 0) >= TORN;
-const wide = by => Math.abs(by - g.lag) > Math.max(FLOOR, Math.min(CEIL, TIGHT * g.per));
+const most = () => CEIL[lastOpen()] ?? CEIL.at(-1);
+const wide = by => Math.abs(by - g.lag) > Math.max(FLOOR, Math.min(most(), TIGHT * g.per));
 const median = all => [...all].sort((a, b) => a - b)[all.length >> 1] ?? 0;
 function middle(all) {
   const by = [...all].sort((a, b) => a - b),
