@@ -6,7 +6,8 @@ In the garage the first part of the tune comes sooner: right after the show and 
 
 These rules came from playing the first lessons, each with what went wrong before it.
 
-- **The hand is shown, and each part says what went well and what to work on.** Before, the player was "just fumbling through the lesson and not really learning".
+- **The hand is shown, and a part says what to work on when something is to fix.** Before, the player was "just fumbling through the lesson and not really learning".
+- **A part that went well gets a tick**, and the next one follows. It went well by the two measures that make a tune yours (ADR 0006). If not, the page has the count of what is short, what went well and what to work on.
 - **One speed.** Until a tune was played to its end once, watching, the parts and the whole tune all go at the same speed. Parts at different speeds added to the confusion.
 - **Each new part is joined to the ones before**, as the piece so far. Before, the first part was forgotten by the time the whole tune came.
 - **Small steps.** There are 58 lessons now, after 33 and then 40. They were rebuilt after the broken chords of the Prelude in C gave too little practice of one bar before the next one was asked for.
@@ -23,3 +24,7 @@ These rules came from playing the first lessons, each with what went wrong befor
 - The step before the tune practises the hardest thing in it.
 - A tune has two tries in a sitting, and nothing repeats until it is perfect (ADR 0006).
 - Not proven yet: whether 58 lessons are the right pace. The player has not said.
+
+## Considered options
+
+- A count of the notes after every part, also when it went well: dropped, as it felt like a mark each time.

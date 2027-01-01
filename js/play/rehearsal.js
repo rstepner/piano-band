@@ -94,6 +94,7 @@ import {lower, many, upper} from '../util.js';
 const LAPS = 3, // of the scale or the chords: when all are steady, their key grows
   KNOWN = 3, // tunes you can play before old ones come back
   READ = 10, // seconds to read the page between two parts
+  GLANCE = 4, // and when it has only a tick and the names
   EARLY = 800; // ms: the last keys of a part, or a second tap, do not take you past that page
 
 document.body.insertAdjacentHTML(
@@ -755,7 +756,7 @@ const onceMore = () => !!last()?.tried?.again || !!last()?.story?.weak;
 // Did it go wrong? Then there is something to put right on the page, and it waits until you have read it. It waits as well when a run that was good enough has a line about what to work on (went.mend).
 const toFix = part =>
   part?.story
-    ? !part.story.clean
+    ? !part.story.well
     : part?.tried
       ? part.tried.again || !mine()
       : !!part?.went?.read && !part.went.fine && part.sign !== 'chase';
@@ -763,6 +764,13 @@ const toFix = part =>
 const waits = () =>
   now.just < 0 || now.k === now.parts.length || now.parts[now.k].real || (toShow() && now.k === now.parts.length - 1);
 
+// The last part went well, and there is nothing to read but its name and the next one.
+function onlyTick() {
+  const {story, went} = last() || {};
+  return (
+    !!(story || went)?.well && !went?.read && !went?.also && !box.querySelector('.tell [role=status] p:not(.line)')
+  );
+}
 // Any other page goes on by itself, so your hands can stay on the keys, unless there is something to fix on it. The ring of the button fills meanwhile. A tap beside the buttons stops it, and the next one goes on.
 let timer = 0;
 function countDown() {
@@ -770,11 +778,12 @@ function countDown() {
   if (waits() || onceMore() || toFix(last()) || last()?.went?.mend) return;
   // while a new player comes in, the page under it has not been seen yet. And while you listen to what comes next, the seconds have not begun
   if (!$('scene').hidden || box.querySelector('[data-w=hear].on')) return (timer = setTimeout(countDown, 300));
-  box.querySelector('.go').insertAdjacentHTML('beforeend', ringOf(`animation-duration:${READ}s`));
+  const secs = onlyTick() ? GLANCE : READ;
+  box.querySelector('.go').insertAdjacentHTML('beforeend', ringOf(`animation-duration:${secs}s`));
   timer = setTimeout(() => {
     hold();
     if (now && !box.hidden) goOn();
-  }, READ * 1000);
+  }, secs * 1000);
   foot();
 }
 function hold() {
@@ -870,20 +879,25 @@ function dayWords({grew, parts}) {
     why: untilGig(),
   };
 }
-// How the part before went, over what comes next. Of a part of a tune there are two lines: what went well, and what to work on.
-const line = (how, text) =>
-  `<p class="line">${how && `<b class="${how}">${ic(how === 'ok' ? 'ok' : 'again')}</b>`}<span>${text}</span></p>`;
+// How the part before went, over what comes next. When it went well that is a tick with its name. If not, a part of a tune has two lines: what went well, and what to work on.
+// more: what the sign says to a screen reader
+const line = (how, text, more = '') =>
+  `<p class="line">${how && `<b class="${how}"${more}>${ic(how === 'ok' ? 'ok' : 'again')}</b>`}<span>${text}</span></p>`;
+const tick = text => line('ok', text, ' role="img" aria-label="Went well:"');
 // brief: there is little room, so only the numbers and what to work on.
 function wentLines(part, brief) {
   const {story, went} = part;
   if (story)
-    return `<small>${esc(story.head)}</small>${story.good && (!brief || story.clean) ? line('ok', esc(story.good)) : ''}${line(story.clean ? 'ok' : 'fix', esc(story.fix))}`;
+    return story.well
+      ? tick(esc(story.head))
+      : `<small>${esc(story.head)}</small>${story.good && !brief ? line('ok', esc(story.good)) : ''}${line('fix', esc(story.fix))}`;
   if (!went) return '';
   const sign = toFix(part) && !part.tried?.easy ? 'fix' : went.good === false ? '' : 'ok',
     then = !onceMore() && !(now.day && now.k === now.parts.length) && went.then; // what comes once more says it under its own name, and the end of the day says what comes tomorrow
   // what is said only once stands in place of the rest of it: there is no room for both
   const more = went.also ? [went.also] : brief ? [went.fix || went.read] : [went.read, then];
-  return line(sign, [`${went.head}: ${went.how}`, ...more].filter(Boolean).join('<br>'));
+  const text = [[went.head, went.how].filter(Boolean).join(': '), ...more].filter(Boolean).join('<br>');
+  return went.well ? tick(text) : line(sign, text);
 }
 // The notes that went wrong, in pink on their music: as many lines as there is room for, with the worst one.
 function slipped({p, slips}, place) {
@@ -971,7 +985,7 @@ function drawSigns() {
     (box.querySelector('.tell > div').innerHTML =
       (before ? wentLines(was, brief) : '') +
       (more ? '' : `${head ? `<small>${head}</small>` : ''}<h2>${name}</h2>`) +
-      (what && (all || more || !(was?.story || was?.went?.then)) ? `<p>${what}</p>` : '') +
+      (what && (all || more || !(was?.taught || was?.went?.then)) ? `<p>${what}</p>` : '') +
       (why && (!before || waits()) ? `<p>${why}</p>` : ''));
   write();
   box.querySelector('.tell').classList.toggle('much', before && !!was.went?.read); // smaller, where the page is low

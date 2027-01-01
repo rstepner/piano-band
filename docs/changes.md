@@ -53,7 +53,7 @@ One entry for each thing you may want to change: where it is, and the rules that
   - `buildUp()` in `js/play/rehearsal.js` makes them, and they stand in front of the tune. After each part, `growing()` puts in the piece as far as you know it.
   - When only the tune is left, they are behind the button "Its parts first".
   - Until the tune was played to its end once, it and its parts go at the first share of `PACE`.
-- **How a part is taught:** `js/play/teach.js`, on a strip over the music and without a tap. The hand plays the part (`follow()` in `js/draw/fingering.js`), your first note or five seconds (`WAIT`) begin it, then it goes at your own pace, then in time with the band. The two lines after it, and how weak a part must be to come once more (`WEAK`), are in `js/play/tale.js`.
+- **How a part is taught:** `js/play/teach.js`, on a strip over the music and without a tap. The hand plays the part (`follow()` in `js/draw/fingering.js`), your first note or five seconds (`WAIT`) begin it, then it goes at your own pace, then in time with the band. The two lines after one that did not go well, and how weak a part must be to come once more (`WEAK`), are in `js/play/tale.js`.
 - **Finger numbers:** a tune names its own (`f`, `rf` or `pos`, see `js/content/tune.js`), from a printed source. For the others `js/content/fingers.js` works them out. The parts of a tune print them all, the whole tune only where the hand moves or skips a key.
 - **Letters under the notes:** `lettersFor()` in `js/play/progress.js`. Your level sets them, and there is no setting: beside the finger numbers in the garage, after the note is played in the open mic, none after that. Reading lines and the dream never show one before you play.
 - **How fast a new tune goes:** `PACE` in `js/play/modes.js`, shares of the printed speed. It goes up when no more than one note in ten went wrong (ADR 0007). The parts of a song have a slow round first (`speedUp()` in `js/play/finish.js`). `save.pace` keeps both.
@@ -94,8 +94,9 @@ One entry for each thing you may want to change: where it is, and the rules that
   - `save.day` has the day, what each part is made of, which are done and where it goes on. `MAKE` makes a part again from that. A new kind of part needs an entry there, at the end, and in `DONE` in `day.js`.
   - `inDay()` says if a stop of the road is what the day is about. `countsToday()` takes a lesson that was learned outside the sitting into the day.
   - A sitting never brings more than one new player.
-- **The page between two parts:** there is one, `signs()` in `js/play/rehearsal.js`: how the last part went (`went()` in `js/play/part.js`), and what comes next.
-  - It starts the next part by itself after `READ` seconds, as the ring on the button shows.
+- **The page between two parts:** there is one, `signs()` in `js/play/rehearsal.js`: how the last part went (`told()`, `wentBy()` and `went()` in `js/play/part.js`), and what comes next.
+  - A part of a tune, a drill or a reading line that went well has a tick and its name (ADR 0014). `lacks()` in `js/play/progress.js` says if it did, by `enough()`. If not, `tally()` in `js/play/tale.js` has the count of what is short, the notes before the time. Whole tunes and the rounds of a key always have their count.
+  - It starts the next part by itself after `READ` seconds, or `GLANCE` when it has only the tick and the names. The ring on the button shows it.
   - It waits for you when there is something to fix (`toFix()`), on the first page, at the end, and before the whole song of a booking or a gig.
   - A key at the top of the piano is the yellow button, and one at the bottom plays the last part again (`keyBetween()`).
   - Its words never run into the buttons: `fit()` makes them smaller, then fewer.

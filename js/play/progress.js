@@ -25,6 +25,8 @@ export const good = won => won[0] && won[1];
 export const PASS = 2;
 // By microphone there is no band to be in time with, so there the notes star alone is enough. Nobody is locked out for want of a keyboard.
 export const enough = won => (src === 'mic' ? won[0] : good(won));
+// What a part, a drill or a reading line lacks to have gone well: 'notes', and with enough of them right 'time'. Nothing when it went well.
+export const lacks = won => (enough(won) ? '' : won[0] ? 'time' : 'notes');
 export const gigStars = won => (enough(won) ? Math.max(PASS, count(won)) : Math.min(count(won), 1));
 export const gigPassed = v => starsOf('gig' + v) >= PASS;
 export const isOpen = v => v <= save.open;

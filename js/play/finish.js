@@ -67,6 +67,7 @@ import {
   told,
   tried,
   went,
+  wentBy,
   wentOn,
 } from './part.js';
 import {end, keepSlips} from './clock.js';
@@ -325,7 +326,7 @@ function finishPart(run) {
   if (g.lead && !g.p.quick && !g.p.taught) keepPace(g.p, good || g.rate < 1 ? share : Math.max(0.6, share - 0.2)); // where its next lesson starts
   store();
   closeRound(g);
-  told(g, run);
+  told(g, run, won);
   curtain();
   isStep ? done(won) : counted(won);
   to.result(won);
@@ -339,8 +340,8 @@ function finishSpot(left) {
   if (well(run.bad, g.ev)) pm(g.p).slips = [];
   store();
   curtain();
-  went(run.N - run.bad, run.N);
-  if (left) wentOn(left);
+  wentBy(run, [won[0], true]); // its rounds go at your own speed, so only the notes count
+  if (left) wentOn(left, won[0]);
   counted(won);
   to.result(won);
 }
@@ -351,7 +352,7 @@ function finishLine(run) {
     ok = N - bad,
     score = Math.round((100 * ok) / N);
   curtain();
-  went(ok, N, p.real && `notes right in ${p.real.t}`);
+  wentBy(run, won, p.real);
   let up = '';
   readLine(p);
   if (src !== 'mic') {
@@ -381,7 +382,7 @@ function finishDrill(run) {
       .sort((a, b) => save.read[b] - save.read[a])
       .slice(0, 3);
   curtain();
-  went(run.N - run.bad, run.N);
+  wentBy(run, won);
   const last = miss <= 2 && src !== 'mic' ? skill('read', +pace) : '',
     hard = slowest.length ? ` Slowest to read: ${slowest.join(', ')}. They will come up more next time.` : '';
   say(`${pace} seconds a note`, `${slipped(miss)}.${last}${hard}`);
@@ -426,7 +427,7 @@ function finishTune(run, old, best) {
     save.fin[p.id] = 1;
   }
   store();
-  went(run.N - run.bad, run.N);
+  kind(p) === 'Drill' ? wentBy(run, won) : went(run.N - run.bad, run.N);
   if (easy) note = eased(p, easy);
   else if (whole && open) tried(run, counts(p, o), run.said);
   else {

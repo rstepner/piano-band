@@ -1,4 +1,4 @@
-// How a part went, in two lines: one thing that went well, and one to work on. Picked by rule from what was measured, the first that fits.
+// How a part went when something is to fix, in two lines: one thing that went well, and one to work on. Picked by rule from what was measured, the first that fits.
 // Nothing here is saved or drawn.
 
 import {LET, barName, barNo, duo, left, spell} from '../music.js';
@@ -19,10 +19,10 @@ export const strayKey = (g, k, x) => {
   g.rounds?.at(-1).keys.set(k, x);
   if (!g.sec && !g.step) g.stray.set(k, x); // for the whole tune, see review()
 };
-// Before the marks of a round in time are wiped, they are kept. At your own pace only a wrong key counts: there you may take as long as you like.
+// Before the marks of a round in time are wiped, they are kept. At your own pace before it only a wrong key counts: there you may take as long as you like. Where you lead all the way, as by microphone, that round is the one that counts.
 export function closeRound(g) {
   const r = g.rounds.at(-1);
-  if (g.lead) {
+  if (g.lead || !g.o.lead) {
     r.bad = new Set(g.bad);
     for (const [k, how] of g.timing) r.off.set(+k.split(':')[1], how);
     r.rush = g.rush;
@@ -33,25 +33,33 @@ export function closeRound(g) {
 }
 
 const WEAK = 0.75; // under three notes in four right
+const UNEVEN = 'It was uneven. Count along, one beat like the other.';
+
+// The count of what is short. lack: 'notes' or 'time', see lacks() in progress.js. Where you lead there is no beat to be in time with, so there it is how even you were.
+export const tally = ({N, bad, onTime, steady}, lack, mic) =>
+  lack !== 'time'
+    ? `${N - bad} of ${N} notes ${mic ? 'heard' : 'right'}`
+    : onTime === undefined
+      ? `${steady}% steady`
+      : `${onTime} of ${N} notes in time`;
 
 // mic: played by microphone, which can't hear a wrong key: then a note was only heard, not right.
-// run: its numbers (score.js). again: it was played once more already, so now it is good enough.
-export function tale(g, run, {again, comesBack, mic} = {}) {
+// run: its numbers (score.js). lack: what it lacks to have gone well. Without that the page has a tick and its name, and nothing more is said. again: it was played once more already, so now it is good enough.
+export function tale(g, run, {lack, again, comesBack, mic} = {}) {
+  if (!lack) return {head: g.p.part, well: true, slips: []};
   const {p, ev, rounds} = g,
     last = rounds.at(-1),
     ok = run.N - run.bad,
     right = mic ? 'heard' : 'right',
-    none = mic ? 'Nothing was missed.' : 'Nothing to fix.',
     weak = !again && ok < WEAK * run.N,
     // in a song you added, a part says the bars of the song, as its name does
     bar = k => barName(barNo(p, ev[k].p)) + (p.added ? p.from : 0),
     bars = [...new Set(ev.map((_, k) => bar(k)))],
     inBar = (b, set) => [...set.keys()].filter(k => bar(k) === b).length;
   return {
-    head: `${p.part}: ${ok} of ${run.N} notes ${right}`,
+    head: `${p.part}: ${tally(run, lack, mic)}`,
     good: good(),
     fix: fix(),
-    clean: !!ok && fix().startsWith(none),
     weak,
     none: !ok, // not one note
     slips: [...last.bad].map(k => ev[k].k), // on the page
@@ -72,30 +80,32 @@ export function tale(g, run, {again, comesBack, mic} = {}) {
     return 'You kept going to the end.';
   }
 
+  // about the same thing as the count
   function fix() {
+    if (lack === 'time') return late();
     const most = [...last.bad]
         .map(k => ({k, n: rounds.filter(r => r.bad.has(k)).length}))
         .sort((a, b) => b.n - a.n || a.k - b.k)[0],
-      worst = set => bars.map(b => ({b, n: inBar(b, set)})).sort((a, b) => b.n - a.n || a.b - b.b)[0];
+      more = again && comesBack && ok < WEAK * run.N ? ' It comes back in the tune.' : '';
     if (weak) return `Bar ${worst(last.bad).b} slipped the most. Once more, slowly, with the hand.`;
-    if (last.rush !== null && last.bad.size + last.off.size > 2) return rushed(bar(last.rush));
-    const more = again && comesBack && ok < WEAK * run.N ? ' It comes back in the tune.' : '';
-    if (most?.n > rounds.length / 2) return note(most.k) + more;
-    if (last.off.size > 2 && Math.abs(last.drift) >= SAG) return drifted(last.drift);
-    const off = worst(last.off);
-    if (off?.n > 1) {
-      const late = [...last.off].filter(([k, how]) => bar(k) === off.b && how === 'late').length * 2 >= off.n;
-      return late
-        ? `Bar ${off.b} came a little late. Keep it going.`
-        : `Bar ${off.b} came a little early. Wait for the beat.`;
-    }
+    if (most.n > rounds.length / 2) return note(most.k) + more;
     const before = rounds.at(-2),
       faster = worst(last.bad);
-    if (faster?.n > 1 && before?.slow && !last.slow && !inBar(faster.b, before.bad))
+    if (faster.n > 1 && before?.slow && !last.slow && !inBar(faster.b, before.bad))
       return `Bar ${faster.b} was right slowly, and slipped when it got faster.`;
-    if (most) return note(most.k) + more;
-    if (last.slow) return `${none} Slow is right for today.`;
-    return none;
+    return note(most.k) + more;
+  }
+  function late() {
+    if (!last.off.size) return UNEVEN;
+    if (last.rush !== null) return rushed(bar(last.rush));
+    if (Math.abs(last.drift) >= SAG) return drifted(last.drift);
+    const {b, n} = worst(last.off);
+    return [...last.off].filter(([k, how]) => bar(k) === b && how === 'late').length * 2 >= n
+      ? `Bar ${b} came a little late. Keep it going.`
+      : `Bar ${b} came a little early. Wait for the beat.`;
+  }
+  function worst(set) {
+    return bars.map(b => ({b, n: inBar(b, set)})).sort((a, b) => b.n - a.n || a.b - b.b)[0];
   }
 
   function note(k) {
@@ -168,6 +178,7 @@ export function review(g, run, won, mic) {
     const lost = new Map([...bad].map(k => [k]));
     if (gotAhead(g)) return rushed(barAt(g.rush));
     if (won[0] && hands()) return hands();
+    if (p.kind === 'Drill' && won[0] && !won[1] && !mic) return UNEVEN; // its count is about that too
     if (g.lead && Math.abs(g.drift) >= SAG) return drifted(g.drift, ' through the tune');
     if (bad.size && !timing) {
       const [{b}] = [...those(lost), ...most(lost)],
@@ -184,7 +195,7 @@ export function review(g, run, won, mic) {
         : `Bar ${b} came a little ${how || 'uneven'}. ${then}`;
     }
     if (g.cut.size) return `Bar ${barAt(+[...g.cut][0].split(':')[1])}: hold the long note to its end.`;
-    if (!g.lead && !mic && !won[1]) return 'It was uneven. Count along, one beat like the other.';
+    if (!g.lead && !mic && !won[1]) return UNEVEN;
     if (g.wobble) return 'It wobbled around the beat. Count along with the drums.';
     return 'Nothing to fix.';
   }
