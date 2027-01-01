@@ -6,7 +6,7 @@ Some ideas come back again and again, so the ones that were turned down are kept
 - A second try at a gig as pay for a good rehearsal: ADR 0003.
 - Separate tracks, and a type of musician to choose: ADR 0008.
 - Learning one tune in five ways, and small games around a scale: ADR 0009.
-- A glossy look with glows and soft light: ADR 0010.
+- A glossy look with glows and soft light, and a drawing style for each kind of place: ADR 0010.
 - An audition or a bare test in place of the dream: ADR 0011.
 - A season of races as drawings, gremlins, a piano duel: ADR 0009.
 - A button for today beside the career, lessons inside the rehearsal, and a sign for each kind of practice: ADR 0013.
