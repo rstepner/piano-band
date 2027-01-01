@@ -208,6 +208,7 @@ function newRun(p, o) {
     sec: null, // the stretch being practised: events a to b, see stretch() in lead.js
     tint: null, // the bars in colour: the stretch, or the bit to fix
     teach: null, // a part is being shown, or played with the hand beside it, see teach.js
+    rest: null, // the piece so far, the first time: the rest before its newest part. k: the event after it. p: the beat of that. n: how many beats it has. on: it has begun. See together() in lead.js
     step: null, // the same stretch, a little slower than the band, before it goes on: see stepUp() in lead.js
     lag: save.lag?.[src] || 0, // how late your piano sounds, in seconds, see lead.js
     drift: 0, // by how much you fell behind through the run, in seconds

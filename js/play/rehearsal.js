@@ -103,11 +103,12 @@ document.body.insertAdjacentHTML(
 );
 const box = $('warm');
 
-// About how many seconds a part takes when it all goes well. A part of a tune is shown, played at your own pace, and then in time. One you know all of (joined) goes in time at once. tune: a short tune follows the scale.
+// About how many seconds a part takes when it all goes well. A part of a tune is shown, played at your own pace, and then in time. One you know all of (joined) goes in time at once, and the piece so far twice, with a rest in it the first time. tune: a short tune follows the scale.
 function secondsOf(p, {laps, taught, joined, tune} = {}) {
   const e = p.ev?.at(-1);
   if (!e || kind(p) === 'Ear') return 40;
   const once = ((e.p + e.d) * 60) / p.bpm;
+  if (p.joint !== undefined) return 3 * once + (3 * p.bar * 60) / p.bpm + 8;
   return taught ? (joined ? 1.5 * once + 6 : 3 * once + 8) : (laps || 1) * once + 12 + (tune ? 18 : 0);
 }
 // a step of a lesson: on the page, and playing. A new lesson first shows its new thing (copy.js).
@@ -236,7 +237,9 @@ const reunion = id => tune(byId(id), {why: 'It has been a while. Start with one 
 const taughtPart = (icon, x, more) =>
   own(icon, x.t, () => x, {taught: true, bit: true, hands: places(x), hear: false, why: '', ...more}); // it is played for you anyway, so there is no ear
 const buildUp = p =>
-  (p.taught && p.parts ? growing(p) : []).map(x => taughtPart('tune', x, {what: x.why, joined: x.joined}));
+  (p.taught && p.parts ? growing(p) : []).map(x =>
+    taughtPart('tune', x, {what: x.why, joined: x.joined, ...(x.joined && {twice: () => how(x).lead})}),
+  );
 const TITLE = 26; // letters of a song's name over the music: with more, a narrow phone has no room for the hand
 // One stop on the road of song p, which you added. What you had already is left out, until you had all of it.
 export function learnStop(p, id) {
@@ -431,7 +434,7 @@ const only = l => starts({parts: stepsLeft(l), lesson: l, place: venueOf(l.id)})
 
 // ---------- the sitting of today ----------
 // A day has at most so many parts, and goes on for so many seconds when it all goes well.
-const FULL = 14,
+const FULL = 18,
   LONG = 640;
 const inOneDay = parts => parts.length <= FULL && parts.reduce((sum, x) => sum + (x.secs || 60), 0) <= LONG;
 // As many of these as there is room for after the parts in warm. It stops only after a step of a lesson, never between a tune and its parts, and one step always comes. When only one or two parts would be left, they come too.
@@ -966,7 +969,9 @@ function drawSigns() {
           }
         : all
           ? nothingYet(now) || (day ? dayWords(now) : overWords(now))
-          : parts[k],
+          : parts[k].twice?.() // the piece so far, when the band leads
+            ? {...parts[k], what: 'What you know now: first with a rest, then in one go.'}
+            : parts[k],
     before = !!was && !alone && !!(was.story || was.went);
   box.querySelector('.today').innerHTML = parts
     .map(({sign, name, step, bit, again, won, done}, i) => {

@@ -16,8 +16,9 @@ export const other = (h, T) =>
     : h.call
       ? pluck(h.m, T, h.d * g.per)
       : pno(h.m, T, h.d * g.per, g.hear ? 0.3 : 0.17);
-// the beat where the bar of event k starts, but not before the tune does
-export const startOf = k => (k ? Math.max(g.p0, barFrom(g.p, barNo(g.p, g.ev[k].p))) : g.p0);
+// the beat where the bar of event k starts, but not before the tune does, nor before the part that comes after a rest
+export const startOf = k =>
+  k ? Math.max(k >= g.rest?.k ? g.rest.p : g.p0, barFrom(g.p, barNo(g.p, g.ev[k].p))) : g.p0;
 // The plain band on half beat x of piece p, with n players: the drums, the bass and the chords. The tape plays it too (tape.js).
 // per: seconds a beat.
 // more(): what a scale puts on top of the drums. True when that takes the place of the bass and the chords, and then this returns true.

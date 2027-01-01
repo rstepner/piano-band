@@ -512,16 +512,28 @@ function drillEnd(ok) {
 // When the slow round went well the real speed comes next. When it did not, that is enough for today: nothing goes round again, and the next time starts at that speed.
 // Only the last round counts for its stars. A part of a lesson has no slow round: there one speed goes from watching to the whole tune.
 // The speed of the slow round is a share of the printed speed (partPace() in modes.js), and never faster than yours.
+// The piece so far has its first round with a rest in it. The second one always follows, and nothing of the first is held against you.
 function speedUp() {
   const last = g.ev.at(-1),
+    {rest} = g,
     full = g.o.bpm / (g.p.bpm / g.p.q), // your speed, as a share of the printed one
     first = !g.rate,
     wait = Math.max(TURN, breath(last));
-  if (!first && !well(g.wrong + g.skips, g.ev)) return finish();
+  if (!first && !rest && !well(g.wrong + g.skips, g.ev)) return finish();
   if (g.lead) settle();
   closeRound(g);
   g.rate = first && !g.p.quick && !g.p.taught ? Math.min(1, partPace(g.p) / full) : 1; // quick: a reminder has one round in time
-  const words = g.rate < 1 ? 'Slowly, in time' : full >= 1 ? 'Full speed' : first ? 'In time' : 'A little faster';
+  const words = rest
+    ? 'Now in one go'
+    : g.rate < 1
+      ? 'Slowly, in time'
+      : full >= 1
+        ? 'Full speed'
+        : first
+          ? 'In time'
+          : 'A little faster';
+  if (rest) g.rounds = [];
+  g.rest = null;
   g.rounds.push(newRound(g.rate < 1));
   g.tp = 60 / (g.o.bpm * g.p.q) / g.rate;
   g.wrong = g.skips = 0;
@@ -529,7 +541,7 @@ function speedUp() {
   g.cut.clear();
   g.timing.clear();
   countIn(0, words, wait);
-  turn(first ? 'drum' : 'bpm', words, wait);
+  turn(rest ? 'whole' : first ? 'drum' : 'bpm', words, wait);
 }
 // The practice is over, or you had enough of it: back to the tune or the scale.
 // left: it was not clean in the end, and this is said about it
@@ -648,6 +660,6 @@ export function over() {
   if (g.hear) g.hear();
   else if (g.step) stepEnd();
   else if (g.p.loop && !seq) lap();
-  else if (g.p.part && g.rate < 1) speedUp();
+  else if (g.p.part && (g.rate < 1 || g.rest)) speedUp();
   else finish();
 }

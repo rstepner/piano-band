@@ -24,7 +24,7 @@ This part of the game changed several times in the last week of December 2026, a
 
 - What is next on the road is decided in one place, for the road and for the sitting.
 - The sitting and the warm-up are made of the same parts. The sitting is for the road, the warm-up for the basics.
-- A sitting is about ten minutes, and 14 parts at most. These numbers are choices to tune by playing.
+- A sitting is about ten minutes, and 18 parts at most. These numbers are choices to tune by playing.
 - After two weeks or more without the piano the sitting is a reunion: it starts with a tune you know, and then the day goes on as always. It counts no days and takes nothing away (ADR 0003). Two weeks is a choice to tune by playing.
 - A fourth sign, or a second plan for the day, reopens this decision.
 

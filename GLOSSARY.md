@@ -118,8 +118,12 @@ The set of parts that the game picks inside the rehearsal. It is made of the sam
 What is played between two pages of a sitting or a warm-up. Say which part you mean, as a tune has parts too.
 
 **Part of a tune**:
-Two to four pieces cut out of a tune, learned before the whole of it.
+About two bars cut out of a tune, learned before the whole of it.
 _Avoid_: Section, chunk
+
+**Piece so far**:
+The parts of a tune you have learned, joined and played in time, before the next part comes.
+_Avoid_: Review, recap
 
 **Round**:
 Once through a scale or the chords of a key. The code often says lap.
