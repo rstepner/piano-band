@@ -57,6 +57,7 @@ One entry for each thing you may want to change: where it is, and the rules that
   - Two parts in a row never have the same cue, and a cue does not repeat what the intro of its lesson said. For how you sit it has the words of `posture()` in `js/draw/hands.js`.
   - So far only the garage has cues. From the open mic on the lines are still the old ones, which say what a part takes from the steps before. Some of them are the only place that explains a sign or a word: such a line stays until a step of the intro explains it.
   - `buildUp()` in `js/play/rehearsal.js` makes them, and they stand in front of the tune. After a part, `growing()` puts in the piece so far, and `joint` of it is the beat where its newest part begins.
+  - The last two entries of a part say which hand plays all of it, and for how many bars the other hand joins. `sections()` makes `joins` of it, the beat until which both hands are yours, and `mine()` in `js/music.js` goes by it. Right after such a part comes one over the same bars for both hands. In the open mic every tune for both hands has the two.
   - `together()` in `js/play/lead.js` starts the piece so far with a rest at that beat (`takeRest()`), and `speedUp()` in `js/play/finish.js` starts the round without it. By microphone, when you lead, and when it comes once more with the hand, there is no rest.
   - When only the tune is left, they are behind the button "Its parts first".
   - Until the tune was played to its end once, it and its parts go at the first share of `PACE`.

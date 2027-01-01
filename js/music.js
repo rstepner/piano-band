@@ -101,7 +101,8 @@ export const barNo = (p, x) => {
 export const barName = b => Math.max(0, b) + 1;
 // how far into its bar beat x is
 export const inBar = (p, x) => x - barFrom(p, barNo(p, x));
-export const mine = (p, n, hand) => hand === 'b' || left(p, n) === (hand === 'l');
+// Is note n of event e for you, when you play this hand? p.joins: before that beat you have the other hand too (content/sections.js).
+export const mine = (p, n, hand, e) => hand === 'b' || left(p, n) === (hand === 'l') || e.p < p.joins - 1e-6;
 export const pc = ch => SEMI[ch[0]] + (ch[1] === '#' ? 1 : ch[1] === 'b' ? -1 : 0);
 // The chord a name asks for: its middle and top note, in half steps over the root, and the note for the bass, which may be named after a slash.
 export const chordOf = ch => {

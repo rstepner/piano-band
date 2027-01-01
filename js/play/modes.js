@@ -72,7 +72,7 @@ export function how(p) {
 // the bars that went wrong last time, as far as this hand plays in them
 export const slipBars = (p, hand) =>
   ((save.mode[p.id] || {}).slips || []).filter(b =>
-    p.ev.some(e => barNo(p, e.p) === b && e.n.some(n => mine(p, n, hand))),
+    p.ev.some(e => barNo(p, e.p) === b && e.n.some(n => mine(p, n, hand, e))),
   );
 
 // The bit to fix: one unbroken stretch of the tune, as written, with the bar before it to get in. Of bars far apart it takes the four with the most that went wrong.
@@ -96,7 +96,7 @@ export function lineup(p, o, all) {
   const solo = p.solo?.ev || [], // the soloist may start before you
     first = Math.min(p.ev[0].p, solo[0]?.p ?? Infinity),
     p0 = bars ? Math.max(first, barFrom(p, bars[0])) : first,
-    yours = (n, e) => !all && !e.call && mine(p, n, o.hand); // in a call, the band plays every note
+    yours = (n, e) => !all && !e.call && mine(p, n, o.hand, e); // in a call, the band plays every note
   for (const e of ev) for (const n of e.n) if (!yours(n, e)) gh.push({p: e.p, m: n.m, d: n.len ?? e.d, call: e.call});
   if (solo.length) {
     gh.push(...solo.filter(h => !bars || bars.includes(barNo(p, h.p))));

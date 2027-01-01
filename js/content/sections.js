@@ -1,7 +1,7 @@
 // The parts of a song, for the short lesson before a booking and before the tune of a lesson (play/rehearsal.js). Each is a piece of its own, cut out of the song.
 //
-// parts of a tune: [name, first bar, last bar, up, why, hand], with bars counted from 1. up: the beats that lead in before its first bar, when that is not 0.
-// why: for the tune of a lesson, the line over the part: one cue for the hand (ADR 0014). hand: 'l' or 'r' when you play only that one, and the band plays the other.
+// parts of a tune: [name, first bar, last bar, up, why, hand, joins], with bars counted from 1. up: the beats that lead in before its first bar, when that is not 0.
+// why: for the tune of a lesson, the line over the part: one cue for the hand (ADR 0014). hand: 'l' or 'r' when you play only that one, and the band plays the other. joins: for so many bars you play the other hand too, and then the band has it.
 // A part that comes back in the song is there once.
 
 import {barFrom, barLen, barNo, layout} from '../music.js';
@@ -16,14 +16,15 @@ const clefs = (at, bar) => {
 };
 
 export function sections(p) {
-  return p.parts.map(([name, first, last, up = 0, why, one], k) => {
-    const next = p.parts[k + 1],
+  return p.parts.map(([name, first, last, up = 0, why, one, joins = 0], k) => {
+    const next = p.parts[k + (joins ? 2 : 1)], // after the part where a hand joins come the same bars with both
       start = barFrom(p, first - 1),
       stop = barFrom(p, last),
       from = start - up,
+      both = joins && barFrom(p, first - 1 + joins), // until this beat you play both hands
       end = p.ev.at(-1).p + p.ev.at(-1).d,
-      // the notes that lead into the next part belong to that one. When what follows is no part, it leads in like this one
-      lead = next?.[1] === last + 1 ? next[3] || 0 : up,
+      // the notes that lead into the next part belong to that one. When what follows is no part, it leads in like this one, or like the tune
+      lead = next?.[1] === last + 1 ? next[3] || 0 : up && Math.max(up, p.pick || 0),
       to = Math.min(stop - (stop >= end - EPS ? 0 : lead), end),
       hb = p.hb || p.bar,
       ev = p.ev
@@ -31,8 +32,8 @@ export function sections(p) {
         .map(e => ({
           ...e,
           // you learn it here, so every note has its finger, but not those the band plays
-          pf: !!e.f && !(one === 'l' && !e.lh),
-          pl: !!e.lf && one !== 'r',
+          pf: !!e.f && (one !== 'l' || !!e.lh || (!!joins && e.p < both - EPS)),
+          pl: !!e.lf && (one !== 'r' || (!!joins && e.p < both - EPS)),
           d: Math.min(e.d, to - e.p),
           n: e.n.map(n => (n.len > to - e.p + EPS ? {...n, len: to - e.p} : {...n})),
         })),
@@ -44,6 +45,7 @@ export function sections(p) {
       part: name,
       why,
       one,
+      joins: joins ? both - start : undefined, // in beats of the part
       from: first - 1, // the bars of the song before it
       duo: one || p.duet ? false : undefined, // no other hand to choose
       t: name,

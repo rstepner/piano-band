@@ -87,7 +87,7 @@ function drawHands() {
   teach.hands = [true, false].flatMap(lh => {
     const steps = plays(p, lh).flatMap(({i, n, f}) => {
       const at = ev.findIndex(e => e.k === i && e.n.includes(n[0]));
-      return at < 0 ? [] : [{at, notes: n.map(x => x.m), f}];
+      return at < 0 ? [] : [{at, notes: n.map(x => x.m), len: n[0].len, f}];
     });
     if (!steps.length) return [];
     const host = pic.appendChild(document.createElement('div')),
@@ -99,7 +99,9 @@ function drawHands() {
         fingers: known ? steps.map(s => s.f) : null,
         when,
       });
-    return [{...hand, when, known, at: steps.map(s => s.at), show: hand.at, t: 0}];
+    const last = ev[steps.at(-1).at],
+      end = when.at(-1) + span(p, last.p, last.p + (steps.at(-1).len ?? last.d)) * teach.per; // its last key comes up
+    return [{...hand, when, known, end, at: steps.map(s => s.at), show: hand.at, t: 0}];
   });
 }
 const place = (h, t, quiet) => h.show((h.t = t), quiet);
@@ -190,7 +192,7 @@ export function teachTick() {
       for (const n of e.n) pno(n.m, now, span(p, e.p, e.p + (n.len ?? e.d)) * per, 0.32);
     }
     const at = calm ? (when[Math.max(0, teach.k)] ?? 0) + 0.02 : t;
-    teach.hands.forEach(h => place(h, at));
+    teach.hands.forEach(h => place(h, at, at > h.end && teach.k > h.at.at(-1))); // the other hand goes on alone
     if (t > when.at(-1) + Math.min(2, ev.at(-1).d * per) + 0.5) turn();
   }
 }

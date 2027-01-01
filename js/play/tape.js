@@ -40,7 +40,7 @@ export function playPiece(p, bpm, n, button, box) {
     from = Math.min(0, p.ev[0].p, p.solo?.ev[0].p ?? 0), // notes that lead in come before beat 0
     notes = p.ev.flatMap(e =>
       e.n
-        .filter(x => !p.one || mine(p, x, p.one))
+        .filter(x => !p.one || mine(p, x, p.one, e))
         .map(({m, len}) => ({m, t: swung(p, e.p) * per, len: span(p, e.p, e.p + (len ?? e.d)) * per, v: 90})),
     );
   sound({p, per, n, notes: [...notes, ...solo], from}, button, box);

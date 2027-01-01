@@ -9,6 +9,7 @@
 //   loop (repeat sign), swing, short (a dot at every note shorter than a beat: play it short. [[from,to],...]: only between these beats), dark (no finger numbers at all), pedal (true: down anew at every bar. [beat,...]: at these beats), sym with h and hb (chord names), jam:{bars} (the upper staff stays empty there)
 //   holds:[[beat,more],...] (a pause sign over that beat: the soloist stays on it)
 //   calls:[bar,...] (the band plays them for you, so they are faint)
+//   joins      with hand: before this beat the other hand is yours too, and not faint
 //   dyn:[[beat,'pp'|'p'|'mf'|'f'|'<'|'>'|''],...], phr:[[beat of the first note, beat of the last note],...]
 // names: draw the letter of the top note, or the chord's name, under the staff the notes are on, for each staff. A tune over chords has its letters in a row above theirs. hand: 'l' or 'r' makes the other hand faint.
 // full: the music has the page to itself: bigger, over two lines when they fit, and a left hand alone gets only its own staff.
@@ -289,7 +290,8 @@ export function sheet(
   for (const b of bars) for (const s of b.segs) s.bar = b.b;
   // what the band plays for you is faint: the hand you leave out, and the bars you only listen to
   const call = s => p.calls?.includes(s.bar),
-    away = s => call(s) || (hand !== 'b' && s.left !== (hand === 'l')),
+    away = s =>
+      call(s) || (hand !== 'b' && s.left !== (hand === 'l') && !((s.rest ? s.t : p.ev[s.i].p) < p.joins - EPS)),
     faint = (s, g) => (g && away(s) ? `<g opacity="${call(s) ? 0.45 : 0.25}">${g}</g>` : g);
   // your notes of each event, and what is written under them, for each staff
   const yours = p.ev.map(() => staves.map(() => []));
