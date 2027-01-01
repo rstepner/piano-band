@@ -1,0 +1,24 @@
+# The first screen has three signs, and the career holds the day
+
+The first screen has three ways in: the career, the rehearsal and the bookings. The game has one plan for the day, the sitting, and it is in the career sign. The other two are for when you want something else.
+
+- **Career** is the large sign. A tap begins the sitting of today, or goes on with it. Once the day is done the sign has a tick, and a tap opens the road. A round button at the end of the sign opens the road on any day.
+- **Rehearsal** has the warm-up, the songbook and the chase, and nothing else. The scale and the chords of one key open from the wheel of keys on the profile.
+- **Bookings** are the paid jobs. They open with the first gig.
+- The arrow at the top left always leads one step back. From the sitting that is where the day was begun: the first screen, the road whose star was tapped, or the rehearsal.
+
+## Considered options
+
+This part of the game changed several times in the last week of December 2026, and no decision was written down. What was tried, in order:
+
+- Career opened on the big road (27 December).
+- A yellow button for today beside the signs (31 December). Dropped the same day: the day went into the career sign, so the first screen has three signs.
+- Back from the sitting led to the road. Dropped: it now leads to where the day was begun. The road got a button of its own, so that it is not hidden behind the sitting (PR #159).
+- A sign on the rehearsal page for each kind of practice: scales, chords, reading, by ear. Dropped with issue #149: the wheel of keys went to the profile, and the lines to read and the tunes by ear went to the end of the songbook.
+
+## Consequences
+
+- What is next on the road is decided in one place, for the road and for the sitting.
+- The sitting and the warm-up are made of the same parts. The sitting is for the road, the warm-up for the basics.
+- A sitting is about ten minutes, and 14 parts at most. These numbers are choices to tune by playing.
+- A fourth sign, or a second plan for the day, reopens this decision.

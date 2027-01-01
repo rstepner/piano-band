@@ -1,16 +1,16 @@
 # The chase is the game in rehearsal
 
-Scales and drills felt like work, even with a band that grows and keys that level up, because those rewards stand around the drill and you know how each round will end. So one real game was added in which playing right is the move itself: you steer with your keys, and a rival band is behind you.
+Scales and drills felt like work, even with a band that grows and keys that level up. Those rewards stand around the drill, and you know how each round will end. So one real game was added in which playing right is the move itself: you steer with your keys, and a rival band is behind you.
 
 ## Considered options
 
 - **The request:** learn an unknown tune in five ways, by its scale, its chords, by ear, by reading, then whole. Turned down as the same practice the app already has, when the wish was for something fun beside it.
-- **Small games around a scale:** a hidden tune that grows bar by bar, a band that cuts out, a wrong note to find. None was built. The first two are kept in issue #151.
-- **Gremlins, a piano duel, one more amp:** drawn up as games beside the race and not picked.
+- **Small games around a scale:** a hidden tune that grows bar by bar, a band that cuts out, a wrong note to find. None was built. The first two are kept in issue #151, as stretches of the chase.
+- **Gremlins, a piano duel, one more amp:** drawn up as other games and not picked.
 
 ## Consequences
 
-- Moving pictures pull the eye off the notes, which is the risk of this game. The signs stand still (ADR 0001), and a right answer takes you past the obstacle at once.
+- Moving pictures pull the eye off the notes, which is the risk of this game. So the signs stand still (ADR 0001), and a right answer takes you past the obstacle at once.
 - It needs a keyboard. A microphone is too slow.
 - Clean rounds in it count as practice of the key, by the rule of the rehearsal.
-- Losing costs nothing and never holds up the road.
+- Losing costs nothing and never holds up the road. Its coins have a limit for each day (ADR 0003).

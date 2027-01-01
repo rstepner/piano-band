@@ -1,6 +1,16 @@
 # Ideas that were turned down
 
-Some ideas come back again and again, so the ones that were turned down are kept here with the reason. An idea that was turned down as part of another decision is in that ADR.
+Some ideas come back again and again, so the ones that were turned down are kept with the reason. One that was turned down as part of another decision is in that ADR:
+
+- Notes that scroll toward a line: ADR 0001.
+- A second try at a gig as pay for a good rehearsal: ADR 0003.
+- Separate tracks, and a type of musician to choose: ADR 0008.
+- Learning one tune in five ways, and small games around a scale: ADR 0009.
+- A glossy look with glows and soft light: ADR 0010.
+- An audition or a bare test in place of the dream: ADR 0011.
+- A button for today beside the career, and a sign for each kind of practice: ADR 0013.
+
+The rest are here, one heading for each.
 
 ## Walking around a world
 
@@ -8,4 +18,4 @@ The game has no world to walk through and no character to move between places. W
 
 ## Made-up solos as a reward for a scale
 
-A scale is not followed by bars where the player makes up a solo. It was built and taken out again on 27 December 2026, as it was not clear how a free solo rewards the scale or what it teaches. A few bars of a real tune in the same key took its place, read once with the band. Making up a solo is still in the lessons of the jazz city and the pop city, where it is the thing being taught.
+A scale is not followed by bars where the player makes up a solo. It was built and taken out again on 27 December 2026, as it was not clear how a free solo rewards the scale or what it teaches. A few bars of a real tune in the same key took its place, read once with the band. Making up a solo is still in the lessons of New Orleans and Seoul, where it is the thing being taught.

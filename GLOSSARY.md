@@ -1,11 +1,25 @@
 # Pull in the band
 
-A piano practice game played on your own keyboard. You start alone in a garage and pull a band together by getting better. These are the words for it, in issues, tests, commits and code.
+A piano practice game played on your own keyboard. You start alone in a garage and pull a band together by getting better. These are the words for it, in issues, tests, commits and docs. Where the code has an older word, the entry says so.
+
+## The first screen
+
+**First screen**:
+Where the game opens: the stage with your band, and three signs in front of it.
+
+**Sign**:
+One of the three ways in from the first screen: the career, the rehearsal, the bookings. The chase has signs too, and so does printed music: say which you mean.
+
+**Profile**:
+The page with your level, your account, your numbers and the wheel of keys.
+
+**Wheel of keys**:
+The ring of all keys on the profile. A tap on a key opens its scale and its chords.
 
 ## The career
 
 **Career**:
-The story of the player, from the garage to the concert hall. One of the three ways in from the first screen.
+The story of the player, from the garage to the concert hall. Its sign is the large one, and holds the sitting of today.
 _Avoid_: Campaign, story mode
 
 **Road**:
@@ -13,7 +27,7 @@ The map of the career. The big road has the places, and each place opens a small
 _Avoid_: Path, journey line, level map
 
 **Place**:
-One of the nine stops of the big road: garage, open mic, local bar tour, studio, send-off, New Orleans, Seoul, Vienna, concert hall. The code still says `VENUE`.
+One of the nine stops of the big road: garage, open mic, local bar tour, studio, send-off, New Orleans, Seoul, Vienna, concert hall. The last three before the hall are the **cities** of the tour: jazz, pop and classical. The code still says `VENUE`.
 _Avoid_: Venue, stage, world, level
 
 **Stop**:
@@ -33,12 +47,15 @@ _Avoid_: Intro video
 **Big piece**:
 A long piece that grows beside all the lessons of a place, one **layer** at a time. The studio has one.
 
+**Layer**:
+One thin version of a big piece: plain chords first, then more detail each time.
+
 **Your own song**:
 The song the player writes in the game. The gigs from the send-off on ask for it.
 _Avoid_: Added song (that one comes from a file)
 
 **Level**:
-The first lesson the player is not through with yet. The profile shows it.
+The first lesson the player is not through with yet. The profile shows it. A key has a level too: see **key level**.
 _Avoid_: Using it for a place or a lesson
 
 ## Playing for people
@@ -47,6 +64,9 @@ _Avoid_: Using it for a place or a lesson
 The last stop of a place, played with the band in one go. Passing it opens the next place.
 _Avoid_: Boss, exam, final stage, concert (except in the hall)
 
+**Crowd**:
+How many people stayed to the end of a gig. It is the score of that gig, and shows on its result only.
+
 **Refresher**:
 One or two short things to play right before a gig, for what that gig tests.
 
@@ -54,7 +74,7 @@ One or two short things to play right before a gig, for what that gig tests.
 The short scene that begins a gig, made for its place.
 
 **Booking**:
-A paid job outside the career: a new tune, a short lesson on it, then one take of the whole song.
+A paid job outside the career: a new tune, a short lesson on it, then one take of the whole song. The third sign of the first screen.
 _Avoid_: Side quest, gig
 
 **Coins**:
@@ -77,15 +97,15 @@ _Avoid_: Using it for a place
 ## Practice
 
 **Sitting**:
-All that the game has planned for today, behind the career sign: what comes back, a round of the keys you know, what is next on the road.
+All that the game has planned for today, behind the career sign: what comes back, a round of the keys you know, what is next on the road. It is the only plan for the day.
 _Avoid_: Session, daily rehearsal, Today
 
 **Rehearsal**:
-The way in for the basics: the warm-up, the chase and the songbook.
+The way in for the basics, and the second sign of the first screen: the warm-up, the songbook and the chase.
 _Avoid_: Practice mode
 
 **Warm-up**:
-The set of parts that the game picks inside the rehearsal.
+The set of parts that the game picks inside the rehearsal. It is made of the same parts as the sitting, but it is not a plan for the day.
 
 **Part of a sitting**:
 What is played between two pages of a sitting or a warm-up. Say which part you mean, as a tune has parts too.
@@ -100,6 +120,9 @@ _Avoid_: Lap, repetition
 
 **Key level**:
 How far a key has grown. It goes up one level a day at most, and never down.
+
+**Step of reading, step by ear**:
+How hard the reading lines and the tunes by ear are for this player. Say which step you mean, as a lesson has steps too.
 
 **Reading line**:
 A short line to read unseen. Some are made by the game, some are real tunes the player has not met.
@@ -135,10 +158,10 @@ Every step of a lesson came to its end, at any score. The star is hollow.
 
 **Learned**:
 The tune of a lesson was right and in time in the same run. The star is full. The tune is then **yours**.
-_Avoid_: Passed, completed, mastered
+_Avoid_: Passed (that is for a gig), completed, mastered
 
 **Played through**:
-The same by microphone, which can't hear timing. It opens the road as learned does.
+A tune with its notes right by microphone, which can't hear timing. It opens the road as learned does.
 
 **Coming back**:
 A new tune that returns the next day and again a week later.
@@ -148,10 +171,10 @@ _Avoid_: Review, spaced repetition
 
 **Chase**:
 The game inside the rehearsal: you ride to your next gig and steer with your keys, with the van of a rival band behind you.
-_Avoid_: Race, runner, mini game
+_Avoid_: Race, runner, mini game (_Race your ghost_ is the name of a button, for the sprint)
 
-**Sign**:
-In the chase, the notes that stand over a lane and say what to play. On the first screen, one of the three ways in.
+**Sign of the chase**:
+The notes that stand over a lane and say what to play.
 
 **Ramp, wall, tunnel**:
 Obstacles of the chase. A ramp takes a scale, a wall takes a chord in time, a tunnel is played by ear. In a run for chords the walls also carry the chords of a real tune, a tune on the walls.
@@ -166,7 +189,7 @@ A scale against the clock, on the road of the chase, beside your **ghost**, whic
 
 **Dream**:
 The opening of the game: the player is the soloist in a concert hall, and how it goes sets where the lessons begin.
-_Avoid_: Audition, placement test
+_Avoid_: Audition, test, placement test (the gig of the local bar tour is an audition)
 
 **Hall**:
 The concert hall of the dream, and the last place of the road.
