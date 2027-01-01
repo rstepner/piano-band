@@ -7,4 +7,4 @@ So the player's own band, clothes and place show up in every scene, a new place 
 ## Considered options
 
 - A richer look with glows, shine and soft light: tried and dropped, as it looked like glossy AI art.
-- A jazz record cover in cut paper, a carved poster print, and pen with watercolour: drawn as studies and kept for later. See issue #152.
+- A drawing style for each kind of place, such as a jazz record cover in cut paper, a carved poster print, or pen with watercolour: drawn as studies and turned down. It does not make sense for one place to have a style of its own. Each place has its own picture and colours, in the one hand. See issue #152, closed as not planned.
