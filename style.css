@@ -5884,6 +5884,10 @@ html:not(.upright)
   width: calc(100% - 2 * max(8px, var(--side-l) - 8px));
   height: calc(112 * var(--u));
 }
+/* the words of a long ramp may need two lines */
+.upright .boards.long > div > p {
+  white-space: normal;
+}
 /* the lane you are in has nothing to read, so the others get its room */
 .upright .boards:has(> .here:nth-child(1)) {
   grid-template-columns: 1fr 2.6fr 2.6fr;

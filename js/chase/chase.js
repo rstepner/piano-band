@@ -108,10 +108,11 @@ function titleNow() {
   }[focus()]();
 }
 function startPage() {
-  const by = ['scales', 'chords'].includes(focus()) ? ' What you play right comes back without its notes.' : '';
+  const by = ['scales', 'chords'].includes(focus()) ? ' What you play right comes back without its notes.' : '',
+    alone = focus() === 'scales' ? '<p>On some ramps the band stops: keep the beat alone.</p>' : '';
   say(
     'start',
-    `<h2>${titleNow()}</h2><p>${WORDS[focus()]}${by}</p>${use.line ? `<p>${use.line()}</p>` : ''}${keyed() ? '' : '<p>You need a keyboard for this.</p>'}`,
+    `<h2>${titleNow()}</h2><p>${WORDS[focus()]}${by}</p>${alone}${use.line ? `<p>${use.line()}</p>` : ''}${keyed() ? '' : '<p>You need a keyboard for this.</p>'}`,
   );
 }
 function race() {

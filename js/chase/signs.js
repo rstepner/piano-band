@@ -6,6 +6,7 @@
 // over, under: finger numbers over the notes and under them, one for each note, '' for none.
 // bars: a few chords, a bar each, in place of notes: {name, num, notes, state, blank}, at: the one that is asked now, way: how they are played (inkey.js). num: which chord of the key it is, state: '', 'hit' or 'miss'.
 // chord, num: the sign is one chord, note by note. head: a line of words over the notes.
+// alone: it is for a ramp without the band (inkey.js).
 // mark: 'tune' where it spells a tune you know. name, label: what a screen reader says for the sign and in place of its notes. html: what it shows in place of a staff.
 
 import {FLATS, KS_DN, KS_UP, SHARPS} from '../music.js';
@@ -311,7 +312,7 @@ export function drawSigns(box, run) {
     row = wide && list[0].row,
     bars = wide && list[0].bars;
   box.classList.toggle('wall', wide);
-  box.classList.toggle('long', !!row && list[0].notes.length > 8);
+  box.classList.toggle('long', !!row && (list[0].notes.length > 8 || !!list[0].alone)); // without the band it has more words
   box.classList.toggle('bars', bars?.length > 1);
   box.innerHTML = list.map((s, i) => board(s, row ? 'All lanes' : wide ? 'Wall' : LANE[i], state)).join('');
   // the boards stand, so now it is known how large they are

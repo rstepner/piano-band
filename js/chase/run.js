@@ -114,7 +114,8 @@ export function step(dt) {
   if (r.secs && ctx.currentTime - r.t0 >= r.secs) return finish('time');
   const left = r.it.beat - r.p;
   r.it.kind.tick?.(r.it, left, r);
-  if (left < (r.it.solved ? 0 : -LATE / per(r))) reached(r.it); // for a solved one no key can come too late
+  // for a solved one no key can come too late
+  if (left < (r.it.solved ? 0 : -LATE / per(r) - Math.max(0, r.it.shift || 0))) reached(r.it);
 }
 // the road you covered, ten metres a beat
 export const metres = r => Math.max(0, Math.round((r.d ?? r.p) * 10));

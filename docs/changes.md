@@ -170,7 +170,7 @@ ADR 0009 says why it is there. It is a game beside the others, with a page, a cl
 - **A run:** opened by `openChase()` in `js/chase/chase.js`, with the options of `begin()` in `js/chase/run.js`. All chance of the route is `run.rnd()`. Times are kept in beats.
 - **What a run practises:** `run.focus` is scales, chords, reading, or a mix of all three. `route.js` says what comes when, and `key.js` picks the one key of a run. The notes are made in `inkey.js` from `js/content/scales.js`.
 - **A new obstacle:** a file in `js/chase/kinds/` and a line in `list.js` there. It calls `rush(run, it)` in `moves.js` when there is nothing more to do for it.
-  - The ramp is `kinds/leap.js`: the scale of the key, which a run for scales plays up to the whole octave.
+  - The ramp is `kinds/leap.js`: the scale of the key, which a run for scales plays up to the whole octave. The third ramp for the scale and every second one after it are without the band (`ramp()` in `inkey.js` says which, and `away()` of the ramp when it is silent). Your place then goes by your own first note.
   - A wall takes chord 1, 4 or 5 the way the player has already done it steadily (`WAYS` in `inkey.js`). After the changes, eight walls carry the chords of a real tune (`walltune.js`).
   - The tunnel is `kinds/tunnel.js`, with its rules in `ear.js`. It comes once your warm-up has a tune by ear.
 - **What the signs say:** `deck.js` says what the lanes ask for, and `reads.js` takes the notes from what you read. `signs.js` draws a sign. `reading.js` keeps how you read each note, and `save.chase.slow` has up to three that stand out. `tunes.js` spells a tune you know.

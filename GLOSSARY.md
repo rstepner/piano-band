@@ -184,7 +184,7 @@ _Avoid_: Race, runner, mini game (_Race your ghost_ is the name of a button, for
 The notes that stand over a lane and say what to play.
 
 **Ramp, wall, tunnel**:
-Obstacles of the chase. A ramp takes a scale, a wall takes a chord in time, a tunnel is played by ear. In a run for chords the walls also carry the chords of a real tune, a tune on the walls.
+Obstacles of the chase. A ramp takes a scale, and on some ramps the band stops after your first note and is back when you land. A wall takes a chord in time, a tunnel is played by ear. In a run for chords the walls also carry the chords of a real tune, a tune on the walls.
 
 **Route of the day**:
 The first run of a day: one minute, on the same road for everybody.
