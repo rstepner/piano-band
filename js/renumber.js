@@ -101,13 +101,15 @@ const CHANGES = [
     easier: {
       maryEven: 'mary',
       bellsBoth: 'L3b',
+      lightlyRow: 'L3b',
+      longAgo: 'L6b',
       maryChords: 'susannaChords',
       goodKing: 'L7b',
       joyD: 'nowell',
       starBroken: 'bellsRock',
       nunSharp: 'L33b',
     },
-    leads: '1575:2070891054',
+    leads: '1598:730784926',
   },
 ];
 export const LIST = CHANGES.length;

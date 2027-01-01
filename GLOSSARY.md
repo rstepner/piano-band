@@ -125,6 +125,9 @@ _Avoid_: Section, chunk
 The line over a part of a tune, with one thing about how the hand plays it.
 _Avoid_: Tip, hint (that one comes after a wrong key)
 
+**Second tune**:
+The tune you play after the first, in a lesson whose new thing is hard. The lesson is learned with it. You play both: it is no choice between two.
+
 **Piece so far**:
 The parts of a tune you have learned, joined and played in time, before the next part comes.
 _Avoid_: Review, recap

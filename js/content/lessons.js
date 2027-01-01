@@ -437,6 +437,28 @@ export const LESSONS = [
         right: 'E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4 D4 E4:4 F4 F4 F4 F4 F4 E4 E4 E4 E4 D4 D4 E4 D4:2 G4:2',
         left: 'C3:4 C3:4 C3:4 C3:4 F3:4 C3:4 G3:4 G3:4',
       }),
+      // the second tune: the hands were together already, so no part is for one hand
+      tune({
+        id: 'lightlyRow',
+        t: 'Lightly Row',
+        parts: [
+          ['Two skips', 1, 2, 0, 'G down to E, then F down to D. The left hand plays C, then G.'],
+          ['Up five keys', 3, 4, 0, 'From C up to G, one finger for each key. The left hand plays C in both bars.'],
+          ['Ending', 7, 8, 0, 'Two skips up, C, E, G, and a long E. The left hand plays G, then C.'],
+          ['All on D', 9, 10, 0, 'D five times, then up to F. The left thumb plays G in both bars.'],
+          ['All on E', 11, 12, 0, 'The same, one key higher. Now the left hand plays C.'],
+        ],
+        src: 'The Golden Book of Favorite Songs, Hall and McCreary, Chicago 1915 and 1923, page 86, read from a scan (archive.org, the-golden-book-of-favorite-songs): a German folk song. Printed in G in 2/4, moved to C with every note twice as long. The long notes of bars 8 and 16 fill their bar. Left hand written for the game',
+        bar: 4,
+        hb: 2,
+        bpm: 90,
+        pos: 28,
+        hand: BOTH,
+        h: 'C C G G C C C C C C G G C G C C G G G G C C C C C C G G C G C C',
+        right: `G4 E4 E4:2 F4 D4 D4:2 C4 D4 E4 F4 G4 G4 G4:2 G4 E4 E4:2 F4 D4 D4:2 C4 E4 G4 G4 E4:4
+          D4 D4 D4 D4 D4 E4 F4:2 E4 E4 E4 E4 E4 F4 G4:2 G4 E4 E4:2 F4 D4 D4:2 C4 E4 G4 G4 E4:4`,
+        left: 'C3:4 G3:4 C3:4 C3:4 C3:4 G3:4 G3:4 C3:4 G3:4 G3:4 C3:4 C3:4 C3:4 G3:4 G3:4 C3:4',
+      }),
     ],
   },
   {
@@ -777,6 +799,29 @@ export const LESSONS = [
         },
         h: 'C C C C C C G G C C C C C G C C',
         x: `C4:.5 D4:.5 ${sus}E4 G4 G4:1.5 A4:.5 ${sus}G4 E4 C4:1.5 D4:.5 ${sus}E4 E4 D4 C4 B2~4+D3~4+G3~4+D4:3 C4:.5 D4:.5 ${sus}E4 G4 G4:1.5 A4:.5 ${sus}G4 E4 C4:1.5 D4:.5 C3~2+E3~2+G3~2+E4 E4 B2~2+D3~2+G3~2+D4 D4 C3~3+E3~3+G3~3+C4:3`,
+      }),
+      // the second tune. Its name is printed with a comma, which would cut it short here (short() in pieces.js)
+      tune({
+        id: 'longAgo',
+        t: 'Long Long Ago',
+        parts: [
+          ['Up to A', 1, 2, 0, 'The second E has finger 2, so that finger 5 gets to A. The chord is C in both bars.'],
+          ['Down twice', 3, 4, 0, 'Back to your five keys, with finger 5 on G. The last bar has two chords: G and C.'],
+          ['Ending', 7, 8, 0, 'D and E once more, then home to C. One chord in each bar: G, then C.'],
+        ],
+        src: 'Thomas H. Bayly, in The Golden Book of Favorite Songs, Hall and McCreary, Chicago 1915 and 1923, page 34, read from a scan (archive.org, the-golden-book-of-favorite-songs): the first eight bars. Printed in F, moved to C. The dotted eighth of bar 7 is made even, and the pause over it is left out. Left hand written for the game',
+        bar: 4,
+        hb: 2,
+        bpm: 80,
+        rf: '112323 4542 5432 4321 112323 4542 543232 1',
+        hand: {
+          keys: {...CCH, ...CPOS},
+          text: 'The left hand plays each chord on beat 1 and holds it. Right thumb starts on middle C.',
+        },
+        h: 'C C C C G G G C C C C C G G C C',
+        right: `C4 C4:.5 D4:.5 E4 E4:.5 F4:.5 G4 A4:.5 G4:.5 E4 r G4 F4:.5 E4:.5 D4 r F4 E4:.5 D4:.5 C4 r
+          C4 C4:.5 D4:.5 E4 E4:.5 F4:.5 G4 A4:.5 G4:.5 E4 r G4 F4:.5 E4:.5 D4 E4:.5 D4:.5 C4:2 r:2`,
+        left: `${C}:4 ${C}:4 ${G}:4 ${G}:2 ${C}:2 ${C}:4 ${C}:4 ${G}:4 ${C}:2 r:2`,
       }),
     ],
   },

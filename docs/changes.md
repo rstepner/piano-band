@@ -39,6 +39,9 @@ One entry for each thing you may want to change: where it is, and the rules that
   - Each lesson adds one new thing, and keeps to the `topics` of its place.
   - No tune of a lesson, gig or big piece has a sign, a rhythm or a move of the hand that no earlier lesson explained. A sign is explained in the lesson where it first shows up.
   - A lesson ends with its tune, the one that shows it is learned. Only layers of the big piece may follow it.
+  - A lesson whose new thing is hard for both hands has a second tune, right after the first (ADR 0008).
+    - It is one more `tune()` at the end of `parts`, with parts of its own, none of them for one hand. The lesson then goes by this one (`tuneOf()` in `js/play/progress.js`), and the first only has to be played to its end.
+    - No lesson is added, so `CHANGES` in `js/renumber.js` needs only the new sum in its last entry, and the tune that shows that an old save is past it.
   - The step before the tune practises the hardest thing in it.
   - After hands together, no more than two lessons in a row are for one hand.
 - **The show at the start of a lesson:** `SHOWS` in `js/content/shows.js`, one entry for a lesson, by the id of its first step. The top of the file says how to write one. `js/draw/show.js` draws it and `js/play/copy.js` plays it. The lamp shows it again. A lesson without an entry starts with its intro or its bit.

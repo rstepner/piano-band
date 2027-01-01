@@ -31,6 +31,7 @@ export const FINGERS = {
   L7b: [MINUET + '21231 2', '53234511'],
   L8c: [, '51'.repeat(6) + '515515'],
   bellsBoth: [, '55552511'],
+  lightlyRow: [, '5155511511555115'],
   bunsRest: [, '55515'.repeat(2)],
   three: [, '5525'],
   lavender: [, '55225515'],
