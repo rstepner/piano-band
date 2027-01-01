@@ -1,6 +1,6 @@
 // The chase: practice that you steer with your keys. Three lanes with a sign each: play its notes to swerve into it. A wall takes its chord, in time.
 // It is no run like the others (g in js/state.js stays null). This file is its page, its clock and its way in and out. The rules are in run.js, and
-// README.md, "The chase", tells where everything else goes. While it is up all keys come here first (js/screens/onkey.js).
+// docs/changes.md, "The chase", tells where everything else goes. While it is up all keys come here first (js/screens/onkey.js).
 
 import {$, flow, save, sleep, src, store} from '../state.js';
 import {audio, ctx, rouse, struckAt, vol} from '../sound.js';
