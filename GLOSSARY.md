@@ -141,7 +141,7 @@ _Avoid_: Passed, completed, mastered
 The same by microphone, which can't hear timing. It opens the road as learned does.
 
 **Coming back**:
-A new tune that returns the next day and again a week later.
+A new tune that returns the next day, again a week later, and once more a month after that.
 _Avoid_: Review, spaced repetition
 
 ## The chase

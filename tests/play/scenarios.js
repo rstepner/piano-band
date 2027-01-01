@@ -1565,8 +1565,8 @@ export const SCENARIOS = {
       ...without(doneTo(4), 'odeEven', {0: 1, 1: 1, 2: 1}),
       flag: {beat: 1},
       fin: {maryEven: 1, mary: 1},
-      last: {mary: '2026-01-14'},
-      back: {mary: ['2026-01-14', 0]}, // due today
+      last: {mary: '2025-12-16'},
+      back: {mary: ['2025-12-16', 2]}, // due today, a month after the last time
     }),
     async run(t) {
       const page = () => words(t, SEL.warm);
@@ -1594,9 +1594,11 @@ export const SCENARIOS = {
         /Go on with today.*Mary Had a Little Lamb comes back\. 1 part to go/.test(button),
       );
       await t.enter('career');
+      must('how long ago: ' + (await page()), (await page()).includes('You learned it a month or more ago.'));
       await t.tap('warmGo');
       await run(t, 'mary', {dur: lengths(byId('mary')), ledBeat: 60000 / byId('mary').bpm});
       must('and then the day is done: ' + (await page()), (await page()).includes('Done for today'));
+      must('and it has no more days to wait for', !(await saved(t)).back.mary);
     },
   },
   // a lesson that came into the list behind you: today brings it before what is next, says why, and has the same end

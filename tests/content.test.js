@@ -53,7 +53,8 @@ const {readFile} = await import('../js/content/musicxml.js');
 const {addSong, addedSong, build, dropSong} = await import('../js/content/added.js');
 const {bows} = await import('../js/content/strings.js');
 const {ahead, chordPart, chordsOf, rounds, scaleOf, stopsOf} = await import('../js/content/path.js');
-const {PASS, dueBack, earn, gigPassed, gigStars, mayComeBack, tuneOf} = await import('../js/play/progress.js');
+const {PASS, dueBack, earn, gigPassed, gigStars, keepComing, mayComeBack, tuneOf} =
+  await import('../js/play/progress.js');
 const {LEADS} = await import('../js/renumber.js');
 const {sumOf} = await import('../js/sync.js');
 const {SONG, back, low, n, score} = await import('./song.js');
@@ -1026,6 +1027,38 @@ test('the big piece comes back by itself only when it is yours, and any other tu
   assert.equal(dueBack().id, 'prelude');
   assert.equal(mayComeBack('prelude'), true);
   Object.assign(save, {back, mine});
+});
+test('a new tune comes back after a day, a week and a month, and then no more', t => {
+  const {back, mine, fin} = save,
+    p = tuneOf(LESSONS[0]),
+    on = day => t.mock.timers.setTime(Date.parse(day + 'T12:00')),
+    how = () => dueBack()?.how;
+  t.mock.timers.enable({apis: ['Date']});
+  Object.assign(save, {back: {}, mine: {[p.id]: 1}, fin: {}});
+  on('2026-01-01');
+  keepComing(p, true, true);
+  assert.equal(how(), undefined);
+  for (const [early, day, word] of [
+    ['2026-01-01', '2026-01-02', 'new'],
+    ['2026-01-08', '2026-01-09', 'week'],
+    ['2026-02-07', '2026-02-08', 'month'],
+  ]) {
+    on(early);
+    assert.equal(how(), undefined, `${early}: too early`);
+    assert.equal(dueBack(day).how, word);
+    on(day);
+    assert.equal(how(), word);
+    assert.equal(keepComing(p, true), 'held');
+    save.fin[p.id] = 1;
+  }
+  assert.deepEqual(save.back, {});
+  assert.equal(dueBack('2027-01-01'), undefined);
+  // when it does not go well after the month, it begins again the day after, and is still yours
+  save.back = {[p.id]: ['2026-01-09', 2]};
+  assert.equal(keepComing(p, false), 'again');
+  assert.deepEqual(save.back[p.id], ['2026-02-08', 0]);
+  assert.equal(save.mine[p.id], 1);
+  Object.assign(save, {back, mine, fin});
 });
 test('your own song fits together, whichever cards you take', () => {
   const one = list => list[Math.floor(Math.random() * list.length)];

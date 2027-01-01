@@ -41,21 +41,22 @@ export const playedToday = id => {
 export const longestAgo = ps => ps.reduce((a, b) => (a && lastDay(a.id) <= lastDay(b.id) ? a : b), null);
 
 // ---------- a new tune comes back ----------
-// The tune of a lesson comes back in the rehearsal on the first day after it was new, and once more a week after that. From then on it is one of the old tunes.
+// The tune of a lesson comes back in the rehearsal on the first day after it was new, again a week after that, and a last time a month after that. From then on it is one of the old tunes.
 // One that is not yours yet comes back every day, before all others. A song you added never does: it waits on its own road, and is no part of the career.
 // A later day is as good: nothing is lost. save.back: for each tune on its way, the day it was played and which of the waits it is in.
-const WAITS = [1, 7]; // days
+const WAITS = [1, 7, 30], // days
+  HOW = ['new', 'week', 'month']; // what each wait is called
 const waited = ([day, k], on = today()) => Math.round((Date.parse(on) - Date.parse(day)) / 864e5) - WAITS[k];
 const missed = id => !!goalFor(id) && !save.mine[id] && !save.through?.[id];
 // The big piece of a place (layers.js) never comes back by itself before it is yours, also not when you played it once: its layers teach it.
 export const mayComeBack = id => !LAYERS[id] || !!save.mine[id];
-// the tune that is due, the one that waited longest first. week: it is there for the second time. missed: it is not yours yet. on: the day, today if left out
+// the tune that is due, the one that waited longest first. how: which wait is over, 'new', 'week' or 'month'. missed: it is not yours yet. on: the day, today if left out
 export function dueBack(on = today()) {
   const [id, back] =
     Object.entries(save.back || {})
       .filter(([id, b]) => waited(b, on) >= 0 && mayComeBack(id))
       .sort(([x, a], [y, b]) => missed(y) - missed(x) || waited(b, on) - waited(a, on))[0] || [];
-  return id && {id, week: back[1] > 0, missed: missed(id)};
+  return id && {id, how: HOW[back[1]], missed: missed(id)};
 }
 export const tomorrow = p => {
   (save.back ||= {})[p.id] = [today(), 0];

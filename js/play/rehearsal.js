@@ -1,7 +1,7 @@
 // Everything you practise, one part after another, with a row of signs between them. It has four beginnings:
 // The sitting of today, from the career sign on the first screen (sitting()): the tune that comes back, one round of keys, and what is next on the road. It is there once a day, and goes on where you left it (day.js). Its back button leads to where you began it.
 // A lesson, from its star on the road (rehearse()), when it is not the next one, which begins the sitting of today: the steps of it that are still to do, its tune while that is not yours, or all of them once it is learned.
-// The warm-up, from the rehearsal, one of the three signs on the first screen (warmup()): the basics, and only what your lessons have taught (readMost() and its neighbours in progress.js). A minute of the chase (js/chase/), a piece for the next member of the band, a tune that was new last time or a week ago (dueBack() in progress.js),
+// The warm-up, from the rehearsal, one of the three signs on the first screen (warmup()): the basics, and only what your lessons have taught (readMost() and its neighbours in progress.js). A minute of the chase (js/chase/), a piece for the next member of the band, a tune that was new last time, or that you learned a week or a month ago (dueBack() in progress.js),
 // a scale or the chords of two keys you know, a tune by ear, a fresh reading line, and a tune you know, from the next gig once its lessons are learned.
 // One piece that you choose (practise()), or your own song, from its star on the road.
 // The short lesson before a booking has the same row of signs: the parts of its song, one after another, and then the whole song, which is the booking itself.
@@ -183,11 +183,16 @@ export function mixKeys(list) {
 const tune = (p, more) => own('tune', short(p), () => p, {id: p.id, ...more});
 const notYours = p =>
   `It is not yours yet. Play ${needed(p.ev.length)} of its ${p.ev.length} notes right, and in time with the band.`;
-// the tune that was new last time, or a week ago
+// the tune that was new last time, or that you learned a week or a month ago
 function comeBack() {
   const back = dueBack();
-  return back && byId(back.id) && backAgain(back.id, back.missed ? 'missed' : back.week ? 'week' : 'new');
+  return back && byId(back.id) && backAgain(back.id, back.missed ? 'missed' : back.how);
 }
+const SINCE = {
+  new: 'It was new last time.',
+  week: 'You learned it a week or more ago.',
+  month: 'You learned it a month or more ago.',
+};
 const backAgain = (id, how) => {
   const p = byId(id),
     missed = how === 'missed',
@@ -202,9 +207,7 @@ const backAgain = (id, how) => {
         slowly(p);
       },
     }),
-    why: missed
-      ? notYours(p)
-      : `${how === 'week' ? 'You learned it a week or more ago.' : 'It was new last time.'} Play it once more, so that it stays.`,
+    why: missed ? notYours(p) : `${SINCE[how]} Play it once more, so that it stays.`,
     as: ['back', id, how],
   });
 };
