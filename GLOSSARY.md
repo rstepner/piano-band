@@ -121,6 +121,10 @@ What is played between two pages of a sitting or a warm-up. Say which part you m
 About two bars cut out of a tune, learned before the whole of it.
 _Avoid_: Section, chunk
 
+**Cue**:
+The line over a part of a tune, with one thing about how the hand plays it.
+_Avoid_: Tip, hint (that one comes after a wrong key)
+
 **Piece so far**:
 The parts of a tune you have learned, joined and played in time, before the next part comes.
 _Avoid_: Review, recap

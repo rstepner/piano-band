@@ -232,7 +232,7 @@ function knownFirst(back) {
 }
 const reunion = id => tune(byId(id), {why: 'It has been a while. Start with one you know.', as: ['reunion', id]});
 
-// The tune of a lesson comes after its parts (content/sections.js), so that nothing in it is new. Each says what it takes from the steps before.
+// The tune of a lesson comes after its parts (content/sections.js), so that nothing in it is new. Each has one line over it, a cue for the hand.
 // How it goes on from there is said step by step on the strip (teach.js), not here.
 const taughtPart = (icon, x, more) =>
   own(icon, x.t, () => x, {taught: true, bit: true, hands: places(x), hear: false, why: '', ...more}); // it is played for you anyway, so there is no ear

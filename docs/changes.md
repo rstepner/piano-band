@@ -49,7 +49,10 @@ One entry for each thing you may want to change: where it is, and the rules that
   - Once the drill was played, all parts stand together before their tune.
   - A lesson without `after` has its whole intro, the bit and the drill first.
 - **The bit to hear, copy and read:** after the intro the game plays a short bit, you find it by ear, then you read the same notes (`js/play/copy.js`). `js/content/hear.js` picks the bit from the first piece. `hear: {part, from, n}` in the lesson picks another.
-- **The parts before the tune:** `parts` of the tune (`js/content/sections.js`), as long as ADR 0014 says, each with one line that says what it takes from the steps before. A test tells when a tune has none.
+- **The parts before the tune:** `parts` of the tune (`js/content/sections.js`), as long as ADR 0014 says, each with one line over it. A test tells when a tune has none.
+  - The line is one cue for the hand (ADR 0014), in under 110 letters. It is true for the notes and fingers of its part, and never lists the notes. It can name one note or finger.
+  - Two parts in a row never have the same cue, and a cue does not repeat what the intro of its lesson said. For how you sit it has the words of `posture()` in `js/draw/hands.js`.
+  - So far only the garage has cues. From the open mic on the lines are still the old ones, which say what a part takes from the steps before. Some of them are the only place that explains a sign or a word: such a line stays until a step of the intro explains it.
   - `buildUp()` in `js/play/rehearsal.js` makes them, and they stand in front of the tune. After a part, `growing()` puts in the piece so far, and `joint` of it is the beat where its newest part begins.
   - `together()` in `js/play/lead.js` starts the piece so far with a rest at that beat (`takeRest()`), and `speedUp()` in `js/play/finish.js` starts the round without it. By microphone, when you lead, and when it comes once more with the hand, there is no rest.
   - When only the tune is left, they are behind the button "Its parts first".

@@ -1,7 +1,7 @@
 // The parts of a song, for the short lesson before a booking and before the tune of a lesson (play/rehearsal.js). Each is a piece of its own, cut out of the song.
 //
 // parts of a tune: [name, first bar, last bar, up, why, hand], with bars counted from 1. up: the beats that lead in before its first bar, when that is not 0.
-// why: for the tune of a lesson, what it takes from the steps before. hand: 'l' or 'r' when you play only that one, and the band plays the other.
+// why: for the tune of a lesson, the line over the part: one cue for the hand (ADR 0014). hand: 'l' or 'r' when you play only that one, and the band plays the other.
 // A part that comes back in the song is there once.
 
 import {barFrom, barLen, barNo, layout} from '../music.js';
