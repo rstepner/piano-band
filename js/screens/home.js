@@ -29,6 +29,7 @@ import {
   nextUp,
   starsOf,
   stepsDone,
+  tuneOf,
 } from '../play/progress.js';
 import {openWriting} from '../play/write.js';
 import {ended, finale, finaleLeft} from '../play/finale.js';
