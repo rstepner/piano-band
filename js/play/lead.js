@@ -4,7 +4,20 @@
 // Each of these turns has a moment of its own, in which nothing sounds and no key counts: turn() says what comes now.
 
 import {$, g, save, seq, src, to} from '../state.js';
-import {barFrom, barLen, barName, barNo, inBar as into, lacking, left, octaveOff, span, straight, swung, top} from '../music.js';
+import {
+  barFrom,
+  barLen,
+  barName,
+  barNo,
+  inBar as into,
+  lacking,
+  left,
+  octaveOff,
+  span,
+  straight,
+  swung,
+  top,
+} from '../music.js';
 import {click, ctx, struckAt} from '../sound.js';
 import {ic} from '../draw/art.js';
 import {

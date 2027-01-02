@@ -1016,6 +1016,7 @@ export const SCENARIOS = {
       await t.evalIn(async () => ((await import('/js/state.js')).save.mode.L33b = {me: 1}));
       await choose(t, 'L33b');
       await t.tap('play');
+      await t.adv(5000, 'the word about the pedal is over');
       await t.press(37);
       must('you lead: the right hand is still asked for', (await t.evalIn(() => robot.at())) === 0);
       await t.press(56);
