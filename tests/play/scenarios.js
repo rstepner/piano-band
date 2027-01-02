@@ -5057,7 +5057,7 @@ export const SCENARIOS = {
       // played once: its page comes straight away, and the road is behind a button
       await t.evalIn(async id => ((await import('/js/state.js')).save.fin[id] = 1), id);
       await open();
-      must('its parts first: ' + (await words(t, 'recap')), (await words(t, 'recap')) === 'Its parts first');
+      must('its parts first', (await words(t, SEL.recap)) === 'Its parts first');
       await t.tap('recap');
       must('they are on the road', (await onRoad()) && !(await shown(t, SEL.warm)));
       await open();
