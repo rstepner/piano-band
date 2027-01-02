@@ -79,6 +79,7 @@ const {
   tuneOf,
 } = await import('../js/play/progress.js');
 const {daySays, oneMore} = await import('../js/play/day.js');
+const {beyondAt, beyondSays, newSongs} = await import('../js/play/beyond.js');
 const {LEADS} = await import('../js/renumber.js');
 const {sumOf} = await import('../js/sync.js');
 const {SONG, back, low, n, score} = await import('./song.js');
@@ -2243,11 +2244,55 @@ test('after the finale the sign asks for no concert, and the page says only what
       return daySays(() => []).line;
     };
   assert.equal(sign({}), 'Your last concert.', 'the finale is still to come');
-  assert.equal(sign({finale: 1}), 'Play what you like.');
+  assert.match(sign({finale: 1}), /^A new tune: .+\.$/);
+  assert.equal(nextUp(0).id, 'gig', 'a place that is done shows its gig');
+  save.beyond = 1;
+  assert.equal(sign({finale: 1}), 'Your own music.');
+  assert.equal(oneMore(), 'One more');
+  delete save.beyond;
   Object.assign(save, {lines: {0: 1}});
   assert.equal(youCan(8), 'You play both hands in 8 keys, read new music, play with a band, and wrote a song.');
   Object.assign(save, {lines: undefined, song: undefined});
   assert.equal(youCan(3), 'You play both hands and play with a band.');
+  Object.keys(save).forEach(k => delete save[k]);
+  Object.assign(save, was);
+});
+test('after the finale a tune, your own music, a solo and a key take turns, also when all of them are done', () => {
+  const was = {...save},
+    kinds = () => [0, 1, 2, 3, 4, 5, 6, 7].map(beyondAt),
+    hall = {
+      ...{open: HALL + 1, from: undefined, low: undefined, day: undefined, passed: {}, through: {}, last: {}, lacks: {}},
+      ...{back: {}, best: {}, keys: {}, song: undefined, star: {['gig' + HALL]: 3}},
+      pd: Object.fromEntries(LESSONS.map(l => [l.id, Object.fromEntries(l.parts.map((_, k) => [k, 1]))])),
+      mine: Object.fromEntries(LESSONS.map(l => [tuneOf(l).id, 1])),
+      fin: {finale: 1, ...Object.fromEntries(LESSONS.map(l => [tuneOf(l).id, 1]))},
+    },
+    turns = all => assert.deepEqual(all.map(x => x.kind), ['tune', 'own', 'solo', 'key', 'tune', 'own', 'solo', 'key']);
+  Object.assign(save, hall);
+  const first = kinds();
+  turns(first);
+  assert.equal(first[0].id, newSongs().find(p => p.id !== 'own').id, 'the first of the new songs');
+  assert.deepEqual([first[2].id, first[6].id, first[3].id], ['L23c', 'L25b', 'C1']);
+  assert.equal(beyondSays(3), 'A new key: C major');
+  save.keys = {C: {level: 1, day: '2026-01-01'}};
+  assert.equal(beyondAt(3).id, 'G1', 'the next one on the wheel');
+  save.back = {L23c: ['2026-01-01', 0]};
+  assert.equal(beyondAt(2).id, 'L25b', 'no tune twice in a day');
+  // everything played, and every key steady
+  Object.assign(save, {
+    back: {},
+    fin: Object.fromEntries(ALL.map(p => [p.id, 1])),
+    keys: Object.fromEntries(SC1.map(p => [p.of, {level: 5, day: '2026-01-01'}])),
+  });
+  newSongs().forEach(p => (save.fin[p.id] = 1)); // your own song has an id of its own
+  assert.deepEqual(newSongs(), []);
+  const again = kinds();
+  turns(again);
+  again.forEach(({kind, id}) => assert.ok(kind === 'own' ? !id : byId(id).ev.length, kind));
+  again.forEach((_, n) => assert.ok(beyondSays(n)));
+  assert.match(beyondSays(0), /^A tune again: /);
+  save.last = {[again[0].id]: run.today()};
+  assert.notEqual(beyondAt(0).id, again[0].id, 'not one that was played today');
   Object.keys(save).forEach(k => delete save[k]);
   Object.assign(save, was);
 });
@@ -2678,6 +2723,10 @@ test('a song of the songbook that no lesson teaches has the same road, and start
     assert.deepEqual([tempo(p), tempo(plain), gigPace(plain)], [Math.round(0.7 * printed), printed, 1], id);
     keepComing(p, true);
     assert.deepEqual(save.back, {}, 'it takes no place of a lesson tune');
+    save.fin = {finale: 1};
+    keepComing(p, true);
+    assert.ok(save.back[id], 'after the finale it comes back like any tune');
+    Object.assign(save, {fin: {}, back: {}});
     save.fin[id] = 1;
     assert.equal(tempo(p), printed, 'who knows it is not slowed down');
     assert.deepEqual(stopsOf(p).find(s => s.id === 'whole').done, [true]);

@@ -5289,7 +5289,40 @@ export const SCENARIOS = {
       must('and taken out again', (await saved(t)).look.piano === 'dream');
       await t.evalIn(async () => (await import('/js/screens/front.js')).front());
       const sign = await words(t, SEL.career);
-      must('the road asks for no concert: ' + sign, sign.includes('Play what you like') && !/concert/i.test(sign));
+      must('the day has a tune: ' + sign, /A (new tune|tune again): /.test(sign) && !/concert/i.test(sign));
+      // the sitting has that tune, and then the encore
+      await t.enter('career');
+      const parts = (await saved(t)).day[1],
+        ours = parts.filter(([what]) => what === 'beyond');
+      must('one tune of number 0: ' + J(parts), ours.length > 0 && ours.every(x => x[1] === 0 && x[2] === ours[0][2]));
+      must('and the encore at the end', parts.at(-1)[0] === 'encore' && parts.at(-1)[1] !== ours[0][2]);
+      must('the sign had its name', sign.includes(short(byId(ours[0][2]))));
+      // the day after that one was played: your own music, which the game does not hear
+      await t.evalIn(k => {
+        const save = JSON.parse(localStorage[k]);
+        delete save.day;
+        localStorage[k] = JSON.stringify({...save, beyond: 1});
+      }, KEY);
+      await t.reload();
+      await t.road();
+      await t.tap('homeBtn');
+      must('the next one: ' + (await words(t, SEL.career)), (await words(t, SEL.career)).includes('Your own music.'));
+      await t.enter('career');
+      const comes = () => words(t, '#warm .tell h2');
+      for (let i = 0; i < 9 && (await comes()) !== 'Bring your own music'; i++) await t.tap('warmSkip');
+      must('its page: ' + (await comes()), (await comes()) === 'Bring your own music');
+      must('a song can be added', (await words(t, SEL.warmSkip)) === 'Add a song' && (await shown(t, SEL.pass)));
+      await t.adv(1000, 'the page is up');
+      await t.press(96);
+      must('the keys are for your music', (await comes()) === 'Bring your own music' && (await saved(t)).beyond === 1);
+      await t.tap('warmSkip');
+      must('that leads to the songbook', (await words(t, '#card')).includes('Songbook'));
+      await t.evalIn(async () => (await import('/js/screens/front.js')).front());
+      await t.enter('career');
+      must('and it still waits', (await comes()) === 'Bring your own music');
+      await t.tap('warmGo');
+      must('you say that you played it', (await saved(t)).beyond === 2);
+      must('and the encore follows: ' + (await words(t, SEL.warm)), (await words(t, SEL.warm)).includes('The encore'));
     },
   },
   // a phone that asks for no motion gets the last picture of a scene, and no hand moves

@@ -56,6 +56,10 @@ test('the best free run of the chase: the larger number counts, and an old save 
   assert.deepEqual(both({chase: {ride: 900}}, {chase: {ride: 1200}}).chase, {ride: 1200});
   assert.deepEqual(both({chase: {best: 5000}}, {chase: {ride: 900}}).chase, {best: 5000, ride: 900});
 });
+test('how many things after the finale were done: the larger number counts, and an old save has none', () => {
+  assert.equal(both({beyond: 3}, {beyond: 5}).beyond, 5);
+  assert.equal(both({beyond: 2}, {}).beyond, 2);
+});
 test('how often a tune came back and held: the larger number counts, and an old save has none', () => {
   assert.deepEqual(both({held: {mary: 2, star: 1}}, {held: {mary: 1}}).held, {mary: 2, star: 1});
   assert.deepEqual(both({}, {held: {mary: 3}}).held, {mary: 3});

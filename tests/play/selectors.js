@@ -43,7 +43,7 @@ export const SEL = {
   recap: '#warm [data-w=recap]:not([hidden])',
   otherTune: '#warm [data-w=or]:not([hidden])',
   face: id => `#warm [data-face="${id}"]`, // one of the left hands for the same tune
-  pass: '#warm .pass:not([hidden])', // past the encore, where it has two tunes
+  pass: '#warm .pass:not([hidden])', // past the encore, where it has two tunes, and past your own music
   warmup: '#card [data-warmup]',
   told: '#warm:not([hidden]) .tell', // the page after a part: how it went, and what comes next
   taught: '#teach .words',

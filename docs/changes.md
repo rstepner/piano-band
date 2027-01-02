@@ -272,6 +272,10 @@ One entry for each thing you may want to change: where it is, and the rules that
 - **The hall and the finale:** `HALL` in `js/content/venues.js` is the one place without lessons: the last concert, then `js/play/finale.js`.
   - After the scene of the end, `js/screens/last.js` shows what the road has taught you, each time. `youCan()` in `js/play/why.js` has the line, and says nothing that the save does not show.
   - From then on `ended()` in `js/play/progress.js` is true, and the first screen, the songbook and the pages of the rehearsal no longer ask for the concert.
+  - The day then has one more thing in the place of the next lesson (ADR 0013). `nextUp()` calls it `beyond`, and `js/play/beyond.js` says what it is: a tune from the songbook, your own music, a solo or a key, in turn. A new kind goes at the end of `KINDS` there. The turn of a save then moves once, and nothing else of it changes.
+    - `save.beyond` counts how many were done, and is never shown. `beyondParts()` in `js/play/rehearsal.js` makes the parts, and `MAKE.beyond` makes them again. The id of the tune stands in `save.day`, so it stays the same all day.
+    - A song that no lesson teaches comes with its parts, as `roadSong()` has them, and comes back on later days like the tune of a lesson (`keepComing()`).
+    - While you play your own music (`paper` of the part) the keys do nothing on the page, and you say yourself that you have played.
 
 ## Bookings and the shop
 
