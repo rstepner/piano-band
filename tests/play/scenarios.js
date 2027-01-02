@@ -3279,7 +3279,7 @@ export const SCENARIOS = {
           const Now = Date;
           window.Date = class extends Now {
             constructor(...at) {
-              super(...(at.length ? at : [Now.now() + 864e5]));
+              super(...(at.length ? at : [new Now().getTime() + 864e5]));
             }
           };
         });
