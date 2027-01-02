@@ -944,8 +944,8 @@ body.run:is(.bare, .slim) #keys {
   right: auto;
   top: var(--y);
   bottom: auto;
-  width: min(340px, calc(100% - 16px));
-  height: 98px;
+  width: var(--w, min(340px, calc(100% - 16px)));
+  height: var(--h, 98px);
 }
 /* a part of a tune is taught: words, the hand on its keys and a button, over the music (play/teach.js) */
 #teach {
@@ -2759,6 +2759,9 @@ body[data-ease] {
   .won:is(div):has(.touch) {
     --x: 140;
   }
+}
+/* a faster speed is on offer: the yellow button and Again stand where they always do */
+:is([data-kind='step'], [data-kind='faster']) {
   #again {
     --x: 696;
     --y: 294;
@@ -2775,6 +2778,8 @@ body[data-kind='step']:has(.nm) {
   .won:is(div) {
     --x: 59;
   }
+}
+body:is([data-kind='step'], [data-kind='faster']):has(.nm) {
   #again {
     --x: 640;
   }
@@ -2942,7 +2947,7 @@ body[data-kind='step'] {
     --w: 60;
   }
 }
-:is([data-kind='again'], [data-kind='weak'], [data-kind='faster']) #play {
+:is([data-kind='again'], [data-kind='weak']) #play {
   .go {
     background: var(--cream);
   }
@@ -2957,29 +2962,27 @@ body[data-kind='step'] {
     --star: 76;
   }
   #faster {
-    --x: 320;
-    --y: 274;
-    --w: 240;
-    --h: 96;
-    gap: calc(10 * var(--u));
-    background: var(--yellow);
-    font-size: calc(28 * var(--u));
-    font-weight: 800;
+    --x: 386;
+    --y: 298;
+    --w: 146;
+    --h: 52;
+    gap: calc(6 * var(--u));
+    font-size: calc(19 * var(--u));
   }
-  #again {
-    --x: 580;
-    --y: 294;
-    --w: 60;
+  #faster .ic {
+    height: calc(24 * var(--u));
   }
-  #play {
-    --x: 656;
-    --y: 294;
-    --w: 60;
-  }
+}
+[data-kind='faster']:has(.nm) #faster {
+  --x: 334;
 }
 [data-kind='faster']:has(.touch) .won:is(div) {
   --star: 60;
   --y: 294;
+}
+[data-kind='faster']:has(.touch):has(.nm) .won:is(div) {
+  --star: 50;
+  --y: 299;
 }
 [data-kind='weak'] {
   .won:is(div) {
@@ -3107,9 +3110,6 @@ body[data-kind='step'] {
 /* there it would only play the whole tune again. Only on the result: the kind stays when the music is up, and Play is needed there */
 [data-kind='weak'][data-at='res'] #again[hidden] ~ #play {
   display: none;
-}
-[data-kind='faster'] #again[hidden] ~ #play {
-  --x: 580;
 }
 /* the end of a level: the piece of the road you just went */
 .little {
@@ -3287,22 +3287,11 @@ body[data-kind='step'] {
     --x: 206;
   }
 }
-.upright body[data-kind='faster'][data-at='res'] {
-  #faster {
-    --x: 95;
-    --y: 340;
-  }
-  #again {
-    --x: 135;
-    --y: 428;
-    --w: 60;
-    --h: 60;
-  }
-  #play {
-    --x: 235;
-    --y: 428;
-    --w: 60;
-  }
+/* over Again, beside the yellow button and clear of the next member of the band */
+.upright body[data-kind='faster'][data-at='res'] #faster {
+  --x: 272;
+  --y: 334;
+  --h: 40;
 }
 .upright body[data-kind='weak'][data-at='res'] {
   .won:is(div) {

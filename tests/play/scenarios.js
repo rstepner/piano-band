@@ -132,6 +132,44 @@ const playStep = async (t, id, k) => {
   await t.adv(50, `step ${k} of ${id}`);
 };
 
+// Your blues solo, from its first note to its result. All the way the keyboard is clear of the low notes of your line and of the next.
+const playSolo = async t => {
+  const ms = 60000 / byId('L23c').bpm;
+  await choose(t, 'L23c');
+  await t.tap('play');
+  await t.adv(6 * ms);
+  must('the keys of the solo are lit', (await words(t, '#keys')).split('•').length === 13);
+  const [seen, hidden] = await t.evalIn(async half => {
+    const [{g}, {onPage}] = await Promise.all([import('/js/state.js'), import('/js/draw/sheet.js')]),
+      hidden = new Set();
+    let seen = 0;
+    const look = () => {
+      const k = document.querySelector('#keys').getBoundingClientRect(),
+        lines = [...document.querySelectorAll('#score .sys')],
+        bar = document.querySelectorAll('#score .bar')[onPage(g.p, [g.turn])[0]],
+        L = lines.indexOf(bar.closest('.sys'));
+      for (const e of lines.slice(L, L + 2).flatMap(s => [...s.querySelectorAll('.ev')])) {
+        const r = e.getBoundingClientRect();
+        if (!r.width || !e.querySelector('ellipse.low')) continue;
+        seen++;
+        if (r.left < k.right && r.right > k.left && r.top < k.bottom && r.bottom > k.top)
+          hidden.add(`note ${e.dataset.i} in bar ${g.turn}`);
+      }
+    };
+    for (let i = 0; robot.has('#stage.jam') && i < 200; i++) {
+      look();
+      await robot.press([60, 63, 65, 66, 61, 70, 72, 75][i % 8], 80, 100);
+      await robot.advance(half - 100);
+    }
+    return [seen, [...hidden]];
+  }, ms / 2);
+  must('the low notes are free: ' + hidden, seen > 0 && !hidden.length);
+  must('the keys go when it is over', !(await shown(t, '#keys')));
+  await t.evalIn(() => Promise.all([robot.press(48), robot.press(60)]));
+  await t.adv(300, 'after');
+  must('no slips', (await resultOf(t)).slips === 0);
+};
+
 const OFF = Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map(n => [n, 'wrong'])); // some are lost where the key above is the note before
 const toTheDream = async t => {
   await t.tap('obDream');
@@ -996,6 +1034,60 @@ export const SCENARIOS = {
       );
     },
   },
+  // a tune in a key you know well goes faster only after a run with at most one slip in ten notes, though fewer right ones have their stars too. The button for it is never the yellow one
+  'faster-offer': {
+    store: J({...FULL, keys: {C: {level: 5}}}),
+    async run(t) {
+      const play = async slips => {
+        await choose(t, 'L1b');
+        await t.tap('play');
+        await t.play('L1b', {ledBeat: 750, slips});
+        must('the tune is over', (await screen(t)) === 'res');
+        const won = await wonStars(t);
+        must(`right and in time: ${won}`, won.some(w => /^Notes/.test(w)) && won.some(w => /^Steady/.test(w)));
+      };
+      // four of 30 notes, far enough apart that the band does not stop
+      await play({3: 'miss', 11: 'miss', 19: 'miss', 27: 'miss'});
+      must('no faster speed after four slips', !(await shown(t, '#faster')));
+      await play({});
+      must('80 to 96 after a clean run: ' + (await words(t, '#faster')), (await words(t, '#faster')) === '80 to 96');
+      for (const size of [
+        [932, 430],
+        [430, 760],
+      ]) {
+        await t.resize(...size);
+        const {yellow, moved, over, out} = await t.evalIn(() => {
+          const box = e => e.getBoundingClientRect(),
+            buttons = [...document.querySelectorAll('#setup > button')].filter(e => e.checkVisibility()),
+            isYellow = e => e && getComputedStyle(e).backgroundColor === 'rgb(255, 208, 90)',
+            play = document.querySelector('#play'),
+            spot = () => [box(play).x, box(play).y].map(Math.round).join(),
+            f = box(document.querySelector('#faster')),
+            others = [...buttons.filter(e => e.id !== 'faster'), ...document.querySelectorAll('#res .nm, #res .star')],
+            here = spot();
+          document.body.dataset.kind = 'step';
+          const usual = spot();
+          document.body.dataset.kind = 'faster';
+          return {
+            yellow: buttons.filter(e => isYellow(e) || isYellow(e.querySelector('.go'))).map(e => e.id),
+            moved: here !== usual,
+            over: others
+              .filter(e => {
+                const b = box(e);
+                return b.left < f.right && b.right > f.left && b.top < f.bottom && b.bottom > f.top;
+              })
+              .map(e => e.id || e.getAttribute('class')),
+            out: f.left < 0 || f.right > innerWidth || f.bottom > innerHeight,
+          };
+        });
+        must(`only Play is yellow at ${size}: ${yellow}`, yellow.join() === 'play');
+        must(`and it stands at its usual place at ${size}`, !moved);
+        must(`the button lies on nothing at ${size}: ${over}`, !over.length && !out);
+      }
+      await t.tap('#faster');
+      must('the speed is kept', (await saved(t)).mode.L1b.bpm === 96 && (await running(t)));
+    },
+  },
   // just inside and just outside a fifth of a beat, which is how far a note may be off to be in time, a right note that comes after it was given up, which is no slip, and the time a long note must be held
   edges: {
     store: J({...FULL, fin: {L1b: 1, L2b: 1}}),
@@ -1157,26 +1249,9 @@ export const SCENARIOS = {
     },
   },
   // a solo of your own: the keys are lit, any of them will do, and then the tune ends
-  jam: {
-    store: J(FULL),
-    async run(t) {
-      const ms = 60000 / byId('L23c').bpm;
-      await choose(t, 'L23c');
-      await t.tap('play');
-      await t.adv(6 * ms);
-      must('the keys of the solo are lit', (await words(t, '#keys')).split('•').length === 13);
-      await t.evalIn(async half => {
-        for (let i = 0; robot.has('#stage.jam') && i < 200; i++) {
-          await robot.press([60, 63, 65, 66, 61, 70, 72, 75][i % 8], 80, 100);
-          await robot.advance(half - 100);
-        }
-      }, ms / 2);
-      must('the keys go when it is over', !(await shown(t, '#keys')));
-      await t.evalIn(() => Promise.all([robot.press(48), robot.press(60)]));
-      await t.adv(300, 'after');
-      must('no slips', (await resultOf(t)).slips === 0);
-    },
-  },
+  // On its side the keyboard may have to lie on the music, upright it is on the stage.
+  jam: {store: J(FULL), size: {width: 932, height: 430}, run: t => playSolo(t)},
+  jamUpright: {store: J(FULL), size: UP, run: t => playSolo(t)},
 
   // the bit to fix ends in a solo bar, and you leave out its last note: the whole tune follows
   jamToFix: {

@@ -13,7 +13,7 @@ import {onPage, page, redden, veil} from '../draw/sheet.js';
 import {sharps} from '../draw/wheel.js';
 import {begin} from '../play/copy.js';
 import {LEVELS, grewToday, lifted} from '../play/keys.js';
-import {easier, fixBars, how, pm, slipBars, slowed, tempo} from '../play/modes.js';
+import {easier, fixBars, how, pm, slipBars, slowed, tempo, well as fewSlips} from '../play/modes.js';
 import {play} from '../play/run.js';
 import {between, fixGig, fixSong, goOn, partOver, playAgain, toChoice, warmup} from '../play/rehearsal.js';
 import {grown, halfMissed, meet, missedNotes} from '../play/finish.js';
@@ -256,7 +256,16 @@ function put() {
     well = !job && !crowd && song(cur) ? enough(won) : n >= PASS,
     best = takes?.reduce((a, b) => (gigStars(b) > gigStars(a) ? b : a)),
     end = !!crowd && over(v, best || won),
-    more = !job && song(cur) && !crowd && well && how(cur).lead && !slowed(cur) && lifted(cur) > tempo(cur);
+    // faster only after at most one slip in ten notes (ADR 0007), which is fewer than the notes star lets through
+    more =
+      !job &&
+      song(cur) &&
+      !crowd &&
+      well &&
+      fewSlips(missedNotes.size, cur.ev) &&
+      how(cur).lead &&
+      !slowed(cur) &&
+      lifted(cur) > tempo(cur);
   // the buttons lie among them, where style.css puts them for this kind of result
   document.body.dataset.kind = key
     ? 'key'

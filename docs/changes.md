@@ -73,6 +73,7 @@ One entry for each thing you may want to change: where it is, and the rules that
 - **Letters under the notes:** `lettersFor()` in `js/play/progress.js`. Your level sets them, and there is no setting: beside the finger numbers in the garage, after the note is played in the open mic, none after that. Reading lines and the dream never show one before you play.
 - **How fast a new tune goes:** `PACE` in `js/play/modes.js`, shares of the printed speed. It goes up when no more than one note in ten went wrong (ADR 0007). The parts of a song have a slow round first (`speedUp()` in `js/play/finish.js`). `save.pace` keeps both.
   - At a gig a tune goes at the same share (`gigPace()` there). A gig makes no tune faster. A tune of the open mic has the speed of the lesson tune it is made from (`like` in `js/content/duets.js`). Your own song, the scale of the audition, a booking, the dream and the finale go at the printed speed.
+- **The button for a faster speed** ("138 to 150"): `more` in `put()` in `js/screens/cards.js`. It shows after a tune with the band that went well with at most one slip in ten notes (`well()` in `js/play/modes.js`, ADR 0007), when the level of its key allows more than the speed you play at (`lifted()` in `js/play/keys.js`). It is never the yellow button: that stays Next, or Again when nothing comes next.
 - **When a lesson is learned** (ADR 0006): `learned()` in `js/play/progress.js`.
   - `RIGHT` and `STEADY` in `js/play/score.js` are the one place for the 85 and the 80 percent. The run must be with the band, and no slower than the first share of `PACE`.
   - `save.mine` keeps the ids of the tunes that are yours, and nothing takes one away.
@@ -223,7 +224,7 @@ ADR 0001 says why it stands still.
 - **Where you are:** `here()` in `js/draw/sheet.js`, told once a frame by `inBar()` in `js/play/lead.js`.
 - **Half a chord:** while the music waits for the rest of it, the notes that are down already have the colour of a played note (`downs()` in `js/draw/sheet.js`).
 - **The next line:** `lineAt()` in `js/draw/sheet.js`. At least two lines show wherever they can be read. `twins()` are the copies for the next round of a scale.
-- **The keyboard with the keys to press:** `beside()` in `js/draw/stage.js`. It never lies on the next line, as you read ahead there.
+- **The keyboard with the keys to press:** `beside()` in `js/draw/stage.js`. It never lies on the next line, as you read ahead there. In a solo it lies over the empty upper staff.
 - **Too early, too late:** `offTime()` in `js/draw/sheet.js` draws the red mark, on the left of a note that came too early and on the right of one that came too late.
 - **The wrong key you struck:** `js/draw/ghost.js` puts it beside the note that was due, for a second and a half. `strayed()` in `js/draw/sheet.js` says when: not in a gig, the dream or the finale.
 
