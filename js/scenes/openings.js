@@ -1,14 +1,15 @@
-// The opening of a gig, 5 to 7 seconds, one for each place: what happens there before the first tune. All end on the band ready to play, and a card with the name of the gig.
+// The opening of a gig, 5 to 7 seconds, one for each place: what happens there before the first tune. All end on the band ready to play, and a card with the name of the gig, under that of your band when it has one.
 // Each function below makes one, from {place, band, view, take}: band is who is in, view the part of the picture that is seen (x, y, width, height), take which take of a recording it is.
 // It gives how: what is drawn, as whole() takes it (set.js). at: where the card stands, in % from the left.
 // length, last, act: as in player.js. The card comes in the last beat.
 // A layer that is there only while it moves has opacity 0 here, as it must be gone at the end.
 
-import {confetti} from '../draw/art.js';
+import {confetti, esc} from '../draw/art.js';
 import {MEMBERS, SOLOIST} from '../content/members.js';
 import {gigNameOf} from '../content/venues.js';
 import {frame, spotOf} from '../draw/places.js';
 import {image, shadow} from '../draw/people.js';
+import {bandName} from '../screens/bandname.js';
 import {win} from '../screens/edges.js';
 import {box, disc, line, shape, words} from './pen.js';
 import {CARD_IN, FADE_IN, FADE_OUT, HOP, nod, playing, strike, tag, together, turns, whole} from './set.js';
@@ -607,11 +608,12 @@ const OPENINGS = [garage, duet, audition, studio, sendOff, jazz, pop, classical,
 export function opens({place, band, take}) {
   // the whole stage, however few of you there are yet: what happens needs the room
   const view = frame(place, win.w / win.h, MEMBERS.length),
+    name = esc(bandName()), // over the name of the gig, as on a bill
     {how, at = 50, length, last, act} = (OPENINGS[place] || plain)({place, band, take, view});
   return {
     html:
       whole(place, how.who ? MEMBERS.length : band.length, {...how, view}) +
-      tag(gigNameOf(place), 'mic', `style="--at:${at.toFixed(1)}%"`),
+      tag(name || gigNameOf(place), 'mic', `style="--at:${at.toFixed(1)}%"`, name && gigNameOf(place)),
     length,
     last,
     act(tools) {

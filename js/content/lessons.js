@@ -19,6 +19,7 @@
 // why, on a step that is no tune: what it is good for (play/why.js).
 // or, on its last tune: the other tune of a lesson with a choice. Both use the new thing, and the words before the pick name both or none.
 // next, on the second tune of a hard lesson: it comes in the next sitting, not in the one with the first tune (play/rehearsal.js).
+// between: 2, on a tune of six parts or more: after so many of its parts comes one short thing the player knows, and then the tune goes on (play/rehearsal.js, ADR 0014). The piece so far does not count as a part.
 // whole: 4: a new lesson plays its tune before you learn it (play/copy.js), and here only its first 4 bars. Without it all of the tune is heard, or as much as 30 seconds have room for.
 // hear.js picks the short bit that comes before its first step; hear: {part, from, n} picks another.
 // Progress is saved by that id, so a lesson put in between moves the ones after it.
@@ -506,6 +507,7 @@ export const LESSONS = [
       tune({
         id: 'bellsBoth',
         t: 'Jingle Bells, both hands',
+        between: 2,
         parts: [
           ['The left hand moves', 5, 8, 0, 'Sink into the key once, then let the arm rest until the next one.', 'l'],
           ['Beat 1 together', 5, 8, 0, 'Two hands, one sound. The band plays the rest of each bar.', '1'],
@@ -640,6 +642,7 @@ export const LESSONS = [
       tune({
         id: 'L3b',
         t: 'Ode to Joy, both hands',
+        between: 2,
         parts: [
           ['The left hand moves', 3, 4, 0, 'Have the thumb over G before the bar is over.', 'l'],
           ['Beat 1 together', 3, 4, 0, 'Listen: do both hands land as one sound?', '1'],
@@ -949,6 +952,7 @@ export const LESSONS = [
       tune({
         id: 'L6b',
         t: 'Oh! Susanna',
+        between: 2,
         parts: [
           [
             'Right hand',
@@ -1048,6 +1052,7 @@ export const LESSONS = [
       tune({
         id: 'saintsEven',
         t: 'When the Saints Go Marching In, first version',
+        between: 2,
         parts: [
           ['Right hand', 1, 4, 3, 'C, E, F and a long G. The tie takes it over the bar line: five beats.', 'r'],
           ['The left hand moves', 6, 11, 0, 'Shape the next chord in the air while this one still rings.', 'l'],

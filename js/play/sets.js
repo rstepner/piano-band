@@ -16,6 +16,7 @@ import {end} from './clock.js';
 import {earnCoins, payFor} from './shop.js';
 import {buttons, card} from '../screens/page.js';
 import {clapped} from '../scenes/scenes.js';
+import {bandName} from '../screens/bandname.js';
 import {any, list, lower} from '../util.js';
 
 // A set is seq: items, each {p} or {gen}, the piece or how to make it, with what to say. k: the one it is at. res: the numbers of those that were played. over(seq): what comes after the last one.
@@ -112,7 +113,7 @@ export function gig(v, again) {
         ? [`Next: ${short(it.p)}`, '']
         : kind === 'takes'
           ? [`Take ${takes.length + 1}`, short(it.p)]
-          : [gigNameOf(v), items.map(x => short(x.p)).join(' + ')],
+          : [bandName() ? `${bandName()}, live` : gigNameOf(v), items.map(x => short(x.p)).join(' + ')],
       ...it, // what it says itself goes first
     })),
   });

@@ -1,7 +1,7 @@
 // Laps and the end of a run: the numbers, and what they prove.
 
 import {$, cur, dreaming, flow, g, md, save, seq, src, store, to, today} from '../state.js';
-import {barName, barNo} from '../music.js';
+import {barName, barNo, swung} from '../music.js';
 import {chime, crash, ctx} from '../sound.js';
 import {EARS} from '../content/ear.js';
 import {POS, STEPS, climbed, readLine, topStep} from '../content/reading.js';
@@ -111,6 +111,7 @@ import {
   onlySpot,
   soloed,
   steadyLaps,
+  styling,
   told,
   tried,
   went,
@@ -123,7 +124,9 @@ import {stopTeaching} from './teach.js';
 import {bigEnd, upTo} from './band.js';
 import {soundsIn} from './bought.js';
 import {LESSONS, allOf, lesson, stepsOf} from '../content/lessons.js';
-import {joined} from '../scenes/scenes.js';
+import {joined, whenOver} from '../scenes/scenes.js';
+import {askName} from '../screens/bandname.js';
+import {STYLES} from '../content/pop.js';
 import {ROOM} from '../content/venues.js';
 import {many, upper} from '../util.js';
 
@@ -239,13 +242,17 @@ function keepMissed() {
   missedNotes = new Set([...g.bad].map(pg));
   halfMissed = someGone(g.ev, g.bad, g.gone);
 }
-// The run is over: a last soft chord. After a whole tune, with the big ending from the shop, the band has it too. When you lead, the last note has only begun, so the band waits for its end.
+// The run is over: a last soft chord. After a whole tune, with the big ending from the shop, the band has it too. The run ends as the last note is struck, so the band waits for its end, but not long.
+const WAIT = 1.5; // seconds
 function lastChord() {
-  const {p, n, lead} = g,
+  const {p, n} = g,
     now = ctx.currentTime;
   chime(p);
   if (!n || p.part || kind(p) !== 'Tune' || g.bars || g.hear || g.i < g.ev.length) return;
-  if (soundsIn(p).includes('ending')) bigEnd(p, lead ? now : now + Math.min(1.5, p.ev.at(-1).d * g.per), n);
+  if (!soundsIn(p).includes('ending')) return;
+  const e = p.ev.at(-1),
+    left = g.lead ? g.t0 + swung(p, e.p + e.d) * g.per - now : e.d * g.per;
+  bigEnd(p, now + Math.max(0, Math.min(WAIT, left)), n);
 }
 // the run is over: a last soft chord, and the band stays on the stage as it was
 function curtain() {
@@ -354,6 +361,7 @@ export function finish() {
   if (g.p.after) return finishAfter();
   if (g.p.part) return finishPart(numbers(g));
   if (facing()) return finishFace();
+  if (styling()) return finishStyle();
   if (kind(g.p) === 'Jam') return finishJam();
   if (!g.p.read && !dreaming() && (!g.p.loop || g.laps.length)) playedToday(g.p.id);
   if (encoring()) return finishEncore();
@@ -542,6 +550,18 @@ function finishFace() {
   say(words, '');
   counted(NONE);
   to.result(NONE);
+}
+
+// The four-chord loop in one of its styles (stylesPart() in rehearsal.js): the next one follows at once, with the same players. After the last one it is said what that was, and nothing of it is kept.
+function finishStyle() {
+  const next = STYLES[STYLES.indexOf(g.p) + 1],
+    n = g.n;
+  if (!next) return finishFace();
+  end(true);
+  flow.played = false;
+  putUp(next);
+  show(n);
+  to.play();
 }
 
 // Bars to make up (kind Jam in content/tune.js): what was heard in them, and the printed notes that went wrong. No stars and no number, and nothing of it is kept but that the step was played.
@@ -910,9 +930,11 @@ export function done(won) {
   buttons();
 }
 export function meet() {
+  const first = joins.includes(0);
   joins.splice(0).forEach(i => joined(i, flow.pending === 'gig' ? flow.lastGig : ROOM));
   if (flow.taken) joined(SOLOIST, flow.lastGig, flow.taken);
   flow.taken = undefined;
+  if (first) whenOver(askName); // now it is a band, and wants a name
 }
 // The band leads, and its last note is over.
 export function over() {

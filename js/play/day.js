@@ -72,6 +72,7 @@ const DONE = {
   // new each time, so one that was played elsewhere is another one
   read: () => false,
   ear: () => false,
+  turn: () => false, // see dayNow()
   beyond: n => (save.beyond || 0) > n,
   check: id => DONE.back(id),
   riff: () => DONE.back('riff'),
@@ -82,7 +83,8 @@ export function dayNow() {
   const day = kept();
   if (!day) return null;
   const [, parts, was, from] = day,
-    done = parts.map((as, i) => !!was[i] || !!DONE[as[0]]?.(...as.slice(1))),
+    went = parts.map((as, i) => !!was[i] || !!DONE[as[0]]?.(...as.slice(1))),
+    done = parts.map(([id], i) => went[i] || (id === 'turn' && went[i + 1])), // the tune it stands in was played elsewhere, or went on without it
     next = done.findIndex((x, i) => i >= from && !x),
     k = next < 0 ? parts.length : next;
   return {parts, done, k, over: k === parts.length && done.includes(true)};
@@ -290,7 +292,7 @@ export function daySays(ahead, minutes = () => 0) {
   }
   if (!old) return {name: 'Today', line: newLine(`${name}.`, time, untilGig())};
   const both = ahead().some(
-    as => !['back', 'key', 'encore', 'read', 'ear', 'riff'].includes(as[0]) && !isOf(old)(as),
+    as => !['back', 'key', 'encore', 'read', 'ear', 'riff', 'turn'].includes(as[0]) && !isOf(old)(as),
   );
   return {name: 'Today', line: newLine(both ? `${name}. First, ${lower(whyNow(old))}.` : `${whyNow(old)}.`, time)};
 }

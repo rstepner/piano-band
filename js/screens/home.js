@@ -42,6 +42,7 @@ import {openWriting} from '../play/write.js';
 import {finale, finaleLeft} from '../play/finale.js';
 import {levelOf} from '../play/keys.js';
 import {gigs, openBookings, shop} from './bookings.js';
+import {bandName, nameBand} from './bandname.js';
 import {edge, onTurn, win} from './edges.js';
 import {ob} from './first-run.js';
 import {drawFront, front} from './front.js';
@@ -69,6 +70,11 @@ const crew = () => {
         : `<li${i === n ? ' class="next"' : ''}><i>${ic(icon)}</i><b>${name}${i === n ? `<small>${how}</small>` : ''}</b></li>`;
   return `<ul class="crew">${MEMBERS.map(who).join('')}</ul>`;
 };
+// the name of your band, and a tap changes it. Nothing without one
+const named = () => {
+  const name = esc(bandName());
+  return name && `<button data-band aria-label="Your band: ${name}. Change the name"><span>${name}</span>${ic('pen')}</button>`;
+};
 function profile() {
   menu(false);
   const from = $('card').dataset.home; // also when it is closed by now
@@ -84,7 +90,7 @@ function profile() {
     keys = kindOpen('scales');
   openPage(
     'keys',
-    `<h2 class="level">Lesson ${LESSONS.indexOf(l) + 1} of ${LESSONS.length}<small>${nick(l)}</small></h2><div class="nums">${nums()}<button id="keepb" hidden></button>${whenYouPlay() && `<button data-when>${whenYouPlay()}</button>`}</div><div class="wheel">${keys ? `<h3>Your keys</h3>${wheel(fields, k => `data-k="${k}" aria-label="${label(k)}"`)}` : crew()}<button data-find>${ic('moon')}Find my level</button></div>`,
+    `<h2 class="level">Lesson ${LESSONS.indexOf(l) + 1} of ${LESSONS.length}<small>${nick(l)}</small></h2><div class="nums">${named()}${nums()}<button id="keepb" hidden></button>${whenYouPlay() && `<button data-when>${whenYouPlay()}</button>`}</div><div class="wheel">${keys ? `<h3>Your keys</h3>${wheel(fields, k => `data-k="${k}" aria-label="${label(k)}"`)}` : crew()}<button data-find>${ic('moon')}Find my level</button></div>`,
     keys ? text : 'Who is in your band, and what brings the next one.',
   );
   to.account?.();
@@ -354,6 +360,7 @@ $('card').onclick = e => {
     on('[data-when]').textContent = whenYouPlay();
     return;
   }
+  if (on('[data-band]')) return g || flow.busy ? undefined : nameBand(profile);
   if (on('[data-find]')) {
     if (g || flow.busy) return;
     rouse();

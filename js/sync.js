@@ -62,6 +62,7 @@ function join(a, b, path = '') {
   if (b === undefined || b === null) return a;
   if (a === undefined || a === null) return b;
   if (TOGETHER.includes(path)) return b; // its chords and its tune belong together
+  if (path === '.bandName') return b || a; // one that was skipped is '', and never takes a name away
   if (isFirst(path)) return a.d < b.d ? a : b; // the first run of a tune is the earlier one, and its notes belong to it
   if (path === '.lag' || path === '.tapped') return a; // how late the piano of this device sounds
   if (plain(a) && plain(b))

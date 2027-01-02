@@ -54,9 +54,10 @@ export const wayName = () =>
 export const seenIt = () => !!now?.parts[now.k]?.seen;
 // it was weak, so it comes once more (tale.js)
 export const wasWeak = () => !!now?.parts[now.k]?.story?.weak;
-// a run that is not judged: the encore, or the left hand you picked
-export const encoring = () => !!now?.parts[now.k]?.encore || facing();
+// a run that is not judged: the encore, the left hand you picked, or the loop in three styles
+export const encoring = () => !!now?.parts[now.k]?.encore || facing() || styling();
 export const facing = () => !!now?.parts[now.k]?.faces;
+export const styling = () => !!now?.parts[now.k]?.styles;
 export const isLight = () => !!now?.parts[now.k]?.light;
 export const listening = () => !!now?.parts[now.k]?.listen;
 export const freshPiece = () => now?.parts[now.k]?.fresh?.();
@@ -317,10 +318,10 @@ export function firstTime(x) {
   const went = now?.parts[now.k]?.went;
   if (went && x) went.first = x;
 }
-// The encore is over, or the left hand you picked: its name, and nothing of how it went. Returns what is said.
+// The encore is over, or the left hand you picked, or the last of the three styles: its name, and nothing of how it went. Returns what is said.
 export function encored(p) {
   const how = facing() ? ` with ${lower(p.face)}` : band() ? ', with your band' : '',
-    words = `That was ${short(p)}${how}.`;
+    words = styling() ? 'That was one loop in three styles.' : `That was ${short(p)}${how}.`;
   now.parts[now.k].went = {head: esc(words), how: '', good: true, well: true};
   return words;
 }

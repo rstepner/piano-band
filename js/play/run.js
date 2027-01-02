@@ -301,6 +301,7 @@ function newRun(p, o) {
 const PEDAL = 'Foot down. At each notch, lift and press again.',
   TIP = 4.5,
   NOW = 3.5, // and so long it says that a tune comes after the scale
+  WORD = 2, // and the one word before each style of the loop
   LOOK = 1; // seconds between the page of a rehearsal and the sticks. The page has said what comes, and the count gives you a bar to find the first note
 // What is said before the first note: [sign, words, seconds, name], or nothing.
 const first = p =>
@@ -308,7 +309,9 @@ const first = p =>
     ? ['read', p.after, NOW, p.t]
     : seq?.job // the second time at the party has its own words (bookings.js). What say() puts up is hidden on a low screen, so they stand over the music too
       ? [seq.job.sign, seq.k ? seq.items[seq.k].say[0] : seq.job.asks, NOW]
-      : tellPedal(p) && ['ped', PEDAL, TIP];
+      : p.feel
+        ? ['tune', p.feel, WORD]
+        : tellPedal(p) && ['ped', PEDAL, TIP];
 function begin() {
   if (cur.kind === 'Ear') return ear(cur);
   if (cur.kind === 'Fits') return fits(cur);

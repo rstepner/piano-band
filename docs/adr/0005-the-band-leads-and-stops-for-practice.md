@@ -16,7 +16,7 @@ Being dropped into slow practice in the middle of a tune was "way too confusing"
 
 - Nobody is stuck: after five rounds the tune goes on anyway, and it comes back the next day.
 - What does not work gets smaller, and then slower. After two rounds with slips only the hardest bar of the stretch is practised. When that fails too in a tune for both hands, the stretch may change the hand: you play one, the band plays the other, and then both are yours again. The tune itself is still played with both hands (ADR 0006). When it still would not go, the tune goes on at 80 percent of its speed, as the full speed would only bring the next stop.
-- A gig, the take of a booking, the dream, the encore of a sitting and the left hand picked for Ode to Joy never stop. They go on to the end.
+- A gig, the take of a booking, the dream, the encore of a sitting, the left hand picked for Ode to Joy and the four-chord loop in three styles never stop. They go on to the end.
 - By microphone the player always leads, as it hears neither timing nor a wrong key well enough. A tune is then played through and never learned. That opens the road as well, so nobody is locked out for want of a keyboard.
 - Slips before the tune went back still count, as the notes star is for right notes first time (ADR 0006). Notes that were only late are no slips once the band has slowed down for them.
 - When the stretch goes well at a speed well under that of the band, the band takes that speed too.

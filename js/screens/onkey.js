@@ -21,6 +21,7 @@ import {reach, top} from '../music.js';
 import {checking, tapKey} from '../piano/delay.js';
 import {between, keyBetween} from '../play/rehearsal.js';
 import {again, next, resting} from './cards.js';
+import {naming} from './bandname.js';
 import {obKey} from './first-run.js';
 import {trying} from './setlist.js';
 import {finish} from '../play/finish.js';
@@ -34,6 +35,7 @@ const LOW = 36, // the second C of a long piano, and the keys under it
 // a key goes down: m the key, ts when, v how hard
 to.onKey = function (m, ts, v) {
   if (checking()) return tapKey(ts); // the check of the delay lies over the page
+  if (naming()) return; // the page for the name of the band lies over everything, and wants a tap
   if (sprinting()) return sprintKey(m, ts); // it is opened from the page of the chase, which waits under it
   if (chasing()) return chaseKey(m, ts, v);
   if (!g && (met() || onward())) return; // a scene is on, or the orchestra plays: any key moves on

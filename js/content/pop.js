@@ -320,7 +320,7 @@ export const POP = [
             1,
             4,
             0,
-            'The loop starts on G now, with the little finger. The hand stays over these five keys.',
+            'The loop starts on G now, with the little finger. Open the hand a little, so that the thumb is over E.',
             'l',
           ],
           ['The tune', 1, 4, 0, 'In bars 1 and 3 the left hand comes first. The right one answers on beat 2.'],

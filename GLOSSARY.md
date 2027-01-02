@@ -93,7 +93,7 @@ A paid job outside the career: a new tune, a short lesson on it, then one take o
 _Avoid_: Side quest, gig
 
 **Coins**:
-What gigs, bookings and the chase pay. They buy clothes, pianos and lights in the shop.
+What gigs, bookings and the chase pay. They buy clothes, pianos, lights and sounds in the shop.
 _Avoid_: Points, score
 
 ## The band
@@ -104,6 +104,10 @@ The drummer, the bass player, the guitarist and the soloist, who join in that or
 **Soloist**:
 The fourth member, who plays flute, violin, sax or cello.
 _Avoid_: Singer (an older plan)
+
+**Sound**:
+A thing from the shop that changes how the band plays your tunes: brushes, a walking bass, a big ending, a horn line. No gig, lesson or tune asks for one.
+_Avoid_: Effect, upgrade
 
 **Stage**:
 The picture with the band above the music.

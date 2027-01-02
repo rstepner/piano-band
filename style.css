@@ -1955,6 +1955,19 @@ body[data-at=''] #play .ring {
   max-width: none;
 }
 
+/* your name on the side of it */
+.busname {
+  position: absolute;
+  left: 0;
+  bottom: 2.5%;
+  display: grid;
+  place-items: center;
+  height: 38%;
+  color: var(--cream);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
 /* ---------- the road: the band, and the road under it ---------- */
 .home {
   position: relative;
@@ -2482,6 +2495,11 @@ body[data-at='keys'] #ckeys {
 #keepb {
   max-width: 100%;
   margin: 12px auto 0;
+}
+/* the name of your band */
+.nums [data-band] {
+  max-width: 100%;
+  margin: 0 auto 12px;
 }
 /* what it is for can take two lines, a long email is cut */
 #keepb span {
@@ -5791,6 +5809,105 @@ html:not(.upright) .tell:has(.first:not([hidden]) ~ :is(.solo, .delay):not([hidd
   translate: none;
 }
 
+/* ---------- what your band is called ---------- */
+#bandname {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: var(--cream);
+  color: var(--plum);
+}
+#bandname[open] {
+  display: flex;
+}
+#bandname .stand {
+  position: relative;
+  flex: 0 0 42%;
+  overflow: hidden;
+  border-right: var(--line);
+}
+#bandname form {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+  justify-content: center;
+  gap: calc(14 * var(--u));
+  padding: calc(12 * var(--u) + var(--e-t)) max(var(--side-r), calc(24 * var(--u))) calc(12 * var(--u) + var(--e-b))
+    calc(24 * var(--u));
+  overflow-y: auto;
+}
+#bandname h2 {
+  width: 100%;
+  outline: none;
+  font-size: calc(32 * var(--u));
+  text-align: center;
+}
+#bandname .ideas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(10 * var(--u));
+  width: 100%;
+}
+#bandname button {
+  min-height: max(44px, calc(50 * var(--u)));
+  font-size: max(16px, calc(20 * var(--u)));
+}
+#bandname [aria-pressed='true'] {
+  background: var(--mint);
+}
+#bandname input {
+  width: 100%;
+  height: max(46px, calc(56 * var(--u)));
+  padding: 0 calc(18 * var(--u));
+  border: var(--line);
+  border-radius: calc(18 * var(--u));
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: max(18px, calc(24 * var(--u)));
+  -webkit-user-select: text;
+  user-select: text;
+}
+#bandname input:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+}
+#bandname .later {
+  border-color: transparent;
+}
+.upright #bandname[open] {
+  flex-direction: column;
+}
+.upright #bandname .stand {
+  flex-basis: 36%;
+  border-right: 0;
+  border-bottom: var(--line);
+}
+/* the keyboard of a phone is up: what you type and the two buttons, at the top, as it covers the rest */
+@media (max-height: 480px), (pointer: coarse) {
+  #bandname.typing :is(.stand, .ideas) {
+    display: none;
+  }
+  #bandname.typing form {
+    align-content: flex-start;
+    padding-top: calc(8 * var(--u) + var(--e-t));
+    padding-left: max(var(--side-l), calc(24 * var(--u)));
+  }
+  #bandname.typing h2 {
+    font-size: calc(24 * var(--u));
+  }
+  :root:not(.upright) #bandname.typing input {
+    flex: 1;
+    width: auto;
+  }
+}
+
 /* ---------- the scenes of the story ---------- */
 /* over everything until its next button. What stands in the markup is the end of the scene; layers that are there only while it moves are hidden */
 #scene {
@@ -6567,6 +6684,14 @@ html:not(.upright) .tell:has(.first:not([hidden]) ~ :is(.solo, .delay):not([hidd
   font-weight: 700;
   line-height: 1.2;
   text-align: center;
+}
+.perk small {
+  font-size: max(13px, calc(15 * var(--u)));
+  font-weight: 600;
+}
+/* a sound has a sign for its picture */
+.shelf button > .ic {
+  padding: calc(12 * var(--u)) 0;
 }
 :root:not(.upright) .gigs:has(.closed) .offer > span {
   padding-inline: calc(14 * var(--u));
