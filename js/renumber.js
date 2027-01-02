@@ -188,6 +188,14 @@ const CHANGES = [
     start: {},
     leads: '1652:1221069659',
   },
+  // The solo over twelve bars of blues has two steps before it: one note, and then three
+  {
+    steps: {L38: ['L38.0', 'L38.1', 'L38.2', 'L38.5 L38.3 L38.4']},
+    from: 59, // no lesson moved
+    by: 0,
+    start: {},
+    leads: '1676:-603858189',
+  },
 ];
 export const LIST = CHANGES.length;
 export const LEADS = CHANGES.at(-1).leads;

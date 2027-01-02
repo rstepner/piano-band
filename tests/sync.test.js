@@ -409,6 +409,27 @@ test('an old save from the lessons on rests and on the C scale: who played the t
     {[`${scale.id}.3`]: 2},
   ]);
 });
+test('an old save from the lesson on the blues scale: who played the solo need not build it up, and the lesson stays learned', () => {
+  const was = structuredClone(state),
+    l = LESSONS.find(l => tuneOf(l).id === 'L23c'),
+    carried = save => {
+      Object.keys(state).forEach(k => delete state[k]);
+      Object.assign(state, structuredClone(was), renumber({list: 10, ...save}));
+      return [l.parts.filter((_, k) => state.pd[l.id][k]).map(p => p.id || p.kind), learned(l)];
+    };
+  assert.deepEqual(
+    carried({
+      pd: {[l.id]: {0: 1, 1: 1, 2: 1, 3: 1}},
+      mine: {L23c: 1},
+      star: {[`${l.id}.2`]: 1, [`${l.id}.3`]: 3},
+    }),
+    [['L23a', 'Ear', 'L23b', 'bluesOne', 'bluesThree', 'L23c'], true],
+  );
+  assert.deepEqual(state.star, {[`${l.id}.2`]: 1, [`${l.id}.5`]: 3});
+  assert.deepEqual(carried({pd: {[l.id]: {0: 1, 1: 1, 2: 1}}}), [['L23a', 'Ear', 'L23b'], false]);
+  Object.keys(state).forEach(k => delete state[k]);
+  Object.assign(state, was);
+});
 test('a save from before the first two changes goes through both of them', () => {
   for (const [id, steps] of Object.entries(OLD))
     steps.forEach((to, k) => {

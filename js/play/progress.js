@@ -79,12 +79,14 @@ const waited = ([day, k], on = today()) => Math.round((Date.parse(on) - Date.par
 const isAsked = (id, l = goalFor(id)) => !!l && tuneOf(l).id === id;
 const missed = id => isAsked(id) && !tunesOf(goalFor(id)).some(p => save.mine[p.id] || save.through?.[p.id]);
 const comesDaily = id => (missed(id) ? 2 : isAsked(id) && needsTime({id}) ? 1 : 0); // not yours yet: 2 for the notes, 1 for the timing
+// Is it in the songbook? A piece that goes on after the finale is there once its last layer is done, which is the piece itself in time (content/more.js).
+export const inBook = id => !byId(id)?.grown || !!save.layers?.[id];
 // The big piece of a place (layers.js) never comes back by itself before it is yours, also not when you played it once: its layers teach it.
 // Nor does the first half of a tune (half), as the whole one comes back.
 // Nor does what goes round, as a scale: keys take turns by their own rule (dues() in keys.js). An old save may have one in save.back, or a piece that is gone, and neither is ever due.
 export const mayComeBack = id => {
   const p = byId(id);
-  return !!p && !p.loop && !p.half && (!LAYERS[id] || !!save.mine[id]);
+  return !!p && !p.loop && !p.half && (!LAYERS[id] || !!save.mine[id]) && inBook(id);
 };
 // How long ago a tune was learned, for the words on its page. In the first wait it is 'new' only when it was played on the last day you played, and else 'days', or 'week' after seven of them.
 const sinceWhen = ([day, k], on) =>

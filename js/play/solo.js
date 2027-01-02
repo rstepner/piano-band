@@ -14,6 +14,7 @@ let last = -1; // the rule that spoke the last time, in this visit
 // made: the keys of the solo in their order, {m, x}: the key and its beat. The first rule that fits speaks, but not the one of the last time when another one fits too.
 export function aboutSolo(p, made) {
   const {bars, notes} = p.jam,
+    names = notes.split(' '),
     had = made.map(({x}) => ownBar(p, x)),
     n = bars.filter(b => had.includes(b)).length,
     rules = [empty, riff, space, home, count],
@@ -23,8 +24,8 @@ export function aboutSolo(p, made) {
   return fits[last];
 
   function empty() {
-    const two = list(notes.split(' ').slice(0, 2).map(inWords));
-    return !made.length && `The band kept your place. Try two notes: ${two}.`;
+    const few = list(names.slice(0, 2).map(inWords));
+    return !made.length && `The band kept your place. Try ${names[1] ? 'two notes' : 'one note'}: ${few}.`;
   }
   // three keys in a row that come back later. One key all the time is no riff
   function riff() {
@@ -40,9 +41,9 @@ export function aboutSolo(p, made) {
     const b = bars.find(b => !had.includes(b) && had.some(a => a < b) && had.some(a => a > b));
     return b !== undefined && `You left space in bar ${barName(b)}. Good players do.`;
   }
-  // the chord of the first bar after the solo that the last key was in
+  // the chord of the first bar after the solo that the last key was in. With one note to play it says nothing, as there is no other to end on
   function home() {
-    if (!made.length) return false;
+    if (!made.length || !names[1]) return false;
     let b = had.at(-1);
     while (bars.includes(b)) b++;
     const [root] = p.h[Math.floor(barFrom(p, b) / (p.hb || p.bar) + 1e-6)].match(/^[A-G][#b]?/);

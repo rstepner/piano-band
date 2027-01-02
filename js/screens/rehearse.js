@@ -27,6 +27,7 @@ import {
   canChase,
   earOpen,
   ended,
+  inBook,
   keyOpen,
   kindOpen,
   lastOpen,
@@ -138,7 +139,7 @@ function songs() {
     ids = [...gig, ...(own && save.song ? [own] : [])],
     l = levelNow(),
     here = LESSONS.indexOf(l) + ready(l), // the lessons before this one are behind you. The tune of the lesson you are at comes with that lesson
-    open = SONGBOOK.filter(p => save.fin[p.id] || taughtAt(p.id) < here),
+    open = SONGBOOK.filter(p => inBook(p.id) && (save.fin[p.id] || taughtAt(p.id) < here)),
     rest = open.filter(p => !ids.includes(p.id)),
     [read, ear] = ['read', 'ear'].map(kindOpen);
   return [

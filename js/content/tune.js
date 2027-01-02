@@ -15,7 +15,7 @@
 // stop         true: the band is silent wherever no note of the page sounds, in either hand. Leave that silence clean, and a cymbal brings everybody back (slot() in play/band.js).
 // calls        [bar, ...] the band plays these bars and you listen. Bars count from 0. They are written as any other bar.
 // jam          {bars: [bar, ...], notes: 'C Eb F'} bars for your own solo, where these notes are right in any octave. Write the left hand only,
-//              with a rest over it, and end on a bar that is no solo, to land on. The first two notes are the ones to start with (play/solo.js).
+//              with a rest over it, and end on a bar that is no solo, to land on. The first two notes are the ones to start with (play/solo.js). It may be one note alone.
 //              For the right hand alone such a bar is a rest and nothing else. low, high: the first and the last key that is lit, 60 and 83 when not given.
 //              gaps: true: the end says in how many of your bars you left a gap (aboutGaps() in play/solo.js).
 // drum         true, on a drill that goes round: the first round waits for you, and from the second one on the drummer keeps time and does not stop (drumIn() in play/lead.js). Not by microphone.

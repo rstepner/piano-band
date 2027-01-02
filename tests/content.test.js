@@ -572,6 +572,38 @@ test('at the open mic and on the bar tour the band asks and you make up the answ
     );
   }
 });
+test('the blues solo is built up: a rhythm on one key, then three keys, and both hands only in the twelve bars', async () => {
+  const {aboutSolo} = await import('../js/play/solo.js'),
+    l = LESSONS.find(l => tuneOf(l).id === 'L23c');
+  assert.deepEqual(l.parts.slice(-4).map(p => p.id), ['L23b', 'bluesOne', 'bluesThree', 'L23c']); // prettier-ignore
+  for (const [id, keys] of [
+    ['bluesOne', [72]],
+    ['bluesThree', [60, 63, 65]],
+  ]) {
+    const p = byId(id),
+      {ev, gh} = lineup(p, {hand: 'b'}),
+      {notes, low, high} = p.jam,
+      pcs = notes.split(' ').map(n => ({C: 0, Eb: 3, F: 5})[n]);
+    assert.equal(kind(p), 'Jam');
+    assert.ok(!p.ev.some(e => e.n.some(n => left(p, n))), `${id}: nothing for the left hand`);
+    assert.deepEqual(new Set(p.ev.flatMap(e => e.n.map(n => n.m))), new Set(keys), `${id}: the band has the same keys`);
+    assert.deepEqual(new Set(gh.map(e => barNo(p, e.p))), new Set([0, 2, 4, 6]), `${id}: the calls`);
+    assert.deepEqual(ev.map(e => barNo(p, e.p)), [8], `${id}: and you the last bar`); // prettier-ignore
+    assert.deepEqual(
+      Array.from({length: high - low + 1}, (_, i) => low + i).filter(m => pcs.includes(m % 12)),
+      keys,
+      `${id}: the lit keys`,
+    );
+  }
+  const one = (...beats) =>
+    aboutSolo(
+      byId('bluesOne'),
+      beats.map(x => ({m: 72, x})),
+    );
+  assert.equal(one(), 'The band kept your place. Try one note: C.');
+  assert.equal(one(4, 5, 12, 20, 28), 'You played in 4 of the 4 bars. Next time, leave one bar empty.');
+  assert.equal(one(4, 20), 'You left space in bar 4. Good players do.');
+});
 test('a gap in a solo is a beat or more without a new key, and a silent bar is none', async () => {
   const {aboutGaps} = await import('../js/play/solo.js'),
     p = byId('jamRest'), // your bars start at beats 4, 8, 20 and 24
@@ -2299,7 +2331,7 @@ every('call and solo bars are in the tune, and the last bar is yours', ALL, p =>
     bars = [...(p.calls || []), ...(p.jam?.bars || [])];
   const out = bars.filter(b => !(b >= 0 && b < last)).map(b => `bar ${b + 1}`);
   if (new Set(bars).size !== bars.length) out.push('a bar is named twice');
-  if (p.jam && !/^[A-G][#b]?( [A-G][#b]?){1,}$/.test(p.jam.notes)) out.push(`solo notes ${p.jam.notes}`);
+  if (p.jam && !/^[A-G][#b]?( [A-G][#b]?)*$/.test(p.jam.notes)) out.push(`solo notes ${p.jam.notes}`);
   return out;
 });
 // The animation a lesson starts with (shows.js). The header there says what each of these is.

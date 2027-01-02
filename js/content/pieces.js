@@ -9,6 +9,7 @@ import {addFingers} from './fingers.js';
 import {fingered} from './findfingers.js';
 import {FINALE} from './finale.js';
 import {ALL_LAYERS} from './layers.js';
+import {MORE} from './more.js';
 import {STYLE, own, riffSong} from './own.js';
 import {SONGS} from './songs.js';
 import {SMALL_SOLOS} from './jazz.js';
@@ -31,6 +32,7 @@ export const ALL = [
   ...SCB,
   ...TUNES,
   ...LAST,
+  ...MORE.flatMap(x => x.layers),
   ...CHS.flat(),
   FINALE,
   ...BOOKINGS,
@@ -134,6 +136,7 @@ const BOOK = [
     {id: 'riff', t: 'Your riff'},
     ...SONGS,
     ...TUNES.filter(p => !p.loop && !p.kind && !p.half),
+    ...MORE.map(x => x.layers.at(-1)), // shown once its last layer is done: inBook() in play/progress.js
     ...BOOKINGS,
     ...DUETS,
   ],
@@ -161,7 +164,7 @@ export function roadSong(id) {
 }
 // Its name on a page of its own: the longer one of the songbook where another tune has the same short name, as "Mary Had a Little Lamb, left hand".
 export const fullName = p =>
-  (BOOK.some(x => x.id !== p.id && short(x) === short(p)) && SONGBOOK.find(x => x.id === p.id)?.t) || short(p);
+  (BOOK.some(x => x.id !== p.id && !x.grown && short(x) === short(p)) && SONGBOOK.find(x => x.id === p.id)?.t) || short(p);
 // Can save.piece be this? One that is gone can not.
 export const isPiece = id =>
   id === '?' ||

@@ -2924,7 +2924,7 @@ export const SCENARIOS = {
   // in a lesson, who plays nothing in the solo gets a smaller one after it
   'solo-small': {
     size: {width: 932, height: 430}, // on a lower page the words are fewer, see fit() in js/play/rehearsal.js
-    store: J({...FULL, pd: {...FULL.pd, [at('L23c')]: {0: 1, 1: 1, 2: 1, 3: 1}}}),
+    store: J({...FULL, pd: {...FULL.pd, [at('L23c')]: {0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1}}}),
     async run(t) {
       await t.evalIn(async id => {
         const [{rehearse}, {LESSONS}] = await Promise.all([
@@ -3110,6 +3110,33 @@ export const SCENARIOS = {
       await t.adv(3000, 'after the last note');
       const page = await words(t, '#res');
       must('silence is no slip: ' + page, page.includes('The band kept your place. Try two notes: C and D.'));
+    },
+  },
+
+  // the way to the blues solo: the band plays a bar and you answer, first on one key and then on three, with nothing for the left hand
+  'jam-blues': {
+    store: J(FULL),
+    async run(t) {
+      const turn = who => t.evalIn(c => robot.advance(20000, () => robot.has('#stage.' + c)), who);
+      for (const [id, keys, tip] of [
+        ['bluesOne', 1, 'Try one note: C.'],
+        ['bluesThree', 3, 'Try two notes: C and E flat.'],
+      ]) {
+        await choose(t, id);
+        await t.tap('play');
+        for (const k of [1, 2, 3, 4]) {
+          must(`${id}: the band plays, ${k}`, await turn('call'));
+          must(`${id}: and then you, ${k}`, await turn('jam'));
+          await t.adv(200);
+          const n = (await words(t, '#keys')).split('•').length - 1;
+          must(`${id}: so many keys are lit: ${n}`, n === keys);
+          if (k === 1) await t.shot(id);
+        }
+        await run(t, id, {max: 1});
+        await t.adv(3000, 'after the last note');
+        const page = await words(t, '#res');
+        must('silence is no slip: ' + page, page.includes('The band kept your place. ' + tip));
+      }
     },
   },
 
@@ -7451,6 +7478,27 @@ export const SCENARIOS = {
       await t.tap('warmSkip');
       const pick = await words(t, SEL.warm);
       must('and then the pick: ' + pick, pick.includes('You pick the tune') && (await shown(t, SEL.otherTune)));
+      // the lesson on the blues scale, learned before its solo was built up in steps
+      const blues = at('L23c'),
+        {pd: far, mine: own} = through('L23c'),
+        solo = {
+          ...{...FULL, list: 10, mine: own},
+          pd: {...far, [blues]: {0: 1, 1: 1, 2: 1, 3: 1}},
+          star: {gig0: 2, [blues + '.3']: 3},
+        };
+      await t.evalIn(([k, s]) => (localStorage[k] = s), [KEY, J(solo)]);
+      await t.reload();
+      const kept = await saved(t);
+      must('no step of it is left to do', J(kept.pd[blues]) === J({0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1}));
+      must('its stars are with the solo: ' + J(kept.star), J(kept.star) === J({gig0: 2, [blues + '.5']: 3}));
+      const isLearned = await t.evalIn(async id => {
+        const [{learned}, {LESSONS}] = await Promise.all([
+          import('/js/play/progress.js'),
+          import('/js/content/lessons.js'),
+        ]);
+        return learned(LESSONS.find(l => l.id === id));
+      }, blues);
+      must('and it is still learned', isLearned);
     },
   },
 

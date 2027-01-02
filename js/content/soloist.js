@@ -16,10 +16,10 @@ const newest = () => WON.findLast(has)?.plays || 'flute';
 
 // The tunes for each. A tune that is not here goes by its style (the bookings, and your own song), and the others get the flute.
 const TUNES = {
-  sax: 'saintsEven rag L22b L23b L23c L24b L25b sg3',
+  sax: 'saintsEven rag L22b L23b bluesOne bluesThree L23c L24b L25b sg3',
   violin:
     'surprise tell restHalf restYe lavender yankee minuet L1b L3b L7b L11b nowell L14b L15b L15c L16b L20b L30b L31b sg2 finale',
-  cello: 'nunSich largo elise prelude king moonEasy L19b L21b L32b L33b bk1 own-hall',
+  cello: 'nunSich largo elise prelude king moonEasy L19b L21b L32b chopinAll L33b bk1 own-hall',
 };
 const STYLES = {jazz: 'sax', classical: 'violin'};
 const suits = p =>

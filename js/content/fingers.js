@@ -63,6 +63,9 @@ export const FINGERS = {
     '511'.repeat(22) + '1 124' + '511'.repeat(4) + '1 1 11 1',
   ],
   L32b: ['15 45 45 45 43 23 23 232 32 124314 24 24 321123543'],
+  chopinAll: [
+    '15 45 45 45 43 23 23 232 32 124314 24 24 321123543 45 45 45 322543 32522351 3251324 24 21 12 12 1 55 5',
+  ],
 };
 
 // f: the finger of the right hand on the top note of an event. lf: the finger of the left hand.

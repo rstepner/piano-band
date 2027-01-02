@@ -55,7 +55,7 @@ import {connect} from '../piano/input.js';
 import {onTurn, win} from '../screens/edges.js';
 import {nextCard} from '../screens/nextmember.js';
 import {rouse} from '../sound.js';
-import {beyondAt, kindAt} from './beyond.js';
+import {beyondAt, kindAt, nextLayers} from './beyond.js';
 import {perform, tip} from './bookings.js';
 import {secondVisit} from './change.js';
 import {copy, hasBegun, isNew, rewatch, unseen} from './copy.js';
@@ -1233,14 +1233,29 @@ function bitsOfSong(p) {
 }
 function beyondParts(n) {
   const {id} = beyondAt(n),
-    p = id && byId(id),
+    next = nextLayers();
+  if (id && next[0]?.id === id) return next.map(x => MAKE.beyond(n, x.id));
+  const p = id && byId(id),
     bits = !p || p.of || kindAt(n) === 'solo' || save.fin[id] ? [] : bitsOfSong(asLearned(id));
   return [...bits.map((_, j) => MAKE.beyond(n, id, j)), MAKE.beyond(n, id)];
+}
+// A layer of a piece that the road cut short, or the whole piece while it is the last layer. The day's place is filled once no layer of the same bars is left, and the whole piece fills it however it went.
+function nextBars(n, p) {
+  const part = lastLayer(p);
+  return {
+    ...part,
+    learns() {
+      part.learns();
+      if (p.grown || !nextLayers().some(x => x.bars === p.bars)) beyondDone(n)();
+    },
+    as: ['beyond', n, p.id],
+  };
 }
 // the tune itself, the tune with a solo, or the scale
 function beyondPart(n, id) {
   const p = asLearned(id),
     more = {learns: beyondDone(n), as: ['beyond', n, id]};
+  if (p.bars || !inBook(id)) return nextBars(n, p);
   if (p.of) return own(KIC[kind(p)], titleOf(p), () => p, {laps: LAPS, picked: true, ...more});
   if (kindAt(n) === 'solo') return tune(p, {what: 'Make up a new solo. Leave one bar empty.', why: '', ...more});
   return tune(p, {...(kindAt(n) === 'tune' && {what: 'A tune from the songbook.'}), ...more});
