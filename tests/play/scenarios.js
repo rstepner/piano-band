@@ -3331,8 +3331,9 @@ export const SCENARIOS = {
       const [first] = (await saved(t)).day[1];
       must('the one that held most often: ' + first, first.join() === 'reunion,mary');
       // four days away are enough for it, and three are not. After two weeks the keys are left out, and no more of the road comes for them
-      const days = {};
-      for (const [n, day] of Object.entries({3: '2026-01-12', 4: '2026-01-11', 13: '2026-01-02', 14: '2026-01-01'})) {
+      const days = {},
+        away = {3: '2026-01-12', 4: '2026-01-11', 13: '2026-01-02', 14: '2026-01-01'};
+      for (const [n, day] of Object.entries(away)) {
         const two = {...NEW, ...doneTo(2), flag: {beat: 1}, fin: {maryEven: 1, mary: 1}};
         await begin({...two, keys: TWOKEYS.keys, last: {maryEven: day, mary: day}});
         const there = await sign();
