@@ -3053,12 +3053,13 @@ export const SCENARIOS = {
       must('the month held', (await saved(t)).held.mary === 3);
       // what it earned by coming back is heard, also when the tune is not due: the sounds of a run with a band of three
       const three = {flag: {beat: 1, chords: 1, scales: 1}, band: 3},
+        step = `${at('mary')}.${LESSONS.find(l => l.id === at('mary')).parts.findIndex(p => p.id === 'mary')}`,
         put = async more => {
           await t.evalIn(([k, s]) => (localStorage[k] = s), [KEY, J({...JSON.parse(due), ...three, ...more})]);
           await t.reload();
         },
         soundsWith = async held => {
-          await put({back: {}, held: {mary: held}});
+          await put({back: {}, held: {mary: held}, star: {[step]: 3}}); // with stars its parts do not come first
           await pageOf(t, 'mary');
           const before = await t.evalIn(() => robot.sounds());
           await t.tap('warmGo');
