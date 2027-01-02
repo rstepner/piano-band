@@ -1062,10 +1062,13 @@ export const SCENARIOS = {
       must('every lit key has its finger: ' + (await fingers()), (await fingers()) === '1 1 3 5');
       await t.tap('music');
       await t.tap('leave');
-      // both hands, and only the right one plays. Its left hand has one note a bar, so the band never stops
-      await choose(t, 'bellsBoth');
+      // both hands, and only the right one plays. Its left hand has one note a bar, so the band never stops. One hand is only there for the last tune of a lesson, until it is yours
+      await t.evalIn(async () => {
+        delete (await import('/js/state.js')).save.mine.lightlyRow;
+      });
+      await choose(t, 'lightlyRow');
       await t.tap('play');
-      await run(t, 'bellsBoth', {hand: 'r'});
+      await run(t, 'lightlyRow', {hand: 'r'});
       const said = await words(t, '#res .missed');
       must('the left hand was missing: ' + said, /Your left hand was missing\. Try it alone first\./.test(said));
       const [right, left] = await t.evalIn(() => {
