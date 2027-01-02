@@ -65,9 +65,10 @@ function listen(to) {
   if (to) $('note').hidden = true; // whatever was missing is here now
 }
 function lost(what, next = 'Connect it again, then play on.') {
+  const keys = byKeys();
   listen('');
   chip('');
-  to.pianoLost(what, next);
+  to.pianoLost(what, next, keys);
   closeMic();
 }
 // the list of MIDI inputs, now and whenever it changes
@@ -84,6 +85,7 @@ function hook() {
   session('playback');
   const name = list.find(i => !/midiweb/i.test(i.name || ''))?.name;
   chip(name || 'Keyboard');
+  to.pianoBack();
 }
 
 // Back from another app: the browser may have new inputs for the same piano, and those are not heard yet. One that is gone for good says so itself.

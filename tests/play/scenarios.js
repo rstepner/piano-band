@@ -871,11 +871,12 @@ export const SCENARIOS = {
       // the first chord of a tune, with a tune note over it: two notes lead in
       const both = growing(byId('nowell')).findIndex(x => x.part === 'Both hands');
       await t.evalIn(async k => {
-        const [{practise, goOn}, part] = await Promise.all([import('/js/play/rehearsal.js'), import('/js/play/part.js')]);
+        const [{practise}, part] = await Promise.all([import('/js/play/rehearsal.js'), import('/js/play/part.js')]);
         practise('nowell');
-        part.now.k = k;
-        goOn();
+        part.now.k = k; // the two parts before it are not played here
       }, both);
+      await t.adv(500, 'the page before it');
+      await t.tap('warmGo');
       await t.adv(1000, 'the part for both hands');
       must('it is that part', (await words(t, SEL.taught)).includes('Both hands'));
       await t.play('nowell', {beat: 1000, max: 2});
@@ -3505,9 +3506,39 @@ export const SCENARIOS = {
       await choose(t, 'L1b');
       await t.tap('play');
       await t.play('L1b', {ledBeat: 750, max: 6});
+      const at = () => t.evalIn(async () => (await import('/js/state.js')).g?.i),
+        tag = () => words(t, '#ptag'),
+        was = await at();
       await t.plug(false);
-      must('it stops and says so', !(await running(t)) && /lost/.test(await words(t, SEL.note)));
-      await t.tap('noteGo');
+      must(
+        'it waits in the pause and says so: ' + (await tag()),
+        (await shown(t, '#pause')) && /^Keyboard lost\s*Connect it again/.test(await tag()),
+      );
+      must(`and the run is kept: ${was}, ${await at()}`, was > 4 && (await at()) === was);
+      await t.tap('resume');
+      must(
+        'it does not go on without a keyboard: ' + (await tag()),
+        (await shown(t, '#pause')) && /No keyboard found/.test(await tag()),
+      );
+      await t.plug(true);
+      must('it is back: ' + (await tag()), (await shown(t, '#pause')) && /It is back/.test(await tag()));
+      await t.press(60);
+      must(
+        'a key goes on, with a count-in from the same bar: ' + (await at()),
+        !(await shown(t, '#pause')) && (await at()) === 4 && (await t.evalIn(() => robot.has('body.led'))),
+      );
+      await t.play('L1b', {ledBeat: 750});
+      must('and the tune can be ended', !(await running(t)) && (await screen(t)) === 'res');
+      must('with no slip', !(await slipsSaved(t, 'L1b')));
+      // lost again, and this time you leave
+      await choose(t, 'L1b');
+      await t.tap('play');
+      await t.play('L1b', {ledBeat: 750, max: 6});
+      await t.plug(false);
+      await t.tap('leave');
+      must('the way out works', !(await running(t)) && !(await shown(t, '#pause')));
+      await choose(t, 'L1b');
+      await t.tap('play');
       await t.adv(1500, 'no piano');
       must('Play says that there is none', !(await running(t)) && /No piano/.test(await words(t, SEL.note)));
       must('with a button that says what it does', (await words(t, SEL.noteGo)).includes('Try again'));
@@ -3553,7 +3584,13 @@ export const SCENARIOS = {
       must(`every key of every chord was heard: ${packets} packets, ${laps} laps`, packets === 24 && laps === 6);
       await t.tap('play');
       await t.call('bleDrop');
-      must('a lost keyboard stops it', !(await running(t)));
+      must(
+        'a lost keyboard pauses it: ' + (await words(t, '#ptag')),
+        (await running(t)) && (await shown(t, '#pause')) && /^Keyboard lost/.test(await words(t, '#ptag')),
+      );
+      await t.tap('resume');
+      await t.adv(100, 'found again');
+      must('the yellow button finds it again', (await running(t)) && !(await shown(t, '#pause')));
     },
   },
   microphone: {

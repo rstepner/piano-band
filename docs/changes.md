@@ -234,6 +234,7 @@ ADR 0001 says why it stands still.
 - **The music of the first screen:** `js/screens/lounge.js`. `BARS` has the notes and `SOFT` says how loud it is.
 - **The switches of all sounds:** the music (`save.still`), the sounds of the scenes (`save.quiet`), and your piano in the app (`save.mute`).
 - **Connecting a piano:** `js/screens/first-run.js` says the three ways to play: a keyboard by cable or Bluetooth, the microphone, or the screen.
+- **A keyboard that drops out:** the run waits in the pause, and after a key it counts in from the same bar. `to.pianoLost`, `to.pianoBack` and `findKeys()` in `js/screens/pause.js`, called from `js/piano/input.js`. A gig, a booking, the dream and a part that is being shown stop as before, and so does a run by microphone.
 - **The keyboard on the screen:** `js/piano/screen.js`, only to try the game. Its keys go the same way as MIDI (`pressed()` in `js/piano/input.js`). The chase and the sprint want a real one.
 - **A new version on a phone that has the game open:** `js/screens/fresh.js` loads it on the first screen or on the road.
 

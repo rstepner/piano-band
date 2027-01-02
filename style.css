@@ -1223,9 +1223,11 @@ body.nap #nap {
   line-height: 1;
   font-weight: 800;
   color: var(--plum);
+  text-align: center;
   pointer-events: none;
 }
 #ptag small {
+  padding: 0 16px;
   font-size: calc(22 * var(--u));
   font-weight: 700;
 }
