@@ -164,8 +164,7 @@ function gigEnd(s) {
   const signs = s.items
     .map(({part}, i) => part && [...part, gigStars(stars(gigScore([s.res[i]]))) >= PASS])
     .filter(Boolean);
-  const result = () =>
-    to.result(won, heard ? [crowd, cap, old] : [], s.v, signs, pay, s.takes ? takes : undefined);
+  const result = () => to.result(won, heard ? [crowd, cap, old] : [], s.v, signs, pay, s.takes ? takes : undefined);
   store(); // all of it, should you close the game while they clap
   heard ? clapped(s.v, share, n >= PASS, result) : result();
 }

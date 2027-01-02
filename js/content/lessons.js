@@ -678,15 +678,7 @@ export const LESSONS = [
         t: 'Hot Cross Buns, both hands',
         parts: [
           ['Left hand', 1, 4, 0, 'Lift the hand on beat 4. The whole band stops there with you.', 'l'],
-          [
-            'The left hand joins',
-            1,
-            2,
-            0,
-            'Both hands leave the keys together. Keep counting: 4, and then 1.',
-            'r',
-            1,
-          ],
+          ['The left hand joins', 1, 2, 0, 'Both hands leave the keys together. Keep counting: 4, and then 1.', 'r', 1],
           ['Three notes down', 1, 2, 0, 'Leave the silence clean, and the band hits beat 1 with you.'],
           ['Quick notes', 3, 4, 0, 'Small moves, close to the keys. Let your wrist bounce with the notes.'],
         ],

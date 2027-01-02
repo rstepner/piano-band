@@ -56,8 +56,7 @@ function handsOf(p) {
 export const titleOf = p =>
   (kind(p) === 'Drill' ? p.t : short(p)) + (kind(p) === 'Scale' && !/scale/i.test(p.t) ? ' scale' : '');
 // A line on the page that names the band. By microphone you lead and it does not, and that is known only once the page is up.
-export const withBand = what =>
-  src === 'mic' ? what.replace(/(rounds|Round and round) with the band/, '$1') : what;
+export const withBand = what => (src === 'mic' ? what.replace(/(rounds|Round and round) with the band/, '$1') : what);
 const drills = p => !!p.read && !p.line; // one note at a time, in READ of content/reading.js
 // a tune you have played that is in the key of scale p
 const tuneIn = p => kind(p) === 'Scale' && KEYTUNE[p.of]?.map(byId).find(t => save.fin[t.id]);
@@ -66,10 +65,7 @@ const SOME = 3, // days from which the page says it
   MANY = 15; // and from which it does not count them any more
 function daysAgo(p) {
   const alike = p.of ? ALL.filter(x => x.of === p.of) : [p],
-    last = [save.keys?.[p.of]?.day, ...alike.map(x => lastDay(x.id))]
-      .filter(Boolean)
-      .sort()
-      .at(-1);
+    last = [save.keys?.[p.of]?.day, ...alike.map(x => lastDay(x.id))].filter(Boolean).sort().at(-1);
   return last && Math.round((Date.parse(today()) - Date.parse(last)) / 864e5);
 }
 // Why p comes today, in one short line, or '' when there is nothing to say. The days are those of the piece, never those you missed (ADR 0003).

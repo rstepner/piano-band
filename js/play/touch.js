@@ -115,8 +115,7 @@ function unheard(words) {
 function dotsAndArcs({p, ev, r}) {
   const dots = [],
     arcs = [],
-    short = e =>
-      (top(e).len ?? e.d) < 1 && p.short.some(([from, to]) => e.p > from - 0.01 && e.p < to + 0.01),
+    short = e => (top(e).len ?? e.d) < 1 && p.short.some(([from, to]) => e.p > from - 0.01 && e.p < to + 0.01),
     under = e => p.phr.some(([from, to]) => e.p > from - 0.01 && e.p < to - 0.01);
   for (const a of r) {
     const e = ev[ev.findIndex(e => e.p === a.p) - 1]; // held tells of the note before

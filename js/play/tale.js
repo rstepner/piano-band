@@ -336,7 +336,25 @@ export const tellHow = x => {
 // ok of n were right, and it takes need. what: 'right', or 'in time' when that is what is missing, or 'heard' by microphone. passed: it is yours now. was: how many in the try before, if that missed the same thing.
 // second: it was the last try for today. With the notes right and the timing short it is played through. from, to: the bars that are played slowly now, or nothing.
 // can: what you can do now that it is yours. added: it is a song you added. soon: it is the tune that tomorrow begins with. more: a lesson comes after it. good, fix, solo: from review(). how: the first line, read: the one under it, mend: that says what to work on, fix: only that, for where there is little room, then: the last.
-export function verdict({name, ok, n, need, what, passed, second, was, from, to, can, added, soon, more, good, fix, solo}) {
+export function verdict({
+  name,
+  ok,
+  n,
+  need,
+  what,
+  passed,
+  second,
+  was,
+  from,
+  to,
+  can,
+  added,
+  soon,
+  more,
+  good,
+  fix,
+  solo,
+}) {
   const none = fix.startsWith('Nothing');
   if (passed)
     return what === 'heard'

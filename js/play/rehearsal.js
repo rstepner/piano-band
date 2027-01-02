@@ -407,10 +407,9 @@ const encorePart = (id, other) => {
 // The two tunes for it are those of yours that you left longest. With none of your own it is one that was played through.
 // parts: what the day has of other tunes. Nothing that comes back today, no other version of it, and no song you added, as that waits on its own road.
 function encoreFor(parts) {
-  const met = [
-      ...duesBack(),
-      ...parts.filter(x => x.id && ['back', 'reunion', 'beyond'].includes(x.as?.[0])),
-    ].map(x => short(byId(x.id))),
+  const met = [...duesBack(), ...parts.filter(x => x.id && ['back', 'reunion', 'beyond'].includes(x.as?.[0]))].map(x =>
+      short(byId(x.id)),
+    ),
     all = ALL.filter(p => kind(p) === 'Tune' && !p.added && mayComeBack(p.id) && !met.includes(short(p))),
     mine = lastTaught(all.filter(p => save.mine[p.id])),
     first = longestAgo(mine) || longestAgo(all.filter(isThrough)),
@@ -743,16 +742,14 @@ const FULL = 18,
   RETURNS = 2; // tunes that come back in one day. A number to tune by playing
 const secsOf = part => part.secs || 60,
   slower = () => save.slower || 1; // how much longer a part takes this player than secs has it, see clocked()
-const inOneDay = parts =>
-  parts.length <= FULL && parts.reduce((sum, x) => sum + secsOf(x), 0) * slower() <= LONG;
+const inOneDay = parts => parts.length <= FULL && parts.reduce((sum, x) => sum + secsOf(x), 0) * slower() <= LONG;
 // the whole minutes that these parts take this player, with their pages. 0 when none is left to do
 function minutesOf(parts) {
   const secs = parts.filter(x => !x.done).reduce((sum, x) => sum + secsOf(x) + TURN, 0) * slower();
   return secs && (secs < 120 ? 1 : Math.round(secs / 60));
 }
 // the places where the parts can stop: after a step of a lesson, never between a tune and its parts, or a tune and the page with its left hands. Each is how many parts come before it
-const endsOf = parts =>
-  parts.map((x, i) => (x.bit || parts[i + 1]?.faces ? 0 : i + 1)).filter(Boolean);
+const endsOf = parts => parts.map((x, i) => (x.bit || parts[i + 1]?.faces ? 0 : i + 1)).filter(Boolean);
 // These tunes go into the middle of the parts of the road, at the nearest such place, or before them all when there is none.
 function putBetween(tunes, parts) {
   const far = n => Math.abs(2 * n - parts.length),
@@ -881,9 +878,7 @@ function newDay() {
       LESSONS.filter(l => ids.includes(l.id)),
     ),
     next = nextParts([...warm, ...more, ...last]).filter(
-      x =>
-        !(x.recap && tuneOf(lessonOf(x.as[1])).id === back?.id) &&
-        !(x.spot && warm.some(p => p.id === x.as[1])), // no tune twice
+      x => !(x.recap && tuneOf(lessonOf(x.as[1])).id === back?.id) && !(x.spot && warm.some(p => p.id === x.as[1])), // no tune twice
     );
   return [...(longerBreak() ? warm.filter(x => x.as[0] !== 'key') : warm), ...putBetween(more, next), ...last];
 }
@@ -1355,10 +1350,7 @@ function foot() {
             : `Tap the page to ${onceMore() ? 'play it once more' : 'go on'}.`;
   const says = onPaper()
     ? 'Tap the yellow button when you have played it.'
-    : [
-        piano && now.ready && !unpicked && `A key at the top ${top}${low ? `, one at the bottom ${low}` : ''}.`,
-        tap,
-      ]
+    : [piano && now.ready && !unpicked && `A key at the top ${top}${low ? `, one at the bottom ${low}` : ''}.`, tap]
         .filter(Boolean)
         .join(' ');
   if (says !== box.querySelector('.foot').textContent) box.querySelector('.foot').textContent = says;
@@ -1636,7 +1628,8 @@ function drawSigns() {
   box.querySelector('.ease').hidden = !ease;
   box.querySelector('[data-w=slower]').hidden = src === 'mic'; // there you go at your own speed anyway
   box.querySelector('[data-w=hand]').hidden = !duo(cur);
-  box.querySelector('[data-w=hear]').hidden = more || all || ease || delay || !parts[k].hear || !!was?.went?.tape || !!was?.went?.first; // one ear at a time
+  box.querySelector('[data-w=hear]').hidden =
+    more || all || ease || delay || !parts[k].hear || !!was?.went?.tape || !!was?.went?.first; // one ear at a time
   const first = !more && was?.went?.first, // a tune that came back went better than that
     then = box.querySelector('[data-w=first]');
   then.hidden = !first;
@@ -1798,8 +1791,7 @@ box.onclick = e => {
     else if (encore) {
       now.parts[now.k] = MAKE.encore(or.id, id);
       saveDay();
-    }
-    else now.parts[now.k] = tune(or, {or: byId(id), picked: true});
+    } else now.parts[now.k] = tune(or, {or: byId(id), picked: true});
     drawSigns();
   } else if (what === 'skip' && (onceMore() || last()?.faces)) {
     // enough of it: on to the next one

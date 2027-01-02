@@ -85,7 +85,9 @@ export async function copy(l, lead) {
   const {p, hand} = bit(l),
     alone = LESSONS.indexOf(l) >= SHOWN,
     all = unseen(l),
-    steps = (l.intro || []).filter(s => (lead ? !s.after : all || s.after) && (!s.foot || s.foot === 'hear' || byKeys())); // only a real keyboard sends its pedal, and the ear needs none
+    steps = (l.intro || []).filter(
+      s => (lead ? !s.after : all || s.after) && (!s.foot || s.foot === 'hear' || byKeys()),
+    ); // only a real keyboard sends its pedal, and the ear needs none
   open({
     label: l.card.big,
     learn: l.learn,
@@ -314,7 +316,8 @@ function tell(intro, k) {
   c.drums = src === 'mic' && intro[k].echo ? given(intro[k]) : [];
   if (c.drums.length) c.rings[0][0] += BAR * beatOf(intro[k]); // the key comes after them
   c.open = src === 'mic' ? dieAway((c.rings.at(-1)?.[0] ?? 0) + 1.2) : 0; // when the last one has died away
-  if (c.live?.hold) c.rings[0][2] = c.live.hold * c.live.per; // as long as you are to hold it
+  if (c.live?.hold)
+    c.rings[0][2] = c.live.hold * c.live.per; // as long as you are to hold it
   else if (c.live) c.rings = []; // the drummer begins
 }
 const READ = 2.5; // seconds for a line after the right key. To tune by playing
@@ -407,8 +410,7 @@ const over = text => {
 const beatsIn = t => (t - c.live.t0) / c.live.per;
 // the drummer plays a rhythm for you to play back
 const listening = () =>
-  c?.step === 'show' &&
-  (c.live?.foot === 'hear' || (!!c.live?.echo && beatsIn(ctx.currentTime) < BAR - OPEN));
+  c?.step === 'show' && (c.live?.foot === 'hear' || (!!c.live?.echo && beatsIn(ctx.currentTime) < BAR - OPEN));
 // once a frame
 function feel(now) {
   if (c.live.foot) return c.live.foot === 'beat' ? drumFoot(now) : compare(now);
@@ -639,8 +641,7 @@ const TODO = {
 };
 function words() {
   if (c.step === 'watch') return; // roll() has its words
-  if (c.step === 'whole')
-    return (learn.textContent = `This is what you will play: ${short(c.tune.p)}. Just listen.`);
+  if (c.step === 'whole') return (learn.textContent = `This is what you will play: ${short(c.tune.p)}. Just listen.`);
   if (c.step === 'show') {
     const s = c.intro[c.run.i],
       {say, without} = s;
@@ -851,8 +852,7 @@ function key(m, ts) {
   if (c.step === 'show') {
     const {press: want, steps = [], foot, spot} = c.intro[c.run.i];
     if (foot) return; // no key is wrong here
-    if ((m - want) % 12 === 0)
-      return c.live ? press(m, struckAt(ts)) : told(spot && m !== want && elsewhere(m, want));
+    if ((m - want) % 12 === 0) return c.live ? press(m, struckAt(ts)) : told(spot && m !== want && elsewhere(m, want));
     if (steps.slice(0, steps.indexOf(want)).some(x => (m - x) % 12 === 0)) return; // on the way there, as the hand shows it
     c.t0 = ctx.currentTime;
     c.rings = c.live && !c.live.hold ? [] : [[0.3, want]]; // how the right one sounds, but not across the drum

@@ -2,7 +2,23 @@
 // Under a song you added it is strings and nobody else (content/strings.js).
 
 import {dreaming, g, seq, src} from '../state.js';
-import {bass, bow, brush, crash, ctx, guitar, hat, kick, orch, pluck, pno, root, snare, soloist, under} from '../sound.js';
+import {
+  bass,
+  bow,
+  brush,
+  crash,
+  ctx,
+  guitar,
+  hat,
+  kick,
+  orch,
+  pluck,
+  pno,
+  root,
+  snare,
+  soloist,
+  under,
+} from '../sound.js';
 import {barFrom, barLen, barNo, chordOf, inBar, mine, pc, song, span} from '../music.js';
 import {band} from '../draw/people.js';
 import {inStay} from './jobs.js';
@@ -41,9 +57,7 @@ function low(way, p, x, ch) {
 }
 // A tune that stops (stop in content/tune.js): is beat x one where no note of the page sounds, in either hand? It goes by the whole piece, so it is the same with one hand. Before the first note the band may play.
 export const silent = (x, p = g.p) =>
-  !!p.stop &&
-  x > p.ev[0].p - 1e-6 &&
-  !p.ev.some(e => e.n.some(n => e.p < x + 1e-6 && x < e.p + (n.len ?? e.d) - 1e-6));
+  !!p.stop && x > p.ev[0].p - 1e-6 && !p.ev.some(e => e.n.some(n => e.p < x + 1e-6 && x < e.p + (n.len ?? e.d) - 1e-6));
 // how many beats a long note of the band may sound from beat x on, so that it is over when such a silence begins
 function room(p, x) {
   for (let r = 0.5; p.stop && r < 4; r += 0.5) if (silent(x + r, p)) return r;

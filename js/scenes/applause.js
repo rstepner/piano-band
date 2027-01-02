@@ -28,9 +28,7 @@ export function applause({place, band, share, passed}) {
       for (let k = 0; k < times; k++) cue(t => claps(t, v), k * BEAT);
       if (!passed) return nod(move, band.length ? '.m' + band.at(-1) : '.me', 1600);
       move('.crowd', 0, BEAT, HOP, {iterations: times, fill: 'none'});
-      (who || band).forEach((i, k) =>
-        move(`.m${i} .b-body`, k * 90, BEAT, HOP, {iterations: 4, fill: 'none'}),
-      );
+      (who || band).forEach((i, k) => move(`.m${i} .b-body`, k * 90, BEAT, HOP, {iterations: 4, fill: 'none'}));
       nod(move, '.me', 1600);
     },
   };

@@ -109,7 +109,9 @@ const place = (h, t, quiet) => h.show((h.t = t), quiet);
 function watch() {
   const {teach, p} = g;
   Object.assign(teach, {step: 'watch', t: 0, k: -1});
-  open('watch', heading('ear', 'Watch and listen', (!(p.chart && src === 'mic') && p.why) || 'This is how it goes.'), {second: ['Skip', turn]});
+  open('watch', heading('ear', 'Watch and listen', (!(p.chart && src === 'mic') && p.why) || 'This is how it goes.'), {
+    second: ['Skip', turn],
+  });
   say(`Watch and listen: ${p.part}`);
   drawHands();
   teach.hands.forEach(h => place(h, 0));

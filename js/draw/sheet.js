@@ -405,8 +405,7 @@ function peek(b) {
   const {y} = places[0],
     q = on ? L + 1 : 0,
     edges = document.createElementNS('http://www.w3.org/2000/svg', 'g'),
-    clip = (id, x, w) =>
-      `<clipPath id="${id}"><rect x="${x}" y="-500" width="${w}" height="2000"/></clipPath>`;
+    clip = (id, x, w) => `<clipPath id="${id}"><rect x="${x}" y="-500" width="${w}" height="2000"/></clipPath>`;
   edges.id = 'peek';
   edges.setAttribute('transform', `translate(0 ${y})`);
   edges.innerHTML =

@@ -306,9 +306,7 @@ export function sheet(
     begins = s => (s.rest ? s.t : p.ev[s.i].p), // a note that is held over a bar line began before it
     away = s =>
       call(s) ||
-      (hand === '1'
-        ? !onOne(p, begins(s))
-        : hand !== 'b' && s.left !== (hand === 'l') && !(begins(s) < p.joins - EPS)),
+      (hand === '1' ? !onOne(p, begins(s)) : hand !== 'b' && s.left !== (hand === 'l') && !(begins(s) < p.joins - EPS)),
     faint = (s, g) => (g && away(s) ? `<g opacity="${call(s) ? 0.45 : 0.25}">${g}</g>` : g);
   // your notes of each event, and what is written under them, for each staff
   const yours = p.ev.map(() => staves.map(() => []));

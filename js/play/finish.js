@@ -395,7 +395,8 @@ function finishPart(run) {
     share = (g.rate * g.o.bpm) / (g.p.bpm / g.p.q),
     isStep = kind(g.p) === 'Layer', // of its lesson, or one of the last, which counted() keeps
     good = well(g.wrong + g.skips, g.ev);
-  if (g.lead && !g.p.quick && !g.p.taught && !md.bpm) keepPace(g.p, good || g.rate < 1 ? share : Math.max(0.6, share - 0.2)); // where its next lesson starts
+  if (g.lead && !g.p.quick && !g.p.taught && !md.bpm)
+    keepPace(g.p, good || g.rate < 1 ? share : Math.max(0.6, share - 0.2)); // where its next lesson starts
   store();
   closeRound(g);
   told(g, run, won);

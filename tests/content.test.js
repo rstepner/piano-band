@@ -700,9 +700,7 @@ test('no bar of a tune is new in the whole tune: each is in a part, or sounds th
     const known = [p, byId(KNOWN[p.id])]
         .filter(Boolean)
         .flatMap(q =>
-          q.parts.flatMap(([, first, last]) =>
-            Array.from({length: last - first + 1}, (_, i) => sounds(q, first + i)),
-          ),
+          q.parts.flatMap(([, first, last]) => Array.from({length: last - first + 1}, (_, i) => sounds(q, first + i))),
         ),
       bars = barNo(p, p.ev.at(-1).p) + 1,
       yours = [...(p.jam?.bars || []), ...(p.calls || [])]; // you make these up, or the band plays them
@@ -743,7 +741,13 @@ test('the two-note chords of the waltz have fingers, the same on the page and un
   const p = byId('L31b'),
     [first] = sections(p),
     pairs = plays(first, false).filter(x => x.n.length === 2);
-  assert.deepEqual([pairs[0].n.map(n => n.id), pairs[0].f], [['E5', 'G5'], [3, 5]]);
+  assert.deepEqual(
+    [pairs[0].n.map(n => n.id), pairs[0].f],
+    [
+      ['E5', 'G5'],
+      [3, 5],
+    ],
+  );
   for (const s of sections(p))
     for (const {i, f} of plays(s, false))
       assert.ok(f?.every(Boolean) && f.at(-1) === s.ev[i].f, `${s.t}: note ${i + 1}`);
@@ -814,10 +818,7 @@ every('every part of a booking shows each hand that plays, with a finger for eve
 });
 test('in a part for beat 1 you play what begins there with both hands, and the band has the rest', () => {
   const list = TAUGHT.flatMap(p => sections(p)).filter(s => s.one === '1');
-  assert.deepEqual(
-    list.map(s => s.id).sort(),
-    ['L3b.part', 'bellsBoth.part', 'saintsEven.part'],
-  );
+  assert.deepEqual(list.map(s => s.id).sort(), ['L3b.part', 'bellsBoth.part', 'saintsEven.part']);
   for (const s of list) {
     const o = playedHow(s),
       {ev, gh} = lineup(s, o),
@@ -1183,7 +1184,10 @@ test('tunes by ear start after lesson 3 with three notes, and a good one goes no
   play('L1a');
   assert.deepEqual([earMost(), readMost()], [0, 1]);
   assert.equal(EARS[0].leap, 1);
-  assert.ok(EARS[0].bars.every(b => b.split(' ').every(x => ['1', '2'].includes(x))), 'one and two beats');
+  assert.ok(
+    EARS[0].bars.every(b => b.split(' ').every(x => ['1', '2'].includes(x))),
+    'one and two beats',
+  );
   assert.ok(!kindOpen('ear'), 'the songbook waits for the lesson with a round');
   for (let i = 0; i < 4; i++) assert.equal(heardWell(true, false, earMost()), 0);
   assert.equal(save.ear[0], 0, 'it stays at that step');
@@ -1380,7 +1384,10 @@ test('a tune to play back stays under one hand, ends on a note of the chord and 
 test('a tune by ear with the sound of its lesson: a long note between two beats, or the blues keys', () => {
   const scale = byId('L23a').ev.map(e => e.n[0].id),
     blues = FLAVOURS.blues.keys.split(' ');
-  assert.ok(blues.every(s => scale.includes(s)), 'spelled as in the scale');
+  assert.ok(
+    blues.every(s => scale.includes(s)),
+    'spelled as in the scale',
+  );
   for (const [k, {bars, leap}] of EARS.entries())
     for (const [flavour, own] of Object.entries(FLAVOURS))
       for (let q = 0; q < 200; q++) {
@@ -1392,11 +1399,18 @@ test('a tune by ear with the sound of its lesson: a long note between two beats,
         assert.ok(Math.min(...d) >= 0 && Math.max(...d) <= 4, `${flavour}: ${d}`);
         assert.ok(ends.includes(d[0]) && ends.includes(d.at(-1)), `${flavour}: ${d}`);
         assert.ok(d.every((x, i) => !i || (x !== d[i - 1] && Math.abs(x - d[i - 1]) <= most)), `${flavour}: ${d}`); // prettier-ignore
-        assert.ok(p.ev.every((e, i) => e.fingers[e.n[0].m] === d[i] + 1), flavour);
+        assert.ok(
+          p.ev.every((e, i) => e.fingers[e.n[0].m] === d[i] + 1),
+          flavour,
+        );
         assert.equal(p.ev.reduce((a, e) => a + e.d, 0), p.h.length * 4, flavour); // prettier-ignore
         assert.ok((own.bars || bars).includes(beats), beats);
         if (own.bars) assert.ok(p.ev.some(e => e.d >= 1 && e.p % 1 === 0.5) && (k > 1 || d.length === 4), beats);
-        if (own.chord) assert.ok(p.h.every(h => h === own.chord), flavour);
+        if (own.chord)
+          assert.ok(
+            p.h.every(h => h === own.chord),
+            flavour,
+          );
       }
 });
 test('the rounds by ear of the lessons on notes between the beats and on the blues scale have their sound', () => {
@@ -2367,7 +2381,13 @@ test('when you will play next: asked from the second day on, twice at most, and 
     day = run.today(),
     ago = n => new Date(Date.parse(day) - n * 864e5).toISOString().slice(0, 10),
     asks = more => {
-      Object.assign(save, {day: undefined, last: {mary: ago(1), buns: day}, when: undefined, asked: undefined, ...more});
+      Object.assign(save, {
+        day: undefined,
+        last: {mary: ago(1), buns: day},
+        when: undefined,
+        asked: undefined,
+        ...more,
+      });
       return askWhen();
     };
   assert.equal(asks({last: {mary: day}}), false, 'not on the first day');
@@ -2398,7 +2418,16 @@ test('when you will play next: asked from the second day on, twice at most, and 
 test('after the finale the sign asks for no concert, and the page says only what the save shows', () => {
   const was = {...save},
     hall = {
-      ...{open: HALL + 1, from: undefined, low: undefined, day: undefined, passed: {}, through: {}, last: {}, lacks: {}},
+      ...{
+        open: HALL + 1,
+        from: undefined,
+        low: undefined,
+        day: undefined,
+        passed: {},
+        through: {},
+        last: {},
+        lacks: {},
+      },
       pd: Object.fromEntries(LESSONS.map(l => [l.id, Object.fromEntries(l.parts.map((_, k) => [k, 1]))])),
       mine: Object.fromEntries(LESSONS.map(l => [tuneOf(l).id, 1])),
       ...{back: {}, song: {}, star: {['gig' + HALL]: 3}},
@@ -2425,13 +2454,26 @@ test('after the finale a tune, your own music, a solo and a key take turns, also
   const was = {...save},
     kinds = () => [0, 1, 2, 3, 4, 5, 6, 7].map(beyondAt),
     hall = {
-      ...{open: HALL + 1, from: undefined, low: undefined, day: undefined, passed: {}, through: {}, last: {}, lacks: {}},
+      ...{
+        open: HALL + 1,
+        from: undefined,
+        low: undefined,
+        day: undefined,
+        passed: {},
+        through: {},
+        last: {},
+        lacks: {},
+      },
       ...{back: {}, best: {}, keys: {}, song: undefined, star: {['gig' + HALL]: 3}},
       pd: Object.fromEntries(LESSONS.map(l => [l.id, Object.fromEntries(l.parts.map((_, k) => [k, 1]))])),
       mine: Object.fromEntries(LESSONS.map(l => [tuneOf(l).id, 1])),
       fin: {finale: 1, ...Object.fromEntries(LESSONS.map(l => [tuneOf(l).id, 1]))},
     },
-    turns = all => assert.deepEqual(all.map(x => x.kind), ['tune', 'own', 'solo', 'key', 'tune', 'own', 'solo', 'key']);
+    turns = all =>
+      assert.deepEqual(
+        all.map(x => x.kind),
+        ['tune', 'own', 'solo', 'key', 'tune', 'own', 'solo', 'key'],
+      );
   Object.assign(save, hall);
   const first = kinds();
   turns(first);
@@ -2496,7 +2538,15 @@ test('with only the encore left the sign of the day names it', () => {
     ...{open: 0, from: undefined, passed: {}, through: {}, last: {}, lacks: {}, star: {}, back: {}},
     pd: Object.fromEntries(LESSONS.slice(0, 3).map(l => [l.id, Object.fromEntries(l.parts.map((_, k) => [k, 1]))])),
     mine: Object.fromEntries(LESSONS.slice(0, 3).map(l => [tuneOf(l).id, 1])),
-    day: [day, [['back', mary, 'new'], ['encore', ode, null]], [1, 0], 1],
+    day: [
+      day,
+      [
+        ['back', mary, 'new'],
+        ['encore', ode, null],
+      ],
+      [1, 0],
+      1,
+    ],
   });
   const now = daySays(
     () => [],
@@ -2544,7 +2594,16 @@ test('the sign says how many minutes the day takes, and leaves out how far the g
     ),
     'First Mary Had a Little Lamb again, then lesson 3: Five keys. About 10 minutes.',
   );
-  const day = [run.today(), [['back', mary, 'new'], ['step', LESSONS[2].id, 0]], [1, 0], 1, 200];
+  const day = [
+    run.today(),
+    [
+      ['back', mary, 'new'],
+      ['step', LESSONS[2].id, 0],
+    ],
+    [1, 0],
+    1,
+    200,
+  ];
   assert.equal(line(6, [], {day}), 'Lesson 3: Five keys. About 6 minutes to go.');
   Object.keys(save).forEach(k => delete save[k]);
   Object.assign(save, was);
@@ -2672,7 +2731,11 @@ test('a tune with only the names of its chords prints the right hand of one you 
   assert.deepEqual(went(C, [8, 53, 55], G, END), [3, 4, 'F'], 'a wrong note');
   assert.deepEqual(went(C, [8, 41, 53], G, END), [3, 4, 'F'], 'the same note twice');
   assert.deepEqual(went(C, G, END), [3, 4, 'F'], 'nothing');
-  assert.deepEqual(went(C, [8, 41], [9, 48], [7.6, 52], G, END), [4, 4, undefined], 'one after the other, and C still rings');
+  assert.deepEqual(
+    went(C, [8, 41], [9, 48], [7.6, 52], G, END),
+    [4, 4, undefined],
+    'one after the other, and C still rings',
+  );
   assert.deepEqual(went([-0.4, 48, 55], F, G, END), [4, 4, undefined], 'a little early');
   const run1 = chart => ({p: q, chart});
   assert.equal(namesFix(run1([])), 'Now add the left hand. C: play C and G.');
@@ -2697,7 +2760,11 @@ test('a tune with only the names of its chords prints the right hand of one you 
     'every low key, and the C of the chord right over them, but no other one',
   );
   assert.equal(ask(53, -12), false, 'the keyboard is an octave low: this is the F of the page, and not a low key');
-  assert.deepEqual([ask(53, null), ask(53, null, -12)], [true, false], 'two notes of the tune from below tell that it is');
+  assert.deepEqual(
+    [ask(53, null), ask(53, null, -12)],
+    [true, false],
+    'two notes of the tune from below tell that it is',
+  );
 });
 test('a tune that names its groove has a pattern for its bars, with each beat on a half and inside the bar', () => {
   const named = [...ALL, ...Object.keys(STYLE).map(id => own(id))].filter(p => p.groove);

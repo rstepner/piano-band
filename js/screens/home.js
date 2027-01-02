@@ -373,7 +373,9 @@ $('card').onclick = e => {
 
 // the page is laid out for the screen's width, so lay it out again when that changes
 onTurn(() => {
-  ({front: drawFront, path: show, place: show, keys: profile, gigs, shop, pick: pickPage, list, did: lastPage})[view()]?.();
+  ({front: drawFront, path: show, place: show, keys: profile, gigs, shop, pick: pickPage, list, did: lastPage})[
+    view()
+  ]?.();
 });
 export function choose(id) {
   if (id === 'own' && !save.song) return openWriting(front); // nothing to play yet

@@ -65,12 +65,7 @@ function pianos(failed) {
       : '',
     ways = [
       keys,
-      way(
-        'mic',
-        ...(failed === 'mic' ? ['again', 'Try again'] : ['mic', 'Microphone']),
-        'For any other piano',
-        mic,
-      ),
+      way('mic', ...(failed === 'mic' ? ['again', 'Try again'] : ['mic', 'Microphone']), 'For any other piano', mic),
       way('screen', 'right', 'No piano here', 'Try it on the screen'),
     ];
   return `${head(failed)}<div class="pianos">${(mic ? [ways[1], ways[0], ways[2]] : ways).join('')}</div>${canKeys ? '' : `<p>Piano with a USB cable or Bluetooth? This browser can't hear it. Open this page in ${keysApp()}.</p>`}`;

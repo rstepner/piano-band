@@ -822,9 +822,7 @@ body.hush #dots {
   opacity: 0.2;
 }
 /* a stretch for one hand: the notes the band plays for you are faint, each head with its sign. The sign after a head is the head itself, when it is an open one, and then its sharp or flat may follow */
-.onlyr
-  .ev
-  :is(ellipse:is(.low, .lh), ellipse:is(.low, .lh) + [data-g], ellipse:is(.low, .lh) + [data-g] + [data-g]),
+.onlyr .ev :is(ellipse:is(.low, .lh), ellipse:is(.low, .lh) + [data-g], ellipse:is(.low, .lh) + [data-g] + [data-g]),
 .onlyl
   .ev
   :is(ellipse:not(.low, .lh), ellipse:not(.low, .lh) + [data-g], ellipse:not(.low, .lh) + [data-g] + [data-g]) {

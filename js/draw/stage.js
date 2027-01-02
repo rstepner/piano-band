@@ -128,9 +128,7 @@ function overSolo(w, h) {
     seen = bars.filter((b, q) => b.parentNode === sys && (!peek || q === page.peek.b)), // of this line
     across = seen.filter(b => jam.bars.some(j => barOn(j) === b)).flatMap(ends),
     [from, to] = [Math.min(...across), Math.max(...across)],
-    notes = [...sys.querySelectorAll('.ev')]
-      .map(e => ({i: +e.dataset.i, box: e.getBBox()}))
-      .filter(e => uncut(e.i)),
+    notes = [...sys.querySelectorAll('.ev')].map(e => ({i: +e.dataset.i, box: e.getBBox()})).filter(e => uncut(e.i)),
     due = notes.filter(e => e.i >= i || jam.bars.includes(barNo(g.p, g.p.ev[e.i].p))), // what you played before the solo may be covered
     wide = Math.min(w, Math.max(LEAST.w, to - from)),
     inside = (x, wide) => Math.max(edge.l + 4, Math.min(x0 + x, win.w - edge.r - wide - 4));

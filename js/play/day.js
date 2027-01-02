@@ -94,9 +94,7 @@ export function nextToday() {
 export function toMend(v) {
   const {id} = save.again?.[v] || {},
     p = id && !gigPassed(v) && byId(id);
-  return p && fixBars(p, 'b').length && lastDay(id) !== today() && !duesBack().some(x => x.id === id)
-    ? p
-    : null;
+  return p && fixBars(p, 'b').length && lastDay(id) !== today() && !duesBack().some(x => x.id === id) ? p : null;
 }
 
 // ---------- when you will play next ----------
@@ -124,11 +122,7 @@ export function keepWhen(id) {
 // The question with its answers, or what is said after one: the one that was tapped
 export const whenPart = said =>
   `<div class="when"><p>${
-    said
-      ? said === 'none'
-        ? 'Any time is fine.'
-        : `${WHEN[said]} it is. See you then.`
-      : 'When will you play next?'
+    said ? (said === 'none' ? 'Any time is fine.' : `${WHEN[said]} it is. See you then.`) : 'When will you play next?'
   }</p>${
     said
       ? ''

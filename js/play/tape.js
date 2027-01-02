@@ -58,8 +58,7 @@ export function keepFirst(id, r) {
 export function playFirst(id, button, box) {
   const {per, n, t} = save.firsts[id],
     notes = [];
-  for (let i = 0; i < t.length; i += 4)
-    notes.push({m: t[i], t: t[i + 1] / 100, len: t[i + 2] / 100, v: t[i + 3]});
+  for (let i = 0; i < t.length; i += 4) notes.push({m: t[i], t: t[i + 1] / 100, len: t[i + 2] / 100, v: t[i + 3]});
   sound(leadIn({p: byId(id), per, n, notes}), button, box);
 }
 // how long ago that day was, in words

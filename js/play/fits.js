@@ -40,7 +40,9 @@ export function fits(piece) {
           const on = tries >= HELP && name === piece.h[got.length];
           return `<div class="keys${on ? ' on' : ''}" role="img" aria-label="${name}: ${keys(name)
             .map(m => NN[pitch(m)])
-            .join(', ')}${on ? '. This one fits' : ''}">${keysSvg(on ? keys(name) : [], piece.shapes[name], VIEW)}<b>${name}</b></div>`;
+            .join(
+              ', ',
+            )}${on ? '. This one fits' : ''}">${keysSvg(on ? keys(name) : [], piece.shapes[name], VIEW)}<b>${name}</b></div>`;
         })
         .join('')}</div>`,
     ask = say => {

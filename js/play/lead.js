@@ -757,7 +757,8 @@ function barsAround(a, b) {
 // What comes now, in a few words over the music, for so many seconds. The music is faint until then. name: of the piece that comes, on a line below. why: the band stopped, smaller, on a line below
 export function turn(sign, words, secs, name, why = '') {
   g.hush = ctx.currentTime + secs;
-  $('turn').innerHTML = `${ic(sign)}<b>${words}${name ? ` <i>${name}</i>` : ''}${why && ` <i class="why">${why}</i>`}</b>`;
+  $('turn').innerHTML =
+    `${ic(sign)}<b>${words}${name ? ` <i>${name}</i>` : ''}${why && ` <i class="why">${why}</i>`}</b>`;
   say(name ? `${words}: ${name}` : words, why);
 }
 export const TURN = 1.8; // seconds: long enough to read, and to take your hands back

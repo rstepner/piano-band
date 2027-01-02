@@ -887,8 +887,7 @@ function startRobot(cfg) {
         .filter(s => s.type === 'triangle' && s.to[0]?.frequency?.value === 500)
         .map(s => +(s.t1 - s.t0 - 0.03).toFixed(2)),
     // what was made with a filter: from when to when it sounds, and its filter. A cymbal is {type: 'highpass', f: 4500} (sound.js)
-    made: () =>
-      started.map(s => ({from: s.t0, to: s.t1, type: s.to[0]?.type, f: s.to[0]?.frequency?.value})),
+    made: () => started.map(s => ({from: s.t0, to: s.t1, type: s.to[0]?.type, f: s.to[0]?.frequency?.value})),
     plug,
     has,
     press: async (m, v = 80, ms = 100) => {

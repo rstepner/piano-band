@@ -238,7 +238,12 @@ test('an old save from lesson 3, when it had two tunes to play: with both it is 
     both = {pd: {L3: {0: 1, 1: 1, 2: 1, 3: 1}}, mine: {odeEven: 1}, star: {'L3.2': 2, 'L3.3': 3}};
   assert.deepEqual(carried({...both, fin: {bellsEven: 1}}), [{0: 1, 1: 1, 2: 1}, true, false, undefined]);
   assert.deepEqual([state.star, state.fin], [{'L3.2': 3}, {bellsEven: 1}]);
-  assert.deepEqual(carried({pd: {L3: {0: 1, 1: 1, 2: 1}}, fin: {bellsEven: 1}}), [{0: 1, 1: 1}, false, true, undefined]);
+  assert.deepEqual(carried({pd: {L3: {0: 1, 1: 1, 2: 1}}, fin: {bellsEven: 1}}), [
+    {0: 1, 1: 1},
+    false,
+    true,
+    undefined,
+  ]);
   Object.keys(state).forEach(k => delete state[k]);
   Object.assign(state, was);
 });
@@ -554,7 +559,10 @@ test('an old save: the lesson you were at and the one the dream found, and nothi
     ['L58', 'L58'],
   ]);
   // the lesson you chose to go on from moves as the one you were at
-  assert.deepEqual(['L14', 'L15', 'L40'].map(low => renumber({low}).low), ['L19', 'L23', 'L58']);
+  assert.deepEqual(
+    ['L14', 'L15', 'L40'].map(low => renumber({low}).low),
+    ['L19', 'L23', 'L58'],
+  );
   assert.equal(renumber({low: ''}).low, '');
   // these are pieces, not lessons
   const pieces = {
