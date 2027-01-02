@@ -125,7 +125,7 @@ import {
   whyNow,
   yours,
 } from './progress.js';
-import {easier, fixBars, gigPace, how, inTime, pm, slowest, tempo} from './modes.js';
+import {easier, fixBars, gigPace, how, inTime, pm, practising, slowest, tempo} from './modes.js';
 import {STARS, count, needed} from './score.js';
 import {TAKES, drawScale, gig, pick, putUp, setOf} from './sets.js';
 import {said} from './tale.js';
@@ -1041,7 +1041,10 @@ const lastLayer = p =>
     : tune(p, {
         what: 'The whole piece, straight from the page.',
         why: 'You have played every bar of it. Now it is music.',
-        learns: () => (inTime(p, how(p)) ? keepLayer(p) : noTry(p)),
+        learns() {
+          if (!inTime(p, how(p))) noTry(p);
+          else if (!practising(p, how(p))) keepLayer(p); // slower for one run is practice, and that was said already
+        },
       });
 // ---------- after the finale ----------
 // What the day has in place of the next lesson (beyond.js). When it is over, and however it went, the next day has the next one.
@@ -1689,6 +1692,7 @@ function fit(brief, picture) {
     () => text.querySelector('.friend')?.remove(), // a later page can say it
     () => brief && brief(),
     drop,
+    () => tell.querySelector('.delay:not([hidden])') && !asks && text.querySelector('.line ~ p:not(h2 ~ p)')?.remove(), // what to do about the delay is said to its end
     () => tell.classList.add('short'),
     drop,
     () => tell.classList.add('least'),

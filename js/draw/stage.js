@@ -356,7 +356,7 @@ function wordsClear() {
   classList.toggle('up', !(shown[shown.indexOf(lineOf[pg(g.i)]) + 1] >= 0));
   style.setProperty('--y', Math.max($('lane').getBoundingClientRect().top, win.up ? edge.t + 64 : 0) + 6 + 'px');
   if (!(page.full || page.slim)) return;
-  const now = $('big').textContent + $('small').textContent + $('eart').textContent,
+  const now = $('big').textContent + $('small').textContent + $('unheard').textContent,
     all = [now, $('ear').hidden, $('keys').hidden, lineOf[pg(g.i)], shown, !!page.peek, win.w, win.h].join();
   if (settled === all && ($('keys').hidden || placed === now))
     return classList.toggle('free', !!style.getPropertyValue('--fy'));
@@ -520,7 +520,7 @@ let told = '';
 function hint(text) {
   told = text;
   const el = $('teach')?.querySelector('.hint'),
-    ear = $('eart').textContent;
+    ear = $('unheard').textContent;
   if (!el) return;
   if (el.textContent !== (ear || text)) el.textContent = ear || text;
   el.classList.toggle('long', !!ear);
@@ -532,8 +532,8 @@ export function listens(loud, words = '') {
     line = off ? '' : words;
   if ($('ear').hidden !== off) $('ear').hidden = off;
   if (!off) $('ear').style.setProperty('--loud', loud.toFixed(2));
-  if ($('eart').textContent === line) return;
-  $('eart').textContent = line;
+  if ($('unheard').textContent === line) return;
+  $('unheard').textContent = line;
   hint(told);
 }
 // the strings lean into the bow, each the other way than the one beside

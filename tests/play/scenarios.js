@@ -2061,6 +2061,25 @@ export const SCENARIOS = {
       must('and that is no speed you chose', practice === undefined);
     },
   },
+  // five notes come much too fast, and then none: the band stops and says that you were ahead of it
+  'too-fast': {
+    store: J(FULL),
+    async run(t) {
+      await choose(t, 'L1b');
+      await t.tap('play');
+      await t.play('L1b', {ledBeat: 750, max: 3});
+      const keys = await t.evalIn(async () =>
+        (await import('/js/state.js')).g.ev.slice(3, 8).map(e => e.n[0].m),
+      );
+      for (const m of keys) {
+        await t.press(m);
+        await t.adv(300);
+      }
+      await t.adv(1500, 'the band goes by');
+      const turn = await words(t, '#turn');
+      must('it says why: ' + turn, turn === 'Once more from bar 1 You were ahead of the band. Wait for the beat.');
+    },
+  },
   // The hardest bar of a tune for both hands goes wrong: the right hand plays it alone and the band has the left, also the last note, which is for the left hand only. Then both are asked again.
   'one-hand-stretch': {
     store: J(FULL),
@@ -2089,6 +2108,7 @@ export const SCENARIOS = {
         await t.play('starBroken', {dur, ledBeat: 790, beat: 940, max: 4});
         await t.play('starBroken', {dur, ledBeat: 790, beat: 940, max: 3, hand: 'l'});
         await t.adv(700, 'the right hand is missing');
+        if (i < 2) must('it says so: ' + (await turn()), (await turn()).endsWith(' The right hand was missing.'));
       }
       must('a stretch of two bars: ' + (await sec()), (await sec()) === '0,7,,0');
       const bar2 = {4: 'wrong', 5: 'wrong', 6: 'wrong'};
@@ -4788,6 +4808,12 @@ export const SCENARIOS = {
       must('what to do: ' + how, how.includes(LATE));
       must('not yours', !(await saved(t)).mine.odeEven);
       must('the old number does not stay', (await saved(t)).lag.midi <= 0.12);
+      const cut = await t.evalIn(() => {
+        const line = document.querySelector('#warm .tell .line span'),
+          box = line.closest('.tell > div');
+        return [line.scrollHeight - line.clientHeight, box.scrollHeight - box.clientHeight];
+      });
+      must('said to its end: ' + cut, Math.max(...cut) <= 1);
       must('a button for the check', await shown(t, SEL.warmDelay));
       await t.tap('warmDelay');
       await tapAlong(t, Array(8).fill(280));
@@ -4820,7 +4846,7 @@ export const SCENARIOS = {
       await t.play('odeEven', {ledBeat: 60000 / 56, until: '#warm:not([hidden])', slips: sagging});
       const sag = await words(t, '#warm .tell');
       must('slower and slower is not in time: ' + sag, sag.includes('You slowed down through the tune'));
-      must('nor the piano: ' + sag, !sag.includes('wireless') && !(await saved(t)).lag);
+      must('nor the piano: ' + sag, !sag.includes('wireless') && !sag.includes('check its delay') && !(await saved(t)).lag);
       must('still not yours', !(await saved(t)).mine.odeEven);
     },
   },
@@ -6235,6 +6261,9 @@ export const SCENARIOS = {
       const said = () => words(t, '#copy .learn'),
         first = await said();
       await t.adv(9000);
+      // the name of what listens stands in the menu of sounds, and not under the words while you play
+      must('the menu says what listens: ' + (await words(t, '#menu #eart')), /Microphone/.test(await words(t, '#menu #eart')));
+      must('the stage does not', !(await words(t, '#say')).includes('Microphone'));
       must('silence is no wrong key in the intro', (await said()) === first && (await stepNow(t)) === 'show');
       await notes(t, 60);
       await t.adv(900);
@@ -6266,7 +6295,7 @@ export const SCENARIOS = {
       must('it ends without the missed note: ' + heard, (await screen(t)) === 'res' && /14 of 15 heard/.test(heard));
       // nothing is played: it says that it hears nothing. A sound that is not the note takes the words away, and the note takes the sign away too
       const DEAF = "I can't hear your piano. Put the phone closer to it.",
-        unheard = () => words(t, '#eart');
+        unheard = () => words(t, '#unheard');
       await t.adv(3000, 'the last note dies away');
       await t.tap('again');
       await t.adv(1600, 'quiet once more');

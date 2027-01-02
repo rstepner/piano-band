@@ -495,8 +495,9 @@ function waitForYou() {
   const e = g.ev[g.i - 1];
   if (ctx.currentTime < g.hush || (!e && dreaming())) return;
   const over = ctx.currentTime - g.last,
-    // at the first note there is no step to go by. In a later round the last note of the one before still has its time
-    soon = e ? e.sp * g.per * 2.5 + 1.5 : FIRST + (g.laps.length ? g.ev.at(-1).sp * g.per : 0);
+    step = e && e.sp * g.per * 2.5 + 1.5,
+    // at the first note there is no step to go by. In a later round the last note of the one before still has its time. A stretch begins anew too, whatever was before it
+    soon = e ? (g.i === g.sec?.a ? Math.min(step, FIRST) : step) : FIRST + (g.laps.length ? g.ev.at(-1).sp * g.per : 0);
   if (e) dance(e.p + Math.min(e.d, over / g.per), playing());
   // a printed name is no news, so there the help begins with it
   const early = dreaming() ? page.names !== 'off' : page.names === 'on' || g.sec || g.bars || seq?.finale,
