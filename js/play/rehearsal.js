@@ -57,7 +57,7 @@ import {copy, hasBegun, isNew, rewatch, unseen} from './copy.js';
 import {showOf} from '../content/shows.js';
 import {finish, meet, notDone} from './finish.js';
 import {offer} from './garage.js';
-import {dayEnds, dayNow, halfBehind, keepDay, nextToday, oneMore} from './day.js';
+import {dayEnds, dayNow, halfBehind, keepDay, nextToday, oneMore, toMend} from './day.js';
 import {dues, turn} from './keys.js';
 import {knows} from './known.js';
 import {
@@ -595,7 +595,7 @@ function nextParts(warm = []) {
   const first = stepsLeft(old);
   return inOneDay([...warm, ...first, ...next]) ? [...first, ...next] : fitting(first, warm);
 }
-// what is next on the road, as parts: a lesson, a step of the big piece, your own song or the gig
+// what is next on the road, as parts: a lesson, a step of the big piece, your own song or the gig. Before a gig that was not enough come the bars that cost the most there
 function roadParts() {
   const {id, l, v} = nextToday();
   if (id === 'lesson') return stepsLeft(l);
@@ -603,7 +603,9 @@ function roadParts() {
     const left = layersAt(v).filter(x => !x.done);
     return left[0].l ? stepsLeft(left[0].l) : left.map(x => MAKE.layer(v, x.p.id));
   }
-  return [id === 'song' ? MAKE.song(v) : MAKE.gig(v, gigPassed(v))];
+  if (id === 'song') return [MAKE.song(v)];
+  const mend = toMend(v);
+  return [...(mend ? [MAKE.fix(mend.id, 'gig')] : []), MAKE.gig(v, gigPassed(v))];
 }
 // Every part of the sitting can be made again from its name here and what it asks for, as save.day has it (day.js). Add at the end.
 const MAKE = {
@@ -655,7 +657,7 @@ const MAKE = {
     };
     return part;
   },
-  fix: id => fixPart(byId(id)),
+  fix: (id, of) => fixPart(byId(id), of), // of: 'gig' when they are from a gig that was not enough
   reunion,
   solo: id => smallSolo(byId(id)),
 };
@@ -674,7 +676,11 @@ function newDay() {
       warm,
       LESSONS.filter(l => ids.includes(l.id)),
     ),
-    next = nextParts([...warm, ...more]).filter(x => !(x.recap && tuneOf(lessonOf(x.as[1])).id === back?.id)); // no tune twice
+    next = nextParts([...warm, ...more]).filter(
+      x =>
+        !(x.recap && tuneOf(lessonOf(x.as[1])).id === back?.id) &&
+        !(x.spot && warm.some(p => p.id === x.as[1])), // no tune twice
+    );
   return [...warm, ...putBetween(more, next)];
 }
 // what a new day would hold, for the words on the first screen
@@ -1458,17 +1464,20 @@ function later() {
   if (!bars.length || parts.some(x => x.spot && !x.done && x.as?.[1] === p.id)) return; // it comes already
   parts.splice(next + 1, 0, fixPart(p));
 }
-const fixPart = p => {
+const fixPart = (p, of) => {
   const bars = fixBars(p, 'b'),
     [from, to] = [bars[0], bars.at(-1)].map(b => barName(b ?? 1));
   return {
     sign: 'tune',
     name: `${short(p)}, once more`,
     what: `Only ${from === to ? `bar ${from}` : `bars ${from} to ${to}`}, where it went wrong. Slowly first, then with the band.`,
-    why: 'After something else in between, it stays with you longer.',
+    why:
+      of === 'gig'
+        ? 'These bars cost the most at your gig.'
+        : 'After something else in between, it stays with you longer.',
     again: true,
     spot: true,
-    as: ['fix', p.id],
+    as: of ? ['fix', p.id, of] : ['fix', p.id],
     go: () => slowly(p),
   };
 };

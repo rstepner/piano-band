@@ -467,8 +467,11 @@ function shoe(down) {
   c.down = down;
   pic.innerHTML = `<div class="hand shoe">${footSvg(down)}</div>`;
 }
-const chordKeys = k =>
-  (pic.innerHTML = `<div class="keys">${keysSvg(CHANGE[k], Object.fromEntries(CHANGE.flat().map(m => [m, ' '])))}</div>`);
+// the keys of both chords, with those of chord k lit
+function chordKeys(k) {
+  const all = Object.fromEntries(CHANGE.flat().map(m => [m, ' ']));
+  pic.innerHTML = `<div class="keys">${keysSvg(CHANGE[k], all)}</div>`;
+}
 // The drummer plays, and the picture shows when the foot moves.
 function drumFoot(now) {
   const L = c.live,
