@@ -1823,13 +1823,13 @@ $('pnx').onclick = () => {
 };
 
 // ---------- a part comes to its end ----------
-let began = 0; // when the part that is on began
+let began = null; // when the part that is on began, and null when its time was counted
 // How long it took goes to the time of today, and to save.slower, which learns how much longer this player takes than planned. All tries of a part count as one, as the next day has to have room for them too.
 // Somebody may have gone to the door meanwhile, so one try is at most three times the plan and a minute.
 function clocked(part) {
-  if (!began || !(now.day || now.lesson)) return;
+  if (began === null || !(now.day || now.lesson)) return;
   const took = Math.min((performance.now() - began) / 1000, 3 * secsOf(part) + 60);
-  began = 0;
+  began = null;
   if (now.day === 'today') addTime(took);
   if (part.secs) {
     part.was ??= slower(); // before its first try

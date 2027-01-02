@@ -566,7 +566,7 @@ export const SCENARIOS = {
   },
   // a browser that does not have to ask: a key of the piano is enough to get past the first page, and the next one begins lesson 1
   'first-key': {
-    cfg: {mayMidi: 'granted', mic: true},
+    cfg: {mayMidi: 'granted'},
     async run(t) {
       for (const size of [...LOW, [UP.width, UP.height]]) await firstFits(t, size);
       await t.press(60);
@@ -585,9 +585,12 @@ export const SCENARIOS = {
       must('the next one begins lesson 1: ' + page, page.includes('Lesson 1. Find your keys'));
       must('what it is for: ' + page, page.includes('You will use it right away in Mary Had a Little Lamb.'));
       must('with Play as the only way on', !(await shown(t, SEL.warmSkip)));
-      // by microphone: what it can't hear is said where you choose
-      await t.evalIn(() => localStorage.clear());
-      await t.reload();
+    },
+  },
+  // by microphone, with a keyboard there too: what it can't hear is said where you choose. By itself, as the robot plays either by MIDI or by microphone.
+  'first-mic': {
+    cfg: {mayMidi: 'granted', mic: true},
+    async run(t) {
       await t.tap('[data-ob=mic]');
       const mic = await words(t, '.quiz');
       must('what it does not hear: ' + mic, /cannot hear wrong keys, and in a chord only the top note/.test(mic));
@@ -1140,10 +1143,9 @@ export const SCENARIOS = {
       must('half of four beats is too short: ' + more, (await said()) === whole && /Count 1, 2, 3, 4/.test(more));
       const count = await t.evalIn(async () => {
         const seen = [],
-          held = robot.press(64, 80, 3600);
-        const look = new MutationObserver(() => seen.push(document.querySelector('#copy .felt b')?.textContent));
+          look = new MutationObserver(() => seen.push(document.querySelector('#copy .felt b')?.textContent));
         look.observe(document.querySelector('#copy .low'), {subtree: true, childList: true, characterData: true});
-        await held;
+        await robot.press(64, 80, 3600); // the 1 comes with the key itself, so the look-out is there before it
         look.disconnect();
         return seen.join(' ');
       });
@@ -2453,8 +2455,8 @@ export const SCENARIOS = {
       must('it plays', await shown(t, '[data-tape].on'));
       await t.tap('[data-tape]');
       must('and a second tap stops it', !(await shown(t, '[data-tape].on')));
-      // the low notes only
-      await t.tap('again');
+      // the low notes only. Nothing comes next, so the one button plays it again
+      await t.tap('play');
       await run(t, 'L23c');
       const then = await words(t, '#res');
       must('two notes to try: ' + then, then.includes('The band kept your place. Try two notes: C and E flat.'));
@@ -2514,7 +2516,7 @@ export const SCENARIOS = {
       must('the chord that went wrong: ' + said, said.includes('Look at F again: F, A and C.'));
       must('the sign beside the stars: ' + (await sign()), (await sign()) === 'Chords from the names: yes');
       await t.shot('the sign for the chords');
-      await t.tap('again');
+      await t.tap('play'); // nothing comes next: the one button plays it again
       await go(0.85); // it went well, so it goes a little faster
       const alone = await words(t, '#small');
       must('the tune alone: ' + alone, alone.includes('Now add the left hand. C: play C and G.'));
@@ -3449,7 +3451,8 @@ export const SCENARIOS = {
       const next = await sign();
       must('a day like any other: ' + next, next.includes('Today. Lesson 4: Eighth notes'));
       await t.enter('career');
-      must('it starts with what comes back: ' + (await page()), (await page()).includes('You played it last time.'));
+      // Ode to Joy was left yesterday and still waits since December, so its page does not say that you played it last time
+      says(await page(), 'Ode to Joy, first version', 'You learned it a week or more ago. Now the drummer fills in.');
       must('and has no reunion', !(await saved(t)).day[1].some(([id]) => id === 'reunion'));
       const begin = async s => {
         await t.evalIn(([k, s]) => (localStorage[k] = s), [KEY, J(s)]);
@@ -3934,6 +3937,7 @@ export const SCENARIOS = {
         ...NEW,
         pd: doneTo(3).pd,
         mine: doneTo(2).mine,
+        flag: {beat: 1}, // the drummer is there already, and does not join between the two runs
         from: at('odeEven'),
         last: {odeEven: '2026-01-14'},
         back: {odeEven: ['2026-01-14', 0]},
@@ -4021,7 +4025,8 @@ export const SCENARIOS = {
           (await signs(t)),
         (await signs(t)) === 7,
       );
-      must("yesterday's tune next", (await words(t, '#warm .tell')).includes('new last time'));
+      const first = await words(t, '#warm .tell');
+      must("yesterday's tune next: " + first, first.includes('You played it last time. Now the drummer fills in.'));
       const sounding = () => t.evalIn(() => !!document.querySelector('#warm [data-w=hear].on'));
       await t.tap('[data-w=hear]');
       await t.adv(3000);
