@@ -195,6 +195,7 @@ export const LESSONS = [
         // its second line is the first one again, so two parts have all of it
         or: tune({
           id: 'clair',
+          held: true,
           t: 'Au clair de la lune',
           parts: [
             ['Up to the long notes', 1, 2, 0, 'The thumb plays three times. Keep it on its key, and your wrist loose.'],

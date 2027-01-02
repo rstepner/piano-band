@@ -1,7 +1,7 @@
 // Laps and the end of a run: the numbers, and what they prove.
 
 import {$, cur, dreaming, flow, g, md, save, seq, src, store, to, today} from '../state.js';
-import {barName, barNo, swung} from '../music.js';
+import {barName, barNo, span, swung} from '../music.js';
 import {chime, crash, ctx} from '../sound.js';
 import {EARS} from '../content/ear.js';
 import {POS, STEPS, climbed, readLine, topStep} from '../content/reading.js';
@@ -828,6 +828,16 @@ function leaveIt(p) {
 // A scale has its own way to slow down, see climb() in ladder.js.
 const SLOWER = 0.9, // a number to tune: under this share of the band's speed you can not keep up with it
   slower = own => (g.o.lead && !g.o.scale && own < SLOWER * g.o.bpm ? own : 0);
+// Your step in these, in seconds a beat. In swing it is all the time over all the beats, as pairs that are played even have no usual step.
+function ownStep(steps) {
+  if (!g.p.swing) return usual(steps);
+  const beats = a => {
+      const k = g.ev.findIndex(e => e.p === a.p);
+      return span(g.p, g.ev[k - 1].p, a.p);
+    },
+    sum = f => steps.reduce((all, a) => all + f(a), 0);
+  return sum(a => a.q * beats(a)) / sum(beats);
+}
 export function secEnd() {
   const s = g.sec,
     slips = g.wrong - s.w + g.skips - s.s,
@@ -835,7 +845,7 @@ export function secEnd() {
     steps = s.r.filter(a => !a.wait); // a pause to think says nothing about your speed
   g.wrong = s.w;
   g.skips = s.s;
-  if (!slips && !s.one && !s.small && steps.length > 2) s.own = 60 / (usual(steps) * g.p.q);
+  if (!slips && !s.one && !s.small && steps.length > 2) s.own = 60 / (ownStep(steps) * g.p.q);
   s.r = [];
   if (s.drill) return drillEnd(!slips && steady);
   s.times++;

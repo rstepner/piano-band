@@ -1502,7 +1502,7 @@ test('only the lesson about long notes asks for them too', async () => {
     asks = LESSONS.flatMap(l => l.parts.flatMap(p => (p.or ? [p, p.or] : [p]))).filter(p => p.held);
   assert.deepEqual(
     asks.map(p => p.id),
-    ['beats', 'mary'],
+    ['beats', 'mary', 'clair'], // either tune of the lesson
   );
   const mary = byId('mary'),
     buns = byId('buns'),

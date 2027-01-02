@@ -77,8 +77,8 @@ export const wayOut = () =>
 // how many laps of a scale one run has: the warm-up is over sooner
 export const mostLaps = () => now?.parts[now.k]?.laps ?? 6;
 const mixing = () => !!now?.parts[now.k]?.mix;
-// how many rounds the band has to come in: those of the run, or of all the keys that take turns
-export const rounds = () => (mixing() ? now.parts.filter(p => p.mix).length : mostLaps());
+// how many rounds the band has to come in: those of the run, or of all the keys that take turns. A key in the middle of a long tune ('turn' in rehearsal.js) comes long after them and is none of these
+export const rounds = () => (mixing() ? now.parts.filter(p => p.mix && p.as?.[0] !== 'turn').length : mostLaps());
 // A step of a lesson. The warm-up has none, though a lesson stays picked meanwhile.
 const inLesson = () => (now ? !!now.parts[now.k]?.step : !!lesson());
 // Does a tune follow the scale? Not in a lesson, where the next step comes, nor on the road of a song. When keys take turns, only the last one has it.

@@ -35,7 +35,8 @@ export function dots(n, c) {
   const key = [n, c, g.i0].join();
   if (d && d.dataset.key === key) return;
   d?.remove();
-  const k = pg(g.i0 || 0),
+  // where the band begins and you come in bars later, they are at its first bar
+  const k = !g.i0 && g.p.calls?.includes(0) ? 0 : pg(g.i0 || 0),
     bar = $('score').querySelectorAll('.bar')[page.barOf[k]],
     row = page.rows[page.lineOf[k]],
     edge = +bar.getAttribute('x'),

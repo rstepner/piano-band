@@ -199,7 +199,8 @@ function follow(x, heard) {
     g.hasty ??= g.place - 2;
     g.rush ??= g.hasty;
   }
-  if (pos - g.ev[g.place].p <= AHEAD) {
+  // as it sounds and not as it is printed: in swing the same delay is fewer printed beats on the beat than after it
+  if (heard - dueAt(g.place) <= AHEAD * g.per) {
     keptUp();
     return false;
   }
@@ -218,10 +219,20 @@ const BEHIND = 3, // notes, a number to tune
 function yourSpeed() {
   if (g.o.scale || g.behind < BEHIND) return 0;
   const {k, t} = g.own.at(-1),
-    step = median(g.own.slice(1).map((a, i) => (a.t - g.own[i].t) / span(g.p, g.ev[a.k - 1].p, g.ev[a.k].p))),
+    step = g.p.swing
+      ? swingStep()
+      : median(g.own.slice(1).map((a, i) => (a.t - g.own[i].t) / span(g.p, g.ev[a.k - 1].p, g.ev[a.k].p))),
     next = g.ev[k + 1];
   if (next && ctx.currentTime - lat() - t > 2 * step * span(g.p, g.ev[k].p, next.p)) return 0;
   return step * SAME > g.per ? 60 / (step * g.p.q) : 0;
+}
+// The same in a swing tune. Who plays its pairs even has steps that are too long and too short, so it takes the first and the last of these notes that lie at the same place in the beat.
+function swingStep() {
+  const half = a => Math.abs(g.ev[a.k].p % 1),
+    [first, second] = g.own,
+    last = g.own.findLast(a => half(a) === half(first)),
+    [a, b] = last === first ? [second, g.own.at(-1)] : [first, last]; // then all the others lie at the other place
+  return (b.t - a.t) / span(g.p, g.ev[a.k].p, g.ev[b.k].p);
 }
 const barsOf = (a, b) => new Set(g.ev.slice(a, b + 1).map(e => page.barOf[e.k]));
 

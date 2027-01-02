@@ -3111,8 +3111,8 @@ body[data-at='shop'] #hm {
   --star: 56;
   translate: 0 calc(42 * var(--u));
 }
-/* there the Again button begins sooner */
-[data-kind='again'] .review.heard {
+/* there the Again button begins sooner. So it does for bars you made up, and with no stars under them the words may be long */
+[data-kind='again'] .review:is(.heard, .own) {
   width: calc(365 * var(--u));
 }
 /* how many stayed to the end of a gig: over the stars. Where a gig was not enough the words need that place, so it stands beside them, or under the buttons */
@@ -3299,8 +3299,12 @@ body:is([data-kind='step'], [data-kind='faster']):has(.nm) {
   }
   small {
     position: static;
+    flex: none;
+    width: calc(380 * var(--u));
     margin-left: calc(8 * var(--u));
-    font-size: calc(17 * var(--u));
+    font-size: calc(15 * var(--u));
+    line-height: 1.1;
+    text-wrap: balance;
   }
 }
 /* the last gig */
@@ -3922,9 +3926,15 @@ body[data-kind='step'] {
 }
 .upright body[data-kind='end'] .pay {
   left: 0;
-  top: calc(396 * var(--u));
+  top: calc(388 * var(--u));
+  /* too long for one line on a phone */
   small {
-    top: calc(40 * var(--u));
+    top: calc(33 * var(--u));
+    width: calc(400 * var(--u));
+    font-size: calc(15 * var(--u));
+    line-height: 1.15;
+    text-align: center;
+    text-wrap: balance;
   }
 }
 .upright body[data-kind='step'] .pay {
@@ -5212,7 +5222,7 @@ html:not(.upright)
   > div:first-child {
   margin-right: calc(46 * var(--u));
 }
-/* your solo to hear again, and the check of the delay: each has its name while there is room, and beside the two ways to practise or the two buttons of the encore only its sign */
+/* your solo to hear again, and the check of the delay: each has its name while there is room, and beside the two ways to practise, the other tune of a lesson or the two buttons of the encore only its sign */
 .tell :is(.solo, .delay) {
   flex: none;
   gap: calc(6 * var(--u));
@@ -5223,7 +5233,7 @@ html:not(.upright)
 }
 .tell :is(.solo, .delay)[hidden],
 :is(.ease, .solo, .pass):not([hidden]) ~ .delay span,
-:is(.ease, .pass):not([hidden]) ~ .solo:not(.first) span {
+:is(.ease, .pass, [data-w='or']):not([hidden]) ~ .solo:not(.first) span {
   display: none;
 }
 .tell .solo.on {
@@ -5935,7 +5945,7 @@ html:not(.upright) .tell:has(.first:not([hidden]) ~ :is(.solo, .delay):not([hidd
 }
 #scene > .tag {
   position: absolute;
-  left: clamp(140px + var(--e-l), var(--at), 100% - 250px);
+  left: clamp(160px + var(--e-l), var(--at), 100% - 250px);
   bottom: calc(26px + var(--e-b));
   translate: -50%;
 }
@@ -6477,12 +6487,25 @@ html:not(.upright) .tell:has(.first:not([hidden]) ~ :is(.solo, .delay):not([hidd
   background: none;
 }
 .marks > * {
+  min-height: 34px;
   padding: 0 10px;
 }
 .chips:has(.marks) {
   flex-direction: column;
   align-items: center;
   width: 100%;
+}
+/* what it takes to pass may need two lines */
+.chips:has(.marks) > span {
+  max-width: calc(100% - 16px);
+  text-align: center;
+  white-space: normal;
+}
+/* two and two, and clear of the buttons at the top */
+@media (orientation: landscape) and (max-width: 700px) {
+  .chips .marks {
+    max-width: calc(100% - 270px);
+  }
 }
 
 /* what was said of a gig that went well: a box of its own over the picture */

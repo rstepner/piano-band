@@ -226,7 +226,8 @@ const LINES = 100; // letters
 // What to do about a delay stands in place of what to work on
 const reviewed = ({good, fix, note, touch, delay}) => {
   const then = [!delay && fix, note].filter(Boolean).join(' ');
-  return block([good, then], (touch || delay) && good.length + then.length > LINES ? 'review long' : 'review');
+  const cls = cur.kind === 'Jam' ? 'review own' : (touch || delay) && good.length + then.length > LINES ? 'review long' : 'review';
+  return block([good, then], cls);
 };
 // one thing under the other, in a box
 const block = (all, cls) =>

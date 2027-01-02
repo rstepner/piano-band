@@ -2015,6 +2015,25 @@ export const SCENARIOS = {
       must('and a tap brings the hand there too', (await hand()) && !(await asks()));
       await begin();
       must('for the whole part', await hand());
+      // help that stays: a part that went badly, and the microphone
+      await part(13, 2);
+      const p = growing(byId('joyLeft'))[0],
+        beat = 60000 / p.bpm,
+        wrong = Object.fromEntries(Array.from({length: 100}, (_, i) => [i, 'wrong']));
+      await t.play('joyLeft', {beat: 1.6 * beat, ledBeat: beat, dur: lengths(p), slips: wrong, until: SEL.told});
+      must('it went badly: ' + (await words(t, SEL.told)), (await words(t, SEL.told)).includes('Once more'));
+      await t.tap('warmGo');
+      await t.adv(1000, 'the same part');
+      await t.press(60); // it was shown already, so it is your turn at once
+      await t.adv(300);
+      must('the same part: ' + (await words(t, SEL.taught)), (await words(t, SEL.taught)).includes('At your own pace'));
+      must('it has the hand again at your own pace', (await hand()) && !(await asks()));
+      await part(13, 2);
+      await begin();
+      must('away on a keyboard', !(await hand()));
+      await t.evalIn(async () => (await import('/js/state.js')).setSrc('mic'));
+      await t.adv(300);
+      must('by microphone the hand stays', (await hand()) && !(await asks()));
     },
   },
   // every way to be wrong while you lead: it waits, helps, and counts the slips. And a hand that is left out is told as that hand. An octave may do without its upper note, where the tune says so
@@ -3127,6 +3146,16 @@ export const SCENARIOS = {
         await t.tap('play');
         for (const k of [1, 2, 3, 4]) {
           must(`${id}: the band plays, ${k}`, await turn('call'));
+          if (k === 1) {
+            await t.adv(300);
+            const [dots, bar] = await t.evalIn(() =>
+              ['#dots', '#score .bar'].map(s => document.querySelector(s).getBoundingClientRect().toJSON()),
+            );
+            must(
+              `${id}: the count-in stands at the first bar: ${J([dots, bar])}`,
+              dots.right <= bar.left + 1 && dots.top < bar.bottom && dots.bottom > bar.top,
+            );
+          }
           must(`${id}: and then you, ${k}`, await turn('jam'));
           await t.adv(200);
           const n = (await words(t, '#keys')).split('•').length - 1;
@@ -4854,8 +4883,15 @@ export const SCENARIOS = {
         save.slower = 0.8; // so that there is room
         const ahead = dayAhead(),
           keys = ahead.filter(([what]) => what === 'key').map(as => as[1]);
-        return {drill, keys, key: ahead.find(([what]) => what === 'turn')?.[1]};
+        // the band is all in by the last of the keys at the beginning, so the one in the middle is not counted
+        const part = await import('/js/play/part.js'),
+          was = part.now;
+        part.setNow({parts: ahead.map(as => ({as, mix: ['key', 'turn'].includes(as[0])})), k: 0});
+        const rounds = part.rounds();
+        part.setNow(was);
+        return {drill, keys, rounds, key: ahead.find(([what]) => what === 'turn')?.[1]};
       });
+      must('the band comes in over the keys at the beginning: ' + J(other), other.rounds === other.keys.length);
       must('another drill: ' + J(other), !!other.drill && other.drill !== 'beats');
       must('a key, and none that the day has anyway: ' + J(other), /^D/.test(other.key) && other.keys.length === 2);
     },
@@ -6221,14 +6257,21 @@ export const SCENARIOS = {
       ]) {
         await t.resize(...size);
         const out = await t.evalIn(() => {
-          const all = [...document.querySelectorAll('.marks > *, .chips .talk')].map(e => e.getBoundingClientRect()),
+          const all = [...document.querySelectorAll('.marks > *, .chips .talk, #hm, #bell, #profile')].map(e =>
+              e.getBoundingClientRect(),
+            ),
+            coins = document.querySelector('.pay small').getBoundingClientRect(),
             {top} = document.querySelector('#res .rp').getBoundingClientRect(),
             meet = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-          return all.some(
-            (a, i) => a.left < 0 || a.right > innerWidth || a.top < top || all.slice(i + 1).some(b => meet(a, b)),
-          );
+          return [
+            all.some(
+              (a, i) => a.left < 0 || a.right > innerWidth || a.top < top || all.slice(i + 1).some(b => meet(a, b)),
+            ),
+            coins.left < 0 || coins.right > innerWidth || coins.bottom > innerHeight,
+          ];
         });
-        must(`they fit on the picture at ${size.join(' by ')}`, !out);
+        must(`they fit on the picture, clear of the buttons, at ${size.join(' by ')}`, !out[0]);
+        must(`and what coins are for is on the screen at ${size.join(' by ')}`, !out[1]);
       }
       must('the tour is open', (await saved(t)).open === 3);
     },
