@@ -134,10 +134,21 @@ export function keepComing(p, ok, fresh) {
     if (!ok) tomorrow(p);
     else if (back[1] < WAITS.length - 1) save.back[p.id] = [today(), back[1] + 1];
     else delete save.back[p.id];
+    if (ok) (save.held ||= {})[p.id] = Math.max(heldOf(p), back[1] + 1);
     return ok ? 'held' : 'again';
   }
   return '';
 }
+// How often tune p came back and held, 0 to 3. Each time its arrangement got richer, for good (earned() in ladder.js). It never goes down.
+export const heldOf = p => save.held?.[p.id] || 0;
+// The same with the return that is due today: its run has already what it is about to earn.
+export const heldNow = p => {
+  const back = save.back?.[p.id];
+  return back && waited(back) >= 0 && mayComeBack(p.id) && yours(p) ? Math.max(heldOf(p), back[1] + 1) : heldOf(p);
+};
+// Can its arrangement get richer? Not where it has a groove of its own or needs a plain one, nor where its bars differ.
+const PLAIN = ['strings', 'swing', 'big', 'calls', 'jam', 'meters', 'groove'];
+export const canGrow = p => !PLAIN.some(k => p[k]);
 
 // ---------- what opens the gig of a venue ----------
 // Its lessons are learned or played through, its big piece is played, and from the send-off on your own song is written and rehearsed. Then you can play it, whatever you own, and two stars open the next venue.

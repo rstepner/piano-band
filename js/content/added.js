@@ -60,6 +60,7 @@ export function dropSong(id) {
     save.best,
     save.last,
     save.back,
+    save.held,
     save.pace,
     save.parts,
     save.mine,

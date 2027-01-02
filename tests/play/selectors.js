@@ -21,6 +21,8 @@ export const SEL = {
   obSkip: '#ob [data-ob=skip]', // I'm new to piano, or Back
   obDream: '#ob [data-ob=aud]',
   orchestra: '#ob [data-ob=on]', // it plays, and a tap goes on
+  obLow: '#ob [data-ob=low]', // after a lower result: go on from there
+  obStay: '#ob [data-ob=stay]',
   scene: '#scene',
   sceneNext: '#scene .next',
   career: '#card [data-door=career]', // the three signs of the first screen. This one has the day in it, and begins it

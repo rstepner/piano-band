@@ -6,19 +6,22 @@ import {bass, bow, brush, crash, ctx, guitar, hat, kick, orch, pluck, pno, root,
 import {barFrom, barLen, barNo, chordOf, inBar, mine, pc, song, span} from '../music.js';
 import {band} from '../draw/people.js';
 import {heard} from './touch.js';
-import {fill, more, rich} from './ladder.js';
+import {earned, fill, more, rich} from './ladder.js';
 import {turnIn} from './react.js';
 import {feel} from './change.js';
 import {GROOVES} from '../content/grooves.js';
 import {SOLOIST} from '../content/members.js';
 import {bows} from '../content/strings.js';
+// How loud the other hand is, and in a part of a tune where you play one hand or only beat 1, as there it is a duet. Numbers to tune by ear. Not by microphone, which hears it too
+const OTHER = 0.17,
+  DUET = 0.28;
 // a note the band plays: the other hand, softly, its own turn, on the guitar, or the tune of the soloist you play for
 export const other = (h, T) =>
   (g.p.duet || h.solo) && src !== 'mic'
     ? soloist(h.solo ? h.m : h.m + 12, T, span(g.p, h.p, h.p + h.d) * g.per, 0.41)
     : h.call
       ? pluck(h.m, T, h.d * g.per)
-      : pno(h.m, T, h.d * g.per, g.hear ? 0.3 : 0.17);
+      : pno(h.m, T, h.d * g.per, g.hear ? 0.3 : g.p.one && src !== 'mic' ? DUET : OTHER);
 // the beat where the bar of event k starts, but not before the tune does, nor before the part that comes after a rest
 export const startOf = k =>
   k ? Math.max(k >= g.rest?.k ? g.rest.p : g.p0, barFrom(g.p, barNo(g.p, g.ev[k].p))) : g.p0;
@@ -137,8 +140,8 @@ export function slot(x, T) {
     if (feel(x, ch, T)) return;
   }
   const bare = n === 1 && g.n === 1 && g.rests > 0 && !turn;
-  let full = false; // the band plays more, as it goes well
-  const top = () => !bare && (rich(x, ch, T) || (full = more(x, ch, T)));
+  let full = false; // the band plays more in a tune, as it came back and held, or as it goes well
+  const top = () => !bare && (rich(x, ch, T) || (full = earned(x, ch, T) || more(x, ch, T)));
   if (groove(p, x, ch, T, g.per, n, top, bare) && !full) return;
   // The soloist has one long, soft note on each chord of a tune, and leaves a bar alone in which somebody has a turn.
   if (n > SOLOIST && song(p) && !g.sec && !turn && (p.meters ? !b : x % hb === 0))

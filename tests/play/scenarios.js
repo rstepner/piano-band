@@ -766,27 +766,57 @@ export const SCENARIOS = {
       must('it begins with lesson 1', (await stepNow(t)) === 'watch' && (await saved(t)).piece === 'L1');
     },
   },
-  // the dream again, for who was put at lesson 19 and had a bad day: the road stays open, and the card tells where the lessons go on
+  // the dream again, for who was put at lesson 19 and had a bad day: you choose where Career goes on, and every place and star stays
   'dream-again': {
     store: J({...NEW, from: at('D1'), first: 'L8c', rp: 2, open: 2, star: {gig0: 2}}),
     async run(t) {
-      await t.tap('profile');
-      must('the profile says the level', (await words(t, '.level')).startsWith('Lesson 19 of '));
-      await t.tap('findLevel');
-      await toTheDream(t);
-      await dream(t, () => false);
-      await t.adv(900);
-      await t.tap('orchestra');
-      const says = await words(t, '.w-level');
-      must('it says what changed: ' + says, /^Lesson 1 .*go on at lesson 13\./.test(says));
-      await skipScene(t);
-      const road = await words(t, '.v-card');
-      must('and where that is on the road: ' + road, /^Local bar tourLesson 13 .*go on at lesson 13\./.test(road));
-      await skipScene(t);
-      const {open, star, rp} = await saved(t);
+      const kept = ({from, piece, first, rp, open, star, low}) => J([from, piece, first, rp, open, star, low || '']),
+        was = kept(await saved(t)),
+        level = async n => (await words(t, '.level')).startsWith(`Lesson ${n} of `),
+        quiz = () => words(t, '#ob .quiz'),
+        again = async () => {
+          await t.tap('profile');
+          must('the profile says the level', await level(19));
+          await t.tap('findLevel');
+          await toTheDream(t);
+          await dream(t, () => false);
+          await t.adv(900);
+          await t.tap('orchestra');
+          must('it asks: ' + (await quiz()), /^This test says lesson 1\. You are at lesson 19\./.test(await quiz()));
+          must('nothing is saved yet', kept(await saved(t)) === was);
+        },
+        woken = async () => {
+          const says = await words(t, '.w-level');
+          await skipScene(t);
+          must('the van does not drive', await t.evalIn(() => document.querySelector('#scene').hidden));
+          return says;
+        };
+      await again();
+      await notes(t, 36, 108);
+      must('a key of the piano chooses nothing', /^This test says/.test(await quiz()));
+      await t.tap('obStay');
+      const stays = await woken();
+      must('the card: ' + stays, /^Lesson 19 .*You go on where you were\.$/.test(stays));
+      must('all is as it was', kept(await saved(t)) === was);
+      await again();
+      await t.tap('obLow');
+      const goes = await woken();
+      must('the card: ' + goes, /^Lesson 1 .*Your lessons in Career go on here\.$/.test(goes));
+      const {open, star, rp, from, low} = await saved(t);
       must('the road and the stars stay, reading is easier', open === 2 && star.gig0 === 2 && rp === 0);
+      must('and Career goes on from there', from === 'L1' && low === 'L1');
+      const sign = await words(t, SEL.career);
+      must('the sign: ' + sign, /Lesson 1: .*On your way back to the local bar tour\./.test(sign));
+      await t.tap('profile');
+      must('the profile too', await level(1));
+      await t.tap('homeBtn');
+      await t.road();
+      must('the big stop is the garage', (await bigNow(t)) === 'at0');
+      must('the places stay open', (await t.all('[data-stop][aria-label*=closed]', 'stop'))[0] === 'at3');
       await lesson(t);
-      must('that is the next lesson: ' + (await words(t, SEL.warm)), (await words(t, SEL.warm)).includes('Lesson 13.'));
+      const page = await words(t, SEL.warm);
+      must('a tap begins it: ' + page, page.includes('Lesson 1.'));
+      must('and it is the day', (await saved(t)).day[1].some(as => as[1] === 'L1'));
     },
   },
 

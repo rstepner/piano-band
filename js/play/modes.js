@@ -118,7 +118,9 @@ export function lineup(p, o, all) {
     gh.sort((a, b) => a.p - b.p);
   }
   if (!all && (o.hand !== 'b' || p.calls)) ev = ev.filter(e => oneHand(e, yours));
-  ev.forEach((e, i) => (e.sp = ev[i + 1] ? ev[i + 1].p - e.p : e.d));
+  // when you play only beat 1, the band has the rest of the last bar too, as long as your longest note sounds
+  const rings = e => (o.hand === '1' ? Math.max(e.d, ...e.n.map(n => n.len ?? 0)) : e.d);
+  ev.forEach((e, i) => (e.sp = ev[i + 1] ? ev[i + 1].p - e.p : rings(e)));
   return {ev, gh, p0, bars};
 }
 

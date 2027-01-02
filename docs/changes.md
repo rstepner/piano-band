@@ -72,6 +72,9 @@ One entry for each thing you may want to change: where it is, and the rules that
   - A part ends where the notes that lead into the next part begin. A note that is held longer sounds on to the bar line, and is printed as long as in the whole tune (`ring` in `sections()`).
   - `buildUp()` in `js/play/rehearsal.js` makes them, and they stand in front of the tune. After a part, `growing()` puts in the piece so far, and `joint` of it is the beat where its newest part begins.
   - The last two entries of a part say which hand plays all of it, and for how many bars the other hand joins. `sections()` makes `joins` of it, the beat until which both hands are yours, and `mine()` in `js/music.js` goes by it. Right after such a part comes one over the same bars for both hands. In the open mic every tune for both hands has the two.
+  - A part for the left hand alone has only the bars where its note or chord changes. So far that is so in Jingle Bells, Ode to Joy, the first version of When the Saints and Frère Jacques.
+  - The hand of a part can also be `'1'`: both hands, but only what begins on beat 1 of a bar. `mine()` gives those notes to you and the rest to the band, and `sheet()` in `js/draw/engrave.js` prints the rest faint. It stands right after the left hand alone, over the same bars. Frère Jacques has none, as both hands move on each beat of those bars.
+  - In a part for one hand or for beat 1 the band plays your other notes louder than in a whole tune (`DUET` in `js/play/band.js`).
   - `together()` in `js/play/lead.js` starts the piece so far with a rest at that beat (`takeRest()`), and `speedUp()` in `js/play/finish.js` starts the round without it. By microphone, when you lead, and when it comes once more with the hand, there is no rest.
   - When only the tune is left, they are behind the button "Its parts first".
   - Until the tune was played to its end once, it and its parts go at the first share of `PACE`.
@@ -223,8 +226,10 @@ One entry for each thing you may want to change: where it is, and the rules that
 ## The story
 
 - **New, or the dream** (ADR 0011): the first page is `js/screens/first-run.js`. Who gets lost in the dream is offered lesson 1 (`js/play/offer.js`). The first page comes back on every visit until `save.ob` is set: by the first right key in the dream, or when lesson 1 begins from there. Without a piano, the dream leads back to the page with the ways to connect one (`noPiano()` in `js/play/dream.js`).
-- **The dream:** its parts, which one comes next, and where each result puts you are in `js/play/placing.js`. `js/play/theme.js` plays the orchestra's theme. `changed()` in `js/play/dream.js` has the card after waking up. By microphone (`mic` in `nextPart()` and `placeOf()`) there are no chords and no place past lesson 16.
-- **The road after the dream:** `js/scenes/placed.js`. The van drives from the place you were at to the last open one (`woke()` in `js/play/dream.js`). The map is in `js/scenes/map.js`.
+- **The dream:** its parts, which one comes next, and where each result puts you are in `js/play/placing.js`. `js/play/theme.js` plays the orchestra's theme. `woke()` in `js/play/dream.js` sets the level and has the card after waking up, with `changed()` for who had begun. By microphone (`mic` in `nextPart()` and `placeOf()`) there are no chords and no place past lesson 16.
+  - When a second test finds a lower lesson than the one you are at, nothing is saved yet. `ask()` there puts a panel over the hall with two buttons, go on from the lower lesson or stay, and `decide()` takes the answer. To stay changes nothing at all.
+  - Who goes on from the lower lesson has it in `save.low`. The lessons from there up to the newest place come first (`lowLeft()` in `js/play/progress.js`), and Career opens at the place of the first of them (`careerAt()`). `save.open` stays, so every place and gig stays open. When those lessons are done, the road goes on at the newest place by itself. Until then `backUp()` in `js/play/why.js` stands where the count of lessons before the gig would be.
+- **The road after the dream:** `js/scenes/placed.js`. The van drives from the place you were at to the one Career opens at now (`woke()` in `js/play/dream.js`). After a lower result it does not drive, as it only goes forward: `wakeUp()` in `js/scenes/scenes.js` gets no `road` then. The map is in `js/scenes/map.js`.
 - **The hall and the finale:** `HALL` in `js/content/venues.js` is the one place without lessons: the last concert, then `js/play/finale.js`.
 
 ## Bookings and the shop

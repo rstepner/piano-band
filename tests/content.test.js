@@ -59,6 +59,8 @@ const {GROOVES} = await import('../js/content/grooves.js');
 const {ahead, chordPart, chordsOf, rounds, scaleOf, stopsOf} = await import('../js/content/path.js');
 const {
   PASS,
+  behind,
+  careerAt,
   comesTomorrow,
   dueBack,
   duesBack,
@@ -69,6 +71,7 @@ const {
   lessonNow,
   longBreak,
   mayComeBack,
+  nextUp,
   stuckFor,
   tuneOf,
 } = await import('../js/play/progress.js');
@@ -1038,6 +1041,41 @@ test('the letters go as your level goes up, and never tell you what a reading li
   ]);
   save.open = open;
   save.from = undefined;
+});
+test('who goes on from a lower lesson gets every lesson up to the newest place, and then the road is as before', () => {
+  const was = {...save},
+    until = LESSONS.findIndex(l => l.id === VENUE[4].ids[0]),
+    done = l => {
+      save.pd[l.id] = Object.fromEntries(l.parts.map((_, k) => [k, 1]));
+      save.mine[tuneOf(l).id] = 1;
+    };
+  Object.assign(save, {
+    ...{open: 4, from: 'L1', low: 'L1', day: undefined, passed: {}, through: {}, last: {}, back: {}, lacks: {}},
+    ...{pd: {}, mine: {}, star: {gig0: 3}},
+  });
+  assert.equal(
+    daySays(() => []).line,
+    `Lesson 1: ${LESSONS[0].nick}. On your way back to the send-off.`,
+    'no count of lessons',
+  );
+  save.pd.L3 = {0: 1};
+  assert.equal(behind(), undefined, 'a lesson half done on the way comes once, as next');
+  assert.equal(nextUp(1).l.id, VENUE[1].ids[0], 'the road of a place has its own lesson');
+  assert.equal(nextUp(4).l.id, VENUE[4].ids[0]);
+  for (const l of LESSONS.slice(0, until)) {
+    assert.deepEqual([nextUp().l.id, levelNow().id, careerAt()], [l.id, l.id, nextUp().v]);
+    assert.ok(VENUE[careerAt()].ids.includes(l.id));
+    assert.ok(!locked(careerAt()), 'its gig stays open');
+    done(l);
+  }
+  assert.equal(nextUp(0).id, 'gig', 'a place that is done again shows its gig');
+  const now = [nextUp(), levelNow(), careerAt()];
+  assert.equal(now[0].l.id, VENUE[4].ids[0]);
+  save.low = '';
+  assert.deepEqual([nextUp(), levelNow(), careerAt()], now);
+  assert.deepEqual([save.open, save.star], [4, {gig0: 3}]);
+  Object.keys(save).forEach(k => delete save[k]);
+  Object.assign(save, was);
 });
 test('each step of reading and by ear has a name of its own, as the result says it', () => {
   for (const list of [STEPS, EARS]) {

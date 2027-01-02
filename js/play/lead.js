@@ -236,8 +236,8 @@ function slipped(a, set, b = Infinity) {
   for (const i of set) if (i >= a && i <= b) el(i).classList.add('slip');
 }
 
-// how long to wait after the last note before the sticks come in
-export const breath = e => Math.min(2, 0.3 + e.d * g.per);
+// How long to wait after the last note before the sticks come in. After the last one of a part for beat 1 the band still plays (lineup() in modes.js).
+export const breath = e => Math.min(2, 0.3 + (g.p.one === '1' ? e.sp : e.d) * g.per);
 
 // the beats of the rest before the newest part, which starts on beat P: one bar, or two when a bar is only two beats
 function sticks(P) {

@@ -465,6 +465,9 @@ test('an old save: the lesson you were at and the one the dream found, and nothi
     ['L29', 'L29'],
     ['L58', 'L58'],
   ]);
+  // the lesson you chose to go on from moves as the one you were at
+  assert.deepEqual(['L14', 'L15', 'L40'].map(low => renumber({low}).low), ['L19', 'L23', 'L58']);
+  assert.equal(renumber({low: ''}).low, '');
   // these are pieces, not lessons
   const pieces = {
     piece: 'L20b',

@@ -468,7 +468,8 @@ export const LESSONS = [
         id: 'bellsBoth',
         t: 'Jingle Bells, both hands',
         parts: [
-          ['Left hand', 1, 8, 0, 'One long note in each bar: C four times, then F, C, G, G.', 'l'],
+          ['The left hand moves', 5, 8, 0, 'Sink into the key once, then let the arm rest until the next one.', 'l'],
+          ['Beat 1 together', 5, 8, 0, 'Two hands, one sound. The band plays the rest of each bar.', '1'],
           [
             'The left hand joins',
             1,
@@ -600,7 +601,8 @@ export const LESSONS = [
         id: 'L3b',
         t: 'Ode to Joy, both hands',
         parts: [
-          ['Left hand', 1, 4, 0, 'The left hand alone: little finger on C for three bars, then the thumb on G.', 'l'],
+          ['The left hand moves', 3, 4, 0, 'Have the thumb over G before the bar is over.', 'l'],
+          ['Beat 1 together', 3, 4, 0, 'Listen: do both hands land as one sound?', '1'],
           [
             'The left hand joins',
             1,
@@ -976,7 +978,8 @@ export const LESSONS = [
         t: 'When the Saints Go Marching In, first version',
         parts: [
           ['Right hand', 1, 4, 3, 'C, E, F and a long G. The tie takes it over the bar line: five beats.', 'r'],
-          ['Left hand', 5, 12, 0, 'C, then G, back to C, and F: your three chords, one in each bar.', 'l'],
+          ['The left hand moves', 6, 11, 0, 'Shape the next chord in the air while this one still rings.', 'l'],
+          ['Beat 1 together', 6, 11, 0, 'Drop both hands from the same height.', '1'],
           ['The left hand joins', 1, 4, 3, 'Three notes lead in, and the first chord comes with the long G.', 'r', 1],
           ['Both hands', 1, 4, 3, 'The same bars. Now the chord of C comes in each bar.'],
           ['Down to D', 5, 8, 3, 'Two notes in a bar, then a long D. The chord of G comes with it.'],
@@ -1400,7 +1403,7 @@ export const LESSONS = [
         t: 'Frère Jacques',
         parts: [
           ['First line', 1, 2, 0, 'F, G, A: the first notes of your F scale, two times.', 'r'],
-          ['Left hand', 1, 8, 0, 'F and C take turns, two beats each. Only the last bars are quicker.', 'l'],
+          ['Left hand', 7, 8, 0, 'Rock from the little finger to the thumb, and keep the wrist loose.', 'l'],
           ['Both hands', 1, 2, 0, 'The left hand rocks from F to C, slow and even.'],
           ['Second line', 3, 4, 0, 'On up the scale: A, B flat, and a long C.'],
           ['Quick notes', 5, 6, 0, 'Two notes on a beat. Finger 4 takes C, so that finger 5 can reach D.'],
