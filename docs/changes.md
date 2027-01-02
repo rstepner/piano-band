@@ -79,7 +79,9 @@ One entry for each thing you may want to change: where it is, and the rules that
 - **When a new tune comes back** (ADR 0007): `WAITS` in `js/play/progress.js`: the day after, a week after that, and a month after that. The sitting and the warm-up open with it (`comeBack()` in `js/play/rehearsal.js`).
   - When it does not go well, it comes once more the day after, and stays learned (`keepComing()`).
   - A tune that is not yours yet comes back every day, one each day: first those whose notes were not right, then those played through on a keyboard (`comesDaily()`). One with a stretch that would not go starts with that stretch, slowly.
+  - On such a day the lesson of each missed tune is passed over (`lessonNow()` in `js/play/progress.js`), so the day also has something new. With only such lessons left, another of their tunes comes after the first. The career sign names both, in the order they come (`daySays()` in `js/play/day.js`).
   - A song you added never comes back by itself.
+  - Nor does a scale, the chords of a key or a drill that goes round (`mayComeBack()`), also when a stretch of it would not go (`leaveIt()` in `js/play/finish.js`). Keys take turns by `dues()` in `js/play/keys.js`.
 - **A reunion after a long break** (ADR 0013): `LONG_BREAK` in `js/play/progress.js` is how many days without the piano make one, and `longBreak()` there looks for the last day you played.
   - `knownFirst()` in `js/play/rehearsal.js` picks the tune that the sitting starts with: the one of yours that you played last.
   - `daySays()` in `js/play/day.js` has the words on the career sign.

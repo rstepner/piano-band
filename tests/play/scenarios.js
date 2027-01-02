@@ -1272,6 +1272,7 @@ export const SCENARIOS = {
     },
   },
   // a note that is late two laps running gets its own practice: four notes with the hand, twice even, and the band is back
+  // three slips in a row bring a stretch at once, five times at most. Then the scale goes on, and it does not come back tomorrow as a tune does
   'weak-spot': {
     store: J({...FULL, keys: {C: {level: 2}}}),
     async run(t) {
@@ -1283,6 +1284,23 @@ export const SCENARIOS = {
       must('the band stops and the hand shows', !(await led()) && (await shown(t, '#keys .hand')));
       await t.play('drill', {dur: [0.5], beat: 1070, max: 12});
       must('the band is back', await led());
+      await t.tap('music');
+      await t.tap('leave');
+      await choose(t, 'C1');
+      await t.tap('play');
+      // F, G and A: the key above each of them is no note of the scale
+      await t.play('scale1', {ledBeat: 857, max: 6, slips: {3: 'wrong', 4: 'wrong', 5: 'wrong'}});
+      await t.adv(2000); // it says what comes
+      must('three slips, and a stretch to practise', (await shown(t, '#on')) && !(await led()));
+      const allWrong = Object.fromEntries(Array(90).fill('wrong').entries());
+      await t.play('scale1', {ledBeat: 857, beat: 1070, max: 90, slips: allWrong, until: 'body.led'});
+      await t.adv(100);
+      must(
+        'after five times the scale goes on: ' + (await words(t, '#turn')),
+        /^Enough of it for today\./.test(await words(t, '#turn')) && !(await shown(t, '#on')),
+      );
+      const {back, mode} = await saved(t);
+      must('and it does not come back tomorrow', !back?.C1 && !mode.C1?.hard);
     },
   },
   // chords grow like a scale: a late chord gets its own practice, and once the laps are steady the guitarist plays a tune over them
@@ -2276,20 +2294,33 @@ export const SCENARIOS = {
       await says(
         '23 of 28 right. Closer. That is enough for today.',
         'Tomorrow Ode to Joy comes back.',
-        'One more lesson',
+        'Another try', // lesson 4 was played too, and only its tune is missing
         'Lesson 3 played',
       );
       await t.tap('warmGo');
       await t.road();
       await t.tap('big');
       must('the next lesson comes first today', (await bigNow(t)) === 'L4' && !(await saved(t)).mine.odeEven);
-      // the day after
+      // the day after, with the tunes of both lessons due: one of them is missed and comes back, and the other lesson comes after it
       await t.evalIn(async () => {
         const {save, store} = await import('/js/state.js');
         save.back.odeEven[0] = save.last.odeEven = '2026-01-14';
+        save.back.buns = ['2026-01-14', 0];
         store();
       });
       await t.reload();
+      const sign = await words(t, SEL.career);
+      must(
+        'the sign names both, in their order: ' + sign,
+        sign.includes('First Ode to Joy again, then lesson 4: Eighth notes. 2 lessons left before your garage gig.'),
+      );
+      await t.enter('career');
+      const day = (await saved(t)).day[1].map(as => as.slice(0, 3).join());
+      must(
+        'and the day has them: ' + J(day),
+        day[0] === 'back,odeEven,missed' && day.at(-1).startsWith('step,L4,') && !day.some(x => x.startsWith('step,L3,')),
+      );
+      await t.tap('warmBack');
       await warmUp(t);
       await says('Ode to Joy', 'It is not yours yet. Play 24 of its 28 notes right, and in time with the band.');
       await t.tap('warmGo');

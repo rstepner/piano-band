@@ -24,7 +24,7 @@ globalThis.Image = class {
 };
 globalThis.document = {body: {classList: {add() {}, remove() {}}}};
 const {ALL, KEYTUNE, byId, kind} = await import('../js/content/pieces.js');
-const {LESSONS} = await import('../js/content/lessons.js');
+const {LESSONS, allOf} = await import('../js/content/lessons.js');
 const {ALL_LAYERS, LAYERS, layerOf} = await import('../js/content/layers.js');
 const {LINES, POS, READ, STEPS, climbed, drill, line, readLine, realTune, rl} =
   await import('../js/content/reading.js');
@@ -53,8 +53,9 @@ const {readFile} = await import('../js/content/musicxml.js');
 const {addSong, addedSong, build, dropSong} = await import('../js/content/added.js');
 const {bows} = await import('../js/content/strings.js');
 const {ahead, chordPart, chordsOf, rounds, scaleOf, stopsOf} = await import('../js/content/path.js');
-const {PASS, dueBack, earn, gigPassed, gigStars, keepComing, longBreak, mayComeBack, tuneOf} =
+const {PASS, dueBack, earn, gigPassed, gigStars, keepComing, lessonNow, longBreak, mayComeBack, tuneOf} =
   await import('../js/play/progress.js');
+const {daySays, oneMore} = await import('../js/play/day.js');
 const {LEADS} = await import('../js/renumber.js');
 const {sumOf} = await import('../js/sync.js');
 const {SONG, back, low, n, score} = await import('./song.js');
@@ -1030,6 +1031,20 @@ test('the big piece comes back by itself only when it is yours, and any other tu
   assert.equal(mayComeBack('prelude'), true);
   Object.assign(save, {back, mine});
 });
+test('a scale, or any piece that goes round, never comes back by itself and keeps no tune from it', () => {
+  const {back} = save;
+  save.back = {C1: ['2025-12-01', 0], gone: ['2025-12-01', 0], minuet: ['2026-01-02', 0]};
+  assert.equal(dueBack().id, 'minuet');
+  save.back = {C1: ['2025-12-01', 0]};
+  assert.equal(dueBack(), undefined);
+  const round = LESSONS.flatMap(allOf).filter(p => p.loop);
+  assert.ok(round.some(p => p.id === 'C1'));
+  assert.deepEqual(
+    round.filter(p => mayComeBack(p.id)).map(p => p.id),
+    [],
+  );
+  save.back = back;
+});
 test('a new tune comes back after a day, a week and a month, and then no more', t => {
   const {back, mine, fin} = save,
     p = tuneOf(LESSONS[0]),
@@ -1061,6 +1076,45 @@ test('a new tune comes back after a day, a week and a month, and then no more', 
   assert.deepEqual(save.back[p.id], ['2026-02-08', 0]);
   assert.equal(save.mine[p.id], 1);
   Object.assign(save, {back, mine, fin});
+});
+test('after more than one missed tune the day has one of them, and then something else', () => {
+  const was = {...save},
+    tunes = LESSONS.slice(0, 4).map(l => tuneOf(l).id),
+    // lessons 1 to n were played, and the tunes of the lessons in missed are due again
+    at = (n, ...missed) =>
+      Object.assign(save, {
+        ...{open: 0, from: undefined, day: undefined, passed: {}, through: {}, last: {}, lacks: {}},
+        pd: Object.fromEntries(LESSONS.slice(0, n).map(l => [l.id, Object.fromEntries(l.parts.map((_, k) => [k, 1]))])),
+        mine: Object.fromEntries(tunes.slice(0, n).flatMap((id, i) => (missed.includes(i + 1) ? [] : [[id, 1]]))),
+        back: Object.fromEntries(missed.map(i => [tunes[i - 1], ['2026-01-01', 0]])),
+      }),
+    next = had => LESSONS.indexOf(lessonNow(had)) + 1;
+  at(2, 1, 2);
+  assert.equal(next(tunes[0]), 3, 'a new lesson');
+  assert.equal(next(), 1, 'the road itself has them in order');
+  assert.equal(
+    daySays(() => [
+      ['back', tunes[0], 'missed'],
+      ['bit', LESSONS[2].id, 1, 0],
+    ]).line,
+    'First Mary Had a Little Lamb again, then lesson 3: Five keys. 4 lessons left before your garage gig.',
+  );
+  assert.equal(oneMore(), 'One more lesson');
+  save.back = {[tunes[0]]: ['2026-01-01', 0]};
+  assert.equal(next(tunes[0]), 2, 'a missed tune that would not come back by itself');
+  at(4, 3, 4);
+  assert.equal(next(tunes[2]), 4, 'the other of the last two');
+  assert.equal(oneMore(), 'Another try');
+  save.last = {[tunes[2]]: run.today()};
+  assert.equal(next(tunes[3]), 4, 'not the one that was tried today');
+  at(4, 1);
+  assert.equal(next(tunes[0]), 1, 'the only one left');
+  assert.equal(
+    daySays(() => [['back', tunes[0], 'missed']]).line,
+    'Mary Had a Little Lamb again. 1 lesson left before your garage gig.',
+  );
+  Object.keys(save).forEach(k => delete save[k]);
+  Object.assign(save, was);
 });
 test('a long break is two weeks without the piano, and what was played today does not count', () => {
   const {last, day} = save,

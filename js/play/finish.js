@@ -583,9 +583,9 @@ function stepEnd(enough) {
 const CLEAN = 2,
   MOST = 5,
   TIMES = 2;
-// It would not go today: the tune comes back tomorrow with these bars first (backAgain() in rehearsal.js). Only the tunes of the lessons have such a day.
+// It would not go today: the tune comes back tomorrow with these bars first (backAgain() in rehearsal.js). Only the tunes of the lessons have such a day. A scale and the chords of a key have days of their own (dues() in keys.js).
 function leaveIt(p) {
-  if (p.added || !LESSONS.some(l => allOf(l).includes(p))) return 'Enough of it for today. ';
+  if (p.loop || p.added || !LESSONS.some(l => allOf(l).includes(p))) return 'Enough of it for today. ';
   tomorrow(p);
   pm(p).hard = 1;
   store();

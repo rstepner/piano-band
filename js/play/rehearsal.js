@@ -552,7 +552,7 @@ function lessonAt() {
 function newDay() {
   const back = comeBack(),
     warm = [knownFirst(back), back, ...keysInTurn()].filter(Boolean),
-    next = nextParts(warm).filter(x => !(x.recap && back?.missed)); // no tune twice
+    next = nextParts(warm).filter(x => !(x.recap && tuneOf(lessonOf(x.as[1])).id === back?.id)); // no tune twice
   return [...warm, ...next];
 }
 // what a new day would hold, for the words on the first screen

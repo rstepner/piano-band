@@ -17,6 +17,7 @@ import {
   needsTime,
   nextUp,
   isThrough,
+  played,
   ready,
   setFor,
   stepsDone,
@@ -97,6 +98,7 @@ export function tomorrowSays() {
   if (l) return back ? `${comes}, and l${goesOn}.` : `L${goesOn} tomorrow.`;
   return back ? `${comes}.` : `Next time: ${upNext().name}.`;
 }
+const WARM = ['back', 'key', 'fix', 'reunion']; // the parts of a day that are not of the road
 const isOf = l => as => ['step', 'bit'].includes(as[0]) && as[1] === l.id;
 const lessonSays = l => `Lesson ${LESSONS.indexOf(l) + 1}: ${nick(l)}`;
 // What is left of today: the lesson that comes first in it, or with the road behind you the tune that comes back, or a key, or the tune of a reunion. '' for anything else of the road.
@@ -104,7 +106,7 @@ function leftOf({parts, done, k}) {
   const left = parts.filter((_, i) => i >= k && !done[i]),
     l = LESSONS.find(l => l.id === left.find(as => ['step', 'bit'].includes(as[0]))?.[1]);
   if (l) return lessonSays(l);
-  if (left.some(([id]) => !['back', 'key', 'fix', 'reunion'].includes(id))) return '';
+  if (left.some(([id]) => !WARM.includes(id))) return '';
   const [id, piece] = left[0];
   return id === 'back'
     ? `${short(byId(piece))} comes back`
@@ -112,7 +114,7 @@ function leftOf({parts, done, k}) {
       ? titleOf(byId(piece))
       : `${short(byId(piece))}, once more`;
 }
-// what follows the tune of a reunion. old: the lesson from behind you, if there is one. The name of a big piece stays as it is
+// what follows the tune of a reunion, or one that was missed. old: the lesson from behind you, if there is one. The name of a big piece stays as it is
 function afterKnown(old) {
   const {id, name} = upNext();
   return old ? lower(lessonSays(old)) : id === 'big' ? name : lower(name);
@@ -128,9 +130,17 @@ export function daySays(ahead) {
       line: `${leftOf(day) || name}. ${many(day.done.slice(day.k).filter(x => !x).length, 'part')} to go.`,
     };
   const old = behind(),
-    left = day ? day.parts.slice(day.k) : longBreak() ? ahead() : [], // a day that was begun, and nothing of it played yet, is as it was kept
+    left = day ? day.parts.slice(day.k) : longBreak() || dueBack()?.missed ? ahead() : [], // a day that was begun, and nothing of it played yet, is as it was kept
     known = left.find(([id]) => id === 'reunion')?.[1];
   if (known) return {name: 'Welcome back', line: `First ${short(byId(known))}, then ${afterKnown(old)}.`};
+  const [what, id, how] = left[0] || [];
+  if (!old && what === 'back' && how === 'missed') {
+    const more = left.some(([id]) => !WARM.includes(id)); // something of the road comes after it
+    return {
+      name: 'Today',
+      line: `${more ? 'First ' : ''}${short(byId(id))} again${more ? `, then ${afterKnown()}` : ''}. ${untilGig()}`.trim(),
+    };
+  }
   if (!old) return {name: 'Today', line: `${name}. ${untilGig()}`.trim()};
   const both = ahead().some(as => !['back', 'key'].includes(as[0]) && !isOf(old)(as));
   return {name: 'Today', line: both ? `${name}. First, ${lower(whyNow(old))}.` : `${whyNow(old)}.`};
@@ -144,7 +154,8 @@ export const halfBehind = () => (stoppedIn(behind()) ? behind() : null);
 const cutShort = () => halfBehind() || LESSONS.find(l => l === nextToday().l && stoppedIn(l));
 // what one more is, on the button of the page at the end
 export function oneMore() {
-  return cutShort()
-    ? 'Rest of the lesson'
-    : {lesson: 'One more lesson', big: 'The big piece', song: 'Your own song', gig: 'Play the gig'}[nextToday().id];
+  if (cutShort()) return 'Rest of the lesson';
+  const {id, l} = nextToday(),
+    lesson = l && played(l) ? 'Another try' : 'One more lesson'; // played already, so only its tune is missing
+  return {lesson, big: 'The big piece', song: 'Your own song', gig: 'Play the gig'}[id];
 }
