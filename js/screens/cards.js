@@ -223,9 +223,10 @@ const stayed = ([n, cap, old]) =>
     : '';
 // with what was heard of touch or of loud and soft (touchSays() in touch.js) the words over the stars may take four lines or five: then the stars make room
 const LINES = 100; // letters
-const reviewed = ({good, fix, note, touch}) => {
-  const then = [fix, note].filter(Boolean).join(' ');
-  return block([good, then], touch && good.length + then.length > LINES ? 'review long' : 'review');
+// What to do about a delay stands in place of what to work on
+const reviewed = ({good, fix, note, touch, delay}) => {
+  const then = [!delay && fix, note].filter(Boolean).join(' ');
+  return block([good, then], (touch || delay) && good.length + then.length > LINES ? 'review long' : 'review');
 };
 // one thing under the other, in a box
 const block = (all, cls) =>

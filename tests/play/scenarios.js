@@ -2352,6 +2352,7 @@ export const SCENARIOS = {
       await t.tap('music');
       await t.tap('settings');
       must('the settings need the room', !(await shown(t, SEL.slow)) && !(await shown(t, SEL.hear)));
+      must('with a keyboard there is no word about one', !(await shown(t, '#pcable')));
       await t.tap('settings');
       await t.tap('slow');
       const share = await words(t, SEL.slow);
@@ -4886,6 +4887,36 @@ export const SCENARIOS = {
       must('and nothing is said: ' + then, !then.includes('after the beat') && !(await shown(t, SEL.warmDelay)));
     },
   },
+  // The same on the result of a tune: what to do about it clear of the stars, and the button, which leads back to the same page. A piano that was on time in the check is not to blame any more.
+  'late-result': {
+    store: J(FULL),
+    async run(t) {
+      // the speaker is 30 ms late, so these are 150
+      const late = {ledBeat: 1224, slips: Object.fromEntries(byId('L3b').ev.map((_, i) => [i, 'late:180']))},
+        said = () => words(t, '#res .review');
+      await choose(t, 'L3b');
+      await t.tap('play');
+      await t.play('L3b', late);
+      must('what to do: ' + (await said()), (await said()).includes('check its delay. If not, play with the drum'));
+      for (const size of [[808, 336], ...LOW, [390, 720]]) {
+        await t.resize(...size);
+        const free = await t.evalIn(() => {
+          const box = s => document.querySelector(s).getBoundingClientRect();
+          return box('#res .won > .star').top - box('#res .review').bottom;
+        });
+        must(`the stars are under the words at ${size}: ${free}`, free >= 0);
+      }
+      await t.tap('resDelay');
+      await tapAlong(t, Array(8).fill(10));
+      await t.tap('delayClose');
+      must('back on the result', !(await shown(t, '#late')) && (await shown(t, '#res .review')));
+      await choose(t, 'L3b');
+      await t.tap('play');
+      await t.play('L3b', late);
+      must('now it is the player: ' + (await said()), (await said()).includes('beat. Play with the drum, not after it.'));
+      must('and no button', !(await shown(t, SEL.resDelay)));
+    },
+  },
   // On time at the start and 250 milliseconds behind at the end: that is the player, and not the piano.
   'slowing-down': {
     front: true,
@@ -6364,6 +6395,23 @@ export const SCENARIOS = {
       await t.adv(3500);
       await notes(t, byId('L1a').ev[0].n[0].m);
       must('the first note takes the sign away', !(await unheard()) && !(await shown(t, '#ear')));
+      await t.tap('music');
+      await t.tap('leave');
+      // with the keyboard up too, the sign and the words have a place of their own
+      await choose(t, 'L3b');
+      await t.tap('play');
+      await t.adv(14500, 'all the help, and nothing is heard');
+      const [sign, line, board] = await t.evalIn(() =>
+        ['ear', 'say', 'keys'].map(id => {
+          const r = document.getElementById(id).getBoundingClientRect();
+          return [r.left, r.top, r.right, r.bottom].map(Math.round);
+        }),
+      );
+      const apart = (a, b) => a[2] <= b[0] || b[2] <= a[0] || a[3] <= b[1] || b[3] <= a[1];
+      must(
+        'nothing lies on the other: ' + J([sign, line, board]),
+        line[2] - line[0] > 100 && board[2] > 0 && apart(sign, line) && apart(line, board) && apart(sign, board),
+      );
       await t.tap('music');
       await t.tap('leave');
       // the pause says why the band can't lead

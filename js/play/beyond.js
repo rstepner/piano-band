@@ -57,9 +57,9 @@ export function beyondAt(n) {
   return {kind, id: (fresh || old)?.id || songs[0]};
 }
 
-// what the first screen calls it
-export function beyondSays(n) {
-  const {kind, id} = beyondAt(n),
+// what the first screen calls it. id: the tune or the scale that the day has kept, as another one may be next meanwhile
+export function beyondSays(n, id = beyondAt(n).id) {
+  const kind = kindAt(n),
     p = id && byId(id);
   if (kind === 'own') return 'Your own music';
   if (kind === 'solo') return 'A new solo';

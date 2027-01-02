@@ -214,6 +214,8 @@ function leftOf({parts, done, k}) {
   const left = parts.filter((_, i) => i >= k && !done[i]),
     l = LESSONS.find(l => l.id === left.find(as => ['step', 'bit'].includes(as[0]))?.[1]);
   if (l) return lessonSays(l);
+  const more = left.find(([id]) => id === 'beyond');
+  if (more) return beyondSays(more[1], more[2]);
   if (left.some(([id]) => !WARM.includes(id))) return '';
   const [id, piece] = left[0];
   if (id === 'read') return 'A line to read';

@@ -984,7 +984,7 @@ export function sheet(
         if (on(t) && t < end && c !== p.h[j - 1])
           s += text(xAt(t) - 1.25 * h, y0 + 13, pretty(c), 15, 'text-anchor="start"');
       });
-    if (p.swing && !L) s += swing(p.sym ? x0 - 74 : x0, y0 + 20); // beside the first chord name
+    if (p.swing && !L) s += swing(p.sym ? Math.max(3, x0 - 74) : x0, y0 + 20); // beside the first chord name, and not over the edge
     // the pause sign: over the staff, clear of the notes
     for (const [t] of p.holds || []) {
       if (!on(t)) continue;

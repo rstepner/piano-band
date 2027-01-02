@@ -218,7 +218,7 @@ One entry for each thing you may want to change: where it is, and the rules that
   - The tape and _Hear it first_ have it too (`sound()` in `js/play/tape.js`).
   - The page before the first such tune says it once (`friendNew()` in `js/play/rehearsal.js`), and `save.flag.friend` keeps that.
 - **The words while you play** (ADR 0002): `say()` in `js/draw/stage.js` is always read out by a screen reader, and written on the screen only while the music waits for you. When you lead and stop to think, it says where the note sits, then its name, then it lights the key (`waitForYou()` in `js/play/run.js`). When both hands miss a key, it names the keys of each hand, and every lit key you still need has its finger (`fingersOf()` there). `scene()` there has the rule for when nothing is written.
-  - At the first note the help comes after 6 seconds (`FIRST` there, to tune). In the dream there is none at the first note. This pause is not counted in `g.stalls`, and costs nothing.
+  - At the first note the help comes after 6 seconds (`FIRST` there, to tune). At the start of a stretch it comes no later than that. In the dream there is none at the first note. This pause is not counted in `g.stalls`, and costs nothing.
   - By microphone a sign with a bar (`#ear`) shows how loud the piano arrives, when no note was heard for those 6 seconds (`hearsYou()` in `js/play/run.js`, `listens()` in `js/draw/stage.js`). When nothing arrived that was as loud as a note (`arrives()` in `js/piano/mic.js`), a line under the other words says to put the phone closer. That line follows the rule for words, so in a gig, the dream and a reading line only the sign is there.
 
 ## How a run is judged

@@ -717,10 +717,10 @@ body.run #pz {
   height: 48px;
   gap: 2px;
 }
-/* under the pause button, where there are words, music or the rounds beside it */
+/* under the pause button, where there are words, music, the rounds or your face beside it */
 body.teach #ear,
 #stage.dream #ear,
-:root:not(.upright) body.bare #ear,
+:root:not(.upright) body:not(.slim) #ear,
 .upright body:not(.bare) #ear {
   left: var(--side-l);
   top: calc(76px + var(--e-t));

@@ -15,6 +15,7 @@ export const SEL = {
   delayAgain: '#lateagain',
   delayClose: '#lateoff',
   warmDelay: '#warm [data-w=delay]:not([hidden])', // the same check, from the page after a late run
+  resDelay: '#res [data-delay]', // the same on the result
   findLevel: '#card [data-find]',
   wheel: '#card .circle', // the keys on the profile
   crew: '#card .crew', // the band there, before the first scale
