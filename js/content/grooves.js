@@ -21,10 +21,11 @@ export const GROOVES = {
       guitar: [[1, 0.3], [3, 0.3]],
     },
   },
-  // a light two-step without a kick: the bass on the beats, brushes and the guitar between them
+  // a light two-step without a kick: the bass on the beats, brushes and the guitar between them. A drummer alone has the beats too, as your long notes come between them
   rag: {
     2: {
       brush: [[0.5, 0.1, 0.08], [1.5, 0.1, 0.08]],
+      alone: [[0, 0.16, 0.14], [1, 0.16, 0.14]],
       bass: [[0, 'r', 0.8], [1, '5', 0.8]],
       guitar: [[0.5, 0.3], [1.5, 0.3]],
     },

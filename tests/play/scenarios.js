@@ -2434,6 +2434,54 @@ export const SCENARIOS = {
       }
     },
   },
+  // what each player has in one bar of a tune that names its groove, and of one that does not
+  grooves: {
+    store: J(FULL),
+    async run(t) {
+      await choose(t, 'L25b');
+      await t.tap('play');
+      const bar = (id, n, mic) =>
+        t.evalIn(
+          async ([id, n, mic]) => {
+            const {groove} = await import('/js/play/band.js'),
+              {byId} = await import('/js/content/pieces.js'),
+              {ctx} = await import('/js/sound.js'),
+              state = await import('/js/state.js'),
+              was = state.src,
+              p = byId(id),
+              from = ctx.currentTime,
+              before = robot.made().length,
+              heard = {};
+            if (mic) state.setSrc('mic');
+            for (let x = 0; x < p.bar; x += 0.5) groove(p, x, p.h[Math.floor(x / (p.hb || p.bar))], from + x, 1, n);
+            state.setSrc(was);
+            const WHO = {8000: 'kick', 2500: 'snare', 7500: 'hat', 3600: 'brush', 500: 'bass', 200: 'bass', 3000: 'guitar', 3200: 'guitar'};
+            for (const s of robot.made().slice(before))
+              (heard[WHO[s.f]] ??= new Set()).add(Math.round((s.from - from) * 2) / 2);
+            return Object.fromEntries(
+              Object.entries(heard)
+                .sort()
+                .map(([who, at]) => [who, [...at].join(' ')]),
+            );
+          },
+          [id, n, mic],
+        );
+      for (const [id, n, mic, want] of [
+        ['L25b', 4, false, {bass: '0 1 2 3', brush: '1 3', guitar: '1 3', hat: '0 1 1.5 2 3 3.5', kick: '0 2'}],
+        ['L22b', 4, false, {bass: '0 1', brush: '0.5 1.5', guitar: '0.5 1.5'}],
+        ['L22b', 1, false, {brush: '0 0.5 1 1.5'}], // the drummer always keeps the beat
+        ['L26b', 2, false, {bass: '0 1.5 2 3.5', hat: '0 0.5 1 1.5 2 2.5 3 3.5', kick: '0 2 2.5', snare: '1 3'}],
+        ['L33b', 4, false, {bass: '0 2', guitar: '1 3'}],
+        ['L33b', 1, false, {brush: '0 1 2 3'}],
+        ['L33b', 4, true, {bass: '0 2', brush: '0 1 2 3', guitar: '1 3'}],
+        ['elise', 4, false, {bass: '0'}],
+        ['L1b', 3, false, {bass: '0 2', guitar: '1 2 3', hat: '0 0.5 1 1.5 2 2.5 3 3.5', kick: '0 2', snare: '1 3'}],
+      ]) {
+        const now = J(await bar(id, n, mic));
+        must(`${id} with ${n}${mic ? ' by microphone' : ''}: ${now}`, now === J(want));
+      }
+    },
+  },
   // the band's bars: any key may sound there and nobody minds
   calls: {
     store: J(FULL),
