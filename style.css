@@ -4723,6 +4723,48 @@ body[data-kind='step'] {
   border: 0 solid var(--plum);
   border-width: 0 3px 3px 0;
 }
+/* one tune with several left hands: a card for each, clear of the back button */
+#warm > .faces {
+  display: flex;
+  height: 36%;
+  padding: calc(8 * var(--u) + var(--e-t)) calc(var(--side-r) + 8px) calc(8 * var(--u)) calc(var(--side-l) + 64px);
+  border-bottom: 3px solid var(--plum);
+}
+#warm > .faces .cards {
+  flex: 1;
+  align-items: stretch;
+  justify-content: center;
+  min-width: 0;
+  max-height: none;
+}
+#warm > .faces button {
+  flex: 1;
+  min-width: 0;
+  max-width: calc(270 * var(--u));
+  height: auto;
+  min-height: 0;
+  padding: 4px 8px;
+  transform: none;
+}
+#warm > .faces b {
+  min-height: calc(26 * var(--u));
+  font-size: max(14px, calc(17 * var(--u)));
+}
+/* while you hear it */
+#warm > .faces .on {
+  border-color: var(--teal);
+}
+.upright #warm > .faces .cards {
+  gap: 8px;
+}
+.upright #warm > .faces button {
+  flex-direction: row;
+  gap: 8px;
+  max-width: none;
+}
+.upright #warm > .faces b {
+  width: 40%;
+}
 .hands b {
   position: absolute;
   left: calc(12 * var(--u));

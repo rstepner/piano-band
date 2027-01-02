@@ -13,6 +13,7 @@ import {STYLE, own} from './own.js';
 import {SONGS} from './songs.js';
 import {SMALL_SOLOS} from './jazz.js';
 import {DUETS} from './duets.js';
+import {FACES} from './studio.js';
 import {CHS, SC, SC1, SCB, SCL} from './scales.js';
 import {turn} from '../play/keys.js';
 import {LINES, READ, drill, reader} from './reading.js';
@@ -34,6 +35,7 @@ export const ALL = [
   ...BOOKINGS,
   ...DUETS,
   ...SMALL_SOLOS,
+  ...FACES.filter(p => !TUNES.includes(p)), // not in the songbook: there they would look like one song three times
 ];
 const set = s => {
   s.h = s.h.split(' ');

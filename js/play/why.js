@@ -32,7 +32,7 @@ export function youCan(keys) {
 }
 
 // 'F major', for its scale and for its chords
-const keyName = p =>
+export const keyName = p =>
   short(p)
     .replace(' harmonic', '')
     .replace(/^Chords in /, '');

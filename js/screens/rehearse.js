@@ -17,6 +17,7 @@ import {LINES, READ} from '../content/reading.js';
 import {CH, SC1} from '../content/scales.js';
 import {SONGBOOK} from '../content/pieces.js';
 import {ROOM, VENUE} from '../content/venues.js';
+import {newSongs} from '../play/beyond.js';
 import {brings, gigNow} from '../play/why.js';
 import {esc, ic, tableau} from '../draw/art.js';
 import {standing} from '../draw/places.js';
@@ -129,7 +130,7 @@ function songs() {
     ['Songs you added', addedSongs().map(p => ({...p, added: true}))],
     [ended() ? 'From your last concert' : `For your ${gigNow()}`, open.filter(p => ids.includes(p.id))],
     ['Songs you know', rest.filter(p => save.fin[p.id])],
-    ['New songs', rest.filter(p => !save.fin[p.id]).sort((a, b) => taughtAt(a.id) - taughtAt(b.id))],
+    ['New songs', newSongs()],
     ['New bars to read', LINES.filter(x => read && lineOpen(x.id))],
     ['One note at a time', READ.filter(x => read && lineOpen(x.id))],
     ['Play it back by ear', EARLINES.filter((_, i) => ear && earOpen(i))],
@@ -213,4 +214,4 @@ $('card').addEventListener('keydown', e => {
   // the wheel here is drawn anew: stay on the key
   if (k.dataset.key) $('ckeys').querySelector(`[data-key="${key}"]`)?.focus();
 });
-Object.assign(to, {openRehearsal, openList});
+Object.assign(to, {openRehearsal, openList, openSongbook});

@@ -1097,3 +1097,9 @@ function swing(x, y) {
     `<path transform="translate(${x + 44.8} ${y - 13.5}) scale(1.7)" d="${GLYPH.t3}" fill="${INK}"/>`
   }</g>`;
 }
+
+// How p begins, as a picture for a card: as many bars as stand in the box. wide: of the page it is taken from. fit: 'meet' shows all of that, 'slice' fills the box
+export function firstBars(p, wide, fit) {
+  const {svg, rows} = sheet(p, {width: wide + 20, height: 200, names: false});
+  return `<svg viewBox="0 ${rows[0].y} ${wide} ${rows[0].high}" preserveAspectRatio="xMinYMid ${fit}" aria-hidden="true">${svg}</svg>`;
+}

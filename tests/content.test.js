@@ -72,6 +72,7 @@ const {
   keepComing,
   lessonNow,
   longBreak,
+  longerBreak,
   mayComeBack,
   nextUp,
   stuckFor,
@@ -2283,7 +2284,7 @@ test('the sign says how many minutes the day takes, and leaves out how far the g
   Object.keys(save).forEach(k => delete save[k]);
   Object.assign(save, was);
 });
-test('a long break is two weeks without the piano, and what was played today does not count', () => {
+test('a long break is four days without the piano, a longer one two weeks, and what was played today does not count', () => {
   const {last, day} = save,
     ago = n => new Date(Date.parse(run.today()) - n * 864e5).toISOString().slice(0, 10),
     after = (last, day) => {
@@ -2291,8 +2292,11 @@ test('a long break is two weeks without the piano, and what was played today doe
       return longBreak();
     };
   assert.equal(after(undefined, undefined), false, 'a new player');
-  assert.equal(after({mary: ago(13)}), false);
-  assert.equal(after({mary: ago(14)}), true);
+  assert.equal(longerBreak(), false, 'a new player has no longer one either');
+  assert.equal(after({mary: ago(3)}), false);
+  assert.equal(after({mary: ago(4)}), true);
+  assert.equal(after({mary: ago(13)}) && !longerBreak(), true, 'long, and not yet longer');
+  assert.equal(after({mary: ago(14)}) && longerBreak(), true, 'the longer one');
   assert.equal(after({mary: ago(0)}), false, 'today only');
   assert.equal(after({mary: ago(0), C1: ago(40)}), true, 'today and long ago');
   assert.equal(after({mary: ago(40), C1: ago(3)}), false, 'the last day counts');
@@ -3694,6 +3698,33 @@ test('the ear tunnel: what is heard is in reach, and comes three times', async (
   });
 });
 
+test('the three left hands of Ode to Joy go under the same tune, end on the same chord, and are in the songbook once', async () => {
+  const [{FACES}, {SONGBOOK}] = await Promise.all([
+      import('../js/content/studio.js'),
+      import('../js/content/pieces.js'),
+    ]),
+    hand = (p, lh) => p.ev.flatMap(e => e.n.filter(n => left(p, n) === lh).map(n => `${e.p} ${n.m} ${n.len ?? e.d}`)),
+    [block, broken, rocking] = FACES;
+  assert.deepEqual(
+    FACES.map(p => p.id),
+    ['odeBlock', 'odeBroken', 'odeRock'],
+  );
+  for (const p of FACES) {
+    assert.equal(byId(p.id), p);
+    assert.deepEqual(hand(p, false), hand(rocking, false), p.id);
+    assert.deepEqual(hand(p, true).slice(-3), ['30 48 2', '30 52 2', '30 55 2'], p.id);
+    assert.deepEqual(p.h, rocking.h, p.id);
+  }
+  assert.deepEqual(
+    FACES.map(p => new Set(hand(p, true).map(x => x.split(' ')[0])).size),
+    [10, 31, 61],
+  );
+  assert.ok(!block.parts && !broken.parts);
+  assert.deepEqual(
+    SONGBOOK.filter(p => FACES.some(x => x.id === p.id)).map(p => p.id),
+    ['odeRock'],
+  );
+});
 test('the songbook: no new tune asks for a key, a time, a length of note, a hand or the pedal before a lesson had it, and every tune has its place', async () => {
   const {SONGBOOK} = await import('../js/content/pieces.js'),
     {asks, taughtAt} = await import('../js/content/asks.js'),

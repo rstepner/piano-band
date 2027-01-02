@@ -28,6 +28,7 @@ import {
   whyNow,
   yours,
 } from './progress.js';
+import {beyondSays} from './beyond.js';
 import {fixBars} from './modes.js';
 import {backUp, gigNow, titleOf} from './why.js';
 
@@ -64,6 +65,7 @@ const DONE = {
   song: v => !!needs(v).find(n => n.id === 'song')?.done,
   gig: (v, before) => !before && gigPassed(v),
   reunion: id => DONE.back(id),
+  beyond: n => (save.beyond || 0) > n,
 };
 // The sitting as it stands: what each part is made of, which are done, and where it goes on. over: that was all for today. Nothing at all when today has not begun.
 export function dayNow() {
@@ -93,14 +95,15 @@ export function toMend(v) {
 
 // ---------- in words ----------
 const upNext = () => {
-  const {id, l, v} = nextToday();
+  const {id, l, v, n} = nextToday();
   return {
     id,
     name: {
       lesson: () => lessonSays(l),
       big: () => short(layersAt(v).at(-1).p),
       song: () => 'Your own song',
-      gig: () => (ended() ? 'Play what you like' : `Your ${gigNow()}`),
+      gig: () => `Your ${gigNow()}`,
+      beyond: () => beyondSays(n),
     }[id](),
   };
 };
@@ -232,5 +235,5 @@ export function oneMore() {
   if (cutShort()) return 'Rest of the lesson';
   const {id, l} = nextToday(),
     lesson = l && played(l) ? 'Another try' : 'One more lesson'; // played already, so only its tune is missing
-  return {lesson, big: 'The big piece', song: 'Your own song', gig: 'Play the gig'}[id];
+  return {lesson, big: 'The big piece', song: 'Your own song', gig: 'Play the gig', beyond: 'One more'}[id];
 }

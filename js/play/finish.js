@@ -85,6 +85,7 @@ import {
   eased,
   encored,
   encoring,
+  facing,
   isLight,
   keepLap,
   keepRung,
@@ -327,6 +328,7 @@ export function finish() {
   if (g.lead) settle();
   if (g.p.after) return finishAfter();
   if (g.p.part) return finishPart(numbers(g));
+  if (facing()) return finishFace();
   if (!g.p.read && !dreaming() && (!g.p.loop || g.laps.length)) playedToday(g.p.id);
   if (encoring()) return finishEncore();
   if (g.p.loop && !seq) return finishLaps();
@@ -483,6 +485,15 @@ function finishEncore() {
   store();
   curtain();
   say(words, provedBeat(run).trim());
+  counted(NONE);
+  to.result(NONE);
+}
+
+// The left hand you picked for a tune (facesPart() in rehearsal.js): only its name is said, and nothing of it is kept but the pick.
+function finishFace() {
+  const words = encored(g.p);
+  curtain();
+  say(words, '');
   counted(NONE);
   to.result(NONE);
 }

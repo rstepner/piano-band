@@ -12,6 +12,7 @@ import {LESSONS, lesson, stepsOf} from '../content/lessons.js';
 import {comesAgain, comesTomorrow, earn, goalFor, lacks, yours} from './progress.js';
 import {count, needed, neededInTime} from './score.js';
 import {buttons} from '../screens/page.js';
+import {lower} from '../util.js';
 
 // k: the part that is on, or comes next while the signs are up. ready: the piano is there, so the rehearsal has begun. just: the part played just now.
 // Each part has its sign, a name for a screen reader, and go() to play it. done: it was played to its end.
@@ -20,7 +21,7 @@ import {buttons} from '../screens/page.js';
 // dots, crew: how many dots each member had when the day began, and how many were in the band.
 // brief: its short name, for how it went, when name is a longer one. held: a tune that came back was played and is still yours, so its bars do not come once more.
 // plays: its piece, when that is known before. picked: the game picked it for today, and its page says why (reason() in why.js). friend: its page said that a friend plays along.
-// hands: where the hands go at its start (content/fingers.js). went: how it went, {head: which part, how: in a few words, good: most of it was right, well: it went well, so the page has a tick and no count, read: more about it, fine: and that is nothing to fix, mend: it says what to work on, so the page waits until you have read it, fix: only that, for where there is little room, then: what comes of it, none: not one note was right}. story: the same for a part of a tune (tale.js). seen: it was shown and played already. as: what it is made from, to make it again tomorrow or after a reload (day.js). real: the gig itself, so it waits for you. listen: the band plays it, and you listen. tried: a try at a tune that was not yours yet, {ok: notes right, or in time, what: which of the two, again: it comes once more now, easy: that was practice, with one hand or slower}. taught: a part of a tune. leads: the first part of a tune, which the start of its lesson leads into. recap: the tune whose parts you can have first, when you come back to it. Those of a song in the songbook are on its road. or: the other tune you can have in its place. encore: the last part of a sitting, which is not judged. light: the tune of a reunion: how it went is not counted, and its bars do not come once more. choice: with the tune of a lesson, it is picked on this page, so the page waits.
+// hands: where the hands go at its start (content/fingers.js). went: how it went, {head: which part, how: in a few words, good: most of it was right, well: it went well, so the page has a tick and no count, read: more about it, fine: and that is nothing to fix, mend: it says what to work on, so the page waits until you have read it, fix: only that, for where there is little room, then: what comes of it, none: not one note was right}. story: the same for a part of a tune (tale.js). seen: it was shown and played already. as: what it is made from, to make it again tomorrow or after a reload (day.js). real: the gig itself, so it waits for you. listen: the band plays it, and you listen. tried: a try at a tune that was not yours yet, {ok: notes right, or in time, what: which of the two, again: it comes once more now, easy: that was practice, with one hand or slower}. taught: a part of a tune. leads: the first part of a tune, which the start of its lesson leads into. recap: the tune whose parts you can have first, when you come back to it. Those of a song in the songbook are on its road. or: the other tune you can have in its place. encore: the last part of a sitting, which is not judged. faces: one tune with several left hands, of which you pick one. It is not judged either, and its page stays until you skip it. light: the tune of a reunion: how it went is not counted, and its bars do not come once more. choice: with the tune of a lesson, it is picked on this page, so the page waits.
 export let now = null;
 export const setNow = x => {
   now = x;
@@ -50,7 +51,9 @@ export const cameIn = () => ({home: now?.home, place: now?.place});
 export const wayName = () =>
   now?.home ? 'Home' : now?.place === undefined ? 'Rehearsal' : typeof now.place === 'string' ? 'Song' : 'Career';
 export const seenIt = () => !!now?.parts[now.k]?.seen;
-export const encoring = () => !!now?.parts[now.k]?.encore;
+// a run that is not judged: the encore, or the left hand you picked
+export const encoring = () => !!now?.parts[now.k]?.encore || facing();
+export const facing = () => !!now?.parts[now.k]?.faces;
 export const isLight = () => !!now?.parts[now.k]?.light;
 export const listening = () => !!now?.parts[now.k]?.listen;
 export const freshPiece = () => now?.parts[now.k]?.fresh?.();
@@ -275,9 +278,10 @@ export function soloed({tape, empty}) {
   const went = now?.parts[now.k]?.went;
   if (went) Object.assign(went, {tape, empty});
 }
-// The encore is over: its name, and nothing of how it went. Returns what is said.
+// The encore is over, or the left hand you picked: its name, and nothing of how it went. Returns what is said.
 export function encored(p) {
-  const words = `That was ${short(p)}${band() ? ', with your band' : ''}.`;
+  const how = facing() ? ` with ${lower(p.face)}` : band() ? ', with your band' : '',
+    words = `That was ${short(p)}${how}.`;
   now.parts[now.k].went = {head: esc(words), how: '', good: true, well: true};
   return words;
 }

@@ -44,8 +44,9 @@ export const playedToday = id => {
 };
 export const longestAgo = ps => ps.reduce((a, b) => (a && lastDay(a.id) <= lastDay(b.id) ? a : b), null);
 
-// Days without the piano that make the next sitting a reunion, which starts with a tune you know. The number is a choice, to tune by playing.
-const LONG_BREAK = 14;
+// Days without the piano that make the next sitting a reunion, which starts with a tune you know, and how many make that day lighter too. Both numbers are a choice, to tune by playing.
+const LONG_BREAK = 4,
+  LONGER = 14;
 // the last day you played before that day, or nothing for a new player
 const lastPlayed = day =>
   [...Object.values(save.last || {}), save.day?.[0]]
@@ -53,10 +54,12 @@ const lastPlayed = day =>
     .sort()
     .at(-1);
 // Was the last day you played that long ago? Today does not count, so a warm-up does not take the reunion away. A new player has no such day.
-export function longBreak() {
+export function longBreak(days = LONG_BREAK) {
   const last = lastPlayed(today());
-  return !!last && Date.parse(today()) - Date.parse(last) >= LONG_BREAK * 864e5;
+  return !!last && Date.parse(today()) - Date.parse(last) >= days * 864e5;
 }
+// Was it so long that the day has no round of keys?
+export const longerBreak = () => longBreak(LONGER);
 
 // ---------- a new tune comes back ----------
 // The tune of a lesson comes back in the rehearsal on the first day after it was new, again a week after that, and a last time a month after that. From then on it is one of the old tunes.
@@ -129,7 +132,7 @@ export function keepComing(p, ok, fresh) {
   if (fresh && !p.added) endOthers(p);
   if (daily || (fresh && !p.added)) tomorrow(p);
   else if (!back) {
-    if (p.taught && !p.added && !hasRoad(p.id) && !save.fin[p.id]) tomorrow(p); // a song with a road of its own takes no place of a lesson tune
+    if (p.taught && !p.added && (!hasRoad(p.id) || ended()) && !save.fin[p.id]) tomorrow(p); // a song with a road of its own takes no place of a lesson tune. After the finale there is none to take it from
   } else if (waited(back) >= 0 && ok !== undefined) {
     if (!ok) tomorrow(p);
     else if (back[1] < WAITS.length - 1) save.back[p.id] = [today(), back[1] + 1];
@@ -236,8 +239,10 @@ export const lessonNow = (had, v = careerAt()) => {
 };
 // What comes next on the road at venue v, which is open: a lesson, the big piece, your song or the gig. The road and the sitting of the day (play/rehearsal.js) both ask here, so there is one answer. had: as in lessonNow()
 // On the way back up (save.low) the gigs are open already, so there it is always a lesson.
+// With the finale behind you the day goes on all the same: 'beyond', number n of what is in beyond.js. A place that is added later comes first, until its gig is passed.
 export function nextUp(v = careerAt(), had) {
-  if (!lowAt(v).length && !locked(v)) return {id: 'gig', v};
+  if (!lowAt(v).length && !locked(v))
+    return ended() && v === lastOpen() && gigPassed(v) ? {id: 'beyond', v, n: save.beyond || 0} : {id: 'gig', v};
   const l = lessonNow(had, v);
   return l ? {id: 'lesson', l, v} : {id: needs(v).find(n => !n.done).id, v};
 }

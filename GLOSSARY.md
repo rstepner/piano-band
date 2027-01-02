@@ -41,6 +41,10 @@ _Avoid_: Level, unit, course
 Two tunes for one lesson, of which the player picks one. The lesson is learned with either.
 _Avoid_: Second tune (that one is played as well)
 
+**Face**:
+One tune with another left hand: whole chords, broken chords or rocking chords. In the studio the player picks one for Ode to Joy. It is not judged.
+_Avoid_: Version, arrangement (that one is what the band plays)
+
 **Step**:
 One thing to play inside a lesson, such as a drill, a scale or its tune.
 

@@ -87,6 +87,11 @@ One entry for each thing you may want to change: where it is, and the rules that
   - The player picks on the page before the first part (`choosing()` in `js/play/rehearsal.js`). That page waits, and _Another tune_ changes the parts that follow (`putIn()`). In lesson 3 that part comes before the drill, so the page is the start of the lesson too, and says what is new in it. With the first part the pick stands.
   - `save.picked` keeps it by the ids of the tunes. `stepsOf()` in `js/content/lessons.js` has the steps with the picked tune, and `allOf()` every piece of the lesson. In `js/play/progress.js` `tuneOf()` is the picked tune, and `tunesOf()` both.
   - The other tune is in the songbook once the lesson is behind the player, and is never asked for.
+- **One tune with three left hands:** `FACES` in `js/content/studio.js`, so far only Ode to Joy, with whole, broken and rocking chords. Right after `odeRock` the player hears them on three cards and plays one with the band. No pick is wrong, and the words before it name all three or none.
+  - `facesPart()` in `js/play/rehearsal.js` makes the page, and `stepsLeft()` puts it after the tune that has `face`. It is a part and no step, so the list of lessons does not change.
+  - The page stays after a run, with the other two still there, and _Skip_ goes on.
+  - It is not judged (ADR 0003): `finishFace()` in `js/play/finish.js` says only which one it was. `save.face` keeps the last pick, and nothing else is saved.
+  - The two other versions are in `ALL`, and not in the songbook.
 - **How a part is taught:** `js/play/teach.js`, on a strip over the music and without a tap. The hand plays the part (`follow()` in `js/draw/fingering.js`), your first note or five seconds (`WAIT`) begin it, then it goes at your own pace, then in time with the band. The two lines after one that did not go well, and how weak a part must be to come once more (`WEAK`), are in `js/play/tale.js`.
 - **Finger numbers:** a tune names its own (`f`, `rf` or `pos`, see `js/content/tune.js`), from a printed source. For the others `js/content/fingers.js` works them out: a text for the single notes, and `chord()` for notes struck together. Where that text has the top note of a two-note chord in the right hand, it is the finger that `chord()` gives. The parts of a tune print them all, the whole tune only where the hand moves or skips a key.
 - **Letters under the notes:** `lettersFor()` in `js/play/progress.js`. Your level sets them, and there is no setting: beside the finger numbers in the garage, after the note is played in the open mic, none after that. Reading lines and the dream never show one before you play.
@@ -114,6 +119,8 @@ One entry for each thing you may want to change: where it is, and the rules that
   - A song you added never comes back by itself.
   - Nor does a scale, the chords of a key or a drill that goes round (`mayComeBack()`), also when a stretch of it would not go (`leaveIt()` in `js/play/finish.js`). Keys take turns by `dues()` in `js/play/keys.js`.
 - **A reunion after a long break** (ADR 0013): `LONG_BREAK` in `js/play/progress.js` is how many days without the piano make one, and `longBreak()` there looks for the last day you played.
+  - From `LONGER` days on, in the same file, the sitting has no round of keys (`longerBreak()`, asked by `newDay()` and `countsToday()` in `js/play/rehearsal.js`). The road gets no more parts for it, so the day is shorter.
+  - `reunion()` in `js/play/rehearsal.js` has the words on the page of its first tune.
   - `knownFirst()` in `js/play/rehearsal.js` picks the tune that the sitting starts with: the one of yours that came back and held most often (`returned()`), and of those alike the one from the earliest lesson. The tune of your last lesson only when there is no other.
   - How that tune goes is not counted: `light` in `js/play/part.js`. Its page has no number (`went()`), its bars do not come once more (`later()` in `js/play/rehearsal.js`), and it does not come back for a run that did not go well (`finishTune()` in `js/play/finish.js`).
   - `daySays()` in `js/play/day.js` has the words on the career sign.

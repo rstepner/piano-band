@@ -116,7 +116,7 @@ function nextAt(v) {
   if (song()) return stopsOf(song()).find(s => !s.side && !s.done.every(Boolean))?.id || 'whole';
   if (!isOpen(v)) return '';
   const {id, l} = nextUp(v);
-  return l ? l.id : id + v; // the big piece, your song or the gig
+  return l ? l.id : (id === 'beyond' ? 'gig' : id) + v; // the big piece, your song or the gig. What comes after the finale has no stop, so there it is the gig of the hall
 }
 
 // a tap on a stop. A lesson or a gig starts at once: the browser lets sound and MIDI start only inside the tap.
