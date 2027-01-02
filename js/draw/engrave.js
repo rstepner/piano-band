@@ -438,7 +438,7 @@ export function sheet(
       .filter((t, i, l) => !i || !same(t, l[i - 1]))
       .map((t, i, l) => {
         const here = b.segs.filter(s => same(s.t, t) && !s.whole && !s.hidden),
-          slot = {t, L: ((l[i + 1] ?? b.to) - t) / q, before: 1.3, behind: 1.3};
+          slot = {t, L: ((l[i + 1] ?? b.to) - t) / q, before: 1.3, behind: 1.3, i: here.find(s => !s.rest)?.i};
         for (const s of here) {
           s.slot = slot;
           if (s.rest) {
@@ -460,7 +460,16 @@ export function sheet(
         return slot;
       });
   });
-  const least = (b, i, h) => (b.slots[i].behind + (b.slots[i + 1]?.before ?? 0.6) + 0.7) * h;
+  // Side by side the fingers of a chord are wide. How much room two chords next to each other need for them
+  const rowW = (slot, k) => 11 * (worked[k].get(p.ev[slot?.i])?.length ?? 0);
+  const fingersW = (b, i) =>
+    style !== 'row'
+      ? 0
+      : max([0, 1], k => {
+          const [a, c] = [rowW(b.slots[i], k), rowW(b.slots[i + 1], k)];
+          return a && c ? (a + c) / 2 + 3 : 0;
+        });
+  const least = (b, i, h) => Math.max((b.slots[i].behind + (b.slots[i + 1]?.before ?? 0.6) + 0.7) * h, fingersW(b, i));
   const lead = (b, h, k) => Math.max(10 * Math.max(1, k), b.slots[0].before * h + 6);
   const barW = (b, h, k) =>
     lead(b, h, k) +
