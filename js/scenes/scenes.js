@@ -17,12 +17,14 @@ import {deal} from './deal.js';
 import {end} from './end.js';
 import {opens} from './openings.js';
 import {applause} from './applause.js';
+import {bandName} from '../screens/bandname.js';
 
 const STUDIO = 3; // its place in VENUE
 
 document.body.insertAdjacentHTML('beforeend', '<section id="scene" role="dialog" hidden></section>');
 const queue = [];
 let on = null, // the scene that is up: {make, player, since}. since: when it began, or came to rest
+  after = null, // what waits until no scene is up
   stood; // the last venue home stood at, since the page was opened
 
 // key: its name in save.seen, '' for one that always plays in full. label: what it is, for a screen reader. make(): the scene
@@ -36,7 +38,11 @@ function put(key, label, make, then, alone, also) {
 function go() {
   on = queue.shift() || null;
   $('scene').hidden = !on;
-  if (!on) return;
+  if (!on) {
+    const f = after;
+    after = null;
+    return f?.();
+  }
   $('scene').setAttribute('aria-label', on.label);
   const seen = !!save.seen?.[on.key];
   if (on.key) {
@@ -60,6 +66,9 @@ function draw(how) {
     },
   });
 }
+
+// f() once the scenes that are up, or wait, are over: at once when there is none
+export const whenOver = f => (on ? (after = f) : f());
 
 // A piano key does what a tap does, and goes on from the end picture. The last keys of a tune that are still coming in do nothing.
 export function met() {
@@ -104,12 +113,16 @@ export function wakeUp(level, road) {
 
 // member i is in. place: the stage of the tune that brought them
 // won: the soloist was there before, and takes up this instrument (content/soloist.js)
-export const joined = (i, place, won) =>
+export function joined(i, place, won) {
+  const {called, name} = MEMBERS[i];
   put(
     'join' + (won?.plays || i),
-    won ? `The soloist takes up the ${won.name.toLowerCase()}: ${won.why}` : `${MEMBERS[i].name} joins the band`,
+    won
+      ? `${called} takes up the ${won.name.toLowerCase()}: ${won.why}`
+      : `${called}, the ${name.toLowerCase()}, joins the band`,
     () => join({joins: i, place, won}),
   );
+}
 
 // the finale is played
 export const theEnd = () => put('end', VENUE[HALL].name, () => end({place: HALL, band: crew()}));
@@ -130,7 +143,12 @@ export function travel(v, gig) {
 
 // The gig of venue v is about to begin, and then() begins it. take: which take of a recording it is
 export const opening = (v, then, take = 1) =>
-  put('gig' + v, gigNameOf(v), () => opens({place: v, band: crew(), take}), then);
+  put(
+    'gig' + v,
+    [bandName(), gigNameOf(v)].filter(Boolean).join('. '),
+    () => opens({place: v, band: crew(), take}),
+    then,
+  );
 // The last note of the gig of venue v is over, and then() shows its result. share, passed: as applause() takes them
 export const clapped = (v, share, passed, then) =>
   put(

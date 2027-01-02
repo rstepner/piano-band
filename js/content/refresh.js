@@ -1,4 +1,4 @@
-// The refresher before a gig: what the evening tests, and one short thing to play for it (play/rehearsal.js puts it before the gig).
+// The refresher before a gig: what the evening is about, and one short thing to play for it (play/rehearsal.js puts it before the gig).
 // From the open mic on, a lesson that the dream skipped is taught here first, and everywhere the tune of a choice that you never played, so that nothing in the gig is new.
 
 import {LESSONS, allOf} from './lessons.js';
@@ -80,7 +80,7 @@ function ownLeft(v, taught, wide) {
   return {lesson: taught && lessonOf(byId(taught)), p, hands, name: 'Your song: left hand', why: EASE};
 }
 
-// For each venue: goal, what it tests, and plays(tunes, scale), what to play for it. tunes: the ones you chose. scale: the one they will ask for.
+// For each venue: goal, what it is about, and plays(tunes, scale), what to play for it. tunes: the ones you chose. scale: the one that opens the set.
 // lesson: where it is taught. what: the line for one that has its own, in place of the goal.
 const REFRESH = [
   {
@@ -102,18 +102,18 @@ const REFRESH = [
     },
   },
   {
-    goal: 'an even scale, your piece, and a line you have never seen.',
+    goal: 'an even scale, two tunes of yours, and a part you have never seen.',
     plays: (ps, scale) => [
       {
         lesson: lessonOf(scale),
         scale,
-        what: `They will ask for ${short(scale)}. Even notes count more than fast ones.`,
+        what: `The scale opens the set: ${short(scale)}. Even notes count more than fast ones.`,
         why: 'Once up and down, with the drums.',
       },
       {
         gen: rl(0).gen,
         name: 'Reading line',
-        what: 'Keep your eyes one note ahead of your fingers.',
+        what: 'A guest will hand you a part. Keep your eyes one note ahead of your fingers.',
         why: 'After a slip, play on.',
       },
     ],
@@ -125,7 +125,7 @@ const REFRESH = [
     goal: 'the wide left hand, even under your song.',
     plays: () => [ownLeft(6, 'L27b', ch => [0, 1, 3].map(i => wideNotes(ch)[i]))],
   },
-  {goal: 'low, high, middle, high: a quiet, even left hand.', plays: () => [ownLeft(7, 'L14a')]},
+  {goal: 'a quiet, even left hand: low, high, middle, high.', plays: () => [ownLeft(7, 'L14a')]},
   {
     goal: 'playing by heart. The second time, the page is empty.',
     plays() {
@@ -142,5 +142,5 @@ const REFRESH = [
     },
   },
 ];
-export const goalOf = v => `It tests ${REFRESH[v].goal}`;
+export const goalOf = v => `Tonight is about ${REFRESH[v].goal}`;
 export const refreshers = (v, ids, scale) => REFRESH[v].plays(ids.map(byId), byId(scale));

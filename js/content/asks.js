@@ -55,10 +55,13 @@ const askedAt = p => Math.max(...[...asks(p)].map(x => (first || firsts()).get(x
 const AFTER = {
   star: 'L4b', // six notes, so the hand moves: the C scale
   L2b: 'L3b', // the dot
-  L11b: 'joyD', // in D major, right hand alone
+  L11b: 'shenandoah', // in D major, right hand alone
+  joyLeft: 'walkC', // the scale in the left hand
+  joyD: 'shenandoah',
   minuet: 'L7b', // up to the high G
 };
 export function taughtAt(id) {
+  if (id === 'riff') return LESSONS.findIndex(l => l.id === VENUE[0].ids.at(-1)); // also before you have one: it has only what the garage taught
   const lessonWith = f => LESSONS.find(l => allOf(l).some(f))?.id,
     own = lessonWith(p => p.id === id),
     venue = VENUE.find(v => v.gig.includes(id) || v.own === id),

@@ -21,14 +21,15 @@ export function earn(id, n) {
 }
 
 // Right and in time: the notes star and the timing star. It makes a tune yours and passes a gig. The star for long notes never stands in for one of them, as a tune without any gives it away.
-export const good = won => won[0] && won[1];
+// p: the piece. One whose lesson is about long notes (held in content/tune.js) wants that star as well. A gig asks without a piece, so there it is never wanted.
+export const good = (won, p) => won[0] && won[1] && (!p?.held || won[2]);
 // The band moves on to the next venue with these two at the gig. Without them a gig counts as one star at most.
 // save.open: the last venue that is open. It goes past the end after the last gig, so a venue added later is open at once.
 export const PASS = 2;
 // By microphone there is no band to be in time with, so there the notes star alone is enough. Nobody is locked out for want of a keyboard.
-export const enough = won => (src === 'mic' ? won[0] : good(won));
-// What a part, a drill or a reading line lacks to have gone well: 'notes', and with enough of them right 'time'. Nothing when it went well.
-export const lacks = won => (enough(won) ? '' : won[0] ? 'time' : 'notes');
+export const enough = (won, p) => (src === 'mic' ? won[0] : good(won, p));
+// What a part, a drill or a reading line lacks to have gone well: 'notes', with enough of them right 'time', and with both 'length', for a piece p that is about long notes. Nothing when it went well.
+export const lacks = (won, p) => (enough(won, p) ? '' : !won[0] ? 'notes' : won[1] ? 'length' : 'time');
 export const gigStars = won => (enough(won) ? Math.max(PASS, count(won)) : Math.min(count(won), 1));
 export const gigPassed = v => starsOf('gig' + v) >= PASS;
 export const isOpen = v => v <= save.open;
@@ -78,12 +79,14 @@ const waited = ([day, k], on = today()) => Math.round((Date.parse(on) - Date.par
 const isAsked = (id, l = goalFor(id)) => !!l && tuneOf(l).id === id;
 const missed = id => isAsked(id) && !tunesOf(goalFor(id)).some(p => save.mine[p.id] || save.through?.[p.id]);
 const comesDaily = id => (missed(id) ? 2 : isAsked(id) && needsTime({id}) ? 1 : 0); // not yours yet: 2 for the notes, 1 for the timing
+// Is it in the songbook? A piece that goes on after the finale is there once its last layer is done, which is the piece itself in time (content/more.js).
+export const inBook = id => !byId(id)?.grown || !!save.layers?.[id];
 // The big piece of a place (layers.js) never comes back by itself before it is yours, also not when you played it once: its layers teach it.
 // Nor does the first half of a tune (half), as the whole one comes back.
 // Nor does what goes round, as a scale: keys take turns by their own rule (dues() in keys.js). An old save may have one in save.back, or a piece that is gone, and neither is ever due.
 export const mayComeBack = id => {
   const p = byId(id);
-  return !!p && !p.loop && !p.half && (!LAYERS[id] || !!save.mine[id]);
+  return !!p && !p.loop && !p.half && (!LAYERS[id] || !!save.mine[id]) && inBook(id);
 };
 // How long ago a tune was learned, for the words on its page. In the first wait it is 'new' only when it was played on the last day you played, and else 'days', or 'week' after seven of them.
 const sinceWhen = ([day, k], on) =>
@@ -198,7 +201,7 @@ export const playThrough = p => {
     (save.through ||= {})[p.id] = Math.max(save.through[p.id] || 0, src === 'mic' ? BY_MIC : BY_KEYS);
 };
 export const isThrough = p => !!save.through?.[p.id] && !save.mine[p.id];
-// played through on a keyboard: its notes were right, and it still comes back for the timing
+// played through on a keyboard: its notes were right, and it still comes back for the timing, or for its long notes
 export const needsTime = p => isThrough(p) && save.through[p.id] === BY_KEYS;
 // A lesson that came into the list after you were past its place (js/renumber.js). It is not done, and nothing waits for it.
 const passedAs = l =>
@@ -295,6 +298,13 @@ const [ON, AFTER] = [0, 1]; // the last places with them
 export function lettersFor(p) {
   const v = venueOf(levelNow().id);
   return v > AFTER ? 'off' : v > ON || p.read || dreaming() ? 'after' : 'on';
+}
+// The hand that teaches a part steps back in the same way (teach.js). 'all': it plays the part and then shows every finger, in the garage and at the open mic.
+// 'watch': it plays the part, and then you read, on the bar tour and in the studio. 'none': you only hear the part.
+const [LEADS, PLAYS] = [1, 3]; // the last places with them
+export function handFor() {
+  const v = venueOf(levelNow().id);
+  return v > PLAYS ? 'none' : v > LEADS ? 'watch' : 'all';
 }
 // The big piece of venue v: its layers in their order, each with its lesson l, if it is in one. Is it done? One in a lesson is when that step was played, or skipped by the dream.
 // The last ones are when they were played to their end at the stop of the piece: save.layers keeps them, by id. When the piece is yours already, all of it is done.
@@ -396,7 +406,7 @@ export function readMost() {
   return next < 0 ? RHYTHMS.at(-1)[1] : next ? RHYTHMS[next - 1][1] : -1;
 }
 // Playing back by ear, as the last step of EARS in content/ear.js, or -1: three notes next to each other once you know five keys, longer tunes from the first round of it in a lesson, and in minor from the minor chords on.
-export const earMost = () => (!knows('L1a') ? -1 : knows('L18a') ? 9 : knows('joyLeft') ? 2 : 0);
+export const earMost = () => (!knows('L1a') ? -1 : knows('L18a') ? 9 : knows('walkC') ? 2 : 0);
 // How far the scales and the chords of a key go is in known.js, as turn() asks there too.
 // The chase asks for the scale with the thumb under, so it waits for the lesson that teaches it.
 export const canChase = () => taught('C1');

@@ -5,17 +5,18 @@ import {byId, piece, short} from '../content/pieces.js';
 import {LINES} from '../content/reading.js';
 import {WON} from '../content/soloist.js';
 import {HALL, VENUE, eventOf, gigNameOf} from '../content/venues.js';
-import {SOLOIST} from '../content/members.js';
+import {MEMBERS, SOLOIST} from '../content/members.js';
 import {band} from '../draw/people.js';
 import {draw} from '../draw/sheet.js';
 import {guest, say, seats, show} from '../draw/stage.js';
 import {PASS, earn, gigPassed, gigStars, openTo} from './progress.js';
 import {gigScore, needed, neededInTime, stars, tellApart} from './score.js';
-import {EVEN, tellHow} from './tale.js';
+import {EVEN, NOTHING, tellHow} from './tale.js';
 import {end} from './clock.js';
 import {earnCoins, payFor} from './shop.js';
 import {buttons, card} from '../screens/page.js';
 import {clapped} from '../scenes/scenes.js';
+import {bandName} from '../screens/bandname.js';
 import {any, list, lower} from '../util.js';
 
 // A set is seq: items, each {p} or {gen}, the piece or how to make it, with what to say. k: the one it is at. res: the numbers of those that were played. over(seq): what comes after the last one.
@@ -71,15 +72,24 @@ export function seqNext(st, n) {
 
 // ---------- your own gigs ----------
 // Each venue has its kind of evening (EVENT in content/venues.js): what is played, one item after another.
-const TESTED = ['G1', 'F1', 'D1']; // the scales they ask for at the audition: the ones you just learnt
+const TESTED = ['G1', 'F1', 'D1']; // the scales that open the set at the end of the bar tour: the ones you just learnt
 let scale = ''; // the one of this evening: the refresher tells you
 export const drawScale = () => (scale = any(TESTED));
+// part: the sign and the words of its mark on the result. say: what the stage says before it, when that is not its name.
 const ITEMS = {
-  audition: ps => [
-    {p: byId(scale || drawScale()), part: ['scales', 'Scale']},
-    {p: ps[0], part: ['tune', 'Your piece']},
-    {p: LINES.find(l => l.id === 'ln0r').gen(), part: ['read', 'Reading']},
-  ],
+  audition([one, two]) {
+    const p = byId(scale || drawScale());
+    return [
+      {p, part: ['scales', 'The run up'], say: ['Here we go', `${short(p)}, once up and down`]},
+      {p: one, part: ['tune', short(one)]},
+      {
+        p: LINES.find(l => l.id === 'ln0r').gen(),
+        part: ['read', "The guest's part"],
+        say: ['A guest comes up', 'They hand you a part. Read it with the drums.'],
+      },
+      {p: two, part: ['tune', short(two)]},
+    ];
+  },
 };
 // The takes of a recording: the stars of each one, and the crowd. again: one more take of the same recording.
 export const TAKES = 3;
@@ -99,12 +109,12 @@ export function gig(v, again) {
     takes: kind === 'takes',
     over: gigEnd,
     items: items.map((it, i) => ({
-      ...it,
       say: i
         ? [`Next: ${short(it.p)}`, '']
         : kind === 'takes'
           ? [`Take ${takes.length + 1}`, short(it.p)]
-          : [gigNameOf(v), items.map(x => short(x.p)).join(' + ')],
+          : [bandName() ? `${bandName()}, live` : gigNameOf(v), items.map(x => short(x.p)).join(' + ')],
+      ...it, // what it says itself goes first
     })),
   });
   guest(v);
@@ -155,12 +165,12 @@ function gigEnd(s) {
     best = old && heard ? ` Best crowd here: ${Math.max(old, crowd)}.` : '';
   say(
     s.takes ? `Take ${takes.length} is on tape` : heard ? `${crowd} of ${cap} stayed to the end` : gigNameOf(s.v),
-    `Right first time ${pct(first)}, steady ${pct(steady)}, long notes held ${pct(held)}.${best}${pay?.more ? ` ${pay.more} coins. ${pay.words}` : ''}${flow.taken ? ` The soloist takes up the ${flow.taken.name.toLowerCase()}: ${flow.taken.why}.` : ''}${s.joined}`,
+    `Right first time ${pct(first)}, steady ${pct(steady)}, long notes held ${pct(held)}.${best}${pay?.more ? ` ${pay.more} coins. ${pay.words}` : ''}${flow.taken ? ` ${MEMBERS[SOLOIST].called} takes up the ${flow.taken.name.toLowerCase()}: ${flow.taken.why}.` : ''}${s.joined}`,
   );
   flow.pending = 'gig';
   flow.lastGig = s.v;
   buttons();
-  // what they thought of each part of the audition
+  // how each part of the bar tour's set went
   const signs = s.items
     .map(({part}, i) => part && [...part, gigStars(stars(gigScore([s.res[i]]))) >= PASS])
     .filter(Boolean);
@@ -170,11 +180,18 @@ function gigEnd(s) {
 }
 
 // How the evening went, in words, out of what each tune says of itself (review() in tale.js). need: what was missing, when it was not enough: how it was, and what it takes. short: the same in numbers, ok of n where it takes need, or nothing when they are not known. id: the tune that cost the most, when it has bars to fix.
-function howItWas({res}, won, passed) {
-  const all = res.map(run => ({p: run.p, ...run.said, song: run.p.ev.length && !run.p.loop && !run.p.read})),
-    by = [...all].sort((a, b) => a.cost - b.cost),
+// Where nothing is to fix, it speaks of the tunes alone, and not of a scale or a line.
+function howItWas({res, items}, won, passed) {
+  const all = res.map((run, i) => ({
+      p: run.p,
+      name: items[i].part?.[1] || short(run.p),
+      ...run.said,
+      song: run.p.ev.length && !run.p.loop && !run.p.read,
+    })),
+    byCost = [...all].sort((a, b) => a.cost - b.cost),
+    by = byCost.at(-1).fix === NOTHING && all.some(x => x.song) ? byCost.filter(x => x.song) : byCost,
     [best, worst] = [by[0], by.at(-1)],
-    name = x => (all.length > 1 ? `${short(x.p)}: ` : ''),
+    name = x => (all.length > 1 ? `${x.name}: ` : ''),
     bars = name(worst) ? 'bars' : 'Bars',
     N = res.reduce((a, t) => a + t.N, 0),
     right = N - res.reduce((a, t) => a + t.bad, 0),
@@ -200,7 +217,7 @@ function howItWas({res}, won, passed) {
       !passed && worst.bars.length > 1 && worst.fix !== EVEN
         ? `${name(worst)}${bars} ${list(worst.bars)} cost the most. ${worst.fix}`
         : all.length > 1 && worst.fix.startsWith('Bar ')
-          ? `${short(worst.p)}, ${lower(worst.fix)}`
+          ? `${worst.name}, ${lower(worst.fix)}`
           : name(worst) + worst.fix,
     id: !passed && worst.song && worst.bars.length ? worst.p.id : '',
   };

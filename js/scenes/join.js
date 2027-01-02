@@ -12,7 +12,8 @@ import {FILL, RISE, chord} from './sounds.js';
 // won: an instrument that the soloist takes up. Then it is the newest one, and the card says what brought it.
 export function join({joins, place, won}) {
   if (won) takeUp();
-  const {name, icon, why} = won || MEMBERS[joins],
+  const {called, name} = MEMBERS[joins],
+    {icon, why} = won || MEMBERS[joins],
     n = joins + 1,
     crew = [...Array(n).keys()],
     them = '.m' + joins,
@@ -24,7 +25,7 @@ export function join({joins, place, won}) {
         extra: `<g transform="${spotOf(place, win.w / win.h, joins)}"><g class="j-ghost" opacity="0">${shadow(joins)}</g></g>`,
       }) +
       tag(
-        name,
+        won ? `${called} takes up the ${won.name.toLowerCase()}` : `${called}, ${name.toLowerCase()}`,
         icon,
         `style="--at:${x.toFixed(1)}%"`,
         won ? why[0].toUpperCase() + why.slice(1) : `Joins because ${why}`,

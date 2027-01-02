@@ -34,13 +34,16 @@ export function venue({to, band}) {
 
       // the van looks where it goes, and the road behind it takes its colour
       const steps = 30;
-      move(
-        '.v-van',
-        1400,
-        1500,
-        Array.from({length: steps + 1}, (_, i) => ({transform: road.van(from + i / steps)})),
-        {fill: 'both'},
-      );
+      const drive = (what, where) =>
+        move(
+          what,
+          1400,
+          1500,
+          Array.from({length: steps + 1}, (_, i) => ({transform: where(from + i / steps)})),
+          {fill: 'both'},
+        );
+      drive('.v-van', road.van);
+      drive('.v-name', road.sign);
       move('.v-new', 1400, 1500, [{strokeDashoffset: 1}, {strokeDashoffset: 0}]);
       for (let i = 0; i < 6; i++) cue(wheels, 1400 + i * 250);
 

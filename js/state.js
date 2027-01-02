@@ -51,6 +51,8 @@ export const SAVED = 'band-game-3'; // 3: the lessons moved to the rehearsal, an
 // asked: [the last day you were asked that, on how many days so far].
 // turn: which of the two the last sitting had, 'read' or 'ear' (turnNow() in js/play/rehearsal.js). None: the next one is by ear.
 // firsts: for each lesson tune, its first whole run, to be heard when it comes back and goes better (keepFirst() in js/play/recorder.js). None for a tune you knew before they were kept.
+// song: your own song, {h, tune}. riff: your riff, in the same shape but two bars long, or four (content/own.js). riffed: 1 once the sitting has offered the riff, 2 once it has offered two more bars, as each comes only once.
+// bandName: what your band is called (js/screens/bandname.js). None: not asked yet. '': asked, and skipped.
 // list: which list of lessons its numbers go by (renumber.js).
 export let save = {piece: 'L1', best: {}, read: {}, star: {}, open: 0, list: LIST};
 let known = null; // the save as this page last read or stored it

@@ -1,7 +1,7 @@
 // Laps and the end of a run: the numbers, and what they prove.
 
 import {$, cur, dreaming, flow, g, md, save, seq, src, store, to, today} from '../state.js';
-import {barName, barNo} from '../music.js';
+import {barName, barNo, span, swung} from '../music.js';
 import {chime, crash, ctx} from '../sound.js';
 import {EARS} from '../content/ear.js';
 import {POS, STEPS, climbed, readLine, topStep} from '../content/reading.js';
@@ -22,6 +22,7 @@ import {
   earn,
   enough,
   keepComing,
+  lacks,
   learn,
   markOf,
   near,
@@ -35,7 +36,18 @@ import {
   yours,
 } from './progress.js';
 import {grow, levelFor} from './keys.js';
-import {farKeys, inTime as counts, keepPace, partPace, pickUp, pm, practising, well} from './modes.js';
+import {
+  farKeys,
+  inTime as counts,
+  keepPace,
+  keepSlow,
+  partPace,
+  pickUp,
+  pm,
+  practising,
+  slowest,
+  well,
+} from './modes.js';
 import {change, learnt} from './change.js';
 import {climb, faster, length, players, tuneComes, tuneOver} from './ladder.js';
 import {
@@ -93,11 +105,13 @@ import {
   keepRung,
   lapsOver,
   leftIt,
+  madeUp,
   mostLaps,
   now,
   onlySpot,
   soloed,
   steadyLaps,
+  styling,
   told,
   tried,
   went,
@@ -107,9 +121,12 @@ import {
 import {end, keepSlips} from './clock.js';
 import {buttons} from '../screens/page.js';
 import {stopTeaching} from './teach.js';
-import {upTo} from './band.js';
+import {bigEnd, upTo} from './band.js';
+import {soundsIn} from './bought.js';
 import {LESSONS, allOf, lesson, stepsOf} from '../content/lessons.js';
-import {joined} from '../scenes/scenes.js';
+import {joined, whenOver} from '../scenes/scenes.js';
+import {askName} from '../screens/bandname.js';
+import {STYLES} from '../content/pop.js';
 import {ROOM} from '../content/venues.js';
 import {many, upper} from '../util.js';
 
@@ -136,7 +153,8 @@ function proved(what) {
   greeted = sitting;
   joins.push(was);
   show(band());
-  return ` The ${MEMBERS[was].name.toLowerCase()} joins your band for good: ${MEMBERS[was].why}.`;
+  const {called, name, why} = MEMBERS[was];
+  return ` ${called} the ${name.toLowerCase()} joins your band for good: ${why}.`;
 }
 
 // A scale or drill with a repeat sign goes round in laps. The band stays, and one more player joins after each clean lap.
@@ -224,11 +242,23 @@ function keepMissed() {
   missedNotes = new Set([...g.bad].map(pg));
   halfMissed = someGone(g.ev, g.bad, g.gone);
 }
+// The run is over: a last soft chord. After a whole tune, with the big ending from the shop, the band has it too. The run ends as the last note is struck, so the band waits for its end, but not long.
+const WAIT = 1.5; // seconds
+function lastChord() {
+  const {p, n} = g,
+    now = ctx.currentTime;
+  chime(p);
+  if (!n || p.part || kind(p) !== 'Tune' || g.bars || g.hear || g.i < g.ev.length) return;
+  if (!soundsIn(p).includes('ending')) return;
+  const e = p.ev.at(-1),
+    left = g.lead ? g.t0 + swung(p, e.p + e.d) * g.per - now : e.d * g.per;
+  bigEnd(p, now + Math.max(0, Math.min(WAIT, left)), n);
+}
 // the run is over: a last soft chord, and the band stays on the stage as it was
 function curtain() {
   keepMissed();
   const n = g.n;
-  chime(g.p);
+  lastChord();
   end();
   show(n);
 }
@@ -331,6 +361,8 @@ export function finish() {
   if (g.p.after) return finishAfter();
   if (g.p.part) return finishPart(numbers(g));
   if (facing()) return finishFace();
+  if (styling()) return finishStyle();
+  if (kind(g.p) === 'Jam') return finishJam();
   if (!g.p.read && !dreaming() && (!g.p.loop || g.laps.length)) playedToday(g.p.id);
   if (encoring()) return finishEncore();
   if (g.p.loop && !seq) return finishLaps();
@@ -341,22 +373,25 @@ export function finish() {
   if (best) save.best[run.p.id] = run.bpm;
   if (!seq?.booking) keepTouch(); // there the job is measured by it
   const won = stars(gigScore([run]));
-  // The bars to fix. Ahead of the band: from where it began, as the rest came of that. Right but not in time: those out of time. A weak booking with every note right and in time: also those with a note let go too soon.
+  // The bars to fix. Long notes let go too soon, where the lesson is about them: those. Ahead of the band: from where it began, as the rest came of that. Right but not in time: those out of time. A weak booking with every note right and in time: also those with a note let go too soon.
   const untimely = g.o.lead && won[0] && !won[1],
-    weak = seq?.booking && !g.bad.size && count(won) < PASS;
+    weak = seq?.booking && !g.bad.size && count(won) < PASS,
+    brief = !seq && lacks(won, run.p) === 'length';
   keepSlips(
     true,
-    gotAhead(g)
-      ? fromRush()
-      : weak
-        ? [...offBeat(), ...eventsOf(g.cut)]
-        : untimely
-          ? [...g.bad, ...offBeat()]
-          : undefined,
+    brief
+      ? [...g.bad, ...eventsOf(g.cut)]
+      : gotAhead(g)
+        ? fromRush()
+        : weak
+          ? [...offBeat(), ...eventsOf(g.cut)]
+          : untimely
+            ? [...g.bad, ...offBeat()]
+            : undefined,
   );
   store();
   tellApart([run]);
-  run.said = review(g, run, won, src === 'mic');
+  run.said = review(g, run, won, src === 'mic', brief);
   run.said.tape = !seq && !!run.said.solo && taped(g);
   if (seq) finishInSet(run);
   else if (run.p.line) finishLine(run);
@@ -385,7 +420,7 @@ function finishInSet(run) {
   seq.joined += provedBeat(run);
   seq.did = jobDone(seq.job, g, run);
   if (seq.booking) tellHow(run.said); // a booking says what a tune says
-  chime(g.p);
+  lastChord();
   seqNext(run, g.n);
 }
 
@@ -416,7 +451,7 @@ function finishSpot(left) {
   if (ok && well(run.bad, g.ev)) pm(g.p).slips = [];
   store();
   curtain();
-  if (left || played) wentBy(run, [ok, true]); // its rounds go at your own speed, so only the notes count
+  if (left || played) wentBy(run, [ok, true, true]); // its rounds go at your own speed, so only the notes count
   if (left) leftIt(once, !!pm(run.p).hard);
   counted(won);
   to.result(won);
@@ -470,14 +505,15 @@ function finishDrill(run) {
   to.result(won);
 }
 
-// Did the tune go as it has to for being yours? Right and in time, with the band at its speed. The microphone hears no more than the notes. No answer when the run could not tell.
+// Did the tune go as it has to for being yours? Right and in time, with the band at its speed, and its long notes held where its lesson is about them. The microphone hears no more than the notes. No answer when the run could not tell.
 function wentWell(run) {
   const won = stars(gigScore([run]));
-  return !counts(g.p, g.o) || practising(g.p, g.o) ? undefined : enough(won);
+  return !counts(g.p, g.o) || practising(g.p, g.o) ? undefined : enough(won, run.p);
 }
-// Then it is yours, and its lesson learned. With the notes right and not in time it is played through, and by microphone that is all there is.
+// Then it is yours, and its lesson learned. With the notes right, and not in time or the long ones not held, it is played through, and by microphone that is all there is.
+// A run that began fast enough and that the band slowed down below the lowest speed that counts can not make it yours, but right notes still open the road (ADR 0006).
 function makeYours(run) {
-  if (!counts(g.p, g.o) || practising(g.p, g.o)) return;
+  if (practising(g.p, g.o) || (!counts(g.p, g.o) && !(g.eased >= slowest(g.p)))) return;
   if (src !== 'mic' && wentWell(run)) learn(run.p);
   else if (stars(gigScore([run]))[0]) playThrough(run.p);
 }
@@ -516,6 +552,34 @@ function finishFace() {
   to.result(NONE);
 }
 
+// The four-chord loop in one of its styles (stylesPart() in rehearsal.js): the next one follows at once, with the same players. After the last one it is said what that was, and nothing of it is kept.
+function finishStyle() {
+  const next = STYLES[STYLES.indexOf(g.p) + 1],
+    n = g.n;
+  if (!next) return finishFace();
+  end(true);
+  flow.played = false;
+  putUp(next);
+  show(n);
+  to.play();
+}
+
+// Bars to make up (kind Jam in content/tune.js): what was heard in them, and the printed notes that went wrong. No stars and no number, and nothing of it is kept but that the step was played.
+function finishJam() {
+  g.fits = 0; // the speed of a band that slowed down is not kept either
+  const run = numbers(g),
+    said = review(g, run, stars(gigScore([run])), src === 'mic'),
+    slip = run.bad && !run.silent ? said.fix : '',
+    how = {solo: said.solo || said.empty, slip, tape: !!said.solo && taped(g), none: run.silent};
+  tellApart(); // the next result has nothing of the run before
+  madeUp(how);
+  curtain();
+  say('Your solo', [how.solo, slip].filter(Boolean).join(' '));
+  tellHow({...said, good: how.solo, fix: slip, tape: how.tape});
+  done(null);
+  to.result(NONE);
+}
+
 // old: the best speed before this run. best: this run beat it.
 function finishTune(run, old, best) {
   const {p, miss, beat, bpm, steady, longs, cuts} = run,
@@ -541,7 +605,8 @@ function finishTune(run, old, best) {
     if (heard.ok === false && run.said.fix.startsWith('Nothing')) run.said.fix = '';
   }
   if (whole) {
-    if (g.lead && pickUp(p, o.bpm, well(g.wrong + g.skips, g.ev) && won[1]))
+    if (g.fits) keepSlow(p, g.fits);
+    else if (g.lead && pickUp(p, o.bpm, well(g.wrong + g.skips, g.ev) && won[1]))
       tip += ' Next time it goes a little faster.';
     if (!light) run.said.first = firstRun(run); // before keepComing(), which moves its day
     makeYours(run);
@@ -666,7 +731,8 @@ function drillEnd(ok) {
 // When the slow round went well the real speed comes next. When it did not, that is enough for today: nothing goes round again, and the next time starts at that speed.
 // Only the last round counts for its stars. A part of a lesson has no slow round: there one speed goes from watching to the whole tune.
 // The speed of the slow round is a share of the printed speed (partPace() in modes.js), and never faster than yours.
-// The piece so far has its first round with a rest in it. The second one always follows, and nothing of the first is held against you.
+// The piece so far has its first round with a rest in it. No note wrong, and no more than one in ten out of time: then that was it, and the round counts.
+// Else the second one follows, and nothing of the first is held against you. The last one of a tune (last in growing()) always has both, so that the newest part was joined once without a rest.
 function speedUp() {
   const last = g.ev.at(-1),
     {rest} = g,
@@ -675,6 +741,10 @@ function speedUp() {
     wait = Math.max(TURN, breath(last));
   if (!first && !rest && !well(g.wrong + g.skips, g.ev)) return finish();
   if (g.lead) settle();
+  if (rest && !g.p.last && !(g.wrong + g.skips) && well(g.timing.size, g.ev)) {
+    g.rest = null;
+    return finishPart(numbers(g)); // and not finish(), as the round is settled already
+  }
   closeRound(g);
   g.rate = first && !g.p.quick && !g.p.taught ? Math.min(1, partPace(g.p) / full) : 1; // quick: a reminder has one round in time
   const words = rest
@@ -699,7 +769,8 @@ function speedUp() {
 }
 // The practice is over, or you had enough of it: back to the tune or the scale.
 // left: it was not clean in the end, and this is said about it. Then the band goes on slower, as the same speed would only bring the next stop
-function secOver(left) {
+// own: your speed in it, when it went well and the band is too fast for you. Then the band takes that speed at once, and there is no slower round before it
+function secOver(left, own) {
   const {b, drill, all: [from, to] = []} = g.sec; // b: the last note you played, which may be the end of its hardest bar only
   stopTeaching();
   g.sec = null;
@@ -708,6 +779,10 @@ function secOver(left) {
   if (left) {
     easeOff();
     return inTime(from, g.ev[b], left);
+  }
+  if (own) {
+    easeOff(own);
+    return inTime(from, g.ev[b], '', true);
   }
   if (g.o.lead) return drill ? inTime(0, g.ev[b]) : stepUp(from, to, g.ev[b]);
   secGo('Now from the top');
@@ -742,7 +817,7 @@ const CLEAN = 2,
   TIMES = 2;
 // It would not go today: the tune is due from tomorrow on, and comes with these bars first (backAgain() in rehearsal.js). Another tune may come before it, and then no day is named (comesAgain()). Only the tunes of the lessons have such a day, and not that of a reunion. A scale and the chords of a key have days of their own (dues() in keys.js).
 function leaveIt(p) {
-  if (!isLight() && !p.loop && !p.added && !p.half && LESSONS.some(l => allOf(l).includes(p))) {
+  if (!isLight() && kind(p) !== 'Jam' && !p.loop && !p.added && !p.half && LESSONS.some(l => allOf(l).includes(p))) {
     tomorrow(p);
     pm(p).hard = 1;
     store();
@@ -750,18 +825,34 @@ function leaveIt(p) {
   }
   return 'Enough of it for today. ';
 }
+// A scale has its own way to slow down, see climb() in ladder.js.
+const SLOWER = 0.9, // a number to tune: under this share of the band's speed you can not keep up with it
+  slower = own => (g.o.lead && !g.o.scale && own < SLOWER * g.o.bpm ? own : 0);
+// Your step in these, in seconds a beat. In swing it is all the time over all the beats, as pairs that are played even have no usual step.
+function ownStep(steps) {
+  if (!g.p.swing) return usual(steps);
+  const beats = a => {
+      const k = g.ev.findIndex(e => e.p === a.p);
+      return span(g.p, g.ev[k - 1].p, a.p);
+    },
+    sum = f => steps.reduce((all, a) => all + f(a), 0);
+  return sum(a => a.q * beats(a)) / sum(beats);
+}
 export function secEnd() {
   const s = g.sec,
     slips = g.wrong - s.w + g.skips - s.s,
-    steady = even({r: s.r, lapR: 0, ev: g.ev});
+    steady = even({r: s.r, lapR: 0, ev: g.ev}),
+    steps = s.r.filter(a => !a.wait); // a pause to think says nothing about your speed
   g.wrong = s.w;
   g.skips = s.s;
+  if (!slips && !s.one && !s.small && steps.length > 2) s.own = 60 / (ownStep(steps) * g.p.q);
   s.r = [];
   if (s.drill) return drillEnd(!slips && steady);
   s.times++;
   s.clean = slips || s.one ? 0 : s.clean + 1; // with one hand it is not clean yet
   const clean = s.clean >= CLEAN;
-  if (g.p.part ? s.times >= TIMES || slips <= (s.b - s.a + 1) / 5 : clean && !s.small) return secOver();
+  if (g.p.part ? s.times >= TIMES || slips <= (s.b - s.a + 1) / 5 : clean && !s.small)
+    return secOver('', slower(s.own));
   if (s.times >= MOST || s.full) return secOver(leaveIt(g.p));
   if (!g.p.part && slips) {
     s.fails++;
@@ -829,13 +920,15 @@ async function whole(left = '') {
 }
 
 // After a finished run in a lesson: offer the next part. In the rehearsal its own signs say what is next.
+// won: the stars, or null for a step that has none
 export function done(won) {
   flow.redo = '';
   if (counted(won)) return;
   const l = lesson();
   if (!l) return buttons();
   (save.pd[l.id] = save.pd[l.id] || {})[flow.part] = 1;
-  earn(`${l.id}.${flow.part}`, count(won));
+  if (won) earn(`${l.id}.${flow.part}`, count(won));
+  else store();
   if (flow.part < l.parts.length - 1) {
     flow.pending = 'part';
     const next = stepsOf(l)[flow.part + 1];
@@ -847,9 +940,11 @@ export function done(won) {
   buttons();
 }
 export function meet() {
+  const first = joins.includes(0);
   joins.splice(0).forEach(i => joined(i, flow.pending === 'gig' ? flow.lastGig : ROOM));
   if (flow.taken) joined(SOLOIST, flow.lastGig, flow.taken);
   flow.taken = undefined;
+  if (first) whenOver(askName); // now it is a band, and wants a name
 }
 // The band leads, and its last note is over.
 export function over() {

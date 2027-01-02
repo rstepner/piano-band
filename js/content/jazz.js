@@ -126,6 +126,38 @@ export const JAZZ = [
           .map(b => b + b)
           .join(''),
       }),
+      // the way to the solo over twelve bars: first a rhythm on one key, then three keys, and the left hand has nothing to do yet
+      tune({
+        id: 'bluesOne',
+        kind: 'Jam',
+        t: 'One note, your rhythm',
+        src: SRC,
+        calls: [0, 2, 4, 6],
+        jam: {bars: [1, 3, 5, 7], notes: 'C', low: 72, high: 72},
+        bar: 4,
+        bpm: 84,
+        hand: {keys: {72: 3}, text: 'One note is enough. Play with its rhythm, and leave gaps.'},
+        h: 'C7 C7 F7 F7 C7 C7 G7 C7 C7',
+        right:
+          'C5 C5 C5:2 r:4 C5:.5 C5:.5 C5 r:2 r:4 ' + // each bar of the band, and then one of yours
+          'C5:1.5 C5:.5 C5:2 r:4 r:1 C5 C5 r:1 r:4 C5:4',
+      }),
+      tune({
+        id: 'bluesThree',
+        kind: 'Jam',
+        t: 'Three notes',
+        src: SRC,
+        calls: [0, 2, 4, 6],
+        jam: {bars: [1, 3, 5, 7], notes: 'C Eb F', low: 60, high: 65},
+        bar: 4,
+        bpm: 84,
+        hand: {
+          keys: {60: 1, 63: 2, 65: 3},
+          text: 'Answer with three notes. You can use the rhythm you just heard.',
+        },
+        h: 'C7 C7 F7 F7 C7 C7 G7 C7 C7',
+        right: 'C4 Eb4 F4:2 r:4 F4 Eb4 C4:2 r:4 ' + 'C4 C4 Eb4:2 r:4 F4:.5 Eb4:.5 C4 r:2 r:4 C4:4',
+      }),
       // once round the blues to make up a solo over, with one low note a bar, and a last note to land on
       tune({
         id: 'L23c',
@@ -139,7 +171,7 @@ export const JAZZ = [
         def: 4,
         hand: {
           keys: {41: 5, 43: 4, 48: 1, ...BLUES},
-          text: 'Left hand: one low note for each bar. Right hand: make it up with the blues keys. The 7 in a name makes the chord sound like the blues.',
+          text: 'Left hand: one low note for each bar. Right hand: start with one note, then three, then all six.',
         },
         h: 'C7 C7 C7 C7 F7 F7 C7 C7 G7 F7 C7 C7 C7',
         left: 'C3 C3 C3 C3 F2 F2 C3 C3 G2 F2 C3 C3 C3',

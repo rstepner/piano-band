@@ -33,7 +33,7 @@ export const VENUE = [
     cap: 200,
     kind: 'audition',
     gig: ['L7b', 'L8c', 'nowell'],
-    gigName: 'Bar tour audition',
+    gigName: 'Bar tour finale',
   },
   {
     name: 'Studio',
@@ -102,7 +102,10 @@ for (const v of VENUE) v.ids = Array.from({length: v.lessons || 0}, () => `L${++
 const EVENT = {
   gig: {set: 2, what: 'Your first gig, for friends. Pick two tunes.'},
   duet: {set: 2, what: 'The soloist begins, and you play the chords. Then the tune is yours too. Pick two.'},
-  audition: {set: 1, what: 'A scale, your piece, then a line you have never seen.'},
+  audition: {
+    set: 2,
+    what: 'A full set. The scale opens it, and a guest brings a part for you to read. Pick two tunes.',
+  },
   takes: {set: 1, what: 'You get three takes. The best one goes on the record.'},
   own: {set: 1, what: 'Pick a tune for this place. Your own song comes last.'},
   last: {set: 2, what: 'Two tunes you know, and then your own song. The orchestra is here.'},

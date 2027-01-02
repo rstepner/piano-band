@@ -1,6 +1,7 @@
 // Your own song: you write it before the world tour (play/write.js), and play it at every gig from then on, in the style of the city.
 // You pick two bars at a time, chords and tune, from three cards that fit what you have (choices). You can also play a tune of your own over the chords.
 // save.song: {h: four chords, tune: [[beat, beats, key], ...]}, the tune over eight bars, the four chords twice.
+// Your riff is smaller and comes first, after the garage: two bars for the right hand (riffs, riffSong). save.riff has it in the same shape, with two chords. After the open mic it gets two bars more and a left hand, with four chords, and your own song begins with it.
 // A style changes only the left hand and the feel. All of them play the eight bars twice, and end on a bar of C.
 
 import {save} from '../state.js';
@@ -114,19 +115,21 @@ export function own(id, song = mySong()) {
   });
 }
 // h: the chord of each bar. notes: as in save.song. What is missing of the n beats is rests.
-function page(h, notes, n) {
-  const p = {id: 'draft', bar: 4, q: 1, pick: 0, sym: true, h, ev: parse(written(notes, n), 1)};
+// sym: with the names of the chords.
+function page(h, notes, n, sym = true) {
+  const p = {id: 'draft', bar: 4, q: 1, pick: 0, sym, h, ev: parse(written(notes, n), 1)};
   layout(p);
   return p;
 }
 // The page while you write it: eight bars with the chord names, and what there is of the tune.
 export const draft = ({h, tune: notes}) => page([...h, ...h], notes, END);
 // and one card of pick k
-export const cardPage = ({h, tune: notes}, k) =>
+export const cardPage = ({h, tune: notes}, k, sym) =>
   page(
     h,
     notes.map(([p, d, m]) => [p - 8 * k, d, m]),
     8,
+    sym,
   );
 
 // The song is written in picks of two bars, each one of three cards. Picks 3 and 4 have the chords of 1 and 2 again, so only their tune is new.
@@ -136,7 +139,9 @@ const GOES = {
   'C Am': ['F G', 'Dm G', 'Em F'],
   'C G': ['Am F', 'Am Em', 'F G'],
   'Am F': ['C G', 'Dm G', 'G C'],
+  'C F': ['G C', 'Am G', 'Dm G'], // only a riff begins with these
 };
+const FIRSTS = ['C Am', 'C G', 'Am F']; // the three cards of the first pick
 // the rhythm of the first bar, another one on each card, and of the second, which comes to rest
 const MOVES = [
     [1, 1, 2],
@@ -155,7 +160,8 @@ const mixed = list =>
 // Two bars of tune over the chords two, from beat from on, coming from the note now: notes of the chord on the strong beats, steps between them.
 // The notes of a chord are never more than 5 half steps apart, so there is always one near enough.
 // to: the note that comes after them, if there is one. They end at most 5 half steps from it, or as near as they can: a tune you played may leap further.
-function twoBars(two, from, now, first, to) {
+// keys: those it may use, lands: the rhythms for the second bar.
+function twoBars(two, from, now, first, to, {keys = WHITE, lands = LANDS} = {}) {
   let best,
     least = Infinity;
   // one note after the other, by chance. A way that ends too far off is gone back on.
@@ -168,7 +174,7 @@ function twoBars(two, from, now, first, to) {
     const [at, d, ch] = steps[out.length],
       strong = at % 2 === 0;
     return mixed(
-      WHITE.filter(
+      keys.filter(
         m =>
           m !== now &&
           m <= Math.max(HIGH, now) &&
@@ -177,7 +183,7 @@ function twoBars(two, from, now, first, to) {
       ),
     ).some(m => walk(steps, [...out, [at, d, m]], m));
   };
-  (from + 8 === END ? [[4]] : mixed(LANDS)).some(land => {
+  (from + 8 === END ? [[4]] : mixed(lands)).some(land => {
     const steps = [first, land].flatMap((bar, b) => {
       let at = from + b * 4;
       return bar.map(d => [(at += d) - d, d, two[b]]);
@@ -193,13 +199,61 @@ export function choices({h, tune: notes}, k, {change = false} = {}) {
     to = notes.find(([p]) => p >= 8 * k + 8)?.[2],
     pairs =
       k === 0 && !change
-        ? Object.keys(GOES)
+        ? FIRSTS
         : k === 1 && !change
           ? GOES[h.join(' ')] || GOES['C Am'] // a song from before may begin with any two
           : Array(3).fill(h.slice(2 * (k % 2), 2 * (k % 2) + 2).join(' '));
   return pairs.map((pair, i) => {
     const two = pair.split(' ');
     return {h: two, tune: twoBars(two, 8 * k, last, MOVES[i], to)};
+  });
+}
+
+// ---------- your riff ----------
+// Two bars you pick the day after the garage gig, out of what the garage taught: five keys, and no rhythm that comes later. The player has no chords yet, so they are not printed, and the band plays them.
+// The day after the open mic gig you pick two more, with the same keys and rhythms, and your left hand has the chords: only the three that the open mic taught.
+const FIVE = [60, 62, 64, 65, 67],
+  RIFFS = [
+    ['C G', [1, 1, 2]],
+    ['C F', [1, 1, 1, 1]],
+    ['C G', [0.5, 0.5, 1, 2]],
+  ], // of each card the chords, and the rhythm of its first bar
+  RESTS = [[2, 2], [4]], // the second bar
+  RIFFGOES = {
+    'C G': ['F G', 'F C', 'G C'],
+    'C F': ['G C', 'C G', 'F C'],
+  }; // the chords of bars 3 and 4, as in GOES
+// its three cards. riff: the two bars you have, when you pick the next two
+export const riffs = riff =>
+  RIFFS.map(([pair, first], i) => {
+    const two = (riff ? RIFFGOES[riff.h.join(' ')][i] : pair).split(' '),
+      last = riff ? riff.tune.at(-1)[2] : 62; // from D every note of C is near enough to begin on
+    return {h: two, tune: twoBars(two, riff ? 8 : 0, last, first, undefined, {keys: FIVE, lands: RESTS})};
+  });
+// Can it still grow? It has two bars or four.
+export const isShort = riff => riff.h.length < 4;
+// The riff as a piece: the two bars four times, or the four bars twice, and then C. With four bars the left hand has each chord as a whole note.
+export function riffSong(riff) {
+  const {h, tune: notes} = riff,
+    short = isShort(riff),
+    times = 8 / h.length,
+    bars = Array(times).fill(h).flat(),
+    right = `${written(notes, 4 * h.length).repeat(times)}C4:4`,
+    keys = Object.fromEntries(FIVE.map((m, i) => [m, i + 1]));
+  return tune({
+    id: 'riff',
+    t: 'Your riff',
+    bar: 4,
+    bpm: 84,
+    pos: 28,
+    hand: short
+      ? {keys, text: 'Right hand in C position. Your two bars four times, and then C.'}
+      : {
+          keys: {...HAND, ...keys},
+          text: 'Right hand in C position. The left hand holds each chord. Your four bars twice, and then C.',
+        },
+    h: [...bars, 'C'].join(' '),
+    ...(short ? {x: right} : {sym: true, left: [...bars, 'C'].map(block).join(''), right}),
   });
 }
 

@@ -42,11 +42,12 @@ import {openWriting} from '../play/write.js';
 import {finale, finaleLeft} from '../play/finale.js';
 import {levelOf} from '../play/keys.js';
 import {gigs, openBookings, shop} from './bookings.js';
+import {bandName, nameBand} from './bandname.js';
 import {edge, onTurn, win} from './edges.js';
 import {ob} from './first-run.js';
 import {drawFront, front} from './front.js';
 import {lastPage} from './last.js';
-import {list, openKey, openRehearsal, openSongbook, pickPage} from './rehearse.js';
+import {fromProfile, list, openKey, openRehearsal, openSongbook, pickPage} from './rehearse.js';
 import {menu} from './menu.js';
 import {askGig} from './needs.js';
 import {chooseSet} from './setlist.js';
@@ -69,10 +70,18 @@ const crew = () => {
         : `<li${i === n ? ' class="next"' : ''}><i>${ic(icon)}</i><b>${name}${i === n ? `<small>${how}</small>` : ''}</b></li>`;
   return `<ul class="crew">${MEMBERS.map(who).join('')}</ul>`;
 };
+// the name of your band, and a tap changes it. Nothing without one
+const named = () => {
+  const name = esc(bandName());
+  return (
+    name &&
+    `<button data-band aria-label="Your band: ${name}. Change the name"><span>${name}</span>${ic('pen')}</button>`
+  );
+};
 function profile() {
   menu(false);
   const from = $('card').dataset.home; // also when it is closed by now
-  // back from the page of a key: the way out of the profile stays as it was
+  // back from the page of a key that was opened here: the way out of the profile stays as it was
   if (from && from !== 'keys' && !onKeyPage()) cameFrom = {shop: 'gigs', list: 'pick'}[from] || from;
   const text = `Each key fills in as you learn its scale, its three chords and its tune. Major keys are outside, their minor partners inside. A scale and its chords fill in ring by ring, one for each new day of steady rounds. ${keysBegun()} of 24 begun. Tap a key to work on it.`;
   const fields = k => keySteps(k).map((x, j) => (j > 1 ? !!x[0] : levelOf((j ? 'ch' : '') + k) || +!!x[0]));
@@ -84,7 +93,7 @@ function profile() {
     keys = kindOpen('scales');
   openPage(
     'keys',
-    `<h2 class="level">Lesson ${LESSONS.indexOf(l) + 1} of ${LESSONS.length}<small>${nick(l)}</small></h2><div class="nums">${nums()}<button id="keepb" hidden></button>${whenYouPlay() && `<button data-when>${whenYouPlay()}</button>`}</div><div class="wheel">${keys ? `<h3>Your keys</h3>${wheel(fields, k => `data-k="${k}" aria-label="${label(k)}"`)}` : crew()}<button data-find>${ic('moon')}Find my level</button></div>`,
+    `<h2 class="level">Lesson ${LESSONS.indexOf(l) + 1} of ${LESSONS.length}<small>${nick(l)}</small></h2><div class="nums">${named()}${nums()}<button id="keepb" hidden></button>${whenYouPlay() && `<button data-when>${whenYouPlay()}</button>`}</div><div class="wheel">${keys ? `<h3>Your keys</h3>${wheel(fields, k => `data-k="${k}" aria-label="${label(k)}"`)}` : crew()}<button data-find>${ic('moon')}Find my level</button></div>`,
     keys ? text : 'Who is in your band, and what brings the next one.',
   );
   to.account?.();
@@ -140,7 +149,7 @@ const LOCK = `<span class="lock">${ic('lock')}</span>`,
   sign = v => `<svg viewBox="-46 -40 92 80" aria-hidden="true">${placePic(v)}</svg>`,
   won = n => (n ? `, ${n} of 3 stars` : '');
 
-// the sign in the hollow star of a tune that is played through: it still needs the timing, or the microphone could not hear that
+// the sign in the hollow star of a tune that is played through: it still needs the timing (or its long notes held), or the microphone could not hear that
 const throughSign = p => (needsTime(p) ? 'bpm' : 'mic');
 
 // The stops of a road: id, the name under it, label: more of it for a screen reader, pic: what stands there, ring and inside: the same when it is big, open: the road is coloured as far as here.
@@ -297,9 +306,9 @@ function show() {
   watch(row, () => go(true));
 }
 
-// Top left: from a small road to the big one, and from there, the list of gigs and the rehearsal to the first screen. From the page of a key to the profile, from there back to where it was opened, and from anything else to the road or the list.
+// Top left: from a small road to the big one, and from there, the list of gigs and the rehearsal to the first screen. From the page of a key to the profile or the rehearsal, wherever it was opened, from the profile back to where that was opened, and from anything else to the road or the list.
 let cameFrom = 'path';
-const onKeyPage = () => !!$('ckeys').querySelector('.keyring'); // is it up, or was it the last page?
+const onKeyPage = () => fromProfile() && !!$('ckeys').querySelector('.keyring'); // is a key of the profile up, or was it the last page?
 $('hm').onclick = () => {
   if (g || flow.busy) return;
   const page = view();
@@ -354,6 +363,7 @@ $('card').onclick = e => {
     on('[data-when]').textContent = whenYouPlay();
     return;
   }
+  if (on('[data-band]')) return g || flow.busy ? undefined : nameBand(profile);
   if (on('[data-find]')) {
     if (g || flow.busy) return;
     rouse();
@@ -369,6 +379,7 @@ onTurn(() => {
 });
 export function choose(id) {
   if (id === 'own' && !save.song) return openWriting(front); // nothing to play yet
+  if (id === 'riff' && !save.riff) return openWriting(front, {riff: true});
   offRehearsal();
   save.piece = id;
   store();

@@ -18,6 +18,8 @@
 // needs: 'pedal': its tune is yours without the pedal too, but then the page after it says that none was heard (play/part.js).
 // why, on a step that is no tune: what it is good for (play/why.js).
 // or, on its last tune: the other tune of a lesson with a choice. Both use the new thing, and the words before the pick name both or none.
+// next, on the second tune of a hard lesson: it comes in the next sitting, not in the one with the first tune (play/rehearsal.js).
+// between: 2, on a tune of six parts or more: after so many of its parts comes one short thing the player knows, and then the tune goes on (play/rehearsal.js, ADR 0014). The piece so far does not count as a part.
 // whole: 4: a new lesson plays its tune before you learn it (play/copy.js), and here only its first 4 bars. Without it all of the tune is heard, or as much as 30 seconds have room for.
 // hear.js picks the short bit that comes before its first step; hear: {part, from, n} picks another.
 // Progress is saved by that id, so a lesson put in between moves the ones after it.
@@ -160,8 +162,9 @@ export const LESSONS = [
       tune({
         id: 'beats',
         kind: 'Drill',
+        held: true,
         t: 'From one beat to four',
-        why: 'Mary Had a Little Lamb is made of these same long and short notes.',
+        why: 'Your tune is made of these same long and short notes.',
         src: 'Written for the game',
         bar: 4,
         bpm: 70,
@@ -174,6 +177,7 @@ export const LESSONS = [
       // Bar 4 goes up to G in print. It does so in the left hand (maryLeft), and here it stays on the three keys.
       tune({
         id: 'mary',
+        held: true,
         t: 'Mary Had a Little Lamb',
         parts: [
           ['Down and back', 1, 2, 0, 'Once the key is down, let your arm go loose. Keep holding.'],
@@ -188,6 +192,24 @@ export const LESSONS = [
         hand: CDE,
         h: 'C C G C C C G C',
         x: 'E4 D4 C4 D4 E4 E4 E4:2 D4 D4 D4:2 E4 E4 E4:2 E4 D4 C4 D4 E4 E4 E4 E4 D4 D4 E4 D4 C4:4',
+        // its second line is the first one again, so two parts have all of it
+        or: tune({
+          id: 'clair',
+          held: true,
+          t: 'Au clair de la lune',
+          parts: [
+            ['Up to the long notes', 1, 2, 0, 'The thumb plays three times. Keep it on its key, and your wrist loose.'],
+            ['Ending', 3, 4, 0, 'Keep your hand still: finger 3 is over its key already. Then let the arm rest.'],
+          ],
+          src: 'A French folk tune. J. B. Weckerlin, "Chansons et rondes enfantines", Paris, 1885, page 32, read from a scan (archive.org, chansonsetronde00weck): the first half, which is the older one. Printed in G, moved to C. The last note of each line fills its bar, where print has a short one and rests',
+          bar: 4,
+          hb: 2,
+          bpm: 80,
+          pos: 28,
+          hand: CDE,
+          h: 'C C C G C G C C C C C G C G C C',
+          x: 'C4 C4 C4 D4 E4:2 D4:2 C4 E4 D4 D4 C4:4 '.repeat(2).trim(),
+        }),
       }),
     ],
   },
@@ -237,6 +259,24 @@ export const LESSONS = [
         x: 'C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 F4 D4 C4:2',
       }),
       rl(0, false, 1),
+      // the first solo: three empty bars, and nobody judges what you play in them (finishJam() in play/finish.js)
+      tune({
+        id: 'jamFirst',
+        kind: 'Jam',
+        t: 'Your turn to make it up',
+        why: 'Three bars are yours. C, D, E and G are lit, and each of them fits.',
+        src: 'Written for the game',
+        bar: 4,
+        bpm: 80,
+        pos: 28,
+        hand: {
+          keys: CPOS,
+          text: 'Play two bars, then make up two. Use the lit keys, as few or as many as you like. End on C.',
+        },
+        h: 'C Am C Am C Am C C',
+        jam: {bars: [2, 3, 6], notes: 'C D E G', low: 60, high: 67},
+        right: 'E4 D4 C4 D4 E4 G4 E4:2 r:4 r:4 E4 D4 C4 D4 E4 G4 D4:2 r:4 C4:4',
+      }),
       tune({
         id: 'odeEven',
         t: 'Ode to Joy, first version',
@@ -468,6 +508,7 @@ export const LESSONS = [
       tune({
         id: 'bellsBoth',
         t: 'Jingle Bells, both hands',
+        between: 2,
         parts: [
           ['The left hand moves', 5, 8, 0, 'Sink into the key once, then let the arm rest until the next one.', 'l'],
           ['Beat 1 together', 5, 8, 0, 'Two hands, one sound. The band plays the rest of each bar.', '1'],
@@ -498,6 +539,7 @@ export const LESSONS = [
       tune({
         id: 'lightlyRow',
         t: 'Lightly Row',
+        next: true,
         parts: [
           ['Two skips', 1, 2, 0, 'G down to E, then F down to D. The left hand plays C, then G.'],
           ['Up five keys', 3, 4, 0, 'From C up to G, one finger for each key. The left hand plays C in both bars.'],
@@ -601,6 +643,7 @@ export const LESSONS = [
       tune({
         id: 'L3b',
         t: 'Ode to Joy, both hands',
+        between: 2,
         parts: [
           ['The left hand moves', 3, 4, 0, 'Have the thumb over G before the bar is over.', 'l'],
           ['Beat 1 together', 3, 4, 0, 'Listen: do both hands land as one sound?', '1'],
@@ -673,6 +716,24 @@ export const LESSONS = [
         h: 'C C C C',
         right: 'C4 r E4 r G4 r E4 r C4 E4 G4 r C4:2 r:2',
       }),
+      // bars to make up again, now with one thing to do in them: to leave a rest. The end says if you did (gaps, play/solo.js)
+      tune({
+        id: 'jamRest',
+        kind: 'Jam',
+        t: 'Leave a gap',
+        src: 'Written for the game',
+        calls: [0, 4],
+        jam: {bars: [1, 2, 5, 6], notes: 'C D E G', low: 60, high: 67, gaps: true},
+        bar: 4,
+        bpm: 80,
+        pos: 28,
+        hand: {
+          keys: CPOS,
+          text: 'The band asks, and stops. Answer it, and leave one beat empty in each bar.',
+        },
+        h: 'C Am C Am C Am C C',
+        right: 'E4 G4 E4 r r:4 r:4 C4 r E4 r E4 G4 E4 r r:4 r:4 C4:4',
+      }),
       tune({
         id: 'bunsRest',
         t: 'Hot Cross Buns, both hands',
@@ -732,7 +793,7 @@ export const LESSONS = [
         id: 'twoChords',
         kind: 'Chords',
         t: 'From C to G and back',
-        why: 'Mary Had a Little Lamb needs only these two chords.',
+        why: 'Your tune needs only these two chords.',
         src: 'Written for the game',
         bar: 4,
         hb: 2,
@@ -764,6 +825,31 @@ export const LESSONS = [
         h: 'C C G C C C G C',
         left: `${C}:4 ${C}:4 ${G}:4 ${C}:4 `.repeat(2),
         right: 'E4 D4 C4 D4 E4 E4 E4:2 D4 D4 D4:2 E4 E4 E4:2 E4 D4 C4 D4 E4 E4 E4 E4 D4 D4 E4 D4 C4:4',
+        // bars 9 to 14 are 1 to 6 again
+        or: tune({
+          id: 'canCan',
+          t: 'The Can-can, the chords',
+          parts: [
+            ['First line', 1, 4, 0, 'Let all three fingers land as one, and listen: is it one sound?'],
+            ['Second line', 5, 8, 0, 'Let your arm go loose while the chord rings.'],
+            ['Ending', 14, 16, 0, 'One bar has two chords. Stay close to the keys, so that the second one is in time.'],
+          ],
+          src: 'Jacques Offenbach, "Orphée aux enfers", the galop at the end. Vocal score, Bote & Bock, Berlin, about 1880, plate 10779, page 123, read from a scan (archive.org, imslp-aux-enfers-offenbach-jacques): the tune of the choir, with the ending of the second time. Printed in G in 2/4, moved to C with every note twice as long. Left hand written for the game, with the chords of the print',
+          duet: true,
+          duo: false,
+          sym: true,
+          bar: 4,
+          hb: 2,
+          bpm: 100,
+          hand: {
+            keys: CCH,
+            text: 'The flute has the tune. You play each chord with your left hand, nearly always on beat 1.',
+          },
+          h: 'C C G G C C C C G G G G C C G G C C G G C C C C G G G G C G C C',
+          left: `${C}:4 ${G}:4 ${C}:4 ${C}:4 ${G}:4 ${G}:4 ${C}:4 ${G}:4 ${C}:4 ${G}:4 ${C}:4 ${C}:4 ${G}:4 ${G}:4 ${C}:2 ${G}:2 ${C}:4`,
+          right: `C4:4 D4 F4 E4 D4 G4:2 G4:2 G4 A4 E4 F4 D4:2 D4:2 D4 F4 E4 D4 C4 C5 B4 A4 G4 F4 E4 D4
+            C4:4 D4 F4 E4 D4 G4:2 G4:2 G4 A4 E4 F4 D4:2 D4:2 D4 F4 E4 D4 C4 G4 D4 E4 C4:4`,
+        }),
       }),
     ],
   },
@@ -885,6 +971,7 @@ export const LESSONS = [
       tune({
         id: 'L6b',
         t: 'Oh! Susanna',
+        between: 2,
         parts: [
           [
             'Right hand',
@@ -925,6 +1012,7 @@ export const LESSONS = [
       tune({
         id: 'longAgo',
         t: 'Long Long Ago',
+        next: true,
         parts: [
           ['Up to A', 1, 2, 0, 'The second E has finger 2, so that finger 5 gets to A. The chord is C in both bars.'],
           ['Down twice', 3, 4, 0, 'Back to your five keys, with finger 5 on G. The last bar has two chords: G and C.'],
@@ -983,6 +1071,7 @@ export const LESSONS = [
       tune({
         id: 'saintsEven',
         t: 'When the Saints Go Marching In, first version',
+        between: 2,
         parts: [
           ['Right hand', 1, 4, 3, 'C, E, F and a long G. The tie takes it over the bar line: five beats.', 'r'],
           ['The left hand moves', 6, 11, 0, 'Shape the next chord in the air while this one still rings.', 'l'],
@@ -1065,6 +1154,24 @@ export const LESSONS = [
         h: 'F C G C',
         x: 'F4 E4 F4 E4 G4 F4 E4 D4 G4 F4 E4 D4 C4:4',
       }),
+      // the same with a question to answer, and with A, which came with the scale
+      tune({
+        id: 'jamFive',
+        kind: 'Jam',
+        t: 'Question and answer',
+        src: 'Written for the game',
+        calls: [0, 1, 4],
+        jam: {bars: [2, 3, 5, 6], notes: 'C D E G A', low: 60, high: 72},
+        bar: 4,
+        bpm: 84,
+        pos: 28,
+        hand: {
+          keys: CPOS,
+          text: 'The band asks a question. Answer with the lit keys, and come home to C at the end.',
+        },
+        h: 'C Am F G C Am G C',
+        right: 'C4 D4 E4 G4 A4:2 G4:2 r:4 r:4 G4 E4 D4 C4 r:4 r:4 C4:4',
+      }),
       tune({
         id: 'L4b',
         t: 'Joy to the World',
@@ -1132,24 +1239,30 @@ export const LESSONS = [
         x: 'C3 D3 E3 F3 G3 A3 B3 C4 B3 A3 G3 F3 E3 D3 C3:1',
       }),
       er(0),
+      // The left hand walks as the bass player of a band does: one note on each beat, and most strong beats have a note of the chord
       tune({
-        id: 'joyLeft',
-        t: 'Joy to the World, left hand',
+        id: 'walkC',
+        t: 'When the Saints, the walking bass',
         parts: [
-          ['Down the scale', 1, 4, 0, 'The scale you just played, from the top to the bottom.'],
-          ['Back up', 5, 7, 0.5, 'From G back up to middle C, one key at a time.'],
+          ['Up the scale', 1, 2, 0, 'Let the wrist travel with the scale, and turn finger 3 over without a bump.'],
+          ['Down and up', 3, 4, 0, 'Going down, the thumb goes under to G. On the way up, finger 3 goes over it.'],
+          ['Down to E', 5, 6, 0, 'The same way down. After the thumb on G, finger 3 skips to E.'],
+          ['Home', 7, 8, 0, 'Down to C, one step up to D, and back. Let the last C ring for the whole bar.'],
         ],
-        src: 'The tune of L4b, one octave lower',
-        bar: 2,
-        bpm: 70,
-        lh: true,
-        f: '12312345 133221',
+        src: 'The tune of saintsEven, bars 9 to 16. Left hand written for the game',
+        duet: true,
+        duo: false,
+        bar: 4,
+        hb: 2,
+        bpm: 90,
         hand: {
-          keys: {60: 1, 59: 2, 57: 3, 55: 1, 53: 2},
-          text: 'Left hand. Thumb on middle C, then come down the whole scale.',
+          keys: CPOSL,
+          text: 'The sax has the tune. Your left hand walks up and down the C scale, one key on each beat.',
         },
-        h: 'C C G C F G C',
-        x: 'C4 B3:.5 A3:.5 G3:1.5 F3:.5 E3 D3 C3:1.5 G3:.5 A3:1.5 A3:.5 B3:1.5 B3:.5 C4:2',
+        h: 'C C C C F F F F C C C G C C C C',
+        left: `C3 D3 E3 F3 G3 A3 B3 C4 C4 B3 A3 G3 F3 G3 A3 B3
+          C4 B3 A3 G3 E3 F3 G3 F3 E3 D3 C3 D3 C3:4`,
+        right: 'C4:3 C4 E4:2 G4:2 G4 F4:5 E4 F4 G4:2 E4:2 C4:2 D4:2 C4:8',
       }),
     ],
   },
@@ -1176,7 +1289,7 @@ export const LESSONS = [
         id: 'three',
         kind: 'Drill',
         t: 'One low note, three beats',
-        why: 'The tune has one low note in each bar too, and each one lasts three beats.',
+        why: 'In the tune the left hand comes on beat 1 of each bar too, and holds for three beats.',
         src: 'Written for the game',
         bar: 3,
         bpm: 80,
@@ -1194,21 +1307,22 @@ export const LESSONS = [
         t: "Lavender's Blue",
         parts: [
           ['Up to G and A', 1, 4, 0, 'The skips you just played: C up to G, a fifth, then C up to A, a sixth.', 'r'],
-          ['Both hands', 1, 4, 0, 'Two bars on C, two bars on F. Each low note lasts three beats.'],
-          ['Ending', 5, 8, 0, 'It starts the same. Then F, E, D and home to C, over G and C.'],
+          ['Both hands', 1, 4, 0, 'Two bars of C, two bars of F. Each chord comes on beat 1 and lasts three beats.'],
+          ['Ending', 5, 8, 0, 'It starts the same. Then F, E, D and home to C, over the chords of G and C.'],
         ],
         src: 'An English song. Checked against a typed copy (Wikipedia, "Lavender\'s Blue"), in G in 3/8: moved to C, with every note twice as long. Left hand written for the game',
+        sym: true,
         bar: 3,
         bpm: 96,
         rf: '155 54321 155 5 155 54321 432 1',
         hand: {
-          keys: {48: 5, 53: 2, 55: 1, 60: 1, 67: 5},
-          text: 'Right thumb on middle C, finger 5 on G. Left hand in C position.',
+          keys: {...CCH, 60: 1, 67: 5},
+          text: 'Right thumb on middle C, finger 5 on G. Left hand on the C chord.',
         },
         h: 'C C F F C C G C',
         right: `C4 G4 G4 G4 F4:.5 E4:.5 D4:.5 C4:.5 C4 A4 A4 A4:3
           C4 G4 G4 G4 F4:.5 E4:.5 D4:.5 C4:.5 F4 E4 D4 C4:3`,
-        left: 'C3:3 C3:3 F3:3 F3:3 C3:3 C3:3 G3:3 C3:3',
+        left: `${C}:3 ${C}:3 ${F}:3 ${F}:3 ${C}:3 ${C}:3 ${G}:3 ${C}:3`,
         or: tune({
           id: 'cuckoo',
           t: 'The Cuckoo',
@@ -1450,25 +1564,31 @@ export const LESSONS = [
       'D1',
       rl(3, false, UP),
       tune({
-        id: 'joyD',
-        t: 'Joy to the World in D',
+        id: 'shenandoah',
+        t: 'Shenandoah',
         parts: [
-          ['Down the scale', 1, 4, 0, 'The tune you know, down your D scale. Finger 4 is on C sharp.', 'r'],
-          ['Both hands', 1, 4, 0, 'The left hand holds one note in each bar: D, D, A, D.'],
-          ['Back up', 5, 7, 0.5, 'From A back up to the high D, over G, A and D.'],
+          ['First line', 1, 4, 1, 'Low A leads in with the thumb. Then D, E and F sharp, as your scale begins.', 'r'],
+          ['Both hands', 1, 4, 1, 'The left hand holds one note in each bar: D, D, A, D.'],
+          ['From high D', 5, 8, 2, 'High D and C sharp lead in, fingers 5 and 4. They take you down to a long B.'],
+          ['Third line', 9, 12, 1, 'B three times, then down over F sharp and E to D.'],
+          ['The long note', 13, 16, 1, 'F sharp rings over the bar line, for four beats. Count them, then E and D.'],
+          ['Ending', 17, 20, 1, 'F sharp again, with the quick one right before beat 3. Then D, E and home to D.'],
         ],
-        src: 'The tune and the left hand of L4b, moved up to D',
+        src: 'Stanton H. King, "King\'s Book of Chanties", Oliver Ditson, Boston, 1918, page 20, read from a scan (archive.org, kingsbookofchant00king): in D in 3/4, with every note twice as long and without the small note. Left hand written for the game',
         k: 2,
-        bar: 2,
-        bpm: 70,
-        rf: '54321321 233445',
+        bar: 3,
+        pick: 1,
+        bpm: 100,
+        rf: '1 1234 532 154 3 121 35 4 555 43 532 13 3 21 555 3 333 1 21',
         hand: {
-          keys: {50: 5, 55: 2, 57: 1, 74: 5, 73: 4, 71: 3, 69: 2, 67: 1},
-          text: 'Right hand: finger 5 on the high D, then down the whole scale. Left little finger on D.',
+          keys: {50: 5, 57: 1, 62: 1, 64: 2, 66: 3, 67: 4, 69: 5},
+          text: 'Right thumb on the A below middle C, and then on D. Left little finger on D.',
         },
-        h: 'D D A D G A D',
-        right: 'D5 C#5:.5 B4:.5 A4:1.5 G4:.5 F#4 E4 D4:1.5 A4:.5 B4:1.5 B4:.5 C#5:1.5 C#5:.5 D5:2',
-        left: 'D3:2 D3:2 A3:2 D3:2 G3:2 A3:2 D3:2',
+        h: 'D D A D G D D D G D A D D A D D D A D D',
+        left: `r ${[...'DDADGDDDGDADDADDDAD'].map(c => `${c}3:3`).join(' ')} D3:2`,
+        right: `A3 D4 E4 F#4:3 G4 A4 F#4 E4 D4 D5 C#5 B4:3 A4 B4 A4 F#4 A4:3 r
+          A4 B4 B4 B4 A4:2 F#4 A4 F#4 E4 D4 r F#4 F#4:4 E4 D4 A4:1.5 A4:.5 A4:2 r
+          F#4 F#4:1.5 F#4:.5 F#4:3 D4 E4 D4:3 r`,
       }),
     ],
   },

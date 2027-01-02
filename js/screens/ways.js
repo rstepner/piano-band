@@ -4,6 +4,7 @@
 import {$, calm, save, to} from '../state.js';
 import {ctx} from '../sound.js';
 import {NIGHT, beam, standing} from '../draw/places.js';
+import {bandName, wide} from './bandname.js';
 import {onTurn} from './edges.js';
 import {lastOpen} from '../play/progress.js';
 import {ROOM} from '../content/venues.js';
@@ -246,14 +247,24 @@ export const toRehearsal = go =>
     page.querySelectorAll('.kinds button').forEach((b, k) => move(b, 1900 + 70 * k, 320, POP));
   });
 
-// Bookings: the van drives by, so close that it hides the stage, and behind it is the list.
+// Bookings: the van drives by, so close that it hides the stage, and behind it is the list. The name of your band is on its side, between the wheels.
 export const toBookings = go =>
   way('bookings', go, 2000, (move, cue) => {
     box.insertAdjacentHTML('beforeend', '<img class="bus" src="art/bus.webp" alt="">');
     const bus = box.querySelector('.bus'),
       w = bus.offsetWidth,
       W = box.clientWidth;
-    move(bus, 300, 1650, [{transform: `translateX(${-w}px)`}, {transform: `translateX(${W}px)`}], {easing: 'linear'});
+    const by = [{transform: `translateX(${-w}px)`}, {transform: `translateX(${W}px)`}],
+      name = bandName();
+    move(bus, 300, 1650, by, {easing: 'linear'});
+    if (name) {
+      const side = document.createElement('b');
+      side.className = 'busname';
+      side.textContent = name;
+      side.style.cssText = `left:${0.25 * w}px;width:${0.485 * w}px;font-size:${Math.min(0.07 * w, (0.46 * w) / wide(name))}px`;
+      box.append(side);
+      move(side, 300, 1650, by, {easing: 'linear'});
+    }
     move('.front', 300 + 1650 / 2, 1, FADE_OUT); // now it is in the middle
     cue(wheels, 300);
   });

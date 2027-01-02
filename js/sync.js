@@ -56,11 +56,14 @@ if (before && sumOf({...here(), save: JSON.parse(before)}) === me().sum) note({s
 // For the rest the cloud is right. So money spent on one device only can come back.
 const isDay = x => /^\d{4}-\d\d-\d\d$/.test(x);
 const plain = x => !!x && typeof x === 'object' && !Array.isArray(x);
+const TOGETHER = ['.song', '.draft', '.riff'];
 const isFirst = path => path.startsWith('.firsts.');
 function join(a, b, path = '') {
   if (b === undefined || b === null) return a;
   if (a === undefined || a === null) return b;
-  if (path === '.song' || path === '.draft') return b; // its chords and its tune belong together
+  if (path === '.riff' && a.h.length > b.h.length) return a; // the one that has grown
+  if (TOGETHER.includes(path)) return b; // its chords and its tune belong together
+  if (path === '.bandName') return b || a; // one that was skipped is '', and never takes a name away
   if (isFirst(path)) return a.d < b.d ? a : b; // the first run of a tune is the earlier one, and its notes belong to it
   if (path === '.lag' || path === '.tapped') return a; // how late the piano of this device sounds
   if (plain(a) && plain(b))
@@ -96,7 +99,7 @@ export function carry(was, mine, now, path = '') {
   if (same(mine, was)) return now;
   if (same(now, was)) return mine;
   if (path === '.coins') return Math.max(0, (now || 0) + (mine || 0) - (was || 0));
-  if (path !== '.song' && path !== '.draft' && !isFirst(path) && plain(mine) && plain(now))
+  if (!TOGETHER.includes(path) && !isFirst(path) && plain(mine) && plain(now))
     return Object.fromEntries(
       [...new Set([...Object.keys(now), ...Object.keys(mine)])].map(k => [
         k,

@@ -33,8 +33,8 @@ export const FINGERS = {
   bellsBoth: [, '55552511'],
   lightlyRow: [, '5155511511555115'],
   bunsRest: [, '55515'.repeat(2)],
+  walkC: [, '5432 1321 1231 2132 1231 3212 3454 5'],
   three: [, '5525'],
-  lavender: [, '55225515'],
   cuckoo: [, '551511555515'],
   odeBroken: [, '5313 5313 5313 5151 5313 5313 5313 511'],
   starBroken: [, '5131 5151 5151 515' + '5151 5151'.repeat(2) + '5131 5151 5151 515'],
@@ -47,6 +47,7 @@ export const FINGERS = {
   goodKing: [, '1154111541'],
   skipLou: [, '11441141'],
   joyD: [, '5515215'],
+  shenandoah: [, '5515 2555 2515 5155 5155'],
   threeFour: [, '521'.repeat(12) + '2'],
   L15c: [, ROCK], // its first four bars; then the left hand has chords
   L16b: ['54 32 12 13 41 24 13 12 54 32 12 124' + RUNS, '14141421'.repeat(4) + '1'],
@@ -55,7 +56,7 @@ export const FINGERS = {
   L21b: ['35 432 123 1 2', '51'.repeat(12)],
   L22b: [RAG, '5151 5151 5151 5111 5151 5145 5151 1543 5151 5151 5151 511 5151 5151 5151 115'],
   L26b: [, '1435'.repeat(4) + '1'],
-  L26c: [, '5213'.repeat(4) + '5'],
+  L26c: ['545 1 545 2 354 4 234 3 3', '5213'.repeat(4) + '5'],
   L27b: ['54 32 12 124' + RUNS, '521'.repeat(17)],
   L30b: [MINUET + '21231 2' + MINUET + '23212 1', '03 2 1 2 3 5 135 15123 23 424 1 21234 35 42 215 15'],
   L31b: [
@@ -63,6 +64,7 @@ export const FINGERS = {
     '511'.repeat(22) + '1 124' + '511'.repeat(4) + '1 1 11 1',
   ],
   L32b: ['15 45 45 45 43 23 23 232 32 124314 24 24 321123543'],
+  chopinAll: ['15 45 45 45 43 23 23 232 32 124314 24 24 321123543 45 45 45 322543 32522351 3251324 24 21 12 12 1 55 5'],
 };
 
 // f: the finger of the right hand on the top note of an event. lf: the finger of the left hand.

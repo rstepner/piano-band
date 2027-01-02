@@ -11,8 +11,8 @@ import {addFingers, chord} from './fingers.js';
 import {SONGS} from './songs.js';
 import {solo} from './tune.js';
 
-// The layers of piece p. by: who wrote it. name: which part of the piece. bars: in the order they come. how(b): the notes of bar b. what: what you do. why: what it is good for
-const layersOf = (p, by) => (id, name, bars, how, what, why, more) => ({
+// The layers of piece p, also of one that no place has (more.js). by: who wrote it. name: which part of the piece. bars: in the order they come. how(b): the notes of bar b. what: what you do. why: what it is good for
+export const layersOf = (p, by) => (id, name, bars, how, what, why, more) => ({
   id,
   kind: 'Layer',
   t: `${by}: ${name[0].toLowerCase()}${name.slice(1)}`,
@@ -26,10 +26,11 @@ const layersOf = (p, by) => (id, name, bars, how, what, why, more) => ({
   allF: true,
   hand: {keys: {}, text: what},
   why,
-  h: bars.map(b => p.h.split(' ')[b - 1]).join(' '),
+  h: bars.flatMap(b => p.h.split(' ').slice(perBar(p) * (b - 1), perBar(p) * b)).join(' '),
   ev: bars.flatMap(how),
   ...more,
 });
+const perBar = p => p.bar / (p.hb || p.bar); // chords of the band in a bar
 
 // ---------- Bach, Prelude in C ----------
 const PRELUDE = SONGS.find(p => p.id === 'prelude'),

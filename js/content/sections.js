@@ -105,9 +105,10 @@ export const sounds = (p, b, lead = 0) => {
 // The parts of the tune of a lesson, and between them the piece as far as you know it, so that no part waits for the whole tune to be played again.
 // After each part for both hands but the last: from the first bar that you can play without a gap up to its end. A bar that comes back is known too, and one bar more is not worth it.
 // joined: you have learned all of it, so it goes in time at once. joint: the beat on which its newest part begins. The first time there is a rest before that (together() in play/lead.js).
+// last: the last of them in this tune. It goes by without the rest too, however the first time went (speedUp() in play/finish.js).
 export function growing(p) {
   const known = new Set();
-  return sections(p).flatMap((part, k) => {
+  const all = sections(p).flatMap((part, k) => {
     const [, first, last, lead = 0, , one] = p.parts[k],
       next = p.parts[k + 1];
     for (let b = first; b <= last; b++) known.add(sounds(p, b));
@@ -125,4 +126,7 @@ export function growing(p) {
       },
     ];
   });
+  const end = all.findLast(x => x.joined);
+  if (end) end.last = true;
+  return all;
 }

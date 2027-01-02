@@ -1,11 +1,13 @@
 // Writing your own song, before the world tour. You pick two bars at a time from three cards, until there are eight. Then you can play another tune over the chords, and the game writes it down as sheet music.
 // The song is kept in save.song, and content/own.js makes a piece of it, in the style of each city. Only "Keep it" changes that one.
 // Until then what you write is in save.draft, stored at every step: {h, tune, n}, n as in w below. A draft opens no gig.
+// Your riff is written here too, after the garage: one pick, no recording, and the card you take is kept at once, in save.riff. After the open mic there is one pick more.
+// Your song begins with the bars of your riff, as long as there is no song and no draft. save.riff stays as it is.
 // While you play it looks like a run to the rest of the game: g is set, and g.copy takes the keys, as in copy.js.
 
 import {$, flow, g, save, setG, src, store} from '../state.js';
 import {bass, click, ctx, guitar, hat, kick, pno, root, rouse, snare, struckAt, vol} from '../sound.js';
-import {END, PICKS, cardPage, chordNotes, choices, draft, toPrint} from '../content/own.js';
+import {END, PICKS, cardPage, chordNotes, choices, draft, riffs, toPrint} from '../content/own.js';
 import {note} from '../music.js';
 import {ic} from '../draw/art.js';
 import {sheet} from '../draw/engrave.js';
@@ -28,17 +30,31 @@ const PER = 60 / 84,
 // w: the song on the desk, as far as it is. h: its chords, tune: as in save.song. n: how many picks are written.
 // k: the pick you are at, cards: its three cards, on: the one that is chosen, or -1. edit: that pick is written already, and you change it.
 // old: the tune from before the last recording, until something else changes. swapped: it is back, and old is the recording. was: the tune while you record.
-// step: 'pick', 'rec' while you play, 'hear' while the game does, 'done' to look at it, 'ask' before all of it goes. run: the music is on. A card is heard at 'pick'.
+// step: 'pick', 'rec' while you play, 'hear' while the game does, 'done' to look at it, 'ask' before all of it goes. run: the music is on. A card is heard at 'pick'. riff: it is your riff, and no song.
 let w = null;
 
 // after(): where it goes once the song is kept, or left
-export function openWriting(after) {
+export function openWriting(after, {riff = false} = {}) {
   if (g || flow.busy) return;
   menu(false);
-  const {h, tune, n = tune.length ? PICKS : 0} = save.draft || save.song || {h: [], tune: []};
+  box.setAttribute('aria-label', riff ? 'Your riff' : 'Your song');
+  if (riff) {
+    const {h, tune} = save.riff || {h: [], tune: []}, // one that is there gets two bars more
+      n = h.length / 2;
+    w = {h, tune, n, k: n, on: -1, step: 'pick', cards: riffs(save.riff), after, riff};
+    box.hidden = false;
+    return draw();
+  }
+  const {h, tune, n = tune.length ? PICKS : 0} = save.draft || save.song || fromRiff() || {h: [], tune: []};
   w = {h, tune, n, after};
+  if (n && !save.draft && !save.song) w.say = `Your riff is the start. Write the other ${n > 1 ? 'four' : 'six'} bars.`;
   box.hidden = false;
   pickAt(n);
+}
+// the bars of your riff, as the first picks of a song
+function fromRiff() {
+  const {h, tune} = save.riff || {};
+  return h && {h, tune, n: h.length / 2};
 }
 // To pick k: the first empty one, or one that is written, for a change. After the last one it is the finished song. Nothing that is written goes.
 function pickAt(k) {
@@ -70,6 +86,8 @@ const SAY = {
   done: 'This is your song. Keep it, or tap two bars to change only those.',
   edit: 'Three other ways to play these two bars. A tap plays them.',
   ask: 'Start over? All eight bars go.',
+  riff: 'Pick two bars. They are yours.',
+  more: 'Pick two more bars. Your left hand gets the chords.',
 };
 const button = (id, label, icon, cls = '', word = '') =>
   `<button class="${cls}" data-wr="${id}" aria-label="${label}">${ic(icon)}${word ? `<span>${word}</span>` : ''}</button>`;
@@ -77,7 +95,7 @@ const small = (id, label, icon) => button(id, label, icon, 'small', label);
 function pads() {
   const {step, on, edit, old, swapped} = w,
     leave = small('leave', 'Leave them as they are', 'back'),
-    kept = wayToKept() ? small('kept', 'Back to the song you kept', 'back') : '';
+    kept = !w.riff && wayToKept() ? small('kept', 'Back to the song you kept', 'back') : '';
   if (step === 'pick')
     return (on < 0 ? '' : button('take', 'Take these two bars', 'next', 'main')) + (edit ? leave : kept);
   if (step === 'ask') return small('clear', 'Start over', 'again') + leave;
@@ -95,9 +113,9 @@ function draw() {
   const {step, h, k: now, n} = w,
     busy = ['rec', 'hear'].includes(step);
   box.dataset.step = step;
-  part('learn').textContent = w.say || SAY[w.edit ? 'edit' : step];
+  part('learn').textContent = w.say || SAY[w.riff ? (now ? 'more' : 'riff') : w.edit ? 'edit' : step];
   w.say = '';
-  part('slots').innerHTML = Array.from({length: PICKS}, (_, k) => {
+  part('slots').innerHTML = Array.from({length: w.riff ? 0 : PICKS}, (_, k) => {
     const two = k < n ? h.slice(2 * (k % 2), 2 * (k % 2) + 2) : [];
     return `<button data-slot="${k}" aria-pressed="${k === now}" aria-label="Bars ${2 * k + 1} and ${2 * k + 2}: ${two.join(', ') || 'none yet'}"${busy || k > n ? ' disabled' : ''}>${two.join(' ') || '?'}</button>`;
   }).join('');
@@ -110,7 +128,9 @@ function paper() {
   if (w.step === 'pick') {
     at.innerHTML = `<div class="cards">${w.cards
       .map((card, i) => {
-        const {svg} = sheet(cardPage(card, w.k), {width: 300, height: 130, names: false, line: true});
+        // the first bars of a riff come before the chords are taught
+        const page = cardPage(card, w.k, !w.riff || w.k > 0),
+          {svg} = sheet(page, {width: 300, height: 130, names: false, line: true});
         return `<button data-card="${i}" aria-pressed="${i === w.on}" aria-label="Card ${i + 1}: ${card.h.join(', ')}"><svg viewBox="0 0 300 130" aria-hidden="true">${svg}</svg></button>`;
       })
       .join('')}</div>`;
@@ -270,6 +290,13 @@ box.onclick = async e => {
   } else if (card) choose(+card);
   else if (what === 'take') {
     stop();
+    if (w.riff) {
+      const {h, tune} = withCard();
+      save.riff = {h, tune};
+      delete save.mode.riff; // the speed and the slips were those of the bars before
+      store();
+      return leave();
+    }
     change(withCard(), w.edit ? w.n : w.n + 1);
   } else if (what === 'leave') {
     stop();

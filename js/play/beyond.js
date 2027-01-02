@@ -1,18 +1,20 @@
-// What the sitting of a day has once the road is behind you, in place of the next lesson (ADR 0013): a tune from the songbook, music of your own, a solo or a key, one a day and in turn.
+// What the sitting of a day has once the road is behind you, in place of the next lesson (ADR 0013): a tune from the songbook, music of your own, a solo or a key, one a day and in turn. A piece that the road cut short goes on in the place of a tune, until all of it is there.
 // save.beyond: how many of them you have done. nextUp() in progress.js says when they begin, and rehearsal.js makes the parts (MAKE.beyond).
 
 import {save, today} from '../state.js';
 import {taughtAt} from '../content/asks.js';
 import {LESSONS} from '../content/lessons.js';
+import {MORE} from '../content/more.js';
 import {CIRCLE, KEYTUNE, REL, SONGBOOK, byId, short} from '../content/pieces.js';
 import {VENUE} from '../content/venues.js';
 import {levelOf} from './keys.js';
-import {duesBack, lastDay, lastOpen, levelNow, longestAgo, mayComeBack, ready} from './progress.js';
+import {duesBack, inBook, lastDay, lastOpen, levelNow, longestAgo, mayComeBack, ready} from './progress.js';
 import {keyName} from './why.js';
 
 // Add a new kind at the end: number n of a save goes by its place here.
 const KINDS = ['tune', 'own', 'solo', 'key'],
   SOLOS = ['L23c', 'L25b', 'L26b', 'L26c']; // the tunes with a solo of your own
+const MINE = ['own', 'riff']; // what you wrote yourself
 export const kindAt = n => KINDS[n % KINDS.length];
 
 // The new songs of the songbook, in the order of the lessons (screens/rehearse.js has them as a list). The tune of the lesson you are at comes with that lesson, and those of the next gig have a list of their own.
@@ -21,8 +23,23 @@ export function newSongs() {
     l = levelNow(),
     here = LESSONS.indexOf(l) + ready(l);
   return SONGBOOK.filter(
-    p => !save.fin[p.id] && taughtAt(p.id) < here && !gig.includes(p.id) && !(save.song && p.id === own),
+    p =>
+      !save.fin[p.id] &&
+      inBook(p.id) &&
+      taughtAt(p.id) < here &&
+      !gig.includes(p.id) &&
+      !(save.song && p.id === own) &&
+      (p.id !== 'riff' || lastOpen() > 0), // it comes after the garage gig
   ).sort((a, b) => taughtAt(a.id) - taughtAt(b.id));
+}
+
+// The next layers of a piece that the road cut short, once you have played its start (content/more.js): those of the same bars come together, and the whole piece alone. None when all are done.
+export function nextLayers() {
+  for (const {of, layers} of MORE) {
+    const left = layers.filter(p => !save.layers?.[p.id]);
+    if (left.length && (save.mine[of] || save.fin[of])) return left.filter(p => p.bars === left[0].bars);
+  }
+  return [];
 }
 
 // the tunes that today has or had already, by name: no tune twice in a day, and no other version of one
@@ -50,8 +67,10 @@ export function beyondAt(n) {
     const keys = Object.values(KEYTUNE);
     return {kind, id: first(from(keys, round % keys.length).flat())};
   }
-  const songs = SONGBOOK.map(p => p.id).filter(id => id !== 'own'), // your song is in the gigs
-    fresh = newSongs().find(p => p.id !== 'own' && free(p.id)),
+  const [next] = nextLayers(); // what you have begun comes before a new tune
+  if (next && free(next.id)) return {kind, id: next.id};
+  const songs = SONGBOOK.map(p => p.id).filter(id => !MINE.includes(id)), // your song is in the gigs
+    fresh = newSongs().find(p => !MINE.includes(p.id) && free(p.id)),
     known = songs.filter(id => (save.mine[id] || save.fin[id]) && mayComeBack(id)),
     old = longestAgo(known.filter(free).map(byId)) || longestAgo(known.map(byId));
   return {kind, id: (fresh || old)?.id || songs[0]};
@@ -63,5 +82,7 @@ export function beyondSays(n, id = beyondAt(n).id) {
     p = id && byId(id);
   if (kind === 'own') return 'Your own music';
   if (kind === 'solo') return 'A new solo';
+  if (p.bars) return `More of the ${short(byId(p.whole))}: bars ${p.bars}`;
+  if (!inBook(id)) return `The whole ${short(p)}`;
   return p.of ? `A new key: ${keyName(p)}` : `A ${save.fin[id] ? 'tune again' : 'new tune'}: ${short(p)}`;
 }

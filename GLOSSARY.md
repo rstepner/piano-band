@@ -14,7 +14,7 @@ One of the three ways in from the first screen: the career, the rehearsal, the b
 The page with your level, your account, your numbers and the wheel of keys. Until the first scale, your band is there in place of the wheel.
 
 **Wheel of keys**:
-The ring of all keys on the profile. A tap on a key opens its scale and its chords.
+The ring of all keys. It is on the profile, and a tap on a key there opens its scale and its chords. The sign "Keys" of the rehearsal opens it at the key you left longest.
 
 ## The career
 
@@ -59,11 +59,15 @@ The short steps after the show that say what is new, each with a picture and the
 A long piece that grows beside all the lessons of a place, one **layer** at a time. The studio has one.
 
 **Layer**:
-One thin version of a big piece: plain chords first, then more detail each time.
+One thin version of a big piece: plain chords first, then more detail each time. After the finale a piece that the road cut short goes on in layers too.
 
 **Your own song**:
 The song the player writes in the game. The gigs from the send-off on ask for it.
 _Avoid_: Added song (that one comes from a file)
+
+**Riff**:
+Two bars of your own, written after the garage. After the open mic it gets two more and a left hand, and your own song can start with it.
+_Avoid_: your own song, solo
 
 **Level**:
 The first lesson the player is not through with yet. The profile shows it. A key has a level too: see **key level**.
@@ -79,7 +83,7 @@ _Avoid_: Boss, exam, final stage, concert (except in the hall)
 How many people stayed to the end of a gig. It is the score of that gig, and shows on its result only. It claps after the last note, as loud as you played well. The recording in the studio has none.
 
 **Refresher**:
-One or two short things to play right before a gig, for what that gig tests.
+One or two short things to play right before a gig, for what that gig is about.
 
 **Opening**:
 The short scene that begins a gig, made for its place.
@@ -89,17 +93,24 @@ A paid job outside the career: a new tune, a short lesson on it, then one take o
 _Avoid_: Side quest, gig
 
 **Coins**:
-What gigs, bookings and the chase pay. They buy clothes, pianos and lights in the shop.
+What gigs, bookings and the chase pay. They buy clothes, pianos, lights and sounds in the shop.
 _Avoid_: Points, score
 
 ## The band
 
 **Band**:
-The drummer, the bass player, the guitarist and the soloist, who join in that order. Each one is brought by a skill: a steady beat, chords, scales, reading.
+The drummer, the bass player, the guitarist and the soloist, who join in that order. Each one is brought by a skill: a steady beat, chords, scales, reading. Their names are Remy, Dot, Cass and Juno. The game says a name when somebody joins and when they say something. Before that, they are called by what they play.
+
+**Name of the band**:
+What the player calls the band. The game asks for it once, when the drummer has joined, and it stands on the van, on the hall and on the card of each gig. Without one it is "the band".
 
 **Soloist**:
 The fourth member, who plays flute, violin, sax or cello.
 _Avoid_: Singer (an older plan)
+
+**Sound**:
+A thing from the shop that changes how the band plays your tunes: brushes, a walking bass, a big ending, a horn line. No gig, lesson or tune asks for one.
+_Avoid_: Effect, upgrade
 
 **Stage**:
 The picture with the band above the music.
@@ -112,7 +123,7 @@ All that the game has planned for today, behind the career sign: what comes back
 _Avoid_: Session, daily rehearsal, Today
 
 **Reunion**:
-The first sitting after a long break. It starts with a tune you know.
+The first sitting after a long break. It starts with a tune you know, and then takes a look at your last lesson.
 _Avoid_: Comeback, streak
 
 **Encore**:
@@ -120,7 +131,7 @@ The last part of a sitting: a tune that is yours, picked from two, with everyone
 _Avoid_: Using it for the end of a gig
 
 **Rehearsal**:
-The way in for the basics, and the second sign of the first screen: the warm-up, the songbook and the chase.
+The way in for the basics, and the second sign of the first screen: the warm-up, the songbook, the chase and the wheel of keys.
 _Avoid_: Practice mode
 
 **Warm-up**:
@@ -143,6 +154,10 @@ The tune you play after the first, in a lesson whose new thing is hard. The less
 **Piece so far**:
 The parts of a tune you have learned, joined and played in time, before the next part comes.
 _Avoid_: Review, recap
+
+**Turn of something known**:
+One round of a key, or the drill of an earlier lesson, between two parts of a long tune. Then the tune goes on.
+_Avoid_: Break, interlude
 
 **Round**:
 Once through a scale or the chords of a key. The code often says lap.
@@ -187,11 +202,11 @@ The three stars of a result: right notes first time, in time, long notes held. A
 Every step of a lesson came to its end, at any score. The star is hollow.
 
 **Learned**:
-The tune of a lesson was right and in time in the same run. The star is full. The tune is then **yours**.
+The tune of a lesson was right and in time in the same run. The lesson about long notes asks for those to be held too. The star is full. The tune is then **yours**.
 _Avoid_: Passed (that is for a gig), completed, mastered
 
 **Played through**:
-A tune with its notes right and not yet in time, or by microphone, which can't hear timing. It opens the road as learned does. The star is hollow, with a metronome in it, or a microphone.
+A tune with its notes right and not yet in time, or with its long notes too short where the lesson is about them, or by microphone, which can't hear timing. It opens the road as learned does. The star is hollow, with a metronome in it, or a microphone.
 
 **Coming back**:
 A new tune that returns the next day, again a week later, and once more a month after that. One that is not yours yet returns every day.
@@ -226,10 +241,10 @@ A scale against the clock, on the road of the chase, beside your **ghost**, whic
 
 **Dream**:
 The opening of the game: the player is the soloist in a concert hall, and how it goes sets where the lessons begin.
-_Avoid_: Audition, test, placement test (the gig of the local bar tour is an audition)
+_Avoid_: Audition, test, placement test
 
 **Hall**:
 The concert hall of the dream, and the last place of the road.
 
 **Finale**:
-The end of the story, after the last gig: the theme of the dream, with the band and the orchestra.
+The end of the story, after the last gig: the theme of the dream, with the band and the orchestra. _Bar tour finale_ is only the name of the gig of the local bar tour.

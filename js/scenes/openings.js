@@ -1,14 +1,15 @@
-// The opening of a gig, 5 to 7 seconds, one for each place: what happens there before the first tune. All end on the band ready to play, and a card with the name of the gig.
+// The opening of a gig, 5 to 7 seconds, one for each place: what happens there before the first tune. All end on the band ready to play, and a card with the name of the gig, under that of your band when it has one.
 // Each function below makes one, from {place, band, view, take}: band is who is in, view the part of the picture that is seen (x, y, width, height), take which take of a recording it is.
 // It gives how: what is drawn, as whole() takes it (set.js). at: where the card stands, in % from the left.
 // length, last, act: as in player.js. The card comes in the last beat.
 // A layer that is there only while it moves has opacity 0 here, as it must be gone at the end.
 
-import {confetti} from '../draw/art.js';
+import {confetti, esc} from '../draw/art.js';
 import {MEMBERS, SOLOIST} from '../content/members.js';
 import {gigNameOf} from '../content/venues.js';
 import {frame, spotOf} from '../draw/places.js';
 import {image, shadow} from '../draw/people.js';
+import {bandName} from '../screens/bandname.js';
 import {win} from '../screens/edges.js';
 import {box, disc, line, shape, words} from './pen.js';
 import {CARD_IN, FADE_IN, FADE_OUT, HOP, nod, playing, strike, tag, together, turns, whole} from './set.js';
@@ -150,73 +151,63 @@ function duet({place, band, view: [x, , w]}) {
   };
 }
 
-// The audition: three judges at a table. You get your number, a pen taps, and everybody waits for you.
-const JUDGES = [
-  [[300, 300, 62, 104], 74],
+// The end of the bar tour: guests at the tables, and the one in the middle holds up a sheet of music for you to read.
+const GUESTS = [
+  [[300, 300, 62, 104], 56],
   [[416, 295, 62, 102], 72],
-  [[526, 286, 66, 118], 74],
+  [[526, 286, 66, 118], 92],
 ];
 function audition({band}) {
-  const table =
-    shape('#fff6ea', [372, 283], [672, 283], [688, 303], [356, 303]) +
-    shape('#d13d66', [356, 303], [688, 303], [684, 352], [360, 352]) +
-    [412, 512, 622]
-      .map((x, k) => shape('#fffdf9', [x, 287], [x + 24, 286], [x + 28, 297 + (k % 2)], [x - 2, 298]))
-      .join('') +
-    shape('#bfe3dc', [464, 270], [476, 270], [474, 291], [466, 291]) +
-    disc('#ffd05a', 578, 286, 9, 5) +
-    disc('#d9482b', 578, 282, 3.5, 3);
-  const number = `<g transform="translate(200 168) rotate(-5)">${layer(
-    'o-number',
-    box('#fffdf9', -15, -12, 30, 24) + words('12', 0, 6.5, 18) + disc('#d9482b', 0, -11, 2.4),
-  )}</g>`;
-  const pen = `<g transform="translate(558 292)">${layer(
-    'o-pen',
-    shape('#ffd05a', [-1.8, -28], [2.4, -28], [2.4, -4], [0.3, 1], [-1.8, -4]) + disc('#35102e', 5, -13, 7, 6),
+  const glass = x => shape('#bfe3dc', [x - 6, 296], [x + 6, 296], [x + 4, 316], [x - 4, 316]),
+    lamp = x => disc('#ffd05a', x, 313, 9, 5) + disc('#d9482b', x, 309, 3.5, 3),
+    // the guest sits before it
+    table = (x, things) => box('#5a2a50', x - 4, 318, 8, 56) + disc('#d13d66', x, 318, 50, 9) + things;
+  const tables = table(387, glass(350) + lamp(424)) + table(519, lamp(482)) + table(651, lamp(612) + glass(690));
+  // from the hand that holds it
+  const sheet = `<g transform="translate(560 302)">${layer(
+    'o-sheet',
+    line('M0 0L-16 42', 10, '#2b0c22') +
+      box('#fffdf9', -17, -50, 36, 48) +
+      [-40, -26, -12].map(y => line(`M-12 ${y}H14`, 1)).join('') +
+      [
+        [-7, -38],
+        [2, -42],
+        [9, -25],
+        [-4, -28],
+        [5, -14],
+      ]
+        .map(([x, y]) => disc('#35102e', x, y, 2.6, 2) + line(`M${x + 2} ${y}v-8`, 1))
+        .join(''),
   )}</g>`;
   return {
     how: {
-      extra:
-        number +
-        layer('o-table', table + pen + JUDGES.map(([cut, dx]) => guest('bar', cut, 'judge', dx, -10)).join('')),
+      extra: tables + sheet + GUESTS.map(([cut, dx]) => guest('bar', cut, 'o-guest', dx, -10)).join(''),
     },
     at: 19,
     length: 6400,
     last: 4500,
     act({all, move, cue}) {
-      // the number flies to your back and is pinned on
-      move('.o-number', 0, 1000, [{opacity: 0}, {opacity: 0}]);
-      move(
-        '.o-number',
-        1000,
-        650,
-        [{transform: 'translate(150px,60px) rotate(40deg) scale(2.6)'}, {transform: 'none'}],
-        {easing: 'ease-in'},
-      );
-      cue(sound.stamp(1), 1640);
-      move('.me .b-body', 1650, 300, HOP, {fill: 'none'});
-      // the judges put their heads together
-      const [a, b, c] = all('.judge');
-      move(a, 400, 1200, [{transform: 'none'}, {transform: 'translate(12px,3px)'}, {transform: 'none'}]);
-      move(b, 400, 1200, [{transform: 'none'}, {transform: 'translate(-12px,2px)'}, {transform: 'none'}]);
-      [500, 800, 1100].forEach(t => cue(sound.murmur, t));
-      move(c, 2100, 500, HOP);
-      // tap, tap, tap
-      const taps = [2500, 2800, 3100, 3400, 3700, 4000, 4650, 4950, 5250];
-      for (const t of taps) {
-        move(
-          '.o-pen',
-          t - 130,
-          180,
-          [{transform: 'none'}, {transform: 'translateY(-9px) rotate(9deg)'}, {transform: 'none'}],
-          {
-            easing: 'ease-in',
-            fill: 'none',
-          },
-        );
-        cue(sound.tap, t + 45);
+      // they talk at their tables
+      const [a, b, c] = all('.o-guest');
+      move(a, 400, 1200, [{transform: 'none'}, {transform: 'translate(8px,3px)'}, {transform: 'none'}]);
+      move(c, 700, 1200, [{transform: 'none'}, {transform: 'translate(-8px,2px)'}, {transform: 'none'}]);
+      [500, 800, 1100, 1500].forEach(t => cue(sound.murmur, t));
+      cue(sound.tap, 1250); // a glass
+      // the one in the middle has brought something
+      move(b, 2100, 500, HOP);
+      move('.o-sheet', 2400, 700, [
+        {transform: 'translate(-32px,62px) scale(0.2)'},
+        {transform: 'translate(0,-6px) scale(1.06)', offset: 0.75},
+        {transform: 'none'},
+      ]);
+      cue(sound.swish(0.5), 2400);
+      // and waves it
+      for (const t of [3500, 4700]) {
+        move('.o-sheet', t, 800, turns(0, 8, -6, 7, 0), {fill: 'none'});
+        cue(sound.swish(0.3), t);
       }
-      // the whole band looks at you, and you look over your shoulder
+      [a, c].forEach((el, k) => move(el, 3700 + k * 200, 500, HOP, {fill: 'none'}));
+      // the whole band looks at it, and you look over your shoulder
       const look = {fill: 'none'},
         turn = [
           {transform: 'none'},
@@ -617,11 +608,12 @@ const OPENINGS = [garage, duet, audition, studio, sendOff, jazz, pop, classical,
 export function opens({place, band, take}) {
   // the whole stage, however few of you there are yet: what happens needs the room
   const view = frame(place, win.w / win.h, MEMBERS.length),
+    name = esc(bandName()), // over the name of the gig, as on a bill
     {how, at = 50, length, last, act} = (OPENINGS[place] || plain)({place, band, take, view});
   return {
     html:
       whole(place, how.who ? MEMBERS.length : band.length, {...how, view}) +
-      tag(gigNameOf(place), 'mic', `style="--at:${at.toFixed(1)}%"`),
+      tag(name || gigNameOf(place), 'mic', `style="--at:${at.toFixed(1)}%"`, name && gigNameOf(place)),
     length,
     last,
     act(tools) {

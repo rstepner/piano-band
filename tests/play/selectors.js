@@ -28,6 +28,10 @@ export const SEL = {
   obStay: '#ob [data-ob=stay]',
   scene: '#scene',
   sceneNext: '#scene .next',
+  bandField: '#bandname input', // what your band is called
+  bandTake: '#bandname .main',
+  bandLater: '#bandname .later',
+  bandOwn: '#card [data-band]', // the name on the profile
   startEarlier: '#scene .also', // on the card of the road, after the first dream
   career: '#card [data-door=career]', // the three signs of the first screen. This one has the day in it, and begins it
   roadDoor: '#card [data-door=road]', // at its end: the road
@@ -52,6 +56,7 @@ export const SEL = {
   told: '#warm:not([hidden]) .tell', // the page after a part: how it went, and what comes next
   taught: '#teach .words',
   taughtMore: '#teach [data-t=more]',
+  taughtHand: '#teach [data-t=hand]', // where the hand is away
   note: '#note',
   noteGo: '#note .main',
   music: '#lane',

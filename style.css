@@ -1084,7 +1084,7 @@ body.run:is(.bare, .slim) #keys {
   background: var(--mint);
 }
 #teach .pic {
-  grid-area: auto; /* not the place that .pic has at the start of a lesson */
+  grid-area: 1 / 2; /* not the place that .pic has at the start of a lesson */
   display: flex;
   flex-direction: row;
   align-items: stretch;
@@ -1115,6 +1115,21 @@ body.run:is(.bare, .slim) #keys {
 #teach .pic > svg {
   width: 100%;
   height: 100%;
+}
+/* the keys without the hand, and the button for it in its place, over the ends of the keys */
+#teach .alone .hand {
+  display: none;
+}
+#teach [data-t='hand'] {
+  position: relative;
+  grid-area: 1 / 2;
+  place-self: end center;
+  margin-bottom: 6px;
+  font-size: calc(14 * var(--u));
+  white-space: nowrap;
+}
+#teach [data-t='hand'][hidden] {
+  display: none;
 }
 #teach .acts {
   display: flex;
@@ -1157,8 +1172,10 @@ body.teach :is(#keys, #laps) {
 .upright #teach {
   grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) calc(118 * var(--u));
 }
-.upright #teach .pic {
+.upright #teach :is(.pic, [data-t='hand']) {
   grid-area: 2 / 1 / 3 / 3;
+}
+.upright #teach .pic {
   align-self: stretch;
   width: 100%;
   height: auto;
@@ -1938,6 +1955,19 @@ body[data-at=''] #play .ring {
   max-width: none;
 }
 
+/* your name on the side of it */
+.busname {
+  position: absolute;
+  left: 0;
+  bottom: 2.5%;
+  display: grid;
+  place-items: center;
+  height: 38%;
+  color: var(--cream);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
 /* ---------- the road: the band, and the road under it ---------- */
 .home {
   position: relative;
@@ -2466,6 +2496,12 @@ body[data-at='keys'] #ckeys {
   max-width: 100%;
   margin: 12px auto 0;
 }
+/* the name of your band */
+.nums [data-band] {
+  max-width: 100%;
+  margin: 0 auto 12px;
+  overflow-wrap: anywhere;
+}
 /* what it is for can take two lines, a long email is cut */
 #keepb span {
   overflow: hidden;
@@ -2873,7 +2909,7 @@ body[data-at='shop'] #hm {
 .shop {
   position: relative;
   display: grid;
-  grid-template-columns: 45% minmax(0, 1fr);
+  grid-template: 100% / 45% minmax(0, 1fr);
   height: 100%;
 }
 .see {
@@ -2895,6 +2931,7 @@ body[data-at='shop'] #hm {
   padding: calc(74px + var(--e-t)) var(--side-r) max(12px, var(--e-b)) 16px;
 }
 .sell nav {
+  flex: none;
   display: flex;
   gap: 16px;
 }
@@ -2909,18 +2946,21 @@ body[data-at='shop'] #hm {
   background: var(--teal);
   color: var(--cream);
 }
+/* on a low screen the cards give way to the words and the button under them */
 .shelf {
+  flex: 0 1 calc(158 * var(--u));
   display: flex;
   justify-content: center;
   gap: calc(12 * var(--u));
   width: 100%;
+  min-height: 0;
 }
 .shelf button {
   flex: 0 1 calc(134 * var(--u));
   flex-direction: column;
   justify-content: space-between;
   gap: 4px;
-  height: calc(158 * var(--u));
+  height: 100%;
   padding: calc(8 * var(--u)) 4px;
   border-radius: 18px;
   font-size: calc(20 * var(--u));
@@ -3076,8 +3116,8 @@ body[data-at='shop'] #hm {
   --star: 56;
   translate: 0 calc(42 * var(--u));
 }
-/* there the Again button begins sooner */
-[data-kind='again'] .review.heard {
+/* there the Again button begins sooner. So it does for bars you made up, and with no stars under them the words may be long */
+[data-kind='again'] .review:is(.heard, .own) {
   width: calc(365 * var(--u));
 }
 /* how many stayed to the end of a gig: over the stars. Where a gig was not enough the words need that place, so it stands beside them, or under the buttons */
@@ -3264,8 +3304,12 @@ body:is([data-kind='step'], [data-kind='faster']):has(.nm) {
   }
   small {
     position: static;
+    flex: none;
+    width: calc(380 * var(--u));
     margin-left: calc(8 * var(--u));
-    font-size: calc(17 * var(--u));
+    font-size: calc(15 * var(--u));
+    line-height: 1.1;
+    text-wrap: balance;
   }
 }
 /* the last gig */
@@ -3887,9 +3931,15 @@ body[data-kind='step'] {
 }
 .upright body[data-kind='end'] .pay {
   left: 0;
-  top: calc(396 * var(--u));
+  top: calc(388 * var(--u));
+  /* too long for one line on a phone */
   small {
-    top: calc(40 * var(--u));
+    top: calc(33 * var(--u));
+    width: calc(400 * var(--u));
+    font-size: calc(15 * var(--u));
+    line-height: 1.15;
+    text-align: center;
+    text-wrap: balance;
   }
 }
 .upright body[data-kind='step'] .pay {
@@ -4698,6 +4748,9 @@ body[data-kind='step'] {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   width: 100%;
 }
+.upright .kinds:has(button:nth-of-type(3)) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
 .upright .kinds button {
   width: auto;
 }
@@ -5174,7 +5227,7 @@ html:not(.upright)
   > div:first-child {
   margin-right: calc(46 * var(--u));
 }
-/* your solo to hear again, and the check of the delay: each has its name while there is room, and beside the two ways to practise or the two buttons of the encore only its sign */
+/* your solo to hear again, and the check of the delay: each has its name while there is room, and beside the two ways to practise, the other tune of a lesson or the two buttons of the encore only its sign */
 .tell :is(.solo, .delay) {
   flex: none;
   gap: calc(6 * var(--u));
@@ -5185,7 +5238,7 @@ html:not(.upright)
 }
 .tell :is(.solo, .delay)[hidden],
 :is(.ease, .solo, .pass):not([hidden]) ~ .delay span,
-:is(.ease, .pass):not([hidden]) ~ .solo:not(.first) span {
+:is(.ease, .pass, [data-w='or']):not([hidden]) ~ .solo:not(.first) span {
   display: none;
 }
 .tell .solo.on {
@@ -5774,6 +5827,105 @@ html:not(.upright) .tell:has(.first:not([hidden]) ~ :is(.solo, .delay):not([hidd
   translate: none;
 }
 
+/* ---------- what your band is called ---------- */
+#bandname {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: var(--cream);
+  color: var(--plum);
+}
+#bandname[open] {
+  display: flex;
+}
+#bandname .stand {
+  position: relative;
+  flex: 0 0 42%;
+  overflow: hidden;
+  border-right: var(--line);
+}
+#bandname form {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+  justify-content: center;
+  gap: calc(14 * var(--u));
+  padding: calc(12 * var(--u) + var(--e-t)) max(var(--side-r), calc(24 * var(--u))) calc(12 * var(--u) + var(--e-b))
+    calc(24 * var(--u));
+  overflow-y: auto;
+}
+#bandname h2 {
+  width: 100%;
+  outline: none;
+  font-size: calc(32 * var(--u));
+  text-align: center;
+}
+#bandname .ideas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(10 * var(--u));
+  width: 100%;
+}
+#bandname button {
+  min-height: max(44px, calc(50 * var(--u)));
+  font-size: max(16px, calc(20 * var(--u)));
+}
+#bandname [aria-pressed='true'] {
+  background: var(--mint);
+}
+#bandname input {
+  width: 100%;
+  height: max(46px, calc(56 * var(--u)));
+  padding: 0 calc(18 * var(--u));
+  border: var(--line);
+  border-radius: calc(18 * var(--u));
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: max(18px, calc(24 * var(--u)));
+  -webkit-user-select: text;
+  user-select: text;
+}
+#bandname input:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+}
+#bandname .later {
+  border-color: transparent;
+}
+.upright #bandname[open] {
+  flex-direction: column;
+}
+.upright #bandname .stand {
+  flex-basis: 36%;
+  border-right: 0;
+  border-bottom: var(--line);
+}
+/* the keyboard of a phone is up: what you type and the two buttons, at the top, as it covers the rest */
+@media (max-height: 480px), (pointer: coarse) {
+  #bandname.typing :is(.stand, .ideas) {
+    display: none;
+  }
+  #bandname.typing form {
+    align-content: flex-start;
+    padding-top: calc(8 * var(--u) + var(--e-t));
+    padding-left: max(var(--side-l), calc(24 * var(--u)));
+  }
+  #bandname.typing h2 {
+    font-size: calc(24 * var(--u));
+  }
+  :root:not(.upright) #bandname.typing input {
+    flex: 1 1 260px; /* a line of its own where the page is narrow */
+    width: auto;
+  }
+}
+
 /* ---------- the scenes of the story ---------- */
 /* over everything until its next button. What stands in the markup is the end of the scene; layers that are there only while it moves are hidden */
 #scene {
@@ -5798,7 +5950,7 @@ html:not(.upright) .tell:has(.first:not([hidden]) ~ :is(.solo, .delay):not([hidd
 }
 #scene > .tag {
   position: absolute;
-  left: clamp(140px + var(--e-l), var(--at), 100% - 250px);
+  left: clamp(160px + var(--e-l), var(--at), 100% - 250px);
   bottom: calc(26px + var(--e-b));
   translate: -50%;
 }
@@ -5811,8 +5963,10 @@ html:not(.upright) .tell:has(.first:not([hidden]) ~ :is(.solo, .delay):not([hidd
   line-height: 1.2;
 }
 #scene > .tag:has(small) {
-  left: clamp(220px + var(--e-l), var(--at), 100% - 330px);
+  left: clamp(232px + var(--e-l), var(--at), 100% - 330px);
   width: max-content;
+  max-width: 440px; /* the name of a band can be long: it takes two lines, and stays clear of the edge and of the button */
+  overflow-wrap: anywhere;
   height: auto;
   padding-block: 8px;
   text-align: left;
@@ -6290,7 +6444,7 @@ html:not(.upright) .tell:has(.first:not([hidden]) ~ :is(.solo, .delay):not([hidd
   border-radius: 50%;
 }
 
-/* ---------- the result of an audition or a recording ---------- */
+/* ---------- the result of a gig with marks, or of a recording ---------- */
 .chips {
   position: absolute;
   left: 50%;
@@ -6300,7 +6454,8 @@ html:not(.upright) .tell:has(.first:not([hidden]) ~ :is(.solo, .delay):not([hidd
   gap: calc(8 * var(--u));
   white-space: nowrap;
 }
-.chips > * {
+.chips > *,
+.marks > * {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -6326,6 +6481,40 @@ html:not(.upright) .tell:has(.first:not([hidden]) ~ :is(.solo, .delay):not([hidd
 .chips .on {
   background: var(--teal);
   color: var(--cream);
+}
+
+/* a mark for each part of the bar tour's set, side by side, and what was said of it under them. On a small screen they take two rows */
+.chips .marks {
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: calc(100% - 16px);
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.marks > * {
+  min-height: 34px;
+  padding: 0 10px;
+}
+.chips:has(.marks) {
+  flex-direction: column;
+  align-items: center;
+  gap: calc(5 * var(--u));
+  bottom: calc(6 * var(--u));
+  width: 100%;
+}
+/* what it takes to pass may need two lines */
+.chips:has(.marks) > span {
+  max-width: calc(100% - 16px);
+  text-align: center;
+  white-space: normal;
+}
+/* two and two, and clear of the buttons at the top */
+@media (orientation: landscape) and (max-width: 700px) {
+  .chips .marks {
+    max-width: calc(100% - 270px);
+  }
 }
 
 /* what was said of a gig that went well: a box of its own over the picture */
@@ -6525,11 +6714,21 @@ html:not(.upright) .tell:has(.first:not([hidden]) ~ :is(.solo, .delay):not([hidd
 }
 /* what a thing of the shop is good for */
 .perk {
+  flex: none;
   margin: 0;
   font-size: max(15px, calc(18 * var(--u)));
   font-weight: 700;
   line-height: 1.2;
   text-align: center;
+}
+.perk small {
+  font-size: max(13px, calc(15 * var(--u)));
+  font-weight: 600;
+}
+/* a sound has a sign for its picture */
+.shelf button > .ic {
+  max-height: calc(80 * var(--u));
+  margin-block: auto;
 }
 :root:not(.upright) .gigs:has(.closed) .offer > span {
   padding-inline: calc(14 * var(--u));

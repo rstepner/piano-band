@@ -152,7 +152,7 @@ to.result = function (won, crowd, v, signs, pay, takes, silent) {
   // what was said of this run (tale.js). A scale and a drill have their own words
   const talk = !silent && (job || crowd || song(cur)) ? said : null;
   tellHow(null);
-  const short = !enough(won) || (job && count(won) < PASS), // of what makes a tune yours, or a booking good
+  const short = !enough(won, !job && !crowd && cur) || (job && count(won) < PASS), // of what makes a tune yours, or a booking good
     fix = crowd ? talk?.id : '',
     bars = fix ? gigTalk(talk) : song(cur) && !crowd && !silent && short ? missed(talk) : '',
     open = !crowd && !!talk?.open;
@@ -183,7 +183,7 @@ to.result = function (won, crowd, v, signs, pay, takes, silent) {
   ui();
   meet();
 };
-// On the picture: a button to hear the solo you made up in a tune, one to hear the first time you played a tune that came back and went better, and one to check the delay when your notes came late. Or what they thought of each part of an audition, or the takes of a recording, the best one marked, and a button to hear the last one.
+// On the picture: a button to hear the solo you made up in a tune, one to hear the first time you played a tune that came back and went better, and one to check the delay when your notes came late. Or how each part of the bar tour's set went, or the takes of a recording, the best one marked, and a button to hear the last one.
 // After a gig that has not passed yet, also what it takes.
 // talk: when it went well, what to work on all the same.
 function chips({crowd, signs, takes, v, talk}, best) {
@@ -195,12 +195,12 @@ function chips({crowd, signs, takes, v, talk}, best) {
         )
         .join('') + (taped() ? `<button data-tape aria-label="Hear this take">${ic('hear')}Hear it</button>` : '')
     : crowd && signs?.length
-      ? signs
+      ? `<div class="marks">${signs
           .map(
             ([, what, ok]) =>
               `<span class="${ok ? 'ok' : 'no'}" aria-label="${what}: ${ok ? 'good' : 'not yet'}">${ic(ok ? 'ok' : 'close')}${what}</span>`,
           )
-          .join('')
+          .join('')}</div>`
       : talk?.tape
         ? `<button data-tape>${ic('hear')}Hear your solo</button>`
         : '';
@@ -226,7 +226,8 @@ const LINES = 100; // letters
 // What to do about a delay stands in place of what to work on
 const reviewed = ({good, fix, note, touch, delay}) => {
   const then = [!delay && fix, note].filter(Boolean).join(' ');
-  return block([good, then], (touch || delay) && good.length + then.length > LINES ? 'review long' : 'review');
+  const long = (touch || delay) && good.length + then.length > LINES;
+  return block([good, then], `review${cur.kind === 'Jam' ? ' own' : long ? ' long' : ''}`);
 };
 // one thing under the other, in a box
 const block = (all, cls) =>
@@ -287,8 +288,8 @@ function put() {
       [],
     ],
     job = !!pay && !crowd,
-    // a tune, as a gig, has gone well with the notes star and the timing star. A star that was earned is full, also when the other one is missing: the words say what it takes
-    well = !job && !crowd && song(cur) ? enough(won) : n >= PASS,
+    // a tune, as a gig, has gone well with the notes star and the timing star, and one about long notes with that star too. A star that was earned is full, also when the other one is missing: the words say what it takes
+    well = !job && !crowd && song(cur) ? enough(won, cur) : n >= PASS,
     best = takes?.reduce((a, b) => (gigStars(b) > gigStars(a) ? b : a)),
     end = !!crowd && over(v, best || won),
     // faster only after at most one slip in ten notes (ADR 0007), which is fewer than the notes star lets through
@@ -326,7 +327,7 @@ function put() {
         ? keyWords(key)
         : silent
           ? `<div class="unheard"><h2>${UNHEARD[0]}</h2><p>${UNHEARD[1]}</p></div>`
-          : `${heard && !crowd ? block([heard.head, ...heard.lines], 'review heard') : ''}${talk && !crowd && !bars ? reviewed(talk) : ''}${crowd && talk?.need && !bars ? block([talk.need.join('. '), talk.good, talk.fix], 'review') : ''}<div class="won">${STARS.map(([icon, what, word], i) => starPic(icon, `${[what, ...under[i]].join(', ')}: ${won[i] ? 'star' : 'no star'}`, won[i], word, under[i])).join('')}${(
+          : `${heard && !crowd ? block([heard.head, ...heard.lines], 'review heard') : ''}${talk && !crowd && !bars ? reviewed(talk) : ''}${crowd && talk?.need && !bars ? block([talk.need.join('. '), talk.good, talk.fix], 'review') : ''}<div class="won">${(cur.kind === 'Jam' ? [] : STARS).map(([icon, what, word], i) => starPic(icon, `${[what, ...under[i]].join(', ')}: ${won[i] ? 'star' : 'no star'}`, won[i], word, under[i])).join('')}${(
               signs || []
             )
               .map(

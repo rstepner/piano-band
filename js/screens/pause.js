@@ -35,6 +35,7 @@ import {chosen, how, lineup, okey, pm, slipBars, tempo} from '../play/modes.js';
 import {advance, frame, play, wentWrong} from '../play/run.js';
 import {end, goOn, keepSlips, signOff, stopped} from '../play/clock.js';
 import {countIn, roll} from '../play/lead.js';
+import {resumeAt} from '../play/feel.js';
 import {handSign, leave} from '../play/copy.js';
 import {finish, notDone, onward} from '../play/finish.js';
 import {handOf} from '../play/tale.js';
@@ -143,11 +144,11 @@ export function pause(on, gone = false) {
       const {bpm} = how(g.p);
       if (bpm !== g.eased) {
         g.o.bpm = bpm;
-        g.eased = 0;
+        g.eased = g.fits = 0;
       } // a band that goes slower for you stays so, unless you chose another speed just now
       g.tp = 60 / (g.o.bpm * g.p.q) / (g.rate || 1);
     }
-    if (g.lead) countIn(Math.min(g.i, g.ev.length - 1)); // your hands were on the screen: count in again from this bar
+    if (g.lead) countIn(resumeAt()); // your hands were on the screen: count in again from this bar
     flow.raf = requestAnimationFrame(frame);
   }
 }

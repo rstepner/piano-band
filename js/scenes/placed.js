@@ -20,7 +20,7 @@ const TUNE = [60, 64, 67, 72, 76, 79, 84, 88]; // a note for each place on the w
 // also: {name}, a button on the card. What it does is in scenes.js
 export function placed({from, to, level, says, also}) {
   const road = roadMap({from, to, ticks: gigPassed}),
-    {size, f, van} = road,
+    {size, f, van, sign} = road,
     [w, h] = size,
     k = win.up ? 0.9 : Math.min(win.w / w, win.h / h),
     // clear of the van
@@ -54,13 +54,17 @@ export function placed({from, to, level, says, also}) {
           been.push(been[i] + Math.hypot(bx - ax, by - ay));
         });
         const drive = {easing: 'linear'};
-        move(
-          '.v-van',
-          OFF,
-          stops * ms,
-          at.map(s => ({transform: van(s)})),
-          drive,
-        );
+        for (const [what, where] of [
+          ['.v-van', van],
+          ['.v-name', sign],
+        ])
+          move(
+            what,
+            OFF,
+            stops * ms,
+            at.map(s => ({transform: where(s)})),
+            drive,
+          );
         move(
           '.v-new',
           OFF,
@@ -73,13 +77,17 @@ export function placed({from, to, level, says, also}) {
       }
 
       // here you are
-      move(
-        '.v-van',
-        there + 50,
-        380,
-        [0, 16, 0].map(up => ({transform: van(to, up)})),
-        {fill: 'none'},
-      );
+      for (const [what, where] of [
+        ['.v-van', van],
+        ['.v-name', sign],
+      ])
+        move(
+          what,
+          there + 50,
+          380,
+          [0, 16, 0].map(up => ({transform: where(to, up)})),
+          {fill: 'none'},
+        );
       cue(note(72, 0.18), there + 50);
       cue(note(79, 0.18), there + 200);
       move('.v-card', there + 300, 500, CARD_IN);
