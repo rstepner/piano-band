@@ -58,12 +58,11 @@ import {
 } from './lead.js';
 import {STEADY, count, even, gigScore, hard, lapNumbers, numbers, stars, tellApart, usual} from './score.js';
 import {jobDone} from './jobs.js';
-import {keepTouch} from './touch.js';
 import {nextTune} from './after.js';
 import {putUp, seqNext} from './sets.js';
 import {closeRound, gotAhead, newRound, review, someGone, tellHow} from './tale.js';
 import {taped} from './tape.js';
-import {touchSays, touched} from './touch.js';
+import {keepTouch, touchSays, touched} from './touch.js';
 import {
   alsoThen,
   cameBack,

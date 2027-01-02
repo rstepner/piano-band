@@ -339,10 +339,12 @@ const BEAT = 60 / 70, // seconds
   BAR = 4;
 const felt = s => !!(s.pulse || s.hold || s.echo);
 // t0: when the first beat comes, or when the key went down that you hold (m). beat, next: the beat and the note of the rhythm that sound next. got: your presses. tries: how often it went wrong
-const feels = s =>
-  s.foot === 'hear' || s.foot === 'beat' ? footwork(s.foot) : src !== 'mic' && felt(s)
+const feels = s => {
+  if (s.foot) return s.foot === true ? null : footwork(s.foot);
+  return src !== 'mic' && felt(s)
     ? {...s, k: 0, t0: ctx.currentTime + 0.6, beat: 0, next: 0, got: [], tries: 0, on: s.echo && starts(s.echo[0])}
     : null;
+};
 const starts = bar => {
   let at = 0;
   return bar.split(' ').map(d => (at += +d) - d);
@@ -350,7 +352,7 @@ const starts = bar => {
 // under the picture: a dot for each press, as far apart as they sound, or a bar that fills. Over it the count, or whose turn it is.
 function row() {
   const {pulse, hold, echo, foot, k} = c.live,
-    dots = foot ? Array(LIFTS).fill(0.6) : pulse ? Array(pulse).fill(1) : echo?.[k].split(' ');
+    dots = pulse || foot ? Array(pulse || LIFTS).fill(1) : echo?.[k].split(' ');
   return `<div class="felt"><b></b><div${hold ? ' class="fill"' : ''}>${hold ? '<i></i>' : dots.map(d => `<i style="--d:${d}"></i>`).join('')}</div></div>`;
 }
 const dot = (k, cls) => low.querySelectorAll('.felt i')[k]?.classList.add(cls);

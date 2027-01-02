@@ -3703,10 +3703,12 @@ body[data-kind='step'] {
 .which .on {
   opacity: 1;
   background: var(--teal);
+  color: var(--cream);
 }
 .which .ok {
   opacity: 1;
   background: var(--green);
+  color: var(--cream);
 }
 /* the key you pressed in place of the one that is lit */
 :is(rect, g).stray,

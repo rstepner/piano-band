@@ -138,13 +138,19 @@ function gigEnd(s) {
   const fresh = n >= PASS && save.open === s.v ? WON.find(x => x.from === s.v) : undefined;
   flow.taken = band() > SOLOIST ? fresh : undefined;
   if (n >= PASS) openTo(s.v + 1);
-  // what it still needs, for the career sign of the first screen (day.js)
-  if (n >= PASS) delete save.lacks?.[s.v];
-  else if (!gigPassed(s.v)) (save.lacks ||= {})[s.v] = won[0] ? 'time' : 'notes';
+  const how = howItWas(s, won, n >= PASS);
+  // what it still needs, for the career sign of the first screen (day.js), and how close it was, with the tune whose bars come before the next try
+  if (n >= PASS) {
+    delete save.lacks?.[s.v];
+    delete save.again?.[s.v];
+  } else if (!gigPassed(s.v)) {
+    (save.lacks ||= {})[s.v] = won[0] ? 'time' : 'notes';
+    (save.again ||= {})[s.v] = {id: how.id, ...how.short};
+  }
   earn('gig' + s.v, n);
   const pay = n >= PASS ? payGig(s.v, first, n) : undefined;
   if (s.takes) flow.takes = TAKES - takes.push(won);
-  tellHow(howItWas(s, won, n >= PASS));
+  tellHow(how);
   const heard = !s.takes && !(s.v === HALL && gigPassed(HALL)),
     best = old && heard ? ` Best crowd here: ${Math.max(old, crowd)}.` : '';
   say(
@@ -164,7 +170,7 @@ function gigEnd(s) {
   heard ? clapped(s.v, share, n >= PASS, result) : result();
 }
 
-// How the evening went, in words, out of what each tune says of itself (review() in tale.js). need: what was missing, when it was not enough: how it was, and what it takes. id: the tune that cost the most, when it has bars to fix.
+// How the evening went, in words, out of what each tune says of itself (review() in tale.js). need: what was missing, when it was not enough: how it was, and what it takes. short: the same in numbers, ok of n where it takes need, or nothing when they are not known. id: the tune that cost the most, when it has bars to fix.
 function howItWas({res}, won, passed) {
   const all = res.map(run => ({p: run.p, ...run.said, song: run.p.ev.length && !run.p.loop && !run.p.read})),
     by = [...all].sort((a, b) => a.cost - b.cost),
@@ -175,6 +181,13 @@ function howItWas({res}, won, passed) {
     right = N - res.reduce((a, t) => a + t.bad, 0),
     onTime = res.every(t => t.onTime !== undefined) && res.reduce((a, t) => a + t.onTime, 0);
   return {
+    short: passed
+      ? undefined
+      : !won[0]
+        ? {ok: right, n: N, need: needed(N)}
+        : onTime === false
+          ? undefined
+          : {ok: onTime, n: N, need: neededInTime(N)},
     need: passed
       ? ''
       : !won[0]

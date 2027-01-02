@@ -35,7 +35,7 @@ const {save, setG, setSeq} = run;
 const {dotsOf, keepLayer, layersAt, lettersFor, levelNow, lockOf, locked, needs, readAt, readOn, readWell} =
   await import('../js/play/progress.js');
 const {MEMBERS} = await import('../js/content/members.js');
-const {HALL, VENUE, gigInText} = await import('../js/content/venues.js');
+const {BOOKED, HALL, JOBS, VENUE, gigInText} = await import('../js/content/venues.js');
 const {SHELVES} = await import('../js/content/shop.js');
 const {buy, enough, owns, wearPrizes} = await import('../js/play/shop.js');
 const {BOOKINGS} = await import('../js/content/bookings.js');
@@ -190,6 +190,7 @@ test('at a gig a tune has the speed of its rehearsal, and a booking the printed 
   assert.deepEqual(speeds({v: 1}, 'sg1', 'sg2'), [71, 92], 'played before there were shares: full speed');
   assert.deepEqual(speeds({v: 4}, 'L31b'), [84]);
   assert.deepEqual(speeds({v: 0, booking: {}}, 'L31b', 'sg1'), [120, 84]);
+  assert.deepEqual(speeds({v: 'books', booking: {}, job: JOBS.books}, 'L31b'), [120], 'also when you play alone');
   for (const id of ['sg1', 'sg2', 'sg3']) assert.ok(byId(byId(id).like).taught, id);
   for (const {p} of refreshers(1, ['sg1', 'sg2'])) assert.equal(tempo(p), 92, 'the refresher goes as the gig');
   Object.assign(save, was);
@@ -380,6 +381,11 @@ test('each step of an intro waits for a key or for the pedal, and only the lesso
   assert.deepEqual(
     LESSONS.filter(l => l.needs || l.intro?.some(s => s.foot)).map(l => l.id),
     LESSONS.filter(of).map(l => l.id),
+  );
+  // the ear and the foot alone come before the sign
+  assert.deepEqual(
+    LESSONS.find(of).intro.map(s => s.foot || (s.page ? 'sign' : 'key')),
+    [true, 'key', 'hear', 'beat', 'sign'],
   );
 });
 
@@ -1170,6 +1176,47 @@ test('the band thins out after two weak bars, and a clean bar brings somebody ba
     [3, 3, 3, 0],
     'one slip in four is not weak',
   );
+});
+
+test('the job of a booking: its words, the two bars without the band, and when it is done', async () => {
+  const {gapOf, inGap, jobDone, jobOf} = await import('../js/play/jobs.js'),
+    {heard} = await import('../js/play/touch.js');
+  for (const place of Object.keys(JOBS)) {
+    assert.ok(BOOKED[place] && BOOKINGS.some(p => p.places.includes(place)), place);
+    assert.ok(JOBS[place].asks && JOBS[place].did, place);
+  }
+  for (const p of BOOKINGS.filter(p => p.places.includes('mall'))) {
+    const a = gapOf(p),
+      last = barNo(p, p.ev.at(-1).p);
+    assert.ok(a >= Math.floor((last + 1) / 2) && a + 2 <= last, `${p.id}: ${a} of ${last}`);
+  }
+  const p = byId('bk2'),
+    gap = gapOf(p),
+    there = p.ev.flatMap((e, i) => (barNo(p, e.p) >= gap && barNo(p, e.p) <= gap + 2 ? [i] : [])),
+    run = {p, ev: p.ev, gap, bad: new Set(), timing: new Map()},
+    gapDone = (bad, late) =>
+      jobDone(JOBS.mall, {...run, bad: new Set(bad), timing: new Map(late.map(i => [`0:${i}`, 'late']))}, {});
+  assert.deepEqual([-1, 0, 1, 2].map(k => inGap(run, gap + k)), [false, true, true, false]); // prettier-ignore
+  assert.ok(gapDone([0, 1], [2]), 'slips in other bars do not count');
+  assert.ok(!gapDone(there.slice(0, Math.floor(there.length / 4) + 1), []), 'more than a quarter wrong');
+  assert.ok(!gapDone([], there.slice(0, Math.floor(there.length / 4) + 1)), 'or late');
+  assert.ok(!jobDone(JOBS.mall, run, {silent: true}), 'not when nothing was played');
+  setG({p, n: 3, rests: 0, out: true, turn: ''});
+  assert.equal(heard(), 0);
+  setG(null);
+  // soft is next to how hard you usually play
+  const was = save.touch,
+    keys = v => [v - 2, v, v + 2].map(v => ({v})),
+    softDone = all => jobDone(JOBS.lobby, {keys: all, r: all}, {});
+  delete save.touch;
+  assert.equal(jobOf('lobby'), null, 'not known yet how hard you play');
+  save.touch = 80;
+  assert.equal(jobOf('lobby'), JOBS.lobby);
+  assert.equal(jobOf('party'), null);
+  assert.ok(softDone(keys(60)));
+  assert.ok(!softDone(keys(75)));
+  assert.ok(!softDone([{v: 60}, {v: 60}]), 'a keyboard that strikes every key alike');
+  was === undefined ? delete save.touch : (save.touch = was);
 });
 
 test('a tune is touched well when it is over the left hand, and loud and soft as printed', () => {

@@ -6,6 +6,7 @@
 // full: only for npm run compare.
 import {KEY, PAGE, SEL} from './selectors.js';
 import {growing, sections} from '../../js/content/sections.js';
+import {barNo} from '../../js/music.js';
 import {LIST} from '../../js/renumber.js';
 import {SONG as FILE} from '../song.js';
 import {
@@ -1304,8 +1305,31 @@ export const SCENARIOS = {
           return (await words(t, '#small')).match(/held: (.*?)\./)[1];
         },
         said = () => words(t, '#copy .learn'),
+        // one bar with the drummer: the foot comes up on 1, and goes down so many ms later
+        change = ms =>
+          t.evalIn(async ms => {
+            const one = () => document.querySelector('#copy .felt b')?.textContent === '1';
+            await robot.advance(5000, () => !one());
+            await robot.advance(5000, one);
+            await robot.raw([0xb0, 64, 0]);
+            await robot.advance(ms);
+            await robot.raw([0xb0, 64, 127]);
+            return document.querySelectorAll('#copy .felt i.ok').length;
+          }, ms),
+        // the two lines of chords, to their end
+        lines = async () => {
+          must('two lines to tell apart: ' + (await said()), (await said()) === 'Which one is clean?');
+          must('not before you heard both', !(await shown(t, SEL.firstLine)));
+          await t.adv(10200);
+          must('now you can say', (await shown(t, SEL.firstLine)) && (await shown(t, SEL.secondLine)));
+        },
         aura = byId('auraPedal'),
         own = at('auraPedal');
+      // the clean line comes first, each time
+      await t.evalIn(() => {
+        window.chance = Math.random;
+        Math.random = () => 0.2;
+      });
       await playStep(t, own, 0);
       await pastShow(t);
       const first = await said();
@@ -1316,6 +1340,13 @@ export const SCENARIOS = {
       await t.tap('noPedal');
       must('no pedal: ' + (await said()), (await said()).includes('If you have one'));
       must('it is kept', (await saved(t)).footless === 1 && !(await shown(t, SEL.noPedal)));
+      await notes(t, 48);
+      await t.adv(700);
+      await lines();
+      await t.tap('firstLine');
+      must('the clean one: ' + (await said()), (await said()).startsWith('Yes. Lifting the foot'));
+      await t.adv(3200);
+      must('no drums without a pedal: ' + (await said()), (await said()).startsWith('Ped. and a line'));
       await t.tap('copyEar');
       must('from the start', (await said()) === first);
       await foot(127);
@@ -1324,6 +1355,36 @@ export const SCENARIOS = {
       must('and it was heard', (await saved(t)).foot === 1);
       await notes(t, 48);
       await t.adv(700);
+      await lines();
+      await t.tap('secondLine');
+      await t.adv(1500);
+      must('both again, with their names: ' + (await said()), (await said()) === 'Clean');
+      await t.adv(5000);
+      must('and the other: ' + (await said()), (await said()) === 'Muddy' && (await shown(t, '#copy .shoe svg')));
+      await t.adv(4200);
+      const drums = await said();
+      must('then the foot with the drums: ' + drums, drums.startsWith('With the drums: up on 1'));
+      must('down too late is no dot', (await change(1300)) === 0 && (await said()) === drums);
+      for (const n of [1, 2, 3, 4]) must(`a dot for a bar in time: ${n}`, (await change(500)) === n);
+      await t.adv(700);
+      must('four of them lead on: ' + (await said()), (await said()).startsWith('Ped. and a line'));
+      // once more, and the foot stays down all through the drums
+      await t.tap('copyEar');
+      await foot(0);
+      await foot(127);
+      await t.adv(700);
+      await notes(t, 48);
+      await t.adv(700);
+      await lines();
+      await t.tap('firstLine');
+      await t.adv(3200);
+      must('the drums again', (await said()) === drums);
+      await t.adv(25000);
+      must('for eight bars', (await said()) === drums);
+      await t.adv(9000);
+      await t.evalIn(() => {
+        Math.random = window.chance;
+      });
       must('then its sign: ' + (await said()), (await said()).startsWith('Ped. and a line'));
       await foot(0);
       await t.tap('copyHome');
@@ -3878,7 +3939,7 @@ export const SCENARIOS = {
       ...FULL,
       piece: at('L7b'),
       open: 2,
-      book: {offer: [{id: 'bk1', place: 'books'}], played: []},
+      book: {offer: [{id: 'bk1', place: 'wedding'}], played: []},
       ...doneTo(upTo(1) + 2),
     }),
     async run(t) {
@@ -3911,24 +3972,27 @@ export const SCENARIOS = {
       must('Play is there when the piano is back', await shown(t, '#play'));
     },
   },
-  // a booking from the list: one take, paid, gone from the list, and the money buys something that the band then wears
+  // a booking from the list: one take with the job of the mall, paid, gone from the list, and the money buys something that the band then wears
   booking: {
     store: J({
       ...FULL,
       piece: at('L7b'),
       open: 2,
       coins: 130,
-      book: {offer: [{id: 'bk1', place: 'books'}], played: []},
+      book: {offer: [{id: 'bk1', place: 'mall'}], played: []},
       ...doneTo(upTo(1) + 2),
     }),
     async run(t) {
       const p = byId('bk1'),
         {piece} = await saved(t),
-        well = {ledBeat: 60000 / p.bpm, dur: lengths(p)};
+        well = {ledBeat: 60000 / p.bpm, dur: lengths(p)},
+        second = bar => p.ev.findIndex(e => barNo(p, e.p) === bar) + 2, // up to the second note of a bar
+        playing = () => t.evalIn(() => +document.getElementById('stage').dataset.n);
       await t.evalIn(async () => (await import('/js/screens/bookings.js')).openBookings());
       const list = () => t.all('.offer:not(.closed)', 'gig');
       must('three gigs on the list', (await list()).length === 3);
       must('what the first can pay', (await words(t, SEL.gig(0))).includes('up to 35'));
+      must('what the mall asks', (await words(t, SEL.gig(0))).includes('The band drops out for two bars.'));
       await t.tap(SEL.gig(0));
       must('the song in three parts, then all of it', (await t.all('#warm [data-p]', 'p')).length === 4);
       await t.tap('warmSkip');
@@ -3939,7 +4003,7 @@ export const SCENARIOS = {
       // nobody plays: no coins, and it says why
       await t.tap(SEL.gig(0));
       await t.tap('warmSkip');
-      await t.adv(((p.ev.at(-1).p + p.ev.at(-1).d + p.bar) * 60000) / p.bpm + 5000, 'silence');
+      await t.adv(((p.ev.at(-1).p + p.ev.at(-1).d + p.bar) * 60000) / p.bpm + 9000, 'silence');
       must('it says that nothing was heard', (await words(t, '#res')).includes('No notes heard.Check your piano.'));
       const quiet = await saved(t);
       must(
@@ -3953,6 +4017,7 @@ export const SCENARIOS = {
         slips: Object.fromEntries(p.ev.flatMap((_, i) => (i % 3 ? [[i, 'miss']] : []))),
       });
       await t.adv(1500, 'poor');
+      must('the job was missed, and nothing is said', !(await words(t, '#res')).includes('Nobody noticed'));
       must('a third right pays a quarter', (await saved(t)).coins === 135);
       must('it can be fixed', await shown(t, '#missed'));
       await t.tap('#missed');
@@ -3960,15 +4025,24 @@ export const SCENARIOS = {
       const full = await words(t, SEL.warm);
       must('then the full song again: ' + full, full.includes('Full song') && full.includes('Each star adds 5 coins.'));
       await t.tap('warmGo');
+      // twelve bars, so the band is away in the seventh and the eighth
+      await t.play('booking', {...well, max: second(5)});
+      const all = await playing();
+      await t.play('booking', {...well, max: second(6) - second(5)});
+      const away = await playing();
+      await t.play('booking', {...well, max: second(8) - second(6)});
+      const back = await playing();
+      must(`the band is away for two bars: ${all}, ${away}, ${back}`, all > 0 && away === 0 && back === all);
       await t.play('booking', well);
       await t.adv(1500, 'paid');
+      must('a guest says so', (await words(t, '#res')).includes('Nobody noticed they were gone.'));
       const after = await saved(t);
-      must('played well it pays the fee and three tips', after.coins === 165);
+      must('played well it pays the fee, three tips and one for the job', after.coins === 170);
       must('it is not on the list again', after.book.played.join() === 'bk1');
       await t.tap('again');
       await t.play('booking', well);
       await t.adv(1500, 'the same again');
-      must('the same again pays nothing more', (await saved(t)).coins === 165);
+      must('the same again pays nothing more', (await saved(t)).coins === 170);
       await t.tap('play');
       must('next goes to the list, full again', (await list()).length === 3);
       must('without the tune just played', !(await saved(t)).book.offer.some(o => o.id === 'bk1'));
@@ -3982,7 +4056,7 @@ export const SCENARIOS = {
       await t.tap(SEL.thing('sun'));
       await t.tap('buy');
       const mine = await saved(t);
-      must('bought and in use', mine.coins === 15 && mine.own.join() === 'sun' && mine.look.clothes === 'sun');
+      must('bought and in use', mine.coins === 20 && mine.own.join() === 'sun' && mine.look.clothes === 'sun');
       must('the band wears it', await shown(t, '.see [href$="-sun.webp"]'));
       await t.tap('.sell .main');
       const now = (await saved(t)).book.offer.map(o => o.id);

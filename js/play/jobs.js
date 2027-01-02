@@ -1,7 +1,7 @@
 // The job of a booking: what a place asks of your playing (JOBS in content/venues.js), and whether you did it. Done, it brings one more tip. Missed, nothing is lost and nothing is said (ADR 0003).
 
 import {save, src} from '../state.js';
-import {barFrom, barNo} from '../music.js';
+import {barNo} from '../music.js';
 import {JOBS} from '../content/venues.js';
 import {band} from '../draw/people.js';
 import {gigScore, stars} from './score.js';
@@ -12,7 +12,7 @@ const SOFT = 0.85,
   GONE = 2,
   MOST = 0.75;
 
-// The job of a place, where it can be judged. The microphone hears neither how hard you play nor keeps the band in time, and the keyboard on the screen strikes every key alike.
+// The job of a place, where it can be judged. The microphone can't tell how hard you play, and by it no band leads, so none can drop out. And the keyboard on the screen strikes every key alike.
 const CAN = {
   soft: () => !!save.touch && src !== 'mic' && src !== 'screen',
   alone: () => true,
@@ -23,8 +23,7 @@ export const jobOf = place => (JOBS[place] && CAN[JOBS[place].id]() ? JOBS[place
 // The first of the bars in which the band is away: from the middle of tune p on, where you have notes and the music does not stay on a beat, with one more bar to come back in.
 export function gapOf(p) {
   const last = barNo(p, p.ev.at(-1).p),
-    fits = b =>
-      p.ev.some(e => barNo(p, e.p) === b) && !p.holds?.some(([x]) => x >= barFrom(p, b) && x < barFrom(p, b + 1));
+    fits = b => p.ev.some(e => barNo(p, e.p) === b) && !p.holds?.some(([x]) => barNo(p, x) === b);
   for (let a = Math.floor((last + 1) / 2); a + GONE <= last; a++)
     if (Array.from({length: GONE}, (_, k) => a + k).every(fits)) return a;
   return null;

@@ -4,10 +4,12 @@
 import {save, store, today, tomorrow} from '../state.js';
 import {LESSONS, nick, stepsOf} from '../content/lessons.js';
 import {byId, short} from '../content/pieces.js';
+import {barName} from '../music.js';
 import {lower, many} from '../util.js';
 import {
   behind,
   dueBack,
+  duesBack,
   gigPassed,
   lastDay,
   lastOpen,
@@ -24,6 +26,7 @@ import {
   whyNow,
   yours,
 } from './progress.js';
+import {fixBars} from './modes.js';
 import {gigNow, titleOf} from './why.js';
 
 // save.day: [the day, its parts, which of them are done, the place of the one that comes next].
@@ -66,6 +69,13 @@ export function nextToday() {
   return nextUp(lastOpen(), back?.missed && back.id);
 }
 
+// The tune that cost the most at the gig of venue v, when that was not enough: its bars come before the next try. Nothing when it has none left to fix, or when the tune was played today or comes back today by itself, as no tune comes twice in a day.
+export function toMend(v) {
+  const {id} = save.again?.[v] || {},
+    p = id && !gigPassed(v) && byId(id);
+  return p && fixBars(p, 'b').length && lastDay(id) !== today() && !duesBack().some(x => x.id === id) ? p : null;
+}
+
 // ---------- in words ----------
 const upNext = () => {
   const {id, l, v} = nextToday();
@@ -79,14 +89,25 @@ const upNext = () => {
     }[id](),
   };
 };
-// how far the gig is
-function untilGig() {
+// How close the gig of venue v was the last time, and with bars the ones that come before the next try. Without the numbers, as in an old save, only what it lacks.
+function lastTry(v, bars) {
+  const {ok, n, need} = save.again?.[v] || {},
+    time = save.lacks[v] === 'time',
+    p = bars && toMend(v);
+  if (!n) return time ? 'It still needs steadier time.' : 'It still needs more right notes.';
+  const close = `${ok} of ${n} notes ${time ? 'in time' : 'right'} last time, and ${need} is enough.`;
+  if (!p) return close;
+  const fix = fixBars(p, 'b'),
+    [from, to] = [fix[0], fix.at(-1)].map(barName);
+  return `${close} First ${from === to ? `bar ${from}` : `bars ${from} to ${to}`} of ${short(p)}.`;
+}
+// how far the gig is. bars: also say which bars come before it
+function untilGig(bars = true) {
   const v = lastOpen(),
     left = setFor(v).filter(l => !ready(l)).length,
     {id} = nextToday();
   if (left) return `${many(left, 'lesson')} left before your ${gigNow()}.`;
-  if (id === 'gig' && !gigPassed(v) && save.lacks?.[v])
-    return save.lacks[v] === 'time' ? 'It still needs steadier time.' : 'It still needs more right notes.';
+  if (id === 'gig' && !gigPassed(v) && save.lacks?.[v]) return lastTry(v, bars);
   return id === 'gig' ? (gigPassed(v) ? '' : 'You are ready for it.') : `One more thing before your ${gigNow()}.`;
 }
 // Is the gig what comes next, and still to pass? Not while the rest of a lesson from behind you comes before it.
@@ -161,7 +182,7 @@ export function daySays(ahead) {
   if (!old && what === 'back' && how === 'missed') {
     const more = left.some(([id]) => !WARM.includes(id)), // something of the road comes after it
       again = `${short(byId(id))} again`;
-    return {name: 'Today', line: `${more ? `First ${again}, then ${afterKnown()}` : again}. ${untilGig()}`.trim()};
+    return {name: 'Today', line: `${more ? `First ${again}, then ${afterKnown()}` : again}. ${untilGig(false)}`.trim()};
   }
   if (!old) return {name: 'Today', line: `${name}. ${untilGig()}`.trim()};
   const both = ahead().some(as => !['back', 'key'].includes(as[0]) && !isOf(old)(as));

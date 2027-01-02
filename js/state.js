@@ -37,6 +37,7 @@ export const setMd = x => {
 export const SAVED = 'band-game-3'; // 3: the lessons moved to the rehearsal, and everybody starts anew
 // star: the most stars by step or gig. open: the last venue that is open. pd: the steps played of each lesson. mine: the tunes and scales that are yours, by id (progress.js).
 // missed: for each tune that is not yours yet, the last day it was missed and on how many days so far (countMissed() in progress.js).
+// lacks: for each gig that was not enough yet, 'notes' or 'time'. again: how close it was the last time, {id, ok, n, need}: ok of n were right or in time, and it takes need. id: the tune that cost the most, or ''. Without the numbers only id (gigEnd() in js/play/sets.js).
 // picked: in a lesson with a choice of tune, the one you picked, by the first of the two (content/lessons.js).
 // lag: how late your piano sounds, in seconds, for each kind of piano as src has it (js/play/lead.js). tapped: the same, as the check of the delay measured it (js/piano/delay.js). None: not measured.
 // touch: how hard you usually strike the keys (keepTouch() in touch.js). None: not known yet.
