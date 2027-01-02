@@ -190,7 +190,10 @@ test('before the send-off comes the part of your tune with the most slips, or th
     const p = byId(id),
       was = save.mode[id];
     delete save.mode[id];
-    assert.ok(p.parts.some(([name]) => name === hardest(p).p.part), id);
+    assert.ok(
+      p.parts.some(([name]) => name === hardest(p).p.part),
+      id,
+    );
     const last = p.parts.at(-1);
     save.mode[id] = {slips: [last[2] - 1]}; // bars are counted from 0 there
     const [, first, end] = p.parts.find(([name]) => name === hardest(p).p.part);
@@ -319,8 +322,7 @@ test('a pedal that stayed down at a third of its marks is told, when nothing els
 });
 
 test('each step of an intro waits for a key or for the pedal, and only the lesson on the pedal asks for it', () => {
-  for (const l of LESSONS)
-    for (const s of l.intro || []) assert.ok(s.foot ? !s.press : s.press, `${l.id}: ${s.say}`);
+  for (const l of LESSONS) for (const s of l.intro || []) assert.ok(s.foot ? !s.press : s.press, `${l.id}: ${s.say}`);
   const of = l => l.parts.some(p => p?.id === 'auraPedal');
   assert.deepEqual(
     LESSONS.filter(l => l.needs || l.intro?.some(s => s.foot)).map(l => l.id),
@@ -505,7 +507,9 @@ test('every tune of a lesson is taught in parts, each with what it takes from be
 test('no tune has octaves in a row in the left hand before the lesson on them, and only its tunes do without the upper note', () => {
   const at = LESSONS.findIndex(l => l.parts.some(p => p.id === 'L33b')),
     octave = n => n.length === 2 && Math.abs(n[0].m - n[1].m) === 12;
-  for (const p of LESSONS.slice(0, at).flatMap(allOf).filter(p => p.ev)) {
+  for (const p of LESSONS.slice(0, at)
+    .flatMap(allOf)
+    .filter(p => p.ev)) {
     let row = 0;
     for (const e of p.ev) {
       const own = e.n.filter(n => left(p, n));
@@ -669,8 +673,7 @@ test('no intro names the big piece, and the rest with two hooks is explained in 
     [],
   );
   const short = p =>
-    !!p.ev &&
-    sheet(p, {width: 808, height: 216}).drawn.some(s => s.rest && Math.abs(s.len / (p.q || 1) - 0.25) < 0.01);
+    !!p.ev && sheet(p, {width: 808, height: 216}).drawn.some(s => s.rest && Math.abs(s.len / (p.q || 1) - 0.25) < 0.01);
   assert.deepEqual(
     LESSONS.filter(l => steps(l).some(say => say.includes('rest with two hooks'))).map(l => l.id),
     [LESSONS.find(l => allOf(l).some(short)).id],
@@ -931,7 +934,11 @@ test('the band thins out after two weak bars, and a clean bar brings somebody ba
   assert.deepEqual(go(3, bad, [0, 1, 2, 3, 0, 1, 4, 5]), [3, 2, 2, 1, 1, 1, 2, 3, 2], 'the drummer stays');
   assert.deepEqual(go(1, bad, [0, 1, 2, 3]), [1, 1, 1, 1, 0], 'also when nobody else is there');
   assert.deepEqual(go(3, bad, [0, 99, 1, 99]), [3, 3, 2, 2, 0], 'a bar without notes of yours changes nothing');
-  assert.deepEqual(go(3, [...bar(0), ...bar(2, 0.25), ...bar(4)], [0, 2, 4]), [3, 3, 3, 0], 'one slip in four is not weak');
+  assert.deepEqual(
+    go(3, [...bar(0), ...bar(2, 0.25), ...bar(4)], [0, 2, 4]),
+    [3, 3, 3, 0],
+    'one slip in four is not weak',
+  );
 });
 
 test('a tune is touched well when it is over the left hand, and loud and soft as printed', () => {

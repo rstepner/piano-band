@@ -1,6 +1,23 @@
 // The pause panel and the controls while you play.
 
-import {$, byKeys, cur, dreaming, flow, g, md, paused, seq, setCur, setG, setPaused, setSeq, src, store, to} from '../state.js';
+import {
+  $,
+  byKeys,
+  cur,
+  dreaming,
+  flow,
+  g,
+  md,
+  paused,
+  seq,
+  setCur,
+  setG,
+  setPaused,
+  setSeq,
+  src,
+  store,
+  to,
+} from '../state.js';
 import {duo} from '../music.js';
 import {LESSONS, lesson} from '../content/lessons.js';
 import {chasing, leaveChase} from '../chase/chase.js';

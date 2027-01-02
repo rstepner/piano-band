@@ -420,9 +420,7 @@ export const SCENARIOS = {
       await t.tap('[data-ob=mic]');
       must(
         'no microphone, and the other ways are there still: ' + (await words(t, '#ob')),
-        /The microphone is off.*Allow the microphone.*Try again.*Keyboard.*on the screen/.test(
-          await words(t, '#ob'),
-        ),
+        /The microphone is off.*Allow the microphone.*Try again.*Keyboard.*on the screen/.test(await words(t, '#ob')),
       );
       must('with nothing over the page', !(await shown(t, SEL.note)));
       await t.tap('[data-ob=screen]');
@@ -649,7 +647,10 @@ export const SCENARIOS = {
       await notes(t, 60);
       await t.adv(700);
       const arc = await said();
-      must('the page and the hand: ' + arc, (await shown(t, '#copy .page svg')) && (await shown(t, '#copy .board svg')));
+      must(
+        'the page and the hand: ' + arc,
+        (await shown(t, '#copy .page svg')) && (await shown(t, '#copy .board svg')),
+      );
       await notes(t, 64, 65);
       await t.adv(700);
       must('the keys on the way change nothing', (await said()) === arc && !(await words(t, '#copy .off')));
@@ -775,10 +776,7 @@ export const SCENARIOS = {
       must('two right ones make the tunes longer', J(s.ear) === J([1, 0]));
       must('the step is done', s.pd[at('L10a')][1] === 1);
       const how = await words(t, '#res .review');
-      must(
-        'the result says it in words: ' + how,
-        how === '2 of 4 tunes right first time.The next ones are longer.',
-      );
+      must('the result says it in words: ' + how, how === '2 of 4 tunes right first time.The next ones are longer.');
       // in the warm-up, all four right: the page after it has a line about them
       await t.evalIn(([k, v]) => localStorage.setItem(k, v), [KEY, J({...FULL, ...through('joyLeft')})]);
       await t.reload();
@@ -926,7 +924,10 @@ export const SCENARIOS = {
           [o, aura.pedal.map(x => aura.ev.findIndex(e => e.p === x))],
         ),
       );
-      must('in time: ' + inTime, inTime.includes('You used it in real music: The pedal.') && !/stayed down/.test(inTime));
+      must(
+        'in time: ' + inTime,
+        inTime.includes('You used it in real music: The pedal.') && !/stayed down/.test(inTime),
+      );
       const down = await ending(async o => {
         await foot(127);
         await t.evalIn(o => robot.play(o), o);
@@ -1059,6 +1060,8 @@ export const SCENARIOS = {
           J(['Left hand: D, F# and A. Right hand: D.', 'Left hand: D, F# and A. Right hand: D, with finger 1.']),
       );
       must('every lit key has its finger: ' + (await fingers()), (await fingers()) === '1 1 3 5');
+      await t.tap('music');
+      await t.tap('leave');
       // both hands, and only the right one plays. Its left hand has one note a bar, so the band never stops
       await choose(t, 'bellsBoth');
       await t.tap('play');
@@ -2675,6 +2678,7 @@ export const SCENARIOS = {
         const {save, store} = await import('/js/state.js');
         save.back.odeEven[0] = save.last.odeEven = '2026-01-14';
         save.back.buns = ['2026-01-14', 0];
+        save.day[0] = '2026-01-14'; // and the day that was done was yesterday
         store();
       });
       await t.reload();
@@ -2687,7 +2691,9 @@ export const SCENARIOS = {
       const day = (await saved(t)).day[1].map(as => as.slice(0, 3).join());
       must(
         'and the day has them: ' + J(day),
-        day[0] === 'back,odeEven,missed' && day.at(-1).startsWith('step,L4,') && !day.some(x => x.startsWith('step,L3,')),
+        day[0] === 'back,odeEven,missed' &&
+          day.at(-1).startsWith('step,L4,') &&
+          !day.some(x => x.startsWith('step,L3,')),
       );
       await t.tap('warmBack');
       await warmUp(t);
@@ -3169,9 +3175,7 @@ export const SCENARIOS = {
       must('nothing to keep yet', !(await shown(t, '#write [data-wr=keep]')));
       const draft = async () => (await saved(t)).draft,
         again = () =>
-          t.evalIn(async () =>
-            (await import('/js/play/write.js')).openWriting((await import('/js/state.js')).to.path),
-          );
+          t.evalIn(async () => (await import('/js/play/write.js')).openWriting((await import('/js/state.js')).to.path));
       // two picks, and then away: they are there again, also after a reload
       for (const i of [0, 1]) await take(i);
       const two = J(await draft());
@@ -3208,7 +3212,9 @@ export const SCENARIOS = {
         ends = picked.tune.map(([p, d]) => p + d);
       must(
         'four chords and a tune over all eight bars: ' + J(picked),
-        picked.h.join() === 'C,Am,Dm,G' && picked.tune.every(([p], i) => p === (ends[i - 1] ?? 0)) && ends.at(-1) === 32,
+        picked.h.join() === 'C,Am,Dm,G' &&
+          picked.tune.every(([p], i) => p === (ends[i - 1] ?? 0)) &&
+          ends.at(-1) === 32,
       );
       await t.evalIn(async () =>
         (await import('/js/play/write.js')).openWriting((await import('/js/state.js')).to.path),
@@ -3876,9 +3882,7 @@ export const SCENARIOS = {
       await t.tap('obPiano');
       must(
         'what to check, and the other ways: ' + (await words(t, '#ob')),
-        /The keyboard does not answer.*off and on.*Try again.*Microphone.*on the screen/.test(
-          await words(t, '#ob'),
-        ),
+        /The keyboard does not answer.*off and on.*Try again.*Microphone.*on the screen/.test(await words(t, '#ob')),
       );
       must('with nothing over the page', !(await shown(t, SEL.note)));
       await t.tap('obPiano');

@@ -14,7 +14,14 @@ const SAG = 0.08;
 
 // g.rounds: one for each time through the part: at your own pace, then in time. bad: the events that went wrong. keys: the wrong key struck at an event, the last one.
 // gone: the notes that were not struck at an event that was given up. off: the events that came early or late. rush: the event where you got ahead of the band. drift, wobble: as in the run, see settle() in lead.js. even: the pairs of a swing tune were even. slow: it was a slow one.
-export const newRound = (slow = false) => ({bad: new Set(), keys: new Map(), gone: new Map(), off: new Map(), rush: null, slow});
+export const newRound = (slow = false) => ({
+  bad: new Set(),
+  keys: new Map(),
+  gone: new Map(),
+  off: new Map(),
+  rush: null,
+  slow,
+});
 export const strayKey = (g, k, x) => {
   g.rounds?.at(-1).keys.set(k, x);
   if (!g.sec && !g.step) g.stray.set(k, x); // for the whole tune, see review()
