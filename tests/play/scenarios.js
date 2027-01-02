@@ -1796,7 +1796,8 @@ export const SCENARIOS = {
       // once, a page of its own asks what the band is called
       const page = () =>
         t.evalIn(() => {
-          const all = [...document.querySelectorAll('#bandname :is(h2, button, input)')].filter(e => e.checkVisibility()),
+          const parts = [...document.querySelectorAll('#bandname :is(h2, button, input)')],
+            all = parts.filter(e => e.checkVisibility()),
             out = all.filter(e => {
               const b = e.getBoundingClientRect();
               return b.left < 0 || b.right > innerWidth || b.top < 0 || b.bottom > innerHeight;
