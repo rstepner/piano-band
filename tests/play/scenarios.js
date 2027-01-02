@@ -381,7 +381,9 @@ export const SCENARIOS = {
       await t.tap('[data-ob=mic]');
       must(
         'no microphone, and the other ways are there still: ' + (await words(t, '#ob')),
-        /The microphone is off.*Allow the microphone.*Try again.*Keyboard.*on the screen/.test(await words(t, '#ob')),
+        /The microphone is off.*Allow the microphone.*Try again.*Keyboard.*on the screen/.test(
+          await words(t, '#ob'),
+        ),
       );
       must('with nothing over the page', !(await shown(t, SEL.note)));
       await t.tap('[data-ob=screen]');
@@ -3605,7 +3607,9 @@ export const SCENARIOS = {
       await t.tap('obPiano');
       must(
         'what to check, and the other ways: ' + (await words(t, '#ob')),
-        /The keyboard does not answer.*off and on.*Try again.*Microphone.*on the screen/.test(await words(t, '#ob')),
+        /The keyboard does not answer.*off and on.*Try again.*Microphone.*on the screen/.test(
+          await words(t, '#ob'),
+        ),
       );
       must('with nothing over the page', !(await shown(t, SEL.note)));
       await t.tap('obPiano');
