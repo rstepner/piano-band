@@ -5557,6 +5557,27 @@ export const SCENARIOS = {
       await t.tap('play');
       must('home stays at the gig', (await bigNow(t)) === 'gig0');
       await both(miss(6));
+      must('more stayed than before', (await words(t, '#res .stayed')).endsWith('Your best crowd here.'));
+      // the words stand clear of the stars and the buttons, whatever kind of result it is
+      for (const kind of ['weak', 'again', 'end']) {
+        const hit = await t.evalIn(kind => {
+          const was = document.body.dataset.kind;
+          document.body.dataset.kind = kind;
+          const box = e => e.getBoundingClientRect(),
+            lines = [...document.querySelectorAll('#res .stayed span')].map(box),
+            on = ['#play', '#again', '#missed', '#res .won'].filter(s => {
+              const e = document.querySelector(s),
+                b = box(e);
+              return (
+                e.checkVisibility() &&
+                lines.some(a => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom)
+              );
+            });
+          document.body.dataset.kind = was;
+          return on.join();
+        }, kind);
+        must(`how many stayed, in a result of the kind ${kind}, is over ${hit}`, !hit);
+      }
       must(
         'nor do two without the one for the notes',
         (await resultOf(t)).stars === 2 && (await saved(t)).open === 0 && /A gig needs/.test(await words(t, '#res')),

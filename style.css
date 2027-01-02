@@ -6513,6 +6513,16 @@ html:not(.upright) .tell:has(.first:not([hidden]) ~ :is(.solo, .delay):not([hidd
 :root:not(.upright) .gigs:has(.offer:not(.closed) small) .offer > span {
   height: calc(166 * var(--u));
 }
+.upright .gigs:has(.offer:not(.closed) small) {
+  .offer > em {
+    flex-basis: 40%;
+  }
+  .offer > span {
+    padding: calc(8 * var(--u)) calc(14 * var(--u));
+    font-size: calc(20 * var(--u));
+    line-height: 1.15;
+  }
+}
 /* what a thing of the shop is good for */
 .perk {
   margin: 0;
