@@ -2933,6 +2933,13 @@ export const SCENARIOS = {
       must('no band yet, and the hand shows', !(await led()) && (await shown(t, '#keys .hand')));
       await t.play('drill', {dur: [0.5], beat: 1070, max: 12});
       must('then the round, with the band', (await led()) && (await running(t)));
+      // the first visit by microphone, which can't tell late from not heard, and then a keyboard: a plain round
+      const plain = await t.evalIn(async () => {
+        const {now, keepLap} = await import('/js/play/part.js');
+        keepLap('G', {steady: false, hard: [3], r: []});
+        return now.parts[now.k].what;
+      });
+      must('by microphone first: ' + plain, plain.includes('One round, then a short tune in this key.'));
     },
   },
   // and after a steady round the second one has the next change. Each of the five has its turn
@@ -4142,6 +4149,17 @@ export const SCENARIOS = {
     store: J({...FULL, ...knowing(upTo(2) - 2)}),
     async run(t) {
       const here = upTo(2) - 2;
+      // a tune comes back, and another version of it is the one left longest
+      const twins = LESSONS.flatMap((_, n) => {
+        const s = n > 3 && knowing(n),
+          ids = Object.keys(s.fin || {}),
+          names = ids.map(id => short(byId(id))),
+          b = names.findLastIndex((x, i) => names.indexOf(x) < i);
+        if (!(b > 0)) return [];
+        const a = ids[names.indexOf(names[b])];
+        return [{...s, last: {...s.last, [ids[b]]: '2025-06-01'}, back: {[a]: ['2026-01-01', 1]}}];
+      });
+      must(`some tunes have two versions: ${twins.length}`, twins.length > 0);
       const plans = await t.evalIn(
         async saves => {
           const [{plan}, {save}, {byId, short}, {taughtAt}] = await Promise.all([
@@ -4160,7 +4178,11 @@ export const SCENARIOS = {
           Object.assign(save, was);
           return out;
         },
-        [knowing(here), ...Array.from({length: 50}, (_, k) => knowing(4 + ((k * 7) % (LESSONS.length - 4)), k))],
+        [
+          knowing(here),
+          ...twins,
+          ...Array.from({length: 50}, (_, k) => knowing(4 + ((k * 7) % (LESSONS.length - 4)), k)),
+        ],
       );
       const [{at: place, or}] = plans;
       must(`from the twelve lessons before number ${here}: ${place}`, place < here && place >= here - 12);

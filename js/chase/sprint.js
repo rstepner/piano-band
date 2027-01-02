@@ -11,6 +11,7 @@ import {useKeys, useMic, wantMic} from '../piano/input.js';
 import {onTurn, win} from '../screens/edges.js';
 import {behind, ghost, line} from './picture/ghost.js';
 import {counts} from './practice.js';
+import {board} from './picture/far.js';
 import {houses} from './picture/houses.js';
 import {paint} from './picture/layers.js';
 import {rider} from './picture/rider.js';
@@ -26,7 +27,7 @@ document.body.insertAdjacentHTML(
 );
 const box = $('sprint'),
   part = q => box.querySelector(q),
-  LAYERS = [road, line, houses, ghost, rider],
+  LAYERS = [road, line, houses, board, ghost, rider],
   HAND = {r: 'right hand', l: 'left hand', b: 'both hands'};
 
 // s: the sprint, or null while the page is closed. now: 'start' the page before it, 'run', 'pause', or 'over'

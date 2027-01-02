@@ -8,10 +8,10 @@ import {c, CREAM, PLUM, view} from './view.js';
 
 const SKY = '#8fd0e6',
   MEADOW = '#79b76f'; // as in the lower edge of the hills
-// secs, near: of a run with an end (../run.js)
-export function far({x = 0, secs, near = 0}, d) {
-  const {W, H, HY} = view,
-    k = Math.max((W * 1.08) / PARTS.hills[2], H / 900),
+const size = () => Math.max((view.W * 1.08) / PARTS.hills[2], view.H / 900);
+export function far({x = 0}, d) {
+  const {W, HY} = view,
+    k = size(),
     side = much => W / 2 - x * much * k,
     drift = (from, speed, way) => ((((from + d * speed) % way) + way) % way) - way / 2; // they come back on the other side
   c.fillStyle = SKY;
@@ -23,13 +23,15 @@ export function far({x = 0, secs, near = 0}, d) {
   c.fillRect(-30, HY, W + 60, 10);
   stamp('hills', side(6), HY + 1, k);
   stamp('woods', side(14), HY + 3, k);
-  sign(side(14), 1 + (calm ? +!!secs : near));
 }
 // Where the street ends: the name of the place you are on the way to, on a board with two posts.
-// big: it grows to twice its size while you come near. Without motion it is large all the time
-function sign(x, big) {
+// It is a layer of its own, over the houses, or they would hide the name once it is large.
+// secs, near: of a run with an end (../run.js). It grows to twice its size while you come near. Without motion it is large all the time
+export function board({x: lane = 0, secs, near = 0}) {
   const {W, H, HY} = view,
-    high = big * Math.max(13, Math.min(H * 0.036, W * 0.05)),
+    x = W / 2 - lane * 14 * size(),
+    once = Math.max(13, Math.min(H * 0.036, W * 0.05)),
+    high = once * (1 + (calm ? +!!secs : near)),
     name = placeName();
   c.save();
   c.font = `800 ${high}px Figtree, system-ui, sans-serif`;
@@ -38,9 +40,11 @@ function sign(x, big) {
   c.lineWidth = 2;
   c.strokeStyle = PLUM;
   const wide = c.measureText(name).width + high * 1.2,
-    top = HY - high * 1.5;
+    // on a wide screen the signs to play hang right over it, so there it grows down over the street
+    top = HY - (W > H ? once : high) * 1.5,
+    foot = Math.max(HY + 3, top + high * 1.7);
   c.fillStyle = PLUM;
-  for (const s of [-1, 1]) c.fillRect(x + (s * wide) / 3 - 1.5, top, 3, HY + 3 - top);
+  for (const s of [-1, 1]) c.fillRect(x + (s * wide) / 3 - 1.5, top, 3, foot - top);
   c.fillStyle = CREAM;
   c.beginPath();
   c.roundRect(x - wide / 2, top, wide, high * 1.45, high * 0.3);
