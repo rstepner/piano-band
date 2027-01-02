@@ -3693,7 +3693,7 @@ test('the chase: what you play right loses its notes, and a miss brings them bac
   assert.ok(!it.sign.bars[0].blank && !ch.known.has('I0') && ch.known.has('V1'));
 });
 // Rides a whole run with a player who misses nothing, or what wrongAt(n) says, without sound. offBeat: right, but never on the beat, so nothing is a boost. Returns how many seconds it took, and what came: {id, placed, beat, keys} for each obstacle. placed: the beat it was put on, beat: the one you got there on.
-async function wholeRun(options, many, wrongAt = () => false, offBeat = false) {
+async function wholeRun(options, many, wrongAt = () => false, offBeat = false, find = 0) {
   const chase = await import('../js/chase/run.js'), // chase.run changes
     {begin, drop, key, step} = chase,
     {per} = await import('../js/chase/moves.js'),
@@ -3736,7 +3736,14 @@ async function wholeRun(options, many, wrongAt = () => false, offBeat = false) {
       const off = offBeat ? 0.4 : 0,
         half = Math.ceil(run.p) + 0.5,
         at = {
-          lanes: j => (offBeat ? (j < n - 1 ? run.p : half) : run.p + 0.3 + j * 0.3),
+          lanes: j =>
+            find
+              ? run.p + (find + j * 0.8) / per(run)
+              : offBeat
+                ? j < n - 1
+                  ? run.p
+                  : half
+                : run.p + 0.3 + j * 0.3,
           leap: j => it.beat - (n - 1 - j) * it.every - off,
           wall: j => it.beat - (row ? (n - 1 - j) * 0.4 : 0) - off,
           tunnel: j => it.beat - 3 + j * 0.5,
@@ -3799,6 +3806,10 @@ test('the chase: whole runs can be played through, and one with a seed is the sa
       assert.ok(secs >= 4.5, `${focus} ${n}: ${secs} seconds`);
     });
   }
+  // and who takes two seconds for the first note of a sign, and a little for each one after it, rides on and on
+  save.chase = {runs: [{}]};
+  const {came: steady} = await wholeRun({seed: 5, start: 80, focus: 'scales', key: 'C'}, 40, undefined, false, 2);
+  assert.equal(steady.length, 40);
   // three hits in a row: in the very first run the van is not there for the first two
   const vans = async chase => {
     save.chase = chase;

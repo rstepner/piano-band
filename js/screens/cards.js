@@ -301,6 +301,8 @@ function put() {
       how(cur).lead &&
       !slowed(cur) &&
       lifted(cur) > tempo(cur);
+  // what stands by the coins. Beside bars to fix there is room for one of the two
+  const notes = [pay?.did, pay?.words].filter(Boolean).slice(0, bars ? 1 : 2);
   // the buttons lie among them, where style.css puts them for this kind of result
   document.body.dataset.kind = key
     ? 'key'
@@ -332,7 +334,7 @@ function put() {
                   `<span class="touch">${starPic(icon, `${what}: ${ok ? 'yes' : 'not yet'}`, ok, WORD[icon])}</span>`,
               )
               .join('')}</div>`
-    }${pay && !silent ? `<div class="pay">${ic('coin')}<b>+${pay.more}</b>${pay.did || pay.words ? `<small>${[pay.did, pay.words].filter(Boolean).join('<br>')}</small>` : ''}</div>` : ''}${next}</div>`;
+    }${pay && !silent ? `<div class="pay">${ic('coin')}<b>+${pay.more}</b>${notes.length ? `<small>${notes.join('<br>')}</small>` : ''}</div>` : ''}${next}</div>`;
   $('faster').hidden = !more || !!end;
   if (more) {
     $('faster').innerHTML = `${ic('bpm')}${tempo(cur)} to ${lifted(cur)}`;
