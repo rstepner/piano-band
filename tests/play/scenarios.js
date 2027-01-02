@@ -2552,8 +2552,12 @@ export const SCENARIOS = {
   'scale-in-lesson': {
     store: J({...FULL, ...doneTo(upTo(4))}),
     async run(t) {
-      await playStop(t, 4, at('L12a'));
-      for (const id of ['L12a', 'Bm1', 'chBm']) {
+      for (const id of ['L12a', 'chD', 'D1l']) {
+        if (id === 'L12a') await playStop(t, 4, at(id));
+        if (id === 'chD') {
+          await t.tap('homeBtn');
+          await playStop(t, 2, at(id)); // a lesson with its chords and its scale
+        }
         const page = await words(t, '#warm .tell');
         must(`no tune is promised before ${id}: ${page}`, !page.includes('tune in this key'));
         await t.tap('warmGo');
@@ -3134,7 +3138,10 @@ export const SCENARIOS = {
       must('the last page stays', await shown(t, SEL.warm));
       await t.tap(SEL.when('work'));
       await says('page', 'After work it is. See you then.', 'Tomorrow Ode to Joy comes back.');
-      must('the answer is kept, and the buttons go', (await saved(t)).when === 'work' && !(await shown(t, SEL.when('bed'))));
+      must(
+        'the answer is kept, and the buttons go',
+        (await saved(t)).when === 'work' && !(await shown(t, SEL.when('bed'))),
+      );
       await t.press(96);
       must('the highest key goes home', (await screen(t)) === 'front');
       const done = ['Done for today', 'Tomorrow Ode to Joy comes back. After work, as you said.'];

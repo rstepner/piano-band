@@ -159,7 +159,7 @@ const CHANGES = [
     from: 59, // no lesson moved
     by: 0,
     start: {},
-    leads: '',
+    leads: '1606:-1832676282',
   },
 ];
 export const LIST = CHANGES.length;

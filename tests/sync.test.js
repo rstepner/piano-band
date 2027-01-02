@@ -217,6 +217,8 @@ test('an old save: each step goes where its music is now, with its stars', () =>
         {pd, star} = renumber({list: 1, pd: {[`L${i + 1}`]: {[k]: 1}}, star: {[at]: 2, gig3: 3}});
       // lesson 3 has it as the other tune of a choice now, and no step of its own
       if (what === 'bellsEven') return assert.deepEqual([pd, star], [{}, {gig3: 3}], at);
+      // the chords of A minor, and the second scale and the chords of B minor, are in no lesson any more
+      if (['chAm', 'Bm1', 'chBm'].includes(what)) return assert.deepEqual([pd, star], [{}, {gig3: 3}], at);
       const [to] = Object.keys(star).filter(x => x !== 'gig3'),
         [l, n] = to.split('.');
       assert.deepEqual([stepAt(to), star[to], star.gig3], [what, 2, 3], at);
@@ -298,6 +300,43 @@ test('an old save from the lesson on three chords: who played the tune need not 
     ['L6a', 'susannaFits', 'susannaChords'],
     {[`${l.id}.2`]: 3},
   ]);
+});
+test('an old save from the lessons on A minor, E minor and B minor: what is gone is dropped, who played the carol need not play its first half, and none that was learned opens again', () => {
+  const was = structuredClone(state),
+    all = ['nunSich', 'restYe', 'king'].map(id => LESSONS.find(l => tuneOf(l).id === id)),
+    carried = (steps, mine, star = {}) => {
+      Object.keys(state).forEach(k => delete state[k]);
+      const pd = Object.fromEntries(all.map((l, i) => [l.id, Object.fromEntries(steps[i].map(k => [k, 1]))]));
+      Object.assign(state, structuredClone(was), renumber({list: 6, pd, mine, star}));
+      return all.map(l => [l.parts.filter((_, k) => state.pd[l.id]?.[k]).map(p => p.id || p.kind), learned(l)]);
+    },
+    [a, e, b] = all.map(l => l.id),
+    whole = [
+      [0, 1, 2, 3],
+      [0, 1, 2, 3],
+      [0, 1, 2, 3, 4],
+    ];
+  assert.deepEqual(
+    carried(whole, {nunSich: 1, restYe: 1, king: 1}, {[a + '.1']: 3, [a + '.3']: 2, [e + '.3']: 3, [b + '.4']: 1}),
+    [
+      [['Am1', 'Ear', 'nunSich'], true],
+      [['emNat', 'fifths', 'Read', 'restHalf', 'restYe'], true],
+      [['L12a', 'Ear', 'king'], true],
+    ],
+  );
+  assert.deepEqual(state.star, {[a + '.2']: 2, [e + '.4']: 3, [b + '.2']: 1});
+  const some = [
+    [0, 1],
+    [0, 1, 2],
+    [0, 1, 2],
+  ];
+  assert.deepEqual(carried(some, {}), [
+    [['Am1'], false],
+    [['emNat', 'fifths', 'Read'], false],
+    [['L12a'], false],
+  ]);
+  Object.keys(state).forEach(k => delete state[k]);
+  Object.assign(state, was);
 });
 test('a save from before the first two changes goes through both of them', () => {
   for (const [id, steps] of Object.entries(OLD))

@@ -214,7 +214,13 @@ export const REHEARSALS = [
         parts: [
           ['The high line', 9, 12, 1, 'The thumb takes A, so that the hand can go up to the high E.'],
           ['Comfort and joy', 13, 15, 0, 'Lean on the long note, and let the two short ones be light.'],
-          ['The run home', 16, 19, 0, 'Up to E with one finger for each key. Coming down, finger 3 goes over the thumb.'],
+          [
+            'The run home',
+            16,
+            19,
+            0,
+            'Up to E with one finger for each key. Coming down, finger 3 goes over the thumb.',
+          ],
         ],
         src: '"Carols Old and Carols New", 1918, no. 722, soprano, read from a typed copy (Open Hymnal Project). Left hand written for the game, its roots after that setting',
         k: 1,

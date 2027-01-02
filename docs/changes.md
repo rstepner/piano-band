@@ -42,6 +42,9 @@ One entry for each thing you may want to change: where it is, and the rules that
   - A lesson whose new thing is hard for both hands has a second tune, right after the first (ADR 0008).
     - It is one more `tune()` at the end of `parts`, with parts of its own, none of them for one hand. The lesson then goes by this one (`tuneOf()` in `js/play/progress.js`), and the first only has to be played to its end.
     - No lesson is added, so `CHANGES` in `js/renumber.js` needs only the new sum in its last entry, and the tune that shows that an old save is past it.
+  - A tune that is long for one day can come in two halves: its first half is a step of its own before the whole tune, so that a day can end between them. So far only the carol in E minor does.
+    - The first half has `half: true` and its own `parts`. The whole tune then has only the parts that are new, and the first half stands in `KNOWN` in `tests/content.test.js`.
+    - The first half is not in the songbook and never comes back (`mayComeBack()` in `js/play/progress.js`), as the whole tune does both.
   - The step before the tune practises the hardest thing in it.
   - After hands together, no more than two lessons in a row are for one hand.
 - **The show at the start of a lesson:** `SHOWS` in `js/content/shows.js`, one entry for a lesson, by the id of its first step. The top of the file says how to write one. `js/draw/show.js` draws it and `js/play/copy.js` plays it. The lamp shows it again. A lesson without an entry starts with its tune, its intro or its bit.

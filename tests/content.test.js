@@ -2070,6 +2070,28 @@ test('a new tune comes back after a day, a week and a month, and then no more', 
   assert.equal(save.held[p.id], 3, 'a first return does not take any of it away');
   Object.assign(save, {back, mine, fin, held});
 });
+test('the first half of a tune is a step of its lesson, with the notes of the whole one, and it never comes back', async () => {
+  const {SONGBOOK} = await import('../js/content/pieces.js'),
+    halves = LESSONS.flatMap(l => l.parts).filter(p => p.half),
+    {back, fin} = save;
+  assert.deepEqual(
+    halves.map(p => p.id),
+    ['restHalf'],
+  );
+  for (const p of halves) {
+    const {parts} = LESSONS.find(l => l.parts.includes(p)),
+      next = parts[parts.indexOf(p) + 1],
+      played = q => q.ev.map(e => [e.p, e.f, e.n.map(n => n.m)]);
+    assert.deepEqual(played(p), played(next).slice(0, p.ev.length), p.id);
+    assert.ok(!SONGBOOK.some(x => x.id === p.id) && SONGBOOK.some(x => x.id === next.id), p.id);
+    Object.assign(save, {back: {}, fin: {}});
+    for (const ok of [true, false]) assert.equal(keepComing(p, ok), '');
+    assert.deepEqual([save.back, mayComeBack(p.id)], [{}, false]);
+    keepComing(next, true);
+    assert.ok(save.back[next.id], 'the whole one does');
+  }
+  Object.assign(save, {back, fin});
+});
 test('of the tunes that are due a missed one comes first, then the newest, then the week and the month', () => {
   const {back, mine, through, last, day} = save,
     order = () => duesBack('2026-03-01').map(x => `${x.id} ${x.missed ? 'missed' : x.how}`);
