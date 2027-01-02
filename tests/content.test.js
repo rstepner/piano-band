@@ -1162,7 +1162,14 @@ test('a turn between two parts that were played elsewhere is over with them, and
   const was = {...save},
     {id} = LESSONS[5],
     at = pd => {
-      const parts = [['step', id, 0], ['bit', id, 1, 0], ['bit', id, 1, 1], ['turn', 'cde'], ['bit', id, 1, 2], ['step', id, 1]]; // prettier-ignore
+      const parts = [
+        ['step', id, 0],
+        ['bit', id, 1, 0],
+        ['bit', id, 1, 1],
+        ['turn', 'cde'],
+        ['bit', id, 1, 2],
+        ['step', id, 1],
+      ];
       Object.assign(save, {pd: {[id]: pd}, day: [run.today(), parts, [1, 1, 1, 0, 0, 0], 3, 100]});
       return dayNow();
     };

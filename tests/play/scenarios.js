@@ -4578,7 +4578,7 @@ export const SCENARIOS = {
   // in the middle of a long tune comes one short thing you know, and then the tune goes on. You can leave in the middle of it. When the day is full it is the first to go
   'known-between': {
     front: true,
-    store: J({...NEW, ...doneTo(5), open: 1, star: {gig0: 2}, riffed: 1, flag: {beat: 1}, last: {cde: '2026-01-10'}}),
+    store: J({...NEW, ...doneTo(5), open: 1, star: {gig0: 2}, riffed: 1, flag: {beat: 1}, last: {cde: '2026-01-14'}}),
     async run(t) {
       const id = at('bellsBoth'),
         page = () => words(t, SEL.warm),
@@ -4597,8 +4597,14 @@ export const SCENARIOS = {
         return all;
       });
       must('first with it: ' + J(plans), plans[0][0] === 11 && plans[0][1]);
-      must('then the same tune without it', plans.some(([n, has]) => n === 11 && !has)); // prettier-ignore
-      must('and never in place of the tune', plans.every(([n, has]) => n === 11 || !has)); // prettier-ignore
+      must(
+        'then the same tune without it',
+        plans.some(([n, has]) => n === 11 && !has),
+      );
+      must(
+        'and never in place of the tune',
+        plans.every(([n, has]) => n === 11 || !has),
+      );
       await t.enter('career');
       const {day} = await saved(t),
         k = turnAt(day[1]),
@@ -4617,7 +4623,8 @@ export const SCENARIOS = {
       }, k);
       await t.reload();
       await t.enter('career');
-      must('the page says what it is: ' + (await page()), (await page()).includes('One round of something you know. Then the tune goes on.')); // prettier-ignore
+      const what = await page();
+      must('the page says what it is: ' + what, what.includes('One round of something you know. Then the tune goes on.'));
       await t.tap('warmGo');
       must('it is played', await running(t));
       await t.tap('pauseBtn');
@@ -4640,12 +4647,13 @@ export const SCENARIOS = {
           turn = () => dayAhead().find(([what]) => what === 'turn')?.[1],
           drill = turn();
         save.keys = Object.fromEntries(['C', 'G', 'D'].map((of, i) => [of, {level: 1, day: `2026-01-0${i + 1}`}]));
+        save.slower = 0.8; // so that there is room
         const ahead = dayAhead(),
           keys = ahead.filter(([what]) => what === 'key').map(as => as[1]);
         return {drill, keys, key: ahead.find(([what]) => what === 'turn')?.[1]};
       });
       must('another drill: ' + J(other), !!other.drill && other.drill !== 'beats');
-      must('a key, and none that the day has anyway: ' + J(other), !other.key || (/^D/.test(other.key) && !other.keys.includes(other.key))); // prettier-ignore
+      must('a key, and none that the day has anyway: ' + J(other), /^D/.test(other.key) && other.keys.length === 2);
     },
   },
   // a tune of today that has a hard stretch: that goes round until it is clean twice, with the band after it, and then all of it. However it went, the day has its end
@@ -5123,7 +5131,7 @@ export const SCENARIOS = {
         title = () => words(t, '#warm .tell h2'),
         on = () => t.evalIn(async () => (await import('/js/state.js')).g?.p.id || '');
       await t.evalIn(async id => {
-        const [{rehearse}, {LESSONS}, {save}] = await Promise.all([
+        const [{rehearse}, {LESSONS}, {save, store}] = await Promise.all([
             import('/js/play/rehearsal.js'),
             import('/js/content/lessons.js'),
             import('/js/state.js'),
@@ -5131,6 +5139,7 @@ export const SCENARIOS = {
           l = LESSONS.find(l => l.id === id);
         delete save.pd[id];
         for (const p of l.parts) delete save.mine[p.id];
+        store();
         rehearse(l, true);
       }, l);
       await t.adv(100, 'the lesson on the loop');
@@ -5150,16 +5159,8 @@ export const SCENARIOS = {
         // four wrong keys: it goes on to the end all the same
         const slips = {1: 'wrong', 2: 'wrong', 3: 'wrong', 4: 'wrong'};
         await t.play(id, {dur: [2], ledBeat: 60000 / byId(id).bpm, max: byId(id).ev.length, slips});
-        must(
-          `after it: ${next || 'the page'}`,
-          await t.evalIn(
-            next =>
-              robot.advance(8000, () =>
-                next ? robot.has('body.run') && !robot.has('.ev.hit') : robot.has('#warm:not([hidden])'),
-              ),
-            next,
-          ),
-        );
+        for (let i = 0; i < 80 && (await on()) === id; i++) await t.adv(100);
+        must(`after it ${next || 'the page'}: ${await on()}`, (await on()) === next);
       }
       const after = await words(t, SEL.warm),
         now = await saved(t);

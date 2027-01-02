@@ -664,7 +664,8 @@ export const warmup = () => (plan().some(x => x.step) ? sitting() : starts({part
 // In the middle of a long tune (between in content/lessons.js) comes one short thing you know, and then the tune goes on (ADR 0014). It is one round of the key you left longest, or with none the drill of an earlier lesson that you left longest: its id, and nothing when there is none.
 // Nothing that was played today, that lesson l has itself, or that is in met, the other parts of the day.
 function knownThing(l, met) {
-  const has = p => [...stepsOf(l), ...met.map(x => x.plays)].some(x => x && (p.of ? x.of === p.of : x.id === p.id)),
+  const there = [...stepsOf(l), ...met.map(x => x.plays)].filter(Boolean),
+    has = p => there.some(x => (p.of ? x.of === p.of : x.id === p.id)),
     key = dues([...SC1, ...CH]).find(p => !playedNow(p) && !has(p)),
     drills = LESSONS.slice(0, LESSONS.indexOf(l)).flatMap(x => {
       const done = stepsDone(x);
