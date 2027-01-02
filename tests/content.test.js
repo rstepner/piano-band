@@ -317,6 +317,35 @@ test('a hand that did not play is named, with its note', async () => {
   assert.deepEqual([...part([third]).some], [[third, [48]]], 'only its head is pink');
 });
 
+test('a stretch for one hand takes the hand with more slips', async () => {
+  const {weakHand} = await import('../js/play/tale.js'),
+    p = byId('starBroken'), // its second bar: three events for both hands, then one for the left alone
+    isLeft = n => left(p, n),
+    of = (k, lh) => p.ev[k].n.filter(n => isLeft(n) === lh),
+    hand = ({bad = [], keys = [], gone = [], stray = [], a = 4, b = 7}) =>
+      weakHand({
+        p,
+        ev: p.ev,
+        gone: new Map(gone),
+        stray: new Map(stray),
+        sec: {a, b, bad: new Set(bad), keys: new Map(keys)},
+      });
+  assert.deepEqual(
+    [4, 5, 6, 7].map(k => [of(k, true).length, of(k, false).length].join()),
+    ['1,1', '1,1', '1,1', '1,0'],
+  );
+  const right = k => of(k, false)[0].m,
+    low = k => of(k, true)[0].m;
+  assert.equal(hand({keys: [[4, right(4) + 1]]}), 'r', 'a wrong key near the note of the right hand');
+  assert.equal(hand({keys: [[4, low(4) - 1]]}), 'l');
+  assert.equal(hand({gone: [[5, of(5, false)]]}), 'r', 'it was missing with the band');
+  assert.equal(hand({stray: [[5, right(5) + 1]]}), 'r', 'a wrong key with the band');
+  assert.equal(hand({bad: [4]}), 'l', 'both alike: the left one');
+  assert.equal(hand({bad: [4, 7], keys: [[4, right(4) + 1]]}), 'l', 'one each');
+  assert.equal(hand({keys: [[0, right(0) + 1]], bad: [5]}), 'l', 'only what is in the stretch counts');
+  assert.equal(hand({keys: [[7, low(7) + 1]], a: 7}), '', 'notes for one hand only');
+});
+
 test('even pairs in a swing tune are told as that, when they cost time', async () => {
   const {EVEN, newRound, review, tale} = await import('../js/play/tale.js'),
     {evenPairs} = await import('../js/play/score.js'),

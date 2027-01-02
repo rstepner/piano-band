@@ -27,6 +27,7 @@ export const newRound = (slow = false) => ({
 export const strayKey = (g, k, x) => {
   g.rounds?.at(-1).keys.set(k, x);
   if (!g.sec && !g.step) g.stray.set(k, x); // for the whole tune, see review()
+  g.sec?.keys?.set(k, x); // for the stretch, see weakHand()
 };
 // Before the marks of a round in time are wiped, they are kept. At your own pace before it only a wrong key counts: there you may take as long as you like. Where you lead all the way, as by microphone, that round is the one that counts.
 export function closeRound(g) {
@@ -156,6 +157,22 @@ export const someGone = (ev, bad, gone) =>
       .map(k => [ev[k].k, gone.get(k).map(n => n.m)]),
   );
 const nearest = (e, x) => [...e.n].sort((a, b) => Math.abs(a.m - x) - Math.abs(b.m - x))[0]; // the note of e that key x was meant for
+// The hand, 'l' or 'r', with more slips in the stretch that is practised (g.sec), and of two alike the left one. Nothing when the stretch has notes for one hand only.
+// It goes by the wrong keys and by what was missing with the band. Where neither is known, every hand with a note there counts.
+export function weakHand({p, ev, sec, gone, stray}) {
+  const hand = n => (left(p, n) ? 'l' : 'r'),
+    all = ev.slice(sec.a, sec.b + 1),
+    slips = {l: 0, r: 0};
+  if (!duo(p) || new Set(all.flatMap(e => e.n.map(hand))).size < 2) return '';
+  all.forEach((e, i) => {
+    const k = sec.a + i,
+      key = sec.keys.get(k) ?? stray.get(k),
+      notes = [...(gone.get(k) || []), ...(key === undefined ? [] : [nearest(e, key)])];
+    if (!notes.length && sec.bad.has(k)) notes.push(...e.n);
+    for (const h of new Set(notes.map(hand))) slips[h]++;
+  });
+  return slips.r > slips.l ? 'r' : 'l';
+}
 // The hand, 'l' or 'r', that left out all it had in half or more of the events with notes for both. Nothing when both did. keys: the wrong keys struck, as a hand that struck one did play.
 function handGone(p, ev, gone, keys) {
   if (!duo(p)) return '';

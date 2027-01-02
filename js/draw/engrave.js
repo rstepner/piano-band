@@ -26,7 +26,7 @@
 //   events  for each event: x, system, bar (counted on the page from 0), top and bottom (y in its line)
 //   drawn   every printed note, chord and rest with the length its shape says, for tests/content.test.js
 // Inside a line: .bar (tint, one a bar), .ev with data-i (all that belongs to one event).
-// In it <ellipse> is a note head, with its key in data-m: .low on the lower staff, .tied when it only carries on a note that was struck before. .name is the letter, .name.chord the chord.
+// In it <ellipse> is a note head, with its key in data-m: .low on the lower staff, .lh of the left hand on the upper one, .tied when it only carries on a note that was struck before. .name is the letter, .name.chord the chord.
 // Every sign says what it is in data-g, by its name in glyphs.js.
 
 import {
@@ -686,7 +686,7 @@ export function sheet(
       hi = s.heads[s.heads.length - 1].pos,
       dots = new Set(),
       alone = s.base < 1 && s.run.length === 1;
-    const cls = [st && 'low', s.from && 'tied'].filter(Boolean).join(' '),
+    const cls = [st ? 'low' : grand && s.left && 'lh', s.from && 'tied'].filter(Boolean).join(' '),
       kind = cls && ` class="${cls}"`;
     let g = '';
     const ledger = pos => {

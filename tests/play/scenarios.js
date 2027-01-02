@@ -1887,6 +1887,70 @@ export const SCENARIOS = {
       must('and that is no speed you chose', practice === undefined);
     },
   },
+  // The hardest bar of a tune for both hands goes wrong: the right hand plays it alone and the band has the left, also the last note, which is for the left hand only. Then both are asked again.
+  'one-hand-stretch': {
+    store: J(FULL),
+    async run(t) {
+      const dur = lengths(byId('starBroken')),
+        turn = () => words(t, '#turn'),
+        faint = () =>
+          t.evalIn(() =>
+            [false, true]
+              .map(low =>
+                [...document.querySelectorAll('#score .ev ellipse')]
+                  .filter(e => e.matches('.low') === low)
+                  .every(e => getComputedStyle(e).opacity === '0.25'),
+              )
+              .join(),
+          ),
+        sec = () =>
+          t.evalIn(async () => {
+            const {g} = await import('/js/state.js');
+            return g.sec && [g.sec.a, g.sec.b, g.sec.one, g.wrong + g.skips - g.sec.w - g.sec.s].join();
+          });
+      await choose(t, 'starBroken');
+      await t.tap('play');
+      // three times the right hand is missing in bar 2. No key in its last beat, as the band has stopped by then
+      for (let i = 0; i < 3; i++) {
+        await t.play('starBroken', {dur, ledBeat: 790, beat: 940, max: 4});
+        await t.play('starBroken', {dur, ledBeat: 790, beat: 940, max: 3, hand: 'l'});
+        await t.adv(700, 'the right hand is missing');
+      }
+      must('a stretch of two bars: ' + (await sec()), (await sec()) === '0,7,,0');
+      const bar2 = {4: 'wrong', 5: 'wrong', 6: 'wrong'};
+      for (let i = 0; i < 2; i++) await t.play('starBroken', {dur, beat: 940, max: 8, slips: bar2});
+      must('only bar 2: ' + (await turn()), (await turn()) === 'Only bar 2 now' && (await sec()) === '4,7,,0');
+      await t.play('starBroken', {dur, beat: 940, max: 4, slips: {0: 'wrong'}});
+      must(
+        'then one hand: ' + (await turn()),
+        (await turn()) === 'Right hand only. The band plays the left.' && (await sec()) === '4,7,r,0',
+      );
+      await t.adv(2000, 'the words are over');
+      must('the left hand is faint: ' + (await faint()), (await faint()) === 'false,true');
+      const at = () => t.evalIn(() => robot.at()),
+        low = await t.evalIn(() => robot.read(4, 'l')[0]);
+      await t.press(low);
+      must('a key of the left hand is neither right nor wrong: ' + (await sec()), (await sec()) === '4,7,r,0');
+      must('and the note still waits', (await at()) === 4);
+      await t.play('starBroken', {dur, beat: 940, max: 3, hand: 'r'});
+      must('three keys of the right hand, and the last note is for the left: ' + (await at()), (await at()) === 7);
+      await t.adv(1500, 'the band plays it');
+      must(
+        'both hands again: ' + (await turn()),
+        (await turn()) === 'Now both hands' && (await sec()) === '4,7,,0',
+      );
+      must('and nothing is faint: ' + (await faint()), (await faint()) === 'false,false');
+      await t.adv(2000, 'the words are over');
+      const [l, r] = await t.evalIn(() => [robot.read(4, 'l')[0], robot.read(4, 'r')[0]]);
+      await t.press(r);
+      must('one hand is not enough now', (await at()) === 4);
+      await t.press(l);
+      must('both are', (await at()) === 5);
+      await t.play('starBroken', {dur, beat: 940, max: 3});
+      await t.adv(100);
+      must('after five rounds the band is back', !(await sec()) && (await t.evalIn(() => robot.has('body.led'))));
+    },
+  },
   // a tune in a key you know well goes faster only after a run with at most one slip in ten notes, though fewer right ones have their stars too. The button for it is never the yellow one
   'faster-offer': {
     store: J({...FULL, keys: {C: {level: 5}}}),

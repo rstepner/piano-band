@@ -19,12 +19,15 @@ import {
   drill,
   goAlong,
   inBar,
+  lend,
+  lent,
   ownPace,
   roll,
   secGo,
   together,
   touch,
   turn,
+  yours,
 } from './lead.js';
 import {awake, getReady, ticking} from './clock.js';
 import {deaf, turns} from './feel.js';
@@ -43,7 +46,7 @@ import {notYet, shutStrip, teach, teachTick} from './teach.js';
 import {menu} from '../screens/menu.js';
 import {change, secondVisit} from './change.js';
 import {encoring, listening, rehearsing, rungNow, secondTime, seenIt} from './part.js';
-import {backing, ghosts, upTo} from './band.js';
+import {backing, ghosts, other, upTo} from './band.js';
 import {buttons, card} from '../screens/page.js';
 
 // you lead: is this the key the music waits for?
@@ -54,6 +57,10 @@ export function judge(m, ts) {
   if (g.shift === null && !g.p.read) g.shift = octaveOff(e, m) ?? null;
   const x = m - (g.shift || 0),
     is = n => n.m === x;
+  if (g.sec?.one && !yours(e).some(is)) {
+    if ([e, g.ev[g.i + 1]].some(a => a && lent(a).some(is))) return; // the band has that hand: neither right nor wrong
+    if (!yours(e).length) return overtake(x, struckAt(ts)) ? judge(m, ts) : undefined;
+  }
   // the thumb of an octave that counted already, unless the note is asked for anew
   if (g.upper.has(x) && !lacking(g.p, e, m => m === x - 12).some(is)) return void g.upper.delete(x);
   if (e.n.some(is)) return rightKey(e, m, x, ts);
@@ -61,10 +68,27 @@ export function judge(m, ts) {
   wrongKey(e, m, x, ts);
 }
 
+// Only the other hand has notes now, and you strike your next note already, x, at time t: the band leaves out what is before it, and takes your speed. False when x is not that note.
+function overtake(x, t) {
+  const k = g.ev.findIndex((a, i) => i > g.i && i <= g.sec.b && yours(a).length);
+  if (k < 0 || !yours(g.ev[k]).some(n => n.m === x)) return false;
+  const from = g.ev[g.i === g.sec.a ? g.i : g.i - 1].p,
+    {last} = g,
+    beat = Math.max(0, t - last) / span(g.p, from, g.ev[k].p);
+  while (g.i < k) {
+    el(g.i).setAttribute('class', 'ev hit');
+    advance(g.i + 1, last + span(g.p, from, g.ev[g.i].p) * beat);
+  }
+  return true;
+}
+// the notes of event e that the band plays for you, when only one hand is yours
+const playTheirs = (e, t) =>
+  lent(e).forEach(n => other({p: e.p, m: n.m, d: n.len ?? e.d}, Math.max(ctx.currentTime, t)));
+
 function rightKey(e, m, x, ts) {
   g.off = 0;
   const t = struckAt(ts);
-  if (!g.got.size) g.got.from = t;
+  if (!g.got.size || !g.got.from) g.got.from = t;
   if (!g.got.has(x)) struck(e, x, t);
   inStep(t);
   g.got.add(x);
@@ -112,7 +136,7 @@ function hint(e, need, x, octaves) {
   if (named) el(g.i).classList.add('help');
   if (g.miss > (g.sec ? 1 : 2))
     showKeys(
-      e.n.map(n => n.m),
+      yours(e).map(n => n.m),
       finger ? {[need.m]: finger} : {},
     );
   if (g.sec) return say(not);
@@ -353,7 +377,7 @@ function hit(k, t) {
     const beats = span(g.p, before.p, e.p),
       dt = Math.max(0.03, t - g.last),
       q = dt / (beats * g.per); // 1: as fast as you were playing
-    if (inOrder && g.r.length > 2 && isLong(g.p, before) && q < 0.6) cut(g.i - 1); // the next note came before the long one was over
+    if (inOrder && g.r.length > 2 && isLong(g.p, before) && yours(before).length && q < 0.6) cut(g.i - 1); // the next note came before the long one was over
     if (inOrder)
       (g.sec || g).r.push({
         q: dt / beats,
@@ -367,6 +391,7 @@ function hit(k, t) {
     // A note counts toward the band when it is roughly in time. In reading practice it only has to come before the hint.
     if (inOrder && !dreaming() && !bare(g.p) && (g.p.read ? !g.stall : q > 0.5 && q < 2)) earn();
   }
+  playTheirs(e, t);
   backing(e, t);
   ghosts(e.p, e.p + e.sp, t);
   advance(k + 1, t);
@@ -417,8 +442,9 @@ export function advance(i, t) {
   if (g.sec && i > g.sec.b) return secEnd();
   if (i >= g.ev.length && g.o.slip) return round();
   if (i >= g.ev.length) return g.p.loop && !seq ? lap() : finish();
+  lend();
   mark();
-  coach(i);
+  if (!g.sec?.one) coach(i);
   if (src === 'mic') aim(i);
 }
 
@@ -467,7 +493,7 @@ function waitForYou() {
   if (named) el(g.i).classList.add('help');
   if (lit)
     showKeys(
-      due.n.map(n => n.m),
+      yours(due).map(n => n.m),
       fingers,
     );
   if (seq?.finale) return say(notes);
@@ -500,14 +526,18 @@ function fingersOf(e, notes) {
 }
 
 // You lead, but a solo keeps its beat: a printed note you leave out there goes by, and the band plays on.
+// In a stretch for one hand, what only the other hand has goes by too, when it is due at your speed.
 function carryOn() {
-  if (g.lead || g.hear || (!g.p.jam && !g.p.calls)) return;
+  if (g.lead || g.hear || (!g.p.jam && !g.p.calls && !g.sec?.one)) return;
   const e = g.ev[g.i],
-    pv = g.ev[g.i - 1];
-  if (!e.jam || !pv || g.i === g.sec?.a) return;
-  const due = g.last + span(g.p, pv.p, e.p) * g.per;
-  if (ctx.currentTime < due + 0.4 * g.per) return;
-  evs()[pg(g.i)].setAttribute('class', 'ev');
+    pv = g.ev[g.i - 1],
+    begins = g.i === g.sec?.a,
+    alone = !yours(e).length;
+  if (!alone && (!e.jam || !pv || begins)) return;
+  const due = g.last + (begins ? 0.5 : span(g.p, pv.p, e.p) * g.per); // half a second after the words of the stretch, as in upTo()
+  if (ctx.currentTime < due + (alone ? 0 : 0.4 * g.per)) return;
+  evs()[pg(g.i)].setAttribute('class', alone ? 'ev hit' : 'ev');
+  playTheirs(e, due);
   backing(e, due);
   if (g.gh) ghosts(e.p, e.p + e.sp, due);
   advance(g.i + 1, due);

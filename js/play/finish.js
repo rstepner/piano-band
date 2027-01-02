@@ -56,6 +56,7 @@ import {
   stepUp,
   tellLag,
   turn,
+  yours as own,
 } from './lead.js';
 import {
   STEADY,
@@ -74,7 +75,7 @@ import {
 import {jobDone} from './jobs.js';
 import {nextTune} from './after.js';
 import {putUp, seqNext} from './sets.js';
-import {closeRound, gotAhead, newRound, review, someGone, tellHow} from './tale.js';
+import {closeRound, gotAhead, newRound, review, someGone, tellHow, weakHand} from './tale.js';
 import {taped} from './tape.js';
 import {keepTouch, touchSays, touched} from './touch.js';
 import {
@@ -106,7 +107,7 @@ import {upTo} from './band.js';
 import {LESSONS, allOf, lesson, stepsOf} from '../content/lessons.js';
 import {joined} from '../scenes/scenes.js';
 import {ROOM} from '../content/venues.js';
-import {many} from '../util.js';
+import {many, upper} from '../util.js';
 
 // a new member gets a moment of their own, once the tune or the set is over
 const joins = [];
@@ -688,10 +689,12 @@ function stepEnd(enough) {
 // Slips in the practice stretch do not count in the result, they only decide whether it goes round again.
 // It goes round until it was clean twice in a row: once can be luck. After the fifth time you go on anyway, and it comes back on a later day, so that nobody is stuck.
 // When HARD rounds of it went wrong, only its hardest bar goes round, as the same task once more teaches little. That one clean twice, and all of it comes once.
+// When that one goes wrong too, in a tune for two hands, one hand is yours and the band plays the other (g.sec.one): until it was clean once, or ALONE rounds of it went wrong. Then both hands again.
 // A whole part of a tune is no such stretch: it goes on in time, and comes again in the tune. There four notes in five right, or two times, are enough.
 const CLEAN = 2,
   MOST = 5, // of the stretch and its hardest bar together
   HARD = 2, // a number to tune
+  ALONE = 2, // the same
   TIMES = 2;
 // It would not go today: the tune is due from tomorrow on, and comes with these bars first (backAgain() in rehearsal.js). Another tune may come before it, and then no day is named (comesAgain()). Only the tunes of the lessons have such a day. A scale and the chords of a key have days of their own (dues() in keys.js).
 function leaveIt(p) {
@@ -712,7 +715,7 @@ export function secEnd() {
   s.r = [];
   if (s.drill) return drillEnd(!slips && steady);
   s.times++;
-  s.clean = slips ? 0 : s.clean + 1;
+  s.clean = slips || s.one ? 0 : s.clean + 1; // with one hand it is not clean yet
   const clean = s.clean >= CLEAN;
   if (g.p.part ? s.times >= TIMES || slips <= (s.b - s.a + 1) / 5 : clean && !s.small) return secOver();
   if (s.times >= MOST || s.full) return secOver(leaveIt(g.p));
@@ -724,13 +727,28 @@ export function secEnd() {
     }
   }
   const only = !g.p.part && !s.small && s.fails >= HARD && smaller();
-  if (only) {
-    secGo(only, 'again', posture(), true);
-    showBar(g.ev.slice(s.a, s.b + 1));
+  // more failed rounds than HARD: the smallest stretch there is went wrong too
+  const hand = slips && s.fails > HARD && !s.alone && g.o.hand === 'b' && src !== 'mic' && weakHand(g);
+  const fresh = (...a) => {
+    secGo(...a, true);
+    showBar(g.ev.slice(s.a, s.b + 1).flatMap(e => (own(e).length ? {...e, n: own(e)} : [])));
+  };
+  if (only) fresh(only, 'again', posture());
+  else if (s.one && (!slips || s.alone >= ALONE)) {
+    s.one = '';
+    fresh('Now both hands', 'hands', '');
+  } else if (hand) {
+    s.one = hand;
+    s.alone = 1;
+    const [mine, theirs] = hand === 'l' ? ['left', 'right'] : ['right', 'left'];
+    fresh(`${upper(mine)} hand only. The band plays the ${theirs}.`, mine, '');
   } else if (clean) {
     larger();
     secGo('Now all of it', 'whole', '', true);
-  } else secGo(...onceMore(s.clean, s.times));
+  } else {
+    if (s.one) s.alone++;
+    secGo(...onceMore(s.clean, s.times));
+  }
   if (src === 'mic') aim(s.a, true);
 }
 // what is said between two rounds, and after a second one that went wrong a word about how you sit

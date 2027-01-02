@@ -794,12 +794,13 @@ export function easeOff(bpm = (EASE * 60) / (g.tp * g.p.q)) {
   g.o.bpm = bpm;
   g.tp = 60 / (bpm * g.p.q);
 }
-// The band stops, and you play events a to b at your own speed. all: the same two, as a and b may become one bar of it. hard: the slips in each bar. fails: the rounds that went wrong. bad: the pink notes. The stretch has its own copy, and its own r, so that nothing in here is held against you.
+// The band stops, and you play events a to b at your own speed. all: the same two, as a and b may become one bar of it. hard: the slips in each bar. fails: the rounds that went wrong. bad: the pink notes. keys: the wrong key struck at an event, the last one. one: 'l' or 'r' when only that hand is yours and the band plays the other, see lend(). alone: the rounds with one hand. The stretch has its own copy, and its own r, so that nothing in here is held against you.
 function stretch(a, b, bad, drill) {
   g.lead = false;
   document.body.classList.remove('led');
   g.sec = {a, b, w: g.wrong, s: g.skips, bad: new Set(bad), r: [], times: 0, clean: 0, drill};
   Object.assign(g.sec, {all: [a, b], hard: new Map(), fails: 0, small: false, full: false});
+  Object.assign(g.sec, {keys: new Map(), one: '', alone: 0});
   g.tint = barsOf(a, b);
   g.per = g.tp * 1.25;
   secGo(FIX);
@@ -849,11 +850,23 @@ export function drill(k) {
   stretch(a, a + 3, [k], {even: 0, times: 0});
   showHand(whole ? [g.ev[k]] : g.ev.slice(a, a + 4));
 }
+// The stretch for one hand (g.sec.one). Is note n one of the other hand?
+const theirs = n => !!g.sec?.one && left(g.p, n) !== (g.sec.one === 'l');
+// The notes of event e that are yours, and those the band plays for you. A key that both hands have is yours.
+export const yours = e => e.n.filter(n => !theirs(n));
+export const lent = e => e.n.filter(n => theirs(n) && !yours(e).some(a => a.m === n.m));
+// The run comes to an event: the keys of the other hand count as down at once, so it is whole as soon as your hand has played.
+export function lend() {
+  if (!g.sec?.one) return;
+  for (const n of lent(g.ev[g.i])) g.got.add(n.m);
+  g.got.from = 0; // none of yours yet
+}
 const FIX = 'Fix this bit, slowly';
 // tip: a word about how you sit, see posture() in draw/hands.js. other: these are not the bars of the round before, so there is more time to read
 export function secGo(msg = FIX, sign = 'again', tip = '', other = false) {
   const a = g.sec?.a || 0; // without a stretch: from the top
   rewind(a);
+  lend();
   if (g.sec?.drill) pinks();
   else if (g.sec) slipped(a, g.sec.bad, g.sec.b);
   g.rests = g.clean = g.weak = 0;

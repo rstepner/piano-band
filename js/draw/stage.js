@@ -262,6 +262,7 @@ export const seats = () => {
 export function strike(on) {
   $('stage').classList.remove('lit', 'count', 'nap', 'call', 'jam', 'over');
   $('lane').classList.remove('yours', 'back');
+  $('score').classList.remove('onlyl', 'onlyr');
   delete $('stage').dataset.sky;
   $('sky').innerHTML = '';
   $('turn').hidden = true;
@@ -307,6 +308,7 @@ export function scene() {
     document.body.classList.toggle('why', hush && !!$('score').querySelector('.ev.slip')); // pink notes to see behind the words
   }
   document.body.classList.toggle('fix', !!g.sec || !!g.step || !!g.bars);
+  for (const h of 'lr') $('score').classList.toggle('only' + h, g.sec?.one === h); // the other hand is faint
   const waits = !g.lead || (g.round && pos < 0),
     words = waits && !hush && !seq && !g.teach && !g.hear && !g.p.read && said === g.i && !!$('big').textContent;
   document.body.classList.toggle('words', words);
