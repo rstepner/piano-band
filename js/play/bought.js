@@ -29,7 +29,10 @@ export function answers(p, x, b, len) {
 
 // The two bars of a tune of yours in which you hear sound id: {p, from, to}, in beats. No to: up to its end. The horns come in the fourth bar, and the big ending after the last one.
 export function toHear(id) {
-  const fits = p => canGrow(p) && !p.stop && song(p) && barNo(p, p.ev.at(-1).p) >= 3,
+  // the band plays up to the last note, so a long one in the fourth bar leaves no room for the horns. Nor does the bass walk under a chord with a low note of its own
+  const hears = p =>
+      id === 'horns' ? p.ev.at(-1).p >= barFrom(p, 4) - 1 : id !== 'walk' || !p.h.some(ch => ch.includes('/')),
+    fits = p => canGrow(p) && !p.stop && song(p) && barNo(p, p.ev.at(-1).p) >= 3 && hears(p),
     mine = LESSONS.flatMap(tunesOf).findLast(p => yours(p) && fits(p)),
     p = mine || byId('odeEven'),
     first = id === 'ending' ? barNo(p, p.ev.at(-1).p) - 1 : id === 'horns' ? 2 : 0;

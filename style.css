@@ -2908,7 +2908,7 @@ body[data-at='shop'] #hm {
 .shop {
   position: relative;
   display: grid;
-  grid-template-columns: 45% minmax(0, 1fr);
+  grid-template: 100% / 45% minmax(0, 1fr);
   height: 100%;
 }
 .see {
@@ -2930,6 +2930,7 @@ body[data-at='shop'] #hm {
   padding: calc(74px + var(--e-t)) var(--side-r) max(12px, var(--e-b)) 16px;
 }
 .sell nav {
+  flex: none;
   display: flex;
   gap: 16px;
 }
@@ -2944,18 +2945,21 @@ body[data-at='shop'] #hm {
   background: var(--teal);
   color: var(--cream);
 }
+/* on a low screen the cards give way to the words and the button under them */
 .shelf {
+  flex: 0 1 calc(158 * var(--u));
   display: flex;
   justify-content: center;
   gap: calc(12 * var(--u));
   width: 100%;
+  min-height: 0;
 }
 .shelf button {
   flex: 0 1 calc(134 * var(--u));
   flex-direction: column;
   justify-content: space-between;
   gap: 4px;
-  height: calc(158 * var(--u));
+  height: 100%;
   padding: calc(8 * var(--u)) 4px;
   border-radius: 18px;
   font-size: calc(20 * var(--u));
@@ -5249,9 +5253,7 @@ html:not(.upright) .tell:has(:is(.solo, .delay):not([hidden])) {
     margin-right: calc(120 * var(--u));
   }
 }
-html:not(.upright)
-  .tell:has(:is(.ease:not([hidden]) ~ :is(.solo, .delay), [data-w='idea']:not([hidden]) ~ .solo):not([hidden]))
-  > div:first-child {
+html:not(.upright) .tell:has(.ease:not([hidden]) ~ :is(.solo, .delay):not([hidden])) > div:first-child {
   margin-right: calc(156 * var(--u));
 }
 html:not(.upright) .tell:has(.solo:not([hidden]) ~ .delay:not([hidden])) > div:first-child {
@@ -6707,6 +6709,7 @@ html:not(.upright) .tell:has(.first:not([hidden]) ~ :is(.solo, .delay):not([hidd
 }
 /* what a thing of the shop is good for */
 .perk {
+  flex: none;
   margin: 0;
   font-size: max(15px, calc(18 * var(--u)));
   font-weight: 700;

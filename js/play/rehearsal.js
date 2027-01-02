@@ -1858,10 +1858,10 @@ function drawSigns() {
   then.querySelector('small').textContent = first ? first.when : '';
   box.querySelector('[data-w=solo]').hidden = !was?.went?.tape;
   box.querySelector('[data-w=delay]').hidden = !delay;
-  // the animation its lesson started with, once more. While you choose how to put a tune right it stays out of the way
+  // the animation its lesson started with, once more. While you choose how to put a tune right it stays out of the way, and where your solo can be heard there is no room for it
   const l = lessonAt();
   box.querySelector('[data-w=idea]').hidden =
-    more || all || faces || ease || delay || !!first || !l || unseen(l) || !showOf(l);
+    more || all || faces || ease || delay || !!first || !!was?.went?.tape || !l || unseen(l) || !showOf(l);
   foot();
   fit(before && (() => write(true)), !music && !hands.length && !faces && picture);
   // where there was no room for it, the next page says it
