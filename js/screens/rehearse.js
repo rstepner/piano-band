@@ -22,7 +22,7 @@ import {esc, ic, tableau} from '../draw/art.js';
 import {standing} from '../draw/places.js';
 import {wheel} from '../draw/wheel.js';
 import {LEVELS, due, levelFor} from '../play/keys.js';
-import {canChase, earOpen, keyOpen, kindOpen, lastOpen, levelNow, lineOpen, ready, tuneOf} from '../play/progress.js';
+import {canChase, earOpen, ended, keyOpen, kindOpen, lastOpen, levelNow, lineOpen, ready, tuneOf} from '../play/progress.js';
 import {canMix, mixKeys, practise, putAway, warmup, warmupSays} from '../play/rehearsal.js';
 import {openPage, view} from './page.js';
 import {many} from '../util.js';
@@ -116,7 +116,7 @@ function songs() {
     [read, ear] = ['read', 'ear'].map(kindOpen);
   return [
     ['Songs you added', addedSongs().map(p => ({...p, added: true}))],
-    [`For your ${gigNow()}`, open.filter(p => ids.includes(p.id))],
+    [ended() ? 'From your last concert' : `For your ${gigNow()}`, open.filter(p => ids.includes(p.id))],
     ['Songs you know', rest.filter(p => save.fin[p.id])],
     ['New songs', rest.filter(p => !save.fin[p.id]).sort((a, b) => taughtAt(a.id) - taughtAt(b.id))],
     ['New bars to read', LINES.filter(x => read && lineOpen(x.id))],

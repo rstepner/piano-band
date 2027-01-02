@@ -11,6 +11,7 @@ import {
   careerAt,
   dueBack,
   duesBack,
+  ended,
   gigPassed,
   lastDay,
   lastOpen,
@@ -88,7 +89,7 @@ const upNext = () => {
       lesson: () => lessonSays(l),
       big: () => short(layersAt(v).at(-1).p),
       song: () => 'Your own song',
-      gig: () => `Your ${gigNow()}`,
+      gig: () => (ended() ? 'Play what you like' : `Your ${gigNow()}`),
     }[id](),
   };
 };
@@ -110,6 +111,7 @@ function untilGig(bars = true) {
     left = setFor(v).filter(l => !ready(l)).length,
     {id} = nextToday();
   if (backUp()) return backUp();
+  if (ended()) return '';
   if (left) return `${many(left, 'lesson')} left before your ${gigNow()}.`;
   if (id === 'gig' && !gigPassed(v) && save.lacks?.[v]) return lastTry(v, bars);
   return id === 'gig' ? (gigPassed(v) ? '' : 'You are ready for it.') : `One more thing before your ${gigNow()}.`;

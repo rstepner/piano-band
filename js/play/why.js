@@ -20,6 +20,17 @@ export const gigNow = () => gigInText(lastOpen());
 // On the way back up after a lower result in the test: where to. There a count of lessons before the next gig would be wrong. '' for everybody else.
 export const backUp = () => (careerAt() < lastOpen() ? `On your way back to ${nameInText(lastOpen())}.` : '');
 
+// What the whole road has taught you, for the page after the finale: only what the save shows. keys: how many you have begun, as your profile counts them
+const MANY = 4; // fewer keys than this are not worth a number
+export function youCan(keys) {
+  const can = [
+    `You play both hands${keys < MANY ? '' : ` in ${keys} keys`}`,
+    ...(Object.keys(save.lines || {}).length ? ['read new music'] : []),
+    'play with a band',
+  ];
+  return save.song ? `${can.join(', ')}, and wrote a song.` : `${list(can)}.`;
+}
+
 // 'F major', for its scale and for its chords
 const keyName = p =>
   short(p)

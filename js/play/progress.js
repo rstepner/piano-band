@@ -327,6 +327,9 @@ export const lockOf = v => [
 // Only the newest venue can have a lock.
 export const locked = v => v === save.open && lockOf(v).includes(false);
 
+// Has the finale been played to the end? Then the road asks for nothing more.
+export const ended = () => !!save.fin.finale;
+
 // What brings the members of the band. The drummer and the bass player come after one run each, which finish.js looks at. The others come bit by bit:
 // the guitarist after a clean lap of a scale in so many keys, the soloist after a reading line read well in so many hand positions.
 const PROOF = {

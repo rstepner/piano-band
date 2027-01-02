@@ -64,7 +64,7 @@ export const VENUE = [
     kind: 'own',
     own: 'own-jazz',
     gig: ['rag', 'L25b', 'L24b'],
-    gigName: 'Second line',
+    gigName: 'Street parade',
   },
   {
     name: 'Seoul',
@@ -90,10 +90,10 @@ export const VENUE = [
   {
     name: 'Concert hall',
     cap: 3000,
-    kind: 'own',
+    kind: 'last',
     own: 'own-hall',
     gig: ['L22b', 'L32b', 'L16b'],
-    gigName: 'Concert hall',
+    gigName: 'Last concert',
   },
 ];
 let n = 0;
@@ -105,6 +105,7 @@ const EVENT = {
   audition: {set: 1, what: 'A scale, your piece, then a line you have never seen.'},
   takes: {set: 1, what: 'You get three takes. The best one goes on the record.'},
   own: {set: 1, what: 'Pick a tune for this place. Your own song comes last.'},
+  last: {set: 2, what: 'Two tunes you know, and then your own song. The orchestra is here.'},
 };
 export const eventOf = v => EVENT[VENUE[v].kind || 'gig'];
 export const ROOM = 0; // you rehearse in the garage, wherever the road has come to

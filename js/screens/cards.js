@@ -353,6 +353,7 @@ export function next() {
   if (view()) {
     if (['path', 'place'].includes(view())) return tapStop(at);
     if (view() === 'pick') return warmup();
+    if (view() === 'did') return to.openPlace(HALL);
     if (view() === 'list' || highKey()) return;
     card();
   }
@@ -373,7 +374,7 @@ export function again() {
     $('keep') ||
     choosing() ||
     asking() ||
-    ['front', 'path', 'place', 'pick', 'list'].includes(view())
+    ['front', 'path', 'place', 'pick', 'list', 'did'].includes(view())
   )
     return;
   if (flow.pending === 'gig') {

@@ -1571,7 +1571,16 @@ body:is(.run, :has(#copy:not([hidden]), #warm:not([hidden]), #chase:not([hidden]
   inset: calc(-16 * var(--u));
 }
 body:not([data-at='res']) #setup > button:not(#play),
-body:is([data-at='front'], [data-at='home'], [data-at='keys'], [data-at='pick'], [data-at='list'], .run) #setup {
+body:is(
+    [data-at='front'],
+    [data-at='home'],
+    [data-at='keys'],
+    [data-at='pick'],
+    [data-at='list'],
+    [data-at='did'],
+    .run
+  )
+  #setup {
   display: none;
 }
 /* the music between runs: one large button on the band */
@@ -1960,6 +1969,50 @@ body[data-at=''] #play .ring {
   display: block;
   font-size: calc(12 * var(--u));
   font-weight: 600;
+}
+/* ---------- after the finale: the hall, and under it what you can play now ---------- */
+body[data-at='did'] :is(#hm, #profile) {
+  display: none;
+}
+.did {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.did > div:last-child {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: calc(40 * var(--u));
+  min-height: 0;
+  padding: 8px max(20px, var(--side-r)) max(8px, var(--e-b)) max(20px, var(--side-l));
+}
+.did span {
+  max-width: calc(560 * var(--u));
+}
+.did h2 {
+  font-size: calc(32 * var(--u));
+}
+.did p {
+  margin: calc(6 * var(--u)) 0 0;
+  font-size: max(16px, calc(20 * var(--u)));
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.did .go {
+  flex: none;
+  width: calc(100 * var(--u));
+  height: calc(100 * var(--u));
+  padding: 0;
+}
+.did .go .ic {
+  height: 42%;
+}
+.upright .did > div:last-child {
+  flex-direction: column;
+  text-align: center;
 }
 /* ---------- why something is locked ---------- */
 /* your account. In plain pixels: --u gets small while the keyboard of a phone is up. */
@@ -4672,7 +4725,7 @@ html:not(.upright) .tell.much > div:first-child {
 .tell .go .ic {
   height: 48%;
 }
-/* slower, or one hand. They stand in the row of the others, which gets wider to the left, so the yellow button keeps its place */
+/* slower, or one hand, and for the encore another tune and the way past it. They stand in the row of the others, which gets wider to the left, so the yellow button keeps its place */
 .tell .ease {
   display: contents;
 }
@@ -4685,7 +4738,7 @@ html:not(.upright) .tell.much > div:first-child {
   padding: 0 calc(12 * var(--u));
   font-size: calc(18 * var(--u));
 }
-html:not(.upright) .tell:has(.ease:not([hidden])) {
+html:not(.upright) .tell:has(:is(.ease, .pass):not([hidden])) {
   .acts > div {
     align-self: flex-end;
     width: max-content;

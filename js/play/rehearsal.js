@@ -64,12 +64,16 @@ import {knows} from './known.js';
 import {
   behind,
   canChase,
+  canGrow,
   canPick,
   dotsOf,
   dueBack,
+  ended,
   duesBack,
   earMost,
   gigPassed,
+  heldNow,
+  heldOf,
   keepLayer,
   lastDay,
   lastOpen,
@@ -248,6 +252,16 @@ const SINCE = {
   week: 'You learned it a week or more ago.',
   month: 'You learned it a month or more ago.',
 };
+// What is new in the arrangement of tune p on the return that is due, once that player is in your band, and '' when nothing is (earned() in ladder.js).
+function newIn(p, how) {
+  const k = heldNow(p);
+  if (!canGrow(p) || k === heldOf(p) || band() < k) return '';
+  return [
+    `${how === 'new' ? 'You played it last time.' : SINCE[how]} Now the drummer fills in.`,
+    'A week later: now the bass walks under it.',
+    'A month later: now the guitar plays between the beats.',
+  ][k - 1];
+}
 // The easier run that a tune begins with when it was missed on two days: 'l' or 'r', the hand that plays alone, in turn from day to day, or 'slow' for a tune of one hand. '' for none: where you lead, the speed is yours anyway.
 function easyFirst(p) {
   const n = stuckFor(p.id);
@@ -279,7 +293,18 @@ const backAgain = (id, how) => {
     why: missed ? notYours(p) : `${SINCE[how]} Play it once more, so that it stays.`,
     as: ['back', id, how],
   });
-  if (!missed || hard) return part;
+  if (!missed) {
+    const {why} = part,
+      news = newIn(p, how);
+    return {
+      ...part,
+      // read when the page is up: by microphone the band plays as always
+      get why() {
+        return (src !== 'mic' && news) || why;
+      },
+    };
+  }
+  if (hard) return part;
   const {what, go} = part;
   let eased = false; // only once: played again from the page, it is the tune itself
   return {
@@ -1124,7 +1149,9 @@ function overWords({lesson, song, stop, grew, big, place}) {
           ? `One more thing before your ${gigNow()}: ${short(piece)}.`
           : songNow()
             ? 'Your own song is next.'
-            : `You are ready for your ${gigNow()}.`),
+            : ended()
+              ? '' // the road asks for nothing more
+              : `You are ready for your ${gigNow()}.`),
     why: '',
   };
 }
@@ -1230,7 +1257,9 @@ function drawSigns() {
                     ? k < parts.length - 1 && gigNameOf(gig)
                     : chosen
                       ? ''
-                      : `Warm up for your ${gigNow()}`,
+                      : ended()
+                        ? 'Warm up'
+                        : `Warm up for your ${gigNow()}`,
       name,
       what,
       why,

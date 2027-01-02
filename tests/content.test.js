@@ -67,6 +67,8 @@ const {
   earn,
   gigPassed,
   gigStars,
+  heldNow,
+  heldOf,
   keepComing,
   lessonNow,
   longBreak,
@@ -1774,14 +1776,15 @@ test('a scale, or any piece that goes round, never comes back by itself and keep
   save.back = back;
 });
 test('a new tune comes back after a day, a week and a month, and then no more', t => {
-  const {back, mine, fin} = save,
+  const {back, mine, fin, held} = save,
     p = tuneOf(LESSONS[0]),
     on = day => t.mock.timers.setTime(Date.parse(day + 'T12:00')),
     how = () => dueBack()?.how;
   t.mock.timers.enable({apis: ['Date']});
-  Object.assign(save, {back: {}, mine: {[p.id]: 1}, fin: {}});
+  Object.assign(save, {back: {}, mine: {[p.id]: 1}, fin: {}, held: undefined}); // as in an old save
   on('2026-01-01');
   keepComing(p, true, true);
+  let times = 0;
   assert.equal(how(), undefined);
   for (const [early, day, word] of [
     ['2026-01-01', '2026-01-02', 'new'],
@@ -1793,7 +1796,10 @@ test('a new tune comes back after a day, a week and a month, and then no more', 
     assert.equal(dueBack(day).how, word);
     on(day);
     assert.equal(how(), word);
+    assert.equal(heldOf(p), times);
+    assert.equal(heldNow(p), ++times, 'the run of the return has what it is about to earn');
     assert.equal(keepComing(p, true), 'held');
+    assert.equal(save.held[p.id], times);
     save.fin[p.id] = 1;
   }
   assert.deepEqual(save.back, {});
@@ -1803,7 +1809,12 @@ test('a new tune comes back after a day, a week and a month, and then no more', 
   assert.equal(keepComing(p, false), 'again');
   assert.deepEqual(save.back[p.id], ['2026-02-08', 0]);
   assert.equal(save.mine[p.id], 1);
-  Object.assign(save, {back, mine, fin});
+  assert.equal(save.held[p.id], 3, 'and its arrangement stays');
+  on('2026-02-09');
+  assert.equal(heldNow(p), 3);
+  keepComing(p, true);
+  assert.equal(save.held[p.id], 3, 'a first return does not take any of it away');
+  Object.assign(save, {back, mine, fin, held});
 });
 test('of the tunes that are due a missed one comes first, then the newest, then the week and the month', () => {
   const {back, mine, through, last, day} = save,

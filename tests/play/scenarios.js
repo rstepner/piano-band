@@ -2728,7 +2728,7 @@ export const SCENARIOS = {
         led = id => ({dur: lengths(byId(id)), ledBeat: 60000 / byId(id).bpm, until: SEL.told});
       await says('button', 'Career', 'Today', 'Lesson 3: Five keys', '2 lessons left before your garage gig');
       await t.enter('career');
-      await says('page', 'Today', 'Mary Had a Little Lamb', 'It was new last time');
+      await says('page', 'Today', 'Mary Had a Little Lamb', 'You played it last time. Now the drummer fills in.');
       const all = await signs(t),
         made = (await saved(t)).day[1].map(as => as.join()),
         second = made.indexOf('back,star,week');
@@ -2747,7 +2747,7 @@ export const SCENARIOS = {
       await t.tap('big');
       must('on the road: ' + (await bigNow(t)), (await screen(t)) === 'home' && (await bigNow(t)) === at('odeEven'));
       await t.tap('big');
-      await says('page', 'Today', 'Mary Had a Little Lamb', 'It was new last time');
+      await says('page', 'Today', 'Mary Had a Little Lamb', 'You played it last time. Now the drummer fills in.');
       must('the same parts', (await signs(t)) === all);
       await t.tap('warmGo');
       await t.play('mary', led('mary'));
@@ -2953,7 +2953,7 @@ export const SCENARIOS = {
       const next = await sign();
       must('a day like any other: ' + next, next.includes('Today. Lesson 4: Eighth notes'));
       await t.enter('career');
-      must('it starts with what comes back: ' + (await page()), (await page()).includes('It was new last time'));
+      must('it starts with what comes back: ' + (await page()), (await page()).includes('You played it last time.'));
       must('and has no reunion', !(await saved(t)).day[1].some(([id]) => id === 'reunion'));
     },
   },
@@ -3050,6 +3050,29 @@ export const SCENARIOS = {
       await t.resize(808, 336);
       await ends({flag: {beat: 1, chords: 1, scales: 1, lines: 1}, band: 4});
       must('with all of them in there is nobody to come', !(await shown(t, '#warm .coming')));
+      must('the month held', (await saved(t)).held.mary === 3);
+      // what it earned by coming back is heard, also when the tune is not due: the sounds of a run with a band of three
+      const three = {flag: {beat: 1, chords: 1, scales: 1}, band: 3},
+        put = async more => {
+          await t.evalIn(([k, s]) => (localStorage[k] = s), [KEY, J({...JSON.parse(due), ...three, ...more})]);
+          await t.reload();
+        },
+        soundsWith = async held => {
+          await put({back: {}, held: {mary: held}});
+          await pageOf(t, 'mary');
+          const before = await t.evalIn(() => robot.sounds());
+          await t.tap('warmGo');
+          await run(t, 'mary', mary);
+          return (await t.evalIn(() => robot.sounds())) - before;
+        };
+      await put({});
+      await t.enter('career');
+      must(
+        'the page says what is new: ' + (await page()),
+        (await page()).includes('A month later: now the guitar plays between the beats.'),
+      );
+      const [plain, rich] = [await soundsWith(0), await soundsWith(3)];
+      must(`more to hear after three returns: ${plain}, then ${rich}`, rich > plain);
     },
   },
   // a lesson that came into the list behind you: today brings it before what is next, says why, and has the same end

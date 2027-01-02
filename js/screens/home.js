@@ -14,6 +14,7 @@ import {play} from '../play/run.js';
 import {learnStop, offRehearsal, putAway, refresh, rehearse, rehearseBig, rehearseSong} from '../play/rehearsal.js';
 import {
   careerAt,
+  ended,
   gigPassed,
   isOpen,
   isThrough,
@@ -34,12 +35,13 @@ import {
   tunesOf,
 } from '../play/progress.js';
 import {openWriting} from '../play/write.js';
-import {ended, finale, finaleLeft} from '../play/finale.js';
+import {finale, finaleLeft} from '../play/finale.js';
 import {levelOf} from '../play/keys.js';
 import {gigs, openBookings, shop} from './bookings.js';
 import {edge, onTurn, win} from './edges.js';
 import {ob} from './first-run.js';
 import {drawFront, front} from './front.js';
+import {lastPage} from './last.js';
 import {list, openKey, openRehearsal, openSongbook, pickPage} from './rehearse.js';
 import {menu} from './menu.js';
 import {askGig} from './needs.js';
@@ -63,14 +65,14 @@ const keySteps = k => {
   if (t) o.push([t.some(id => save.fin[id] || save.best[id]), t[0]]);
   return o;
 };
+// how many of the 24 keys have something done in them
+export const keysBegun = () => [...CIRCLE, ...REL].filter(k => keySteps(k).some(x => x[0])).length;
 function profile() {
   menu(false);
   const from = $('card').dataset.home; // also when it is closed by now
   // back from the page of a key: the way out of the profile stays as it was
   if (from && from !== 'keys' && !onKeyPage()) cameFrom = {shop: 'gigs', list: 'pick'}[from] || from;
-  const all = [...CIRCLE, ...REL],
-    begun = all.filter(k => keySteps(k).some(x => x[0])).length;
-  const text = `Each key fills in as you learn its scale, its three chords and its tune. Major keys are outside, their minor partners inside. A scale and its chords fill in ring by ring, one for each new day of steady rounds. ${begun} of 24 begun. Tap a key to work on it.`;
+  const text = `Each key fills in as you learn its scale, its three chords and its tune. Major keys are outside, their minor partners inside. A scale and its chords fill in ring by ring, one for each new day of steady rounds. ${keysBegun()} of 24 begun. Tap a key to work on it.`;
   const fields = k => keySteps(k).map((x, j) => (j > 1 ? !!x[0] : levelOf((j ? 'ch' : '') + k) || +!!x[0]));
   const label = k => {
     const steps = keySteps(k);
@@ -300,6 +302,7 @@ $('hm').onclick = () => {
   const page = view();
   if (page === 'place') song() ? openSongbook() : bigRoad();
   else if (['path', 'gigs', 'pick'].includes(page)) front();
+  else if (page === 'did') openPlace(HALL);
   else if (page === 'list') onKeyPage() ? profile() : openRehearsal();
   else
     (page === 'keys'
@@ -352,7 +355,7 @@ $('card').onclick = e => {
 
 // the page is laid out for the screen's width, so lay it out again when that changes
 onTurn(() => {
-  ({front: drawFront, path: show, place: show, keys: profile, gigs, shop, pick: pickPage, list})[view()]?.();
+  ({front: drawFront, path: show, place: show, keys: profile, gigs, shop, pick: pickPage, list, did: lastPage})[view()]?.();
 });
 export function choose(id) {
   if (id === 'own' && !save.song) return openWriting(front); // nothing to play yet
