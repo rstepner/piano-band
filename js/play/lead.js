@@ -40,7 +40,8 @@ import {
 import {dance, hideKeys, placeKeys, say, show, showHand} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
 import {sounds} from '../piano/own.js';
-import {loose} from './feel.js';
+import {free} from './chart.js';
+import {beatAt, loose} from './feel.js';
 import {length, players} from './ladder.js';
 import {how} from './modes.js';
 import {inStep} from './pedal.js';
@@ -215,6 +216,7 @@ function rewind(k) {
   g.err = [];
   g.lost.clear();
   g.r = g.r.filter((a, i) => i < g.lapR || a.p < x);
+  g.chart = g.chart.filter(a => a.x < x - 0.5); // these chords come again
   g.hold = null;
   g.grid = -99;
   g.stall = false;
@@ -538,6 +540,7 @@ export function key(m, ts) {
   if (!before) g.touched = true;
   if (g.broke === false && breaks(heard)) g.broke = true;
   if (loose(m, heard)) return;
+  if (g.p.chart && free(m, beatAt(heard))) return;
   if (g.shift === null) g.shift = octaveOff(g.ev[g.i], m) ?? null;
   comeBack(m);
   const x = m - (g.shift || 0);

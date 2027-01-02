@@ -237,6 +237,7 @@ function newRun(p, o) {
     lit: false, // the keys for that solo are shown
     hits: 0, // keys struck in it
     made: [], // and every key of it, {m, x}: the key and its beat, see solo.js
+    chart: [], // the same for the left hand of a tune with only the names of its chords, see chart.js
 
     // the band leads, see lead.js
     lead: false, // the clock runs, and does not wait for you

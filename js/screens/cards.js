@@ -44,7 +44,12 @@ if (!isPiece(save.piece)) save.piece = 'L1';
 // the result: your stars over the band, Again and Next
 document.body.insertAdjacentHTML('beforeend', '<section id="res" hidden aria-label="Result"></section>');
 const twoLines = (a, b) => `${a}<tspan x="0" dy="24">${b}</tspan>`, // as the stars stand close together
-  WORD = {shade: twoLines('Loud and', 'soft'), over: twoLines('Tune', 'on top'), ped: 'Pedal'};
+  WORD = {
+    shade: twoLines('Loud and', 'soft'),
+    over: twoLines('Tune', 'on top'),
+    ped: 'Pedal',
+    chart: twoLines('Chord', 'names'),
+  };
 
 // Who comes next (nextmember.js). What this run did pops in.
 // Nobody is shown when all are in, or when the next one cannot be found yet.

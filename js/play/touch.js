@@ -4,6 +4,7 @@
 import {byKeys, g, save, src} from '../state.js';
 import {left, pedals, song, top} from '../music.js';
 import {SOLOIST} from '../content/members.js';
+import {namesShare} from './chart.js';
 import {middle} from './score.js';
 
 const mean = list => list.reduce((a, b) => a + b, 0) / list.length;
@@ -80,12 +81,13 @@ function shades(dyn, keys) {
 }
 
 // What came of it once the tune is over, as signs for the result: [sign, what, done]. A sign is left out when it can't be told.
-export function touched({p, keys = [], foot}) {
+export function touched({p, keys = [], foot, chart}) {
   const marks = pedals(p).filter(x => keys.some(a => Math.abs(a.at - x) < 0.01)).length;
   return [
     ['shade', 'Loud and soft', shades(p.dyn, keys), 1.15],
     ['over', 'Tune over the left hand', over(keys, 6, true), 1.1],
     ['ped', 'Pedal', foot?.used && foot.ok.size / marks, 0.6],
+    ['chart', 'Chords from the names', namesShare({p, chart}), 0.6],
   ]
     .filter(x => x[2])
     .slice(-2) // there is room for two beside the stars

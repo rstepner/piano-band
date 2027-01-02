@@ -1282,7 +1282,11 @@ const waits = () =>
 function onlyTick() {
   const {story, went} = last() || {};
   return (
-    !!(story || went)?.well && !went?.read && !went?.also && !box.querySelector('.tell [role=status] p:not(.line)')
+    !!(story || went)?.well &&
+    !story?.names &&
+    !went?.read &&
+    !went?.also &&
+    !box.querySelector('.tell [role=status] p:not(.line)')
   );
 }
 // Any other page goes on by itself, so your hands can stay on the keys, unless there is something to fix on it. The ring of the button fills meanwhile. A tap beside the buttons stops it, and the next one goes on.
@@ -1439,11 +1443,12 @@ const line = (how, text, more = '') =>
 const tick = text => line('ok', text, ' role="img" aria-label="Went well:"');
 // brief: there is little room, so only the numbers and what to work on.
 function wentLines(part, brief) {
-  const {story, went} = part;
+  const {story, went} = part,
+    named = words => esc(words) + (story.names ? '<br>' + esc(story.names) : ''); // names: how many chords fit, in a tune with only their names
   if (story)
     return story.well
-      ? tick(esc(story.head))
-      : `<small>${esc(story.head)}</small>${story.good && !brief ? line('ok', esc(story.good)) : ''}${line('fix', esc(story.fix))}`;
+      ? tick(named(story.head))
+      : `<small>${esc(story.head)}</small>${story.good && !brief ? line('ok', named(story.good)) : ''}${line('fix', esc(story.fix))}`;
   if (!went || (part.light && went.none)) return ''; // nothing was heard in the tune of a reunion
   const sign = toFix(part) && !part.tried?.easy ? 'fix' : went.good === false ? '' : 'ok',
     then = !onceMore() && !(now.day && now.k === now.parts.length) && went.then; // what comes once more says it under its own name, and the end of the day says what comes tomorrow
@@ -1491,6 +1496,7 @@ function drawSigns() {
     faces = !more && !all && !!parts[k].faces,
     alone = all && chosen && was?.went, // you chose it, so the page is only about how it went
     hands = (!all && !was && parts[k].hands) || [],
+    wordless = src === 'mic' && !all && !!parts[k].taught && !!parts[k].plays?.chart, // its line is about the chords, which cannot be told apart there
     {
       head = song
         ? esc(short(song)) + (k ? `, ${k + 1} of ${parts.length}` : '')
@@ -1551,7 +1557,7 @@ function drawSigns() {
     (box.querySelector('.tell > div').innerHTML =
       (before ? wentLines(was, brief) : '') +
       (more ? '' : `${head ? `<small>${[head, time].filter(Boolean).join(', ')}</small>` : ''}<h2>${name}</h2>`) +
-      (what && (all || more || twice || faces || !(was?.taught || was?.went?.then))
+      (what && !wordless && (all || more || twice || faces || !(was?.taught || was?.went?.then))
         ? `<p>${withBand(what)}</p>`
         : '') +
       (why && (!before || waits()) ? `<p>${why}</p>` : '') +

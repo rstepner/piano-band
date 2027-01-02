@@ -2499,6 +2499,36 @@ export const SCENARIOS = {
   },
   jamUpright: {store: J(FULL), size: UP, run: t => playSolo(t)},
 
+  // the tune alone is printed, with the names of the chords: the left hand plays what it likes, and the result says which name went wrong
+  names: {
+    store: J(FULL),
+    async run(t) {
+      const p = byId('susannaNames'),
+        note = x => p.ev.findIndex(e => e.p === x),
+        shapes = {C: [48, 55], F: [55, 59], G: [43, 50]}, // under F the wrong chord
+        under = {[note(36)]: [53, 57, 60]}; // and then the right one, up to middle C
+      p.h.forEach((ch, i) => {
+        if (ch !== p.h[i - 1]) under[note(i * p.hb)] = shapes[ch];
+      });
+      const go = (pace, o) => run(t, 'susannaNames', {ledBeat: 60000 / (pace * p.bpm), ...o}),
+        sign = () => t.evalIn(() => document.querySelector('#res .touch svg')?.getAttribute('aria-label') || '');
+      await choose(t, 'susannaNames');
+      await t.tap('play');
+      await go(0.7, {under});
+      const {slips} = await resultOf(t),
+        said = await words(t, '#small');
+      must('no key of the left hand is a slip: ' + said, slips === 0);
+      must('the chord that went wrong: ' + said, said.includes('Look at F again: F, A and C.'));
+      must('the sign beside the stars: ' + (await sign()), (await sign()) === 'Chords from the names: yes');
+      await t.shot('the sign for the chords');
+      await t.tap('again');
+      await go(0.85); // it went well, so it goes a little faster
+      const alone = await words(t, '#small');
+      must('the tune alone: ' + alone, alone.includes('Now add the left hand. C: play C and G.'));
+      must('and no sign: ' + (await sign()), !(await sign()));
+    },
+  },
+
   // the bit to fix ends in a solo bar, and you leave out its last note: the whole tune follows
   jamToFix: {
     store: J({...FULL, mode: {L23c: {slips: [3]}}}),

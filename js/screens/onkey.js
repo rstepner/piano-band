@@ -12,7 +12,8 @@ import {record, taping} from '../play/tape.js';
 import {ctx, struckAt, vol} from '../sound.js';
 import {firstKey, notYet} from '../play/teach.js';
 import {key} from '../play/lead.js';
-import {loose} from '../play/feel.js';
+import {free} from '../play/chart.js';
+import {beatAt, loose} from '../play/feel.js';
 import {farKeys} from '../play/modes.js';
 import {judge} from '../play/run.js';
 import {reach, top} from '../music.js';
@@ -50,6 +51,7 @@ to.onKey = function (m, ts, v) {
   if (notYet() && !firstKey(m)) return;
   if (g.lead) return key(m, ts);
   if (loose(m, ctx.currentTime)) return;
+  if (g.p.chart && free(m, beatAt(ctx.currentTime))) return;
   judge(m, ts);
 };
 // the band plays as loud as you do: its volume follows how hard the last few keys were struck
@@ -63,6 +65,7 @@ function isFar(m) {
   if (!g && between()) return true; // nothing is played, so no piece needs these keys
   if (!farKeys()) return false;
   if (!g) return true;
+  if (g.p.chart && m <= LOW) return false; // a low note of the left hand, which plays what it likes
   // not a far key when it is a note of the piece in the octave the player is using
   if (g.shift === null) return (m - top(g.ev[g.i]).m) % 12 !== 0;
   const [lo, hi] = reach(cur);

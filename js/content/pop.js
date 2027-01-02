@@ -2,6 +2,7 @@
 //
 // The tunes are from printed music. Their left hands were written for the game, but not that of the Gymnopédie.
 
+import {SUSANNA} from './duets.js';
 import {er} from './ear.js';
 import {rl} from './reading.js';
 import {tune} from './tune.js';
@@ -234,6 +235,31 @@ export const POP = [
         x: 'E4+G4+C5 E4+G4+C5 D4+G4+B4 D4+G4+B4 E4+A4+C5 E4+A4+C5 F4+A4+C5 F4+A4+C5',
       }),
       rl(1),
+      // the same verse and chorus as in the lesson on three chords, so only the names are new
+      tune({
+        id: 'susannaNames',
+        t: 'Oh! Susanna, from chord names',
+        why: 'Most songbooks print it this way. You can now play from one.',
+        parts: [
+          ['First line', 1, 4, 1, 'One chord for each name. Two notes are enough: C and G for C.'],
+          ['Chorus', 9, 12, 0, 'A new name: F. Play F and A, or F and C. Then back to C and G.'],
+        ],
+        src: SUSANNA.src,
+        chart: 60,
+        sym: true,
+        bar: 4,
+        pick: 1,
+        hb: 2,
+        bpm: 76,
+        groove: 'pop',
+        rf: '12 3445 4212 3321 212 3445 4212 3322 1 33 555 4421 212 3445 4212 3322 1',
+        hand: {
+          keys: {60: 1, 62: 2, 64: 3, 65: 4, 67: 5},
+          text: 'Right thumb on middle C. C and D lead in, before beat 1.',
+        },
+        h: 'C C C C C C G G C C C C C G C C F F F F C C G G C C C C C G C C',
+        right: SUSANNA.verse + SUSANNA.chorus,
+      }),
       tune({
         id: 'L26b',
         t: 'Four-chord jam in C',

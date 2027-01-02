@@ -135,6 +135,12 @@ const CHORDS = {
   dim7: [0, 3, 6, 9],
   9: [0, 4, 7, 10, 2],
 };
+// The notes of a chord by its name, from 0 for C to 11 for B: the root first, and the bass after a slash last.
+export const tonesOf = ch => {
+  const [name, low] = ch.split('/'),
+    all = (CHORDS[name.replace(/^[A-G][#b]?/, '')] || CHORDS['']).map(i => (pc(name) + i + 12) % 12);
+  return low ? [...all, (pc(low) + 12) % 12] : all;
+};
 // The name of the chord that notes n make in piece p at beat x. It is the chord the piece itself names there, when they belong to it:
 // the hand often leaves the root to the bass. If not, it is read from the notes. undefined: no chord with a plain name.
 export function chordName(p, n, x) {

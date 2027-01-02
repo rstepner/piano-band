@@ -21,7 +21,7 @@ const turnAt = x => {
 };
 
 // Where the music is at time t, in beats as printed. When you lead it goes on from your last note, as far as the note that waits for you.
-function beatAt(t) {
+export function beatAt(t) {
   if (g.lead) return Math.max(g.from, straight(g.p, (t - g.t0) / g.per));
   const e = g.ev[g.i],
     from = g.i && g.i !== g.sec?.a ? g.ev[g.i - 1].p : e.p;

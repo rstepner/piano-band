@@ -6,6 +6,7 @@ import {plays} from '../content/fingers.js';
 import {list} from '../util.js';
 import {fixBars} from './modes.js';
 import {STEADY, evenPairs} from './score.js';
+import {namesFix, namesSaid} from './chart.js';
 import {aboutSolo} from './solo.js';
 import {touched} from './touch.js';
 
@@ -71,7 +72,8 @@ export const tally = ({N, bad, onTime, steady}, lack, mic) =>
 // mic: played by microphone, which can't hear a wrong key: then a note was only heard, not right.
 // run: its numbers (score.js). lack: what it lacks to have gone well. Without that the page has a tick and its name, and nothing more is said. again: it was played once more already, so now it is good enough.
 export function tale(g, run, {lack, again, comesBack, mic} = {}) {
-  if (!lack) return {head: g.p.part, well: true, slips: []};
+  const names = mic ? '' : namesSaid(g); // of a tune with only the names of its chords
+  if (!lack) return {head: g.p.part, well: true, slips: [], names};
   const {p, ev, rounds} = g,
     last = rounds.at(-1),
     ok = run.N - run.bad,
@@ -86,6 +88,7 @@ export function tale(g, run, {lack, again, comesBack, mic} = {}) {
     head: `${p.part}: ${tally(run, lack, mic)}`,
     good: good(),
     fix: fix(),
+    names,
     weak: weak || shaky, // it comes once more
     shaky, // and then with a louder click, see playAgain() in rehearsal.js
     none: !ok, // not one note
@@ -312,8 +315,8 @@ export function review(g, run, won, mic) {
     if (g.wobble) return `It wobbled around the beat. ${along}`;
     if (g.foot?.stuck.size && g.foot.stuck.size >= STUCK * pedals(p).length) return MUDDY;
     const [sign] = touched(g).find(([, , ok]) => !ok) || [];
-    if (sign) return UNTOUCHED[sign];
-    return empty ? solo : 'Nothing to fix.';
+    if (UNTOUCHED[sign]) return UNTOUCHED[sign];
+    return (!mic && namesFix(g)) || (empty ? solo : 'Nothing to fix.');
   }
 
   // Do the two hands land together? Over a whole tune you can hear 70 milliseconds. The bar is the one where they were furthest apart.

@@ -161,6 +161,14 @@ const CHANGES = [
     start: {},
     leads: '1606:-1832676282',
   },
+  // In the lesson on the four-chord loop you play a tune you know from the names of its chords, before the two jams
+  {
+    steps: {L43: ['L43.0', 'L43.1', 'L43.3 L43.2', 'L43.4']},
+    from: 59, // no lesson moved
+    by: 0,
+    start: {},
+    leads: '1621:-1060219327',
+  },
 ];
 export const LIST = CHANGES.length;
 export const LEADS = CHANGES.at(-1).leads;

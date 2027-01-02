@@ -106,6 +106,8 @@ const IC = {
   shade: '<path class="l" d="M10.500 5.500L1.500 12l9 6.500M13.500 5.500l9 6.500-9 6.500"/>',
   over: '<ellipse cx="12" cy="7.500" rx="8" ry="5.500"/><ellipse class="l" cx="12" cy="19" rx="4" ry="2.600"/>',
   ped: `<path transform="translate(.8 18) scale(2.7)" d="${GLYPH.ped}"/>`,
+  chart:
+    '<path class="l" d="M15.500 4.500a4.500 4.500 0 1 0 0 6"/><ellipse cx="5" cy="18.500" rx="3" ry="2.300"/><ellipse cx="12" cy="18.500" rx="3" ry="2.300"/><ellipse cx="19" cy="18.500" rx="3" ry="2.300"/>',
   idea: '<path class="l" d="M9 18q0-3-1.500-4.500a6.500 6.500 0 1 1 9 0Q15 15 15 18zM10 21.500h4"/>',
   more: '<path class="l" d="M5 9l7 7 7-7"/>',
   back: '<path class="l" d="M15 4l-8 8 8 8"/>',

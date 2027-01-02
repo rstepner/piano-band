@@ -694,6 +694,7 @@ test('every tune of a lesson is taught in parts, each with what it takes from be
 const UNCUT = ['L18b', 'L30b', 'L24b', 'L16b', 'L28b', 'L21b', 'L22b', 'L17b', 'L20b', 'L15c', 'L33b'];
 // Tunes with bars that an earlier one taught in its parts, so that they need none here
 const KNOWN = {L1b: 'odeEven', restYe: 'restHalf'};
+// The tune with only the names of its chords is known since the garage: a test of its own compares the notes
 test('no bar of a tune is new in the whole tune: each is in a part, or sounds the same as one that is', () => {
   const fresh = p => {
     const known = [p, byId(KNOWN[p.id])]
@@ -713,7 +714,7 @@ test('no bar of a tune is new in the whole tune: each is in a part, or sounds th
       return !yours.includes(b - 1) && !known.includes(own) && !begins;
     });
   };
-  const list = LESSONS.flatMap(allOf).filter(p => p.parts && kind(p) === 'Tune');
+  const list = LESSONS.flatMap(allOf).filter(p => p.parts && kind(p) === 'Tune' && !p.chart);
   assert.deepEqual(
     list.filter(p => fresh(p).length).map(p => p.id),
     UNCUT,
@@ -2641,6 +2642,62 @@ test('your own song fits together, whichever cards you take', () => {
         ['G', 'Am'],
       ])
         cardsOf({h: k > 1 ? [...h, ...h] : h, tune: [[0, 4, m]]}, k, Math.max(76, m));
+});
+test('a tune with only the names of its chords prints the right hand of one you know, and any shape of a chord fits its name', async () => {
+  const {free, namesFix, namesPlayed, namesSaid} = await import('../js/play/chart.js'),
+    all = ALL.filter(p => p.chart),
+    p = byId('susannaNames'),
+    known = byId('susannaChords'),
+    tuneOnly = q => q.ev.flatMap(e => e.n.filter(n => !n.lh).map(n => [e.p, n.m]));
+  for (const q of all) {
+    assert.ok(q.sym && q.h.length, `${q.id} prints the names`);
+    assert.ok(
+      q.ev.every(e => e.n.every(n => !n.lh && n.m >= q.chart)),
+      `${q.id} prints nothing for the left hand`,
+    );
+  }
+  assert.deepEqual(tuneOnly(p), tuneOnly(known));
+  assert.deepEqual(p.h, known.h);
+  assert.deepEqual(new Set(p.h), new Set(['C', 'F', 'G']));
+  // four names in four bars, and a last one that the run has the time for
+  const q = {h: ['C', 'C', 'F', 'G', 'C'], bar: 4, chart: 60, ev: parse('C4:16 C4:4 C4:4', 1)};
+  layout({...q, pick: 0});
+  const keys = (...chords) => chords.flatMap(([x, ...ms]) => ms.map((m, i) => ({m, x: x + i / 100}))),
+    went = (...chords) => Object.values(namesPlayed(q, keys(...chords)));
+  const C = [0, 48, 52, 55], // the whole chord
+    F = [8, 41, 48], // two notes of it
+    G = [12, 47, 50, 55], // turned
+    END = [16, 48, 55];
+  assert.deepEqual(went(C, F, G, END), [4, 4, undefined]);
+  assert.deepEqual(went(C, [8, 53, 55], G, END), [3, 4, 'F'], 'a wrong note');
+  assert.deepEqual(went(C, [8, 41, 53], G, END), [3, 4, 'F'], 'the same note twice');
+  assert.deepEqual(went(C, G, END), [3, 4, 'F'], 'nothing');
+  assert.deepEqual(went(C, [8, 41], [9, 48], [7.6, 52], G, END), [4, 4, undefined], 'one after the other, and C still rings');
+  assert.deepEqual(went([-0.4, 48, 55], F, G, END), [4, 4, undefined], 'a little early');
+  const run1 = chart => ({p: q, chart});
+  assert.equal(namesFix(run1([])), 'Now add the left hand. C: play C and G.');
+  assert.equal(namesFix(run1(keys(C, [8, 53, 55], G, END))), 'Look at F again: F, A and C.');
+  assert.equal(namesFix(run1(keys(C, F, G, END))), '');
+  assert.equal(namesSaid(run1(keys(C, [8, 53, 55], G, END))), '3 of 4 chords fit their names.');
+  // the signs beside the stars
+  const sign = chart => touched({p, chart});
+  assert.deepEqual(sign([]), []);
+  assert.deepEqual(sign(keys([0, 48, 49])), [['chart', 'Chords from the names', false]]);
+  // whose key is it? In bar 9 the tune has F, and the name is F
+  const at = p.ev.findIndex(e => e.p === 32),
+    ask = (m, shift, off = 0) => {
+      setG({p, ev: p.ev, i: at, st: [], lead: true, shift, off, chart: []});
+      const mine = free(m, 32);
+      setG(null);
+      return mine;
+    };
+  assert.deepEqual(
+    [53, 24, 60, 62, 65, 69].map(m => ask(m, 0)),
+    [true, true, true, false, false, false],
+    'every low key, and the C of the chord right over them, but no other one',
+  );
+  assert.equal(ask(53, -12), false, 'the keyboard is an octave low: this is the F of the page, and not a low key');
+  assert.deepEqual([ask(53, null), ask(53, null, -12)], [true, false], 'two notes of the tune from below tell that it is');
 });
 test('a tune that names its groove has a pattern for its bars, with each beat on a half and inside the bar', () => {
   const named = [...ALL, ...Object.keys(STYLE).map(id => own(id))].filter(p => p.groove);
