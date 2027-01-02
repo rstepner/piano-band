@@ -751,6 +751,14 @@ export const SCENARIOS = {
     store: J(NEW),
     async run(t) {
       await t.tap('profile');
+      // a new player: the band in place of the wheel of keys, and no number that has nothing to show
+      must('no wheel and no numbers', !(await shown(t, SEL.wheel)) && !(await shown(t, '.nums .sk')));
+      const crew = await words(t, SEL.crew);
+      must(
+        'four places, and only what brings the drummer: ' + crew,
+        crew === 'DrummerHold the beat through a whole tune.Bass playerGuitaristSoloist' &&
+          !(await shown(t, SEL.crew + ' .in')),
+      );
       await t.tap('findLevel');
       await toTheDream(t);
       must('four parts', (await dream(t, () => false)).length === 4);

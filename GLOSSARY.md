@@ -11,7 +11,7 @@ Where the game opens: the stage with your band, and three signs in front of it.
 One of the three ways in from the first screen: the career, the rehearsal, the bookings. The chase has signs too, and so does printed music: say which you mean.
 
 **Profile**:
-The page with your level, your account, your numbers and the wheel of keys.
+The page with your level, your account, your numbers and the wheel of keys. Until the first scale, your band is there in place of the wheel.
 
 **Wheel of keys**:
 The ring of all keys on the profile. A tap on a key opens its scale and its chords.

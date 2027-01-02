@@ -2211,7 +2211,7 @@ body:has(#keep) {
 .upright #needs button > b:has(+ span:empty) {
   grid-row: 1 / 3;
 }
-/* ---------- your profile: the level, the numbers, the account and the keys ---------- */
+/* ---------- your profile: the level, the numbers, the account, and the keys or the band ---------- */
 body[data-at='keys'] #ckeys {
   display: flex;
   align-items: center;
@@ -2241,6 +2241,10 @@ body[data-at='keys'] #ckeys {
   max-height: calc(100% - 60px);
   margin-top: 60px;
   overflow-y: auto; /* a low screen and long lines */
+}
+/* no numbers yet: the button for the account stands beside the band */
+.nums:not(:has(.sk)) {
+  flex: 0 1 auto;
 }
 #keepb {
   max-width: 100%;
@@ -2298,9 +2302,67 @@ body[data-at='keys'] #ckeys {
   flex: none;
   height: 56px;
 }
+.wheel h3 {
+  flex: none;
+  margin: 0 0 -6px;
+  font-size: 17px;
+  line-height: 22px;
+}
+/* who is in the band, before the keys come */
+.crew {
+  flex: 0 1 368px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 380px;
+  max-width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.crew li {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 0;
+}
+/* its line can be two lines long */
+.crew .next {
+  flex: 1 0 auto;
+}
+.crew li > svg {
+  flex: none;
+  width: 56px;
+  height: 100%;
+}
+.crew i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0 6px;
+  border: var(--line);
+  border-radius: 50%;
+}
+.crew b {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.crew .in b {
+  color: var(--coral);
+}
+.crew small {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+}
 .circle {
   flex: none;
-  height: min(100% - 68px, 560px, 46vw); /* the button and its gap stand below it */
+  height: min(100% - 96px, 560px, 46vw); /* the heading stands above it, the button below it */
 }
 .circle g {
   cursor: pointer;
@@ -2446,12 +2508,12 @@ body[data-at='keys'] #ckeys {
   font-size: 15px;
 }
 .upright .wheel {
-  flex: 0 1 628px; /* what the numbers leave */
+  flex: 0 1 656px; /* what the numbers leave */
   min-height: 0;
   width: 100%;
 }
 .upright .circle {
-  height: min(100% - 68px, 560px, 100vw - 32px);
+  height: min(100% - 96px, 560px, 100vw - 32px);
 }
 
 /* ---------- a list of pieces: in the rehearsal ---------- */

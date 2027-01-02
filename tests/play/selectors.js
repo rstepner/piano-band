@@ -16,6 +16,8 @@ export const SEL = {
   delayClose: '#lateoff',
   warmDelay: '#warm [data-w=delay]:not([hidden])', // the same check, from the page after a late run
   findLevel: '#card [data-find]',
+  wheel: '#card .circle', // the keys on the profile
+  crew: '#card .crew', // the band there, before the first scale
   obPiano: '#ob [data-ob=piano]',
   obScreen: '#ob [data-ob=screen]', // No piano here
   obSkip: '#ob [data-ob=skip]', // I'm new to piano, or Back

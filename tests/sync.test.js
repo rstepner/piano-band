@@ -693,7 +693,7 @@ test('signed in from the profile, kept, wiped, and back again', async () => {
   await a.context.close();
 });
 
-test('it never asks by itself, and after the first gig the profile says what it is for', async () => {
+test('it never asks by itself, and the profile says what it is for, before the first gig and after it', async () => {
   const a = await device(LEARNT);
   await a.page.clock.install();
   await a.page.reload();
@@ -701,7 +701,7 @@ test('it never asks by itself, and after the first gig the profile says what it 
   await a.page.clock.runFor(5000);
   assert.equal(await a.page.locator('#keep').count(), 0);
   await a.page.click('#profile');
-  assert.equal(await a.page.textContent('#keepb'), 'Sign in');
+  assert.equal(await a.page.textContent('#keepb'), 'Keep your progress: sign in');
   await a.earn('gig0', 2);
   await a.page.reload();
   await a.ready();

@@ -543,7 +543,7 @@ function skill(k, v) {
   return pv ? ` Last time: ${pv[1]}.` : '';
 }
 
-// The numbers on your profile. The steps are the furthest ones you came to, so they never go down.
+// The numbers on your profile, each once there is something to show. The steps are the furthest ones you came to, so they never go down.
 const CABLE = 'Needs a keyboard with a cable or Bluetooth.'; // the microphone can't move this number
 const row = (title, n, words, line = '') =>
   `<div class="sk"><b>${n || '–'}</b><span>${title}${words.map(w => (w ? `<small>${w}</small>` : '')).join('')}</span><svg viewBox="0 0 100 30">${line}</svg></div>`;
@@ -563,20 +563,20 @@ export function nums() {
     tunes = save.unseen?.ids?.length,
     met = tunes ? `${many(tunes, 'real tune')} read` : '',
     keys = SC1.filter(levelFor).length,
-    v = (save.hist.read || []).map(x => x[1]),
-    unit = v.length ? `seconds a note${trend(v)}` : 'Play One note at a time, in the songbook.';
+    v = (save.hist.read || []).map(x => x[1]);
   return [
     readOnce()
       ? stepRow('Reading lines', topStep(), STEPS, met)
-      : row('Reading lines', 0, [mic ? CABLE : 'Play a reading line.', met]),
+      : met
+        ? row('Reading lines', 0, [mic ? CABLE : 'Play a reading line.', met])
+        : '',
     earOnce() ? stepRow('By ear', Math.max(save.top?.ear ?? 0, save.ear[0]), EARS) : '',
-    row('Steady keys', keys, [keys ? `${keys} of ${SC1.length}` : 'Play a steady round of any scale.']),
-    row('Reading speed', v.at(-1), [mic ? (v.length ? `seconds a note. ${CABLE}` : CABLE) : unit], curve(v)),
+    keys ? row('Steady keys', keys, [`${keys} of ${SC1.length}`]) : '',
+    v.length ? row('Reading speed', v.at(-1), [`seconds a note${mic ? `. ${CABLE}` : trend(v)}`], curve(v)) : '',
   ].join('');
 }
 const trend = v => (v.length < 2 || v[0] === v.at(-1) ? '' : `, was ${v[0]}`);
 function curve(v) {
-  if (!v.length) return '';
   if (v.length < 2) return '<circle cx="50" cy="15" r="6" fill="currentColor"/>';
   const lo = Math.min(...v),
     hi = Math.max(...v),

@@ -1021,9 +1021,10 @@ test('a line of the songbook for one hand has notes for that hand only, and is s
   for (const r of READ) assert.equal(kind(drill(r)), 'Read', r.id);
 });
 test('the end of a day says in a short line what brings each member, and the last dot of several has its own', () => {
-  for (const {name, dots, asks, last} of MEMBERS) {
+  for (const {name, dots, asks, last, how} of MEMBERS) {
     assert.ok(asks && [asks, last || ''].every(x => x.length < 60), name);
     assert.equal(!!last, dots > 1, name);
+    assert.ok(how && how.length < 60, name); // the same on your profile
   }
 });
 test('the soloist gets a dot for each hand position read well, not for each line', () => {

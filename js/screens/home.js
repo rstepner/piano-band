@@ -1,7 +1,8 @@
-// The road, which is your career: its places, and in each one a small road with the lessons and the gig. Also your profile: your level, your account, your numbers and your keys. The first screen is front.js.
+// The road, which is your career: its places, and in each one a small road with the lessons and the gig. Also your profile: your level, your account, your numbers and your keys, or your band before the first scale. The first screen is front.js.
 
 import {$, calm, cur, flow, g, save, seq, setSeq, store, to} from '../state.js';
 import {LESSONS, lesson, nick} from '../content/lessons.js';
+import {MEMBERS} from '../content/members.js';
 import {CIRCLE, KEYTUNE, REL, byId, piece, short} from '../content/pieces.js';
 import {stopsOf} from '../content/path.js';
 import {takeUp} from '../content/soloist.js';
@@ -18,6 +19,7 @@ import {
   gigPassed,
   isOpen,
   isThrough,
+  kindOpen,
   lastOpen,
   layersAt,
   learned,
@@ -48,7 +50,7 @@ import {askGig} from './needs.js';
 import {chooseSet} from './setlist.js';
 import {standAt, travel} from '../scenes/scenes.js';
 import {rouse, tuneUp} from '../sound.js';
-import {band} from '../draw/people.js';
+import {band, member} from '../draw/people.js';
 import {wayOut} from '../play/part.js';
 import {pick, putUp} from '../play/sets.js';
 import {DREAMING} from '../play/dream.js';
@@ -67,6 +69,15 @@ const keySteps = k => {
 };
 // how many of the 24 keys have something done in them
 export const keysBegun = () => [...CIRCLE, ...REL].filter(k => keySteps(k).some(x => x[0])).length;
+// Before the first scale your profile has the band here, and the keys come with the lesson on the C scale. Only the next member says what brings them.
+const crew = () => {
+  const n = band(),
+    who = ({name, icon, how}, i) =>
+      i < n
+        ? `<li class="in"><svg viewBox="-60 -166 120 170" role="img" aria-label="In your band:">${member(i)}</svg><b>${name}</b></li>`
+        : `<li${i === n ? ' class="next"' : ''}><i>${ic(icon)}</i><b>${name}${i === n ? `<small>${how}</small>` : ''}</b></li>`;
+  return `<ul class="crew">${MEMBERS.map(who).join('')}</ul>`;
+};
 function profile() {
   menu(false);
   const from = $('card').dataset.home; // also when it is closed by now
@@ -78,11 +89,12 @@ function profile() {
     const steps = keySteps(k);
     return `${byId(k + '1').t.replace(' harmonic', '')}, ${steps.filter(x => x[0]).length} of ${steps.length} begun`;
   };
-  const l = levelNow();
+  const l = levelNow(),
+    keys = kindOpen('scales');
   openPage(
     'keys',
-    `<h2 class="level">Lesson ${LESSONS.indexOf(l) + 1} of ${LESSONS.length}<small>${nick(l)}</small></h2><div class="nums">${nums()}<button id="keepb" hidden></button></div><div class="wheel">${wheel(fields, k => `data-k="${k}" aria-label="${label(k)}"`)}<button data-find>${ic('moon')}Find my level</button></div>`,
-    text,
+    `<h2 class="level">Lesson ${LESSONS.indexOf(l) + 1} of ${LESSONS.length}<small>${nick(l)}</small></h2><div class="nums">${nums()}<button id="keepb" hidden></button></div><div class="wheel">${keys ? `<h3>Your keys</h3>${wheel(fields, k => `data-k="${k}" aria-label="${label(k)}"`)}` : crew()}<button data-find>${ic('moon')}Find my level</button></div>`,
+    keys ? text : 'Who is in your band, and what brings the next one.',
   );
   to.account?.();
 }
