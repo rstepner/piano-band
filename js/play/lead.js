@@ -41,6 +41,7 @@ import {dance, hideKeys, say, show, showHand} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
 import {loose} from './feel.js';
 import {length, players} from './ladder.js';
+import {how} from './modes.js';
 import {inStep} from './pedal.js';
 import {lastOpen} from './progress.js';
 import {rewound} from './tape.js';
@@ -775,8 +776,8 @@ export function stepOver() {
 }
 // The band goes on at this speed to the end of the run, by itself at a share of the one it had. It is not the speed you chose, so it is not in md.bpm: see practising() in modes.js.
 const EASE = 0.8; // a number to tune
-export function easeOff(bpm = EASE * g.o.bpm) {
-  g.eased ||= g.o.bpm;
+export function easeOff(bpm = (EASE * 60) / (g.tp * g.p.q)) {
+  g.eased = how(g.p).bpm;
   g.slowed = true;
   g.o.bpm = bpm;
   g.tp = 60 / (bpm * g.p.q);

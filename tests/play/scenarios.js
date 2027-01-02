@@ -1584,7 +1584,10 @@ export const SCENARIOS = {
       must('what was right is black in the next round: ' + (await pink()), (await pink()) === '9');
       const allWrong = Object.fromEntries(Array(90).fill('wrong').entries());
       await t.play('L1b', {beat: 940, max: 8, slips: allWrong});
-      must('after two rounds only one bar: ' + (await words(t, '#turn')), (await words(t, '#turn')) === 'Only bar 3 now');
+      must(
+        'after two rounds only one bar: ' + (await words(t, '#turn')),
+        (await words(t, '#turn')) === 'Only bar 3 now',
+      );
       const bit = await t.evalIn(async () => {
         const {g} = await import('/js/state.js');
         return [g.sec.a, g.sec.b, g.tint.size, document.querySelector('#keys').hidden].join();
@@ -1658,13 +1661,22 @@ export const SCENARIOS = {
       // two of its notes were played already
       await t.play('L1b', {beat: 940, max: 6, slips: {3: 'wrong'}});
       await t.play('L1b', {beat: 940, max: 8, slips: {5: 'wrong'}});
-      must('only its hardest bar: ' + (await turn()), (await turn()) === 'Only bar 3 now' && (await bit()) === '8,11');
+      must(
+        'only its hardest bar: ' + (await turn()),
+        (await turn()) === 'Only bar 3 now' && (await bit()) === '8,11',
+      );
       await t.play('L1b', {beat: 940, max: 4});
-      must('clean once: ' + (await turn()), (await turn()) === 'Clean. Once more' && (await bit()) === '8,11');
+      must(
+        'clean once: ' + (await turn()),
+        (await turn()) === 'Clean. Once more' && (await bit()) === '8,11',
+      );
       await t.play('L1b', {beat: 940, max: 4});
       must('clean twice: ' + (await turn()), (await turn()) === 'Now all of it' && (await bit()) === '4,11');
       await t.play('L1b', {beat: 940, max: 8});
-      must('that once, and the band: ' + (await turn()), (await turn()) === 'Slower, with the band' && !(await bit()));
+      must(
+        'that once, and the band: ' + (await turn()),
+        (await turn()) === 'Slower, with the band' && !(await bit()),
+      );
       await t.tap('music');
       await t.tap('leave');
       // the bars that went wrong are kept, and now they would not go
