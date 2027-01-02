@@ -3069,6 +3069,30 @@ export const SCENARIOS = {
       const played = await page();
       must('one true thing about it: ' + played, played.includes('the same three notes: that is a riff.'));
       must('and it can be heard', await shown(t, '#warm [data-w=solo]'));
+      // beside the other tune of the lesson there is room for both, on its side and upright
+      for (const [w, h] of [
+        [808, 336],
+        [UP.width, UP.height],
+      ]) {
+        await t.resize(w, h);
+        const row = await t.evalIn(() => {
+          const seen = [...document.querySelectorAll('#warm .acts button')].filter(b => b.offsetWidth),
+            lines = [...document.querySelectorAll('#warm .tell > div:first-child > *')].map(e => {
+              const r = document.createRange();
+              r.selectNodeContents(e);
+              return r.getBoundingClientRect();
+            });
+          return {
+            names: seen.map(b => b.dataset.w).join(),
+            over: seen.filter(b => {
+              const r = b.getBoundingClientRect(),
+                hits = l => r.left < l.right && r.right > l.left && r.top < l.bottom - 1 && r.bottom > l.top + 1;
+              return r.left < 0 || r.right > innerWidth || lines.some(hits);
+            }).length,
+          };
+        });
+        must(`the buttons fit at ${w}: ` + J(row), row.names === 'go,again,or,solo' && !row.over);
+      }
     },
   },
 

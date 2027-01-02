@@ -6497,6 +6497,8 @@ html:not(.upright) .tell:has(.first:not([hidden]) ~ :is(.solo, .delay):not([hidd
 .chips:has(.marks) {
   flex-direction: column;
   align-items: center;
+  gap: calc(5 * var(--u));
+  bottom: calc(6 * var(--u));
   width: 100%;
 }
 /* what it takes to pass may need two lines */
