@@ -126,6 +126,7 @@ function startRobot(cfg) {
   // ---------- sound: each started source is written down with its own chain of nodes, up to the shared bus ----------
   let started = [],
     sounds = 0,
+    strings = 0,
     buses = [],
     ctxs = [],
     denyResume = 0,
@@ -192,6 +193,7 @@ function startRobot(cfg) {
       this.t0 = t;
       started.push(this);
       sounds++;
+      if (this.to[0]?.type === 'lowpass' && this.to[0].frequency.value === 3000) strings++;
     }
     stop(t = 0) {
       this.t1 = t;
@@ -417,6 +419,8 @@ function startRobot(cfg) {
           return access;
         },
   );
+  // what the browser says when the game asks if it may listen to MIDI without a question to the player
+  if (cfg.mayMidi) define(navigator.permissions, 'query', async () => ({state: cfg.mayMidi}));
   let bleSend = null,
     bleDrop = null;
   define(
@@ -869,11 +873,15 @@ function startRobot(cfg) {
     read,
     at: is,
     sounds: () => sounds, // how many since the page opened
+    strings: () => strings, // and of those, the strings of the made-up guitar (sound.js). A chord has four
     // how long each note of the made-up bass lasts, in seconds (sound.js)
     bass: () =>
       started
         .filter(s => s.type === 'triangle' && s.to[0]?.frequency?.value === 500)
         .map(s => +(s.t1 - s.t0 - 0.03).toFixed(2)),
+    // what was made with a filter: from when to when it sounds, and its filter. A cymbal is {type: 'highpass', f: 4500} (sound.js)
+    made: () =>
+      started.map(s => ({from: s.t0, to: s.t1, type: s.to[0]?.type, f: s.to[0]?.frequency?.value})),
     plug,
     has,
     press: async (m, v = 80, ms = 100) => {

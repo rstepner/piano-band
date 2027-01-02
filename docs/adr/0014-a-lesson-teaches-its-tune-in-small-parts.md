@@ -1,8 +1,8 @@
 # A lesson teaches its tune in small parts, at one speed
 
-A lesson shows its new thing, lets you hear it, find it by ear and read it, drills it, and then teaches its tune in parts of about two bars. A part has at most 12 notes of your own, and a tune has as many parts as it needs for that. Each part is watched, played at your own pace, and then played in time with the band.
+A lesson shows its new thing, plays you its tune with your band, lets you hear the new thing, find it by ear and read it, drills it, and then teaches its tune in parts of about two bars. A part has at most 12 notes of your own, and a tune has as many parts as it needs for that. Each part is watched, played at your own pace, and then played in time with the band.
 
-In the garage the first part of the tune comes sooner: right after the show and the few steps of the intro that it needs, three at most. Then come the rest of the intro, the bit to hear, find and read, and the drill, and after them the other parts and the whole tune. So you play music in the first minute, and the drill still comes before the rest of the tune. From the open mic on, a lesson still has the drill before all parts, until the garage was played this way for a few days.
+In the garage the first part of the tune comes sooner: right after the show, the tune to listen to, and the few steps of the intro that it needs, three at most. The tune you hear lasts 30 seconds at most, four bars in lesson 1, and any key ends it. Then come the rest of the intro, the bit to hear, find and read, and the drill, and after them the other parts and the whole tune. So you play music in the first minute, and the drill still comes before the rest of the tune. From the open mic on, a lesson still has the drill before all parts, until the garage was played this way for a few days.
 
 These rules came from playing the first lessons, each with what went wrong before it.
 
@@ -27,7 +27,7 @@ These rules came from playing the first lessons, each with what went wrong befor
 
 ## Consequences
 
-- The tunes of the garage, the tune of lesson 5 and the tunes for both hands of the open mic are cut this way. Many tunes after them still have larger parts, and are cut place by place.
+- The tunes of the garage, the tune of lesson 5 and the tunes for both hands of the open mic are cut this way. Many tunes after them still have larger parts, and are cut place by place. The Blue Danube and the Lullaby have a part for each bar now, but some of these parts still have more than 12 notes.
 - The step before the tune practises the hardest thing in it.
 - A tune has two tries in a sitting, and nothing repeats until it is perfect (ADR 0006).
 - Not proven yet: whether 58 lessons are the right pace. The player has not said.

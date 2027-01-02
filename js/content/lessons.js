@@ -5,10 +5,17 @@
 // card: its new thing. big names it, keys has the finger of each key, shapes more ways to hold the hand.
 // can: what you can do once you have learned it, in one line.
 // intro: the short steps that explain it, each ending with a key: {say, press: the key, keys: {key: finger} for the hand to draw, left: it is the left one, look: the keys to light when no hand is drawn, steps: the keys the hand plays on the way to press, which are no wrong keys, page: music to print over the keyboard, or over the hand when there are keys too, as in tune(), sit: the picture of how to sit, after: it waits until the first part of the tune was played, foot: true in place of press: it waits for the right pedal, and is left out where none can be heard, without: what it says in place of say to who has no pedal, or where none can be heard}.
+// Three more fields of a step are for what is felt before its sign is shown, at 70 beats a minute (play/copy.js). A step has one of them at most:
+//   pulse: 4     the drummer plays, and the step ends after so many presses in time with him
+//   hold: 2      the key has to stay down for so many beats, while a count runs
+//   echo: ['1 1 2', '1 .5 .5 2']     the drummer plays one bar of each rhythm, four beats long, and you play it back on the key
+// By microphone such a step ends at the first right note, and without is what it says there in place of say.
+// soon: false: the first part of its tune does not have the new thing yet, and the page before the lesson says so (play/why.js). Its words are for lesson 4.
 // With such a step in its intro, the first part of the first tune comes right after the other steps, before the bit and the first step of the lesson (play/rehearsal.js).
 // needs: 'pedal': its tune is yours without the pedal too, but then the page after it says that none was heard (play/part.js).
 // why, on a step that is no tune: what it is good for (play/why.js).
 // or, on its last tune: the other tune of a lesson with a choice. Both use the new thing, and the words before the pick name both or none.
+// whole: 4: a new lesson plays its tune before you learn it (play/copy.js), and here only its first 4 bars. Without it all of the tune is heard, or as much as 30 seconds have room for.
 // hear.js picks the short bit that comes before its first step; hear: {part, from, n} picks another.
 // Progress is saved by that id, so a lesson put in between moves the ones after it.
 
@@ -53,6 +60,7 @@ export const LESSONS = [
     nick: 'Find your keys',
     card: {big: 'C, D and E', keys: {60: 1, 62: 2, 64: 3}},
     hear: {n: 4}, // a full bar, so that it is printed in four
+    whole: 4,
     intro: [
       {
         say: 'Sit so that your lower arms are level with the keys. Curve your fingers, and keep your wrists soft. Press the lit key.',
@@ -118,17 +126,23 @@ export const LESSONS = [
     card: {big: 'Count the beats', keys: CDE.keys},
     hear: {from: 7, n: 3},
     intro: [
-      {say: 'Music has a steady pulse, like steps when you walk. Each step is a beat. Press C.', press: 60},
-      {say: 'A filled note is a quarter note. It lasts one beat. Press C and say: 1.', press: 60, page: {x: 'C4'}},
       {
-        say: 'An open note with a stem is a half note: two beats. Press D and count: 1, 2.',
-        press: 62,
-        page: {x: 'D4:2'},
+        say: 'The drummer plays. Tap your foot, or walk on the spot. Now press C with each beat.',
+        without: 'Music has a steady pulse, like steps when you walk. Each step is a beat. Press C.',
+        press: 60,
+        pulse: 4,
+      },
+      {say: 'Now hold D for two beats: 1, 2.', press: 62, hold: 2},
+      {
+        say: 'A filled note lasts one beat. An open note with a stem lasts two. Press C.',
+        press: 60,
+        page: {x: 'C4 C4 C4:2'},
       },
       {
         say: 'An open note with no stem is a whole note: four beats. Press E and count: 1, 2, 3, 4.',
         press: 64,
         page: {x: 'E4:4'},
+        hold: 4,
         after: true,
       },
       {
@@ -209,7 +223,7 @@ export const LESSONS = [
         id: 'L1a',
         kind: 'Drill',
         t: 'Steps and skips',
-        why: 'Steps go to the next key, skips leave one out. Both tunes have the same five keys.',
+        why: 'Steps go to the next key, skips leave one out. Your tune has the same five keys.',
         bar: 4,
         bpm: 60,
         pos: 28,
@@ -219,23 +233,6 @@ export const LESSONS = [
         x: 'C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 F4 D4 C4:2',
       }),
       rl(0, false, 1),
-      tune({
-        id: 'bellsEven',
-        t: 'Jingle Bells, first version',
-        parts: [
-          ['One key', 1, 2, 0, 'Keep your finger on the key, and your wrist soft.'],
-          ['The jump', 3, 4, 0, 'Keep your hand still. The finger is over its key already.'],
-          ['F, then E', 5, 6, 0, 'Keep finger 4 curved, like the others.'],
-          ['Ending', 7, 8, 0, 'Reach with the finger, not the arm: your hand stays where it is.'],
-        ],
-        src: 'The tune of L2b (songs.js), made even for the game',
-        bar: 4,
-        bpm: 90,
-        pos: 28,
-        hand: RH,
-        h: 'C C C C F C G G',
-        x: 'E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4 D4 E4:4 F4 F4 F4 F4 F4 E4 E4 E4 E4 D4 D4 E4 D4:2 G4:2',
-      }),
       tune({
         id: 'odeEven',
         t: 'Ode to Joy, first version',
@@ -252,6 +249,23 @@ export const LESSONS = [
         hand: RH,
         h: 'C C C C C C C G C C C C C C G C',
         x: ode('', 'E4:2 D4:2 ') + ode('', 'D4:2 C4:2'),
+        or: tune({
+          id: 'bellsEven',
+          t: 'Jingle Bells, first version',
+          parts: [
+            ['One key', 1, 2, 0, 'Keep your finger on the key, and your wrist soft.'],
+            ['The jump', 3, 4, 0, 'Keep your hand still. The finger is over its key already.'],
+            ['F, then E', 5, 6, 0, 'Keep finger 4 curved, like the others.'],
+            ['Ending', 7, 8, 0, 'Reach with the finger, not the arm: your hand stays where it is.'],
+          ],
+          src: 'The tune of L2b (songs.js), made even for the game',
+          bar: 4,
+          bpm: 90,
+          pos: 28,
+          hand: RH,
+          h: 'C C C C F C G G',
+          x: 'E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4 D4 E4:4 F4 F4 F4 F4 F4 E4 E4 E4 E4 D4 D4 E4 D4:2 G4:2',
+        }),
       }),
     ],
   },
@@ -261,7 +275,15 @@ export const LESSONS = [
     can: 'You can play two notes on one beat.',
     nick: 'Eighth notes',
     card: {big: 'Two notes on a beat', keys: CPOS},
+    soon: false,
     intro: [
+      {
+        say: 'Listen to the drummer, then play the same on C.',
+        without: 'Some notes are quick: two of them on one beat. Press C.',
+        press: 60,
+        echo: ['1 1 1 1', '1 .5 .5 1 1', '.5 .5 1 .5 .5 1', '1 1 .5 .5 1'],
+        after: true,
+      },
       {
         say: 'An eighth note is half a beat. Two of them share one beat. Press C.',
         press: 60,
@@ -613,20 +635,21 @@ export const LESSONS = [
         id: 'bunsRest',
         t: 'Hot Cross Buns, both hands',
         parts: [
-          ['Left hand', 1, 4, 0, 'Three beats of C, and a rest. In bar 3 the thumb plays G.', 'l'],
+          ['Left hand', 1, 4, 0, 'Lift the hand on beat 4. The whole band stops there with you.', 'l'],
           [
             'The left hand joins',
             1,
             2,
             0,
-            'E, D, C, and a rest. In the first bar both hands lift at the same time.',
+            'Both hands leave the keys together. Keep counting: 4, and then 1.',
             'r',
             1,
           ],
-          ['Three notes down', 1, 2, 0, 'The same bars. Now both hands play and lift in each bar.'],
-          ['Quick notes', 3, 4, 0, 'The left hand goes to G when the right hand goes to D.'],
+          ['Three notes down', 1, 2, 0, 'Leave the silence clean, and the band hits beat 1 with you.'],
+          ['Quick notes', 3, 4, 0, 'Small moves, close to the keys. Let your wrist bounce with the notes.'],
         ],
         src: 'The tune of buns, with a rest where the long note ended. Left hand written for the game',
+        stop: true,
         bar: 4,
         hb: 2,
         bpm: 80,
@@ -719,6 +742,12 @@ export const LESSONS = [
     hear: {from: 1, n: 1}, // F: the other two are known
     intro: [
       {
+        say: 'The little finger stays on C. Finger 2 takes F, and the thumb goes up to A. Press F.',
+        press: 53,
+        keys: FCH,
+        left: true,
+      },
+      {
         say: 'F is F, A and C. Here C is at the bottom, and the name stays F. Press F.',
         press: 53,
         page: {x: 'C3+F3+A3:4', h: 'F', sym: true},
@@ -748,9 +777,10 @@ export const LESSONS = [
         id: 'susannaChords',
         t: 'Oh! Susanna, the chords',
         parts: [
-          ['The verse', 1, 4, 1, 'The flute starts, and you rest for one beat. Then C for three bars, and G.'],
-          ['Two chords in a bar', 5, 8, 1, 'It starts the same. Then one bar has two chords, C and G: two beats each.'],
-          ['The chorus', 9, 12, 0, 'F comes in here, for two bars. Then C, then G.'],
+          // F is new, so its bars come first, right after the drill
+          ['The chorus', 9, 12, 0, 'From C to F the little finger stays where it is. Only the other two move.'],
+          ['The verse', 1, 4, 1, 'The flute leads in, and you rest. Have the next shape ready over the keys.'],
+          ['Two chords in a bar', 5, 8, 1, 'In bar 7 the chord changes on beat 3. Lift on 2, and land on 3.'],
         ],
         src: SUSANNA.src + ' Left hand written for the game',
         duet: true,
@@ -959,6 +989,12 @@ export const LESSONS = [
         steps: [65, 67, 69, 71, 72],
       },
       {
+        say: 'On the way down, finger 3 goes over the thumb, to E. Press E.',
+        press: 64,
+        keys: {64: 3, 65: 1},
+        steps: [65, 64],
+      },
+      {
         say: 'Joy to the World has a 2 on top at the start: two beats in each bar. Count 1, 2. Press the high C.',
         press: 72,
         page: {bar: 2, x: 'C5 B4:.5 A4:.5'},
@@ -967,10 +1003,24 @@ export const LESSONS = [
     parts: [
       'C1',
       tune({
+        id: 'over',
+        kind: 'Drill',
+        t: 'Finger 3 over the thumb',
+        why: 'Joy to the World comes down the scale, and crosses here.',
+        src: 'Written for the game',
+        bar: 4,
+        bpm: 60,
+        pos: 28,
+        f: '1313 2132 2132 1',
+        hand: {keys: {62: 2, 64: 3, 65: 1, 67: 2}, text: 'Right hand. Thumb on F, then finger 3 goes over it to E.'},
+        h: 'F C G C',
+        x: 'F4 E4 F4 E4 G4 F4 E4 D4 G4 F4 E4 D4 C4:4',
+      }),
+      tune({
         id: 'L4b',
         t: 'Joy to the World',
         parts: [
-          ['Down the scale', 1, 4, 0, 'The C scale from the top to the bottom. Here each bar has two beats.', 'r'],
+          ['Down the scale', 1, 4, 0, 'Turn on your thumb and let finger 3 swing over. Keep your wrist level.', 'r'],
           ['Both hands', 1, 4, 0, 'The left hand holds one note in each bar: C, C, G, C.'],
           ['Back up', 5, 7, 0.5, 'From G back up to the high C, over F, G and C.'],
         ],
@@ -1292,15 +1342,19 @@ export const LESSONS = [
         page: {k: -1, x: 'A4 Bb4 C5:2'},
       },
       {
-        say: 'The left-hand scale goes up past middle C: D, then E on the second short line, then F. Press that F.',
-        press: 65,
-        page: {k: -1, left: 'C4 D4 E4 F4'},
+        say: 'F is the odd one out. Here the thumb waits for finger 4, then goes under to C. Press C.',
+        press: 72,
+        keys: {70: 4, 72: 1},
+        steps: [70, 72],
+      },
+      {
+        say: 'Low F hangs just under the lowest line. Press it with your left little finger.',
+        press: 41,
+        page: {k: -1, left: 'G2:2 F2:2'},
       },
     ],
     parts: [
       'F1',
-      'F1l',
-      rl(2, true, 1),
       rl(2, false, UP),
       tune({
         id: 'L8c',

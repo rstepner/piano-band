@@ -72,7 +72,7 @@ The last stop of a place, played with the band in one go. Passing it opens the n
 _Avoid_: Boss, exam, final stage, concert (except in the hall)
 
 **Crowd**:
-How many people stayed to the end of a gig. It is the score of that gig, and shows on its result only.
+How many people stayed to the end of a gig. It is the score of that gig, and shows on its result only. It claps after the last note, as loud as you played well. The recording in the studio has none.
 
 **Refresher**:
 One or two short things to play right before a gig, for what that gig tests.

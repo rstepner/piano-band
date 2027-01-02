@@ -27,5 +27,5 @@ export function tune({key, rnd}, step = save.ear[0]) {
 export const HEAR = 16,
   INSIDE = 14; // here the tunnel begins, so you hear them for the first time as you ride up to it
 const LEAST = HEAR + 3; // there is time to put up the signs, and for the chord of the key before the notes
-// the room for obstacle n when the one before it was at beat from: it ends on the first beat of a bar, so the bars of the notes are those of the band
-export const room = (n, from) => Math.ceil((from + LEAST) / 4) * 4 - from - gap(n);
+// the room at this level of the run (run.level) when the obstacle before was at beat from: it ends on the first beat of a bar, so the bars of the notes are those of the band
+export const room = (level, from) => Math.ceil((from + LEAST) / 4) * 4 - from - gap(level);

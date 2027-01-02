@@ -12,7 +12,8 @@ const [TUNE, CHORDS, SCALE, READ] = [0, 1, 2, 3],
 
 // Where you start, hardest first: a piece of the lesson, and how many parts of each kind have to go well for it: tunes, chords, scales.
 // touch opens the studio, right after the scales of F, G and D. L18a names the minor chords, which no part of the dream asks for, and L9a opens the send-off, for whoever could play every part.
-// So nothing is left out that you have not shown, or a harder thing in its place. No one starts at a gig.
+// From G1 on nothing is left out that you have not shown, or a harder thing in its place.
+// Below that, a tune that went well sets the lowest place, however the scales went. The first thing you then meet is one you did not show. No one starts at a gig.
 // first: your first play after waking, a steady tune from the lessons before that one. It can bring the drummer, so it has 20 notes or more.
 const PLACES = [
   {lesson: 'L9a', needs: [4, 3, 3], first: 'L18b'},
@@ -20,11 +21,14 @@ const PLACES = [
   {lesson: 'touch', needs: [2, 2, 3], first: 'L7b'},
   {lesson: 'D1', needs: [2, 1, 2], first: 'L8c'},
   {lesson: 'G1', needs: [0, 1, 1], first: 'L3b'},
+  {lesson: 'C1', needs: [3, 0, 0], first: 'L3b'}, // the Mozart opening
+  {lesson: 'rests', needs: [2, 0, 0], first: 'lightlyRow'}, // Ode to Joy with both hands
   {lesson: 'L3a', needs: [0, 0, 1], first: 'odeEven'},
+  {lesson: 'L3a', needs: [1, 0, 0], first: 'odeEven'}, // Ode to Joy with the right hand
   {lesson: 'maryEven', needs: [0, 0, 0], first: 'maryEven'},
 ];
 // After that tune: chords for the bass player, and scales in three keys for the guitarist.
-// The first two places have none, because the lessons after them bring both.
+// The first three places have none, because the lessons after them bring both.
 export const LAPS = {
   L3b: ['chC', 'C1', 'G1', 'D1'],
   L8c: ['chC', 'C1', 'G1', 'F1'],
@@ -64,7 +68,8 @@ function range(res, sec) {
 }
 
 // The next part, or null when the dream is over. After a good one comes a harder one, after a rough one an easier one if that was skipped.
-export function nextPart(res) {
+// mic: by microphone there are no chords, as it hears only the top note of each.
+export function nextPart(res, mic) {
   if (!res.length) return {sec: TUNE, rung: 0};
   const {sec, rung, ok} = res.at(-1),
     fresh = rung => !res.some(r => r.sec === sec && r.rung === rung);
@@ -76,7 +81,12 @@ export function nextPart(res) {
     if (ok && rung < range(res, sec)[1] && fresh(rung + 1)) return {sec, rung: rung + 1};
     if (!ok && rung > won(res, sec) && fresh(rung - 1)) return {sec, rung: rung - 1};
   }
-  return sec < READ ? {sec: sec + 1, rung: range(res, sec + 1)[0]} : null;
+  const kind = mic && sec === TUNE ? SCALE : sec + 1;
+  return sec < READ ? {sec: kind, rung: range(res, kind)[0]} : null;
 }
 
-export const placeOf = res => PLACES.find(p => p.needs.every((n, sec) => won(res, sec) >= n));
+// By microphone G1 is the furthest: the places after it ask for chords that nobody heard.
+export function placeOf(res, mic) {
+  const from = mic ? PLACES.findIndex(p => p.lesson === 'G1') : 0;
+  return PLACES.slice(from).find(p => p.needs.every((n, sec) => won(res, sec) >= n));
+}

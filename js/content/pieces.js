@@ -10,6 +10,7 @@ import {FINALE} from './finale.js';
 import {ALL_LAYERS} from './layers.js';
 import {STYLE, own} from './own.js';
 import {SONGS} from './songs.js';
+import {SMALL_SOLOS} from './jazz.js';
 import {DUETS} from './duets.js';
 import {CHS, SC, SC1, SCB, SCL} from './scales.js';
 import {turn} from '../play/keys.js';
@@ -31,6 +32,7 @@ export const ALL = [
   FINALE,
   ...BOOKINGS,
   ...DUETS,
+  ...SMALL_SOLOS,
 ];
 const set = s => {
   s.h = s.h.split(' ');
@@ -103,8 +105,8 @@ export const KEYTUNE = {
 export const byId = id => (STYLE[id] ? ownSong(id) : ALL.find(x => x.id === id) || addedSong(id));
 export const short = p => p.t.split(',')[0].split(' (')[0];
 
-// what kind of step a part of a lesson is, for its sign on home: Scale, Chords, Drill, Read, or Layer (layers.js). One that names none is a tune.
-export const kind = p => p.kind || 'Tune';
+// what kind of step a part of a lesson is, for its sign on home: Scale, Chords, Drill, Read, or Layer (layers.js). One that names none is a tune, or made to be read (reading.js).
+export const kind = p => p.kind || (p.read ? 'Read' : 'Tune');
 
 // The songbook: every tune, with its name without what it is for, where no other one has the same name.
 const BOOK = [{id: 'own', t: 'Your song'}, ...SONGS, ...TUNES.filter(p => !p.loop && !p.kind), ...BOOKINGS, ...DUETS],
@@ -113,6 +115,9 @@ export const SONGBOOK = BOOK.map(p => ({
   id: p.id,
   t: BOOK.filter(x => name(x) === name(p)).length > 1 ? p.t : name(p),
 }));
+// Its name on a page of its own: the longer one of the songbook where another tune has the same short name, as "Mary Had a Little Lamb, left hand".
+export const fullName = p =>
+  (BOOK.some(x => x.id !== p.id && short(x) === short(p)) && SONGBOOK.find(x => x.id === p.id)?.t) || short(p);
 // Can save.piece be this? One that is gone can not.
 export const isPiece = id =>
   id === '?' ||

@@ -76,7 +76,7 @@ export default {
     const sign = signOf(run),
       chord = sign.bars[sign.at],
       {k = 0, tune} = task(run),
-      room = k ? 4 - gap(run.n) : Math.max(0, FIRST - gap(run.n));
+      room = k ? 4 - gap(run.level) : Math.max(0, FIRST - gap(run.level));
     return {free: [], sign, chord, ids: chord.ids, k, tune: tune && run.tune, room, bar: true, down: [], bad: false};
   },
   ask: (it, run) => show(run, [it.sign], true),

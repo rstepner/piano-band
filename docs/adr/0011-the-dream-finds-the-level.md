@@ -12,6 +12,7 @@ The game had a good core, but the player could not see where it was going. The h
 ## Consequences
 
 - The dream sets only the level and how hard the reading is. Nobody joins the band in it, so every member is still earned. Dreamt again, it moves only those two.
+- By microphone it says less, as that hears only the top note of a chord. The dream then has no chords, leads no further than lesson 16, and the card after waking up calls it a rough guess.
 - It ends in applause however it went. Who is new to the piano can skip it and start at lesson 1.
 - The lessons it skipped stay open on the road, and are never asked for.
 - The hall is no ordinary place: it has no lessons, and nobody can fail the finale.

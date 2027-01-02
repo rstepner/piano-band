@@ -16,6 +16,7 @@ import {loose} from '../play/feel.js';
 import {farKeys} from '../play/modes.js';
 import {judge} from '../play/run.js';
 import {reach, top} from '../music.js';
+import {checking, tapKey} from '../piano/delay.js';
 import {between, keyBetween} from '../play/rehearsal.js';
 import {again, next, resting} from './cards.js';
 import {obKey} from './first-run.js';
@@ -30,6 +31,7 @@ const LOW = 36, // the second C of a long piano, and the keys under it
   TOP = 84; // the C two octaves over middle C, and the keys above it
 // a key goes down: m the key, ts when, v how hard
 to.onKey = function (m, ts, v) {
+  if (checking()) return tapKey(ts); // the check of the delay lies over the page
   if (sprinting()) return sprintKey(m, ts); // it is opened from the page of the chase, which waits under it
   if (chasing()) return chaseKey(m, ts, v);
   if (!g && (met() || onward())) return; // a scene is on, or the orchestra plays: any key moves on

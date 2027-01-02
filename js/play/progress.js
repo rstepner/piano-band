@@ -1,9 +1,10 @@
 // What you have earned for good: stars, how far the road is open, and what the next gig still asks for.
 
-import {dreaming, save, src, store, today} from '../state.js';
+import {dreaming, save, src, store, today, tomorrow as nextDay} from '../state.js';
 import {LAYERS} from '../content/layers.js';
-import {byId} from '../content/pieces.js';
-import {LESSONS, stepsOf} from '../content/lessons.js';
+import {plays} from '../content/fingers.js';
+import {byId, short} from '../content/pieces.js';
+import {LESSONS, allOf, stepsOf} from '../content/lessons.js';
 import {CH, SC, SC1} from '../content/scales.js';
 import {VENUE, venueOf} from '../content/venues.js';
 import {isAdded} from '../content/added.js';
@@ -45,10 +46,15 @@ export const longestAgo = ps => ps.reduce((a, b) => (a && lastDay(a.id) <= lastD
 
 // Days without the piano that make the next sitting a reunion, which starts with a tune you know. The number is a choice, to tune by playing.
 const LONG_BREAK = 14;
+// the last day you played before that day, or nothing for a new player
+const lastPlayed = day =>
+  [...Object.values(save.last || {}), save.day?.[0]]
+    .filter(x => x && x < day)
+    .sort()
+    .at(-1);
 // Was the last day you played that long ago? Today does not count, so a warm-up does not take the reunion away. A new player has no such day.
 export function longBreak() {
-  const before = [...Object.values(save.last || {}), save.day?.[0]].filter(day => day && day < today()),
-    last = before.sort().at(-1);
+  const last = lastPlayed(today());
   return !!last && Date.parse(today()) - Date.parse(last) >= LONG_BREAK * 864e5;
 }
 
@@ -57,7 +63,8 @@ export function longBreak() {
 // One that is not yours yet comes back every day, before all others: first those whose notes were not right, then those that only miss the timing. A song you added never does: it waits on its own road, and is no part of the career.
 // A later day is as good: nothing is lost. save.back: for each tune on its way, the day it was played and which of the waits it is in.
 const WAITS = [1, 7, 30], // days
-  HOW = ['new', 'week', 'month']; // what each wait is called
+  HOW = ['new', 'week', 'month'], // what each wait is called
+  STUCK = 2; // missed on so many days, a tune begins with an easier run the next time. A number to tune by playing
 const waited = ([day, k], on = today()) => Math.round((Date.parse(on) - Date.parse(day)) / 864e5) - WAITS[k];
 // Of two tunes to choose from only the picked one is asked for, and it is not missed while the other one is yours or played through.
 const isAsked = (id, l = goalFor(id)) => !!l && tuneOf(l).id === id;
@@ -69,22 +76,57 @@ export const mayComeBack = id => {
   const p = byId(id);
   return !!p && !p.loop && (!LAYERS[id] || !!save.mine[id]);
 };
-// the tune that is due, the one that waited longest first. how: which wait is over, 'new', 'week' or 'month'. missed: it is not yours yet. on: the day, today if left out
-export function dueBack(on = today()) {
-  const [id, back] =
-    Object.entries(save.back || {})
-      .filter(([id, b]) => waited(b, on) >= 0 && mayComeBack(id))
-      .sort(([x, a], [y, b]) => comesDaily(y) - comesDaily(x) || waited(b, on) - waited(a, on))[0] || [];
-  return id && {id, how: HOW[back[1]], missed: comesDaily(id) > 0};
-}
+// How long ago a tune was learned, for the words on its page. In the first wait it is 'new' only when it was played on the last day you played, and else 'days', or 'week' after seven of them.
+const sinceWhen = ([day, k], on) =>
+  k ? HOW[k] : waited([day, 1], on) >= 0 ? 'week' : day < (lastPlayed(on) || '') ? 'days' : 'new';
+// The tunes that are due. Those that are not yours yet come first, and of them the one that waited longest, so that they take turns. Then those in the first wait, the newest first, as the first return matters most while a tune is fresh. Then the week and the month, the one that waited longest first.
+// how: 'new', 'days', 'week' or 'month'. missed: it is not yours yet. on: the day, today if left out
+export const duesBack = (on = today()) =>
+  Object.entries(save.back || {})
+    .filter(([id, b]) => waited(b, on) >= 0 && mayComeBack(id))
+    .sort(([x, a], [y, b]) => {
+      const longest = waited(b, on) - waited(a, on);
+      return comesDaily(y) - comesDaily(x) || a[1] - b[1] || (a[1] || comesDaily(x) ? longest : -longest);
+    })
+    .map(([id, back]) => ({id, how: sinceWhen(back, on), missed: comesDaily(id) > 0}));
+// the one that the day begins with
+export const dueBack = on => duesBack(on)[0];
+// Is this the tune that tomorrow begins with? A day has room for few of them, so a tune that was only put in the queue may have to wait. Ask this before a page promises it.
+export const comesTomorrow = id => dueBack(nextDay())?.id === id;
+export const comesAgain = id => `It comes back ${comesTomorrow(id) ? 'tomorrow' : 'another day'}.`;
 export const tomorrow = p => {
   (save.back ||= {})[p.id] = [today(), 0];
 };
+// save.missed: for each tune that is not yours yet, the last day it was missed and on how many days so far. With the mic, one that only misses the timing adds no day, and keeps those it has.
+function countMissed(id, adds) {
+  const [day, n = 0] = save.missed?.[id] || [];
+  if (!comesDaily(id)) delete save.missed?.[id];
+  else if (adds && day !== today()) (save.missed ||= {})[id] = [today(), n + 1];
+}
+// On how many days tune id was missed, once those are enough for an easier run first. Else 0.
+export const stuckFor = id => {
+  const n = save.missed?.[id]?.[1] || 0;
+  return n >= STUCK ? n : 0;
+};
+// Tune p is yours now. The other versions of it that are yours too stop coming back, when they ask for no hand that p does not ask for: with both hands you play the right hand as well.
+function endOthers(p) {
+  for (const q of LESSONS.flatMap(allOf))
+    if (
+      save.back?.[q.id] &&
+      q.id !== p.id &&
+      yours(q) &&
+      short(q) === short(p) &&
+      [true, false].every(lh => !plays(q, lh).length || plays(p, lh).length)
+    )
+      delete save.back[q.id];
+}
 // Tune p was played to its end. Call it before save.fin knows, and after learn(). ok: right and in time. No answer when it was too slow, or without the band: then it still waits.
 // fresh: this run made it yours. Learned is confirmed on the day it comes back: 'held' when it went well, 'again' when it did not, and then it comes once more the day after. It stays yours either way.
 export function keepComing(p, ok, fresh) {
   const back = save.back?.[p.id],
     daily = comesDaily(p.id) > (src === 'mic' ? 1 : 0); // by microphone there is no timing to come back for
+  countMissed(p.id, daily);
+  if (fresh && !p.added) endOthers(p);
   if (daily || (fresh && !p.added)) tomorrow(p);
   else if (!back) {
     if (p.taught && !p.added && !save.fin[p.id]) tomorrow(p);

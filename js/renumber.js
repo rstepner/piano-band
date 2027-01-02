@@ -111,6 +111,25 @@ const CHANGES = [
     },
     leads: '1598:730784926',
   },
+  // Lesson 3 teaches one of its two tunes, and you pick it. The step of Jingle Bells is gone, and that of Ode to Joy is the one with the choice
+  {
+    steps: {L3: ['L3.0', 'L3.1', null, 'L3.2']},
+    from: 59, // no lesson moved
+    by: 0,
+    start: {},
+    leads: '1586:1674813356',
+  },
+  // The C scale has a drill for finger 3 over the thumb before its tune. F major has its left-hand scale and that hand's reading line no more
+  {
+    steps: {
+      L13: ['L13.0', 'L13.2 L13.1'],
+      L18: ['L18.0', null, null, 'L18.1', 'L18.2'],
+    },
+    from: 59, // no lesson moved
+    by: 0,
+    start: {},
+    leads: '1580:1689943919',
+  },
 ];
 export const LIST = CHANGES.length;
 export const LEADS = CHANGES.at(-1).leads;

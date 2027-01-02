@@ -2,6 +2,7 @@
 
 import {$, save, store} from '../state.js';
 import {ic} from '../draw/art.js';
+import {checkDelay} from '../piano/delay.js';
 
 // the signs of the buttons in index.html
 for (const e of document.querySelectorAll('[data-ic]')) e.insertAdjacentHTML('afterbegin', ic(e.dataset.ic));
@@ -19,6 +20,10 @@ export const menu = open => {
   $('bell').setAttribute('aria-expanded', open);
 };
 $('bell').onclick = () => menu($('menu').hidden);
+$('delay').onclick = () => {
+  menu(false);
+  checkDelay();
+};
 document.addEventListener(
   'click',
   e => {

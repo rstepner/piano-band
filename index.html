@@ -56,6 +56,7 @@
       <p id="eart" aria-live="polite"></p>
       <p id="deaf">It can't hear wrong keys, and in a chord only the top note. Reading results are not kept.</p>
       <button id="own" data-ic="hear">Piano in the app<i data-ic="ok"></i></button>
+      <button id="delay" data-ic="drum" hidden>Check the delay</button>
     </div>
     <button id="pz" class="round" aria-label="Pause" data-ic="pause"></button>
     <button id="on" class="round" aria-label="Back to the tune" data-ic="skip"></button>
@@ -112,6 +113,15 @@
       </div>
     </div>
     <div id="ob" hidden></div>
+    <div id="late" hidden role="dialog" aria-modal="true" aria-labelledby="latet">
+      <div>
+        <button id="lateoff" class="round" aria-label="Close" data-ic="close"></button>
+        <h2 id="latet">Give the drummer the beat</h2>
+        <p aria-live="polite"></p>
+        <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <button id="lateagain" class="main" hidden>Check again</button>
+      </div>
+    </div>
     <div id="note" hidden role="alert"></div>
     <script type="module" src="js/main.js"></script>
   </body>

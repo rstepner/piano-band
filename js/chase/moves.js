@@ -5,8 +5,10 @@ import {ctx} from '../sound.js';
 import {fire} from './bus.js';
 import {speed} from './road.js';
 
+// is there something in this run that has to stay even?
+export const even = run => !!run.focus && run.focus !== 'reading';
 // seconds a beat, now
-export const per = run => 60 / speed(run.n, run.start, !!run.focus && run.focus !== 'reading');
+export const per = run => 60 / speed(run.level, run.start, even(run));
 // the beat the run is at, or was at time t
 export function pos(run, t = ctx.currentTime) {
   const s = run.seg.findLast(s => s.t <= t) || run.seg[0];

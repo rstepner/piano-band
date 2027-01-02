@@ -490,31 +490,31 @@ export const SHOWS = {
 
   // ---------- the send-off ----------
   L9a: {
-    right: 'A3 B3 C4 D4 E4 F4 G4 A4',
-    rightHand: '1 2 3 1 2 3 4 5',
+    bpm: 54,
+    def: 0.5,
+    right: 'C4 C4 G4 G4 A4 A4 G4:1 A3 A3 E4 E4 F4 F4 E4:1', // the first line of Twinkle Twinkle Little Star, on white keys both times
     say: [
-      [0, 'Only white keys, from A up to the next A.'],
-      [3, 'After finger 3, the thumb goes under to D.'],
-      [6, 'It sounds darker than C major: this is minor.'],
+      [0, 'You know this one. It starts on C: major.'],
+      [4, 'The same tune from A: minor.'],
+      [6.5, 'Which one is sadder?'],
     ],
     marks: [
-      {show: 'keys', at: 0, till: 3, keys: [57, 69], word: 'A to A'},
-      {show: 'arrow', at: 3, from: 60, to: 62, word: 'thumb under'},
+      {show: 'keys', at: 0, till: 4, keys: [60], word: 'from C'},
+      {show: 'keys', at: 4, keys: [57], word: 'from A'},
     ],
   },
   Am1: {
-    right: 'G4 G#4:3 E4 F4 G#4 A4',
-    rightHand: '4 4 2 3 4 5',
+    right: 'E4:.5 F4:.5 G4 A4:2 E4:.5 F4:.5 G#4 A4:2',
+    rightHand: '2 3 4 5 2 3 4 5',
     say: [
-      [0, 'This is G.'],
-      [1, 'G sharp: the next key to the right.'],
-      [4, 'In A minor it leads up to A, the very next key.'],
+      [0, 'With G: a whole step up to A.'],
+      [4, 'Now with G sharp.'],
+      [6, 'A is the very next key. It pulls you home.'],
     ],
     marks: [
-      {show: 'arrow', at: 1, till: 4, from: 67, to: 68, word: '♯'},
-      {show: 'ring', at: 1, till: 4},
-      {show: 'ring', at: 6},
-      {show: 'arrow', at: 7, from: 68, to: 69},
+      {show: 'arrow', at: 2, till: 4, from: 67, to: 69},
+      {show: 'ring', at: 5},
+      {show: 'arrow', at: 6, from: 68, to: 69},
     ],
   },
   emNat: {

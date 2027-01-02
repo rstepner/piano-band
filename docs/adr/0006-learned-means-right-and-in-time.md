@@ -10,6 +10,7 @@ This replaces the first rule, by which a step counted once it was played to its 
 - A tune that is played through on a keyboard comes back every day until it is yours. That is where the timing is asked for.
 - A gig is passed by the same two measures: the notes star and the timing star. That "makes sure I am progressing with my learning".
 - A tune has two tries in a sitting, then it waits for the next day. Nothing loops until it is right: having to redo a tune until it is perfect "takes away the fun".
+- A tune that was missed on two days begins with an easier run on the third day: slower, or with one hand. That is practice and no try, so the two tries of the sitting are still there after it.
 - A right note a little off the beat is still a right note. It counts against the timing only.
 - By microphone the notes star is all there is, so a tune is played through and does not come back for the timing (ADR 0005).
 - A lesson with two tunes to choose from (ADR 0008) is learned with either of them, and played through with either. Only the picked one is asked for.

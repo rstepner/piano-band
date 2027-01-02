@@ -141,6 +141,7 @@ export const KIC = {
   Drill: 'lap',
   Tune: 'tune',
   Layer: 'tune',
+  Jam: 'tune',
 };
 
 const SAND = '#e3d2c6';

@@ -83,7 +83,7 @@ export default {
       {notes, ids} = sign,
       every = levelOf(key.of) < FAST ? 1 : 0.5,
       // the beat of the obstacle before is given out already, so the hats begin after it
-      room = Math.max(0, Math.floor(WARN + (notes.length - 1) * every) + 1 - gap(n));
+      room = Math.max(0, Math.floor(WARN + (notes.length - 1) * every) + 1 - gap(run.level));
     return {free: [], lane, sign, scale, alone: !!sign.alone, both: sign.side === 'b', notes, ids, every, room};
   },
   ask(it, run) {

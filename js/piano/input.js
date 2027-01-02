@@ -35,6 +35,7 @@ const chip = t => {
   $('bymic').setAttribute('aria-pressed', mic);
   $('deaf').hidden = !mic;
   $('own').hidden = mic; // the game does not sound a piano that it hears by microphone
+  $('delay').hidden = !byKeys();
 };
 const bleLabel = () => bleDev.name || 'Bluetooth keyboard';
 
@@ -58,6 +59,7 @@ const noteOnMsg = ({data: [a, m, v], timeStamp}) => {
   } else if (k === 128 || k === 144) {
     keyUp(m);
     onOff(m);
+    g?.copy?.up?.(m); // a step of an intro that wants it held
   } else if (k === 176 && m === 64) onPedal(v, timeStamp);
 };
 // the keyboard on the screen: a key goes down, struck so hard, and comes up again
@@ -180,10 +182,14 @@ export const wire = single(async () => {
   }
   if (midi) hook();
 });
+const ask = () => !src && !wantMic && wire();
 // Listen from the start, so that your keys sound at home too. Where the browser would ask you first, it waits for your first tap.
-export async function greet() {
-  const ask = () => !src && !wantMic && wire();
+export function greet() {
   addEventListener('click', ask, {once: true, capture: true}); // some apps bring MIDI a little late
+  listenFree();
+}
+// Listen now, but only where the browser does not ask you about it. The first page does this too (first-run.js).
+export async function listenFree() {
   let may = '';
   try {
     may = (await navigator.permissions.query({name: 'midi'})).state;

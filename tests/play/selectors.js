@@ -11,9 +11,14 @@ export const SEL = {
   menuMusic: '#lull',
   menuFx: '#fx',
   menuOwn: '#own',
+  delay: '#delay', // the check of how late the piano sounds
+  delayAgain: '#lateagain',
+  delayClose: '#lateoff',
+  warmDelay: '#warm [data-w=delay]:not([hidden])', // the same check, from the page after a late run
   findLevel: '#card [data-find]',
   obPiano: '#ob [data-ob=piano]',
-  obSkip: '#ob [data-ob=skip]',
+  obScreen: '#ob [data-ob=screen]', // No piano here
+  obSkip: '#ob [data-ob=skip]', // I'm new to piano, or Back
   obDream: '#ob [data-ob=aud]',
   orchestra: '#ob [data-ob=on]', // it plays, and a tap goes on
   scene: '#scene',
@@ -47,7 +52,7 @@ export const SEL = {
   left: '#phl',
   everyNumber: '#pf1',
   slips: '#psl',
-  copyNext: '#copy [data-c=next]', // in an intro it says Skip
+  copyNext: '#copy [data-c=next]', // in an intro it says Skip intro
   copyWatch: '#copy [data-c=watch]', // the animation once more
   copyEar: '#copy [data-c=ear]',
   copyHome: '#copy [data-c=home]',

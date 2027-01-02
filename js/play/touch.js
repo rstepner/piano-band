@@ -1,9 +1,10 @@
 // How a tune is touched: is it louder than the left hand under it, and does it get loud and soft where the page says so?
 // You are compared with yourself, as every keyboard has its own touch. The microphone tells none of this, nor does a keyboard that strikes every key alike.
 
-import {g} from '../state.js';
+import {g, save, src} from '../state.js';
 import {left, pedals, song, top} from '../music.js';
 import {SOLOIST} from '../content/members.js';
+import {middle} from './score.js';
 
 const mean = list => list.reduce((a, b) => a + b, 0) / list.length;
 
@@ -66,7 +67,7 @@ function shades(dyn, keys) {
 }
 
 // What came of it once the tune is over, as signs for the result: [sign, what, done]. A sign is left out when it can't be told.
-export function touched({p, keys, foot}) {
+export function touched({p, keys = [], foot}) {
   const marks = pedals(p).filter(x => keys.some(a => Math.abs(a.at - x) < 0.01)).length;
   return [
     ['shade', 'Loud and soft', shades(p.dyn, keys), 1.15],
@@ -76,4 +77,60 @@ export function touched({p, keys, foot}) {
     .filter(x => x[2])
     .slice(-2) // there is room for two beside the stars
     .map(([sign, what, by, least]) => [sign, what, by >= least]);
+}
+
+// Numbers to tune. SHORT, SMOOTH: how much of its step a note with a dot is held at most, and one under an arc at least. LOUDER: so many times as hard is a surprise. FEW: with fewer notes nothing is said.
+const SHORT = 0.6,
+  SMOOTH = 0.85,
+  LOUDER = 1.3,
+  FEW = 4;
+// What was heard of the new thing of a tune with hears (content/tune.js), once it is over: {ok, words}. null: nothing to say. ok is not there when it can't be told: that is said once for each save.
+export function touchSays(g) {
+  const by = {touch: dotsAndArcs, surprise}[g.p.hears];
+  if (!by) return null;
+  if (src === 'mic') return unheard("I can't hear touch by microphone. Listen for it yourself.");
+  return by(g);
+}
+function unheard(words) {
+  if (save.flag.soft) return null;
+  save.flag.soft = 1;
+  return {words};
+}
+// Only notes that the right hand plays alone: where the left one comes too, it may be its key that was held. The last note of an arc may be let go.
+function dotsAndArcs({p, ev, r}) {
+  const dots = [],
+    arcs = [],
+    short = e =>
+      (top(e).len ?? e.d) < 1 && p.short.some(([from, to]) => e.p > from - 0.01 && e.p < to + 0.01),
+    under = e => p.phr.some(([from, to]) => e.p > from - 0.01 && e.p < to - 0.01);
+  for (const a of r) {
+    const e = ev[ev.findIndex(e => e.p === a.p) - 1]; // held tells of the note before
+    if (!e || a.wait || a.guess || e.n.some(n => left(p, n))) continue;
+    if (short(e)) dots.push(a.held);
+    if (under(e)) arcs.push(a.held);
+  }
+  if (Math.min(dots.length, arcs.length) < FEW) return null;
+  if (middle(dots) > SHORT)
+    return {ok: false, words: 'The notes were right. The dots were as long as the rest. Let go at once.'};
+  return middle(arcs) < SMOOTH
+    ? {
+        ok: false,
+        words: 'Your dots were short. Under the arc there were gaps: hold each key until the next goes down.',
+      }
+    : {ok: true, words: 'Your dots were short, your arcs were smooth.'};
+}
+// Was the last chord much louder than the notes that the page asks to be pp?
+function surprise({p, keys}) {
+  const end = p.ev.at(-1).p,
+    last = keys.filter(a => a.at === end).map(a => a.v),
+    soft = keys.filter(a => asked(p.dyn, a.at) === LOUD.pp).map(a => a.v);
+  if (!last.length || soft.length < FEW) return null;
+  if (src === 'screen' || new Set(keys.map(a => a.v)).size < 3)
+    return unheard("I can't hear loud and soft from this piano. Listen for it yourself.");
+  return mean(last) >= LOUDER * middle(soft)
+    ? {ok: true, words: 'Your surprise was much louder than the rest. They jumped.'}
+    : {
+        ok: false,
+        words: 'The notes were right. The surprise was as soft as the rest. Once more, and make them jump?',
+      };
 }

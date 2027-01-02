@@ -249,12 +249,13 @@ export function setStage(p) {
   mark();
   scene();
 }
-// The parts of the dream, a dot for each: played well, the one you are at, still to come.
+// The parts of the dream, a dot for each: played well, the one you are at, still to come. By microphone it has no chords (1).
 export const seats = () => {
   const now = seq.items[seq.k].sec;
   $('stage').classList.add('dream');
   place(DREAM);
-  row([0, 1, 2, 3].map(k => `<i${seq.in.includes(k) ? ' class="ok"' : k === now ? ' class="now"' : ''}></i>`).join(''));
+  const kinds = seq.mic ? [0, 2, 3] : [0, 1, 2, 3];
+  row(kinds.map(k => `<i${seq.in.includes(k) ? ' class="ok"' : k === now ? ' class="now"' : ''}></i>`).join(''));
 };
 
 // the run is over: put away what belongs to playing, and give the page its size between runs. on: a set goes on, so the place stays
@@ -264,7 +265,7 @@ export function strike(on) {
   delete $('stage').dataset.sky;
   $('sky').innerHTML = '';
   $('turn').hidden = true;
-  document.body.classList.remove('hush', 'fix', 'words');
+  document.body.classList.remove('hush', 'why', 'fix', 'words');
   bobs.forEach(b => put(b, 'transform', ''));
   sway(0);
   [...heads, ...strums, sticks].forEach(l => turnBy(l, 0));
@@ -303,6 +304,7 @@ export function scene() {
   if ($('turn').hidden === hush) {
     $('turn').hidden = !hush;
     document.body.classList.toggle('hush', hush);
+    document.body.classList.toggle('why', hush && !!$('score').querySelector('.ev.slip')); // pink notes to see behind the words
   }
   document.body.classList.toggle('fix', !!g.sec || !!g.step || !!g.bars);
   const waits = !g.lead || (g.round && pos < 0),

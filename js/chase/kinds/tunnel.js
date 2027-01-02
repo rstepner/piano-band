@@ -55,7 +55,7 @@ export default {
   make: run => ({
     ...tune(run),
     free: [pick(run.rnd, [0, 1, 2].filter(l => l !== run.lane))], // prettier-ignore
-    room: room(run.n, run.it?.beat ?? 0),
+    room: room(run.level, run.it?.beat ?? 0),
     ...{k: 0, missed: [], struck: -9, heard: false, begun: false, out: false},
   }),
   ask(it, run) {

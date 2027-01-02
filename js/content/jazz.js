@@ -24,6 +24,27 @@ const F7 = 'F2+Eb3 ',
   ask = 'F4 Ab4 Bb4:1 C5:2 ',
   reply = 'Bb4 Ab4 F4:3 ';
 
+// The smaller solo, for who played nothing in Your blues solo (small): four bars and two notes. It is in no lesson.
+export const SMALL_SOLOS = [
+  tune({
+    id: 'soloFour',
+    kind: 'Jam',
+    t: 'Your solo, four bars',
+    src: SRC,
+    jam: {bars: [0, 1, 2, 3], notes: 'C Eb'},
+    bar: 4,
+    bpm: 84,
+    def: 4,
+    hand: {
+      keys: {48: 1, 60: 1, 63: 2},
+      text: 'Left hand: one low C for each bar. Right hand: C and E flat, as few as you like.',
+    },
+    h: 'C7 C7 C7 C7 C7',
+    left: 'C3 C3 C3 C3 C3',
+    right: 'r '.repeat(4) + 'C4',
+  }),
+];
+
 export const JAZZ = [
   {
     t: 'Off the beat',
@@ -39,6 +60,7 @@ export const JAZZ = [
         src: SRC,
         bar: 2,
         bpm: 50,
+        groove: 'rag',
         def: 0.25,
         pos: 28,
         allF: true,
@@ -59,6 +81,7 @@ export const JAZZ = [
     t: 'The blues scale',
     learn: 'The blues scale. F sharp slips in between F and G, then the thumb goes under.',
     nick: 'Blues scale',
+    can: 'You made up a solo over twelve bars of blues.',
     card: {big: 'The blues scale', keys: BLUES},
     parts: [
       tune({
@@ -98,13 +121,15 @@ export const JAZZ = [
         id: 'L23c',
         t: 'Your blues solo',
         src: SRC,
+        small: 'soloFour',
         jam: {bars: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], notes: 'C Eb F F# G Bb'},
+        sym: true,
         bar: 4,
         bpm: 84,
         def: 4,
         hand: {
           keys: {41: 5, 43: 4, 48: 1, ...BLUES},
-          text: 'Left hand: one low note for each bar. Right hand: make it up with the blues keys.',
+          text: 'Left hand: one low note for each bar. Right hand: make it up with the blues keys. The 7 in a name makes the chord sound like the blues.',
         },
         h: 'C7 C7 C7 C7 F7 F7 C7 C7 G7 F7 C7 C7 C7',
         left: 'C3 C3 C3 C3 F2 F2 C3 C3 G2 F2 C3 C3 C3',
@@ -142,6 +167,7 @@ export const JAZZ = [
         swing: true,
         bar: 4,
         bpm: 70,
+        groove: 'shuffle',
         def: 0.5,
         lh: true,
         loop: true,
@@ -168,6 +194,7 @@ export const JAZZ = [
         pick: 1.5,
         hb: 2,
         bpm: 84,
+        groove: 'shuffle',
         def: 0.5,
         rf: '134 5134 5134 5313 232 11355 5434 5312 1'.repeat(2),
         hand: {
@@ -185,6 +212,7 @@ export const JAZZ = [
     t: 'Two-note chords',
     learn: 'Two notes are enough for a blues chord. Little finger and thumb play F and E flat.',
     nick: 'Two-note chords',
+    can: 'You can play a twelve-bar blues.',
     card: {
       big: 'Two-note chords',
       keys: {41: 5, 51: 1},
@@ -200,9 +228,11 @@ export const JAZZ = [
         kind: 'Chords',
         t: 'Two-note chords',
         src: SRC,
+        sym: true,
         k: -1,
         bar: 4,
         bpm: 70,
+        groove: 'shuffle',
         def: 2,
         lh: true,
         loop: true,
@@ -218,6 +248,7 @@ export const JAZZ = [
       tune({
         id: 'L25b',
         t: 'Blues in F',
+        why: 'Twelve bars: four at home on F, two away and two back, then two and two.',
         parts: [
           ['Ask and answer', 1, 4, 0, 'F, A flat, B flat, C goes up like a question. Then the answer comes down.'],
           ['On B flat', 5, 8, 0, 'The same five keys. Your left hand moves its shape up, and then back.'],
@@ -226,10 +257,12 @@ export const JAZZ = [
         src: SRC,
         calls: [16, 17, 18, 19],
         jam: {bars: [12, 13, 14, 15, 20, 21, 22, 23], notes: 'F Ab Bb B C Eb'},
+        sym: true,
         swing: true,
         k: -1,
         bar: 4,
         bpm: 96,
+        groove: 'shuffle',
         def: 0.5,
         rf: '1234 321 12345 431 1232 321 1234 321 4454 3342 123454 321 345432 1213 454321 121 1',
         hand: {

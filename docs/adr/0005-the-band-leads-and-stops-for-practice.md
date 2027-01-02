@@ -2,7 +2,7 @@
 
 In a tune the band plays at its speed and the player keeps up. Three slips within two bars stop it, and the tune goes on from the bar before the first of them, at the same speed. Only the third time at the same spot is it practised: that stretch is played slowly at the player's own pace until it was clean twice in a row, then nearly at speed with the band, and then the tune goes on. The band stops four times in a run at most.
 
-Being dropped into slow practice in the middle of a tune was "way too confusing" at first. So each stop says in a few words what comes now, and it always ends.
+Being dropped into slow practice in the middle of a tune was "way too confusing" at first. So each stop says in a few words what comes now, and it always ends. When the tune goes back, a second line says why, and the notes that went wrong are pink until they are played again.
 
 ## Considered options
 
@@ -12,6 +12,7 @@ Being dropped into slow practice in the middle of a tune was "way too confusing"
 ## Consequences
 
 - Nobody is stuck: after five rounds the tune goes on anyway, and it comes back the next day.
+- What does not work gets smaller, and then slower. After two rounds with slips only the hardest bar of the stretch is practised. When it still would not go, the tune goes on at 80 percent of its speed, as the full speed would only bring the next stop.
 - A gig, the take of a booking and the dream never stop. They go on to the end.
 - By microphone the player always leads, as it hears neither timing nor a wrong key well enough. A tune is then played through and never learned. That opens the road as well, so nobody is locked out for want of a keyboard.
 - Slips before the tune went back still count, as the notes star is for right notes first time (ADR 0006).

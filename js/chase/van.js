@@ -1,4 +1,5 @@
 // The van of a rival band is after you: this file says what lets it gain and what drops it back. The run is over when it has you (step() in run.js).
+// In the very first run it comes with the third obstacle: until then (run.calm) nothing lets it gain.
 // run.gap: how far ahead of it you are, in lengths. The picture is in picture/van.js, the small sign in hud.js.
 
 import {bow, ctx, pluck, whoosh} from '../sound.js';
@@ -30,10 +31,12 @@ on('begin', ({run}) => {
   run.facts.boosts = 0;
 });
 on('wrong', ({run}) => {
+  if (run.calm) return;
   move(run, 'slip');
   honk(run, 1);
 });
 on('hit', ({run, saved}) => {
+  if (run.calm) return;
   move(run, saved ? 'helmet' : 'hit');
   honk(run, 2);
 });

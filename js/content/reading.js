@@ -100,11 +100,17 @@ export function moved([step, run], good, poor, steps) {
     turn = Math.abs(now) > 1;
   return [Math.max(0, Math.min(steps - 1, step + (turn ? Math.sign(now) : 0))), turn ? 0 : now];
 }
+// The furthest step of your reading lines (line) and of your tunes by ear (ear), for the profile: a step can go down again, and this does not.
+// A save from before there was save.top has the step it is on.
+export const raise = (what, step) => ((save.top ||= {})[what] = Math.max(save.top[what] ?? 0, step));
+export const topStep = () => Math.max(save.top?.line ?? 0, climb()[0]);
 // After a line. Returns 1 or -1 when the step changed. most: of the line, see rl()
 export function climbed(good, poor, most = STEPS.length) {
   const [step] = climb();
+  raise('line', step);
   if (good && step >= most) return 0;
   save.rs = moved(climb(), good, poor, STEPS.length);
+  raise('line', save.rs[0]);
   return save.rs[0] - step;
 }
 // four bars for a step, as the beats of each note: a new rhythm in the second and the third, and a long last note
@@ -331,11 +337,12 @@ export const LINES = [
     t: 'A real tune you have not seen',
     gen: () => unseen(POS.length - 1) || line(POS[0], false, stepNow()),
   },
+  // named for one hand, so they stop before the steps where both read, and a good one does not move you on from there
   ...POS.flatMap((pos, i) =>
     [false, true].map(lh => ({
       id: `ln${i}${lh ? 'l' : 'r'}`,
       t: `${pos[0]}, ${lh ? 'left' : 'right'} hand`,
-      gen: () => line(pos, lh, stepNow()),
+      gen: () => ({...line(pos, lh, Math.min(stepNow(), LEFT - 1)), most: LEFT}),
     })),
   ),
 ];

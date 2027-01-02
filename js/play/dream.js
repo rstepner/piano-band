@@ -14,7 +14,7 @@ import {PARTS, nextPart, placeOf, well, won} from './placing.js';
 import {lastOpen, lessonNow, levelNow, openTo} from './progress.js';
 import {pick, seqShow} from './sets.js';
 import {BARS, playTheme} from './theme.js';
-import {wired} from '../piano/input.js';
+import {canKeys, trouble, wantMic, wired} from '../piano/input.js';
 import {fetchArt, tableau} from '../draw/art.js';
 import {DREAM} from '../draw/places.js';
 import {win} from '../screens/edges.js';
@@ -37,37 +37,44 @@ export async function dream() {
   } finally {
     flow.busy = false;
   }
+  if (!ready) return noPiano();
   obEnd();
-  setSeq({aud: true, k: 0, res: [], in: [], items: following([]), next: heard, over: woke});
-  hold(ready);
+  const mic = src === 'mic'; // it stays so to the end, also when a keyboard turns up in the middle
+  setSeq({aud: true, mic, k: 0, res: [], in: [], items: following([], mic), next: heard, over: woke});
+  hold(true);
   seqShow();
-  if (!ready) return; // no piano: the first part waits for the Play button
   await to.play();
-  if (!g && dreaming() && src) {
-    setSeq(null);
-    to.ob(DREAMING);
-  }
+  if (g || !dreaming()) return;
+  setSeq(null);
+  src ? to.ob(DREAMING) : noPiano();
+}
+// There is nothing to play on: the page with the ways to connect one, which says what failed. The hall comes again when one works.
+// Who did not choose the microphone was looking for a keyboard, though connect() tries the microphone too.
+function noPiano() {
+  $('note').hidden = true; // it is said there
+  to.ob(0, trouble === 'silent' ? trouble : wantMic || !canKeys ? 'mic' : 'piano');
 }
 
 // the part that comes after those in res, as the list of what is still to play: one, or none at the end
-function following(res) {
-  const next = nextPart(res);
+function following(res, mic) {
+  const next = nextPart(res, mic);
   if (!next) return [];
   const id = PARTS[next.sec][next.rung];
   return [{...next, ...(typeof id === 'number' ? {gen: () => line(POS[id])} : {p: byId(id)})}];
 }
 
-// A part was played, with these numbers. Played well, it brings in its group.
+// A part was played, with these numbers. Played well, it brings in its group. By microphone no part is for the second group, so it comes in with the first.
 function heard(st) {
   const {sec, rung} = seq.items[seq.k],
     ok = well(sec, st);
   seq.res.push({sec, rung, ok});
   if (ok) seq.lost = false; // no longer lost (offer.js)
   if (ok && !seq.in.includes(sec)) {
-    seq.in.push(sec);
-    orch(sec, st.p.h.at(-1), ctx.currentTime + 0.05, 0.9, 0);
+    const groups = seq.mic && sec === 0 ? [0, 1] : [sec];
+    seq.in.push(...groups);
+    groups.forEach(k => orch(k, st.p.h.at(-1), ctx.currentTime + 0.05, 0.9, 0));
   }
-  seq.items = [...seq.items.slice(0, seq.k + 1), ...following(seq.res)];
+  seq.items = [...seq.items.slice(0, seq.k + 1), ...following(seq.res, seq.mic)];
 }
 
 // ---------- the orchestra plays, and you listen ----------
@@ -118,11 +125,11 @@ export function onward() {
 
 // The dream is over. The start level and the reading position are set. However it went, the whole orchestra plays the end of the theme and the hall claps.
 // Then the scene of waking up plays and says your level, the van drives to your place on the road, and the first screen opens underneath.
-async function woke({res}) {
+async function woke({res, mic}) {
   const begun = save.from || Object.keys(save.pd).length,
     was = begun && lessonNow(),
     from = lastOpen(); // the place you were at
-  const {lesson, first} = placeOf(res),
+  const {lesson, first} = placeOf(res, mic),
     i = LESSONS.findIndex(l => l.parts.some(p => p.id === lesson)),
     l = LESSONS[i];
   save.rp = won(res, 3);
@@ -142,7 +149,7 @@ async function woke({res}) {
     says = begun ? changed(l, was) : 'Your lessons in Career start here.';
   // The road shows the place that Career opens at, and the number of the lesson that comes next there. After a lower level in the dream that is not l.
   wakeUp(
-    {name: `${place(l)}: ${nick(l)}`, says},
+    {name: `${place(l)}: ${nick(l)}`, says: says + (mic ? ' With the microphone this is a rough guess.' : '')},
     {from, to: lastOpen(), level: place(lessonNow() || levelNow()), says},
   );
   to.front();
@@ -162,12 +169,9 @@ function changed(l, was) {
 export const DREAMING = 1; // the number of its screen
 // the whole concert hall of the dream. more: as scene() in draw/places.js takes it
 export const dreamHall = more => tableau(DREAM, [win.w, win.h], 0, more);
+// It only closes the page. The first run is over (save.ob) with the first right key of the dream (offer.js), or when a lesson begins.
 export const obEnd = () => {
   flow.ob = -1;
   $('ob').hidden = true;
   $('ob').innerHTML = '';
-  if (!save.ob) {
-    save.ob = 1;
-    store();
-  }
 };

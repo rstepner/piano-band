@@ -6,19 +6,22 @@ import {crash, ctx, snare} from '../sound.js';
 import {beat} from './beat.js';
 import {fire} from './bus.js';
 import {kindFor} from './kinds/list.js';
-import {far, per, pos, ride} from './moves.js';
+import {even, far, per, pos, ride} from './moves.js';
 import {CREAM, PLUM} from './picture/view.js';
 import {burst} from './picture/bits.js';
-import {gap, seeded} from './road.js';
+import {follow, gap, seeded} from './road.js';
 import {beats} from './route.js';
 
 const LATE = 0.18, // seconds: a key this much too late still counts
   AHEAD = 0.25, // seconds that the band is given out before it sounds
-  CAUGHT = 1.6; // seconds you see that it has you before the page comes
+  CAUGHT = 1.6, // seconds you see that it has you before the page comes
+  ALONE = 2, // obstacles without the van, in the very first run
+  MOST = 12; // beats: no sign gets more time to be read
 
 // n: the obstacles that have come. passed: those you got through. it: the one ahead, gone: the one behind you. lane: 0 to 2, x: where the rider is on the way there, from -1 to 1.
 // p: the beat of this picture. rnd(): all chance of the route. signs: what is on them, look: goes up when they have to be drawn anew. last: the letter you played last.
 // hat: the helmet is on. fell: seconds since the van caught you. jump, hurt, shake, boost go from 1 to 0, bits are the pieces in the air: only for the picture.
+// level: how far it has got faster, row: clean obstacles in a row that count for the next step (follow() in road.js). calm: the very first run, and the van is not there yet.
 // gap: how far ahead of the van you are, 0 when it has you (van.js). streak, players: clean passes in a row, and who of the band plays (band.js). key: key.js.
 // focus: what it is for (route.js). known: what you need not read any more (known.js). rung, sets: how many ramps and changes of the key are done (kinds/). tune: the last one on the walls (walltune.js).
 // beat, at: the beat to give out next and when it sounds. seg: the beats given out, as each has its own speed. t0: when the run began.
@@ -34,6 +37,7 @@ export function begin({seed, rnd = Math.random, secs = 0, start, over, focus = '
   run = {
     ...{seed, rnd, secs, over, start: start ?? pace, ownStart: start === undefined},
     ...{focus, key, rung: 0, sets: 0},
+    ...{level: 0, row: 0, calm: !save.chase.route && !save.chase.runs},
     ...{n: 0, passed: 0, it: null, gone: null, facts: {}},
     ...{lane: 1, x: 0, p: -4, hat: true, fell: undefined, jump: 0, hurt: 0, shake: 0, boost: 0, bits: []},
     ...{signs: null, look: 0, asked: 0, last: ''},
@@ -48,10 +52,13 @@ function place(from) {
   if (run.seed !== undefined) run.rnd = seeded(run.seed + run.n * 7919);
   const kind = kindFor(run),
     it = {slips: 0, off: null, ...kind.make(run), kind};
-  it.beat = from + (run.n ? gap(run.n) : 4) + (it.room ?? (run.n ? Math.max(0, beats(run) - gap(run.n)) : 0));
+  it.beat = from + (run.n ? gap(run.level) : 4) + (it.room ?? (run.n ? Math.max(0, beats(run) - gap(run.level)) : 0));
   if (it.bar) it.beat = Math.ceil(it.beat / 4) * 4;
   run.it = it;
   kind.ask(it, run);
+  // the signs are up, so now it is known what there is to read. The first one has time enough
+  const read = (run.n && kind.reads?.(it, run)) || 0;
+  it.beat = Math.max(it.beat, from + Math.min(MOST, Math.ceil(read / per(run))));
 }
 // the band is written a little ahead, one beat at a time, and each beat has one speed
 function give() {
@@ -84,13 +91,16 @@ function hit(it) {
   fire('hit', {run, it, saved});
 }
 function reached(it) {
-  if (it.kind.reach(it, run)) {
+  const through = it.kind.reach(it, run);
+  if (through) {
     run.passed++;
     fire('pass', {run, it, clean: !it.slips, off: it.off});
   } else hit(it);
   it.stands ??= run.d + far(run, it); // from here on it is a place on the road that lies behind you
   run.gone = it;
   run.n++;
+  if (run.n >= ALONE) run.calm = false;
+  Object.assign(run, follow(run, {clean: !it.slips, hit: !through}, even(run)));
   place(it.beat);
 }
 // what happens between two pictures. dt: seconds

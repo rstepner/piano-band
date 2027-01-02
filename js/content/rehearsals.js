@@ -26,6 +26,19 @@ export const REHEARSALS = [
       big: 'A minor',
       keys: {57: 1, 59: 2, 60: 3, 62: 1, 64: 2, 65: 3, 67: 4, 69: 5},
     },
+    intro: [
+      {
+        say: 'You know these keys: they are those of C major. Start on A, and they sound darker. Press A.',
+        press: 57,
+        keys: {57: 1, 59: 2, 60: 3},
+      },
+      {
+        say: 'After finger 3, the thumb goes under to D. Press D.',
+        press: 62,
+        keys: {60: 3, 62: 1},
+        steps: [60, 62],
+      },
+    ],
     parts: [
       tune({
         id: 'L9a',
@@ -63,7 +76,7 @@ export const REHEARSALS = [
 
   {
     t: 'G sharp in A minor',
-    learn: 'A minor again, but G is now G sharp, just below A. This is harmonic minor.',
+    learn: 'A minor again, but G is now G sharp, just below A. It pulls you home to A.',
     nick: 'G sharp',
     hear: {from: 4, n: 4}, // E, F, G sharp, A
     card: {
@@ -76,6 +89,12 @@ export const REHEARSALS = [
         press: 68,
         page: {x: 'A4 G#4 A4:2'},
       },
+      {
+        say: 'With this G sharp the scale is called harmonic minor. In the chorale, finger 2 goes over the thumb to it. Press G sharp.',
+        press: 68,
+        keys: {68: 2, 69: 1},
+        steps: [69, 68],
+      },
     ],
     parts: [
       'Am1',
@@ -85,7 +104,7 @@ export const REHEARSALS = [
         id: 'nunSich',
         t: 'Evening Chorale (Bach)',
         parts: [
-          ['Right hand', 1, 4, 1, 'Five keys from A up to E. Finger 2 goes over the thumb to G sharp.', 'r'],
+          ['Right hand', 1, 4, 1, 'Keep the thumb on A light, so that finger 2 can swing over it.', 'r'],
           ['Left hand', 1, 4, 0, 'The three chords you just played: A minor, E, D minor.', 'l'],
           ['Both hands', 1, 4, 1, 'One note leads in. In bar 3 the chord changes in the middle.'],
         ],
@@ -115,6 +134,13 @@ export const REHEARSALS = [
       big: 'E minor',
       keys: {64: 1, 66: 2, 67: 3, 69: 1, 71: 2, 72: 3, 74: 4, 76: 5},
     },
+    intro: [
+      {
+        say: 'You know these keys too: they are those of G major, with F sharp. Start on E, and they sound darker. Press E.',
+        press: 64,
+        keys: {64: 1, 66: 2, 67: 3},
+      },
+    ],
     parts: [
       tune({
         id: 'emNat',
@@ -184,7 +210,7 @@ export const REHEARSALS = [
 
   {
     t: 'B minor',
-    learn: 'The B minor scale. F and C are sharp. After finger 3, the thumb goes under to E.',
+    learn: 'The B minor scale. It has the keys of D major, and begins and ends on B.',
     nick: 'B minor',
     card: {
       big: 'B minor',
@@ -343,7 +369,9 @@ export const REHEARSALS = [
             'r',
           ],
           ['Both hands', 1, 4, 1, 'Keep the left hand softer than the tune.'],
+          ['The answer', 5, 8, 1, 'Do not rush the jump to high E. Let the arm carry the hand there.'],
           ['The big jump', 9, 12, 1, 'The tune jumps from F to the next F. Play a little louder there.'],
+          ['Ending', 13, 16, 1, 'The same jump once more, then softer with each note. Sink into the last chord.'],
         ],
         src: 'ftp/BrahmsJ/O49/Wiegenlied/Wiegenlied-lys/Wiegenlied.ly bars 3-18 and the pickup, melody and lower',
         k: -1,
@@ -473,10 +501,12 @@ export const REHEARSALS = [
         id: 'L31b',
         t: 'The Blue Danube (Strauss)',
         parts: [
-          ['Left hand', 2, 9, 0, 'Low, chord, chord, as you just played. The low note is C, then D.', 'l'],
-          ['First line', 1, 8, 1, 'C, E, G, and then two light chords, high up.'],
-          ['High line', 17, 24, 1, 'The tune goes up to the high C. The left hand moves to E, then F.'],
-          ['Ending', 25, 33, 1, 'The high notes last longer, and the tune comes home to C.'],
+          // no part for the left hand alone: the drill before it is the same movement, and the day would get too long
+          ['Two notes at once', 1, 4, 1, 'Fingers 3 and 5 go down as one. Drop them from the wrist, and let go.', 'r'],
+          ['First line', 1, 8, 1, 'Look up at the high notes while the long G still sounds.'],
+          ['Low B', 9, 16, 1, 'The thumb starts on B, one key lower. Open the hand for the A.'],
+          ['High line', 17, 24, 1, 'Finger 3 takes G this time, so that finger 5 reaches the C.'],
+          ['Ending', 25, 33, 1, 'Let the arm sink into each long note, and do not hurry on.'],
         ],
         src: 'ftp/StraussJJ/O314/blue_danube/blue_danube.ly, the pickup and all 33 bars (CC BY-SA 4.0, Nikos Kouremenos)',
         bar: 3,

@@ -28,6 +28,7 @@ const FRIENDS = [
   [492, 291, 56, 96],
   [656, 288, 68, 112],
 ];
+export const friends = () => FRIENDS.map(f => guest('openmic', f, 'friend')).join('');
 // the lights are low, over everything
 const dark = (cls, more = '') => `<path class="${cls}" d="M-4000-4000h9000v9000h-9000z" fill="#2b0c22" ${more}/>`;
 // Four beats before the first note, gap ms apart: the drummer with the sticks, or your nodding head while there is no drummer yet. how(k): the sound of each
@@ -60,7 +61,7 @@ function garage({band, view: [x, y, w, h]}) {
     box('#e3b777', x + w / 2 - 34, y + h - 44, 68, 13);
   return {
     how: {
-      extra: layer('friends', FRIENDS.map(f => guest('openmic', f, 'friend')).join('')) + layer('o-door', door, hidden),
+      extra: layer('friends', friends()) + layer('o-door', door, hidden),
     },
     length: 6200,
     last: 4400,

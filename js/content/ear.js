@@ -1,8 +1,8 @@
-// Tunes to play back by ear: always new, inside one hand position, so that memory cannot help (play/ear.js).
+// Tunes to play back by ear: inside one hand position, and made up anew, so that memory cannot help (play/ear.js). Only the last of a round is the start of a real one.
 
-import {save} from '../state.js';
+import {save, today} from '../state.js';
 import {keyNote, layout} from '../music.js';
-import {POS, moved} from './reading.js';
+import {POS, moved, raise} from './reading.js';
 import {any} from '../util.js';
 
 // The steps they climb. name: how long the tunes are, in words. bars: the rhythms in beats, most of them a note longer than at the step before. leap: the widest step from note to note. minor: some are in minor.
@@ -26,12 +26,24 @@ export const EARS = [
   },
 ];
 
+// The starts of real tunes, for the last tune of a round. t: its name, as it is said after you found it, and as save.real keeps it. step: the least step of EARS at which it comes.
+// d: how far each note is over the lowest key of the hand. beats: how long each one is. src: the tune of the game that it is the start of.
+export const REAL = [
+  {t: 'Hot Cross Buns', step: 0, d: '2 1 0', beats: '1 1 2', src: 'buns'},
+  {t: 'Frère Jacques', step: 1, d: '0 1 2 0', beats: '1 1 1 1', src: 'L8c'},
+  {t: 'When the Saints Go Marching In', step: 1, d: '0 2 3 4', beats: '1 1 1 1', src: 'saintsEven'},
+  {t: 'Ode to Joy', step: 5, d: '2 2 3 4 4 3 2 1', beats: '1 1 1 1 1 1 1 1', src: 'L1b'},
+  {t: 'Mary Had a Little Lamb', step: 4, d: '2 1 0 1 2 2 2', beats: '1 1 1 1 1 1 2', src: 'mary'},
+];
+
 // save.ear: [the step, tunes in a row right at the first try, or below 0 the ones that were too hard]. It starts where your reading is, but not past the third step.
 save.ear ||= [Math.min(save.rp || 0, 2), 0];
 // After a tune, by the rule of moved(). Returns 1 or -1 when the step changed.
 export function heardWell(good, poor) {
   const [step] = save.ear;
+  raise('ear', step);
   save.ear = moved(save.ear, good, poor, EARS.length);
+  raise('ear', save.ear[0]);
   return save.ear[0] - step;
 }
 
@@ -43,8 +55,7 @@ const events = (list, base, k) =>
 
 // One tune for the right hand: it starts and ends on a note of the first chord, and does not strike a key twice in a row.
 export function earTune(i, step = save.ear[0]) {
-  const [, base, , major, h] = POS[i],
-    {bars, leap, minor} = EARS[step],
+  const {bars, leap, minor} = EARS[step],
     dark = minor && Math.random() < 0.5,
     beats = any(bars).split(' ').map(Number),
     at = [step < 2 ? 0 : any([0, 2, 4])];
@@ -55,7 +66,12 @@ export function earTune(i, step = save.ear[0]) {
       open = [0, 1, 2, 3, 4].filter(d => d !== now && Math.abs(d - now) <= leap && home(d));
     at.push(any(open.flatMap(d => (Math.abs(d - now) === 1 ? [d, d] : [d])))); // steps come more often than leaps
   }
-  const k = dark ? major - 3 : major,
+  return built(i, at, beats, dark);
+}
+// The piece of it. at: its notes, counted from the lowest key of the hand. dark: in minor
+function built(i, at, beats, dark) {
+  const [, base, , major, h] = POS[i],
+    k = dark ? major - 3 : major,
     all = beats.reduce((a, b) => a + b, 0),
     chord = h.split(' ')[0] + (dark ? 'm' : '');
   const p = {
@@ -74,6 +90,27 @@ export function earTune(i, step = save.ear[0]) {
     ),
   };
   layout(p);
+  return p;
+}
+
+// A real one, x of REAL, in hand position i
+export const realStart = (x, i) => built(i, x.d.split(' ').map(Number), x.beats.split(' ').map(Number));
+// The one that comes now: of those for this step the one you had longest ago. save.real: {its name: the day it came last}
+export function realNow(step) {
+  const all = REAL.filter(x => x.step <= step),
+    day = x => save.real?.[x.t] || '',
+    first = all.map(day).sort()[0];
+  return any(all.filter(x => day(x) === first));
+}
+export const realCame = x => ((save.real ||= {})[x.t] = today());
+
+// A made-up one that is not yet in this round, and is no real one either. had: the sums of those that came before, and its own is added
+const sumOf = p => p.ev.map(e => `${e.n[0].m}:${e.d}`).join(' ');
+export function newTune(i, had, step) {
+  const not = [...had, ...REAL.map(x => sumOf(realStart(x, i)))];
+  let p;
+  for (let tries = 0; tries < 50; tries++) if (!not.includes(sumOf((p = earTune(i, step))))) break;
+  had.push(sumOf(p));
   return p;
 }
 

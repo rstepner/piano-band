@@ -9,6 +9,7 @@ import {
   g,
   md,
   paused,
+  save,
   seq,
   setCur,
   setG,
@@ -36,6 +37,7 @@ import {end, goOn, keepSlips, signOff, stopped} from '../play/clock.js';
 import {countIn, roll} from '../play/lead.js';
 import {handSign, leave} from '../play/copy.js';
 import {finish, notDone, onward} from '../play/finish.js';
+import {DREAMING} from '../play/dream.js';
 import {offRehearsal, rehearse} from '../play/rehearsal.js';
 import {seqShow} from '../play/sets.js';
 import {notYet} from '../play/teach.js';
@@ -110,7 +112,7 @@ export function pause(on, gone = false) {
     $('psk').hidden = !!g.lead || notYet();
     $('pnx').hidden = !rehearsing() || choseIt();
     $('pst').innerHTML = dreaming()
-      ? `${ic('skip')}<span>Skip test</span>`
+      ? `${ic('skip')}<span>Skip test<small>You can find your level later, on your profile.</small></span>`
       : seq?.v !== undefined || forBooking()
         ? `${ic('leave')}<span>${seq?.booking || forBooking() ? 'Bookings' : 'Career'}</span>` // where wayOut() leads
         : rehearsing()
@@ -136,7 +138,11 @@ export function pause(on, gone = false) {
       return play();
     } // another hand, other bars or another leader: from the top
     if (g.o.bpm) {
-      g.o.bpm = how(g.p).bpm;
+      const {bpm} = how(g.p);
+      if (bpm !== g.eased) {
+        g.o.bpm = bpm;
+        g.eased = 0;
+      } // a band that goes slower for you stays so, unless you chose another speed just now
       g.tp = 60 / (g.o.bpm * g.p.q) / (g.rate || 1);
     }
     if (g.lead) countIn(Math.min(g.i, g.ev.length - 1)); // your hands were on the screen: count in again from this bar
@@ -237,16 +243,19 @@ $('pause').onclick = e => {
 };
 $('pgo').onclick = () => pause(false);
 
-// leave: what was played still counts, a dream or gig left early changes nothing, and you land where you came from
+// leave: what was played still counts, a dream or gig left early changes nothing, and you land where you came from.
+// The first time, before a right key in the dream, that is the hall with its two choices
 $('pst').onclick = () => {
-  const to = wayOut();
+  const out = dreaming() && !save.ob ? () => to.ob(DREAMING) : wayOut();
   stop();
   $('res').hidden = true;
-  to();
+  out();
 };
 // out of the test, to the first lesson (offer.js)
 export function firstLesson() {
   stop();
+  save.ob = 1; // also when no key was right
+  store();
   $('res').hidden = true;
   rehearse(LESSONS[0]);
 }

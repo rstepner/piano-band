@@ -8,7 +8,7 @@ import {nextWon} from '../content/soloist.js';
 import {brings, levelledUp} from '../play/why.js';
 import {esc, ic, placePic, ringPic, roadPic, roadY, starPic, tableau} from '../draw/art.js';
 import {MEMBERS} from '../content/members.js';
-import {band, member, shadow, you} from '../draw/people.js';
+import {band, shadow, you} from '../draw/people.js';
 import {onPage, page, redden, veil} from '../draw/sheet.js';
 import {sharps} from '../draw/wheel.js';
 import {begin} from '../play/copy.js';
@@ -23,7 +23,8 @@ import {STARS, UNHEARD, apart, count} from '../play/score.js';
 import {TAKES, gig, pick} from '../play/sets.js';
 import {said, tellHow} from '../play/tale.js';
 import {opening} from '../scenes/scenes.js';
-import {playTape, taped} from '../play/tape.js';
+import {hush, playTape, taped} from '../play/tape.js';
+import {checkDelay} from '../piano/delay.js';
 import {useScreen} from '../piano/input.js';
 import {performAgain} from '../play/bookings.js';
 import {countUp, highKey, openBookings} from './bookings.js';
@@ -31,6 +32,7 @@ import {onTurn, win} from './edges.js';
 import {enter, front} from './front.js';
 import {at, path, tapStop} from './home.js';
 import {asking, goFirst} from './needs.js';
+import {nextCard} from './nextmember.js';
 import {choosing, startSet} from './setlist.js';
 import {card, ui, view} from './page.js';
 import {wayOut} from '../play/part.js';
@@ -41,9 +43,10 @@ if (!isPiece(save.piece)) save.piece = 'L1';
 
 // the result: your stars over the band, Again and Next
 document.body.insertAdjacentHTML('beforeend', '<section id="res" hidden aria-label="Result"></section>');
-const WORD = {shade: 'Shades', over: 'Tune', ped: 'Pedal'};
+const twoLines = (a, b) => `${a}<tspan x="0" dy="24">${b}</tspan>`, // as the stars stand close together
+  WORD = {shade: twoLines('Loud and', 'soft'), over: twoLines('Tune', 'on top'), ped: 'Pedal'};
 
-// Who comes next: a shadow that takes on its colours from the feet up, with a dot for each thing that brings them: the sign of the skill, gold once it is done. What this run did pops in.
+// Who comes next (nextmember.js). What this run did pops in.
 // Nobody is shown when all are in, or when the next one cannot be found yet.
 let had = MEMBERS.map((_, i) => dotsOf(i)); // the dots at the last result
 function nextMember(crowd) {
@@ -52,18 +55,7 @@ function nextMember(crowd) {
   had = MEMBERS.map((_, k) => dotsOf(k));
   if (i === MEMBERS.length) return crowd ? nextInstrument() : '';
   if (!near(i)) return '';
-  const {name, icon, dots} = MEMBERS[i],
-    [left, top, w, h] = [-60, -166, 120, 170],
-    lit = (h * had[i]) / dots, // so much of them has its colours
-    dot = (_, k) => `<i class="${k < had[i] ? 'ok' : ''}${k >= was[i] && k < had[i] ? ' pop' : ''}">${ic(icon)}</i>`;
-  return (
-    `<div class="nm" role="img" aria-label="Next: ${name.toLowerCase()}, ${had[i]} of ${dots}"><svg viewBox="${left} ${top} ${w} ${h}">${shadow(i)}` +
-    (lit
-      ? `<svg x="${left}" y="${top + h - lit}" width="${w}" height="${lit}" viewBox="${left} ${top + h - lit} ${w} ${lit}">${member(i)}</svg>`
-      : '') +
-    `</svg>` +
-    `<div>${Array.from({length: dots}, dot).join('')}</div></div>`
-  );
+  return nextCard(i, was[i], had[i]);
 }
 
 // the last concert went well: you at the piano of the dream, in its coat
@@ -140,7 +132,7 @@ function over(v, won) {
   );
 }
 
-// won: which of the three stars. crowd: a gig, [stayed, room]
+// won: which of the three stars. crowd: a gig, [stayed, room, the most who stayed before]. It is empty for a gig without a crowd
 // signs: how the tune was touched, see touched() in touch.js
 let last = null; // what is up, to draw it again when the phone is turned
 // pay: a booking, or a gig that was passed, {more: the coins it brought, words: what coins are for, the first time}
@@ -185,7 +177,7 @@ to.result = function (won, crowd, v, signs, pay, takes, silent) {
   ui();
   meet();
 };
-// On the picture: what they thought of each part of an audition, or the takes of a recording, the best one marked, and a button to hear the last one.
+// On the picture: a button to hear the solo you made up in a tune, and one to check the delay when your notes came late. Or what they thought of each part of an audition, or the takes of a recording, the best one marked, and a button to hear the last one.
 // After a gig that has not passed yet, also what it takes.
 // talk: when it went well, what to work on all the same.
 function chips({crowd, signs, takes, v, talk}, best) {
@@ -203,15 +195,23 @@ function chips({crowd, signs, takes, v, talk}, best) {
               `<span class="${ok ? 'ok' : 'no'}" aria-label="${what}: ${ok ? 'good' : 'not yet'}">${ic(ok ? 'ok' : 'close')}${what}</span>`,
           )
           .join('')
-      : '';
+      : talk?.tape
+        ? `<button data-tape>${ic('hear')}Hear your solo</button>`
+        : '';
   const all =
     said +
+    (!crowd && talk?.delay ? `<button data-delay>${ic('drum')}Check the delay</button>` : '') +
     (crowd && !gigPassed(v)
       ? `<span>To pass: the Notes star${src === 'mic' ? '' : ' and the Timing star'}</span>`
       : '') +
     (crowd && talk && !talk.need ? block([talk.good, talk.fix], 'talk') : '');
   return all && `<div class="chips">${all}</div>`;
 }
+// how many stayed to the end of a gig
+const stayed = ([n, cap, old]) =>
+  cap
+    ? `<p class="stayed"><span>${n} of ${cap} stayed to the end.</span>${old && n > old ? ' <span>Your best crowd here.</span>' : ''}</p>`
+    : '';
 // one thing under the other, in a box
 const block = (all, cls) =>
   `<div class="${cls}">${all
@@ -221,7 +221,13 @@ const block = (all, cls) =>
 // a gig that was not enough: what it takes, what went well, and what cost the most. It stands where the bars to fix of one tune would be
 const gigTalk = ({need: [how, need], good, fix}) =>
   `<div class="missed"><h2>${how}</h2>${block([need, good, fix], 'review')}</div>`;
-$('res').addEventListener('click', e => e.target.closest('[data-tape]') && playTape());
+$('res').addEventListener('click', e => {
+  const button = e.target.closest('[data-tape]');
+  if (button) playTape(button, $('res'));
+  if (!e.target.closest('[data-delay]')) return;
+  hush();
+  checkDelay();
+});
 // after the laps of a key: its ring, what it won or needs, and how the tune after it went
 function keyWords({p, was, level, steady, n, read, late, slip, led}) {
   const name = short(p)
@@ -295,7 +301,7 @@ function put() {
                 : 'again';
   res.innerHTML =
     `<div class="rp">${tableau(v, [win.w, win.h * 0.51], band(), {up: well, dim: !well && !job, crowd: job})}${chips(last, best)}</div>` +
-    `<div class="under">${end ? little(end, !!next) : ''}${bars}${
+    `<div class="under">${end ? little(end, !!next) : ''}${bars}${crowd ? stayed(crowd) : ''}${
       key
         ? keyWords(key)
         : silent
@@ -416,11 +422,12 @@ $('note').onclick = e => {
   const what = e.target.closest('[data-n]')?.dataset.n;
   if (!what && $('note').dataset.kind !== 'sound') return;
   $('note').hidden = true;
+  // the page of the piano tries again, and the hall begins the dream again
   if (flow.ob >= 0)
     return (
       what !== 'home' &&
       $('ob')
-        .querySelector(what === 'screen' ? '[data-ob=screen]' : '.main')
+        .querySelector(what === 'screen' ? '[data-ob=screen]' : flow.ob ? '[data-ob=aud]' : '.main')
         ?.click()
     );
   if (what === 'screen') useScreen();

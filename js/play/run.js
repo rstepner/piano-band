@@ -11,7 +11,21 @@ import {WHO, dance, hideKeys, hold, say, scene, setStage, show, showKeys, strike
 import {coach, posture, startHand, where} from '../draw/hands.js';
 import {aim, hearMic} from '../piano/mic.js';
 import {how, lineup, okey} from './modes.js';
-import {clock, comeBack, countIn, goAlong, inBar, ownPace, roll, secGo, together, touch, turn} from './lead.js';
+import {
+  allowed,
+  clock,
+  comeBack,
+  countIn,
+  drill,
+  goAlong,
+  inBar,
+  ownPace,
+  roll,
+  secGo,
+  together,
+  touch,
+  turn,
+} from './lead.js';
 import {awake, getReady, ticking} from './clock.js';
 import {deaf, turns} from './feel.js';
 import {finish, heard, lap, notDone, over, round, secEnd} from './finish.js';
@@ -26,7 +40,8 @@ import {needed, notThat} from './hint.js';
 import {offer} from './offer.js';
 import {notYet, shutStrip, teach, teachTick} from './teach.js';
 import {menu} from '../screens/menu.js';
-import {listening, rehearsing, rungNow, seenIt} from './part.js';
+import {change, secondVisit} from './change.js';
+import {listening, rehearsing, rungNow, secondTime, seenIt} from './part.js';
 import {backing, ghosts, upTo} from './band.js';
 import {buttons, card} from '../screens/page.js';
 
@@ -183,11 +198,13 @@ function newRun(p, o) {
     rung: o.scale && levelFor(p) === LEVELS ? full() : Math.min(rungNow(), full()), // a scale: how far the groove is up its ladder, see ladder.js
     ragged: 0, // ragged laps in a row
     slowed: false, // the band took a step back
+    eased: 0, // the speed you had chosen, when the band goes on slower after a stretch that would not go, see easeOff() in lead.js
     hard: [], // the notes that were hard in the lap before
     drilled: new Set(), // the notes that had their practice in this run
     turn: '', // the bar of a call or of a solo in the tune, while it lasts, see feel.js
     lit: false, // the keys for that solo are shown
     hits: 0, // keys struck in it
+    made: [], // and every key of it, {m, x}: the key and its beat, see solo.js
 
     // the band leads, see lead.js
     lead: false, // the clock runs, and does not wait for you
@@ -197,6 +214,7 @@ function newRun(p, o) {
     from: 0, // the beat the music starts on after the count-in
     i0: 0, // the event it starts on
     touched: false, // you struck a key since the count-in
+    broke: null, // in a silence of a tune that stops: did a key break it? null: there is none now, see slot() in band.js
     round: false, // the laps go on: no count-in before beat 0
     wait: 0, // beats the band plays alone before this lap
     count: null, // the number being counted
@@ -221,7 +239,7 @@ function newRun(p, o) {
     teach: null, // a part is being shown, or played with the hand beside it, see teach.js
     rest: null, // the piece so far, the first time: the rest before its newest part. k: the event after it. p: the beat of that. n: how many beats it has. on: it has begun. See together() in lead.js
     step: null, // the same stretch, a little slower than the band, before it goes on: see stepUp() in lead.js
-    lag: save.lag?.[src] || 0, // how late your piano sounds, in seconds, see lead.js
+    lag: allowed(save.lag?.[src] || 0), // how late your piano sounds, in seconds, see lead.js
     drift: 0, // by how much you fell behind through the run, in seconds
     wobble: false, // in time, but not evenly
     even: false, // a swing tune with the band, and its pairs were not long and short
@@ -230,6 +248,7 @@ function newRun(p, o) {
     near: new Set(), // the keys of it
     ahead: 0, // so many notes one after the other came well before their time
     rush: null, // the event where you got ahead of the band
+    hasty: null, // the same, since the last count-in
     apart: new Map(), // by how much the left hand came after the right, by event
     stalls: 0, // how often you got help
     stray: new Map(), // the wrong key struck at an event, the last one
@@ -260,6 +279,12 @@ function begin() {
   mark();
   setStage(p);
   if (p.strings) stringsUp();
+  const visit = secondTime() ? secondVisit(p) : null; // a key for the second time: the next change, or its hard note first
+  if (visit?.change) {
+    g.plain = visit.r;
+    change(true);
+    mark();
+  }
   if (listening()) {
     Object.assign(g, {hear: heard, ...lineup(p, o, true), n: bandOf(p)});
     show(g.n);
@@ -271,8 +296,10 @@ function begin() {
       startHand(p);
     } else if (p.joined && o.lead && !seenIt()) together();
     else teach(p.joined || seenIt()); // a joined one that went badly comes again with the hand
+  } else if (visit?.spot !== undefined) {
+    drill(visit.spot); // and then the round, from the top
   } else if (o.lead) {
-    startHand(p);
+    if (!g.p.dark) startHand(p); // it shows the finger numbers
     const keys = $('keys').hidden;
     const tip = p.after ? NOW : tellPedal(p) ? TIP : 0;
     countIn(0, '', tip || (rehearsing() ? LOOK : undefined));
@@ -286,7 +313,7 @@ function begin() {
       p.t.split(',')[0].split(' (')[0],
       'Start when you like.' + (navigator.wakeLock ? '' : ' If the screen dims, set Auto-Lock to Never.'),
     );
-    startHand(p);
+    if (!g.p.dark) startHand(p);
     const tip = p.after ? NOW : tellPedal(p) ? TIP : 0;
     if (tip) p.after ? turn('read', p.after, tip, p.t) : turn('ped', PEDAL, tip);
     upTo(0, tip);
@@ -308,6 +335,7 @@ function hit(k, t) {
   }
   el(k).setAttribute('class', 'ev hit');
   if (!g.miss) g.weak = 0; // right the first time
+  if (!g.miss && g.sec && !g.sec.drill) g.sec.bad.delete(k); // and no longer pink in the next round. The note of a drill stays pink, as it was late and not wrong
   g.lastName = top(e).s;
   if (before && g.i > (g.sec ? g.sec.a : 0)) {
     const beats = span(g.p, before.p, e.p),

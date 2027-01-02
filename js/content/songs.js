@@ -38,6 +38,7 @@ export const SONGS = [
     pick: 1,
     def: 0.5,
     bpm: 120,
+    groove: 'quietFast',
     h: 'Am Am E Am Am Am E Am',
     x: 'E5 D#5 ' + elise + 'E4 G#4 B4 A2+C5~1 E3 A3 E4 E5 D#5 ' + elise + 'E4 C5 B4 A2+A4~2 E3 A3~.5:2',
   },
@@ -101,6 +102,7 @@ export const SONGS = [
     pick: 0.5,
     def: 0.25,
     bpm: 66,
+    groove: 'rag',
     h: 'C F G C C F D G C F G C C F G C',
     left: 'r:.5 ' + 'CFGCCFDGCFGCCFGC'.replace(/./g, c => `${c}3:2 `),
     right:
@@ -166,6 +168,7 @@ export const SONGS = [
     sig: [2, 2],
     hb: 1,
     bpm: 50,
+    groove: 'quiet',
     def: 1 / 3,
     dyn: [[0, 'pp']],
     // at each new bass note, as in the real one (classical.js)

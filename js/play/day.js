@@ -1,4 +1,4 @@
-// The sitting of today, as it is kept: after a long break a tune you know, the tune that comes back, a round of keys, and what is next on the road. rehearsal.js makes it and plays it, the career sign of the first screen (screens/front.js) says what it holds and begins it.
+// The sitting of today, as it is kept: after a long break a tune you know, the tune that comes back, a round of keys, and what is next on the road, with one more tune that comes back in the middle of it. rehearsal.js makes it and plays it, the career sign of the first screen (screens/front.js) says what it holds and begins it.
 // It is there once a day. You can leave in the middle and go on where you stopped, also in a browser that was closed. When all is done, so is the day, until tomorrow.
 
 import {save, store, today, tomorrow} from '../state.js';
@@ -80,7 +80,7 @@ const upNext = () => {
   };
 };
 // how far the gig is
-export function untilGig() {
+function untilGig() {
   const v = lastOpen(),
     left = setFor(v).filter(l => !ready(l)).length,
     {id} = nextToday();
@@ -89,16 +89,35 @@ export function untilGig() {
     return save.lacks[v] === 'time' ? 'It still needs steadier time.' : 'It still needs more right notes.';
   return id === 'gig' ? (gigPassed(v) ? '' : 'You are ready for it.') : `One more thing before your ${gigNow()}.`;
 }
-// what tomorrow begins with
-export function tomorrowSays() {
+// Is the gig what comes next, and still to pass? Not while the rest of a lesson from behind you comes before it.
+const gigNext = () => nextToday().id === 'gig' && !gigPassed(lastOpen()) && !cutShort();
+// what tomorrow begins with. An open gig is what it is about, so that is named before the tune that comes back
+function tomorrowSays() {
   const back = dueBack(tomorrow()),
     comes = back && `Tomorrow ${short(byId(back.id))} comes back`,
     l = cutShort(),
     goesOn = l && `esson ${LESSONS.indexOf(l) + 1} goes on`;
+  if (gigNext())
+    return `Tomorrow: your ${gigNow()}${save.lacks?.[lastOpen()] ? ', once more.' : '. You are ready for it.'}`;
   if (l) return back ? `${comes}, and l${goesOn}.` : `L${goesOn} tomorrow.`;
   return back ? `${comes}.` : `Next time: ${upNext().name}.`;
 }
-const WARM = ['back', 'key', 'fix', 'reunion']; // the parts of a day that are not of the road
+// The two lines of a day that is over, on its last page and on the career sign: what tomorrow begins with, and under it how far the gig is, or with the gig itself next the tune before it.
+export function dayEnds() {
+  const back = dueBack(tomorrow()),
+    isOpen = nextToday().id === 'gig' && !gigPassed(lastOpen());
+  return {
+    what: tomorrowSays(),
+    why: gigNext()
+      ? back
+        ? `${short(byId(back.id))} is the warm-up.`
+        : ''
+      : isOpen // the rest of a lesson comes first, so "You are ready for it" would be about that
+        ? `After that comes your ${gigNow()}.`
+        : untilGig(),
+  };
+}
+const WARM = ['back', 'key', 'fix', 'reunion', 'solo']; // the parts of a day that are not of the road
 const isOf = l => as => ['step', 'bit'].includes(as[0]) && as[1] === l.id;
 const lessonSays = l => `Lesson ${LESSONS.indexOf(l) + 1}: ${nick(l)}`;
 // What is left of today: the lesson that comes first in it, or with the road behind you the tune that comes back, or a key, or the tune of a reunion. '' for anything else of the road.
@@ -112,7 +131,9 @@ function leftOf({parts, done, k}) {
     ? `${short(byId(piece))} comes back`
     : ['key', 'reunion'].includes(id)
       ? titleOf(byId(piece))
-      : `${short(byId(piece))}, once more`;
+      : id === 'solo'
+        ? byId(byId(piece).small).t
+        : `${short(byId(piece))}, once more`;
 }
 // what follows the tune of a reunion, or one that was missed. old: the lesson from behind you, if there is one. The name of a big piece stays as it is
 function afterKnown(old) {
@@ -122,7 +143,10 @@ function afterKnown(old) {
 // What the first screen says of today, on its career sign. ahead(): what a new day would hold (rehearsal.js), as a lesson from behind you can take all of it.
 export function daySays(ahead) {
   const day = dayNow();
-  if (day?.over) return {done: true, name: 'Done for today', line: tomorrowSays()};
+  if (day?.over) {
+    const {what, why} = dayEnds();
+    return {done: true, name: 'Done for today', line: `${what} ${why}`.trim()};
+  }
   const {name} = upNext();
   if (day?.done.includes(true))
     return {

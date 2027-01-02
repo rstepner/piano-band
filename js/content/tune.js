@@ -1,6 +1,6 @@
 // tune(): a piece written as text becomes the events the game plays.
 //
-// kind         what kind of step it is, when it is not a tune: Drill, Chords, Scale or Layer (layers.js)
+// kind         what kind of step it is, when it is not a tune: Drill, Chords, Scale, Layer (layers.js) or Jam, a few bars to make up that are never yours and never come back
 // x            both hands in one line, as parse() in music.js reads it
 // left, right  or each hand alone, when they move at different times. r is a rest.
 //              ^ before a left-hand chord: it is printed on the upper staff.
@@ -10,11 +10,15 @@
 // pos          the staff step under finger 1 (right hand) or finger 5 (left hand) of a five-finger position
 // h            the band's chords, one per bar, or one per hb beats
 // swing        eighths are printed even and played long and short
+// groove       what the band plays: a name in grooves.js. None: the plain beat
+// stop         true: the band is silent wherever no note of the page sounds, in either hand. Leave that silence clean, and a cymbal brings everybody back (slot() in play/band.js).
 // calls        [bar, ...] the band plays these bars and you listen. Bars count from 0. They are written as any other bar.
 // jam          {bars: [bar, ...], notes: 'C Eb F'} bars for your own solo, where these notes are right in any octave. Write the left hand only,
-//              with a rest over it, and end on a bar that is no solo, to land on.
+//              with a rest over it, and end on a bar that is no solo, to land on. The first two notes are the ones to start with (play/solo.js).
+// small        the id of a shorter solo, for who played nothing in this one
 // solo         solo('C5 D5', up): the soloist's tune, when both hands or the right one are yours. You hear it, and the page does not print it. duets.js has the other way.
 // wide         true: the left hand has octaves that a small hand can't reach. The low note alone is enough, and the upper one may come late (lacking() in music.js).
+// hears        'touch' or 'surprise': once it is over, one line says if the dots were short and the arcs smooth, or if the last chord was loud (touchSays() in play/touch.js). It never costs a star.
 // What the page prints from sym, dyn, phr, pedal, lclef, swing and keyAt is told in draw/engrave.js.
 //
 // Kept with the music: src, the printed source: a file of the Mutopia Project (github.com/MutopiaProject/MutopiaProject) and the bars used,

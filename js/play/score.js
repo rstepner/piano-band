@@ -3,7 +3,7 @@
 import {isLong} from '../music.js';
 
 // A run keeps a list r of its steps from one note to the next. q: seconds for each beat. per: the band's speed at that moment, when it led. gap: seconds from the first key of the note to the last.
-// held: how much of the step the note before was held, 1 at most. v: how hard this note was struck.
+// held: how much of the step the note before was held, 1 at most. guess: that was not measured. v: how hard this note was struck.
 // Your own speed is the step in the middle of the list, so a few slow ones do not change it.
 export const usual = r => [...r].sort((a, b) => a.q - b.q)[r.length >> 1]?.q || 1;
 
@@ -25,7 +25,7 @@ export function even({p, r, lapR, ev}) {
     spread(lap) <= Math.max(0.22, 0.075 / (usual(lap) * (p?.swing ? 1 : ev[0].sp)))
   );
 }
-const middle = list => [...list].sort((a, b) => a - b)[list.length >> 1] ?? 0;
+export const middle = list => [...list].sort((a, b) => a - b)[list.length >> 1] ?? 0;
 const mean = list => list.reduce((a, b) => a + b, 0) / (list.length || 1);
 // Two steps of a swung scale, long and short, make a beat. q counts for the share of a beat that the step has in print and sound: 2/3 and 1/3.
 const beats = lap =>

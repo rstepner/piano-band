@@ -22,7 +22,7 @@ const LINE = {
     return {
       pic: starPic('', ''),
       hollow: had,
-      text: `Learn ${l.nick}`,
+      text: l.nick,
       far: had ? `needs ${needed(n)} of ${n} notes` : '',
       go: () => rehearse(l, true),
     };

@@ -1,5 +1,5 @@
 // The van of the rival band, between you and the eye: you look over its roof, so its nose comes up from the lower edge as it gains.
-// s.gap: how far ahead of it you are (js/chase/van.js). When it has you, you lie on its bonnet.
+// s.gap: how far ahead of it you are (js/chase/van.js). When it has you, you lie on its bonnet. s.calm: it is not there yet.
 
 import {calm} from '../../state.js';
 import {drawRider} from './rider.js';
@@ -28,6 +28,7 @@ function light() {
 }
 export function van(s, dt) {
   if (s.gap === undefined) return;
+  if (s.calm) return void (s.van = {gap: FAR, x: s.x}); // it will come from behind
   const {H, LANE} = view,
     caught = s.fell !== undefined,
     k = (LANE * WIDE) / 100,

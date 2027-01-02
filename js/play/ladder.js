@@ -34,6 +34,7 @@ export function climb(steady, spot) {
   g.ragged = 0;
   g.slowed = true;
   step(-STEP);
+  if (g.eased) return ''; // it is slower than that already
   g.tp = 60 / (tempo(g.p) * g.p.q);
   return 'slower';
 }
