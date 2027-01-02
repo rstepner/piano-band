@@ -527,6 +527,11 @@ export const POP = [
     card: {big: 'Ragtime left hand', keys: {48: 5, 52: 5, 55: 3, 60: 1}},
     intro: [
       {
+        say: 'The rest with two hooks is as short: a quarter of a beat. Then three notes fill the beat. Press D.',
+        press: 62,
+        page: {right: 'r:.25 D4:.25 E4:.25 F4:.25 G4'},
+      },
+      {
         say: 'Near the end the left hand goes down to low C, on the second short line below the staff. Press it.',
         press: 36,
         page: {left: 'E2 D2 C2:2'},

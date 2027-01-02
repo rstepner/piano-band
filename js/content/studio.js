@@ -315,11 +315,6 @@ export const STUDIO = [
         left: true,
         steps: [48, 55, 52, 55],
       },
-      {
-        say: 'In the Prelude the left hand goes up to that E again, on the second short line over the staff. Press E.',
-        press: 64,
-        page: {left: 'C4:2 E4:2'},
-      },
     ],
     parts: [
       tune({
@@ -406,11 +401,6 @@ export const STUDIO = [
         keys: {48: 5, 52: 3, 57: 1},
         left: true,
       },
-      {
-        say: 'In the Prelude the right hand goes up to A, on a short line over the staff. Press that A.',
-        press: 81,
-        page: {x: 'G5:2 A5:2'},
-      },
     ],
     parts: [
       tune({
@@ -479,11 +469,6 @@ export const STUDIO = [
         say: 'Two beams make a sixteenth note, half as long as an eighth. Four of them share one beat. Press C.',
         press: 60,
         page: {x: 'C4:.25 D4:.25 E4:.25 F4:.25 G4'},
-      },
-      {
-        say: 'The rest with two hooks is as short: a quarter of a beat. Then three notes fill the beat. Press D.',
-        press: 62,
-        page: {right: 'r:.25 D4:.25 E4:.25 F4:.25 G4'},
       },
     ],
     parts: [

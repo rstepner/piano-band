@@ -173,7 +173,7 @@ test('at a gig a tune has the speed of its rehearsal, and a booking the printed 
   save.fin = {bellsBoth: 1};
   assert.deepEqual(speeds({v: 1}, 'sg1', 'sg2'), [71, 92], 'played before there were shares: full speed');
   assert.deepEqual(speeds({v: 4}, 'L31b'), [84]);
-  assert.deepEqual(speeds({booking: {}}, 'L31b', 'sg1'), [120, 84]);
+  assert.deepEqual(speeds({v: 0, booking: {}}, 'L31b', 'sg1'), [120, 84]);
   for (const id of ['sg1', 'sg2', 'sg3']) assert.ok(byId(byId(id).like).taught, id);
   for (const {p} of refreshers(1, ['sg1', 'sg2'])) assert.equal(tempo(p), 92, 'the refresher goes as the gig');
   Object.assign(save, was);
@@ -215,6 +215,49 @@ test('a part with not one note right gets no praise', async () => {
   assert.equal(told(1).good, 'You kept going to the end.');
   assert.equal(told(0).well, true, 'a part that went well has a tick and no count');
   assert.equal(told(0).head, p.part);
+});
+
+test('a hand that did not play is named, with its note', async () => {
+  const {newRound, review, tale} = await import('../js/play/tale.js'),
+    p = byId('goodKing'),
+    isLeft = n => left(p, n),
+    isRight = n => !left(p, n),
+    N = p.ev.length,
+    ev = p.ev.map((e, k) => ({...e, k})),
+    duets = ev.filter(e => e.n.some(isLeft) && e.n.some(isRight)).map(e => e.k),
+    run = (ks, which, stray = new Map()) => {
+      const gone = new Map(ks.map(k => [k, ev[k].n.filter(which)])),
+        g = {p, ev, o: {hand: 'b'}, lead: true, drift: 0, wobble: false, rush: null, rate: 1, stray, gone};
+      return Object.assign(g, {bad: new Set(ks), timing: new Map(), cut: new Set(), apart: new Map()});
+    },
+    told = (...a) => {
+      const g = run(...a);
+      return review(g, {N, bad: g.bad.size, steady: 90}, [false, true, true]);
+    },
+    third = ev.findIndex(e => barNo(p, e.p) === 2);
+  const one = told([third], isLeft);
+  assert.equal(one.fix, 'Bar 3, left hand: the C was missing. It is finger 5.');
+  assert.equal(one.hand, 'l', 'the button gives the hand that slipped');
+  assert.match(told([third], () => true).fix, /^Bar 3, right hand: .* You missed it\.$/, 'nothing was played');
+  const all = told(duets, isLeft);
+  assert.equal(all.fix, 'Your left hand was missing. Try it alone first.');
+  assert.equal(all.hand, 'l');
+  const other = told(duets, isRight);
+  assert.equal(other.fix, 'Your right hand was missing. Try it alone first.');
+  assert.equal(other.hand, 'r');
+  assert.doesNotMatch(told(duets, () => true).fix, /hand was missing/, 'neither hand played');
+  const wrong = new Map(duets.map(k => [k, ev[k].n.find(isLeft).m + 1]));
+  assert.doesNotMatch(told(duets, isLeft, wrong).fix, /hand was missing/, 'it played, but wrong keys');
+
+  // the page between two parts
+  const part = ks => {
+    const g = run(ks, isLeft),
+      round = Object.assign(newRound(), {bad: g.bad, gone: g.gone});
+    return tale({...g, rounds: [newRound(), round]}, {N, bad: ks.length, steady: 90}, {lack: 'notes'});
+  };
+  assert.match(part(duets).fix, /^Your left hand was missing\./);
+  assert.equal(part([third]).fix, 'Bar 3, left hand: the C was missing. It is finger 5.');
+  assert.deepEqual([...part([third]).some], [[third, [48]]], 'only its head is pink');
 });
 
 test('a key grows once a day, and the one left longest is due', () => {
@@ -514,6 +557,20 @@ test('the layers of the big piece are its own notes and hands, bar by bar, and e
   // the tune over the chords is as long as they are
   const {ev} = layerOf('preTune').solo;
   assert.deepEqual([ev[0].p, barNo(p, ev.at(-1).p)], [0, 10]);
+});
+test('no intro names the big piece, and the rest with two hooks is explained in the first lesson that prints it', () => {
+  const steps = l => (l.intro || []).map(s => s.say);
+  assert.deepEqual(
+    LESSONS.flatMap(steps).filter(say => /prelude/i.test(say)),
+    [],
+  );
+  const short = p =>
+    !!p.ev &&
+    sheet(p, {width: 808, height: 216}).drawn.some(s => s.rest && Math.abs(s.len / (p.q || 1) - 0.25) < 0.001);
+  assert.deepEqual(
+    LESSONS.filter(l => steps(l).some(say => say.includes('rest with two hooks'))).map(l => l.id),
+    [LESSONS.find(l => allOf(l).some(short)).id],
+  );
 });
 test('the soloist leads into a part of a tune as in the song, and is not in your notes', () => {
   const p = byId('susannaRight'),

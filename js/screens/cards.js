@@ -9,7 +9,7 @@ import {brings, levelledUp} from '../play/why.js';
 import {esc, ic, placePic, ringPic, roadPic, roadY, starPic, tableau} from '../draw/art.js';
 import {MEMBERS} from '../content/members.js';
 import {band, member, shadow, you} from '../draw/people.js';
-import {onPage, page, veil} from '../draw/sheet.js';
+import {onPage, page, redden, veil} from '../draw/sheet.js';
 import {sharps} from '../draw/wheel.js';
 import {begin} from '../play/copy.js';
 import {LEVELS, grewToday, lifted} from '../play/keys.js';

@@ -824,7 +824,7 @@ export const SCENARIOS = {
       must('then the first screen', (await screen(t)) === 'front');
     },
   },
-  // every way to be wrong while you lead: it waits, helps, and counts the slips
+  // every way to be wrong while you lead: it waits, helps, and counts the slips. And a hand that is left out is told as that hand
   slips: {
     store: J(FULL),
     async run(t) {
@@ -842,6 +842,32 @@ export const SCENARIOS = {
       await t.tap('again');
       await t.play('L1a', {shift: 12, beat: 800});
       must('a keyboard set an octave higher is fine', (await resultOf(t)).slips === 0);
+      // both hands, and only the right one plays. Its left hand has one note a bar, so the band never stops
+      await choose(t, 'bellsBoth');
+      await t.tap('play');
+      await run(t, 'bellsBoth', {hand: 'r'});
+      const said = await words(t, '#res .missed');
+      must('the left hand was missing: ' + said, /Your left hand was missing\. Try it alone first\./.test(said));
+      const [right, left] = await t.evalIn(() => {
+        const pink = [...document.querySelectorAll('#res .missed .ev ellipse')].filter(e => e.closest('.slip'));
+        return [false, true].map(low => pink.filter(e => e.matches('.low') === low).length);
+      });
+      must(`only the left hand is pink: ${right} and ${left}`, !right && left > 0);
+      await t.tap('#onehand');
+      const hand = await t.evalIn(async () => (await import('/js/state.js')).g?.o.hand);
+      must('One hand is the left one: ' + hand, hand === 'l');
+      // you lead: the note that is down already looks played, and the chord still waits
+      await t.tap('music');
+      await t.tap('leave');
+      await t.evalIn(async () => ((await import('/js/state.js')).save.mode.bellsBoth = {me: 1}));
+      await choose(t, 'bellsBoth');
+      await t.tap('play');
+      await t.press(64);
+      const down = () =>
+        t.evalIn(() => [...document.querySelectorAll('#score ellipse.down')].map(e => e.dataset.m).join());
+      must('half a chord is shown: ' + (await down()), (await down()) === '64');
+      await t.press(48);
+      must('and then it goes on', (await down()) === '' && (await t.evalIn(() => robot.at())) === 1);
     },
   },
 

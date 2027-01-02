@@ -680,7 +680,7 @@ function startRobot(cfg) {
         .map(Number);
       return {g: e.dataset.g, x, y, h, low: e.matches(P.low), own: e.parentNode === root};
     });
-  function read(i) {
+  function read(i, hand) {
     const parts = [...document.querySelectorAll(`${P.event}[data-${P.index}="${i}"]`)],
       ev = parts.find(e => e.querySelector(P.head));
     if (!ev) throw new Error('no note heads for event ' + i);
@@ -713,14 +713,16 @@ function startRobot(cfg) {
             .filter(s => s.g in ALTER && !s.own && s.low === low && s.x > bar && s.x < x && Math.abs(s.y - y) < h / 2)
             .sort((a, b) => a.x - b.x)
             .at(-1);
-        return {st, y, a: said ? ALTER[said.g] : keyed(LET[st % 7], x)};
+        return {st, y, low, a: said ? ALTER[said.g] : keyed(LET[st % 7], x)};
       })
       .sort((a, b) => a.st - b.st);
     if (!heads.length) return [];
     for (const {textContent: name} of ev.querySelectorAll(P.name))
       if (!heads.some(x => name[0] === LET[x.st % 7] && nameSign(name.slice(1)) === x.a))
         throw new Error(`event ${i}: named ${name} but drawn as ${heads.map(x => LET[x.st % 7] + x.a).join(' ')}`);
-    return heads.map(x => SEMI[x.st % 7] + 12 * (Math.floor(x.st / 7) + 1) + x.a);
+    return heads
+      .filter(x => !hand || x.low === (hand === 'l'))
+      .map(x => SEMI[x.st % 7] + 12 * (Math.floor(x.st / 7) + 1) + x.a);
   }
   const has = s => !!$1(s),
     is = () => {
@@ -735,6 +737,7 @@ function startRobot(cfg) {
    beat: ms a beat when you lead. ledBeat: ms a beat for holding notes when the band leads. dur: beats per printed event.
    slips: {n: kind} for the nth note of this call: wrong, wrong3, octave, octave3, stall, skip, miss, short, or late:ms, early:ms, hold:ms.
    vel: how hard the keys are struck, or [below middle C, from there up], a little uneven as hands are.
+   hand: play only what this one has, 'l' or 'r'. The other one is left out.
    every: a checkpoint each so many notes. */
   async function play({
     tag,
@@ -746,6 +749,7 @@ function startRobot(cfg) {
     every = 8,
     shift = 0,
     vel = 80,
+    hand,
     until,
   }) {
     let n = 0,
@@ -794,7 +798,7 @@ function startRobot(cfg) {
         if (i < 0) continue;
       }
       guard = 0;
-      const want = read(i).map(m => m + shift),
+      const want = read(i, hand).map(m => m + shift),
         top = want[want.length - 1],
         b = led ? ledBeat : beat;
       last = i;

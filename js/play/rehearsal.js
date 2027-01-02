@@ -32,6 +32,7 @@ import {sheet} from '../draw/engrave.js';
 import {fingering} from '../draw/fingering.js';
 import {MEMBERS} from '../content/members.js';
 import {band, bandOf} from '../draw/people.js';
+import {redden} from '../draw/sheet.js';
 import {barName, duo} from '../music.js';
 import {connect} from '../piano/input.js';
 import {onTurn, win} from '../screens/edges.js';

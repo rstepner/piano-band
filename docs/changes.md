@@ -119,6 +119,8 @@ One entry for each thing you may want to change: where it is, and the rules that
   - A key at the top of the piano is the yellow button, and one at the bottom plays the last part again (`keyBetween()`).
   - Its words never run into the buttons: `fit()` makes them smaller, then fewer.
 - **What is said of a whole tune or a gig:** `review()` in `js/play/tale.js`: what went well and what to work on, with the bar and the hand.
+  - A chord that was given up keeps the notes that were missing (`g.gone`, set by `leftOut()` in `js/play/lead.js`). `aNote()` names the lowest of them with its hand. When half the chords for both hands or more miss all of one hand, `handGone()` says so first, and _One hand_ gives that hand. By microphone nothing of this is known.
+  - Only the heads of the missing notes are pink then (`redden()` in `js/draw/sheet.js`), here and on the page between two parts.
   - A gig that was not enough also says how many notes it takes and which tune cost the most (`howItWas()` in `js/play/sets.js`). `save.lacks` keeps what it still needs, for the first screen.
   - _Fix this bit_ plays the bars that were named (`fixGig()` and `fixSong()` in `js/play/rehearsal.js`).
   - _Slower_ and _One hand_ change the next run only (`easier()` in `js/play/modes.js`). Such a run is practice, and no try.
@@ -218,6 +220,7 @@ ADR 0001 says why it stands still.
 - **How it is printed:** `js/draw/engrave.js` turns a tune into a page and knows nothing about the game. `js/draw/sheet.js` puts that page on the screen and marks it while you play. Reading lines and drills have no band, so there the music has the whole screen (`bare`).
 - **The count-in:** `countIn()` in `js/play/lead.js`. It starts on a bar line (`countFrom()`), and `countAloud()` shows the beat of the bar, so a pickup comes in where its beat would be counted. When the soloist starts before you, the count goes on up to your first note, and no note is marked until then (`clockMark()`).
 - **Where you are:** `here()` in `js/draw/sheet.js`, told once a frame by `inBar()` in `js/play/lead.js`.
+- **Half a chord:** while the music waits for the rest of it, the notes that are down already have the colour of a played note (`downs()` in `js/draw/sheet.js`).
 - **The next line:** `lineAt()` in `js/draw/sheet.js`. At least two lines show wherever they can be read. `twins()` are the copies for the next round of a scale.
 - **The keyboard with the keys to press:** `beside()` in `js/draw/stage.js`. It never lies on the next line, as you read ahead there.
 - **Too early, too late:** `offTime()` in `js/draw/sheet.js` draws the red mark, on the left of a note that came too early and on the right of one that came too late.

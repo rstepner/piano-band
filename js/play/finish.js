@@ -53,7 +53,7 @@ import {
 import {STEADY, count, even, gigScore, hard, lapNumbers, numbers, stars, tellApart, usual} from './score.js';
 import {nextTune} from './after.js';
 import {putUp, seqNext} from './sets.js';
-import {closeRound, gotAhead, newRound, review, tellHow} from './tale.js';
+import {closeRound, gotAhead, newRound, review, someGone, tellHow} from './tale.js';
 import {touched} from './touch.js';
 import {
   alsoThen,
