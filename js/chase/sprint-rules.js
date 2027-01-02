@@ -16,23 +16,23 @@ export const ghostOf = p => {
   const list = save.chase.ghost?.[p.of]?.[p.side];
   return list?.length === notesIn(p) ? list : null;
 };
-const keep = ({p, fell}) => {
+const keep = ({p, times}) => {
   const all = (save.chase.ghost ||= {});
-  (all[p.of] ||= {})[p.side] = fell.map(tenths);
+  (all[p.of] ||= {})[p.side] = times.map(tenths);
   store();
 };
 const tenths = ms => Math.round(ms / 100);
 
-// k: how many notes have fallen, fell: when. all: how many there are. ran: how long the clock went before it stood still, from: since when it goes again, or null while it stands. slip: up to when no key counts.
+// k: how many notes have fallen, times: when. all: how many there are. ran: how long the clock went before it stood still, from: since when it goes again, or null while it stands. slip: up to when no key counts.
 // down: the keys of the note that is due. flaws: the notes that say nothing about how even you play. ghost: when each of its notes fell.
-// For the picture: p, the step you are at, ghostP, the one of the ghost, x, your lane from the middle, hurt goes from 1 to 0.
+// For the picture: p, the step you are at, ghostP, the one of the ghost, x, your lane from the middle, hurt goes from 1 to 0. No field may be called fell: in the chase that is the fall, and then you are not drawn (picture/rider.js).
 export const sprint = p => ({
   ...{p: 0, ghostP: 0, x: 0, hurt: 0},
   ...{
     piece: p,
     all: notesIn(p),
     k: 0,
-    fell: [],
+    times: [],
     ran: 0,
     from: null,
     slip: 0,
@@ -68,25 +68,25 @@ export function key(s, m, t) {
   if (s.down.length < due(s).length) return 'right';
   s.down = [];
   s.slip = 0;
-  s.fell.push(now);
+  s.times.push(now);
   s.k++;
   return s.k < s.all ? 'right' : 'over';
 }
 
 // How many seconds you were ahead of the ghost at your last note. Below 0: behind
-export const lead = s => (s.ghost && s.k ? (s.ghost[s.k - 1] - tenths(s.fell[s.k - 1])) / 10 : 0);
+export const lead = s => (s.ghost && s.k ? (s.ghost[s.k - 1] - tenths(s.times[s.k - 1])) / 10 : 0);
 // how many notes of the ghost have fallen at time t
 export const ghostK = (s, t) => (s.from === null && !s.ran ? 0 : s.ghost.filter(x => x * 100 <= clock(s, t)).length);
 
 // 1: your notes were clearly even, -1: clearly not, 0: neither, or too few of them to tell.
 // Each round is measured by its own usual step, so a faster last round is no fault. The first note of a round is left out, as the hand strikes one key twice there.
-function evenness({fell, flaws, piece, all}) {
+function evenness({times, flaws, piece, all}) {
   const n = piece.ev.length,
     off = [],
     limits = [];
   for (let r = 0; r < all; r += n) {
     const steps = [];
-    for (let i = r + 1; i < r + n; i++) if (!flaws.has(i)) steps.push(Math.max(1, fell[i] - fell[i - 1]));
+    for (let i = r + 1; i < r + n; i++) if (!flaws.has(i)) steps.push(Math.max(1, times[i] - times[i - 1]));
     if (!steps.length) continue;
     const usual = [...steps].sort((a, b) => a - b)[steps.length >> 1];
     limits.push(Math.max(EVEN, 75 / usual));
@@ -102,9 +102,9 @@ function evenness({fell, flaws, piece, all}) {
 // rounds: how many of the three were without a wrong key, when the notes were even: as many steady rounds as that (practice.js).
 export function result(s) {
   const by = s.ghost ? lead(s) : null;
-  if (by === null || by > 0) keep({p: s.piece, fell: s.fell});
+  if (by === null || by > 0) keep({p: s.piece, times: s.times});
   const n = s.piece.ev.length,
     even = evenness(s),
     clean = [...Array(ROUNDS).keys()].filter(r => ![...s.flaws].some(k => Math.floor(k / n) === r)).length;
-  return {secs: tenths(s.fell.at(-1)) / 10, by, even, rounds: even === 1 ? clean : 0};
+  return {secs: tenths(s.times.at(-1)) / 10, by, even, rounds: even === 1 ? clean : 0};
 }

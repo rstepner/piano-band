@@ -3635,6 +3635,21 @@ export const SCENARIOS = {
               label = document.querySelector('#sprint .boards [role=img]').getAttribute('aria-label');
             return label.match(/[A-G][#b]*\d/g).map(n => note(n).m);
           }),
+        // is your rider on the road? The amp on your back has strong colours, and the road under it is grey
+        rider = () =>
+          t.evalIn(async () => {
+            const {at, view} = await import('/js/chase/picture/view.js'),
+              [x, y] = at(0, 0),
+              box = [x - 0.08 * view.LANE, y - 0.58 * view.LANE, 0.16 * view.LANE, 0.2 * view.LANE],
+              pen = document.querySelector('#sprint canvas').getContext('2d'),
+              {data} = pen.getImageData(...box.map(v => Math.round(v * view.dots)));
+            let strong = 0;
+            for (let i = 0; i < data.length; i += 4) {
+              const rgb = data.slice(i, i + 3);
+              strong += Math.max(...rgb) - Math.min(...rgb);
+            }
+            return strong / (data.length / 4) > 40;
+          }),
         // three rounds, a key every so many ms. after(i): what happens once note i was played
         race = async (every, after) => {
           const round = await notes();
@@ -3648,7 +3663,7 @@ export const SCENARIOS = {
       await t.tap('[data-chase]');
       await t.tap('sprint');
       must('the hand whose turn it is, and no ghost yet', /left hand.*no ghost yet/.test(await said()));
-      await race(400);
+      await race(400, async i => i === 40 && must('you are on the road, with no ghost yet', await rider()));
       must(
         'the first one is the ghost: ' + (await said()),
         /^17\.6 seconds.*your ghost now.*even\./.test(await said()),
@@ -3664,6 +3679,7 @@ export const SCENARIOS = {
           await t.tap('sprintGo');
         }
         if (i !== 20) return;
+        must('you are on the road beside it', await rider());
         must('you see how far it is behind', /Ghost 0\.[34] s behind/.test(await words(t, '#sprint .hud')));
         await t.press(49);
         await t.adv(600);
