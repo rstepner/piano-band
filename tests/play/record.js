@@ -47,9 +47,11 @@ export async function eachJob(jobs, work) {
 }
 
 // full: at each checkpoint also the whole page, the sounds and the pictures, for npm run compare. Otherwise only what went wrong.
-export async function record(browser, name, {url, full = false}) {
+// look: with full, a picture after every tap too and one where the scenario ends or breaks, numbered in their order, for npm run look.
+export async function record(browser, name, {url, full = false, look = false}) {
   const sc = SCENARIOS[name],
     res = {checks: [], shots: {}, missing: []};
+  let last = async () => {};
   const ctx = await browser.newContext({
     viewport: sc.size || {width: 808, height: 336},
     locale: 'en-US',
@@ -103,6 +105,7 @@ export async function record(browser, name, {url, full = false}) {
       async tap(k, o) {
         await ev(([s, o]) => robot.tap(s, o), [sel(k), o]);
         await t.cp('tap ' + k);
+        if (look) await t.shot('tap ' + k);
       },
       // The big road, with no day begun. The career sign begins the day, and the road has a button at its end: the scenarios doors and today go that way.
       async road() {
@@ -198,9 +201,14 @@ export async function record(browser, name, {url, full = false}) {
           await Promise.all(art.map(i => i.decode().catch(() => {})));
           await robot.repaint();
         });
-        res.shots[n] = await page.screenshot();
+        res.shots[look ? `${String(Object.keys(res.shots).length + 1).padStart(3, '0')} ${n}` : n] =
+          await page.screenshot();
       },
     };
+    // a page that broke may not answer any more: give it five seconds
+    if (look)
+      last = () =>
+        Promise.race([t.shot(res.error ? 'broken' : 'the end').catch(() => {}), new Promise(z => setTimeout(z, 5000))]);
     await page.goto(url);
     await settle();
     await t.cp('opened');
@@ -211,6 +219,7 @@ export async function record(browser, name, {url, full = false}) {
       .split('\n')[0]
       .replace(/^page\.evaluate: /, '')} (after "${res.checks.at(-1)?.name}")`;
   }
+  await last();
   await ctx.close();
   return res;
 }

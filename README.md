@@ -83,6 +83,7 @@ npm test                        check the lessons, then play the game through (a
 npm test -- gig 'copy*'         play only these scenarios
 npm run test:sync               check the save and the account; GitHub does this only on main
 npm run compare -- origin/main  for a change that should change nothing: compares every screen and sound
+npm run look -- gig 'copy*'     see these scenarios: a picture after every tap, in the folder `look`
 npm run format                  tidy the code
 ```
 
@@ -94,7 +95,7 @@ Keep the tests few:
 
 - `tests/content.test.js` checks every lesson, tune and place by itself, so a new one needs no test.
 - `tests/play/scenarios.js` plays the game through, one scenario for each thing a player would miss at once. A new feature gets one at most, and only when no other passes through it.
-- Nothing is recorded in files. To see that a change changes nothing, use `npm run compare`.
+- Nothing is recorded in files. To see that a change changes nothing, use `npm run compare`. To see a screen, use `npm run look`: its pictures are not checked in.
 
 ## The recordings
 
