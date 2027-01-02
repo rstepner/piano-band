@@ -1,6 +1,6 @@
 // What a piece practises and why, in one or two short lines: they stand on the page before it starts (play/rehearsal.js). Also what a key brings as it grows, for the wheel of keys (screens/rehearse.js).
 
-import {save, src} from '../state.js';
+import {save, src, today} from '../state.js';
 import {left} from '../music.js';
 import {LESSONS, allOf} from '../content/lessons.js';
 import {ALL, KEYTUNE, byId, kind, short} from '../content/pieces.js';
