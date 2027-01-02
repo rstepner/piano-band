@@ -1119,7 +1119,10 @@ export const SCENARIOS = {
         must('a dot for a press on the beat', (await dots('.ok')) === n && (await said()) === pulse);
       }
       must('the line about the wrong key is gone', !(await words(t, '#copy .off')));
-      await onBeat(60);
+      // with a speaker so late, who plays with what they hear is still on the beat
+      await t.evalIn(async () => ((await import('/js/sound.js')).ctx.outputLatency = 0.25));
+      await onBeat(60, 300);
+      await t.evalIn(async () => ((await import('/js/sound.js')).ctx.outputLatency = 0.03));
       await t.adv(900);
       const hold = await said();
       must('four end it, and a note to hold comes: ' + hold, hold.startsWith('Now hold D'));
@@ -3403,6 +3406,12 @@ export const SCENARIOS = {
           day.at(-2).startsWith('gig') &&
           /^encore,(?!buns|minuet|elise)/.test(day.at(-1)),
       );
+      // the day after a return that did not hold: it was played last time, and not new
+      const again = {...ready, back: {buns: ['2026-01-14', 0]}, held: {buns: 1}};
+      await t.evalIn(([k, s]) => (localStorage[k] = s), [KEY, J(again)]);
+      await t.reload();
+      await t.enter('career');
+      must('not new any more: ' + (await page()), (await page()).includes('You played it last time. Play it once more'));
     },
   },
   // after a long break the day starts with a tune you know, before the one that comes back, and the career sign says so. How it goes is not counted. It is kept like any other part, and the next day is a day as always
@@ -5359,6 +5368,30 @@ export const SCENARIOS = {
         'and the page says why: ' + page,
         page.includes(`${tune}, once more`) && page.includes('These bars cost the most at your gig.'),
       );
+      const encore = day.find(as => as.startsWith('encore'))?.split(',').slice(1) || [];
+      must('no tune twice in a day: ' + encore, !encore.some(id => byId(id) && short(byId(id)) === tune));
+      // five rounds and only the last one clean: that is right once, and no fault
+      const notes = await t.evalIn(async id => {
+        const [{fixBars}, {byId}, {barNo}] = await Promise.all(
+          ['play/modes', 'content/pieces', 'music'].map(x => import(`/js/${x}.js`)),
+        );
+        const bars = fixBars(byId(id), 'b');
+        return byId(id).ev.filter(e => bars.includes(barNo(byId(id), e.p))).length;
+      }, worst);
+      await t.tap('warmGo');
+      await t.play(worst, {
+        beat: 940,
+        slips: Object.fromEntries([0, 1, 2, 3].map(i => [i * notes, 'wrong'])),
+        until: '#warm:not([hidden])',
+      });
+      const left = await words(t, '#warm .tell');
+      must(
+        'left after one clean round: ' + left,
+        left.includes(`${tune}, once more: right once`) &&
+          left.includes('We leave it there.') &&
+          left.includes('These bars come again another day.'),
+      );
+      must('and its bars are kept', (await saved(t)).mode[worst].slips.length > 0);
     },
   },
   // a gig that is passed pays coins, and says what they are for the first time. The same again pays nothing more

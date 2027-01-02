@@ -4217,6 +4217,10 @@ body[data-kind='step'] {
 :root:not(.upright) .low .keys:has(+ .felt) {
   width: min(360px, 60vw, max(180px, 100vw - 460px));
 }
+/* and the music a little smaller, so that the line over the keyboard hides no name of a note */
+:root:not(.upright) #copy:has(.low .keys + .felt) .pic > .page {
+  height: calc(100% - 78 * var(--u));
+}
 /* held upright: under the line about a wrong key, and with a small keyboard under that, between the two buttons */
 .upright .felt {
   align-self: end;
@@ -4346,6 +4350,9 @@ body[data-kind='step'] {
 #copy[data-step='show'] > [data-c='next'] {
   font-size: 15px;
   line-height: 1.1;
+}
+#copy[data-step='whole'] > [data-c='next'] {
+  font-size: 17px;
 }
 /* its words stand under the picture */
 #copy:is([data-step='watch'], [data-step='whole']) > .learn {

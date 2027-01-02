@@ -29,6 +29,7 @@ import {onTurn} from '../screens/edges.js';
 import {menu} from '../screens/menu.js';
 import {awake, end, getReady, ticking} from './clock.js';
 import {needed, notThat, pitch} from './hint.js';
+import {allowed, heardLate} from './lead.js';
 import {now as on, wayOut} from './part.js';
 import {footDown} from './pedal.js';
 import {canPick, lettersFor} from './progress.js';
@@ -465,7 +466,7 @@ function turnOver() {
 // the right key went down, at time t
 function press(m, t) {
   const L = c.live,
-    x = beatsIn(t);
+    x = beatsIn(t - heardLate() - allowed(save.lag?.[src] || 0)); // a speaker or a piano without wires is late, and you are not
   off.textContent = '';
   box.querySelectorAll('.stray').forEach(k => k.classList.remove('stray'));
   if (L.hold) {

@@ -410,13 +410,14 @@ function finishSpot(left) {
   const run = numbers(g),
     won = stars(gigScore([run])),
     played = g.laps.length > 0,
+    once = !!g.laps.at(-1)?.clean,
     ok = won[0] && !left && played; // it would not go, or not a note of it was played: that is no tick
   md.slip = false;
   if (ok && well(run.bad, g.ev)) pm(g.p).slips = [];
   store();
   curtain();
   if (left || played) wentBy(run, [ok, true]); // its rounds go at your own speed, so only the notes count
-  if (left) leftIt(!!g.laps.at(-1)?.clean, !!pm(g.p).hard);
+  if (left) leftIt(once, !!pm(run.p).hard);
   counted(won);
   to.result(won);
 }

@@ -278,12 +278,16 @@ const SINCE = {
   week: 'You learned it a week or more ago.',
   month: 'You learned it a month or more ago.',
 };
+// A return that did not go well begins again the day after, and then the tune is not new any more: it held before, or its first run is older than the day it waits from.
+const PLAYED = {new: 'You played it last time.', days: 'You played it a few days ago.'};
+const sinceOf = (p, how) =>
+  ((heldOf(p) || save.firsts?.[p.id]?.d < save.back?.[p.id]?.[0]) && PLAYED[how]) || SINCE[how];
 // What is new in the arrangement of tune p on the return that is due, once that player is in your band, and '' when nothing is (earned() in ladder.js).
 function newIn(p, how) {
   const k = heldNow(p);
   if (!canGrow(p) || k === heldOf(p) || band() < k) return '';
   return [
-    `${how === 'new' ? 'You played it last time.' : SINCE[how]} Now the drummer fills in.`,
+    `${how === 'new' ? PLAYED.new : sinceOf(p, how)} Now the drummer fills in.`,
     'A week later: now the bass walks under it.',
     'A month later: now the guitar plays between the beats.',
   ][k - 1];
@@ -316,7 +320,7 @@ const backAgain = (id, how) => {
         slowly(p);
       },
     }),
-    why: missed ? notYours(p) : `${SINCE[how]} Play it once more, so that it stays.`,
+    why: missed ? notYours(p) : `${sinceOf(p, how)} Play it once more, so that it stays.`,
     as: ['back', id, how],
   });
   if (!missed) {
@@ -405,11 +409,15 @@ const encorePart = (id, other) => {
   };
 };
 // The two tunes for it are those of yours that you left longest. With none of your own it is one that was played through.
-// parts: what the day has of other tunes. Nothing that comes back today, no other version of it, and no song you added, as that waits on its own road.
+// parts: what the day has of other tunes. Nothing that comes back today or has its bars before a gig, no other version of it, and no song you added, as that waits on its own road.
 function encoreFor(parts) {
-  const met = [...duesBack(), ...parts.filter(x => x.id && ['back', 'reunion', 'beyond'].includes(x.as?.[0]))].map(x =>
-      short(byId(x.id)),
-    ),
+  const mend = nextToday().id === 'gig' && toMend(lastOpen()), // its bars come before the gig
+    met = [
+      ...duesBack(),
+      ...parts.filter(x => x.id && ['back', 'reunion', 'beyond'].includes(x.as?.[0])),
+      ...parts.filter(x => x.as?.[2] === 'gig').map(x => ({id: x.as[1]})), // and once they were played
+      ...(mend ? [mend] : []),
+    ].map(x => short(byId(x.id))),
     all = ALL.filter(p => kind(p) === 'Tune' && !p.added && mayComeBack(p.id) && !met.includes(short(p))),
     mine = lastTaught(all.filter(p => save.mine[p.id])),
     first = longestAgo(mine) || longestAgo(all.filter(isThrough)),
