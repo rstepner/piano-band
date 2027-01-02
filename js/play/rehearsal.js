@@ -94,6 +94,7 @@ import {
   goalFor,
   heldNow,
   heldOf,
+  inBook,
   keepLayer,
   lastDay,
   lastOpen,

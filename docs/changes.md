@@ -153,6 +153,10 @@ One entry for each thing you may want to change: where it is, and the rules that
   - Its stop is between the lessons and the gig. A tap leads to the first layer you have not played (`rehearseBig()` in `js/play/rehearsal.js`).
   - `save.layers` keeps what is done (`layersAt()` in `js/play/progress.js`). The piece itself must be in time with the band, and need not be 85 percent right.
   - A second big piece needs its own entry in `LAYERS`, `big` in its place, and its layers in the lessons there.
+- **A piece that goes on after the finale:** `MORE` in `js/content/more.js`, so far only Chopin's Prelude in E minor. `of` is the tune of a lesson that is its start, and `layers` has the rest, with the whole piece at the end. Check the notes against a source you can open.
+  - Layers with the same `bars` come together. `nextLayers()` in `js/play/beyond.js` finds them, and `nextBars()` in `js/play/rehearsal.js` makes the parts. What is done is in `save.layers`, so an id stays with its layer.
+  - What no lesson explains comes first as a layer of its own, as three notes over two do here.
+  - The whole piece has `grown`: it is in the songbook, and comes back, only once its last layer is done (`inBook()` in `js/play/progress.js`).
 
 ## Tunes
 
@@ -324,7 +328,7 @@ One entry for each thing you may want to change: where it is, and the rules that
 - **The hall and the finale:** `HALL` in `js/content/venues.js` is the one place without lessons: the last concert, then `js/play/finale.js`.
   - After the scene of the end, `js/screens/last.js` shows what the road has taught you, each time. `youCan()` in `js/play/why.js` has the line, and says nothing that the save does not show.
   - From then on `ended()` in `js/play/progress.js` is true, and the first screen, the songbook and the pages of the rehearsal no longer ask for the concert.
-  - The day then has one more thing in the place of the next lesson (ADR 0013). `nextUp()` calls it `beyond`, and `js/play/beyond.js` says what it is: a tune from the songbook, your own music, a solo or a key, in turn. A new kind goes at the end of `KINDS` there. The turn of a save then moves once, and nothing else of it changes.
+  - The day then has one more thing in the place of the next lesson (ADR 0013). `nextUp()` calls it `beyond`, and `js/play/beyond.js` says what it is: a tune from the songbook, your own music, a solo or a key, in turn. In place of the tune come the next bars of a piece that goes on, while there are any (`js/content/more.js`). A new kind goes at the end of `KINDS` there. The turn of a save then moves once, and nothing else of it changes.
     - `save.beyond` counts how many were done, and is never shown. `beyondParts()` in `js/play/rehearsal.js` makes the parts, and `MAKE.beyond` makes them again. The id of the tune stands in `save.day`, so it stays the same all day.
     - A song that no lesson teaches comes with its parts, as `roadSong()` has them, and comes back on later days like the tune of a lesson (`keepComing()`).
     - While you play your own music (`paper` of the part) the keys do nothing on the page, and you say yourself that you have played.

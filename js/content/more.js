@@ -125,8 +125,10 @@ function bar(p, b, has, long) {
 }
 const printed = b => bar(WHOLE, b, () => true),
   lefts = b => bar(WHOLE, b, n => n.lh),
-  // one chord in each bar, up to the rest in bar 23. From there on it has no more than that anyway
-  held = b => (b > 22 ? printed(b) : bar(WHOLE, b, (n, x) => !n.lh || x < 0.01, true));
+  // One chord in each bar, up to the rest in bar 23. From there on it has little more than that anyway.
+  // The chord of bar 18 goes without its E, as the tune needs that key while the chord is held.
+  held = b =>
+    b > 22 ? printed(b) : bar(WHOLE, b, (n, x) => !n.lh || (x < 0.01 && !(b === 18 && n.id === 'E4')), true);
 
 // the signs for loud and soft of bars a to b
 function signs(a, b) {
@@ -145,8 +147,8 @@ const layer = (id, bars, name, [a, b], how, what, why, more) =>
     hb: WHOLE.hb,
     groove: WHOLE.groove,
     stop: true,
-    wide: true,
-    ...(how !== lefts && {dyn: signs(a, b)}),
+    wide: b > 16, // here the left hand has octaves
+    ...(how === lefts ? {bass: true} : {dyn: signs(a, b)}), // the left hand alone has one staff
     ...(b > 23 && how !== lefts && {rclef: {[24 - a]: 'bass'}}),
     ...more,
   });
@@ -241,7 +243,7 @@ const CHOPIN = [
     'Bars 21 to 25 with long chords',
     [21, 25],
     held,
-    'One chord in each bar. In the silence of bar 23 nobody plays, not even the band.',
+    'One chord in each bar, up to the silence in bar 23. There nobody plays, not even the band.',
     'The tune has only three notes left: E, F sharp and D sharp.',
   ),
   layer(

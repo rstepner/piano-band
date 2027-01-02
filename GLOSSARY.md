@@ -59,7 +59,7 @@ The short steps after the show that say what is new, each with a picture and the
 A long piece that grows beside all the lessons of a place, one **layer** at a time. The studio has one.
 
 **Layer**:
-One thin version of a big piece: plain chords first, then more detail each time.
+One thin version of a big piece: plain chords first, then more detail each time. After the finale a piece that the road cut short goes on in layers too.
 
 **Your own song**:
 The song the player writes in the game. The gigs from the send-off on ask for it.

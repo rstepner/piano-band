@@ -6945,14 +6945,17 @@ export const SCENARIOS = {
       must('and taken out again', (await saved(t)).look.piano === 'dream');
       await t.evalIn(async () => (await import('/js/screens/front.js')).front());
       const sign = await words(t, SEL.career);
-      must('the day has a tune: ' + sign, /A (new tune|tune again): /.test(sign) && !/concert/i.test(sign));
-      // the sitting has that tune, and then the encore
+      must('the Prelude goes on: ' + sign, sign.includes('More of the Prelude in E minor: bars 13 to 16'));
+      must('and no concert', !/concert/i.test(sign));
+      // the sitting has those bars, and then the encore
       await t.enter('career');
       const parts = (await saved(t)).day[1],
         ours = parts.filter(([what]) => what === 'beyond');
-      must('one tune of number 0: ' + J(parts), ours.length > 0 && ours.every(x => x[1] === 0 && x[2] === ours[0][2]));
+      must(
+        'its next layers, as number 0: ' + J(parts),
+        ours[0]?.[2] === 'chop13left' && ours.every(x => x[1] === 0 && byId(x[2]).bars === '13 to 16'),
+      );
       must('and the encore at the end', parts.at(-1)[0] === 'encore' && parts.at(-1)[1] !== ours[0][2]);
-      must('the sign had its name', sign.includes(short(byId(ours[0][2]))));
       // the day after that one was played: your own music, which the game does not hear
       await t.evalIn(k => {
         const save = JSON.parse(localStorage[k]);

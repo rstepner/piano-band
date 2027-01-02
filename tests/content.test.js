@@ -26,6 +26,7 @@ globalThis.document = {body: {classList: {add() {}, remove() {}}}};
 const {ALL, KEYTUNE, byId, fullName, kind} = await import('../js/content/pieces.js');
 const {LESSONS, allOf} = await import('../js/content/lessons.js');
 const {ALL_LAYERS, LAYERS, layerOf} = await import('../js/content/layers.js');
+const {MORE} = await import('../js/content/more.js');
 const {LINES, POS, READ, STEPS, climbed, drill, line, readLine, realTune, rl, topStep} =
   await import('../js/content/reading.js');
 const {EARS, FLAVOURS, REAL, earTune, heardWell, newTune, realCame, realNow, realStart} =
@@ -70,6 +71,7 @@ const {
   gigStars,
   heldNow,
   heldOf,
+  inBook,
   keepComing,
   lessonNow,
   longBreak,
@@ -80,7 +82,7 @@ const {
   tuneOf,
 } = await import('../js/play/progress.js');
 const {askWhen, dayNow, daySays, keepWhen, oneMore, turnWhen, whenYouPlay} = await import('../js/play/day.js');
-const {beyondAt, beyondSays, newSongs} = await import('../js/play/beyond.js');
+const {beyondAt, beyondSays, newSongs, nextLayers} = await import('../js/play/beyond.js');
 const {LEADS} = await import('../js/renumber.js');
 const {sumOf} = await import('../js/sync.js');
 const {SONG, back, low, n, score} = await import('./song.js');
@@ -107,6 +109,7 @@ const TIED = [
   'L28b',
   'L31b',
   'L32b',
+  'chopinAll',
   'bk5',
   'bk6',
   'bk7',
@@ -941,8 +944,9 @@ test('no tune has octaves in a row in the left hand before the lesson on them, a
   }
   assert.deepEqual(
     ALL.filter(p => p.wide).map(p => p.id),
-    ['L33a', 'L33b'],
+    ['L33a', 'L33b', ...MORE.flatMap(x => x.layers.filter(p => p.wide).map(p => p.id))],
   );
+  assert.ok(!byId('chop13').wide && byId('chop17').wide, 'of the Prelude only the bars with octaves');
   const p = byId('L33b'),
     lacks = (i, ...down) => lacking(p, p.ev[i], m => down.includes(m)).map(n => n.id);
   assert.deepEqual(lacks(0), ['C#2', 'C#3', 'G#3']);
@@ -1122,6 +1126,72 @@ test('the layers of the big piece are its own notes and hands, bar by bar, and e
   // the tune over the chords is as long as they are
   const {ev} = layerOf('preTune').solo;
   assert.deepEqual([ev[0].p, barNo(p, ev.at(-1).p)], [0, 10]);
+});
+test('the Prelude in E minor goes on after the finale: its start is that of the lesson, and its layers are its other bars', () => {
+  const [{of, layers}] = MORE,
+    p = layers.at(-1),
+    start = byId(of),
+    near = x => Math.round(x * 48),
+    // each note of bars a to b: its beat, its length, its key and its hand
+    notes = (q, a = 1, b = 99) =>
+      q.ev
+        .filter(e => barNo(q, e.p) >= a - 1 && barNo(q, e.p) < b)
+        .flatMap(e => e.n.map(n => [near(e.p - 4 * (a - 1)), near(n.len ?? e.d), n.id, left(q, n)].join())),
+    hand = (list, lh) => list.filter(x => x.endsWith(String(lh)));
+  assert.deepEqual(notes(p, 0, 12), notes(start, 0, 12), 'bars 1 to 12, and the note that leads in');
+  assert.deepEqual(p.h.slice(0, 24), start.h);
+  assert.equal(barNo(p, p.ev.at(-1).p), 24, '25 bars');
+  for (const [id, a, b] of [
+    ['chop13', 13, 16],
+    ['chop17', 17, 20],
+    ['chop21', 21, 25],
+  ]) {
+    const all = notes(p, a, b),
+      [alone, long] = ['left', 'long'].map(x => notes(byId(id + x)));
+    assert.deepEqual(notes(byId(id)), all, id);
+    assert.deepEqual(alone, hand(all, true), `${id}: the left hand alone`);
+    assert.deepEqual(hand(long, false), hand(all, false), `${id}: the whole tune`);
+    assert.ok(hand(long, true).length < alone.length, `${id}: fewer chords`);
+    assert.deepEqual(byId(id).h, p.h.slice(2 * (a - 1), 2 * b), `${id}: the chords of the band`);
+  }
+  assert.deepEqual(notes(byId('chopEnd')), notes(p, 24, 25));
+  for (const q of layers.slice(0, -1)) {
+    assert.ok(q.whole === p.id && q.bars, q.id);
+    assert.equal(tempo(q), tempo(p), `${q.id}: one speed for all`);
+    for (const e of q.ev) assert.ok(e.n.every(n => n.finger), `${q.id}: a finger for every note`);
+  }
+});
+test('after the finale the sitting has the next bars of that piece, and the songbook has all of it after its last layer', () => {
+  const was = {...save},
+    [{of, layers}] = MORE,
+    ids = () => nextLayers().map(p => p.id),
+    keep = list => list.forEach(id => (save.layers[id] = 1)),
+    whole = layers.at(-1).id;
+  Object.assign(save, {layers: {}, mine: {}, fin: {}, last: {}, back: {}, beyond: undefined});
+  assert.deepEqual(ids(), [], 'not before you played its start');
+  save.mine[of] = 1;
+  const all = [];
+  for (const bars of ['13 to 16', '17 to 20', '21 to 25']) {
+    const next = ids();
+    assert.deepEqual(next, layers.filter(p => p.bars === bars).map(p => p.id)); // prettier-ignore
+    assert.equal(beyondAt(0).id, next[0]);
+    assert.equal(beyondSays(0), `More of the Prelude in E minor: bars ${bars}`);
+    keep([next[0]]);
+    assert.deepEqual(ids(), next.slice(1), 'what is left of them comes the next day');
+    keep(next);
+    all.push(...next);
+  }
+  assert.deepEqual([...all, whole], layers.map(p => p.id)); // prettier-ignore
+  assert.deepEqual(ids(), [whole]);
+  assert.equal(beyondSays(0), 'The whole Prelude in E minor');
+  save.fin[whole] = 1; // played to its end, but too slow
+  assert.ok(!inBook(whole) && !mayComeBack(whole) && ids()[0] === whole);
+  keep([whole]);
+  assert.ok(inBook(whole) && mayComeBack(whole) && !ids().length);
+  assert.equal(beyondSays(0, whole), 'A tune again: Prelude in E minor');
+  assert.equal(fullName(byId(of)), 'Prelude in E minor', 'the one of the lesson keeps its name');
+  Object.keys(save).forEach(k => delete save[k]);
+  Object.assign(save, was);
 });
 test('whole is a number of bars that the tune of its lesson has', () => {
   const some = LESSONS.filter(l => l.whole !== undefined);
@@ -2818,6 +2888,8 @@ test('after the finale the sign asks for no concert, and the page says only what
       return daySays(() => []).line;
     };
   assert.equal(sign({}), 'Your last concert.', 'the finale is still to come');
+  assert.equal(sign({finale: 1}), 'More of the Prelude in E minor: bars 13 to 16.');
+  save.layers = Object.fromEntries(MORE.flatMap(x => x.layers).map(p => [p.id, 1]));
   assert.match(sign({finale: 1}), /^A new tune: .+\.$/);
   assert.equal(nextUp(0).id, 'gig', 'a place that is done shows its gig');
   save.beyond = 1;
@@ -2856,6 +2928,10 @@ test('after the finale a tune, your own music, a solo and a key take turns, also
         ['tune', 'own', 'solo', 'key', 'tune', 'own', 'solo', 'key'],
       );
   Object.assign(save, hall);
+  const layers = save.layers;
+  save.layers = undefined;
+  assert.deepEqual(beyondAt(0), {kind: 'tune', id: 'chop13left'}, 'a piece that was cut short goes on first');
+  save.layers = Object.fromEntries(MORE.flatMap(x => x.layers).map(p => [p.id, 1]));
   const first = kinds();
   turns(first);
   assert.equal(first[0].id, newSongs().find(p => !['own', 'riff'].includes(p.id)).id, 'the first of the new songs');
@@ -2888,6 +2964,7 @@ test('after the finale a tune, your own music, a solo and a key take turns, also
   assert.match(beyondSays(0), /^A tune again: /);
   save.last = {[again[0].id]: run.today()};
   assert.notEqual(beyondAt(0).id, again[0].id, 'not one that was played today');
+  save.layers = layers;
   Object.keys(save).forEach(k => delete save[k]);
   Object.assign(save, was);
 });
