@@ -130,7 +130,7 @@ const ask = (found, l, was) =>
   new Promise(go => {
     answer = go;
     $('ob').innerHTML =
-      `<div class="hall">${dreamHall()}</div><div class="quiz new"><p>This test says ${number(found)}. You are at ${number(was)}.</p><div><button class="main" data-ob="low">Go on from ${number(l)}</button><p>Every place and star stays yours.</p></div><div><button data-ob="stay">Stay at ${number(was)}</button></div></div>`;
+      `<div class="hall">${dreamHall()}</div><div class="quiz new"><p><span>This test says ${number(found)}.</span> <span>You are at ${number(was)}.</span></p><div><button class="main" data-ob="low">Go on from ${number(l)}</button><p>Every place and star stays yours.</p></div><div><button data-ob="stay">Stay at ${number(was)}</button></div></div>`;
   });
 export function decide(low) {
   answer?.(low);

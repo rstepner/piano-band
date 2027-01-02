@@ -4368,7 +4368,7 @@ body[data-kind='step'] {
   padding-top: calc(12px + var(--e-t));
 }
 /* the button says what it skips: in one line here, in two in an intro, where it stands beside other things */
-#copy[data-step='watch'] > [data-c='next'] {
+#copy:is([data-step='watch'], [data-step='whole']) > [data-c='next'] {
   width: auto;
   padding: 0 14px;
   border-radius: 28px;
@@ -4377,9 +4377,6 @@ body[data-kind='step'] {
 #copy[data-step='show'] > [data-c='next'] {
   font-size: 15px;
   line-height: 1.1;
-}
-#copy[data-step='whole'] > [data-c='next'] {
-  font-size: 17px;
 }
 /* its words stand under the picture */
 #copy:is([data-step='watch'], [data-step='whole']) > .learn {
@@ -4401,6 +4398,9 @@ body[data-kind='step'] {
 }
 :root:not(.upright) #copy[data-step='watch'] > .learn {
   padding-right: calc(var(--side-r) + 170px);
+}
+:root:not(.upright) #copy[data-step='whole'] > .learn {
+  padding-right: calc(var(--side-r) + 136px);
 }
 /* no keyboard comes under this page */
 #copy[data-step='whole'] > .pic > .page {
@@ -5690,6 +5690,9 @@ html:not(.upright) .tell:has(.first:not([hidden]) ~ :is(.solo, .delay):not([hidd
 }
 .quiz.new > p {
   grid-column: 1 / -1;
+}
+.quiz.new > p span {
+  white-space: nowrap;
 }
 .quiz.new button {
   min-height: 60px;

@@ -1042,8 +1042,9 @@ const lastLayer = p =>
         what: 'The whole piece, straight from the page.',
         why: 'You have played every bar of it. Now it is music.',
         learns() {
-          if (!inTime(p, how(p))) noTry(p);
-          else if (!practising(p, how(p))) keepLayer(p); // slower for one run is practice, and that was said already
+          const o = how(p),
+            easy = practising(p, o);
+          inTime(p, o) && !easy ? keepLayer(p) : noTry(p, easy === 'near');
         },
       });
 // ---------- after the finale ----------

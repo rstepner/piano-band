@@ -180,8 +180,13 @@ export function leftIt(once, again) {
   wentOn('We leave it there.', once);
   if (again) went.then = 'These bars come again another day.';
 }
-// it was too slow, or without the band
-export const noTry = p => wentOn(`To learn it, play it with the band, at ${slowest(p)} beats a minute or faster.`);
+// it was too slow, or without the band. near: fast enough, but slower for this run only, which is practice
+export const noTry = (p, near) =>
+  wentOn(
+    near
+      ? 'That was slow practice. To learn it, play it at its own speed.'
+      : `To learn it, play it with the band, at ${slowest(p)} beats a minute or faster.`,
+  );
 // It was practice for a tune that is not yours yet: with one hand, or slower for one run. It is no try, and the whole tune comes next. Returns what is said about it.
 export function eased(p, how) {
   const words =

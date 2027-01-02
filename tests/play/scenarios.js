@@ -520,9 +520,16 @@ export const SCENARIOS = {
       await t.tap('obPiano');
       await t.tap('[data-ob=skip]');
       must('lesson 1 is up', (await words(t, SEL.warm)).includes('Lesson 1. Find your keys'));
-      // its second step is about the place of middle C: another C goes on too, with a line
+      // each thing you can skip says what it is, until the first notes are played
+      const ways = [];
       await t.tap('warmGo');
-      await pastShow(t);
+      for (const step of ['watch', 'whole', 'show']) {
+        must('now ' + step, (await stepNow(t)) === step);
+        ways.push(await t.evalIn(s => document.querySelector(s).innerText.replace(/\s+/g, ' '), SEL.copyNext));
+        if (step !== 'show') await t.tap('copyNext');
+      }
+      must('no Skip alone: ' + ways, ways.join() === 'Skip animation,Skip tune,Skip intro');
+      // its second step is about the place of middle C: another C goes on too, with a line
       const said = () => words(t, '#copy .learn'),
         toMiddleC = async () => {
           await notes(t, 72);
@@ -4576,7 +4583,7 @@ export const SCENARIOS = {
       await t.tap('resume');
       await run(t, 'prelude', {ledBeat: 60000 / 48, until: '#warm:not([hidden])'});
       const eased = await words(t, SEL.warm);
-      must('practice: ' + eased, eased.includes('That was slow practice') && (await layers()) === 3);
+      must('practice: ' + eased, eased.includes('That was slow practice. To learn it') && (await layers()) === 3);
       await t.evalIn(() => import('/js/state.js').then(({save}) => delete save.mode.prelude));
       const good = await whole(0.7 * 56);
       must('all of it: ' + good, /That was all of Prelude in C.*ready for your record deal/.test(good));

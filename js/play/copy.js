@@ -623,7 +623,7 @@ const show = step => {
   if (step !== box.dataset.step) {
     button('ear', first ? 'Start over' : 'Hear it again', ic(first ? 'again' : 'ear'));
     const skip = {watch: 'Skip the animation', whole: 'Skip the tune', show: 'Skip the intro'};
-    const word = {watch: 'Skip animation', whole: 'Skip', show: 'Skip intro'};
+    const word = {watch: 'Skip animation', whole: 'Skip tune', show: 'Skip intro'};
     button('next', skip[step] || 'Next', word[step] || ic('next'));
     for (const e of [pic, low]) e.ariaHidden = first; // the line says it all
   }
