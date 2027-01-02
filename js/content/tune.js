@@ -14,6 +14,7 @@
 // jam          {bars: [bar, ...], notes: 'C Eb F'} bars for your own solo, where these notes are right in any octave. Write the left hand only,
 //              with a rest over it, and end on a bar that is no solo, to land on.
 // solo         solo('C5 D5', up): the soloist's tune, when both hands or the right one are yours. You hear it, and the page does not print it. duets.js has the other way.
+// wide         true: the left hand has octaves that a small hand can't reach. The low note alone is enough, and the upper one may come late (lacking() in music.js).
 // What the page prints from sym, dyn, phr, pedal, lclef, swing and keyAt is told in draw/engrave.js.
 //
 // Kept with the music: src, the printed source: a file of the Mutopia Project (github.com/MutopiaProject/MutopiaProject) and the bars used,

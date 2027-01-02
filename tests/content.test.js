@@ -788,6 +788,13 @@ test('the letters go as your level goes up, and never tell you what a reading li
   save.open = open;
   save.from = undefined;
 });
+test('each step of reading and by ear has a name of its own, as the result says it', () => {
+  for (const list of [STEPS, EARS]) {
+    const names = list.map(s => s.name);
+    assert.ok(names.every(Boolean));
+    assert.equal(new Set(names).size, names.length);
+  }
+});
 test('the real tunes of an old save move out of the hand positions', async () => {
   const old = {lines: {0: 1, real: true, ids: ['a', 'b']}, unseen: {real: false, ids: ['b', 'c']}, flag: {lines: 1}};
   const {getItem} = localStorage;
@@ -853,6 +860,29 @@ test('a tune to play back stays under one hand, ends on a note of the chord and 
       );
       assert.ok(all === p.h.length * 4 && bars.includes(p.ev.map(e => String(e.d).replace('0.', '.')).join(' ')));
     }
+});
+
+test('the band thins out after two weak bars, and a clean bar brings somebody back', async () => {
+  const {barOver} = await import('../js/play/react.js'),
+    {heard} = await import('../js/play/touch.js'),
+    p = byId('bellsEven'),
+    bar = (b, share = 1) => {
+      const all = p.ev.flatMap((e, i) => (barNo(p, e.p) === b ? [i] : []));
+      return all.slice(0, Math.ceil(all.length * share));
+    },
+    go = (n, slips, bars) => {
+      setG({p, ev: p.ev, o: {song: true}, n, rests: 0, clean: 0, weak: 0, err: slips, turn: ''});
+      const seen = bars.map(b => (barOver(b), heard()));
+      seen.push(run.g.clean);
+      setG(null);
+      return seen;
+    },
+    bad = [0, 1, 2, 3].flatMap(b => bar(b));
+  assert.deepEqual(go(3, bad, [0, 1, 4]), [3, 2, 3, 1]);
+  assert.deepEqual(go(3, bad, [0, 1, 2, 3, 0, 1, 4, 5]), [3, 2, 2, 1, 1, 1, 2, 3, 2], 'the drummer stays');
+  assert.deepEqual(go(1, bad, [0, 1, 2, 3]), [1, 1, 1, 1, 0], 'also when nobody else is there');
+  assert.deepEqual(go(3, bad, [0, 99, 1, 99]), [3, 3, 2, 2, 0], 'a bar without notes of yours changes nothing');
+  assert.deepEqual(go(3, [...bar(0), ...bar(2, 0.25), ...bar(4)], [0, 2, 4]), [3, 3, 3, 0], 'one slip in four is not weak');
 });
 
 test('a tune is touched well when it is over the left hand, and loud and soft as printed', () => {

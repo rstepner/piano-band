@@ -6,6 +6,7 @@ import {bass, bow, ctx, guitar, hat, kick, orch, pluck, pno, root, snare, solois
 import {barFrom, barLen, barNo, inBar, song, span} from '../music.js';
 import {heard} from './touch.js';
 import {fill, rich} from './ladder.js';
+import {more as busy, turnIn} from './react.js';
 import {feel} from './change.js';
 import {SOLOIST} from '../content/members.js';
 import {bows} from '../content/strings.js';
@@ -23,7 +24,8 @@ export const startOf = k =>
 // per: seconds a beat.
 // more(): what a scale puts on top of the drums. True when that takes the place of the bass and the chords, and then this returns true.
 // It is true as well for a song with strings: they are all of its band.
-export function groove(p, x, ch, T, per, n, more) {
+// bare: no hi-hat. So the drummer alone plays less (react.js).
+export function groove(p, x, ch, T, per, n, more, bare) {
   if (p.strings) {
     if (n > 0) for (const [low, m, len, v] of bows(p, x)) bow(low, m, T, len * per, v);
     return true;
@@ -36,7 +38,7 @@ export function groove(p, x, ch, T, per, n, more) {
   if (n > 0) {
     if (strong) kick(T);
     else if (beat) snare(T);
-    hat(T, on ? 0.14 : 0.08);
+    if (!bare) hat(T, on ? 0.14 : 0.08);
     if (more?.()) return true;
   }
   if (n > 1 && (p.big ? beat : strong)) bass(root(ch), T, per * (p.big || len === 3 ? 2 : 1.6));
@@ -45,10 +47,12 @@ export function groove(p, x, ch, T, per, n, more) {
 // what the band plays at half beat x of the tune
 export function slot(x, T) {
   const p = g.p,
-    n = heard(),
+    bar = barNo(p, x),
+    turn = turnIn(bar),
+    n = heard(turn),
     hb = p.hb || p.bar,
     b = inBar(p, x),
-    len = barLen(p, barNo(p, x)),
+    len = barLen(p, bar),
     on = b % 1 === 0;
   const last = g.ev.at(-1),
     rest = last.p + last.d - x; // beats to the end
@@ -60,10 +64,11 @@ export function slot(x, T) {
     fill(x, T);
     if (feel(x, ch, T)) return;
   }
-  if (groove(p, x, ch, T, g.per, n, () => rich(x, ch, T))) return;
+  const bare = n === 1 && g.n === 1 && g.rests > 0 && !turn;
+  let full = false; // the band plays more, as it goes well
+  const top = () => !bare && (rich(x, ch, T) || (full = busy(x, ch, T)));
+  if (groove(p, x, ch, T, g.per, n, top, bare) && !full) return;
   // The soloist has one long, soft note on each chord of a tune, and leaves a bar alone in which somebody has a turn.
-  const bar = barNo(p, x),
-    turn = p.calls?.includes(bar) || p.jam?.bars.includes(bar);
   if (n > SOLOIST && song(p) && !g.sec && !turn && (p.meters ? !b : x % hb === 0))
     under(ch, T, Math.min(p.meters ? len : hb, rest) * g.per);
 }

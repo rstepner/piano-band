@@ -2681,6 +2681,18 @@ body[data-at='shop'] #hm {
 .review ~ .won:is(div) {
   translate: 0 calc(12 * var(--u));
 }
+/* how a reading line, a note drill or a round by ear went: with three lines or more the stars make room */
+.review.heard p {
+  font-size: calc(16 * var(--u));
+}
+.review.heard:has(p:nth-child(3)) ~ .won:is(div) {
+  --star: 56;
+  translate: 0 calc(42 * var(--u));
+}
+/* there the Again button begins sooner */
+[data-kind='again'] .review.heard {
+  width: calc(365 * var(--u));
+}
 /* slower, or one hand: one over the other at the end of the line. The next member of the band waits until the tune is yours */
 body[data-ease] {
   .nm {
@@ -2906,6 +2918,10 @@ body[data-kind='step'] {
   flex: none;
   width: calc(56 * var(--u));
   height: calc(56 * var(--u));
+}
+/* rounds that were not steady: a line more */
+.grown.much p {
+  font-size: calc(16 * var(--u));
 }
 [data-kind='key'] {
   #again {
@@ -3204,7 +3220,18 @@ body[data-kind='step'] {
 .upright .review ~ .won:is(div) {
   translate: -50% calc(76 * var(--u));
 }
-.upright .review ~ .nm {
+.upright .review.heard {
+  width: calc(390 * var(--u));
+}
+.upright .review.heard:has(p:nth-child(3)) ~ .won:is(div) {
+  --star: 60;
+  translate: -50% calc(104 * var(--u));
+}
+.upright .grown.much {
+  top: calc(12 * var(--u));
+  height: calc(150 * var(--u));
+}
+.upright :is(.review, .grown.much) ~ .nm {
   scale: 0.75;
   translate: 0 calc(60 * var(--u));
   transform-origin: 50% 0;

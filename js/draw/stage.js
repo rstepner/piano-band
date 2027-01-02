@@ -11,7 +11,7 @@ import {MEMBERS, SOLOIST} from '../content/members.js';
 import {band, dress, image, member, parts, pianist, put, turnBy, you} from './people.js';
 import {DREAM, NIGHT, beam, frame, matOf, matYou, room, spotOf, standing, things} from './places.js';
 import {bare, dots, draw, evs, fence, here, mark, onPage, page, pg, redraw} from './sheet.js';
-import {asked, heard} from '../play/touch.js';
+import {asked, heard, soloLeads} from '../play/touch.js';
 import {edge, win} from '../screens/edges.js';
 import {tuneComes} from '../play/ladder.js';
 import {lapsLeft} from '../play/part.js';
@@ -466,8 +466,9 @@ export function guest(v = -1) {
   crew();
 }
 export function show(n) {
+  const stays = there || (!!g?.rests && soloLeads()); // the soloist, who has the tune
   $('stage').dataset.n = n;
-  MEMBERS.forEach((_, i) => $('p' + i).classList.toggle('on', i < n || (there && i === SOLOIST)));
+  MEMBERS.forEach((_, i) => $('p' + i).classList.toggle('on', i < n || (stays && i === SOLOIST)));
 }
 // Something is wrong, and you can put it right: it is said over everything, with one button to try again.
 // kind: 'none' no piano, with a picture of one, and the way to play without it. 'lost' it was there. 'sound' the phone keeps the sound asleep.

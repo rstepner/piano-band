@@ -208,7 +208,7 @@ export const JAZZ = [
         loop: true,
         hand: {
           keys: {41: 5, 51: 1},
-          text: 'Left hand. Little finger and thumb. Keep that shape and move it up.',
+          text: 'Left hand. Little finger and thumb. Keep the shape, and let go between two chords.',
         },
         h: 'F7 Bb7 F7 C7',
         x: (F7 + F7 + Bb7 + Bb7 + F7 + F7 + C7 + C7).trim(),

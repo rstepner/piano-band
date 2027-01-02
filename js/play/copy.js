@@ -8,7 +8,7 @@
 // It looks like a run to the rest of the game: g is set, and g.copy takes the keys. A lost piano or a closed microphone ends it like any other run.
 
 import {$, calm, flow, g, save, seq, setG, src, to} from '../state.js';
-import {LOUD, NN, chordOf, layout, loudAt, octaveOff, swung} from '../music.js';
+import {LOUD, NN, chordOf, lacking, layout, loudAt, octaveOff, swung} from '../music.js';
 import {chime, ctx, guitar, pluck, pno, vol} from '../sound.js';
 import {bit} from '../content/hear.js';
 import {lesson} from '../content/lessons.js';
@@ -303,7 +303,7 @@ function keyboard() {
     lab = {};
   for (const e of lost ? c.ev : [c.ev[0]])
     for (const n of e.n) if (lost || n === e.n.find(o => o.l === n.l)) lab[n.m] = e.fingers[n.m] || '•';
-  const want = lost ? ev.n.map(n => n.m).filter(m => !c.got.has(m)) : [],
+  const want = lost ? lacking(c.p, ev, m => c.got.has(m)).map(n => n.m) : [],
     art = `<div class="keys">${keysSvg(want, lab)}</div>`;
   if (c.step !== 'page') pic.innerHTML = art;
   else low.innerHTML = lost ? art : '';
@@ -451,7 +451,7 @@ function key(m) {
     words();
   }
   c.got.add(x);
-  if (e.n.every(n => c.got.has(n.m))) right(c.run.i);
+  if (!lacking(c.p, e, m => c.got.has(m)).length) right(c.run.i);
   else if (c.miss > 1) keyboard();
 }
 // The key you pressed turns pink on the picture, when it is there, and a line says what it was and which way to go. In the words of the drills.

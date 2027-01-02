@@ -312,6 +312,7 @@ export const CLASSICAL = [
       tune({
         id: 'L15b',
         t: 'Sonata runs (Mozart)',
+        why: 'If your arm gets tired, play slower and softer. Speed comes from a loose hand.',
         parts: [
           ['Runs from A and G', 1, 2, 0, 'A scale up and down again. The next one does the same, one key lower.'],
           ['Runs from F and E', 3, 4, 0, 'The same run, one key lower each time.'],
@@ -343,6 +344,7 @@ export const CLASSICAL = [
         id: 'L15a',
         kind: 'Scale',
         t: 'D major scale, two octaves, left hand',
+        why: 'If your arm gets tired, play slower and softer. Speed comes from a loose hand.',
         k: 2,
         bar: 4,
         hb: 2,
@@ -600,6 +602,13 @@ export const CLASSICAL = [
         page: {k: 4, left: 'C#2+C#3:4'},
       },
       {
+        say: 'Let the wrist drop after each octave. If it aches, stop and shake the hand out. Press the low C sharp.',
+        press: 37,
+        keys: {37: 5, 49: 1},
+        left: true,
+        page: {k: 4, left: 'C#2+C#3:4'},
+      },
+      {
         say: 'The lowest octave is F sharp. Its low note is on the fourth short line. Press the low F sharp.',
         press: 30,
         page: {k: 4, left: 'A1+A2:2 F#1+F#2:2'},
@@ -612,6 +621,7 @@ export const CLASSICAL = [
         t: 'The four shapes of the Moonlight',
         why: 'These are the first bars of the Sonata, where the fingers change most. B sharp is the same key as C.',
         src: 'Written for the game, from bars 1, 3 and 4 of L33b',
+        wide: true,
         k: 4,
         bar: 4,
         hb: 2,
@@ -622,7 +632,7 @@ export const CLASSICAL = [
         rf: '124'.repeat(6) + '135135 125 135 134 135' + '124'.repeat(4),
         hand: {
           keys: {37: 5, 49: 1, 56: 1, 61: 2, 64: 4},
-          text: 'Right hand: fingers 1, 2 and 4. Left hand: octaves, with little finger and thumb.',
+          text: 'Right hand: 1, 2 and 4. Left hand: octaves. Can\'t reach? Play the low note alone: it counts.',
         },
         h: 'C#m C#m A D/F# G#7 G#7 C#m C#m',
         left: 'C#2+C#3:4 A1+A2:2 F#1+F#2:2 G#1+G#2:2 G#1+G#2:2 C#2+C#3:4',
@@ -644,6 +654,7 @@ export const CLASSICAL = [
           ['The tune comes in', 5, 6, 0, 'The little finger sings G sharp on top. The triplets go on under it.'],
         ],
         src: 'Op. 27 no. 2, first movement, bars 1 to 9. Durand, Paris, 1915, edited by Paul Dukas, page 244 (github.com/craigsapp/beethoven-piano-sonatas). The same notes as ftp/BeethovenLv/O27/moonlight',
+        wide: true,
         k: 4,
         bar: 4,
         sig: [2, 2],

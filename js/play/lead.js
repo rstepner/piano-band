@@ -4,7 +4,7 @@
 // Each of these turns has a moment of its own, in which nothing sounds and no key counts: turn() says what comes now.
 
 import {$, g, save, seq, src, to} from '../state.js';
-import {barFrom, barLen, barName, barNo, inBar as into, left, octaveOff, span, straight, swung, top} from '../music.js';
+import {barFrom, barLen, barName, barNo, inBar as into, lacking, left, octaveOff, span, straight, swung, top} from '../music.js';
 import {click, ctx, struckAt} from '../sound.js';
 import {ic} from '../draw/art.js';
 import {
@@ -32,7 +32,8 @@ import {inStep} from './pedal.js';
 import {lastOpen} from './progress.js';
 import {PAIRS, STEADY} from './score.js';
 import {APART, WOBBLE, newRound, strayKey} from './tale.js';
-import {struck} from './touch.js';
+import {barOver, thinner} from './react.js';
+import {heard as playing, struck} from './touch.js';
 import {band} from '../draw/people.js';
 import {other, slot, startOf, upTo} from './band.js';
 
@@ -189,6 +190,7 @@ function rewind(k) {
   g.ahead = 0;
   g.near = new Set();
   g.got.clear();
+  g.upper.clear();
   downs();
   hideKeys();
   g.hush = 0;
@@ -224,6 +226,7 @@ export function countIn(k, msg = '', wait = 0.3) {
   g.count = 0;
   g.msg = msg;
   if (msg) say(msg);
+  g.rests = g.clean = g.weak = 0;
   g.n = players();
   show(g.n);
 }
@@ -286,7 +289,7 @@ export function clock() {
     soon = straight(g.p, beat + SOUND / g.per);
   leadBeats(now, soon);
   leadNotes(now, soon);
-  dance(pos, g.n);
+  dance(pos, playing());
   if (!g.hear) countAloud(pos);
   clockMark(pos);
   if (!g.hear) {
@@ -329,6 +332,8 @@ function leadBeats(now, soon) {
       stick = x % 1 === 0 && !g.hear,
       last = g.round && x < 0, // the end of the lap before
       counting = !last && (x < g.from - 1e-6 || x < 0);
+    // at a bar line the bar before the last one is judged: the last notes of the one just over may still come
+    if (!counting && !last && !into(g.p, x) && barNo(g.p, x) - 2 >= barNo(g.p, g.from)) barOver(barNo(g.p, x) - 2);
     if (T < now - 0.12 || (!counting && x > end + 1e-6)) continue;
     if (!counting) slot(last ? x + length() + (x < -g.wait ? g.wait : 0) : x, at);
     if (stick && (counting || !g.n)) click(at, strong(x, counting) === 0, counting ? 0.5 : 0.2);
@@ -384,12 +389,13 @@ function leftOut(k) {
   if (g.step || g.gone.has(k)) return;
   g.gone.set(
     k,
-    g.ev[k].n.filter(n => !g.have[k]?.has(n.m) && !g.soon[k]?.has(n.m)),
+    lacking(g.p, g.ev[k], m => g.have[k]?.has(m) || g.soon[k]?.has(m)),
   );
 }
 // Note x of it came after all, but not yet the whole chord.
 function cameLate(k, x) {
-  const still = g.gone.get(k)?.filter(n => n.m !== x);
+  const lack = lacking(g.p, g.ev[k], m => m === x || g.have[k].has(m)),
+    still = g.gone.get(k)?.filter(n => lack.includes(n));
   if (!g.step && still?.length) g.gone.set(k, still);
 }
 
@@ -465,9 +471,10 @@ export function key(m, ts) {
   comeBack(m);
   const x = m - (g.shift || 0);
   if (!g.step && !before) follow(x, heard);
-  const {match, near, known, missed, next} = around(x, heard);
-  if (match >= 0 || missed >= 0) g.off = 0;
+  const {match, near, known, missed, next, upper} = around(x, heard);
+  if (match >= 0 || missed >= 0 || upper >= 0) g.off = 0;
   if (match >= 0) return played(match, x, m, t);
+  if (upper >= 0) return void g.have[upper].add(x);
   if (missed >= 0) return played(missed, x, m, t);
   if (heard < g.t0 + g.from * g.per - 0.05) return; // still the count-in
   if (next >= 0) return early(next, x, t);
@@ -492,6 +499,7 @@ export function key(m, ts) {
 // The events near time t, for a key that plays note x. match: the closest one that still waits for x, or -1. near: the closest of all.
 // known: x is a note near here, but too early or too late. It is counted once, as the note you missed.
 // missed: the last one that waited for x and was given up less than a beat ago, or -1.
+// upper: the closest one that counted already without x, as the low note of its octave was enough, or -1.
 // next: the event that comes next, when x is one of its notes, but too early by less than a beat. Else -1.
 function around(x, t) {
   const w = late(),
@@ -501,6 +509,7 @@ function around(x, t) {
     near = g.i,
     known = false,
     missed = -1,
+    upper = -1,
     next = -1;
   for (let i = Math.max(0, g.i - 16); i < g.ev.length && dueAt(i) < t + g.per + w; i++) {
     if (off(i) < off(near)) near = i;
@@ -508,12 +517,14 @@ function around(x, t) {
     if (off(i) <= g.per + w) known = true;
     if (g.have[i]?.has(x)) continue;
     if (g.st[i] === 2 && off(i) <= g.per + w && !g.p.tap) missed = i;
+    // only a tune that is wide counts an event before all its notes are down
+    if (g.p.wide && g.st[i] === 1 && off(i) <= g.per + w && (upper < 0 || off(i) < off(upper))) upper = i;
     if (g.st[i] || !inTime(i)) continue;
     if (match < 0 || off(i) < off(match)) match = i;
   }
   const n = g.st.length ? g.ev.findIndex((e, i) => i >= g.i && !g.st[i] && dueAt(i) > t) : g.i;
   if (!g.p.tap && g.ev[n]?.n.some(e => e.m === x) && dueAt(n) - t <= g.per + slack()) next = n;
-  return {match, near, known, missed, next};
+  return {match, near, known, missed, next, upper};
 }
 
 // Note x of event k was played, with key m at time t. A chord counts once all of it is there.
@@ -527,7 +538,7 @@ function played(k, x, m, t) {
   struck(e, x, t);
   inStep(t);
   have.add(x);
-  if (!e.n.every(n => have.has(n.m))) return g.st[k] === 2 ? cameLate(k, x) : undefined;
+  if (lacking(g.p, e, m => have.has(m)).length) return g.st[k] === 2 ? cameLate(k, x) : undefined;
   if (g.st[k] === 2) {
     forgive(k);
     if (!g.step) g.by.set(g.laps.length + ':' + k, t - heardLate() - dueAt(k));
@@ -572,7 +583,7 @@ function early(k, x, t) {
   if (soonDone(k)) outOfTime(k, soon.at);
 }
 // was all of event k struck, some of it too early?
-const soonDone = k => !!g.soon[k] && g.ev[k].n.every(n => g.soon[k].has(n.m) || g.have[k]?.has(n.m));
+const soonDone = k => !!g.soon[k] && !lacking(g.p, g.ev[k], m => g.soon[k].has(m) || g.have[k]?.has(m)).length;
 // its time has passed, and nothing better came: too early is as far from right as too late
 function tooSoon(k) {
   const e = g.ev[k],
@@ -662,6 +673,7 @@ function goBack(k, e) {
   const words = `Once more from bar ${barName(barNo(g.p, g.ev[k].p))}`,
     wait = Math.max(TURN, breath(e));
   countIn(k, words, wait);
+  thinner();
   turn('again', words, wait);
 }
 // Between your own speed and the band's: the stretch, events a to b, goes by in time at this share of the speed. What goes wrong in it is not held against you, as in the stretch itself.
@@ -720,6 +732,7 @@ export function secGo(msg = FIX, sign = 'again', tip = '') {
   const a = g.sec?.a || 0; // without a stretch: from the top
   rewind(a);
   if (g.sec?.drill) pinks();
+  g.rests = g.clean = g.weak = 0;
   g.n = players();
   show(g.n);
   mark();

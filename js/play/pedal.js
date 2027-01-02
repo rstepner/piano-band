@@ -25,9 +25,11 @@ export function onPedal(v, ts) {
       save.foot = 1;
       store();
     }
+    g?.copy?.foot?.(); // an intro that waits for it
     return inStep(ctx ? struckAt(ts) : 0);
   }
   cameUp = ctx ? struckAt(ts) : 0;
+  if (!paused && g?.foot && g.p.pedal) g.foot.stuck.delete(atMark(cameUp)?.k); // it came up with the new note after all
   if (!paused && g?.hold?.up) released();
 }
 // another piano, or none: whatever was down is not any more
@@ -36,17 +38,26 @@ export function letGo() {
   $('score').classList.remove('foot');
 }
 
-// Was the foot in time at a mark? A key or the pedal just went down, at time t. The pedal comes up around the first note of the mark, and is down again within a beat.
-// At the first mark you play it only has to be down.
-export function inStep(t) {
-  if (!down || paused || !g?.foot || !g.p.pedal) return;
-  g.foot.used = true;
+// the last key you struck at a mark, if that was no more than a beat before time t. k: which mark
+function atMark(t) {
   const marks = pedals(g.p),
     markOf = a => marks.findIndex(x => Math.abs(x - a.at) < 0.01),
     key = g.keys.findLast(a => markOf(a) >= 0);
-  if (!key || t - key.t > g.per) return;
-  if (cameUp < key.t - 0.5 && g.keys.some(a => a.at < key.at)) return;
-  g.foot.ok.add(markOf(key));
+  return key && t - key.t <= g.per ? {key, k: markOf(key)} : null;
+}
+// Was the foot in time at a mark? A key or the pedal just went down, at time t. The pedal comes up around the first note of the mark, and is down again within a beat.
+// At the first mark you play it only has to be down. Where it stayed down the mark is stuck, until the foot comes up: fix() in tale.js tells of these.
+export function inStep(t) {
+  if (!down || paused || !g?.foot || !g.p.pedal) return;
+  g.foot.used = true;
+  const {key, k} = atMark(t) || {};
+  if (!key) return;
+  if (cameUp < key.t - 0.5 && g.keys.some(a => a.at < key.at)) {
+    if (!g.foot.ok.has(k)) g.foot.stuck.add(k);
+    return;
+  }
+  g.foot.ok.add(k);
+  g.foot.stuck.delete(k);
   if (save.foot !== 2) {
     save.foot = 2;
     store();

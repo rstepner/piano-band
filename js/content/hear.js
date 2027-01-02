@@ -111,6 +111,7 @@ export function bit(l) {
       swing: p.swing,
       sym: p.sym,
       bpm: p.bpm,
+      wide: p.wide,
       pick: 0,
       bar: short ? end : barLen(p, barNo(p, at)),
       hb,

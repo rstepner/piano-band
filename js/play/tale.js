@@ -1,7 +1,7 @@
 // How a part went when something is to fix, in two lines: one thing that went well, and one to work on. Picked by rule from what was measured, the first that fits.
 // Nothing here is saved or drawn.
 
-import {LET, barName, barNo, duo, left, spell} from '../music.js';
+import {LET, barName, barNo, duo, left, pedals, spell} from '../music.js';
 import {plays} from '../content/fingers.js';
 import {list} from '../util.js';
 import {fixBars} from './modes.js';
@@ -38,6 +38,9 @@ const WEAK = 0.75; // under three notes in four right
 const UNEVEN = 'It was uneven. Count along, one beat like the other.';
 // said without a bar, as it is so all through the tune
 export const EVEN = 'Your pairs are even. Make the first one longer: loong-short.';
+// said of the pedal when it stayed down at so many of its marks
+const STUCK = 1 / 3; // a number to tune
+const MUDDY = 'Your foot stayed down when the chord changed. Lift it with the new low note.';
 const pairsEven = g => !!g.p.swing && (g.lead ? g.even : evenPairs(g.r));
 
 // The count of what is short. lack: 'notes' or 'time', see lacks() in progress.js. Where you lead there is no beat to be in time with, so there it is how even you were.
@@ -241,6 +244,7 @@ export function review(g, run, won, mic) {
     if (g.cut.size) return `Bar ${barAt(+[...g.cut][0].split(':')[1])}: hold the long note to its end.`;
     if (!g.lead && !mic && !won[1]) return UNEVEN;
     if (g.wobble) return 'It wobbled around the beat. Count along with the drums.';
+    if (g.foot?.stuck.size && g.foot.stuck.size >= STUCK * pedals(p).length) return MUDDY;
     return 'Nothing to fix.';
   }
 

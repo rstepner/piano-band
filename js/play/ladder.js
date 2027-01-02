@@ -8,6 +8,7 @@ import {SOLOIST} from '../content/members.js';
 import {band, bandOf} from '../draw/people.js';
 import {pm, tempo} from './modes.js';
 import {rounds, tuneLast} from './part.js';
+import {heard} from './touch.js';
 
 export const STEP = 4;
 export const LIMIT = [28, 176]; // beats a minute
@@ -69,9 +70,9 @@ export function rich(x, ch, T) {
     return true;
   }
   if ((g.level < 2 && !yours(x)) || src === 'mic') return false;
-  if (g.n > 1 && m) bass(m, T, g.per * (yours(x) ? 0.48 : 0.95));
+  if (heard() > 1 && m) bass(m, T, g.per * (yours(x) ? 0.48 : 0.95));
   if (g.level > 2) hat(T + g.per / 4, 0.05);
-  if (g.n > 2 && (g.level > 2 ? [1, 1.5, 2.5, 3] : [1, 2, 3]).includes(b)) guitar(ch, T);
+  if (heard() > 2 && (g.level > 2 ? [1, 1.5, 2.5, 3] : [1, 2, 3]).includes(b)) guitar(ch, T);
   return true;
 }
 // The note of the bass on half beat x, if it has one: it walks along the chord, and when your left hand plays it plays those notes with you.

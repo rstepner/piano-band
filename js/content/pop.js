@@ -12,8 +12,8 @@ const SRC = 'Written for the game';
 const four = (...chords) => chords.map(c => `${c} `.repeat(4)).join('');
 const LOOPC = four('E4+G4+C5', 'D4+G4+B4', 'E4+A4+C5', 'F4+A4+C5'),
   LOOPG = four('D4+G4+B4', 'D4+F#4+A4', 'E4+G4+B4', 'E4+G4+C5'),
-  OCTC = 'C3+C4:4 G2+G3:4 A2+A3:4 F2+F3:4 ',
-  OCTG = 'G2+G3:4 D2+D3:4 E2+E3:4 C3+C4:4 ';
+  LOWC = 'C3:4 G2:4 A2:4 F2:4 ',
+  LOWG = 'G2:4 D3:4 E3:4 C3:4 ';
 const JAM = [8, 9, 10, 11, 12, 13, 14, 15]; // twice round with a chord on every beat, twice round for your solo, and a last chord
 
 // ---------- Pachelbel, Canon in D: first with its own low notes, then in pop style ----------
@@ -233,7 +233,7 @@ export const POP = [
         id: 'L26b',
         t: 'Four-chord jam in C',
         parts: [
-          ['Left hand', 1, 4, 0, 'The same note twice, low and high: C, G, A, F.', 'l'],
+          ['Left hand', 1, 4, 0, 'One low note for each chord: C, G, A, F. Let each one ring for four beats.', 'l'],
           ['Both hands', 1, 4, 0, 'The four chords you just played, now one on every beat.'],
         ],
         src: SRC,
@@ -241,11 +241,11 @@ export const POP = [
         bar: 4,
         bpm: 88,
         hand: {
-          keys: {48: 5, 60: 1, 64: 1, 67: 2, 72: 5},
-          text: 'Left hand: little finger and thumb on two Cs. Right hand: one chord on every beat.',
+          keys: {48: 1, 43: 4, 45: 3, 41: 5, 64: 1, 67: 2, 72: 5},
+          text: 'Left hand: thumb on C, little finger on F. One low note for each chord. Right hand: one chord on every beat.',
         },
         h: 'C G Am F C G Am F C G Am F C G Am F C',
-        left: OCTC.repeat(4) + 'C3+C4:4',
+        left: LOWC.repeat(4) + 'C3:4',
         right: LOOPC.repeat(2) + 'r:4 '.repeat(8) + 'E4+G4+C5:4',
       }),
       tune({
@@ -257,9 +257,12 @@ export const POP = [
         k: 1,
         bar: 4,
         bpm: 88,
-        hand: {keys: {43: 5, 55: 1, 62: 1, 67: 3, 71: 5}, text: 'The same loop, starting on G.'},
+        hand: {
+          keys: {43: 5, 48: 3, 50: 2, 52: 1, 62: 1, 67: 3, 71: 5},
+          text: 'The same loop, starting on G. Left little finger on G, thumb on E.',
+        },
         h: 'G D Em C G D Em C G D Em C G D Em C G',
-        left: OCTG.repeat(4) + 'G2+G3:4',
+        left: LOWG.repeat(4) + 'G2:4',
         right: LOOPG.repeat(2) + 'r:4 '.repeat(8) + 'D4+G4+B4:4',
       }),
     ],

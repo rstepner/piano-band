@@ -3,7 +3,7 @@
 import {$, cur, dreaming, flow, g, md, save, seq, src, store, to, today} from '../state.js';
 import {barName, barNo} from '../music.js';
 import {chime, crash, ctx} from '../sound.js';
-import {POS, climbed, readLine} from '../content/reading.js';
+import {POS, STEPS, climbed, readLine} from '../content/reading.js';
 import {kind, short} from '../content/pieces.js';
 import {MEMBERS, SOLOIST} from '../content/members.js';
 import {band, comeIn} from '../draw/people.js';
@@ -151,6 +151,7 @@ export function lap() {
 function weakSpot(steady) {
   const old = g.hard;
   g.hard = g.p.change ? [] : hard(g);
+  g.slipped = g.bad.has(g.hard[0]); // the hardest one went wrong, and did not only come late
   if (g.o.scale && !steady && g.stops < LOOPS && src !== 'mic')
     return g.hard.find(i => old.includes(i) && !g.drilled.has(i));
 }
@@ -172,7 +173,14 @@ function lapLeave() {
 }
 
 // the key of the laps that are just over: its level before and now, how many were steady, and in read how the tune after them went
+// late: what was hard in the last round, as 'F' or 'chord in bar 2'. slip: it went wrong, and did not only come late. led: the band led
 export let grown = null;
+// How a reading line, a note drill or a round by ear went, for the result: {head, lines}. It is read out as well, as the result itself is not.
+export let heardSaid = null;
+export function tellHeard(x) {
+  heardSaid = x;
+  if (x) say(x.head, x.lines.join(' '));
+}
 export let missedNotes = new Set(); // the notes on the page that went wrong in the last run, for the result
 export let halfMissed = new Map(); // and of a chord of which only some notes were missing, their keys
 function keepMissed() {
@@ -231,7 +239,7 @@ function finishLaps(tune) {
   if (g.o.scale && faster()) tip += ' The band starts a little faster next time.';
   if (best && p.side === 'r') tip += skill('scale', best);
   tip += proved(best && kind(p) === 'Chords' ? 'chords' : '');
-  grown = p.of && N ? {p, was, level: levelFor(p), steady: clean.length, n: N, read: ''} : null;
+  grown = p.of && N ? {p, was, level: levelFor(p), steady: clean.length, n: N, read: '', ...hardest()} : null;
   const over = () => {
     went(clean.length, N, `rounds ${steadily}`, grown);
     say(many(N, 'round'), tip);
@@ -254,6 +262,18 @@ function finishLaps(tune) {
   putUp(next);
   show(n);
   to.play();
+}
+// The note of the last round that was the hardest, for the result. Not with the microphone: it can't tell late from not heard.
+function hardest() {
+  const i = src === 'mic' ? undefined : g.hard?.[0];
+  if (i === undefined) return {led: g.lead};
+  const e = g.ev[i],
+    names = new Set(e.n.map(n => n.s));
+  return {
+    led: g.lead,
+    late: names.size > 1 ? `chord in bar ${barName(barNo(g.p, e.p))}` : [...names][0],
+    slip: g.slipped,
+  };
 }
 // The tune is over, or you left it: then only the scale counts.
 function finishAfter() {
@@ -363,22 +383,25 @@ function finishLine(run) {
     score = Math.round((100 * ok) / N);
   curtain();
   wentBy(run, won, p.real);
-  let up = '';
+  let then = '', // what comes of it
+    tip = '';
   readLine(p);
   if (src !== 'mic') {
     // good: right and in time. poor: lost for much of it
     const by = climbed(won[0] && won[1], score < 60, p.most);
-    if (by) up = by > 0 ? ' Your reading lines get a step harder.' : ' Your reading lines get a step easier.';
+    if (by > 0) then = `New in your reading lines: ${STEPS[save.rs[0]].name}.`;
+    else if (by < 0 && save.rs[0] < (p.most ?? STEPS.length)) then = 'The next line is a little easier.'; // where it has a limit, a step down above that changes nothing
     const next = won[0] && !p.tap && p.pi === readAt() && readOn();
-    if (next) up += ` They move on to ${POS[next][0]}.`;
+    if (next) then += `${then ? ' They' : 'Your reading lines'} move on to ${POS[next][0]}.`;
     if (won[0] && !p.tap) readWell(p.pi);
-    up += proved();
-  }
-  const kept = src === 'mic' ? ' Not kept: the mic cannot hear wrong keys.' : skill('line', score);
-  say(
-    `${score}% right first time`,
-    `${p.real ? `That was ${p.real.t}. ` : ''}${ok} of ${N} notes, ${run.steady}% steady.${kept}${up}`,
-  );
+    if (score < 60 && !then) tip = 'Keep going when a note is wrong.';
+    skill('line', score);
+    proved();
+  } else tip = 'Over the microphone this does not change your lines.';
+  if (then) alsoThen(then);
+  const notes = `${ok} of ${N} notes ${src === 'mic' ? 'heard' : 'right first time'}.`,
+    lines = [then, tip].filter(Boolean);
+  tellHeard(p.real ? {head: `That was ${p.real.t}.`, lines: [notes, ...lines]} : {head: notes, lines});
   done(won);
   to.result(won);
 }
@@ -393,9 +416,10 @@ function finishDrill(run) {
       .slice(0, 3);
   curtain();
   wentBy(run, won);
-  const last = miss <= 2 && src !== 'mic' ? skill('read', +pace) : '',
-    hard = slowest.length ? ` Slowest to read: ${slowest.join(', ')}. They will come up more next time.` : '';
-  say(`${pace} seconds a note`, `${slipped(miss)}.${last}${hard}`);
+  if (miss <= 2 && src !== 'mic') skill('read', +pace);
+  const hard = slowest.length ? `Slowest to read: ${slowest.join(', ')}. They come up more next time.` : '';
+  if (hard) alsoThen(hard);
+  tellHeard({head: `${pace} seconds a note.`, lines: [`${slipped(miss)}. ${hard}`.trim()]});
   done(won);
   to.result(won);
 }
@@ -470,7 +494,7 @@ const SKILL = {
   line: ['Right first time', 'of 100 notes read', 1, 'Play a reading line.'],
 };
 
-// keep the day's best, and say what the entry before today was
+// keep the day's best, and return in words what the entry before today was
 function skill(k, v) {
   const h = (save.hist[k] = save.hist[k] || []),
     day = today(),

@@ -123,6 +123,17 @@ export function wentBy(run, won, real) {
     none: run.bad >= run.N,
   };
 }
+// The same for a round by ear: first of its n tunes were right at the first try. none: all were left out.
+export function heardBy(first, n, none) {
+  const part = now?.parts[now.k];
+  if (!part) return;
+  part.went = {
+    head: part.name,
+    how: `${first} of ${n} tunes ${src === 'mic' ? 'heard' : 'right'} first time`,
+    good: first >= 0.75 * n,
+    none,
+  };
+}
 // and what is said after that. fine: it is nothing to fix, as about the tune that followed a scale
 export function wentOn(words, fine) {
   const part = now?.parts[now.k];

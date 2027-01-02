@@ -1,7 +1,7 @@
 // One run of a piece: it starts, your keys are judged, the band follows you, it ends.
 
 import {$, cur, dreaming, flow, g, paused, save, seq, setG, src, to} from '../state.js';
-import {isLong, left, octaveOff, span, top} from '../music.js';
+import {isLong, lacking, left, octaveOff, span, top} from '../music.js';
 import {plays} from '../content/fingers.js';
 import {list} from '../util.js';
 import {crash, ctx, stringsUp, struckAt, vol} from '../sound.js';
@@ -18,7 +18,8 @@ import {finish, heard, lap, notDone, over, round, secEnd} from './finish.js';
 import {LEVELS, levelFor} from './keys.js';
 import {full, players} from './ladder.js';
 import {ear} from './ear.js';
-import {struck} from './touch.js';
+import {comesBack, wrongOne} from './react.js';
+import {heard as playing, struck} from './touch.js';
 import {cut, inStep, tellPedal} from './pedal.js';
 import {strayKey} from './tale.js';
 import {needed, notThat} from './hint.js';
@@ -37,6 +38,8 @@ export function judge(m, ts) {
   if (g.shift === null && !g.p.read) g.shift = octaveOff(e, m) ?? null;
   const x = m - (g.shift || 0),
     is = n => n.m === x;
+  // the thumb of an octave that counted already, unless the note is asked for anew
+  if (g.upper.has(x) && !lacking(g.p, e, m => m === x - 12).some(is)) return void g.upper.delete(x);
   if (e.n.some(is)) return rightKey(e, m, x, ts);
   if (g.ev[g.i - 1]?.n.some(is)) return; // the note before, struck again
   wrongKey(e, m, x, ts);
@@ -49,12 +52,13 @@ function rightKey(e, m, x, ts) {
   if (!g.got.has(x)) struck(e, x, t);
   inStep(t);
   g.got.add(x);
-  if (!e.n.every(n => g.got.has(n.m))) return downs();
+  if (lacking(g.p, e, m => g.got.has(m)).length) return downs();
+  if (e.n.some(n => left(g.p, n))) g.upper = new Set(e.n.map(n => n.m).filter(m => !g.got.has(m)));
   g.hold = {k: g.i, lap: g.laps.length, t, m};
   hit(g.i, t);
 }
 function wrongKey(e, m, x, ts) {
-  const left = e.n.filter(n => !g.got.has(n.m)),
+  const left = lacking(g.p, e, m => g.got.has(m)),
     need = left.find(n => (n.m - x) % 12 === 0) || left[left.length - 1], // in a chord: the note still missing
     d = x - need.m,
     octaves = d % 12 ? 0 : d;
@@ -70,6 +74,7 @@ function wrongKey(e, m, x, ts) {
   wentWrong(g.i);
   strayKey(g, g.i, x);
   g.flow = Math.max(0, g.flow - 2); // one slip costs two notes of progress toward the band, not all of it
+  if (g.miss === 1) wrongOne();
   strayed(g.i, x, octaves);
   if (g.p.heart) uncover(page.barOf[g.ev[g.i].k]);
   oops(octaves);
@@ -145,15 +150,19 @@ function newRun(p, o) {
     held: Infinity, // seconds the last note was held, once it is let go
     shift: null, // how far the keyboard is set from the music, in keys. null: not known yet
     got: new Set(), // the notes of a chord that are down already
+    upper: new Set(), // of the last octave in the left hand: its upper note, when the low one was enough. It may still come
     lastName: '', // the last note you played
     press: 0, // how hard the last key was struck
     vel: 0, // and the last few
     keys: [], // and each key of a tune, see touch.js
-    foot: {used: false, ok: new Set()}, // the pedal in this run, and the marks where it was in time, see pedal.js
+    foot: {used: false, ok: new Set(), stuck: new Set()}, // the pedal in this run, the marks where it was in time, and those where it stayed down, see pedal.js
     covered: false, // the left hand is louder than the tune
 
     n: seq?.finale || p.strings ? bandOf(p) : 0, // how many of the band play. The strings are there from the first note
     flow: 0, // notes in time since somebody joined: enough of them and the next one joins
+    rests: 0, // how many of them rest, as it goes badly, see react.js
+    clean: 0, // your clean bars in a row, while the band leads
+    weak: 0, // the weak ones in a row, or where you lead the wrong notes
     grid: -99, // the last half beat the band played, so that none is played twice
 
     miss: 0, // wrong keys on this note
@@ -298,6 +307,7 @@ function hit(k, t) {
     wentWrong(j);
   }
   el(k).setAttribute('class', 'ev hit');
+  if (!g.miss) g.weak = 0; // right the first time
   g.lastName = top(e).s;
   if (before && g.i > (g.sec ? g.sec.a : 0)) {
     const beats = span(g.p, before.p, e.p),
@@ -342,6 +352,7 @@ function follow(beat, q) {
 // The drummer joins after 4 notes in time, the others after 6 more each.
 function earn() {
   g.flow++;
+  if (comesBack()) return;
   if (g.flow < (g.n ? 6 : 4) || g.n >= players()) return;
   g.flow = 0;
   say(
@@ -400,7 +411,7 @@ function waitForYou() {
   const e = g.ev[g.i - 1];
   if (!e || ctx.currentTime < g.hush) return;
   const over = ctx.currentTime - g.last;
-  dance(e.p + Math.min(e.d, over / g.per), g.n);
+  dance(e.p + Math.min(e.d, over / g.per), playing());
   // a printed name is no news, so there the help begins with it
   const early = dreaming() ? page.names !== 'off' : page.names === 'on' || g.sec || g.bars || seq?.finale,
     most = dreaming() ? 1 : early ? 2 : 3;
@@ -408,7 +419,7 @@ function waitForYou() {
   if (!g.stall++) g.stalls++;
   if (dreaming()) wentWrong(g.i);
   const due = g.ev[g.i],
-    lack = due.n.filter(n => !g.got.has(n.m)), // of a chord: what is still missing
+    lack = lacking(g.p, due, m => g.got.has(m)), // of a chord: what is still missing
     fingers = fingersOf(due, lack),
     notes = list(lack.map(n => n.s)),
     named = early || g.stall > 1,
