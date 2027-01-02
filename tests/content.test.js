@@ -1173,6 +1173,28 @@ test('the furthest step of reading and by ear is kept, and an old save starts at
   delete save.rs;
   Object.assign(save, was);
 });
+test('tunes by ear start after lesson 3 with three notes, and a good one goes no further than the lessons', async () => {
+  const {earMost, kindOpen, readMost} = await import('../js/play/progress.js'),
+    was = {pd: save.pd, from: save.from, ear: save.ear, top: save.top};
+  Object.assign(save, {pd: {}, from: undefined, ear: [0, 0], top: undefined});
+  const play = id => LESSONS.forEach(l => l.parts.forEach((p, k) => p.id === id && ((save.pd[l.id] ||= {})[k] = 1)));
+  assert.deepEqual([earMost(), readMost()], [-1, -1], 'nothing in the first two lessons');
+  play('L1a');
+  assert.deepEqual([earMost(), readMost()], [0, 1]);
+  assert.equal(EARS[0].leap, 1);
+  assert.ok(EARS[0].bars.every(b => b.split(' ').every(x => ['1', '2'].includes(x))), 'one and two beats');
+  assert.ok(!kindOpen('ear'), 'the songbook waits for the lesson with a round');
+  for (let i = 0; i < 4; i++) assert.equal(heardWell(true, false, earMost()), 0);
+  assert.equal(save.ear[0], 0, 'it stays at that step');
+  play('joyLeft');
+  assert.deepEqual([earMost(), kindOpen('ear')], [2, true]);
+  for (let i = 0; i < 8; i++) heardWell(true, false, earMost());
+  assert.equal(save.ear[0], 2);
+  assert.deepEqual([heardWell(false, true, 2), heardWell(false, true, 2)], [0, -1], 'and it can go down');
+  play('L18a');
+  assert.equal(earMost(), 9);
+  Object.assign(save, was);
+});
 test('a line of the songbook for one hand has notes for that hand only, and is something to read', () => {
   for (const step of STEPS.keys()) {
     save.rs = [step, 0];
@@ -2073,7 +2095,7 @@ test('a new tune comes back after a day, a week and a month, and then no more', 
 test('the first half of a tune is a step of its lesson, with the notes of the whole one, and it never comes back', async () => {
   const {SONGBOOK} = await import('../js/content/pieces.js'),
     halves = LESSONS.flatMap(l => l.parts).filter(p => p.half),
-    {back, fin} = save;
+    {back, fin, missed} = save;
   assert.deepEqual(
     halves.map(p => p.id),
     ['restHalf'],
@@ -2090,7 +2112,7 @@ test('the first half of a tune is a step of its lesson, with the notes of the wh
     keepComing(next, true);
     assert.ok(save.back[next.id], 'the whole one does');
   }
-  Object.assign(save, {back, fin});
+  Object.assign(save, {back, fin, missed});
 });
 test('of the tunes that are due a missed one comes first, then the newest, then the week and the month', () => {
   const {back, mine, through, last, day} = save,
@@ -2404,6 +2426,13 @@ test('with only the encore left the sign of the day names it', () => {
   assert.equal(now.line, 'Ode to Joy, your encore. About a minute to go.');
   save.last = {[ode]: day};
   assert.ok(!daySays(() => []).done, 'the same tune played elsewhere is no encore');
+  for (const [what, line] of [
+    ['read', 'A line to read.'],
+    ['ear', 'A tune by ear.'],
+  ]) {
+    save.day = [day, [['back', mary, 'new'], [what], ['encore', ode, null]], [1, 0, 0], 1];
+    assert.equal(daySays(() => []).line, line);
+  }
   Object.keys(save).forEach(k => delete save[k]);
   Object.assign(save, was);
 });
