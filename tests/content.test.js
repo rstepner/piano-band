@@ -3737,13 +3737,7 @@ async function wholeRun(options, many, wrongAt = () => false, offBeat = false, f
         half = Math.ceil(run.p) + 0.5,
         at = {
           lanes: j =>
-            find
-              ? run.p + (find + j * 0.8) / per(run)
-              : offBeat
-                ? j < n - 1
-                  ? run.p
-                  : half
-                : run.p + 0.3 + j * 0.3,
+            find ? run.p + (find + j * 0.8) / per(run) : offBeat ? (j < n - 1 ? run.p : half) : run.p + 0.3 + j * 0.3,
           leap: j => it.beat - (n - 1 - j) * it.every - off,
           wall: j => it.beat - (row ? (n - 1 - j) * 0.4 : 0) - off,
           tunnel: j => it.beat - 3 + j * 0.5,

@@ -3882,7 +3882,7 @@ body[data-kind='step'] {
 /* what a guest says stands over it */
 .upright body[data-kind='paid'] .pay small {
   width: calc(414 * var(--u));
-  font-size: calc(16 * var(--u));
+  font-size: calc(15 * var(--u));
   text-align: center;
 }
 .upright body[data-kind='end'] .pay {
