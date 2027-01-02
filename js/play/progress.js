@@ -53,8 +53,11 @@ const lastPlayed = day =>
     .filter(x => x && x < day)
     .sort()
     .at(-1);
-// Did you play on any day before today?
-export const playedBefore = () => !!lastPlayed(today());
+// Did you play on any day before today? save.last has only the last day of each tune, so who plays all of them again today has the days of the first runs and of the curves too.
+export const playedBefore = () =>
+  !!lastPlayed(today()) ||
+  Object.values(save.firsts || {}).some(x => x.d < today()) ||
+  Object.values(save.hist || {}).some(all => all[0]?.[0] < today());
 // Was the last day you played that long ago? Today does not count, so a warm-up does not take the reunion away. A new player has no such day.
 export function longBreak(days = LONG_BREAK) {
   const last = lastPlayed(today());

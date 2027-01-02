@@ -5383,8 +5383,9 @@ export const SCENARIOS = {
       must('only the drummer plays: ' + (await inBand()), (await inBand()) === 1);
       await on(before(7) - before(5));
       must('and all are back: ' + (await inBand()), (await inBand()) === 3);
-      // the day after the first try, which was not enough. Neither tune comes back by itself on that day
-      await t.evalIn(([k, s]) => (localStorage[k] = s), [KEY, J({...failed, back: {}})]);
+      // the day after the first try, which was not enough. Neither tune comes back by itself on that day, and the one to repair was left longest, so it would be the encore
+      const last = {...failed.last, [worst]: '2025-01-01'};
+      await t.evalIn(([k, s]) => (localStorage[k] = s), [KEY, J({...failed, last, back: {}})]);
       await t.reload();
       await t.evalIn(() => {
         const Now = Date;
