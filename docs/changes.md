@@ -48,6 +48,8 @@ One entry for each thing you may want to change: where it is, and the rules that
     - The first half is not in the songbook and never comes back (`mayComeBack()` in `js/play/progress.js`), as the whole tune does both.
   - The step before the tune practises the hardest thing in it.
   - After hands together, no more than two lessons in a row are for one hand.
+  - What was learned comes back in a later tune. On the bar tour the three chords are under _Lavender's Blue_, between the lessons that teach them and the chords of D.
+  - A new tune in the place of an old one: the old one moves to `js/content/songs.js` with `taught: true`, as an old save names it, and gets an entry in `AFTER` in `js/content/asks.js`. The change in `js/renumber.js` names the pair in `easier`, so that nobody is sent back.
 - **The show at the start of a lesson:** `SHOWS` in `js/content/shows.js`, one entry for a lesson, by the id of its first step. The top of the file says how to write one. `js/draw/show.js` draws it and `js/play/copy.js` plays it. The lamp shows it again. A lesson without an entry starts with its tune, its intro or its bit.
 - **The whole tune at the start of a new lesson:** right after the show, `whole()` in `js/play/copy.js` plays the tune of the lesson with your band, at its printed speed, while its page is up. Any key or tap ends it.
   - It stops at the last bar line before 30 seconds (`LONG`, to tune by playing). `whole: 4` of a lesson asks for fewer bars, as in lesson 1.
@@ -161,7 +163,7 @@ One entry for each thing you may want to change: where it is, and the rules that
 ## Tunes
 
 - **How to write a tune:** the top of `js/content/tune.js`. A new tune that no lesson teaches goes in `js/content/songs.js`.
-- **A tune with the soloist:** `solo` of the piece is the soloist's tune: you hear it, and it is not on the page. In the two lessons with the first chords the soloist plays the right hand and you the left (`duet`). The tunes of the open mic are in `js/content/duets.js`. `holds` are the beats where the soloist and the band wait (`js/play/feel.js`).
+- **A tune with the soloist:** `solo` of the piece is the soloist's tune: you hear it, and it is not on the page. In the two lessons with the first chords, and in the one on the left-hand scale, the soloist plays the right hand and you the left (`duet`). The tunes of the open mic are in `js/content/duets.js`. `holds` are the beats where the soloist and the band wait (`js/play/feel.js`).
 - **Swing, bars where the band plays and you answer, solos:** `swing`, `calls` and `jam` of a tune. Their rules are in `js/play/feel.js`. The lessons on the left hand, the dot and the blues scale each have a step with `calls`. Such a step has no `parts`, as the band plays each bar first, and the last bar is always yours.
   - The first bars to make up are in lesson 3, right before its tune: `jamFirst` in `js/content/lessons.js`, of `kind: 'Jam'`. Such a piece has no stars, is never yours and never comes back: only the step is kept (`finishJam()` in `js/play/finish.js`, `madeUp()` in `js/play/part.js`). Silence in your bars is no slip, and a printed note that went wrong has its usual line.
   - `low` and `high` of `jam` are the first and the last key that is lit. In a piece for the right hand alone your bars have no note, and are printed with a rest. After a pause in such a bar, `resumeAt()` in `js/play/feel.js` counts in from the bar before it. By microphone the game does not listen in it, or your solo would count as the next printed note (`deaf()`).

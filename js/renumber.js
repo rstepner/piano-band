@@ -11,7 +11,8 @@
 // passed: tunes that the road now has behind you, each with the old one that shows it, or any of a few. That is the last tune of an old lesson, as no other one was ever kept as yours. When it is yours, the road and its gig do not wait for the new one.
 // You never played it, so it is not yours and its lesson is not done: save.passed keeps it, and the sitting of today brings it (behind() in js/play/progress.js).
 // older: the same, for a tune the game had before, so you may have begun its lesson.
-// easier: the same, for a tune that asks for less than the old one did. The road shows it as behind you, and the sitting does not bring it.
+// easier: the same, for a tune that asks for less than the old one did, or that took its place in a lesson you had learned. The road shows it as behind you, and the sitting does not bring it.
+// An old tune that was itself only passed hands that on to the new one.
 // leads: the list it leads to, as tests/content.test.js writes it: that test fails when the lessons are no longer the ones of the last change.
 const CHANGES = [
   // The studio: seven lessons and not five, and the Prelude is no step any more
@@ -196,6 +197,15 @@ const CHANGES = [
     start: {},
     leads: '1676:-603858189',
   },
+  // Joy to the World is the tune of one lesson and not of three. The left-hand scale and D major end with other tunes, in the same places
+  {
+    steps: {},
+    from: 59, // no lesson moved
+    by: 0,
+    start: {},
+    easier: {walkC: 'joyLeft', shenandoah: 'joyD'},
+    leads: '1680:2004392679',
+  },
 ];
 export const LIST = CHANGES.length;
 export const LEADS = CHANGES.at(-1).leads;
@@ -232,7 +242,11 @@ function change(save, {steps, from, by, start, stay = {}, passed = {}, easier = 
     [easier, 2],
     [older, 3],
   ])
-    for (const id in list) if ([list[id]].flat().some(has) && !has(id)) out.passed = {...out.passed, [id]: how};
+    for (const id in list) {
+      const old = [list[id]].flat(),
+        mark = old.some(has) ? how : old.map(x => save.passed?.[x]).find(Boolean);
+      if (mark && !has(id)) out.passed = {...out.passed, [id]: mark};
+    }
   return out;
 }
 // The save by the list of today. One that is already comes back as it is.

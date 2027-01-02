@@ -406,7 +406,7 @@ export function readMost() {
   return next < 0 ? RHYTHMS.at(-1)[1] : next ? RHYTHMS[next - 1][1] : -1;
 }
 // Playing back by ear, as the last step of EARS in content/ear.js, or -1: three notes next to each other once you know five keys, longer tunes from the first round of it in a lesson, and in minor from the minor chords on.
-export const earMost = () => (!knows('L1a') ? -1 : knows('L18a') ? 9 : knows('joyLeft') ? 2 : 0);
+export const earMost = () => (!knows('L1a') ? -1 : knows('L18a') ? 9 : knows('walkC') ? 2 : 0);
 // How far the scales and the chords of a key go is in known.js, as turn() asks there too.
 // The chase asks for the scale with the thumb under, so it waits for the lesson that teaches it.
 export const canChase = () => taught('C1');

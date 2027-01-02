@@ -100,6 +100,8 @@ const dueKey = () => turn(due([...SC1, ...CH]) || SC1[0]).id;
 const TIED = [
   'ties',
   'saintsEven',
+  'walkC',
+  'shenandoah',
   'sg3',
   'rag',
   'L18b',
@@ -785,6 +787,38 @@ test('the tune of a lesson with a new sharp or flat has it', () => {
       l.t,
     );
   }
+});
+test('the bar tour has Joy to the World once, a walking bass once and the three chords once before the chords of D', () => {
+  const at = id => LESSONS.findIndex(l => l.parts.some(p => p.id === id)),
+    tunes = LESSONS.slice(at('L4b'), at('nowell')).map(tuneOf),
+    yours = id => byId(id).ev.flatMap(e => [e.n.filter(n => left(byId(id), n)).map(n => n.m)].filter(x => x.length));
+  assert.deepEqual(
+    tunes.map(p => p.id),
+    ['L4b', 'walkC', 'lavender', 'goodKing', 'L7b', 'L8c', 'shenandoah'],
+  );
+  assert.equal(tunes.filter(p => p.t.startsWith('Joy to the World')).length, 1);
+  assert.deepEqual(
+    tunes.filter(p => yours(p.id).some(x => x.length > 2)).map(p => p.id),
+    ['lavender'],
+  );
+  // the shapes of the lesson on three chords, one on beat 1 of each bar
+  const shapes = new Set(yours('L6a').map(x => x.join()));
+  assert.ok(yours('lavender').every(x => shapes.has(x.join())));
+  assert.equal(yours('lavender').length, 8);
+  assert.ok(yours('cuckoo').every(x => x.length === 1));
+  // one note on each beat, and then the last one for the whole bar.
+  const walk = byId('walkC'),
+    own = walk.ev.filter(e => e.n.some(n => left(walk, n)));
+  assert.deepEqual(
+    own.map(e => e.p),
+    Array.from({length: 29}, (_, i) => i),
+  );
+  // the tune is that of the lesson on ties, from its bar 9 on
+  const sung = (p, from) =>
+    p.ev.filter(e => e.p >= from).flatMap(e => e.n.filter(n => !left(p, n)).map(n => [n.m, round(e.p - from)]));
+  assert.deepEqual(sung(walk, 0), sung(byId('saintsEven'), 32));
+  // who had the old tunes finds them in the songbook
+  for (const id of ['joyLeft', 'joyD']) assert.ok(byId(id).taught && !LESSONS.some(l => l.parts.includes(byId(id))), id);
 });
 test('every lesson has a short name, a line for its sign and the fingers of its keys', () => {
   for (const l of LESSONS)
@@ -1600,7 +1634,7 @@ test('tunes by ear start after lesson 3 with three notes, and a good one goes no
   assert.ok(!kindOpen('ear'), 'the songbook waits for the lesson with a round');
   for (let i = 0; i < 4; i++) assert.equal(heardWell(true, false, earMost()), 0);
   assert.equal(save.ear[0], 0, 'it stays at that step');
-  play('joyLeft');
+  play('walkC');
   assert.deepEqual([earMost(), kindOpen('ear')], [2, true]);
   for (let i = 0; i < 8; i++) heardWell(true, false, earMost());
   assert.equal(save.ear[0], 2);

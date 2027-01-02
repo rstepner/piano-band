@@ -1395,7 +1395,7 @@ export const SCENARIOS = {
       );
       must('the real tune is kept with its day', Object.keys(s.real).join() === 'Hot Cross Buns');
       // in the warm-up, all four right: the page after it has a line about them
-      await t.evalIn(([k, v]) => localStorage.setItem(k, v), [KEY, J({...FULL, ...through('joyLeft')})]);
+      await t.evalIn(([k, v]) => localStorage.setItem(k, v), [KEY, J({...FULL, ...through('walkC')})]);
       await t.reload();
       await t.tap('homeBtn');
       await warmUp(t);
@@ -7122,7 +7122,7 @@ export const SCENARIOS = {
       must('and no sign for the keys', !(await rehearsal()));
       const reads = await open(through('L1a'));
       must('the lines: ' + reads, reads.includes('New bars to read') && !reads.includes('by ear'));
-      const both = await open(through('joyLeft'));
+      const both = await open(through('walkC'));
       must(
         'and the tunes by ear, last: ' + both,
         both.endsWith('New bars to read,One note at a time,Play it back by ear'),

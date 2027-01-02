@@ -231,5 +231,49 @@ export const SONGS = [
     h: 'C C C C F C G G',
     x: 'E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4:1.5 D4:.5 E4:4 F4 F4 F4:1.5 F4:.5 F4 E4 E4 E4:.5 E4:.5 E4 D4 D4 E4 D4:2 G4:2',
   }),
+  tune({
+    id: 'joyLeft',
+    t: 'Joy to the World, left hand',
+    // Lesson 14 ended with it once (walkC), and an old save may have it.
+    taught: true,
+    parts: [
+      ['Down the scale', 1, 4, 0, 'The scale you just played, from the top to the bottom.'],
+      ['Back up', 5, 7, 0.5, 'From G back up to middle C, one key at a time.'],
+    ],
+    src: 'The tune of L4b, one octave lower',
+    bar: 2,
+    bpm: 70,
+    lh: true,
+    f: '12312345 133221',
+    hand: {
+      keys: {60: 1, 59: 2, 57: 3, 55: 1, 53: 2},
+      text: 'Left hand. Thumb on middle C, then come down the whole scale.',
+    },
+    h: 'C C G C F G C',
+    x: 'C4 B3:.5 A3:.5 G3:1.5 F3:.5 E3 D3 C3:1.5 G3:.5 A3:1.5 A3:.5 B3:1.5 B3:.5 C4:2',
+  }),
+  tune({
+    id: 'joyD',
+    t: 'Joy to the World in D',
+    // The lesson on D major ended with it once (shenandoah), and an old save may have it.
+    taught: true,
+    parts: [
+      ['Down the scale', 1, 4, 0, 'The tune you know, down your D scale. Finger 4 is on C sharp.', 'r'],
+      ['Both hands', 1, 4, 0, 'The left hand holds one note in each bar: D, D, A, D.'],
+      ['Back up', 5, 7, 0.5, 'From A back up to the high D, over G, A and D.'],
+    ],
+    src: 'The tune and the left hand of L4b, moved up to D',
+    k: 2,
+    bar: 2,
+    bpm: 70,
+    rf: '54321321 233445',
+    hand: {
+      keys: {50: 5, 55: 2, 57: 1, 74: 5, 73: 4, 71: 3, 69: 2, 67: 1},
+      text: 'Right hand: finger 5 on the high D, then down the whole scale. Left little finger on D.',
+    },
+    h: 'D D A D G A D',
+    right: 'D5 C#5:.5 B4:.5 A4:1.5 G4:.5 F#4 E4 D4:1.5 A4:.5 B4:1.5 B4:.5 C#5:1.5 C#5:.5 D5:2',
+    left: 'D3:2 D3:2 A3:2 D3:2 G3:2 A3:2 D3:2',
+  }),
 ];
 SONGS.forEach(s => (s.ev ??= parse(s.x, s.def)));

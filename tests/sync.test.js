@@ -245,7 +245,9 @@ test('an old save: each step goes where its music is now, with its stars', () =>
       if (['chAm', 'Bm1', 'chBm'].includes(what)) return assert.deepEqual([pd, star], [{}, {gig3: 3}], at);
       const [to] = Object.keys(star).filter(x => x !== 'gig3'),
         [l, n] = to.split('.');
-      assert.deepEqual([stepAt(to), star[to], star.gig3], [what, 2, 3], at);
+      // the left-hand scale ends with another tune now, in the same place
+      const now = what === 'joyLeft' ? 'walkC' : what;
+      assert.deepEqual([stepAt(to), star[to], star.gig3], [now, 2, 3], at);
       assert.equal(pd[l][n], 1, at);
     }),
   );
@@ -430,6 +432,33 @@ test('an old save from the lesson on the blues scale: who played the solo need n
   Object.keys(state).forEach(k => delete state[k]);
   Object.assign(state, was);
 });
+test('an old save from the lessons that had Joy to the World: who had its tune is past the lesson, and who had not plays the new one', () => {
+  const was = structuredClone(state),
+    all = ['L4b', 'walkC', 'shenandoah'].map(id => LESSONS.find(l => tuneOf(l).id === id)),
+    carried = save => {
+      Object.keys(state).forEach(k => delete state[k]);
+      Object.assign(state, structuredClone(was), {open: 3}, renumber({list: 11, ...save}));
+      return all.map(ready);
+    },
+    pd = Object.fromEntries(all.map(l => [l.id, {...l.parts.map(() => 1)}])),
+    star = Object.fromEntries(all.map(l => [`${l.id}.${l.parts.length - 1}`, 3])),
+    back = {joyD: ['2026-01-11', 1]};
+  assert.deepEqual(carried({pd, star, back, mine: {L4b: 1, joyLeft: 1, joyD: 1}}), [true, true, true]);
+  assert.deepEqual([state.pd, state.star, state.back], [pd, star, back], 'every step keeps its place');
+  assert.deepEqual(state.mine, {L4b: 1, joyLeft: 1, joyD: 1}, 'the old tunes stay yours');
+  assert.deepEqual(state.passed, {walkC: 2, shenandoah: 2});
+  assert.ok(!all.includes(behind()), 'and no sitting brings the new ones');
+  // right, and not in time yet
+  assert.deepEqual(carried({pd, mine: {L4b: 1}, through: {joyLeft: 2, joyD: 1}}), [true, true, true]);
+  // an older save may have had the lesson on D major only behind it
+  assert.deepEqual(carried({pd: {}, mine: {}, passed: {joyD: 2}}), [false, false, true]);
+  assert.deepEqual(state.passed, {joyD: 2, shenandoah: 2});
+  // who had not played the old tune well has the new one before them
+  assert.deepEqual(carried({pd, mine: {L4b: 1}}), [true, false, false]);
+  assert.equal(state.passed, undefined);
+  Object.keys(state).forEach(k => delete state[k]);
+  Object.assign(state, was);
+});
 test('a save from before the first two changes goes through both of them', () => {
   for (const [id, steps] of Object.entries(OLD))
     steps.forEach((to, k) => {
@@ -561,6 +590,7 @@ test('an old save from the middle of the road: you go on with the next thing you
       'Two chords',
       'Chords and tune',
       'Ties',
+      'Left-hand scale', // played, with the tune it had then
       'Three beats',
       'G major',
       'D major',

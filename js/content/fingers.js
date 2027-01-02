@@ -33,8 +33,8 @@ export const FINGERS = {
   bellsBoth: [, '55552511'],
   lightlyRow: [, '5155511511555115'],
   bunsRest: [, '55515'.repeat(2)],
+  walkC: [, '5432 1321 1231 2132 1231 3212 3454 5'],
   three: [, '5525'],
-  lavender: [, '55225515'],
   cuckoo: [, '551511555515'],
   odeBroken: [, '5313 5313 5313 5151 5313 5313 5313 511'],
   starBroken: [, '5131 5151 5151 515' + '5151 5151'.repeat(2) + '5131 5151 5151 515'],
@@ -47,6 +47,7 @@ export const FINGERS = {
   goodKing: [, '1154111541'],
   skipLou: [, '11441141'],
   joyD: [, '5515215'],
+  shenandoah: [, '5515 2555 2515 5155 5155'],
   threeFour: [, '521'.repeat(12) + '2'],
   L15c: [, ROCK], // its first four bars; then the left hand has chords
   L16b: ['54 32 12 13 41 24 13 12 54 32 12 124' + RUNS, '14141421'.repeat(4) + '1'],

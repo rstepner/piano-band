@@ -4,7 +4,7 @@
 // guest  you play for somebody else, who has every instrument (soloist.js).
 // holds  [[beat, more], ...] the soloist stays on this beat, for so many beats more. It is printed as a pause sign, and the band waits too.
 // like   the lesson tune it is made from. At the gig it goes at the speed you have reached in that one (paceOf() in play/modes.js).
-// Two lessons have the other way (lessons.js): duet: true, and the whole right hand is the soloist's. It is printed faint, and you play the left hand.
+// Three lessons have the other way (lessons.js): duet: true, and the whole right hand is the soloist's. It is printed faint, and you play the left hand.
 // The chords are the three of L6a, one on beat 1 as in L6b. The tunes stand in the lessons before: Oh! Susanna is L6b, Jingle Bells bellsBoth and with its dot L2b, the Saints saintsEven.
 
 import {up8} from './songs.js';

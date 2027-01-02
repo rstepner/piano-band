@@ -55,7 +55,9 @@ const askedAt = p => Math.max(...[...asks(p)].map(x => (first || firsts()).get(x
 const AFTER = {
   star: 'L4b', // six notes, so the hand moves: the C scale
   L2b: 'L3b', // the dot
-  L11b: 'joyD', // in D major, right hand alone
+  L11b: 'shenandoah', // in D major, right hand alone
+  joyLeft: 'walkC', // the scale in the left hand
+  joyD: 'shenandoah',
   minuet: 'L7b', // up to the high G
 };
 export function taughtAt(id) {
