@@ -36,7 +36,7 @@ const {dotsOf, keepLayer, layersAt, lettersFor, levelNow, lockOf, locked, needs,
 const {MEMBERS} = await import('../js/content/members.js');
 const {HALL, VENUE, gigInText} = await import('../js/content/venues.js');
 const {SHELVES} = await import('../js/content/shop.js');
-const {buy, owns, wearPrizes} = await import('../js/play/shop.js');
+const {buy, enough, owns, wearPrizes} = await import('../js/play/shop.js');
 const {BOOKINGS} = await import('../js/content/bookings.js');
 const {FINGERS, places, plays} = await import('../js/content/fingers.js');
 const {MAJOR, MINOR, inKey} = await import('../js/content/aftertune.js');
@@ -260,6 +260,48 @@ test('a hand that did not play is named, with its note', async () => {
   assert.deepEqual([...part([third]).some], [[third, [48]]], 'only its head is pink');
 });
 
+test('even pairs in a swing tune are told as that, when they cost time', async () => {
+  const {EVEN, newRound, review, tale} = await import('../js/play/tale.js'),
+    {evenPairs} = await import('../js/play/score.js'),
+    p = byId('L24b'),
+    {ev} = p,
+    N = ev.length,
+    // q is 1 for a step that is as long as it sounds in swing
+    steps = (long, brief) => ev.slice(1).map(({p}) => ({p, q: p % 1 ? long : brief})),
+    even = steps(0.75, 1.5),
+    swung = steps(1, 1),
+    off = new Map(ev.flatMap((e, k) => (e.p % 1 ? [['0:' + k, 'early']] : []))),
+    told = (more, won, mic) => {
+      const g = {p, ev, o: {hand: 'b'}, lead: true, drift: 0, wobble: false, rush: null, rate: 1, r: []};
+      Object.assign(g, {bad: new Set(), cut: new Set(), timing: new Map(), apart: new Map()});
+      Object.assign(g, {gone: new Map(), stray: new Map(), ...more});
+      return review(g, {N, bad: g.bad.size, onTime: N - g.timing.size, steady: 50}, won, mic).fix;
+    };
+  assert.equal(evenPairs(even), true);
+  assert.equal(evenPairs(swung), false);
+  assert.equal(evenPairs(even.slice(0, 4)), false, 'too few to tell');
+  assert.equal(evenPairs(even.map(a => ({...a, wait: true}))), false, 'a pause to think is no pair');
+
+  const late = [true, false, true];
+  assert.equal(told({even: true, timing: off}, late), EVEN);
+  assert.match(told({even: false, timing: off}, late), /^The notes came early, most of all in bar/);
+  assert.equal(told({lead: false, r: even}, late), EVEN);
+  assert.match(told({lead: false, r: swung}, late), /^It was uneven/);
+  assert.equal(told({even: true}, [true, true, true]), 'Nothing to fix.', 'no time was lost');
+  const slip = {even: true, bad: new Set([3]), timing: off};
+  assert.notEqual(told(slip, [false, false, true]), EVEN, 'the notes come first');
+  assert.notEqual(told({lead: false, r: even}, late, true), EVEN, 'the microphone hears no timing');
+
+  // the page between two parts
+  const part = even => {
+    const round = Object.assign(newRound(), {even, drift: 0, off: new Map([[1, 'early']])}),
+      g = {p, ev, lead: true, rate: 1, rounds: [newRound(), round]};
+    return tale(g, {N, bad: 0, onTime: N - 1, steady: 50}, {lack: 'time'}).fix;
+  };
+  assert.equal(part(true), EVEN);
+  assert.match(part(false), /^Bar \d+ came a little early/);
+});
+
 test('a key grows once a day, and the one left longest is due', () => {
   all();
   save.best = {};
@@ -415,6 +457,19 @@ test('nothing is sold twice, and the first bookings ask for nothing from the sho
     if (gear) assert.ok(ids.includes(gear), id);
   }
   assert.ok(BOOKINGS.filter(p => p.opens === 1 && !p.gear).length >= 3);
+  // the dearest thing of a shelf opens every booking that asks for that shelf, and none that asks for another
+  const was = save.own,
+    asked = BOOKINGS.flatMap(p => p.gear || []);
+  for (const {id, items} of SHELVES) {
+    const sold = items.filter(x => !x.prize).sort((a, b) => a.price - b.price),
+      mine = gear => items.some(x => x.id === gear);
+    save.own = [sold.at(-1).id];
+    for (const gear of asked) assert.equal(enough(gear), mine(gear), `${id}: ${gear}`);
+    // the cheapest one opens only what asks for it
+    save.own = [sold[0].id];
+    for (const gear of asked) assert.equal(enough(gear), gear === sold[0].id, `${sold[0].id}: ${gear}`);
+  }
+  save.own = was;
 });
 test('every tune of a lesson is taught in parts, each with what it takes from before', () => {
   const alone = ['L23b', 'L23c']; // the band plays each bar first, and your own solo

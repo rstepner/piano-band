@@ -1122,15 +1122,15 @@ export const SCENARIOS = {
     async run(t) {
       const {ev} = byId('L24b'),
         ledBeat = 60000 / 59,
-        sooner = 'early:' + Math.round(ledBeat / 6),
-        between = Object.fromEntries(ev.flatMap((e, i) => (i && Math.abs(e.p % 1) === 0.5 ? [[i, sooner]] : [])));
-      for (const [slips, even] of [
-        [between, true],
-        [Object.fromEntries(ev.map((_, i) => [i, 'late:120'])), false],
+        // those between the beats come as long after the note before as they are printed, and do not wait for the band
+        between = Object.fromEntries(ev.flatMap((e, i) => (i && Math.abs(e.p % 1) === 0.5 ? [[i, 'early:0']] : [])));
+      for (const [o, even] of [
+        [{dur: ev.map(e => e.d), slips: between}, true],
+        [{slips: Object.fromEntries(ev.map((_, i) => [i, 'late:120']))}, false],
       ]) {
         await choose(t, 'L24b');
         await t.tap('play');
-        await run(t, 'L24b', {ledBeat, slips});
+        await run(t, 'L24b', {ledBeat, ...o});
         must('no slips', (await resultOf(t)).slips === 0);
         const how = await words(t, '#small');
         must('even pairs are told: ' + how, how.includes(EVEN_PAIRS) === even);

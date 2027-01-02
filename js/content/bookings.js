@@ -3,7 +3,7 @@
 // style   'jazz', 'classical' or 'pop'
 // level   1: up to the open mic. 2: up to the bar tour. 3: from the studio on
 // opens   the venue your career must have reached, by its place in VENUE (venues.js)
-// gear    what you must own from the shop (shop.js). The first ones need nothing, so there are always coins to earn
+// gear    what you must own from the shop (shop.js), or a thing of its shelf that pays as much or more. The first ones need nothing, so there are always coins to earn
 // places  where it suits, best first: 'books' (book store), 'party', 'wedding', 'lobby' (hotel), 'mall'
 // parts   for the short lesson before it: [name, first bar, last bar, beats that lead in], see sections.js
 // The rest is as in any tune (tune.js). Ids are saved with the player's progress, so they stay as they are.

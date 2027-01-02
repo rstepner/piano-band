@@ -177,7 +177,7 @@ One entry for each thing you may want to change: where it is, and the rules that
 
 - **A song of the bookings:** at the end of `js/content/bookings.js`, with its style, its level and the places it suits. `parts` cuts it into verse, chorus and so on for the lesson before it. `fingered()` in `js/content/findfingers.js` gives that lesson a finger for every note.
 - **How they are dealt:** `js/play/bookings.js`, with no tune twice until all were played. `FEE` says what each level pays.
-- **What opens one** (ADR 0004): `opens` of a tune is the place your career must have reached, and `gear` a thing from the shop. The last card of the list shows the next one that is closed.
+- **What opens one** (ADR 0004): `opens` of a tune is the place your career must have reached, and `gear` a thing from the shop. A better thing from the same shelf does too: `enough()` in `js/play/shop.js` goes by `pays`. The last card of the list shows the next one that is closed.
 - **What playing pays:** `payFor()` in `js/play/shop.js`, for bookings and for the gigs of your career.
   - The share of notes right first time says how much of the fee you get, in four steps (`STEPS`). Each star is a tip of a quarter of the fee. Under a quarter of the notes right pays nothing.
   - A gig pays when it is passed: `FEE` in `js/play/sets.js`. Played again, a gig or a booking pays only what it is better than before (`save.paid`).

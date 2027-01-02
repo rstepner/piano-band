@@ -10,7 +10,7 @@ import {say} from '../draw/stage.js';
 import {isOpen} from './progress.js';
 import {UNHEARD, count, gigScore, stars} from './score.js';
 import {seqShow} from './sets.js';
-import {bonus, earnCoins, owns, payFor, tipOf} from './shop.js';
+import {bonus, earnCoins, enough, payFor, serves, tipOf} from './shop.js';
 import {buttons} from '../screens/page.js';
 import {any} from '../util.js';
 
@@ -19,9 +19,9 @@ const SHOWN = 3, // gigs on the list
 
 // They come once the band leaves the garage.
 export const bookingsOpen = () => isOpen(1);
-// A booking opens with your career, and some also ask for a thing from the shop.
+// A booking opens with your career, and some also ask for a thing from the shop, or a better one from its shelf.
 const reached = p => isOpen(p.opens),
-  ready = p => reached(p) && (!p.gear || owns(p.gear));
+  ready = p => reached(p) && (!p.gear || enough(p.gear));
 const songOf = id => BOOKINGS.find(p => p.id === id);
 export const fee = id => Math.round(FEE[songOf(id).level - 1] * (1 + bonus() / 100));
 export const tip = id => tipOf(fee(id));
@@ -64,8 +64,8 @@ export function shut() {
     later = BOOKINGS.find(p => !reached(p));
   return dear ? {...card(dear), thing: PRICE[dear.gear]} : later && {...card(later), after: later.opens - 1};
 }
-// the booking a thing of the shop opens, if your career is far enough for it
-export const opened = thing => BOOKINGS.find(p => p.gear === thing && reached(p));
+// the first booking a thing of the shop would open now, if your career is far enough for it
+export const opened = thing => BOOKINGS.find(p => reached(p) && !ready(p) && serves(thing, p.gear));
 
 // o: a gig on the list, or the one you played just now
 export function perform(o) {
