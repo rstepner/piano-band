@@ -3055,11 +3055,11 @@ body[data-at='shop'] #hm {
 .review ~ .won:is(div) {
   translate: 0 calc(12 * var(--u));
 }
-/* how a reading line, a note drill or a round by ear went: with three lines or more the stars make room */
-.review.heard p {
+/* how a reading line, a note drill or a round by ear went: with three lines or more the stars make room. So they do under long words about touch */
+.review:is(.heard, .long) p {
   font-size: calc(16 * var(--u));
 }
-.review.heard:has(p:nth-child(3)) ~ .won:is(div) {
+.review:is(.heard:has(p:nth-child(3)), .long) ~ .won:is(div) {
   --star: 56;
   translate: 0 calc(42 * var(--u));
 }
@@ -3626,7 +3626,7 @@ body[data-kind='step'] {
 .upright .review.heard {
   width: calc(390 * var(--u));
 }
-.upright .review.heard:has(p:nth-child(3)) ~ .won:is(div) {
+.upright .review:is(.heard:has(p:nth-child(3)), .long) ~ .won:is(div) {
   --star: 60;
   translate: -50% calc(104 * var(--u));
 }

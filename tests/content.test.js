@@ -2367,6 +2367,11 @@ test('the sign of a day that is over names an open gig first, and else one tune 
   assert.equal(line(4), 'Tomorrow: your garage gig. You are ready for it. Ode to Joy is the warm-up.');
   assert.equal(line(4, {back: {}}), 'Tomorrow: your garage gig. You are ready for it.');
   assert.equal(line(4, {lacks: {0: 'time'}}), 'Tomorrow: your garage gig, once more. Ode to Joy is the warm-up.');
+  assert.equal(
+    line(2, {back: {[tuneOf(LESSONS[0]).id]: [day, 0]}}),
+    'Tomorrow Mary Had a Little Lamb comes back.',
+    'no room for how far the gig is',
+  );
   // with what you said of when. An old save has none, and reads as above
   assert.equal(line(3, {when: 'work'}), 'Tomorrow Ode to Joy comes back. After work, as you said.');
   assert.equal(

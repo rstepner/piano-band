@@ -176,7 +176,7 @@ export async function play() {
 // Everything there is to know about a run. Other files read and change it as g.
 function newRun(p, o) {
   const beat = 60 / (o.bpm ? o.bpm * p.q : p.bpm),
-    clicks = flow.beat;
+    clicks = flow.beat && !!p.part; // a part that never began may have left it on
   flow.beat = false; // for this run only
   return {
     p, // the piece
@@ -264,6 +264,7 @@ function newRun(p, o) {
     soon: {}, // notes of an event that were struck too early
     have: {}, // keys of each chord that are down already
     err: [], // slips since the last count-in
+    watch: new Set(), // the notes that stopped the band and were not played right since: pink, also after a pause, see goBack() in lead.js
     lost: new Set(), // the notes missed since then, without a wrong key: played after all, they are no slips
     stops: 0, // how often the band stopped in the tune or scale
     spots: new Map(), // the events that the tune went back over after a few slips, each with its spot, {times}: how often the band stopped there

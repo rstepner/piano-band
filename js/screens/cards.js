@@ -221,6 +221,12 @@ const stayed = ([n, cap, old]) =>
   cap
     ? `<p class="stayed"><span>${n} of ${cap} stayed to the end.</span>${old && n > old ? ' <span>Your best crowd here.</span>' : ''}</p>`
     : '';
+// with what was heard of touch or of loud and soft (touchSays() in touch.js) the words over the stars may take four lines or five: then the stars make room
+const LINES = 100; // letters
+const reviewed = ({good, fix, note, touch}) => {
+  const then = [fix, note].filter(Boolean).join(' ');
+  return block([good, then], touch && good.length + then.length > LINES ? 'review long' : 'review');
+};
 // one thing under the other, in a box
 const block = (all, cls) =>
   `<div class="${cls}">${all
@@ -317,7 +323,7 @@ function put() {
         ? keyWords(key)
         : silent
           ? `<div class="unheard"><h2>${UNHEARD[0]}</h2><p>${UNHEARD[1]}</p></div>`
-          : `${heard && !crowd ? block([heard.head, ...heard.lines], 'review heard') : ''}${talk && !crowd && !bars ? block([talk.good, [talk.fix, talk.note].filter(Boolean).join(' ')], 'review') : ''}${crowd && talk?.need && !bars ? block([talk.need.join('. '), talk.good, talk.fix], 'review') : ''}<div class="won">${STARS.map(([icon, what, word], i) => starPic(icon, `${[what, ...under[i]].join(', ')}: ${won[i] ? 'star' : 'no star'}`, won[i], word, under[i])).join('')}${(
+          : `${heard && !crowd ? block([heard.head, ...heard.lines], 'review heard') : ''}${talk && !crowd && !bars ? reviewed(talk) : ''}${crowd && talk?.need && !bars ? block([talk.need.join('. '), talk.good, talk.fix], 'review') : ''}<div class="won">${STARS.map(([icon, what, word], i) => starPic(icon, `${[what, ...under[i]].join(', ')}: ${won[i] ? 'star' : 'no star'}`, won[i], word, under[i])).join('')}${(
               signs || []
             )
               .map(

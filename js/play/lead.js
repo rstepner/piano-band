@@ -269,6 +269,7 @@ export function countIn(k, msg = '', wait = 0.3) {
   g.i0 = k;
   roll(P, c0, wait);
   rewound(P);
+  slipped(k, g.watch);
   g.made = g.made.filter(a => a.x < P - 1e-6); // of a solo too: these bars come again
   g.count = 0;
   g.msg = msg;
@@ -626,6 +627,7 @@ function played(k, x, m, t) {
     outOfTime(k, t);
   } else {
     g.st[k] = 1;
+    g.watch.delete(k);
     // of two hands the middle counts
     const both = have.l && have.r,
       at = both ? (have.l + have.r) / 2 : have.from;
@@ -672,6 +674,7 @@ function tooSoon(k) {
   if (!g.step) g.by.set(g.laps.length + ':' + k, t - heardLate() - dueAt(k));
   if (!(k in g.when)) outOfTime(k, t); // one hand was too early, the other in time
   g.st[k] = 3;
+  g.watch.delete(k);
   el(k).setAttribute('class', 'ev hit');
   g.lastName = top(e).s;
   g.at[k] = t;
@@ -682,6 +685,7 @@ function tooSoon(k) {
 
 function forgive(k) {
   g.st[k] = 3;
+  g.watch.delete(k);
   if (!g.lost.delete(k)) return; // it had a wrong key too
   g.skips--;
   g.bad.delete(k);
@@ -786,8 +790,8 @@ export function drumIn() {
 function goBack(k, e, bad, why) {
   const words = `Once more from bar ${barName(barNo(g.p, g.ev[k].p))}`,
     wait = Math.max(WHY, breath(e));
+  for (const i of bad) g.watch.add(i);
   countIn(k, words, wait);
-  slipped(k, bad);
   thinner();
   turn('again', words, wait, '', why);
 }
@@ -836,6 +840,7 @@ function stretch(a, b, bad, drill) {
   g.sec = {a, b, w: g.wrong, s: g.skips, bad: new Set(bad), r: [], times: 0, clean: 0, drill};
   Object.assign(g.sec, {all: [a, b], hard: new Map(), fails: 0, small: false, full: false});
   Object.assign(g.sec, {keys: new Map(), one: '', alone: 0});
+  g.watch.clear(); // the stretch has its own, in bad
   g.tint = barsOf(a, b);
   g.per = g.tp * 1.25;
   secGo(FIX);

@@ -557,7 +557,7 @@ function finishTune(run, old, best) {
     cameBack(run, back, run.said, won);
     note = {held: 'Still yours.', again: comesAgain(p.id)}[back] || '';
   }
-  if (heard) note = [note, heard.words].filter(Boolean).join(' ');
+  if (heard) run.said.good = heard.words; // on the result too it stands in place of what went well
   if (p.jam) soloed(run.said);
   firstTime(run.said.first);
   const late = tellLag();

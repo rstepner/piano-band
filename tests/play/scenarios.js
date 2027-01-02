@@ -1504,6 +1504,27 @@ export const SCENARIOS = {
       must('loud: ' + loud, loud.includes('Your surprise was much louder than the rest.'));
       must('it cannot be told: ' + alike, alike.includes("I can't hear loud and soft from this piano."));
       must('which is said once: ' + later, !later.includes("I can't hear"));
+      // on a result of its own, and its words end over the stars. The second time the left hand is the louder one too
+      for (const vel of [
+        [40, 52],
+        [52, 40],
+      ]) {
+        await choose(t, 'surprise');
+        await t.tap('play');
+        await run(t, 'surprise', {vel});
+        const said = await words(t, '#res');
+        must('flat, on its result: ' + said, said.includes('The surprise was as soft as the rest.'));
+        must('and no empty praise: ' + said, !said.includes('Nothing to fix'));
+        const [end, stars] = await t.evalIn(() => {
+          const all = s => [...document.querySelectorAll(s)].map(e => e.getBoundingClientRect());
+          return [
+            Math.max(...all('#res .review p').map(r => r.bottom)),
+            Math.min(...all('#res .won .star').map(r => r.top)),
+          ];
+        });
+        must(`the words end over the stars: ${end}, ${stars}`, end <= stars);
+        await t.tap('homeBtn');
+      }
     },
   },
   // The lesson on the pedal waits for your foot, or for a tap that says there is none. Its tune ends with three different lines: in time, held down all through, and no pedal.
@@ -1919,6 +1940,9 @@ export const SCENARIOS = {
         t.evalIn(() => [...new Set([...document.querySelectorAll('#score .ev.slip')].map(e => +e.dataset.i))].join());
       must('the three slips are pink: ' + (await pink()), (await pink()) === '9,10,11');
       must('and can be seen behind the words', await t.evalIn(() => robot.has('body.hush.why')));
+      await t.tap('music');
+      await t.tap('resume');
+      must('and they stay pink after a pause: ' + (await pink()), (await pink()) === '9,10,11');
       // the robot counts from the bar it went back to, so the same three notes are its sixth to eighth
       const same = {5: 'miss', 6: 'miss', 7: 'wrong'};
       await t.play('L1b', {ledBeat: 750, beat: 940, max: 8, slips: same});
@@ -5387,8 +5411,8 @@ export const SCENARIOS = {
       await on(before(7) - before(5));
       must('and all are back: ' + (await inBand()), (await inBand()) === 3);
       // the day after the first try, which was not enough. Neither tune comes back by itself on that day, and the one to repair was left longest, so it would be the encore
-      const last = {...failed.last, [worst]: '2025-01-01'},
-        mine = {...failed.mine, [worst]: 1};
+      const mine = {...failed.mine, [worst]: 1},
+        last = {...Object.fromEntries(Object.keys(mine).map(id => [id, failed.last[worst]])), [worst]: '2025-01-01'};
       await t.evalIn(([k, s]) => (localStorage[k] = s), [KEY, J({...failed, last, mine, back: {}})]);
       await t.reload();
       await t.evalIn(() => {
