@@ -3012,6 +3012,11 @@ export const SCENARIOS = {
       },
       // one new yesterday, one that waited longer for its second time, and another version of the first, which is not for the same day
       back: {star: ['2026-01-07', 1], maryEven: ['2026-01-07', 1], mary: ['2026-01-14', 0]},
+      // how two of them went the first time. Only the one that comes back after a week can be heard
+      firsts: {
+        star: {d: '2025-12-30', r: 62, per: 0.7, n: 0, t: [60, 0, 60, 80, 61, 75, 60, 80, 67, 140, 60, 80]},
+        mary: {d: '2026-01-13', r: 62, per: 0.7, n: 0, t: [64, 0, 60, 80]},
+      },
     }),
     async run(t) {
       const button = () => words(t, SEL.career),
@@ -3050,6 +3055,7 @@ export const SCENARIOS = {
       await t.tap('warmGo');
       await t.play('mary', led('mary'));
       await says('page', 'Mary Had a Little Lamb: 26 of 26. Still yours.', `Next, 2 of ${all}`, 'Ode to Joy');
+      must('after one day there is no first time to hear', !(await shown(t, SEL.firstTime)));
       await t.tap('warmBack');
       must('back on the road, where it was begun', (await screen(t)) === 'home' && (await bigNow(t)) === at('odeEven'));
       await t.tap('homeBtn');
@@ -3096,6 +3102,17 @@ export const SCENARIOS = {
       await t.tap('warmGo');
       await t.play('star', led('star'));
       await says('page', 'Twinkle Twinkle Little Star: 42 of 42. Still yours.');
+      // it went better than the first time, and that can be heard. It never plays by itself, and the page waits for it
+      const then = await words(t, SEL.firstTime),
+        on = `${SEL.firstTime}.on`;
+      must('the first time: ' + then, /You, the first time\s*2 weeks ago/.test(then) && !/62|100/.test(then));
+      must('not by itself', !(await shown(t, on)));
+      await t.tap('firstTime');
+      await t.adv(12000);
+      must('it plays, and the page waits', await shown(t, on));
+      await t.tap('firstTime');
+      must('a second tap stops it', !(await shown(t, on)));
+      must('the first run stays as it was', (await saved(t)).firsts.star.r === 62);
       for (const part of others) {
         if (part.joined) await says('page', 'The piece so far', 'first with a rest, then in one go');
         await t.tap('warmGo');

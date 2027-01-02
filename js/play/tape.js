@@ -64,10 +64,10 @@ export function playFirst(id, button, box) {
 }
 // how long ago that day was, in words
 export function ago(day) {
-  const days = Math.round((Date.parse(today()) - Date.parse(day)) / 864e5),
-    [n, what] =
-      days < 7 ? [days, 'day'] : days < 60 ? [days / 7, 'week'] : days < 365 ? [days / 30, 'month'] : [days / 365, 'year'];
-  return days < 1 ? 'today' : `${many(Math.floor(n), what)} ago`;
+  const days = Math.round((Date.parse(today()) - Date.parse(day)) / 864e5);
+  if (days < 1) return 'today';
+  const [long, what] = days < 7 ? [1, 'day'] : days < 60 ? [7, 'week'] : days < 365 ? [30, 'month'] : [365, 'year'];
+  return `${many(Math.floor(days / long), what)} ago`;
 }
 
 let timer = 0,

@@ -40,6 +40,7 @@ export const SEL = {
   warmSkip: '#warm .skip',
   warmAgain: '#warm [data-w=again]:not([hidden])',
   warmBack: '#warm [data-w=back]',
+  firstTime: '#warm [data-w=first]:not([hidden])', // after a tune that came back: how it went the first time
   recap: '#warm [data-w=recap]:not([hidden])',
   otherTune: '#warm [data-w=or]:not([hidden])',
   face: id => `#warm [data-face="${id}"]`, // one of the left hands for the same tune

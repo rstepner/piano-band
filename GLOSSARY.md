@@ -197,6 +197,10 @@ A tune with its notes right and not yet in time, or by microphone, which can't h
 A new tune that returns the next day, again a week later, and once more a month after that. One that is not yours yet returns every day.
 _Avoid_: Review, spaced repetition
 
+**First time**:
+The first whole run of a lesson tune, as you played it, kept to be heard. When the tune comes back after a week or a month and goes better, a button plays it.
+_Avoid_: Recording (that is in the studio), replay
+
 ## The chase
 
 **Chase**:

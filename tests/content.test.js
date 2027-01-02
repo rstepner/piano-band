@@ -1652,6 +1652,85 @@ test('after the tunes on touch and on loud and soft, one line says what was hear
   else save.flag.soft = flag;
 });
 
+test('the tape of a lesson tune has each note once, also when the band went back, and its first run is kept', async t => {
+  const {keepFirst, record, rewound, taped} = await import('../js/play/tape.js'),
+    {firsts} = save,
+    p = byId('mary'),
+    g = {p, per: 0.5, t0: 10, from: 0, lead: true, n: 1, o: {lead: true, hand: 'b'}},
+    play = (...beats) => beats.forEach(x => record(60 + x, g.t0 + x * g.per, 80));
+  t.mock.timers.enable({apis: ['Date'], now: Date.parse('2026-01-15T12:00')});
+  delete save.firsts;
+  setG(g);
+  play(0, 1, 2, 3, 4, 5);
+  record(64, g.t0 + 3.9 * g.per, 80); // a little early, for the beat that comes again
+  // the band counts in again and goes on from beat 4, slower
+  Object.assign(g, {t0: 30, from: 4, per: 0.625});
+  rewound(4);
+  record(70, g.t0 + 2 * g.per, 80); // tried in the count-in
+  play(4, 5, 6);
+  assert.ok(taped(g));
+  assert.ok(!taped(), 'it is no take of the studio');
+  keepFirst(p.id, 62);
+  const {t: notes, ...rest} = save.firsts.mary;
+  assert.deepEqual(rest, {d: '2026-01-15', r: 62, per: 0.625, n: 1});
+  assert.deepEqual(
+    notes.filter((_, i) => i % 4 === 0),
+    [60, 61, 62, 63, 64, 65, 66],
+  );
+  assert.deepEqual(
+    notes.filter((_, i) => i % 4 === 1),
+    [0, 63, 125, 188, 250, 313, 375],
+    'all of it at the speed it ended with',
+  );
+  assert.ok(notes.every(Number.isInteger));
+  // one hand alone, a part, a gig: none of them goes on it
+  for (const other of [
+    {o: {lead: true, hand: 'r'}},
+    {o: {lead: true, hand: 'b', slip: true}},
+    {o: {lead: false, hand: 'b'}},
+    {p: {...p, part: 'Part 1'}},
+  ]) {
+    const no = {...g, ...other};
+    setG(no);
+    record(60, no.t0 + 5, 80);
+    assert.ok(!taped(no));
+  }
+  const gig = {...g};
+  setG(gig);
+  setSeq({});
+  record(60, gig.t0 + 5, 80);
+  assert.ok(!taped(gig));
+  setSeq(null);
+  setG(null);
+  save.firsts = firsts;
+});
+test('how long ago the first time was, in words', async t => {
+  const {ago} = await import('../js/play/tape.js');
+  t.mock.timers.enable({apis: ['Date'], now: Date.parse('2026-01-15T12:00')});
+  for (const [day, words] of [
+    ['2026-01-07', '1 week ago'],
+    ['2025-12-25', '3 weeks ago'],
+    ['2025-11-10', '2 months ago'],
+    ['2024-12-01', '1 year ago'],
+  ])
+    assert.equal(ago(day), words);
+});
+test('when the browser is full, the first runs make room for the rest of the save', () => {
+  const {setItem} = localStorage,
+    {firsts} = save;
+  save.firsts = {mary: {d: '2026-01-02', r: 62, per: 0.7, n: 1, t: [60, 0, 50, 80]}};
+  localStorage.setItem = (k, v) => {
+    if (v.includes('"firsts"')) throw new Error('full');
+    setItem(k, v);
+  };
+  run.store();
+  localStorage.setItem = setItem;
+  const kept = JSON.parse(localStorage.getItem(run.SAVED));
+  assert.ok(kept.list && !kept.firsts);
+  assert.equal(save.firsts, undefined);
+  if (firsts) save.firsts = firsts;
+});
+
 test('a sign that was not won is something to fix', async () => {
   const {review} = await import('../js/play/tale.js'),
     p = byId('L15b'),

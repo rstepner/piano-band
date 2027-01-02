@@ -584,6 +584,17 @@ test('how late the piano sounds belongs to this device', () => {
   assert.deepEqual(both({}, {lag: {midi: 0.15}}).lag, {midi: 0.15});
   assert.deepEqual(both({tapped: {midi: 0.02}}, {tapped: {midi: 0.15, ble: 0.2}}).tapped, {midi: 0.02});
 });
+test('of two first runs of one tune the earlier one counts, whole', () => {
+  const old = {d: '2026-01-02', r: 62, per: 0.706, n: 1, t: [60, 0, 50, 80, 62, 71, 50, 84]},
+    late = {d: '2026-01-05', r: 90, per: 0.5, n: 3, t: [60, 0, 50, 90]},
+    other = {...late, d: '2026-01-09'};
+  assert.deepEqual(both({firsts: {mary: old}}, {firsts: {mary: late, star: other}}).firsts, {mary: old, star: other});
+  assert.deepEqual(both({firsts: {mary: late}}, {firsts: {mary: old}}).firsts, {mary: old});
+  assert.deepEqual(both({}, {firsts: {mary: old}}).firsts, {mary: old}, 'an old save has none');
+  // two tabs
+  assert.deepEqual(carry({}, {firsts: {mary: late}}, {firsts: {mary: old}}).firsts, {mary: old});
+  assert.deepEqual(carry({}, {firsts: {mary: old}}, {firsts: {mary: late}}).firsts, {mary: old});
+});
 test('of the real tunes by ear the later day counts', () =>
   assert.deepEqual(
     both({real: {a: '2026-01-02', b: '2026-01-05'}}, {real: {a: '2026-01-03', b: '2026-01-04', c: '2026-01-01'}}).real,

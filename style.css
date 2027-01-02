@@ -5151,11 +5151,11 @@ html:not(.upright) .tell:has(.solo:not([hidden]) ~ .delay:not([hidden])) > div:f
   margin-right: calc(214 * var(--u));
 }
 /* how you played it the first time, with the day in small letters under it. Beside it the solo and the delay have only their signs */
-.first span {
+:is(.tell, .chips) .first span {
   text-align: left;
   line-height: 1.1;
 }
-.first small {
+:is(.tell, .chips) .first small {
   display: block;
   color: inherit;
   font-size: max(13px, calc(14 * var(--u)));
