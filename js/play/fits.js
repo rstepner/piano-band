@@ -61,7 +61,7 @@ export function fits(piece) {
       dots: bars.map((_, i) => got[i] || ''),
       say: name ? `The same bar, over ${name}.` : LISTEN,
     };
-    sing(bars[got.length], use, name ? judged : () => ask(src === 'mic' ? `Your turn. ${ONE}` : `Your turn. ${ALL}`));
+    sing(bars[got.length], use, name ? judged : () => ask(`Your turn. ${src === 'mic' ? ONE : ALL}`));
   };
   const judged = () => {
     if (fit()) {
@@ -101,7 +101,8 @@ export function fits(piece) {
       const x = pitch(m);
       if (src === 'mic') return hear(NN[x]);
       down = [...down.filter(k => k.x !== x && t - k.t <= roll()), {x, t}].slice(-3);
-      const name = down.length === 3 && names.find(name => down.every(k => keys(name).some(m => pitch(m) === k.x)));
+      const own = name => down.every(k => keys(name).some(m => pitch(m) === k.x)),
+        name = down.length === 3 && names.find(own);
       if (name) hear(name);
     },
     // a while after the last key, and it was none of the three
