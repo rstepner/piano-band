@@ -46,6 +46,7 @@ One entry for each thing you may want to change: where it is, and the rules that
   - After hands together, no more than two lessons in a row are for one hand.
 - **The show at the start of a lesson:** `SHOWS` in `js/content/shows.js`, one entry for a lesson, by the id of its first step. The top of the file says how to write one. `js/draw/show.js` draws it and `js/play/copy.js` plays it. The lamp shows it again. A lesson without an entry starts with its intro or its bit.
 - **What a lesson says before its first notes:** `intro` of the lesson, a few short steps, each with a line (`say`) and the key that ends it (`press`). The picture is the hand (`keys`, with `left`), music over the keyboard (`page`), the keyboard alone (`look`), or how to sit (`sit`, only in lesson 1). With `page` and `keys` both are there, as in the show. `tell()` in `js/play/copy.js` shows them. `steps` are the keys on the way to the last one: the hand plays them, and they are no wrong keys. A wrong key counts for nothing: the hint has the words of the drills, from `js/play/hint.js`.
+  - `foot: true` in place of `press`: the step waits for the right pedal, and has a button for a piano without one (`footless` in the save). By microphone and on the keyboard on the screen it is left out. `without` is what a step says there in place of `say`, and to who has no pedal.
   - What is new is explained here, with its picture and its key.
   - `after: true` on a step: it waits until the first part of the tune was played. At most three steps of a lesson in the garage come before that part. What its notes need is explained in them or in the show, and the rest waits.
 - **The first part of the tune before the drill** (ADR 0014): a lesson with `after` in its intro has it, and so far only the garage does. `leadOf()` in `js/play/rehearsal.js` finds that part, `stepsLeft()` puts it first, and `copy()` in `js/play/copy.js` leads into it without a page between.
@@ -103,6 +104,8 @@ One entry for each thing you may want to change: where it is, and the rules that
 - **The three stars:** `stars()` in `js/play/score.js`. Loud and soft and the pedal are shown beside them, and never cost one.
 - **Loud and soft:** `js/play/touch.js` tells whether the tune was louder than the left hand, and loud and soft where `dyn` says so. While the left hand covers the tune, the last member who joined stops playing.
 - **The pedal:** `pedal` of a tune prints its marks: `true` for every bar, or a list of beats. `js/play/pedal.js` hears the right pedal. A piano without a pedal is never marked down.
+  - Who keeps the foot down through a third of the marks is told so, when nothing else is to fix (`MUDDY` in `js/play/tale.js`).
+  - `needs: 'pedal'` on the lesson: the page after its tune says when it was played without the pedal (`unheard()` in `js/play/part.js`). The tune is yours all the same.
 - **Clefs:** `lclef` and `rclef` of a tune, also with a small 8 under them (`treble8`, `bass8`).
 
 ## The sitting and the pages between parts

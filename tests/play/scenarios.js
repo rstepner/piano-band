@@ -822,7 +822,8 @@ export const SCENARIOS = {
       must('this time it was not', (await sign()) === 'not yet');
     },
   },
-  // a note let go counts as held while the pedal is down, and as cut once the pedal is up. In a tune with pedal marks the foot is told about, and the marks light up
+  // The lesson on the pedal waits for your foot, or for a tap that says there is none. Its tune ends with three different lines: in time, held down all through, and no pedal.
+  // A note let go counts as held while the pedal is down, and as cut once the pedal is up. In a tune with pedal marks the foot is told about, and the marks light up
   pedal: {
     store: J(FULL),
     async run(t) {
@@ -833,7 +834,31 @@ export const SCENARIOS = {
           for (const v of pedal) await foot(v);
           await t.play('L2b', {ledBeat: 667, slips});
           return (await words(t, '#small')).match(/held: (.*?)\./)[1];
-        };
+        },
+        said = () => words(t, '#copy .learn'),
+        aura = byId('auraPedal'),
+        own = at('auraPedal');
+      await playStep(t, own, 0);
+      await pastShow(t);
+      const first = await said();
+      must('it asks for the pedal: ' + first, first.startsWith('Find the right pedal.'));
+      await notes(t, 48, 60);
+      await t.adv(5000);
+      must('a key does not end that', (await said()) === first && !(await words(t, '#copy .off')));
+      await t.tap('noPedal');
+      must('no pedal: ' + (await said()), (await said()).includes('If you have one'));
+      must('it is kept', (await saved(t)).footless === 1 && !(await shown(t, SEL.noPedal)));
+      await t.tap('copyEar');
+      must('from the start', (await said()) === first);
+      await foot(127);
+      await t.adv(700);
+      must('the pedal goes on: ' + (await said()), (await said()).startsWith('Keep the foot down'));
+      must('and it was heard', (await saved(t)).foot === 1);
+      await notes(t, 48);
+      await t.adv(700);
+      must('then its sign: ' + (await said()), (await said()).startsWith('Ped. and a line'));
+      await foot(0);
+      await t.tap('copyHome');
       must('held by the pedal', (await held({5: 'hold:300', 10: 'hold:300'}, 70, 50)) === '7 of 7');
       must('not held by a pedal that is up', (await held({5: 'hold:300', 10: 'hold:300'}, 20)) === '5 of 7');
       await choose(t, 'moonEasy');
@@ -853,6 +878,64 @@ export const SCENARIOS = {
       });
       const lit = await t.evalIn(() => new Set([...document.querySelectorAll('.ped.ok')].map(e => e.dataset.k)).size);
       must(`the marks light up: ${lit}`, lit === 7);
+      if (await running(t)) {
+        await t.tap('pauseBtn');
+        await t.tap('leave');
+      }
+      // the tune of the lesson, each time as if for the first time. feet: how the foot goes, given the options for the robot
+      const ending = async (feet, more = {}) => {
+        await t.evalIn(
+          async ([id, more]) => {
+            const [{save, store}, {LESSONS}, {rehearse}] = await Promise.all([
+              import('/js/state.js'),
+              import('/js/content/lessons.js'),
+              import('/js/play/rehearsal.js'),
+            ]);
+            save.pd[id] = {0: 1, 1: 1};
+            delete save.mine.auraPedal;
+            Object.assign(save, more);
+            store();
+            rehearse(
+              LESSONS.find(l => l.id === id),
+              true,
+            );
+          },
+          [own, more],
+        );
+        await foot(0);
+        await t.tap('warmGo');
+        const ledBeat = await t.evalIn(async () => 1000 * (await import('/js/state.js')).g.per);
+        await feet({dur: lengths(aura), beat: ledBeat, ledBeat, every: 1e9, tag: 'aura'});
+        await t.adv(300);
+        const page = await words(t, SEL.warm);
+        must('yours: ' + page, page.includes('Now it is yours.') && (await saved(t)).mine.auraPedal === 1);
+        await t.tap('warmBack');
+        return page;
+      };
+      const inTime = await ending(o =>
+        t.evalIn(
+          async ([o, marks]) => {
+            for (const [k, from] of marks.entries()) {
+              await robot.play({...o, max: 1});
+              await robot.raw([0xb0, 64, 0]);
+              await robot.advance(80);
+              await robot.raw([0xb0, 64, 127]);
+              await robot.play({...o, ...(marks[k + 1] && {max: marks[k + 1] - from - 1})});
+            }
+          },
+          [o, aura.pedal.map(x => aura.ev.findIndex(e => e.p === x))],
+        ),
+      );
+      must('in time: ' + inTime, inTime.includes('You used it in real music: The pedal.') && !/stayed down/.test(inTime));
+      const down = await ending(async o => {
+        await foot(127);
+        await t.evalIn(o => robot.play(o), o);
+      });
+      must('down all through: ' + down, down.includes('Your foot stayed down'));
+      const none = await ending(o => t.evalIn(o => robot.play(o), o));
+      must('no pedal: ' + none, none.includes('You played it without the pedal.') && !none.includes('Come back to it'));
+      const never = await ending(o => t.evalIn(o => robot.play(o), o), {foot: 0, footless: 1});
+      must('none at all: ' + never, never.includes('without the pedal. Come back to it when you have one.'));
     },
   },
   // your keys sound on every screen, unless you switch it off behind the bell, and a stray key an octave off does not make the right ones wrong

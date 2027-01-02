@@ -302,6 +302,32 @@ test('even pairs in a swing tune are told as that, when they cost time', async (
   assert.match(part(false), /^Bar \d+ came a little early/);
 });
 
+test('a pedal that stayed down at a third of its marks is told, when nothing else is to fix', async () => {
+  const {review} = await import('../js/play/tale.js'),
+    p = byId('auraPedal'),
+    {ev} = p,
+    told = (stuck, bad = []) => {
+      const g = {p, ev, o: {hand: 'b'}, lead: true, drift: 0, wobble: false, rush: null, rate: 1, r: []};
+      Object.assign(g, {bad: new Set(bad), cut: new Set(), timing: new Map(), apart: new Map()});
+      Object.assign(g, {gone: new Map(), stray: new Map(), foot: {stuck: new Set(stuck)}});
+      return review(g, {N: ev.length, bad: bad.length, steady: 90}, [true, true, true]).fix;
+    };
+  assert.equal(p.pedal.length, 10);
+  assert.match(told([1, 2, 3, 4]), /^Your foot stayed down/);
+  assert.equal(told([1, 2, 3]), 'Nothing to fix.');
+  assert.match(told([1, 2, 3, 4], [5]), /^Bar/, 'a wrong note comes first');
+});
+
+test('each step of an intro waits for a key or for the pedal, and only the lesson on the pedal asks for it', () => {
+  for (const l of LESSONS)
+    for (const s of l.intro || []) assert.ok(s.foot ? !s.press : s.press, `${l.id}: ${s.say}`);
+  const of = l => l.parts.some(p => p?.id === 'auraPedal');
+  assert.deepEqual(
+    LESSONS.filter(l => l.needs || l.intro?.some(s => s.foot)).map(l => l.id),
+    LESSONS.filter(of).map(l => l.id),
+  );
+});
+
 test('a key grows once a day, and the one left longest is due', () => {
   all();
   save.best = {};
