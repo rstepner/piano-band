@@ -790,9 +790,9 @@ const leading = (l, k, part) => ({
   ...(unseen(l) && {name: l.card.big, ...ofNew(l, stepsOf(l)[k]), hands: undefined}),
   go: () => part.go(unseen(l) ? () => copy(l, true) : undefined),
 });
-// p: the tune, which is another one than that of the lesson only while you choose
 // Over the second tune of a hard lesson (next in content/lessons.js). On the first page of a sitting the small line has the name of the lesson, so there it stands under the name of the part.
 const ANOTHER = 'The same two hands in another tune';
+// p: the tune, which is another one than that of the lesson only while you choose
 const bitsOf = (l, k, p = stepsOf(l)[k]) =>
   buildUp(p).map((x, j) => ({
     ...x,

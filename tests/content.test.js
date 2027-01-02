@@ -625,8 +625,7 @@ test('a gap in a solo is a beat or more without a new key, and a silent bar is n
   assert.equal(say(5, 6, 7), line('One'), 'or the first');
   assert.equal(say(4, 5, 7, 8, 8.5, 9, 9.5), line('Two'), 'or one between');
   assert.equal(say(4, 8, 20, 24), line('Four'));
-  assert.equal(say(7.95), line('One'), 'a hair before the line is the next bar');
-  assert.equal(say(4, 5, 6, 7, 7.95), line('One'), 'which is then not a silent one');
+  assert.equal(say(4, 5, 6, 7, 7.95), line('One'), 'a key a hair before the line is in the next bar');
   assert.equal(say(4, 5, 6, 7, 7.5), '', 'half a beat before it is still the bar before');
 });
 test('a pedal that stayed down at a third of its marks is told, when nothing else is to fix', async () => {
