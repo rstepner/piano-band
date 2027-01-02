@@ -16,7 +16,7 @@ import {LEVELS, grewToday, lifted} from '../play/keys.js';
 import {easier, fixBars, how, pm, slipBars, slowed, tempo} from '../play/modes.js';
 import {play} from '../play/run.js';
 import {between, fixGig, fixSong, goOn, partOver, playAgain, toChoice, warmup} from '../play/rehearsal.js';
-import {grown, meet, missedNotes} from '../play/finish.js';
+import {grown, halfMissed, meet, missedNotes} from '../play/finish.js';
 import {PASS, dotsOf, gigPassed, enough, gigStars, near} from '../play/progress.js';
 import {finale, finaleLeft} from '../play/finale.js';
 import {STARS, UNHEARD, apart, count} from '../play/score.js';
@@ -98,7 +98,7 @@ function missed(talk) {
     line.style.display = '';
     line.setAttribute('transform', `translate(0 ${high})`);
     line.querySelectorAll('.fence, .name').forEach(e => e.remove());
-    line.querySelectorAll('.ev').forEach(e => e.classList.toggle('slip', missedNotes.has(+e.dataset.i)));
+    redden(line, missedNotes, halfMissed);
     veil(line, h, from, b => bars.includes(b));
     line.querySelectorAll('.bar').forEach(e => e.remove());
     music += line.outerHTML;

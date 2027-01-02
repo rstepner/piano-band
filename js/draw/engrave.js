@@ -26,7 +26,7 @@
 //   events  for each event: x, system, bar (counted on the page from 0), top and bottom (y in its line)
 //   drawn   every printed note, chord and rest with the length its shape says, for tests/content.test.js
 // Inside a line: .bar (tint, one a bar), .ev with data-i (all that belongs to one event).
-// In it <ellipse> is a note head: .low on the lower staff, .tied when it only carries on a note that was struck before. .name is the letter, .name.chord the chord.
+// In it <ellipse> is a note head, with its key in data-m: .low on the lower staff, .tied when it only carries on a note that was struck before. .name is the letter, .name.chord the chord.
 // Every sign says what it is in data-g, by its name in glyphs.js.
 
 import {FLATS, KS_DN, KS_UP, SHARPS, barFrom, barLen, barNo, inHand, namesOf, pass, pedals, top} from '../music.js';
@@ -684,7 +684,7 @@ export function sheet(
       const X = x + a.off * h,
         Y = y(a.pos, st),
         open = s.base >= 2;
-      g += `<ellipse${kind} cx="${f(X)}" cy="${f(Y)}" rx="${f(h * 1.25)}" ry="${f(h * 0.92)}" transform="rotate(-18 ${f(X)} ${f(Y)})" fill="${open ? 'none' : 'currentColor'}"/>`;
+      g += `<ellipse${kind} data-m="${a.n.m}" cx="${f(X)}" cy="${f(Y)}" rx="${f(h * 1.25)}" ry="${f(h * 0.92)}" transform="rotate(-18 ${f(X)} ${f(Y)})" fill="${open ? 'none' : 'currentColor'}"/>`;
       if (open) g += s.base === 4 ? glyph('whole', X - 1.69 * h, Y) : glyph('open', X - 1.24 * h, Y, h * 1.05);
       if (a.sign)
         g += glyph(

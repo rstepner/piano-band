@@ -755,8 +755,15 @@ body.hush #dots {
 .ev.skip {
   color: #b9a6b0;
 }
-.ev:is(.help, .slip) {
+.ev:is(.help, .slip),
+.ev ellipse.slip,
+.ev ellipse.slip + [data-g] {
   color: var(--pink);
+}
+/* of a chord the music waits for: a note that is down already. The sign after a head is the head itself, when it is an open one */
+.ev ellipse.down,
+.ev ellipse.down + [data-g] {
+  color: #735c6d;
 }
 .ev.out {
   opacity: 0.2;
@@ -5494,6 +5501,7 @@ html:not(.upright)
   max-width: calc(400 * var(--u));
 }
 #write .pads {
+  flex-wrap: wrap;
   min-height: calc(72 * var(--u));
 }
 #write .pads .main {
@@ -5508,8 +5516,18 @@ html:not(.upright)
 #write .rec .ic {
   color: var(--coral);
 }
-.upright #write .pads {
-  flex-wrap: wrap;
+#write .pads .small {
+  gap: 6px;
+  padding: 0 10px;
+  font-size: 14px;
+  line-height: 1.1;
+  text-align: left;
+}
+#write .pads .small span {
+  max-width: 7.5em;
+}
+#write .pads .small .ic {
+  height: 20px;
 }
 .upright #set .what {
   left: calc(var(--side-l) + 66px);

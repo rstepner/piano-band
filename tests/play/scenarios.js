@@ -311,6 +311,8 @@ const resultOf = t =>
       stars: document.querySelectorAll('#res [aria-label$=": star"]').length,
     };
   });
+// ms a beat at a gig for a tune that is new: it goes there at the first share of its speed
+const gigBeat = id => 60000 / (0.7 * byId(id).bpm);
 // one run of a piece, as printed. o: more for the robot, as in page.js
 const run = async (t, id, o = {}) => {
   const p = byId(id),
@@ -2694,7 +2696,7 @@ export const SCENARIOS = {
       await playGig(t, 2, 'L8c');
       await t.play('scale1', {ledBeat: 1000});
       await t.adv(1900, 'the piece');
-      await run(t, 'L8c');
+      await run(t, 'L8c', {ledBeat: gigBeat('L8c')});
       await t.adv(1900, 'the line');
       await t.play('line', {ledBeat: 1000, dur: undefined});
       await t.adv(300, 'result');
@@ -2704,8 +2706,9 @@ export const SCENARIOS = {
   },
   // the soloist has the first half of the tune and you the second, over your chords all the way
   duet: {
-    store: J({...NEW, ...doneTo(upTo(1)), open: 1, star: {gig0: 2}}),
+    store: J({...NEW, ...doneTo(upTo(1)), open: 1, star: {gig0: 2}, fin: {L6b: 1}, pace: {L6b: 0.7}}),
     async run(t) {
+      const beat = {beat: 700, ledBeat: gigBeat('sg2'), until: '#warm:not([hidden])'};
       // before the gig, what it tests: the three chords, at your own pace and then in time
       await playStop(t, 1, 'gig1');
       await t.tap('playSet');
@@ -2715,11 +2718,13 @@ export const SCENARIOS = {
           'C,F,G',
       );
       await t.tap('warmGo');
-      await t.play('chords', {beat: 700, ledBeat: 60000 / 92, until: '#warm:not([hidden])'});
+      await t.play('chords', beat);
       must('then the tune over them: ' + (await words(t, SEL.warm)), (await words(t, SEL.warm)).includes('Your turn'));
+      must('and what the pause sign is', (await words(t, SEL.warm)).includes('pause sign. Hold your note'));
       await t.tap('warmGo');
-      await t.play('both hands', {beat: 700, ledBeat: 60000 / 92, until: '#warm:not([hidden])'});
+      await t.play('both hands', beat);
       must('then the gig', (await words(t, SEL.warm)).includes('Night with a soloist'));
+      must('at your speed', (await words(t, SEL.warm)).includes('It goes at the speed you practised.'));
       await t.tap('warmGo');
       await opened(t);
       const hands = await t.evalIn(async () => {
@@ -2730,6 +2735,8 @@ export const SCENARIOS = {
       });
       must('your chords all the way, the tune is yours in the second half: ' + hands, hands.every(Boolean));
       must('the soloist is there', await shown(t, '#p3'));
+      const led = await t.evalIn(async () => (await import('/js/state.js')).g.o.bpm);
+      must('at the speed of the lesson tune: ' + led, led === 59);
     },
   },
   // the count says the beat of the bar, also before a pickup and while the soloist leads in, and no note is marked before yours
@@ -2780,22 +2787,48 @@ export const SCENARIOS = {
       const slots = () =>
         t.evalIn(() => [...document.querySelectorAll('#write [data-slot]')].map(b => b.textContent).join());
       must('nothing to keep yet', !(await shown(t, '#write [data-wr=keep]')));
-      for (const i of [0, 1, 2, 0]) await take(i);
+      const draft = async () => (await saved(t)).draft,
+        again = () =>
+          t.evalIn(async () =>
+            (await import('/js/play/write.js')).openWriting((await import('/js/state.js')).to.path),
+          );
+      // two picks, and then away: they are there again, also after a reload
+      for (const i of [0, 1]) await take(i);
+      const two = J(await draft());
+      await t.tap('#write [data-wr=home]');
+      must('a draft is no song yet', !(await saved(t)).song);
+      await again();
+      await t.cp('open again after two picks');
+      must('the two picks are there: ' + (await slots()), (await slots()) === 'C Am,Dm G,?,?');
+      await t.reload();
+      await again();
+      await t.cp('and after a reload');
+      must('they still are: ' + (await slots()), (await slots()) === 'C Am,Dm G,?,?');
+      must('with their notes', J(await draft()) === two);
+      for (const i of [2, 0]) await take(i);
       must('eight bars: ' + (await slots()), (await slots()) === 'C Am,Dm G,C Am,Dm G');
       must('and they can be kept', await shown(t, '#write [data-wr=keep]'));
+      const whole = await draft(),
+        others = tune => J(tune.filter(([p]) => p < 8 || p >= 16));
       await t.tap('#write [data-slot="1"]');
-      must('back at the second pick: ' + (await slots()), (await slots()) === 'C Am,?,?,?');
+      must('the other bars stay: ' + (await slots()), (await slots()) === 'C Am,Dm G,C Am,Dm G');
+      await t.tap('#write [data-wr=leave]');
+      must('left as they are', J(await draft()) === J(whole) && (await shown(t, '#write [data-wr=keep]')));
+      await t.tap('#write [data-slot="1"]');
       await t.tap('#write [data-card="1"]');
       await t.adv(12000, 'the card is over');
       must('it can still be taken', await shown(t, '#write [data-wr=take]'));
       must('and your keys are on again', await keySounds(t, 60));
-      for (const i of [0, 1, 2]) await take(i);
+      await take(0);
+      must('one card, and the song is whole again', await shown(t, '#write [data-wr=keep]'));
+      must('only bars 3 and 4 are new', others((await draft()).tune) === others(whole.tune));
       await t.tap('#write [data-wr=keep]');
+      must('kept, so there is no draft', !(await draft()));
       const picked = (await saved(t)).song,
         ends = picked.tune.map(([p, d]) => p + d);
       must(
         'four chords and a tune over all eight bars: ' + J(picked),
-        picked.h.join() === 'C,Am,F,G' && picked.tune.every(([p], i) => p === (ends[i - 1] ?? 0)) && ends.at(-1) === 32,
+        picked.h.join() === 'C,Am,Dm,G' && picked.tune.every(([p], i) => p === (ends[i - 1] ?? 0)) && ends.at(-1) === 32,
       );
       await t.evalIn(async () =>
         (await import('/js/play/write.js')).openWriting((await import('/js/state.js')).to.path),
@@ -2823,6 +2856,29 @@ export const SCENARIOS = {
       }
       await t.adv(1500, 'written down');
       must('it is yours to keep', await shown(t, '#write [data-wr=keep]'));
+      const played = J((await draft()).tune);
+      must('the kept song waits', J((await saved(t)).song) === J(picked));
+      await t.tap('#write [data-wr=swap]');
+      must('the old tune is back, which is the song you kept', !(await draft()));
+      await t.tap('#write [data-wr=swap]');
+      must('and the new one again', J((await draft()).tune) === played);
+      // start over takes two taps, and the song you kept can be had back
+      await t.tap('#write [data-wr=anew]');
+      must('it asks first', J((await draft()).tune) === played);
+      await t.tap('#write [data-wr=leave]');
+      must('nothing is gone', (await slots()) === 'C Am,Dm G,C Am,Dm G');
+      await t.tap('#write [data-wr=anew]');
+      await t.tap('#write [data-wr=clear]');
+      must('an empty page: ' + (await slots()), (await slots()) === '?,?,?,?');
+      await t.tap('#write [data-wr=kept]');
+      must('the kept song is back', !(await draft()) && (await slots()) === 'C Am,Dm G,C Am,Dm G');
+      await t.tap('#write [data-wr=rec]');
+      await t.adv(400 + (4 * 60000) / 84);
+      for (let i = 0; i < 16; i++) {
+        await t.evalIn(m => robot.press(m), [60, 64, 67, 65][i % 4]);
+        await t.adv(120000 / 84 - 100);
+      }
+      await t.adv(1500, 'written down once more');
       await t.tap('#write [data-wr=hear]');
       must('your keys are off while you hear it', !(await keySounds(t, 60)));
       await t.tap('#write [data-wr=stop]');
@@ -2857,9 +2913,9 @@ export const SCENARIOS = {
           (await shown(t, SEL.scene)) !== again && (await running(t)) === again,
         );
         if (!again) await t.tap('sceneNext');
-        await t.play('bellsEven', {ledBeat: 667, slips: {...slips, ...(short && letGo('bellsEven'))}});
+        await t.play('bellsEven', {ledBeat: gigBeat('bellsEven'), slips: {...slips, ...(short && letGo('bellsEven'))}});
         await t.adv(2000, 'second tune');
-        await t.play('odeEven', {ledBeat: 750, slips: {...slips, ...(short && letGo('odeEven'))}});
+        await t.play('odeEven', {ledBeat: gigBeat('odeEven'), slips: {...slips, ...(short && letGo('odeEven'))}});
         await t.adv(300, 'result');
       };
       await both(miss(3), 'bellsEven', 'odeEven'); // the last two count, in this order
@@ -2898,7 +2954,7 @@ export const SCENARIOS = {
       const pay = async () => {
         await playGig(t, 0);
         for (const id of ['odeEven', 'buns']) {
-          await run(t, id);
+          await run(t, id, {ledBeat: gigBeat(id)});
           await t.adv(2000, 'after ' + id);
         }
         must('passed: ' + J(await resultOf(t)), (await resultOf(t)).stars === 3);
@@ -2927,7 +2983,7 @@ export const SCENARIOS = {
     async run(t) {
       await playGig(t, 3);
       await t.play('drill', {
-        ledBeat: 500,
+        ledBeat: 714,
         slips: Object.fromEntries(Array.from({length: 40}, (_, i) => [i * 2, 'miss'])),
       });
       await t.adv(300, 'first take');
@@ -2935,7 +2991,7 @@ export const SCENARIOS = {
       await t.tap('again');
       must('the slate says so', (await words(t, '#scene .o-slate')).includes('Take 2'));
       await opened(t);
-      await t.play('drill', {ledBeat: 500});
+      await t.play('drill', {ledBeat: 714});
       await t.adv(300, 'second take');
       must('the best take counts', (await words(t, '.chips .ok')).startsWith('Take 2') && (await saved(t)).open === 4);
       must('you can hear it', await shown(t, '[data-tape]'));
@@ -2970,7 +3026,7 @@ export const SCENARIOS = {
       for (const id of [...VENUE[HALL].gig.slice(0, 2), 'own-hall']) {
         if (id === 'own-hall')
           must('half of it by heart', (await t.evalIn(() => document.querySelectorAll('.heart').length)) === 8);
-        await run(t, id);
+        await run(t, id, id === 'own-hall' ? {} : {ledBeat: gigBeat(id)});
         await t.adv(1700, 'after ' + id);
       }
       must('passed', (await resultOf(t)).stars === 3);
@@ -3931,11 +3987,11 @@ for (const [n, size] of [
     size,
     async run(t) {
       await playGig(t, 0);
-      await t.play('L1b', {ledBeat: 750, max: 8, slips: {3: 'miss', 5: 'miss'}});
+      await t.play('L1b', {ledBeat: 1071, max: 8, slips: {3: 'miss', 5: 'miss'}});
       await t.shot('gig');
-      await t.play('L1b', {ledBeat: 750});
+      await t.play('L1b', {ledBeat: 1071});
       await t.adv(2000);
-      await t.play('L2b', {ledBeat: 667});
+      await t.play('L2b', {ledBeat: 953});
       await t.adv(300);
       await t.shot('gig result');
     },

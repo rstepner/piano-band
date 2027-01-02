@@ -81,7 +81,7 @@ import {
   whyNow,
   yours,
 } from './progress.js';
-import {easier, fixBars, how, inTime, pm, tempo} from './modes.js';
+import {easier, fixBars, gigPace, how, inTime, pm, tempo} from './modes.js';
 import {STARS, count, needed} from './score.js';
 import {TAKES, drawScale, gig, pick, putUp, setOf} from './sets.js';
 import {said} from './tale.js';
@@ -736,7 +736,11 @@ const wholeGig = (v, again) => ({
   sign: 'mic',
   name: gigNameOf(v),
   what: goalOf(v),
-  why: '',
+  // read when the page is up: by then it is known what hears you, and by microphone you set the speed
+  get why() {
+    const slow = src !== 'mic' && setOf(v).some(id => gigPace(byId(id)) < 1);
+    return slow ? 'It goes at the speed you practised.' : '';
+  },
   go() {
     const take = again && flow.takes ? TAKES - flow.takes + 1 : 1;
     setNow(null);
@@ -967,7 +971,7 @@ function wentLines(part, brief) {
   return went.well ? tick(text) : line(sign, text);
 }
 // The notes that went wrong, in pink on their music: as many lines as there is room for, with the worst one.
-function slipped({p, slips}, place) {
+function slipped({p, slips, some}, place) {
   const {rows, places, events, K, n, svg} = sheet(p, {
       width: place.clientWidth - parseFloat(getComputedStyle(place).paddingLeft),
       height: place.clientHeight,
@@ -988,7 +992,7 @@ function slipped({p, slips}, place) {
     s.setAttribute('transform', `translate(0 ${y})`);
     y += rows[L].high + free / (shown.length + 1);
   });
-  slips.forEach(i => place.querySelectorAll(`.ev[data-i="${i}"]`).forEach(e => e.classList.add('slip')));
+  redden(place, new Set(slips), some);
 }
 // a road from sign to sign, coloured as far as you have come. The next one is the main button, with its ring.
 function drawSigns() {

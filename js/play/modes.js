@@ -15,7 +15,13 @@ const SLOW = 40;
 const PACE = [0.7, 0.85, 1];
 const printed = p => p.bpm / p.q;
 const wholeId = p => p.whole || (p.part ? p.id.replace(/\.part$/, '') : p.id); // whole: of a layer (content/layers.js)
-const paceOf = p => save.pace?.[wholeId(p)] ?? (save.fin[wholeId(p)] ? 1 : PACE[0]);
+const grows = p => !!(p.taught || p.like); // like: a tune of the open mic has the speed of its lesson tune (content/duets.js)
+function paceOf(p) {
+  const id = p.like || wholeId(p);
+  return save.pace?.[id] ?? (save.fin[id] ? 1 : PACE[0]);
+}
+// A gig tests nothing new, so a tune goes there at the share it has in your rehearsal. Your own song and the scale they ask for have none.
+export const gigPace = p => (grows(p) ? paceOf(p) : 1);
 export const partPace = p => save.pace?.[`${wholeId(p)}/${p.part}`] ?? 0.6;
 export const keepPace = (p, x) => ((save.pace ||= {})[p.part ? `${wholeId(p)}/${p.part}` : p.id] = +x.toFixed(2));
 // so many slips are still playing well
@@ -30,17 +36,17 @@ export function pickUp(p, bpm, good) {
 }
 function start(p) {
   const best = save.best[p.id],
-    share = p.taught ? paceOf(p) : 1;
+    share = gigPace(p);
   if (share < 1) return Math.round(share * printed(p));
   if (!scale(p)) return printed(p);
   if (!best) return Math.min(SLOW, printed(p));
   return Math.max(Math.min(best, printed(p)), Math.round(0.8 * best));
 }
 // The slowest speed that the game sets for a tune. A run counts for learning it in time with the band, and no slower. With the microphone no band leads, so there every run counts.
-export const slowest = p => Math.round((p.taught ? PACE[0] : 1) * printed(p));
+export const slowest = p => Math.round((grows(p) ? PACE[0] : 1) * printed(p));
 export const inTime = (p, o) => src === 'mic' || (o.lead && o.bpm >= slowest(p));
 // a tune that is not at its printed speed yet: it gets faster by itself
-export const slowed = p => !!p.taught && paceOf(p) < 1;
+export const slowed = p => gigPace(p) < 1;
 // The speed you choose for a part of a lesson's tune is that of the tune too.
 export const chosen = p => pm(p.taught ? {id: wholeId(p)} : p);
 export const tempo = p => save.mode[p.taught ? wholeId(p) : p.id]?.bpm || start(p);
@@ -63,7 +69,9 @@ export function how(p) {
     m = save.mode[p.id] || {};
   if (scale(p)) return {scale: true, lead: lead && (!!seq || !m.me), hand: 'b', bpm: tempo(p)};
   const own = p.one || (p.duet ? 'l' : 'b'); // the soloist has the tune, and you have the chords
-  if (seq) return {song: true, lead, hand: own, bpm: printed(p)};
+  // at a gig the speed you have reached; a booking, the dream and the finale go at the printed one
+  const share = seq?.v === undefined ? 1 : gigPace(p);
+  if (seq) return {song: true, lead, hand: own, bpm: Math.round(share * printed(p))};
   const o = {song: true, lead: lead && !m.me, hand: duo(p) ? md.hand : own, bpm: md.bpm ?? tempo(p)};
   if (md.slip && slipBars(p, o.hand).length) Object.assign(o, {slip: true, lead: false}); // the bit to fix is played slowly, and the band waits for you
   return o;

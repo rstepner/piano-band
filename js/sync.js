@@ -59,7 +59,7 @@ const plain = x => !!x && typeof x === 'object' && !Array.isArray(x);
 function join(a, b, path = '') {
   if (b === undefined || b === null) return a;
   if (a === undefined || a === null) return b;
-  if (path === '.song') return b; // its chords and its tune belong together
+  if (path === '.song' || path === '.draft') return b; // its chords and its tune belong together
   if (path === '.lag') return a; // how late the piano of this device sounds
   if (plain(a) && plain(b))
     return Object.fromEntries(
@@ -92,7 +92,7 @@ export function carry(was, mine, now, path = '') {
   if (same(mine, was)) return now;
   if (same(now, was)) return mine;
   if (path === '.coins') return Math.max(0, (now || 0) + (mine || 0) - (was || 0));
-  if (path !== '.song' && plain(mine) && plain(now))
+  if (path !== '.song' && path !== '.draft' && plain(mine) && plain(now))
     return Object.fromEntries(
       [...new Set([...Object.keys(now), ...Object.keys(mine)])].map(k => [
         k,

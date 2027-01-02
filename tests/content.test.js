@@ -30,7 +30,7 @@ const {LINES, POS, READ, STEPS, climbed, drill, line, readLine, realTune, rl} =
   await import('../js/content/reading.js');
 const {EARS, earTune} = await import('../js/content/ear.js');
 const run = await import('../js/state.js'); // run.g changes
-const {save, setG} = run;
+const {save, setG, setSeq} = run;
 const {dotsOf, keepLayer, layersAt, lettersFor, levelNow, lockOf, locked, needs, readAt, readOn, readWell} =
   await import('../js/play/progress.js');
 const {MEMBERS} = await import('../js/content/members.js');
@@ -42,6 +42,7 @@ const {FINGERS, places, plays} = await import('../js/content/fingers.js');
 const {MAJOR, MINOR, inKey} = await import('../js/content/aftertune.js');
 const {fingered} = await import('../js/content/findfingers.js');
 const {growing, sections} = await import('../js/content/sections.js');
+const {hardest, refreshers} = await import('../js/content/refresh.js');
 const {DREAM, placeFile, scene} = await import('../js/draw/places.js');
 const {LAPS, PARTS, nextPart, placeOf, won} = await import('../js/play/placing.js');
 const {barFrom, barLen, barNo, chordName, chordOf, inBar, inHand, left, namesOf, parse, spell} =
@@ -63,7 +64,7 @@ const {bit} = await import('../js/content/hear.js');
 const {MARKS, SHOWS, ready} = await import('../js/content/shows.js');
 const {asked, struck, touched} = await import('../js/play/touch.js');
 const {count, even, gigScore, needed, played, stars} = await import('../js/play/score.js');
-const {fixBars, tempo, well} = await import('../js/play/modes.js');
+const {fixBars, how: playedHow, tempo, well} = await import('../js/play/modes.js');
 const {due, grow, levelOf, lifted, turn} = await import('../js/play/keys.js');
 const {levelledUp} = await import('../js/play/why.js');
 const {CH, SC1, SCB, SCL} = await import('../js/content/scales.js');
@@ -156,6 +157,46 @@ test('a new scale starts slowly, a known one near your best speed', () => {
   save.fin = {L7b: 1};
   assert.equal(tempo(byId('L7b')), 90, 'and then at its own speed');
   save.fin = {};
+});
+test('at a gig a tune has the speed of its rehearsal, and a booking the printed one', () => {
+  const was = {pace: save.pace, fin: save.fin},
+    speeds = (seq, ...ids) => {
+      setSeq(seq);
+      const all = ids.map(id => playedHow(byId(id)).bpm);
+      setSeq(null);
+      return all;
+    };
+  save.fin = {};
+  save.pace = {};
+  assert.deepEqual(speeds({v: 1}, 'sg1', 'sg2', 'sg3'), [59, 64, 67], 'never slower than the first share');
+  save.pace = {L6b: 0.85, L31b: 0.7};
+  save.fin = {bellsBoth: 1};
+  assert.deepEqual(speeds({v: 1}, 'sg1', 'sg2'), [71, 92], 'played before there were shares: full speed');
+  assert.deepEqual(speeds({v: 4}, 'L31b'), [84]);
+  assert.deepEqual(speeds({booking: {}}, 'L31b', 'sg1'), [120, 84]);
+  for (const id of ['sg1', 'sg2', 'sg3']) assert.ok(byId(byId(id).like).taught, id);
+  for (const {p} of refreshers(1, ['sg1', 'sg2'])) assert.equal(tempo(p), 92, 'the refresher goes as the gig');
+  Object.assign(save, was);
+});
+test('the refresher of the open mic shows a pause sign, and says what it is', () => {
+  for (const id of ['sg1', 'sg2', 'sg3']) {
+    const [part] = sections({...byId(id), parts: [['Your turn', 9, 12]]});
+    assert.equal(part.holds.length, 1, id);
+  }
+  assert.match(refreshers(1, ['sg1', 'sg3'])[1].what, /pause sign/);
+});
+test('before the send-off comes the part of your tune with the most slips, or the one with the most to play', () => {
+  for (const id of VENUE[4].gig) {
+    const p = byId(id),
+      was = save.mode[id];
+    delete save.mode[id];
+    assert.ok(p.parts.some(([name]) => name === hardest(p).p.part), id);
+    const last = p.parts.at(-1);
+    save.mode[id] = {slips: [last[2] - 1]}; // bars are counted from 0 there
+    const [, first, end] = p.parts.find(([name]) => name === hardest(p).p.part);
+    assert.ok(first <= last[2] && end >= last[2], id);
+    was ? (save.mode[id] = was) : delete save.mode[id];
+  }
 });
 
 test('a part with not one note right gets no praise', async () => {
@@ -1194,6 +1235,35 @@ test('your own song fits together, whichever cards you take', () => {
     assert.equal(song.h.length, 4);
     assert.equal(song.tune.at(-1)[0] + song.tune.at(-1)[1], END);
     for (const id in STYLE) assert.ok(own(id, song).ev.length);
+  }
+  // two bars of a finished song are changed, and the other six stay
+  const song = {h: [], tune: []};
+  for (let k = 0; k < PICKS; k++) {
+    const {h, tune} = one(choices(song, k));
+    if (k < 2) song.h.push(...h);
+    song.tune.push(...tune);
+  }
+  for (let i = 0; i < 300; i++) {
+    const k = i % PICKS,
+      before = song.tune.filter(([p]) => p < 8 * k),
+      after = song.tune.filter(([p]) => p >= 8 * k + 8),
+      was = JSON.stringify(song),
+      cards = choices(song, k, {change: true});
+    assert.equal(JSON.stringify(song), was, 'the song itself is not touched');
+    assert.equal(new Set(cards.map(c => JSON.stringify(c))).size, 3);
+    for (const {h, tune} of cards) {
+      const what = `change of pick ${k + 1}: ${JSON.stringify(tune)} in ${was}`;
+      assert.deepEqual(h, song.h.slice(2 * (k % 2), 2 * (k % 2) + 2), what);
+      let at = 8 * k;
+      for (const [p, d] of tune) {
+        assert.equal(p, at, what);
+        at += d;
+      }
+      assert.equal(at, 8 * k + 8, what);
+      if (before.length) assert.ok(Math.abs(tune[0][2] - before.at(-1)[2]) <= 5, what);
+      if (after.length) assert.ok(Math.abs(after[0][2] - tune.at(-1)[2]) <= 5, what);
+    }
+    song.tune = [...before, ...one(cards).tune, ...after];
   }
   // a song from before: chords the table does not know, and a tune you played, on any key print can have
   for (let m = 60; m <= 81; m++)

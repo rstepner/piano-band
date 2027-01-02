@@ -10,6 +10,7 @@ import {ic} from '../draw/art.js';
 import {
   ahead,
   clearPage,
+  downs,
   el,
   evs,
   here,
@@ -155,6 +156,7 @@ function rewind(k) {
     if (g.st) g.st[i] = 0;
     g.cut.delete(g.laps.length + ':' + i);
     g.by.delete(g.laps.length + ':' + i);
+    if (!g.bad.has(i)) g.gone.delete(i); // the result tells of the others
     delete g.when[i];
     onTime(i);
   }
@@ -173,6 +175,7 @@ function rewind(k) {
   g.ahead = 0;
   g.near = new Set();
   g.got.clear();
+  downs();
   hideKeys();
   g.hush = 0;
   g.i = k;
@@ -350,6 +353,7 @@ function dropLate(now) {
     if (!g.st[g.i] && soonDone(g.i)) tooSoon(g.i);
     if (!g.st[g.i]) {
       g.st[g.i] = 2;
+      leftOut(g.i);
       if (!g.bad.has(g.i)) g.lost.add(g.i);
       el(g.i).setAttribute('class', 'ev skip');
       if (slip(g.i, 'skips')) return true;
@@ -359,6 +363,20 @@ function dropLate(now) {
     $('prog').style.width = (g.i / g.ev.length) * 100 + '%';
   }
   return false;
+}
+
+// Event k is given up: which of its notes were not struck, not even too early? The first time in a run counts. What goes wrong in the slower stretch is not held against you.
+function leftOut(k) {
+  if (g.step || g.gone.has(k)) return;
+  g.gone.set(
+    k,
+    g.ev[k].n.filter(n => !g.have[k]?.has(n.m) && !g.soon[k]?.has(n.m)),
+  );
+}
+// Note x of it came after all, but not yet the whole chord.
+function cameLate(k, x) {
+  const still = g.gone.get(k)?.filter(n => n.m !== x);
+  if (!g.step && still?.length) g.gone.set(k, still);
 }
 
 // mark the note the clock is on, and show its line. No note is marked before your first one is due: not in the count-in, nor while the soloist leads in
@@ -495,7 +513,7 @@ function played(k, x, m, t) {
   struck(e, x, t);
   inStep(t);
   have.add(x);
-  if (!e.n.every(n => have.has(n.m))) return;
+  if (!e.n.every(n => have.has(n.m))) return g.st[k] === 2 ? cameLate(k, x) : undefined;
   if (g.st[k] === 2) {
     forgive(k);
     if (!g.step) g.by.set(g.laps.length + ':' + k, t - heardLate() - dueAt(k));
@@ -561,6 +579,7 @@ function forgive(k) {
   if (!g.lost.delete(k)) return; // it had a wrong key too
   g.skips--;
   g.bad.delete(k);
+  g.gone.delete(k);
   g.err = g.err.filter(i => i !== k);
 }
 
@@ -732,6 +751,7 @@ function begins(struck) {
 export function fromTop(wait) {
   clearPage();
   g.bad.clear();
+  g.gone.clear();
   if (g.lead) goRound(wait);
   g.i = 0;
   g.grid = -99;

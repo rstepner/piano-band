@@ -8,10 +8,11 @@ import {chord} from './fingers.js';
 import {chordNotes, wideNotes} from './own.js';
 import {sections} from './sections.js';
 import {HALL, VENUE} from './venues.js';
-import {left, note} from '../music.js';
+import {barName, left, mine, note} from '../music.js';
 import {save} from '../state.js';
 
-const EASE = 'At your own pace, then once in time.';
+const EASE = 'At your own pace, then once in time.',
+  PAUSE = 'The arc with a dot is a pause sign. Hold your note there until the soloist moves on.';
 
 // the left hand on a chord, for the picture of it. wide: spread out, with the low note, a middle one and the one on top
 const shape = (ch, wide) => {
@@ -41,6 +42,25 @@ const opening = p => ({
   name: `${short(p)}: the start`,
   why: EASE,
 });
+// The same, with the part that had the most slips last time. Without any, or where two have as many, the one with the most for you to play.
+export function hardest(p) {
+  const bars = (save.mode[p.id]?.slips || []).map(barName),
+    parts = sections(p).map((s, k) => {
+      const [, first, last] = p.parts[k];
+      return {
+        s,
+        slips: bars.filter(b => b >= first && b <= last).length,
+        yours: s.ev.filter(e => e.n.some(n => mine(s, n, s.one || 'b', e))).length,
+      };
+    }),
+    {s} = parts.reduce((a, b) => ((b.slips - a.slips || b.yours - a.yours) > 0 ? b : a));
+  return {
+    ...opening(p),
+    p: {...s, quick: true},
+    name: `${short(p)}: the hard bars`,
+    what: 'The tune you picked comes first.',
+  };
+}
 // the left hand of your own song in the style of the place. taught: a piece of the lesson that teaches it
 function ownLeft(v, taught, wide) {
   const song = byId(VENUE[v].own),
@@ -70,7 +90,7 @@ const REFRESH = [
         hands = shapes(['C', 'F', 'G']);
       return [
         {lesson: lessonOf(byId('L6a')), p: cut(p, 'The chords', 5, 12, 'l'), hands, name: 'The chords', why: EASE},
-        {p: cut(p, 'Your turn', 9, 12), name: 'Your turn', what: 'The tune over its chords, both hands.', why: EASE},
+        {p: cut(p, 'Your turn', 9, 12), name: 'Your turn', what: PAUSE, why: EASE},
       ];
     },
   },
@@ -92,7 +112,7 @@ const REFRESH = [
     ],
   },
   {goal: 'a clean take: right notes, even timing, long notes held.', plays: ([p]) => [opening(p)]},
-  {goal: 'your own song, with its chords on the beat.', plays: () => [ownLeft(4)]},
+  {goal: 'your own song, with its chords on the beat.', plays: ([p]) => [hardest(p), ownLeft(4)]},
   {goal: 'the shuffle, steady under your song.', plays: () => [ownLeft(5, 'L24b', ch => wideNotes(ch).slice(0, 3))]},
   {
     goal: 'the wide left hand, even under your song.',

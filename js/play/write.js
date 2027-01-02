@@ -1,5 +1,6 @@
 // Writing your own song, before the world tour. You pick two bars at a time from three cards, until there are eight. Then you can play another tune over the chords, and the game writes it down as sheet music.
-// The song is kept in save.song, and content/own.js makes a piece of it, in the style of each city.
+// The song is kept in save.song, and content/own.js makes a piece of it, in the style of each city. Only "Keep it" changes that one.
+// Until then what you write is in save.draft, stored at every step: {h, tune, n}, n as in w below. A draft opens no gig.
 // While you play it looks like a run to the rest of the game: g is set, and g.copy takes the keys, as in copy.js.
 
 import {$, flow, g, save, setG, src, store} from '../state.js';
@@ -24,55 +25,83 @@ const PER = 60 / 84,
   COUNT = 4, // beats before you start
   FEW = 6; // notes that make a tune
 
-// w: the song on the desk, as far as it is. h: its chords, tune: as in save.song. k: the pick you are at, cards: its three cards, on: the one that is chosen, or -1.
-// step: 'pick', 'rec' while you play, 'hear' while the game does, 'done' to look at it. run: the music is on. A card is heard at 'pick'.
+// w: the song on the desk, as far as it is. h: its chords, tune: as in save.song. n: how many picks are written.
+// k: the pick you are at, cards: its three cards, on: the one that is chosen, or -1. edit: that pick is written already, and you change it.
+// old: the tune from before the last recording, until something else changes. swapped: it is back, and old is the recording. was: the tune while you record.
+// step: 'pick', 'rec' while you play, 'hear' while the game does, 'done' to look at it, 'ask' before all of it goes. run: the music is on. A card is heard at 'pick'.
 let w = null;
 
 // after(): where it goes once the song is kept, or left
 export function openWriting(after) {
   if (g || flow.busy) return;
   menu(false);
-  const {h, tune} = save.song || {h: [], tune: []};
-  w = {h, tune, after};
+  const {h, tune, n = tune.length ? PICKS : 0} = save.draft || save.song || {h: [], tune: []};
+  w = {h, tune, n, after};
   box.hidden = false;
-  pickAt(tune.length ? PICKS : 0);
+  pickAt(n);
 }
-// Pick k is next. What was written from there on goes.
+// To pick k: the first empty one, or one that is written, for a change. After the last one it is the finished song. Nothing that is written goes.
 function pickAt(k) {
-  w.tune = w.tune.filter(([p]) => p < 8 * k);
-  if (k < 2) w.h = w.h.slice(0, 2 * k);
-  Object.assign(w, {k, on: -1, step: k < PICKS ? 'pick' : 'done', cards: k < PICKS ? choices(w, k) : []});
+  const change = k < w.n;
+  Object.assign(w, {
+    k,
+    edit: change,
+    on: -1,
+    step: k < PICKS ? 'pick' : 'done',
+    cards: k < PICKS ? choices(w, k, {change}) : [],
+  });
   draw();
 }
+const same = (a, b) => JSON.stringify([a.h, a.tune]) === JSON.stringify([b.h, b.tune]);
+// what is on the desk is stored, unless it is the song you kept, or nothing at all
+function keepDraft() {
+  if (save.song ? same(w, save.song) : !w.n) delete save.draft;
+  else save.draft = {h: w.h, tune: w.tune, n: w.n};
+  store();
+}
+// Is there a way back to the song you kept? Where "Back to the old tune" leads to it, that one is enough.
+const wayToKept = () =>
+  !!save.song && !same(w, save.song) && !(w.step === 'done' && w.old && same({h: w.h, tune: w.old}, save.song));
 
 const SAY = {
   pick: 'Pick two bars. A tap plays them.',
   rec: '',
   hear: 'Listen.',
-  done: 'This is your song. Keep it, or go back to any two bars.',
+  done: 'This is your song. Keep it, or tap two bars to change only those.',
+  edit: 'Three other ways to play these two bars. A tap plays them.',
+  ask: 'Start over? All eight bars go.',
 };
 const button = (id, label, icon, cls = '', word = '') =>
   `<button class="${cls}" data-wr="${id}" aria-label="${label}">${ic(icon)}${word ? `<span>${word}</span>` : ''}</button>`;
+const small = (id, label, icon) => button(id, label, icon, 'small', label);
+function pads() {
+  const {step, on, edit, old, swapped} = w,
+    leave = small('leave', 'Leave them as they are', 'back'),
+    kept = wayToKept() ? small('kept', 'Back to the song you kept', 'back') : '';
+  if (step === 'pick')
+    return (on < 0 ? '' : button('take', 'Take these two bars', 'next', 'main')) + (edit ? leave : kept);
+  if (step === 'ask') return small('clear', 'Start over', 'again') + leave;
+  if (step !== 'done') return button('stop', 'Stop', 'close');
+  return (
+    button('keep', 'Keep it', 'ok', 'main') +
+    small('anew', 'Start over', 'again') +
+    (src === 'mic' ? '' : button('rec', 'Record my own tune over these chords', 'rec', 'rec', 'Record my own')) +
+    button('hear', 'Hear it', 'hear', '', 'Hear it') +
+    (old?.length ? small('swap', `Back to the ${swapped ? 'new' : 'old'} tune`, 'again') : '') +
+    kept
+  );
+}
 function draw() {
-  const {step, h, k: now} = w,
+  const {step, h, k: now, n} = w,
     busy = ['rec', 'hear'].includes(step);
   box.dataset.step = step;
-  part('learn').textContent = w.say || SAY[step];
+  part('learn').textContent = w.say || SAY[w.edit ? 'edit' : step];
   w.say = '';
   part('slots').innerHTML = Array.from({length: PICKS}, (_, k) => {
-    const two = k < now ? h.slice(2 * (k % 2), 2 * (k % 2) + 2) : [];
-    return `<button data-slot="${k}" aria-pressed="${k === now}" aria-label="Bars ${2 * k + 1} and ${2 * k + 2}: ${two.join(', ') || 'none yet'}"${busy || k > now ? ' disabled' : ''}>${two.join(' ') || '?'}</button>`;
+    const two = k < n ? h.slice(2 * (k % 2), 2 * (k % 2) + 2) : [];
+    return `<button data-slot="${k}" aria-pressed="${k === now}" aria-label="Bars ${2 * k + 1} and ${2 * k + 2}: ${two.join(', ') || 'none yet'}"${busy || k > n ? ' disabled' : ''}>${two.join(' ') || '?'}</button>`;
   }).join('');
-  part('pads').innerHTML =
-    step === 'pick'
-      ? w.on < 0
-        ? ''
-        : button('take', 'Take these two bars', 'next', 'main')
-      : busy
-        ? button('stop', 'Stop', 'close')
-        : button('keep', 'Keep it', 'ok', 'main') +
-          (src === 'mic' ? '' : button('rec', 'Play another tune', 'rec', 'rec', 'Play it')) +
-          button('hear', 'Hear it', 'hear', '', 'Hear it');
+  part('pads').innerHTML = pads();
   paper();
 }
 // the three cards, or the eight bars as far as they are written
@@ -150,10 +179,16 @@ function tick() {
     for (let n; (n = w.song.tune[w.i]) && w.t0 + n[0] * PER < now + 0.1; w.i++)
       pno(n[2], Math.max(now, w.t0 + n[0] * PER), n[1] * PER, 0.34);
   else {
+    const bar = Math.floor(x / 4),
+      b = Math.min(7, bar),
+      ch = w.h[b % 4];
     part('learn').textContent =
-      x < 0 ? String(Math.max(1, Math.floor(x + COUNT) + 1)) : `Play. Bar ${Math.min(8, Math.floor(x / 4) + 1)} of 8`;
+      x < 0
+        ? String(Math.max(1, Math.floor(x + COUNT) + 1))
+        : `Play. Bar ${b + 1} of 8. ${ch}: ${chordNotes(ch)
+            .map(n => n.slice(0, -1))
+            .join(', ')}.`;
     // what you played stands on the page one bar later
-    const bar = Math.floor(x / 4);
     if (bar > w.bar) {
       w.bar = bar;
       w.tune = toPrint(w.hits.filter(([p]) => p < bar * 4 - 0.25));
@@ -172,9 +207,12 @@ function over() {
   if (w.step === 'rec') {
     const played = toPrint(w.hits);
     if (played.length < FEW) {
-      w.tune = w.old;
+      w.tune = w.was;
       w.say = 'That was only a few notes. Play on through all eight bars.';
-    } else w.tune = played;
+    } else {
+      Object.assign(w, {tune: played, old: w.was, swapped: false});
+      keepDraft();
+    }
   }
   stop();
 }
@@ -206,10 +244,20 @@ function choose(i) {
   rouse();
   if (ctx) start('pick', withCard(), Math.max(0, 8 * w.k - 4), 8 * w.k + 8);
 }
-// the song with the chosen card at its end
+// the song with the chosen card in its place
 function withCard() {
-  const {h, tune} = w.cards[w.on];
-  return {h: w.k < 2 ? [...w.h, ...h] : w.h, tune: [...w.tune, ...tune]};
+  const {h, tune} = w.cards[w.on],
+    from = 8 * w.k;
+  return {
+    h: w.k < 2 ? [...w.h.slice(0, 2 * w.k), ...h, ...w.h.slice(2 * w.k + 2)] : w.h,
+    tune: [...w.tune.filter(([p]) => p < from), ...tune, ...w.tune.filter(([p]) => p >= from + 8)],
+  };
+}
+// another song on the desk, with n picks written
+function change(song, n) {
+  Object.assign(w, {old: null}, song, {n});
+  keepDraft();
+  pickAt(n);
 }
 box.onclick = async e => {
   const slot = e.target.closest('[data-slot]')?.dataset.slot,
@@ -222,17 +270,29 @@ box.onclick = async e => {
   } else if (card) choose(+card);
   else if (what === 'take') {
     stop();
-    Object.assign(w, withCard());
-    pickAt(w.k + 1);
+    change(withCard(), w.edit ? w.n : w.n + 1);
+  } else if (what === 'leave') {
+    stop();
+    pickAt(w.n);
+  } else if (what === 'anew') {
+    w.step = 'ask';
+    draw();
+  } else if (what === 'clear') change({h: [], tune: []}, 0);
+  else if (what === 'kept') {
+    stop();
+    change({h: save.song.h, tune: save.song.tune}, PICKS);
+  } else if (what === 'swap') {
+    change({tune: w.old, old: w.tune, swapped: !w.swapped}, PICKS);
   } else if (what === 'hear' || what === 'rec') {
     if (!(await ready())) return;
-    if (what === 'rec') Object.assign(w, {old: w.tune, tune: [], hits: []});
+    if (what === 'rec') Object.assign(w, {was: w.tune, tune: [], hits: []});
     start(what);
   } else if (what === 'stop') {
-    if (w.step === 'rec') w.tune = w.old;
+    if (w.step === 'rec') w.tune = w.was;
     stop();
   } else if (what === 'keep') {
     save.song = {h: w.h, tune: w.tune};
+    delete save.draft;
     store();
     leave();
   } else if (what === 'home') leave();

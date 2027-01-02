@@ -4,7 +4,7 @@ import {$, cur, dreaming, flow, g, paused, save, seq, setG, src, to} from '../st
 import {isLong, octaveOff, span, top} from '../music.js';
 import {crash, ctx, stringsUp, struckAt, vol} from '../sound.js';
 import {band, bandOf} from '../draw/people.js';
-import {bare, clearPage, draw, el, evs, mark, onPage, oops, page, pg, strayed, uncover} from '../draw/sheet.js';
+import {bare, clearPage, downs, draw, el, evs, mark, onPage, oops, page, pg, strayed, uncover} from '../draw/sheet.js';
 import {WHO, dance, hideKeys, hold, say, scene, setStage, show, showKeys, strike} from '../draw/stage.js';
 import {coach, posture, startHand, where} from '../draw/hands.js';
 import {aim, hearMic} from '../piano/mic.js';
@@ -47,7 +47,7 @@ function rightKey(e, m, x, ts) {
   if (!g.got.has(x)) struck(e, x, t);
   inStep(t);
   g.got.add(x);
-  if (!e.n.every(n => g.got.has(n.m))) return;
+  if (!e.n.every(n => g.got.has(n.m))) return downs();
   g.hold = {k: g.i, lap: g.laps.length, t, m};
   hit(g.i, t);
 }
@@ -221,6 +221,7 @@ function newRun(p, o) {
     apart: new Map(), // by how much the left hand came after the right, by event
     stalls: 0, // how often you got help
     stray: new Map(), // the wrong key struck at an event, the last one
+    gone: new Map(), // the notes of an event that were not down when it was given up, see dropLate() in lead.js
     body: false, // a word about how you sit was said
     rounds: null, // and how each time through it went, see tale.js
   };
@@ -352,11 +353,12 @@ function earn() {
 // move on to event i, after a hit or a skip
 export function advance(i, t) {
   hideKeys();
+  g.got.clear();
+  downs();
   g.i = i;
   g.last = t;
   g.stall = 0;
   g.miss = 0;
-  g.got.clear();
   $('prog').style.width = (i / g.ev.length) * 100 + '%';
   if (g.sec && i > g.sec.b) return secEnd();
   if (i >= g.ev.length && g.o.slip) return round();

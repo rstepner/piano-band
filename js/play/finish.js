@@ -174,9 +174,14 @@ function lapLeave() {
 // the key of the laps that are just over: its level before and now, how many were steady, and in read how the tune after them went
 export let grown = null;
 export let missedNotes = new Set(); // the notes on the page that went wrong in the last run, for the result
+export let halfMissed = new Map(); // and of a chord of which only some notes were missing, their keys
+function keepMissed() {
+  missedNotes = new Set([...g.bad].map(pg));
+  halfMissed = someGone(g.ev, g.bad, g.gone);
+}
 // the run is over: a last soft chord, and the band stays on the stage as it was
 function curtain() {
-  missedNotes = new Set([...g.bad].map(pg));
+  keepMissed();
   const n = g.n;
   chime(g.p);
   end();
@@ -311,8 +316,9 @@ function finishInSet(run) {
   const was = yours(run.p);
   makeYours(run);
   keepComing(run.p, wentWell(run), !was && yours(run.p));
+  pickUp(run.p, g.o.bpm, false); // a set makes no tune faster: its share is kept, as a tune without one counts as fast once it was played
   save.fin[run.p.id] = 1;
-  missedNotes = new Set([...g.bad].map(pg));
+  keepMissed();
   seq.joined += provedBeat(run);
   if (seq.booking) tellHow(run.said); // a booking says what a tune says
   chime(g.p);

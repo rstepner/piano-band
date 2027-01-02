@@ -3,6 +3,7 @@
 // solo   what the soloist plays (tune.js). The page does not print it.
 // guest  you play for somebody else, who has every instrument (soloist.js).
 // holds  [[beat, more], ...] the soloist stays on this beat, for so many beats more. It is printed as a pause sign, and the band waits too.
+// like   the lesson tune it is made from. At the gig it goes at the speed you have reached in that one (paceOf() in play/modes.js).
 // Two lessons have the other way (lessons.js): duet: true, and the whole right hand is the soloist's. It is printed faint, and you play the left hand.
 // The chords are the three of L6a, one on beat 1 as in L6b. The tunes stand in the lessons before: Oh! Susanna is L6b, Jingle Bells bellsBoth and with its dot L2b, the Saints saintsEven.
 
@@ -38,6 +39,7 @@ export const DUETS = [
   tune({
     ...both,
     id: 'sg1',
+    like: 'L6b',
     t: 'Oh! Susanna, with a flute',
     hb: 2,
     bpm: 84,
@@ -56,6 +58,7 @@ export const DUETS = [
   tune({
     ...both,
     id: 'sg2',
+    like: 'bellsBoth',
     t: 'Jingle Bells, with a violin',
     bpm: 92,
     pos: 28,
@@ -74,6 +77,7 @@ export const DUETS = [
   tune({
     ...both,
     id: 'sg3',
+    like: 'saintsEven',
     t: 'When the Saints, with a sax',
     hb: 2,
     bpm: 96,

@@ -72,6 +72,7 @@ One entry for each thing you may want to change: where it is, and the rules that
 - **Finger numbers:** a tune names its own (`f`, `rf` or `pos`, see `js/content/tune.js`), from a printed source. For the others `js/content/fingers.js` works them out. The parts of a tune print them all, the whole tune only where the hand moves or skips a key.
 - **Letters under the notes:** `lettersFor()` in `js/play/progress.js`. Your level sets them, and there is no setting: beside the finger numbers in the garage, after the note is played in the open mic, none after that. Reading lines and the dream never show one before you play.
 - **How fast a new tune goes:** `PACE` in `js/play/modes.js`, shares of the printed speed. It goes up when no more than one note in ten went wrong (ADR 0007). The parts of a song have a slow round first (`speedUp()` in `js/play/finish.js`). `save.pace` keeps both.
+  - At a gig a tune goes at the same share (`gigPace()` there). A gig makes no tune faster. A tune of the open mic has the speed of the lesson tune it is made from (`like` in `js/content/duets.js`). Your own song, the scale of the audition, a booking, the dream and the finale go at the printed speed.
 - **When a lesson is learned** (ADR 0006): `learned()` in `js/play/progress.js`.
   - `RIGHT` and `STEADY` in `js/play/score.js` are the one place for the 85 and the 80 percent. The run must be with the band, and no slower than the first share of `PACE`.
   - `save.mine` keeps the ids of the tunes that are yours, and nothing takes one away.
@@ -155,12 +156,12 @@ One entry for each thing you may want to change: where it is, and the rules that
 - **What a place is about:** `topics` of the place, one or two things in a few words.
 - **The kind of a gig:** `kind` of the place, one of `EVENT`. `gig` is always three tunes to choose from (`js/screens/setlist.js`), and `set` of the kind says how many you play. From the open mic on, each of the three is for both hands and asks for what the place teaches, so that no choice goes round it. `ITEMS` in `js/play/sets.js` puts the evening together.
 - **What a gig waits for** (ADR 0004): `js/play/progress.js`. A tap on a gig that waits lists what is missing, with a way to each (`js/screens/needs.js`).
-- **The refresher before a gig:** `REFRESH` in `js/content/refresh.js`, one entry for each place. `refresh()` in `js/play/rehearsal.js` puts it before the gig. From the open mic on, a lesson that was never opened is taught first. You can skip it all.
+- **The refresher before a gig:** `REFRESH` in `js/content/refresh.js`, one entry for each place. `refresh()` in `js/play/rehearsal.js` puts it before the gig. From the open mic on, a lesson that was never opened is taught first. You can skip it all. Before the send-off, `hardest()` there picks the part of your tune with the most slips.
 - **The opening of a gig:** `js/scenes/openings.js`, one small function for each place, in the order of `VENUE`. For a new place add one at the end of `OPENINGS`. It plays in full the first time, and after that only its last beat.
 - **The recording:** `js/play/tape.js` keeps the last take while the game is open, and plays it back.
 - **Who is in the band:** `MEMBERS` in `js/content/members.js`. What brings each one is in `js/play/progress.js` (`dotsOf`) and `proved()` in `js/play/finish.js`. Their drawings are put together in `ART` in `js/draw/people.js`.
 - **The instruments of the soloist:** `WON` in `js/content/soloist.js`. The gigs from the send-off on bring the violin, the sax and the cello, and Vienna brings none. They are instruments and not more players, as the stage has four places. Nothing more is saved: it goes by the places that are open.
-- **Your own song:** `js/play/write.js` is where you write it, two bars at a time: four picks, each from three cards (`choices()` in `js/content/own.js`). `GOES` says which chords may follow which, and `STYLE` turns the song into a piece for each city. It is kept in `save.song`.
+- **Your own song:** `js/play/write.js` is where you write it, two bars at a time: four picks, each from three cards (`choices()` in `js/content/own.js`). `GOES` says which chords may follow which, and `STYLE` turns the song into a piece for each city. A tap on two bars that are written changes only those: `choices()` with `change` keeps their chords and fits the tune to the notes on both sides. What you write is in `save.draft` at every step, and only "Keep it" puts it in `save.song`, which is the one the gigs ask for.
 
 ## The story
 
