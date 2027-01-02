@@ -36,6 +36,7 @@ export const FINGERS = {
   three: [, '5525'],
   lavender: [, '55225515'],
   cuckoo: [, '551511555515'],
+  odeBroken: [, '5313 5313 5313 5151 5313 5313 5313 511'],
   starBroken: [, '5131 5151 5151 515' + '5151 5151'.repeat(2) + '5131 5151 5151 515'],
   surprise: [, '5555554 1 555555 4 10'],
   overHands: [, '521 521 521 5'],
@@ -58,7 +59,7 @@ export const FINGERS = {
   L27b: ['54 32 12 124' + RUNS, '521'.repeat(17)],
   L30b: [MINUET + '21231 2' + MINUET + '23212 1', '03 2 1 2 3 5 135 15123 23 424 1 21234 35 42 215 15'],
   L31b: [
-    '1 135 55 53 31 135 55 54 41 125 55 54 41 125 55 53 31 123 55 53 31 123 55 53 31 124 4 21 5 41 21 54 155 5',
+    '1 135 55 55 51 135 55 55 51 125 55 55 51 125 55 55 51 123 55 55 51 123 55 55 51 124 4 21 5 41 21 54 155 5',
     '511'.repeat(22) + '1 124' + '511'.repeat(4) + '1 1 11 1',
   ],
   L32b: ['15 45 45 45 43 23 23 232 32 124314 24 24 321123543'],
@@ -84,12 +85,14 @@ export function addFingers(p) {
 
 // The fingers of a chord by its shape, from its lowest note up: for the right hand 1 3 5, or 1 2 5 when the wide gap is on top.
 // For the left hand 5 3 1, or 5 2 1 when the wide gap is at the bottom.
+// Two notes close together in the right hand have finger 5 on top, and under it the finger that is as far away as the other key.
 export function chord(notes, lh) {
   const s = notes.map(n => n.step),
     [low, high] = [s[1] - s[0], s.at(-1) - s[1]];
   if (s.length === 3) return lh ? [5, low > high ? 2 : 3, 1] : [1, high > low ? 2 : 3, 5];
   if (s.length === 2 && low >= 4) return lh ? [5, 1] : [1, 5];
   if (s.length === 2 && lh) return [low === 2 ? 3 : 2, 1]; // over a low note
+  if (s.length === 2) return [5 - (low || 1), 5]; // 0: a note and its sharp
   return null;
 }
 // Where the hands are when p begins: {hand, keys: {midi note: finger}, steps} for each hand that plays, as draw/fingering.js wants it.

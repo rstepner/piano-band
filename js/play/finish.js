@@ -3,18 +3,22 @@
 import {$, cur, dreaming, flow, g, md, save, seq, src, store, to, today} from '../state.js';
 import {barName, barNo} from '../music.js';
 import {chime, crash, ctx} from '../sound.js';
-import {POS, STEPS, climbed, readLine} from '../content/reading.js';
+import {EARS} from '../content/ear.js';
+import {POS, STEPS, climbed, readLine, topStep} from '../content/reading.js';
 import {kind, short} from '../content/pieces.js';
+import {SC1} from '../content/scales.js';
 import {MEMBERS, SOLOIST} from '../content/members.js';
 import {band, comeIn} from '../draw/people.js';
-import {posture} from '../draw/hands.js';
+import {posture, showBar} from '../draw/hands.js';
 import {clearPage, mark, onPage, pg} from '../draw/sheet.js';
 import {ASKS, WHO, crew, say, show, spot as light} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
 import {
   PASS,
   canPick,
+  comesAgain,
   dotsOf,
+  duesBack,
   earn,
   enough,
   keepComing,
@@ -40,31 +44,59 @@ import {
   breath,
   countIn,
   drill,
+  drumIn,
+  easeOff,
   fromTop,
   inTime,
+  larger,
   secGo,
   settle,
+  smaller,
   stepAgain,
   stepOver,
   stepUp,
   tellLag,
   turn,
+  yours as own,
 } from './lead.js';
-import {STEADY, count, even, gigScore, hard, lapNumbers, numbers, stars, tellApart, usual} from './score.js';
+import {
+  STEADY,
+  count,
+  even,
+  gigScore,
+  hard,
+  inTime as onBeat,
+  lapNumbers,
+  neededInTime,
+  numbers,
+  stars,
+  tellApart,
+  usual,
+} from './score.js';
+import {jobDone} from './jobs.js';
 import {nextTune} from './after.js';
 import {putUp, seqNext} from './sets.js';
-import {closeRound, gotAhead, newRound, review, someGone, tellHow} from './tale.js';
-import {touched} from './touch.js';
+import {closeRound, gotAhead, newRound, review, someGone, tellHow, weakHand} from './tale.js';
+import {ago, keepFirst, taped} from './recorder.js';
+import {keepTouch, touchSays, touched} from './touch.js';
 import {
   alsoThen,
   cameBack,
   counted,
   eased,
+  encored,
+  encoring,
+  facing,
+  firstTime,
+  isLight,
+  keepLap,
   keepRung,
   lapsOver,
+  leftIt,
   mostLaps,
   now,
   onlySpot,
+  soloed,
   steadyLaps,
   told,
   tried,
@@ -79,7 +111,7 @@ import {upTo} from './band.js';
 import {LESSONS, allOf, lesson, stepsOf} from '../content/lessons.js';
 import {joined} from '../scenes/scenes.js';
 import {ROOM} from '../content/venues.js';
-import {many} from '../util.js';
+import {many, upper} from '../util.js';
 
 // a new member gets a moment of their own, once the tune or the set is over
 const joins = [];
@@ -109,13 +141,16 @@ function proved(what) {
 
 // A scale or drill with a repeat sign goes round in laps. The band stays, and one more player joins after each clean lap.
 // In a scale a lap also has to be steady, and the band goes up and down its ladder.
+// A drill with drum (content/tune.js) has the drummer from its second lap on, and then a clean lap is one in time.
 export function lap() {
   const slips = g.wrong + g.skips - g.lapMiss,
     bpm = Math.round(60 / ((g.lead ? g.per : usual(g.r.slice(g.lapR))) * g.p.q)),
-    clean = well(slips, g.ev) && (!g.o.scale || even(g)),
+    led = !!g.p.drum && g.lead,
+    timed = led ? onBeat(g, g.laps.length) >= neededInTime(g.ev.length) : !g.o.scale || even(g),
+    clean = well(slips, g.ev) && timed,
     spot = weakSpot(clean);
   if (clean) learnt();
-  g.laps.push({clean, bpm});
+  g.laps.push({clean, bpm, ...(led && {st: g.st})});
   g.lapR = g.r.length;
   g.lapMiss = g.wrong + g.skips;
   const left = mostLaps() - g.laps.length,
@@ -123,18 +158,20 @@ export function lap() {
     then = g.o.scale ? climb(clean, over ? -1 : spot) : '';
   if (over) {
     keepRung(g.rung);
+    keepLap(g.p.of, {steady: clean, hard: g.hard, r: g.plain, ...hardest()});
     return tuneComes() ? finishLaps(true) : finish();
   }
   $('stage').classList.toggle('over', tuneOver());
   light(tuneOver() ? SOLOIST - 1 : -1);
   const fresh = g.o.scale && change(then === 'change' || (clean && left === 1)); // the last round has one too
   if (spot >= 0) return drill(spot);
+  if (g.p.drum && !g.lead && src !== 'mic') return drumIn();
   // the short line first: it is all there is time to read between two rounds
   const how = clean
     ? `${g.o.scale ? 'steady' : 'clean'}, at ${bpm} beats a minute`
     : slips
       ? slipped(slips)
-      : 'not steady yet';
+      : `not ${led ? 'in time' : 'steady'} yet`;
   let news = '';
   if (then === 'slower') news += 'The band slows down a little.';
   news += clean ? lapJoin() : lapLeave();
@@ -224,7 +261,9 @@ function finishLaps(tune) {
   const steadily = g.o.scale ? 'steady' : 'clean';
   let tip = g.o.scale
     ? 'No steady round yet. Play each note with the drums.'
-    : 'No clean round yet. Slow down until every note is right.';
+    : g.p.drum && g.lead
+      ? 'No clean round yet. Play each note with the drums.'
+      : 'No clean round yet. Slow down until every note is right.';
   if (!N) tip = 'No full round yet.';
   else if (best) tip = `Best ${steadily} round: ${best} beats a minute.`;
   const was = levelFor(p);
@@ -291,13 +330,16 @@ export function finish() {
   if (g.lead) settle();
   if (g.p.after) return finishAfter();
   if (g.p.part) return finishPart(numbers(g));
+  if (facing()) return finishFace();
   if (!g.p.read && !dreaming() && (!g.p.loop || g.laps.length)) playedToday(g.p.id);
+  if (encoring()) return finishEncore();
   if (g.p.loop && !seq) return finishLaps();
   const run = numbers(g);
   if (dreaming()) return seqNext(run, g.n); // nothing is won in a dream
   const old = save.best[run.p.id] || 0,
     best = (g.o.hand === 'b' || !!g.p.duet) && g.r.length > 0 && run.miss <= 1 && run.bpm > old;
   if (best) save.best[run.p.id] = run.bpm;
+  if (!seq?.booking) keepTouch(); // there the job is measured by it
   const won = stars(gigScore([run]));
   // The bars to fix. Ahead of the band: from where it began, as the rest came of that. Right but not in time: those out of time. A weak booking with every note right and in time: also those with a note let go too soon.
   const untimely = g.o.lead && won[0] && !won[1],
@@ -315,6 +357,7 @@ export function finish() {
   store();
   tellApart([run]);
   run.said = review(g, run, won, src === 'mic');
+  run.said.tape = !seq && !!run.said.solo && taped(g);
   if (seq) finishInSet(run);
   else if (run.p.line) finishLine(run);
   else if (run.p.read) finishDrill(run);
@@ -340,6 +383,7 @@ function finishInSet(run) {
   save.fin[run.p.id] = 1;
   keepMissed();
   seq.joined += provedBeat(run);
+  seq.did = jobDone(seq.job, g, run);
   if (seq.booking) tellHow(run.said); // a booking says what a tune says
   chime(g.p);
   seqNext(run, g.n);
@@ -351,7 +395,8 @@ function finishPart(run) {
     share = (g.rate * g.o.bpm) / (g.p.bpm / g.p.q),
     isStep = kind(g.p) === 'Layer', // of its lesson, or one of the last, which counted() keeps
     good = well(g.wrong + g.skips, g.ev);
-  if (g.lead && !g.p.quick && !g.p.taught) keepPace(g.p, good || g.rate < 1 ? share : Math.max(0.6, share - 0.2)); // where its next lesson starts
+  if (g.lead && !g.p.quick && !g.p.taught && !md.bpm)
+    keepPace(g.p, good || g.rate < 1 ? share : Math.max(0.6, share - 0.2)); // where its next lesson starts
   store();
   closeRound(g);
   told(g, run, won);
@@ -365,13 +410,14 @@ function finishSpot(left) {
   const run = numbers(g),
     won = stars(gigScore([run])),
     played = g.laps.length > 0,
+    once = !!g.laps.at(-1)?.clean,
     ok = won[0] && !left && played; // it would not go, or not a note of it was played: that is no tick
   md.slip = false;
   if (ok && well(run.bad, g.ev)) pm(g.p).slips = [];
   store();
   curtain();
   if (left || played) wentBy(run, [ok, true]); // its rounds go at your own speed, so only the notes count
-  if (left) wentOn(left, ok);
+  if (left) leftIt(once, !!pm(run.p).hard);
   counted(won);
   to.result(won);
 }
@@ -427,13 +473,47 @@ function finishDrill(run) {
 // Did the tune go as it has to for being yours? Right and in time, with the band at its speed. The microphone hears no more than the notes. No answer when the run could not tell.
 function wentWell(run) {
   const won = stars(gigScore([run]));
-  return !counts(g.p, g.o) ? undefined : enough(won);
+  return !counts(g.p, g.o) || practising(g.p, g.o) ? undefined : enough(won);
 }
 // Then it is yours, and its lesson learned. With the notes right and not in time it is played through, and by microphone that is all there is.
 function makeYours(run) {
-  if (!counts(g.p, g.o)) return;
+  if (!counts(g.p, g.o) || practising(g.p, g.o)) return;
   if (src !== 'mic' && wentWell(run)) learn(run.p);
   else if (stars(gigScore([run]))[0]) playThrough(run.p);
+}
+
+// The first whole run of a lesson tune is kept, if half of it was right. Call it before save.fin knows: one that was played before has no first run any more.
+// When the tune is yours, comes back after a week or a month, and goes better than that, you can hear it: {id, when: how long ago}. If not, nothing is said (ADR 0003). By microphone the percent is another one, so there they are not compared.
+function firstRun({p, N, bad}) {
+  const r = Math.round((100 * (N - bad)) / N),
+    first = save.firsts?.[p.id];
+  if (!first) {
+    if (!save.fin[p.id] && 2 * bad <= N) keepFirst(p.id, r);
+    return undefined;
+  }
+  const back = duesBack().find(x => x.id === p.id);
+  if (src === 'mic' || !back || back.missed || !['week', 'month'].includes(back.how) || r <= first.r) return undefined;
+  return {id: p.id, when: ago(first.d)};
+}
+
+// The encore of a sitting (ADR 0013). Nothing is counted and nothing is said of slips. The day it was played is kept, so that another tune comes the next time, and a steady beat still brings the drummer.
+function finishEncore() {
+  const run = numbers(g),
+    words = encored(g.p);
+  store();
+  curtain();
+  say(words, provedBeat(run).trim());
+  counted(NONE);
+  to.result(NONE);
+}
+
+// The left hand you picked for a tune (facesPart() in rehearsal.js): only its name is said, and nothing of it is kept but the pick.
+function finishFace() {
+  const words = encored(g.p);
+  curtain();
+  say(words, '');
+  counted(NONE);
+  to.result(NONE);
 }
 
 // old: the best speed before this run. best: this run beat it.
@@ -446,33 +526,44 @@ function finishTune(run, old, best) {
     slow = r.reduce((a, b) => (b.q > a.q ? b : a), {q: 0, p: 0}),
     held = Math.max(0, longs - cuts),
     won = stars(gigScore([run])),
-    signs = touched(g);
+    signs = touched(g),
+    light = isLight();
   let tip = longs ? ` Long notes held: ${held} of ${longs}. ` : ' ';
   if (slow.q > beat * 1.5 && !o.lead) tip += `Slowest spot: bar ${barName(barNo(p, slow.p))}. `;
   if (best) tip += old ? `New best speed, up from ${old}.` : 'That is your speed to beat.';
   else if (old) tip += `Best clean speed: ${old}.`;
   let back = '',
     note = '';
+  // of the lessons on touch and on loud and soft: what was heard, when the notes were right
+  const heard = won[0] && !easy && touchSays(g);
+  if (heard) {
+    run.said.touch = heard.words;
+    if (heard.ok === false && run.said.fix.startsWith('Nothing')) run.said.fix = '';
+  }
   if (whole) {
     if (g.lead && pickUp(p, o.bpm, well(g.wrong + g.skips, g.ev) && won[1]))
       tip += ' Next time it goes a little faster.';
+    if (!light) run.said.first = firstRun(run); // before keepComing(), which moves its day
     makeYours(run);
-    back = keepComing(p, wentWell(run), open && yours(p));
+    if (!light || wentWell(run)) back = keepComing(p, wentWell(run), open && yours(p)); // the tune of a reunion is not missed, and does not come back for it
     save.fin[p.id] = 1;
   }
   store();
   kind(p) === 'Drill' ? wentBy(run, won) : went(run.N - run.bad, run.N);
+  if (light) return finishLight(run, won, whole);
   if (easy) note = eased(p, easy);
   else if (whole && open) tried(run, counts(p, o), run.said);
   else {
     cameBack(run, back, run.said, won);
-    note = {held: 'Still yours.', again: 'It comes back tomorrow.'}[back] || '';
+    note = {held: 'Still yours.', again: comesAgain(p.id)}[back] || '';
   }
+  if (heard) run.said.good = heard.words; // on the result too it stands in place of what went well
+  if (p.jam) soloed(run.said);
+  firstTime(run.said.first);
   const late = tellLag();
   if (late) {
-    note = [note, late].filter(Boolean).join(' ');
-    alsoThen(late);
-    store();
+    note = [note, late.words].filter(Boolean).join(' ');
+    alsoThen(late.words, late.check);
   }
   curtain();
   if (whole) tip += provedBeat(run);
@@ -481,18 +572,25 @@ function finishTune(run, old, best) {
     `${bpm} beats a minute`,
     `${[good, fix, note].filter(Boolean).join(' ')} ${steady}% ${o.lead ? 'in time' : 'steady'}, ${slipped(miss)}.${tip}`,
   );
-  tellHow({...run.said, note, open: !yours(p)});
+  tellHow({...run.said, note, delay: late?.check, open: !yours(p)});
   if (whole) done(won);
   else notDone();
   to.result(won, null, undefined, signs);
 }
 
-// three skill numbers, one entry a day each: reading speed on random notes, fastest steady scale, first-try reading
-const SKILL = {
-  read: ['Reading speed', 'seconds a note', -1, 'Play a Read the notes drill with 2 slips or fewer.'],
-  scale: ['Scale speed', 'beats a minute', 1, 'Play a steady round of any scale.'],
-  line: ['Right first time', 'of 100 notes read', 1, 'Play a reading line.'],
-};
+// The tune of a reunion (ADR 0013): only what its page says, and no number. A steady beat still brings the drummer.
+function finishLight(run, won, whole) {
+  const {head, how} = now.parts[now.k].went;
+  curtain();
+  say([head, how].filter(Boolean).join(': '), whole ? provedBeat(run).trim() : '');
+  if (whole) done(won);
+  else notDone();
+  to.result(won);
+}
+
+// Numbers with one entry a day each: reading speed on random notes, fastest steady scale, first-try reading. 1: more is better, -1: less is.
+// The profile shows only the first. The best speed of a scale is on the page of its key.
+const BETTER = {read: -1, scale: 1, line: 1};
 
 // keep the day's best, and return in words what the entry before today was
 function skill(k, v) {
@@ -500,7 +598,7 @@ function skill(k, v) {
     day = today(),
     last = h[h.length - 1];
   if (last && last[0] === day) {
-    if ((v - last[1]) * SKILL[k][2] > 0) last[1] = v;
+    if ((v - last[1]) * BETTER[k] > 0) last[1] = v;
   } else {
     h.push([day, v]);
     if (h.length > 90) h.shift();
@@ -510,18 +608,40 @@ function skill(k, v) {
   return pv ? ` Last time: ${pv[1]}.` : '';
 }
 
-export const nums = () =>
-  Object.keys(SKILL)
-    .map(k => {
-      const [title, unit, , how] = SKILL[k],
-        v = (save.hist[k] || []).map(x => x[1]);
-      const words = v.length ? unit + trend(v) : how;
-      return `<div class="sk"><b>${v.length ? v.at(-1) : '–'}</b><span>${title}<small>${words}</small></span><svg viewBox="0 0 100 30">${curve(v)}</svg></div>`;
-    })
-    .join('');
+// The numbers on your profile, each once there is something to show. The steps are the furthest ones you came to, so they never go down.
+const CABLE = 'Needs a keyboard with a cable or Bluetooth.'; // the microphone can't move this number
+const row = (title, n, words, line = '') =>
+  `<div class="sk"><b>${n || '–'}</b><span>${title}${words.map(w => (w ? `<small>${w}</small>` : '')).join('')}</span><svg viewBox="0 0 100 30">${line}</svg></div>`;
+const stepRow = (title, k, steps, ...more) => {
+  const at = `step ${k + 1} of ${steps.length}`;
+  return row(title, k + 1, [src === 'mic' ? `${at}. ${CABLE}` : `${at}: ${steps[k].name}`, ...more]);
+};
+// was a line read with a keyboard, and a tune played back by ear? Before that a step is only a guess, and is not shown
+const readOnce = () => !!save.rs || save.top?.line !== undefined || !!save.hist.line?.length;
+const earOnce = () =>
+  save.top?.ear !== undefined ||
+  !!save.real ||
+  !!save.ear[1] ||
+  LESSONS.some(l => stepsOf(l).some((p, k) => kind(p) === 'Ear' && save.pd[l.id]?.[k]));
+export function nums() {
+  const mic = src === 'mic',
+    tunes = save.unseen?.ids?.length,
+    met = tunes ? `${many(tunes, 'real tune')} read` : '',
+    keys = SC1.filter(levelFor).length,
+    v = (save.hist.read || []).map(x => x[1]);
+  return [
+    readOnce()
+      ? stepRow('Reading lines', topStep(), STEPS, met)
+      : met
+        ? row('Reading lines', 0, [mic ? CABLE : 'Play a reading line.', met])
+        : '',
+    earOnce() ? stepRow('By ear', Math.max(save.top?.ear ?? 0, save.ear[0]), EARS) : '',
+    keys ? row('Steady keys', keys, [`${keys} of ${SC1.length}`]) : '',
+    v.length ? row('Reading speed', v.at(-1), [`seconds a note${mic ? `. ${CABLE}` : trend(v)}`], curve(v)) : '',
+  ].join('');
+}
 const trend = v => (v.length < 2 || v[0] === v.at(-1) ? '' : `, was ${v[0]}`);
 function curve(v) {
-  if (!v.length) return '';
   if (v.length < 2) return '<circle cx="50" cy="15" r="6" fill="currentColor"/>';
   const lo = Math.min(...v),
     hi = Math.max(...v),
@@ -578,15 +698,18 @@ function speedUp() {
   turn(rest ? 'whole' : first ? 'drum' : 'bpm', words, wait);
 }
 // The practice is over, or you had enough of it: back to the tune or the scale.
-// left: it was not clean in the end, and this is said about it
+// left: it was not clean in the end, and this is said about it. Then the band goes on slower, as the same speed would only bring the next stop
 function secOver(left) {
-  const {a, b, drill} = g.sec;
+  const {b, drill, all: [from, to] = []} = g.sec; // b: the last note you played, which may be the end of its hardest bar only
   stopTeaching();
   g.sec = null;
   g.tint = g.bars && new Set(onPage(g.p, g.bars));
   if (g.o.lead && g.p.part) return speedUp();
-  if (left) return inTime(a, g.ev[b], left);
-  if (g.o.lead) return drill ? inTime(0, g.ev[b]) : stepUp(a, b, g.ev[b]);
+  if (left) {
+    easeOff();
+    return inTime(from, g.ev[b], left);
+  }
+  if (g.o.lead) return drill ? inTime(0, g.ev[b]) : stepUp(from, to, g.ev[b]);
   secGo('Now from the top');
   if (src === 'mic') aim(0, true);
 }
@@ -608,18 +731,24 @@ function stepEnd(enough) {
   inTime(a, g.ev[b]);
 }
 // Slips in the practice stretch do not count in the result, they only decide whether it goes round again.
-// It goes round until it was clean twice in a row: once can be luck. After the fifth time you go on anyway, and it comes back tomorrow, so that nobody is stuck.
+// It goes round until it was clean twice in a row: once can be luck. After the fifth time you go on anyway, and it comes back on a later day, so that nobody is stuck.
+// When HARD rounds of it went wrong, only its hardest bar goes round, as the same task once more teaches little. That one clean twice, and all of it comes once.
+// When that one goes wrong too, in a tune for two hands, one hand is yours and the band plays the other (g.sec.one): until it was clean once, or ALONE rounds of it went wrong. Then both hands again.
 // A whole part of a tune is no such stretch: it goes on in time, and comes again in the tune. There four notes in five right, or two times, are enough.
 const CLEAN = 2,
-  MOST = 5,
+  MOST = 5, // of the stretch and its hardest bar together
+  HARD = 2, // a number to tune
+  ALONE = 2, // the same
   TIMES = 2;
-// It would not go today: the tune comes back tomorrow with these bars first (backAgain() in rehearsal.js). Only the tunes of the lessons have such a day. A scale and the chords of a key have days of their own (dues() in keys.js).
+// It would not go today: the tune is due from tomorrow on, and comes with these bars first (backAgain() in rehearsal.js). Another tune may come before it, and then no day is named (comesAgain()). Only the tunes of the lessons have such a day, and not that of a reunion. A scale and the chords of a key have days of their own (dues() in keys.js).
 function leaveIt(p) {
-  if (p.loop || p.added || !LESSONS.some(l => allOf(l).includes(p))) return 'Enough of it for today. ';
-  tomorrow(p);
-  pm(p).hard = 1;
-  store();
-  return 'It comes back tomorrow. ';
+  if (!isLight() && !p.loop && !p.added && !p.half && LESSONS.some(l => allOf(l).includes(p))) {
+    tomorrow(p);
+    pm(p).hard = 1;
+    store();
+    return comesAgain(p.id) + ' ';
+  }
+  return 'Enough of it for today. ';
 }
 export function secEnd() {
   const s = g.sec,
@@ -630,10 +759,40 @@ export function secEnd() {
   s.r = [];
   if (s.drill) return drillEnd(!slips && steady);
   s.times++;
-  s.clean = slips ? 0 : s.clean + 1;
-  if (g.p.part ? s.times >= TIMES || slips <= (s.b - s.a + 1) / 5 : s.clean >= CLEAN) return secOver();
-  if (s.times >= MOST) return secOver(leaveIt(g.p));
-  secGo(...onceMore(s.clean, s.times));
+  s.clean = slips || s.one ? 0 : s.clean + 1; // with one hand it is not clean yet
+  const clean = s.clean >= CLEAN;
+  if (g.p.part ? s.times >= TIMES || slips <= (s.b - s.a + 1) / 5 : clean && !s.small) return secOver();
+  if (s.times >= MOST || s.full) return secOver(leaveIt(g.p));
+  if (!g.p.part && slips) {
+    s.fails++;
+    for (const i of s.bad) {
+      const bar = barNo(g.p, g.ev[i].p);
+      if (i >= s.a && i <= s.b) s.hard.set(bar, (s.hard.get(bar) || 0) + 1);
+    }
+  }
+  const only = !g.p.part && !s.small && s.fails >= HARD && smaller();
+  // more failed rounds than HARD: the smallest stretch there is went wrong too
+  const hand = slips && s.fails > HARD && !s.alone && g.o.hand === 'b' && src !== 'mic' && weakHand(g);
+  const fresh = (...a) => {
+    secGo(...a, true);
+    showBar(g.ev.slice(s.a, s.b + 1).flatMap(e => (own(e).length ? {...e, n: own(e)} : [])));
+  };
+  if (only) fresh(only, 'again', posture());
+  else if (s.one && (!slips || s.alone >= ALONE)) {
+    s.one = '';
+    fresh('Now both hands', 'hands', '');
+  } else if (hand) {
+    s.one = hand;
+    s.alone = 1;
+    const [mine, theirs] = hand === 'l' ? ['left', 'right'] : ['right', 'left'];
+    fresh(`${upper(mine)} hand only. The band plays the ${theirs}.`, mine, '');
+  } else if (clean) {
+    larger();
+    secGo('Now all of it', 'whole', '', true);
+  } else {
+    if (s.one) s.alone++;
+    secGo(...onceMore(s.clean, s.times));
+  }
   if (src === 'mic') aim(s.a, true);
 }
 // what is said between two rounds, and after a second one that went wrong a word about how you sit
@@ -662,9 +821,11 @@ async function whole(left = '') {
   clearPage();
   await to.play();
   if (!g) return; // no piano, and the player knows
+  const slower = left && g.lead; // where you lead, the speed is yours
+  if (slower) easeOff();
   if (g.lead) countIn(0, '', TURN);
   else upTo(0, TURN);
-  turn('whole', `${left}Now the whole tune`, TURN);
+  turn('whole', `${left}Now the whole tune${slower ? ', slower' : ''}`, TURN);
 }
 
 // After a finished run in a lesson: offer the next part. In the rehearsal its own signs say what is next.

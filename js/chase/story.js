@@ -7,7 +7,9 @@ import {lastOpen} from '../play/progress.js';
 export const placeName = () => VENUE[lastOpen()].name;
 export const story = () =>
   `The route of the day, to your next gig: ${gigNameOf(lastOpen())}. The van is another band after the same booking. You have one try.`;
-// how it ended. why: 'time', 'caught' or 'left'
-export const ending = why =>
-  ({time: () => `${placeName()}: you were there first.`, left: () => 'You turned off the road.'})[why]?.() ??
-  'The other band got you.';
+// how it ended. why: 'time', 'caught' or 'left'. won: a free run has come to the next town
+export const ending = ({why, won}) =>
+  ({
+    time: () => (won ? 'You were there first.' : `${placeName()}: you were there first.`),
+    left: () => 'You turned off the road.',
+  })[why]?.() ?? 'The other band got you.';

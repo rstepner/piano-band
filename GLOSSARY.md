@@ -11,7 +11,7 @@ Where the game opens: the stage with your band, and three signs in front of it.
 One of the three ways in from the first screen: the career, the rehearsal, the bookings. The chase has signs too, and so does printed music: say which you mean.
 
 **Profile**:
-The page with your level, your account, your numbers and the wheel of keys.
+The page with your level, your account, your numbers and the wheel of keys. Until the first scale, your band is there in place of the wheel.
 
 **Wheel of keys**:
 The ring of all keys on the profile. A tap on a key opens its scale and its chords.
@@ -40,6 +40,10 @@ _Avoid_: Level, unit, course
 **Choice of tune**:
 Two tunes for one lesson, of which the player picks one. The lesson is learned with either.
 _Avoid_: Second tune (that one is played as well)
+
+**Face**:
+One tune with another left hand: whole chords, broken chords or rocking chords. In the studio the player picks one for Ode to Joy. It is not judged.
+_Avoid_: Version, arrangement (that one is what the band plays)
 
 **Step**:
 One thing to play inside a lesson, such as a drill, a scale or its tune.
@@ -72,7 +76,7 @@ The last stop of a place, played with the band in one go. Passing it opens the n
 _Avoid_: Boss, exam, final stage, concert (except in the hall)
 
 **Crowd**:
-How many people stayed to the end of a gig. It is the score of that gig, and shows on its result only.
+How many people stayed to the end of a gig. It is the score of that gig, and shows on its result only. It claps after the last note, as loud as you played well. The recording in the studio has none.
 
 **Refresher**:
 One or two short things to play right before a gig, for what that gig tests.
@@ -81,7 +85,7 @@ One or two short things to play right before a gig, for what that gig tests.
 The short scene that begins a gig, made for its place.
 
 **Booking**:
-A paid job outside the career: a new tune, a short lesson on it, then one take of the whole song. The third sign of the first screen.
+A paid job outside the career: a new tune, a short lesson on it, then one take of the whole song. The third sign of the first screen. Each place gives it a job: to play softly, to play alone, to keep going while the band drops out, to hold a long note until the band goes on, or to play it once more, faster. Done, it brings one more tip. Missed, it costs nothing.
 _Avoid_: Side quest, gig
 
 **Coins**:
@@ -104,12 +108,16 @@ _Avoid_: Using it for a place
 ## Practice
 
 **Sitting**:
-All that the game has planned for today, behind the career sign: what comes back, a round of the keys you know, what is next on the road. It is the only plan for the day.
+All that the game has planned for today, behind the career sign: what comes back, a round of the keys you know, a line to read or a tune by ear, what is next on the road, and the encore. After the finale, one tune, your own music, a solo or a key takes the place of what is next on the road. It is the only plan for the day.
 _Avoid_: Session, daily rehearsal, Today
 
 **Reunion**:
 The first sitting after a long break. It starts with a tune you know.
 _Avoid_: Comeback, streak
+
+**Encore**:
+The last part of a sitting: a tune that is yours, picked from two, with everyone who is in the band. It is not judged and never stops.
+_Avoid_: Using it for the end of a gig
 
 **Rehearsal**:
 The way in for the basics, and the second sign of the first screen: the warm-up, the songbook and the chase.
@@ -189,6 +197,10 @@ A tune with its notes right and not yet in time, or by microphone, which can't h
 A new tune that returns the next day, again a week later, and once more a month after that. One that is not yours yet returns every day.
 _Avoid_: Review, spaced repetition
 
+**First time**:
+The first whole run of a lesson tune, as you played it, kept to be heard. When the tune comes back after a week or a month and goes better, a button plays it.
+_Avoid_: Recording (that is in the studio), replay
+
 ## The chase
 
 **Chase**:
@@ -204,8 +216,11 @@ Obstacles of the chase. A ramp takes a scale, and on some ramps the band stops a
 **Route of the day**:
 The first run of a day: one minute, on the same road for everybody.
 
+**Free run**:
+Every run after the route of the day, for what you choose. After about a minute and a half you come to the next **town**: get there and you were there first. The next run goes on to another town, in another key you know and a little faster. A town is no place of the road.
+
 **Sprint**:
-A scale against the clock, on the road of the chase, beside your **ghost**, which is your own best sprint.
+A scale against the clock, on the road of the chase, beside your **ghost**, which is your own best even sprint.
 
 ## The story
 

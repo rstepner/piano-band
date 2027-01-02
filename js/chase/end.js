@@ -4,10 +4,10 @@
 import {many} from '../util.js';
 import {ending} from './story.js';
 
-const metres = ({metres, why}) => `<h2>${many(metres, 'metre')} <small>${ending(why)}</small></h2>`;
-// the route of the day has a best of its own
-const best = ({metres, best, daily}) =>
-  daily ? '' : metres > best ? '<p>Your best yet.</p>' : best ? `<p>Your best is ${best}.</p>` : '';
+const metres = facts => `<h2>${many(facts.metres, 'metre')} <small>${ending(facts)}</small></h2>`;
+// only of free runs: the route of the day has a best of its own
+const best = ({metres, best, goal}) =>
+  !goal ? '' : metres > best ? '<p>Your best yet.</p>' : best ? `<p>Your best is ${best}.</p>` : '';
 const practised = ({practised}) => (practised ? `<p>${practised}</p>` : ''); // practice.js
 const counted = ({counted}) => (counted ? `<p><b>${counted.words}</b></p>` : ''); // practice.js too
 const slow = ({slow}) => (slow ? `<p>${slow}</p>` : ''); // reading.js
@@ -18,8 +18,10 @@ const daily = ({metres, daily}) =>
     ? `<p>That was the route of the day.${!daily.best ? '' : metres > daily.best ? ' Your best yet.' : ` Your best is ${daily.best}.`}</p>`
     : '';
 // what comes next. In the rehearsal the button shows it (chase.js)
-const next = ({onward, daily}) =>
-  onward ? '' : `<p class="next">Press any key ${daily ? 'to choose a free run' : 'to go again'}.</p>`;
+const next = ({onward, daily, won}) =>
+  onward
+    ? ''
+    : `<p class="next">Press any key ${daily ? 'to choose a free run' : won ? 'to ride on to the next town' : 'to go again'}.</p>`;
 
 const SECTIONS = [
   metres,

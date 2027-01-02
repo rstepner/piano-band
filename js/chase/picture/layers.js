@@ -5,6 +5,7 @@
 import {calm} from '../../state.js';
 import {bits} from './bits.js';
 import {boost} from './boost.js';
+import {board} from './far.js';
 import {houses} from './houses.js';
 import {pulse} from './pulse.js';
 import {rider} from './rider.js';
@@ -19,6 +20,7 @@ export const LAYERS = [
   road,
   pulse,
   houses,
+  board,
   rush,
   ahead,
   // beside the rider

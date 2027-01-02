@@ -106,6 +106,8 @@ export function keyUp(m) {
   if (!foot) damp(m);
   else if (ringing.has(m)) waiting.add(m);
 }
+// does key m still sound, as it is down or the pedal is?
+export const sounds = m => foot || held.has(m);
 export function footTo(down) {
   foot = down;
   if (!down) [...waiting].forEach(damp);

@@ -1,4 +1,4 @@
-// The small road of a song you added (added.js), found in its own notes.
+// The small road of a song you added (added.js), or of one in the songbook that no lesson teaches (roadSong() in pieces.js), found in its own notes.
 //   the band plays it, its parts a few at a time, and the whole song. Beside the road stand two warm-ups: the scale of its key and its main chords
 // screens/home.js draws it, and play/rehearsal.js plays what you tap.
 
@@ -233,8 +233,11 @@ export function stopsOf(p) {
     {id: 'chords', name: 'Warm-up: main chords', icon: 'chords', parts: ['chords'], side: true},
   ].map(s => ({
     ...s,
-    // the whole song: played, and yours
-    done: s.id === 'whole' ? [!!save.fin[p.id], !!save.mine[p.id]] : s.parts.map(x => had(p).includes(x)),
+    // the whole song: played, and for one you added also yours. The songbook asks for no more than to play it
+    done:
+      s.id === 'whole'
+        ? [!!save.fin[p.id], ...(p.road ? [] : [!!save.mine[p.id]])]
+        : s.parts.map(x => had(p).includes(x)),
   }));
 }
 

@@ -1,12 +1,13 @@
 // First run: your piano, then the dream.
 
-import {$, byKeys, flow, save, src, to} from '../state.js';
+import {$, byKeys, flow, save, src, store, to} from '../state.js';
 import {rouse, tuneUp} from '../sound.js';
 import {fetchArt, ic, pianoPic} from '../draw/art.js';
 import {
   canKeys,
   connect,
   keysApp,
+  listenFree,
   micHelp,
   trouble,
   useKeys,
@@ -16,7 +17,7 @@ import {
   wire,
 } from '../piano/input.js';
 import {LESSONS} from '../content/lessons.js';
-import {DREAMING, dream, dreamHall, obEnd, onward} from '../play/dream.js';
+import {DREAMING, decide, dream, dreamHall, obEnd, onward} from '../play/dream.js';
 import {rehearse} from '../play/rehearsal.js';
 import {onTurn} from './edges.js';
 import '../chase/chase.js'; // its page has to be there, see covers
@@ -64,22 +65,21 @@ function pianos(failed) {
       : '',
     ways = [
       keys,
-      way(
-        'mic',
-        ...(failed === 'mic' ? ['again', 'Try again'] : ['mic', 'Microphone']),
-        'For a piano without either',
-        mic,
-      ),
+      way('mic', ...(failed === 'mic' ? ['again', 'Try again'] : ['mic', 'Microphone']), 'For any other piano', mic),
       way('screen', 'right', 'No piano here', 'Try it on the screen'),
     ];
-  return `${head(failed)}<div class="pianos">${(mic ? [ways[1], ways[0], ways[2]] : ways).join('')}</div>${canKeys ? '' : `<p>Piano with a USB cable or Bluetooth? This browser can't hear it. Open this page in ${keysApp()}.</p>`}<p class="kept">With the microphone, your reading results are not kept.</p>`;
+  return `${head(failed)}<div class="pianos">${(mic ? [ways[1], ways[0], ways[2]] : ways).join('')}</div>${canKeys ? '' : `<p>Piano with a USB cable or Bluetooth? This browser can't hear it. Open this page in ${keysApp()}.</p>`}`;
 }
 // where it goes from the page of the piano: who plays already goes back to the first screen
 const beyond = () => (save.ob ? DREAMING + 1 : DREAMING);
 let since = 0; // when the page came up: a key that is still coming in, or the one that tries the piano, chooses nothing
+const HEARD = 1000; // ms that the page of the piano says that it hears yours
+let heard = 0; // the timer of that
 export function ob(k, failed) {
   flow.ob = k;
   since = performance.now();
+  clearTimeout(heard);
+  heard = 0;
   const o = $('ob');
   o.hidden = false;
   menu(false);
@@ -87,21 +87,26 @@ export function ob(k, failed) {
   if (k === 0) {
     fetchArt(dreamHall()); // the hall comes next
     const off = failed === 'piano' || failed === 'silent',
-      way = save.ob ? ['class="round back" ', 'Back', ic('back')] : ['', 'Skip', 'Skip'];
-    o.innerHTML = `<div class="find${off ? ' none' : ''}">${failed === 'mic' ? '' : pianoPic(off)}${pianos(failed)}</div><button ${way[0] || 'class="round" '}data-ob="skip" aria-label="${way[1]}">${way[2]}</button>`;
+      back = save.ob // who is new has no way past this page but the three of it
+        ? `<button class="round back" data-ob="skip" aria-label="Back">${ic('back')}</button>`
+        : '';
+    o.innerHTML = `<div class="find${off ? ' none' : ''}">${failed === 'mic' ? '' : pianoPic(off)}${pianos(failed)}</div>${back}`;
+    if (!save.ob) listenFree(); // a key of a piano that is there already is an answer too (obKey)
   } else if (k === DREAMING) {
     // The hall. Who is new chooses: the first lesson, which is what any key of the piano does, or the test, which has the lowest one. Who comes back for the test only presses a key.
     o.innerHTML = save.ob
-      ? `<button class="hall" data-ob="aud" aria-label="Play the piano">${dreamHall()}${PRESS}</button><div class="quiz"><p>Play what you can. This finds your level. A long wait counts as a slip.<small>For who can read notes. Press any key to start.</small></p><button data-ob="skip">Skip</button></div>`
-      : `<div class="hall">${dreamHall()}</div><div class="quiz new"><div><button class="main" data-ob="skip">I'm new to piano</button><p>You start with the very first key.${keyHint('Or press any key.')}</p></div><div><button data-ob="aud">Find my level</button><p>A short test, for who can read notes and play a tune. A long wait counts as a slip.${keyHint('Or press the lowest key.')}</p></div></div>`;
+      ? `<button class="hall" data-ob="aud" aria-label="Play the piano">${dreamHall()}${PRESS}</button><div class="quiz"><p>Play what you can, to find your level. Any speed is fine, if you keep it even. A long wait counts as a slip.<small>Press any key to start.</small></p><button data-ob="skip">Skip</button></div>`
+      : `<div class="hall">${dreamHall()}</div><div class="quiz new"><div><button class="main" data-ob="skip">I'm new to piano</button><p>Play your first tune in a few minutes. No music reading needed.</p></div><div><button data-ob="aud">Find my level</button><p>For people who can already read notes and play a tune. Any speed is fine, if you keep it even. A long wait counts as a slip.</p></div><p>One day you play here. It starts in your garage.${wantMic || src === 'mic' ? '<small>The microphone cannot hear wrong keys, and in a chord only the top note.</small>' : ''}</p></div>`;
     if (!src && !wantMic) wire();
   } else {
     const fresh = !save.ob;
     obEnd();
-    fresh ? rehearse(LESSONS[0]) : front();
+    if (!fresh) return front();
+    save.ob = 1;
+    store();
+    rehearse(LESSONS[0]);
   }
 }
-const keyHint = t => (byKeys() ? `<small>${t}</small>` : '');
 onTurn(() => flow.ob === DREAMING && $('ob').querySelector('[data-ob=aud]') && ob(flow.ob));
 
 // The setup, the warm-up page, the chase and the sprint cover the game: Tab and a screen reader must not reach what is under them.
@@ -147,9 +152,15 @@ $('ob').onclick = async e => {
     return dream();
   }
   if (a === 'on') return onward();
+  if (a === 'low' || a === 'stay') return decide(a === 'low');
 };
-// A key of the piano in the hall, before the test (onkey.js)
+// A key of the piano before the test (onkey.js). On the page of the piano it says that it is heard, and goes on. In the hall it chooses.
 export function obKey(m) {
+  if (flow.ob === 0 && byKeys() && !flow.busy && !heard) {
+    $('ob').querySelector('h2').textContent = 'We hear your piano!';
+    heard = setTimeout(() => ob(beyond()), HEARD);
+    return;
+  }
   if (flow.ob !== DREAMING || flow.busy || performance.now() - since < 1200) return;
   if (save.ob || m <= 36) return dream();
   rouse();

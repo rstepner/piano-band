@@ -122,7 +122,8 @@ function tone(type, f0, f1, t, len, vol, cut) {
 // The recorded band, if it is here. Not with the mic open: it would hear the band as your piano.
 const real = (set = 'band') => src !== 'mic' && rec.ready(set);
 export const kick = t => (real() ? rec.kick(out, t) : tone('sine', 140, 42, t, 0.28, 0.8));
-export const snare = t => (real() ? rec.snare(out, t) : shot(noise, t, 0.3, {type: 'highpass', f: 2500, len: 0.15}));
+export const snare = (t, v = 1) =>
+  real() ? rec.snare(out, t, 0.26 * v) : shot(noise, t, 0.3 * v, {type: 'highpass', f: 2500, len: 0.15});
 export const hat = (t, v) => (real() ? rec.hat(out, t, v) : shot(noise, t, v, {type: 'highpass', f: 7500, len: 0.05}));
 export const brush = (t, v, len) => shot(noise, t, v, {type: 'bandpass', f: 3600, q: 0.5, len}); // a wire brush on the snare
 // the air when something goes by: it swells for so many seconds, and is gone soon after
@@ -207,6 +208,21 @@ export const pno = (m, t, len, v, least = 0.45) => {
       [4, 0.15],
     ])
       tone('sine', hz(m) * k, hz(m) * k, t, l * 0.5, v * x);
+};
+// A note that the pedal holds, up to its end: it fades slowly, where pno() stops after 3 seconds.
+export const ringOn = (m, t, len, v) => {
+  if (real('piano')) return rec.piano(out, m, t, v * 2, len);
+  const o = ctx.createOscillator(),
+    g = ctx.createGain();
+  o.type = src === 'mic' ? 'sine' : 'triangle';
+  o.frequency.value = hz(m);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(v, t + 0.006);
+  g.gain.exponentialRampToValueAtTime(v * 0.3, t + len);
+  g.gain.linearRampToValueAtTime(0.0001, t + len + 0.15);
+  o.connect(g).connect(out);
+  o.start(t);
+  o.stop(t + len + 0.18);
 };
 export const root = ch => {
   const m = 36 + chordOf(ch).bass;

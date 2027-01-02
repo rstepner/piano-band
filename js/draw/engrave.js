@@ -11,7 +11,7 @@
 //   calls:[bar,...] (the band plays them for you, so they are faint)
 //   joins      with hand: before this beat the other hand is yours too, and not faint
 //   dyn:[[beat,'pp'|'p'|'mf'|'f'|'<'|'>'|''],...], phr:[[beat of the first note, beat of the last note],...]
-// names: draw the letter of the top note, or the chord's name, under the staff the notes are on, for each staff. A tune over chords has its letters in a row above theirs. hand: 'l' or 'r' makes the other hand faint.
+// names: draw the letter of the top note, or the chord's name, under the staff the notes are on, for each staff. A tune over chords has its letters in a row above theirs. hand: 'l' or 'r' makes the other hand faint, and '1' all that does not begin on beat 1 of its bar.
 // full: the music has the page to itself: bigger, over two lines when they fit, and a left hand alone gets only its own staff.
 //
 // line: all of it on one line, the bars as close as that takes. For a few bars.
@@ -26,10 +26,24 @@
 //   events  for each event: x, system, bar (counted on the page from 0), top and bottom (y in its line)
 //   drawn   every printed note, chord and rest with the length its shape says, for tests/content.test.js
 // Inside a line: .bar (tint, one a bar), .ev with data-i (all that belongs to one event).
-// In it <ellipse> is a note head, with its key in data-m: .low on the lower staff, .tied when it only carries on a note that was struck before. .name is the letter, .name.chord the chord.
+// In it <ellipse> is a note head, with its key in data-m: .low on the lower staff, .lh of the left hand on the upper one, .tied when it only carries on a note that was struck before. .name is the letter, .name.chord the chord.
 // Every sign says what it is in data-g, by its name in glyphs.js.
 
-import {FLATS, KS_DN, KS_UP, SHARPS, barFrom, barLen, barNo, inHand, namesOf, pass, pedals, top} from '../music.js';
+import {
+  FLATS,
+  KS_DN,
+  KS_UP,
+  SHARPS,
+  barFrom,
+  barLen,
+  barNo,
+  inHand,
+  namesOf,
+  onOne,
+  pass,
+  pedals,
+  top,
+} from '../music.js';
 import {GLYPH} from './glyphs.js';
 
 const INK = '#35102e';
@@ -289,8 +303,10 @@ export function sheet(
   for (const b of bars) for (const s of b.segs) s.bar = b.b;
   // what the band plays for you is faint: the hand you leave out, and the bars you only listen to
   const call = s => p.calls?.includes(s.bar),
+    begins = s => (s.rest ? s.t : p.ev[s.i].p), // a note that is held over a bar line began before it
     away = s =>
-      call(s) || (hand !== 'b' && s.left !== (hand === 'l') && !((s.rest ? s.t : p.ev[s.i].p) < p.joins - EPS)),
+      call(s) ||
+      (hand === '1' ? !onOne(p, begins(s)) : hand !== 'b' && s.left !== (hand === 'l') && !(begins(s) < p.joins - EPS)),
     faint = (s, g) => (g && away(s) ? `<g opacity="${call(s) ? 0.45 : 0.25}">${g}</g>` : g);
   // your notes of each event, and what is written under them, for each staff
   const yours = p.ev.map(() => staves.map(() => []));
@@ -668,7 +684,7 @@ export function sheet(
       hi = s.heads[s.heads.length - 1].pos,
       dots = new Set(),
       alone = s.base < 1 && s.run.length === 1;
-    const cls = [st && 'low', s.from && 'tied'].filter(Boolean).join(' '),
+    const cls = [st ? 'low' : grand && s.left && 'lh', s.from && 'tied'].filter(Boolean).join(' '),
       kind = cls && ` class="${cls}"`;
     let g = '';
     const ledger = pos => {
@@ -968,7 +984,7 @@ export function sheet(
         if (on(t) && t < end && c !== p.h[j - 1])
           s += text(xAt(t) - 1.25 * h, y0 + 13, pretty(c), 15, 'text-anchor="start"');
       });
-    if (p.swing && !L) s += swing(p.sym ? x0 - 74 : x0, y0 + 20); // beside the first chord name
+    if (p.swing && !L) s += swing(p.sym ? Math.max(3, x0 - 74) : x0, y0 + 20); // beside the first chord name, and not over the edge
     // the pause sign: over the staff, clear of the notes
     for (const [t] of p.holds || []) {
       if (!on(t)) continue;
@@ -1078,4 +1094,10 @@ function swing(x, y) {
     line(`M${x + 36} ${y - 13}v-3h7M${x + 51} ${y - 16}h7v3`, 1) +
     `<path transform="translate(${x + 44.8} ${y - 13.5}) scale(1.7)" d="${GLYPH.t3}" fill="${INK}"/>`
   }</g>`;
+}
+
+// How p begins, as a picture for a card: as many bars as stand in the box. wide: of the page it is taken from. fit: 'meet' shows all of that, 'slice' fills the box. high: of that page, past: how much wider it is than what is shown.
+export function firstBars(p, wide, fit, {high = 200, past = 20} = {}) {
+  const {svg, rows} = sheet(p, {width: wide + past, height: high, names: false});
+  return `<svg viewBox="0 ${rows[0].y} ${wide} ${rows[0].high}" preserveAspectRatio="xMinYMid ${fit}" aria-hidden="true">${svg}</svg>`;
 }

@@ -22,7 +22,7 @@ const LINE = {
     return {
       pic: starPic('', ''),
       hollow: had,
-      text: `Learn ${l.nick}`,
+      text: l.nick,
       far: had ? `needs ${needed(n)} of ${n} notes` : '',
       go: () => rehearse(l, true),
     };
@@ -62,16 +62,15 @@ let go = null; // the way of the first line that is not done, while the list is 
 export const asking = () => !!go;
 export const goFirst = () => go();
 
-function open(head, list) {
+// A list over the page. lines: as LINE makes them, with done for what has a tick. first: the place of the yellow one. cls: for style.css
+export function listOf(head, lines, first, cls = '') {
   if (g || flow.busy || go) return;
-  const lines = list.map(line),
-    first = list.findIndex(n => !n.done);
   document.body.insertAdjacentHTML(
     'beforeend',
-    `<dialog id="needs" aria-label="${head}"><button class="round" data-need="-1" aria-label="Close">${ic('close')}</button><h2>${head}</h2>${lines
+    `<dialog id="needs" class="${cls}" aria-label="${head}"><button class="round" data-need="-1" aria-label="Close">${ic('close')}</button><h2>${head}</h2>${lines
       .map(
-        ({pic, text, far, hollow}, i) =>
-          `<button data-need="${i}" class="${list[i].done ? 'done' : i === first ? 'first' : ''}"${list[i].done ? ' disabled' : ''}><em${hollow ? ' class="hollow"' : ''}>${pic}</em><b>${text}</b><span>${far}</span>${ic(list[i].done ? 'ok' : 'next')}</button>`,
+        ({pic, text, far, hollow, done}, i) =>
+          `<button data-need="${i}" class="${done ? 'done' : i === first ? 'first' : ''}"${done ? ' disabled' : ''}>${pic ? `<em${hollow ? ' class="hollow"' : ''}>${pic}</em>` : ''}<b>${text}</b><span>${far}</span>${ic(done ? 'ok' : 'next')}</button>`,
       )
       .join('')}</dialog>`,
   );
@@ -94,6 +93,13 @@ function open(head, list) {
   box.showModal();
   box.querySelector('.first').focus();
 }
+
+const open = (head, list) =>
+  listOf(
+    head,
+    list.map(n => ({...line(n), done: n.done})),
+    list.findIndex(n => !n.done),
+  );
 
 // the locked gig of venue v
 export const askGig = v => open(`Before the ${gigInText(v)}`, needs(v));

@@ -27,6 +27,7 @@ export const turnIn = b => !!g.p.calls?.includes(b) || !!g.p.jam?.bars.includes(
 
 // One more rests, as long as there is somebody who can. The drummer alone leaves out the hi-hat (slot() in band.js).
 function rest() {
+  if (g.o.encore) return; // there all of them play to the end
   const most = g.n > 1 ? g.n - 1 - soloLeads() : g.n;
   g.rests = Math.min(most, g.rests + 1);
   g.weak = 0;

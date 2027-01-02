@@ -6,6 +6,7 @@
 // gear    what you must own from the shop (shop.js), or a thing of its shelf that pays as much or more. The first ones need nothing, so there are always coins to earn
 // places  where it suits, best first: 'books' (book store), 'party', 'wedding', 'lobby' (hotel), 'mall'
 // parts   for the short lesson before it: [name, first bar, last bar, beats that lead in], see sections.js
+// stay    for a tune that suits a wedding but has no note of two beats or more: the beat the band stays on there (stayOf() in play/jobs.js)
 // The rest is as in any tune (tune.js). Ids are saved with the player's progress, so they stay as they are.
 //
 // Fingers: no source prints any for these songs, so hand has only the ones to start on, chosen for the game.
@@ -359,6 +360,7 @@ export const BOOKINGS = [
     opens: 3,
     gear: 'night',
     places: ['wedding', 'lobby', 'books'],
+    stay: 41, // the last chord before the tune comes back
     parts: [
       ['Main tune', 1, 8],
       ['Middle', 9, 14],
@@ -490,6 +492,7 @@ export const BOOKINGS = [
     opens: 6,
     gear: 'spots',
     places: ['lobby', 'books', 'wedding'],
+    stay: 14.75, // under the long note that ends the second line
     parts: [
       ['First line', 1, 4],
       ['Second line', 5, 8],

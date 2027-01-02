@@ -5,7 +5,7 @@ import {$, cur, flow, g, paused, save, seq, setCur, setG, setPaused, sleep, src,
 import {ctx, moving, nudge, rouse} from '../sound.js';
 import {hideKeys, hold, nap, say, strike, tell} from '../draw/stage.js';
 import {wired} from '../piano/input.js';
-import {freshPiece} from './part.js';
+import {encoring, freshPiece} from './part.js';
 import {piece} from '../content/pieces.js';
 import {draw} from '../draw/sheet.js';
 import {roomNoise} from '../piano/mic.js';
@@ -88,9 +88,9 @@ export const drowse = () => {
   wl?.release().catch(() => {});
   wl = null;
 };
-// the bars that went wrong are kept for next time, from runs of the whole tune only. at: the events to take them from, if not the wrong ones
+// the bars that went wrong are kept for next time, from runs of the whole tune only, and not from an encore. at: the events to take them from, if not the wrong ones
 export function keepSlips(all, at) {
-  if (!g || !g.o.song || g.p.part || g.p.after || g.hear || g.o.slip || !(all || g.bad.size)) return;
+  if (!g || !g.o.song || g.p.part || g.p.after || g.hear || g.o.slip || encoring() || !(all || g.bad.size)) return;
   pm(g.p).slips = [...new Set([...(at || g.bad)].map(i => barNo(g.p, g.ev[i].p)))].sort((a, b) => a - b);
   store();
 }

@@ -8,7 +8,7 @@ import {nextWon} from '../content/soloist.js';
 import {brings, levelledUp} from '../play/why.js';
 import {esc, ic, placePic, ringPic, roadPic, roadY, starPic, tableau} from '../draw/art.js';
 import {MEMBERS} from '../content/members.js';
-import {band, member, shadow, you} from '../draw/people.js';
+import {band, shadow, you} from '../draw/people.js';
 import {onPage, page, redden, veil} from '../draw/sheet.js';
 import {sharps} from '../draw/wheel.js';
 import {begin} from '../play/copy.js';
@@ -23,7 +23,9 @@ import {STARS, UNHEARD, apart, count} from '../play/score.js';
 import {TAKES, gig, pick} from '../play/sets.js';
 import {said, tellHow} from '../play/tale.js';
 import {opening} from '../scenes/scenes.js';
-import {playTape, taped} from '../play/tape.js';
+import {taped} from '../play/recorder.js';
+import {hush, playFirst, playTape} from '../play/tape.js';
+import {checkDelay} from '../piano/delay.js';
 import {useScreen} from '../piano/input.js';
 import {performAgain} from '../play/bookings.js';
 import {countUp, highKey, openBookings} from './bookings.js';
@@ -31,6 +33,7 @@ import {onTurn, win} from './edges.js';
 import {enter, front} from './front.js';
 import {at, path, tapStop} from './home.js';
 import {asking, goFirst} from './needs.js';
+import {nextCard} from './nextmember.js';
 import {choosing, startSet} from './setlist.js';
 import {card, ui, view} from './page.js';
 import {wayOut} from '../play/part.js';
@@ -41,9 +44,15 @@ if (!isPiece(save.piece)) save.piece = 'L1';
 
 // the result: your stars over the band, Again and Next
 document.body.insertAdjacentHTML('beforeend', '<section id="res" hidden aria-label="Result"></section>');
-const WORD = {shade: 'Shades', over: 'Tune', ped: 'Pedal'};
+const twoLines = (a, b) => `${a}<tspan x="0" dy="24">${b}</tspan>`, // as the stars stand close together
+  WORD = {
+    shade: twoLines('Loud and', 'soft'),
+    over: twoLines('Tune', 'on top'),
+    ped: 'Pedal',
+    chart: twoLines('Chord', 'names'),
+  };
 
-// Who comes next: a shadow that takes on its colours from the feet up, with a dot for each thing that brings them: the sign of the skill, gold once it is done. What this run did pops in.
+// Who comes next (nextmember.js). What this run did pops in.
 // Nobody is shown when all are in, or when the next one cannot be found yet.
 let had = MEMBERS.map((_, i) => dotsOf(i)); // the dots at the last result
 function nextMember(crowd) {
@@ -52,18 +61,7 @@ function nextMember(crowd) {
   had = MEMBERS.map((_, k) => dotsOf(k));
   if (i === MEMBERS.length) return crowd ? nextInstrument() : '';
   if (!near(i)) return '';
-  const {name, icon, dots} = MEMBERS[i],
-    [left, top, w, h] = [-60, -166, 120, 170],
-    lit = (h * had[i]) / dots, // so much of them has its colours
-    dot = (_, k) => `<i class="${k < had[i] ? 'ok' : ''}${k >= was[i] && k < had[i] ? ' pop' : ''}">${ic(icon)}</i>`;
-  return (
-    `<div class="nm" role="img" aria-label="Next: ${name.toLowerCase()}, ${had[i]} of ${dots}"><svg viewBox="${left} ${top} ${w} ${h}">${shadow(i)}` +
-    (lit
-      ? `<svg x="${left}" y="${top + h - lit}" width="${w}" height="${lit}" viewBox="${left} ${top + h - lit} ${w} ${lit}">${member(i)}</svg>`
-      : '') +
-    `</svg>` +
-    `<div>${Array.from({length: dots}, dot).join('')}</div></div>`
-  );
+  return nextCard(i, was[i], had[i]);
 }
 
 // the last concert went well: you at the piano of the dream, in its coat
@@ -105,7 +103,7 @@ function missed(talk) {
     high += h;
   }
   const well = all - wrong.length;
-  return `<div class="missed"><h2>${talk?.head || (well ? `${well} of ${all} bars ${!missedNotes.size ? 'good' : src === 'mic' ? 'heard' : 'right'}` : 'A tricky one')}</h2>${talk ? block([talk.note || talk.good, talk.fix], 'review') : ''}<svg viewBox="0 0 ${wide} ${high}" preserveAspectRatio="${win.up ? 'xMidYMin' : 'xMinYMin'}" role="img" aria-label="To fix: bars ${barName(fix[0])} to ${barName(fix.at(-1))}">${music}</svg></div>`;
+  return `<div class="missed"><h2>${talk?.head || (well ? `${well} of ${all} bars ${!missedNotes.size ? 'good' : src === 'mic' ? 'heard' : 'right'}` : 'A tricky one')}</h2>${talk ? block([talk.note || talk.good, !talk.delay && talk.fix], 'review') : ''}<svg viewBox="0 0 ${wide} ${high}" preserveAspectRatio="${win.up ? 'xMidYMin' : 'xMinYMin'}" role="img" aria-label="To fix: bars ${barName(fix[0])} to ${barName(fix.at(-1))}">${music}</svg></div>`;
 }
 
 // A piece of the road under the picture, at the end of a gig: what you just finished, large and with its stars under it, and what comes next, under the Next button.
@@ -140,10 +138,10 @@ function over(v, won) {
   );
 }
 
-// won: which of the three stars. crowd: a gig, [stayed, room]
+// won: which of the three stars. crowd: a gig, [stayed, room, the most who stayed before]. It is empty for a gig without a crowd
 // signs: how the tune was touched, see touched() in touch.js
 let last = null; // what is up, to draw it again when the phone is turned
-// pay: a booking, or a gig that was passed, {more: the coins it brought, words: what coins are for, the first time}
+// pay: a booking, or a gig that was passed, {more: the coins it brought, words: what coins are for, the first time, did: what a guest says when the job of the booking was done}
 // takes: the stars of each take of a recording so far
 // silent: a booking in which no note was heard
 to.result = function (won, crowd, v, signs, pay, takes, silent) {
@@ -185,7 +183,7 @@ to.result = function (won, crowd, v, signs, pay, takes, silent) {
   ui();
   meet();
 };
-// On the picture: what they thought of each part of an audition, or the takes of a recording, the best one marked, and a button to hear the last one.
+// On the picture: a button to hear the solo you made up in a tune, one to hear the first time you played a tune that came back and went better, and one to check the delay when your notes came late. Or what they thought of each part of an audition, or the takes of a recording, the best one marked, and a button to hear the last one.
 // After a gig that has not passed yet, also what it takes.
 // talk: when it went well, what to work on all the same.
 function chips({crowd, signs, takes, v, talk}, best) {
@@ -203,15 +201,33 @@ function chips({crowd, signs, takes, v, talk}, best) {
               `<span class="${ok ? 'ok' : 'no'}" aria-label="${what}: ${ok ? 'good' : 'not yet'}">${ic(ok ? 'ok' : 'close')}${what}</span>`,
           )
           .join('')
-      : '';
+      : talk?.tape
+        ? `<button data-tape>${ic('hear')}Hear your solo</button>`
+        : '';
   const all =
     said +
+    (!crowd && talk?.first
+      ? `<button class="first" data-first="${talk.first.id}">${ic('hear')}<span>You, the first time<small>${talk.first.when}</small></span></button>`
+      : '') +
+    (!crowd && talk?.delay ? `<button data-delay>${ic('drum')}Check the delay</button>` : '') +
     (crowd && !gigPassed(v)
       ? `<span>To pass: the Notes star${src === 'mic' ? '' : ' and the Timing star'}</span>`
       : '') +
     (crowd && talk && !talk.need ? block([talk.good, talk.fix], 'talk') : '');
   return all && `<div class="chips">${all}</div>`;
 }
+// how many stayed to the end of a gig
+const stayed = ([n, cap, old]) =>
+  cap
+    ? `<p class="stayed"><span>${n} of ${cap} stayed to the end.</span>${old && n > old ? ' <span>Your best crowd here.</span>' : ''}</p>`
+    : '';
+// with what was heard of touch or of loud and soft (touchSays() in touch.js) the words over the stars may take four lines or five: then the stars make room
+const LINES = 100; // letters
+// What to do about a delay stands in place of what to work on
+const reviewed = ({good, fix, note, touch, delay}) => {
+  const then = [!delay && fix, note].filter(Boolean).join(' ');
+  return block([good, then], (touch || delay) && good.length + then.length > LINES ? 'review long' : 'review');
+};
 // one thing under the other, in a box
 const block = (all, cls) =>
   `<div class="${cls}">${all
@@ -221,7 +237,15 @@ const block = (all, cls) =>
 // a gig that was not enough: what it takes, what went well, and what cost the most. It stands where the bars to fix of one tune would be
 const gigTalk = ({need: [how, need], good, fix}) =>
   `<div class="missed"><h2>${how}</h2>${block([need, good, fix], 'review')}</div>`;
-$('res').addEventListener('click', e => e.target.closest('[data-tape]') && playTape());
+$('res').addEventListener('click', e => {
+  const button = e.target.closest('[data-tape]');
+  if (button) playTape(button, $('res'));
+  const first = e.target.closest('[data-first]');
+  if (first) playFirst(first.dataset.first, first, $('res'));
+  if (!e.target.closest('[data-delay]')) return;
+  hush();
+  checkDelay();
+});
 // after the laps of a key: its ring, what it won or needs, and how the tune after it went
 function keyWords({p, was, level, steady, n, read, late, slip, led}) {
   const name = short(p)
@@ -277,6 +301,8 @@ function put() {
       how(cur).lead &&
       !slowed(cur) &&
       lifted(cur) > tempo(cur);
+  // what stands by the coins. Beside bars to fix there is room for one of the two
+  const notes = [pay?.did, pay?.words].filter(Boolean).slice(0, bars ? 1 : 2);
   // the buttons lie among them, where style.css puts them for this kind of result
   document.body.dataset.kind = key
     ? 'key'
@@ -295,12 +321,12 @@ function put() {
                 : 'again';
   res.innerHTML =
     `<div class="rp">${tableau(v, [win.w, win.h * 0.51], band(), {up: well, dim: !well && !job, crowd: job})}${chips(last, best)}</div>` +
-    `<div class="under">${end ? little(end, !!next) : ''}${bars}${
+    `<div class="under">${end ? little(end, !!next) : ''}${bars}${crowd ? stayed(crowd) : ''}${
       key
         ? keyWords(key)
         : silent
           ? `<div class="unheard"><h2>${UNHEARD[0]}</h2><p>${UNHEARD[1]}</p></div>`
-          : `${heard && !crowd ? block([heard.head, ...heard.lines], 'review heard') : ''}${talk && !crowd && !bars ? block([talk.good, [talk.fix, talk.note].filter(Boolean).join(' ')], 'review') : ''}${crowd && talk?.need && !bars ? block([talk.need.join('. '), talk.good, talk.fix], 'review') : ''}<div class="won">${STARS.map(([icon, what, word], i) => starPic(icon, `${[what, ...under[i]].join(', ')}: ${won[i] ? 'star' : 'no star'}`, won[i], word, under[i])).join('')}${(
+          : `${heard && !crowd ? block([heard.head, ...heard.lines], 'review heard') : ''}${talk && !crowd && !bars ? reviewed(talk) : ''}${crowd && talk?.need && !bars ? block([talk.need.join('. '), talk.good, talk.fix], 'review') : ''}<div class="won">${STARS.map(([icon, what, word], i) => starPic(icon, `${[what, ...under[i]].join(', ')}: ${won[i] ? 'star' : 'no star'}`, won[i], word, under[i])).join('')}${(
               signs || []
             )
               .map(
@@ -308,7 +334,7 @@ function put() {
                   `<span class="touch">${starPic(icon, `${what}: ${ok ? 'yes' : 'not yet'}`, ok, WORD[icon])}</span>`,
               )
               .join('')}</div>`
-    }${pay && !silent ? `<div class="pay">${ic('coin')}<b>+${pay.more}</b>${pay.words ? `<small>${pay.words}</small>` : ''}</div>` : ''}${next}</div>`;
+    }${pay && !silent ? `<div class="pay">${ic('coin')}<b>+${pay.more}</b>${notes.length ? `<small>${notes.join('<br>')}</small>` : ''}</div>` : ''}${next}</div>`;
   $('faster').hidden = !more || !!end;
   if (more) {
     $('faster').innerHTML = `${ic('bpm')}${tempo(cur)} to ${lifted(cur)}`;
@@ -347,6 +373,7 @@ export function next() {
   if (view()) {
     if (['path', 'place'].includes(view())) return tapStop(at);
     if (view() === 'pick') return warmup();
+    if (view() === 'did') return to.openPlace(HALL);
     if (view() === 'list' || highKey()) return;
     card();
   }
@@ -367,7 +394,7 @@ export function again() {
     $('keep') ||
     choosing() ||
     asking() ||
-    ['front', 'path', 'place', 'pick', 'list'].includes(view())
+    ['front', 'path', 'place', 'pick', 'list', 'did'].includes(view())
   )
     return;
   if (flow.pending === 'gig') {
@@ -416,11 +443,12 @@ $('note').onclick = e => {
   const what = e.target.closest('[data-n]')?.dataset.n;
   if (!what && $('note').dataset.kind !== 'sound') return;
   $('note').hidden = true;
+  // the page of the piano tries again, and the hall begins the dream again
   if (flow.ob >= 0)
     return (
       what !== 'home' &&
       $('ob')
-        .querySelector(what === 'screen' ? '[data-ob=screen]' : '.main')
+        .querySelector(what === 'screen' ? '[data-ob=screen]' : flow.ob ? '[data-ob=aud]' : '.main')
         ?.click()
     );
   if (what === 'screen') useScreen();

@@ -10,7 +10,7 @@ import {takeUp} from '../content/soloist.js';
 import {ic} from '../draw/art.js';
 import {frame, scene} from '../draw/places.js';
 import {lastOpen} from '../play/progress.js';
-import {dayAhead, offRehearsal, sitting} from '../play/rehearsal.js';
+import {dayAhead, minutesLeft, offRehearsal, sitting} from '../play/rehearsal.js';
 import {dayNow, daySays} from '../play/day.js';
 import {bookingsOpen, openBookings, purse} from './bookings.js';
 import {win} from './edges.js';
@@ -40,9 +40,9 @@ function stageView(v) {
 const sign = (id, name, line, shut) =>
   `<button class="${id}${shut ? ' shut' : ''}" data-door="${id}" aria-label="${name}: ${line}${shut ? ', closed' : ''}"><span><b>${name}</b><small>${line}</small></span>${shut ? ic('lock') : ''}</button>`;
 
-// the career, with the day in its small line: Today, Go on with today or Done for today, and what that is. At its end, the way to the road
+// the career, with the day in its small line: Today, Go on with today or Done for today, what that is, and how many minutes it takes. At its end, the way to the road
 function careerSign() {
-  const {name, line, done} = daySays(dayAhead);
+  const {name, line, done} = daySays(dayAhead, minutesLeft);
   return `<div class="lead"><button class="career${done ? ' over' : ''}" data-door="career" aria-label="Career: ${name}. ${line}">${done ? `<i>${ic('ok')}</i>` : ''}<span><b>Career</b><small><em>${name}.</em> ${line}</small></span></button><button class="toroad" data-door="road" aria-label="The road of your career">${ic('road')}<small>Road</small></button></div>`;
 }
 

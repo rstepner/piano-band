@@ -1,10 +1,10 @@
 // The parts of a song, for the short lesson before a booking and before the tune of a lesson (play/rehearsal.js). Each is a piece of its own, cut out of the song.
 //
 // parts of a tune: [name, first bar, last bar, up, why, hand, joins], with bars counted from 1. up: the beats that lead in before its first bar, when that is not 0.
-// why: for the tune of a lesson, the line over the part: one cue for the hand (ADR 0014). hand: 'l' or 'r' when you play only that one, and the band plays the other. joins: for so many bars you play the other hand too, and then the band has it.
+// why: for the tune of a lesson, the line over the part: one cue for the hand (ADR 0014). hand: 'l' or 'r' when you play only that one, and the band plays the other. '1' when you play both, but only what begins on beat 1 of a bar, and the band plays the rest. joins: for so many bars you play the other hand too, and then the band has it.
 // A part that comes back in the song is there once.
 
-import {barFrom, barLen, barNo, layout} from '../music.js';
+import {barFrom, barLen, barNo, layout, onOne} from '../music.js';
 
 const EPS = 1e-6;
 
@@ -33,8 +33,8 @@ export function sections(p) {
         .map(e => ({
           ...e,
           // you learn it here, so every note has its finger, but not those the band plays
-          pf: !!e.f && (one !== 'l' || !!e.lh || (!!joins && e.p < both - EPS)),
-          pl: !!e.lf && (one !== 'r' || (!!joins && e.p < both - EPS)),
+          pf: !!e.f && (one === '1' ? onOne(p, e.p) : one !== 'l' || !!e.lh || (!!joins && e.p < both - EPS)),
+          pl: !!e.lf && (one === '1' ? onOne(p, e.p) : one !== 'r' || (!!joins && e.p < both - EPS)),
           d: Math.min(e.d, to - e.p),
           n: e.n.map(n => {
             const len = n.len ?? (e.p + e.d > to + EPS ? e.d : undefined); // its event is cut, and the note is not
@@ -92,24 +92,28 @@ export function sections(p) {
   });
 }
 
+// What sounds in bar b of p, counted from 1, as text: two bars that are played the same have the same. lead: without the last beats, which lead into the next part.
+export const sounds = (p, b, lead = 0) => {
+  const at = barFrom(p, b - 1);
+  return JSON.stringify(
+    p.ev
+      .filter(e => barNo(p, e.p) === b - 1 && e.p < barFrom(p, b) - lead - EPS)
+      .map(e => [+(e.p - at).toFixed(3), e.n.map(n => n.m)]),
+  );
+};
+
 // The parts of the tune of a lesson, and between them the piece as far as you know it, so that no part waits for the whole tune to be played again.
 // After each part for both hands but the last: from the first bar that you can play without a gap up to its end. A bar that comes back is known too, and one bar more is not worth it.
 // joined: you have learned all of it, so it goes in time at once. joint: the beat on which its newest part begins. The first time there is a rest before that (together() in play/lead.js).
 export function growing(p) {
-  const sounds = b => {
-      const at = barFrom(p, b - 1);
-      return JSON.stringify(
-        p.ev.filter(e => barNo(p, e.p) === b - 1).map(e => [+(e.p - at).toFixed(3), e.n.map(n => n.m)]),
-      );
-    },
-    known = new Set();
+  const known = new Set();
   return sections(p).flatMap((part, k) => {
     const [, first, last, lead = 0, , one] = p.parts[k],
       next = p.parts[k + 1];
-    for (let b = first; b <= last; b++) known.add(sounds(b));
+    for (let b = first; b <= last; b++) known.add(sounds(p, b));
     if (one || !next) return [part];
     let from = first;
-    while (from > 1 && known.has(sounds(from - 1))) from--;
+    while (from > 1 && known.has(sounds(p, from - 1))) from--;
     if (first - from < 2) return [part];
     const up = p.parts.find(x => x[1] === from)?.[3];
     return [

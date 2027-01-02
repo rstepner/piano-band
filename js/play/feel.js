@@ -21,7 +21,7 @@ const turnAt = x => {
 };
 
 // Where the music is at time t, in beats as printed. When you lead it goes on from your last note, as far as the note that waits for you.
-function beatAt(t) {
+export function beatAt(t) {
   if (g.lead) return Math.max(g.from, straight(g.p, (t - g.t0) / g.per));
   const e = g.ev[g.i],
     from = g.i && g.i !== g.sec?.a ? g.ev[g.i - 1].p : e.p;
@@ -37,7 +37,10 @@ export function loose(m, t) {
     turn = turnAt(x) || turnAt(x + 0.5),
     due = e => e && e.p - x <= 0.5 && e.n.some(n => n.m === m - (g.shift || 0));
   if (!turn || due(g.ev[g.i]) || due(g.ev[g.i + 1])) return false;
-  if (turn === 'jam' && jamKeys().has(m % 12)) g.hits++;
+  if (turn === 'jam') {
+    g.made.push({m, x});
+    if (jamKeys().has(m % 12)) g.hits++;
+  }
   return true;
 }
 const jamKeys = () => new Set(g.p.jam.notes.split(' ').map(n => (pc(n) + 12) % 12));
@@ -62,7 +65,7 @@ export function turns() {
     st.toggle('jam', turn === 'jam');
     if (turn === 'jam') g.n = band(); // nobody makes up a solo in silence
     show(g.n);
-    spot(turn === 'call' ? Math.max(0, Math.min(band(), SOLOIST) - 1) : -1); // on the guitarist, or on who joined last
+    spot(turn === 'call' ? Math.min(band(), SOLOIST) - 1 : -1); // on the guitarist, or on who joined last. With nobody in, it stays on you
     if (was === 'jam') hideKeys();
     if (turn === 'jam') g.lit = false; // the last note of the tune took the keys away
     if (was === 'call' && !g.hear && !(g.lead && g.c < 0)) el(g.lead ? g.c : g.i).classList.add('now'); // before your first note the clock marks it

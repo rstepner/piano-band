@@ -1,9 +1,10 @@
 // Which finger, which key: hand positions before a run and hints during it.
 
 import {g} from '../state.js';
-import {inHand, pass, top} from '../music.js';
+import {plays} from '../content/fingers.js';
+import {inHand, left, pass, top} from '../music.js';
 import {bare, page} from './sheet.js';
-import {say, showKeys} from './stage.js';
+import {say, showHand, showKeys} from './stage.js';
 import {upper} from '../util.js';
 
 // say where a note sits without giving its name away, as a whole phrase: "on line 2 of ...", "just below ..."
@@ -70,6 +71,21 @@ export function startHand(p) {
     );
     say(p.t.split(',')[0], p.hand.text);
   } else if (p.allF && p.ev[0].f) handStart(p);
+}
+
+// The hand that plays these events of the run, or both hands. Where a finger is not known, or the tune shows none, only the keys.
+export function showBar(ev) {
+  const hands = [false, true].map(lh => new Map(plays(g.p, lh).map(x => [x.i, x]))),
+    own = ev.map(e => ({
+      ...e,
+      n: e.n.map(n => {
+        const lh = left(g.p, n),
+          x = hands[+lh].get(e.k);
+        return {...n, lh, f: x?.f?.[x.n.findIndex(a => a.m === n.m)]};
+      }),
+    }));
+  if (!g.p.dark && own.every(e => e.n.every(n => n.f))) showHand(own);
+  else showKeys([...new Set(ev.flatMap(e => e.n.map(n => n.m)))], {});
 }
 
 // A word about how you sit, after a long pause or a stretch that would not go: that is when a player gets tense. One of these at most in a run, and the next one the time after.

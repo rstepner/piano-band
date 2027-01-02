@@ -14,7 +14,7 @@ export const idle = () =>
   !document.hidden &&
   $('ob').hidden &&
   $('menu').hidden &&
-  !document.querySelector(':is(#scene, #copy, #warm, #chase, #sprint):not([hidden]), dialog[open], input:focus');
+  !document.querySelector(':is(#scene, #copy, #warm, #chase, #sprint, #late):not([hidden]), dialog[open], input:focus');
 
 async function look() {
   if (!idle() || Date.now() - looked < 60000) return;

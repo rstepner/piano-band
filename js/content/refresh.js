@@ -1,7 +1,7 @@
 // The refresher before a gig: what the evening tests, and one short thing to play for it (play/rehearsal.js puts it before the gig).
-// From the open mic on, a lesson that the dream skipped is taught here first, so that nothing in the gig is new.
+// From the open mic on, a lesson that the dream skipped is taught here first, and everywhere the tune of a choice that you never played, so that nothing in the gig is new.
 
-import {LESSONS} from './lessons.js';
+import {LESSONS, allOf} from './lessons.js';
 import {byId, short} from './pieces.js';
 import {rl} from './reading.js';
 import {chord} from './fingers.js';
@@ -32,11 +32,12 @@ const cut = (p, name, from, last, hand) => ({
   ...sections({...p, parts: [[name, from, last, 0, '', hand]]})[0],
   quick: true,
 });
-const lessonOf = p => LESSONS.find(l => l.parts.includes(p));
+const lessonOf = p => LESSONS.find(l => allOf(l).includes(p));
 
-// the start of a tune you chose, or all its parts when its lesson was skipped
+// the start of a tune you chose, or all its parts when its lesson was skipped, or when it is the tune of a choice that you did not pick
 const opening = p => ({
   lesson: lessonOf(p),
+  of: p,
   p: {...sections(p)[0], quick: true},
   all: sections(p),
   name: `${short(p)}: the start`,
@@ -82,7 +83,13 @@ function ownLeft(v, taught, wide) {
 // For each venue: goal, what it tests, and plays(tunes, scale), what to play for it. tunes: the ones you chose. scale: the one they will ask for.
 // lesson: where it is taught. what: the line for one that has its own, in place of the goal.
 const REFRESH = [
-  {goal: 'a steady beat. After a slip, play on.', plays: ps => [opening(ps.find(p => !save.fin[p.id]) || ps[0])]},
+  {
+    goal: 'a steady beat. After a slip, play on.',
+    plays(ps) {
+      const fresh = ps.filter(p => !save.fin[p.id]); // two after a dream, and else the one you did not pick in its lesson
+      return (fresh.length ? fresh : [ps[0]]).map(opening);
+    },
+  },
   {
     goal: 'changing chords in time, alone and under a tune, and waiting at the pause sign.',
     plays(ps) {

@@ -12,19 +12,23 @@ const [TUNE, CHORDS, SCALE, READ] = [0, 1, 2, 3],
 
 // Where you start, hardest first: a piece of the lesson, and how many parts of each kind have to go well for it: tunes, chords, scales.
 // touch opens the studio, right after the scales of F, G and D. L18a names the minor chords, which no part of the dream asks for, and L9a opens the send-off, for whoever could play every part.
-// So nothing is left out that you have not shown, or a harder thing in its place. No one starts at a gig.
+// From G1 on nothing is left out that you have not shown, or a harder thing in its place.
+// Below that, a tune that went well sets the lowest place, however the scales went. The first thing you then meet is one you did not show. No one starts at a gig.
 // first: your first play after waking, a steady tune from the lessons before that one. It can bring the drummer, so it has 20 notes or more.
-const PLACES = [
+export const PLACES = [
   {lesson: 'L9a', needs: [4, 3, 3], first: 'L18b'},
   {lesson: 'L18a', needs: [3, 2, 2], first: 'bellsRock'},
   {lesson: 'touch', needs: [2, 2, 3], first: 'L7b'},
   {lesson: 'D1', needs: [2, 1, 2], first: 'L8c'},
   {lesson: 'G1', needs: [0, 1, 1], first: 'L3b'},
+  {lesson: 'C1', needs: [3, 0, 0], first: 'L3b'}, // the Mozart opening
+  {lesson: 'rests', needs: [2, 0, 0], first: 'lightlyRow'}, // Ode to Joy with both hands
   {lesson: 'L3a', needs: [0, 0, 1], first: 'odeEven'},
+  {lesson: 'L3a', needs: [1, 0, 0], first: 'odeEven'}, // Ode to Joy with the right hand
   {lesson: 'maryEven', needs: [0, 0, 0], first: 'maryEven'},
 ];
 // After that tune: chords for the bass player, and scales in three keys for the guitarist.
-// The first two places have none, because the lessons after them bring both.
+// The first three places have none, because the lessons after them bring both.
 export const LAPS = {
   L3b: ['chC', 'C1', 'G1', 'D1'],
   L8c: ['chC', 'C1', 'G1', 'F1'],
@@ -52,6 +56,24 @@ export function won(res, sec) {
   return best;
 }
 
+// What went well, in one sentence for the card after waking up: two things at most.
+// The Mozart opening speaks for the easiest chords in won(). Here chords count only when a part of them went well.
+export function heardWords(res) {
+  const tunes = won(res, TUNE),
+    good = [
+      tunes > 2 ? 'you played Mozart' : tunes > 1 ? 'you played with both hands' : tunes && 'you played a tune',
+      res.some(r => r.sec === CHORDS && r.ok) && 'your chords are steady',
+      won(res, SCALE) > 0 && 'your scales are even',
+    ].filter(Boolean),
+    said = good.slice(0, 2).join(', and ');
+  return said ? `${said[0].toUpperCase()}${said.slice(1)}.` : 'Everybody starts somewhere.';
+}
+// The places to begin at, from lesson 1 up to this one of PLACES, each lesson once.
+export const placesTo = place =>
+  PLACES.slice(PLACES.indexOf(place))
+    .filter((p, i, all) => all.findIndex(q => q.lesson === p.lesson) === i)
+    .reverse();
+
 // The easiest and the hardest part you get of a kind. Until both easy tunes went well, that is the first two of each.
 // After them the easiest are skipped, and the hard ones come where they can still change where you start.
 function range(res, sec) {
@@ -64,7 +86,8 @@ function range(res, sec) {
 }
 
 // The next part, or null when the dream is over. After a good one comes a harder one, after a rough one an easier one if that was skipped.
-export function nextPart(res) {
+// mic: by microphone there are no chords, as it hears only the top note of each.
+export function nextPart(res, mic) {
   if (!res.length) return {sec: TUNE, rung: 0};
   const {sec, rung, ok} = res.at(-1),
     fresh = rung => !res.some(r => r.sec === sec && r.rung === rung);
@@ -76,7 +99,12 @@ export function nextPart(res) {
     if (ok && rung < range(res, sec)[1] && fresh(rung + 1)) return {sec, rung: rung + 1};
     if (!ok && rung > won(res, sec) && fresh(rung - 1)) return {sec, rung: rung - 1};
   }
-  return sec < READ ? {sec: sec + 1, rung: range(res, sec + 1)[0]} : null;
+  const kind = mic && sec === TUNE ? SCALE : sec + 1;
+  return sec < READ ? {sec: kind, rung: range(res, kind)[0]} : null;
 }
 
-export const placeOf = res => PLACES.find(p => p.needs.every((n, sec) => won(res, sec) >= n));
+// By microphone G1 is the furthest: the places after it ask for chords that nobody heard.
+export function placeOf(res, mic) {
+  const from = mic ? PLACES.findIndex(p => p.lesson === 'G1') : 0;
+  return PLACES.slice(from).find(p => p.needs.every((n, sec) => won(res, sec) >= n));
+}

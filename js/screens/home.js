@@ -1,8 +1,9 @@
-// The road, which is your career: its places, and in each one a small road with the lessons and the gig. Also your profile: your level, your account, your numbers and your keys. The first screen is front.js.
+// The road, which is your career: its places, and in each one a small road with the lessons and the gig. Also your profile: your level, your account, your numbers and your keys, or your band before the first scale. The first screen is front.js.
 
 import {$, calm, cur, flow, g, save, seq, setSeq, store, to} from '../state.js';
 import {LESSONS, lesson, nick} from '../content/lessons.js';
-import {CIRCLE, KEYTUNE, REL, byId, piece, short} from '../content/pieces.js';
+import {MEMBERS} from '../content/members.js';
+import {byId, hasRoad, piece, roadSong, short} from '../content/pieces.js';
 import {stopsOf} from '../content/path.js';
 import {takeUp} from '../content/soloist.js';
 import {HALL, ROOM, VENUE, gigNameOf} from '../content/venues.js';
@@ -13,9 +14,14 @@ import {meet, nums} from '../play/finish.js';
 import {play} from '../play/run.js';
 import {learnStop, offRehearsal, putAway, refresh, rehearse, rehearseBig, rehearseSong} from '../play/rehearsal.js';
 import {
+  careerAt,
+  ended,
   gigPassed,
   isOpen,
   isThrough,
+  keySteps,
+  keysBegun,
+  kindOpen,
   lastOpen,
   layersAt,
   learned,
@@ -33,53 +39,53 @@ import {
   tunesOf,
 } from '../play/progress.js';
 import {openWriting} from '../play/write.js';
-import {ended, finale, finaleLeft} from '../play/finale.js';
+import {finale, finaleLeft} from '../play/finale.js';
 import {levelOf} from '../play/keys.js';
 import {gigs, openBookings, shop} from './bookings.js';
 import {edge, onTurn, win} from './edges.js';
 import {ob} from './first-run.js';
 import {drawFront, front} from './front.js';
+import {lastPage} from './last.js';
 import {list, openKey, openRehearsal, openSongbook, pickPage} from './rehearse.js';
 import {menu} from './menu.js';
 import {askGig} from './needs.js';
 import {chooseSet} from './setlist.js';
 import {standAt, travel} from '../scenes/scenes.js';
 import {rouse, tuneUp} from '../sound.js';
-import {band} from '../draw/people.js';
+import {band, member} from '../draw/people.js';
 import {wayOut} from '../play/part.js';
 import {pick, putUp} from '../play/sets.js';
 import {DREAMING} from '../play/dream.js';
+import {turnWhen, whenYouPlay} from '../play/day.js';
 import {openPage, view} from './page.js';
 import {say} from '../draw/stage.js';
 
-// what is done in a key, in the order it is learned, each with the piece that does it
-const keySteps = k => {
-  const t = KEYTUNE[k],
-    o = [
-      [save.best[k + '1'] || save.best[k], k + '1'],
-      [save.best['ch' + k] || (k === 'C' && save.best.L6a), 'ch' + k],
-    ];
-  if (t) o.push([t.some(id => save.fin[id] || save.best[id]), t[0]]);
-  return o;
+// Before the first scale your profile has the band here, and the keys come with the lesson on the C scale. Only the next member says what brings them.
+const crew = () => {
+  const n = band(),
+    who = ({name, icon, how}, i) =>
+      i < n
+        ? `<li class="in"><svg viewBox="-60 -166 120 170" role="img" aria-label="In your band:">${member(i)}</svg><b>${name}</b></li>`
+        : `<li${i === n ? ' class="next"' : ''}><i>${ic(icon)}</i><b>${name}${i === n ? `<small>${how}</small>` : ''}</b></li>`;
+  return `<ul class="crew">${MEMBERS.map(who).join('')}</ul>`;
 };
 function profile() {
   menu(false);
   const from = $('card').dataset.home; // also when it is closed by now
   // back from the page of a key: the way out of the profile stays as it was
   if (from && from !== 'keys' && !onKeyPage()) cameFrom = {shop: 'gigs', list: 'pick'}[from] || from;
-  const all = [...CIRCLE, ...REL],
-    begun = all.filter(k => keySteps(k).some(x => x[0])).length;
-  const text = `Each key fills in as you learn its scale, its three chords and its tune. Major keys are outside, their minor partners inside. A scale and its chords fill in ring by ring, one for each new day of steady rounds. ${begun} of 24 begun. Tap a key to work on it.`;
+  const text = `Each key fills in as you learn its scale, its three chords and its tune. Major keys are outside, their minor partners inside. A scale and its chords fill in ring by ring, one for each new day of steady rounds. ${keysBegun()} of 24 begun. Tap a key to work on it.`;
   const fields = k => keySteps(k).map((x, j) => (j > 1 ? !!x[0] : levelOf((j ? 'ch' : '') + k) || +!!x[0]));
   const label = k => {
     const steps = keySteps(k);
     return `${byId(k + '1').t.replace(' harmonic', '')}, ${steps.filter(x => x[0]).length} of ${steps.length} begun`;
   };
-  const l = levelNow();
+  const l = levelNow(),
+    keys = kindOpen('scales');
   openPage(
     'keys',
-    `<h2 class="level">Lesson ${LESSONS.indexOf(l) + 1} of ${LESSONS.length}<small>${nick(l)}</small></h2><div class="nums">${nums()}<button id="keepb" hidden></button></div><div class="wheel">${wheel(fields, k => `data-k="${k}" aria-label="${label(k)}"`)}<button data-find>${ic('moon')}Find my level</button></div>`,
-    text,
+    `<h2 class="level">Lesson ${LESSONS.indexOf(l) + 1} of ${LESSONS.length}<small>${nick(l)}</small></h2><div class="nums">${nums()}<button id="keepb" hidden></button>${whenYouPlay() && `<button data-when>${whenYouPlay()}</button>`}</div><div class="wheel">${keys ? `<h3>Your keys</h3>${wheel(fields, k => `data-k="${k}" aria-label="${label(k)}"`)}` : crew()}<button data-find>${ic('moon')}Find my level</button></div>`,
+    keys ? text : 'Who is in your band, and what brings the next one.',
   );
   to.account?.();
 }
@@ -87,11 +93,11 @@ function profile() {
 // ---------- the road ----------
 // The big road has only places. Each one opens a small road: a star for each of its lessons, the big piece where the place has one, from the send-off on your own song, and its gig last.
 // One stop is big: on the big road the place you have come to, on a small one what comes next. Every other stop can be tapped too, and a tap always leads somewhere.
-// A song you added has a small road too (content/path.js): it opens from the songbook, in the garage.
+// A song you added has a small road too, and so has one of the songbook that no lesson teaches (content/path.js): it opens from the songbook, in the garage.
 // Lessons are never locked, not even far ahead. Those the dream skipped are white, like all you have not played, and no gig waits for them.
 
-let here = -1; // the place whose small road is up, or the id of a song you added, or -1 for the big road
-const song = () => typeof here === 'string' && byId(here);
+let here = -1; // the place whose small road is up, or the id of a song, or -1 for the big road
+const song = () => typeof here === 'string' && (hasRoad(here) ? roadSong(here) : byId(here));
 export let at = ''; // the big stop, by its id: 'at0' the first place, 'gig0' its gig, 'big3' the big piece of the fourth, 'song4' your song at the fifth, 'L1' a lesson. '' when there is none
 const placeOf = id => +id.replace(/^\D+/, ''); // the venue of a stop that is no lesson
 const lessonOf = id => LESSONS.find(l => l.id === id);
@@ -101,7 +107,7 @@ function nextAt(v) {
   if (song()) return stopsOf(song()).find(s => !s.side && !s.done.every(Boolean))?.id || 'whole';
   if (!isOpen(v)) return '';
   const {id, l} = nextUp(v);
-  return l ? l.id : id + v; // the big piece, your song or the gig
+  return l ? l.id : (id === 'beyond' ? 'gig' : id) + v; // the big piece, your song or the gig. What comes after the finale has no stop, so there it is the gig of the hall
 }
 
 // a tap on a stop. A lesson or a gig starts at once: the browser lets sound and MIDI start only inside the tap.
@@ -299,6 +305,7 @@ $('hm').onclick = () => {
   const page = view();
   if (page === 'place') song() ? openSongbook() : bigRoad();
   else if (['path', 'gigs', 'pick'].includes(page)) front();
+  else if (page === 'did') openPlace(HALL);
   else if (page === 'list') onKeyPage() ? profile() : openRehearsal();
   else
     (page === 'keys'
@@ -311,14 +318,14 @@ function arrive(v, played = -1) {
   meet();
   if (isOpen(v)) travel(v, played);
 }
-// The big road, at the newest place: Career opens here.
+// The big road, at the place you are at: the newest one, or the one you went back to after the test. Career opens here.
 function bigRoad(played) {
   arrive(lastOpen(), played);
   here = -1;
-  at = 'at' + lastOpen();
+  at = 'at' + careerAt();
   show();
 }
-// the small road of venue v, or of a song you added, by its id
+// the small road of venue v, or of a song, by its id
 function openPlace(v, played) {
   arrive(v, played);
   here = v;
@@ -330,7 +337,7 @@ export function path() {
   const gig = flow.pending === 'gig',
     played = gig ? flow.lastGig : -1; // pick() forgets it
   if (gig && played === lastOpen() - 1) bigRoad(played);
-  else openPlace(gig ? played : (seq?.v ?? lastOpen()), played);
+  else openPlace(gig ? played : (seq?.v ?? careerAt()), played);
 }
 
 $('card').onclick = e => {
@@ -342,6 +349,11 @@ $('card').onclick = e => {
     if (on('[data-stop]')) tapStop(on('[data-stop]').dataset.stop);
     return;
   }
+  if (on('[data-when]')) {
+    turnWhen();
+    on('[data-when]').textContent = whenYouPlay();
+    return;
+  }
   if (on('[data-find]')) {
     if (g || flow.busy) return;
     rouse();
@@ -351,7 +363,9 @@ $('card').onclick = e => {
 
 // the page is laid out for the screen's width, so lay it out again when that changes
 onTurn(() => {
-  ({front: drawFront, path: show, place: show, keys: profile, gigs, shop, pick: pickPage, list})[view()]?.();
+  ({front: drawFront, path: show, place: show, keys: profile, gigs, shop, pick: pickPage, list, did: lastPage})[
+    view()
+  ]?.();
 });
 export function choose(id) {
   if (id === 'own' && !save.song) return openWriting(front); // nothing to play yet

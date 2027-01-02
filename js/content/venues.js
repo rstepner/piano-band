@@ -64,7 +64,7 @@ export const VENUE = [
     kind: 'own',
     own: 'own-jazz',
     gig: ['rag', 'L25b', 'L24b'],
-    gigName: 'Second line',
+    gigName: 'Street parade',
   },
   {
     name: 'Seoul',
@@ -90,10 +90,10 @@ export const VENUE = [
   {
     name: 'Concert hall',
     cap: 3000,
-    kind: 'own',
+    kind: 'last',
     own: 'own-hall',
     gig: ['L22b', 'L32b', 'L16b'],
-    gigName: 'Concert hall',
+    gigName: 'Last concert',
   },
 ];
 let n = 0;
@@ -105,6 +105,7 @@ const EVENT = {
   audition: {set: 1, what: 'A scale, your piece, then a line you have never seen.'},
   takes: {set: 1, what: 'You get three takes. The best one goes on the record.'},
   own: {set: 1, what: 'Pick a tune for this place. Your own song comes last.'},
+  last: {set: 2, what: 'Two tunes you know, and then your own song. The orchestra is here.'},
 };
 export const eventOf = v => EVENT[VENUE[v].kind || 'gig'];
 export const ROOM = 0; // you rehearse in the garage, wherever the road has come to
@@ -113,6 +114,9 @@ export const HALL = VENUE.findIndex(v => !v.ids.length);
 export const gigNameOf = v => VENUE[v].gigName || `${VENUE[v].name} gig`;
 // the same inside a sentence
 export const gigInText = v => (VENUE[v].proper ? gigNameOf(v) : lower(gigNameOf(v)));
+// the name of a place inside a sentence: 'the studio', and a city as it is
+const TOUR = VENUE.findIndex(v => v.own === 'own-jazz'); // the first city
+export const nameInText = v => (v >= TOUR && v !== HALL ? VENUE[v].name : `the ${lower(VENUE[v].name)}`);
 export const venueOf = id =>
   Math.max(
     0,
@@ -125,4 +129,37 @@ export const BOOKED = {
   wedding: 'Wedding',
   lobby: 'Hotel lobby',
   mall: 'Mall',
+};
+// What they ask of your playing (play/jobs.js). sign: its picture. asks: said before the tune. did: what a guest says when it was done.
+export const JOBS = {
+  lobby: {
+    id: 'soft',
+    sign: 'shade',
+    asks: 'People are talking. Keep it soft.',
+    did: 'They could still hear each other. Lovely.',
+  },
+  books: {
+    id: 'alone',
+    sign: 'you',
+    asks: 'Just you and the piano today.',
+    did: 'Somebody closed their book to listen.',
+  },
+  mall: {
+    id: 'gap',
+    sign: 'drum',
+    asks: 'The band drops out for two bars. Keep going!',
+    did: 'Nobody noticed they were gone.',
+  },
+  wedding: {
+    id: 'wait',
+    sign: 'long',
+    asks: 'Hold the long note until the couple is there.',
+    did: 'They walked in right on your note.',
+  },
+  party: {
+    id: 'again',
+    sign: 'again',
+    asks: 'If it goes well, they want it again, faster!',
+    did: 'They danced to that.',
+  },
 };

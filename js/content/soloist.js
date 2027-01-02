@@ -18,7 +18,7 @@ const newest = () => WON.findLast(has)?.plays || 'flute';
 const TUNES = {
   sax: 'saintsEven rag L22b L23b L23c L24b L25b sg3',
   violin:
-    'surprise tell restYe lavender yankee minuet L1b L3b L7b L11b nowell L14b L15b L15c L16b L20b L30b L31b sg2 finale',
+    'surprise tell restHalf restYe lavender yankee minuet L1b L3b L7b L11b nowell L14b L15b L15c L16b L20b L30b L31b sg2 finale',
   cello: 'nunSich largo elise prelude king moonEasy L19b L21b L32b L33b bk1 own-hall',
 };
 const STYLES = {jazz: 'sax', classical: 'violin'};

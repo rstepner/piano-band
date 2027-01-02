@@ -1,13 +1,14 @@
 // A scale is a ladder. The drummer sets the speed, and each steady lap adds to the groove: the bass, the guitar, a drum fill.
 // With few rounds to go, a steady lap brings more than one of them. A ragged lap takes one of them away again. Three steady laps, and the band is a little faster next time. Two ragged ones in a row, and it slows down at once.
 
-import {g, seq, src, store} from '../state.js';
+import {dreaming, g, seq, src, store} from '../state.js';
 import {barLen, barNo, chordOf, inBar} from '../music.js';
 import {bass, crash, guitar, hat, pluck, root, snare} from '../sound.js';
 import {SOLOIST} from '../content/members.js';
 import {band, bandOf} from '../draw/people.js';
 import {pm, tempo} from './modes.js';
 import {rounds, tuneLast} from './part.js';
+import {canGrow, heldNow, heldOf} from './progress.js';
 import {goesWell} from './react.js';
 import {heard} from './touch.js';
 
@@ -18,7 +19,7 @@ export const LIMIT = [28, 176]; // beats a minute
 export const full = () => Math.max(1, Math.min(SOLOIST, band()));
 // While you drill a weak spot, nobody plays. A reading line has the drummer only. In a set there is one lap only, so there a scale has everybody.
 export function players() {
-  if (g.sec?.drill) return 0;
+  if (g.sec?.drill || seq?.job?.id === 'alone') return 0; // or a booking asks for you alone (jobs.js)
   if (g.p.strings) return bandOf(g.p);
   if (g.o.line) return Math.min(1, band());
   return g.o.scale && !seq && g.rung < full() ? Math.min(band(), 1 + g.rung) : band();
@@ -34,6 +35,10 @@ export function climb(steady, spot) {
   g.ragged = 0;
   g.slowed = true;
   step(-STEP);
+  if (g.eased) {
+    g.eased = tempo(g.p);
+    return ''; // it is slower than that already
+  }
   g.tp = 60 / (tempo(g.p) * g.p.q);
   return 'slower';
 }
@@ -98,6 +103,32 @@ export function more(x, ch, T) {
   const m = bassNote(x, ch);
   if (m) bass(m, T, g.per * 0.95);
   if (g.n > 2 && b && b % 1 === 0) guitar(ch, T);
+  return true;
+}
+
+// The level of a tune in a run: how often it came back and held. A return that is due has already what it is about to earn, but not at a gig or a booking.
+export const levelOfTune = p =>
+  !canGrow(p) || src === 'mic' || dreaming() || seq?.finale ? 0 : seq ? heldOf(p) : heldNow(p);
+// What a tune earned by coming back: from level 1 a roll at the end of every fourth bar, from level 2 the bass walks, and from level 3 the guitar plays between the beats and the hat goes twice as fast.
+// Not in what you practise slowly. True when it took the place of the plain bass and guitar. SOFTER: how loud it is next to a scale, until the tune goes well (react.js). A number to tune.
+const SOFTER = 0.8;
+export function earned(x, ch, T) {
+  const {p} = g;
+  if (g.o.scale || !g.level || src === 'mic' || g.sec || g.step || g.bars) return false;
+  const b = inBar(p, x),
+    bar = barNo(p, x),
+    well = goesWell(bar),
+    v = well ? 1 : SOFTER;
+  if (g.level < 2 && well) return false; // more() has the same roll
+  if (bar % 4 === 3 && b >= barLen(p, bar) - 1) {
+    if (x % 1) snare(T, v);
+    snare(T + g.per / 4, v);
+  }
+  if (g.level < 2) return false;
+  const m = bassNote(b, ch);
+  if (heard() > 1 && m) bass(m, T, g.per * 0.95, v);
+  if (g.level > 2) hat(T + g.per / 4, 0.05 * v);
+  if (heard() > 2 && (g.level > 2 ? [1, 1.5, 2.5, 3] : [1, 2, 3]).includes(b)) guitar(ch, T, undefined, v);
   return true;
 }
 

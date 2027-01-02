@@ -1,9 +1,10 @@
 // What you have earned for good: stars, how far the road is open, and what the next gig still asks for.
 
-import {dreaming, save, src, store, today} from '../state.js';
+import {dreaming, save, src, store, today, tomorrow as nextDay} from '../state.js';
 import {LAYERS} from '../content/layers.js';
-import {byId} from '../content/pieces.js';
-import {LESSONS, stepsOf} from '../content/lessons.js';
+import {plays} from '../content/fingers.js';
+import {CIRCLE, KEYTUNE, REL, byId, hasRoad, short} from '../content/pieces.js';
+import {LESSONS, allOf, stepsOf} from '../content/lessons.js';
 import {CH, SC, SC1} from '../content/scales.js';
 import {VENUE, venueOf} from '../content/venues.js';
 import {isAdded} from '../content/added.js';
@@ -43,59 +44,121 @@ export const playedToday = id => {
 };
 export const longestAgo = ps => ps.reduce((a, b) => (a && lastDay(a.id) <= lastDay(b.id) ? a : b), null);
 
-// Days without the piano that make the next sitting a reunion, which starts with a tune you know. The number is a choice, to tune by playing.
-const LONG_BREAK = 14;
+// Days without the piano that make the next sitting a reunion, which starts with a tune you know, and how many make that day lighter too. Both numbers are a choice, to tune by playing.
+const LONG_BREAK = 4,
+  LONGER = 14;
+// the last day you played before that day, or nothing for a new player
+const lastPlayed = day =>
+  [...Object.values(save.last || {}), save.day?.[0]]
+    .filter(x => x && x < day)
+    .sort()
+    .at(-1);
+// Did you play on any day before today? save.last has only the last day of each tune, so who plays all of them again today has the days of the first runs and of the curves too.
+export const playedBefore = () =>
+  !!lastPlayed(today()) ||
+  Object.values(save.firsts || {}).some(x => x.d < today()) ||
+  Object.values(save.hist || {}).some(all => all[0]?.[0] < today());
 // Was the last day you played that long ago? Today does not count, so a warm-up does not take the reunion away. A new player has no such day.
-export function longBreak() {
-  const before = [...Object.values(save.last || {}), save.day?.[0]].filter(day => day && day < today()),
-    last = before.sort().at(-1);
-  return !!last && Date.parse(today()) - Date.parse(last) >= LONG_BREAK * 864e5;
+export function longBreak(days = LONG_BREAK) {
+  const last = lastPlayed(today());
+  return !!last && Date.parse(today()) - Date.parse(last) >= days * 864e5;
 }
+// Was it so long that the day has no round of keys?
+export const longerBreak = () => longBreak(LONGER);
 
 // ---------- a new tune comes back ----------
 // The tune of a lesson comes back in the rehearsal on the first day after it was new, again a week after that, and a last time a month after that. From then on it is one of the old tunes.
 // One that is not yours yet comes back every day, before all others: first those whose notes were not right, then those that only miss the timing. A song you added never does: it waits on its own road, and is no part of the career.
 // A later day is as good: nothing is lost. save.back: for each tune on its way, the day it was played and which of the waits it is in.
 const WAITS = [1, 7, 30], // days
-  HOW = ['new', 'week', 'month']; // what each wait is called
+  HOW = ['new', 'week', 'month'], // what each wait is called
+  STUCK = 2; // missed on so many days, a tune begins with an easier run the next time. A number to tune by playing
 const waited = ([day, k], on = today()) => Math.round((Date.parse(on) - Date.parse(day)) / 864e5) - WAITS[k];
 // Of two tunes to choose from only the picked one is asked for, and it is not missed while the other one is yours or played through.
 const isAsked = (id, l = goalFor(id)) => !!l && tuneOf(l).id === id;
 const missed = id => isAsked(id) && !tunesOf(goalFor(id)).some(p => save.mine[p.id] || save.through?.[p.id]);
 const comesDaily = id => (missed(id) ? 2 : isAsked(id) && needsTime({id}) ? 1 : 0); // not yours yet: 2 for the notes, 1 for the timing
 // The big piece of a place (layers.js) never comes back by itself before it is yours, also not when you played it once: its layers teach it.
+// Nor does the first half of a tune (half), as the whole one comes back.
 // Nor does what goes round, as a scale: keys take turns by their own rule (dues() in keys.js). An old save may have one in save.back, or a piece that is gone, and neither is ever due.
 export const mayComeBack = id => {
   const p = byId(id);
-  return !!p && !p.loop && (!LAYERS[id] || !!save.mine[id]);
+  return !!p && !p.loop && !p.half && (!LAYERS[id] || !!save.mine[id]);
 };
-// the tune that is due, the one that waited longest first. how: which wait is over, 'new', 'week' or 'month'. missed: it is not yours yet. on: the day, today if left out
-export function dueBack(on = today()) {
-  const [id, back] =
-    Object.entries(save.back || {})
-      .filter(([id, b]) => waited(b, on) >= 0 && mayComeBack(id))
-      .sort(([x, a], [y, b]) => comesDaily(y) - comesDaily(x) || waited(b, on) - waited(a, on))[0] || [];
-  return id && {id, how: HOW[back[1]], missed: comesDaily(id) > 0};
-}
+// How long ago a tune was learned, for the words on its page. In the first wait it is 'new' only when it was played on the last day you played, and else 'days', or 'week' after seven of them.
+const sinceWhen = ([day, k], on) =>
+  k ? HOW[k] : waited([day, 1], on) >= 0 ? 'week' : day < (lastPlayed(on) || '') ? 'days' : 'new';
+// The tunes that are due. Those that are not yours yet come first, and of them the one that waited longest, so that they take turns. Then those in the first wait, the newest first, as the first return matters most while a tune is fresh. Then the week and the month, the one that waited longest first.
+// how: 'new', 'days', 'week' or 'month'. missed: it is not yours yet. on: the day, today if left out
+export const duesBack = (on = today()) =>
+  Object.entries(save.back || {})
+    .filter(([id, b]) => waited(b, on) >= 0 && mayComeBack(id))
+    .sort(([x, a], [y, b]) => {
+      const longest = waited(b, on) - waited(a, on);
+      return comesDaily(y) - comesDaily(x) || a[1] - b[1] || (a[1] || comesDaily(x) ? longest : -longest);
+    })
+    .map(([id, back]) => ({id, how: sinceWhen(back, on), missed: comesDaily(id) > 0}));
+// the one that the day begins with
+export const dueBack = on => duesBack(on)[0];
+// Is this the tune that tomorrow begins with? A day has room for few of them, so a tune that was only put in the queue may have to wait. Ask this before a page promises it.
+export const comesTomorrow = id => dueBack(nextDay())?.id === id;
+export const comesAgain = id => `It comes back ${comesTomorrow(id) ? 'tomorrow' : 'another day'}.`;
 export const tomorrow = p => {
   (save.back ||= {})[p.id] = [today(), 0];
 };
+// save.missed: for each tune that is not yours yet, the last day it was missed and on how many days so far. With the mic, one that only misses the timing adds no day, and keeps those it has.
+function countMissed(id, adds) {
+  const [day, n = 0] = save.missed?.[id] || [];
+  if (!comesDaily(id)) delete save.missed?.[id];
+  else if (adds && day !== today()) (save.missed ||= {})[id] = [today(), n + 1];
+}
+// On how many days tune id was missed, once those are enough for an easier run first. Else 0.
+export const stuckFor = id => {
+  const n = save.missed?.[id]?.[1] || 0;
+  return n >= STUCK ? n : 0;
+};
+// Tune p is yours now. The other versions of it that are yours too stop coming back, when they ask for no hand that p does not ask for: with both hands you play the right hand as well.
+function endOthers(p) {
+  for (const q of LESSONS.flatMap(allOf))
+    if (
+      save.back?.[q.id] &&
+      q.id !== p.id &&
+      yours(q) &&
+      short(q) === short(p) &&
+      [true, false].every(lh => !plays(q, lh).length || plays(p, lh).length)
+    )
+      delete save.back[q.id];
+}
 // Tune p was played to its end. Call it before save.fin knows, and after learn(). ok: right and in time. No answer when it was too slow, or without the band: then it still waits.
 // fresh: this run made it yours. Learned is confirmed on the day it comes back: 'held' when it went well, 'again' when it did not, and then it comes once more the day after. It stays yours either way.
 export function keepComing(p, ok, fresh) {
+  if (p.half) return ''; // the whole tune comes back
   const back = save.back?.[p.id],
     daily = comesDaily(p.id) > (src === 'mic' ? 1 : 0); // by microphone there is no timing to come back for
+  countMissed(p.id, daily);
+  if (fresh && !p.added) endOthers(p);
   if (daily || (fresh && !p.added)) tomorrow(p);
   else if (!back) {
-    if (p.taught && !p.added && !save.fin[p.id]) tomorrow(p);
+    if (p.taught && !p.added && (!hasRoad(p.id) || ended()) && !save.fin[p.id]) tomorrow(p); // a song with a road of its own takes no place of a lesson tune. After the finale there is none to take it from
   } else if (waited(back) >= 0 && ok !== undefined) {
     if (!ok) tomorrow(p);
     else if (back[1] < WAITS.length - 1) save.back[p.id] = [today(), back[1] + 1];
     else delete save.back[p.id];
+    if (ok) (save.held ||= {})[p.id] = Math.max(heldOf(p), back[1] + 1);
     return ok ? 'held' : 'again';
   }
   return '';
 }
+// How often tune p came back and held, 0 to 3. Each time its arrangement got richer, for good (earned() in ladder.js). It never goes down.
+export const heldOf = p => save.held?.[p.id] || 0;
+// The same with the return that is due today: its run has already what it is about to earn.
+export const heldNow = p => {
+  const back = save.back?.[p.id];
+  return back && waited(back) >= 0 && mayComeBack(p.id) && yours(p) ? Math.max(heldOf(p), back[1] + 1) : heldOf(p);
+};
+// Can its arrangement get richer? Not where it has a groove of its own or needs a plain one, nor where its bars differ.
+const PLAIN = ['strings', 'swing', 'big', 'calls', 'jam', 'meters', 'groove'];
+export const canGrow = p => !PLAIN.some(k => p[k]);
 
 // ---------- what opens the gig of a venue ----------
 // Its lessons are learned or played through, its big piece is played, and from the send-off on your own song is written and rehearsed. Then you can play it, whatever you own, and two stars open the next venue.
@@ -160,19 +223,37 @@ export const markOf = l =>
         : '';
 // the lessons to rehearse for the gig of venue v
 export const setFor = v => LESSONS.filter((l, i) => VENUE[v].ids.includes(l.id) && i >= first());
+// After a lower result in a second test you may choose to go on from there (woke() in dream.js), and save.low is that lesson. The lessons from it up to the newest place that are still to do: they come first. None for everybody else.
+const lowLeft = () => {
+  const low = LESSONS.findIndex(l => l.id === save.low);
+  return low < 0 ? [] : LESSONS.filter((l, i) => i >= low && venueOf(l.id) < lastOpen() && !ready(l));
+};
+const lowAt = v => lowLeft().filter(l => venueOf(l.id) === v);
+// The first lesson from `from` on that is still to do, or `until` when there is none before that one
+export const firstLeft = (from, until) =>
+  LESSONS.slice(LESSONS.indexOf(from), LESSONS.indexOf(until)).find(l => !ready(l)) || until;
+// the place that Career opens at: the newest one, or the one you went back to
+export const careerAt = () => {
+  const [l] = lowLeft();
+  return l ? venueOf(l.id) : lastOpen();
+};
 // The lesson you are at, or none when you are through with all. One whose tune was missed today has had enough for today: the one after it comes first.
 // had: a missed tune that the day begins with. Then each played lesson whose tune is on its way back is passed over, as those come one a day by themselves, and the day also has something new. With only such lessons left it is another one than that of had, and one not tried today.
-export const lessonNow = had => {
-  const left = setFor(lastOpen()).filter(l => !ready(l)),
+export const lessonNow = (had, v = careerAt()) => {
+  const low = lowAt(v),
+    left = low.length ? low : setFor(v).filter(l => !ready(l)),
     tried = l => lastDay(tuneOf(l).id) === today(),
     waits = l => played(l) && (tried(l) || (!!had && !!save.back?.[tuneOf(l).id])),
     rest = left.filter(l => !tried(l));
   return left.find(l => !waits(l)) || rest.find(l => tuneOf(l).id !== had) || rest[0] || left[0];
 };
 // What comes next on the road at venue v, which is open: a lesson, the big piece, your song or the gig. The road and the sitting of the day (play/rehearsal.js) both ask here, so there is one answer. had: as in lessonNow()
-export function nextUp(v = lastOpen(), had) {
-  if (!locked(v)) return {id: 'gig', v};
-  const l = lessonNow(had);
+// On the way back up (save.low) the gigs are open already, so there it is always a lesson.
+// With the finale behind you the day goes on all the same: 'beyond', number n of what is in beyond.js. A place that is added later comes first, until its gig is passed.
+export function nextUp(v = careerAt(), had) {
+  if (!lowAt(v).length && !locked(v))
+    return ended() && v === lastOpen() && gigPassed(v) ? {id: 'beyond', v, n: save.beyond || 0} : {id: 'gig', v};
+  const l = lessonNow(had, v);
   return l ? {id: 'lesson', l, v} : {id: needs(v).find(n => !n.done).id, v};
 }
 // A lesson that is new to you, though the road is past it: nothing of it was played before it came. The road and the sitting of today both say so.
@@ -181,14 +262,16 @@ export const newBehind = l => {
   return !played(l) && (mark === 1 || (mark === 3 && !stepsDone(l).includes(true)));
 };
 // The lesson behind you that the sitting of today brings before what is next, one each time: first one you left half done, then the new ones as the road has them. Not one that would only be easier than what you play (2, see js/renumber.js).
-// A tune you missed is none of them: that comes back by itself. Nor is a lesson you never opened though the road is past it, as after a dream that put you further back.
+// A tune you missed is none of them: that comes back by itself. Nor is a lesson you never opened though the road is past it, as after a dream that put you further back, nor one that is next anyway (lowLeft()).
 // The first three come one day after another. From then on, who plays every day gets one every other day, so that it does not feel like being sent back. After a day without the piano there is always one.
 const EASY = 3;
 export const behind = () => {
-  const left = LESSONS.filter(
+  const low = lowLeft(),
+    left = LESSONS.filter(
       (l, i) =>
         i >= first() &&
         !played(l) &&
+        !low.includes(l) &&
         (newBehind(l) ||
           (stepsDone(l).includes(true) && (isPassed(l) ? markOf(l) !== 'behind you' : venueOf(l.id) < lastOpen()))),
     ),
@@ -204,7 +287,7 @@ export const whyNow = l =>
 // Your level: the first lesson you are not through with. When all are, it is the last one, until the road opens further.
 export const levelNow = () => {
   const set = setFor(lastOpen());
-  return set.find(l => !ready(l)) || set.at(-1) || LESSONS.at(-1);
+  return lowLeft()[0] || set.find(l => !ready(l)) || set.at(-1) || LESSONS.at(-1);
 };
 // The letters under the notes of p go as your level goes up. 'on': they are printed beside the finger numbers, so you learn both at once, in the garage.
 // 'after': a letter comes once its note is played, in the open mic. 'off': none. Reading practice and the dream ask what you can read, so nothing is told before you play.
@@ -259,6 +342,22 @@ export const lockOf = v => [
 // Only the newest venue can have a lock.
 export const locked = v => v === save.open && lockOf(v).includes(false);
 
+// Has the finale been played to the end? Then the road asks for nothing more.
+export const ended = () => !!save.fin.finale;
+
+// what is done in a key, in the order it is learned, each with the piece that does it
+export const keySteps = k => {
+  const t = KEYTUNE[k],
+    o = [
+      [save.best[k + '1'] || save.best[k], k + '1'],
+      [save.best['ch' + k] || (k === 'C' && save.best.L6a), 'ch' + k],
+    ];
+  if (t) o.push([t.some(id => save.fin[id] || save.best[id]), t[0]]);
+  return o;
+};
+// how many of the 24 keys have something done in them
+export const keysBegun = () => [...CIRCLE, ...REL].filter(k => keySteps(k).some(x => x[0])).length;
+
 // What brings the members of the band. The drummer and the bass player come after one run each, which finish.js looks at. The others come bit by bit:
 // the guitarist after a clean lap of a scale in so many keys, the soloist after a reading line read well in so many hand positions.
 const PROOF = {
@@ -296,8 +395,8 @@ export function readMost() {
   const next = RHYTHMS.findIndex(([id]) => !knows(id));
   return next < 0 ? RHYTHMS.at(-1)[1] : next ? RHYTHMS[next - 1][1] : -1;
 }
-// playing back by ear: from the first round of it in a lesson, and in minor from the minor chords on
-export const earMost = () => (!knows('joyLeft') ? -1 : knows('L18a') ? 9 : 2);
+// Playing back by ear, as the last step of EARS in content/ear.js, or -1: three notes next to each other once you know five keys, longer tunes from the first round of it in a lesson, and in minor from the minor chords on.
+export const earMost = () => (!knows('L1a') ? -1 : knows('L18a') ? 9 : knows('joyLeft') ? 2 : 0);
 // How far the scales and the chords of a key go is in known.js, as turn() asks there too.
 // The chase asks for the scale with the thumb under, so it waits for the lesson that teaches it.
 export const canChase = () => taught('C1');
@@ -307,7 +406,7 @@ export const kindOpen = kind =>
     scales: () => knows('C1') || SC1.some(levelFor),
     chords: () => knows('L6a') || CH.some(levelFor),
     read: () => readMost() >= 0,
-    ear: () => earMost() >= 0,
+    ear: () => earMost() > 0, // the songbook has no limit to its steps, so it waits for the round in a lesson
   })[kind]();
 export function lineOpen(id) {
   const at = /^ln(\d)(.)$/.exec(id);

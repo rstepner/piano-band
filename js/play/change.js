@@ -6,8 +6,10 @@
 import {cur, g, save, src, store} from '../state.js';
 import {brush, guitar, hat, kick, bass, snare} from '../sound.js';
 import {draw} from '../draw/sheet.js';
-import {faded} from './keys.js';
+import {faded, levelFor} from './keys.js';
 import {bassNote} from './ladder.js';
+import {scale} from './modes.js';
+import {lastLap} from './part.js';
 import {played} from './score.js';
 
 const swell = ({ev}) => {
@@ -21,18 +23,29 @@ const swell = ({ev}) => {
     [ev.at(-1).p, 'p'],
   ];
 };
-const touchy = () => new Set(g.r.map(a => a.v)).size > 1; // a keyboard that can tell loud from soft
-// fits: is it one for you now? Without it, always. One that does not fit is left out, and the next one comes.
+const touchy = (p, r) => new Set(r.map(a => a.v)).size > 1; // a keyboard that can tell loud from soft
+// fits: is it one for you now, in piece p, after the steps r? Without it, always. One that does not fit is left out, and the next one comes.
 const CHANGES = [
   {name: 'short', print: () => ({short: true})},
   {name: 'swell', print: p => ({dyn: swell(p)}), fits: touchy},
   {name: 'swing', print: () => ({swing: true})},
   {name: 'rain', print: () => ({dyn: [[0, 'p']]}), fits: touchy},
-  {name: 'night', print: () => ({dark: true}), fits: () => faded(cur)}, // not where you asked for every number
+  {name: 'night', print: () => ({dark: true}), fits: p => faded(p)}, // not where you asked for every number
 ];
-function nextOne() {
+// Not in chords, nor in a key that is new to you, nor with the microphone, which hears none of this.
+function nextOne(p, r, level = levelFor(p)) {
+  if (!p.side || level < 2 || src === 'mic') return null;
   const from = save.change || 0;
-  return [...CHANGES.slice(from), ...CHANGES.slice(0, from)].find(c => !c.fits || c.fits());
+  return [...CHANGES.slice(from), ...CHANGES.slice(0, from)].find(c => !c.fits || c.fits(p, r));
+}
+// What the second visit to key p brings in the warm-up, by how the first one went. Its page and its run both ask here.
+// change: the name of the next one, after a steady round, with r, the steps of that round. spot: the hardest note of a round that was not steady, which is practised first. late, slip: how the page says it. Nothing for a plain round, as when the first visit was by microphone and a keyboard came since.
+export function secondVisit(p) {
+  const was = lastLap(p.of);
+  if (!was || src === 'mic' || !scale(p)) return null;
+  if (!was.steady) return was.late ? {spot: was.hard[0], late: was.late, slip: was.slip} : null;
+  const next = nextOne(p, was.r);
+  return next ? {change: next.name, r: was.r} : null;
 }
 
 // A steady lap is over: was its change played? Ask before the next lap begins in g.r.
@@ -44,10 +57,10 @@ export function learnt() {
   store();
 }
 
-// on: the next lap has a change. Not in chords, nor in a key that is new to you, nor with the microphone, which hears none of this.
+// on: the next lap has a change, if there is one for this key. At the start of a run there are no steps yet, so those of the first visit tell of your keyboard.
 // True when the page is another one now, with something new to read.
 export function change(on) {
-  const next = on && g.p.side && g.level > 1 && src !== 'mic' ? nextOne() : null;
+  const next = on ? nextOne(cur, g.r.length ? g.r : g.plain, g.level) : null;
   if (next?.name === g.p.change) return false;
   g.p = next ? {...cur, ...next.print(cur), change: next.name} : cur;
   draw(g.p);

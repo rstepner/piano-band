@@ -38,6 +38,7 @@ export const SONGS = [
     pick: 1,
     def: 0.5,
     bpm: 120,
+    groove: 'quietFast',
     h: 'Am Am E Am Am Am E Am',
     x: 'E5 D#5 ' + elise + 'E4 G#4 B4 A2+C5~1 E3 A3 E4 E5 D#5 ' + elise + 'E4 C5 B4 A2+A4~2 E3 A3~.5:2',
   },
@@ -101,6 +102,7 @@ export const SONGS = [
     pick: 0.5,
     def: 0.25,
     bpm: 66,
+    groove: 'rag',
     h: 'C F G C C F D G C F G C C F G C',
     left: 'r:.5 ' + 'CFGCCFDGCFGCCFGC'.replace(/./g, c => `${c}3:2 `),
     right:
@@ -119,13 +121,7 @@ export const SONGS = [
     id: 'king',
     t: 'Mountain King (Grieg)',
     parts: [
-      [
-        'Up the scale',
-        1,
-        2,
-        0,
-        'The first five notes of your B minor scale. Then down to E sharp, which is the same key as F, and to E.',
-      ],
+      ['Up the scale', 1, 2, 0, 'Start very softly, and keep your fingers close to the keys.'],
       ['The top', 3, 4, 0, 'The same start, then up to B and back through the notes of a D chord.'],
       ['One octave up', 5, 8, 0, 'All of it again, one octave higher.'],
     ],
@@ -166,6 +162,7 @@ export const SONGS = [
     sig: [2, 2],
     hb: 1,
     bpm: 50,
+    groove: 'quiet',
     def: 1 / 3,
     dyn: [[0, 'pp']],
     // at each new bass note, as in the real one (classical.js)

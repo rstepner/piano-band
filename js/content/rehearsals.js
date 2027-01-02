@@ -15,6 +15,14 @@ const WOODS =
     'E4:.75 G4:.25 G4:1 E4:.75 D4:.25 C4:1 D4 E4 D4:.75 C4:.25 C4:2 ',
   WOODS_LOW = 'C3+E3+G3:4 B2+D3+G3:4 C3+E3+G3:4 B2+D3+G3:2 C3+E3+G3:2 ';
 
+// ---------- God Rest You Merry, Gentlemen: its first half, bars 1 to 8 ----------
+const REST = 'E4 E4 B4 B4 A4 G4 F#4 E4 D4 E4 F#4 G4 A4 B4:3 '.repeat(2),
+  REST_LOW = 'E3+B3:4 E3+B3:2 C3+G3:2 C3+G3:2 E3+B3:2 ', // three bars, and then a long B
+  REST_HAND = {
+    keys: {52: 5, 59: 1, 64: 1, 66: 2, 67: 3, 69: 4, 71: 5},
+    text: 'Right hand: thumb on E, little finger on B. Left hand: E and B, a fifth.',
+  };
+
 const waltz = (n, low, chord) => `${low} ${chord} ${chord} `.repeat(n); // a bass note, then the chord twice
 
 export const REHEARSALS = [
@@ -26,6 +34,19 @@ export const REHEARSALS = [
       big: 'A minor',
       keys: {57: 1, 59: 2, 60: 3, 62: 1, 64: 2, 65: 3, 67: 4, 69: 5},
     },
+    intro: [
+      {
+        say: 'You know these keys: they are those of C major. Start on A, and they sound darker. Press A.',
+        press: 57,
+        keys: {57: 1, 59: 2, 60: 3},
+      },
+      {
+        say: 'After finger 3, the thumb goes under to D. Press D.',
+        press: 62,
+        keys: {60: 3, 62: 1},
+        steps: [60, 62],
+      },
+    ],
     parts: [
       tune({
         id: 'L9a',
@@ -63,7 +84,7 @@ export const REHEARSALS = [
 
   {
     t: 'G sharp in A minor',
-    learn: 'A minor again, but G is now G sharp, just below A. This is harmonic minor.',
+    learn: 'A minor again, but G is now G sharp, just below A. It pulls you home to A.',
     nick: 'G sharp',
     hear: {from: 4, n: 4}, // E, F, G sharp, A
     card: {
@@ -76,17 +97,22 @@ export const REHEARSALS = [
         press: 68,
         page: {x: 'A4 G#4 A4:2'},
       },
+      {
+        say: 'With this G sharp the scale is called harmonic minor. In the chorale, finger 2 goes over the thumb to it. Press G sharp.',
+        press: 68,
+        keys: {68: 2, 69: 1},
+        steps: [69, 68],
+      },
     ],
     parts: [
       'Am1',
-      'chAm',
       er(0),
       tune({
         id: 'nunSich',
         t: 'Evening Chorale (Bach)',
         parts: [
-          ['Right hand', 1, 4, 1, 'Five keys from A up to E. Finger 2 goes over the thumb to G sharp.', 'r'],
-          ['Left hand', 1, 4, 0, 'The three chords you just played: A minor, E, D minor.', 'l'],
+          ['Right hand', 1, 4, 1, 'Keep the thumb on A light, so that finger 2 can swing over it.', 'r'],
+          ['Left hand', 1, 4, 0, 'A minor, E and D minor. From A minor to E the thumb stays on its key.', 'l'],
           ['Both hands', 1, 4, 1, 'One note leads in. In bar 3 the chord changes in the middle.'],
         ],
         src: 'Nun sich der Tag geendet hat. The Bach chorales of CCARH, on CPDL, the last four bars, as typed in the Eyes and Ears anthology (github.com/PaulMorris/eyes-and-ears-clairnote), played twice. Left hand written for the game',
@@ -115,6 +141,13 @@ export const REHEARSALS = [
       big: 'E minor',
       keys: {64: 1, 66: 2, 67: 3, 69: 1, 71: 2, 72: 3, 74: 4, 76: 5},
     },
+    intro: [
+      {
+        say: 'You know these keys too: they are those of G major, with F sharp. Start on E, and they sound darker. Press E.',
+        press: 64,
+        keys: {64: 1, 66: 2, 67: 3},
+      },
+    ],
     parts: [
       tune({
         id: 'emNat',
@@ -151,15 +184,43 @@ export const REHEARSALS = [
         x: 'E3+B3 C3+G3 B2+F#3:4 G2+D3 C3+G3 B2+F#3 E3+B3',
       }),
       rl('Em', true, 1),
+      // the carol in two halves, so that a day can end between them
+      tune({
+        id: 'restHalf',
+        t: 'God Rest You Merry, the first half',
+        half: true,
+        why: 'This is the first half of the carol. The whole carol is the next step.',
+        parts: [
+          ['Right hand', 1, 4, 1, 'Open the hand for the jump from E to B, then let it close again.', 'r'],
+          ['Left hand', 1, 4, 0, 'Keep the shape of the fifth, and move it with your arm.', 'l'],
+          ['Both hands', 1, 4, 1, 'Look at the left hand before the chord changes, not after.'],
+        ],
+        src: 'Bars 1 to 8 of restYe',
+        k: 1,
+        bar: 4,
+        pick: 1,
+        hb: 2,
+        bpm: 96,
+        rf: '1 1554 3212 1234 51 1554 3212 1234 5',
+        hand: REST_HAND,
+        h: 'Em Em Em C C Em B B Em Em Em C C Em B B',
+        right: REST,
+        left: `r ${REST_LOW}B2+F#3:4 ${REST_LOW}B2+F#3:3`,
+      }),
       tune({
         id: 'restYe',
         t: 'God Rest You Merry, Gentlemen',
+        // only what the first half did not have
         parts: [
-          ['Right hand', 1, 4, 1, 'E up to B, a fifth. Then down the scale to D, and up again.', 'r'],
-          ['Left hand', 1, 8, 0, 'The shape you just moved: E, C and B. Two bars have two of them.', 'l'],
-          ['Both hands', 1, 8, 1, 'One note leads in, and the first fifth comes with the next.'],
-          ['The high line', 9, 12, 1, 'Now the tune goes up to the high E, and comes down over B.'],
-          ['Comfort and joy', 13, 19, 0, 'Long, short, short. At the end the tune runs up to E, and down home.'],
+          ['The high line', 9, 12, 1, 'The thumb takes A, so that the hand can go up to the high E.'],
+          ['Comfort and joy', 13, 15, 0, 'Lean on the long note, and let the two short ones be light.'],
+          [
+            'The run home',
+            16,
+            19,
+            0,
+            'Up to E with one finger for each key. Coming down, finger 3 goes over the thumb.',
+          ],
         ],
         src: '"Carols Old and Carols New", 1918, no. 722, soprano, read from a typed copy (Open Hymnal Project). Left hand written for the game, its roots after that setting',
         k: 1,
@@ -168,15 +229,12 @@ export const REHEARSALS = [
         hb: 2,
         bpm: 96,
         rf: '1 1554 3212 1234 51 1554 3212 1234 52 3123 4521 3123 131 232 5432 1321 131 2345 2132 1',
-        hand: {
-          keys: {52: 5, 59: 1, 64: 1, 66: 2, 67: 3, 69: 4, 71: 5},
-          text: 'Right hand: thumb on E, little finger on B. Left hand: E and B, a fifth.',
-        },
+        hand: REST_HAND,
         h: 'Em Em Em C C Em B B Em Em Em C C Em B B Am Am G G Em Em D D G C G B Em Em D D G G G B Em Em',
-        right: `E4 E4 B4 B4 A4 G4 F#4 E4 D4 E4 F#4 G4 A4 B4:3 E4 E4 B4 B4 A4 G4 F#4 E4 D4 E4 F#4 G4 A4 B4:3
+        right: `${REST}
           B4 C5 A4 B4 C5 D5 E5 B4 A4 G4 E4 F#4 G4 A4:2 G4 A4 B4:2 C5 B4 B4 A4 G4 F#4 E4:2 G4:.5 F#4:.5 E4 A4:2 G4 A4
           B4 C5 D5 E5 B4 A4 G4 F#4 E4:3`,
-        left: `r ${'E3+B3:4 E3+B3:2 C3+G3:2 C3+G3:2 E3+B3:2 B2+F#3:4 '.repeat(2)}
+        left: `r ${`${REST_LOW}B2+F#3:4 `.repeat(2)}
           A2+E3:4 G2+D3:4 E3+B3:4 D3+A3:4 G2+D3:2 C3+G3:2 G2+D3:2 B2:2 E3+B3:4 D3+A3:4 G2+D3:4 G2+D3:2 B2:2 E3+B3:3`,
       }),
     ],
@@ -184,7 +242,7 @@ export const REHEARSALS = [
 
   {
     t: 'B minor',
-    learn: 'The B minor scale. F and C are sharp. After finger 3, the thumb goes under to E.',
+    learn: 'The B minor scale. It has the keys of D major, and begins and ends on B.',
     nick: 'B minor',
     card: {
       big: 'B minor',
@@ -195,6 +253,11 @@ export const REHEARSALS = [
         say: 'A natural sign takes a sharp or a flat away, up to the end of the bar. Here C is plain C again. Press C.',
         press: 60,
         page: {k: 2, x: 'C#4:2 C4:2'},
+      },
+      {
+        say: 'E sharp is the next key to the right of E: the same key as F. Finger 4 takes it. Press E sharp.',
+        press: 65,
+        page: {k: 2, x: 'F#4 E#4 F#4:2'},
       },
     ],
     parts: [
@@ -212,8 +275,6 @@ export const REHEARSALS = [
         h: 'Bm Bm',
         x: 'B3 C#4 D4 E4 F#4 G4 A4 B4 A4 G4 F#4 E4 D4 C#4 B3:1',
       }),
-      'Bm1',
-      'chBm',
       er(3),
       'king',
     ],
@@ -343,7 +404,9 @@ export const REHEARSALS = [
             'r',
           ],
           ['Both hands', 1, 4, 1, 'Keep the left hand softer than the tune.'],
+          ['The answer', 5, 8, 1, 'Do not rush the jump to high E. Let the arm carry the hand there.'],
           ['The big jump', 9, 12, 1, 'The tune jumps from F to the next F. Play a little louder there.'],
+          ['Ending', 13, 16, 1, 'The same jump once more, then softer with each note. Sink into the last chord.'],
         ],
         src: 'ftp/BrahmsJ/O49/Wiegenlied/Wiegenlied-lys/Wiegenlied.ly bars 3-18 and the pickup, melody and lower',
         k: -1,
@@ -473,10 +536,12 @@ export const REHEARSALS = [
         id: 'L31b',
         t: 'The Blue Danube (Strauss)',
         parts: [
-          ['Left hand', 2, 9, 0, 'Low, chord, chord, as you just played. The low note is C, then D.', 'l'],
-          ['First line', 1, 8, 1, 'C, E, G, and then two light chords, high up.'],
-          ['High line', 17, 24, 1, 'The tune goes up to the high C. The left hand moves to E, then F.'],
-          ['Ending', 25, 33, 1, 'The high notes last longer, and the tune comes home to C.'],
+          // no part for the left hand alone: the drill before it is the same movement, and the day would get too long
+          ['Two notes at once', 1, 4, 1, 'Fingers 3 and 5 go down as one. Drop them from the wrist, and let go.', 'r'],
+          ['First line', 1, 8, 1, 'Look up at the high notes while the long G still sounds.'],
+          ['Low B', 9, 16, 1, 'The thumb starts on B, one key lower. Open the hand for the A.'],
+          ['High line', 17, 24, 1, 'Finger 3 takes G this time, so that finger 5 reaches the C.'],
+          ['Ending', 25, 33, 1, 'Let the arm sink into each long note, and do not hurry on.'],
         ],
         src: 'ftp/StraussJJ/O314/blue_danube/blue_danube.ly, the pickup and all 33 bars (CC BY-SA 4.0, Nikos Kouremenos)',
         bar: 3,

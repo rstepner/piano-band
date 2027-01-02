@@ -72,8 +72,8 @@ export function layout(s) {
 }
 
 // how a tune is played: who leads, how fast, which hands, which bars
-// Only real tunes have these choices. Scales, drills and reading always wait for you.
-export const song = p => !!p.ev && !p.loop && !p.read && p.kind !== 'Drill';
+// Only real tunes have these choices. Scales, drills, reading and finding chords by ear always wait for you.
+export const song = p => !!p.ev && !p.loop && !p.read && !['Drill', 'Fits'].includes(p.kind);
 export const left = (p, n) =>
   n.l ?? n.lh ?? ((p.low ?? (p.low = p.ev.some(e => e.n.some(n => n.step < 25)))) && n.step < 28);
 export const duo = p =>
@@ -101,8 +101,11 @@ export const barNo = (p, x) => {
 export const barName = b => Math.max(0, b) + 1;
 // how far into its bar beat x is
 export const inBar = (p, x) => x - barFrom(p, barNo(p, x));
-// Is note n of event e for you, when you play this hand? p.joins: before that beat you have the other hand too (content/sections.js).
-export const mine = (p, n, hand, e) => hand === 'b' || left(p, n) === (hand === 'l') || e.p < p.joins - 1e-6;
+// is beat x the first of its bar?
+export const onOne = (p, x) => inBar(p, x) < 1e-6;
+// Is note n of event e for you, when you play this hand? '1': both hands, but only on beat 1. p.joins: before that beat you have the other hand too (content/sections.js).
+export const mine = (p, n, hand, e) =>
+  hand === 'b' || (hand === '1' ? onOne(p, e.p) : left(p, n) === (hand === 'l') || e.p < p.joins - 1e-6);
 export const pc = ch => SEMI[ch[0]] + (ch[1] === '#' ? 1 : ch[1] === 'b' ? -1 : 0);
 // The chord a name asks for: its middle and top note, in half steps over the root, and the note for the bass, which may be named after a slash.
 export const chordOf = ch => {
@@ -131,6 +134,12 @@ const CHORDS = {
   m7b5: [0, 3, 6, 10],
   dim7: [0, 3, 6, 9],
   9: [0, 4, 7, 10, 2],
+};
+// The notes of a chord by its name, from 0 for C to 11 for B: the root first, and the bass after a slash last.
+export const tonesOf = ch => {
+  const [name, low] = ch.split('/'),
+    all = (CHORDS[name.replace(/^[A-G][#b]?/, '')] || CHORDS['']).map(i => (pc(name) + i + 12) % 12);
+  return low ? [...all, (pc(low) + 12) % 12] : all;
 };
 // The name of the chord that notes n make in piece p at beat x. It is the chord the piece itself names there, when they belong to it:
 // the hand often leaves the root to the bass. If not, it is read from the notes. undefined: no chord with a plain name.
@@ -223,14 +232,15 @@ const bend = (x, from, to) => {
 };
 export const swung = (p, x) => held(p, p.swing ? bend(x, 1 / 2, 2 / 3) : x);
 export const straight = (p, x) => ((x = freed(p, x)), p.swing ? bend(x, 2 / 3, 1 / 2) : x);
-// holds: the soloist stays on a beat, so it sounds longer than it is printed, and all that comes after it is later (content/duets.js)
-const held = (p, x) => (p.holds || []).reduce((y, [b, more]) => y + more * Math.max(0, Math.min(1, x - b)), x);
+// holds: the soloist stays on a beat, so it sounds longer than it is printed, and all that comes after it is later (content/duets.js). over: the part of a beat it stays on, when that is less than one (play/jobs.js)
+const held = (p, x) =>
+  (p.holds || []).reduce((y, [b, more, over = 1]) => y + more * Math.max(0, Math.min(1, (x - b) / over)), x);
 function freed(p, y) {
   let late = 0;
-  for (const [b, more] of p.holds || []) {
+  for (const [b, more, over = 1] of p.holds || []) {
     const from = b + late;
     if (y <= from) break;
-    if (y < from + 1 + more) return b + (y - from) / (1 + more);
+    if (y < from + over + more) return b + ((y - from) * over) / (over + more);
     late += more;
   }
   return y - late;

@@ -2,6 +2,7 @@
 //
 // The tunes are from printed music. Their left hands were written for the game, but not that of the Gymnopédie.
 
+import {SUSANNA} from './duets.js';
 import {er} from './ear.js';
 import {rl} from './reading.js';
 import {tune} from './tune.js';
@@ -187,6 +188,7 @@ export const POP = [
         bar: 4,
         hb: 2,
         bpm: 76,
+        groove: 'quiet',
         def: 2,
         hand: {keys: {74: 5, 73: 4, 71: 3, 69: 2, 67: 1}, text: 'Right hand comes down from D, little finger first.'},
         h: [EIGHT, EIGHT, EIGHT, EIGHT, 'D D'].join(' '),
@@ -201,6 +203,7 @@ export const POP = [
     t: 'The four-chord loop',
     learn: 'Four chords that fit many songs. The first one is C, with E at the bottom.',
     nick: 'Four-chord loop',
+    can: 'You can play the loop that many songs stand on, in C and in G.',
     card: {
       big: 'Four chords, many songs',
       keys: {64: 1, 67: 2, 72: 5},
@@ -216,9 +219,12 @@ export const POP = [
         id: 'L26a',
         kind: 'Chords',
         t: 'Four chords in the right hand',
+        why: 'The letters over the music name each chord. Am is A minor. Most songbooks print songs this way.',
         src: SRC,
+        sym: true,
         bar: 4,
         bpm: 70,
+        groove: 'pop',
         def: 2,
         loop: true,
         hand: {
@@ -229,17 +235,51 @@ export const POP = [
         x: 'E4+G4+C5 E4+G4+C5 D4+G4+B4 D4+G4+B4 E4+A4+C5 E4+A4+C5 F4+A4+C5 F4+A4+C5',
       }),
       rl(1),
+      // the same verse and chorus as in the lesson on three chords, so only the names are new
+      tune({
+        id: 'susannaNames',
+        t: 'Oh! Susanna, from chord names',
+        why: 'Most songbooks print it this way. You can now play from one.',
+        parts: [
+          ['First line', 1, 4, 1, 'One chord for each name. Two notes are enough: C and G for C.'],
+          ['Chorus', 9, 12, 0, 'A new name: F. Play F and A, or F and C. Then back to C and G.'],
+        ],
+        src: SUSANNA.src,
+        chart: 60,
+        sym: true,
+        bar: 4,
+        pick: 1,
+        hb: 2,
+        bpm: 76,
+        groove: 'pop',
+        rf: '12 3445 4212 3321 212 3445 4212 3322 1 33 555 4421 212 3445 4212 3322 1',
+        hand: {
+          keys: {60: 1, 62: 2, 64: 3, 65: 4, 67: 5},
+          text: 'Right thumb on middle C. C and D lead in, before beat 1.',
+        },
+        h: 'C C C C C C G G C C C C C G C C F F F F C C G G C C C C C G C C',
+        right: SUSANNA.verse + SUSANNA.chorus,
+      }),
       tune({
         id: 'L26b',
         t: 'Four-chord jam in C',
         parts: [
-          ['Left hand', 1, 4, 0, 'One low note for each chord: C, G, A, F. Let each one ring for four beats.', 'l'],
+          [
+            'Left hand',
+            1,
+            4,
+            0,
+            'One low note for each name over the music. Am is A minor, so play A. Let each one ring for four beats.',
+            'l',
+          ],
           ['Both hands', 1, 4, 0, 'The four chords you just played, now one on every beat.'],
         ],
         src: SRC,
         jam: {bars: JAM, notes: 'C D E G A'},
+        sym: true,
         bar: 4,
         bpm: 88,
+        groove: 'pop',
         hand: {
           keys: {48: 1, 43: 4, 45: 3, 41: 5, 64: 1, 67: 2, 72: 5},
           text: 'Left hand: thumb on C, little finger on F. One low note for each chord. Right hand: one chord on every beat.',
@@ -251,12 +291,15 @@ export const POP = [
       tune({
         id: 'L26c',
         t: 'Four-chord jam in G',
+        why: 'When a song is too high or too low to sing, you move its chords to another key.',
         parts: [['The loop in G', 1, 4, 0, 'The same four steps, starting on G: G, D, E minor, C.']],
         src: SRC,
         jam: {bars: JAM, notes: 'G A B D E'},
+        sym: true,
         k: 1,
         bar: 4,
         bpm: 88,
+        groove: 'pop',
         hand: {
           keys: {43: 5, 48: 3, 50: 2, 52: 1, 62: 1, 67: 3, 71: 5},
           text: 'The same loop, starting on G. Left little finger on G, thumb on E.',
@@ -355,6 +398,8 @@ export const POP = [
           'The pedal on the right keeps every note sounding. If you have one, press it down with your foot. Then press low C.',
         press: 48,
       },
+      {say: 'Which one is clean?', foot: 'hear'},
+      {say: 'With the drums: up on 1, down on and. Four times.', foot: 'beat'},
       {
         say: 'Ped. and a line mean: pedal down. At the notch let it up, and press it again just after the new note. Press C.',
         press: 48,
@@ -456,6 +501,7 @@ export const POP = [
         k: 2,
         bar: 3,
         bpm: 66,
+        groove: 'quiet',
         dyn: [
           [0, 'pp'],
           [13, '<'],
@@ -487,10 +533,12 @@ export const POP = [
         kind: 'Drill',
         t: 'Rolling left hand',
         src: SRC,
+        sym: true,
         k: 2,
         bar: 4,
         hb: 2,
         bpm: 60,
+        groove: 'pop',
         def: 0.5,
         lh: true,
         allF: true,
@@ -513,10 +561,12 @@ export const POP = [
           ['Moving tune', 5, 9, 0, 'Now the tune moves with the left hand, two notes on a beat.'],
         ],
         src: CANON,
+        sym: true,
         k: 2,
         bar: 4,
         hb: 2,
         bpm: 72,
+        groove: 'pop',
         def: 0.5,
         hand: {
           keys: {38: 5, 45: 2, 50: 1},
@@ -554,6 +604,7 @@ export const POP = [
         t: 'Low note then chord',
         bar: 2,
         bpm: 60,
+        groove: 'rag',
         def: 0.5,
         lh: true,
         allF: true,
@@ -572,6 +623,7 @@ export const POP = [
         t: 'Between the beats, both hands',
         bar: 2,
         bpm: 50,
+        groove: 'rag',
         def: 0.5,
         loop: true,
         hand: {keys: {48: 5, 67: 1, 72: 4}, text: 'The left hand keeps the beat. The right hand plays in between.'},
@@ -579,7 +631,7 @@ export const POP = [
         left: 'C3 E3+G3+C4 G2 E3+G3+C4 C3 E3+G3+C4 C3:1',
         right: 'G4:.25 C5 G4:.25 G4:.25 C5 G4:.25 G4:.25 C5 G4:.25 C5:1',
       }),
-      er(0),
+      er(0, undefined, 'offbeat'),
       // Left out: in the right hand, all but the lowest note of each octave or chord, which leaves the tune of rag (songs.js).
       // In the left hand, the upper note of each octave, the low D of the chord in bar 11, and the pickup chord.
       // Also the three notes at the end that lead on to the next part of the piece.
@@ -595,6 +647,7 @@ export const POP = [
         bar: 2,
         pick: 0.5,
         bpm: 60,
+        groove: 'rag',
         def: 0.25,
         dyn: [
           [-0.5, 'p'],

@@ -1,4 +1,6 @@
 // The van of a rival band is after you: this file says what lets it gain and what drops it back. The run is over when it has you (step() in run.js).
+// In the very first run it comes with the third obstacle: until then (run.calm) nothing lets it gain.
+// In a run with a goal it also gains by itself after a while, so that riding clean holds it and only boosts win ground.
 // run.gap: how far ahead of it you are, in lengths. The picture is in picture/van.js, the small sign in hud.js.
 
 import {bow, ctx, pluck, whoosh} from '../sound.js';
@@ -7,9 +9,11 @@ import {up} from './key.js';
 import {per} from './moves.js';
 
 export const FAR = 5; // it never drops back further than this
-const START = 3;
+const START = 3,
+  DRIVE = [6, 2], // it gains by itself from this obstacle on, at every second one
+  LAST = 1; // but never the last length: for that it takes a slip or a hit
 // A wrong key costs more than a clean pass brings, so to guess is always worse than to read.
-const MOVES = {slip: -0.5, hit: -2, helmet: -1, clean: 0.25, boost: 1};
+const MOVES = {slip: -0.5, hit: -2, helmet: -1, clean: 0.25, boost: 1, drive: -0.5};
 
 const move = (run, what) => {
   run.gap = Math.max(0, Math.min(FAR, run.gap + MOVES[what]));
@@ -30,10 +34,12 @@ on('begin', ({run}) => {
   run.facts.boosts = 0;
 });
 on('wrong', ({run}) => {
+  if (run.calm) return;
   move(run, 'slip');
   honk(run, 1);
 });
 on('hit', ({run, saved}) => {
+  if (run.calm) return;
   move(run, saved ? 'helmet' : 'hit');
   honk(run, 2);
 });
@@ -57,4 +63,9 @@ on('rush', ({secs}) => whoosh(ctx.currentTime, secs));
 on('pass', ({run, it, clean, off}) => {
   if (clean) move(run, 'clean');
   boost(run, it, off);
+  const [from, every] = DRIVE,
+    n = run.n + 1 - from; // run.n goes up after this
+  if (!run.goal || n < 0 || n % every || run.gap <= LAST) return;
+  move(run, 'drive');
+  run.gap = Math.max(LAST, run.gap);
 });

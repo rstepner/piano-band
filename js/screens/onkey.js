@@ -8,14 +8,17 @@ import {away, firstLesson, pause, restart} from './pause.js';
 import {goOn, stopped} from '../play/clock.js';
 import {onward} from '../play/dream.js';
 import {offered} from '../play/offer.js';
-import {record, taping} from '../play/tape.js';
+import {record} from '../play/recorder.js';
+import {taping} from '../play/tape.js';
 import {ctx, struckAt, vol} from '../sound.js';
 import {firstKey, notYet} from '../play/teach.js';
 import {key} from '../play/lead.js';
-import {loose} from '../play/feel.js';
+import {free} from '../play/chart.js';
+import {beatAt, loose} from '../play/feel.js';
 import {farKeys} from '../play/modes.js';
 import {judge} from '../play/run.js';
 import {reach, top} from '../music.js';
+import {checking, tapKey} from '../piano/delay.js';
 import {between, keyBetween} from '../play/rehearsal.js';
 import {again, next, resting} from './cards.js';
 import {obKey} from './first-run.js';
@@ -30,6 +33,7 @@ const LOW = 36, // the second C of a long piano, and the keys under it
   TOP = 84; // the C two octaves over middle C, and the keys above it
 // a key goes down: m the key, ts when, v how hard
 to.onKey = function (m, ts, v) {
+  if (checking()) return tapKey(ts); // the check of the delay lies over the page
   if (sprinting()) return sprintKey(m, ts); // it is opened from the page of the chase, which waits under it
   if (chasing()) return chaseKey(m, ts, v);
   if (!g && (met() || onward())) return; // a scene is on, or the orchestra plays: any key moves on
@@ -48,6 +52,7 @@ to.onKey = function (m, ts, v) {
   if (notYet() && !firstKey(m)) return;
   if (g.lead) return key(m, ts);
   if (loose(m, ctx.currentTime)) return;
+  if (g.p.chart && free(m, beatAt(ctx.currentTime))) return;
   judge(m, ts);
 };
 // the band plays as loud as you do: its volume follows how hard the last few keys were struck
@@ -61,6 +66,7 @@ function isFar(m) {
   if (!g && between()) return true; // nothing is played, so no piece needs these keys
   if (!farKeys()) return false;
   if (!g) return true;
+  if (g.p.chart && m <= LOW) return false; // a low note of the left hand, which plays what it likes
   // not a far key when it is a note of the piece in the octave the player is using
   if (g.shift === null) return (m - top(g.ev[g.i]).m) % 12 !== 0;
   const [lo, hi] = reach(cur);

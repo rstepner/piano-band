@@ -9,6 +9,7 @@ import {
   g,
   md,
   paused,
+  save,
   seq,
   setCur,
   setG,
@@ -36,6 +37,8 @@ import {end, goOn, keepSlips, signOff, stopped} from '../play/clock.js';
 import {countIn, roll} from '../play/lead.js';
 import {handSign, leave} from '../play/copy.js';
 import {finish, notDone, onward} from '../play/finish.js';
+import {handOf} from '../play/tale.js';
+import {DREAMING} from '../play/dream.js';
 import {offRehearsal, rehearse} from '../play/rehearsal.js';
 import {seqShow} from '../play/sets.js';
 import {notYet} from '../play/teach.js';
@@ -50,6 +53,7 @@ export function stop() {
     offRehearsal();
     return closeMic();
   } // laps already played still count
+  if (md.once) Object.assign(md, {hand: 'b', bpm: undefined, once: false}); // slower, or one hand, was for this run only
   const s = seq;
   setSeq(null);
   clearTimeout(flow.gapT);
@@ -110,7 +114,7 @@ export function pause(on, gone = false) {
     $('psk').hidden = !!g.lead || notYet();
     $('pnx').hidden = !rehearsing() || choseIt();
     $('pst').innerHTML = dreaming()
-      ? `${ic('skip')}<span>Skip test</span>`
+      ? `${ic('skip')}<span>Skip test<small>You can find your level later, on your profile.</small></span>`
       : seq?.v !== undefined || forBooking()
         ? `${ic('leave')}<span>${seq?.booking || forBooking() ? 'Bookings' : 'Career'}</span>` // where wayOut() leads
         : rehearsing()
@@ -136,7 +140,11 @@ export function pause(on, gone = false) {
       return play();
     } // another hand, other bars or another leader: from the top
     if (g.o.bpm) {
-      g.o.bpm = how(g.p).bpm;
+      const {bpm} = how(g.p);
+      if (bpm !== g.eased) {
+        g.o.bpm = bpm;
+        g.eased = 0;
+      } // a band that goes slower for you stays so, unless you chose another speed just now
       g.tp = 60 / (g.o.bpm * g.p.q) / (g.rate || 1);
     }
     if (g.lead) countIn(Math.min(g.i, g.ev.length - 1)); // your hands were on the screen: count in again from this bar
@@ -158,16 +166,17 @@ function panel() {
     hands = !!p.side && p.id !== p.of && !lesson(), // of one octave, and not the step of a lesson
     hand = hands ? side : o.hand,
     most = o.scale ? LIMIT[1] : p.bpm / p.q + 16;
-  $('phe').hidden = $('pwh').hidden = !o.song;
+  help();
+  $('pwh').hidden = !o.song;
   $('psp').hidden = !on;
   $('ple').hidden = !on || !!o.slip;
   $('phd').hidden = !on || (!duo(p) && !hands);
   $('pfs').hidden = !canFade(p);
-  $('phe').disabled = shut;
   $('pse').hidden = !on && $('psk').hidden && src !== 'mic'; // nothing to set
   if (!on) return;
   set('pl1', o.lead, src === 'mic');
   set('pl0', !o.lead);
+  $('pcable').hidden = src !== 'mic'; // why the band can't lead
   $('psp').hidden = !o.lead;
   $('pb').textContent = o.bpm;
   $('pb0').disabled = shut || o.bpm - STEP < LIMIT[0];
@@ -186,7 +195,38 @@ function panel() {
 const settings = open => {
   $('pm').hidden = !open;
   $('pse').setAttribute('aria-expanded', open);
+  help();
 };
+// What makes a tune easier, on the first page of the pause. It is for this run only, and each button stands there only where it does something. The settings need the room.
+const LESS = 0.15; // the share of the speed that a tap on Slower takes away, to tune
+const goesAt = o => (o.bpm === g.eased ? g.o.bpm : o.bpm); // the speed at which the music goes on, also where the band went slower by itself
+function help() {
+  const o = how(g.p),
+    one = duo(g.p) && o.hand !== 'b';
+  $('phelp').hidden = !!seq || !o.song || !$('pm').hidden;
+  if (seq || !o.song) return;
+  $('pslow').hidden = !o.lead;
+  $('pslow').disabled = goesAt(o) <= LIMIT[0];
+  $('pslow').querySelector('small').textContent = `${5 * Math.round((20 * goesAt(o)) / g.o.bpm)}% speed`; // to the nearest 5, as a speed is a whole number
+  $('pone').hidden = !duo(g.p);
+  $('pone').innerHTML =
+    `${ic(o.hand === 'l' ? 'left' : 'right')}<span>${one ? (o.hand === 'l' ? 'Left hand' : 'Right hand') : 'One hand'}</span>`;
+  $('pone').setAttribute('aria-pressed', one);
+  $('ptop').hidden = !duo(g.p) || o.hand === g.o.hand;
+}
+const ease = (id, f) =>
+  ($(id).onclick = () => {
+    if (!g || seq) return;
+    f(how(g.p));
+    md.once = true;
+    panel();
+  });
+ease('pslow', o => (md.bpm = Math.max(LIMIT[0], Math.round(goesAt(o) - LESS * g.o.bpm))));
+// the hand that slipped more, then the other one, then both
+ease('pone', o => {
+  const hands = handOf(g) === 'r' ? ['r', 'l', 'b'] : ['l', 'r', 'b'];
+  md.hand = hands[(hands.indexOf(o.hand) + 1) % 3];
+});
 $('pse').onclick = () => settings($('pm').hidden);
 const tap = (id, f) =>
   ($(id).onclick = () => {
@@ -237,16 +277,19 @@ $('pause').onclick = e => {
 };
 $('pgo').onclick = () => pause(false);
 
-// leave: what was played still counts, a dream or gig left early changes nothing, and you land where you came from
+// leave: what was played still counts, a dream or gig left early changes nothing, and you land where you came from.
+// The first time, before a right key in the dream, that is the hall with its two choices
 $('pst').onclick = () => {
-  const to = wayOut();
+  const out = dreaming() && !save.ob ? () => to.ob(DREAMING) : wayOut();
   stop();
   $('res').hidden = true;
-  to();
+  out();
 };
 // out of the test, to the first lesson (offer.js)
 export function firstLesson() {
   stop();
+  save.ob = 1; // also when no key was right
+  store();
   $('res').hidden = true;
   rehearse(LESSONS[0]);
 }

@@ -11,6 +11,7 @@ import {useKeys, useMic, wantMic} from '../piano/input.js';
 import {onTurn, win} from '../screens/edges.js';
 import {behind, ghost, line} from './picture/ghost.js';
 import {counts} from './practice.js';
+import {board} from './picture/far.js';
 import {houses} from './picture/houses.js';
 import {paint} from './picture/layers.js';
 import {rider} from './picture/rider.js';
@@ -26,7 +27,7 @@ document.body.insertAdjacentHTML(
 );
 const box = $('sprint'),
   part = q => box.querySelector(q),
-  LAYERS = [road, line, houses, ghost, rider],
+  LAYERS = [road, line, houses, board, ghost, rider],
   HAND = {r: 'right hand', l: 'left hand', b: 'both hands'};
 
 // s: the sprint, or null while the page is closed. now: 'start' the page before it, 'run', 'pause', or 'over'
@@ -54,7 +55,7 @@ export function openSprint(scale, back) {
     'start',
     `<h2>${s.piece.t.split(',')[0]}, ${HAND[s.piece.side]}</h2><p>Up and down, three times. A wrong key costs time.</p>` +
       (keyed()
-        ? `<p>Your first note starts the clock. ${best ? `Your ghost took ${seconds(best)}.` : 'You have no ghost yet: this race makes it.'}</p>`
+        ? `<p>Your first note starts the clock. ${best ? `Your ghost took ${seconds(best)}.` : 'You have no ghost yet: an even race makes one.'}</p>`
         : '<p>You need a keyboard for this.</p>'),
   );
   look();
@@ -173,27 +174,30 @@ document.addEventListener('visibilitychange', () => {
 });
 function over() {
   stop();
-  const {secs, by, even, rounds} = facts,
-    best = by === null || by > 0,
+  const {secs, by, even, good, kept, slips, rounds} = facts,
     // up and down, a note after the other, where the scale of the rehearsal has two on a beat
     bpm = {scale: (30 * s.all) / secs},
     // a new best counts for its key: each of its rounds without a wrong key, when the notes were even
-    counted = best && rounds ? `<p><b>${counts(key0, {scale: rounds, bpm}).words}</b></p>` : '';
-  const against =
+    counted = kept && rounds ? `<p><b>${counts(key0, {scale: rounds, bpm}).words}</b></p>` : '';
+  // faster, and still not the next ghost: the wrong keys are named when too few notes were left to tell how even it was
+  const ragged = by > 0 && !good && (even < 0 || (!even && slips < 2)),
+    slower = 'Play a little slower, each one as long as the next.',
+    against =
       by === null
-        ? 'This is your ghost now. Race it next time.'
+        ? kept
+          ? 'This is your ghost now. Race it next time.'
+          : 'No ghost yet. It takes an even race with one wrong key at most.'
         : by > 0
-          ? `You beat your ghost by ${seconds(by)}.`
+          ? kept
+            ? `You beat your ghost by ${seconds(by)}.`
+            : `Faster than your ghost, but ${ragged ? 'uneven' : `with ${slips} wrong keys`}. Your ghost stays.`
           : by < 0
             ? `Your ghost was ${seconds(-by)} faster.`
             : 'You were as fast as your ghost.',
-    how = {
-      1: 'Your notes were even.',
-      '-1': 'Your notes were not even. Play a little slower, each one as long as the next.',
-    };
+    how = ragged ? slower : {1: 'Your notes were even.', '-1': `Your notes were not even. ${slower}`}[even];
   say(
     'over',
-    `<h2>${seconds(secs)}</h2><p>${against}</p>${even ? `<p>${how[even]}</p>` : ''}${counted}<p class="next">Press any key to race again.</p>`,
+    `<h2>${seconds(secs)}</h2><p>${against}</p>${how ? `<p>${how}</p>` : ''}${counted}<p class="next">Press any key to race again.</p>`,
   );
   draw();
 }

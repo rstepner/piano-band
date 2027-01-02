@@ -68,7 +68,8 @@ const open = () => view() === 'front' && !save.still && src !== 'mic';
 function frame() {
   going = view() === 'front';
   if (going) requestAnimationFrame(frame);
-  if (!open() || !$('ob').hidden || !$('scene').hidden || ctx?.state !== 'running' || !SETS.every(rec.ready)) {
+  const over = ['ob', 'scene', 'late'].some(id => !$(id).hidden); // something lies over the first screen
+  if (!open() || over || ctx?.state !== 'running' || !SETS.every(rec.ready)) {
     if (at) bus.gain.setTargetAtTime(0, bus.context.currentTime, 0.12);
     if (at) x = Math.ceil(x / 16) * 16; // it goes on with a whole bar
     at = 0;

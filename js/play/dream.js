@@ -10,11 +10,11 @@ import {band} from '../draw/people.js';
 import {wakeUp} from '../scenes/scenes.js';
 import {claps} from '../scenes/sounds.js';
 import {hold, say} from '../draw/stage.js';
-import {PARTS, nextPart, placeOf, well, won} from './placing.js';
-import {lastOpen, lessonNow, levelNow, openTo} from './progress.js';
+import {PARTS, heardWords, nextPart, placeOf, well, won} from './placing.js';
+import {careerAt, firstLeft, lastOpen, lessonNow, levelNow, openTo} from './progress.js';
 import {pick, seqShow} from './sets.js';
 import {BARS, playTheme} from './theme.js';
-import {wired} from '../piano/input.js';
+import {canKeys, trouble, wantMic, wired} from '../piano/input.js';
 import {fetchArt, tableau} from '../draw/art.js';
 import {DREAM} from '../draw/places.js';
 import {win} from '../screens/edges.js';
@@ -37,37 +37,44 @@ export async function dream() {
   } finally {
     flow.busy = false;
   }
+  if (!ready) return noPiano();
   obEnd();
-  setSeq({aud: true, k: 0, res: [], in: [], items: following([]), next: heard, over: woke});
-  hold(ready);
+  const mic = src === 'mic'; // it stays so to the end, also when a keyboard turns up in the middle
+  setSeq({aud: true, mic, k: 0, res: [], in: [], items: following([], mic), next: heard, over: woke});
+  hold(true);
   seqShow();
-  if (!ready) return; // no piano: the first part waits for the Play button
   await to.play();
-  if (!g && dreaming() && src) {
-    setSeq(null);
-    to.ob(DREAMING);
-  }
+  if (g || !dreaming()) return;
+  setSeq(null);
+  src ? to.ob(DREAMING) : noPiano();
+}
+// There is nothing to play on: the page with the ways to connect one, which says what failed. The hall comes again when one works.
+// Who did not choose the microphone was looking for a keyboard, though connect() tries the microphone too.
+function noPiano() {
+  $('note').hidden = true; // it is said there
+  to.ob(0, trouble === 'silent' ? trouble : wantMic || !canKeys ? 'mic' : 'piano');
 }
 
 // the part that comes after those in res, as the list of what is still to play: one, or none at the end
-function following(res) {
-  const next = nextPart(res);
+function following(res, mic) {
+  const next = nextPart(res, mic);
   if (!next) return [];
   const id = PARTS[next.sec][next.rung];
   return [{...next, ...(typeof id === 'number' ? {gen: () => line(POS[id])} : {p: byId(id)})}];
 }
 
-// A part was played, with these numbers. Played well, it brings in its group.
+// A part was played, with these numbers. Played well, it brings in its group. By microphone no part is for the second group, so it comes in with the first.
 function heard(st) {
   const {sec, rung} = seq.items[seq.k],
     ok = well(sec, st);
   seq.res.push({sec, rung, ok});
   if (ok) seq.lost = false; // no longer lost (offer.js)
   if (ok && !seq.in.includes(sec)) {
-    seq.in.push(sec);
-    orch(sec, st.p.h.at(-1), ctx.currentTime + 0.05, 0.9, 0);
+    const groups = seq.mic && sec === 0 ? [0, 1] : [sec];
+    seq.in.push(...groups);
+    groups.forEach(k => orch(k, st.p.h.at(-1), ctx.currentTime + 0.05, 0.9, 0));
   }
-  seq.items = [...seq.items.slice(0, seq.k + 1), ...following(seq.res)];
+  seq.items = [...seq.items.slice(0, seq.k + 1), ...following(seq.res, seq.mic)];
 }
 
 // ---------- the orchestra plays, and you listen ----------
@@ -116,58 +123,110 @@ export function onward() {
   return true;
 }
 
-// The dream is over. The start level and the reading position are set. However it went, the whole orchestra plays the end of the theme and the hall claps.
-// Then the scene of waking up plays and says your level, the van drives to your place on the road, and the first screen opens underneath.
-async function woke({res}) {
-  const begun = save.from || Object.keys(save.pd).length,
-    was = begun && lessonNow(),
-    from = lastOpen(); // the place you were at
-  const {lesson, first} = placeOf(res),
-    i = LESSONS.findIndex(l => l.parts.some(p => p.id === lesson)),
-    l = LESSONS[i];
-  save.rp = won(res, 3);
-  openTo(venueOf(l.id));
+// The dream found a lower lesson than the one you are at: you choose, over the hall. True: go on from the lower one. found: that lesson, l: where you would go on, was: the one you are at.
+let answer = null;
+const number = l => 'lesson ' + (LESSONS.indexOf(l) + 1);
+const ask = (found, l, was) =>
+  new Promise(go => {
+    answer = go;
+    $('ob').innerHTML =
+      `<div class="hall">${dreamHall()}</div><div class="quiz new"><p><span>This test says ${number(found)}.</span> <span>You are at ${number(was)}.</span></p><div><button class="main" data-ob="low">Go on from ${number(l)}</button><p>Every place and star stays yours.</p></div><div><button data-ob="stay">Stay at ${number(was)}</button></div></div>`;
+  });
+export function decide(low) {
+  answer?.(low);
+  answer = null;
+}
+
+// where your lessons begin from now on. first: your first play, from before that lesson
+function beginAt(l, first) {
   save.from = save.piece = l.id;
   save.first = first;
-  store();
+}
+// lesson l on the page
+function put(l) {
   flow.part = 0;
   pick();
-  say(`Lesson ${i + 1}`, nick(l));
+  say(`Lesson ${LESSONS.indexOf(l) + 1}`, nick(l));
+}
+// the lesson of one of the PLACES
+export const lessonAt = place => LESSONS.find(l => l.parts.some(p => p.id === place.lesson));
+// You begin at another place than the one the first dream found (screens/earlier.js). Nothing was played since, so save.open may go down too. The reading stays as it was found.
+export function startAt(place) {
+  const l = lessonAt(place);
+  beginAt(l, place.first);
+  save.open = venueOf(l.id);
+  delete save.day;
+  store();
+  put(l);
+  to.front();
+}
+
+// The dream is over. The start level and the reading position are set. However it went, the whole orchestra plays the end of the theme and the hall claps.
+// Then the scene of waking up plays and says your level, the van drives to your place on the road, and the first screen opens underneath.
+// With a lower level than before nothing is set until you chose (ask()), and the van does not drive.
+async function woke({res, mic}) {
+  const begun = save.from || Object.keys(save.pd).length,
+    was = begun && levelNow(),
+    from = careerAt(), // the place you were at
+    climbs = from < lastOpen(); // you went back once, and are on the way up again
+  const place = placeOf(res, mic),
+    found = lessonAt(place),
+    down = !!was && LESSONS.indexOf(found) < LESSONS.indexOf(was),
+    l = down ? firstLeft(found, was) : found, // Career asks for no lesson again that you are through with
+    lower = down && l !== was;
+  const take = () => {
+    save.rp = won(res, 3);
+    openTo(venueOf(l.id));
+    beginAt(l, place.first);
+    save.from = found.id;
+    // on the way up it goes on from the new lesson, and not at the newest place at once
+    save.low = lower || (climbs && venueOf(l.id) < lastOpen()) ? l.id : '';
+    if (lower) delete save.day; // it was made for the other lesson
+    store();
+  };
+  if (!lower) take();
+  put(lower ? was : l);
   fetchArt(tableau(0, [win.w, win.h], band())); // you wake up there
   flow.busy = true;
   await inHall({from: BARS / 2, groups: () => [0, 1, 2, 3], clap: true});
+  const back = lower && (await ask(found, l, was));
   flow.busy = false;
   obEnd();
-  const place = l => `Lesson ${LESSONS.indexOf(l) + 1} of ${LESSONS.length}`,
-    says = begun ? changed(l, was) : 'Your lessons in Career start here.';
-  // The road shows the place that Career opens at, and the number of the lesson that comes next there. After a lower level in the dream that is not l.
-  wakeUp(
-    {name: `${place(l)}: ${nick(l)}`, says},
-    {from, to: lastOpen(), level: place(lessonNow() || levelNow()), says},
-  );
+  if (back) {
+    take();
+    put(l);
+  }
+  const count = l => `Lesson ${LESSONS.indexOf(l) + 1} of ${LESSONS.length}`,
+    card = (l, says) => ({name: `${count(l)}: ${nick(l)}`, says}),
+    rough = mic ? ' With the microphone this is a rough guess.' : '';
+  if (back) wakeUp(card(l, 'Your lessons in Career go on here.' + rough));
+  else if (lower) wakeUp(card(was, 'You go on where you were.'));
+  else {
+    const [says, onRoad] = begun ? Array(2).fill(changed(l, was)) : started(l, res),
+      also = !begun && l !== LESSONS[0] && {name: 'Start earlier', go: () => to.earlier(place)};
+    // the road shows the place that Career opens at, and the number of the lesson that comes next there
+    wakeUp(card(l, says + rough), {from, to: careerAt(), level: count(lessonNow() || levelNow()), says: onRoad, also});
+  }
   to.front();
 }
-// What the dream changed for who had begun already. l: the lesson it found, was: the one you were at.
-// The road never closes behind you, so after a lower level it can go on at a later lesson than l.
+// After the first dream: what the card after waking up says, and the one on the road
+const started = (l, res) =>
+  l === LESSONS[0]
+    ? ['We start at the beginning. The first tune is Mary Had a Little Lamb.', 'Your first lesson is waiting.']
+    : [`${heardWords(res)} Next: ${nick(l)}.`, 'Too hard or too easy? Every lesson is open.'];
+// What the dream changed for who had begun already, when it found no lower lesson. l: the lesson it found, was: the one you were at.
 function changed(l, was) {
-  const now = lessonNow(),
-    number = l => 'lesson ' + (LESSONS.indexOf(l) + 1);
-  if (!now) return 'Your place in Career stays the same.';
-  if (now !== l) return `Your lessons in Career ${now === was ? 'stay' : 'go on'} at ${number(now)}.`;
-  if (was === l) return 'The same as before.';
-  return `${was ? `You were at ${number(was)}. ` : ''}Your lessons in Career go on here.`;
+  if (!lessonNow()) return 'Your place in Career stays the same.';
+  return was === l ? 'The same as before.' : `You were at ${number(was)}. Your lessons in Career go on here.`;
 }
 
 // ---------- the screen of the dream (screens/first-run.js) ----------
 export const DREAMING = 1; // the number of its screen
 // the whole concert hall of the dream. more: as scene() in draw/places.js takes it
 export const dreamHall = more => tableau(DREAM, [win.w, win.h], 0, more);
+// It only closes the page. The first run is over (save.ob) with the first right key of the dream (offer.js), or when a lesson begins.
 export const obEnd = () => {
   flow.ob = -1;
   $('ob').hidden = true;
   $('ob').innerHTML = '';
-  if (!save.ob) {
-    save.ob = 1;
-    store();
-  }
 };

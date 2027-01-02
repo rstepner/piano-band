@@ -56,8 +56,9 @@ export function easier(p, hand) {
   if (hand) md.hand = hand;
   else md.bpm = Math.max(28, Math.round(0.8 * tempo(p)));
 }
-// is this run such practice? Then it can't make the tune yours: it has one of two hands, or it is slower than counts.
-export const practising = (p, o) => (duo(p) && o.hand !== 'b' ? 'hand' : md.bpm < slowest(p) ? 'slow' : '');
+// Is this run such practice? Then it can't make the tune yours: it has one of two hands, or it is slower for this run only. near: that speed would count, if it were the tune's own.
+export const practising = (p, o) =>
+  duo(p) && o.hand !== 'b' ? 'hand' : !md.bpm ? '' : md.bpm < slowest(p) ? 'slow' : 'near';
 // a scale, or chords that go on from the first step: the drummer leads, and the band has its ladder (ladder.js)
 export const scale = p => !!p.loop && (p.kind === 'Scale' || p.step > 0);
 export function how(p) {
@@ -70,8 +71,16 @@ export function how(p) {
   if (scale(p)) return {scale: true, lead: lead && (!!seq || !m.me), hand: 'b', bpm: tempo(p)};
   const own = p.one || (p.duet ? 'l' : 'b'); // the soloist has the tune, and you have the chords
   // at a gig the speed you have reached. A booking and the finale go at the printed one
-  const share = seq && !seq.booking ? gigPace(p) : 1;
-  if (seq) return {song: true, lead, hand: own, bpm: Math.round(share * printed(p))};
+  // speed: of an item of the set, when it goes faster than that (bookings.js)
+  const share = (seq && !seq.booking ? gigPace(p) : 1) * (seq?.items?.[seq.k]?.speed || 1);
+  // just you and the piano: the job of a booking (jobs.js)
+  if (seq)
+    return {
+      song: true,
+      lead: lead && seq.job?.id !== 'alone',
+      hand: own,
+      bpm: Math.round(share * printed(p)),
+    };
   const o = {song: true, lead: lead && !m.me, hand: duo(p) ? md.hand : own, bpm: md.bpm ?? tempo(p)};
   if (md.slip && slipBars(p, o.hand).length) Object.assign(o, {slip: true, lead: false}); // the bit to fix is played slowly, and the band waits for you
   return o;
@@ -111,7 +120,9 @@ export function lineup(p, o, all) {
     gh.sort((a, b) => a.p - b.p);
   }
   if (!all && (o.hand !== 'b' || p.calls)) ev = ev.filter(e => oneHand(e, yours));
-  ev.forEach((e, i) => (e.sp = ev[i + 1] ? ev[i + 1].p - e.p : e.d));
+  // when you play only beat 1, the band has the rest of the last bar too, as long as your longest note sounds
+  const rings = e => (o.hand === '1' ? Math.max(e.d, ...e.n.map(n => n.len ?? 0)) : e.d);
+  ev.forEach((e, i) => (e.sp = ev[i + 1] ? ev[i + 1].p - e.p : rings(e)));
   return {ev, gh, p0, bars};
 }
 

@@ -56,11 +56,13 @@ if (before && sumOf({...here(), save: JSON.parse(before)}) === me().sum) note({s
 // For the rest the cloud is right. So money spent on one device only can come back.
 const isDay = x => /^\d{4}-\d\d-\d\d$/.test(x);
 const plain = x => !!x && typeof x === 'object' && !Array.isArray(x);
+const isFirst = path => path.startsWith('.firsts.');
 function join(a, b, path = '') {
   if (b === undefined || b === null) return a;
   if (a === undefined || a === null) return b;
   if (path === '.song' || path === '.draft') return b; // its chords and its tune belong together
-  if (path === '.lag') return a; // how late the piano of this device sounds
+  if (isFirst(path)) return a.d < b.d ? a : b; // the first run of a tune is the earlier one, and its notes belong to it
+  if (path === '.lag' || path === '.tapped') return a; // how late the piano of this device sounds
   if (plain(a) && plain(b))
     return Object.fromEntries(
       [...new Set([...Object.keys(b), ...Object.keys(a)])].map(k => [k, join(a[k], b[k], `${path}.${k}`)]),
@@ -73,6 +75,8 @@ function join(a, b, path = '') {
     // [day, how much on it]
     if (path === '.chase.route' || path === '.chase.paid')
       return a[0] === b[0] ? [a[0], Math.max(a[1], b[1])] : a[0] > b[0] ? a : b;
+    // the way up that waits for its way down: on the same day the one that is used up, so that it never counts twice
+    if (path === '.chase.half') return a[0] === b[0] ? (a.length < b.length ? a : b) : a[0] > b[0] ? a : b;
     // the sitting of today: the later day, or the one that is further on
     if (path === '.day') return a[0] === b[0] ? (a[3] > b[3] ? a : b) : a[0] > b[0] ? a : b;
     if (path === '.rs' || path === '.ear') return a[0] > b[0] ? a : b; // the step and the run at it belong together
@@ -92,7 +96,7 @@ export function carry(was, mine, now, path = '') {
   if (same(mine, was)) return now;
   if (same(now, was)) return mine;
   if (path === '.coins') return Math.max(0, (now || 0) + (mine || 0) - (was || 0));
-  if (path !== '.song' && path !== '.draft' && plain(mine) && plain(now))
+  if (path !== '.song' && path !== '.draft' && !isFirst(path) && plain(mine) && plain(now))
     return Object.fromEntries(
       [...new Set([...Object.keys(now), ...Object.keys(mine)])].map(k => [
         k,

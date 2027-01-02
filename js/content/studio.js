@@ -57,6 +57,60 @@ const TROT = 'G4:.5 G4:.25 G4:.25 G4:.5 G4:.25 G4:.25 ',
 const ANDANTE = 'C4 C4 E4 E4 G4 G4 E4:1 F4 F4 D4 D4 B3 B3 G3:1 C4 C4 E4 E4 G4 G4 E4:1 C5 C5 F#4 F#4 ',
   STEPS = 'C3:1 r:1 C3:1 r:1 B2:1 r:1 B2:1 r:1 C3:1 r:1 C3:1 r:1 D3:1 r:1 ';
 
+// ---------- one tune with three left hands ----------
+// what the three have in common
+const ODE = {
+  bar: 4,
+  hb: 2,
+  bpm: 80,
+  pos: 28,
+  h: 'C C C C C C C G C C C C C C G C',
+  right: 'E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4:1.5 D4:.5 D4:2 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4:1.5 C4:.5 C4:2',
+};
+const ODE_KEYS = {48: 5, 52: 3, 55: 1, 60: 1, 62: 2, 64: 3, 65: 4, 67: 5};
+const odeRock = tune({
+  id: 'odeRock',
+  t: 'Ode to Joy, rocking left hand',
+  face: 'Rocking chords',
+  parts: [
+    ['Left hand', 1, 4, 0, 'The chord you just rocked: C for three bars. Bar 4 is half C, half G.', 'l'],
+    ['Both hands', 1, 4, 0, 'The right hand has the tune you know. The left hand just keeps rocking.'],
+    ['The ending', 5, 8, 0, 'It starts the same. The last bar goes from G home to C.'],
+  ],
+  src: 'ftp/BeethovenLv/ode/ode.ly bars 1-8, soprano, as in L1b. Printed in G, moved to C. Left hand written for the game',
+  ...ODE,
+  hand: {keys: ODE_KEYS, text: 'Both hands in C position. The left hand rocks: bottom, top, middle, top.'},
+  left: rock('CC CC CC CG CC CC CC G') + 'C3+E3+G3:2',
+});
+// The same tune with each left hand you know by now. After odeRock you pick one (facesPart() in play/rehearsal.js). face: what the left hand plays, as its card says it
+export const FACES = [
+  tune({
+    id: 'odeBlock',
+    t: 'Ode to Joy, whole chords',
+    face: 'Whole chords',
+    src: 'The tune of odeRock. Left hand written for the game',
+    ...ODE,
+    hand: {
+      keys: ODE_KEYS,
+      text: 'Both hands in C position. The left hand presses all three keys of its chord at once.',
+    },
+    left: CLOSE('CCC', 4) + CLOSE('CG', 2) + CLOSE('CCC', 4) + CLOSE('GC', 2),
+  }),
+  tune({
+    id: 'odeBroken',
+    t: 'Ode to Joy, broken chords',
+    face: 'Broken chords',
+    src: 'The tune of odeRock. Left hand written for the game',
+    ...ODE,
+    hand: {
+      keys: ODE_KEYS,
+      text: 'Both hands in C position. The left hand breaks the chord: bottom, middle, top, middle.',
+    },
+    left: 'C3 E3 G3 E3 '.repeat(3) + 'C3 G3 B2 G3 ' + 'C3 E3 G3 E3 '.repeat(3) + 'B2 G3 C3+E3+G3:2',
+  }),
+  odeRock,
+];
+
 export const STUDIO = [
   {
     t: 'Touch: short and smooth',
@@ -128,6 +182,7 @@ export const STUDIO = [
           [24.5, 27.5],
           [28, 30],
         ],
+        hears: 'touch',
         rf: '3345 3542 3345 32 1123 4321 3123 44'.repeat(2),
         hand: {
           keys: {43: 5, 48: 2, 50: 1, 66: 2, 67: 3, 69: 4, 71: 5},
@@ -334,28 +389,7 @@ export const STUDIO = [
         h: 'C F G C',
         x: 'C3 G3 E3 G3 C3 G3 E3 G3 C3 A3 F3 A3 C3 A3 F3 A3 B2 G3 D3 G3 B2 G3 D3 G3 C3 G3 E3 G3 C3:2',
       }),
-      tune({
-        id: 'odeRock',
-        t: 'Ode to Joy, rocking left hand',
-        parts: [
-          ['Left hand', 1, 4, 0, 'The chord you just rocked: C for three bars. Bar 4 is half C, half G.', 'l'],
-          ['Both hands', 1, 4, 0, 'The right hand has the tune you know. The left hand just keeps rocking.'],
-          ['The ending', 5, 8, 0, 'It starts the same. The last bar goes from G home to C.'],
-        ],
-        src: 'ftp/BeethovenLv/ode/ode.ly bars 1-8, soprano, as in L1b. Printed in G, moved to C. Left hand written for the game',
-        bar: 4,
-        hb: 2,
-        bpm: 80,
-        pos: 28,
-        hand: {
-          keys: {48: 5, 52: 3, 55: 1, 60: 1, 62: 2, 64: 3, 65: 4, 67: 5},
-          text: 'Both hands in C position. The left hand rocks: bottom, top, middle, top.',
-        },
-        h: 'C C C C C C C G C C C C C C G C',
-        right:
-          'E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4:1.5 D4:.5 D4:2 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4:1.5 C4:.5 C4:2',
-        left: rock('CC CC CC CG CC CC CC G') + 'C3+E3+G3:2',
-      }),
+      odeRock,
       tune({
         id: 'bellsRock',
         t: 'Jingle Bells, rocking left hand',
@@ -596,6 +630,7 @@ export const STUDIO = [
           [16, 'pp'],
           [31, 'f'],
         ],
+        hears: 'surprise',
         rf: '1133 553 5533 221 1133 553 5522 3 1133 553 5533 221 1133 553 5522 35',
         hand: {
           keys: {48: 5, 50: 4, 55: 1, 60: 1, 64: 3, 67: 5},

@@ -10,7 +10,7 @@ import {fingering} from './fingering.js';
 import {MEMBERS, SOLOIST} from '../content/members.js';
 import {band, dress, image, member, parts, pianist, put, turnBy, you} from './people.js';
 import {DREAM, NIGHT, beam, frame, matOf, matYou, room, spotOf, standing, things} from './places.js';
-import {bare, dots, draw, evs, fence, here, mark, onPage, page, pg, redraw} from './sheet.js';
+import {bare, dots, draw, evs, fence, here, mark, onPage, page, peekBox, pg, redraw, uncut} from './sheet.js';
 import {asked, heard, soloLeads} from '../play/touch.js';
 import {edge, win} from '../screens/edges.js';
 import {tuneComes} from '../play/ladder.js';
@@ -56,14 +56,16 @@ function beside() {
     words = document.body.classList.contains('words') && $('say').getBoundingClientRect(),
     up = $('say').classList.contains('up'),
     from = $('lane').getBoundingClientRect().top + top,
-    notes = evs();
+    notes = evs(),
+    peek = peekBox(); // the first bar of the next line, which you read now
   // from where to where the notes of each line reach, with what stands under them
   const lines = places
     .map((place, k) => {
       const own = notes
-        .filter((_, j) => lineOf[j] === shown[k])
+        .filter((_, j) => lineOf[j] === shown[k] && uncut(j))
         .flatMap(e => e.els)
         .map(e => e.getBoundingClientRect());
+      if (peek) own.push(peek);
       return {
         L: shown[k],
         low: Math.max(...own.map(r => r.bottom)),
@@ -89,11 +91,12 @@ function beside() {
     left = win.w - edge.r - w - 8;
     over = foot - h;
   } else {
-    const note = notes[i].els[0].getBoundingClientRect();
+    const note = notes[i].els[0].getBoundingClientRect(),
+      between = peek && note.left - w - 8 >= peek.right + 8; // the bars that are out of sight leave room
     left =
-      note.right < win.w - edge.r - w - 16
+      !between && note.right < win.w - edge.r - w - 16
         ? win.w - edge.r - w - 8
-        : Math.max(edge.l + 4, Math.min(edge.l + 84, note.left - w - 8)); // clear of the pause button, if it can be
+        : Math.max(edge.l + 4, Math.min(peek ? peek.right + 8 : edge.l + 84, note.left - w - 8)); // clear of the pause button, if it can be
     over = Math.max(edge.t + 4, lines[mine].low - h);
   }
   style.setProperty('--x', left + 'px');
@@ -121,9 +124,11 @@ function overSolo(w, h) {
   const x0 = score.left,
     y0 = score.top + places[k].y,
     ends = b => [+b.getAttribute('x'), +b.getAttribute('x') + +b.getAttribute('width')],
-    across = bars.filter(b => b.parentNode === sys && jam.bars.some(j => barOn(j) === b)).flatMap(ends),
+    peek = peekBox(),
+    seen = bars.filter((b, q) => b.parentNode === sys && (!peek || q === page.peek.b)), // of this line
+    across = seen.filter(b => jam.bars.some(j => barOn(j) === b)).flatMap(ends),
     [from, to] = [Math.min(...across), Math.max(...across)],
-    notes = [...sys.querySelectorAll('.ev')].map(e => ({i: +e.dataset.i, box: e.getBBox()})),
+    notes = [...sys.querySelectorAll('.ev')].map(e => ({i: +e.dataset.i, box: e.getBBox()})).filter(e => uncut(e.i)),
     due = notes.filter(e => e.i >= i || jam.bars.includes(barNo(g.p, g.p.ev[e.i].p))), // what you played before the solo may be covered
     wide = Math.min(w, Math.max(LEAST.w, to - from)),
     inside = (x, wide) => Math.max(edge.l + 4, Math.min(x0 + x, win.w - edge.r - wide - 4));
@@ -133,16 +138,17 @@ function overSolo(w, h) {
     names = [...sys.querySelectorAll(':scope > text:not([class])')].map(t => t.getBBox()),
     clear = Math.max(roof, ...names.map(b => y0 + b.y + b.height + 2));
   // in the middle of the solo, else from its first bar on, or up to its last
-  for (const start of [(from + to - wide) / 2, from, to - wide]) {
-    const x = inside(start, wide),
-      under = due.filter(({box}) => x0 + box.x < x + wide + 4 && x0 + box.x + box.width > x - 4),
+  for (const start of across.length ? [(from + to - wide) / 2, from, to - wide] : []) {
+    const x = inside(start, wide);
+    if (peek && x < peek.right + 4) continue;
+    const under = due.filter(({box}) => x0 + box.x < x + wide + 4 && x0 + box.x + box.width > x - 4),
       foot = y0 + Math.min(rows[L].staves[1], ...under.map(e => e.box.y)) - 6,
       high = Math.min(h, foot - (foot - clear >= LEAST.h ? clear : roof));
     if (high >= LEAST.h) return {x, y: foot - high, w: wide, h: high};
   }
   // No room over the lower staff: at the end of the line, past the notes of your bar. In its last bars at the start, which you have played
   const mine = notes.filter(e => barNo(g.p, g.p.ev[e.i].p) === at).map(({box}) => x0 + box.x + box.width),
-    own = bars.filter(b => b.parentNode === sys).flatMap(ends),
+    own = seen.flatMap(ends),
     far = inside(Math.max(...own) - LEAST.w, LEAST.w);
   return {x: far > Math.max(0, ...mine) + 4 ? far : inside(Math.min(...own), LEAST.w), y: roof, ...LEAST};
 }
@@ -151,13 +157,13 @@ export const hideKeys = () => {
   if (!$('stage').classList.contains('jam')) $('keys').hidden = true; // the keys for your solo stay
 };
 
-// the stage, from the back to the front: the room, what stands in it, the dark, a lamp, the strings, you, the band
+// the stage, from the back to the front: the room, in the dream the same hall in colour (#hue), what stands in it, the dark, a lamp, the strings, you, the band
 // The strings of a song you added are four dark shapes where the band stands, and the lamp is on you (.strings on the stage).
 const QUARTET = ['violin', 'violin', 'violin', 'cello'], // in the places of MEMBERS
   TURNED = [true, false, false, true]; // and who looks the other way, so no two are alike
 const svg = $('stage').querySelector('svg');
 svg.innerHTML =
-  `<g id="room"></g><g id="things"></g>${NIGHT}<g id="lamp">${beam([0, 0, 1])}</g>` +
+  `<g id="room"></g><g id="hue"></g><g id="things"></g>${NIGHT}<g id="lamp">${beam([0, 0, 1])}</g>` +
   QUARTET.map(
     (plays, i) => `<g class="s"><g${TURNED[i] ? ' transform="scale(-1 1)"' : ''}>${image(plays)}</g></g>`,
   ).join('') +
@@ -187,6 +193,7 @@ function arrange() {
   // held upright, the pause button would lie on the face at the left of the hall
   put(svg, 'viewBox', [x - (at === HALL && win.up ? 62 : 0), ...size].map(v => v.toFixed(1)).join(' '));
   draw1($('room'), room(at, wide, {quiet: true}));
+  draw1($('hue'), at === DREAM ? room(at, wide) : '');
   draw1(
     $('things'),
     things(at, n) + matYou(at, wide) + MEMBERS.map((_, i) => (i < n ? matOf(at, wide, i) : '')).join(''),
@@ -249,22 +256,32 @@ export function setStage(p) {
   mark();
   scene();
 }
-// The parts of the dream, a dot for each: played well, the one you are at, still to come.
+// The parts of the dream, a sign for each: played well, the one you are at, still to come. By microphone it has no chords (1).
+// The orchestra takes on more of its colour with each group that is in, but never all: the music in front stays the clearest.
+const PART = ['tune', 'chords', 'scales', 'read'],
+  MOST = 0.6;
 export const seats = () => {
   const now = seq.items[seq.k].sec;
   $('stage').classList.add('dream');
   place(DREAM);
-  row([0, 1, 2, 3].map(k => `<i${seq.in.includes(k) ? ' class="ok"' : k === now ? ' class="now"' : ''}></i>`).join(''));
+  $('hue').style.setProperty('--in', Math.min(MOST, seq.in.length / 4));
+  const kinds = seq.mic ? [0, 2, 3] : [0, 1, 2, 3];
+  row(
+    kinds
+      .map(k => `<i${seq.in.includes(k) ? ' class="ok"' : k === now ? ' class="now"' : ''}>${ic(PART[k])}</i>`)
+      .join(''),
+  );
 };
 
 // the run is over: put away what belongs to playing, and give the page its size between runs. on: a set goes on, so the place stays
 export function strike(on) {
   $('stage').classList.remove('lit', 'count', 'nap', 'call', 'jam', 'over');
   $('lane').classList.remove('yours', 'back');
+  $('score').classList.remove('onlyl', 'onlyr', 'beat');
   delete $('stage').dataset.sky;
   $('sky').innerHTML = '';
   $('turn').hidden = true;
-  document.body.classList.remove('hush', 'fix', 'words');
+  document.body.classList.remove('hush', 'why', 'fix', 'words');
   bobs.forEach(b => put(b, 'transform', ''));
   sway(0);
   [...heads, ...strums, sticks].forEach(l => turnBy(l, 0));
@@ -272,6 +289,7 @@ export function strike(on) {
   spot(-1);
   dots(0);
   counted(0);
+  listens(null);
   here(-1);
   fence();
   if (on) return;
@@ -303,8 +321,11 @@ export function scene() {
   if ($('turn').hidden === hush) {
     $('turn').hidden = !hush;
     document.body.classList.toggle('hush', hush);
+    document.body.classList.toggle('why', hush && !!$('score').querySelector('.ev.slip')); // pink notes to see behind the words
   }
   document.body.classList.toggle('fix', !!g.sec || !!g.step || !!g.bars);
+  for (const h of 'lr') $('score').classList.toggle('only' + h, g.sec?.one === h); // the other hand is faint
+  $('score').classList.toggle('beat', g.beat); // larger dots over the bar
   const waits = !g.lead || (g.round && pos < 0),
     words = waits && !hush && !seq && !g.teach && !g.hear && !g.p.read && said === g.i && !!$('big').textContent;
   document.body.classList.toggle('words', words);
@@ -335,8 +356,8 @@ function wordsClear() {
   classList.toggle('up', !(shown[shown.indexOf(lineOf[pg(g.i)]) + 1] >= 0));
   style.setProperty('--y', Math.max($('lane').getBoundingClientRect().top, win.up ? edge.t + 64 : 0) + 6 + 'px');
   if (!(page.full || page.slim)) return;
-  const now = $('big').textContent + $('small').textContent,
-    all = [now, $('keys').hidden, lineOf[pg(g.i)], shown, win.w, win.h].join();
+  const now = $('big').textContent + $('small').textContent + $('unheard').textContent,
+    all = [now, $('ear').hidden, $('keys').hidden, lineOf[pg(g.i)], shown, !!page.peek, win.w, win.h].join();
   if (settled === all && ($('keys').hidden || placed === now))
     return classList.toggle('free', !!style.getPropertyValue('--fy'));
   classList.remove('free');
@@ -355,11 +376,14 @@ function clearSpot() {
   const box = $('say').getBoundingClientRect(),
     GAP = 2,
     taken = [
-      ...evs().flatMap(e => e.els),
-      ...document.querySelectorAll('#pz'),
+      ...evs()
+        .filter((_, i) => uncut(i))
+        .flatMap(e => e.els),
+      ...document.querySelectorAll('#pz, #ear'),
       ...($('keys').hidden ? [] : [$('keys')]),
     ]
       .map(e => e.getBoundingClientRect())
+      .concat(peekBox() ?? [])
       .filter(r => r.width && r.bottom > 0 && r.top < win.h),
     free = (x, y) =>
       taken.every(
@@ -491,10 +515,26 @@ export function say(a, b = '') {
   said = g && g.i;
   hint([a, b].filter(Boolean).join('. ').replace('.. ', '. '));
 }
-// the same on the strip, at your own pace (play/teach.js)
+// the same on the strip, at your own pace (play/teach.js). There is room for one thing: that the piano is not heard goes first
+let told = '';
 function hint(text) {
-  const el = $('teach')?.querySelector('.hint');
-  if (el && el.textContent !== text) el.textContent = text;
+  told = text;
+  const el = $('teach')?.querySelector('.hint'),
+    ear = $('unheard').textContent;
+  if (!el) return;
+  if (el.textContent !== (ear || text)) el.textContent = ear || text;
+  el.classList.toggle('long', !!ear);
+}
+// By microphone, while no note is heard: how loud it is, from 0 to 1, as a bar under the sign of the microphone, or null to take it away.
+// The words have their own line under those of say(), so neither takes the place of the other, and a screen reader says them once.
+export function listens(loud, words = '') {
+  const off = loud === null,
+    line = off ? '' : words;
+  if ($('ear').hidden !== off) $('ear').hidden = off;
+  if (!off) $('ear').style.setProperty('--loud', loud.toFixed(2));
+  if ($('unheard').textContent === line) return;
+  $('unheard').textContent = line;
+  hint(told);
 }
 // the strings lean into the bow, each the other way than the one beside
 const sway = lean =>

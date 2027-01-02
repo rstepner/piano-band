@@ -12,19 +12,21 @@ const OFF = 1400, // the whole way is in sight, and the van leaves
   STOP = 1000, // from one place to the next
   MOST = 6000, // all of the drive
   STEPS = 24; // frames from one place to the next
-const CARD = 340, // how wide the card is, in units of the map
-  GAP = [200, [60, 385]]; // on its side the card is between the two rows of places: its middle, and where it begins on the left and on the right
+const CARD = [340, 440], // how wide the card is, in units of the map, and with a button beside its words
+  GAP = [200, [60, 725]]; // on its side the card is between the two rows of places: its middle, where it begins on the left, and where it ends on the right
 const TUNE = [60, 64, 67, 72, 76, 79, 84, 88]; // a note for each place on the way
 
 // from: the place you were at. to: the one Career opens at now. level, says: the words on the card under the name of the place
-export function placed({from, to, level, says}) {
+// also: {name}, a button on the card. What it does is in scenes.js
+export function placed({from, to, level, says, also}) {
   const road = roadMap({from, to, ticks: gigPassed}),
     {size, f, van} = road,
     [w, h] = size,
     k = win.up ? 0.9 : Math.min(win.w / w, win.h / h),
     // clear of the van
-    left = (win.w - w * k) / 2 + GAP[1][+(f(to)[0] < w / 2)] * k,
-    x = Math.max(edge.l + 8, Math.min(left, win.w - edge.r - 8 - CARD * k)),
+    wide = CARD[+!!also],
+    left = (win.w - w * k) / 2 + (f(to)[0] < w / 2 ? GAP[1][1] - wide : GAP[1][0]) * k,
+    x = Math.max(edge.l + 8, Math.min(left, win.w - edge.r - 8 - wide * k)),
     y = (win.h - h * k) / 2 + GAP[0] * k,
     stops = to - from,
     ms = stops && Math.min(STOP, MOST / stops),
@@ -32,7 +34,7 @@ export function placed({from, to, level, says}) {
   return {
     html:
       `<div class="v-map stays">${road.html}</div>` +
-      `<div class="v-card" style="--k:${k.toFixed(3)};--x:${x.toFixed(1)};--y:${y.toFixed(1)}"><h2>${VENUE[to].name}</h2><p>${level}</p><p>${says}</p></div>`,
+      `<div class="v-card" style="--k:${k.toFixed(3)};--x:${x.toFixed(1)};--y:${y.toFixed(1)};--wide:${wide}"><h2>${VENUE[to].name}</h2><p>${level}</p><p>${says}</p>${also ? `<button class="also">${also.name}</button>` : ''}</div>`,
     length: there + 1500,
     act({all, move, cue}) {
       const [map] = all('.v-map');

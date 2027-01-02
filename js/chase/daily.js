@@ -1,4 +1,4 @@
-// The route of the day: a minute on the same road at the same speed for everybody. The warm-up plays it, and so does the Chase sign the first time of a day. The first ride counts, wherever it was. After it the sign gives free runs.
+// The route of the day: a minute on the same road for everybody. It begins at the same speed, and then the speed follows you (follow() in road.js). The warm-up plays it, and so does the Chase sign the first time of a day. The first ride counts, wherever it was. After it the sign gives free runs.
 // save.chase.route: [day, metres]: the last one you tried. save.chase.minute: the best of all days. (dayBest in older saves is from before it was a minute.)
 
 import {save, store, today} from '../state.js';

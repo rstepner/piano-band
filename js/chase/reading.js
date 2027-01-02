@@ -1,10 +1,12 @@
 // What a run says about your reading: for each note you had to read, how long you looked for it, and whether a wrong key came first.
 // Only the signs that you swerve by count, while you are not in a free lane yet. A wall goes by the beat, so its times say nothing, and a sign without notes has none to read. A piece of the scale or a chord is no reading either.
 // save.chase.runs: the last few runs, each {note: [looks, slow ones, missed ones]}. save.chase.slow: up to three notes that stand out in them, the worst first.
+// save.chase.look: how many seconds you take to find the first note of a sign. The signs come with the time for it (reading() in road.js).
 // A note is its clef and its name: 'lA' in the bass clef, 'hF#' in the treble clef. The deck (deck.js) asks for the slow ones again.
 
 import {save, store} from '../state.js';
 import {on} from './bus.js';
+import {LOOK} from './road.js';
 
 // A short run asks for most notes once or twice. So a note is judged over a few runs, and one bad look is never enough.
 const KEEP = 5, // runs
@@ -51,13 +53,15 @@ on('hit', ({it}) => {
 });
 
 const middle = a => a.sort((x, y) => x - y)[Math.floor(a.length / 2)];
+// how long a look takes in this run, at the first note of a sign and at the ones after it. Infinity: too few to say
+const usually = () =>
+  [true, false].map(first => {
+    const all = looks.filter(l => l.first === first).map(l => l.took);
+    return all.length < ENOUGH ? Infinity : middle(all);
+  });
 // the looks of one run as {note: [looks, slow ones, missed ones]}
-function counted() {
-  const usual = [true, false].map(first => {
-      const all = looks.filter(l => l.first === first).map(l => l.took);
-      return all.length < ENOUGH ? Infinity : middle(all);
-    }),
-    out = {};
+function counted(usual) {
+  const out = {};
   for (const {id, took, first, slip} of looks) {
     const most = usual[first ? 0 : 1],
       n = (out[id] ||= [0, 0, 0]);
@@ -81,10 +85,13 @@ const nameOf = id =>
 
 on('over', ({facts}) => {
   if (!looks.length) return;
-  const now = counted(),
+  const usual = usually(),
+    now = counted(usual),
     runs = (save.chase.runs = [...(save.chase.runs || []), now].slice(-KEEP)),
     out = worst(runs);
   save.chase.slow = out.slice(0, MOST).map(([id]) => id);
+  // one run moves it by a third
+  if (usual[0] < Infinity) save.chase.look = +((2 * (save.chase.look ?? LOOK) + usual[0]) / 3).toFixed(2);
   store();
   // the page after the run names one, and only when it went wrong in this run too
   const [id, n] = out.find(([id]) => now[id] && bad(now[id])) || [];

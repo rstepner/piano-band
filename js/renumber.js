@@ -111,6 +111,64 @@ const CHANGES = [
     },
     leads: '1598:730784926',
   },
+  // Lesson 3 teaches one of its two tunes, and you pick it. The step of Jingle Bells is gone, and that of Ode to Joy is the one with the choice
+  {
+    steps: {L3: ['L3.0', 'L3.1', null, 'L3.2']},
+    from: 59, // no lesson moved
+    by: 0,
+    start: {},
+    leads: '1586:1674813356',
+  },
+  // The C scale has a drill for finger 3 over the thumb before its tune. F major has its left-hand scale and that hand's reading line no more
+  {
+    steps: {
+      L13: ['L13.0', 'L13.2 L13.1'],
+      L18: ['L18.0', null, null, 'L18.1', 'L18.2'],
+    },
+    from: 59, // no lesson moved
+    by: 0,
+    start: {},
+    leads: '1580:1689943919',
+  },
+  // The left hand and the dot each have a step where the band plays a bar and you play it back
+  {
+    steps: {
+      L5: ['L5.0', 'L5.1', 'L5.3 L5.2'],
+      L7: ['L7.0', 'L7.2 L7.1', 'L7.3', 'L7.4'],
+    },
+    from: 59, // no lesson moved
+    by: 0,
+    start: {},
+    leads: '1601:141385123',
+  },
+  // Between the drill on three chords and its tune you find by ear which of them fits
+  {
+    steps: {L10: ['L10.0', 'L10.2 L10.1']},
+    from: 59, // no lesson moved
+    by: 0,
+    start: {},
+    leads: '1615:154959454',
+  },
+  // Three lessons on minor keys have less at once: no chords of A minor, no second scale and no chords in B minor, and the carol in E minor has its first half as a step before it
+  {
+    steps: {
+      L30: ['L30.0', null, 'L30.1', 'L30.2'],
+      L31: ['L31.0', 'L31.1', 'L31.2', 'L31.4 L31.3'],
+      L32: ['L32.0', null, null, 'L32.1', 'L32.2'],
+    },
+    from: 59, // no lesson moved
+    by: 0,
+    start: {},
+    leads: '1606:-1832676282',
+  },
+  // In the lesson on the four-chord loop you play a tune you know from the names of its chords, before the two jams
+  {
+    steps: {L43: ['L43.0', 'L43.1', 'L43.3 L43.2', 'L43.4']},
+    from: 59, // no lesson moved
+    by: 0,
+    start: {},
+    leads: '1621:-1060219327',
+  },
 ];
 export const LIST = CHANGES.length;
 export const LEADS = CHANGES.at(-1).leads;
@@ -123,6 +181,7 @@ function change(save, {steps, from, by, start, stay = {}, passed = {}, easier = 
   delete out.day; // the sitting of today names lessons by their old numbers, so it begins again
   if (save.piece) out.piece = lesson(save.piece); // the id of a piece stays as it is
   if (save.from) out.from = start[save.from] || lesson(save.from);
+  if (save.low) out.low = lesson(save.low);
   if (save.pd) {
     out.pd = {};
     for (const id in save.pd)

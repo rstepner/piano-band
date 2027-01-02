@@ -11,15 +11,28 @@ export const SEL = {
   menuMusic: '#lull',
   menuFx: '#fx',
   menuOwn: '#own',
+  delay: '#delay', // the check of how late the piano sounds
+  delayAgain: '#lateagain',
+  delayClose: '#lateoff',
+  warmDelay: '#warm [data-w=delay]:not([hidden])', // the same check, from the page after a late run
+  resDelay: '#res [data-delay]', // the same on the result
   findLevel: '#card [data-find]',
+  wheel: '#card .circle', // the keys on the profile
+  crew: '#card .crew', // the band there, before the first scale
   obPiano: '#ob [data-ob=piano]',
-  obSkip: '#ob [data-ob=skip]',
+  obScreen: '#ob [data-ob=screen]', // No piano here
+  obSkip: '#ob [data-ob=skip]', // I'm new to piano, or Back
   obDream: '#ob [data-ob=aud]',
   orchestra: '#ob [data-ob=on]', // it plays, and a tap goes on
+  obLow: '#ob [data-ob=low]', // after a lower result: go on from there
+  obStay: '#ob [data-ob=stay]',
   scene: '#scene',
   sceneNext: '#scene .next',
+  startEarlier: '#scene .also', // on the card of the road, after the first dream
   career: '#card [data-door=career]', // the three signs of the first screen. This one has the day in it, and begins it
   roadDoor: '#card [data-door=road]', // at its end: the road
+  did: '#card .did span', // after the finale: what you can play
+  didGo: '#card [data-did]',
   way: '#way', // what plays between it and the page behind it
   daily: '#card [data-door=rehearsal]',
   bookings: '#card [data-door=bookings]',
@@ -28,8 +41,13 @@ export const SEL = {
   warmSkip: '#warm .skip',
   warmAgain: '#warm [data-w=again]:not([hidden])',
   warmBack: '#warm [data-w=back]',
+  firstTime: '#warm [data-w=first]:not([hidden])', // after a tune that came back: how it went the first time
   recap: '#warm [data-w=recap]:not([hidden])',
   otherTune: '#warm [data-w=or]:not([hidden])',
+  face: id => `#warm [data-face="${id}"]`, // one of the left hands for the same tune
+  when: id => `#warm [data-when="${id}"]`, // the end of a day: when you will play next
+  youPlay: '#card [data-when]', // that on the profile
+  pass: '#warm .pass:not([hidden])', // past the encore, where it has two tunes, and past your own music
   warmup: '#card [data-warmup]',
   told: '#warm:not([hidden]) .tell', // the page after a part: how it went, and what comes next
   taught: '#teach .words',
@@ -39,19 +57,23 @@ export const SEL = {
   music: '#lane',
   pauseBtn: '#pz',
   resume: '#pgo',
-  settings: '#pse', // of the pause: what stands from here to slips and hear is behind it
-  skip: '#psk',
+  slow: '#pslow', // on the first page of the pause, for this run only
+  oneHand: '#pone',
   hear: '#phe',
+  settings: '#pse', // of the pause: skip, slower, left, everyNumber and slips are behind it
+  skip: '#psk',
   leave: '#pst',
   slower: '#pb0',
   left: '#phl',
   everyNumber: '#pf1',
   slips: '#psl',
-  copyNext: '#copy [data-c=next]', // in an intro it says Skip
+  copyNext: '#copy [data-c=next]', // in an intro it says Skip intro
   copyWatch: '#copy [data-c=watch]', // the animation once more
   copyEar: '#copy [data-c=ear]',
   copyHome: '#copy [data-c=home]',
   noPedal: '#copy [data-c=footless]:not([hidden])',
+  firstLine: '#copy .which:not([hidden]) [data-c=first]:enabled', // which of two lines had the clean pedal
+  secondLine: '#copy .which:not([hidden]) [data-c=second]:enabled',
   chaseGo: '#chase [data-h=go]',
   chaseChoose: '#chase [data-h=choose]',
   chaseBack: '#chase [data-h=back]',

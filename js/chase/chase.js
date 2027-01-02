@@ -37,7 +37,9 @@ document.body.insertAdjacentHTML(
 );
 const box = $('chase'),
   part = s => box.querySelector(s),
-  STAY = 5; // seconds the page after a run stays in the rehearsal
+  STAY = 5, // seconds the page after a run stays in the rehearsal
+  SECS = 90, // how long the way to the next town is, in a free run
+  FASTER = 6; // beats a minute that each leg starts faster than the one before
 
 // use: what the chase was opened with, or null while it is closed. now: 'start' the page before a run, 'run', 'pause', or 'over'.
 // still: the last picture of a run, which stays under the page after it.
@@ -64,6 +66,7 @@ export function openChase(options = {}) {
   use = options;
   still = {p: 0, x: 0};
   at = 0;
+  order = {};
   box.hidden = false;
   startPage();
   look();
@@ -87,11 +90,14 @@ export function leaveChase(then = use.back) {
 const back = () => (run?.passed && !daily && !use.onward ? endRun() : leaveChase());
 
 // ---------- what a run is for ----------
-// at: which of the keys you know for it, the one left longest first
-let at = 0;
+// at: which of the keys you know for it, the one left longest first. order: those keys for each focus, as they were when the chase was opened. A run that counts moves its key to the end, and would mix them up.
+// leg: how many free runs you have won in a row since the page before a run. Each one leads to the next town, in the next key and a little faster.
+let at = 0,
+  order = {},
+  leg = 0;
 const free = () => !!use.free?.(),
   focus = () => use.focus || (free() ? save.chase.focus || 'scales' : 'mix'),
-  keys = () => keysFor(focus()),
+  keys = () => (order[focus()] ??= keysFor(focus())),
   keyNow = () => named(use.key) || keys()[at % keys().length];
 // The page before a run says what comes, and in which key.
 const WORDS = {
@@ -111,6 +117,7 @@ function titleNow() {
   }[focus()]();
 }
 function startPage() {
+  leg = 0;
   const by = ['scales', 'chords'].includes(focus()) ? ' What you play right comes back without its notes.' : '',
     alone = focus() === 'scales' ? '<p>On some ramps the band stops: keep the beat alone.</p>' : '';
   say(
@@ -131,6 +138,7 @@ function choose(what) {
   save.chase.focus = what;
   store();
   at = 0;
+  order = {};
   startPage();
 }
 
@@ -203,7 +211,9 @@ async function go() {
   } else {
     vol.gain.setTargetAtTime(0.8, ctx.currentTime, 0.05);
     daily = !!use.free && !free();
-    begin({...use, focus: focus(), key: keyNow().of, ...use.route?.(), over});
+    const all = {...use, focus: focus(), key: keyNow().of, ...use.route?.(), over};
+    // a run without an end of its own is a free one
+    begin(all.secs ? all : {...all, secs: SECS, goal: true, faster: leg * FASTER});
   }
   now = 'run';
   part('.said').hidden = true;
@@ -215,6 +225,11 @@ function over(facts) {
   stop();
   since = performance.now();
   drawSigns(part('.boards'), null);
+  if (daily) order = {}; // its key has had its turn
+  if (facts.won) {
+    leg++;
+    at++;
+  }
   say('over', endPage({...facts, onward: use.onward}));
   use.over?.(facts);
   if (use.onward) stay();

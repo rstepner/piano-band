@@ -9,9 +9,9 @@ const PLUM = '#35102e',
 
 // keyboard picture: where a note is after three wrong tries, and where the hand starts a scale
 // want: the keys to press now. lab: finger numbers to print on keys, by MIDI note. Teal is where you are: strong for the first, light for the others.
-// Middle C has its name on it, under its finger number.
-export function keysSvg(want, lab = {}) {
-  const all = [...want, ...Object.keys(lab).map(Number)],
+// Middle C has its name on it, under its finger number. from, to: two white keys, when only these and the ones between them are to be seen.
+export function keysSvg(want, lab = {}, [from, to] = []) {
+  const all = [...want, ...Object.keys(lab).map(Number), ...(from ? [from, to] : [])],
     oct = m => Math.floor(m / 12) - 1,
     o0 = Math.min(3, oct(Math.min(...all))),
     o1 = Math.max(4, oct(Math.max(...all)));
@@ -24,11 +24,16 @@ export function keysSvg(want, lab = {}) {
         : '';
   let white = '',
     black = '',
+    left = 0,
+    right,
     i = 0;
   for (let o = o0; o <= o1; o++)
     for (const k of [0, 2, 4, 5, 7, 9, 11]) {
       const m = 12 * (o + 1) + k,
         x = i++ * W;
+      if (m < from || m > to) continue;
+      if (m === from) left = x;
+      if (m === to) right = x + W;
       white +=
         `<rect data-m="${m}" x="${x}" width="${W}" height="${H}" fill="${lit(m) || '#fff6ea'}" stroke="#35102e"/>` +
         num(m, x + W / 2, H - 14, '#35102e');
@@ -39,7 +44,7 @@ export function keysSvg(want, lab = {}) {
           `<rect data-m="${m + 1}" x="${x + W - 4.5}" width="9" height="${H * 0.62}" rx="1.5" fill="${ON_BLACK[lit(m + 1)] || '#35102e'}" stroke="#35102e"/>` +
           num(m + 1, x + W, H * 0.62 - 5, '#35102e');
     }
-  return `<svg viewBox="-4 -4 ${i * W + 8} ${H + 8}">${white + black}</svg>`;
+  return `<svg viewBox="${left - 4} -4 ${(right ?? i * W) - left + 8} ${H + 8}">${white + black}</svg>`;
 }
 
 // How to sit, from the side: the bench is so high that the lower arm is level with the keys, the hand is round and the back straight.
@@ -56,6 +61,18 @@ export const sitSvg = () =>
     <path d="M190 90Q206 78 214 94" stroke="#f3c9a5" stroke-width="9"/>
     <path d="M128 92H252" stroke="${PLUM}" stroke-width="2.5" stroke-dasharray="6 6"/>
   </g><circle cx="108" cy="32" r="19" fill="#f3c9a5"/><path d="M89 32A19 19 0 0 1 127 26Q112 30 100 26Q96 40 89 32Z" fill="${PLUM}"/></svg>`;
+
+// The foot on the right pedal, from the side: the heel stays on the floor, and only the toes go up and down with the pedal. The right one of the three is nearest, and lit.
+export const footSvg = down =>
+  `<svg viewBox="0 0 320 200"><g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 174H300" stroke="${CREAM}" stroke-width="3"/>
+    <path d="M250 24H296V170H250Z" fill="#e3d2c6" stroke="#e3d2c6" stroke-width="6"/>
+    <path d="M252 84L192 80M252 110L170 105" stroke="${CREAM}" stroke-width="11"/>
+    <path d="M252 136L146 ${down ? 156 : 124}" stroke="#3fb0a2" stroke-width="12"/>
+    <path d="M${down ? 60 : 50} 119L70 -10" stroke="#12857b" stroke-width="32"/>
+    <g transform="rotate(${down ? -12 : -24} 62 168)"><path d="M54 164V118H88Q96 136 128 140Q176 144 178 164Z" fill="#d9482b" stroke="#d9482b" stroke-width="4"/><path d="M54 167H178" stroke="${CREAM}" stroke-width="6"/></g>
+    <path d="${down ? 'M132 30V66M120 54L132 66L144 54' : 'M132 66V30M120 42L132 30L144 42'}" stroke="${CREAM}" stroke-width="6"/>
+  </g></svg>`;
 
 // The band at place v in a picture of so many by so many pixels: the band cheers when up.
 export const tableau = (v, [w, h], n, how) => scene(v, w / h, n, how);
@@ -89,6 +106,8 @@ const IC = {
   shade: '<path class="l" d="M10.500 5.500L1.500 12l9 6.500M13.500 5.500l9 6.500-9 6.500"/>',
   over: '<ellipse cx="12" cy="7.500" rx="8" ry="5.500"/><ellipse class="l" cx="12" cy="19" rx="4" ry="2.600"/>',
   ped: `<path transform="translate(.8 18) scale(2.7)" d="${GLYPH.ped}"/>`,
+  chart:
+    '<path class="l" d="M15.500 4.500a4.500 4.500 0 1 0 0 6"/><ellipse cx="5" cy="18.500" rx="3" ry="2.300"/><ellipse cx="12" cy="18.500" rx="3" ry="2.300"/><ellipse cx="19" cy="18.500" rx="3" ry="2.300"/>',
   idea: '<path class="l" d="M9 18q0-3-1.500-4.500a6.500 6.500 0 1 1 9 0Q15 15 15 18zM10 21.500h4"/>',
   more: '<path class="l" d="M5 9l7 7 7-7"/>',
   back: '<path class="l" d="M15 4l-8 8 8 8"/>',
@@ -138,9 +157,11 @@ export const KIC = {
   Chords: 'chords',
   Read: 'read',
   Ear: 'ear',
+  Fits: 'ear',
   Drill: 'lap',
   Tune: 'tune',
   Layer: 'tune',
+  Jam: 'tune',
 };
 
 const SAND = '#e3d2c6';

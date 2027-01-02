@@ -6,7 +6,7 @@ import {ctx, pno, rouse, vol} from '../sound.js';
 import {byId, short} from '../content/pieces.js';
 import {VENUE, eventOf, gigNameOf} from '../content/venues.js';
 import {ic, tableau} from '../draw/art.js';
-import {sheet} from '../draw/engrave.js';
+import {firstBars} from '../draw/engrave.js';
 import {refresh} from '../play/rehearsal.js';
 import {openWriting} from '../play/write.js';
 import {edge, win} from './edges.js';
@@ -73,12 +73,8 @@ export function chooseSet(v) {
   box.querySelector('.main').focus();
 }
 
-// the first bars of its page, as a picture: as many as stand in the box
-function start(p) {
-  const wide = win.up ? 640 : 300, // the cards are wide and low when the screen is held upright
-    {svg, rows} = sheet(p, {width: wide + 20, height: 200, names: false});
-  return `<svg viewBox="0 ${rows[0].y} ${wide} ${rows[0].high}" preserveAspectRatio="xMinYMid ${win.up ? 'meet' : 'slice'}" aria-hidden="true">${svg}</svg>`;
-}
+// the first bars of its page. The cards are wide and low when the screen is held upright
+const start = p => firstBars(p, win.up ? 640 : 300, win.up ? 'meet' : 'slice');
 
 // Its first bars, at its own speed. The notes are given out one by one, so that it can stop at once.
 let timer = 0;

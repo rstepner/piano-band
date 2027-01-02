@@ -11,18 +11,30 @@ import {taughtAt} from '../content/asks.js';
 import {EARLINES} from '../content/ear.js';
 import {LESSONS} from '../content/lessons.js';
 import {readFile} from '../content/musicxml.js';
-import {byId, short} from '../content/pieces.js';
+import {byId, hasRoad, short} from '../content/pieces.js';
 import {ahead} from '../content/path.js';
 import {LINES, READ} from '../content/reading.js';
 import {CH, SC1} from '../content/scales.js';
 import {SONGBOOK} from '../content/pieces.js';
 import {ROOM, VENUE} from '../content/venues.js';
+import {newSongs} from '../play/beyond.js';
 import {brings, gigNow} from '../play/why.js';
 import {esc, ic, tableau} from '../draw/art.js';
 import {standing} from '../draw/places.js';
 import {wheel} from '../draw/wheel.js';
 import {LEVELS, due, levelFor} from '../play/keys.js';
-import {canChase, earOpen, keyOpen, kindOpen, lastOpen, levelNow, lineOpen, ready, tuneOf} from '../play/progress.js';
+import {
+  canChase,
+  earOpen,
+  ended,
+  keyOpen,
+  kindOpen,
+  lastOpen,
+  levelNow,
+  lineOpen,
+  ready,
+  tuneOf,
+} from '../play/progress.js';
 import {canMix, mixKeys, practise, putAway, warmup, warmupSays} from '../play/rehearsal.js';
 import {openPage, view} from './page.js';
 import {many} from '../util.js';
@@ -116,9 +128,9 @@ function songs() {
     [read, ear] = ['read', 'ear'].map(kindOpen);
   return [
     ['Songs you added', addedSongs().map(p => ({...p, added: true}))],
-    [`For your ${gigNow()}`, open.filter(p => ids.includes(p.id))],
+    [ended() ? 'From your last concert' : `For your ${gigNow()}`, open.filter(p => ids.includes(p.id))],
     ['Songs you know', rest.filter(p => save.fin[p.id])],
-    ['New songs', rest.filter(p => !save.fin[p.id]).sort((a, b) => taughtAt(a.id) - taughtAt(b.id))],
+    ['New songs', newSongs()],
     ['New bars to read', LINES.filter(x => read && lineOpen(x.id))],
     ['One note at a time', READ.filter(x => read && lineOpen(x.id))],
     ['Play it back by ear', EARLINES.filter((_, i) => ear && earOpen(i))],
@@ -188,7 +200,8 @@ $('card').addEventListener('click', e => {
   if (hit('[data-practise]')) {
     const id = hit('[data-practise]').practise;
     if (id === 'mix') return mixKeys(on === 'chords' ? CH : SC1);
-    isAdded(id) ? to.openPlace(id) : practise(id); // a song you added has a road of its own
+    // a song you added has a road of its own, and so has one that no lesson teaches, until you played it once
+    isAdded(id) || (hasRoad(id) && !save.fin[id]) ? to.openPlace(id) : practise(id);
   }
 });
 // Enter or Space on a key of a wheel, here and on your profile, is a tap on it
@@ -201,4 +214,4 @@ $('card').addEventListener('keydown', e => {
   // the wheel here is drawn anew: stay on the key
   if (k.dataset.key) $('ckeys').querySelector(`[data-key="${key}"]`)?.focus();
 });
-Object.assign(to, {openRehearsal, openList});
+Object.assign(to, {openRehearsal, openList, openSongbook});

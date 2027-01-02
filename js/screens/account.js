@@ -3,9 +3,7 @@
 
 import {$, SAVED, closeStore, flow, g, isOld, onStore, to} from '../state.js';
 import {newSongs} from '../content/added.js';
-import {VENUE} from '../content/venues.js';
 import {esc, ic} from '../draw/art.js';
-import {starsOf} from '../play/progress.js';
 import {me, note, on, pick, sendCode, signIn, signOut, sync, waiting} from '../sync.js';
 import {idle} from './fresh.js';
 import {menu} from './menu.js';
@@ -117,13 +115,12 @@ function draw(box, at = step()) {
   };
 }
 
-// The button on your profile (home.js): who is signed in, with a tick when the progress is saved. After your first gig it says what it is for.
-const gigged = () => VENUE.some((_, v) => starsOf('gig' + v));
+// The button on your profile (home.js): who is signed in, with a tick when the progress is saved. Before that it says what it is for.
 function label() {
   const b = $('keepb'),
     {email, refresh, user, rev} = me();
   if (!b) return;
-  b.innerHTML = `${ic('you')}<span>${refresh ? esc(email) : user ? 'Sign in again' : gigged() ? 'Keep your progress: sign in' : 'Sign in'}</span>${refresh && rev ? ic('ok') : ''}`;
+  b.innerHTML = `${ic('you')}<span>${refresh ? esc(email) : user ? 'Sign in again' : 'Keep your progress: sign in'}</span>${refresh && rev ? ic('ok') : ''}`;
   b.onclick = open;
   b.hidden = false;
 }
