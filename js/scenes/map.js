@@ -86,11 +86,10 @@ export function roadMap({from, to, ticks}) {
     if (v === VAN)
       return `<g class="v-sign" transform="translate(${at[v]}) scale(1.150)">${v === to || v === from ? '' : placePic(v)}</g>`;
     return (
-      `<g class="${v === HALL ? 'v-hall' : ''}"><g transform="translate(${at[v]}) rotate(${[-3, 2, -2, 2, 0, -2, 2, -3, 2][v]}) scale(${big})"><svg x="-78" y="-49" width="156" height="98" viewBox="0 0 156 98"><clipPath id="v${v}"><rect width="156" height="98" rx="13"/></clipPath><image clip-path="url(#v${v})" href="${placeFile(v)}" width="156" height="98" preserveAspectRatio="xMidYMid slice"/></svg><rect x="-78" y="-49" width="156" height="98" rx="13" fill="none" stroke="#35102e" stroke-width="4"/></g></g>` +
+      `<g class="${v === HALL ? 'v-hall' : ''}"><g transform="translate(${at[v]}) rotate(${[-3, 2, -2, 2, 0, -2, 2, -3, 2][v]}) scale(${big})"><svg x="-78" y="-49" width="156" height="98" viewBox="0 0 156 98"><clipPath id="v${v}"><rect width="156" height="98" rx="13"/></clipPath><image clip-path="url(#v${v})" href="${placeFile(v)}" width="156" height="98" preserveAspectRatio="xMidYMid slice"/></svg><rect x="-78" y="-49" width="156" height="98" rx="13" fill="none" stroke="#35102e" stroke-width="4"/></g>${v === HALL ? board(at[v][0], at[v][1] - 49 * big) : ''}</g>` +
       (ticks(v)
         ? `<g class="v-tick" transform="translate(${at[v][0] + 66 * big} ${at[v][1] + 42 * big})"><circle r="16"/><svg x="-10" y="-10" width="20" height="20" viewBox="0 0 24 24">${ic('ok')}</svg></g>`
-        : '') +
-      (v === HALL ? board(at[v][0], at[v][1] - 49 * big) : '')
+        : '')
     );
   };
   const hills = win.up

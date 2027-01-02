@@ -4733,6 +4733,9 @@ body[data-kind='step'] {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   width: 100%;
 }
+.upright .kinds:has(button:nth-of-type(3)) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
 .upright .kinds button {
   width: auto;
 }

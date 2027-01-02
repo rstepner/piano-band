@@ -806,16 +806,16 @@ test('the bar tour has Joy to the World once, a walking bass once and the three 
   assert.ok(yours('lavender').every(x => shapes.has(x.join())));
   assert.equal(yours('lavender').length, 8);
   assert.ok(yours('cuckoo').every(x => x.length === 1));
-  // one note on each beat, and then the last one for the whole bar.
+  // one note on each beat, and then the last one for the whole bar. A tune without a pickup begins on beat -0 (layout() in music.js), and + 0 makes that 0
   const walk = byId('walkC'),
     own = walk.ev.filter(e => e.n.some(n => left(walk, n)));
   assert.deepEqual(
-    own.map(e => e.p),
+    own.map(e => e.p + 0),
     Array.from({length: 29}, (_, i) => i),
   );
   // the tune is that of the lesson on ties, from its bar 9 on
   const sung = (p, from) =>
-    p.ev.filter(e => e.p >= from).flatMap(e => e.n.filter(n => !left(p, n)).map(n => [n.m, round(e.p - from)]));
+    p.ev.filter(e => e.p >= from).flatMap(e => e.n.filter(n => !left(p, n)).map(n => [n.m, round(e.p - from) + 0]));
   assert.deepEqual(sung(walk, 0), sung(byId('saintsEven'), 32));
   // who had the old tunes finds them in the songbook
   for (const id of ['joyLeft', 'joyD'])
