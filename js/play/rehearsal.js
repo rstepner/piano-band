@@ -342,7 +342,9 @@ function knownFirst(back) {
     );
   const newest = LESSONS.findLast(l => learned(l) || wentThrough(l)),
     older = known.filter(p => !newest || !tunesOf(newest).includes(p)),
-    [first] = (older.length ? older : known).sort((a, b) => returned(b) - returned(a) || taughtAt(a.id) - taughtAt(b.id) || 0);
+    [first] = (older.length ? older : known).sort(
+      (a, b) => returned(b) - returned(a) || taughtAt(a.id) - taughtAt(b.id) || 0,
+    );
   return first ? reunion(first.id) : null;
 }
 // How many returns tune p has behind it: all of them when it waits for none any more. 0 by microphone, for one that was never played, and for one of no lesson, as that has no returns.

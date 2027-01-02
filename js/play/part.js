@@ -123,7 +123,12 @@ export function went(ok, n, what = 'notes right', grown) {
 // The same for the tune of a reunion, without a number. enough: of its notes were right. With none at all there is nothing to say.
 const lightly = ({name}, ok, enough) =>
   ok
-    ? {head: name, how: enough ? 'you still know it.' : 'your fingers remember as you play.', good: enough, well: enough}
+    ? {
+        head: name,
+        how: enough ? 'you still know it.' : 'your fingers remember as you play.',
+        good: enough,
+        well: enough,
+      }
     : {head: '', how: '', none: true};
 // The same for a drill, a reading line, or the bars of a tune that came once more: a tick when it went well, and if not, the count of what is short. real: the tune that the line was, as the page before it promised its name.
 export function wentBy(run, won, real) {
