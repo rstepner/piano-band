@@ -177,6 +177,17 @@ const CHANGES = [
     start: {},
     leads: '1632:230707257',
   },
+  // The lessons on rests and on the C scale each have such a step too, right before the tune
+  {
+    steps: {
+      L8: ['L8.0', 'L8.2 L8.1'],
+      L13: ['L13.0', 'L13.1', 'L13.3 L13.2'],
+    },
+    from: 59, // no lesson moved
+    by: 0,
+    start: {},
+    leads: '1652:1221069659',
+  },
 ];
 export const LIST = CHANGES.length;
 export const LEADS = CHANGES.at(-1).leads;

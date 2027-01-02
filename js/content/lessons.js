@@ -715,6 +715,24 @@ export const LESSONS = [
         h: 'C C C C',
         right: 'C4 r E4 r G4 r E4 r C4 E4 G4 r C4:2 r:2',
       }),
+      // bars to make up again, now with one thing to do in them: to leave a rest. The end says if you did (gaps, play/solo.js)
+      tune({
+        id: 'jamRest',
+        kind: 'Jam',
+        t: 'Leave a gap',
+        src: 'Written for the game',
+        calls: [0, 4],
+        jam: {bars: [1, 2, 5, 6], notes: 'C D E G', low: 60, high: 67, gaps: true},
+        bar: 4,
+        bpm: 80,
+        pos: 28,
+        hand: {
+          keys: CPOS,
+          text: 'The band asks, and stops. Answer it, and leave one beat empty in each bar.',
+        },
+        h: 'C Am C Am C Am C C',
+        right: 'E4 G4 E4 r r:4 r:4 C4 r E4 r E4 G4 E4 r r:4 r:4 C4:4',
+      }),
       tune({
         id: 'bunsRest',
         t: 'Hot Cross Buns, both hands',
@@ -1134,6 +1152,24 @@ export const LESSONS = [
         hand: {keys: {62: 2, 64: 3, 65: 1, 67: 2}, text: 'Right hand. Thumb on F, then finger 3 goes over it to E.'},
         h: 'F C G C',
         x: 'F4 E4 F4 E4 G4 F4 E4 D4 G4 F4 E4 D4 C4:4',
+      }),
+      // the same with a question to answer, and with A, which came with the scale
+      tune({
+        id: 'jamFive',
+        kind: 'Jam',
+        t: 'Question and answer',
+        src: 'Written for the game',
+        calls: [0, 1, 4],
+        jam: {bars: [2, 3, 5, 6], notes: 'C D E G A', low: 60, high: 72},
+        bar: 4,
+        bpm: 84,
+        pos: 28,
+        hand: {
+          keys: CPOS,
+          text: 'The band asks a question. Answer with the lit keys, and come home to C at the end.',
+        },
+        h: 'C Am F G C Am G C',
+        right: 'C4 D4 E4 G4 A4:2 G4:2 r:4 r:4 G4 E4 D4 C4 r:4 r:4 C4:4',
       }),
       tune({
         id: 'L4b',

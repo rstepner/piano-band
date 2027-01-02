@@ -17,6 +17,7 @@
 // jam          {bars: [bar, ...], notes: 'C Eb F'} bars for your own solo, where these notes are right in any octave. Write the left hand only,
 //              with a rest over it, and end on a bar that is no solo, to land on. The first two notes are the ones to start with (play/solo.js).
 //              For the right hand alone such a bar is a rest and nothing else. low, high: the first and the last key that is lit, 60 and 83 when not given.
+//              gaps: true: the end says in how many of your bars you left a gap (aboutGaps() in play/solo.js).
 // drum         true, on a drill that goes round: the first round waits for you, and from the second one on the drummer keeps time and does not stop (drumIn() in play/lead.js). Not by microphone.
 // half         true: the first half of a tune that the same lesson has whole, as its next step. It is not in the songbook and never comes back.
 // held         true, in the lesson about long notes: it is yours, or went well, only when most of them were held too (good() in play/progress.js, ADR 0006). Not by microphone.

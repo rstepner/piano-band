@@ -37,4 +37,4 @@ A name for the band was turned down with it, also without a reason on record. It
 
 ## Made-up solos as a reward for a scale
 
-A scale is not followed by bars where the player makes up a solo. It was built and taken out again on 27 December 2026, as it was not clear how a free solo rewards the scale or what it teaches. A few bars of a real tune in the same key took its place, read once with the band. Making up a solo starts in the garage, in small steps, and is always a step of a lesson.
+A scale is not followed by bars where the player makes up a solo. It was built and taken out again on 27 December 2026, as it was not clear how a free solo rewards the scale or what it teaches. A few bars of a real tune in the same key took its place, read once with the band. Making up a solo starts in the garage and goes on at the open mic and on the bar tour, in small steps with one new aim each, and is always a step of a lesson.

@@ -547,6 +547,44 @@ test('the first solo stands right before the tune of lesson 3: two bars, two of 
   assert.equal(ofStep(l, p).why, p.why);
 });
 
+test('at the open mic and on the bar tour the band asks and you make up the answer, right before the tune of the lesson', () => {
+  for (const [id, tune, page, keys] of [
+    ['jamRest', 'bunsRest', [0, 3, 4, 7], [60, 62, 64, 67]],
+    ['jamFive', 'L4b', [0, 1, 4, 7], [60, 62, 64, 67, 69, 72]],
+  ]) {
+    const p = byId(id),
+      l = LESSONS.find(l => l.parts.includes(p)),
+      {ev, gh} = lineup(p, {hand: 'b'}),
+      barsOf = list => new Set(list.map(e => barNo(p, e.p))),
+      {bars, notes, low, high} = p.jam,
+      pcs = notes.split(' ').map(n => 'C D EF G A B'.indexOf(n));
+    assert.equal(l.parts[l.parts.indexOf(p) + 1], tuneOf(l), id);
+    assert.equal(tuneOf(l).id, tune);
+    assert.equal(kind(p), 'Jam');
+    assert.deepEqual(barsOf(p.ev), new Set(page), `${id}: no note in your bars`);
+    assert.deepEqual(barsOf(gh), new Set(p.calls), `${id}: the band has the calls`);
+    assert.deepEqual(barsOf(ev), new Set(page.filter(b => !p.calls.includes(b))), `${id}: and you the rest`);
+    for (const b of p.calls) assert.ok(bars.includes(b + 1) || p.calls.includes(b + 1), `${id}: your answer follows`);
+    assert.deepEqual(
+      Array.from({length: high - low + 1}, (_, i) => low + i).filter(m => pcs.includes(m % 12)),
+      keys,
+      `${id}: the lit keys`,
+    );
+  }
+});
+test('a gap in a solo is a beat or more without a new key, and a silent bar is none', async () => {
+  const {aboutGaps} = await import('../js/play/solo.js'),
+    p = byId('jamRest'), // your bars start at beats 4, 8, 20 and 24
+    say = (...beats) => aboutGaps(p, beats.map(x => ({m: 60, x}))), // prettier-ignore
+    line = n => `${n} of your bars had a gap. That is how a tune breathes.`;
+  assert.equal(say(), '');
+  assert.equal(say(4, 5, 6, 7, 8.1, 8.9, 10, 11.1), '', 'a key on each beat');
+  assert.equal(say(3.8, 5, 6, 7), '', 'the first one a little early');
+  assert.equal(say(4, 5, 6), line('One'), 'the last beat is empty');
+  assert.equal(say(5, 6, 7), line('One'), 'or the first');
+  assert.equal(say(4, 5, 7, 8, 8.5, 9, 9.5), line('Two'), 'or one between');
+  assert.equal(say(4, 8, 20, 24), line('Four'));
+});
 test('a pedal that stayed down at a third of its marks is told, when nothing else is to fix', async () => {
   const {review} = await import('../js/play/tale.js'),
     p = byId('auraPedal'),
@@ -2979,6 +3017,46 @@ test('your riff has only what the garage taught, whichever card you take, and ne
       );
     }
   }
+  // two bars more, after the open mic
+  const mic = LESSONS.filter(l => VENUE[1].ids.includes(l.id)),
+    hadBoth = new Set([...had, ...mic.flatMap(l => l.parts.filter(p => p.ev).flatMap(p => [...asks(p)]))]),
+    sameAs = JSON.stringify;
+  for (let i = 0; i < 300; i++) {
+    const two = riffs()[i % 3],
+      was = sameAs(two),
+      cards = riffs(two);
+    assert.equal(sameAs(two), was, 'the riff itself is not touched');
+    assert.equal(new Set(cards.map(c => c.h.join(' '))).size, 3, 'three ways for the chords to go on');
+    for (const {h, tune} of cards) {
+      const what = `${h} after ${was}: ${sameAs(tune)}`;
+      assert.ok(h.every(c => ['C', 'F', 'G'].includes(c)), what);
+      assert.ok(Math.abs(tune[0][2] - two.tune.at(-1)[2]) <= 5, what);
+      let at = 8;
+      for (const [p, d, m] of tune) {
+        assert.equal(p, at, what);
+        at += d;
+        assert.ok([60, 62, 64, 65, 67].includes(m), what);
+        const {bass, mid} = chordOf(h[Math.floor(p / 4) - 2]);
+        if (p % 2 === 0) assert.ok([0, mid, 7].includes((m - bass + 120) % 12), `${what} on beat ${p}`);
+      }
+      assert.equal(at, 16, what);
+      save.riff = {h: [...two.h, ...h], tune: [...two.tune, ...tune]};
+      const p = byId('riff');
+      assert.equal(p.ev.at(-1).p + p.ev.at(-1).d, 36, 'twice four bars, and one of C');
+      assert.equal(p.h.join(), [...save.riff.h, ...save.riff.h, 'C'].join());
+      const chords = p.ev.filter(e => e.n.some(n => n.lh));
+      assert.equal(chords.map(e => e.p).join(), '0,4,8,12,16,20,24,28,32', 'a chord in each bar');
+      assert.ok(
+        chords.every(e => e.n.filter(n => n.lh).length === 3),
+        what,
+      );
+      assert.deepEqual(
+        [...asks(p)].filter(x => !hadBoth.has(x)),
+        [],
+        what,
+      );
+    }
+  }
   assert.equal(taughtAt('riff'), LESSONS.indexOf(garage.at(-1)));
   Object.assign(save, {back: {}, fin: {}});
   assert.equal(keepComing(byId('riff'), true, false), '');
@@ -3009,15 +3087,25 @@ test('your own song fits together, whichever cards you take', () => {
     }
     return cards;
   };
-  for (let i = 0; i < 300; i++) {
-    const song = {h: [], tune: []};
-    for (let k = 0; k < PICKS; k++) {
+  // from nothing, from a riff of two bars and from one of four
+  for (let i = 0; i < 900; i++) {
+    const song = {h: [], tune: []},
+      from = i % 3;
+    for (let k = 0; k < from; k++) {
+      const {h, tune} = one(riffs(k ? song : undefined));
+      Object.assign(song, {h: [...song.h, ...h], tune: [...song.tune, ...tune]});
+    }
+    const riff = JSON.stringify(song.tune);
+    if (!from)
+      assert.ok(!choices(song, 0).some(c => c.h.join(' ') === 'C F'), 'only a riff begins with these');
+    for (let k = from; k < PICKS; k++) {
       const {h, tune} = one(cardsOf(song, k));
       if (k < 2) song.h.push(...h);
       else assert.deepEqual(h, song.h.slice(2 * k - 4, 2 * k - 2));
       song.tune.push(...tune);
     }
     assert.equal(song.h.length, 4);
+    assert.equal(JSON.stringify(song.tune.filter(([p]) => p < 8 * from)), riff, 'the riff is its beginning');
     assert.equal(song.tune.at(-1)[0] + song.tune.at(-1)[1], END);
     for (const id in STYLE) assert.ok(own(id, song).ev.length);
   }
@@ -3054,7 +3142,7 @@ test('your own song fits together, whichever cards you take', () => {
   for (let m = 60; m <= 81; m++)
     for (let k = 1; k < PICKS; k++)
       for (const h of [
-        ['C', 'F'],
+        ['F', 'C'],
         ['Dm', 'Em'],
         ['G', 'Am'],
       ])

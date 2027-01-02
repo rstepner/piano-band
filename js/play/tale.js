@@ -7,7 +7,7 @@ import {list, many} from '../util.js';
 import {fixBars} from './modes.js';
 import {STEADY, evenPairs} from './score.js';
 import {namesFix, namesSaid} from './chart.js';
-import {aboutSolo} from './solo.js';
+import {aboutGaps, aboutSolo} from './solo.js';
 import {touched} from './touch.js';
 
 // In seconds. How far apart two hands may usually land, how far your notes may usually lie from the beat, and how much you may slow down or speed up, before it is said.
@@ -276,7 +276,8 @@ export function review(g, run, won, mic, brief) {
     worst = those(brief ? cuts : timing ? off : new Map([...bad].map(k => [k])))
       .slice(0, 3)
       .map(x => x.b),
-    solo = p.jam && !mic ? aboutSolo(p, g.made) : '',
+    lines = p.jam && !mic ? [aboutSolo(p, g.made), p.jam.gaps && aboutGaps(p, g.made)] : [],
+    solo = lines.filter(Boolean).join(' '),
     empty = !!solo && !g.made.length,
     every = p.jam ? 'Every printed note' : 'Every note',
     along = `Count along with the ${g.n && !p.strings ? 'drums' : 'click'}.`; // strings have no drummer

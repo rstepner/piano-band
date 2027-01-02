@@ -68,6 +68,21 @@ const SONG = {
   song: {h: ['C', 'F', 'G', 'C'], tune: Array.from({length: 16}, (_, i) => [2 * i, 2, [64, 67, 65, 62][i % 4]])},
   fin: {own: 1, 'own-jazz': 1, 'own-pop': 1, 'own-classical': 1, 'own-hall': 1},
 };
+// a riff of two bars, and the same with two more
+const RIFF = {
+    h: ['C', 'G'],
+    tune: [
+      [0, 1, 64],
+      [1, 1, 65],
+      [2, 2, 67],
+      [4, 2, 62],
+      [6, 2, 67],
+    ],
+  },
+  GROWN = {
+    h: ['C', 'G', 'F', 'C'],
+    tune: [...RIFF.tune, [8, 1, 65], [9, 1, 64], [10, 2, 60], [12, 2, 64], [14, 2, 60]],
+  };
 // a piece put on the page, with its Play button
 const choose = async (t, id) => {
   await t.evalIn(async id => (await import('/js/screens/home.js')).choose(id), id);
@@ -3017,6 +3032,84 @@ export const SCENARIOS = {
       const played = await page();
       must('one true thing about it: ' + played, played.includes('the same three notes: that is a riff.'));
       must('and it can be heard', await shown(t, '#warm [data-w=solo]'));
+    },
+  },
+
+  // the same at the open mic: the band plays a bar, two are yours, and the end says where you left a gap
+  'jam-gap': {
+    store: J({
+      ...NEW,
+      ...without(doneTo(8), 'jamRest', {0: 1}),
+      ...{open: 1, star: {gig0: 2}, riffed: 1, flag: {beat: 1}},
+    }),
+    async run(t) {
+      const l8 = at('jamRest'),
+        dur = lengths(byId('jamRest')),
+        play = max => t.evalIn(o => robot.play(o), {dur, beat: 750, ledBeat: 200, every: 1e9, max}),
+        turn = who => t.evalIn(c => robot.advance(20000, () => robot.has('#stage.' + c)), who),
+        // one key a beat from the start of your bars on, and 0 is a beat without one
+        answer = keys =>
+          t.evalIn(async keys => {
+            const {g} = await import('/js/state.js');
+            for (const m of keys) {
+              if (m) await robot.press(m, 80, 100);
+              await robot.advance(g.per * 1000 - (m ? 100 : 0));
+            }
+          }, keys);
+      await t.evalIn(async id => {
+        const [{rehearse}, {LESSONS}] = await Promise.all([
+          import('/js/play/rehearsal.js'),
+          import('/js/content/lessons.js'),
+        ]);
+        rehearse(
+          LESSONS.find(l => l.id === id),
+          true,
+        );
+      }, l8);
+      await t.adv(300, 'the page of the step');
+      const before = await words(t, SEL.warm);
+      must(
+        'it says what to do: ' + before,
+        before.includes('Leave a gap') && before.includes('leave one beat empty in each bar'),
+      );
+      await t.tap('warmGo');
+      must('the band asks first', await turn('call'));
+      must('then it is your turn', await turn('jam'));
+      const lit = (await words(t, '#keys')).split('•').length - 1;
+      must('four keys are lit: ' + lit, lit === 4);
+      await answer([60, 62, 64, 0, 67, 64, 62]);
+      await play(2);
+      must('the band asks again', await turn('call'));
+      must('and you answer', await turn('jam'));
+      await answer([67, 64, 60, 62, 64]);
+      await play(1);
+      await t.adv(3000, 'after the solo');
+      const page = await words(t, SEL.told);
+      must('the gaps are heard: ' + page, page.includes('Three of your bars had a gap. That is how a tune breathes.'));
+      must('a tick and no count: ' + page, (await ticked(t)) && !/of 3 |notes right/.test(page));
+      const is = await saved(t);
+      must('the step is done, without stars', is.pd[l8][1] === 1 && is.star?.[l8 + '.1'] === undefined);
+    },
+  },
+  // on the bar tour the only printed note of yours is the last one: the keys are lit all the same, and again right after the band
+  'jam-question': {
+    store: J(FULL),
+    async run(t) {
+      const turn = who => t.evalIn(c => robot.advance(20000, () => robot.has('#stage.' + c)), who),
+        lit = async () => (await words(t, '#keys')).split('•').length - 1;
+      await choose(t, 'jamFive');
+      await t.tap('play');
+      for (const time of ['first', 'second']) {
+        must(`the band asks, the ${time} time`, await turn('call'));
+        must('and then you answer', await turn('jam'));
+        await t.adv(200);
+        const n = await lit();
+        must('C, D, E, G, A and the high C are lit: ' + n, n === 6);
+      }
+      await run(t, 'jamFive', {max: 1});
+      await t.adv(3000, 'after the last note');
+      const page = await words(t, '#res');
+      must('silence is no slip: ' + page, page.includes('The band kept your place. Try two notes: C and D.'));
     },
   },
 
@@ -6234,6 +6327,138 @@ export const SCENARIOS = {
       await put({...JSON.parse(before), last: {odeEven: today, buns: today, bellsEven: today}});
       await t.enter('career');
       must('nor on the day of the gig', !(await offered()) && !(await saved(t)).riffed);
+    },
+  },
+  // the sitting after the open mic gig offers two more bars for it, once, with the left hand. Who has no riff is offered the first two
+  'riff-grows': {
+    front: true,
+    store: J({
+      ...NEW,
+      ...doneTo(upTo(1)),
+      ...{open: 2, star: {gig0: 2, gig1: 2}, flag: {beat: 1, chords: 1}},
+      ...{riff: RIFF, riffed: 1},
+      fin: {maryEven: 1, riff: 1, sg1: 1},
+      last: {maryEven: '2026-01-13', riff: '2026-01-10', sg1: '2026-01-14'}, // the gig was yesterday
+    }),
+    async run(t) {
+      const page = () => words(t, SEL.warm),
+        before = await saved(t),
+        ofDay = async () => (await saved(t)).day[1].filter(([what]) => what === 'riff'),
+        put = async save => {
+          await t.evalIn(([k, s]) => (localStorage[k] = s), [KEY, J(save)]);
+          await t.reload();
+          await t.evalIn(async () => (await import('/js/screens/front.js')).front());
+        },
+        toRiff = async () => {
+          await t.enter('career');
+          const name = () => words(t, '#warm .tell h2');
+          for (let i = 0; i < 9 && (await name()) !== 'Your riff'; i++) await t.tap('warmSkip');
+        };
+      await toRiff();
+      must(
+        'two more bars: ' + (await page()),
+        (await page()).includes('Two more bars, and your left hand gets the chords.'),
+      );
+      await t.tap('warmGo');
+      const line = await words(t, '#write .learn');
+      must('one pick: ' + line, line === 'Pick two more bars. Your left hand gets the chords.');
+      must('of three cards, and no more', (await t.all('#write [data-card]', 'card')).length === 3);
+      await t.tap('#write [data-card="1"]');
+      await t.adv(1000, 'the card plays');
+      await t.tap('#write [data-wr=take]');
+      const {riff, riffed} = await saved(t);
+      must('four chords: ' + J(riff), riff.h.join() === 'C,G,F,C' && riffed === 2);
+      must('the first bars are as they were', J(riff.tune.filter(([p]) => p < 8)) === J(RIFF.tune));
+      must('and there are four', riff.tune.at(-1)[0] + riff.tune.at(-1)[1] === 16);
+      must(
+        'now the part is the tune: ' + (await page()),
+        (await page()).includes('Your four bars twice, and then C.'),
+      );
+      await t.tap('warmGo');
+      const four = riff.tune.map(([, d]) => d);
+      await t.play('riff', {dur: [...four, ...four, 4], ledBeat: 60000 / 84, every: 1e9});
+      await t.adv(300);
+      must('it was played', (await saved(t)).last.riff === '2026-01-15');
+      must('the day goes on', (await words(t, '#warm .tell h2')) !== 'Your riff');
+      // passed over, it does not come again, and the riff stays as it is
+      await put(before);
+      await toRiff();
+      await t.tap('warmSkip');
+      const skipped = await saved(t);
+      must('nothing changed', J(skipped.riff) === J(RIFF) && skipped.riffed === 2);
+      await put({...skipped, day: undefined});
+      await t.enter('career');
+      must('the next day has none', !(await ofDay()).length);
+      // without a riff it is the first two bars that are offered
+      await put({...before, riff: undefined, riffed: undefined});
+      await t.enter('career');
+      must('the first two bars: ' + J(await ofDay()), J(await ofDay()) === J([['riff']]));
+      // not on the day of the gig itself
+      const today = '2026-01-15';
+      await put({...before, last: {sg1: today, sg2: today, sg3: today}});
+      await t.enter('career');
+      must('nor on the day of the gig', !(await ofDay()).length && (await saved(t)).riffed === 1);
+    },
+  },
+  // your own song begins with your riff, and the riff stays as it was
+  'write-riff': {
+    store: J({...FULL, ...doneTo(upTo(4)), open: 4, riff: GROWN, riffed: 2}),
+    async run(t) {
+      const slots = () =>
+          t.evalIn(() => [...document.querySelectorAll('#write [data-slot]')].map(b => b.textContent).join()),
+        line = () => words(t, '#write .learn'),
+        again = () =>
+          t.evalIn(async () => {
+            const [{openWriting}, {to}] = await Promise.all([import('/js/play/write.js'), import('/js/state.js')]);
+            openWriting(to.path);
+          }),
+        take = async i => {
+          await t.tap(`#write [data-card="${i}"]`);
+          await t.adv(1000, 'the card plays');
+          await t.tap('#write [data-wr=take]');
+        };
+      await t.tap('big'); // the place
+      await t.tap('big');
+      must('the riff is there: ' + (await slots()), (await slots()) === 'C G,F C,?,?');
+      must(
+        'said in words: ' + (await line()),
+        (await line()) === 'Your riff is the start. Write the other four bars.',
+      );
+      must('and nothing is stored yet', !(await saved(t)).draft);
+      for (const i of [0, 1]) await take(i);
+      must('eight bars: ' + (await slots()), (await slots()) === 'C G,F C,C G,F C');
+      await t.tap('#write [data-wr=keep]');
+      const {song, riff} = await saved(t);
+      must('the song has the riff first: ' + J(song), J(song.tune.filter(([p]) => p < 16)) === J(GROWN.tune));
+      must('with its chords, over eight bars', J(song.h) === J(GROWN.h) && song.tune.at(-1)[0] >= 24);
+      must('the riff is as it was', J(riff) === J(GROWN));
+      // a song that is kept is what opens, and not the riff
+      const other = {...song, tune: SONG.song.tune};
+      await t.evalIn(async song => Object.assign((await import('/js/state.js')).save, {song}), other);
+      await again();
+      must('no word of the riff', !(await line()).includes('riff'));
+      must(
+        'the song is untouched',
+        J((await t.evalIn(async () => (await import('/js/state.js')).save)).song) === J(other),
+      );
+      await t.tap('#write [data-wr=home]');
+      // a riff of two bars is the first pick, and its bars can be changed like any others
+      await t.evalIn(async riff => {
+        const {save} = await import('/js/state.js');
+        delete save.song;
+        save.riff = riff;
+      }, RIFF);
+      await again();
+      must('two bars: ' + (await slots()), (await slots()) === 'C G,?,?,?');
+      must(
+        'six to write: ' + (await line()),
+        (await line()) === 'Your riff is the start. Write the other six bars.',
+      );
+      await t.tap('#write [data-slot="0"]');
+      await take(0);
+      const now = await saved(t);
+      must('changed in the song only', now.draft.n === 1 && J(now.riff) === J(RIFF));
+      must('and its chords stay: ' + (await slots()), (await slots()) === 'C G,?,?,?');
     },
   },
   // your own song: four picks of two bars, then a tune you play, and it stands on the page

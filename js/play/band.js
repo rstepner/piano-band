@@ -216,5 +216,10 @@ export function upTo(k, secs = 0) {
   if (g.gh.some(h => h.p > a - 1e-6 && h.p < a + n - 1e-6)) {
     ghosts(a, a + n, t);
     g.last = t + span(g.p, a, a + n) * g.per;
+    // bars of your own may come before your first printed note, and nobody makes up a solo in silence
+    if (g.p.jam && n >= g.p.bar) {
+      g.n = band();
+      backing({p: a, sp: n}, t);
+    }
   }
 }

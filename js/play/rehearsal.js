@@ -25,6 +25,7 @@ import {places} from '../content/fingers.js';
 import {chordPart, had, rounds, scaleOf, stopsOf} from '../content/path.js';
 import {fingered} from '../content/findfingers.js';
 import {growing, sections} from '../content/sections.js';
+import {isShort} from '../content/own.js';
 import {goalOf, refreshers} from '../content/refresh.js';
 import {STYLES} from '../content/pop.js';
 import {FACES} from '../content/studio.js';

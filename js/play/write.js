@@ -7,7 +7,7 @@
 
 import {$, flow, g, save, setG, src, store} from '../state.js';
 import {bass, click, ctx, guitar, hat, kick, pno, root, rouse, snare, struckAt, vol} from '../sound.js';
-import {END, PICKS, cardPage, chordNotes, choices, draft, isShort, riffs, toPrint} from '../content/own.js';
+import {END, PICKS, cardPage, chordNotes, choices, draft, riffs, toPrint} from '../content/own.js';
 import {note} from '../music.js';
 import {ic} from '../draw/art.js';
 import {sheet} from '../draw/engrave.js';
@@ -129,7 +129,9 @@ function paper() {
   if (w.step === 'pick') {
     at.innerHTML = `<div class="cards">${w.cards
       .map((card, i) => {
-        const {svg} = sheet(cardPage(card, w.k, !w.riff || w.k > 0), {width: 300, height: 130, names: false, line: true});
+        // the first bars of a riff come before the chords are taught
+        const page = cardPage(card, w.k, !w.riff || w.k > 0),
+          {svg} = sheet(page, {width: 300, height: 130, names: false, line: true});
         return `<button data-card="${i}" aria-pressed="${i === w.on}" aria-label="Card ${i + 1}: ${card.h.join(', ')}"><svg viewBox="0 0 300 130" aria-hidden="true">${svg}</svg></button>`;
       })
       .join('')}</div>`;

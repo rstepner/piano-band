@@ -155,6 +155,10 @@ test('a riff is taken whole, its chords with its tune', () => {
   assert.deepEqual(both({riff: mine}, {riff: now, riffed: 1}), {riff: now, riffed: 1});
   assert.deepEqual(both({riff: mine}, {}).riff, mine);
   assert.deepEqual(carry({}, {riff: mine}, {riff: now}).riff, now);
+  const grown = {h: ['C', 'F', 'G', 'C'], tune: [[0, 4, 64]]};
+  const longer = {riff: grown, riffed: 2};
+  assert.deepEqual(both(longer, {riff: now, riffed: 1}), longer, 'the one that has grown');
+  assert.deepEqual(both({riff: mine}, {riff: grown}).riff, grown);
 });
 test('the song you are writing is taken whole, its chords with its tune', () => {
   const was = {h: ['C', 'Am'], tune: [[0, 4, 64]], n: 1},
@@ -283,12 +287,12 @@ test('an old save from the lessons of the C scale and F major: who played the tu
       star: {[`${c.id}.1`]: 2, [`${f.id}.2`]: 1, [`${f.id}.4`]: 3},
     }),
     [
-      [['C1', 'over', 'L4b'], true],
+      [['C1', 'over', 'jamFive', 'L4b'], true],
       [['F1', 'Read', 'L8c'], true],
     ],
   );
   // the stars stay with the tunes, and those of the line that is gone go with it
-  assert.deepEqual(state.star, {[`${c.id}.2`]: 2, [`${f.id}.2`]: 3});
+  assert.deepEqual(state.star, {[`${c.id}.3`]: 2, [`${f.id}.2`]: 3});
   assert.deepEqual(carried({pd: {[c.id]: {0: 1}, [f.id]: {0: 1, 1: 1}}}), [
     [['C1'], false],
     [['F1'], false],
@@ -385,6 +389,24 @@ test('an old save from lesson 3: who played its tune need not make up bars befor
   assert.deepEqual(carried({0: 1, 1: 1, 2: 1}, {[`${l.id}.2`]: 3}), [
     ['L1a', 'Read', 'jamFirst', 'odeEven'],
     {[`${l.id}.3`]: 3},
+  ]);
+});
+test('an old save from the lessons on rests and on the C scale: who played the tune need not answer the band before it, and who had only the drills does', () => {
+  const at = id => LESSONS.find(l => l.parts.some(p => p.id === id)),
+    [rests, scale] = [at('jamRest'), at('jamFive')],
+    carried = (l, steps, star = {}) => {
+      const save = renumber({list: 9, pd: {[l.id]: steps}, star});
+      return [l.parts.filter((_, k) => save.pd[l.id][k]).map(p => p.id), save.star];
+    };
+  assert.deepEqual(carried(rests, {0: 1}, {[`${rests.id}.0`]: 2}), [['rests'], {[`${rests.id}.0`]: 2}]);
+  assert.deepEqual(carried(rests, {0: 1, 1: 1}, {[`${rests.id}.1`]: 3}), [
+    ['rests', 'jamRest', 'bunsRest'],
+    {[`${rests.id}.2`]: 3},
+  ]);
+  assert.deepEqual(carried(scale, {0: 1, 1: 1}, {[`${scale.id}.1`]: 1}), [['C1', 'over'], {[`${scale.id}.1`]: 1}]);
+  assert.deepEqual(carried(scale, {0: 1, 1: 1, 2: 1}, {[`${scale.id}.2`]: 2}), [
+    ['C1', 'over', 'jamFive', 'L4b'],
+    {[`${scale.id}.3`]: 2},
   ]);
 });
 test('a save from before the first two changes goes through both of them', () => {
