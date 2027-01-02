@@ -135,11 +135,9 @@ export function daySays(ahead) {
   if (known) return {name: 'Welcome back', line: `First ${short(byId(known))}, then ${afterKnown(old)}.`};
   const [what, id, how] = left[0] || [];
   if (!old && what === 'back' && how === 'missed') {
-    const more = left.some(([id]) => !WARM.includes(id)); // something of the road comes after it
-    return {
-      name: 'Today',
-      line: `${more ? 'First ' : ''}${short(byId(id))} again${more ? `, then ${afterKnown()}` : ''}. ${untilGig()}`.trim(),
-    };
+    const more = left.some(([id]) => !WARM.includes(id)), // something of the road comes after it
+      again = `${short(byId(id))} again`;
+    return {name: 'Today', line: `${more ? `First ${again}, then ${afterKnown()}` : again}. ${untilGig()}`.trim()};
   }
   if (!old) return {name: 'Today', line: `${name}. ${untilGig()}`.trim()};
   const both = ahead().some(as => !['back', 'key'].includes(as[0]) && !isOf(old)(as));

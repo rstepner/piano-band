@@ -163,8 +163,8 @@ export const setFor = v => LESSONS.filter((l, i) => VENUE[v].ids.includes(l.id) 
 // The lesson you are at, or none when you are through with all. One whose tune was missed today has had enough for today: the one after it comes first.
 // had: a missed tune that the day begins with. Then each played lesson whose tune is on its way back is passed over, as those come one a day by themselves, and the day also has something new. With only such lessons left it is another one than that of had, and one not tried today.
 export const lessonNow = had => {
-  const left = setFor(lastOpen()).filter(l => !ready(l));
-  const tried = l => lastDay(tuneOf(l).id) === today(),
+  const left = setFor(lastOpen()).filter(l => !ready(l)),
+    tried = l => lastDay(tuneOf(l).id) === today(),
     waits = l => played(l) && (tried(l) || (!!had && !!save.back?.[tuneOf(l).id])),
     rest = left.filter(l => !tried(l));
   return left.find(l => !waits(l)) || rest.find(l => tuneOf(l).id !== had) || rest[0] || left[0];
