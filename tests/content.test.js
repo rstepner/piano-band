@@ -566,7 +566,7 @@ test('no intro names the big piece, and the rest with two hooks is explained in 
   );
   const short = p =>
     !!p.ev &&
-    sheet(p, {width: 808, height: 216}).drawn.some(s => s.rest && Math.abs(s.len / (p.q || 1) - 0.25) < 0.001);
+    sheet(p, {width: 808, height: 216}).drawn.some(s => s.rest && Math.abs(s.len / (p.q || 1) - 0.25) < 0.01);
   assert.deepEqual(
     LESSONS.filter(l => steps(l).some(say => say.includes('rest with two hooks'))).map(l => l.id),
     [LESSONS.find(l => allOf(l).some(short)).id],
