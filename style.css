@@ -5090,13 +5090,8 @@ html:not(.upright) .tell:has(.solo:not([hidden]) ~ .delay:not([hidden])) > div:f
   .find ul {
     max-width: none;
   }
-  /* and the three ways in one row */
   .find .pianopic {
     width: calc(200 * var(--u));
-  }
-  .pianos button {
-    min-width: 0;
-    padding: 8px 14px;
   }
 }
 .pianos {
@@ -5129,6 +5124,13 @@ html:not(.upright) .tell:has(.solo:not([hidden]) ~ .delay:not([hidden])) > div:f
 }
 .upright .pianos {
   flex-direction: column;
+}
+/* a low screen: the three ways in one row */
+@media (max-height: 400px) {
+  .pianos button {
+    min-width: 0;
+    padding: 8px 14px;
+  }
 }
 #ob > .back {
   right: auto;

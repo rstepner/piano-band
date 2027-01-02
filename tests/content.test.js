@@ -26,9 +26,9 @@ globalThis.document = {body: {classList: {add() {}, remove() {}}}};
 const {ALL, KEYTUNE, byId, fullName, kind} = await import('../js/content/pieces.js');
 const {LESSONS, allOf} = await import('../js/content/lessons.js');
 const {ALL_LAYERS, LAYERS, layerOf} = await import('../js/content/layers.js');
-const {LINES, POS, READ, STEPS, climbed, drill, line, readLine, realTune, rl} =
+const {LINES, POS, READ, STEPS, climbed, drill, line, readLine, realTune, rl, topStep} =
   await import('../js/content/reading.js');
-const {EARS, REAL, earTune, newTune, realCame, realNow, realStart} = await import('../js/content/ear.js');
+const {EARS, REAL, earTune, heardWell, newTune, realCame, realNow, realStart} = await import('../js/content/ear.js');
 const run = await import('../js/state.js'); // run.g changes
 const {save, setG, setSeq} = run;
 const {dotsOf, keepLayer, layersAt, lettersFor, levelNow, lockOf, locked, needs, readAt, readOn, readWell} =
@@ -938,6 +938,38 @@ test('reading lines go up a step after two good ones in a row, and down after tw
   save.rs = [STEPS.length - 1, 1];
   assert.equal(climbed(true, false), 0);
   delete save.rs;
+});
+test('the furthest step of reading and by ear is kept, and an old save starts at the step it is on', () => {
+  const was = {ear: save.ear, top: save.top};
+  delete save.top;
+  save.rs = [4, -1];
+  save.ear = [3, -1];
+  assert.equal(topStep(), 4);
+  climbed(false, true); // both go down
+  heardWell(false, true);
+  assert.deepEqual([save.rs[0], topStep(), save.ear[0], save.top], [3, 4, 2, {line: 4, ear: 3}]);
+  save.rs = [4, 1];
+  climbed(true, false);
+  assert.equal(topStep(), 5);
+  delete save.rs;
+  Object.assign(save, was);
+});
+test('a line of the songbook for one hand has notes for that hand only, and is something to read', () => {
+  for (const step of STEPS.keys()) {
+    save.rs = [step, 0];
+    for (const l of LINES) {
+      const p = l.gen();
+      assert.equal(kind(p), 'Read', l.id);
+      if (l.id === 'lnreal') continue;
+      const lh = l.id.endsWith('l');
+      assert.ok(
+        p.ev.every(e => e.n.every(n => !!n.lh === lh)),
+        `${l.t}, step ${step}`,
+      );
+    }
+  }
+  delete save.rs;
+  for (const r of READ) assert.equal(kind(drill(r)), 'Read', r.id);
 });
 test('the end of a day says in a short line what brings each member, and the last dot of several has its own', () => {
   for (const {name, dots, asks, last} of MEMBERS) {

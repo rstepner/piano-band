@@ -120,6 +120,7 @@ test('the song you are writing is taken whole, its chords with its tune', () => 
 });
 test('the reading and the ear level keep the higher step, with the run that belongs to it', () => {
   assert.deepEqual(both({rs: [5, 0], ear: [1, 2]}, {rs: [2, 1], ear: [3, -1]}), {rs: [5, 0], ear: [3, -1]});
+  assert.deepEqual(both({top: {line: 6, ear: 1}}, {top: {line: 4, ear: 3}}).top, {line: 6, ear: 3});
 });
 test('of two sprints in one key the shorter one stays, with all its notes, and the best run is the longer one', () => {
   const mine = {chase: {best: 300, ghost: {C: {r: [0, 5, 9], l: [0, 8, 20]}, G: {r: [0, 4, 8]}}}},

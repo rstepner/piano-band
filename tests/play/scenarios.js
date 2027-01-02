@@ -68,6 +68,18 @@ const choose = async (t, id) => {
 const passChase = async t => {
   if ((await words(t, '#warm .tell h2')) === 'A minute of the chase') await t.tap('warmSkip');
 };
+// the page before a piece of the songbook: what it says, and that it has no button to hear it, where you read
+const pageOf = async (t, id) => {
+  await t.evalIn(async id => (await import('/js/play/rehearsal.js')).practise(id), id);
+  await t.adv(500, 'the page of ' + id);
+  return words(t, SEL.warm);
+};
+const toRead = async (t, id, ...what) => {
+  const page = await pageOf(t, id);
+  for (const x of what) must(`"${x}" in: ${page}`, page.includes(x));
+  must('no words of a tune: ' + page, !/whole piece|with the band/.test(page));
+  must('and it can not be heard first', !(await shown(t, '#warm [data-w=hear]')));
+};
 // from the first screen to the warm-up of the rehearsal, and to the lesson that comes next on the road
 const warmUp = async t => {
   await t.enter('daily');
@@ -225,7 +237,24 @@ const must = (what, ok) => {
 const saved = t => t.evalIn(k => JSON.parse(localStorage[k]), KEY);
 const words = (t, s) => t.evalIn(s => document.querySelector(s).textContent, s);
 const shown = (t, s) => t.evalIn(s => !!document.querySelector(s)?.checkVisibility(), s);
-// the page of the piano, after a try that failed, is all on the screen of a phone on its side
+// what is said of notes that always come late, while the delay was not measured and there is no drummer yet
+const LATE =
+  'Your notes come a little after the beat. If your piano or speaker has no wire, check its delay. If not, play with the click, not after it.';
+// the check of the delay is open: eight taps, each so many ms after its click
+const tapAlong = (t, late) =>
+  t.evalIn(async late => {
+    const delay = await import('/js/piano/delay.js'),
+      sound = await import('/js/sound.js');
+    for (let i = 0; i < 100 && !delay.first; i++) await robot.advance(20);
+    for (const [i, by] of late.entries()) {
+      // four clicks to listen to. The speaker is 30 ms late, and the message takes 6
+      const at = delay.first + (4 + i) * 0.75 + 0.036 + by / 1000;
+      await robot.advance((at - sound.ctx.currentTime) * 1000);
+      await robot.press(60);
+    }
+    await robot.advance(1500);
+  }, late);
+// the page of the piano, or the one with the two choices, is all on the screen
 const LOW = [
   [932, 430],
   [814, 337],
@@ -409,7 +438,7 @@ export const SCENARIOS = {
       must('no way past the piano', !(await t.evalIn(() => /Skip/.test(document.querySelector('#ob').innerText))));
       await t.press(60);
       await t.adv(2000);
-      must('the browser would ask, so no key is heard yet', await shown(t, 'obPiano'));
+      must('the browser would ask, so no key is heard yet', await shown(t, SEL.obPiano));
       await t.tap('obPiano');
       must(
         'who is new is asked first, and it says who the test is for',
@@ -485,7 +514,7 @@ export const SCENARIOS = {
       must('nothing about the microphone', !/microphone/.test(quiz));
       for (const size of [...LOW, [UP.width, UP.height]]) await firstFits(t, size);
       await t.press(60);
-      must('a key that comes at once chooses nothing', await shown(t, 'obDream'));
+      must('a key that comes at once chooses nothing', await shown(t, SEL.obDream));
       await t.adv(1300);
       await t.press(60);
       const page = await words(t, SEL.warm);
@@ -2399,6 +2428,29 @@ export const SCENARIOS = {
         /^Reading line: 0 of/.test(page) && !(await shown(t, '#warm .line b')),
       );
       must('and no praise: ' + page, /No note was right yet/.test(page) && !page.includes('Well played'));
+      await t.reload();
+      await toRead(t, 'ln0r', 'A few new bars that you have never seen.', 'It is new each time');
+    },
+  },
+  // by microphone the pages promise no band, and the profile says which numbers need a keyboard
+  'reading-mic': {
+    store: J({...SEASONED, rs: [3, 0], unseen: {real: false, ids: ['a', 'b']}}),
+    cfg: {midi: false, mic: true},
+    async run(t) {
+      await toRead(t, 'ln0r', 'A few new bars that you have never seen.');
+      await toRead(t, 'r-treble', 'Random notes on the staff.');
+      const key = await pageOf(t, 'C1');
+      must('rounds without the band: ' + key, / Three rounds[.,]/.test(key) && !key.includes('with the band'));
+      await t.tap('warmBack');
+      await t.evalIn(() => document.querySelector('#profile').click());
+      await t.adv(300, 'the profile');
+      const nums = await words(t, '.nums');
+      must(
+        'what needs a keyboard: ' + nums,
+        nums.includes('step 4 of 10. Needs a keyboard with a cable or Bluetooth.') &&
+          nums.includes('2 real tunes read') &&
+          !nums.includes('songbook'),
+      );
     },
   },
   // a drill finds out in which octave the keyboard is set, helps with a hard note, and remembers how long each one took
@@ -2425,6 +2477,13 @@ export const SCENARIOS = {
       await t.tap('play');
       await t.play('drill', {beat: 900, shift: -12});
       must('it still knows the octave', (await resultOf(t)).slips === 0);
+      await t.reload();
+      await toRead(
+        t,
+        'r-treble',
+        'Random notes on the staff. Find each one on your piano.',
+        'The ones you read slowly come up more often.',
+      );
     },
   },
 
@@ -3605,27 +3664,15 @@ export const SCENARIOS = {
       await t.press(96);
       await t.play('odeEven', {beat: 900, until: 'body.led'});
       await t.play('odeEven', {ledBeat: slow.ledBeat / 0.8, until: 'body:not(.fix)'});
-      await t.play('odeEven', {...slow, slips: all(() => 'late:150')});
+      await t.play('odeEven', {...slow, slips: all(() => 'late:180')}); // the speaker is 30 ms late, so these are 150
       const then = await page(),
         {mine, lag} = await saved(t);
       must('always as late is in time: ' + then, then.includes('28 of 28') && mine.odeEven === 1);
-      must('said once: ' + then, /about 1[3-5]0 ms late/.test(then));
-      must('kept for the next run: ' + JSON.stringify(lag), Object.values(lag)[0] > 0.12);
+      must('and it is said: ' + then, then.includes(LATE));
+      must('with the button for the check', await shown(t, SEL.warmDelay));
+      must('kept for the next run: ' + JSON.stringify(lag), Object.values(lag)[0] > 0.1);
       // the check behind the menu of sounds
-      const tapAlong = late =>
-          t.evalIn(async late => {
-            const delay = await import('/js/piano/delay.js'),
-              sound = await import('/js/sound.js');
-            for (let i = 0; i < 100 && !delay.first; i++) await robot.advance(20);
-            for (const [i, by] of late.entries()) {
-              // four clicks to listen to. The speaker is 30 ms late, and the message takes 6
-              const at = delay.first + (4 + i) * 0.75 + 0.036 + by / 1000;
-              await robot.advance((at - sound.ctx.currentTime) * 1000);
-              await robot.press(60);
-            }
-            await robot.advance(1500);
-          }, late),
-        said = () => words(t, '#late p'),
+      const said = () => words(t, '#late p'),
         kept = async () => {
           const {lag, tapped} = await saved(t);
           return J([lag.midi, tapped?.midi]);
@@ -3636,22 +3683,57 @@ export const SCENARIOS = {
       must('no check by microphone', !(await shown(t, SEL.delay)));
       await t.tap('byKeys');
       await t.tap('delay');
-      await tapAlong(Array(8).fill(150));
+      await tapAlong(t, Array(8).fill(150));
       must('the check says it: ' + (await said()), (await said()).includes('about 150 ms late'));
       must('a dot for each tap', (await t.all('#late .dots .on', 'x')).length === 8);
       must('and keeps it: ' + (await kept()), (await kept()) === J([0.15, 0.15]));
       await t.tap('delayClose');
       await t.tap('bell');
       await t.tap('delay');
-      await tapAlong([-300, 300, -150, 200, 0, -250, 100, 330]);
+      await tapAlong(t, [-300, 300, -150, 200, 0, -250, 100, 330]);
       must('taps at random do not count: ' + (await said()), (await said()).startsWith('That was uneven'));
       must('and change nothing: ' + (await kept()), (await kept()) === J([0.15, 0.15]));
       await t.tap('delayAgain');
-      await tapAlong(Array(8).fill(10));
+      await tapAlong(t, Array(8).fill(10));
       must('a piano on time: ' + (await said()), (await said()) === 'Your piano is on time.');
       must('is kept too: ' + (await kept()), (await kept()) === J([0.01, 0.01]));
       await t.tap('delayClose');
       must('closed', !(await shown(t, '#late')));
+    },
+  },
+  // Later than a small delay explains, and it was never measured: that may be the player, so it is out of time, and the page says what to do. Once the check has found it, the same run is in time.
+  'late-unmeasured': {
+    front: true,
+    store: J({...NEW, lag: {midi: 0.25}, flag: {...NEW.flag, lag: 1}, pd: doneTo(3).pd, mine: doneTo(2).mine}), // an old save, in which the game had allowed it by itself
+    async run(t) {
+      const page = () => words(t, '#warm .tell'),
+        always = Object.fromEntries(byId('odeEven').ev.map((_, i) => [i, 'late:310'])), // the speaker is 30 ms late, so these are 280
+        slow = {ledBeat: 60000 / 56, until: '#warm:not([hidden])', slips: always};
+      await t.road();
+      await t.tap('big');
+      await t.tap('big');
+      await t.tap('warmGo');
+      await t.play('odeEven', slow);
+      const how = await page();
+      must('280 late is not in time: ' + how, /\d+ of 28 notes in time\. 23 makes it yours/.test(how));
+      must('what to do: ' + how, how.includes(LATE));
+      must('not yours', !(await saved(t)).mine.odeEven);
+      must('the old number does not stay', (await saved(t)).lag.midi <= 0.12);
+      must('a button for the check', await shown(t, SEL.warmDelay));
+      await t.tap('warmDelay');
+      await tapAlong(t, Array(8).fill(280));
+      const {tapped} = await saved(t);
+      must('kept, but no more than the most: ' + J(tapped), tapped.midi === 0.25);
+      await t.tap('delayClose');
+      must('back on the same page', !(await shown(t, '#late')) && (await page()) === how);
+      await t.adv(1000);
+      await t.press(96);
+      await t.play('odeEven', {beat: 900, until: 'body.led'});
+      await t.play('odeEven', {ledBeat: slow.ledBeat / 0.8, until: 'body:not(.fix)', slips: always});
+      await t.play('odeEven', slow);
+      const then = await page();
+      must('measured, it is in time: ' + then, then.includes('28 of 28') && (await saved(t)).mine.odeEven === 1);
+      must('and nothing is said: ' + then, !then.includes('after the beat') && !(await shown(t, SEL.warmDelay)));
     },
   },
   // On time at the start and 250 milliseconds behind at the end: that is the player, and not the piano.
@@ -4408,7 +4490,7 @@ export const SCENARIOS = {
   // ---------- around the playing ----------
   // every stop of the road can be tapped, and the menu leads everywhere
   home: {
-    store: J({...SEASONED, piece: 'L1', open: VENUE.length - 1}),
+    store: J({...SEASONED, piece: 'L1', rs: [3, 0], open: VENUE.length - 1}),
     async run(t) {
       const stops = () => t.all('[data-stop]', 'stop');
       await t.tap('homeBtn');
@@ -4433,6 +4515,15 @@ export const SCENARIOS = {
       }
       await t.tap('profile');
       must('the profile', (await screen(t)) === 'keys');
+      const step = async () => (await words(t, '.nums')).includes('step 4 of 10: eighth notes that move');
+      must('the step of the reading lines', await step());
+      await t.evalIn(async () => {
+        const {climbed} = await import('/js/content/reading.js');
+        for (let i = 0; i < 2; i++) climbed(false, true); // two poor lines
+      });
+      await t.tap('homeBtn');
+      await t.tap('profile');
+      must('it is not shown as less', await step());
       // a key of the wheel is a button for the keyboard too
       await t.evalIn(() => {
         document.querySelector('[data-k=G]').focus();
