@@ -332,7 +332,7 @@ test('a speed that the band took from you is kept for the next run, and never a 
   const {save} = await import('../js/state.js'),
     {keepSlow, pickUp, slowest} = await import('../js/play/modes.js'),
     was = JSON.stringify([save.pace, save.mode, save.fin]),
-    lessonTune = byId('L3b'),
+    lessonTune = byId('odeEven'),
     other = {id: 'noLesson', bpm: 100, q: 1, ev: []};
   delete save.pace;
   save.mode = {};
