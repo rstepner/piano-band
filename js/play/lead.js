@@ -219,12 +219,12 @@ function sticks(P) {
   const len = barLen(g.p, barNo(g.p, P));
   return len < 3 ? 2 * len : len;
 }
-// The beat a count-in before beat P starts on: always a bar line, so that beat 1 is beat 1. It lasts a bar or more, and three beats or more.
+// The beat a count-in before beat P starts on: always a bar line, so that beat 1 is beat 1. It lasts three beats or more, and four where the bar has four. In 6/8 five eighths are enough.
 function countFrom(P) {
   const b = barNo(g.p, P),
     len = barLen(g.p, b);
   let c0 = barFrom(g.p, b);
-  while (P - c0 < Math.max(3, len) - 1e-6) c0 -= len;
+  while (P - c0 < Math.max(3, Math.min(4, len)) - 1e-6) c0 -= len;
   return c0;
 }
 // The sticks, then the band and you from the start of the bar that event k is in.

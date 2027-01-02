@@ -45,8 +45,9 @@ const {growing, sections} = await import('../js/content/sections.js');
 const {hardest, refreshers} = await import('../js/content/refresh.js');
 const {DREAM, placeFile, scene} = await import('../js/draw/places.js');
 const {LAPS, PARTS, nextPart, placeOf, won} = await import('../js/play/placing.js');
-const {barFrom, barLen, barNo, chordName, chordOf, inBar, inHand, lacking, left, namesOf, parse, spell} =
+const {barFrom, barLen, barNo, chordName, chordOf, inBar, inHand, lacking, layout, left, namesOf, parse, spell} =
   await import('../js/music.js');
+const {tune} = await import('../js/content/tune.js');
 const {SETS} = await import('../js/samples.js');
 const {sheet} = await import('../js/draw/engrave.js');
 const {END, PICKS, STYLE, choices, own} = await import('../js/content/own.js');
@@ -678,6 +679,11 @@ test('no intro names the big piece, and the rest with two hooks is explained in 
     LESSONS.filter(l => steps(l).some(say => say.includes('rest with two hooks'))).map(l => l.id),
     [LESSONS.find(l => allOf(l).some(short)).id],
   );
+  // and its own page prints it
+  const {page} = LESSONS.flatMap(l => l.intro || []).find(s => s.say.includes('rest with two hooks')),
+    p = tune({bar: 4, dyn: [], ...page, h: []});
+  layout(p);
+  assert.ok(short(p), 'the rest is on the page of the step');
 });
 test('the soloist leads into a part of a tune as in the song, and is not in your notes', () => {
   const p = byId('susannaRight'),

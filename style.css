@@ -4748,6 +4748,12 @@ html:not(.upright)
 .find.none .pianopic {
   width: min(calc(260 * var(--u)), 50%);
 }
+/* on a low screen the checks and all three ways to play need its room */
+@media (max-height: 400px) {
+  .find.none .pianopic {
+    display: none;
+  }
+}
 .find h2 {
   font-size: calc(28 * var(--u));
 }

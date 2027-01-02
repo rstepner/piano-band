@@ -205,6 +205,22 @@ const must = (what, ok) => {
 const saved = t => t.evalIn(k => JSON.parse(localStorage[k]), KEY);
 const words = (t, s) => t.evalIn(s => document.querySelector(s).textContent, s);
 const shown = (t, s) => t.evalIn(s => !!document.querySelector(s)?.checkVisibility(), s);
+// the page of the piano, after a try that failed, is all on the screen of a phone on its side
+const LOW = [
+  [932, 430],
+  [814, 337],
+];
+async function firstFits(t, size) {
+  await t.resize(...size);
+  const out = await t.evalIn(() =>
+    [...document.querySelectorAll('#ob .find > *')]
+      .filter(e => e.checkVisibility())
+      .map(e => [e.textContent.slice(0, 20), e.getBoundingClientRect()])
+      .filter(([, r]) => r.top < 0 || r.bottom > innerHeight)
+      .map(([what]) => what),
+  );
+  must(`all of the page fits at ${size}: ${out}`, !out.length);
+}
 const screen = t => t.evalIn(() => document.body.dataset.at); // home, res, keys, or nothing: the music
 const wonStars = t =>
   t.evalIn(() =>
@@ -417,6 +433,8 @@ export const SCENARIOS = {
         'what to check, and the other ways: ' + (await words(t, '#ob')),
         /No keyboard found.*cable.*Bluetooth.*Try again.*Microphone.*on the screen/.test(await words(t, '#ob')),
       );
+      for (const size of LOW) await firstFits(t, size);
+      await t.resize(UP.width, UP.height);
       await t.tap('[data-ob=mic]');
       must(
         'no microphone, and the other ways are there still: ' + (await words(t, '#ob')),
@@ -3888,6 +3906,7 @@ export const SCENARIOS = {
         /The keyboard does not answer.*off and on.*Try again.*Microphone.*on the screen/.test(await words(t, '#ob')),
       );
       must('with nothing over the page', !(await shown(t, SEL.note)));
+      for (const size of LOW) await firstFits(t, size);
       await t.tap('obPiano');
       must('one tap tries again, and the hall comes', await shown(t, SEL.obDream));
     },
