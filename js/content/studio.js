@@ -63,7 +63,7 @@ export const STUDIO = [
     learn: 'A dot over or under a note means short. An arc over notes means smooth.',
     nick: 'Touch',
     card: {big: 'Short and smooth', keys: {60: 1, 62: 2, 64: 3, 65: 4, 67: 5}},
-    hear: {n: 4},
+    hear: {from: 6, n: 4}, // two notes with dots, then two under an arc
     intro: [
       {
         say: 'A dot over or under a note means staccato: play it short, and let go at once. Press C and let go.',
@@ -71,8 +71,10 @@ export const STUDIO = [
         page: {x: 'C4:.5 D4:.5 E4:.5 F4:.5', short: true},
       },
       {
-        say: 'An arc over different notes means legato: smooth. Each key goes down as the last one comes up. Press G.',
+        say: 'An arc means smooth. Press E, F, G, and let each key up only when the next goes down.',
         press: 67,
+        keys: {64: 3, 65: 4, 67: 5},
+        steps: [64, 65, 67],
         page: {right: 'E4:.5 F4:.5 G4', phr: [[0, 1]]},
       },
     ],

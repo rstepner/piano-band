@@ -3760,6 +3760,10 @@ body[data-kind='step'] {
   min-height: 3.4em;
   padding: 0 16px;
 }
+/* a step of an intro with a page and a hand needs as much room */
+.upright #copy .pic:has(> .film) {
+  height: 100%;
+}
 .film {
   container-type: size;
   display: flex;

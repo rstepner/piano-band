@@ -3506,15 +3506,15 @@ export const SCENARIOS = {
       await choose(t, 'L1b');
       await t.tap('play');
       await t.play('L1b', {ledBeat: 750, max: 6});
-      const at = () => t.evalIn(async () => (await import('/js/state.js')).g?.i),
+      const event = () => t.evalIn(async () => (await import('/js/state.js')).g?.i),
         tag = () => words(t, '#ptag'),
-        was = await at();
+        was = await event();
       await t.plug(false);
       must(
         'it waits in the pause and says so: ' + (await tag()),
         (await shown(t, '#pause')) && /^Keyboard lost\s*Connect it again/.test(await tag()),
       );
-      must(`and the run is kept: ${was}, ${await at()}`, was > 4 && (await at()) === was);
+      must(`and the run is kept: ${was}, ${await event()}`, was > 4 && (await event()) === was);
       await t.tap('resume');
       must(
         'it does not go on without a keyboard: ' + (await tag()),
@@ -3524,8 +3524,8 @@ export const SCENARIOS = {
       must('it is back: ' + (await tag()), (await shown(t, '#pause')) && /It is back/.test(await tag()));
       await t.press(60);
       must(
-        'a key goes on, with a count-in from the same bar: ' + (await at()),
-        !(await shown(t, '#pause')) && (await at()) === 4 && (await t.evalIn(() => robot.has('body.led'))),
+        'a key goes on, with a count-in from the same bar: ' + (await event()),
+        !(await shown(t, '#pause')) && (await event()) === 4 && (await t.evalIn(() => robot.has('body.led'))),
       );
       await t.play('L1b', {ledBeat: 750});
       must('and the tune can be ended', !(await running(t)) && (await screen(t)) === 'res');

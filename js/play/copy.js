@@ -219,21 +219,28 @@ function tell(intro, k) {
   c.intro = intro;
   c.wait = 0;
   show('show');
-  low.innerHTML = print || sit ? lit : '';
+  const both = print && keys; // the page with the hand, side by side or one over the other, as in an animation
+  low.innerHTML = (print && !keys) || sit ? lit : '';
+  if (both)
+    pic.innerHTML =
+      '<div class="film"><div class="sheet-music"><div class="page"></div></div><div class="board"></div></div>';
+  else if (keys) pic.innerHTML = '<div class="hand"></div>';
   if (print) {
     c.p = tune({bar: 4, h: '', dyn: [], ...print});
     c.p.h = c.p.h.split(' ');
     layout(c.p);
     c.ev = c.p.ev;
     for (const n of c.ev.flatMap(e => e.n)) n.lh ??= n.m < 60; // below middle C it is the left hand, on its own staff
-    paper();
-  } else if (keys) {
-    pic.innerHTML = '<div class="hand"></div>';
-    c.hand = fingering(pic.firstChild, {keys, hand: left ? 'left' : 'right', steps: steps.map(m => [m]), loop: true});
+    both ? staff() : paper();
+  }
+  if (keys) {
+    c.hand = fingering(pic.querySelector('.hand, .board'), {keys, hand: left ? 'left' : 'right', steps: steps.map(m => [m]), loop: true});
     c.hand.play();
-  } else pic.innerHTML = sit ? `<div class="hand sit">${sitSvg()}</div>` : lit;
+  } else if (!print) pic.innerHTML = sit ? `<div class="hand sit">${sitSvg()}</div>` : lit;
   c.t0 = ctx.currentTime;
-  c.rings = steps.map((m, j) => [c.hand?.times[j] ?? 0.6, m]);
+  const times = steps.map((_, j) => c.hand?.times[j] ?? 0.6);
+  // under an arc each one sounds until the next
+  c.rings = steps.map((m, j) => [times[j], m, print?.phr && j + 1 < steps.length ? times[j + 1] - times[j] : 0.6]);
   c.open = src === 'mic' ? dieAway(c.rings.at(-1)[0] + 1.2) : 0; // when the last one has died away
 }
 function told() {
@@ -303,12 +310,14 @@ function page() {
 }
 function paper() {
   pic.innerHTML = '<div class="page"></div>';
-  c.sheet = oneLine(pic.firstChild, c.p, lettersFor(c.p) === 'on');
+  staff();
 }
+const staff = () => (c.sheet = oneLine(pic.querySelector('.page'), c.p, lettersFor(c.p) === 'on'));
 const mark = (k, cls) => pic.querySelectorAll(`.ev[data-i="${k}"]`).forEach(e => e.setAttribute('class', 'ev ' + cls));
 
 // ---------- the game plays ----------
 // With the hand on the screen the notes come when its fingers go down, else at the speed of the piece.
+// A note with a dot sounds for half of its length, so that you hear what you will read.
 // from: the event it starts at. What was played before it stays.
 function listen(from = 0) {
   const per = 60 / c.p.bpm,
@@ -354,6 +363,9 @@ function yours() {
   c.open = src === 'mic' ? dieAway(0.4) : 0;
 }
 
+// has the page a dot at event e? It has none at a note of a beat or more
+const dotted = ({short}, e) =>
+  e.d < 1 && !!short && (short === true || short.some(([a, b]) => e.p >= a - 0.01 && e.p <= b + 0.01));
 function frame() {
   if (!c) return;
   if (g !== c.run) return shut(); // something else ended it: the piano is gone
@@ -363,16 +375,23 @@ function frame() {
   else if (c.wait && now > c.wait) c.then();
   else if (c.step === 'ear') {
     for (; c.next < c.ev.length && now >= c.t0 + c.times[c.next] - 0.02; c.next++) {
-      const e = c.ev[c.next];
+      const e = c.ev[c.next],
+        dot = dotted(c.p, e);
       for (const n of e.n)
         if (c.guitar) pluck(n.m, now, c.lens[c.next]);
-        else pno(n.m, now, Math.min(c.lens[c.next], (n.len / e.d) * c.lens[c.next]), loudAt(c.p, e.p));
+        else {
+          const len = Math.min(c.lens[c.next], (n.len / e.d) * c.lens[c.next]);
+          pno(n.m, now, dot ? len / 2 : len, loudAt(c.p, e.p), dot ? 0.15 : undefined);
+        }
       pill(c.next - 1, 'on', false);
       pill(c.next, 'on');
     }
     if (now > c.end) --c.plays > 0 ? listen() : yours();
   } else {
-    while (c.step === 'show' && c.rings[0]?.[0] <= now - c.t0) pno(c.rings.shift()[1], now, 0.6, LOUD.mf);
+    while (c.step === 'show' && c.rings[0]?.[0] <= now - c.t0) {
+      const [, m, len = 0.6] = c.rings.shift();
+      pno(m, now, len, LOUD.mf);
+    }
     if (src === 'mic' && !c.wait) mic(now);
   }
   requestAnimationFrame(frame);
@@ -405,8 +424,9 @@ function key(m) {
   if (c.step === 'watch') return c.over(); // any key ends it, and is not judged
   if (c.wait) return;
   if (c.step === 'show') {
-    const {press} = c.intro[c.run.i];
+    const {press, steps = []} = c.intro[c.run.i];
     if ((m - press) % 12 === 0) return told();
+    if (steps.slice(0, steps.indexOf(press)).some(x => (m - x) % 12 === 0)) return; // on the way there, as the hand shows it
     c.t0 = ctx.currentTime;
     c.rings = [[0.3, press]]; // how the right one sounds
     astray(m, press);
@@ -541,7 +561,7 @@ box.onclick = e => {
 onTurn(() => {
   if (c?.step === 'watch') film();
   else if (c?.step === 'page') page();
-  else if (c?.step === 'show' && c.intro[c.run.i].page) paper();
+  else if (c?.step === 'show' && c.intro[c.run.i].page) staff();
 });
 // Away in another app no frame runs, and back again all the notes missed would sound at once.
 // An intro stays at its step, and says it anew.

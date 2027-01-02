@@ -596,6 +596,7 @@ export const CLASSICAL = [
         say: 'The left hand plays octaves: one note twice, low and high, with little finger and thumb. Press the low C sharp.',
         press: 37,
         keys: {37: 5, 49: 1},
+        left: true,
         page: {k: 4, left: 'C#2+C#3:4'},
       },
       {

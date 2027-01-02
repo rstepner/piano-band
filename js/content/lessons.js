@@ -4,7 +4,7 @@
 // learn: one or two short lines that say what its first bit shows (see hear.js), for the start of the lesson.
 // card: its new thing. big names it, keys has the finger of each key, shapes more ways to hold the hand.
 // can: what you can do once you have learned it, in one line.
-// intro: the short steps that explain it, each ending with a key: {say, press: the key, keys: {key: finger} for the hand to draw, left: it is the left one, look: the keys to light when no hand is drawn, steps: the keys the hand plays on the way to press, page: music to print over the keyboard, as in tune(), sit: the picture of how to sit, after: it waits until the first part of the tune was played}.
+// intro: the short steps that explain it, each ending with a key: {say, press: the key, keys: {key: finger} for the hand to draw, left: it is the left one, look: the keys to light when no hand is drawn, steps: the keys the hand plays on the way to press, which are no wrong keys, page: music to print over the keyboard, or over the hand when there are keys too, as in tune(), sit: the picture of how to sit, after: it waits until the first part of the tune was played}.
 // With such a step in its intro, the first part of the first tune comes right after the other steps, before the bit and the first step of the lesson (play/rehearsal.js).
 // why, on a step that is no tune: what it is good for (play/why.js).
 // or, on its last tune: the other tune of a lesson with a choice. Both use the new thing, and the words before the pick name both or none.
