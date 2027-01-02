@@ -32,6 +32,7 @@ import {finish, heard, lap, notDone, over, round, secEnd} from './finish.js';
 import {LEVELS, levelFor} from './keys.js';
 import {full, players} from './ladder.js';
 import {ear} from './ear.js';
+import {gapOf, jobOf} from './jobs.js';
 import {comesBack, wrongOne} from './react.js';
 import {heard as playing, struck} from './touch.js';
 import {cut, inStep, tellPedal} from './pedal.js';
@@ -178,6 +179,8 @@ function newRun(p, o) {
     rests: 0, // how many of them rest, as it goes badly, see react.js
     clean: 0, // your clean bars in a row, while the band leads
     weak: 0, // the weak ones in a row, or where you lead the wrong notes
+    out: seq?.job?.id === 'alone', // the band is away, as the job of a booking has it, see jobs.js
+    gap: seq?.job?.id === 'gap' ? gapOf(p) : null, // and the bar in which it goes
     grid: -99, // the last half beat the band played, so that none is played twice
 
     miss: 0, // wrong keys on this note
@@ -262,8 +265,16 @@ const PEDAL = 'Foot down. At each notch, lift and press again.',
   TIP = 4.5,
   NOW = 3.5, // and so long it says that a tune comes after the scale
   LOOK = 1; // seconds between the page of a rehearsal and the sticks. The page has said what comes, and the count gives you a bar to find the first note
+// What is said before the first note: [sign, words, seconds, name], or nothing.
+const first = p =>
+  p.after
+    ? ['read', p.after, NOW, p.t]
+    : seq?.job
+      ? [seq.job.sign, seq.job.asks, NOW]
+      : tellPedal(p) && ['ped', PEDAL, TIP];
 function begin() {
   if (cur.kind === 'Ear') return ear(cur);
+  if (seq?.booking) seq.job = jobOf(seq.booking.place); // by now it is known what listens
   const p = cur,
     o = listening() ? {song: true, hand: 'b', bpm: p.bpm / p.q} : how(p);
   if (page.hd !== o.hand) draw(p);
@@ -301,9 +312,9 @@ function begin() {
   } else if (o.lead) {
     if (!g.p.dark) startHand(p); // it shows the finger numbers
     const keys = $('keys').hidden;
-    const tip = p.after ? NOW : tellPedal(p) ? TIP : 0;
-    countIn(0, '', tip || (rehearsing() ? LOOK : undefined));
-    if (tip) p.after ? turn('read', p.after, tip, p.t) : turn('ped', PEDAL, tip);
+    const tip = first(p);
+    countIn(0, '', tip ? tip[2] : rehearsing() ? LOOK : undefined);
+    if (tip) turn(...tip);
     $('keys').hidden = keys; // the count-in clears them, but now is when you need them
   } else if (g.bars) {
     secGo();
@@ -314,9 +325,9 @@ function begin() {
       'Start when you like.' + (navigator.wakeLock ? '' : ' If the screen dims, set Auto-Lock to Never.'),
     );
     if (!g.p.dark) startHand(p);
-    const tip = p.after ? NOW : tellPedal(p) ? TIP : 0;
-    if (tip) p.after ? turn('read', p.after, tip, p.t) : turn('ped', PEDAL, tip);
-    upTo(0, tip);
+    const tip = first(p);
+    if (tip) turn(...tip);
+    upTo(0, tip ? tip[2] : 0);
     if (src === 'mic') aim(0);
   }
   flow.raf = requestAnimationFrame(frame);

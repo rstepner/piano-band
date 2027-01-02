@@ -6,6 +6,9 @@
 // can: what you can do once you have learned it, in one line.
 // intro: the short steps that explain it, each ending with a key: {say, press: the key, keys: {key: finger} for the hand to draw, left: it is the left one, look: the keys to light when no hand is drawn, steps: the keys the hand plays on the way to press, which are no wrong keys, page: music to print over the keyboard, or over the hand when there are keys too, as in tune(), sit: the picture of how to sit, after: it waits until the first part of the tune was played, foot: true in place of press: it waits for the right pedal, and is left out where none can be heard, without: what it says in place of say to who has no pedal, or where none can be heard}.
 // Three more fields of a step are for what is felt before its sign is shown, at 70 beats a minute (play/copy.js). A step has one of them at most:
+// foot has two more kinds, for the lesson on the pedal (play/copy.js):
+//   foot: 'hear'     two chords, once with the pedal held too long and once with a clean change. You say which was clean. It is there without a pedal too
+//   foot: 'beat'     the foot alone with the drummer: up on 1, down just after. It is left out where no pedal can be heard, and for who has none
 //   pulse: 4     the drummer plays, and the step ends after so many presses in time with him
 //   hold: 2      the key has to stay down for so many beats, while a count runs
 //   echo: ['1 1 2', '1 .5 .5 2']     the drummer plays one bar of each rhythm, four beats long, and you play it back on the key

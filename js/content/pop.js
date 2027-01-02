@@ -365,6 +365,8 @@ export const POP = [
           'The pedal on the right keeps every note sounding. If you have one, press it down with your foot. Then press low C.',
         press: 48,
       },
+      {say: 'Which one is clean?', foot: 'hear'},
+      {say: 'With the drums: up on 1, down on and. Four times.', foot: 'beat'},
       {
         say: 'Ped. and a line mean: pedal down. At the notch let it up, and press it again just after the new note. Press C.',
         press: 48,

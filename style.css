@@ -3688,6 +3688,26 @@ body[data-kind='step'] {
   grid-area: 4 / 1;
   align-self: start;
 }
+/* the two lines to tell apart: the one that sounds is lit */
+.which {
+  grid-area: 3 / 2;
+  place-self: center;
+  display: flex;
+  gap: 16px;
+  margin-bottom: var(--e-b);
+}
+.upright .which {
+  grid-area: 4 / 1;
+  align-self: start;
+}
+.which .on {
+  opacity: 1;
+  background: var(--teal);
+}
+.which .ok {
+  opacity: 1;
+  background: var(--green);
+}
 /* the key you pressed in place of the one that is lit */
 :is(rect, g).stray,
 .stray rect {
@@ -3727,7 +3747,8 @@ body[data-kind='step'] {
   margin-top: 0;
 }
 .page svg,
-.sit svg {
+.sit svg,
+.shoe svg {
   display: block;
   width: 100%;
   height: 100%;
@@ -5952,13 +5973,20 @@ html:not(.upright) .tell:has(.solo:not([hidden]) ~ .delay:not([hidden])) > div:f
 .offer.closed > em .ic {
   height: calc(46 * var(--u));
 }
-.offer.closed small {
+.offer small {
   font-size: max(14px, calc(18 * var(--u)));
   font-weight: 600;
   line-height: 1.15;
 }
 .gigs:has(.closed) {
   gap: calc(14 * var(--u));
+}
+/* what a place asks of your playing: with it every card has more room for words */
+.offer:not(.closed) small {
+  font-size: max(13px, calc(15 * var(--u)));
+}
+:root:not(.upright) .gigs:has(.offer:not(.closed) small) .offer > span {
+  height: calc(166 * var(--u));
 }
 /* what a thing of the shop is good for */
 .perk {

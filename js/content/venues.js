@@ -126,3 +126,24 @@ export const BOOKED = {
   lobby: 'Hotel lobby',
   mall: 'Mall',
 };
+// What some of them ask of your playing (play/jobs.js). sign: its picture. asks: said before the tune. did: what a guest says when it was done.
+export const JOBS = {
+  lobby: {
+    id: 'soft',
+    sign: 'shade',
+    asks: 'People are talking. Keep it soft.',
+    did: 'They could still hear each other. Lovely.',
+  },
+  books: {
+    id: 'alone',
+    sign: 'you',
+    asks: 'Just you and the piano today.',
+    did: 'Somebody closed their book to listen.',
+  },
+  mall: {
+    id: 'gap',
+    sign: 'drum',
+    asks: 'The band drops out for two bars. Keep going!',
+    did: 'Nobody noticed they were gone.',
+  },
+};

@@ -1,5 +1,5 @@
 // Bookings: short paid gigs, one tune each and one take. This deals them, pays them, and says what comes after.
-// save.book: offer, the gigs on the list, each {id, place}: a tune and where it is played. played: the tunes since the last shuffle. known: all that were open the last time you looked.
+// save.book: offer, the gigs on the list, each {id, place}: a tune and where it is played, with paid and jobDone once it was: what it paid for the notes, and that the tip for its job is paid. played: the tunes since the last shuffle. known: all that were open the last time you looked.
 
 import {flow, save, setSeq, store, to} from '../state.js';
 import {BOOKINGS} from '../content/bookings.js';
@@ -7,6 +7,7 @@ import {byId} from '../content/pieces.js';
 import {SHELVES} from '../content/shop.js';
 import {BOOKED} from '../content/venues.js';
 import {say} from '../draw/stage.js';
+import {jobOf} from './jobs.js';
 import {isOpen} from './progress.js';
 import {UNHEARD, count, gigScore, stars} from './score.js';
 import {seqShow} from './sets.js';
@@ -69,16 +70,18 @@ export const opened = thing => BOOKINGS.find(p => reached(p) && !ready(p) && ser
 
 // o: a gig on the list, or the one you played just now
 export function perform(o) {
-  const p = byId(o.id);
+  const p = byId(o.id),
+    job = jobOf(o.place);
   flow.booking = o;
   setSeq({
     v: o.place,
     booking: o,
+    job,
     over: paid,
     k: 0,
     res: [],
     joined: '',
-    items: [{p, say: [titleOf(o.id), BOOKED[o.place]]}],
+    items: [{p, say: [titleOf(o.id), job ? `${BOOKED[o.place]}. ${job.asks}` : BOOKED[o.place]]}],
   });
   seqShow();
   to.play();
@@ -93,17 +96,21 @@ function paid(s) {
     won = stars({first, steady, held}),
     [{silent}] = s.res,
     pay = payFor(fee(o.id), first, count(won)),
-    more = Math.max(0, pay - (o.paid || 0));
+    more = Math.max(0, pay - (o.paid || 0)),
+    did = pay && s.did ? s.job.did : '', // what a guest says
+    extra = did && !o.jobDone ? tip(o.id) : 0, // the tip for the job, once for each booking
+    sum = more + extra;
   if (pay) {
     if (!b.played.includes(o.id)) b.played.push(o.id);
     b.offer = b.offer.filter(x => x.id !== o.id);
   }
   o.paid = (o.paid || 0) + more;
-  const words = earnCoins(more);
+  if (did) o.jobDone = 1;
+  const words = earnCoins(sum);
   if (silent) say(...UNHEARD);
-  else say(`${more} coins`, `${titleOf(o.id)}, ${BOOKED[o.place]}. ${words}${s.joined}`);
+  else say(`${sum} coins`, `${titleOf(o.id)}, ${BOOKED[o.place]}. ${did && did + ' '}${words}${s.joined}`);
   flow.pending = 'booking';
   flow.played = false;
   buttons();
-  to.result(won, null, o.place, null, {more, words}, null, silent);
+  to.result(won, null, o.place, null, {more: sum, words, did}, null, silent);
 }

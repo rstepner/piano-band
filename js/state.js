@@ -39,6 +39,7 @@ export const SAVED = 'band-game-3'; // 3: the lessons moved to the rehearsal, an
 // missed: for each tune that is not yours yet, the last day it was missed and on how many days so far (countMissed() in progress.js).
 // picked: in a lesson with a choice of tune, the one you picked, by the first of the two (content/lessons.js).
 // lag: how late your piano sounds, in seconds, for each kind of piano as src has it (js/play/lead.js). tapped: the same, as the check of the delay measured it (js/piano/delay.js). None: not measured.
+// touch: how hard you usually strike the keys (keepTouch() in touch.js). None: not known yet.
 // list: which list of lessons its numbers go by (renumber.js).
 export let save = {piece: 'L1', best: {}, read: {}, star: {}, open: 0, list: LIST};
 let known = null; // the save as this page last read or stored it

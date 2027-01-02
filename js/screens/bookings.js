@@ -9,6 +9,7 @@ import {allLooks, band, image, member, you} from '../draw/people.js';
 import {frame, scene} from '../draw/places.js';
 import {dressUp} from '../draw/stage.js';
 import {fee, offers, opened, shut, tip, titleOf} from '../play/bookings.js';
+import {jobOf} from '../play/jobs.js';
 import {lastOpen} from '../play/progress.js';
 import {learnSong} from '../play/rehearsal.js';
 import {buy, inUse, money, owns, swapped, use, wearing} from '../play/shop.js';
@@ -29,8 +30,9 @@ export function gigs() {
     `<div class="gigs"><div class="top">${purse()}<button class="round" data-shop aria-label="Shop">${ic('shop')}</button></div>${offers()
       .map(({id, place}, k) => {
         const name = titleOf(id),
+          asks = jobOf(place)?.asks,
           pay = `up to ${fee(id) + 3 * tip(id)}`; // with nearly every note right, and all three stars
-        return `<button class="offer" data-gig="${k}" aria-label="${BOOKED[place]}: ${name}, ${pay} coins"><em>${tableau(place, win.up ? [1, 1] : [258, 190], 0)}</em><span><b>${name}</b><i class="coins">${coins(pay)}</i></span></button>`;
+        return `<button class="offer" data-gig="${k}" aria-label="${BOOKED[place]}: ${name}, ${pay} coins${asks ? '. ' + asks : ''}"><em>${tableau(place, win.up ? [1, 1] : [258, 190], 0)}</em><span><b>${name}</b><i class="coins">${coins(pay)}</i>${asks ? `<small>${asks}</small>` : ''}</span></button>`;
       })
       .join('')}${closed()}</div>`,
   );

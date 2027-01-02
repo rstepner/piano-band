@@ -25,13 +25,16 @@ export function onPedal(v, ts) {
       save.foot = 1;
       store();
     }
-    g?.copy?.foot?.(); // an intro that waits for it
-    return inStep(ctx ? struckAt(ts) : 0);
+    const t = ctx ? struckAt(ts) : 0;
+    g?.copy?.foot?.(true, t); // an intro that waits for it
+    return inStep(t);
   }
   cameUp = ctx ? struckAt(ts) : 0;
+  g?.copy?.foot?.(false, cameUp);
   if (!paused && g?.foot && g.p.pedal) g.foot.stuck.delete(atMark(cameUp)?.k); // it came up with the new note after all
   if (!paused && g?.hold?.up) released();
 }
+export const footDown = () => down;
 // another piano, or none: whatever was down is not any more
 export function letGo() {
   down = false;

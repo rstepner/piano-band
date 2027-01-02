@@ -135,7 +135,7 @@ function over(v, won) {
 // won: which of the three stars. crowd: a gig, [stayed, room, the most who stayed before]. It is empty for a gig without a crowd
 // signs: how the tune was touched, see touched() in touch.js
 let last = null; // what is up, to draw it again when the phone is turned
-// pay: a booking, or a gig that was passed, {more: the coins it brought, words: what coins are for, the first time}
+// pay: a booking, or a gig that was passed, {more: the coins it brought, words: what coins are for, the first time, did: what a guest says when the job of the booking was done}
 // takes: the stars of each take of a recording so far
 // silent: a booking in which no note was heard
 to.result = function (won, crowd, v, signs, pay, takes, silent) {
@@ -314,7 +314,7 @@ function put() {
                   `<span class="touch">${starPic(icon, `${what}: ${ok ? 'yes' : 'not yet'}`, ok, WORD[icon])}</span>`,
               )
               .join('')}</div>`
-    }${pay && !silent ? `<div class="pay">${ic('coin')}<b>+${pay.more}</b>${pay.words ? `<small>${pay.words}</small>` : ''}</div>` : ''}${next}</div>`;
+    }${pay && !silent ? `<div class="pay">${ic('coin')}<b>+${pay.more}</b>${pay.did || pay.words ? `<small>${[pay.did, pay.words].filter(Boolean).join('<br>')}</small>` : ''}</div>` : ''}${next}</div>`;
   $('faster').hidden = !more || !!end;
   if (more) {
     $('faster').innerHTML = `${ic('bpm')}${tempo(cur)} to ${lifted(cur)}`;

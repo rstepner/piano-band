@@ -10,15 +10,15 @@
 // The ear round (ear.js) uses the same screen for its tunes, without the staff.
 // It looks like a run to the rest of the game: g is set, and g.copy takes the keys. A lost piano or a closed microphone ends it like any other run.
 
-import {$, byKeys, calm, flow, g, save, seq, setG, src, store, to} from '../state.js';
+import {$, byKeys, calm, flow, footless, g, save, seq, setG, src, store, to} from '../state.js';
 import {LOUD, NN, barFrom, chordOf, lacking, layout, loudAt, octaveOff, span, swung} from '../music.js';
-import {chime, ctx, guitar, hat, kick, pluck, pno, struckAt, vol} from '../sound.js';
+import {chime, ctx, guitar, hat, kick, pluck, pno, ringOn, snare, struckAt, vol} from '../sound.js';
 import {bit} from '../content/hear.js';
 import {LESSONS, lesson, stepsOf} from '../content/lessons.js';
 import {short} from '../content/pieces.js';
 import {ready, showOf} from '../content/shows.js';
 import {tune} from '../content/tune.js';
-import {ic, keysSvg, sitSvg} from '../draw/art.js';
+import {footSvg, ic, keysSvg, sitSvg} from '../draw/art.js';
 import {sheet} from '../draw/engrave.js';
 import {ghost} from '../draw/ghost.js';
 import {fingering} from '../draw/fingering.js';
@@ -30,6 +30,7 @@ import {menu} from '../screens/menu.js';
 import {awake, end, getReady, ticking} from './clock.js';
 import {needed, notThat, pitch} from './hint.js';
 import {now as on, wayOut} from './part.js';
+import {footDown} from './pedal.js';
 import {canPick, lettersFor} from './progress.js';
 import {hush, playPiece, ringing} from './tape.js';
 
@@ -37,7 +38,7 @@ document.body.insertAdjacentHTML(
   'beforeend',
   `<section id="copy" hidden role="dialog" aria-modal="true" aria-describedby="copysay" tabindex="-1"><button class="round" data-c="home" aria-label="Back">${ic('back')}</button>
   <div class="signs"><button data-c="ear" aria-label="Hear it again">${ic('ear')}</button><i data-c="hand">${ic('right')}</i><i data-c="page">${ic('page')}</i><div class="dots"></div></div>
-  <p class="learn" id="copysay" role="status"></p><div class="pic"></div><div class="low"></div><p class="off" role="status"></p><button data-c="footless" hidden>I have no pedal</button><button class="round" data-c="watch" aria-label="See the new thing again">${ic('idea')}</button><button class="round" data-c="next" aria-label="Next">${ic('next')}</button></section>`,
+  <p class="learn" id="copysay" role="status"></p><div class="pic"></div><div class="low"></div><p class="off" role="status"></p><button data-c="footless" hidden>I have no pedal</button><div class="which" hidden><button data-c="first">The first</button><button data-c="second">The second</button></div><button class="round" data-c="watch" aria-label="See the new thing again">${ic('idea')}</button><button class="round" data-c="next" aria-label="Next">${ic('next')}</button></section>`,
 );
 const box = $('copy'),
   pic = box.querySelector('.pic'),
@@ -82,7 +83,7 @@ export async function copy(l, lead) {
   const {p, hand} = bit(l),
     alone = LESSONS.indexOf(l) >= SHOWN,
     all = unseen(l),
-    steps = (l.intro || []).filter(s => (lead ? !s.after : all || s.after) && (!s.foot || byKeys())); // only a real keyboard sends its pedal
+    steps = (l.intro || []).filter(s => (lead ? !s.after : all || s.after) && (!s.foot || s.foot === 'hear' || byKeys())); // only a real keyboard sends its pedal, and the ear needs none
   open({
     label: l.card.big,
     learn: l.learn,
@@ -273,14 +274,14 @@ function tell(intro, k) {
   Object.assign(c.run, {i: k, ev: intro.slice(0, k + 1).map(b => ({n: [{m: b.press}], d: 1}))});
   box.classList.remove('no');
   box.querySelector('.dots').innerHTML = intro
-    .map((_, j) => `<i class="${j < k ? 'ok' : j === k ? 'now' : ''}"></i>`)
+    .map((s, j) => (leftOut(s) ? '' : `<i class="${j < k ? 'ok' : j === k ? 'now' : ''}"></i>`))
     .join('');
   c.intro = intro;
   c.wait = 0;
   show('show');
   const both = print && keys; // the page with the hand, side by side or one over the other, as in an animation
   c.live = feels(intro[k]);
-  low.innerHTML = ((print && !keys) || sit ? lit : '') + (c.live ? row() : '');
+  low.innerHTML = ((print && !keys) || sit ? lit : '') + (c.live && foot !== 'hear' ? row() : '');
   if (both)
     pic.innerHTML =
       '<div class="film"><div class="sheet-music"><div class="page"></div></div><div class="board"></div></div>';
@@ -301,12 +302,14 @@ function tell(intro, k) {
       loop: true,
     });
     c.hand.play();
-  } else if (!print) pic.innerHTML = sit ? `<div class="hand sit">${sitSvg()}</div>` : lit;
+  } else if (foot === 'hear') chordKeys(0);
+  else if (foot) shoe(foot === 'beat' || footDown());
+  else if (!print) pic.innerHTML = sit ? `<div class="hand sit">${sitSvg()}</div>` : lit;
   c.t0 = ctx.currentTime;
   const times = steps.map((_, j) => c.hand?.times[j] ?? 0.6);
   // under an arc each one sounds until the next
   c.rings = steps.map((m, j) => [times[j], m, print?.phr && j + 1 < steps.length ? times[j + 1] - times[j] : 0.6]);
-  c.open = src === 'mic' ? dieAway(c.rings.at(-1)[0] + 1.2) : 0; // when the last one has died away
+  c.open = src === 'mic' ? dieAway((c.rings.at(-1)?.[0] ?? 0) + 1.2) : 0; // when the last one has died away
   if (c.live?.hold) c.rings[0][2] = c.live.hold * BEAT; // as long as you are to hold it
   else if (c.live) c.rings = []; // the drummer begins
 }
@@ -317,7 +320,12 @@ function told() {
   box.querySelector('.dots .now').className = 'ok';
   later(0.6, further);
 }
-const further = () => (c.intro[c.run.i + 1] ? tell(c.intro, c.run.i + 1) : c.hear());
+const further = () => {
+  const k = c.intro.findIndex((s, j) => j > c.run.i && !leftOut(s));
+  k < 0 ? c.hear() : tell(c.intro, k);
+};
+// the foot with the drummer, for who has no pedal
+const leftOut = s => s.foot === 'beat' && (c.footless || footless());
 
 // ---------- a step that you feel ----------
 // pulse, hold and echo of a step (content/lessons.js). The microphone hears no key come up, and when one went down only roughly: there such a step ends like any other.
@@ -332,7 +340,7 @@ const BEAT = 60 / 70, // seconds
 const felt = s => !!(s.pulse || s.hold || s.echo);
 // t0: when the first beat comes, or when the key went down that you hold (m). beat, next: the beat and the note of the rhythm that sound next. got: your presses. tries: how often it went wrong
 const feels = s =>
-  src !== 'mic' && felt(s)
+  s.foot === 'hear' || s.foot === 'beat' ? footwork(s.foot) : src !== 'mic' && felt(s)
     ? {...s, k: 0, t0: ctx.currentTime + 0.6, beat: 0, next: 0, got: [], tries: 0, on: s.echo && starts(s.echo[0])}
     : null;
 const starts = bar => {
@@ -341,8 +349,8 @@ const starts = bar => {
 };
 // under the picture: a dot for each press, as far apart as they sound, or a bar that fills. Over it the count, or whose turn it is.
 function row() {
-  const {pulse, hold, echo, k} = c.live,
-    dots = pulse ? Array(pulse).fill(1) : echo?.[k].split(' ');
+  const {pulse, hold, echo, foot, k} = c.live,
+    dots = foot ? Array(LIFTS).fill(0.6) : pulse ? Array(pulse).fill(1) : echo?.[k].split(' ');
   return `<div class="felt"><b></b><div${hold ? ' class="fill"' : ''}>${hold ? '<i></i>' : dots.map(d => `<i style="--d:${d}"></i>`).join('')}</div></div>`;
 }
 const dot = (k, cls) => low.querySelectorAll('.felt i')[k]?.classList.add(cls);
@@ -352,9 +360,12 @@ const over = text => {
 };
 const beatsIn = t => (t - c.live.t0) / BEAT;
 // the drummer plays a rhythm for you to play back
-const listening = () => c?.step === 'show' && !!c.live?.echo && beatsIn(ctx.currentTime) < BAR - OPEN;
+const listening = () =>
+  c?.step === 'show' &&
+  (c.live?.foot === 'hear' || (!!c.live?.echo && beatsIn(ctx.currentTime) < BAR - OPEN));
 // once a frame
 function feel(now) {
+  if (c.live.foot) return c.live.foot === 'beat' ? drumFoot(now) : compare(now);
   const L = c.live,
     x = beatsIn(now),
     at = beat => Math.max(now, L.t0 + beat * BEAT);
@@ -429,6 +440,115 @@ function up(m) {
   off.textContent = `Hold it a little longer. Count ${Array.from({length: L.hold}, (_, k) => k + 1).join(', ')}.`;
 }
 
+// ---------- the foot alone ----------
+// Two steps of the lesson on the pedal, at 60 beats a minute: one for the ear, and one with the drummer.
+const LIFTS = 4, // so many bars with the foot in time, and it goes on
+  BARS = 8, // and after so many it goes on all the same
+  NEAR = 0.25, // seconds: the foot comes up so near to beat 1. To tune by playing
+  CHANGE = [
+    [48, 52, 55],
+    [43, 50, 55],
+  ], // the two chords, two beats each
+  AGAIN = 5; // beats from the start of the first line to the start of the second
+// t0: when beat 1 comes. beat: the half beat of the drums that sounds next. got: the bars that were in time. next: the chord that sounds next, of four. clean: which of the two lines is, 0 or 1
+const footwork = foot => ({
+  foot,
+  t0: ctx.currentTime + 0.6,
+  beat: 0,
+  next: 0,
+  got: [],
+  clean: Math.random() < 0.5 ? 0 : 1,
+});
+// the picture of the foot, drawn anew only when it moves
+function shoe(down) {
+  if (c.down === down && pic.querySelector('.shoe')) return;
+  c.down = down;
+  pic.innerHTML = `<div class="hand shoe">${footSvg(down)}</div>`;
+}
+const chordKeys = k =>
+  (pic.innerHTML = `<div class="keys">${keysSvg(CHANGE[k], Object.fromEntries(CHANGE.flat().map(m => [m, ' '])))}</div>`);
+// The drummer plays, and the picture shows when the foot moves.
+function drumFoot(now) {
+  const L = c.live,
+    x = now - L.t0;
+  if (x >= BARS * BAR - AHEAD) return told();
+  for (; x >= L.beat / 2 - AHEAD; L.beat++) {
+    const t = Math.max(now, L.t0 + L.beat / 2),
+      at = (L.beat / 2) % BAR;
+    if (!at) kick(t);
+    if (at === 2) snare(t);
+    hat(t, at % 1 ? 0.12 : 0.25);
+  }
+  if (x < 0) return;
+  const at = x % BAR;
+  shoe(at >= 0.5);
+  over(at >= 0.5 && at < 1 ? 'and' : '' + (1 + Math.floor(at)));
+}
+// The pedal moved, at time t: up around beat 1 and down again before beat 2 is a dot, one for a bar.
+function lift(down, t) {
+  const L = c.live;
+  if (!down) return (L.up = t - L.t0);
+  if (L.up === undefined) return;
+  const bar = Math.round(L.up / BAR);
+  if (bar < 0 || Math.abs(L.up - bar * BAR) > NEAR || t - L.t0 >= bar * BAR + 1 || bar === L.got.at(-1)) return;
+  dot(L.got.length, 'ok');
+  if (L.got.push(bar) === LIFTS) told();
+}
+// The two lines, one after the other. named: you picked the muddy one, so they come once more with their names and the foot.
+const which = k =>
+  box.querySelectorAll('.which button').forEach((b, j) => {
+    b.classList.toggle('on', j === k);
+    b.classList.remove('ok');
+  });
+const pickable = on => box.querySelectorAll('.which button').forEach(b => (b.disabled = !on));
+function compare(now) {
+  const L = c.live,
+    x = now - L.t0,
+    start = k => (k >> 1) * AGAIN + (k % 2) * 2;
+  if (L.asked) return;
+  for (; L.next < 4 && x >= start(L.next) - AHEAD; L.next++) {
+    const line = L.next >> 1,
+      late = L.next % 2,
+      t = Math.max(now, L.t0 + start(L.next)),
+      len = late || line === L.clean ? 2 : 4; // the muddy one keeps its first chord through the second
+    for (const m of CHANGE[late]) ringOn(m, t, len, LOUD.mf);
+    c.rung = Math.max(c.rung || 0, t + len + 0.4);
+    which(line);
+    if (L.named) learn.innerHTML = `<b>${line === L.clean ? 'Clean' : 'Muddy'}</b>`;
+    else chordKeys(late);
+  }
+  if (L.named && L.next) {
+    const line = (L.next - 1) >> 1,
+      at = x - line * AGAIN;
+    shoe(line !== L.clean || at < 2 - AHEAD || at >= 2.5); // up with the new chord, and down just after
+  }
+  if (x < AGAIN + 4.3) return;
+  which(-1);
+  if (L.named) return passed(0.6);
+  L.asked = true;
+  pickable(true);
+}
+// you picked line k
+function picked(k) {
+  const L = c.step === 'show' && !c.wait && c.live;
+  if (!L?.asked) return;
+  if (k === L.clean) {
+    box.querySelectorAll('.which button')[k].classList.add('ok');
+    learn.textContent = 'Yes. Lifting the foot wipes the old notes away.';
+    chime(c.run.p);
+    return passed(3);
+  }
+  pickable(false);
+  Object.assign(L, {named: true, asked: false, next: 0, t0: ctx.currentTime + 0.6});
+}
+// on, after so many seconds
+function passed(secs) {
+  c.live = null;
+  pickable(false);
+  box.querySelector('.dots .now').className = 'ok';
+  later(secs, further);
+}
+
 // ---------- the picture ----------
 // the animation or the whole tune: any key and any tap ends it
 const playing = () => c.step === 'watch' || c.step === 'whole';
@@ -450,6 +570,9 @@ const show = step => {
   }
   c.step = step;
   box.querySelector('[data-c=footless]').hidden = !waitsForFoot();
+  box.querySelector('.which').hidden = step !== 'show' || c.intro[c.run.i].foot !== 'hear';
+  which(-1);
+  pickable(false);
   off.textContent = '';
   box.dataset.step = step;
   words();
@@ -589,8 +712,8 @@ function frame() {
       const [, m, len = 0.6] = c.rings.shift();
       pno(m, now, len, LOUD.mf);
     }
-    if (src === 'mic' && !c.wait) mic(now);
-    else if (c.step === 'show' && c.live) feel(now);
+    if (c.step === 'show' && c.live) feel(now);
+    else if (src === 'mic' && !c.wait) mic(now);
   }
   requestAnimationFrame(frame);
 }
@@ -650,10 +773,12 @@ function key(m, ts) {
   if (!lacking(c.p, e, m => c.got.has(m)).length) right(c.run.i);
   else if (c.miss > 1 && !c.hand) keyboard();
 }
-const waitsForFoot = () => c.step === 'show' && !!c.intro[c.run.i].foot;
-// the pedal went down (pedal.js)
-function foot() {
-  if (c.wait || !waitsForFoot()) return;
+const waitsForFoot = () => c.step === 'show' && c.intro[c.run.i].foot === true;
+// the pedal went down or came up, at time t (pedal.js)
+function foot(down, t) {
+  if (waitsForFoot()) shoe(down);
+  else if (c.step === 'show' && c.live?.foot === 'beat') return lift(down, t);
+  if (!down || c.wait || !waitsForFoot()) return;
   c.footless = false;
   told();
 }
@@ -790,6 +915,7 @@ box.onclick = e => {
   }
   if (what === 'watch') return seeAgain();
   if (what === 'footless') return noFoot();
+  if (what === 'first' || what === 'second') return picked(what === 'first' ? 0 : 1);
   if (what === 'next' && playing()) return c.over();
   if (what === 'next' && c.step === 'show') return c.hear();
   if (what === 'next') return c.step === 'page' ? c.after() : c.skip(c.p, c.tries);

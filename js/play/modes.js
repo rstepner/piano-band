@@ -71,7 +71,8 @@ export function how(p) {
   const own = p.one || (p.duet ? 'l' : 'b'); // the soloist has the tune, and you have the chords
   // at a gig the speed you have reached. A booking and the finale go at the printed one
   const share = seq && !seq.booking ? gigPace(p) : 1;
-  if (seq) return {song: true, lead, hand: own, bpm: Math.round(share * printed(p))};
+  // just you and the piano: the job of a booking (jobs.js)
+  if (seq) return {song: true, lead: lead && seq.job?.id !== 'alone', hand: own, bpm: Math.round(share * printed(p))};
   const o = {song: true, lead: lead && !m.me, hand: duo(p) ? md.hand : own, bpm: md.bpm ?? tempo(p)};
   if (md.slip && slipBars(p, o.hand).length) Object.assign(o, {slip: true, lead: false}); // the bit to fix is played slowly, and the band waits for you
   return o;

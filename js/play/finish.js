@@ -57,6 +57,8 @@ import {
   turn,
 } from './lead.js';
 import {STEADY, count, even, gigScore, hard, lapNumbers, numbers, stars, tellApart, usual} from './score.js';
+import {jobDone} from './jobs.js';
+import {keepTouch} from './touch.js';
 import {nextTune} from './after.js';
 import {putUp, seqNext} from './sets.js';
 import {closeRound, gotAhead, newRound, review, someGone, tellHow} from './tale.js';
@@ -309,6 +311,7 @@ export function finish() {
   const old = save.best[run.p.id] || 0,
     best = (g.o.hand === 'b' || !!g.p.duet) && g.r.length > 0 && run.miss <= 1 && run.bpm > old;
   if (best) save.best[run.p.id] = run.bpm;
+  if (!seq?.booking) keepTouch(); // there the job is measured by it
   const won = stars(gigScore([run]));
   // The bars to fix. Ahead of the band: from where it began, as the rest came of that. Right but not in time: those out of time. A weak booking with every note right and in time: also those with a note let go too soon.
   const untimely = g.o.lead && won[0] && !won[1],
@@ -352,6 +355,7 @@ function finishInSet(run) {
   save.fin[run.p.id] = 1;
   keepMissed();
   seq.joined += provedBeat(run);
+  seq.did = jobDone(seq.job, g, run);
   if (seq.booking) tellHow(run.said); // a booking says what a tune says
   chime(g.p);
   seqNext(run, g.n);

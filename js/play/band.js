@@ -129,7 +129,7 @@ export function slot(x, T) {
   seq?.beat?.(x);
   if (on) seq?.in?.forEach(k => orch(k, ch, T, g.per, b)); // the groups of the orchestra that are in, in the dream and in the finale
   if (dreaming()) return;
-  friend(p, x, ch, T, g.per, band()); // who has joined, and not who plays now
+  if (!g.out) friend(p, x, ch, T, g.per, band()); // who has joined, and not who plays now
   // You kept the silence: the cymbal, with everybody on the beat. Not when you lead, as the band plays ahead to your next note then, nor by microphone, which would hear it.
   if (clean && n > 0 && g.lead && (g.touched || g.hear) && src !== 'mic') crash(T);
   if (n > 0) {

@@ -47,6 +47,7 @@ import {lastOpen} from './progress.js';
 import {rewound} from './tape.js';
 import {PAIRS, STEADY} from './score.js';
 import {APART, WOBBLE, newRound, strayKey} from './tale.js';
+import {inGap} from './jobs.js';
 import {barOver, thinner} from './react.js';
 import {heard as playing, struck} from './touch.js';
 import {band} from '../draw/people.js';
@@ -374,9 +375,10 @@ function leadBeats(now, soon) {
       counting = !last && (x < g.from - 1e-6 || x < 0);
     // at a bar line the bar before the last one is judged: the last notes of the one just over may still come
     if (!counting && !last && !into(g.p, x) && barNo(g.p, x) - 2 >= barNo(g.p, g.from)) barOver(barNo(g.p, x) - 2);
+    if (g.gap) g.out = inGap(g, barNo(g.p, x));
     if (T < now - 0.12 || (!counting && x > end + 1e-6)) continue;
     if (!counting) slot(last ? x + length() + (x < -g.wait ? g.wait : 0) : x, at);
-    if (stick && (counting || (!g.n && !silent(x)))) click(at, strong(x, counting) === 0, counting ? 0.5 : 0.2);
+    if (stick && (counting || (!g.n && !g.out && !silent(x)))) click(at, strong(x, counting) === 0, counting ? 0.5 : 0.2);
   }
 }
 

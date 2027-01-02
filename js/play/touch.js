@@ -1,7 +1,7 @@
 // How a tune is touched: is it louder than the left hand under it, and does it get loud and soft where the page says so?
 // You are compared with yourself, as every keyboard has its own touch. The microphone tells none of this, nor does a keyboard that strikes every key alike.
 
-import {g, save, src} from '../state.js';
+import {byKeys, g, save, src} from '../state.js';
 import {left, pedals, song, top} from '../music.js';
 import {SOLOIST} from '../content/members.js';
 import {middle} from './score.js';
@@ -35,10 +35,22 @@ function over(keys, pairs, all) {
 // does the soloist of your band play the tune of this piece, or one of its own? Then the others rest first (react.js)
 export const soloLeads = () => g.n > SOLOIST && !!(g.p.duet || g.p.solo);
 // how many of the band are heard: while the left hand covers the tune, the last one who joined stops to listen. So do those who rest after weak bars, but not in a bar where somebody has a turn. The drummer stays.
+// g.out: the band is away, as the job of a booking has it (jobs.js).
 export function heard(turn = typeof g.turn === 'number') {
+  if (g.out) return 0;
   const rests = (!turn && g.rests) || 0,
     away = (g.covered ? 1 : 0) + rests + (rests && soloLeads() ? 1 : 0);
   return g.n > 1 ? Math.max(1, g.n - away) : g.n;
+}
+
+// How hard the keys of a run were struck, all in all. undefined: a keyboard that can't tell.
+export function loudness({keys, r}) {
+  if (new Set(keys.map(a => a.v)).size >= 3 && r.length) return mean(r.map(a => a.v));
+}
+// A tune is over: how hard you usually play, in save.touch. Each tune moves it by a tenth.
+export function keepTouch() {
+  const now = byKeys() && song(g.p) ? loudness(g) : 0;
+  if (now) save.touch = +(save.touch ? 0.9 * save.touch + 0.1 * now : now).toFixed(1);
 }
 
 const LOUD = {pp: 0, p: 1, mp: 2, mf: 3, f: 4};

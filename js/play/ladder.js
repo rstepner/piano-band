@@ -18,7 +18,7 @@ export const LIMIT = [28, 176]; // beats a minute
 export const full = () => Math.max(1, Math.min(SOLOIST, band()));
 // While you drill a weak spot, nobody plays. A reading line has the drummer only. In a set there is one lap only, so there a scale has everybody.
 export function players() {
-  if (g.sec?.drill) return 0;
+  if (g.sec?.drill || seq?.job?.id === 'alone') return 0; // or a booking asks for you alone (jobs.js)
   if (g.p.strings) return bandOf(g.p);
   if (g.o.line) return Math.min(1, band());
   return g.o.scale && !seq && g.rung < full() ? Math.min(band(), 1 + g.rung) : band();

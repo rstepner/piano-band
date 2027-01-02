@@ -208,6 +208,21 @@ export const pno = (m, t, len, v, least = 0.45) => {
     ])
       tone('sine', hz(m) * k, hz(m) * k, t, l * 0.5, v * x);
 };
+// A note that the pedal holds, up to its end: it fades slowly, where pno() stops after 3 seconds.
+export const ringOn = (m, t, len, v) => {
+  if (real('piano')) return rec.piano(out, m, t, v * 2, len);
+  const o = ctx.createOscillator(),
+    g = ctx.createGain();
+  o.type = src === 'mic' ? 'sine' : 'triangle';
+  o.frequency.value = hz(m);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(v, t + 0.006);
+  g.gain.exponentialRampToValueAtTime(v * 0.3, t + len);
+  g.gain.linearRampToValueAtTime(0.0001, t + len + 0.15);
+  o.connect(g).connect(out);
+  o.start(t);
+  o.stop(t + len + 0.18);
+};
 export const root = ch => {
   const m = 36 + chordOf(ch).bass;
   return m > 45 ? m - 12 : m;

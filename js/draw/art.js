@@ -57,6 +57,18 @@ export const sitSvg = () =>
     <path d="M128 92H252" stroke="${PLUM}" stroke-width="2.5" stroke-dasharray="6 6"/>
   </g><circle cx="108" cy="32" r="19" fill="#f3c9a5"/><path d="M89 32A19 19 0 0 1 127 26Q112 30 100 26Q96 40 89 32Z" fill="${PLUM}"/></svg>`;
 
+// The foot on the right pedal, from the side: the heel stays on the floor, and only the toes go up and down with the pedal. The right one of the three is nearest, and lit.
+export const footSvg = down =>
+  `<svg viewBox="0 0 320 200"><g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 174H300" stroke="${CREAM}" stroke-width="3"/>
+    <path d="M250 24H296V170H250Z" fill="#e3d2c6" stroke="#e3d2c6" stroke-width="6"/>
+    <path d="M252 84L192 80M252 110L170 105" stroke="${CREAM}" stroke-width="11"/>
+    <path d="M252 136L146 ${down ? 156 : 124}" stroke="#3fb0a2" stroke-width="12"/>
+    <path d="M${down ? 60 : 50} 119L70 -10" stroke="#12857b" stroke-width="32"/>
+    <g transform="rotate(${down ? -12 : -24} 62 168)"><path d="M54 164V118H88Q96 136 128 140Q176 144 178 164Z" fill="#d9482b" stroke="#d9482b" stroke-width="4"/><path d="M54 167H178" stroke="${CREAM}" stroke-width="6"/></g>
+    <path d="${down ? 'M132 30V66M120 54L132 66L144 54' : 'M132 66V30M120 42L132 30L144 42'}" stroke="${CREAM}" stroke-width="6"/>
+  </g></svg>`;
+
 // The band at place v in a picture of so many by so many pixels: the band cheers when up.
 export const tableau = (v, [w, h], n, how) => scene(v, w / h, n, how);
 // fetch the pictures of a drawing that comes up soon
