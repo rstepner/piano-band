@@ -245,6 +245,54 @@ test('a part with not one note right gets no praise', async () => {
   assert.equal(told(0).head, p.part);
 });
 
+test('a part with less than half of its notes in time comes once more, with one thing to do about the beat', async () => {
+  const {newRound, tale} = await import('../js/play/tale.js'),
+    p = byId('odeEven'),
+    told = (onTime, off, {again, bar = p.bar, ...more} = {}) => {
+      const round = Object.assign(newRound(), {drift: 0, off: new Map(off.map((how, k) => [k, how])), ...more}),
+        g = {p: {...p, bar}, ev: p.ev.slice(0, 8), lead: true, rate: 1, rounds: [newRound(), round]};
+      return tale(g, {N: 8, bad: 0, onTime, steady: 50}, {lack: 'time', again});
+    },
+    late = n => Array(n).fill('late'),
+    early = n => Array(n).fill('early'),
+    is = ({weak, shaky}) => [weak, shaky];
+  const bad = told(3, late(5));
+  assert.deepEqual(is(bad), [true, true]);
+  assert.equal(bad.good, 'Every note was right.', 'a right note off the beat is a right note');
+  assert.equal(bad.fix, 'Most notes came after the beat. Play with the click, not after it.');
+  assert.deepEqual(is(told(4, late(4))), [false, false], 'half of them is enough');
+  assert.deepEqual(is(told(5, late(3))), [false, false]);
+  assert.deepEqual(is(told(3, late(5), {again: true})), [false, false], 'once only');
+  assert.deepEqual(is(told(undefined, [])), [false, false], 'where you lead no time is measured');
+  assert.equal(told(3, early(5)).fix, 'Most notes came before the beat. Wait for the click.');
+  const both = [...late(3), ...early(2)];
+  assert.equal(told(3, both).fix, 'Some notes came early and some late. Say 1 2 3 4 out loud this time.');
+  assert.match(told(3, both, {bar: 3}).fix, /Say 1 2 3 out loud/);
+  // what is more exact comes first, and it comes once more all the same
+  const ahead = told(3, early(5), {rush: 2}),
+    slower = told(3, late(5), {drift: 0.2});
+  assert.match(ahead.fix, /you got ahead of the band/);
+  assert.match(slower.fix, /^You slowed down/);
+  assert.ok(ahead.shaky && slower.shaky);
+});
+
+test('who has no drummer counts along with the click', async () => {
+  const {review} = await import('../js/play/tale.js'),
+    p = byId('odeEven'),
+    told = (n, more = {}, strings) => {
+      const g = {p: {...p, strings}, ev: p.ev, n, o: {hand: 'b'}, lead: true, drift: 0, wobble: false, rush: null, rate: 1};
+      Object.assign(g, {r: [], bad: new Set(), cut: new Set(), timing: new Map(), apart: new Map()});
+      Object.assign(g, {gone: new Map(), stray: new Map(), ...more});
+      return review(g, {N: p.ev.length, bad: 0, onTime: 20, steady: 70}, [true, false, true]).fix;
+    },
+    timing = new Map(Array.from({length: 8}, (_, k) => ['0:' + k, k % 2 ? 'late' : 'early']));
+  assert.match(told(0, {timing}), /early and late.* Count along with the click\.$/);
+  assert.match(told(1, {timing}), /early and late.* Count along with the drums\.$/);
+  assert.match(told(4, {timing}, true), /Count along with the click\.$/, 'the strings have no drummer');
+  assert.equal(told(0, {wobble: true}), 'It wobbled around the beat. Count along with the click.');
+  assert.equal(told(2, {wobble: true}), 'It wobbled around the beat. Count along with the drums.');
+});
+
 test('One hand in the pause takes the hand that slipped more', async () => {
   const {handOf} = await import('../js/play/tale.js'),
     p = byId('goodKing'),

@@ -151,13 +151,13 @@ export const hideKeys = () => {
   if (!$('stage').classList.contains('jam')) $('keys').hidden = true; // the keys for your solo stay
 };
 
-// the stage, from the back to the front: the room, what stands in it, the dark, a lamp, the strings, you, the band
+// the stage, from the back to the front: the room, in the dream the same hall in colour (#hue), what stands in it, the dark, a lamp, the strings, you, the band
 // The strings of a song you added are four dark shapes where the band stands, and the lamp is on you (.strings on the stage).
 const QUARTET = ['violin', 'violin', 'violin', 'cello'], // in the places of MEMBERS
   TURNED = [true, false, false, true]; // and who looks the other way, so no two are alike
 const svg = $('stage').querySelector('svg');
 svg.innerHTML =
-  `<g id="room"></g><g id="things"></g>${NIGHT}<g id="lamp">${beam([0, 0, 1])}</g>` +
+  `<g id="room"></g><g id="hue"></g><g id="things"></g>${NIGHT}<g id="lamp">${beam([0, 0, 1])}</g>` +
   QUARTET.map(
     (plays, i) => `<g class="s"><g${TURNED[i] ? ' transform="scale(-1 1)"' : ''}>${image(plays)}</g></g>`,
   ).join('') +
@@ -187,6 +187,7 @@ function arrange() {
   // held upright, the pause button would lie on the face at the left of the hall
   put(svg, 'viewBox', [x - (at === HALL && win.up ? 62 : 0), ...size].map(v => v.toFixed(1)).join(' '));
   draw1($('room'), room(at, wide, {quiet: true}));
+  draw1($('hue'), at === DREAM ? room(at, wide) : '');
   draw1(
     $('things'),
     things(at, n) + matYou(at, wide) + MEMBERS.map((_, i) => (i < n ? matOf(at, wide, i) : '')).join(''),
@@ -249,20 +250,28 @@ export function setStage(p) {
   mark();
   scene();
 }
-// The parts of the dream, a dot for each: played well, the one you are at, still to come. By microphone it has no chords (1).
+// The parts of the dream, a sign for each: played well, the one you are at, still to come. By microphone it has no chords (1).
+// The orchestra takes on more of its colour with each group that is in, but never all: the music in front stays the clearest.
+const PART = ['tune', 'chords', 'scales', 'read'],
+  MOST = 0.6;
 export const seats = () => {
   const now = seq.items[seq.k].sec;
   $('stage').classList.add('dream');
   place(DREAM);
+  $('hue').style.setProperty('--in', Math.min(MOST, seq.in.length / 4));
   const kinds = seq.mic ? [0, 2, 3] : [0, 1, 2, 3];
-  row(kinds.map(k => `<i${seq.in.includes(k) ? ' class="ok"' : k === now ? ' class="now"' : ''}></i>`).join(''));
+  row(
+    kinds
+      .map(k => `<i${seq.in.includes(k) ? ' class="ok"' : k === now ? ' class="now"' : ''}>${ic(PART[k])}</i>`)
+      .join(''),
+  );
 };
 
 // the run is over: put away what belongs to playing, and give the page its size between runs. on: a set goes on, so the place stays
 export function strike(on) {
   $('stage').classList.remove('lit', 'count', 'nap', 'call', 'jam', 'over');
   $('lane').classList.remove('yours', 'back');
-  $('score').classList.remove('onlyl', 'onlyr');
+  $('score').classList.remove('onlyl', 'onlyr', 'beat');
   delete $('stage').dataset.sky;
   $('sky').innerHTML = '';
   $('turn').hidden = true;
@@ -309,6 +318,7 @@ export function scene() {
   }
   document.body.classList.toggle('fix', !!g.sec || !!g.step || !!g.bars);
   for (const h of 'lr') $('score').classList.toggle('only' + h, g.sec?.one === h); // the other hand is faint
+  $('score').classList.toggle('beat', g.beat); // larger dots over the bar
   const waits = !g.lead || (g.round && pos < 0),
     words = waits && !hush && !seq && !g.teach && !g.hear && !g.p.read && said === g.i && !!$('big').textContent;
   document.body.classList.toggle('words', words);

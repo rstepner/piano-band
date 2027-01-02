@@ -175,7 +175,9 @@ export async function play() {
 
 // Everything there is to know about a run. Other files read and change it as g.
 function newRun(p, o) {
-  const beat = 60 / (o.bpm ? o.bpm * p.q : p.bpm);
+  const beat = 60 / (o.bpm ? o.bpm * p.q : p.bpm),
+    clicks = flow.beat;
+  flow.beat = false; // for this run only
   return {
     p, // the piece
     o, // how it is played, see how()
@@ -244,6 +246,7 @@ function newRun(p, o) {
     i0: 0, // the event it starts on
     touched: false, // you struck a key since the count-in
     broke: null, // in a silence of a tune that stops: did a key break it? null: there is none now, see slot() in band.js
+    beat: clicks, // a part comes once more as its beat was shaky: a click on every beat, also with a drummer, and larger dots over the bar
     round: false, // the laps go on: no count-in before beat 0
     wait: 0, // beats the band plays alone before this lap
     count: null, // the number being counted

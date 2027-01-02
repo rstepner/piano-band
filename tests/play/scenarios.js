@@ -4366,6 +4366,47 @@ export const SCENARIOS = {
         /Ode to Joy: \d+ of 28\. Now it is yours\./.test(await page()),
       );
       must('yours', (await saved(t)).mine.odeEven === 1);
+      // a part of a tune with the right notes and no beat comes once more, with larger dots and a click on every beat, and then the page goes on. Every second note late would be half of them in time, so here it is five of eight
+      await t.evalIn(([k, s]) => (localStorage[k] = s), [KEY, J({...NEW, ...doneTo(2)})]);
+      await t.reload();
+      await lesson(t);
+      await t.tap('warmGo');
+      for (let i = 0; i < 6 && (await stepNow(t)) !== 'away'; i++) await t.tap('copyNext');
+      const [part] = growing(byId('odeEven')),
+        n = part.ev.length,
+        led = 60000 / (0.7 * byId('odeEven').bpm),
+        off = Object.fromEntries(part.ev.flatMap((_, i) => (i % 3 ? [[i, 'late:380']] : []))),
+        helped = () =>
+          t.evalIn(async () => [
+            !!(await import('/js/state.js')).g?.beat,
+            document.querySelector('#score').classList.contains('beat'),
+          ]),
+        go = async () => {
+          await t.adv(1000);
+          await t.play('part', {dur: lengths(part), max: n, beat: 1.4 * led, ledBeat: led});
+          const help = J(await helped());
+          await t.play('part', {dur: lengths(part), ledBeat: led, slips: off, until: SEL.told});
+          return [await words(t, SEL.told), help];
+        },
+        [first, without] = await go();
+      must('the part was out of time: ' + first, first.includes(`${part.part}: 3 of ${n} notes in time`));
+      must('the notes were right: ' + first, first.includes('Every note was right.'));
+      must(
+        'one thing to do: ' + first,
+        first.includes('Most notes came after the beat. Play with the click, not after it.'),
+      );
+      must('the first go has no help: ' + without, without === '[false,false]');
+      must('it comes once more: ' + (await words(t, SEL.warm)), (await words(t, SEL.warm)).includes('Once more'));
+      await t.tap('warmGo');
+      const again = await t.evalIn(async () => (await import('/js/state.js')).g?.p.part);
+      must('the same part: ' + again, again === part.part);
+      const [second, help] = await go();
+      must('with larger dots and the click: ' + help, help === '[true,true]');
+      must('still out of time: ' + second, second.includes(`3 of ${n} notes in time`));
+      must('but that was enough: ' + (await words(t, SEL.warm)), !(await words(t, SEL.warm)).includes('Once more'));
+      await t.tap('warmGo');
+      const next = await t.evalIn(async () => (await import('/js/state.js')).g?.p.part);
+      must('and the page goes on: ' + next, next !== part.part);
     },
   },
   // One early, one late is out of time at any speed. A piano without wires is late by the same bit on every note: that is not the player, and the band waits for it, from the first note of the next run on.

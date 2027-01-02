@@ -10,7 +10,7 @@ export const to = {};
 // Where you are between runs. part: the step of the lesson on the page. pending: what Next does after a run ('part': the next step of the lesson, 'over': the first screen, 'gig' or 'booking', 'chosen': the list of the rehearsal).
 // redo: what Next goes back to doing after Again. lastGig, booking: the gig or the booking Again plays. played: this piece was played before. busy: a run is starting.
 // takes: how many more takes a recording has. ob: the screen of the first run that is up, or -1. raf: the next frame of the run. gapT: the timer to the next tune of a set, or 0.
-// readShift: how far the keyboard was set from the music in reading practice, for as long as this piano is connected.
+// readShift: how far the keyboard was set from the music in reading practice, for as long as this piano is connected. beat: the next run is a part that comes once more as its beat was shaky (tale.js).
 export const flow = {
   part: 0,
   pending: '',
@@ -24,6 +24,7 @@ export const flow = {
   raf: 0,
   gapT: 0,
   readShift: 0,
+  beat: false,
 };
 
 export const $ = i => document.getElementById(i);

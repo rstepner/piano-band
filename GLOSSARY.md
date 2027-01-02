@@ -108,7 +108,7 @@ _Avoid_: Using it for a place
 ## Practice
 
 **Sitting**:
-All that the game has planned for today, behind the career sign: what comes back, a round of the keys you know, what is next on the road, and the encore. It is the only plan for the day.
+All that the game has planned for today, behind the career sign: what comes back, a round of the keys you know, what is next on the road, and the encore. After the finale, one tune, your own music, a solo or a key takes the place of what is next on the road. It is the only plan for the day.
 _Avoid_: Session, daily rehearsal, Today
 
 **Reunion**:

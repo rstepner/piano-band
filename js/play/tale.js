@@ -45,6 +45,7 @@ export function closeRound(g) {
 }
 
 const WEAK = 0.75; // under three notes in four right
+const SHAKY = 0.5; // under half of the notes in time, with the right ones played. A number to tune
 const UNEVEN = 'It was uneven. Count along, one beat like the other.';
 // said without a bar, as it is so all through the tune
 export const EVEN = 'Your pairs are even. Make the first one longer: loong-short.';
@@ -76,6 +77,7 @@ export function tale(g, run, {lack, again, comesBack, mic} = {}) {
     ok = run.N - run.bad,
     right = mic ? 'heard' : 'right',
     weak = !again && ok < WEAK * run.N,
+    shaky = !again && lack === 'time' && run.onTime < SHAKY * run.N, // never where you led: there onTime is not known
     // in a song with a road of its own, a part says the bars of the song, as its name does
     bar = k => barName(barNo(p, ev[k].p)) + (p.added || p.road ? p.from : 0),
     bars = [...new Set(ev.map((_, k) => bar(k)))],
@@ -84,7 +86,8 @@ export function tale(g, run, {lack, again, comesBack, mic} = {}) {
     head: `${p.part}: ${tally(run, lack, mic)}`,
     good: good(),
     fix: fix(),
-    weak,
+    weak: weak || shaky, // it comes once more
+    shaky, // and then with a louder click, see playAgain() in rehearsal.js
     none: !ok, // not one note
     slips: [...last.bad].map(k => ev[k].k), // on the page
     some: someGone(ev, last.bad, last.gone),
@@ -127,10 +130,19 @@ export function tale(g, run, {lack, again, comesBack, mic} = {}) {
     if (!last.off.size) return UNEVEN;
     if (last.rush !== null) return rushed(bar(last.rush));
     if (Math.abs(last.drift) >= SAG) return drifted(last.drift);
+    if (shaky) return offBeat();
     const {b, n} = worst(last.off);
     return [...last.off].filter(([k, how]) => bar(k) === b && how === 'late').length * 2 >= n
       ? `Bar ${b} came a little late. Keep it going.`
       : `Bar ${b} came a little early. Wait for the beat.`;
+  }
+  // So much was out of time that it is about the beat, and not about a bar. One thing to do in the second go, which has a click on every beat.
+  function offBeat() {
+    const how = mostly(last.off);
+    if (how === 'late') return 'Most notes came after the beat. Play with the click, not after it.';
+    if (how === 'early') return 'Most notes came before the beat. Wait for the click.';
+    const count = Array.from({length: p.bar}, (_, k) => k + 1).join(' ');
+    return `Some notes came early and some late. Say ${count} out loud this time.`;
   }
   function worst(set) {
     return bars.map(b => ({b, n: inBar(b, set)})).sort((a, b) => b.n - a.n || a.b - b.b)[0];
@@ -142,6 +154,11 @@ export function tale(g, run, {lack, again, comesBack, mic} = {}) {
   }
 }
 
+// Of the notes that were out of time, were most 'late' or 'early'? '' when it was some of both.
+function mostly(off) {
+  const late = [...off.values()].filter(x => x === 'late').length / off.size;
+  return late > 0.7 ? 'late' : late < 0.3 ? 'early' : '';
+}
 // You got ahead of the band, and it cost more than a note or two.
 export const gotAhead = g => g.rush !== null && g.bad.size + g.timing.size > 2;
 const drifted = (by, where = '') =>
@@ -238,7 +255,8 @@ export function review(g, run, won, mic) {
       .map(x => x.b),
     solo = p.jam && !mic ? aboutSolo(p, g.made) : '',
     empty = !!solo && !g.made.length,
-    every = p.jam ? 'Every printed note' : 'Every note';
+    every = p.jam ? 'Every printed note' : 'Every note',
+    along = `Count along with the ${g.n && !p.strings ? 'drums' : 'click'}.`; // strings have no drummer
   return {
     head: timing && `${run.onTime} of ${run.N} notes in time`,
     good: good(),
@@ -283,16 +301,15 @@ export function review(g, run, won, mic) {
     }
     if (off.size) {
       const [{b}] = [...those(off), ...most(off)],
-        late = [...off.values()].filter(x => x === 'late').length / off.size,
-        how = late > 0.7 ? 'late' : late < 0.3 ? 'early' : '',
-        then = {late: 'Keep going with the band.', early: 'Wait for the beat.'}[how] || 'Count along with the drums.';
+        how = mostly(off),
+        then = {late: 'Keep going with the band.', early: 'Wait for the beat.'}[how] || along;
       return timing
         ? `The notes came ${how || 'early and late'}, most of all in bar ${b}. ${then}`
         : `Bar ${b} came a little ${how || 'uneven'}. ${then}`;
     }
     if (g.cut.size) return `Bar ${barAt(+[...g.cut][0].split(':')[1])}: hold the long note to its end.`;
     if (!g.lead && !mic && !won[1]) return UNEVEN;
-    if (g.wobble) return 'It wobbled around the beat. Count along with the drums.';
+    if (g.wobble) return `It wobbled around the beat. ${along}`;
     if (g.foot?.stuck.size && g.foot.stuck.size >= STUCK * pedals(p).length) return MUDDY;
     const [sign] = touched(g).find(([, , ok]) => !ok) || [];
     if (sign) return UNTOUCHED[sign];

@@ -391,6 +391,14 @@ body.words.led #small {
 .p.no {
   display: none;
 }
+/* the dream: the orchestra in colour, over the pale one. --in: how much of it, from seats() in draw/stage.js */
+#hue {
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+#stage.dream #hue {
+  opacity: var(--in, 0);
+}
 /* somebody stopped playing: they are still there, in the shade */
 .p:not(.on) {
   opacity: 0.55;
@@ -820,6 +828,10 @@ body.hush #dots {
 #beats .on {
   fill: var(--teal);
 }
+/* a part that comes once more as its beat was shaky */
+#score.beat #beats circle {
+  r: 5px;
+}
 .back .sys .rep {
   fill: var(--teal);
   stroke: var(--teal);
@@ -1144,6 +1156,21 @@ body.teach :is(#keys, #laps) {
 #laps i.to {
   opacity: 0.4;
 }
+/* the parts of the dream, each with its sign */
+#stage.dream #laps i {
+  display: grid;
+  place-content: center;
+  width: calc(24 * var(--u));
+  height: calc(24 * var(--u));
+  border-width: 2px;
+  color: var(--cream);
+}
+#stage.dream #laps i.now {
+  color: var(--plum);
+}
+#stage.dream #laps .ic {
+  height: calc(15 * var(--u));
+}
 /* the tune that follows the rounds */
 #laps s {
   height: 20px;
@@ -1171,6 +1198,11 @@ body.teach :is(#keys, #laps) {
 body.slim #stage #laps {
   top: 8px;
   right: var(--side-r);
+}
+/* two lines of music leave a strip hardly higher than the signs */
+body.slim #stage.dream #laps {
+  top: 4px;
+  padding: 4px 10px;
 }
 /* the phone keeps the sound asleep: any tap wakes it */
 #nap {

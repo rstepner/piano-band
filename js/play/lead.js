@@ -369,6 +369,8 @@ function strong(x, counting) {
   const b = barNo(g.p, g.from);
   return (x - barFrom(g.p, b)) % barLen(g.p, b);
 }
+const SOFT = 0.2, // how loud the sticks are on each beat where no drummer plays
+  CLEAR = 0.35; // and for a part that comes once more as its beat was shaky: then also with a drummer. Numbers to tune
 // the sticks of the count-in, then the band, every half beat up to beat soon
 function leadBeats(now, soon) {
   const end = g.p.loop ? length() - 0.5 : g.ev.at(-1).p;
@@ -379,13 +381,13 @@ function leadBeats(now, soon) {
       stick = x % 1 === 0 && !g.hear,
       last = g.round && x < 0, // the end of the lap before
       counting = !last && (x < g.from - 1e-6 || x < 0),
-      alone = !g.n && !g.out && !silent(x) && !inStay(g, x); // no drummer yet: the sticks keep the beat
+      alone = (!g.n || g.beat) && !g.out && !silent(x) && !inStay(g, x); // no drummer yet: the sticks keep the beat
     // at a bar line the bar before the last one is judged: the last notes of the one just over may still come
     if (!counting && !last && !into(g.p, x) && barNo(g.p, x) - 2 >= barNo(g.p, g.from)) barOver(barNo(g.p, x) - 2);
     if (g.gap) g.out = inGap(g, barNo(g.p, x));
     if (T < now - 0.12 || (!counting && x > end + 1e-6)) continue;
     if (!counting) slot(last ? x + length() + (x < -g.wait ? g.wait : 0) : x, at);
-    if (stick && (counting || alone)) click(at, strong(x, counting) === 0, counting ? 0.5 : 0.2);
+    if (stick && (counting || alone)) click(at, strong(x, counting) === 0, counting ? 0.5 : g.beat ? CLEAR : SOFT);
   }
 }
 

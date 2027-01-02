@@ -65,6 +65,7 @@ const STRIP = {
     [674, 164, 1],
   ],
 };
+const OVER = 50; // in the dream the strip is a part of the hall itself, which is there pale and in colour: this much of its top is cut off
 const LOW = 5; // a stage this many times wider than high is a strip
 const inHall = v => v === HALL || v === DREAM;
 export const standing = (v, wide) => (inHall(v) ? (wide > LOW ? STRIP : GRAND) : ROOM);
@@ -147,9 +148,10 @@ const STAGE = ['star', 'spots', 'lights']; // from the back to the front
 export function room(v, wide, {quiet} = {}) {
   const s = standing(v, wide),
     {art, wall, floor} = placeAt(v),
-    [w, h] = s.size,
-    file = s === STRIP ? (v === DREAM ? 'strip-dream' : 'strip-hall') : s === GRAND && quiet ? 'hall-pale' : art;
-  return `${far(-4000, 4236, wall)}${far(236, 4000, floor)}<image href="art/${file}.webp" width="${w}" height="${h}"/>${
+    cut = s === STRIP && v === DREAM,
+    [w, h] = cut ? GRAND.size : s.size,
+    file = s === STRIP && !cut ? 'strip-hall' : inHall(v) && quiet ? 'hall-pale' : art;
+  return `${far(-4000, 4236, wall)}${far(236, 4000, floor)}<image href="art/${file}.webp"${cut ? ` y="${-OVER}"` : ''} width="${w}" height="${h}"/>${
     s === ROOM
       ? STAGE.filter(x => look('stage').includes(x))
           .map(x => `<image href="art/stage-${x}.webp" width="${w}" height="${h}"/>`)

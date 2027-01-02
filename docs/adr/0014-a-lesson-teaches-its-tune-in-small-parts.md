@@ -7,7 +7,7 @@ In the garage the first part of the tune comes sooner: right after the show, the
 These rules came from playing the first lessons, each with what went wrong before it.
 
 - **The hand is shown, and a part says what to work on when something is to fix.** Before, the player was "just fumbling through the lesson and not really learning".
-- **A part that went well gets a tick**, and the next one follows. It went well by the two measures that make a tune yours (ADR 0006). If not, the page has the count of what is short, what went well and what to work on.
+- **A part that went well gets a tick**, and the next one follows. It went well by the two measures that make a tune yours (ADR 0006). If not, the page has the count of what is short, what went well and what to work on. A part that went badly comes once more, and then the next one follows. Badly is too many wrong notes, or less than half of the notes in time: the beat is best practised in two bars, right after it went wrong.
 - **One speed.** Until a tune was played to its end once, watching, the parts and the whole tune all go at the same speed. Parts at different speeds added to the confusion.
 - **Each new part is joined to the ones before**, as the piece so far. It goes by twice in time: first with a counted rest before the new part, one bar long or two where a bar has two beats, then without it. The second round always follows, and only that one is judged. Before, the first part was forgotten by the time the whole tune came.
 - **The line over a part is one cue for the hand**: how to play it, with the fingers, the thumb, the wrist, the arm or the shoulders. It is about the hardest move in the part. What is new is explained in a step of the intro, with its picture and its key.
