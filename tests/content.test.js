@@ -2417,7 +2417,11 @@ test('when you will play next: asked from the second day on, twice at most, and 
       return askWhen();
     };
   assert.equal(asks({last: {mary: day}}), false, 'not on the first day');
-  assert.equal(asks({last: {mary: day}, firsts: {mary: {d: day}}, hist: {C1: [[day, 80]]}}), false, 'nor with its runs');
+  assert.equal(
+    asks({last: {mary: day}, firsts: {mary: {d: day}}, hist: {C1: [[day, 80]]}}),
+    false,
+    'nor with its runs',
+  );
   assert.equal(asks({last: {mary: day}, firsts: {mary: {d: ago(1)}}}), true, 'all tunes of yesterday once more');
   assert.equal(asks({last: {mary: day}, hist: {C1: [[ago(1), 80]]}}), true, 'the same, with a scale');
   assert.equal(whenYouPlay(), '');

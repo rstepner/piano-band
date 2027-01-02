@@ -861,7 +861,11 @@ export const SCENARIOS = {
           meet = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom,
           rows = all(`${crew} i, ${crew} b`);
         return rows
-          .filter(e => all('.level, #profile, #bell, [data-find]').concat(rows).some(o => o !== e && meet(box(e), box(o))))
+          .filter(e =>
+            all('.level, #profile, #bell, [data-find]')
+              .concat(rows)
+              .some(o => o !== e && meet(box(e), box(o))),
+          )
           .map(e => e.textContent || 'a sign');
       }, SEL.crew);
       must('the band is clear of the level, the buttons and itself: ' + hit, !hit.length);
@@ -3549,7 +3553,10 @@ export const SCENARIOS = {
       await t.evalIn(([k, s]) => (localStorage[k] = s), [KEY, J(again)]);
       await t.reload();
       await t.enter('career');
-      must('not new any more: ' + (await page()), (await page()).includes('You played it last time. Play it once more'));
+      must(
+        'not new any more: ' + (await page()),
+        (await page()).includes('You played it last time. Play it once more'),
+      );
     },
   },
   // after a long break the day starts with a tune you know, before the one that comes back, and the career sign says so. How it goes is not counted. It is kept like any other part, and the next day is a day as always
@@ -4710,7 +4717,9 @@ export const SCENARIOS = {
           names: buttons.map(b => b.dataset.w).join(),
           over: buttons.filter(b => {
             const r = b.getBoundingClientRect();
-            return lines.some(l => r.left < l.right && r.right > l.left && r.top < l.bottom - 1 && r.bottom > l.top + 1);
+            return lines.some(
+              l => r.left < l.right && r.right > l.left && r.top < l.bottom - 1 && r.bottom > l.top + 1,
+            );
           }).length,
         };
       });
@@ -5651,7 +5660,11 @@ export const SCENARIOS = {
         'and the page says why: ' + page,
         page.includes(`${tune}, once more`) && page.includes('These bars cost the most at your gig.'),
       );
-      const encore = day.find(as => as.startsWith('encore'))?.split(',').slice(1) || [];
+      const encore =
+        day
+          .find(as => as.startsWith('encore'))
+          ?.split(',')
+          .slice(1) || [];
       must('no tune twice in a day: ' + encore, !encore.some(id => byId(id) && short(byId(id)) === tune));
       // five rounds and only the last one clean: that is right once, and no fault
       const notes = await t.evalIn(async id => {

@@ -1644,7 +1644,8 @@ function drawSigns() {
   const ease = !!was?.tried && !mine() && !was.tried.easy && !(all && day);
   const delay = !!was?.went?.delay; // your notes came late, and the delay was never measured. The ear and the lamp make room
   // before the encore the other tune gives way to the two ways to practise, or to what there is to hear of the last part: there is no room for all. Skip stays
-  if (!more && !all && parts[k].encore && parts[k].or && (ease || was?.went?.first || (was?.went?.tape && delay))) past.hidden = true;
+  if (!more && !all && parts[k].encore && parts[k].or && (ease || was?.went?.first || (was?.went?.tape && delay)))
+    past.hidden = true;
   box.querySelector('.ease').hidden = !ease;
   box.querySelector('[data-w=slower]').hidden = src === 'mic'; // there you go at your own speed anyway
   box.querySelector('[data-w=hand]').hidden = !duo(cur);
