@@ -6444,9 +6444,10 @@ export const SCENARIOS = {
       await t.adv(5200, 'the page goes by itself');
       must('how it went: ' + (await page()), (await page()).includes(metres));
       must('and it is done', await t.evalIn(() => !!document.querySelector('#warm .today .done')));
-      must('and what comes next: ' + (await page()), (await page()).includes('Next, 2 of '));
+      // the rounds by ear begin after lesson 3, so here one comes before the line to read. It has a page of its own, and is no run
+      must('and what comes next: ' + (await page()), /Next, 2 of .*Play it back/s.test(await page()));
       await t.tap('warmGo');
-      must('and it plays', await running(t));
+      must('and it plays', (await shown(t, '#copy')) && (await words(t, '#copy .learn')) === 'Listen.');
     },
   },
   // a scale against the clock: the first even sprint makes the ghost, and a faster one beats it. A wrong key costs time, and a pause does not

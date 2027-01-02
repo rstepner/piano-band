@@ -1436,7 +1436,8 @@ test('no tune comes twice in a round by ear, and the last is a real one', () => 
       }
     }
 });
-test('the start of a real tune stays under one hand, and is that of its tune in the game', () => {
+test('the start of a real tune stays under one hand, and is that of its tune in the game', async () => {
+  const {keyNote} = await import('../js/music.js');
   assert.equal(new Set(REAL.map(x => x.t)).size, REAL.length);
   for (const x of REAL) {
     const from = byId(x.src),
@@ -1448,7 +1449,7 @@ test('the start of a real tune stays under one hand, and is that of its tune in 
       const p = realStart(x, i),
         d = p.ev.map(e => e.n[0].step - POS[i][1]),
         m = p.ev.map(e => e.n[0].m),
-        low = m[d.indexOf(0)];
+        low = keyNote(POS[i][1], p.k).m; // the key under the thumb, which Ode to Joy does not reach
       assert.ok(Math.min(...d) >= 0 && Math.max(...d) <= 4, x.t);
       assert.equal(p.ev.reduce((a, e) => a + e.d, 0), p.h.length * 4, `${x.t}: its bars`); // prettier-ignore
       assert.deepEqual(m.map(k => k - low), right.slice(0, m.length).map(k => k - tonic), x.t); // prettier-ignore

@@ -145,6 +145,7 @@ export function open(use) {
 // dots: one for each bit of a round, with what came of it
 export function bring(p, {hand, plays = 1, dots = []}) {
   Object.assign(c, {p, ev: p.ev, tries: 0, miss: 0, plays, strum: c.guitar, got: new Set(), at: []});
+  dropHand(); // a skipped intro leaves the one of its step
   Object.assign(c.run, {p, ev: p.ev, i: 0});
   box.classList.remove('no');
   box.classList.toggle('by-ear', !!dots.length);
