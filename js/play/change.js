@@ -39,11 +39,11 @@ function nextOne(p, r, level = levelFor(p)) {
   return [...CHANGES.slice(from), ...CHANGES.slice(0, from)].find(c => !c.fits || c.fits(p, r));
 }
 // What the second visit to key p brings in the warm-up, by how the first one went. Its page and its run both ask here.
-// change: the name of the next one, after a steady round, with r, the steps of that round. spot: the hardest note of a round that was not steady, which is practised first. late, slip: how the page says it. Nothing for a plain round.
+// change: the name of the next one, after a steady round, with r, the steps of that round. spot: the hardest note of a round that was not steady, which is practised first. late, slip: how the page says it. Nothing for a plain round, as when the first visit was by microphone and a keyboard came since.
 export function secondVisit(p) {
   const was = lastLap(p.of);
   if (!was || src === 'mic' || !scale(p)) return null;
-  if (!was.steady) return was.hard.length ? {spot: was.hard[0], late: was.late, slip: was.slip} : null;
+  if (!was.steady) return was.late ? {spot: was.hard[0], late: was.late, slip: was.slip} : null;
   const next = nextOne(p, was.r);
   return next ? {change: next.name, r: was.r} : null;
 }
