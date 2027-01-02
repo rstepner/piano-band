@@ -90,7 +90,7 @@ const {asked, struck, touchSays, touched} = await import('../js/play/touch.js');
 const {count, even, gigScore, needed, played, stars} = await import('../js/play/score.js');
 const {fixBars, how: playedHow, lineup, tempo, well} = await import('../js/play/modes.js');
 const {due, grow, levelOf, lifted, turn} = await import('../js/play/keys.js');
-const {levelledUp, youCan} = await import('../js/play/why.js');
+const {levelledUp, ofStep, youCan} = await import('../js/play/why.js');
 const {CH, SC1, SCB, SCL} = await import('../js/content/scales.js');
 const all = () => (save.from = LESSONS.at(-1).id); // every lesson before the last one is behind you
 const dueKey = () => turn(due([...SC1, ...CH]) || SC1[0]).id;

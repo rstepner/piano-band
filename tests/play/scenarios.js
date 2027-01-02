@@ -4584,7 +4584,10 @@ export const SCENARIOS = {
       await run(t, 'prelude', {ledBeat: 60000 / 48, until: '#warm:not([hidden])'});
       const eased = await words(t, SEL.warm);
       must('practice: ' + eased, eased.includes('That was slow practice. To learn it') && (await layers()) === 3);
+      await t.tap('warmGo');
       await t.evalIn(() => import('/js/state.js').then(({save}) => delete save.mode.prelude));
+      await t.tap(SEL.stop('gig3'));
+      await t.tap('needed');
       const good = await whole(0.7 * 56);
       must('all of it: ' + good, /That was all of Prelude in C.*ready for your record deal/.test(good));
       await t.tap('warmGo');
