@@ -5949,7 +5949,8 @@ export const SCENARIOS = {
       const names = await t.evalIn(async () =>
         (await import('/js/play/part.js')).now.parts.map(p => p.id).filter(Boolean),
       );
-      must('a tune you know, and not the Prelude: ' + names, J(names) === J(['L1b']));
+      // L1b was played longest ago, but L3b is the same tune and was taught later
+      must('a tune you know, in its last version, and not the Prelude: ' + names, J(names) === J(['L3b']));
       // between the two tunes that lesson 3 had: the page lets you pick one
       const five = at('odeEven'),
         {pd: two, mine} = doneTo(2),
