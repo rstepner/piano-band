@@ -2022,7 +2022,7 @@ export const SCENARIOS = {
       must('a hard spot is low: ' + (await places()), (await places()) === 'under,none');
     },
   },
-  // the pause: time stands still, the game plays it for you, another speed, one hand alone
+  // the pause: time stands still, the game plays it for you, another speed, one hand alone. Then what its first page has for this run only
   pause: {
     store: J(FULL),
     size: UP,
@@ -2032,7 +2032,7 @@ export const SCENARIOS = {
       await t.play('L3b', {ledBeat: 1224, max: 5});
       await t.tap('music');
       must('nothing moves in a pause', (await changes(t)) === 0);
-      await set(t, 'hear'); // 49 a minute, slower than printed, as it is new
+      await t.tap('hear'); // on the first page. 49 a minute, slower than printed, as it is new
       await t.adv(60000, 'heard it all');
       must('back in the pause after hearing it', await shown(t, SEL.resume));
       await set(t, 'slower', 'slower', 'left');
@@ -2041,6 +2041,32 @@ export const SCENARIOS = {
       const s = await saved(t);
       must('slower', s.mode.L3b.bpm === 41 && /^41 /.test(await words(t, '#big')));
       must('one hand alone does not finish a lesson', !s.fin.L3b && !s.best.L3b);
+      await choose(t, 'L3b');
+      await t.tap('play');
+      await t.play('L3b', {ledBeat: 1463, max: 5});
+      await t.tap('music');
+      await t.tap('settings');
+      must('the settings need the room', !(await shown(t, SEL.slow)) && !(await shown(t, SEL.hear)));
+      await t.tap('settings');
+      await t.tap('slow');
+      const share = await words(t, SEL.slow);
+      must('a tap on Slower: ' + share, share.includes('85% speed'));
+      await t.tap('resume');
+      const bpm = await t.evalIn(async () => (await import('/js/state.js')).g.o.bpm);
+      must('this run is slower: ' + bpm, bpm === 35);
+      must('and nothing of it is saved', (await saved(t)).mode.L3b.bpm === 41);
+      await t.tap('music');
+      const top = () => shown(t, '#ptop');
+      must('it would go on', !(await top()));
+      for (const [says, line] of [
+        ['Left hand', true],
+        ['Right hand', true],
+        ['One hand', false],
+      ]) {
+        await t.tap('oneHand');
+        const now = await words(t, SEL.oneHand);
+        must(`${says}: ${now}`, now === says && (await top()) === line);
+      }
     },
   },
   // off-beats late. Even eighths are right notes, but not as steady.

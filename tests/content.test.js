@@ -242,6 +242,38 @@ test('a part with not one note right gets no praise', async () => {
   assert.equal(told(0).head, p.part);
 });
 
+test('One hand in the pause takes the hand that slipped more', async () => {
+  const {handOf} = await import('../js/play/tale.js'),
+    p = byId('goodKing'),
+    ev = p.ev.map((e, k) => ({...e, k})),
+    both = ev.filter(e => [true, false].every(h => e.n.some(n => left(p, n) === h))).map(e => e.k),
+    of = (lefts, rights, lead = true, timing = []) => {
+      const gone = new Map([
+        ...lefts.map(k => [k, ev[k].n.filter(n => left(p, n))]),
+        ...rights.map(k => [k, ev[k].n.filter(n => !left(p, n))]),
+      ]);
+      return handOf({p, ev, lead, gone, stray: new Map(), bad: new Set(gone.keys()), timing: new Map(timing)});
+    },
+    [a, b, c] = both;
+  assert.equal(of([a, b], [c]), 'l');
+  assert.equal(of([a], [b, c]), 'r');
+  assert.equal(of([a], [b]), '', 'both are alike');
+  assert.equal(of([], []), '', 'nothing went wrong');
+});
+test('a tune that goes slower for one run is practice, whatever its speed', async () => {
+  const {md} = await import('../js/state.js'),
+    {practising, slowest} = await import('../js/play/modes.js'),
+    p = byId('L3b'),
+    was = md.bpm,
+    at = bpm => {
+      md.bpm = bpm;
+      return practising(p, {hand: 'b'});
+    };
+  assert.equal(at(undefined), '');
+  assert.equal(at(slowest(p) - 1), 'slow');
+  assert.equal(at(slowest(p) + 1), 'near');
+  md.bpm = was;
+});
 test('a hand that did not play is named, with its note', async () => {
   const {newRound, review, tale} = await import('../js/play/tale.js'),
     p = byId('goodKing'),
