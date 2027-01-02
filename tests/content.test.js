@@ -668,21 +668,23 @@ test('no bar of a tune is new in the whole tune: each is in a part, or sounds th
     UNCUT,
   );
 });
-test('the bars to find a chord for are bars of the tune after them, with its chords, and each chord has its shape', () => {
-  const steps = LESSONS.flatMap(l => l.parts.filter(p => kind(p) === 'Fits').map(p => [p, l.parts[l.parts.indexOf(p) + 1]]));
-  assert.deepEqual(
-    steps.map(([p]) => p.id),
-    ['susannaFits'],
-  );
-  assert.ok(KIC.Fits && !song(steps[0][0]), 'it has a sign, and is no tune');
-  const [[p, tune]] = steps,
-    FROM = 9, // the chorus
+test('the bars to find a chord for are bars of the tune after them, with its chords, and each chord has its shape', async () => {
+  const {KIC} = await import('../js/draw/art.js'),
+    {song} = await import('../js/music.js'),
+    l = LESSONS.find(l => l.parts.some(p => kind(p) === 'Fits')),
+    k = l.parts.findIndex(p => kind(p) === 'Fits'),
+    [p, next] = l.parts.slice(k);
+  assert.deepEqual([p.id, next.id], ['susannaFits', 'susannaChords']);
+  assert.ok(KIC.Fits && !song(p), 'it has a sign, and is no tune');
+  const FROM = 8, // the chorus: so many bars come before it
     notes = (q, b, lh) =>
       q.ev.filter(e => barNo(q, e.p) === b).flatMap(e => e.n.filter(n => !!n.lh === lh).map(n => n.m));
   p.h.forEach((ch, b) => {
-    assert.deepEqual(notes(p, b, false), notes(tune, FROM - 1 + b, false).slice(0, notes(p, b, false).length), `bar ${b + 1}`);
-    assert.equal(tune.h[((FROM - 1 + b) * tune.bar) / tune.hb], ch);
-    assert.deepEqual(Object.keys(p.shapes[ch]).map(Number), notes(tune, FROM - 1 + b, true), ch);
+    const own = notes(p, b, false);
+    // the last bar of the tune also leads into the next line
+    assert.deepEqual(own, notes(next, FROM + b, false).slice(0, own.length), `bar ${b + 1}`);
+    assert.equal(next.h[((FROM + b) * next.bar) / next.hb], ch);
+    assert.deepEqual(Object.keys(p.shapes[ch]).map(Number), notes(next, FROM + b, true), ch);
   });
 });
 test('the two-note chords of the waltz have fingers, the same on the page and under the hand', () => {
@@ -1416,6 +1418,7 @@ test('the job of a booking: its words, the two bars without the band, and when i
 
 test('the wedding: every tune for it has a note to hold, never as long as the time before', async () => {
   const {inStay, jobDone, stayIn, stayOf, staying} = await import('../js/play/jobs.js'),
+    {lasts, straight, swung} = await import('../js/music.js'),
     all = BOOKINGS.filter(p => p.places.includes('wedding'));
   assert.ok(all.length);
   for (const p of all) {

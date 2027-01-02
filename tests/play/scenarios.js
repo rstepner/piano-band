@@ -3689,7 +3689,11 @@ export const SCENARIOS = {
         ],
         last = 10; // the first tune
       for (const secs of [300, 780]) {
-        const save = {...start, pd: {...start.pd, [id]: {0: 1}}, day: [day[0], made, made.map((_, i) => +(i < last)), last, secs]};
+        const save = {
+          ...start,
+          pd: {...start.pd, [id]: {0: 1}},
+          day: [day[0], made, made.map((_, i) => +(i < last)), last, secs],
+        };
         await t.evalIn(([k, s]) => (localStorage[k] = s), [KEY, J(save)]);
         await t.reload();
         await t.enter('career');
