@@ -2068,9 +2068,7 @@ export const SCENARIOS = {
       await choose(t, 'L1b');
       await t.tap('play');
       await t.play('L1b', {ledBeat: 750, max: 3});
-      const keys = await t.evalIn(async () =>
-        (await import('/js/state.js')).g.ev.slice(3, 8).map(e => e.n[0].m),
-      );
+      const keys = await t.evalIn(async () => (await import('/js/state.js')).g.ev.slice(3, 8).map(e => e.n[0].m));
       for (const m of keys) {
         await t.press(m);
         await t.adv(300);
