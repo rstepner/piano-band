@@ -595,7 +595,11 @@ function stepsLeft(l) {
     all = learned(l),
     missed = p => p === tuneOf(l) && !yours(p), // had already, so its parts wait behind a button
     left = stepsOf(l).flatMap((p, k) =>
-      !done[k] || all ? [...bitsOf(l, k), MAKE.step(l.id, k), ...(p.face ? [MAKE.faces(p.id)] : [])] : missed(p) ? [MAKE.step(l.id, k, true)] : [],
+      !done[k] || all
+        ? [...bitsOf(l, k), MAKE.step(l.id, k), ...(p.face ? [MAKE.faces(p.id)] : [])]
+        : missed(p)
+          ? [MAKE.step(l.id, k, true)]
+          : [],
     );
   return [...left.filter(x => x.leads), ...left.filter(x => !x.leads)];
 }
@@ -1209,26 +1213,34 @@ function foot() {
       ? 'plays it once more'
       : faces
         ? 'plays the one you picked'
-      : end
-        ? now.day
-          ? 'goes home'
-          : 'ends it'
-        : now.just < 0
-          ? 'starts it'
-          : 'goes on',
-    low = end && now.day ? 'brings one more' : now.just >= 0 && now.just !== now.k && !onceMore() ? 'plays the last one again' : '',
+        : end
+          ? now.day
+            ? 'goes home'
+            : 'ends it'
+          : now.just < 0
+            ? 'starts it'
+            : 'goes on',
+    low =
+      end && now.day
+        ? 'brings one more'
+        : now.just >= 0 && now.just !== now.k && !onceMore()
+          ? 'plays the last one again'
+          : '',
     tap = timer
       ? 'Tap the page to wait.'
       : unpicked
         ? 'Tap a card to hear it.'
-      : waits()
-        ? piano
-          ? ''
-          : `Tap the yellow button to ${end ? (now.day ? 'go home' : 'end') : now.just < 0 ? 'start' : 'go on'}.` // no key does it by microphone
-        : onceMore() && piano
-          ? ''
-          : `Tap the page to ${onceMore() ? 'play it once more' : 'go on'}.`;
-  const says = [piano && now.ready && !unpicked && `A key at the top ${top}${low ? `, one at the bottom ${low}` : ''}.`, tap]
+        : waits()
+          ? piano
+            ? ''
+            : `Tap the yellow button to ${faces ? 'play it' : end ? (now.day ? 'go home' : 'end') : now.just < 0 ? 'start' : 'go on'}.` // no key does it by microphone
+          : onceMore() && piano
+            ? ''
+            : `Tap the page to ${onceMore() ? 'play it once more' : 'go on'}.`;
+  const says = [
+    piano && now.ready && !unpicked && `A key at the top ${top}${low ? `, one at the bottom ${low}` : ''}.`,
+    tap,
+  ]
     .filter(Boolean)
     .join(' ');
   if (says !== box.querySelector('.foot').textContent) box.querySelector('.foot').textContent = says;
@@ -1424,7 +1436,9 @@ function drawSigns() {
     (box.querySelector('.tell > div').innerHTML =
       (before ? wentLines(was, brief) : '') +
       (more ? '' : `${head ? `<small>${[head, time].filter(Boolean).join(', ')}</small>` : ''}<h2>${name}</h2>`) +
-      (what && (all || more || twice || faces || !(was?.taught || was?.went?.then)) ? `<p>${withBand(what)}</p>` : '') +
+      (what && (all || more || twice || faces || !(was?.taught || was?.went?.then))
+        ? `<p>${withBand(what)}</p>`
+        : '') +
       (why && (!before || waits()) ? `<p>${why}</p>` : '') +
       (asks ? `<p>${asks}</p>` : '') +
       (more || all || brief ? '' : friendNew(parts[k])));
@@ -1495,7 +1509,8 @@ function drawSigns() {
   box.querySelector('[data-w=delay]').hidden = !delay;
   // the animation its lesson started with, once more. While you choose how to put a tune right it stays out of the way
   const l = lessonAt();
-  box.querySelector('[data-w=idea]').hidden = more || all || faces || ease || delay || !l || unseen(l) || !showOf(l);
+  box.querySelector('[data-w=idea]').hidden =
+    more || all || faces || ease || delay || !l || unseen(l) || !showOf(l);
   foot();
   fit(before && (() => write(true)), !music && !hands.length && !faces && picture);
   // where there was no room for it, the next page says it

@@ -58,6 +58,7 @@ const ANDANTE = 'C4 C4 E4 E4 G4 G4 E4:1 F4 F4 D4 D4 B3 B3 G3:1 C4 C4 E4 E4 G4 G4
   STEPS = 'C3:1 r:1 C3:1 r:1 B2:1 r:1 B2:1 r:1 C3:1 r:1 C3:1 r:1 D3:1 r:1 ';
 
 // ---------- one tune with three left hands ----------
+// what the three have in common
 const ODE = {
   bar: 4,
   hb: 2,
@@ -79,10 +80,7 @@ const odeRock = tune({
   ],
   src: 'ftp/BeethovenLv/ode/ode.ly bars 1-8, soprano, as in L1b. Printed in G, moved to C. Left hand written for the game',
   ...ODE,
-  hand: {
-    keys: {48: 5, 52: 3, 55: 1, 60: 1, 62: 2, 64: 3, 65: 4, 67: 5},
-    text: 'Both hands in C position. The left hand rocks: bottom, top, middle, top.',
-  },
+  hand: {keys: ODE_KEYS, text: 'Both hands in C position. The left hand rocks: bottom, top, middle, top.'},
   left: rock('CC CC CC CG CC CC CC G') + 'C3+E3+G3:2',
 });
 // The same tune with each left hand you know by now. After odeRock you pick one (facesPart() in play/rehearsal.js). face: what the left hand plays, as its card says it
@@ -93,7 +91,10 @@ export const FACES = [
     face: 'Whole chords',
     src: 'The tune of odeRock. Left hand written for the game',
     ...ODE,
-    hand: {keys: ODE_KEYS, text: 'Both hands in C position. The left hand presses all three keys of its chord at once.'},
+    hand: {
+      keys: ODE_KEYS,
+      text: 'Both hands in C position. The left hand presses all three keys of its chord at once.',
+    },
     left: CLOSE('CCC', 4) + CLOSE('CG', 2) + CLOSE('CCC', 4) + CLOSE('GC', 2),
   }),
   tune({
@@ -102,7 +103,10 @@ export const FACES = [
     face: 'Broken chords',
     src: 'The tune of odeRock. Left hand written for the game',
     ...ODE,
-    hand: {keys: ODE_KEYS, text: 'Both hands in C position. The left hand breaks the chord: bottom, middle, top, middle.'},
+    hand: {
+      keys: ODE_KEYS,
+      text: 'Both hands in C position. The left hand breaks the chord: bottom, middle, top, middle.',
+    },
     left: 'C3 E3 G3 E3 '.repeat(3) + 'C3 G3 B2 G3 ' + 'C3 E3 G3 E3 '.repeat(3) + 'B2 G3 C3+E3+G3:2',
   }),
   odeRock,
