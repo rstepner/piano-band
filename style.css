@@ -5249,7 +5249,9 @@ html:not(.upright) .tell:has(:is(.solo, .delay):not([hidden])) {
     margin-right: calc(120 * var(--u));
   }
 }
-html:not(.upright) .tell:has(.ease:not([hidden]) ~ :is(.solo, .delay):not([hidden])) > div:first-child {
+html:not(.upright)
+  .tell:has(:is(.ease:not([hidden]) ~ :is(.solo, .delay), [data-w='idea']:not([hidden]) ~ .solo):not([hidden]))
+  > div:first-child {
   margin-right: calc(156 * var(--u));
 }
 html:not(.upright) .tell:has(.solo:not([hidden]) ~ .delay:not([hidden])) > div:first-child {

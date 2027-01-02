@@ -88,6 +88,32 @@ const choose = async (t, id) => {
   await t.evalIn(async id => (await import('/js/screens/home.js')).choose(id), id);
   await t.adv(100, 'choose ' + id);
 };
+// A player of its own speed: beat seconds a beat as printed, so in swing its pairs are even. The first note after a count-in is on the beat, and then each comes when this player is ready. The speaker is 30 ms late, and the message takes 6.
+// stops: what each stop says. led: did the band lead all the way? per: its speed at the end
+const ownSpeed = (t, beat) =>
+  t.evalIn(async beat => {
+    const [state, sound] = await Promise.all([import('/js/state.js'), import('/js/sound.js')]),
+      stops = [];
+    let led = true,
+      per = 0;
+    for (let guard = 0; state.g && guard < 9; guard++) {
+      const {g} = state,
+        from = g.t0,
+        on = () => state.g === g && g.t0 === from;
+      let at = from + g.ev[g.i0].p * g.per + 0.036;
+      per = g.per;
+      for (const e of g.ev.slice(g.i0)) {
+        while (on() && sound.ctx.currentTime < at) await robot.advance(10);
+        if (!on()) break;
+        led &&= g.lead;
+        for (const n of e.n) await robot.press(n.m);
+        at += (g.ev[g.ev.indexOf(e) + 1]?.p - e.p) * beat;
+      }
+      for (let i = 0; on() && i < 500; i++) await robot.advance(20);
+      if (state.g) stops.push(document.querySelector('#turn').textContent);
+    }
+    return {stops, led, per};
+  }, beat);
 // the minute of the chase that opens the warm-up: only its own scenario plays it
 const passChase = async t => {
   if ((await words(t, '#warm .tell h2')) === 'A minute of the chase') await t.tap('warmSkip');
@@ -2321,30 +2347,7 @@ export const SCENARIOS = {
       await passTurn(t);
       await t.tap('warmGo');
       await t.adv(100);
-      // the first note after a count-in is on the beat, and then each comes when this player is ready. The speaker is 30 ms late, and the message takes 6
-      const {stops, led, per} = await t.evalIn(async beat => {
-        const [state, sound] = await Promise.all([import('/js/state.js'), import('/js/sound.js')]),
-          stops = [];
-        let led = true,
-          per = 0;
-        for (let guard = 0; state.g && guard < 9; guard++) {
-          const {g} = state,
-            from = g.t0,
-            on = () => state.g === g && g.t0 === from;
-          let at = from + g.ev[g.i0].p * g.per + 0.036;
-          per = g.per;
-          for (const e of g.ev.slice(g.i0)) {
-            while (on() && sound.ctx.currentTime < at) await robot.advance(10);
-            if (!on()) break;
-            led &&= g.lead;
-            for (const n of e.n) await robot.press(n.m);
-            at += e.sp * beat;
-          }
-          for (let i = 0; on() && i < 500; i++) await robot.advance(20);
-          if (state.g) stops.push(document.querySelector('#turn').textContent);
-        }
-        return {stops, led, per};
-      }, 60 / 42);
+      const {stops, led, per} = await ownSpeed(t, 60 / 42);
       must('it stops once, and says why: ' + J(stops), J(stops) === J(['The band slows down for you From bar 1']));
       must('the band leads all the way, at your speed: ' + per, led && Math.abs(per - 60 / 42) < 0.03);
       await t.adv(500, 'the page after it');
@@ -2360,6 +2363,20 @@ export const SCENARIOS = {
         return tempo(byId('odeEven'));
       });
       must('the next run starts at that speed: ' + next, Math.abs(next - 42) <= 1);
+    },
+  },
+  // the same in swing, by a player whose pairs are even: the band takes the speed of its beats, and not that of its longest step
+  'behind-swing': {
+    store: J(FULL),
+    async run(t) {
+      await choose(t, 'L24b');
+      await t.tap('play');
+      await t.adv(100);
+      const bpm = await t.evalIn(async () => (await import('/js/state.js')).g.o.bpm),
+        own = 60 / (0.9 * bpm),
+        {stops, led, per} = await ownSpeed(t, own);
+      must('it stops once: ' + J(stops), J(stops) === J(['The band slows down for you From bar 1']));
+      must(`at your speed: ${per} for ${own}`, led && Math.abs(per - own) < 0.03 * own);
     },
   },
   // five notes come much too fast, and then none: the band stops and says that you were ahead of it
