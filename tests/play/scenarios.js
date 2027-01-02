@@ -5405,7 +5405,7 @@ export const SCENARIOS = {
     },
   },
   // after the four chords of the loop the same chords come in three styles, one after another and each with its word first. Nothing is judged or kept
-  styles: {
+  'loop-styles': {
     store: J({...FULL, ...doneTo(upTo(5))}),
     async run(t) {
       const l = at('L26a'),
