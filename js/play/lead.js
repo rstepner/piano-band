@@ -45,7 +45,7 @@ import {free} from './chart.js';
 import {beatAt, loose} from './feel.js';
 import {length, players} from './ladder.js';
 import {how} from './modes.js';
-import {inStep} from './pedal.js';
+import {inStep, lastHeld} from './pedal.js';
 import {lastOpen} from './progress.js';
 import {rewound} from './recorder.js';
 import {PAIRS, STEADY} from './score.js';
@@ -471,6 +471,7 @@ function countAloud(pos) {
 // Go past the notes that were played and those that are too late now. True when that stopped the band.
 function dropLate(now) {
   while (g.i < (g.step ? g.step.b + 1 : g.ev.length) && (g.st[g.i] || now - lat() > dueAt(g.i) + late())) {
+    if (g.i === g.ev.length - 1 && lastHeld()) break;
     if (g.ev[g.i].jam) g.st[g.i] ||= 1; // in a solo nothing is missed
     if (!g.st[g.i] && soonDone(g.i)) tooSoon(g.i);
     if (!g.st[g.i]) {
@@ -566,6 +567,7 @@ const lat = () => heardLate() + g.lag; // and so is your piano, see g.lag
 
 // key m was pressed at time ts of the page
 export function key(m, ts) {
+  if (lastHeld()) return; // all the notes are played
   const t = struckAt(ts),
     heard = t - lat(),
     before = g.rest?.on && g.i < g.rest.k; // the last note before the rest may still come

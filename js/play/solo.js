@@ -6,9 +6,10 @@ import {list} from '../util.js';
 // the name of a note as it is said: E flat
 export const inWords = s => s.replace(/b$/, ' flat').replace('#', ' sharp');
 
-// the bar of your own that a key at beat x is in. It may begin half a beat early
-const EARLY = 0.5;
-const ownBar = (p, x) => [barNo(p, x), barNo(p, x + EARLY)].find(b => p.jam.bars.includes(b));
+// the bar of your own that a key at beat x is in. The solo may begin half a beat early, and a key a hair before the line, by HAIR beats, is the first one of the next bar
+const EARLY = 0.5,
+  HAIR = 0.2;
+const ownBar = (p, x) => [HAIR, 0, EARLY].map(d => barNo(p, x + d)).find(b => p.jam.bars.includes(b));
 
 let last = -1; // the rule that spoke the last time, in this visit
 // made: the keys of the solo in their order, {m, x}: the key and its beat. The first rule that fits speaks, but not the one of the last time when another one fits too.

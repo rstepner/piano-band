@@ -1955,7 +1955,8 @@ export const SCENARIOS = {
   handAway: {
     store: J(NEW),
     async run(t) {
-      const hand = () => shown(t, '#teach .pic .hand'),
+      // its box, as checkVisibility() says yes to a part of a drawing that has display: none
+      const hand = () => t.evalIn(() => !!document.querySelector('#teach .pic .hand')?.getBoundingClientRect().width),
         asks = () => shown(t, SEL.taughtHand),
         part = async (n, open) => {
           const star = Object.fromEntries(Array.from({length: open}, (_, v) => ['gig' + v, 2]));
@@ -4228,7 +4229,7 @@ export const SCENARIOS = {
         'the last lesson is the day: ' + J(lost.day[1]),
         lost.day[1][at2][0] === 'redo' && road(lost).every(x => x[0] === 'redo' && x[1] === l3),
       );
-      must('and the encore is still there', lost.day[1].at(-1)[0] === 'encore');
+      must('and the encore is still there: ' + J([was.day[1], lost.day[1]]), lost.day[1].at(-1)[0] === 'encore');
       must('what was learned stays', J([lost.pd, lost.mine]) === J([was.pd, was.mine]));
       await t.reload();
       says(await sign(), 'Go on with today', 'Lesson 3: Five keys');
@@ -7165,7 +7166,7 @@ export const SCENARIOS = {
         must(`the warm-up and three signs in a row fit at ${size}: ${[n, out, rows]}`, n === 4 && !out && rows === 1);
       }
       await t.tap('[data-keys]');
-      must('the key you left longest: ' + (await name()), (await name()) === 'G major scale');
+      must('the key you left longest: ' + (await name()), (await name()) === 'G major'); // its scale: the page of its chords says so
       await t.tap('profile');
       await t.tap('homeBtn');
       must('the arrow of the profile leads to the rehearsal', (await screen(t)) === 'pick');

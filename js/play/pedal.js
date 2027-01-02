@@ -105,6 +105,13 @@ function released() {
   g.held = ctx.currentTime - h.t;
   if ((!g.lead && h.k !== g.i - 1) || h.lap !== g.laps.length) return;
   if (g.r.length < 3 && !(g.lead && g.p.held)) return; // your speed is not known yet. A piece about long notes counts them from the first one on, once the band leads
-  const e = g.ev[h.k];
-  if (isLong(g.p, e) && ctx.currentTime - h.t < lasts(e) * g.per * 0.55) cut(h.k);
+  if (tooShort(h)) cut(h.k);
+}
+// is h, the note you hold, a long one, and would it be let go too soon if its key came up now?
+const tooShort = h => isLong(g.p, g.ev[h.k]) && ctx.currentTime - h.t < lasts(g.ev[h.k]) * g.per * 0.55;
+// The last note of a piece about long notes, with the band, while its key is down: the run waits until it is let go, or was held for long enough. Else it could not be measured, as a run ends when its last note is struck.
+export function lastHeld() {
+  const h = g.hold;
+  if (!h || !g.p.held || g.p.loop || g.step || seq || src === 'mic') return false;
+  return h.k === g.ev.length - 1 && h.lap === g.laps.length && tooShort(h);
 }

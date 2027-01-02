@@ -791,12 +791,14 @@ const leading = (l, k, part) => ({
   go: () => part.go(unseen(l) ? () => copy(l, true) : undefined),
 });
 // p: the tune, which is another one than that of the lesson only while you choose
+// Over the second tune of a hard lesson (next in content/lessons.js). On the first page of a sitting the small line has the name of the lesson, so there it stands under the name of the part.
+const ANOTHER = 'The same two hands in another tune';
 const bitsOf = (l, k, p = stepsOf(l)[k]) =>
   buildUp(p).map((x, j) => ({
     ...x,
     ...(!j && k === leadOf(l) && leading(l, k, x)),
     ...(!j && canPick(l) && tunesOf(l).includes(p) && choosing(l, k, p)),
-    ...(!j && p.next && {head: 'The same two hands in another tune'}),
+    ...(!j && p.next && {another: true}),
     ...(!j && says(l, k)),
     as: ['bit', l.id, k, j],
   }));
@@ -1703,7 +1705,9 @@ function drawSigns() {
       head = song
         ? esc(short(song)) + (k ? `, ${k + 1} of ${parts.length}` : '')
         : k
-          ? `Next, ${k + 1} of ${parts.length}`
+          ? parts[k]?.another
+            ? ANOTHER
+            : `Next, ${k + 1} of ${parts.length}`
           : lesson
             ? `Lesson ${lesson.t}`
             : big
@@ -1766,6 +1770,7 @@ function drawSigns() {
       (what && !wordless && (all || more || twice || aside || faces || !(was?.taught || was?.went?.then))
         ? `<p>${withBand(what)}</p>`
         : '') +
+      (!k && !more && !all && parts[k].another ? `<p>${ANOTHER}.</p>` : '') +
       (why && (!before || waits()) ? `<p>${why}</p>` : '') +
       (all && now.asks ? whenPart(now.said) : '') +
       (asks ? `<p>${asks}</p>` : '') +

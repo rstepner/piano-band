@@ -625,6 +625,9 @@ test('a gap in a solo is a beat or more without a new key, and a silent bar is n
   assert.equal(say(5, 6, 7), line('One'), 'or the first');
   assert.equal(say(4, 5, 7, 8, 8.5, 9, 9.5), line('Two'), 'or one between');
   assert.equal(say(4, 8, 20, 24), line('Four'));
+  assert.equal(say(7.95), line('One'), 'a hair before the line is the next bar');
+  assert.equal(say(4, 5, 6, 7, 7.95), line('One'), 'which is then not a silent one');
+  assert.equal(say(4, 5, 6, 7, 7.5), '', 'half a beat before it is still the bar before');
 });
 test('a pedal that stayed down at a third of its marks is told, when nothing else is to fix', async () => {
   const {review} = await import('../js/play/tale.js'),
@@ -2917,7 +2920,7 @@ test('after the finale the sign asks for no concert, and the page says only what
       },
       pd: Object.fromEntries(LESSONS.map(l => [l.id, Object.fromEntries(l.parts.map((_, k) => [k, 1]))])),
       mine: Object.fromEntries(LESSONS.map(l => [tuneOf(l).id, 1])),
-      ...{back: {}, song: {}, star: {['gig' + HALL]: 3}},
+      ...{back: {}, song: {h: ['C', 'Am', 'F', 'G'], tune: [[0, 4, 64]]}, star: {['gig' + HALL]: 3}},
     },
     sign = fin => {
       Object.assign(save, hall, {fin: {'own-hall': 1, ...fin}});
