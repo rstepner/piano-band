@@ -3255,7 +3255,7 @@ test('the places to begin at go from lesson 1 up to the one the dream found, eac
     }
 });
 test('every place can be reached, is a lesson, and has a steady tune from before it that can bring the drummer', () => {
-  const places = new Set(dreams().map(placeOf));
+  const places = new Set(dreams().map(res => placeOf(res)));
   assert.deepEqual(
     // two of them lead to lesson 5
     [...new Set([...places].map(p => at(p.lesson) + 1))].sort((a, b) => a - b),

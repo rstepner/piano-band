@@ -3232,12 +3232,21 @@ export const SCENARIOS = {
       await says(
         'page',
         'That was The Cuckoo, with your band.',
-        'Lesson 3 learned',
         'Done for today',
         'Tomorrow Ode to Joy comes back.',
         'One more lesson',
         'When will you play next?',
       );
+      const row = await t.evalIn(() => {
+        const text = document.querySelector('#warm .tell > div'),
+          tops = [...text.querySelectorAll('.when button')].map(b => b.getBoundingClientRect().top);
+        return tops.length === 4 && new Set(tops).size === 1 && text.scrollHeight <= text.clientHeight + 1;
+      });
+      must('the four answers are in one row, and nothing is cut', row);
+      // on this low page the lesson gives way to the question
+      await t.resize(WIDE.width, WIDE.height);
+      await says('page', 'That was The Cuckoo, with your band.', 'Lesson 3 learned', 'When will you play next?');
+      await t.resize(808, 336);
       must('how far the gig is gives way: ' + (await page()), !(await page()).includes('before your garage gig'));
       must('once asked: ' + J((await saved(t)).asked), J((await saved(t)).asked) === J(['2026-01-15', 1]));
       await t.adv(15000);
@@ -5855,12 +5864,19 @@ export const SCENARIOS = {
       must('all of it', (await run('ev')).length === 192);
       const badly = Object.fromEntries(Array.from({length: 100}, (_, i) => [4 * i + 1, 'wrong'])),
         whole = {dur: [0.5], beat: 900, ledBeat: 1000, every: 400};
-      await t.play('all', {...whole, slips: badly, until: SEL.warm + ':not([hidden] *)'});
+      // the bars that stop the band go well when they are practised. If not, the band would go on slower, and so slow it is no try
+      const played = async () => {
+        await t.play('all', {...whole, slips: badly, until: 'body:not(.led)'});
+        await t.play('the bars that stopped it', {...whole, until: 'body.led'});
+        must('at its speed again', (await t.evalIn(async () => (await import('/js/state.js')).g.o.bpm)) === 56);
+        await t.play('all', {...whole, slips: badly, until: SEL.warm + ':not([hidden] *)'});
+      };
+      await played();
       must('a second try: ' + (await page()), (await page()).includes('164 makes it yours'));
       await t.tap('warmGo');
       await t.play('the worst bars', {...whole, until: 'body.led'});
       await t.play('the worst bars, slower', {...whole, ledBeat: 1250, until: 'body:not(.fix)'});
-      await t.play('all', {...whole, slips: badly, until: SEL.warm + ':not([hidden] *)'});
+      await played();
       const last = await page();
       must('enough for today: ' + last, last.includes('The whole song is here when you come back.'));
       await t.tap('warmGo');
@@ -6140,18 +6156,20 @@ export const SCENARIOS = {
       await t.tap('music');
       await t.tap('settings');
       must('what the band needs', await shown(t, '#pcable'));
-      await t.tap('leave');
-      const friend = await t.evalIn(async () => {
-        const [{friend}, {ctx}, {byId}] = await Promise.all([
+      // still in the pause, as leaving closes the microphone
+      const [by, friend] = await t.evalIn(async () => {
+        const [{friend}, {ctx}, {byId}, {src}] = await Promise.all([
             import('/js/play/band.js'),
             import('/js/sound.js'),
             import('/js/content/pieces.js'),
+            import('/js/state.js'),
           ]),
           before = robot.sounds();
         friend(byId('mary'), 0, 'C', ctx.currentTime, 0.5, 0);
-        return robot.sounds() - before;
+        return [src, robot.sounds() - before];
       });
-      must(`no friend on guitar where the game hears the room: ${friend} sounds`, friend === 0);
+      must(`no friend on guitar where the game hears the room: ${by}, ${friend} sounds`, by === 'mic' && friend === 0);
+      await t.tap('leave');
     },
   },
   // a page left open on a phone: a newer game is loaded once at home, never in a run, and never again for the same one
@@ -6447,7 +6465,8 @@ export const SCENARIOS = {
       // the rounds by ear begin after lesson 3, so here one comes before the line to read. It has a page of its own, and is no run
       must('and what comes next: ' + (await page()), /Next, 2 of .*Play it back/s.test(await page()));
       await t.tap('warmGo');
-      must('and it plays', (await shown(t, '#copy')) && (await words(t, '#copy .learn')) === 'Listen.');
+      must('and it plays', (await stepNow(t)) === 'ear');
+      await heardIt(t);
     },
   },
   // a scale against the clock: the first even sprint makes the ghost, and a faster one beats it. A wrong key costs time, and a pause does not
