@@ -850,6 +850,12 @@ body.hush #dots {
 .twin {
   color: var(--plum);
 }
+/* where the first bar of the next line ends, beside the last bar of this one (peek() in sheet.js) */
+#peek path {
+  stroke: var(--plum);
+  stroke-width: 1.5;
+  stroke-opacity: 0.55;
+}
 /* where the music is now: the bar you are in, its beats, and the bar where the next line begins (here() in sheet.js) */
 .bar.here {
   fill: var(--teal);

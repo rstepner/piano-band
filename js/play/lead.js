@@ -37,7 +37,7 @@ import {
   strayed,
   uncover,
 } from '../draw/sheet.js';
-import {dance, hideKeys, say, show, showHand} from '../draw/stage.js';
+import {dance, hideKeys, placeKeys, say, show, showHand} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
 import {sounds} from '../piano/own.js';
 import {loose} from './feel.js';
@@ -519,6 +519,10 @@ export function inBar() {
     x < from - 1e-6 ? 0 : barLen(g.p, b),
     Math.floor(at - barFrom(g.p, b) + 1e-6) + 1,
   );
+  // the first bar of the next line has come into sight: the keyboard makes room for it
+  const q = page.peek?.q ?? -1;
+  if (q >= 0 && q !== g.peekAt && !$('keys').hidden) placeKeys();
+  g.peekAt = q;
 }
 
 // what you hear is a little behind the clock, more so on a wireless speaker

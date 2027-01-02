@@ -352,6 +352,7 @@ ADR 0001 says why it stands still.
 - **Where you are:** `here()` in `js/draw/sheet.js`, told once a frame by `inBar()` in `js/play/lead.js`.
 - **Half a chord:** while the music waits for the rest of it, the notes that are down already have the colour of a played note (`downs()` in `js/draw/sheet.js`).
 - **The next line:** `lineAt()` in `js/draw/sheet.js`. At least two lines show wherever they can be read. `twins()` are the copies for the next round of a scale.
+  - **Where only one line fits:** `peek()` in the same file. In the last bar of the line, the first bar of the next one comes into sight, where it will stand when its line comes. The bars between the two go, and nothing moves.
 - **The keyboard with the keys to press:** `beside()` in `js/draw/stage.js`. It never lies on the next line, as you read ahead there. In a solo it lies over the empty upper staff.
 - **Too early, too late:** `offTime()` in `js/draw/sheet.js` draws the red mark, on the left of a note that came too early and on the right of one that came too late.
 - **The wrong key you struck:** `js/draw/ghost.js` puts it beside the note that was due, for a second and a half. `strayed()` in `js/draw/sheet.js` says when: not in a gig, the dream or the finale.

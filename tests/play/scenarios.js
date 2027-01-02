@@ -2174,6 +2174,59 @@ export const SCENARIOS = {
     store: J(FULL),
     size: {width: 932, height: 430},
     async run(t) {
+      // on a small phone with one line: in its last bar, the first bar of the next one is in sight, where it stays when its line comes
+      await t.resize(808, 336);
+      await choose(t, 'L3b');
+      await t.tap('play');
+      const look = () =>
+        t.evalIn(async () => {
+          const {page} = await import('/js/draw/sheet.js'),
+            lines = [...document.querySelectorAll('#score .sys')],
+            bar = document.querySelector('#score .bar.here'),
+            L = lines.indexOf(bar?.closest('.sys')),
+            bars = [...(lines[L]?.querySelectorAll('.bar') || [])],
+            first = k => {
+              const head = lines[k]?.querySelector(`[data-i="${page.lineOf.indexOf(k)}"] ellipse`);
+              if (!head || lines[k].style.display === 'none') return '';
+              const id = lines[k].getAttribute('clip-path')?.match(/#(\w+)/)[1],
+                cut = id && document.getElementById(id).firstElementChild,
+                x = +head.getAttribute('cx'),
+                from = cut ? +cut.getAttribute('x') : 0,
+                {left, top} = lines[k].querySelector('.bar').getBoundingClientRect();
+              if (cut && (x < from || x > from + +cut.getAttribute('width'))) return '';
+              return [left, top].map(Math.round).join();
+            };
+          return {
+            K: page.K,
+            n: lines.length,
+            L,
+            last: bars.length > 1 && bars.at(-1) === bar,
+            cut: !!lines[L]?.getAttribute('clip-path'),
+            next: first(L + 1),
+            own: first(L),
+          };
+        });
+      const peeks = []; // where the first bar of each line was, before its line came
+      let at = {L: 0, n: 2};
+      for (let k = 0; at.L + 1 < at.n && k < 60; k++) {
+        await run(t, 'L3b', {max: 1, ledBeat: 1224});
+        const was = at.L;
+        at = await look();
+        must('one line on a small phone: ' + at.K, at.K === 1);
+        if (at.L > was)
+          must(`line ${at.L} came where its bar was: ${peeks[at.L]}, ${at.own}`, at.own === peeks[at.L]);
+        if (at.L + 1 === at.n) break;
+        must(`the next line is in sight in the last bar only, note ${k}: ${J(at)}`, !!at.next === at.last);
+        if (!at.cut) continue;
+        must('it stays where it is', (peeks[at.L + 1] ??= at.next) === at.next);
+      }
+      must(
+        'at the end of every line: ' + J(peeks),
+        at.n > 1 && at.L + 1 === at.n && peeks.filter(Boolean).length === at.n - 1,
+      );
+      await t.tap('music');
+      await t.tap('leave');
+      await t.resize(932, 430);
       await choose(t, 'L16b');
       await t.tap('play');
       const lines = () =>

@@ -10,7 +10,7 @@ import {fingering} from './fingering.js';
 import {MEMBERS, SOLOIST} from '../content/members.js';
 import {band, dress, image, member, parts, pianist, put, turnBy, you} from './people.js';
 import {DREAM, NIGHT, beam, frame, matOf, matYou, room, spotOf, standing, things} from './places.js';
-import {bare, dots, draw, evs, fence, here, mark, onPage, page, pg, redraw} from './sheet.js';
+import {bare, dots, draw, evs, fence, here, mark, onPage, page, peekBox, pg, redraw, uncut} from './sheet.js';
 import {asked, heard, soloLeads} from '../play/touch.js';
 import {edge, win} from '../screens/edges.js';
 import {tuneComes} from '../play/ladder.js';
@@ -56,14 +56,16 @@ function beside() {
     words = document.body.classList.contains('words') && $('say').getBoundingClientRect(),
     up = $('say').classList.contains('up'),
     from = $('lane').getBoundingClientRect().top + top,
-    notes = evs();
+    notes = evs(),
+    peek = peekBox(); // the first bar of the next line, which you read now
   // from where to where the notes of each line reach, with what stands under them
   const lines = places
     .map((place, k) => {
       const own = notes
-        .filter((_, j) => lineOf[j] === shown[k])
+        .filter((_, j) => lineOf[j] === shown[k] && uncut(j))
         .flatMap(e => e.els)
         .map(e => e.getBoundingClientRect());
+      if (peek) own.push(peek);
       return {
         L: shown[k],
         low: Math.max(...own.map(r => r.bottom)),
@@ -89,11 +91,12 @@ function beside() {
     left = win.w - edge.r - w - 8;
     over = foot - h;
   } else {
-    const note = notes[i].els[0].getBoundingClientRect();
+    const note = notes[i].els[0].getBoundingClientRect(),
+      between = peek && note.left - w - 8 >= peek.right + 8; // the bars that are out of sight leave room
     left =
-      note.right < win.w - edge.r - w - 16
+      !between && note.right < win.w - edge.r - w - 16
         ? win.w - edge.r - w - 8
-        : Math.max(edge.l + 4, Math.min(edge.l + 84, note.left - w - 8)); // clear of the pause button, if it can be
+        : Math.max(edge.l + 4, Math.min(peek ? peek.right + 8 : edge.l + 84, note.left - w - 8)); // clear of the pause button, if it can be
     over = Math.max(edge.t + 4, lines[mine].low - h);
   }
   style.setProperty('--x', left + 'px');
@@ -121,9 +124,13 @@ function overSolo(w, h) {
   const x0 = score.left,
     y0 = score.top + places[k].y,
     ends = b => [+b.getAttribute('x'), +b.getAttribute('x') + +b.getAttribute('width')],
-    across = bars.filter(b => b.parentNode === sys && jam.bars.some(j => barOn(j) === b)).flatMap(ends),
+    peek = peekBox(),
+    seen = bars.filter((b, q) => b.parentNode === sys && (!peek || q === page.peek.b)), // of this line
+    across = seen.filter(b => jam.bars.some(j => barOn(j) === b)).flatMap(ends),
     [from, to] = [Math.min(...across), Math.max(...across)],
-    notes = [...sys.querySelectorAll('.ev')].map(e => ({i: +e.dataset.i, box: e.getBBox()})),
+    notes = [...sys.querySelectorAll('.ev')]
+      .map(e => ({i: +e.dataset.i, box: e.getBBox()}))
+      .filter(e => uncut(e.i)),
     due = notes.filter(e => e.i >= i || jam.bars.includes(barNo(g.p, g.p.ev[e.i].p))), // what you played before the solo may be covered
     wide = Math.min(w, Math.max(LEAST.w, to - from)),
     inside = (x, wide) => Math.max(edge.l + 4, Math.min(x0 + x, win.w - edge.r - wide - 4));
@@ -133,16 +140,17 @@ function overSolo(w, h) {
     names = [...sys.querySelectorAll(':scope > text:not([class])')].map(t => t.getBBox()),
     clear = Math.max(roof, ...names.map(b => y0 + b.y + b.height + 2));
   // in the middle of the solo, else from its first bar on, or up to its last
-  for (const start of [(from + to - wide) / 2, from, to - wide]) {
-    const x = inside(start, wide),
-      under = due.filter(({box}) => x0 + box.x < x + wide + 4 && x0 + box.x + box.width > x - 4),
+  for (const start of across.length ? [(from + to - wide) / 2, from, to - wide] : []) {
+    const x = inside(start, wide);
+    if (peek && x < peek.right + 4) continue;
+    const under = due.filter(({box}) => x0 + box.x < x + wide + 4 && x0 + box.x + box.width > x - 4),
       foot = y0 + Math.min(rows[L].staves[1], ...under.map(e => e.box.y)) - 6,
       high = Math.min(h, foot - (foot - clear >= LEAST.h ? clear : roof));
     if (high >= LEAST.h) return {x, y: foot - high, w: wide, h: high};
   }
   // No room over the lower staff: at the end of the line, past the notes of your bar. In its last bars at the start, which you have played
   const mine = notes.filter(e => barNo(g.p, g.p.ev[e.i].p) === at).map(({box}) => x0 + box.x + box.width),
-    own = bars.filter(b => b.parentNode === sys).flatMap(ends),
+    own = seen.flatMap(ends),
     far = inside(Math.max(...own) - LEAST.w, LEAST.w);
   return {x: far > Math.max(0, ...mine) + 4 ? far : inside(Math.min(...own), LEAST.w), y: roof, ...LEAST};
 }
@@ -351,7 +359,7 @@ function wordsClear() {
   style.setProperty('--y', Math.max($('lane').getBoundingClientRect().top, win.up ? edge.t + 64 : 0) + 6 + 'px');
   if (!(page.full || page.slim)) return;
   const now = $('big').textContent + $('small').textContent + $('eart').textContent,
-    all = [now, $('ear').hidden, $('keys').hidden, lineOf[pg(g.i)], shown, win.w, win.h].join();
+    all = [now, $('ear').hidden, $('keys').hidden, lineOf[pg(g.i)], shown, !!page.peek, win.w, win.h].join();
   if (settled === all && ($('keys').hidden || placed === now))
     return classList.toggle('free', !!style.getPropertyValue('--fy'));
   classList.remove('free');
@@ -370,11 +378,14 @@ function clearSpot() {
   const box = $('say').getBoundingClientRect(),
     GAP = 2,
     taken = [
-      ...evs().flatMap(e => e.els),
+      ...evs()
+        .filter((_, i) => uncut(i))
+        .flatMap(e => e.els),
       ...document.querySelectorAll('#pz, #ear'),
       ...($('keys').hidden ? [] : [$('keys')]),
     ]
       .map(e => e.getBoundingClientRect())
+      .concat(peekBox() ?? [])
       .filter(r => r.width && r.bottom > 0 && r.top < win.h),
     free = (x, y) =>
       taken.every(

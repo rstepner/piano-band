@@ -226,6 +226,7 @@ export function draw(p, keep) {
     hd: hand,
     names,
     slim: !full && win.h - edge.t - edge.b - tall - bar < 90, // too little left of the stage for the keyboard
+    peek: null, // the first bar of the next line, while it is in sight: see peek()
   };
   document.body.classList.toggle('slim', page.slim && running());
   const sv = $('score');
@@ -234,7 +235,9 @@ export function draw(p, keep) {
   sv.style.left = (full ? (wide - width) / 2 : 0) + 'px';
   sv.style.top = page.top + 'px';
   sv.innerHTML = s.svg;
-  if (page.loop) twins(sv);
+  let q = 0;
+  page.ends = [...sv.querySelectorAll('.sys')].map(s => (q += s.querySelectorAll('.bar').length) - 1); // the last bar of each line
+  if (p.loop && (s.K > 1 || s.n > 1)) twins(sv);
   if (p.heart) cover(p.heart);
   move(0);
 }
@@ -330,6 +333,8 @@ function lineAt(k, i, base, again) {
   if (L + away < (again ? 2 * n : n)) return L + away;
   return k < own && L + away - K >= 0 ? L + away - K : -1;
 }
+// does another round of a piece that goes round come at all?
+const inRounds = () => !seq && running() && !!g && !g.hear && !g.sec;
 // Show the lines around event i. A line that comes into the place of one that is played slides in from the right.
 // In a scale each round begins one place further on than the last one ended: you read on, as in any other music, and never jump back.
 // The left hand alone never has its only line at the top, where the right hand is in music for two hands.
@@ -338,12 +343,13 @@ export function move(i) {
   const {lineOf, rows, places, K, n, loop} = page,
     at = Math.min(i, lineOf.length - 1),
     done = (loop && !seq && g?.laps?.length) || 0,
-    left = loop && !seq && running() && !!g && !g.hear && !g.sec ? lapsLeft(done) : 1, // rounds, with this one
+    left = loop && inRounds() ? lapsLeft(done) : 1, // rounds, with this one
     again = left > 1,
     // one line for the left hand alone: its last round, with nothing after it, is in the lowest place
     base = page.bass && n === 1 ? (((K - left) % K) + K) % K : (done * n) % K,
     now = places.map((_, k) => lineAt(k, at, base, again)),
-    was = page.shown;
+    was = page.shown,
+    begun = unpeek(); // its first bar stands there already, so it does not slide in
   page.shown = now;
   const lay = (s, q) => {
     const k = now.indexOf(q);
@@ -352,7 +358,7 @@ export function move(i) {
     const {y} = places[k];
     if (q < n) rows[q].y = y;
     s.setAttribute('transform', `translate(0 ${y})`);
-    if (calm || !running() || !lineOf[at] || was?.[k] !== q - K) return;
+    if (calm || s === begun || !running() || !lineOf[at] || was?.[k] !== q - K) return;
     s.animate([{transform: `translate(${$('score').clientWidth}px, ${y}px)`}, {transform: `translate(0, ${y}px)`}], {
       duration: K > 1 ? 450 : 250,
       easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)',
@@ -372,11 +378,73 @@ export function move(i) {
 export function mark() {
   el(g.i)?.classList.add('now');
   move(pg(g.i));
+  peek(page.barOf[pg(g.i)]);
 }
+// Where the page holds one line only: in its last bar, b, the first bar of the next line comes into sight, in the place it will have when its line comes. So you can read on without a gap.
+// Nothing moves: of this line only the last bar stays, and a thin upright line stands at the end of the next one's first bar. move() takes it all away.
+function peek(b) {
+  if (page.peek?.b === b) return;
+  unpeek();
+  const {K, n, ends, shown, rows, places, barOf} = page,
+    L = shown[0];
+  if (K > 1 || !g || b !== ends[L] || b - (ends[L - 1] ?? -1) < 2) return;
+  const on = L + 1 < n, // else its first line comes again, in a piece that goes round
+    next = on ? b + 1 : 0;
+  if (!on && (n < 2 || !inRounds() || lapsLeft(g.laps?.length || 0) < 2)) return;
+  if (g.tint && !g.tint.has(next)) return; // not one of the bars to fix
+  if (!g.hear && g.ev[g.i] && barOf[pg(g.i)] < b) return; // a note of the bar before may still come
+  const score = $('score'),
+    bars = score.querySelectorAll('.bar'),
+    cut = bars[b].parentNode,
+    line = on ? bars[next].parentNode : score.querySelector('.twin');
+  if (!line) return;
+  // the bar lines: where the next one's first bar ends, and where the last bar begins
+  const end = +bars[next].getAttribute('x') + +bars[next].getAttribute('width') + 2,
+    from = +bars[b].getAttribute('x') - 2;
+  if (end + 4 > from) return; // no room for both
+  const {y} = places[0],
+    q = on ? L + 1 : 0,
+    edges = document.createElementNS('http://www.w3.org/2000/svg', 'g'),
+    clip = (id, x, w) =>
+      `<clipPath id="${id}"><rect x="${x}" y="-500" width="${w}" height="2000"/></clipPath>`;
+  edges.id = 'peek';
+  edges.setAttribute('transform', `translate(0 ${y})`);
+  edges.innerHTML =
+    clip('peekNext', -500, end + 500) +
+    clip('peekLast', from, 5000) +
+    `<path d="M${end} 4V${Math.max(rows[L].high, rows[q].high) - 4}"/>`;
+  score.append(edges);
+  cut.setAttribute('clip-path', 'url(#peekLast)');
+  line.setAttribute('clip-path', 'url(#peekNext)');
+  line.setAttribute('transform', `translate(0 ${y})`);
+  line.style.display = '';
+  page.peek = {b, q, cut, line, end};
+}
+// all of this line again, and nothing of the next. Returns the line that was in sight with its first bar
+function unpeek() {
+  const {cut, line} = page.peek || {};
+  page.peek = null;
+  if (!line) return null;
+  $('peek')?.remove();
+  for (const s of [cut, line]) s.removeAttribute('clip-path');
+  line.style.display = 'none';
+  return line;
+}
+// where that first bar is on the screen, for what looks for a free place. Nothing when there is none
+export function peekBox() {
+  if (!page.peek) return null;
+  const {left, top} = $('score').getBoundingClientRect(),
+    {q, end} = page.peek,
+    y = top + page.places[0].y;
+  return {left, right: left + end, width: end, top: y, bottom: y + page.rows[q].foot};
+}
+// is event i, by its place on the page, not in one of the lines that are cut? Of the line you play, the last bar is in sight; the next one's first bar is in peekBox()
+export const uncut = i => !page.peek || page.barOf[i] === page.peek.b;
 // Where the music is: the bar you are in is tinted, and over it is a dot for each beat, all at the same distance, as beats are. They light up in time, one after the other.
 // b: the bar, counted on the page from 0, or -1 for none. n: its beats, or 0 when the band does not lead: then there is no clock. x: how many of them have begun.
 // In the last bar of a line, the bar where the next line begins has an edge: your eyes go there next.
 export function here(b, n = 0, x = 0) {
+  peek(b);
   const key = [b, n, x].join();
   if (page.here === key) return;
   page.here = key;
