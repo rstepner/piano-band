@@ -341,11 +341,18 @@ export const POP = [
     t: 'The pedal',
     learn: 'The right pedal holds the low note while your hand moves up to the chord.',
     nick: 'The pedal',
+    needs: 'pedal',
     card: {big: 'The right pedal', keys: {48: 5, 52: 3, 55: 1}},
     hear: {n: 2},
     intro: [
       {
-        say: 'The pedal on the right keeps every note sounding. Heel on the floor, press it with your foot. Then press low C.',
+        say: 'Find the right pedal. Heel on the floor, toes on the pedal. Press it down now.',
+        foot: true,
+      },
+      {
+        say: 'Keep the foot down and press low C. It goes on sounding when you let the key go.',
+        without:
+          'The pedal on the right keeps every note sounding. If you have one, press it down with your foot. Then press low C.',
         press: 48,
       },
       {

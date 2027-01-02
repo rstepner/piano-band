@@ -1,6 +1,6 @@
 // The part of the rehearsal that is on, as the runs and the screens see it: how long it is, whether the band stays, how it went, and where the way back leads. rehearsal.js makes the parts and shows them.
 
-import {cur, flow, save, seq, src, to} from '../state.js';
+import {cur, flow, footless, g, save, seq, src, to} from '../state.js';
 import {barName} from '../music.js';
 import {kind, short} from '../content/pieces.js';
 import {esc} from '../draw/art.js';
@@ -154,6 +154,11 @@ export function eased(p, how) {
   }
   return words;
 }
+// The new thing of lesson l, when it was not heard in this run. The tune is yours all the same.
+const unheard = l =>
+  l.needs === 'pedal' && !g.foot.used
+    ? `You played it without the pedal.${footless() ? ' Come back to it when you have one.' : ''}`
+    : '';
 // The tune of a lesson, or a whole song you added, that was not yours before this run. Call it after went(), while the run is still there. counts: it was in time, and not too slow. If not, it was no try.
 export function tried(run, counts, {good, fix}) {
   const part = now?.parts[now.k];
@@ -182,7 +187,7 @@ export function tried(run, counts, {good, fix}) {
       second: !!before,
       was: before?.what === what ? before.ok : Infinity,
       ...(slow.length && {from: barName(slow[0]), to: barName(slow.at(-1))}),
-      can: l ? l.can || `You used it in real music: ${l.nick}.` : 'You can play it from start to end.',
+      can: l ? unheard(l) || l.can || `You used it in real music: ${l.nick}.` : 'You can play it from start to end.',
       added: !!p.added,
       more: !!l && l !== LESSONS.at(-1),
       good,

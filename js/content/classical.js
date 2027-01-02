@@ -632,7 +632,7 @@ export const CLASSICAL = [
         rf: '124'.repeat(6) + '135135 125 135 134 135' + '124'.repeat(4),
         hand: {
           keys: {37: 5, 49: 1, 56: 1, 61: 2, 64: 4},
-          text: 'Right hand: 1, 2 and 4. Left hand: octaves. Can\'t reach? Play the low note alone: it counts.',
+          text: "Right hand: 1, 2 and 4. Left hand: octaves. Can't reach? Play the low note alone: it counts.",
         },
         h: 'C#m C#m A D/F# G#7 G#7 C#m C#m',
         left: 'C#2+C#3:4 A1+A2:2 F#1+F#2:2 G#1+G#2:2 G#1+G#2:2 C#2+C#3:4',

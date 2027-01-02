@@ -51,6 +51,7 @@ export const SEL = {
   copyWatch: '#copy [data-c=watch]', // the animation once more
   copyEar: '#copy [data-c=ear]',
   copyHome: '#copy [data-c=home]',
+  noPedal: '#copy [data-c=footless]:not([hidden])',
   chaseGo: '#chase [data-h=go]',
   chaseChoose: '#chase [data-h=choose]',
   chaseBack: '#chase [data-h=back]',

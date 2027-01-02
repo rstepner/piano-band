@@ -45,7 +45,7 @@ const {growing, sections} = await import('../js/content/sections.js');
 const {hardest, refreshers} = await import('../js/content/refresh.js');
 const {DREAM, placeFile, scene} = await import('../js/draw/places.js');
 const {LAPS, PARTS, nextPart, placeOf, won} = await import('../js/play/placing.js');
-const {barFrom, barLen, barNo, chordName, chordOf, inBar, inHand, left, namesOf, parse, spell} =
+const {barFrom, barLen, barNo, chordName, chordOf, inBar, inHand, lacking, left, namesOf, parse, spell} =
   await import('../js/music.js');
 const {SETS} = await import('../js/samples.js');
 const {sheet} = await import('../js/draw/engrave.js');
@@ -475,6 +475,29 @@ test('every tune of a lesson is taught in parts, each with what it takes from be
   const alone = ['L23b', 'L23c']; // the band plays each bar first, and your own solo
   for (const p of LESSONS.flatMap(l => l.parts).filter(p => p.id && kind(p) === 'Tune'))
     assert.ok(alone.includes(p.id) || p.parts?.every(([name, , , , why]) => name && why && why.length < 110), p.id);
+});
+test('no tune has octaves in a row in the left hand before the lesson on them, and only its tunes do without the upper note', () => {
+  const at = LESSONS.findIndex(l => l.parts.some(p => p.id === 'L33b')),
+    octave = n => n.length === 2 && Math.abs(n[0].m - n[1].m) === 12;
+  for (const p of LESSONS.slice(0, at).flatMap(allOf).filter(p => p.ev)) {
+    let row = 0;
+    for (const e of p.ev) {
+      const own = e.n.filter(n => left(p, n));
+      if (own.length) row = octave(own) ? row + 1 : 0;
+      assert.ok(row < 3, p.id);
+    }
+  }
+  assert.deepEqual(
+    ALL.filter(p => p.wide).map(p => p.id),
+    ['L33a', 'L33b'],
+  );
+  const p = byId('L33b'),
+    lacks = (i, ...down) => lacking(p, p.ev[i], m => down.includes(m)).map(n => n.id);
+  assert.deepEqual(lacks(0), ['C#2', 'C#3', 'G#3']);
+  assert.deepEqual(lacks(0, 37), ['G#3']);
+  assert.deepEqual(lacks(0, 49, 56), ['C#2']);
+  const q = {...p, wide: false};
+  assert.equal(lacking(q, q.ev[0], m => m !== 49).length, 1, 'any other tune needs them all');
 });
 const TAUGHT = [...BOOKINGS, ...ALL.filter(p => p.taught && p.parts)];
 test('every part can be drawn, and where the fingers are known each note you play has one', () => {

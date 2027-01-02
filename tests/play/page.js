@@ -738,6 +738,7 @@ function startRobot(cfg) {
    slips: {n: kind} for the nth note of this call: wrong, wrong3, octave, octave3, stall, skip, miss, short, or late:ms, early:ms, hold:ms.
    vel: how hard the keys are struck, or [below middle C, from there up], a little uneven as hands are.
    hand: play only what this one has, 'l' or 'r'. The other one is left out.
+   octaves: of an octave in the left hand, 'low' leaves the upper note out, and 'late' plays it after all the others.
    every: a checkpoint each so many notes. */
   async function play({
     tag,
@@ -750,6 +751,7 @@ function startRobot(cfg) {
     shift = 0,
     vel = 80,
     hand,
+    octaves,
     until,
   }) {
     let n = 0,
@@ -835,9 +837,16 @@ function startRobot(cfg) {
         await advance(FRAME);
         continue;
       }
-      for (const m of want) {
+      const lows = octaves ? read(i, 'l').map(m => m + shift) : [],
+        upper = lows.filter(m => lows.includes(m - 12)),
+        first = want.filter(m => !upper.includes(m));
+      for (const m of first) {
         down(m, strike(m));
         if (want.length > 1) await advance(10);
+      }
+      if (octaves === 'late' && upper.length) {
+        await advance(60);
+        for (const m of upper) down(m, strike(m));
       }
       const hold = kind === 'short' ? 80 : kind === 'hold' ? +ms : lenOf(i) * b * 0.9;
       for (const m of want) window.setTimeout(() => lift(m), hold);

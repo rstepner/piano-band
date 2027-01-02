@@ -913,7 +913,7 @@ export const SCENARIOS = {
       must('then the first screen', (await screen(t)) === 'front');
     },
   },
-  // every way to be wrong while you lead: it waits, helps, and counts the slips. And a hand that is left out is told as that hand
+  // every way to be wrong while you lead: it waits, helps, and counts the slips. And a hand that is left out is told as that hand. An octave may do without its upper note, where the tune says so
   slips: {
     store: J(FULL),
     async run(t) {
@@ -1002,6 +1002,27 @@ export const SCENARIOS = {
       must('half a chord is shown: ' + (await down()), (await down()) === '64');
       await t.press(48);
       must('and then it goes on', (await down()) === '' && (await t.evalIn(() => robot.at())) === 1);
+      // the octaves of the Moonlight: the low note is enough, and the thumb may come after it, or not at all
+      await t.tap('music');
+      await t.tap('leave');
+      for (const octaves of ['low', 'late']) {
+        await choose(t, 'L33b');
+        await t.tap('play');
+        await run(t, 'L33b', {octaves});
+        const {slips} = await resultOf(t);
+        must(`no slips with the upper notes ${octaves}: ${slips}`, slips === 0);
+        await t.tap('homeBtn');
+      }
+      await t.evalIn(async () => ((await import('/js/state.js')).save.mode.L33b = {me: 1}));
+      await choose(t, 'L33b');
+      await t.tap('play');
+      await t.press(37);
+      must('you lead: the right hand is still asked for', (await t.evalIn(() => robot.at())) === 0);
+      await t.press(56);
+      must('without the thumb it goes on', (await t.evalIn(() => robot.at())) === 1);
+      await t.press(49);
+      const wrong = await t.evalIn(async () => (await import('/js/state.js')).g.wrong);
+      must(`and the thumb is no slip: ${wrong}`, wrong === 0 && (await t.evalIn(() => robot.at())) === 1);
     },
   },
 

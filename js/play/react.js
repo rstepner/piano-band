@@ -1,11 +1,9 @@
 // Who plays while you do: a member of the band rests after two weak bars and is back after a clean one. After a few clean bars the band plays more.
-// It says nothing about it: you hear it, and who rests stands still on the stage (ADR 0002). The drummer always keeps the beat.
+// Nothing is said about it: you hear it, and who rests stands still on the stage (ADR 0002). The drummer always keeps the beat.
 // g.rests: how many rest, see heard() in touch.js. g.clean: the clean bars in a row. g.weak: the weak bars in a row, and where you lead the wrong notes in a row.
 
 import {dreaming, g, seq} from '../state.js';
-import {barLen, barNo, inBar, song} from '../music.js';
-import {bass, guitar, snare} from '../sound.js';
-import {bassNote} from './ladder.js';
+import {barNo, song} from '../music.js';
 import {heard, soloLeads} from './touch.js';
 
 const WEAK = 2, // bars in a row until somebody rests
@@ -71,20 +69,5 @@ export function comesBack() {
   return true;
 }
 
-// Half beat x at time T while it goes well: the bass walks, and the snare has a fill at the end of every fourth bar. True when it took the place of the plain bass and guitar.
-// A tune whose beats go in groups or whose bars differ keeps the plain band, and so does one with a groove of its own.
-export function more(x, ch, T) {
-  const {p, n} = g,
-    b = inBar(p, x),
-    bar = barNo(p, x);
-  if (g.clean < MORE || n < 2 || heard() < n || !reacts() || turnIn(bar)) return false;
-  if (p.change || p.groove || p.big || p.meters) return false;
-  if (bar % 4 === 3 && b >= barLen(p, bar) - 1) {
-    if (x % 1) snare(T);
-    if (!p.swing) snare(T + g.per / 4);
-  }
-  const m = bassNote(x, ch);
-  if (m) bass(m, T, g.per * 0.95);
-  if (n > 2 && b && b % 1 === 0) guitar(ch, T);
-  return true;
-}
+// It goes well in bar b, and the whole band is there: it plays more, see more() in ladder.js.
+export const goesWell = b => g.clean >= MORE && g.n > 1 && heard() === g.n && reacts() && !turnIn(b);

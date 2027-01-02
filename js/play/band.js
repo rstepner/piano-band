@@ -5,8 +5,8 @@ import {dreaming, g, seq, src} from '../state.js';
 import {bass, bow, ctx, guitar, hat, kick, orch, pluck, pno, root, snare, soloist, under} from '../sound.js';
 import {barFrom, barLen, barNo, inBar, song, span} from '../music.js';
 import {heard} from './touch.js';
-import {fill, rich} from './ladder.js';
-import {more as busy, turnIn} from './react.js';
+import {fill, more, rich} from './ladder.js';
+import {turnIn} from './react.js';
 import {feel} from './change.js';
 import {SOLOIST} from '../content/members.js';
 import {bows} from '../content/strings.js';
@@ -66,7 +66,7 @@ export function slot(x, T) {
   }
   const bare = n === 1 && g.n === 1 && g.rests > 0 && !turn;
   let full = false; // the band plays more, as it goes well
-  const top = () => !bare && (rich(x, ch, T) || (full = busy(x, ch, T)));
+  const top = () => !bare && (rich(x, ch, T) || (full = more(x, ch, T)));
   if (groove(p, x, ch, T, g.per, n, top, bare) && !full) return;
   // The soloist has one long, soft note on each chord of a tune, and leaves a bar alone in which somebody has a turn.
   if (n > SOLOIST && song(p) && !g.sec && !turn && (p.meters ? !b : x % hb === 0))
