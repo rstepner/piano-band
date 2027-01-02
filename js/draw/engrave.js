@@ -65,9 +65,8 @@ const lengthOf = s => s.whole ?? s.base * (s.dots ? 1.5 : 1) * (s.trip ? 2 / 3 :
 function read(p, full) {
   const q = p.q || 1,
     barOf = t => barNo(p, t + EPS / 2),
-    last = p.ev[p.ev.length - 1],
     start = p.pick < 0 ? barFrom(p, barOf(-p.pick)) : -(p.pick || 0), // below 0: its first bar begins with a rest
-    end = last.p + last.d;
+    end = max(p.ev, e => e.p + max(e.n, n => n.len ?? e.d, e.d)); // in a part of a song a chord may sound on after the last note
   const all = p.ev.flatMap(e => e.n),
     two = all.some(n => n.lh ?? n.step < 25),
     lower = n => two && (n.lh ?? (n.step < 28 || (n.step === 28 && !!p.lowC)));

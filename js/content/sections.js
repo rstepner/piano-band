@@ -26,6 +26,7 @@ export function sections(p) {
       // the notes that lead into the next part belong to that one. When what follows is no part, it leads in like this one, or like the tune
       lead = next?.[1] === last + 1 ? next[3] || 0 : up && Math.max(up, p.pick || 0),
       to = Math.min(stop - (stop >= end - EPS ? 0 : lead), end),
+      ring = Math.min(stop, end), // a note held under them sounds on to the bar line, so it is printed as in the song
       hb = p.hb || p.bar,
       ev = p.ev
         .filter(e => e.p > from - EPS && e.p < to - EPS)
@@ -35,7 +36,10 @@ export function sections(p) {
           pf: !!e.f && (one !== 'l' || !!e.lh || (!!joins && e.p < both - EPS)),
           pl: !!e.lf && (one !== 'r' || (!!joins && e.p < both - EPS)),
           d: Math.min(e.d, to - e.p),
-          n: e.n.map(n => (n.len > to - e.p + EPS ? {...n, len: to - e.p} : {...n})),
+          n: e.n.map(n => {
+            const len = n.len ?? (e.p + e.d > to + EPS ? e.d : undefined); // its event is cut, and the note is not
+            return {...n, ...(len && {len: len > ring - e.p + EPS ? ring - e.p : len})};
+          }),
         })),
       loud = (p.dyn || []).filter(([at]) => at < from + EPS).at(-1),
       later = (p.dyn || []).find(([at]) => at >= to); // a sign that grows or fades needs the one it leads to
@@ -54,11 +58,12 @@ export function sections(p) {
       bar: barLen(p, first - 1),
       sig: p.meters?.findLast(m => m[0] < first)?.slice(3) || p.sig,
       meters: p.meters?.filter(m => m[0] >= first).map(([bar, at, ...m]) => [bar - first + 1, at - start, ...m]),
-      h: p.h.slice(start / hb, Math.ceil(to / hb)),
+      h: p.h.slice(start / hb, Math.ceil(ring / hb)),
       dyn: [
         ...(loud ? [[ev[0].p - start, loud[1]]] : []),
         ...(p.dyn || []).filter(([at]) => at > from + EPS && at < to).map(([at, x]) => [at - start, x]),
-        ...(later ? [[later[0] - start, '<>'.includes(later[1]) ? '' : later[1]]] : []),
+        // not on the page, also when it stands at the notes that lead into the next part
+        ...(later ? [[Math.max(later[0], ring) - start, '<>'.includes(later[1]) ? '' : later[1]]] : []),
       ],
       // what the page prints at a bar or a beat, counted from the start of the part
       k: (p.keyAt || []).reduce((now, [bar, k]) => (bar < first ? k : now), p.k),

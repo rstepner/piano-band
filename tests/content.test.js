@@ -394,6 +394,33 @@ every('the parts of a song are short, in order, begin on a note and hold what th
     ];
   }),
 );
+every('a note is as long in a part as in the whole tune, up to the last bar line of the part', TAUGHT, p =>
+  sections(p).flatMap((s, k) => {
+    const from = barFrom(p, s.from),
+      stop = barFrom(p, p.parts[k][2]);
+    return s.ev.flatMap(e => {
+      const whole = p.ev.find(x => Math.abs(x.p - e.p - from) < 1e-6);
+      return e.n.flatMap(n => {
+        const same = whole.n.find(x => x.id === n.id && x.lh === n.lh && x.inner === n.inner),
+          want = Math.min(same.len ?? whole.d, stop - whole.p),
+          len = n.len ?? e.d;
+        return Math.abs(len - want) < 1e-6 ? [] : [`${s.t}: ${n.id} at beat ${e.p} lasts ${len}, not ${want}`];
+      });
+    });
+  }),
+);
+test('no page of the first lesson with chords under a tune has a tie, as the next lesson teaches them', () => {
+  const l = LESSONS.find(l => l.parts.some(p => p.id === 'L6b'));
+  for (const p of l.parts.filter(p => p.parts))
+    for (const s of [p, ...growing(p)]) {
+      const {svg} = sheet(s, {width: 932, height: 280, full: true});
+      assert.ok(!/class="[^"]*\btied\b/.test(svg), `${p.id} ${s.t}`);
+    }
+});
+test('a sign for loud or soft at the notes that lead into the next part is not on the page of this one', () => {
+  const s = sections(byId('L19b')).find(s => s.part === 'The big jump'); // mf stands at the last beat of its last bar
+  assert.ok(s.dyn.at(-1)[0] >= 4 * s.bar);
+});
 test('the parts of a lesson are joined as you learn them, from the first bar you know', () => {
   const names = id => growing(byId(id)).map(s => (s.joined ? [s.from + 1, s.ev.length] : s.part));
   assert.deepEqual(names('prelude'), ['First shapes', 'Higher shapes', [1, 128], 'Low notes']);
