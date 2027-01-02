@@ -3941,6 +3941,21 @@ export const SCENARIOS = {
         'and so does the sign: ' + over,
         ['Done for today', `esson ${n} goes on`].every(x => over.includes(x)),
       );
+      // the page with three left hands goes with the tune that it follows
+      const rock = at('odeRock'),
+        ode = growing(byId('odeRock')).map((_, j) => ['bit', rock, 1, j]),
+        faced = [['step', rock, 0], ...ode, ['step', rock, 1], ['faces', 'odeRock'], day[1].at(-1)];
+      await t.evalIn(
+        ([k, s]) => (localStorage[k] = s),
+        [KEY, J({...start, day: [day[0], faced, faced.map(() => 0), 0, 780]})],
+      );
+      await t.reload();
+      await t.enter('career');
+      await t.tap('warmGo');
+      for (let i = 0; i < 12 && (await stepNow(t)) !== 'away'; i++) await t.tap('copyNext');
+      await t.play('L14a', {ledBeat: 60000 / (0.7 * byId('L14a').bpm), until: SEL.told});
+      const left = (await saved(t)).day[1].map(([what]) => what).join();
+      must('no left hands to pick without their tune: ' + left, left === 'step,encore');
     },
   },
   // a tune of today that has a hard stretch: that goes round until it is clean twice, with the band after it, and then all of it. However it went, the day has its end
@@ -4348,6 +4363,24 @@ export const SCENARIOS = {
       must('none is picked, so there is nothing to start', (await picked()) === '' && (await off()));
       await t.adv(11000);
       must('the page waits', await shown(t, SEL.warm));
+      for (const size of [
+        [UP.width, UP.height],
+        [808, 336],
+      ]) {
+        await t.resize(...size);
+        const out = await t.evalIn(() =>
+          [...document.querySelectorAll('#warm [data-face]')]
+            .filter(b => {
+              const c = b.getBoundingClientRect();
+              return [...b.querySelectorAll('ellipse, text, b')].some(e => {
+                const r = e.getBoundingClientRect();
+                return r.width && (r.top < c.top || r.bottom > c.bottom || r.left < c.left || r.right > c.right);
+              });
+            })
+            .map(b => b.dataset.face),
+        );
+        must(`the music of each card is inside it at ${size}: ${out}`, !out.length);
+      }
       await t.tap(SEL.face('odeBlock'));
       must('a tap plays it', await sounds());
       await t.tap(SEL.face('odeBroken'));

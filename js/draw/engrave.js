@@ -1096,8 +1096,8 @@ function swing(x, y) {
   }</g>`;
 }
 
-// How p begins, as a picture for a card: as many bars as stand in the box. wide: of the page it is taken from. fit: 'meet' shows all of that, 'slice' fills the box
-export function firstBars(p, wide, fit) {
-  const {svg, rows} = sheet(p, {width: wide + 20, height: 200, names: false});
+// How p begins, as a picture for a card: as many bars as stand in the box. wide: of the page it is taken from. fit: 'meet' shows all of that, 'slice' fills the box. high: of that page, past: how much wider it is than what is shown.
+export function firstBars(p, wide, fit, {high = 200, past = 20} = {}) {
+  const {svg, rows} = sheet(p, {width: wide + past, height: high, names: false});
   return `<svg viewBox="0 ${rows[0].y} ${wide} ${rows[0].high}" preserveAspectRatio="xMinYMid ${fit}" aria-hidden="true">${svg}</svg>`;
 }

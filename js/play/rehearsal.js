@@ -661,7 +661,7 @@ const facesPart = id => ({
 const faceCards = () =>
   `<div class="cards">${FACES.map(
     p =>
-      `<button data-w="face" data-face="${p.id}" aria-pressed="${p.id === save.face}">${firstBars(p, 300, 'meet')}<b>${p.face}</b></button>`,
+      `<button data-w="face" data-face="${p.id}" aria-pressed="${p.id === save.face}">${firstBars(p, 320, 'meet', {high: 120, past: 0})}<b>${p.face}</b></button>`,
   ).join('')}</div>`;
 const HEARD = 4; // bars of it that a tap on its card plays
 // A tap on a card: it is picked, and you hear it. A second tap while it sounds stops it.
@@ -1847,7 +1847,8 @@ function clocked(part) {
     took = Math.min((performance.now() - began) / 1000, most);
   began = null;
   if (now.day === 'today') addTime(took);
-  if (part.secs) {
+  // a left hand that is played again, or another one, is more than was planned and says nothing of your pace
+  if (part.secs && !(part.faces && part.took)) {
     part.was ??= slower(); // before its first try
     part.took = (part.took || 0) + took;
     const pace = 0.8 * part.was + (0.2 * Math.min(part.took, most)) / part.secs; // somebody may play a part ten times for fun
