@@ -59,6 +59,7 @@ const AFTER = {
   minuet: 'L7b', // up to the high G
 };
 export function taughtAt(id) {
+  if (id === 'riff') return LESSONS.findIndex(l => l.id === VENUE[0].ids.at(-1)); // also before you have one: it has only what the garage taught
   const lessonWith = f => LESSONS.find(l => allOf(l).some(f))?.id,
     own = lessonWith(p => p.id === id),
     venue = VENUE.find(v => v.gig.includes(id) || v.own === id),

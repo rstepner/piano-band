@@ -74,6 +74,7 @@ const DONE = {
   ear: () => false,
   beyond: n => (save.beyond || 0) > n,
   check: id => DONE.back(id),
+  riff: () => DONE.back('riff'),
   // redo has none: its steps were done long before today
 };
 // The sitting as it stands: what each part is made of, which are done, and where it goes on. over: that was all for today. Nothing at all when today has not begun.
@@ -209,7 +210,7 @@ export function dayEnds() {
         : untilGig(),
   };
 }
-const WARM = ['back', 'key', 'fix', 'reunion', 'solo', 'encore', 'read', 'ear', 'check']; // the parts of a day that are not of the road
+const WARM = ['back', 'key', 'fix', 'reunion', 'solo', 'encore', 'read', 'ear', 'check', 'riff']; // the parts of a day that are not of the road
 export const isRoad = as => !!as && !WARM.includes(as[0]);
 const isOf = l => as => ['step', 'bit'].includes(as[0]) && as[1] === l.id;
 const lessonSays = l => `Lesson ${LESSONS.indexOf(l) + 1}: ${nick(l)}`;
@@ -228,6 +229,7 @@ function leftOf({parts, done, k}) {
   const [id, piece] = left[0];
   if (id === 'read') return 'A line to read';
   if (id === 'ear') return 'A tune by ear';
+  if (id === 'riff') return 'Your riff';
   return id === 'back'
     ? `${short(byId(piece))} comes back`
     : ['key', 'reunion'].includes(id)
@@ -287,7 +289,7 @@ export function daySays(ahead, minutes = () => 0) {
     };
   }
   if (!old) return {name: 'Today', line: newLine(`${name}.`, time, untilGig())};
-  const both = ahead().some(as => !['back', 'key', 'encore', 'read', 'ear'].includes(as[0]) && !isOf(old)(as));
+  const both = ahead().some(as => !['back', 'key', 'encore', 'read', 'ear', 'riff'].includes(as[0]) && !isOf(old)(as));
   return {name: 'Today', line: newLine(both ? `${name}. First, ${lower(whyNow(old))}.` : `${whyNow(old)}.`, time)};
 }
 // Today stopped in the middle of lesson l, as it was too long for one day.

@@ -9,7 +9,7 @@ import {addFingers} from './fingers.js';
 import {fingered} from './findfingers.js';
 import {FINALE} from './finale.js';
 import {ALL_LAYERS} from './layers.js';
-import {STYLE, own} from './own.js';
+import {STYLE, own, riffSong} from './own.js';
 import {SONGS} from './songs.js';
 import {SMALL_SOLOS} from './jazz.js';
 import {DUETS} from './duets.js';
@@ -78,6 +78,18 @@ function ownSong(id) {
   if (mine.now !== now) mine = {now};
   return (mine[id] ||= set(own(id)));
 }
+// your riff, or nothing before you have one
+let riff = {};
+function myRiff() {
+  if (!save.riff) return undefined;
+  const now = JSON.stringify(save.riff);
+  if (riff.now !== now) {
+    const p = set(riffSong(save.riff));
+    p.ev.forEach((e, i) => (e.pf = !i || skip(top(e), top(p.ev[i - 1])))); // the hand never moves
+    riff = {now, p};
+  }
+  return riff.p;
+}
 export const piece = () => {
   const l = lesson();
   if (l) {
@@ -87,6 +99,7 @@ export const piece = () => {
   const ln = [...LINES, ...EARLINES].find(x => x.id === save.piece);
   if (ln) return ln.gen();
   if (STYLE[save.piece]) return ownSong(save.piece);
+  if (save.piece === 'riff' && save.riff) return myRiff();
   const added = addedSong(save.piece);
   if (added) return added;
   if (hasRoad(save.piece)) return roadSong(save.piece);
@@ -106,7 +119,8 @@ export const KEYTUNE = {
   Am: ['chorale', 'elise'],
   Bm: ['king'],
 };
-export const byId = id => (STYLE[id] ? ownSong(id) : ALL.find(x => x.id === id) || addedSong(id));
+export const byId = id =>
+  STYLE[id] ? ownSong(id) : id === 'riff' ? myRiff() : ALL.find(x => x.id === id) || addedSong(id);
 export const short = p => p.t.split(',')[0].split(' (')[0];
 
 // what kind of step a part of a lesson is, for its sign on home: Scale, Chords, Drill, Read, or Layer (layers.js). One that names none is a tune, or made to be read (reading.js).
@@ -115,6 +129,7 @@ export const kind = p => p.kind || (p.read ? 'Read' : 'Tune');
 // The songbook: every tune, with its name without what it is for, where no other one has the same name. half: the first half of a tune that the same lesson has whole, so it is not there.
 const BOOK = [
     {id: 'own', t: 'Your song'},
+    {id: 'riff', t: 'Your riff'},
     ...SONGS,
     ...TUNES.filter(p => !p.loop && !p.kind && !p.half),
     ...BOOKINGS,
@@ -128,7 +143,7 @@ export const SONGBOOK = BOOK.map(p => ({
 // The songs of the songbook that no lesson teaches. Each has a small road like a song you added (path.js). Those taught in parts already have them in the rehearsal, and the parts of a duet are lessons.
 const INLESSONS = LESSONS.flatMap(allOf);
 const ROADS = new Set(
-  BOOK.filter(p => p.id !== 'own' && !p.taught && !INLESSONS.includes(p) && !DUETS.includes(p)).map(p => p.id),
+  BOOK.filter(p => !['own', 'riff'].includes(p.id) && !p.taught && !INLESSONS.includes(p) && !DUETS.includes(p)).map(p => p.id),
 );
 export const hasRoad = id => ROADS.has(id);
 // Such a song as its road has it: a finger for every note, its parts, and slower until you know it. A gig and a booking have the song itself, at its printed speed.
@@ -147,5 +162,6 @@ export const fullName = p =>
 export const isPiece = id =>
   id === '?' ||
   !!STYLE[id] ||
+  (id === 'riff' && !!save.riff) ||
   !!addedSong(id) ||
   [...LESSONS, ...ALL, ...LINES, ...EARLINES, ...READ].some(p => p.id === id);

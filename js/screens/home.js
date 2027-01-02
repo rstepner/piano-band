@@ -369,6 +369,7 @@ onTurn(() => {
 });
 export function choose(id) {
   if (id === 'own' && !save.song) return openWriting(front); // nothing to play yet
+  if (id === 'riff' && !save.riff) return openWriting(front, {riff: true});
   offRehearsal();
   save.piece = id;
   store();

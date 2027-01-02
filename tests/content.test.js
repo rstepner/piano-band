@@ -510,6 +510,43 @@ test('a solo is answered with one line, and it is never a score', async () => {
   assert.match(fix, /^Bar 13/);
 });
 
+test('the first solo stands right before the tune of lesson 3: two bars, two of your own, and the rest is printed', async () => {
+  const {aboutSolo} = await import('../js/play/solo.js'),
+    p = byId('jamFirst'),
+    l = LESSONS.find(l => l.parts.includes(p)),
+    k = l.parts.indexOf(p),
+    {drawn, grand} = sheet(p, {width: 808, height: 216}),
+    rests = drawn.filter(s => s.rest).map(s => [s.t, s.len]),
+    say = made => aboutSolo(p, made);
+  assert.equal(l.parts[k + 1], tuneOf(l), 'the lesson ends with its tune');
+  assert.equal(p.ev.length, 15);
+  assert.deepEqual(new Set(p.ev.map(e => Math.floor(e.p / p.bar))), new Set([0, 1, 4, 5, 7]), 'no note in your bars');
+  assert.ok(!p.jam.bars.includes(p.h.length - 1), 'you land on a printed bar');
+  // the note before your bars is a half note, and not one that waits for the next printed one
+  for (const i of [6, 13]) assert.equal(p.ev[i].n[0].len, 2, `note ${i + 1}`);
+  assert.ok(!grand);
+  for (const bar of p.jam.bars)
+    assert.ok(
+      rests.some(([t, len]) => t === bar * p.bar && len === 4),
+      `bar ${bar + 1} has its rest: ${rests.join(' ')}`,
+    );
+  // the keys that are lit are keys of the lesson, and F is not among them
+  const names = p.jam.notes.split(' ');
+  assert.deepEqual(names, ['C', 'D', 'E', 'G']);
+  assert.deepEqual([p.jam.low, p.jam.high], [60, 67]);
+  assert.ok([60, 62, 64, 67].every(m => p.hand.keys[m]));
+  assert.equal(say([]), 'The band kept your place. Try two notes: C and D.');
+  const two = [
+    {m: 62, x: 8},
+    {m: 60, x: 24},
+  ];
+  assert.equal(say(two), 'You left space in bar 4. Good players do.');
+  // a step and no tune: it is not in the songbook, and it is not the tune of its lesson
+  assert.equal(kind(p), 'Jam');
+  assert.match(ofStep(l, p).what, /^Play two bars, then make up two\./);
+  assert.equal(ofStep(l, p).why, p.why);
+});
+
 test('a pedal that stayed down at a third of its marks is told, when nothing else is to fix', async () => {
   const {review} = await import('../js/play/tale.js'),
     p = byId('auraPedal'),
@@ -2026,7 +2063,7 @@ for (const [width, height] of [
     for (let bar = Math.floor(-p.pick / p.bar); bar * p.bar < end - 0.001; bar++)
       for (const staff of grand ? [0, 1] : [0]) {
         const own = drawn.filter(s => s.bar === bar && s.staff === staff);
-        if (!own.length && !(p.jam?.bars.includes(bar) && !staff)) out.push(`bar ${bar + 1}, staff ${staff}: empty`);
+        if (!own.length && !(grand && p.jam?.bars.includes(bar) && !staff)) out.push(`bar ${bar + 1}, staff ${staff}: empty`);
         for (const voice of new Set(own.map(s => s.voice))) {
           let at = round(Math.max(-p.pick, bar * p.bar));
           for (const s of own.filter(s => s.voice === voice).sort((a, b) => a.t - b.t)) {

@@ -588,8 +588,9 @@ export function plan() {
     back = comeBack(),
     known = ALL.filter(p => kind(p) === 'Tune' && save.fin[p.id] && mayComeBack(p.id)),
     met = [next, back && byId(back.id)].filter(Boolean).map(short), // no tune twice, and no other version of one
+    riffKnown = save.riff && save.fin.riff ? [byId('riff')] : [],
     here = LESSONS.indexOf(lessonNow()), // -1 when you are through with all
-    pool = lastTaught(here >= 0 ? (known.length >= KNOWN ? known : []) : VENUE[lastOpen()].gig.map(byId)).filter(
+    pool = lastTaught(here >= 0 ? (known.length >= KNOWN ? [...known, ...riffKnown] : []) : VENUE[lastOpen()].gig.map(byId)).filter(
       p => !met.includes(short(p)) && !needsTime(p), // those come one a day, with their own try
     ),
     close = pool.filter(p => taughtAt(p.id) < here && taughtAt(p.id) >= here - NEAR),
@@ -922,6 +923,24 @@ const MAKE = {
   },
   check: checkPart,
   redo: redoPart,
+  // your riff: a page with the pen until you have written it, and then the tune (content/own.js)
+  riff: () => ({
+    ...(save.riff
+      ? tune(byId('riff'), {what: 'Your two bars four times, and then C. The drummer plays along.', why: ''})
+      : {
+          sign: 'pen',
+          name: 'Your riff',
+          what: 'Two bars of your own, and the drummer plays along.',
+          why: '',
+          go() {
+            const from = cameIn(),
+              back = wayBack();
+            setNow(null);
+            openWriting(() => (save.riff ? sitting(from) : back()), {riff: true});
+          },
+        }),
+    as: ['riff'],
+  }),
 };
 const lessonOf = id => LESSONS.find(l => l.id === id);
 // the lesson that the next part is of: the one of the page, or in the sitting of today the one of its step
@@ -929,6 +948,9 @@ function lessonAt() {
   const {as} = now.parts[now.k] || {};
   return now.lesson || (['step', 'bit', 'redo'].includes(as?.[0]) && lessonOf(as[1]));
 }
+// Your riff is offered once (save.riffed, see signs()), from the day after the garage gig on. Not on the day that you played that gig. No lesson and no gig asks for it (ADR 0004).
+const riffNow = () =>
+  gigPassed(0) && !save.riff && !save.riffed && !setOf(0).every(id => lastDay(id) === today()) ? [MAKE.riff()] : [];
 // All the parts of a new day. After a longer break it is lighter: the keys are left out, and no more of the road comes in their place.
 function newDay() {
   const due = comeBack(),
@@ -937,7 +959,9 @@ function newDay() {
     known = [first, back].filter(Boolean),
     ours = nextToday().id === 'beyond' ? roadParts() : [], // its tune is not the encore too
     last = [encoreFor([...known, ...ours])].filter(Boolean),
-    warm = [...known, ...(withTurn([...known, ...last]) || keysFor(known, last))],
+    riff = riffNow(),
+    beside = [...known, ...riff],
+    warm = [...known, ...(withTurn([...beside, ...last]) || keysFor(beside, last)), ...riff],
     ids = nextParts([...warm, ...last]).map(({as: [what, id]}) => ['step', 'bit'].includes(what) && id),
     more = alsoBack(
       [...warm, ...ours, ...last],
@@ -1067,7 +1091,7 @@ function countsToday() {
     rest = day
       ? day.parts
           .map(([id, ...as], i) => ({...MAKE[id](...as), done: day.done[i]}))
-          .filter(p => p.done || ['back', 'key', 'fix', 'reunion', 'solo', 'encore', 'read', 'ear'].includes(p.as[0]))
+          .filter(p => p.done || ['back', 'key', 'fix', 'reunion', 'solo', 'encore', 'read', 'ear', 'riff'].includes(p.as[0]))
       : [...warm.filter(p => p && p.id !== tuneOf(l).id), ...alsoBack(warm, [l])],
     parts = [...rest.filter(p => p.done), ...all, ...rest.filter(p => !p.done)],
     k = parts.findIndex(p => !p.done);
@@ -1170,6 +1194,7 @@ export function rehearseBig(v, alone) {
 // One piece that you chose, by its id. From then on it is the piece that is picked.
 export function practise(id) {
   if (id === 'own' && !save.song) return openWriting(to.openList); // nothing to play yet
+  if (id === 'riff' && !save.riff) return openWriting(to.openList, {riff: true});
   save.piece = id;
   store();
   flow.part = 0;
@@ -1312,6 +1337,10 @@ function signs() {
   if (!onceMore()) stopInTime(last());
   addEncore();
   saveDay();
+  if (now.parts[now.k]?.as?.[0] === 'riff') {
+    save.riffed = 1; // its page is up, so no later day offers it again
+    store();
+  }
   now.said = '';
   now.asks = !!now.day && now.k === now.parts.length && !nothingYet(now) && askWhen();
   since = performance.now();

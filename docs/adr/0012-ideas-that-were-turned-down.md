@@ -35,4 +35,4 @@ Both were turned down by the owner. No reason is on record.
 
 ## Made-up solos as a reward for a scale
 
-A scale is not followed by bars where the player makes up a solo. It was built and taken out again on 27 December 2026, as it was not clear how a free solo rewards the scale or what it teaches. A few bars of a real tune in the same key took its place, read once with the band. Making up a solo is still in the lessons of New Orleans and Seoul, where it is the thing being taught.
+A scale is not followed by bars where the player makes up a solo. It was built and taken out again on 27 December 2026, as it was not clear how a free solo rewards the scale or what it teaches. A few bars of a real tune in the same key took its place, read once with the band. Making up a solo starts in the garage, in small steps, and is always a step of a lesson.

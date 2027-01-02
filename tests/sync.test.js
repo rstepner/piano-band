@@ -236,8 +236,8 @@ test('an old save from lesson 3, when it had two tunes to play: with both it is 
       return [state.pd.L3, learned(five), canPick(five), state.day];
     },
     both = {pd: {L3: {0: 1, 1: 1, 2: 1, 3: 1}}, mine: {odeEven: 1}, star: {'L3.2': 2, 'L3.3': 3}};
-  assert.deepEqual(carried({...both, fin: {bellsEven: 1}}), [{0: 1, 1: 1, 2: 1}, true, false, undefined]);
-  assert.deepEqual([state.star, state.fin], [{'L3.2': 3}, {bellsEven: 1}]);
+  assert.deepEqual(carried({...both, fin: {bellsEven: 1}}), [{0: 1, 1: 1, 2: 1, 3: 1}, true, false, undefined]);
+  assert.deepEqual([state.star, state.fin], [{'L3.3': 3}, {bellsEven: 1}]);
   assert.deepEqual(carried({pd: {L3: {0: 1, 1: 1, 2: 1}}, fin: {bellsEven: 1}}), [
     {0: 1, 1: 1},
     false,
@@ -353,6 +353,18 @@ test('an old save from the lesson on the four-chord loop: who played the jam in 
   assert.deepEqual(carried({0: 1, 1: 1, 2: 1, 3: 1}, {[`${l.id}.2`]: 2, [`${l.id}.3`]: 3}), [
     ['L26a', 'Read', 'susannaNames', 'L26b', 'L26c'],
     {[`${l.id}.3`]: 2, [`${l.id}.4`]: 3},
+  ]);
+});
+test('an old save from lesson 3: who played its tune need not make up bars before it, and who had only the line does', () => {
+  const l = LESSONS.find(l => l.parts.some(p => p.id === 'jamFirst')),
+    carried = (steps, star) => {
+      const save = renumber({list: 8, pd: {[l.id]: steps}, star});
+      return [l.parts.filter((_, k) => save.pd[l.id][k]).map(p => p.id || p.kind), save.star];
+    };
+  assert.deepEqual(carried({0: 1, 1: 1}, {[`${l.id}.0`]: 1}), [['L1a', 'Read'], {[`${l.id}.0`]: 1}]);
+  assert.deepEqual(carried({0: 1, 1: 1, 2: 1}, {[`${l.id}.2`]: 3}), [
+    ['L1a', 'Read', 'jamFirst', 'odeEven'],
+    {[`${l.id}.3`]: 3},
   ]);
 });
 test('a save from before the first two changes goes through both of them', () => {
