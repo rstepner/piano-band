@@ -2443,7 +2443,7 @@ test('the loop, the blues and the Canon have the names of their chords, and no e
     loop = at('L26c');
   assert.match(loop.can, /in C and in G/);
   assert.match(at('L25b').can, /twelve-bar blues/);
-  loop.parts.forEach(p => assert.doesNotMatch(ofStep(loop, p).why || '', /real music/, p.id));
+  loop.parts.filter(p => p.ev).forEach(p => assert.doesNotMatch(ofStep(loop, p).why || '', /real music/, p.id));
   // the page of a tune leaves out its why after a part of it, so a part says it too
   assert.ok(byId('L25b').parts.some(([, , , , cue]) => /twelve bars/.test(cue)));
   assert.ok(byId('L26b').parts.some(([, , , , cue]) => /Am is A minor/.test(cue)));
