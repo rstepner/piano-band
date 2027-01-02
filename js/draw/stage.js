@@ -265,7 +265,7 @@ export function scene() {
     st.style.setProperty('--up', (calm ? 0 : 26 * Math.abs(Math.sin(Math.PI * pos))) + 'deg');
     dots(Math.ceil(g.from - g.c0 - 1e-6), Math.max(0, Math.floor(pos - g.c0) + 1));
   } else dots(0);
-  counted((count && !hush && g.count) || 0);
+  counted((g.lead && !g.hear && !hush && g.count) || 0); // it may go on after the sticks, see countAloud() in lead.js
   if (!dreaming()) row(g.p.loop && !seq && !g.hear ? rounds() : whose());
   if (!calm) hands();
   weather(pos);

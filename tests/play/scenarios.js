@@ -1715,8 +1715,23 @@ export const SCENARIOS = {
       );
       await t.enter('career');
       must('how long ago: ' + (await page()), (await page()).includes('You learned it a month or more ago.'));
+      // every second note late: the page says that it was the time, and how much of it is enough
+      const due = await t.evalIn(k => localStorage[k], KEY),
+        mary = {dur: lengths(byId('mary')), ledBeat: 60000 / byId('mary').bpm},
+        late = Object.fromEntries(byId('mary').ev.flatMap((_, i) => (i % 2 ? [[i, 'late:380']] : [])));
       await t.tap('warmGo');
-      await run(t, 'mary', {dur: lengths(byId('mary')), ledBeat: 60000 / byId('mary').bpm});
+      await run(t, 'mary', {...mary, slips: late});
+      must(
+        'right, but not in time: ' + (await page()),
+        /Mary Had a Little Lamb: All the notes, and \d+ of 26 in time\. 21 is enough\./.test(await page()),
+      );
+      must('so it comes back tomorrow', (await saved(t)).back.mary[1] === 0);
+      // the same day once more, as it was before that
+      await t.evalIn(([k, s]) => (localStorage[k] = s), [KEY, due]);
+      await t.reload();
+      await t.enter('career');
+      await t.tap('warmGo');
+      await run(t, 'mary', mary);
       must('and then the day is done: ' + (await page()), (await page()).includes('Done for today'));
       must('and it has no more days to wait for', !(await saved(t)).back.mary);
     },
@@ -2715,6 +2730,36 @@ export const SCENARIOS = {
       });
       must('your chords all the way, the tune is yours in the second half: ' + hands, hands.every(Boolean));
       must('the soloist is there', await shown(t, '#p3'));
+    },
+  },
+  // the count says the beat of the bar, also before a pickup and while the soloist leads in, and no note is marked before yours
+  'count-in': {
+    store: J(FULL),
+    async run(t) {
+      for (const [id, count] of [
+        ['L6b', '1 2 3 4 1 2 3'], // one beat comes before beat 1
+        ['susannaChords', '1 2 3 4 1 2 3 4'], // the same, but that beat is the flute's
+        ['saintsEven', '1 2 3 4 1'], // three beats
+      ]) {
+        await choose(t, id);
+        await t.tap('play');
+        const said = await t.evalIn(async () => {
+          const [state, sound] = await Promise.all([import('/js/state.js'), import('/js/sound.js')]),
+            all = [];
+          // once a beat, in the middle of it, until a note is marked
+          for (let i = 0; i < 1000 && !robot.has('#score .ev.now'); i++) {
+            await robot.advance(20);
+            const {g} = state,
+              beat = (sound.ctx.currentTime - g.t0) / g.per - g.c0,
+              n = document.querySelector('#count');
+            if (beat > all.length + 0.5) all.push(n.checkVisibility() ? n.textContent : '-');
+          }
+          return all.join(' ');
+        });
+        must(`the count before ${id}: ${said}`, said === count);
+        await t.tap('music');
+        await t.tap('leave');
+      }
     },
   },
   // your own song: four picks of two bars, then a tune you play, and it stands on the page

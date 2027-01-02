@@ -435,7 +435,7 @@ function finishTune(run, old, best) {
   if (easy) note = eased(p, easy);
   else if (whole && open) tried(run, counts(p, o), run.said);
   else {
-    cameBack(run, back, run.said);
+    cameBack(run, back, run.said, won);
     note = {held: 'Still yours.', again: 'It comes back tomorrow.'}[back] || '';
   }
   const late = tellLag();

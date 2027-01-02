@@ -77,7 +77,7 @@ One entry for each thing you may want to change: where it is, and the rules that
   - The notes star alone makes a tune played through: `save.through` keeps that, as 1 by microphone and 2 on a keyboard, and `ready()` lets the road go on. `needsTime()` is true for the second, which still comes back for the timing.
   - The two tries in a sitting: `tried()` in `js/play/part.js` counts them, and `verdict()` in `js/play/tale.js` has the words. After the first, the worst bars go slowly and then all of it.
 - **When a new tune comes back** (ADR 0007): `WAITS` in `js/play/progress.js`: the day after, a week after that, and a month after that. The sitting and the warm-up open with it (`comeBack()` in `js/play/rehearsal.js`).
-  - When it does not go well, it comes once more the day after, and stays learned (`keepComing()`).
+  - When it does not go well, it comes once more the day after, and stays learned (`keepComing()`). The page says what fell short, the notes or the time, and how many are enough (`cameBack()` in `js/play/part.js`).
   - A tune that is not yours yet comes back every day, one each day: first those whose notes were not right, then those played through on a keyboard (`comesDaily()`). One with a stretch that would not go starts with that stretch, slowly.
   - On such a day the lesson of each missed tune is passed over (`lessonNow()` in `js/play/progress.js`), so the day also has something new. With only such lessons left, another of their tunes comes after the first. The career sign names both, in the order they come (`daySays()` in `js/play/day.js`).
   - A song you added never comes back by itself.
@@ -214,6 +214,7 @@ ADR 0009 says why it is there. It is a game beside the others, with a page, a cl
 ADR 0001 says why it stands still.
 
 - **How it is printed:** `js/draw/engrave.js` turns a tune into a page and knows nothing about the game. `js/draw/sheet.js` puts that page on the screen and marks it while you play. Reading lines and drills have no band, so there the music has the whole screen (`bare`).
+- **The count-in:** `countIn()` in `js/play/lead.js`. It starts on a bar line (`countFrom()`), and `countAloud()` shows the beat of the bar, so a pickup comes in where its beat would be counted. When the soloist starts before you, the count goes on up to your first note, and no note is marked until then (`clockMark()`).
 - **Where you are:** `here()` in `js/draw/sheet.js`, told once a frame by `inBar()` in `js/play/lead.js`.
 - **The next line:** `lineAt()` in `js/draw/sheet.js`. At least two lines show wherever they can be read. `twins()` are the copies for the next round of a scale.
 - **The keyboard with the keys to press:** `beside()` in `js/draw/stage.js`. It never lies on the next line, as you read ahead there.

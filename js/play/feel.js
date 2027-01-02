@@ -65,7 +65,7 @@ export function turns() {
     spot(turn === 'call' ? Math.max(0, Math.min(band(), SOLOIST) - 1) : -1); // on the guitarist, or on who joined last
     if (was === 'jam') hideKeys();
     if (turn === 'jam') g.lit = false; // the last note of the tune took the keys away
-    if (was === 'call' && !g.hear) el(g.lead ? g.c : g.i).classList.add('now');
+    if (was === 'call' && !g.hear && !(g.lead && g.c < 0)) el(g.lead ? g.c : g.i).classList.add('now'); // before your first note the clock marks it
     if (was === 'call' && src === 'mic') aim(g.i);
   }
   if (bar !== g.turn) {

@@ -2,7 +2,7 @@
 
 import {cur, flow, save, seq, src, to} from '../state.js';
 import {barName} from '../music.js';
-import {short} from '../content/pieces.js';
+import {kind, short} from '../content/pieces.js';
 import {esc} from '../draw/art.js';
 import {brings, levelledUp} from './why.js';
 import {fixBars, slowest} from './modes.js';
@@ -180,13 +180,14 @@ export function tried(run, counts, {good, fix}) {
   );
 }
 // A drill, or a tune that is yours: what went well, and what to work on. Of a drill that went well nothing more is said.
-// A tune that came back on its day: is it still yours? held: 'held' or 'again', see keepComing() in progress.js.
-export function cameBack(run, held, {good, fix}) {
+// A tune that came back on its day: is it still yours? held: 'held' or 'again', see keepComing() in progress.js. won: its stars. What fell short is said with its count, and how many would have been enough.
+export function cameBack(run, held, {good, fix}, won) {
   const part = now?.parts[now.k];
   if (!part?.went || part.went.well) return;
   const {p, N, bad} = run,
     ok = N - bad;
   if (held === 'held') part.went.how = `${ok} of ${N}. Still yours.`;
+  else if (kind(p) !== 'Drill') part.went.how = fellShort(run, lacks(won)) || part.went.how; // a drill has its count from wentBy()
   const none = fix.startsWith('Nothing');
   wentOn(
     none ? good : [good, fix].filter(Boolean).join(' '),
@@ -195,6 +196,14 @@ export function cameBack(run, held, {good, fix}) {
   part.went.mend = !none;
   part.went.fix = none ? '' : fix;
   if (held === 'again') part.went.then = 'It comes back tomorrow.';
+}
+// The notes come first, and then the time. Nothing when it lacks neither, or when you led: there is no beat to be in time with.
+function fellShort({N, bad, onTime}, lack) {
+  const ok = N - bad;
+  if (lack === 'notes') return `${ok} of ${N} notes ${src === 'mic' ? 'heard' : 'right'}. ${needed(N)} is enough.`;
+  if (lack !== 'time' || onTime === undefined) return '';
+  const notes = bad ? `${ok} of ${N} notes right, and ${onTime}` : `All the notes, and ${onTime} of ${N}`;
+  return `${notes} in time. ${neededInTime(N)} is enough.`;
 }
 // one more line at the end of it, which is said once and so stays also where the day ends: went.also
 export function alsoThen(words) {

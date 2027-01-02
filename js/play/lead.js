@@ -182,15 +182,23 @@ function rewind(k) {
 // how long to wait after the last note before the sticks come in
 export const breath = e => Math.min(2, 0.3 + e.d * g.per);
 
-// the beats of a count-in before beat P: one bar, or two when a bar is only two beats
+// the beats of the rest before the newest part, which starts on beat P: one bar, or two when a bar is only two beats
 function sticks(P) {
   const len = barLen(g.p, barNo(g.p, P));
   return len < 3 ? 2 * len : len;
 }
+// The beat a count-in before beat P starts on: always a bar line, so that beat 1 is beat 1. It lasts a bar or more, and three beats or more.
+function countFrom(P) {
+  const b = barNo(g.p, P),
+    len = barLen(g.p, b);
+  let c0 = barFrom(g.p, b);
+  while (P - c0 < Math.max(3, len) - 1e-6) c0 -= len;
+  return c0;
+}
 // The sticks, then the band and you from the start of the bar that event k is in.
 export function countIn(k, msg = '', wait = 0.3) {
   const P = startOf(k),
-    c0 = Math.ceil(P - sticks(P) - 1e-6);
+    c0 = countFrom(P);
   while (k && g.ev[k - 1].p > P - 1e-6) k--;
   if (g.rest) g.rest.on = k >= g.rest.k;
   rewind(k);
@@ -320,10 +328,15 @@ function leadNotes(now, soon) {
   }
 }
 
-// the count is the only thing to read
+// The count is the only thing to read. It says the beat of the bar, also before a tune that starts ahead of beat 1.
+// When the soloist starts before you, it goes on up to your first note, for one bar at most.
 function countAloud(pos) {
   if (g.count === null) return;
-  const c = pos < g.from ? Math.max(0, Math.floor(pos - g.c0) + 1) : null;
+  const b = barNo(g.p, g.from),
+    len = barLen(g.p, b),
+    end = g.round ? g.from : Math.min(Math.max(g.from, g.ev[g.i0].p), g.from + len),
+    beat = (((pos - barFrom(g.p, b)) % len) + len) % len,
+    c = pos >= end ? null : pos < g.c0 ? 0 : Math.floor(beat) + 1;
   if (c === g.count) return;
   g.count = c;
   if (c === null) say('');
@@ -348,10 +361,10 @@ function dropLate(now) {
   return false;
 }
 
-// mark the note the clock is on, and show its line. In the count-in no note is marked yet: the first one is on beat 1
+// mark the note the clock is on, and show its line. No note is marked before your first one is due: not in the count-in, nor while the soloist leads in
 function clockMark(pos) {
   if (g.round && pos < 0) return; // the last note of the lap before still sounds
-  if (!g.round && !g.hear && pos < g.from - 1e-6) {
+  if (!g.round && !g.hear && pos < g.ev[g.i0].p - 1e-6) {
     if (g.v !== g.i0) move(pg((g.v = g.i0)));
     return;
   }
