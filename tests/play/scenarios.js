@@ -6147,6 +6147,13 @@ export const SCENARIOS = {
       });
       must('two bars with brushes: ' + tried, !tried[0] && tried[1] === 4);
       must('and what you hear', (await words(t, '.perk')) === 'The drummer plays softly, with brushes.');
+      const low = await t.evalIn(() => {
+        const [cards, line, buy] = ['.shelf', '.perk', '[data-buy]'].map(s =>
+          document.querySelector(s).getBoundingClientRect(),
+        );
+        return cards.bottom <= line.top && line.bottom <= buy.top && buy.bottom <= innerHeight;
+      });
+      must('on a low screen the button is in sight, under the words', low);
       must('trying it on keeps nothing', !(await saved(t)).look.sound);
       await t.tap('buy');
       const kept = await saved(t);

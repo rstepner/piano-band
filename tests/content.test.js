@@ -891,6 +891,20 @@ test('the sounds of the shop pay nothing, and are heard only in tunes with the p
     assert.ok(soundsIn(p).includes(id), `${id}: ${p.id}`);
     assert.ok(to > from && to - from <= 3 * p.bar, `${id}: two bars`);
   }
+  // with each tune of a lesson in turn as the last one that is yours
+  const mine = save.mine;
+  for (const q of LESSONS.flatMap(l => l.parts.filter(p => p.id && !p.kind))) {
+    save.mine = {[q.id]: 1};
+    const {p, from} = toHear('horns'),
+      last = p.ev.at(-1).p,
+      beats = Array.from({length: 2 * (last - from) + 1}, (_, i) => from + i / 2);
+    assert.ok(
+      beats.some(x => answers(p, x, x % p.bar, p.bar)),
+      `${q.id}: no horns in ${p.id}`,
+    );
+    assert.ok(!toHear('walk').p.h.some(ch => ch.includes('/')), `${q.id}: a bar where the bass does not walk`);
+  }
+  save.mine = mine;
   assert.deepEqual(soundsIn(byId('L1b')), ids);
   for (const id of ['L25b', 'L22b', 'C1']) assert.deepEqual(soundsIn(byId(id)), [], id);
   const p = byId('L1b'),

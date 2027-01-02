@@ -6724,7 +6724,8 @@ html:not(.upright) .tell:has(.first:not([hidden]) ~ :is(.solo, .delay):not([hidd
 }
 /* a sound has a sign for its picture */
 .shelf button > .ic {
-  padding: calc(12 * var(--u)) 0;
+  max-height: calc(80 * var(--u));
+  margin-block: auto;
 }
 :root:not(.upright) .gigs:has(.closed) .offer > span {
   padding-inline: calc(14 * var(--u));
