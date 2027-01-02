@@ -19,6 +19,7 @@
 // small        the id of a shorter solo, for who played nothing in this one
 // solo         solo('C5 D5', up): the soloist's tune, when both hands or the right one are yours. You hear it, and the page does not print it. duets.js has the other way.
 // wide         true: the left hand has octaves that a small hand can't reach. The low note alone is enough, and the upper one may come late (lacking() in music.js).
+// shapes, then  of Fits: the chords to choose from, each with its keys and fingers, and what is said at the end
 // hears        'touch' or 'surprise': once it is over, one line says if the dots were short and the arcs smooth, or if the last chord was loud (touchSays() in play/touch.js). It never costs a star.
 // What the page prints from sym, dyn, phr, pedal, lclef, swing and keyAt is told in draw/engrave.js.
 //

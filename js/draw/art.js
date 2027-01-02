@@ -9,9 +9,9 @@ const PLUM = '#35102e',
 
 // keyboard picture: where a note is after three wrong tries, and where the hand starts a scale
 // want: the keys to press now. lab: finger numbers to print on keys, by MIDI note. Teal is where you are: strong for the first, light for the others.
-// Middle C has its name on it, under its finger number. from, to: two white keys, when only the part between them is to be seen.
+// Middle C has its name on it, under its finger number. from, to: two white keys, when only these and the ones between them are to be seen.
 export function keysSvg(want, lab = {}, [from, to] = []) {
-  const all = [...want, ...Object.keys(lab).map(Number)],
+  const all = [...want, ...Object.keys(lab).map(Number), ...(from ? [from, to] : [])],
     oct = m => Math.floor(m / 12) - 1,
     o0 = Math.min(3, oct(Math.min(...all))),
     o1 = Math.max(4, oct(Math.max(...all)));
@@ -31,6 +31,7 @@ export function keysSvg(want, lab = {}, [from, to] = []) {
     for (const k of [0, 2, 4, 5, 7, 9, 11]) {
       const m = 12 * (o + 1) + k,
         x = i++ * W;
+      if (m < from || m > to) continue;
       if (m === from) left = x;
       if (m === to) right = x + W;
       white +=

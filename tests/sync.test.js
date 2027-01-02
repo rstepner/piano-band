@@ -64,6 +64,8 @@ test('the sitting of today: the later day counts, and on the same day the one th
   const day = (on, k) => ({day: [on, [['step', 'L1', 0]], [+!!k], k]});
   assert.deepEqual(both(day('2026-01-14', 1), day('2026-01-15', 0)), day('2026-01-15', 0));
   assert.deepEqual(both(day('2026-01-15', 1), day('2026-01-15', 0)), day('2026-01-15', 1));
+  const long = {day: [...day('2026-01-15', 1).day, 400]};
+  assert.deepEqual(both(long, day('2026-01-15', 0)), long, 'with the seconds it has gone on');
 });
 test('two saves that both went on: nothing earned gets lost', () => {
   const mine = {
@@ -279,6 +281,18 @@ test('an old save from the lessons of the left hand and the dot: the new step wh
   assert.deepEqual(carried(dot, {0: 1, 1: 1, 2: 1}, {[`${dot.id}.2`]: 2}), [
     ['dots', 'dotEcho', 'Read', 'L1b'],
     {[`${dot.id}.3`]: 2},
+  ]);
+});
+test('an old save from the lesson on three chords: who played the tune need not find its chords by ear, and who had only the drill does', () => {
+  const l = LESSONS.find(l => l.parts.some(p => p.id === 'susannaChords')),
+    carried = (steps, star) => {
+      const save = renumber({list: 5, pd: {[l.id]: steps}, star});
+      return [l.parts.filter((_, k) => save.pd[l.id][k]).map(p => p.id), save.star];
+    };
+  assert.deepEqual(carried({0: 1}, {[`${l.id}.0`]: 1}), [['L6a'], {[`${l.id}.0`]: 1}]);
+  assert.deepEqual(carried({0: 1, 1: 1}, {[`${l.id}.1`]: 3}), [
+    ['L6a', 'susannaFits', 'susannaChords'],
+    {[`${l.id}.2`]: 3},
   ]);
 });
 test('a save from before the first two changes goes through both of them', () => {

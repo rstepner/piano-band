@@ -81,7 +81,7 @@ One or two short things to play right before a gig, for what that gig tests.
 The short scene that begins a gig, made for its place.
 
 **Booking**:
-A paid job outside the career: a new tune, a short lesson on it, then one take of the whole song. The third sign of the first screen. Some places give it a job: to play softly, to play alone, or to keep going while the band drops out. Done, it brings one more tip. Missed, it costs nothing.
+A paid job outside the career: a new tune, a short lesson on it, then one take of the whole song. The third sign of the first screen. Most places give it a job: to play softly, to play alone, to keep going while the band drops out, to hold a long note until the band goes on, or to play it once more, faster. Done, it brings one more tip. Missed, it costs nothing.
 _Avoid_: Side quest, gig
 
 **Coins**:

@@ -27,6 +27,7 @@ export const SEL = {
   obStay: '#ob [data-ob=stay]',
   scene: '#scene',
   sceneNext: '#scene .next',
+  startEarlier: '#scene .also', // on the card of the road, after the first dream
   career: '#card [data-door=career]', // the three signs of the first screen. This one has the day in it, and begins it
   roadDoor: '#card [data-door=road]', // at its end: the road
   did: '#card .did span', // after the finale: what you can play

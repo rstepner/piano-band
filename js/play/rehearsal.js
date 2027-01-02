@@ -58,7 +58,18 @@ import {copy, hasBegun, isNew, rewatch, unseen} from './copy.js';
 import {showOf} from '../content/shows.js';
 import {finish, meet, notDone} from './finish.js';
 import {offer} from './garage.js';
-import {aboutTime, addTime, dayEnds, dayNow, halfBehind, keepDay, nextToday, oneMore, timeToday, toMend} from './day.js';
+import {
+  aboutTime,
+  addTime,
+  dayEnds,
+  dayNow,
+  halfBehind,
+  keepDay,
+  nextToday,
+  oneMore,
+  timeToday,
+  toMend,
+} from './day.js';
 import {dues, turn} from './keys.js';
 import {knows} from './known.js';
 import {
@@ -1550,10 +1561,10 @@ box.onclick = e => {
     drawSigns();
   } else if (what === 'skip' && onceMore()) {
     // enough of it: on to the next one
-    const part = last();
+    const was = last();
     now.k = after(now.just);
     now.just = -1;
-    stopInTime(part);
+    stopInTime(was);
     const next = now.parts[now.k];
     if (next?.taught && !next.leads && !next.choice)
       goOn(); // it shows itself
@@ -1589,8 +1600,8 @@ function clocked(part) {
   if (part.secs) {
     part.was ??= slower(); // before its first try
     part.took = (part.took || 0) + took;
-    const now = 0.8 * part.was + (0.2 * part.took) / part.secs;
-    save.slower = +Math.max(0.8, Math.min(now, 3)).toFixed(2);
+    const pace = 0.8 * part.was + (0.2 * part.took) / part.secs;
+    save.slower = +Math.max(0.8, Math.min(pace, 3)).toFixed(2);
   }
   store();
 }

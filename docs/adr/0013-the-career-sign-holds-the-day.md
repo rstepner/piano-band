@@ -24,7 +24,7 @@ This part of the game changed several times in the last week of December 2026, a
 
 - What is next on the road is decided in one place, for the road and for the sitting.
 - The sitting and the warm-up are made of the same parts. The sitting is for the road, the warm-up for the basics.
-- A sitting is about ten minutes, and 18 parts at most. Two tunes that come back have room in it, and both count in the ten minutes. These numbers are choices to tune by playing.
+- A sitting is about ten minutes, and 18 parts at most. Two tunes that come back have room in it, and both count in the ten minutes. The ten minutes are those of this player: the game learns how long parts take them. A day that runs long all the same stops at the end of a step after about twelve minutes, and the lesson goes on tomorrow. The career sign says how long the day is, as a plan and not as a count of what was played (ADR 0003). These numbers are choices to tune by playing.
 - The last part of a sitting is the encore: a tune that is yours, picked from two, with everyone who is in the band. It has no stars, no coins and no word about slips, as how something ends is how it is remembered. It counts in the ten minutes. When a day would be too long, the last round of the keys is left out, and not the encore. On a day that began with no tune of yours it comes at the end, if there is one by then. It can be skipped.
 - After two weeks or more without the piano the sitting is a reunion: it starts with a tune you know, and then the day goes on as always. It counts no days and takes nothing away (ADR 0003). Two weeks is a choice to tune by playing.
 - A fourth sign, or a second plan for the day, reopens this decision.

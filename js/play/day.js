@@ -36,7 +36,13 @@ import {backUp, gigNow, titleOf} from './why.js';
 const kept = () => (save.day?.[0] === today() ? save.day : null);
 export function keepDay(parts, k) {
   const all = parts.filter(p => p.as);
-  save.day = [today(), all.map(p => p.as), all.map(p => +!!p.done), parts.slice(0, k).filter(p => p.as).length, timeToday()];
+  save.day = [
+    today(),
+    all.map(p => p.as),
+    all.map(p => +!!p.done),
+    parts.slice(0, k).filter(p => p.as).length,
+    timeToday(),
+  ];
   store();
 }
 // how many seconds of today were played so far. They only say when to stop, and are never shown
@@ -173,7 +179,7 @@ function afterKnown(old) {
   return old ? lower(lessonSays(old)) : id === 'big' ? name : lower(name);
 }
 // How long something takes, in whole minutes, and '' for 0
-export const aboutTime = n => n && (n > 1 ? `about ${many(n, 'minute')}` : 'about a minute');
+export const aboutTime = n => (n > 1 ? `about ${many(n, 'minute')}` : n ? 'about a minute' : '');
 const ROOM = 96; // letters that the sign has in two lines on a low phone
 // The line of a new day: what it holds, how long it is, and how far the gig is. Where that is too long, the gig is left out. The numbers of a gig that was not enough stay, and the first page says the time.
 function newLine(what, time, gig) {

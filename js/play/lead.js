@@ -378,13 +378,14 @@ function leadBeats(now, soon) {
       at = Math.max(now, T),
       stick = x % 1 === 0 && !g.hear,
       last = g.round && x < 0, // the end of the lap before
-      counting = !last && (x < g.from - 1e-6 || x < 0);
+      counting = !last && (x < g.from - 1e-6 || x < 0),
+      alone = !g.n && !g.out && !silent(x) && !inStay(g, x); // no drummer yet: the sticks keep the beat
     // at a bar line the bar before the last one is judged: the last notes of the one just over may still come
     if (!counting && !last && !into(g.p, x) && barNo(g.p, x) - 2 >= barNo(g.p, g.from)) barOver(barNo(g.p, x) - 2);
     if (g.gap) g.out = inGap(g, barNo(g.p, x));
     if (T < now - 0.12 || (!counting && x > end + 1e-6)) continue;
     if (!counting) slot(last ? x + length() + (x < -g.wait ? g.wait : 0) : x, at);
-    if (stick && (counting || (!g.n && !g.out && !silent(x) && !inStay(g, x)))) click(at, strong(x, counting) === 0, counting ? 0.5 : 0.2);
+    if (stick && (counting || alone)) click(at, strong(x, counting) === 0, counting ? 0.5 : 0.2);
   }
 }
 
