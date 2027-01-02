@@ -38,6 +38,7 @@ export const soloLeads = () => g.n > SOLOIST && !!(g.p.duet || g.p.solo);
 // g.out: the band is away, as the job of a booking has it (jobs.js).
 export function heard(turn = typeof g.turn === 'number') {
   if (g.out) return 0;
+  if (g.o?.encore) return g.n; // there all of them play to the end
   const rests = (!turn && g.rests) || 0,
     away = (g.covered ? 1 : 0) + rests + (rests && soloLeads() ? 1 : 0);
   return g.n > 1 ? Math.max(1, g.n - away) : g.n;

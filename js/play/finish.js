@@ -68,6 +68,8 @@ import {
   cameBack,
   counted,
   eased,
+  encored,
+  encoring,
   keepLap,
   keepRung,
   lapsOver,
@@ -304,6 +306,7 @@ export function finish() {
   if (g.p.after) return finishAfter();
   if (g.p.part) return finishPart(numbers(g));
   if (!g.p.read && !dreaming() && (!g.p.loop || g.laps.length)) playedToday(g.p.id);
+  if (encoring()) return finishEncore();
   if (g.p.loop && !seq) return finishLaps();
   const run = numbers(g);
   if (dreaming()) return seqNext(run, g.n); // nothing is won in a dream
@@ -449,6 +452,17 @@ function makeYours(run) {
   if (!counts(g.p, g.o)) return;
   if (src !== 'mic' && wentWell(run)) learn(run.p);
   else if (stars(gigScore([run]))[0]) playThrough(run.p);
+}
+
+// The encore of a sitting (ADR 0013). Nothing is counted and nothing is said of slips. The day it was played is kept, so that another tune comes the next time, and a steady beat still brings the drummer.
+function finishEncore() {
+  const run = numbers(g),
+    words = encored(g.p);
+  store();
+  curtain();
+  say(words, provedBeat(run).trim());
+  counted(NONE);
+  to.result(NONE);
 }
 
 // old: the best speed before this run. best: this run beat it.

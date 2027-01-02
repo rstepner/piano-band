@@ -1,5 +1,5 @@
 // Everything you practise, one part after another, with a row of signs between them. It has four beginnings:
-// The sitting of today, from the career sign on the first screen (sitting()): after a long break a tune you know, the tune that comes back, one round of keys, and what is next on the road, with one more tune that comes back in the middle of it. It is there once a day, and goes on where you left it (day.js). Its back button leads to where you began it.
+// The sitting of today, from the career sign on the first screen (sitting()): after a long break a tune you know, the tune that comes back, one round of keys, and what is next on the road, with one more tune that comes back in the middle of it. It ends with the encore, a tune of yours that is not judged. It is there once a day, and goes on where you left it (day.js). Its back button leads to where you began it.
 // A lesson, from its star on the road (rehearse()), when it is not the next one, which begins the sitting of today: the steps of it that are still to do, its tune while that is not yours, or all of them once it is learned.
 // The warm-up, from the rehearsal, one of the three signs on the first screen (warmup()): the basics, and only what your lessons have taught (readMost() and its neighbours in progress.js). A minute of the chase (js/chase/), a piece for the next member of the band, a tune that was new last time, or that you learned a week or a month ago (dueBack() in progress.js),
 // a scale or the chords of two keys you know, a tune by ear, a fresh reading line, and a tune you know, from the next gig once its lessons are learned.
@@ -127,7 +127,7 @@ const LAPS = 3, // of the scale or the chords: when all are steady, their key gr
 
 document.body.insertAdjacentHTML(
   'beforeend',
-  `<section id="warm" hidden><button class="round" data-w="back" aria-label="Back">${ic('back')}</button><div class="rp"></div><div class="today"></div><div class="tell"><div role="status"></div><div class="acts"><button class="go" data-w="go"></button><div><button class="round" data-w="again" aria-label="Play it again">${ic('again')}</button><button class="round" data-w="idea" aria-label="See the new thing of this lesson again">${ic('idea')}</button><button class="skip" data-w="skip">Skip</button><span class="ease"><button data-w="slower">Slower</button><button data-w="hand">One hand</button></span><button class="round" data-w="hear" aria-label="Hear it first">${ic('hear')}</button><button class="solo" data-w="solo" aria-label="Hear your solo">${ic('hear')}<span>Hear your solo</span></button><button class="delay" data-w="delay" aria-label="Check the delay">${ic('drum')}<span>Check the delay</span></button></div></div><p class="foot"></p></div></section>`,
+  `<section id="warm" hidden><button class="round" data-w="back" aria-label="Back">${ic('back')}</button><div class="rp"></div><div class="today"></div><div class="tell"><div role="status"></div><div class="acts"><button class="go" data-w="go"></button><div><button class="round" data-w="again" aria-label="Play it again">${ic('again')}</button><button class="round" data-w="idea" aria-label="See the new thing of this lesson again">${ic('idea')}</button><button class="skip" data-w="skip">Skip</button><button class="skip pass" data-w="skip" hidden>Skip</button><span class="ease"><button data-w="slower">Slower</button><button data-w="hand">One hand</button></span><button class="round" data-w="hear" aria-label="Hear it first">${ic('hear')}</button><button class="solo" data-w="solo" aria-label="Hear your solo">${ic('hear')}<span>Hear your solo</span></button><button class="delay" data-w="delay" aria-label="Check the delay">${ic('drum')}<span>Check the delay</span></button></div></div><p class="foot"></p></div></section>`,
 );
 const box = $('warm');
 
@@ -316,6 +316,42 @@ function knownFirst(back) {
   return known.length ? reunion(known.reduce((a, b) => (lastDay(a.id) > lastDay(b.id) ? a : b)).id) : null;
 }
 const reunion = id => tune(byId(id), {why: 'It has been a while. Start with one you know.', as: ['reunion', id]});
+
+// The encore: the last part of a sitting, a tune you know with everyone who is in the band. It never stops and is not judged (finishEncore() in finish.js). other: the tune you can have in its place
+const encorePart = (id, other) => {
+  const part = tune(byId(id), {
+    encore: true,
+    ...(other && {or: byId(other), hear: false}), // the button that skips it needs the room
+    why: '',
+    as: ['encore', id, other],
+  });
+  return {
+    ...part,
+    // read when the page is up: the drummer may have joined since the day began
+    get what() {
+      return now?.crew === 0 && band()
+        ? 'Your first tune with your drummer. Nothing is counted.'
+        : 'The encore: one you know, just for fun. Nothing is counted.';
+    },
+  };
+};
+// The two tunes for it are those of yours that you left longest. With none of your own it is one that was played through.
+// parts: what the day has of other tunes. Nothing that comes back today, no other version of it, and no song you added, as that waits on its own road.
+function encoreFor(parts) {
+  const met = [...duesBack(), ...parts.filter(x => ['back', 'reunion'].includes(x.as?.[0]))].map(x => short(byId(x.id))),
+    all = ALL.filter(p => kind(p) === 'Tune' && !p.added && mayComeBack(p.id) && !met.includes(short(p))),
+    mine = lastTaught(all.filter(p => save.mine[p.id])),
+    first = longestAgo(mine) || longestAgo(all.filter(isThrough)),
+    other = longestAgo(mine.filter(p => p !== first));
+  return first && MAKE.encore(first.id, other?.id);
+}
+// The day is at its end and has no encore, as you knew no tune when it began, or it began before there was one: now it gets one, if you know a tune by now.
+function addEncore() {
+  const {day, just, k, parts} = now;
+  if (day !== 'today' || just < 0 || k < parts.length || parts.some(x => x.encore)) return;
+  const part = encoreFor(parts);
+  if (part) parts.push(part);
+}
 
 // The tune of a lesson comes after its parts (content/sections.js), so that nothing in it is new. Each has one line over it, a cue for the hand.
 // How it goes on from there is said step by step on the strip (teach.js), not here.
@@ -661,6 +697,7 @@ const MAKE = {
   fix: (id, of) => fixPart(byId(id), of), // of: 'gig' when they are from a gig that was not enough
   reunion,
   solo: id => smallSolo(byId(id)),
+  encore: encorePart,
 };
 const lessonOf = id => LESSONS.find(l => l.id === id);
 // the lesson that the next part is of: the one of the page, or in the sitting of today the one of its step
@@ -671,18 +708,27 @@ function lessonAt() {
 // all the parts of a new day
 function newDay() {
   const back = comeBack(),
-    warm = [knownFirst(back), back, ...keysInTurn()].filter(Boolean),
-    ids = nextParts(warm).map(({as: [what, id]}) => ['step', 'bit'].includes(what) && id),
+    known = [knownFirst(back), back].filter(Boolean),
+    last = [encoreFor(known)].filter(Boolean),
+    warm = [...known, ...keysFor(known, last)],
+    ids = nextParts([...warm, ...last]).map(({as: [what, id]}) => ['step', 'bit'].includes(what) && id),
     more = alsoBack(
-      warm,
+      [...warm, ...last],
       LESSONS.filter(l => ids.includes(l.id)),
     ),
-    next = nextParts([...warm, ...more]).filter(
+    next = nextParts([...warm, ...more, ...last]).filter(
       x =>
         !(x.recap && tuneOf(lessonOf(x.as[1])).id === back?.id) &&
         !(x.spot && warm.some(p => p.id === x.as[1])), // no tune twice
     );
-  return [...warm, ...putBetween(more, next)];
+  return [...warm, ...putBetween(more, next), ...last];
+}
+// The keys of a new day. Where the step that always comes would not fit any more, the last round of them is left out, and not the encore (last).
+function keysFor(known, last) {
+  const keys = keysInTurn(),
+    all = [...known, ...keys, ...last],
+    next = nextParts(all);
+  return inOneDay([...all, ...next.slice(0, endsOf(next)[0])]) ? keys : keys.filter(x => x.as[2] !== 'last');
 }
 // what a new day would hold, for the words on the first screen
 export const dayAhead = () => newDay().map(p => p.as);
@@ -760,7 +806,7 @@ function countsToday() {
     rest = day
       ? day.parts
           .map(([id, ...as], i) => ({...MAKE[id](...as), done: day.done[i]}))
-          .filter(p => p.done || ['back', 'key', 'fix', 'reunion', 'solo'].includes(p.as[0]))
+          .filter(p => p.done || ['back', 'key', 'fix', 'reunion', 'solo', 'encore'].includes(p.as[0]))
       : [...warm.filter(p => p && p.id !== tuneOf(l).id), ...alsoBack(warm, [l])],
     parts = [...rest.filter(p => p.done), ...all, ...rest.filter(p => !p.done)],
     k = parts.findIndex(p => !p.done);
@@ -940,6 +986,7 @@ export const between = () => !!now && (!now.ready || !box.hidden);
 let since = 0; // when it came up
 function signs() {
   countsToday();
+  addEncore();
   saveDay();
   since = performance.now();
   box.hidden = false; // first, as the music is as wide as its box
@@ -964,12 +1011,13 @@ const toFix = part =>
     : part?.tried
       ? part.tried.again || !mine()
       : !!part?.went?.read && !part.went.fine && part.sign !== 'chase';
-// The page waits for you: at the beginning, as you have just tapped and there is much to read, at the end, where you pick a tune, and before the whole song of a booking or a gig, which is the real thing.
+// The page waits for you: at the beginning, as you have just tapped and there is much to read, at the end, where you pick a tune, the encore too, and before the whole song of a booking or a gig, which is the real thing.
 const waits = () =>
   now.just < 0 ||
   now.k === now.parts.length ||
   now.parts[now.k].real ||
   now.parts[now.k].choice ||
+  (now.parts[now.k].encore && now.parts[now.k].or) ||
   (toShow() && now.k === now.parts.length - 1);
 
 // The last part went well, and there is nothing to read but its name and the next one.
@@ -1272,6 +1320,8 @@ function drawSigns() {
     past.setAttribute('aria-label', `Another tune: ${short(parts[k].or)}`);
     past.hidden = false;
   }
+  // there the encore has both, so that the day can end without it
+  box.querySelector('.pass').hidden = more || all || !parts[k].encore || !parts[k].or;
   // who has played nothing yet has one thing to do on the first page of lesson 1
   if (past.dataset.w === 'skip' && !all && !was && lessonAt() === LESSONS[0] && !Object.keys(save.pd).length)
     past.hidden = true;
@@ -1406,8 +1456,12 @@ box.onclick = e => {
     goOn();
   } else if (what === 'or') {
     hold(); // you are choosing, so it waits
-    const {id, or, choice, as} = now.parts[now.k];
+    const {id, or, choice, encore, as} = now.parts[now.k];
     if (choice) putIn(lessonOf(as[1]), as[2], or);
+    else if (encore) {
+      now.parts[now.k] = MAKE.encore(or.id, id);
+      saveDay();
+    }
     else now.parts[now.k] = tune(or, {or: byId(id), picked: true});
     drawSigns();
   } else if (what === 'skip' && onceMore()) {
@@ -1457,12 +1511,13 @@ export function partOver() {
   signs();
   return true;
 }
-// What went wrong in a tune comes back once, after the next piece. It is slow, and the band waits. Not that of a tune that came back today and is still yours (cameBack() in part.js).
+// What went wrong in a tune comes back once, after the next piece, but never after the encore. It is slow, and the band waits. Not that of a tune that came back today and is still yours (cameBack() in part.js).
 function later() {
   const {parts, k} = now,
     p = cur,
     next = parts.findIndex((x, i) => i > k && !x.done && !x.bit);
-  if (toShow() || next < 0 || parts[k].spot || parts[k].held || kind(p) !== 'Tune' || p.part) return;
+  if (toShow() || next < 0 || parts[next].encore) return;
+  if (parts[k].spot || parts[k].held || kind(p) !== 'Tune' || p.part) return;
   const bars = fixBars(p, 'b');
   if (!bars.length || parts.some(x => x.spot && !x.done && x.as?.[1] === p.id)) return; // it comes already
   parts.splice(next + 1, 0, fixPart(p));
@@ -1485,14 +1540,14 @@ const fixPart = (p, of) => {
   };
 };
 
-// You played nothing in a solo of your own: once, a smaller one (small, content/tune.js) comes after the next piece, or right away when none follows.
+// You played nothing in a solo of your own: once, a smaller one (small, content/tune.js) comes after the next piece, or right away when none follows but the encore.
 function littler() {
   const {parts, k, chosen} = now,
     p = cur,
     next = parts.findIndex((x, i) => i > k && !x.done && !x.bit);
   if (toShow() || chosen || !p.small || !parts[k].went?.empty) return;
   if (parts.some(x => x.as?.[0] === 'solo' && x.as[1] === p.id)) return;
-  parts.splice(next < 0 ? parts.length : next + 1, 0, smallSolo(p));
+  parts.splice(next < 0 ? parts.length : parts[next].encore ? next : next + 1, 0, smallSolo(p));
 }
 const smallSolo = p => {
   const small = byId(p.small),

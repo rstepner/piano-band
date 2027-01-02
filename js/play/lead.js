@@ -656,7 +656,7 @@ function forgive(k) {
 }
 
 // Count a slip on event k in g.wrong or g.skips. A note counts once in a run, however often it went wrong.
-// True when it stopped the band: three notes within two bars, not before your first key, and at most STOPS times in a run: then the tune just goes on, and the result has the bit to fix. A gig is one take, and so is the tune after a scale.
+// True when it stopped the band: three notes within two bars, not before your first key, and at most STOPS times in a run: then the tune just goes on, and the result has the bit to fix. A gig is one take, and so are the tune after a scale and the encore.
 // The first BACK times at a spot the tune goes back a bar, the next time it is practised slowly, and after that the spot does not stop the band again. A scale and the chords of a key have the practice at once, and at most LOOPS of them.
 const STOPS = 4,
   BACK = 2;
@@ -667,7 +667,7 @@ function slip(k, tally) {
   if (g.p.heart) uncover(page.barOf[pg(k)]);
   if (!g.bad.has(k)) g[tally]++;
   g.bad.add(k);
-  if (seq || !g.touched || g.step || g.o.line || g.p.after || g.err.length < 3) return false;
+  if (seq || !g.touched || g.step || g.o.line || g.p.after || g.o.encore || g.err.length < 3) return false;
   if (g.stops >= (g.o.scale ? LOOPS : STOPS)) return false;
   const [a, , b] = g.err.slice(-3).sort((x, y) => x - y);
   if (g.ev[b].p - g.ev[a].p >= 2 * g.p.bar) return false;

@@ -42,7 +42,7 @@ import {offer} from './offer.js';
 import {notYet, shutStrip, teach, teachTick} from './teach.js';
 import {menu} from '../screens/menu.js';
 import {change, secondVisit} from './change.js';
-import {listening, rehearsing, rungNow, secondTime, seenIt} from './part.js';
+import {encoring, listening, rehearsing, rungNow, secondTime, seenIt} from './part.js';
 import {backing, ghosts, upTo} from './band.js';
 import {buttons, card} from '../screens/page.js';
 
@@ -174,7 +174,7 @@ function newRun(p, o) {
     foot: {used: false, ok: new Set(), stuck: new Set()}, // the pedal in this run, the marks where it was in time, and those where it stayed down, see pedal.js
     covered: false, // the left hand is louder than the tune
 
-    n: seq?.finale || p.strings ? bandOf(p) : 0, // how many of the band play. The strings are there from the first note
+    n: seq?.finale || p.strings || o.encore ? bandOf(p) : 0, // how many of the band play. The strings are there from the first note, and all of them in the encore
     flow: 0, // notes in time since somebody joined: enough of them and the next one joins
     rests: 0, // how many of them rest, as it goes badly, see react.js
     clean: 0, // your clean bars in a row, while the band leads
@@ -277,6 +277,7 @@ function begin() {
   if (seq?.booking) seq.job = jobOf(seq.booking.place); // by now it is known what listens
   const p = cur,
     o = listening() ? {song: true, hand: 'b', bpm: p.bpm / p.q} : how(p);
+  if (encoring() && src !== 'mic') o.encore = true; // all of the band plays to the end, and it never stops. By microphone it goes as always
   if (page.hd !== o.hand) draw(p);
   clearPage();
   $('prog').style.width = 0;

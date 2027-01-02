@@ -1556,6 +1556,34 @@ export const SCENARIOS = {
       must('the ring round Next is full', (await ring()) === 2);
       await t.tap('play');
       must('then the first screen', (await screen(t)) === 'front');
+      // a part where you play only beat 1, with both hands: the rest is faint, and the band plays it
+      const jingle = byId('bellsBoth'),
+        led = 60000 / (0.7 * jingle.bpm);
+      await t.road();
+      await t.evalIn(
+        async k => {
+          const [{practise}, part] = await Promise.all([import('/js/play/rehearsal.js'), import('/js/play/part.js')]);
+          practise('bellsBoth');
+          part.now.k = k; // the left hand alone is not played here
+        },
+        growing(jingle).findIndex(x => x.one === '1'),
+      );
+      await t.adv(500, 'the page before it');
+      await t.tap('warmGo');
+      await t.adv(1000, 'the part for beat 1');
+      must('it is that part', (await words(t, SEL.taught)).includes('Beat 1 together'));
+      const black = await t.evalIn(() =>
+        [...document.querySelectorAll('#score ellipse')]
+          .filter(e => !e.closest('g[opacity]'))
+          .map(e => e.dataset.m)
+          .join(' '),
+      );
+      must('both hands on beat 1, and all else is faint: ' + black, black.split(' ').length === 8);
+      await t.shot('beat 1 together');
+      await t.play('beat 1', {dur: [4], max: 4, beat: 1.25 * led, ledBeat: led});
+      await t.play('beat 1', {dur: [4], ledBeat: led, until: SEL.told});
+      const story = await words(t, SEL.told);
+      must('it went well: ' + story, (await ticked(t)) && story.startsWith('Beat 1 together'));
     },
   },
   // every way to be wrong while you lead: it waits, helps, and counts the slips. And a hand that is left out is told as that hand. An octave may do without its upper note, where the tune says so
@@ -3184,12 +3212,13 @@ export const SCENARIOS = {
       back: {maryLeft: ['2026-01-14', 0]}, // due today
     }),
     async run(t) {
-      const id = at('lightlyRow'), // Hands together: a drill, and two tunes with eight parts each
+      const id = at('lightlyRow'), // Hands together: a drill, a tune with nine parts and one with eight
         n = LESSONS.findIndex(l => l.id === id) + 1,
         first = byId('bellsBoth');
       await t.enter('career');
       const {day} = await saved(t);
       must('the second tune waits: ' + J(day[1]), day[1].length <= 18 && day[1].at(-1).join() === `step,${id},1,`);
+      must('the first one has all its parts', day[1].filter(([what, , k]) => what === 'bit' && k === 1).length === 9);
       // all of it is done but the first tune
       await t.evalIn(async id => {
         const {save, store} = await import('/js/state.js'),

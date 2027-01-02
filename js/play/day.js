@@ -38,7 +38,7 @@ export function keepDay(parts, k) {
   save.day = [today(), all.map(p => p.as), all.map(p => +!!p.done), parts.slice(0, k).filter(p => p.as).length];
   store();
 }
-// Was this part done somewhere else meanwhile, as in the career?
+// Was this part done somewhere else meanwhile, as in the career? An encore never was: the same tune played elsewhere is none.
 const DONE = {
   back: id => lastDay(id) === today(),
   step(id, k, recap) {
@@ -142,10 +142,10 @@ export function dayEnds() {
         : untilGig(),
   };
 }
-const WARM = ['back', 'key', 'fix', 'reunion', 'solo']; // the parts of a day that are not of the road
+const WARM = ['back', 'key', 'fix', 'reunion', 'solo', 'encore']; // the parts of a day that are not of the road
 const isOf = l => as => ['step', 'bit'].includes(as[0]) && as[1] === l.id;
 const lessonSays = l => `Lesson ${LESSONS.indexOf(l) + 1}: ${nick(l)}`;
-// What is left of today: the lesson that comes first in it, or with the road behind you the tune that comes back, or a key, or the tune of a reunion. '' for anything else of the road.
+// What is left of today: the lesson that comes first in it, or with the road behind you the tune that comes back, or a key, or the tune of a reunion, or the encore. '' for anything else of the road.
 function leftOf({parts, done, k}) {
   const left = parts.filter((_, i) => i >= k && !done[i]),
     l = LESSONS.find(l => l.id === left.find(as => ['step', 'bit'].includes(as[0]))?.[1]);
@@ -158,7 +158,7 @@ function leftOf({parts, done, k}) {
       ? titleOf(byId(piece))
       : id === 'solo'
         ? byId(byId(piece).small).t
-        : `${short(byId(piece))}, once more`;
+        : `${short(byId(piece))}, ${id === 'encore' ? 'your encore' : 'once more'}`;
 }
 // what follows the tune of a reunion, or one that was missed. old: the lesson from behind you, if there is one. The name of a big piece stays as it is
 function afterKnown(old) {
@@ -192,7 +192,7 @@ export function daySays(ahead) {
     };
   }
   if (!old) return {name: 'Today', line: `${name}. ${untilGig()}`.trim()};
-  const both = ahead().some(as => !['back', 'key'].includes(as[0]) && !isOf(old)(as));
+  const both = ahead().some(as => !['back', 'key', 'encore'].includes(as[0]) && !isOf(old)(as));
   return {name: 'Today', line: both ? `${name}. First, ${lower(whyNow(old))}.` : `${whyNow(old)}.`};
 }
 // Today stopped in the middle of lesson l, as it was too long for one day.

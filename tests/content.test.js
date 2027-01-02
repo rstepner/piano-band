@@ -83,7 +83,7 @@ const {bit} = await import('../js/content/hear.js');
 const {MARKS, SHOWS, ready} = await import('../js/content/shows.js');
 const {asked, struck, touchSays, touched} = await import('../js/play/touch.js');
 const {count, even, gigScore, needed, played, stars} = await import('../js/play/score.js');
-const {fixBars, how: playedHow, tempo, well} = await import('../js/play/modes.js');
+const {fixBars, how: playedHow, lineup, tempo, well} = await import('../js/play/modes.js');
 const {due, grow, levelOf, lifted, turn} = await import('../js/play/keys.js');
 const {levelledUp} = await import('../js/play/why.js');
 const {CH, SC1, SCB, SCL} = await import('../js/content/scales.js');
@@ -667,6 +667,36 @@ every('every part of a booking shows each hand that plays, with a finger for eve
         .map(i => `note ${i + 1}: another finger than printed`),
     ),
   ];
+});
+test('in a part for beat 1 you play what begins there with both hands, and the band has the rest', () => {
+  const list = TAUGHT.flatMap(p => sections(p)).filter(s => s.one === '1');
+  assert.deepEqual(
+    list.map(s => s.id).sort(),
+    ['L3b.part', 'bellsBoth.part', 'saintsEven.part'],
+  );
+  for (const s of list) {
+    const o = playedHow(s),
+      {ev, gh} = lineup(s, o),
+      first = s.ev.filter(e => inBar(s, e.p) < 1e-6),
+      rest = s.ev.filter(e => !first.includes(e)),
+      names = list => list.flatMap(e => e.n.map(n => `${e.p} ${n.m}`));
+    assert.equal(o.hand, '1', s.id);
+    assert.deepEqual(names(ev), names(first), s.id);
+    assert.deepEqual(
+      gh.map(h => `${h.p} ${h.m}`),
+      names(rest),
+      s.id,
+    );
+    assert.ok(rest.length && ev.length <= 12, s.id);
+    assert.ok(
+      ev.every(e => e.sp === s.bar),
+      `${s.id}: each bar is played to its end, the last one too`,
+    );
+    assert.ok(
+      rest.every(e => !e.pf && !e.pl),
+      `${s.id}: no finger for what the band plays`,
+    );
+  }
 });
 every('the parts of a song are short, in order, begin on a note and hold what the song has there', TAUGHT, p =>
   sections(p).flatMap((s, k) => {
