@@ -156,9 +156,7 @@ export const JAZZ = [
           text: 'Answer with three notes. You can use the rhythm you just heard.',
         },
         h: 'C7 C7 F7 F7 C7 C7 G7 C7 C7',
-        right:
-          'C4 Eb4 F4:2 r:4 F4 Eb4 C4:2 r:4 ' +
-          'C4 C4 Eb4:2 r:4 F4:.5 Eb4:.5 C4 r:2 r:4 C4:4',
+        right: 'C4 Eb4 F4:2 r:4 F4 Eb4 C4:2 r:4 ' + 'C4 C4 Eb4:2 r:4 F4:.5 Eb4:.5 C4 r:2 r:4 C4:4',
       }),
       // once round the blues to make up a solo over, with one low note a bar, and a last note to land on
       tune({

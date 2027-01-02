@@ -140,18 +140,26 @@ function signs(a, b) {
 const chopin = layersOf(WHOLE, 'Chopin');
 // Layer id. bars: those of its day, as all the layers with the same ones come together. a to b: what it has of them
 const layer = (id, bars, name, [a, b], how, what, why, more) =>
-  chopin(id, name, Array.from({length: b - a + 1}, (_, i) => a + i), how, what, why, {
-    bars,
-    k: WHOLE.k,
-    sig: WHOLE.sig,
-    hb: WHOLE.hb,
-    groove: WHOLE.groove,
-    stop: true,
-    wide: b > 16, // here the left hand has octaves
-    ...(how === lefts ? {bass: true} : {dyn: signs(a, b)}), // the left hand alone has one staff
-    ...(b > 23 && how !== lefts && {rclef: {[24 - a]: 'bass'}}),
-    ...more,
-  });
+  chopin(
+    id,
+    name,
+    Array.from({length: b - a + 1}, (_, i) => a + i),
+    how,
+    what,
+    why,
+    {
+      bars,
+      k: WHOLE.k,
+      sig: WHOLE.sig,
+      hb: WHOLE.hb,
+      groove: WHOLE.groove,
+      stop: true,
+      wide: b > 16, // here the left hand has octaves
+      ...(how === lefts ? {bass: true} : {dyn: signs(a, b)}), // the left hand alone has one staff
+      ...(b > 23 && how !== lefts && {rclef: {[24 - a]: 'bass'}}),
+      ...more,
+    },
+  );
 const [ONE, TWO, END] = ['13 to 16', '17 to 20', '21 to 25'];
 
 const CHOPIN = [

@@ -148,9 +148,9 @@ export const SONGBOOK = BOOK.map(p => ({
 // The songs of the songbook that no lesson teaches. Each has a small road like a song you added (path.js). Those taught in parts already have them in the rehearsal, and the parts of a duet are lessons.
 const INLESSONS = LESSONS.flatMap(allOf);
 const ROADS = new Set(
-  BOOK.filter(
-    p => !['own', 'riff'].includes(p.id) && !p.taught && !INLESSONS.includes(p) && !DUETS.includes(p),
-  ).map(p => p.id),
+  BOOK.filter(p => !['own', 'riff'].includes(p.id) && !p.taught && !INLESSONS.includes(p) && !DUETS.includes(p)).map(
+    p => p.id,
+  ),
 );
 export const hasRoad = id => ROADS.has(id);
 // Such a song as its road has it: a finger for every note, its parts, and slower until you know it. A gig and a booking have the song itself, at its printed speed.
@@ -164,7 +164,8 @@ export function roadSong(id) {
 }
 // Its name on a page of its own: the longer one of the songbook where another tune has the same short name, as "Mary Had a Little Lamb, left hand".
 export const fullName = p =>
-  (BOOK.some(x => x.id !== p.id && !x.grown && short(x) === short(p)) && SONGBOOK.find(x => x.id === p.id)?.t) || short(p);
+  (BOOK.some(x => x.id !== p.id && !x.grown && short(x) === short(p)) && SONGBOOK.find(x => x.id === p.id)?.t) ||
+  short(p);
 // Can save.piece be this? One that is gone can not.
 export const isPiece = id =>
   id === '?' ||

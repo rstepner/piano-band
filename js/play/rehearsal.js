@@ -402,8 +402,7 @@ function lastLesson(first, back) {
   if (!first || ['gig', 'beyond'].includes(id)) return null;
   const was = LESSONS.findLast((x, i) => (l ? i < LESSONS.indexOf(l) : venueOf(x.id) <= v) && learned(x)),
     p = was && [tuneOf(was), ...tunesOf(was)].find(yours);
-  if (!p || !mayComeBack(p.id) || tunesOf(was).some(x => x.id === first.id) || lastDay(p.id) === today())
-    return null;
+  if (!p || !mayComeBack(p.id) || tunesOf(was).some(x => x.id === first.id) || lastDay(p.id) === today()) return null;
   return back?.missed && taughtAt(back.id) > taughtAt(p.id) ? null : MAKE.check(p.id);
 }
 const checkPart = id => {
@@ -1173,9 +1172,7 @@ function countsToday() {
       ? day.parts
           .map(([id, ...as], i) => ({...MAKE[id](...as), done: day.done[i]}))
           .filter(
-            p =>
-              p.done ||
-              ['back', 'key', 'fix', 'reunion', 'solo', 'encore', 'read', 'ear', 'riff'].includes(p.as[0]),
+            p => p.done || ['back', 'key', 'fix', 'reunion', 'solo', 'encore', 'read', 'ear', 'riff'].includes(p.as[0]),
           )
       : [...warm.filter(p => p && p.id !== tuneOf(l).id), ...alsoBack(warm, [l])],
     parts = [...rest.filter(p => p.done), ...all, ...rest.filter(p => !p.done)],
@@ -1495,7 +1492,12 @@ function countDown() {
   hold();
   if (waits() || onceMore() || toFix(last()) || last()?.went?.mend) return;
   // while a new player comes in or the band gets its name, the page under it has not been seen yet. And while you listen to what comes next, or check the delay, the seconds have not begun
-  if (!$('scene').hidden || naming() || checking() || box.querySelector(':is([data-w=hear], [data-w=first], [data-w=solo]).on'))
+  if (
+    !$('scene').hidden ||
+    naming() ||
+    checking() ||
+    box.querySelector(':is([data-w=hear], [data-w=first], [data-w=solo]).on')
+  )
     return (timer = setTimeout(countDown, 300));
   const secs = onlyTick() ? GLANCE : READ;
   box.querySelector('.go').insertAdjacentHTML('beforeend', ringOf(`animation-duration:${secs}s`));

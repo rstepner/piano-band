@@ -9,14 +9,7 @@ import {band} from '../draw/people.js';
 import {onTurn} from './edges.js';
 
 // three of them are drawn by chance. None has more letters than MOST
-const NAMES = [
-    'The Garage Keys',
-    'Loose Strings',
-    'Second Verse',
-    'Left Hand Club',
-    'The Late Pickup',
-    'Three Chords',
-  ],
+const NAMES = ['The Garage Keys', 'Loose Strings', 'Second Verse', 'Left Hand Club', 'The Late Pickup', 'Three Chords'],
   SHOWN = 3,
   MOST = 20; // letters
 
@@ -27,8 +20,7 @@ export const bandName = () => tidy(save.bandName);
 export const wide = name =>
   [...name].reduce(
     (w, c) =>
-      w +
-      (/[ijlI .,'!|]/.test(c) ? 0.33 : /[MWmw@]/.test(c) || c > '\u2e80' ? 1 : c === c.toLowerCase() ? 0.6 : 0.72),
+      w + (/[ijlI .,'!|]/.test(c) ? 0.33 : /[MWmw@]/.test(c) || c > '\u2e80' ? 1 : c === c.toLowerCase() ? 0.6 : 0.72),
     0,
   );
 
@@ -48,7 +40,9 @@ export function nameBand(then) {
     'beforeend',
     `<dialog id="bandname" aria-labelledby="bandnameh"><div class="stand"></div><form><h2 id="bandnameh" tabindex="-1" autofocus>What is your band called?</h2><div class="ideas">${draw3()
       .map(x => `<button type="button" aria-pressed="false">${x}</button>`)
-      .join('')}</div><input aria-label="The name of your band" maxlength="${MOST}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Or type your own" value="${esc(had)}"><button class="main">Take this name</button><button type="button" class="later">${had ? 'Back' : 'Later'}</button></form></dialog>`,
+      .join(
+        '',
+      )}</div><input aria-label="The name of your band" maxlength="${MOST}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Or type your own" value="${esc(had)}"><button class="main">Take this name</button><button type="button" class="later">${had ? 'Back' : 'Later'}</button></form></dialog>`,
   );
   const box = $('bandname'),
     form = box.querySelector('form'),

@@ -4112,7 +4112,12 @@ export const SCENARIOS = {
       await t.reload();
       says(await sign(), 'Go on with today', 'A look at lesson 3.', 'minutes to go.');
       await t.enter('career');
-      says(await page(), `Next, 2 of ${all}`, 'Ode to Joy, first version', 'From lesson 3. Is it still in your fingers?');
+      says(
+        await page(),
+        `Next, 2 of ${all}`,
+        'Ode to Joy, first version',
+        'From lesson 3. Is it still in your fingers?',
+      );
       must(
         'it is kept, and done',
         (await saved(t)).day[1][0][0] === 'reunion' &&
@@ -4840,9 +4845,7 @@ export const SCENARIOS = {
           {dayAhead} = await import('/js/play/rehearsal.js'),
           turn = () => dayAhead().find(([what]) => what === 'turn')?.[1],
           drill = turn();
-        save.keys = Object.fromEntries(
-          ['C', 'G', 'D'].map((of, i) => [of, {level: 1, day: `2026-01-0${i + 1}`}]),
-        );
+        save.keys = Object.fromEntries(['C', 'G', 'D'].map((of, i) => [of, {level: 1, day: `2026-01-0${i + 1}`}]));
         save.slower = 0.8; // so that there is room
         const ahead = dayAhead(),
           keys = ahead.filter(([what]) => what === 'key').map(as => as[1]);
@@ -6097,7 +6100,10 @@ export const SCENARIOS = {
       await t.tap('.offer.closed');
       await t.tap(SEL.thing('star'));
       const star = await words(t, '.perk');
-      must('a dearer thing says what it opens: ' + star, star.startsWith('Opens Down by the Riverside') && star.includes('40% more'));
+      must(
+        'a dearer thing says what it opens: ' + star,
+        star.startsWith('Opens Down by the Riverside') && star.includes('40% more'),
+      );
       await t.tap(SEL.shelf(1));
       await t.tap(SEL.thing('sun'));
       const sun = await words(t, '.perk');
@@ -6397,10 +6403,7 @@ export const SCENARIOS = {
       must('four chords: ' + J(riff), riff.h.join() === 'C,G,F,C' && riffed === 2);
       must('the first bars are as they were', J(riff.tune.filter(([p]) => p < 8)) === J(RIFF.tune));
       must('and there are four', riff.tune.at(-1)[0] + riff.tune.at(-1)[1] === 16);
-      must(
-        'now the part is the tune: ' + (await page()),
-        (await page()).includes('Your four bars twice, and then C.'),
-      );
+      must('now the part is the tune: ' + (await page()), (await page()).includes('Your four bars twice, and then C.'));
       await t.tap('warmGo');
       const four = riff.tune.map(([, d]) => d);
       await t.play('riff', {dur: [...four, ...four, 4], ledBeat: 60000 / 84, every: 1e9});
@@ -6447,10 +6450,7 @@ export const SCENARIOS = {
       await t.tap('big'); // the place
       await t.tap('big');
       must('the riff is there: ' + (await slots()), (await slots()) === 'C G,F C,?,?');
-      must(
-        'said in words: ' + (await line()),
-        (await line()) === 'Your riff is the start. Write the other four bars.',
-      );
+      must('said in words: ' + (await line()), (await line()) === 'Your riff is the start. Write the other four bars.');
       must('and nothing is stored yet', !(await saved(t)).draft);
       for (const i of [0, 1]) await take(i);
       must('eight bars: ' + (await slots()), (await slots()) === 'C G,F C,C G,F C');
@@ -6477,10 +6477,7 @@ export const SCENARIOS = {
       }, RIFF);
       await again();
       must('two bars: ' + (await slots()), (await slots()) === 'C G,?,?,?');
-      must(
-        'six to write: ' + (await line()),
-        (await line()) === 'Your riff is the start. Write the other six bars.',
-      );
+      must('six to write: ' + (await line()), (await line()) === 'Your riff is the start. Write the other six bars.');
       await t.tap('#write [data-slot="0"]');
       await take(0);
       const now = await saved(t);

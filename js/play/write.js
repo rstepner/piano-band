@@ -47,8 +47,7 @@ export function openWriting(after, {riff = false} = {}) {
   }
   const {h, tune, n = tune.length ? PICKS : 0} = save.draft || save.song || fromRiff() || {h: [], tune: []};
   w = {h, tune, n, after};
-  if (n && !save.draft && !save.song)
-    w.say = `Your riff is the start. Write the other ${n > 1 ? 'four' : 'six'} bars.`;
+  if (n && !save.draft && !save.song) w.say = `Your riff is the start. Write the other ${n > 1 ? 'four' : 'six'} bars.`;
   box.hidden = false;
   pickAt(n);
 }

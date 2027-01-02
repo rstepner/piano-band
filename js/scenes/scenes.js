@@ -143,7 +143,12 @@ export function travel(v, gig) {
 
 // The gig of venue v is about to begin, and then() begins it. take: which take of a recording it is
 export const opening = (v, then, take = 1) =>
-  put('gig' + v, [bandName(), gigNameOf(v)].filter(Boolean).join('. '), () => opens({place: v, band: crew(), take}), then);
+  put(
+    'gig' + v,
+    [bandName(), gigNameOf(v)].filter(Boolean).join('. '),
+    () => opens({place: v, band: crew(), take}),
+    then,
+  );
 // The last note of the gig of venue v is over, and then() shows its result. share, passed: as applause() takes them
 export const clapped = (v, share, passed, then) =>
   put(

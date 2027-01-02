@@ -73,7 +73,10 @@ const crew = () => {
 // the name of your band, and a tap changes it. Nothing without one
 const named = () => {
   const name = esc(bandName());
-  return name && `<button data-band aria-label="Your band: ${name}. Change the name"><span>${name}</span>${ic('pen')}</button>`;
+  return (
+    name &&
+    `<button data-band aria-label="Your band: ${name}. Change the name"><span>${name}</span>${ic('pen')}</button>`
+  );
 };
 function profile() {
   menu(false);

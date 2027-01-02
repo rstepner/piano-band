@@ -818,7 +818,8 @@ test('the bar tour has Joy to the World once, a walking bass once and the three 
     p.ev.filter(e => e.p >= from).flatMap(e => e.n.filter(n => !left(p, n)).map(n => [n.m, round(e.p - from)]));
   assert.deepEqual(sung(walk, 0), sung(byId('saintsEven'), 32));
   // who had the old tunes finds them in the songbook
-  for (const id of ['joyLeft', 'joyD']) assert.ok(byId(id).taught && !LESSONS.some(l => l.parts.includes(byId(id))), id);
+  for (const id of ['joyLeft', 'joyD'])
+    assert.ok(byId(id).taught && !LESSONS.some(l => l.parts.includes(byId(id))), id);
 });
 test('every lesson has a short name, a line for its sign and the fingers of its keys', () => {
   for (const l of LESSONS)
@@ -1192,7 +1193,11 @@ test('the Prelude in E minor goes on after the finale: its start is that of the 
   for (const q of layers.slice(0, -1)) {
     assert.ok(q.whole === p.id && q.bars, q.id);
     assert.equal(tempo(q), tempo(p), `${q.id}: one speed for all`);
-    for (const e of q.ev) assert.ok(e.n.every(n => n.finger), `${q.id}: a finger for every note`);
+    for (const e of q.ev)
+      assert.ok(
+        e.n.every(n => n.finger),
+        `${q.id}: a finger for every note`,
+      );
   }
 });
 test('after the finale the sitting has the next bars of that piece, and the songbook has all of it after its last layer', () => {
@@ -1526,11 +1531,7 @@ test('only the lesson about long notes asks for them too', async () => {
   const [none, part] = told(long);
   assert.deepEqual(
     [none.head, none.good, none.fix],
-    [
-      '0 of 4 long notes held',
-      'Every note was right.',
-      'The long ones stopped early: hold them while you count 1, 2.',
-    ],
+    ['0 of 4 long notes held', 'Every note was right.', 'The long ones stopped early: hold them while you count 1, 2.'],
   );
   assert.deepEqual([part.good, part.fix, !!part.well, !!part.weak], [none.good, none.fix, false, false]);
   assert.match(part.head, /: 0 of 4 long notes held$/);
@@ -2298,7 +2299,8 @@ for (const [width, height] of [
     for (let bar = Math.floor(-p.pick / p.bar); bar * p.bar < end - 0.001; bar++)
       for (const staff of grand ? [0, 1] : [0]) {
         const own = drawn.filter(s => s.bar === bar && s.staff === staff);
-        if (!own.length && !(grand && p.jam?.bars.includes(bar) && !staff)) out.push(`bar ${bar + 1}, staff ${staff}: empty`);
+        if (!own.length && !(grand && p.jam?.bars.includes(bar) && !staff))
+          out.push(`bar ${bar + 1}, staff ${staff}: empty`);
         for (const voice of new Set(own.map(s => s.voice))) {
           let at = round(Math.max(-p.pick, bar * p.bar));
           for (const s of own.filter(s => s.voice === voice).sort((a, b) => a.t - b.t)) {
@@ -3176,7 +3178,10 @@ test('your riff has only what the garage taught, whichever card you take, and ne
     assert.equal(new Set(cards.map(c => c.h.join(' '))).size, 3, 'three ways for the chords to go on');
     for (const {h, tune} of cards) {
       const what = `${h} after ${was}: ${sameAs(tune)}`;
-      assert.ok(h.every(c => ['C', 'F', 'G'].includes(c)), what);
+      assert.ok(
+        h.every(c => ['C', 'F', 'G'].includes(c)),
+        what,
+      );
       assert.ok(Math.abs(tune[0][2] - two.tune.at(-1)[2]) <= 5, what);
       let at = 8;
       for (const [p, d, m] of tune) {
@@ -3243,8 +3248,7 @@ test('your own song fits together, whichever cards you take', () => {
       Object.assign(song, {h: [...song.h, ...h], tune: [...song.tune, ...tune]});
     }
     const riff = JSON.stringify(song.tune);
-    if (!from)
-      assert.ok(!choices(song, 0).some(c => c.h.join(' ') === 'C F'), 'only a riff begins with these');
+    if (!from) assert.ok(!choices(song, 0).some(c => c.h.join(' ') === 'C F'), 'only a riff begins with these');
     for (let k = from; k < PICKS; k++) {
       const {h, tune} = one(cardsOf(song, k));
       if (k < 2) song.h.push(...h);
@@ -4754,10 +4758,7 @@ test('the three left hands of Ode to Joy go under the same tune, end on the same
   );
 });
 test('the four-chord loop: the same chords in three styles, and a tune of eight bars over it before your solo', async () => {
-  const [{STYLES}, {SONGBOOK}] = await Promise.all([
-      import('../js/content/pop.js'),
-      import('../js/content/pieces.js'),
-    ]),
+  const [{STYLES}, {SONGBOOK}] = await Promise.all([import('../js/content/pop.js'), import('../js/content/pieces.js')]),
     loop = byId('L26a'),
     keys = p => p.ev.map(e => [e.p, e.d, e.n.map(n => n.m)]);
   assert.ok(loop.styles, 'they follow it');

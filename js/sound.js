@@ -259,8 +259,7 @@ function pad(type, m, t, len, v, cut) {
 // The brass of it: the root, the fifth and the octave of a chord. The horns from the shop are the same. rich: with the recordings
 export function horns(ch, t, len, rich = real('orchestra')) {
   const r = (pc(ch) + 12) % 12;
-  for (const m of [r + 48, r + 55, r + 60])
-    rich ? rec.brass(out, m, t, len) : pad('sawtooth', m, t, len, 0.045, 1000);
+  for (const m of [r + 48, r + 55, r + 60]) rich ? rec.brass(out, m, t, len) : pad('sawtooth', m, t, len, 0.045, 1000);
 }
 export const hornsUp = () => {
   if (ctx && src !== 'mic') rec.load(ctx, 'orchestra');

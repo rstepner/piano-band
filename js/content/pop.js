@@ -339,8 +339,7 @@ export const POP = [
         },
         h: 'G D Em C G D Em C G D Em C G D Em C G',
         left: LOWG.repeat(4) + 'G2:4',
-        right:
-          'r B4 A4 B4 D4:3 r r B4 A4 B4 E4:3 r G4:2 B4 A4 A4:3 r E4:2 G4 A4 G4:4 ' + 'r:4 '.repeat(8) + 'G4:4',
+        right: 'r B4 A4 B4 D4:3 r r B4 A4 B4 E4:3 r G4:2 B4 A4 A4:3 r E4:2 G4 A4 G4:4 ' + 'r:4 '.repeat(8) + 'G4:4',
       }),
     ],
   },

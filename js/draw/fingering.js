@@ -94,8 +94,7 @@ export function follow(host, {hand, steps, fingers, when}) {
     art = draw(host, keys, side, line);
   // quiet: no key is down. away: none is marked either, as the hand is not there
   return {
-    at: (t, quiet, away) =>
-      art({...line.at(t), ...((quiet || away) && {down: [], lit: []}), ...(away && {near: []})}),
+    at: (t, quiet, away) => art({...line.at(t), ...((quiet || away) && {down: [], lit: []}), ...(away && {near: []})}),
   };
 }
 export function together(host, hands, more) {
