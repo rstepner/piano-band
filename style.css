@@ -2500,6 +2500,7 @@ body[data-at='keys'] #ckeys {
 .nums [data-band] {
   max-width: 100%;
   margin: 0 auto 12px;
+  overflow-wrap: anywhere;
 }
 /* what it is for can take two lines, a long email is cut */
 #keepb span {
@@ -5962,8 +5963,10 @@ html:not(.upright) .tell:has(.first:not([hidden]) ~ :is(.solo, .delay):not([hidd
   line-height: 1.2;
 }
 #scene > .tag:has(small) {
-  left: clamp(220px + var(--e-l), var(--at), 100% - 330px);
+  left: clamp(232px + var(--e-l), var(--at), 100% - 330px);
   width: max-content;
+  max-width: 440px; /* the name of a band can be long: it takes two lines, and stays clear of the edge and of the button */
+  overflow-wrap: anywhere;
   height: auto;
   padding-block: 8px;
   text-align: left;
