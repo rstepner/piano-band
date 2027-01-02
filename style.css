@@ -2980,7 +2980,7 @@ body[data-kind='step'] {
   --star: 60;
   --y: 294;
 }
-[data-kind='faster']:has(.touch):has(.nm) .won:is(div) {
+[data-kind='faster']:has(.touch):where(:has(.nm)) .won:is(div) {
   --star: 50;
   --y: 299;
 }
