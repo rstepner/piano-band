@@ -78,7 +78,7 @@ const {
   stuckFor,
   tuneOf,
 } = await import('../js/play/progress.js');
-const {daySays, oneMore} = await import('../js/play/day.js');
+const {askWhen, daySays, keepWhen, oneMore, turnWhen, whenYouPlay} = await import('../js/play/day.js');
 const {beyondAt, beyondSays, newSongs} = await import('../js/play/beyond.js');
 const {LEADS} = await import('../js/renumber.js');
 const {sumOf} = await import('../js/sync.js');
@@ -693,7 +693,7 @@ test('every tune of a lesson is taught in parts, each with what it takes from be
 // The tunes of lessons with a bar that is first met in the whole tune. Cut a part for it and take the tune out here: the list only gets shorter.
 const UNCUT = ['L18b', 'L30b', 'L24b', 'L16b', 'L28b', 'L21b', 'L22b', 'L17b', 'L20b', 'L15c', 'L33b'];
 // Tunes with bars that an earlier one taught in its parts, so that they need none here
-const KNOWN = {L1b: 'odeEven'};
+const KNOWN = {L1b: 'odeEven', restYe: 'restHalf'};
 test('no bar of a tune is new in the whole tune: each is in a part, or sounds the same as one that is', () => {
   const fresh = p => {
     const known = [p, byId(KNOWN[p.id])]
@@ -2228,6 +2228,46 @@ test('the sign of a day that is over names an open gig first, and else one tune 
   assert.equal(line(4), 'Tomorrow: your garage gig. You are ready for it. Ode to Joy is the warm-up.');
   assert.equal(line(4, {back: {}}), 'Tomorrow: your garage gig. You are ready for it.');
   assert.equal(line(4, {lacks: {0: 'time'}}), 'Tomorrow: your garage gig, once more. Ode to Joy is the warm-up.');
+  // with what you said of when. An old save has none, and reads as above
+  assert.equal(line(3, {when: 'work'}), 'Tomorrow Ode to Joy comes back. After work, as you said.');
+  assert.equal(
+    line(4, {when: 'bed', back: {}}),
+    'Tomorrow: your garage gig. You are ready for it. Before bed, as you said.',
+  );
+  assert.equal(line(3, {when: 'none'}), 'Tomorrow Ode to Joy comes back. 1 lesson left before your garage gig.');
+  Object.keys(save).forEach(k => delete save[k]);
+  Object.assign(save, was);
+});
+test('when you will play next: asked from the second day on, twice at most, and anew after a reunion', () => {
+  const was = {...save},
+    day = run.today(),
+    ago = n => new Date(Date.parse(day) - n * 864e5).toISOString().slice(0, 10),
+    asks = more => {
+      Object.assign(save, {day: undefined, last: {mary: ago(1), buns: day}, when: undefined, asked: undefined, ...more});
+      return askWhen();
+    };
+  assert.equal(asks({last: {mary: day}}), false, 'not on the first day');
+  assert.equal(whenYouPlay(), '');
+  assert.equal(asks(), true);
+  assert.deepEqual(save.asked, [day, 1]);
+  assert.equal(askWhen(), true, 'the same page again');
+  assert.deepEqual(save.asked, [day, 1], 'counts once a day');
+  assert.equal(whenYouPlay(), '', 'still open');
+  assert.equal(asks({asked: [ago(1), 1]}), true, 'once more the next day');
+  assert.equal(asks({asked: [ago(1), 2]}), false, 'and then no more');
+  assert.equal(whenYouPlay(), 'You play at any time');
+  assert.equal(asks({when: 'work', asked: [ago(1), 1]}), false, 'an answer ends it');
+  assert.equal(whenYouPlay(), 'You play after work');
+  turnWhen();
+  assert.equal(whenYouPlay(), 'You play before bed');
+  turnWhen();
+  turnWhen();
+  assert.equal(save.when, 'morning', 'round again');
+  assert.equal(asks({last: {mary: ago(9), buns: day}, when: 'work', asked: [ago(20), 2]}), true, 'after a reunion');
+  assert.equal(save.when, undefined);
+  keepWhen('bed');
+  assert.equal(askWhen(), false);
+  assert.equal(save.when, 'bed', 'the new answer stays on that day');
   Object.keys(save).forEach(k => delete save[k]);
   Object.assign(save, was);
 });

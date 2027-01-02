@@ -44,15 +44,20 @@ function amp(m) {
 const near = m => [m - 1, m, m + 1];
 
 let loud = 0; // how loud your notes are, 0 until the first one
-let floor = 1e-4; // how loud the room is
+let floor = 1e-4; // how loud the room is, at the place of one note
+let room = 0; // and all of it together
+const least = () => Math.max(floor * 3, loud * 0.07); // a note has to be so loud to be heard
 export async function roomNoise() {
-  let f = 0;
+  let f = 0,
+    all = 0;
   for (let i = 0; i < 6 && src === 'mic'; i++) {
     analyser.getFloatTimeDomainData(td);
+    all = Math.max(all, power());
     for (let m = 57; m < 82; m += 5) f = Math.max(f, amp(m));
     await sleep(50);
   }
   floor = Math.max(4e-5, Math.min(f, 0.003));
+  room = Math.min(all, 0.01); // you may have played in that moment
   loud = 0;
 }
 
@@ -89,7 +94,7 @@ export function hearMic(hit) {
       continue;
     }
     const d = A.map((a, i) => a - c.ref[i]),
-      fl = Math.max(floor * 3, loud * 0.07);
+      fl = least();
     const ok = d[1] > fl && A[1] > c.ref[1] * 1.6 && d[1] > 1.25 * Math.max(d[0], d[2]);
     c.ref = c.ref.map((r, i) => Math.min(r * 1.0015, A[i]));
     c.run = ok ? c.run + 1 : 0;
@@ -106,11 +111,18 @@ export function hearMic(hit) {
   if (ahead && t - ahead.at > 0.11) hit(ahead.k, ahead.at - 0.05);
 }
 
-// what the pause panel says about the microphone: how loud it is now, and the last note it heard
-export function micLevel() {
+// how loud it is now, all sounds together
+function power() {
   let e = 0;
   for (let i = td.length - 2048; i < td.length; i++) e += td[i] ** 2;
-  const db = 10 * Math.log10(e / 2048 + 1e-10),
-    n = Math.max(0, Math.min(5, Math.round((db + 62) / 8)));
+  return Math.sqrt(e / 2048);
+}
+// the same from 0 to 1, for the eye
+export const level = () => Math.max(0, Math.min(1, (20 * Math.log10(power() + 1e-5) + 62) / 40));
+// Is it louder than the room, and as loud as a note has to be? amp() gives half the height of a wave, and power() 0.7 of it.
+export const arrives = () => power() > Math.max(room * 1.6, least() * Math.SQRT2);
+// what the pause panel says about the microphone: how loud it is now, and the last note it heard
+export function micLevel() {
+  const n = Math.round(5 * level());
   return 'Mic ' + '●'.repeat(n) + '○'.repeat(5 - n) + (g.lastName ? '  heard ' + g.lastName : '');
 }

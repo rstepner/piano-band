@@ -121,13 +121,7 @@ export const SONGS = [
     id: 'king',
     t: 'Mountain King (Grieg)',
     parts: [
-      [
-        'Up the scale',
-        1,
-        2,
-        0,
-        'The first five notes of your B minor scale. Then down to E sharp, which is the same key as F, and to E.',
-      ],
+      ['Up the scale', 1, 2, 0, 'Start very softly, and keep your fingers close to the keys.'],
       ['The top', 3, 4, 0, 'The same start, then up to B and back through the notes of a D chord.'],
       ['One octave up', 5, 8, 0, 'All of it again, one octave higher.'],
     ],

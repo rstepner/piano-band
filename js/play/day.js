@@ -1,4 +1,4 @@
-// The sitting of today, as it is kept: after a long break a tune you know, the tune that comes back, a round of keys, and what is next on the road, with one more tune that comes back in the middle of it. rehearsal.js makes it and plays it, the career sign of the first screen (screens/front.js) says what it holds and begins it.
+// The sitting of today, as it is kept: after a long break a tune you know, the tune that comes back, a round of keys, a line to read or a tune by ear, and what is next on the road, with one more tune that comes back in the middle of it. rehearsal.js makes it and plays it, the career sign of the first screen (screens/front.js) says what it holds and begins it.
 // It is there once a day. You can leave in the middle and go on where you stopped, also in a browser that was closed. When all is done, so is the day, until tomorrow.
 
 import {save, store, today, tomorrow} from '../state.js';
@@ -22,6 +22,7 @@ import {
   nextUp,
   isThrough,
   played,
+  playedBefore,
   ready,
   setFor,
   stepsDone,
@@ -36,7 +37,9 @@ import {backUp, gigNow, titleOf} from './why.js';
 // A part is kept as what it takes to make it again: the name of its maker in rehearsal.js, and what that asks for. Add new makers at the end of the list there.
 const kept = () => (save.day?.[0] === today() ? save.day : null);
 export function keepDay(parts, k) {
-  const all = parts.filter(p => p.as);
+  const all = parts.filter(p => p.as),
+    asks = all.find(p => ['read', 'ear'].includes(p.as[0]));
+  if (asks) save.turn = asks.as[0]; // the next day has the other one
   save.day = [
     today(),
     all.map(p => p.as),
@@ -65,6 +68,9 @@ const DONE = {
   song: v => !!needs(v).find(n => n.id === 'song')?.done,
   gig: (v, before) => !before && gigPassed(v),
   reunion: id => DONE.back(id),
+  // new each time, so one that was played elsewhere is another one
+  read: () => false,
+  ear: () => false,
   beyond: n => (save.beyond || 0) > n,
 };
 // The sitting as it stands: what each part is made of, which are done, and where it goes on. over: that was all for today. Nothing at all when today has not begun.
@@ -91,6 +97,54 @@ export function toMend(v) {
   return p && fixBars(p, 'b').length && lastDay(id) !== today() && !duesBack().some(x => x.id === id)
     ? p
     : null;
+}
+
+// ---------- when you will play next ----------
+// Asked at the end of a day, and never checked: nothing says that a time was missed (ADR 0003). save.when has the answer.
+const WHEN = {morning: 'After breakfast', work: 'After work', bed: 'Before bed', none: 'Not sure'},
+  ASKS = 2; // days on which it is asked. Without an answer it then counts as "Not sure"
+// Is it asked today? Not on your first day. After a reunion it is asked anew, once: save.asked has today then.
+export function askWhen() {
+  if (longBreak() && save.asked?.[0] !== today()) {
+    delete save.when;
+    delete save.asked;
+  }
+  const [day, n = 0] = save.asked || [];
+  if (save.when || !playedBefore()) return false;
+  if (day === today()) return true;
+  if (n >= ASKS) return false;
+  save.asked = [today(), n + 1];
+  store();
+  return true;
+}
+export function keepWhen(id) {
+  save.when = id;
+  store();
+}
+// The question with its answers, or what is said after one: the one that was tapped
+export const whenPart = said =>
+  `<div class="when"><p>${
+    said
+      ? said === 'none'
+        ? 'Any time is fine.'
+        : `${WHEN[said]} it is. See you then.`
+      : 'When will you play next?'
+  }</p>${
+    said
+      ? ''
+      : `<div>${Object.entries(WHEN)
+          .map(([id, name]) => `<button data-w="when" data-when="${id}">${name}</button>`)
+          .join('')}</div>`
+  }</div>`;
+// The line on the profile. '' as long as the question is still open
+export function whenYouPlay() {
+  const id = save.when || (save.asked?.[1] >= ASKS && 'none');
+  return !WHEN[id] ? '' : `You play ${id === 'none' ? 'at any time' : lower(WHEN[id])}`;
+}
+// a tap on it goes on to the next answer
+export function turnWhen() {
+  const ids = Object.keys(WHEN);
+  keepWhen(ids[(ids.indexOf(save.when || 'none') + 1) % ids.length]);
 }
 
 // ---------- in words ----------
@@ -158,16 +212,18 @@ export function dayEnds() {
         : untilGig(),
   };
 }
-const WARM = ['back', 'key', 'fix', 'reunion', 'solo', 'encore']; // the parts of a day that are not of the road
+const WARM = ['back', 'key', 'fix', 'reunion', 'solo', 'encore', 'read', 'ear']; // the parts of a day that are not of the road
 const isOf = l => as => ['step', 'bit'].includes(as[0]) && as[1] === l.id;
 const lessonSays = l => `Lesson ${LESSONS.indexOf(l) + 1}: ${nick(l)}`;
-// What is left of today: the lesson that comes first in it, or with the road behind you the tune that comes back, or a key, or the tune of a reunion, or the encore. '' for anything else of the road.
+// What is left of today: the lesson that comes first in it, or with the road behind you the tune that comes back, or a key, or a line to read, a tune by ear, the tune of a reunion, or the encore. '' for anything else of the road.
 function leftOf({parts, done, k}) {
   const left = parts.filter((_, i) => i >= k && !done[i]),
     l = LESSONS.find(l => l.id === left.find(as => ['step', 'bit'].includes(as[0]))?.[1]);
   if (l) return lessonSays(l);
   if (left.some(([id]) => !WARM.includes(id))) return '';
   const [id, piece] = left[0];
+  if (id === 'read') return 'A line to read';
+  if (id === 'ear') return 'A tune by ear';
   return id === 'back'
     ? `${short(byId(piece))} comes back`
     : ['key', 'reunion'].includes(id)
@@ -190,13 +246,18 @@ function newLine(what, time, gig) {
     all = [what, !tried && time, gig].filter(Boolean).join(' ');
   return tried || !time || `Today. ${all}`.length <= ROOM ? all : `${what} ${time}`;
 }
+// The line of a day that is over. With a time that you said, how far the gig is gives way where there is no room for both.
+function overLine() {
+  const {what, why} = dayEnds(),
+    said = save.when !== 'none' && WHEN[save.when],
+    short = said ? `${what} ${said}, as you said.` : what,
+    all = `${short} ${why}`.trim();
+  return said && `Done for today. ${all}`.length > ROOM ? short : all;
+}
 // What the first screen says of today, on its career sign. ahead(): what a new day would hold (rehearsal.js), as a lesson from behind you can take all of it. minutes(): how long the rest of it is, or a new day, 0 when that is not known.
 export function daySays(ahead, minutes = () => 0) {
   const day = dayNow();
-  if (day?.over) {
-    const {what, why} = dayEnds();
-    return {done: true, name: 'Done for today', line: `${what} ${why}`.trim()};
-  }
+  if (day?.over) return {done: true, name: 'Done for today', line: overLine()};
   const {name} = upNext(),
     about = aboutTime(minutes()),
     time = about && `${upper(about)}.`;
@@ -220,7 +281,7 @@ export function daySays(ahead, minutes = () => 0) {
     };
   }
   if (!old) return {name: 'Today', line: newLine(`${name}.`, time, untilGig())};
-  const both = ahead().some(as => !['back', 'key', 'encore'].includes(as[0]) && !isOf(old)(as));
+  const both = ahead().some(as => !['back', 'key', 'encore', 'read', 'ear'].includes(as[0]) && !isOf(old)(as));
   return {name: 'Today', line: newLine(both ? `${name}. First, ${lower(whyNow(old))}.` : `${whyNow(old)}.`, time)};
 }
 // Today stopped in the middle of lesson l, as it was too long for one day.

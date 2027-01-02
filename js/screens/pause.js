@@ -176,6 +176,7 @@ function panel() {
   if (!on) return;
   set('pl1', o.lead, src === 'mic');
   set('pl0', !o.lead);
+  $('pcable').hidden = src !== 'mic'; // why the band can't lead
   $('psp').hidden = !o.lead;
   $('pb').textContent = o.bpm;
   $('pb0').disabled = shut || o.bpm - STEP < LIMIT[0];

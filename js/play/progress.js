@@ -53,6 +53,8 @@ const lastPlayed = day =>
     .filter(x => x && x < day)
     .sort()
     .at(-1);
+// Did you play on any day before today?
+export const playedBefore = () => !!lastPlayed(today());
 // Was the last day you played that long ago? Today does not count, so a warm-up does not take the reunion away. A new player has no such day.
 export function longBreak(days = LONG_BREAK) {
   const last = lastPlayed(today());
@@ -74,10 +76,11 @@ const isAsked = (id, l = goalFor(id)) => !!l && tuneOf(l).id === id;
 const missed = id => isAsked(id) && !tunesOf(goalFor(id)).some(p => save.mine[p.id] || save.through?.[p.id]);
 const comesDaily = id => (missed(id) ? 2 : isAsked(id) && needsTime({id}) ? 1 : 0); // not yours yet: 2 for the notes, 1 for the timing
 // The big piece of a place (layers.js) never comes back by itself before it is yours, also not when you played it once: its layers teach it.
+// Nor does the first half of a tune (half), as the whole one comes back.
 // Nor does what goes round, as a scale: keys take turns by their own rule (dues() in keys.js). An old save may have one in save.back, or a piece that is gone, and neither is ever due.
 export const mayComeBack = id => {
   const p = byId(id);
-  return !!p && !p.loop && (!LAYERS[id] || !!save.mine[id]);
+  return !!p && !p.loop && !p.half && (!LAYERS[id] || !!save.mine[id]);
 };
 // How long ago a tune was learned, for the words on its page. In the first wait it is 'new' only when it was played on the last day you played, and else 'days', or 'week' after seven of them.
 const sinceWhen = ([day, k], on) =>
@@ -126,6 +129,7 @@ function endOthers(p) {
 // Tune p was played to its end. Call it before save.fin knows, and after learn(). ok: right and in time. No answer when it was too slow, or without the band: then it still waits.
 // fresh: this run made it yours. Learned is confirmed on the day it comes back: 'held' when it went well, 'again' when it did not, and then it comes once more the day after. It stays yours either way.
 export function keepComing(p, ok, fresh) {
+  if (p.half) return ''; // the whole tune comes back
   const back = save.back?.[p.id],
     daily = comesDaily(p.id) > (src === 'mic' ? 1 : 0); // by microphone there is no timing to come back for
   countMissed(p.id, daily);
@@ -372,8 +376,8 @@ export function readMost() {
   const next = RHYTHMS.findIndex(([id]) => !knows(id));
   return next < 0 ? RHYTHMS.at(-1)[1] : next ? RHYTHMS[next - 1][1] : -1;
 }
-// playing back by ear: from the first round of it in a lesson, and in minor from the minor chords on
-export const earMost = () => (!knows('joyLeft') ? -1 : knows('L18a') ? 9 : 2);
+// Playing back by ear, as the last step of EARS in content/ear.js, or -1: three notes next to each other once you know five keys, longer tunes from the first round of it in a lesson, and in minor from the minor chords on.
+export const earMost = () => (!knows('L1a') ? -1 : knows('L18a') ? 9 : knows('joyLeft') ? 2 : 0);
 // How far the scales and the chords of a key go is in known.js, as turn() asks there too.
 // The chase asks for the scale with the thumb under, so it waits for the lesson that teaches it.
 export const canChase = () => taught('C1');
@@ -383,7 +387,7 @@ export const kindOpen = kind =>
     scales: () => knows('C1') || SC1.some(levelFor),
     chords: () => knows('L6a') || CH.some(levelFor),
     read: () => readMost() >= 0,
-    ear: () => earMost() >= 0,
+    ear: () => earMost() > 0, // the songbook has no limit to its steps, so it waits for the round in a lesson
   })[kind]();
 export function lineOpen(id) {
   const at = /^ln(\d)(.)$/.exec(id);

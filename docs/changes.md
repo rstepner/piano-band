@@ -169,6 +169,9 @@ One entry for each thing you may want to change: where it is, and the rules that
   - The encore is not judged: `finishEncore()` in `js/play/finish.js` keeps only the day it was played (`save.last`), and a steady beat can still bring the drummer. While it goes, `g.o.encore` keeps all of the band in and never stops it. By microphone you lead, so there the band joins as always.
   - A sitting never brings more than one new player.
   - The last page of a day shows who of the band may join next, as a shadow with its dots, and one line on what brings them. `comesNext()` says when: the player can do what it asks, and a dot was filled today or one is left. Not on a day when somebody joined. The drawing is `js/screens/nextmember.js`, which the result card has too.
+  - Once, at the end of a day, the last page asks when you will play next (`askWhen()` in `js/play/day.js`). Not on the first day, and not when no note was right. Without an answer it asks on one more day (`ASKS`), and then it counts as "Not sure". After a reunion it asks anew. `WHEN` has the answers, `save.when` the one you gave, and `save.asked` the last day it was asked and on how many days.
+    - Nothing ever checks the answer, and no page says that a time was missed (ADR 0003). The career sign has it only on a day that is done, and how far the gig is gives way there when both are too long (`overLine()`). A line on the profile changes it (`whenYouPlay()` and `turnWhen()`).
+    - On that page how far the gig is is left out, and `fit()` in `js/play/rehearsal.js` keeps the question and what tomorrow begins with.
 - **The page between two parts:** there is one, `signs()` in `js/play/rehearsal.js`: how the last part went (`told()`, `wentBy()` and `went()` in `js/play/part.js`), and what comes next.
   - A part of a tune, a drill or a reading line that went well has a tick and its name (ADR 0014). `lacks()` in `js/play/progress.js` says if it did, by `enough()`. If not, `tally()` in `js/play/tale.js` has the count of what is short, the notes before the time. Whole tunes and the rounds of a key always have their count.
   - It starts the next part by itself after `READ` seconds, or `GLANCE` when it has only the tick and the names. The ring on the button shows it.
@@ -202,6 +205,8 @@ One entry for each thing you may want to change: where it is, and the rules that
   - The tape and _Hear it first_ have it too (`sound()` in `js/play/tape.js`).
   - The page before the first such tune says it once (`friendNew()` in `js/play/rehearsal.js`), and `save.flag.friend` keeps that.
 - **The words while you play** (ADR 0002): `say()` in `js/draw/stage.js` is always read out by a screen reader, and written on the screen only while the music waits for you. When you lead and stop to think, it says where the note sits, then its name, then it lights the key (`waitForYou()` in `js/play/run.js`). When both hands miss a key, it names the keys of each hand, and every lit key you still need has its finger (`fingersOf()` there). `scene()` there has the rule for when nothing is written.
+  - At the first note the help comes after 6 seconds (`FIRST` there, to tune). In the dream there is none at the first note. This pause is not counted in `g.stalls`, and costs nothing.
+  - By microphone a sign with a bar (`#ear`) shows how loud the piano arrives, when no note was heard for those 6 seconds (`hearsYou()` in `js/play/run.js`, `listens()` in `js/draw/stage.js`). When nothing arrived that was as loud as a note (`arrives()` in `js/piano/mic.js`), a line under the other words says to put the phone closer. That line follows the rule for words, so in a gig, the dream and a reading line only the sign is there.
 
 ## How a run is judged
 

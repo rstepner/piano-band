@@ -7,9 +7,9 @@ import {list} from '../util.js';
 import {crash, ctx, stringsUp, struckAt, vol} from '../sound.js';
 import {band, bandOf} from '../draw/people.js';
 import {bare, clearPage, downs, draw, el, evs, mark, onPage, oops, page, pg, strayed, uncover} from '../draw/sheet.js';
-import {WHO, dance, hideKeys, hold, say, scene, setStage, show, showKeys, strike} from '../draw/stage.js';
+import {WHO, dance, hideKeys, hold, listens, say, scene, setStage, show, showKeys, strike} from '../draw/stage.js';
 import {coach, posture, startHand, where} from '../draw/hands.js';
-import {aim, hearMic} from '../piano/mic.js';
+import {aim, arrives, hearMic, level} from '../piano/mic.js';
 import {how, lineup, okey} from './modes.js';
 import {
   allowed,
@@ -214,6 +214,7 @@ function newRun(p, o) {
     miss: 0, // wrong keys on this note
     off: 0, // the last one was this many keys off, when it was the right note in another octave
     stall: 0, // you have been looking for this note for a while: how much help is up
+    quiet: {at: 0, from: 0, heard: false}, // by microphone: since when this note is waited for, and did any sound arrive, see hearsYou()
     coached: false, // a tip about the hand is up
     wrong: 0, // notes that got a wrong key
     skips: 0, // notes skipped or missed
@@ -478,24 +479,28 @@ export function frame() {
   if (!g) return;
   if (g.lead) clock() && over();
   else if (!notYet()) waitForYou();
+  if (g && src === 'mic') hearsYou();
   if (g) inBar();
   if (g && !paused) flow.raf = requestAnimationFrame(frame);
 }
 
 // You lead: the band dances up to your next note, and waits. A pause to think is no slip. When it takes long you get help, a little more each time: where the note sits, its name, the key.
-// In the dream, which asks what you can do, a long pause counts and there is only the first help.
-const MORE = 5, // seconds until there is more help
+// In the dream, which asks what you can do, a long pause counts and there is only the first help, and none at its first note.
+const FIRST = 6, // seconds at the first note until there is help, to tune
+  MORE = 5, // seconds until there is more help
   WAITS = 2.5; // a step so many times as long as it should be was a pause
 function waitForYou() {
   const e = g.ev[g.i - 1];
-  if (!e || ctx.currentTime < g.hush) return;
-  const over = ctx.currentTime - g.last;
-  dance(e.p + Math.min(e.d, over / g.per), playing());
+  if (ctx.currentTime < g.hush || (!e && dreaming())) return;
+  const over = ctx.currentTime - g.last,
+    // at the first note there is no step to go by. In a later round the last note of the one before still has its time
+    soon = e ? e.sp * g.per * 2.5 + 1.5 : FIRST + (g.laps.length ? g.ev.at(-1).sp * g.per : 0);
+  if (e) dance(e.p + Math.min(e.d, over / g.per), playing());
   // a printed name is no news, so there the help begins with it
   const early = dreaming() ? page.names !== 'off' : page.names === 'on' || g.sec || g.bars || seq?.finale,
     most = dreaming() ? 1 : early ? 2 : 3;
-  if (g.stall >= most || over <= e.sp * g.per * 2.5 + 1.5 + g.stall * MORE) return;
-  if (!g.stall++) g.stalls++;
+  if (g.stall >= most || over <= soon + g.stall * MORE) return;
+  if (!g.stall++ && e) g.stalls++; // who has not begun yet did not get stuck
   if (dreaming()) wentWrong(g.i);
   const due = g.ev[g.i],
     lack = lacking(g.p, due, m => g.got.has(m)), // of a chord: what is still missing
@@ -523,6 +528,19 @@ function waitForYou() {
           : `Next: ${notes}`,
     g.p.read || dreaming() || g.stalls < 2 ? '' : posture(), // a first pause is only a pause
   );
+}
+// By microphone nobody knows if you don't play or if it does not hear you. When no note was heard for a while, a sign shows how much arrives, and words say so when nothing did.
+const UNHEARD = "I can't hear your piano. Put the phone closer to it.",
+  RING = 1; // seconds in which the last note may still sound
+function hearsYou() {
+  if (g.hear) return listens(null);
+  const t = ctx.currentTime,
+    {quiet, last} = g;
+  if (quiet.at !== last) Object.assign(quiet, {at: last, from: last, heard: false});
+  if (g.lead || t < g.hush || notYet() || deaf()) Object.assign(quiet, {from: t, heard: false}); // it does not wait for you now
+  const over = t - Math.max(quiet.from, last); // last may be still to come, as the band plays up to your note
+  if (over > RING) quiet.heard ||= arrives();
+  listens(over > FIRST ? level() : null, quiet.heard ? '' : UNHEARD);
 }
 // The fingers of these notes of event e, by key. One that is not known is left out.
 function fingersOf(e, notes) {

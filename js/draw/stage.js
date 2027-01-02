@@ -283,6 +283,7 @@ export function strike(on) {
   spot(-1);
   dots(0);
   counted(0);
+  listens(null);
   here(-1);
   fence();
   if (on) return;
@@ -349,8 +350,8 @@ function wordsClear() {
   classList.toggle('up', !(shown[shown.indexOf(lineOf[pg(g.i)]) + 1] >= 0));
   style.setProperty('--y', Math.max($('lane').getBoundingClientRect().top, win.up ? edge.t + 64 : 0) + 6 + 'px');
   if (!(page.full || page.slim)) return;
-  const now = $('big').textContent + $('small').textContent,
-    all = [now, $('keys').hidden, lineOf[pg(g.i)], shown, win.w, win.h].join();
+  const now = $('big').textContent + $('small').textContent + $('eart').textContent,
+    all = [now, $('ear').hidden, $('keys').hidden, lineOf[pg(g.i)], shown, win.w, win.h].join();
   if (settled === all && ($('keys').hidden || placed === now))
     return classList.toggle('free', !!style.getPropertyValue('--fy'));
   classList.remove('free');
@@ -370,7 +371,7 @@ function clearSpot() {
     GAP = 2,
     taken = [
       ...evs().flatMap(e => e.els),
-      ...document.querySelectorAll('#pz'),
+      ...document.querySelectorAll('#pz, #ear'),
       ...($('keys').hidden ? [] : [$('keys')]),
     ]
       .map(e => e.getBoundingClientRect())
@@ -505,10 +506,26 @@ export function say(a, b = '') {
   said = g && g.i;
   hint([a, b].filter(Boolean).join('. ').replace('.. ', '. '));
 }
-// the same on the strip, at your own pace (play/teach.js)
+// the same on the strip, at your own pace (play/teach.js). There is room for one thing: that the piano is not heard goes first
+let told = '';
 function hint(text) {
-  const el = $('teach')?.querySelector('.hint');
-  if (el && el.textContent !== text) el.textContent = text;
+  told = text;
+  const el = $('teach')?.querySelector('.hint'),
+    ear = $('eart').textContent;
+  if (!el) return;
+  if (el.textContent !== (ear || text)) el.textContent = ear || text;
+  el.classList.toggle('long', !!ear);
+}
+// By microphone, while no note is heard: how loud it is, from 0 to 1, as a bar under the sign of the microphone, or null to take it away.
+// The words have their own line under those of say(), so neither takes the place of the other, and a screen reader says them once.
+export function listens(loud, words = '') {
+  const off = loud === null,
+    line = off ? '' : words;
+  if ($('ear').hidden !== off) $('ear').hidden = off;
+  if (!off) $('ear').style.setProperty('--loud', loud.toFixed(2));
+  if ($('eart').textContent === line) return;
+  $('eart').textContent = line;
+  hint(told);
 }
 // the strings lean into the bow, each the other way than the one beside
 const sway = lean =>

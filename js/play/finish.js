@@ -722,7 +722,7 @@ const CLEAN = 2,
   TIMES = 2;
 // It would not go today: the tune is due from tomorrow on, and comes with these bars first (backAgain() in rehearsal.js). Another tune may come before it, and then no day is named (comesAgain()). Only the tunes of the lessons have such a day. A scale and the chords of a key have days of their own (dues() in keys.js).
 function leaveIt(p) {
-  if (!p.loop && !p.added && LESSONS.some(l => allOf(l).includes(p))) {
+  if (!p.loop && !p.added && !p.half && LESSONS.some(l => allOf(l).includes(p))) {
     tomorrow(p);
     pm(p).hard = 1;
     store();

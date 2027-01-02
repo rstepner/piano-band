@@ -54,6 +54,7 @@ import {band, member} from '../draw/people.js';
 import {wayOut} from '../play/part.js';
 import {pick, putUp} from '../play/sets.js';
 import {DREAMING} from '../play/dream.js';
+import {turnWhen, whenYouPlay} from '../play/day.js';
 import {openPage, view} from './page.js';
 import {say} from '../draw/stage.js';
 
@@ -93,7 +94,7 @@ function profile() {
     keys = kindOpen('scales');
   openPage(
     'keys',
-    `<h2 class="level">Lesson ${LESSONS.indexOf(l) + 1} of ${LESSONS.length}<small>${nick(l)}</small></h2><div class="nums">${nums()}<button id="keepb" hidden></button></div><div class="wheel">${keys ? `<h3>Your keys</h3>${wheel(fields, k => `data-k="${k}" aria-label="${label(k)}"`)}` : crew()}<button data-find>${ic('moon')}Find my level</button></div>`,
+    `<h2 class="level">Lesson ${LESSONS.indexOf(l) + 1} of ${LESSONS.length}<small>${nick(l)}</small></h2><div class="nums">${nums()}<button id="keepb" hidden></button>${whenYouPlay() && `<button data-when>${whenYouPlay()}</button>`}</div><div class="wheel">${keys ? `<h3>Your keys</h3>${wheel(fields, k => `data-k="${k}" aria-label="${label(k)}"`)}` : crew()}<button data-find>${ic('moon')}Find my level</button></div>`,
     keys ? text : 'Who is in your band, and what brings the next one.',
   );
   to.account?.();
@@ -356,6 +357,11 @@ $('card').onclick = e => {
   if (on('[data-k]')) return openKey(on('[data-k]').dataset.k);
   if (['path', 'place'].includes(view())) {
     if (on('[data-stop]')) tapStop(on('[data-stop]').dataset.stop);
+    return;
+  }
+  if (on('[data-when]')) {
+    turnWhen();
+    on('[data-when]').textContent = whenYouPlay();
     return;
   }
   if (on('[data-find]')) {

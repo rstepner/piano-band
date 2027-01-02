@@ -46,10 +46,11 @@ export const REAL = [
 
 // save.ear: [the step, tunes in a row right at the first try, or below 0 the ones that were too hard]. It starts where your reading is, but not past the third step.
 save.ear ||= [Math.min(save.rp || 0, 2), 0];
-// After a tune, by the rule of moved(). Returns 1 or -1 when the step changed.
-export function heardWell(good, poor) {
+// After a tune, by the rule of moved(). Returns 1 or -1 when the step changed. most: the last step that a good one may lead to, see page()
+export function heardWell(good, poor, most = EARS.length) {
   const [step] = save.ear;
   raise('ear', step);
+  if (good && step >= most) return 0;
   save.ear = moved(save.ear, good, poor, EARS.length);
   raise('ear', save.ear[0]);
   return save.ear[0] - step;

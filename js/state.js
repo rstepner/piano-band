@@ -47,6 +47,9 @@ export const SAVED = 'band-game-3'; // 3: the lessons moved to the rehearsal, an
 // touch: how hard you usually strike the keys (keepTouch() in touch.js). None: not known yet.
 // slower: how much longer a part of a sitting takes you than planned, 0.8 to 3 (clocked() in js/play/rehearsal.js). None: 1.
 // beyond: how many of the things after the finale you have done, one a day (js/play/beyond.js). None: 0.
+// when: when you said you will play next: 'morning', 'work', 'bed' or 'none' (WHEN in js/play/day.js). None: not asked yet, or no answer.
+// asked: [the last day you were asked that, on how many days so far].
+// turn: which of the two the last sitting had, 'read' or 'ear' (turnNow() in js/play/rehearsal.js). None: the next one is by ear.
 // list: which list of lessons its numbers go by (renumber.js).
 export let save = {piece: 'L1', best: {}, read: {}, star: {}, open: 0, list: LIST};
 let known = null; // the save as this page last read or stored it

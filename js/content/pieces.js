@@ -112,8 +112,8 @@ export const short = p => p.t.split(',')[0].split(' (')[0];
 // what kind of step a part of a lesson is, for its sign on home: Scale, Chords, Drill, Read, or Layer (layers.js). One that names none is a tune, or made to be read (reading.js).
 export const kind = p => p.kind || (p.read ? 'Read' : 'Tune');
 
-// The songbook: every tune, with its name without what it is for, where no other one has the same name.
-const BOOK = [{id: 'own', t: 'Your song'}, ...SONGS, ...TUNES.filter(p => !p.loop && !p.kind), ...BOOKINGS, ...DUETS],
+// The songbook: every tune, with its name without what it is for, where no other one has the same name. half: the first half of a tune that the same lesson has whole, so it is not there.
+const BOOK = [{id: 'own', t: 'Your song'}, ...SONGS, ...TUNES.filter(p => !p.loop && !p.kind && !p.half), ...BOOKINGS, ...DUETS],
   name = p => p.t.split(',')[0];
 export const SONGBOOK = BOOK.map(p => ({
   id: p.id,

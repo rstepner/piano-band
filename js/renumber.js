@@ -149,6 +149,18 @@ const CHANGES = [
     start: {},
     leads: '1615:154959454',
   },
+  // Three lessons on minor keys have less at once: no chords of A minor, no second scale and no chords in B minor, and the carol in E minor has its first half as a step before it
+  {
+    steps: {
+      L30: ['L30.0', null, 'L30.1', 'L30.2'],
+      L31: ['L31.0', 'L31.1', 'L31.2', 'L31.4 L31.3'],
+      L32: ['L32.0', null, null, 'L32.1', 'L32.2'],
+    },
+    from: 59, // no lesson moved
+    by: 0,
+    start: {},
+    leads: '',
+  },
 ];
 export const LIST = CHANGES.length;
 export const LEADS = CHANGES.at(-1).leads;

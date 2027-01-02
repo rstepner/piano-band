@@ -1764,7 +1764,15 @@ export const SCENARIOS = {
       );
       await t.tap('again');
       await t.play('L1a', {shift: 12, beat: 800});
-      must('a keyboard set an octave higher is fine', (await resultOf(t)).slips === 0);
+      const atOnce = await resultOf(t);
+      must('a keyboard set an octave higher is fine', atOnce.slips === 0);
+      // the same after a long look for the first note: there is help, and it costs nothing
+      await t.tap('again');
+      await t.adv(7600, 'nothing at the first note');
+      const next = await words(t, '#big');
+      must('help at the first note: ' + next, next.startsWith('Next:'));
+      await t.play('L1a', {shift: 12, beat: 800});
+      must('which costs nothing: ' + J(await resultOf(t)), J(await resultOf(t)) === J(atOnce));
       // what it says while it waits, line after line, and the fingers on the keys that are lit in the end
       const helps = async () => {
           const all = [];
@@ -3118,12 +3126,18 @@ export const SCENARIOS = {
         'Done for today',
         'Tomorrow Ode to Joy comes back.',
         'One more lesson',
+        'When will you play next?',
       );
+      must('how far the gig is gives way: ' + (await page()), !(await page()).includes('before your garage gig'));
+      must('once asked: ' + J((await saved(t)).asked), J((await saved(t)).asked) === J(['2026-01-15', 1]));
       await t.adv(15000);
       must('the last page stays', await shown(t, SEL.warm));
+      await t.tap(SEL.when('work'));
+      await says('page', 'After work it is. See you then.', 'Tomorrow Ode to Joy comes back.');
+      must('the answer is kept, and the buttons go', (await saved(t)).when === 'work' && !(await shown(t, SEL.when('bed'))));
       await t.press(96);
       must('the highest key goes home', (await screen(t)) === 'front');
-      const done = ['Done for today', 'Tomorrow Ode to Joy comes back. 1 lesson left before your garage gig.'];
+      const done = ['Done for today', 'Tomorrow Ode to Joy comes back. After work, as you said.'];
       await says('button', ...done);
       await t.reload();
       await says('button', ...done);
@@ -3149,6 +3163,12 @@ export const SCENARIOS = {
       await t.road();
       await t.tap('homeBtn');
       await says('button', 'Today', 'Lesson 4: Eighth notes');
+      must('a new day does not say when: ' + (await button()), !(await button()).includes('as you said'));
+      await t.tap('profile');
+      must('the profile has it', (await words(t, SEL.youPlay)) === 'You play after work');
+      await t.tap('youPlay');
+      must('and a tap changes it', (await words(t, SEL.youPlay)) === 'You play before bed');
+      must('for good', (await saved(t)).when === 'bed');
     },
   },
   // the first day: no tune is yours when it begins, and at its end there is one. The drummer has just joined, so the encore is what you play together first
@@ -3173,6 +3193,7 @@ export const SCENARIOS = {
       await t.tap('pauseBtn');
       await t.tap('#pnx');
       must('and a skip ends the day: ' + (await page()), (await page()).includes('Done for today'));
+      must('on the first day nobody asks when', !(await shown(t, SEL.when('work'))) && !(await saved(t)).asked);
     },
   },
   // a tune that came back and did not hold: its bars come once more on the same day. And a day with only a gig on the road has room for three tunes that come back
@@ -3438,10 +3459,14 @@ export const SCENARIOS = {
         const fits = await t.evalIn(() => {
           const box = s => document.querySelector('#warm ' + s).getBoundingClientRect(),
             text = document.querySelector('#warm .tell > div'),
-            [words, acts, card, picture] = ['.tell > div', '.acts', '.coming', '.rp'].map(box);
+            [words, acts, card, picture] = ['.tell > div', '.acts', '.coming', '.rp'].map(box),
+            answers = [...text.querySelectorAll('.when button')].map(b => b.getBoundingClientRect());
           return (
             text.scrollHeight <= text.clientHeight + 1 &&
             (words.right <= acts.left + 1 || words.bottom <= acts.top + 1) &&
+            answers.length === 4 && // the question stays, with what tomorrow begins with
+            answers.every(b => b.bottom <= words.bottom + 1 && b.right <= words.right + 1) &&
+            !!text.querySelector('h2 + p') &&
             card.bottom <= picture.bottom &&
             card.right <= innerWidth
           );
@@ -5921,6 +5946,32 @@ export const SCENARIOS = {
       await t.adv(2000, 'one missed');
       const heard = await words(t, '#res .won');
       must('it ends without the missed note: ' + heard, (await screen(t)) === 'res' && /14 of 15 heard/.test(heard));
+      // nothing is played: it says that it hears nothing. A sound that is not the note takes the words away, and the note takes the sign away too
+      const DEAF = "I can't hear your piano. Put the phone closer to it.",
+        unheard = () => words(t, '#eart');
+      await t.adv(3000, 'the last note dies away');
+      await t.tap('again');
+      await t.adv(1600, 'quiet once more');
+      must('nothing is said at once', !(await shown(t, '#ear')) && !(await unheard()));
+      await t.adv(7000, 'nothing is heard');
+      must('no piano is heard: ' + (await unheard()), (await unheard()) === DEAF && (await shown(t, '#ear')));
+      const help = await words(t, '#big');
+      must('and the help for the note is there too: ' + help, help.startsWith('Next:'));
+      await notes(t, 66);
+      must('a wrong key is a piano that is heard', !(await unheard()) && (await shown(t, '#ear')));
+      await t.adv(3500);
+      await notes(t, byId('L1a').ev[0].n[0].m);
+      must('the first note takes the sign away', !(await unheard()) && !(await shown(t, '#ear')));
+      await t.tap('music');
+      await t.tap('leave');
+      // the pause says why the band can't lead
+      await choose(t, 'L1b');
+      await t.tap('play');
+      await t.adv(1600);
+      await t.tap('music');
+      await t.tap('settings');
+      must('what the band needs', await shown(t, '#pcable'));
+      await t.tap('leave');
       const friend = await t.evalIn(async () => {
         const [{friend}, {ctx}, {byId}] = await Promise.all([
             import('/js/play/band.js'),

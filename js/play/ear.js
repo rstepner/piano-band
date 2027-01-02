@@ -42,7 +42,7 @@ export function ear(piece) {
     }
     got.push(!at ? 'no' : tries ? 'late' : 'ok');
     // the microphone hears no wrong key, so it moves nothing
-    if (src !== 'mic') heardWell(at && !tries, !at || tries > 2);
+    if (src !== 'mic') heardWell(at && !tries, !at || tries > 2, piece.most);
     store();
     next();
   };
