@@ -234,7 +234,12 @@ function tell(intro, k) {
     both ? staff() : paper();
   }
   if (keys) {
-    c.hand = fingering(pic.querySelector('.hand, .board'), {keys, hand: left ? 'left' : 'right', steps: steps.map(m => [m]), loop: true});
+    c.hand = fingering(pic.querySelector('.hand, .board'), {
+      keys,
+      hand: left ? 'left' : 'right',
+      steps: steps.map(m => [m]),
+      loop: true,
+    });
     c.hand.play();
   } else if (!print) pic.innerHTML = sit ? `<div class="hand sit">${sitSvg()}</div>` : lit;
   c.t0 = ctx.currentTime;

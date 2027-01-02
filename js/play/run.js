@@ -215,6 +215,7 @@ function newRun(p, o) {
     lag: save.lag?.[src] || 0, // how late your piano sounds, in seconds, see lead.js
     drift: 0, // by how much you fell behind through the run, in seconds
     wobble: false, // in time, but not evenly
+    even: false, // a swing tune with the band, and its pairs were not long and short
     by: new Map(), // how late each note came, as lap:event
     place: -1, // the event you played last, wherever the band is
     near: new Set(), // the keys of it

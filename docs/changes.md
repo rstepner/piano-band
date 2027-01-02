@@ -98,6 +98,7 @@ One entry for each thing you may want to change: where it is, and the rules that
 - **How to write a tune:** the top of `js/content/tune.js`. A new tune that no lesson teaches goes in `js/content/songs.js`.
 - **A tune with the soloist:** `solo` of the piece is the soloist's tune: you hear it, and it is not on the page. In the two lessons with the first chords the soloist plays the right hand and you the left (`duet`). The tunes of the open mic are in `js/content/duets.js`. `holds` are the beats where the soloist and the band wait (`js/play/feel.js`).
 - **Swing, bars where the band plays and you answer, solos:** `swing`, `calls` and `jam` of a tune. Their rules are in `js/play/feel.js`.
+  - Who plays the pairs of a swing tune even is told so (`EVEN` in `js/play/tale.js`), when it cost time. With the band, `settle()` in `js/play/lead.js` finds it: the notes between the beats came too soon next to those on the beats (`EARLIER`). When you lead, `evenPairs()` in `js/play/score.js` does.
 - **The three stars:** `stars()` in `js/play/score.js`. Loud and soft and the pedal are shown beside them, and never cost one.
 - **Loud and soft:** `js/play/touch.js` tells whether the tune was louder than the left hand, and loud and soft where `dyn` says so. While the left hand covers the tune, the last member who joined stops playing.
 - **The pedal:** `pedal` of a tune prints its marks: `true` for every bar, or a list of beats. `js/play/pedal.js` hears the right pedal. A piano without a pedal is never marked down.
@@ -233,7 +234,7 @@ ADR 0001 says why it stands still.
 - **The roads and the profile:** `js/screens/home.js`.
 - **The music of the first screen:** `js/screens/lounge.js`. `BARS` has the notes and `SOFT` says how loud it is.
 - **The switches of all sounds:** the music (`save.still`), the sounds of the scenes (`save.quiet`), and your piano in the app (`save.mute`).
-- **Connecting a piano:** `js/screens/first-run.js` says the three ways to play: a keyboard by cable or Bluetooth, the microphone, or the screen.
+- **Connecting a piano:** `js/screens/first-run.js` says the three ways to play: a keyboard by cable or Bluetooth, the microphone, or the screen. When a try fails there, the page itself says what to check (`head()`), and `trouble` in `js/piano/input.js` says what went wrong. Everywhere else `tell()` in `js/draw/stage.js` says it over the game.
 - **A keyboard that drops out:** the run waits in the pause, and after a key it counts in from the same bar. `to.pianoLost`, `to.pianoBack` and `findKeys()` in `js/screens/pause.js`, called from `js/piano/input.js`. A gig, a booking, the dream and a part that is being shown stop as before, and so does a run by microphone.
 - **The keyboard on the screen:** `js/piano/screen.js`, only to try the game. Its keys go the same way as MIDI (`pressed()` in `js/piano/input.js`). The chase and the sprint want a real one.
 - **A new version on a phone that has the game open:** `js/screens/fresh.js` loads it on the first screen or on the road.

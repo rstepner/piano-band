@@ -5,7 +5,7 @@ import {LET, barName, barNo, duo, left, spell} from '../music.js';
 import {plays} from '../content/fingers.js';
 import {list} from '../util.js';
 import {fixBars} from './modes.js';
-import {STEADY} from './score.js';
+import {STEADY, evenPairs} from './score.js';
 
 // In seconds. How far apart two hands may usually land, how far your notes may usually lie from the beat, and how much you may slow down or speed up, before it is said.
 export const APART = 0.07,
@@ -13,7 +13,7 @@ export const APART = 0.07,
 const SAG = 0.08;
 
 // g.rounds: one for each time through the part: at your own pace, then in time. bad: the events that went wrong. keys: the wrong key struck at an event, the last one.
-// gone: the notes that were not struck at an event that was given up. off: the events that came early or late. rush: the event where you got ahead of the band. drift, wobble: as in the run, see settle() in lead.js. slow: it was a slow one.
+// gone: the notes that were not struck at an event that was given up. off: the events that came early or late. rush: the event where you got ahead of the band. drift, wobble: as in the run, see settle() in lead.js. even: the pairs of a swing tune were even. slow: it was a slow one.
 export const newRound = (slow = false) => ({bad: new Set(), keys: new Map(), gone: new Map(), off: new Map(), rush: null, slow});
 export const strayKey = (g, k, x) => {
   g.rounds?.at(-1).keys.set(k, x);
@@ -30,11 +30,15 @@ export function closeRound(g) {
     g.rush = null;
     r.drift = g.drift;
     r.wobble = g.wobble;
+    r.even = pairsEven(g);
   } else r.bad = new Set(r.keys.keys());
 }
 
 const WEAK = 0.75; // under three notes in four right
 const UNEVEN = 'It was uneven. Count along, one beat like the other.';
+// said without a bar, as it is so all through the tune
+export const EVEN = 'Your pairs are even. Make the first one longer: loong-short.';
+const pairsEven = g => !!g.p.swing && (g.lead ? g.even : evenPairs(g.r));
 
 // The count of what is short. lack: 'notes' or 'time', see lacks() in progress.js. Where you lead there is no beat to be in time with, so there it is how even you were.
 export const tally = ({N, bad, onTime, steady}, lack, mic) =>
@@ -100,6 +104,7 @@ export function tale(g, run, {lack, again, comesBack, mic} = {}) {
     return note(most.k) + more;
   }
   function late() {
+    if (last.even && !mic) return EVEN;
     if (!last.off.size) return UNEVEN;
     if (last.rush !== null) return rushed(bar(last.rush));
     if (Math.abs(last.drift) >= SAG) return drifted(last.drift);
@@ -216,6 +221,7 @@ export function review(g, run, won, mic) {
     if (gotAhead(g)) return rushed(barAt(g.rush));
     if (alone) return `${missingHand(alone)} Try it alone first.`;
     if (won[0] && hands()) return hands();
+    if (won[0] && (!won[1] || off.size) && !mic && pairsEven(g)) return EVEN;
     if (p.kind === 'Drill' && won[0] && !won[1] && !mic) return UNEVEN; // its count is about that too
     if (g.lead && Math.abs(g.drift) >= SAG) return drifted(g.drift, ' through the tune');
     if (bad.size && !timing) {

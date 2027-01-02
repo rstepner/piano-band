@@ -34,6 +34,14 @@ const beats = lap =>
     return a.p % 1 && b?.p === a.p + 0.5 ? [{...a, q: (2 * a.q + b.q) / 3, long: 2 * a.q, brief: b.q}] : [];
   });
 
+// A swing tune that you lead: were its pairs even, and not long and short? r: the steps of the run. A pause to think says nothing about a pair.
+export function evenPairs(r) {
+  const pairs = beats(r.filter(a => !a.wait)).map(a => a.long / a.brief);
+  return pairs.length >= PAIRS && middle(pairs) < LONGER;
+}
+export const PAIRS = 4; // from so many on they say how you play
+const LONGER = 1.3; // the first of a pair is at least so many times as long as the second, or it is no swing
+
 // Was the change in this lap of a scale played (change.js)? With wide limits, as a wireless piano is not exact.
 export const played = {
   short: ({r, lapR}) => middle(r.slice(lapR).map(a => a.held)) <= 0.6,
@@ -52,7 +60,7 @@ export const played = {
   swing({r, lapR}) {
     const b = beats(r.slice(lapR)),
       ratio = mean(b.map(a => a.long)) / mean(b.map(a => a.brief));
-    return ratio >= 1.3 && ratio <= 4;
+    return ratio >= LONGER && ratio <= 4;
   },
   // your last steady lap without a change was a fifth louder
   rain: ({r, lapR, plain = []}) =>

@@ -421,11 +421,8 @@ export function show(n) {
 export function tell(a, b = '', kind = 'lost') {
   say(a, b);
   const n = $('note'),
-    // with no piano the button has words: a sign of a keyboard did not say what it does
-    go =
-      kind === 'none'
-        ? `>${ic('again')}Try again`
-        : ` aria-label="${kind === 'sound' ? esc(b) : 'Try again'}">${ic(kind === 'sound' ? 'hear' : 'play')}`,
+    // the button has words: a sign alone did not say what it does
+    go = kind === 'sound' ? ` aria-label="${esc(b)}">${ic('hear')}` : `>${ic('again')}Try again`,
     other = kind === 'none' ? `<button data-n="screen">${ic('piano')}Try it on the screen</button>` : '';
   n.dataset.kind = kind;
   n.innerHTML = `<button class="round" data-n="home" aria-label="Back">${ic('back')}</button><div>${kind === 'none' ? pianoPic(true) : ''}${kind === 'sound' ? '' : `<h2>${esc(a)}</h2><p>${esc(b)}</p>`}<button class="main" data-n="go"${go}</button>${other}${kind === 'sound' ? `<h2 class="tag">${esc(b)}</h2>` : ''}</div>`;

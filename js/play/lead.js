@@ -30,7 +30,7 @@ import {loose} from './feel.js';
 import {length, players} from './ladder.js';
 import {inStep} from './pedal.js';
 import {lastOpen} from './progress.js';
-import {STEADY} from './score.js';
+import {PAIRS, STEADY} from './score.js';
 import {APART, WOBBLE, newRound, strayKey} from './tale.js';
 import {struck} from './touch.js';
 import {band} from '../draw/people.js';
@@ -106,6 +106,19 @@ function offBeat(k, t) {
   }
   return wide(by) || torn(k);
 }
+// Were the pairs of a swing tune even? Then the notes between the beats came too soon, next to those on the beats. Comparing the two keeps a late piano out of it.
+const EARLIER = 0.09; // beats. Even pairs are 0.17 too soon. A number to tune
+function pairsEven() {
+  if (!g.p.swing) return false;
+  const on = [],
+    off = [];
+  for (const [at, x] of g.by) {
+    const part = Math.abs(g.ev[+at.split(':')[1]].p % 1);
+    if (!part) on.push(x);
+    else if (part === 0.5) off.push(x);
+  }
+  return Math.min(on.length, off.length) >= PAIRS && middle(on) - middle(off) > EARLIER * g.per;
+}
 // The run, or a round of a part, is over: now your usual place is known, and every note is looked at once more. Half of what is new is kept for the next run, so it follows when you change your piano.
 let measured = 0; // how late the notes of the last run came, when they say something about the piano
 export function settle() {
@@ -121,6 +134,7 @@ export function settle() {
     const apart = torn(+at.split(':')[1]);
     wide(x) || apart ? g.timing.set(at, x < g.lag && !apart ? 'early' : 'late') : g.timing.delete(at);
   }
+  g.even = pairsEven();
   g.by.clear();
 }
 // Said once: how late your notes came in this run, when that is enough to hear.

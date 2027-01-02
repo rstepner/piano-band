@@ -313,6 +313,7 @@ const resultOf = t =>
   });
 // ms a beat at a gig for a tune that is new: it goes there at the first share of its speed
 const gigBeat = id => 60000 / (0.7 * byId(id).bpm);
+const EVEN_PAIRS = 'Your pairs are even. Make the first one longer: loong-short.';
 // one run of a piece, as printed. o: more for the robot, as in page.js
 const run = async (t, id, o = {}) => {
   const p = byId(id),
@@ -378,8 +379,13 @@ export const SCENARIOS = {
         /No keyboard found.*cable.*Bluetooth.*Try again.*Microphone.*on the screen/.test(await words(t, '#ob')),
       );
       await t.tap('[data-ob=mic]');
-      must('no microphone, and the screen is offered there too', /on the screen/.test(await words(t, SEL.note)));
-      await t.tap('[data-n=screen]');
+      must(
+        'no microphone, and the other ways are there still: ' + (await words(t, '#ob')),
+        /The microphone is off.*Allow the microphone.*Try again.*Keyboard.*on the screen/.test(await words(t, '#ob')),
+      );
+      must('with nothing over the page', !(await shown(t, SEL.note)));
+      await t.tap('[data-ob=screen]');
+      must('and nothing over the hall', !(await shown(t, SEL.note)));
       must('it is up, and says what it is for', /made for a real piano/.test(await words(t, '#glass')));
       const press = m =>
         t.evalIn(async m => {
@@ -1103,6 +1109,30 @@ export const SCENARIOS = {
         await run(t, 'L24b', o);
         const r = await resultOf(t);
         must(J(r), r.slips === 0 && ok(r));
+        const how = await words(t, '#small');
+        must('even pairs are told: ' + how, how.includes(EVEN_PAIRS) === !!o.dur);
+      }
+    },
+  },
+  // the same with the band: even pairs, then long and short but all of it a little late
+  'swing-led': {
+    store: J({...FULL, mode: {L24b: {bpm: 59}}}),
+    async run(t) {
+      const {ev} = byId('L24b'),
+        ledBeat = 60000 / 59,
+        sooner = 'early:' + Math.round(ledBeat / 6),
+        between = Object.fromEntries(ev.flatMap((e, i) => (i && Math.abs(e.p % 1) === 0.5 ? [[i, sooner]] : [])));
+      for (const [slips, even] of [
+        [between, true],
+        [Object.fromEntries(ev.map((_, i) => [i, 'late:120'])), false],
+      ]) {
+        await choose(t, 'L24b');
+        await t.tap('play');
+        await run(t, 'L24b', {ledBeat, slips});
+        must('no slips', (await resultOf(t)).slips === 0);
+        const how = await words(t, '#small');
+        must('even pairs are told: ' + how, how.includes(EVEN_PAIRS) === even);
+        if (even) must('and no bar with it: ' + how, !/most of all in bar/.test(how));
       }
     },
   },
@@ -3568,6 +3598,20 @@ export const SCENARIOS = {
       must('and it is found again', await running(t));
     },
   },
+  // the same on the first page, which says it itself
+  'bluetooth-first': {
+    cfg: {midi: false, ble: true, bleFails: ['NetworkError']},
+    async run(t) {
+      await t.tap('obPiano');
+      must(
+        'what to check, and the other ways: ' + (await words(t, '#ob')),
+        /The keyboard does not answer.*off and on.*Try again.*Microphone.*on the screen/.test(await words(t, '#ob')),
+      );
+      must('with nothing over the page', !(await shown(t, SEL.note)));
+      await t.tap('obPiano');
+      must('one tap tries again, and the hall comes', await shown(t, SEL.obDream));
+    },
+  },
   bluetooth: {
     store: J({...FULL, mode: {L1b: {me: 1}}}),
     cfg: {noMidiApi: true, ble: true, bleFails: ['NetworkError']},
@@ -3575,6 +3619,7 @@ export const SCENARIOS = {
       await choose(t, 'L1b');
       await t.tap('play');
       must('no answer', !(await running(t)));
+      must('the button says what it does', (await words(t, SEL.noteGo)).includes('Try again'));
       await t.tap('noteGo');
       must('the second try works', await running(t));
       await t.call('raw', [0xf0, 1, 2, 3]);

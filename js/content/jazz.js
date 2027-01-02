@@ -126,6 +126,13 @@ export const JAZZ = [
         {48: 5, 57: 1},
       ],
     },
+    intro: [
+      {
+        say: 'This sign means swing. In each pair the first note is longer: loong-short. Press middle C.',
+        press: 60,
+        page: {right: 'C4:.5 C4:.5 C4:.5 C4:.5 C4:2', swing: true},
+      },
+    ],
     parts: [
       tune({
         id: 'L24a',
@@ -151,7 +158,7 @@ export const JAZZ = [
         t: 'When the Saints Go Marching In',
         parts: [
           ['Left hand', 1, 4, 1.5, 'Your shuffle alone: three bars on C, then one on G.', 'l'],
-          ['Right hand', 1, 4, 1.5, 'The tune alone. C, E, F and a long G, long and short like the shuffle.', 'r'],
+          ['Right hand', 1, 4, 1.5, 'Say it while you play: loong-short, loong-short. C, E, F and a long G.', 'r'],
           ['Both hands', 1, 4, 1.5, 'Let the shuffle go by itself, and put the tune on top.'],
           ['Ending', 13, 16, 1, 'The shuffle moves to F. Then C and G share one bar.'],
         ],
