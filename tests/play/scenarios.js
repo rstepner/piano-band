@@ -2737,6 +2737,34 @@ export const SCENARIOS = {
       must('your own lesson is still yours', mine.piece === piece);
     },
   },
+  // the dearest clothes and nothing else: the booking that asks for the cheapest ones is open, and the shop says what a better thing opens
+  bookingBetter: {
+    store: J({
+      ...FULL,
+      piece: at('L7b'),
+      open: 2,
+      coins: 130,
+      own: ['show'],
+      look: {clothes: 'show'},
+      book: {offer: [], played: [], known: ['bk1', 'bk2', 'bk3', 'bk4', 'bk6']},
+      ...doneTo(upTo(1) + 2),
+    }),
+    async run(t) {
+      await t.evalIn(async () => (await import('/js/screens/bookings.js')).openBookings());
+      const now = (await saved(t)).book.offer.map(o => o.id);
+      must('the show costumes opened Daisy Bell: ' + now, now.includes('bk5'));
+      const card = await words(t, '.offer.closed');
+      must('the closed one takes better things too: ' + card, card.includes('Needs coloured lights or better'));
+      await t.tap('.offer.closed');
+      await t.tap(SEL.thing('star'));
+      const star = await words(t, '.perk');
+      must('a dearer thing says what it opens: ' + star, star.includes('opens Down by the Riverside'));
+      await t.tap(SEL.shelf(1));
+      await t.tap(SEL.thing('sun'));
+      const sun = await words(t, '.perk');
+      must('a cheaper one opens nothing new: ' + sun, sun.includes('20% more') && !sun.includes('opens'));
+    },
+  },
   // the lesson before a booking: each part of the song at your own pace, then in time, then the whole song for the money
   songparts: {
     store: J({
