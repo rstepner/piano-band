@@ -2455,7 +2455,11 @@ export const SCENARIOS = {
       ]) {
         const p = byId(id),
           ms = 60000 / p.bpm;
-        await t.evalIn(async n => ((await import('/js/state.js')).save.band = n), joined);
+        await t.evalIn(async n => {
+          const {save} = await import('/js/state.js');
+          save.band = n;
+          save.flag = Object.fromEntries(['beat', 'chords', 'scales'].slice(0, n).map(x => [x, 1])); // so nobody waits to join
+        }, joined);
         await choose(t, id);
         await t.tap('play');
         for (const max of answers) {
