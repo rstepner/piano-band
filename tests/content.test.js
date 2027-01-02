@@ -1716,12 +1716,19 @@ test('the tape of a lesson tune has each note once, also when the band went back
     {o: {lead: true, hand: 'b', slip: true}},
     {o: {lead: false, hand: 'b'}},
     {p: {...p, part: 'Part 1'}},
+    {p: byId('restHalf')},
+    {p: byId('star')}, // in no lesson
   ]) {
     const no = {...g, ...other};
     setG(no);
     record(60, no.t0 + 5, 80);
     assert.ok(!taped(no));
   }
+  // the tune on the way to the one the lesson is for
+  const way = {...g, p: byId('bellsBoth')};
+  setG(way);
+  record(60, way.t0 + 5, 80);
+  assert.ok(taped(way));
   const gig = {...g};
   setG(gig);
   setSeq({});

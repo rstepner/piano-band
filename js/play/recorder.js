@@ -7,9 +7,9 @@ import {many} from '../util.js';
 import {goalFor} from './progress.js';
 
 export let tape = null; // {p, per, n, take: it is one of the studio, notes: [{m, t, len, v}]}: t in seconds from beat 0
-// all of the tune of a lesson, with the band: its first run is kept (keepFirst())
-const isLessonTune = ({p, o}) =>
-  o.lead && !o.slip && !p.part && !p.loop && (o.hand === 'b' || !!p.duet) && !!goalFor(p.id);
+// all of the tune of a lesson, with the band: its first run is kept (keepFirst()). Also of one on the way to the tune the lesson is for, as that comes back too. Not of half a tune, a song you added or one with a road of its own
+const ofLesson = p => !!goalFor(p.id) || (!!p.taught && !p.half && !p.added && !p.road);
+const isLessonTune = ({p, o}) => o.lead && !o.slip && !p.part && !p.loop && (o.hand === 'b' || !!p.duet) && ofLesson(p);
 const wanted = () => (seq ? seq.takes : g && (g.p.jam || isLessonTune(g)));
 // key m went down at time t of the sound engine, so hard
 export function record(m, t, v) {
