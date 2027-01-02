@@ -281,7 +281,8 @@ test('who has no drummer counts along with the click', async () => {
     p = byId('odeEven'),
     told = (n, more = {}, strings) => {
       const g = {p: {...p, strings}, ev: p.ev, n, o: {hand: 'b'}, lead: true, drift: 0, wobble: false};
-      Object.assign(g, {rush: null, rate: 1, r: [], bad: new Set(), cut: new Set(), timing: new Map(), apart: new Map()});
+      Object.assign(g, {rush: null, rate: 1, r: [], bad: new Set(), cut: new Set()});
+      Object.assign(g, {timing: new Map(), apart: new Map()});
       Object.assign(g, {gone: new Map(), stray: new Map(), ...more});
       return review(g, {N: p.ev.length, bad: 0, onTime: 20, steady: 70}, [true, false, true]).fix;
     },
