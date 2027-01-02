@@ -1,7 +1,9 @@
 // One run of a piece: it starts, your keys are judged, the band follows you, it ends.
 
 import {$, cur, dreaming, flow, g, paused, save, seq, setG, src, to} from '../state.js';
-import {isLong, octaveOff, span, top} from '../music.js';
+import {isLong, left, octaveOff, span, top} from '../music.js';
+import {plays} from '../content/fingers.js';
+import {list} from '../util.js';
 import {crash, ctx, stringsUp, struckAt, vol} from '../sound.js';
 import {band, bandOf} from '../draw/people.js';
 import {bare, clearPage, downs, draw, el, evs, mark, onPage, oops, page, pg, strayed, uncover} from '../draw/sheet.js';
@@ -405,26 +407,44 @@ function waitForYou() {
   if (!g.stall++) g.stalls++;
   if (dreaming()) wentWrong(g.i);
   const due = g.ev[g.i],
-    left = due.n.filter(n => !g.got.has(n.m)), // of a chord: what is still missing
-    notes = left.map(n => n.s).join(' and '),
-    finger = due.f && left.includes(top(due)) ? `, with finger ${due.f}` : '',
+    lack = due.n.filter(n => !g.got.has(n.m)), // of a chord: what is still missing
+    fingers = fingersOf(due, lack),
+    notes = list(lack.map(n => n.s)),
     named = early || g.stall > 1,
     lit = g.stall > 1 && g.stall === most;
   if (named) el(g.i).classList.add('help');
   if (lit)
     showKeys(
       due.n.map(n => n.m),
-      finger ? {[top(due).m]: due.f} : {},
+      fingers,
     );
   if (seq?.finale) return say(notes);
+  // a finger is only said for a hand that misses one key: more of them are on the picture
+  const hands = [true, false].map(lh => lack.filter(n => left(g.p, n) === lh)),
+    finger = own => (lit && own.length === 1 && fingers[own[0].m] ? `, with finger ${fingers[own[0].m]}` : '');
   say(
-    lit
-      ? `${notes}, the lit key${left.length > 1 ? 's' : ''}${finger}`
-      : named
-        ? `Next: ${notes}`
-        : `Next: ${where(top(due).step)}`,
+    !named
+      ? `Next: ${where(top(due).step)}`
+      : hands.every(own => own.length)
+        ? hands.map((own, i) => `${i ? 'Right' : 'Left'} hand: ${list(own.map(n => n.s))}${finger(own)}.`).join(' ')
+        : lit
+          ? `${notes}, the lit key${lack.length > 1 ? 's' : ''}${finger(lack)}`
+          : `Next: ${notes}`,
     g.p.read || dreaming() || g.stalls < 2 ? '' : posture(), // a first pause is only a pause
   );
+}
+// The fingers of these notes of event e, by key. One that is not known is left out.
+function fingersOf(e, notes) {
+  const all = {};
+  for (const lh of [true, false]) {
+    const own = plays(g.p, lh).find(a => a.i === e.k);
+    for (const n of notes) {
+      if (left(g.p, n) !== lh) continue;
+      const f = own?.f?.[own.n.findIndex(a => a.m === n.m)] || (n === top(e) && e.f);
+      if (f) all[n.m] = f;
+    }
+  }
+  return all;
 }
 
 // You lead, but a solo keeps its beat: a printed note you leave out there goes by, and the band plays on.

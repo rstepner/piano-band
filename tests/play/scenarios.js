@@ -842,6 +842,50 @@ export const SCENARIOS = {
       await t.tap('again');
       await t.play('L1a', {shift: 12, beat: 800});
       must('a keyboard set an octave higher is fine', (await resultOf(t)).slips === 0);
+      // what it says while it waits, line after line, and the fingers on the keys that are lit in the end
+      const helps = async () => {
+          const all = [];
+          for (let i = 0; i < 32; i++) {
+            await t.adv(500);
+            const line = await words(t, '#big');
+            if (line !== all.at(-1)) all.push(line);
+          }
+          return all;
+        },
+        fingers = () =>
+          t.evalIn(() =>
+            [...document.querySelectorAll('#keys text')]
+              .map(e => e.textContent)
+              .filter(x => +x)
+              .sort()
+              .join(' '),
+          );
+      // one note
+      await t.tap('again');
+      await t.play('L1a', {beat: 1000, max: 2});
+      const one = await helps();
+      must('one key and its finger: ' + J(one), J(one.slice(-2)) === J(['Next: E', 'E, the lit key, with finger 3']));
+      must('and that finger is on it: ' + (await fingers()), (await fingers()) === '3');
+      await t.tap('music');
+      await t.tap('leave');
+      // the first chord of a tune, with a tune note over it: two notes lead in
+      const both = growing(byId('nowell')).findIndex(x => x.part === 'Both hands');
+      await t.evalIn(async k => {
+        const [{practise, goOn}, part] = await Promise.all([import('/js/play/rehearsal.js'), import('/js/play/part.js')]);
+        practise('nowell');
+        part.now.k = k;
+        goOn();
+      }, both);
+      await t.adv(1000, 'the part for both hands');
+      must('it is that part', (await words(t, SEL.taught)).includes('Both hands'));
+      await t.play('nowell', {beat: 1000, max: 2});
+      const two = await helps();
+      must(
+        'the keys of each hand: ' + J(two),
+        J(two.slice(-2)) ===
+          J(['Left hand: D, F# and A. Right hand: D.', 'Left hand: D, F# and A. Right hand: D, with finger 1.']),
+      );
+      must('every lit key has its finger: ' + (await fingers()), (await fingers()) === '1 1 3 5');
       // both hands, and only the right one plays. Its left hand has one note a bar, so the band never stops
       await choose(t, 'bellsBoth');
       await t.tap('play');

@@ -438,7 +438,7 @@ export function say(a, b = '') {
   $('big').textContent = a;
   $('small').textContent = b;
   said = g && g.i;
-  hint([a, b].filter(Boolean).join('. '));
+  hint([a, b].filter(Boolean).join('. ').replace('.. ', '. '));
 }
 // the same on the strip, at your own pace (play/teach.js)
 function hint(text) {
