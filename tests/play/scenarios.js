@@ -4302,7 +4302,7 @@ export const SCENARIOS = {
       await run(t, 'odeRock', {ledBeat: 60000 / (0.7 * 80), until});
       must('then you pick a left hand: ' + (await title()), (await title()) === 'Pick a left hand');
       const cards = () =>
-          t.evalIn(() => [...document.querySelectorAll('#warm [data-face]')].map(b => b.textContent.trim()).join()),
+          t.evalIn(() => [...document.querySelectorAll('#warm [data-face] b')].map(b => b.textContent.trim()).join()), // the names: the music above them has finger numbers
         picked = () =>
           t.evalIn(() =>
             [...document.querySelectorAll('#warm [data-face][aria-pressed=true]')].map(b => b.dataset.face).join(),
@@ -5225,7 +5225,7 @@ export const SCENARIOS = {
     async run(t) {
       // every nth note is left out
       const miss = n => Object.fromEntries(Array.from({length: Math.floor(60 / n)}, (_, i) => [n * i + n - 1, 'miss']));
-      let short = false; // the long notes too
+      let clipped = false; // the long notes too
       const letGo = id => Object.fromEntries(byId(id).ev.flatMap((e, i) => (e.d > 1 ? [[i, 'short']] : [])));
       const both = async (slips, ...ids) => {
         const again = !!(await saved(t)).seen?.gig0;
@@ -5238,12 +5238,12 @@ export const SCENARIOS = {
         if (!again) await t.tap('sceneNext');
         await t.play('bellsEven', {
           ledBeat: gigBeat('bellsEven'),
-          slips: {...slips, ...(short && letGo('bellsEven'))},
+          slips: {...slips, ...(clipped && letGo('bellsEven'))},
         });
         await t.adv(2000, 'second tune');
         await t.play('odeEven', {
           ledBeat: gigBeat('odeEven'),
-          slips: {...slips, ...(short && letGo('odeEven'))},
+          slips: {...slips, ...(clipped && letGo('odeEven'))},
         });
         await t.adv(300, 'the crowd');
         await clapped(t);
@@ -5275,7 +5275,7 @@ export const SCENARIOS = {
         (await resultOf(t)).stars === 2 && (await saved(t)).open === 0 && /A gig needs/.test(await words(t, '#res')),
       );
       await t.tap('play');
-      short = true;
+      clipped = true;
       await both(miss(7));
       must('two stars pass', (await resultOf(t)).stars === 2 && (await saved(t)).open === 1);
       must('nothing is kept of the tries before', !(await saved(t)).again[0]);
@@ -5354,6 +5354,7 @@ export const SCENARIOS = {
           await t.adv(2000, 'after ' + id);
         }
         await clapped(t);
+        await t.adv(1000, 'the coins are counted up'); // from +0, once the result is there
         must('passed: ' + J(await resultOf(t)), (await resultOf(t)).stars === 3);
         return words(t, '#res .pay');
       };
