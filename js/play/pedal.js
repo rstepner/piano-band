@@ -1,7 +1,7 @@
 // The right pedal, on a piano that sends it. A note it holds goes on sounding, so it counts as held.
 // In a tune with pedal marks (pedal, content/tune.js) a mark lights up when your foot was in time. Without a pedal nothing is asked and nothing is missing.
 
-import {$, g, paused, save, seq, store} from '../state.js';
+import {$, g, paused, save, seq, src, store} from '../state.js';
 import {isLong, lasts, pedals, song} from '../music.js';
 import {ctx, struckAt} from '../sound.js';
 import {el, feet, holdBar} from '../draw/sheet.js';
