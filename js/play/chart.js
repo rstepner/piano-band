@@ -87,5 +87,6 @@ export function namesFix({p, chart = []}) {
 export function namesSaid({p, chart = []}) {
   if (!p.chart || !chart.length) return namesFix({p, chart});
   const {right, all} = namesPlayed(p, chart);
+  if (all === 1) return right ? 'Your chord fits its name.' : 'Your chord does not fit its name.';
   return `${right} of ${all} chords fit their names.`;
 }

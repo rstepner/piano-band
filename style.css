@@ -1861,6 +1861,10 @@ body[data-at=''] #play .ring {
 .ways .career {
   padding-inline: calc(104 * var(--u));
 }
+/* a day that is over has a tick: it stands beside the words, so they have as much room as on any other day */
+.ways .career.over {
+  padding-left: calc(36 * var(--u));
+}
 .ways .toroad {
   position: absolute;
   right: calc(12 * var(--u));
@@ -4303,6 +4307,16 @@ body[data-kind='step'] {
 .upright .shapes > .keys {
   grid-template: minmax(0, 1fr) / minmax(0, 1fr) 2em;
 }
+/* over the keyboard on the screen there is no room for three in a column */
+.upright body.keyed #copy:has(.shapes) {
+  grid-template-rows: calc(108px + var(--e-t)) auto minmax(0, 1fr) 130px;
+}
+.upright body.keyed .shapes {
+  grid-template: minmax(0, 1fr) / repeat(3, minmax(0, 1fr));
+}
+.upright body.keyed .shapes > .keys {
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+}
 
 /* ---------- the animation at the start of a lesson ---------- */
 #copy > [data-c='watch'] {
@@ -5128,7 +5142,7 @@ html:not(.upright)
   > div:first-child {
   margin-right: calc(46 * var(--u));
 }
-/* your solo to hear again, and the check of the delay: each has its name while there is room, and beside the two ways to practise only its sign */
+/* your solo to hear again, and the check of the delay: each has its name while there is room, and beside the two ways to practise or the two buttons of the encore only its sign */
 .tell :is(.solo, .delay) {
   flex: none;
   gap: calc(6 * var(--u));
@@ -5138,8 +5152,8 @@ html:not(.upright)
   white-space: nowrap;
 }
 .tell :is(.solo, .delay)[hidden],
-:is(.ease, .solo):not([hidden]) ~ .delay span,
-.ease:not([hidden]) ~ .solo span {
+:is(.ease, .solo, .pass):not([hidden]) ~ .delay span,
+:is(.ease, .pass):not([hidden]) ~ .solo:not(.first) span {
   display: none;
 }
 .tell .solo.on {

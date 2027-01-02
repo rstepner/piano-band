@@ -926,9 +926,14 @@ export function minutesLeft() {
 function stopInTime(part) {
   if (now.day !== 'today' || part?.as?.[0] !== 'step' || timeToday() <= ENOUGH) return;
   const {parts, k} = now,
-    toCome = (x, ...what) => !x.done && parts.indexOf(x) >= k && what.includes(x.as?.[0]);
-  if (parts.filter(x => toCome(x, 'step', 'bit')).length <= 2) return;
-  now.parts = parts.filter(x => !toCome(x, 'step', 'bit') && !(toCome(x, 'fix') && x.as[2] !== 'gig')); // those of a gig belong to it
+    toCome = (x, ...what) => !x.done && parts.indexOf(x) >= k && what.includes(x.as?.[0]),
+    ofRoad = parts.filter(x => toCome(x, 'step', 'bit')),
+    goes = x =>
+      ofRoad.includes(x) ||
+      (toCome(x, 'fix') && x.as[2] !== 'gig') || // those of a gig belong to it
+      (toCome(x, 'faces') && ofRoad.some(y => y.plays?.id === x.as[1])); // the left hands of a tune come after it
+  if (ofRoad.length <= 2) return;
+  now.parts = parts.filter(x => !goes(x));
   now.k = after(k - 1);
 }
 // Begin the day, or go on where you left it. When it is done, its last page is there again, and leads to one more lesson.
@@ -1633,6 +1638,8 @@ function drawSigns() {
   // a tune that is not yours yet: the next run slower, or with one hand. It is practice, and then the tune comes once more
   const ease = !!was?.tried && !mine() && !was.tried.easy && !(all && day);
   const delay = !!was?.went?.delay; // your notes came late, and the delay was never measured. The ear and the lamp make room
+  // before the encore the other tune gives way to the two ways to practise, or to what there is to hear of the last part: there is no room for all. Skip stays
+  if (!more && !all && parts[k].encore && parts[k].or && (ease || was?.went?.first || (was?.went?.tape && delay))) past.hidden = true;
   box.querySelector('.ease').hidden = !ease;
   box.querySelector('[data-w=slower]').hidden = src === 'mic'; // there you go at your own speed anyway
   box.querySelector('[data-w=hand]').hidden = !duo(cur);
@@ -1833,16 +1840,17 @@ $('pnx').onclick = () => {
 // ---------- a part comes to its end ----------
 let began = null; // when the part that is on began, and null when its time was counted
 // How long it took goes to the time of today, and to save.slower, which learns how much longer this player takes than planned. All tries of a part count as one, as the next day has to have room for them too.
-// Somebody may have gone to the door meanwhile, so one try is at most three times the plan and a minute.
+// Somebody may have gone to the door meanwhile, so one try is at most three times the plan and a minute, and what is learned from a part is no more than that either.
 function clocked(part) {
   if (began === null || !(now.day || now.lesson)) return;
-  const took = Math.min((performance.now() - began) / 1000, 3 * secsOf(part) + 60);
+  const most = 3 * secsOf(part) + 60,
+    took = Math.min((performance.now() - began) / 1000, most);
   began = null;
   if (now.day === 'today') addTime(took);
   if (part.secs) {
     part.was ??= slower(); // before its first try
     part.took = (part.took || 0) + took;
-    const pace = 0.8 * part.was + (0.2 * part.took) / part.secs;
+    const pace = 0.8 * part.was + (0.2 * Math.min(part.took, most)) / part.secs; // somebody may play a part ten times for fun
     save.slower = +Math.max(0.8, Math.min(pace, 3)).toFixed(2);
   }
   store();

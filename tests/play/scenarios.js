@@ -1400,10 +1400,14 @@ export const SCENARIOS = {
       await notes(t, 60);
       await t.adv(1200);
       must('a loose key: ' + (await said()), (await said()) === 'Play C, F or G, all three keys.');
-      for (const keys of [C, up(G), C]) {
-        must('no help yet', !(await lit(t)));
-        await chord(keys);
-      }
+      await chord(C);
+      // the ear in the middle of a wrong one: the bar alone again, and that try counts too
+      await notes(t, ...up(G));
+      await t.tap('copyEar');
+      must('the bar alone: ' + (await said()), (await said()).startsWith('Listen to the flute.'));
+      await heardIt(t);
+      must('no help yet', !(await lit(t)));
+      await chord(C);
       must('after three the right one is lit', (await lit(t)) && (await said()) === 'This one fits. Play it.');
       await t.resize(UP.width, UP.height);
       await t.shot('upright, with help');
@@ -3303,7 +3307,11 @@ export const SCENARIOS = {
       };
       must('by ear first', (await asks()) === 'ear');
       for (let i = 0; i < 5 && (await encore()) !== 'Play it back'; i++) await t.tap('warmSkip');
-      await says('page', 'The game plays a short tune. You find it on your piano. It starts on C.');
+      await says(
+        'page',
+        'The game plays a short tune. You find it on your piano. It starts on C.',
+        'It teaches your ear which key a sound comes from.',
+      );
       await t.tap('warmBack');
       await nextDay();
       must('a line to read the day after', (await asks()) === 'read');
@@ -4440,7 +4448,7 @@ export const SCENARIOS = {
   'two-tries': {
     size: {width: 932, height: 430}, // on a lower page the words are fewer, see fit() in js/play/rehearsal.js
     front: true,
-    store: J({...NEW, pd: doneTo(4).pd, mine: doneTo(2).mine}),
+    store: J({...NEW, pd: doneTo(4).pd, mine: {...doneTo(2).mine, lavender: 1}}), // with two for the encore
     async run(t) {
       const page = () => words(t, '#warm .tell'),
         slips = (...at) => Object.fromEntries(at.map(i => [i, 'wrong'])),
@@ -4497,6 +4505,23 @@ export const SCENARIOS = {
       must('then the whole tune', !(await at()));
       await t.play('odeEven', {...slow, slips: slips(2, 8, 11, 19, 26)});
       await says('23 of 28 right. Closer. That is enough for today.');
+      // over the encore stands also how to practise the tune that was missed, so the other tune gives way
+      const row = await t.evalIn(() => {
+        const buttons = [...document.querySelectorAll('#warm .acts button')].filter(b => b.offsetWidth),
+          lines = [...document.querySelectorAll('#warm .tell > div:first-child > *')].map(e => {
+            const r = document.createRange();
+            r.selectNodeContents(e);
+            return r.getBoundingClientRect();
+          });
+        return {
+          names: buttons.map(b => b.dataset.w).join(),
+          over: buttons.filter(b => {
+            const r = b.getBoundingClientRect();
+            return lines.some(l => r.left < l.right && r.right > l.left && r.top < l.bottom - 1 && r.bottom > l.top + 1);
+          }).length,
+        };
+      });
+      must('no button runs into the words: ' + J(row), row.names === 'go,again,skip,slower' && !row.over);
       await passEncore(t);
       await says(
         'Tomorrow Ode to Joy comes back.',

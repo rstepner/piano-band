@@ -57,7 +57,7 @@ export const titleOf = p =>
   (kind(p) === 'Drill' ? p.t : short(p)) + (kind(p) === 'Scale' && !/scale/i.test(p.t) ? ' scale' : '');
 // A line on the page that names the band. By microphone you lead and it does not, and that is known only once the page is up.
 export const withBand = what => (src === 'mic' ? what.replace(/(rounds|Round and round) with the band/, '$1') : what);
-const drills = p => !!p.read && !p.line; // one note at a time, in READ of content/reading.js
+const drills = p => kind(p) === 'Read' && !p.line; // one note at a time, in READ of content/reading.js. Not a round by ear, which is new every time too
 // a tune you have played that is in the key of scale p
 const tuneIn = p => kind(p) === 'Scale' && KEYTUNE[p.of]?.map(byId).find(t => save.fin[t.id]);
 // How many days ago p was last played, or anything else of its key. Nothing when that is not known.

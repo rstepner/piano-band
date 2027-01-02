@@ -2743,6 +2743,7 @@ test('a tune with only the names of its chords prints the right hand of one you 
   assert.equal(namesFix(run1(keys(C, [8, 53, 55], G, END))), 'Look at F again: F, A and C.');
   assert.equal(namesFix(run1(keys(C, F, G, END))), '');
   assert.equal(namesSaid(run1(keys(C, [8, 53, 55], G, END))), '3 of 4 chords fit their names.');
+  assert.equal(namesSaid({p: {...q, h: ['C', 'C']}, chart: keys(C)}), 'Your chord fits its name.');
   // the signs beside the stars
   const sign = chart => touched({p, chart});
   assert.deepEqual(sign([]), []);

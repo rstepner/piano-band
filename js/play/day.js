@@ -240,13 +240,13 @@ function newLine(what, time, gig) {
     all = [what, !tried && time, gig].filter(Boolean).join(' ');
   return tried || !time || `Today. ${all}`.length <= ROOM ? all : `${what} ${time}`;
 }
-// The line of a day that is over. With a time that you said, how far the gig is gives way where there is no room for both.
+// The line of a day that is over. How far the gig is gives way where there is no room for it, as with a time that you said.
 function overLine() {
   const {what, why} = dayEnds(),
     said = save.when !== 'none' && WHEN[save.when],
     short = said ? `${what} ${said}, as you said.` : what,
     all = `${short} ${why}`.trim();
-  return said && `Done for today. ${all}`.length > ROOM ? short : all;
+  return `Done for today. ${all}`.length > ROOM ? short : all;
 }
 // What the first screen says of today, on its career sign. ahead(): what a new day would hold (rehearsal.js), as a lesson from behind you can take all of it. minutes(): how long the rest of it is, or a new day, 0 when that is not known.
 export function daySays(ahead, minutes = () => 0) {

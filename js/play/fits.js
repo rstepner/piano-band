@@ -32,6 +32,7 @@ export function fits(piece) {
     got = []; // of each bar: 'ok' right at the first try, 'late' after more, 'no' left out
   let tries, // chords that did not fit under this bar
     chord, // the one it sounds over now, or nothing
+    sounding, // that one is not judged yet
     down = []; // the last keys, {x: its place in the octave, t: when}
   const fit = () => chord === piece.h[got.length],
     art = () =>
@@ -57,6 +58,7 @@ export function fits(piece) {
   // the bar, alone or over the chord you played
   const hear = name => {
     chord = name;
+    sounding = !!name;
     const use = {
       ch: name,
       art: art(),
@@ -66,6 +68,7 @@ export function fits(piece) {
     sing(bars[got.length], use, name ? judged : () => ask(`Your turn. ${src === 'mic' ? ONE : ALL}`));
   };
   const judged = () => {
+    sounding = false;
     if (fit()) {
       line('That fits.');
       return later(ON, over);
@@ -97,7 +100,11 @@ export function fits(piece) {
   open({
     label: piece.t,
     skip: over,
-    again: () => hear(chord && fit() ? chord : undefined),
+    again() {
+      if (!chord || fit()) return hear(chord);
+      if (sounding) tries++; // you heard enough of it, and it counts all the same
+      hear();
+    },
     // key m at time t. The last three different ones are the chord, in any octave
     played(m, t) {
       const x = pitch(m);
