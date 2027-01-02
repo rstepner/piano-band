@@ -1244,7 +1244,7 @@ export const LESSONS = [
         t: 'When the Saints, the walking bass',
         parts: [
           ['Up the scale', 1, 2, 0, 'Let the wrist travel with the scale, and turn finger 3 over without a bump.'],
-          ['Down and up', 3, 4, 0, 'Down from middle C, the thumb goes under to G. On the way up, finger 3 goes over it again.'],
+          ['Down and up', 3, 4, 0, 'Going down, the thumb goes under to G. On the way up, finger 3 goes over it.'],
           ['Down to E', 5, 6, 0, 'The same way down. After the thumb on G, finger 3 skips to E.'],
           ['Home', 7, 8, 0, 'Down to C, one step up to D, and back. Let the last C ring for the whole bar.'],
         ],
