@@ -3,7 +3,18 @@
 import {$, byKeys, flow, save, src, to} from '../state.js';
 import {rouse, tuneUp} from '../sound.js';
 import {fetchArt, ic, pianoPic} from '../draw/art.js';
-import {canKeys, connect, keysApp, micHelp, trouble, useKeys, useMic, useScreen, wantMic, wire} from '../piano/input.js';
+import {
+  canKeys,
+  connect,
+  keysApp,
+  micHelp,
+  trouble,
+  useKeys,
+  useMic,
+  useScreen,
+  wantMic,
+  wire,
+} from '../piano/input.js';
 import {LESSONS} from '../content/lessons.js';
 import {DREAMING, dream, dreamHall, obEnd, onward} from '../play/dream.js';
 import {rehearse} from '../play/rehearsal.js';
