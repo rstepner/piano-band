@@ -1,7 +1,7 @@
-// Tunes to play back by ear: inside one hand position, and made up anew, so that memory cannot help (play/ear.js). Only the last of a round is the start of a real one.
+// Tunes to play back by ear: inside one hand position, and made up anew, so that memory cannot help (play/ear.js). Only the last of a round is the start of a real one, and with the blues keys not even that.
 
 import {save, today} from '../state.js';
-import {keyNote, layout} from '../music.js';
+import {keyNote, layout, note} from '../music.js';
 import {POS, moved, raise} from './reading.js';
 import {any} from '../util.js';
 
@@ -26,6 +26,14 @@ export const EARS = [
   },
 ];
 
+// The sound of a lesson, for its round by ear: er() names one. It is not saved.
+// bars: these rhythms instead of those of the step, each with a long note between two beats. The first two steps have only the first of them.
+// keys: these five under fingers 1 to 5 instead of five steps of a key, in C position. t: what they are called. chord: what the guitarist strums. A tune starts and ends on the lowest or the highest of them.
+export const FLAVOURS = {
+  offbeat: {bars: ['.5 1 .5 2', '.5 1 .5 1 1', '1 .5 1 .5 1']},
+  blues: {keys: 'C4 Eb4 F4 F#4 G4', t: 'blues keys', chord: 'C7'},
+};
+
 // The starts of real tunes, for the last tune of a round. t: its name, as it is said after you found it, and as save.real keeps it. step: the least step of EARS at which it comes.
 // d: how far each note is over the lowest key of the hand. beats: how long each one is. src: the tune of the game that it is the start of.
 export const REAL = [
@@ -47,33 +55,40 @@ export function heardWell(good, poor) {
   return save.ear[0] - step;
 }
 
-const events = (list, base, k) =>
+// key: the note under finger d + 1
+const events = (list, key) =>
   list.map(([d, beats]) => {
-    const n = keyNote(base + d, k);
+    const n = key(d);
     return {n: [n], d: beats, fingers: {[n.m]: d + 1}};
   });
 
-// One tune for the right hand: it starts and ends on a note of the first chord, and does not strike a key twice in a row.
-export function earTune(i, step = save.ear[0]) {
-  const {bars, leap, minor} = EARS[step],
-    dark = minor && Math.random() < 0.5,
-    beats = any(bars).split(' ').map(Number),
-    at = [step < 2 ? 0 : any([0, 2, 4])];
+// One tune for the right hand: it starts and ends on a note of the first chord, and does not strike a key twice in a row. flavour: a name in FLAVOURS
+export function earTune(i, step = save.ear[0], flavour) {
+  const {bars, keys} = FLAVOURS[flavour] || {},
+    {minor} = EARS[step],
+    leap = bars ? Math.max(2, EARS[step].leap) : EARS[step].leap, // four notes by single steps would not end on the chord
+    dark = minor && !keys && Math.random() < 0.5,
+    beats = any(bars ? (step < 2 ? bars.slice(0, 1) : bars) : EARS[step].bars)
+      .split(' ')
+      .map(Number),
+    ends = keys ? [0, 4] : [0, 2, 4],
+    at = [step < 2 && !keys ? 0 : any(ends)];
   while (at.length < beats.length) {
     const now = at.at(-1),
       left = beats.length - 1 - at.length, // notes still to come after this one
-      home = d => (left ? left > 1 || [0, 2, 4].some(x => x !== d && Math.abs(x - d) <= leap) : d % 2 === 0),
+      home = d => (left ? left > 1 || ends.some(x => x !== d && Math.abs(x - d) <= leap) : ends.includes(d)),
       open = [0, 1, 2, 3, 4].filter(d => d !== now && Math.abs(d - now) <= leap && home(d));
     at.push(any(open.flatMap(d => (Math.abs(d - now) === 1 ? [d, d] : [d])))); // steps come more often than leaps
   }
-  return built(i, at, beats, dark);
+  return built(i, at, beats, dark, flavour);
 }
 // The piece of it. at: its notes, counted from the lowest key of the hand. dark: in minor
-function built(i, at, beats, dark) {
+function built(i, at, beats, dark, flavour) {
   const [, base, , major, h] = POS[i],
+    {keys, chord: own} = FLAVOURS[flavour] || {},
     k = dark ? major - 3 : major,
     all = beats.reduce((a, b) => a + b, 0),
-    chord = h.split(' ')[0] + (dark ? 'm' : '');
+    chord = own || h.split(' ')[0] + (dark ? 'm' : '');
   const p = {
     id: 'ear',
     k,
@@ -85,8 +100,7 @@ function built(i, at, beats, dark) {
     dyn: [],
     ev: events(
       at.map((d, j) => [d, beats[j]]),
-      base,
-      k,
+      d => (keys ? note(keys.split(' ')[d]) : keyNote(base + d, k)),
     ),
   };
   layout(p);
@@ -106,36 +120,38 @@ export const realCame = x => ((save.real ||= {})[x.t] = today());
 
 // A made-up one that is not yet in this round, and is no real one either. had: the sums of those that came before, and its own is added
 const sumOf = p => p.ev.map(e => `${e.n[0].m}:${e.d}`).join(' ');
-export function newTune(i, had, step) {
+export function newTune(i, had, step, flavour) {
   const not = [...had, ...REAL.map(x => sumOf(realStart(x, i)))];
   let p;
-  for (let tries = 0; tries < 50; tries++) if (!not.includes(sumOf((p = earTune(i, step))))) break;
+  for (let tries = 0; tries < 50; tries++) if (!not.includes(sumOf((p = earTune(i, step, flavour))))) break;
   had.push(sumOf(p));
   return p;
 }
 
 // What stands on the page before you play: only the chord of the key, as the tunes are not to be seen. most: the last step it may go to
-function page(i, most = EARS.length) {
+function page(i, most = EARS.length, flavour) {
   const [name, base, , k, h] = POS[i],
+    {t = name, chord = h.split(' ')[0]} = FLAVOURS[flavour] || {},
     n = [0, 2, 4].map(d => keyNote(base + d, k));
   const p = {
     id: 'ear',
-    t: `Play it back, ${name}`,
+    t: `Play it back, ${t}`,
     kind: 'Ear',
     read: true, // new every time, like reading
     ear: i,
     most,
+    flavour,
     k,
     bar: 4,
     q: 1,
     pick: 0,
     bpm: 88,
-    h: [h.split(' ')[0]],
+    h: [chord],
     ev: [{n, d: 4}],
   };
   layout(p);
   return p;
 }
-// the step of a lesson, in hand position i of POS
-export const er = (i, most) => ({t: 'Play it back', kind: 'Ear', gen: () => page(i, most)});
+// the step of a lesson, in hand position i of POS. flavour: a name in FLAVOURS, when the tunes have the sound of the lesson
+export const er = (i, most, flavour) => ({t: 'Play it back', kind: 'Ear', gen: () => page(i, most, flavour)});
 export const EARLINES = POS.map(([name], i) => ({id: `ear${i}`, t: name, gen: () => page(i)}));

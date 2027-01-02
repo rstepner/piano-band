@@ -598,7 +598,7 @@ export const POP = [
         left: 'C3 E3+G3+C4 G2 E3+G3+C4 C3 E3+G3+C4 C3:1',
         right: 'G4:.25 C5 G4:.25 G4:.25 C5 G4:.25 G4:.25 C5 G4:.25 C5:1',
       }),
-      er(0),
+      er(0, undefined, 'offbeat'),
       // Left out: in the right hand, all but the lowest note of each octave or chord, which leaves the tune of rag (songs.js).
       // In the left hand, the upper note of each octave, the low D of the chord in bar 11, and the pickup chord.
       // Also the three notes at the end that lead on to the next part of the piece.

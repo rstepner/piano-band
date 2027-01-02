@@ -6073,9 +6073,19 @@ export const SCENARIOS = {
       must('and it plays', await running(t));
     },
   },
-  // a scale against the clock: the first sprint makes the ghost, and a faster one beats it. A wrong key costs time, and a pause does not
+  // a scale against the clock: the first even sprint makes the ghost, and a faster one beats it. A wrong key costs time, and a pause does not
+  // A ragged race is never the ghost, nor is one with two wrong keys. The save has a ragged one from before that rule, and it counts as none
   sprint: {
-    store: J({...SEASONED, ...through('L5a')}), // the left hand has its scale too
+    // the left hand has its scale too
+    store: J({
+      ...SEASONED,
+      ...through('L5a'),
+      chase: {
+        ...SEASONED.chase,
+        // steps of 200, 1000 and 200 milliseconds
+        ghost: {C: {l: [...Array(45).keys()].map(i => 14 * Math.floor((i + 1) / 3) + 2 * ((i + 1) % 3) - 2)}},
+      },
+    }),
     front: true,
     async run(t) {
       const said = () => words(t, '#sprint .said'),
@@ -6101,11 +6111,14 @@ export const SCENARIOS = {
             }
             return strong / (data.length / 4) > 40;
           }),
-        // three rounds, a key every so many ms. after(i): what happens once note i was played
+        // three rounds, a key every so many ms, or every(i) after note i. after(i): what happens once note i was played
         race = async (every, after) => {
           const round = await notes();
           for (let i = 0; i < 45; i++) {
-            await t.evalIn(([m, ms]) => (robot.raw([0x90, m, 80]), robot.advance(ms)), [round[i % 15], every]);
+            await t.evalIn(([m, ms]) => (robot.raw([0x90, m, 80]), robot.advance(ms)), [
+              round[i % 15],
+              every.call ? every(i) : every,
+            ]);
             await after?.(i);
           }
           await t.adv(2000, 'over');
@@ -6142,6 +6155,25 @@ export const SCENARIOS = {
       must('a faster one beats it: ' + (await said()), /You beat your ghost by 0\.\d seconds/.test(await said()));
       must('once a day', /already went up today/.test(await said()) && (await saved(t)).keys.C.day);
       must('and is the next ghost', (await ghost()).at(-1) < 176);
+      const kept = J(await ghost());
+      await t.press(50);
+      await race(i => (i % 3 === 1 ? 500 : 100));
+      must(
+        'a faster one that is ragged does not: ' + (await said()),
+        /Faster than your ghost, but uneven\. Your ghost stays\..*Play a little slower/.test(await said()),
+      );
+      must('and the ghost is as it was', J(await ghost()) === kept);
+      await t.press(50);
+      await race(300, async i => {
+        if (i !== 5 && i !== 20) return;
+        await t.press(49);
+        await t.adv(600);
+      });
+      must(
+        'nor does one with two wrong keys: ' + (await said()),
+        /but with 2 wrong keys\. Your ghost stays\./.test(await said()),
+      );
+      must('and the ghost is still as it was', J(await ghost()) === kept);
       await t.tap('sprintBack');
       must('back at the page of the chase', await shown(t, '#chase .said'));
       await t.tap('chaseBack');

@@ -224,6 +224,7 @@ One entry for each thing you may want to change: where it is, and the rules that
 - **Real tunes to read unseen:** `js/content/unseen.js`, each with its printed source and an `id` that stays with it.
 - **Tunes to play back by ear:** `EARS` in `js/content/ear.js`. `er(i)` in a lesson is a round of four in hand position `i`. The round is in `js/play/ear.js`. No tune comes twice in a round.
   - The last one is the start of a real tune, from `REAL` in the same file, and the result says its name. A new one needs a tune of the game with the same notes (`src`), five keys at most, and the least step at which it comes. `save.real` keeps the day each came last, by its name, so a name does not change.
+  - **With the sound of the lesson:** `er(i, most, flavour)`, with a name from `FLAVOURS` in the same file. `offbeat` has its own rhythms, with a long note between two beats. `blues` has its own five keys, so its four tunes are all made up. Only the lessons on notes between the beats and the one on the blues scale have a flavour, and the step by ear moves as in any round.
 - **The chord under a bar, by ear:** a step of `kind: 'Fits'` in a lesson, so far only `susannaFits` in the lesson on three chords. `js/play/fits.js` runs it on the page of `js/play/copy.js`. The flute plays a bar, you play one of three chords, and the bar comes again over it.
   - The bars and their chords (`h`, one for each bar) are those of the tune that follows. `shapes` has the keys of each chord to choose from, and `then` is the last line of the result.
   - After three chords that did not fit (`HELP`) the right one is lit. The three keys have to go down within a second (`ROLL`), and within three on the keyboard on the screen (`SLOW`).
@@ -303,7 +304,7 @@ ADR 0009 says why it is there. It is a game beside the others, with a page, a cl
 - **Its pay:** `coins.js`, a coin for every 250 metres, up to 15 a day (ADR 0003). It pays nothing before the first gig.
 - **Its picture:** a list of layers (`picture/layers.js`), drawn with the helpers of `picture/view.js`. The things are pictures from `drawing/chase.mjs`, stood on the road by `put()` in `picture/sprites.js`.
 - **The rest:** whatever only wants to know what happens in a run listens with `on()` (`bus.js` lists the events) and has its line in `features.js`. The small signs at the lower edge are in `hud.js`, the page after a run in `end.js`, the story in `story.js`.
-- **The sprint:** _Race your ghost_ on the page before a run. The rules are in `js/chase/sprint-rules.js`, the page in `sprint.js`, the ghost in `picture/ghost.js`. `save.chase.ghost` has your best for each key and hand. A new best counts for its key as a run of the chase does, and pays nothing.
+- **The sprint:** _Race your ghost_ on the page before a run. The rules are in `js/chase/sprint-rules.js`, the page in `sprint.js`, the ghost in `picture/ghost.js`. `save.chase.ghost` has your best for each key and hand. Only an even race with at most one wrong key gets in (`result()`), so the ghost is always a good one to follow. A faster one that is not is told its time and changes nothing. An old ghost that is clearly uneven is left out when it is read (`ghostOf()`). A new best counts for its key as a run of the chase does, and pays nothing.
 
 ## Songs from your own files
 

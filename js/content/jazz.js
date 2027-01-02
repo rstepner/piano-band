@@ -82,7 +82,7 @@ export const JAZZ = [
         h: 'C G7 C C',
         x: 'C4 E4:.5 C4 E4:1 D4 F4:.5 D4 F4:1 E4 G4:.5 E4 G4:.5 E4:.5 C4 E4:.5 C4 C4:1',
       }),
-      er(0),
+      er(0, undefined, 'offbeat'),
       'rag',
     ],
   },
@@ -109,7 +109,7 @@ export const JAZZ = [
         h: 'C7 C7',
         x: 'C4 Eb4 F4 F#4 G4 Bb4 C5 Bb4 G4 F#4 F4 Eb4 C4:2',
       }),
-      er(1),
+      er(0, undefined, 'blues'),
       tune({
         id: 'L23b',
         t: 'Call and answer',

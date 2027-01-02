@@ -28,7 +28,7 @@ const {LESSONS, allOf} = await import('../js/content/lessons.js');
 const {ALL_LAYERS, LAYERS, layerOf} = await import('../js/content/layers.js');
 const {LINES, POS, READ, STEPS, climbed, drill, line, readLine, realTune, rl, topStep} =
   await import('../js/content/reading.js');
-const {EARS, REAL, earTune, heardWell, newTune, realCame, realNow, realStart} =
+const {EARS, FLAVOURS, REAL, earTune, heardWell, newTune, realCame, realNow, realStart} =
   await import('../js/content/ear.js');
 const run = await import('../js/state.js'); // run.g changes
 const {save, setG, setSeq} = run;
@@ -1303,6 +1303,35 @@ test('a tune to play back stays under one hand, ends on a note of the chord and 
       assert.ok(all === p.h.length * 4 && bars.includes(p.ev.map(e => String(e.d).replace('0.', '.')).join(' ')));
     }
 });
+test('a tune by ear with the sound of its lesson: a long note between two beats, or the blues keys', () => {
+  const scale = byId('L23a').ev.map(e => e.n[0].id),
+    blues = FLAVOURS.blues.keys.split(' ');
+  assert.ok(blues.every(s => scale.includes(s)), 'spelled as in the scale'); // prettier-ignore
+  for (const [k, {bars, leap}] of EARS.entries())
+    for (const [flavour, own] of Object.entries(FLAVOURS))
+      for (let q = 0; q < 200; q++) {
+        const p = earTune(0, k, flavour),
+          d = p.ev.map(e => (own.keys ? blues.indexOf(e.n[0].id) : e.n[0].step - POS[0][1])),
+          beats = p.ev.map(e => String(e.d).replace('0.', '.')).join(' '),
+          most = own.bars ? Math.max(2, leap) : leap,
+          ends = own.keys ? [0, 4] : [0, 2, 4];
+        assert.ok(Math.min(...d) >= 0 && Math.max(...d) <= 4, `${flavour}: ${d}`);
+        assert.ok(ends.includes(d[0]) && ends.includes(d.at(-1)), `${flavour}: ${d}`);
+        assert.ok(d.every((x, i) => !i || (x !== d[i - 1] && Math.abs(x - d[i - 1]) <= most)), `${flavour}: ${d}`); // prettier-ignore
+        assert.ok(p.ev.every((e, i) => e.fingers[e.n[0].m] === d[i] + 1), flavour);
+        assert.equal(p.ev.reduce((a, e) => a + e.d, 0), p.h.length * 4, flavour); // prettier-ignore
+        assert.ok((own.bars || bars).includes(beats), beats);
+        if (own.bars) assert.ok(p.ev.some(e => e.d >= 1 && e.p % 1 === 0.5) && (k > 1 || d.length === 4), beats);
+        if (own.chord) assert.ok(p.h.every(h => h === own.chord), flavour); // prettier-ignore
+      }
+});
+test('the rounds by ear of the lessons on notes between the beats and on the blues scale have their sound', () => {
+  const flavourIn = id => {
+    const p = LESSONS.flatMap(l => (l.parts.some(x => (x.id || x) === id) ? l.parts : [])).find(x => x.kind === 'Ear');
+    return p.gen().flavour;
+  };
+  assert.deepEqual(['offBeat', 'L23a', 'L22d'].map(flavourIn), ['offbeat', 'blues', 'offbeat']);
+});
 
 test('no tune comes twice in a round by ear, and the last is a real one', () => {
   const tuneOf = p => p.ev.map(e => `${e.n[0].m}:${e.d}`).join(' ');
@@ -1312,6 +1341,11 @@ test('no tune comes twice in a round by ear, and the last is a real one', () => 
         round = [1, 2, 3].map(() => newTune(q % 4, had, step));
       round.push(realStart(realNow(step), q % 4));
       assert.equal(new Set(round.map(tuneOf)).size, 4, `step ${step}: ${round.map(tuneOf).join(', ')}`);
+      for (const [flavour, {keys}] of Object.entries(FLAVOURS)) {
+        const met = [],
+          own = Array.from({length: keys ? 4 : 3}, () => newTune(0, met, step, flavour)); // with its own keys no real one comes
+        assert.equal(new Set(own.map(tuneOf)).size, own.length, `${flavour}, step ${step}`);
+      }
     }
 });
 test('the start of a real tune stays under one hand, and is that of its tune in the game', () => {
