@@ -4771,6 +4771,15 @@ html:not(.upright)
 .find > .kept {
   font-size: 15px;
 }
+/* one line for each check on a low screen, also in a wide font */
+@media (max-height: 400px) {
+  .find {
+    gap: calc(8 * var(--u));
+  }
+  .find ul {
+    max-width: none;
+  }
+}
 .pianos {
   display: flex;
   flex-wrap: wrap;
