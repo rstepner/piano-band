@@ -575,7 +575,11 @@ test('at the open mic and on the bar tour the band asks and you make up the answ
 test('a gap in a solo is a beat or more without a new key, and a silent bar is none', async () => {
   const {aboutGaps} = await import('../js/play/solo.js'),
     p = byId('jamRest'), // your bars start at beats 4, 8, 20 and 24
-    say = (...beats) => aboutGaps(p, beats.map(x => ({m: 60, x}))), // prettier-ignore
+    say = (...beats) =>
+      aboutGaps(
+        p,
+        beats.map(x => ({m: 60, x})),
+      ),
     line = n => `${n} of your bars had a gap. That is how a tune breathes.`;
   assert.equal(say(), '');
   assert.equal(say(4, 5, 6, 7, 8.1, 8.9, 10, 11.1), '', 'a key on each beat');
