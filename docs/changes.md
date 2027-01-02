@@ -182,7 +182,7 @@ One entry for each thing you may want to change: where it is, and the rules that
 
 ADR 0009 says why it is there. It is a game beside the others, with a page, a clock and rules of its own.
 
-- **A run:** opened by `openChase()` in `js/chase/chase.js`, with the options of `begin()` in `js/chase/run.js`. All chance of the route is `run.rnd()`. Times are kept in beats.
+- **A run:** opened by `openChase()` in `js/chase/chase.js`, with the options of `begin()` in `js/chase/run.js`. All chance of the route is `run.rnd()`. Times are kept in beats. The arrow out of a free run ends it (`endRun()`), so its metres, rounds and coins count, and a second tap leaves the chase.
 - **What a run practises:** `run.focus` is scales, chords, reading, or a mix of all three. `route.js` says what comes when, and `key.js` picks the one key of a run. The notes are made in `inkey.js` from `js/content/scales.js`.
 - **A new obstacle:** a file in `js/chase/kinds/` and a line in `list.js` there. It calls `rush(run, it)` in `moves.js` when there is nothing more to do for it.
   - The ramp is `kinds/leap.js`: the scale of the key, which a run for scales plays up to the whole octave. The third ramp for the scale and every second one after it are without the band (`ramp()` in `inkey.js` says which, and `away()` of the ramp when it is silent). Your place then goes by your own first note.

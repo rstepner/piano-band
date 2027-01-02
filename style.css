@@ -1002,6 +1002,7 @@ body.run:is(.bare, .slim) #keys {
   background: var(--mint);
 }
 #teach .pic {
+  grid-area: auto; /* not the place that .pic has at the start of a lesson */
   display: flex;
   flex-direction: row;
   align-items: stretch;

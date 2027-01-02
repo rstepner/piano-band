@@ -1090,7 +1090,7 @@ export const SCENARIOS = {
       must(`played ${played}, clear ${clear}`, played.length === 3 && J(played) === J(clear));
     },
   },
-  // the phone is turned while a part is shown: the hands are drawn for the room there is now
+  // the phone is turned while a part is shown: the hands are drawn for the room there is now, and on its side they have the whole height of the strip
   turnTaught: {
     store: J({...FULL, piece: '?', open: 2, book: {offer: [{id: 'bk2', place: 'party'}], played: []}, ...doneTo(8)}),
     size: {width: 390, height: 720},
@@ -1105,6 +1105,17 @@ export const SCENARIOS = {
       const turned = await boxes();
       await t.resize(809, 336); // the stage has its height already, so this one is right
       must('hands: ' + turned, turned.length && J(turned) === J(await boxes()));
+      for (const size of [
+        [932, 430],
+        [814, 337],
+        [1440, 900],
+      ]) {
+        await t.resize(...size);
+        const [pic, strip] = await t.evalIn(() =>
+          ['#teach .pic', '#teach'].map(s => document.querySelector(s).getBoundingClientRect().height),
+        );
+        must(`the hand is as high as the strip at ${size}: ${pic} of ${strip}`, pic > 0 && strip - pic <= 2);
+      }
     },
   },
 
@@ -3506,6 +3517,15 @@ export const SCENARIOS = {
           await until('past it', r => r.passed > passed || r.n > n, 40);
           must(`through ${kind} ${n}: ${label}`, (await now()).passed > passed && (await now()).hat);
           return label;
+        },
+        // the arrow in the middle of a free run: the page after the run comes, and the run counts
+        turnOff = async practised => {
+          await t.tap('chaseBack');
+          const page = await said(),
+            [, metres] = page.match(/^(\d+) metres\W+You turned off the road\./) || [];
+          must('the arrow ends the run: ' + page, metres > 0 && !(await now()));
+          must('and says what you practised', practised.test(page));
+          must('and it counts', (await saved(t)).chase.best >= +metres);
         };
       await t.tap('daily');
       await t.adv(3000);
@@ -3547,7 +3567,8 @@ export const SCENARIOS = {
         /C major, right hand, the first five notes: C4 D4 E4 F4 G4$/.test(signs[2]),
       );
       must('then the octave, by heart: ' + signs[5], /, up: C4\b.* by heart/.test(signs[5]));
-      await t.tap('chaseBack');
+      await turnOff(/C major, right hand: (\d) of \1 scale runs? clean/);
+      await t.tap('chaseBack', 'a second tap leads back');
       await t.tap('[data-chase]');
       await t.tap('[data-focus=chords]');
       must('chords: ' + (await said()), /^Chords in C major, left hand/.test(await said()));
@@ -3568,6 +3589,10 @@ export const SCENARIOS = {
       must('and its other half: ' + (await labels()), (await labels()).startsWith(tune.split(':')[0] + ':'));
       while ((await now()).passed < 18) await pass();
       must('and the next time by name alone: ' + (await labels()), (await labels()) === 'Wall: C, chord 1. F, chord 4. G, chord 5. C, chord 1'); // prettier-ignore
+      await t.call('hide', true);
+      await t.call('hide', false);
+      must('a pause', /Paused/.test(await said()));
+      await turnOff(/Chords in C major: \d+ of \d+ chords clean/);
       await t.tap('chaseBack');
       must('back where you chose it', (await screen(t)) === 'pick' && !(await inert(t)));
     },

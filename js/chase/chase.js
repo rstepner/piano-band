@@ -19,7 +19,7 @@ import {nameOf, sideOf, wayOf, HANDS} from './inkey.js';
 import {keysFor, named} from './key.js';
 import {fit} from './picture/view.js';
 import {paint} from './picture/layers.js';
-import {begin, breathe, drop, key, metres, run, shift, step} from './run.js';
+import {begin, breathe, drop, endRun, key, metres, run, shift, step} from './run.js';
 import {drawSigns} from './signs.js';
 
 document.body.insertAdjacentHTML(
@@ -82,6 +82,9 @@ export function leaveChase(then = use.back) {
   box.hidden = true;
   then?.();
 }
+
+// The arrow leads one step back: out of a free run to the page after it, so that what you rode counts, and from there out of the chase.
+const back = () => (run?.passed && !daily && !use.onward ? endRun() : leaveChase());
 
 // ---------- what a run is for ----------
 // at: which of the keys you know for it, the one left longest first
@@ -184,6 +187,7 @@ async function go() {
     daily = false;
     return startPage();
   }
+  const was = run;
   flow.busy = true;
   rouse(); // sound can only be asked for inside the tap
   let ok = false;
@@ -192,7 +196,7 @@ async function go() {
   } finally {
     flow.busy = false;
   }
-  if (!ok || !use) return; // or you left meanwhile
+  if (!ok || !use || run !== was) return; // or you left meanwhile
   if (run) {
     shift(ctx.currentTime - held);
     breathe();
@@ -259,7 +263,7 @@ document.addEventListener('visibilitychange', () => {
 });
 box.onclick = e => {
   const what = e.target.closest('[data-h]')?.dataset.h;
-  if (what === 'back') leaveChase();
+  if (what === 'back') back();
   else if (what === 'skip') leaveChase(use.skip);
   else if (what === 'choose') startPage();
   else if (what === 'key') (at++, startPage());

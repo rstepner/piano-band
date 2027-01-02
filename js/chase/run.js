@@ -119,7 +119,7 @@ export function step(dt) {
 }
 // the road you covered, ten metres a beat
 export const metres = r => Math.max(0, Math.round((r.d ?? r.p) * 10));
-// why: 'caught' or 'time'
+// why: 'caught', 'time' or 'left'
 function finish(why) {
   const r = run,
     facts = {
@@ -137,7 +137,9 @@ function finish(why) {
   fire('over', {run: r, facts});
   r.over?.(facts);
 }
-// left before its end: it counts for nothing
+// you turn off the road: the run is over here, and what you rode counts
+export const endRun = () => run && finish('left');
+// Gone without an end, so nobody hears of it: a run with nothing passed yet, the route of the day (daily.js keeps its metres), the one of the warm-up, and when the sound stays asleep.
 export const drop = () => {
   run = null;
 };
