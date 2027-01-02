@@ -193,14 +193,14 @@ export function weakHand({p, ev, sec, gone, stray}) {
   });
   return slips.r > slips.l ? 'r' : 'l';
 }
-// The hand, 'l' or 'r', that left out all it had in half or more of the events with notes for both. Nothing when both did. keys: the wrong keys struck, as a hand that struck one did play.
+// The hand, 'l' or 'r', that left out all it had in half or more of the events with notes for both. Nothing when both did, or when they meet only once, as at the end of Your blues solo. keys: the wrong keys struck, as a hand that struck one did play.
 function handGone(p, ev, gone, keys) {
   if (!duo(p)) return '';
   const of = (e, lh) => e.n.filter(n => left(p, n) === lh),
     both = ev.map((e, k) => ({e, k})).filter(({e}) => !e.jam && of(e, true).length && of(e, false).length),
     out = [true, false].filter(
       lh =>
-        both.length &&
+        both.length > 1 &&
         2 *
           both.filter(
             ({e, k}) =>

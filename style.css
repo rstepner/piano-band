@@ -2151,6 +2151,9 @@ body[data-at=''] #play .ring {
 body[data-at='did'] :is(#hm, #profile) {
   display: none;
 }
+body[data-at='did'] #bell {
+  right: var(--side-r);
+}
 .did {
   display: flex;
   flex-direction: column;
@@ -2457,20 +2460,18 @@ body[data-at='keys'] #ckeys {
   margin-top: 60px;
   overflow-y: auto; /* a low screen and long lines */
 }
-/* no numbers yet: the button for the account stands beside the band */
-.nums:not(:has(.sk)) {
-  flex: 0 1 auto;
-}
 /* the account, and when you play */
 .nums [data-when],
 #keepb {
   max-width: 100%;
   margin: 12px auto 0;
 }
+/* what it is for can take two lines, a long email is cut */
 #keepb span {
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
+  text-wrap: balance;
+  line-height: 1.1;
 }
 .sk {
   display: grid;
@@ -2531,12 +2532,16 @@ body[data-at='keys'] #ckeys {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  width: 380px;
-  max-width: 100%;
+  width: min(320px, 40vw); /* clear of the level on its left */
   min-height: 0;
-  margin: 0;
+  margin: 0 40px 0 0; /* and of the round buttons on its right */
   padding: 0;
   list-style: none;
+}
+.upright .crew {
+  width: 380px;
+  max-width: 100%;
+  margin: 0;
 }
 .crew li {
   flex: 1 1 0;
@@ -2681,6 +2686,14 @@ body[data-at='keys'] #ckeys {
   font-weight: 800;
 }
 @media (max-width: 860px) and (min-aspect-ratio: 1) {
+  .crew i {
+    width: 36px;
+    height: 36px;
+    margin: 0 10px;
+  }
+  #keepb {
+    font-size: 17px;
+  }
   .sk {
     grid-template-columns: 76px 1fr;
     min-height: 46px;

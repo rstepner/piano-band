@@ -463,10 +463,11 @@ function turnOver() {
   Object.assign(L, {t0: L.t0 + 2 * BAR * L.per, beat: 0, next: 0, got: [], yours: false, on: starts(L, L.k)});
   low.innerHTML = row();
 }
+const behind = () => heardLate() + allowed(save.lag?.[src] || 0); // a speaker or a piano without wires is late, and you are not
 // the right key went down, at time t
 function press(m, t) {
   const L = c.live,
-    x = beatsIn(t - heardLate() - allowed(save.lag?.[src] || 0)); // a speaker or a piano without wires is late, and you are not
+    x = beatsIn(t - behind());
   off.textContent = '';
   box.querySelectorAll('.stray').forEach(k => k.classList.remove('stray'));
   if (L.hold) {
@@ -543,11 +544,12 @@ function drumFoot(now) {
 }
 // The pedal moved, at time t: up around beat 1 and down again before beat 2 is a dot, one for a bar.
 function lift(down, t) {
-  const L = c.live;
-  if (!down) return (L.up = t - L.t0);
+  const L = c.live,
+    x = t - behind() - L.t0;
+  if (!down) return (L.up = x);
   if (L.up === undefined) return;
   const bar = Math.round(L.up / BAR);
-  if (bar < 0 || Math.abs(L.up - bar * BAR) > NEAR || t - L.t0 >= bar * BAR + 1 || bar === L.got.at(-1)) return;
+  if (bar < 0 || Math.abs(L.up - bar * BAR) > NEAR || x >= bar * BAR + 1 || bar === L.got.at(-1)) return;
   dot(L.got.length, 'ok');
   if (L.got.push(bar) === LIFTS) told();
 }

@@ -11,7 +11,7 @@ import {wakeUp} from '../scenes/scenes.js';
 import {claps} from '../scenes/sounds.js';
 import {hold, say} from '../draw/stage.js';
 import {PARTS, heardWords, nextPart, placeOf, well, won} from './placing.js';
-import {careerAt, lastOpen, lessonNow, levelNow, openTo} from './progress.js';
+import {careerAt, firstLeft, lastOpen, lessonNow, levelNow, openTo} from './progress.js';
 import {pick, seqShow} from './sets.js';
 import {BARS, playTheme} from './theme.js';
 import {canKeys, trouble, wantMic, wired} from '../piano/input.js';
@@ -123,14 +123,14 @@ export function onward() {
   return true;
 }
 
-// The dream found a lower lesson than the one you are at: you choose, over the hall. True: go on from the lower one. l: that lesson, was: the one you are at.
+// The dream found a lower lesson than the one you are at: you choose, over the hall. True: go on from the lower one. found: that lesson, l: where you would go on, was: the one you are at.
 let answer = null;
 const number = l => 'lesson ' + (LESSONS.indexOf(l) + 1);
-const ask = (l, was) =>
+const ask = (found, l, was) =>
   new Promise(go => {
     answer = go;
     $('ob').innerHTML =
-      `<div class="hall">${dreamHall()}</div><div class="quiz new"><p>This test says ${number(l)}. You are at ${number(was)}.</p><div><button class="main" data-ob="low">Go on from ${number(l)}</button><p>Every place and star stays yours.</p></div><div><button data-ob="stay">Stay at ${number(was)}</button></div></div>`;
+      `<div class="hall">${dreamHall()}</div><div class="quiz new"><p>This test says ${number(found)}. You are at ${number(was)}.</p><div><button class="main" data-ob="low">Go on from ${number(l)}</button><p>Every place and star stays yours.</p></div><div><button data-ob="stay">Stay at ${number(was)}</button></div></div>`;
   });
 export function decide(low) {
   answer?.(low);
@@ -170,12 +170,15 @@ async function woke({res, mic}) {
     from = careerAt(), // the place you were at
     climbs = from < lastOpen(); // you went back once, and are on the way up again
   const place = placeOf(res, mic),
-    l = lessonAt(place),
-    lower = !!was && LESSONS.indexOf(l) < LESSONS.indexOf(was);
+    found = lessonAt(place),
+    down = !!was && LESSONS.indexOf(found) < LESSONS.indexOf(was),
+    l = down ? firstLeft(found, was) : found, // Career asks for no lesson again that you are through with
+    lower = down && l !== was;
   const take = () => {
     save.rp = won(res, 3);
     openTo(venueOf(l.id));
     beginAt(l, place.first);
+    save.from = found.id;
     // on the way up it goes on from the new lesson, and not at the newest place at once
     save.low = lower || (climbs && venueOf(l.id) < lastOpen()) ? l.id : '';
     if (lower) delete save.day; // it was made for the other lesson
@@ -186,7 +189,7 @@ async function woke({res, mic}) {
   fetchArt(tableau(0, [win.w, win.h], band())); // you wake up there
   flow.busy = true;
   await inHall({from: BARS / 2, groups: () => [0, 1, 2, 3], clap: true});
-  const back = lower && (await ask(l, was));
+  const back = lower && (await ask(found, l, was));
   flow.busy = false;
   obEnd();
   if (back) {

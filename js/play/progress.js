@@ -229,6 +229,9 @@ const lowLeft = () => {
   return low < 0 ? [] : LESSONS.filter((l, i) => i >= low && venueOf(l.id) < lastOpen() && !ready(l));
 };
 const lowAt = v => lowLeft().filter(l => venueOf(l.id) === v);
+// The first lesson from `from` on that is still to do, or `until` when there is none before that one
+export const firstLeft = (from, until) =>
+  LESSONS.slice(LESSONS.indexOf(from), LESSONS.indexOf(until)).find(l => !ready(l)) || until;
 // the place that Career opens at: the newest one, or the one you went back to
 export const careerAt = () => {
   const [l] = lowLeft();

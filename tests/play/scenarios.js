@@ -848,6 +848,16 @@ export const SCENARIOS = {
         crew === 'DrummerHold the beat through a whole tune.Bass playerGuitaristSoloist' &&
           !(await shown(t, SEL.crew + ' .in')),
       );
+      const hit = await t.evalIn(crew => {
+        const box = e => e.getBoundingClientRect(),
+          all = q => [...document.querySelectorAll(q)],
+          meet = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom,
+          rows = all(`${crew} i, ${crew} b`);
+        return rows
+          .filter(e => all('.level, #profile, #bell, [data-find]').concat(rows).some(o => o !== e && meet(box(e), box(o))))
+          .map(e => e.textContent || 'a sign');
+      }, SEL.crew);
+      must('the band is clear of the level, the buttons and itself: ' + hit, !hit.length);
       await t.tap('findLevel');
       await toTheDream(t);
       must('four parts', (await dream(t, () => false)).length === 4);
@@ -4557,6 +4567,17 @@ export const SCENARIOS = {
       await t.tap(SEL.stop('gig3'));
       await t.tap('needed');
       must('only the piece is left', (await signs(t)) === 1);
+      // slower for one run is practice, also at a speed that would count
+      await t.evalIn(() => import('/js/state.js').then(({save}) => (save.mode.prelude = {bpm: 56})));
+      await t.tap('warmGo');
+      await t.adv(500);
+      await t.tap('music');
+      await t.tap('slow');
+      await t.tap('resume');
+      await run(t, 'prelude', {ledBeat: 60000 / 48, until: '#warm:not([hidden])'});
+      const eased = await words(t, SEL.warm);
+      must('practice: ' + eased, eased.includes('That was slow practice') && (await layers()) === 3);
+      await t.evalIn(() => import('/js/state.js').then(({save}) => delete save.mode.prelude));
       const good = await whole(0.7 * 56);
       must('all of it: ' + good, /That was all of Prelude in C.*ready for your record deal/.test(good));
       await t.tap('warmGo');
@@ -4913,7 +4934,10 @@ export const SCENARIOS = {
       await choose(t, 'L3b');
       await t.tap('play');
       await t.play('L3b', late);
-      must('now it is the player: ' + (await said()), (await said()).includes('beat. Play with the drum, not after it.'));
+      must(
+        'now it is the player: ' + (await said()),
+        (await said()).includes('beat. Play with the drum, not after it.'),
+      );
       must('and no button', !(await shown(t, SEL.resDelay)));
     },
   },
@@ -4932,7 +4956,10 @@ export const SCENARIOS = {
       await t.play('odeEven', {ledBeat: 60000 / 56, until: '#warm:not([hidden])', slips: sagging});
       const sag = await words(t, '#warm .tell');
       must('slower and slower is not in time: ' + sag, sag.includes('You slowed down through the tune'));
-      must('nor the piano: ' + sag, !sag.includes('wireless') && !sag.includes('check its delay') && !(await saved(t)).lag);
+      must(
+        'nor the piano: ' + sag,
+        !sag.includes('wireless') && !sag.includes('check its delay') && !(await saved(t)).lag,
+      );
       must('still not yours', !(await saved(t)).mine.odeEven);
     },
   },
@@ -6348,7 +6375,10 @@ export const SCENARIOS = {
         first = await said();
       await t.adv(9000);
       // the name of what listens stands in the menu of sounds, and not under the words while you play
-      must('the menu says what listens: ' + (await words(t, '#menu #eart')), /Microphone/.test(await words(t, '#menu #eart')));
+      must(
+        'the menu says what listens: ' + (await words(t, '#menu #eart')),
+        /Microphone/.test(await words(t, '#menu #eart')),
+      );
       must('the stage does not', !(await words(t, '#say')).includes('Microphone'));
       must('silence is no wrong key in the intro', (await said()) === first && (await stepNow(t)) === 'show');
       await notes(t, 60);

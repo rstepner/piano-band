@@ -264,7 +264,7 @@ export const POP = [
         id: 'L26b',
         t: 'Four-chord jam in C',
         parts: [
-          ['Left hand', 1, 4, 0, 'One low note for each chord: C, G, A, F. Let each one ring for four beats.', 'l'],
+          ['Left hand', 1, 4, 0, 'One low note for each name over the music. Am is A minor, so play A. Let each one ring for four beats.', 'l'],
           ['Both hands', 1, 4, 0, 'The four chords you just played, now one on every beat.'],
         ],
         src: SRC,

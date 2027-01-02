@@ -65,6 +65,7 @@ const {
   dueBack,
   duesBack,
   earn,
+  firstLeft,
   gigPassed,
   gigStars,
   heldNow,
@@ -476,6 +477,14 @@ test('a solo is answered with one line, and it is never a score', async () => {
     'Nothing to fix.',
   ]);
   assert.deepEqual(told([], true), ['Every printed note was heard.', 'Nothing to fix.']);
+
+  // only the last chord has a note for the right hand, which played the solo: without that note it was not missing
+  const k = ev.length - 1,
+    g = {p, ev, o: {hand: 'b'}, lead: true, drift: 0, wobble: false, rush: null, rate: 1, r: [], made: [{m: 60, x: 0}]};
+  Object.assign(g, {bad: new Set([k]), cut: new Set(), timing: new Map(), apart: new Map(), stray: new Map()});
+  g.gone = new Map([[k, ev[k].n.filter(n => n.m === 60)]]);
+  const {fix} = review(g, {N: ev.length, bad: 1, onTime: k, steady: 95}, [true, true, true]);
+  assert.match(fix, /^Bar 13/);
 });
 
 test('a pedal that stayed down at a third of its marks is told, when nothing else is to fix', async () => {
@@ -1295,10 +1304,12 @@ test('who goes on from a lower lesson gets every lesson up to the newest place, 
   assert.equal(nextUp(4).l.id, VENUE[4].ids[0]);
   for (const l of LESSONS.slice(0, until)) {
     assert.deepEqual([nextUp().l.id, levelNow().id, careerAt()], [l.id, l.id, nextUp().v]);
+    assert.equal(firstLeft(LESSONS[0], LESSONS[until]), l, 'the test names the lesson that Career then opens');
     assert.ok(VENUE[careerAt()].ids.includes(l.id));
     assert.ok(!locked(careerAt()), 'its gig stays open');
     done(l);
   }
+  assert.equal(firstLeft(LESSONS[0], LESSONS[until]), LESSONS[until], 'all is learned: nothing to go back to');
   assert.equal(nextUp(0).id, 'gig', 'a place that is done again shows its gig');
   const now = [nextUp(), levelNow(), careerAt()];
   assert.equal(now[0].l.id, VENUE[4].ids[0]);
@@ -2426,6 +2437,17 @@ test('when you will play next: asked from the second day on, twice at most, and 
   Object.keys(save).forEach(k => delete save[k]);
   Object.assign(save, was);
 });
+test('the loop, the blues and the Canon have the names of their chords, and no exercise is called real music', () => {
+  for (const id of ['L23c', 'L25a', 'L25b', 'L26a', 'L26b', 'L26c', 'L27a', 'L27b']) assert.ok(byId(id).sym, id);
+  const at = id => LESSONS.find(l => l.parts.some(p => p.id === id)),
+    loop = at('L26c');
+  assert.match(loop.can, /in C and in G/);
+  assert.match(at('L25b').can, /twelve-bar blues/);
+  loop.parts.forEach(p => assert.doesNotMatch(ofStep(loop, p).why || '', /real music/, p.id));
+  // the page of a tune leaves out its why after a part of it, so a part says it too
+  assert.ok(byId('L25b').parts.some(([, , , , cue]) => /twelve bars/.test(cue)));
+  assert.ok(byId('L26b').parts.some(([, , , , cue]) => /Am is A minor/.test(cue)));
+});
 test('after the finale the sign asks for no concert, and the page says only what the save shows', () => {
   const was = {...save},
     hall = {
@@ -2493,6 +2515,14 @@ test('after the finale a tune, your own music, a solo and a key take turns, also
   assert.equal(beyondSays(3), 'A new key: C major');
   save.keys = {C: {level: 1, day: '2026-01-01'}};
   assert.equal(beyondAt(3).id, 'G1', 'the next one on the wheel');
+  // C was played steadily somewhere else, but the day has kept it
+  const day = [
+    ['back', 'L23c', 'week'],
+    ['beyond', 3, 'C1'],
+  ];
+  Object.assign(save, {beyond: 3, day: [run.today(), day, [1, 0], 1, 60]});
+  assert.match(daySays(() => []).line, /^A new key: C major\./, 'the sign says what the day has');
+  Object.assign(save, {beyond: undefined, day: undefined});
   save.back = {L23c: ['2026-01-01', 0]};
   assert.equal(beyondAt(2).id, 'L25b', 'no tune twice in a day');
   // everything played, and every key steady

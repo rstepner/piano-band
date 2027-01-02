@@ -271,7 +271,7 @@ export const JAZZ = [
         parts: [
           ['Ask and answer', 1, 4, 0, 'F, A flat, B flat, C goes up like a question. Then the answer comes down.'],
           ['On B flat', 5, 8, 0, 'The same five keys. Your left hand moves its shape up, and then back.'],
-          ['From the top', 9, 12, 0, 'The tune starts high. The left hand goes C, B flat, and home to F.'],
+          ['From the top', 9, 12, 0, 'The last four of twelve bars: C, B flat, then two on F. The tune starts high.'],
         ],
         src: SRC,
         calls: [16, 17, 18, 19],
