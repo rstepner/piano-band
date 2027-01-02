@@ -726,6 +726,7 @@ function putIn(l, k, p) {
     from = now.parts.findIndex(ofIt),
     to = now.parts.findIndex((x, i) => ofIt(x, i) && x.as[0] === 'step'),
     [first, ...rest] = bitsOf(l, k, p);
+  first.friend = now.parts[now.k].friend; // what the page said about the friend on guitar stays there (friendNew())
   now.parts.splice(from, to - from + 1, ...rest, {...step(l, k, p), as: ['step', l.id, k]});
   now.parts[now.k] = first;
 }

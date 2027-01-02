@@ -2427,6 +2427,7 @@ export const SCENARIOS = {
       for (const [id, joined, light, answers] of [
         ['L23b', 3, 'p2', [4, 5, 5, 6]],
         ['maryEcho', 1, 'p0', [3, 3, 3, 3]], // the drummer alone: the guitar sounds all the same
+        ['dotEcho', 0, '', [3, 3, 3, 3]], // nobody yet: the light stays on you
       ]) {
         const p = byId(id),
           ms = 60000 / p.bpm;
@@ -2438,7 +2439,8 @@ export const SCENARIOS = {
             `${id}: the band has its turn`,
             await t.evalIn(() => robot.advance(8000, () => robot.has('#stage.call'))),
           );
-          must(`${id}: the light is on ${light}`, await t.evalIn(x => robot.has(`#${x}.solo`), light));
+          const lit = await t.evalIn(() => ['p0', 'p1', 'p2', 'p3'].filter(x => robot.has(`#${x}.solo`)).join());
+          must(`${id}: the light is on ${light || 'you'}: ${lit}`, lit === light);
           must(`${id}: no note asks for a key`, await t.evalIn(() => !robot.has('.ev.now')));
           for (const m of [60, 61, 66]) await t.press(m);
           await t.play('drill', {dur: lengths(p), ledBeat: ms, max});
@@ -3808,6 +3810,7 @@ export const SCENARIOS = {
       must('the drill after its first part: ' + (await order()), (await order()) === steps(3));
       await t.tap('otherTune');
       must('the other one: ' + (await tune()), (await tune()) === 'Jingle Bells');
+      await says('A friend from next door plays along on guitar.'); // said with the first one, and true of both
       must('and the drill is still there: ' + (await order()), (await order()) === steps(5));
       await t.tap('warmGo');
       for (let i = 0; i < 6 && (await stepNow(t)) !== 'away'; i++) await t.tap('copyNext');
@@ -5384,8 +5387,9 @@ export const SCENARIOS = {
       await on(before(7) - before(5));
       must('and all are back: ' + (await inBand()), (await inBand()) === 3);
       // the day after the first try, which was not enough. Neither tune comes back by itself on that day, and the one to repair was left longest, so it would be the encore
-      const last = {...failed.last, [worst]: '2025-01-01'};
-      await t.evalIn(([k, s]) => (localStorage[k] = s), [KEY, J({...failed, last, back: {}})]);
+      const last = {...failed.last, [worst]: '2025-01-01'},
+        mine = {...failed.mine, [worst]: 1};
+      await t.evalIn(([k, s]) => (localStorage[k] = s), [KEY, J({...failed, last, mine, back: {}})]);
       await t.reload();
       await t.evalIn(() => {
         const Now = Date;
