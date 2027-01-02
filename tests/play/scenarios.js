@@ -6737,6 +6737,19 @@ export const SCENARIOS = {
         if (!again) {
           const bill = await words(t, '#scene .tag');
           must('the band is on the bill: ' + bill, bill === 'Loud & LateGarage gig');
+          const [left, right, next] = await t.evalIn(() => {
+            const card = document.querySelector('#scene .tag'),
+              text = card.querySelector('span').firstChild,
+              was = [card.getAttribute('style'), text.data];
+            card.style.setProperty('--at', '19%'); // where it stands at the end of the bar tour
+            text.data = 'MOMMY AND HER WOMBAT'; // as many letters as a name can have
+            const {left, right} = card.getBoundingClientRect(),
+              next = document.querySelector('#scene .next').getBoundingClientRect().left;
+            card.setAttribute('style', was[0]);
+            text.data = was[1];
+            return [left, right, next];
+          });
+          must(`a long name stays on the screen: ${left} to ${right}, ${next}`, left >= 0 && right < next);
           await t.tap('sceneNext');
         }
         await t.play('bellsEven', {
