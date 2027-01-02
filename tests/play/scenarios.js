@@ -3154,6 +3154,7 @@ export const SCENARIOS = {
         ['L6b', '1 2 3 4 1 2 3'], // one beat comes before beat 1
         ['susannaChords', '1 2 3 4 1 2 3 4'], // the same, but that beat is the flute's
         ['saintsEven', '1 2 3 4 1'], // three beats
+        ['L17b', '1 2 3 4 5'], // an eighth before a bar of six
       ]) {
         await choose(t, id);
         await t.tap('play');
