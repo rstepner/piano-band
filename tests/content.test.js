@@ -3691,7 +3691,8 @@ async function wholeRun(options, many, wrongAt = () => false, offBeat = false) {
           van: run.calm ? 'none' : run.gap,
         },
       });
-      const off = offBeat ? 0.3 : 0,
+      // without the band a ramp goes by your first note, which takes up to 0.05 seconds of this away
+      const off = offBeat ? 0.4 : 0,
         half = Math.ceil(run.p) + 0.5,
         at = {
           lanes: j => (offBeat ? (j < n - 1 ? run.p : half) : run.p + 0.3 + j * 0.3),
