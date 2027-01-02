@@ -2465,6 +2465,7 @@ export const SCENARIOS = {
   },
   // in a lesson, who plays nothing in the solo gets a smaller one after it
   'solo-small': {
+    size: {width: 932, height: 430}, // on a lower page the words are fewer, see fit() in js/play/rehearsal.js
     store: J({...FULL, pd: {...FULL.pd, [at('L23c')]: {0: 1, 1: 1, 2: 1, 3: 1}}}),
     async run(t) {
       await t.evalIn(async id => {
@@ -2480,8 +2481,8 @@ export const SCENARIOS = {
       await t.adv(300, 'the page of the lesson');
       await t.tap('warmGo');
       await run(t, 'L23c');
-      const page = await words(t, SEL.told);
-      must('it is yours all the same: ' + page, page.includes('Now it is yours. You played it without a solo.'));
+      const page = await words(t, SEL.told); // each line stands on its own, so no space between them
+      must('it is yours all the same: ' + page, page.includes('Now it is yours.You played it without a solo.'));
       must('with two notes to try: ' + page, page.includes('Try two notes: C and E flat.'));
       must('four bars come next: ' + page, page.includes('Your solo, four bars'));
       must('with nothing to hear', !(await shown(t, '#warm [data-w=solo]')));
