@@ -3,9 +3,9 @@
 import {save, src} from '../state.js';
 import {left} from '../music.js';
 import {LESSONS, allOf} from '../content/lessons.js';
-import {KEYTUNE, byId, kind, short} from '../content/pieces.js';
+import {ALL, KEYTUNE, byId, kind, short} from '../content/pieces.js';
 import {VENUE, gigInText} from '../content/venues.js';
-import {LEVELS, levelFor} from './keys.js';
+import {LEVELS, canGrow, levelFor} from './keys.js';
 import {canPick, lastDay, lastOpen, tuneOf, tunesOf} from './progress.js';
 import {list, lower} from '../util.js';
 
@@ -46,12 +46,35 @@ export const titleOf = p =>
 export const withBand = what =>
   src === 'mic' ? what.replace(/(rounds|Round and round) with the band/, '$1') : what;
 const drills = p => !!p.read && !p.line; // one note at a time, in READ of content/reading.js
-// p: the piece, or the step of a lesson. laps: how many rounds, when the rehearsal says so. tune: one in the same key follows
-function what(p, laps, tune) {
+// a tune you have played that is in the key of scale p
+const tuneIn = p => kind(p) === 'Scale' && KEYTUNE[p.of]?.map(byId).find(t => save.fin[t.id]);
+// How many days ago p was last played, or anything else of its key. Nothing when that is not known.
+const SOME = 3, // days from which the page says it
+  MANY = 15; // and from which it does not count them any more
+function daysAgo(p) {
+  const last = [save.keys?.[p.of]?.day, ...(p.of ? ALL.filter(x => x.of === p.of) : [p]).map(x => lastDay(x.id))]
+    .filter(Boolean)
+    .sort()
+    .at(-1);
+  return last && Math.round((Date.parse(today()) - Date.parse(last)) / 864e5);
+}
+// Why p comes today, in one short line, or '' when there is nothing to say. The days are those of the piece, never those you missed (ADR 0003).
+// steady: on the second visit to a key, how many steady rounds it has had in this warm-up. The first visit has said the rest.
+export function reason(p, steady) {
+  if (steady !== undefined) return steady && canGrow(p) ? 'One steady round already. One more takes it up.' : '';
+  const tune = tuneIn(p),
+    days = daysAgo(p);
+  if (tune) return `${short(tune)} is in it.`;
+  if (days >= MANY) return 'It has been a while.';
+  if (days >= SOME) return `Not played for ${days} days.`;
+  return p.of && !levelFor(p) && days === undefined ? 'New to you.' : '';
+}
+// p: the piece, or the step of a lesson. laps: how many rounds, when the rehearsal says so. tune: one in the same key follows. picked: the page says why it comes today, and that takes the place of "then something else"
+function what(p, laps, tune, picked) {
   const then = tune ? ', then a short tune in this key' : '',
     rounds =
       {
-        1: ` One round${then || ', then something else'}.`,
+        1: picked && !then ? '' : ` One round${then || ', then something else'}.`,
         3: ` Three rounds with the band${then}.`,
       }[laps] || ` Round and round with the band${then}.`;
   switch (kind(p)) {
@@ -112,11 +135,11 @@ export function ofSecond({change, late, slip}, tune) {
   const around = late.startsWith('chord') ? 'the four chords' : 'four notes'; // see hardest() in finish.js
   return `Last time the ${late} ${slip ? 'went wrong' : 'came late'}. First ${around} around it, slowly${tune ? ', then the round and a short tune in this key' : ''}.`;
 }
-// any other piece. afterwards: when keys take turns, the last one, which a tune follows
-export function ofPiece(p, laps, afterwards) {
+// any other piece. afterwards: when keys take turns, the last one, which a tune follows. picked: the game picked it for today, and says why
+export function ofPiece(p, laps, afterwards, picked) {
   const k = kind(p),
     from = LESSONS.find(l => allOf(l).includes(p)),
-    tune = k === 'Scale' && KEYTUNE[p.of]?.map(byId).find(t => save.fin[t.id]),
+    tune = !picked && tuneIn(p), // else reason() has said it
     level = p.of ? levelFor(p) : 0;
   let why = skill(p);
   if (laps === 1) why = 'Keys take turns: it is harder than one key in a row, and it stays with you longer.';
@@ -130,5 +153,6 @@ export function ofPiece(p, laps, afterwards) {
         : from
           ? `It uses what you learned in: ${from.nick}.`
           : 'Scales and chords are for this: a whole piece.';
-  return {what: what(p, laps, !!p.of && (afterwards ?? laps !== 1)), why};
+  const does = what(p, laps, !!p.of && (afterwards ?? laps !== 1), picked);
+  return {what: [does, picked && reason(p)].filter(Boolean).join(' '), why};
 }

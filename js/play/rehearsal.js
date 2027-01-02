@@ -16,6 +16,7 @@ import {$, cur, flow, g, md, save, src, store, to, today} from '../state.js';
 import {openChase} from '../chase/chase.js';
 import {routeToday} from '../chase/daily.js';
 import {er} from '../content/ear.js';
+import {taughtAt} from '../content/asks.js';
 import {LESSONS, allOf, stepsOf} from '../content/lessons.js';
 import {ALL, byId, fullName, kind, piece, short} from '../content/pieces.js';
 import {POS, rl} from '../content/reading.js';
@@ -156,7 +157,7 @@ const own = (sign, name, make, more) => ({
   sign,
   name,
   secs: secondsOf(make(), more),
-  ...ofPiece(make(), more?.laps, more?.tune),
+  ...ofPiece(make(), more?.laps, more?.tune, more?.picked),
   plays: !more?.fresh && make(),
   hear: !more?.fresh && tone(make()),
   go(play = to.play) {
@@ -184,8 +185,8 @@ function keysInTurn() {
 // how: 'last' of the keys that take turns, or 'alone'
 const keyPart = (id, how) => {
   const p = byId(id);
-  if (how === 'alone') return {...own(KIC[kind(p)], titleOf(p), () => p, {laps: LAPS}), as: ['key', id, how]};
-  const part = oneRound(p, how && {again: true, tune: true});
+  if (how === 'alone') return {...own(KIC[kind(p)], titleOf(p), () => p, {laps: LAPS, picked: true}), as: ['key', id, how]};
+  const part = oneRound(p, how ? {again: true, tune: true} : {picked: true});
   if (!how) return {...part, as: ['key', id, how]};
   return {
     ...part,
@@ -193,7 +194,8 @@ const keyPart = (id, how) => {
     // read when the page is up: by then it is known how the first visit went
     get what() {
       const visit = secondVisit(p);
-      return visit ? ofSecond(visit, kind(p) === 'Scale') : part.what;
+      if (visit) return ofSecond(visit, kind(p) === 'Scale');
+      return [part.what, reason(p, steadyLaps(p, 0)[0])].filter(Boolean).join(' ');
     },
   };
 };
@@ -396,19 +398,33 @@ const ride = () => ({
   },
 });
 
+// The last tune of the warm-up comes from the lessons near yours, so that you can hear what you learned in it.
+const NEAR = 12, // lessons before yours. To tune by playing
+  FEW = 3; // with fewer tunes than this there, it may be any you know
+// of tunes with the same name only the one taught last
+function lastTaught(tunes) {
+  const named = new Map();
+  for (const p of tunes) {
+    const was = named.get(short(p));
+    if (!was || taughtAt(p.id) >= taughtAt(was.id)) named.set(short(p), p);
+  }
+  return [...named.values()];
+}
 // The warm-up. The chase wakes you up, and then what was new comes back, before you are warm. The piece for a new player is even before that. A tune that you missed is before them all.
-function plan() {
+export function plan() {
   const next = offer(),
     back = comeBack(),
     known = ALL.filter(p => kind(p) === 'Tune' && save.fin[p.id] && mayComeBack(p.id)),
     read = readMost(),
-    met = [next?.id, back?.id], // no tune twice
-    pool = (lessonNow() ? (known.length >= KNOWN ? known : []) : VENUE[lastOpen()].gig.map(byId)).filter(
-      p => !met.includes(p.id) && !needsTime(p), // those come one a day, with their own try
+    met = [next, back && byId(back.id)].filter(Boolean).map(short), // no tune twice, and no other version of one
+    here = LESSONS.indexOf(lessonNow()), // -1 when you are through with all
+    pool = lastTaught(here >= 0 ? (known.length >= KNOWN ? known : []) : VENUE[lastOpen()].gig.map(byId)).filter(
+      p => !met.includes(short(p)) && !needsTime(p), // those come one a day, with their own try
     ),
-    old = longestAgo(pool),
-    other = longestAgo(pool.filter(p => p !== old)),
-    again = back?.id !== next?.id && back;
+    close = pool.filter(p => taughtAt(p.id) < here && taughtAt(p.id) >= here - NEAR),
+    old = longestAgo(close.length < FEW ? pool : close),
+    other = longestAgo(pool.filter(p => p !== old)), // an old one can come back here
+    again = new Set(met).size === met.length && back; // the piece for a new player may be a version of it
   const parts = [
     again?.missed && again,
     canRide() && ride(),
@@ -416,17 +432,18 @@ function plan() {
       own(MEMBERS[band()].icon, titleOf(next), () => next, {
         member: true,
         id: next.id,
+        picked: true,
         why: `Play it well, and it helps to bring a new player: the ${MEMBERS[band()].name.toLowerCase()}.`,
       }),
     !again?.missed && again,
     ...keysInTurn(),
     earMost() >= 0 && fresh('ear', 'Play it back', er(Math.min(readAt(), POS.length - 1), earMost()).gen),
     read >= 0 && fresh('read', 'Reading line', () => rl(readAt(), undefined, undefined, read, knows('three')).gen()), // asked each time, as a good line moves you on
-    old && tune(old, {or: other}),
+    old && tune(old, {or: other, picked: true}),
   ].filter(Boolean);
   if (parts.length) return parts;
   // In your first days there is little to warm up with: a tune you know, or the first lesson itself
-  return known.length ? [tune(longestAgo(known))] : nextParts();
+  return known.length ? [tune(longestAgo(known), {picked: true})] : nextParts();
 }
 // what the next warm-up has, in a few words
 export function warmupSays() {
@@ -1370,7 +1387,7 @@ box.onclick = e => {
     hold(); // you are choosing, so it waits
     const {id, or, choice, as} = now.parts[now.k];
     if (choice) putIn(lessonOf(as[1]), as[2], or);
-    else now.parts[now.k] = tune(or, {or: byId(id)});
+    else now.parts[now.k] = tune(or, {or: byId(id), picked: true});
     drawSigns();
   } else if (what === 'skip' && onceMore()) {
     // enough of it: on to the next one

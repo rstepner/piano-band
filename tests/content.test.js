@@ -28,7 +28,8 @@ const {LESSONS, allOf} = await import('../js/content/lessons.js');
 const {ALL_LAYERS, LAYERS, layerOf} = await import('../js/content/layers.js');
 const {LINES, POS, READ, STEPS, climbed, drill, line, readLine, realTune, rl, topStep} =
   await import('../js/content/reading.js');
-const {EARS, REAL, earTune, heardWell, newTune, realCame, realNow, realStart} = await import('../js/content/ear.js');
+const {EARS, REAL, earTune, heardWell, newTune, realCame, realNow, realStart} =
+  await import('../js/content/ear.js');
 const run = await import('../js/state.js'); // run.g changes
 const {save, setG, setSeq} = run;
 const {dotsOf, keepLayer, layersAt, lettersFor, levelNow, lockOf, locked, needs, readAt, readOn, readWell} =
