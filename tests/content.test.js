@@ -1306,7 +1306,7 @@ test('a tune to play back stays under one hand, ends on a note of the chord and 
 test('a tune by ear with the sound of its lesson: a long note between two beats, or the blues keys', () => {
   const scale = byId('L23a').ev.map(e => e.n[0].id),
     blues = FLAVOURS.blues.keys.split(' ');
-  assert.ok(blues.every(s => scale.includes(s)), 'spelled as in the scale'); // prettier-ignore
+  assert.ok(blues.every(s => scale.includes(s)), 'spelled as in the scale');
   for (const [k, {bars, leap}] of EARS.entries())
     for (const [flavour, own] of Object.entries(FLAVOURS))
       for (let q = 0; q < 200; q++) {
@@ -1322,7 +1322,7 @@ test('a tune by ear with the sound of its lesson: a long note between two beats,
         assert.equal(p.ev.reduce((a, e) => a + e.d, 0), p.h.length * 4, flavour); // prettier-ignore
         assert.ok((own.bars || bars).includes(beats), beats);
         if (own.bars) assert.ok(p.ev.some(e => e.d >= 1 && e.p % 1 === 0.5) && (k > 1 || d.length === 4), beats);
-        if (own.chord) assert.ok(p.h.every(h => h === own.chord), flavour); // prettier-ignore
+        if (own.chord) assert.ok(p.h.every(h => h === own.chord), flavour);
       }
 });
 test('the rounds by ear of the lessons on notes between the beats and on the blues scale have their sound', () => {

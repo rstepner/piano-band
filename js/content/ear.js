@@ -68,9 +68,8 @@ export function earTune(i, step = save.ear[0], flavour) {
     {minor} = EARS[step],
     leap = bars ? Math.max(2, EARS[step].leap) : EARS[step].leap, // four notes by single steps would not end on the chord
     dark = minor && !keys && Math.random() < 0.5,
-    beats = any(bars ? (step < 2 ? bars.slice(0, 1) : bars) : EARS[step].bars)
-      .split(' ')
-      .map(Number),
+    all = bars ? bars.slice(0, step < 2 ? 1 : undefined) : EARS[step].bars,
+    beats = any(all).split(' ').map(Number),
     ends = keys ? [0, 4] : [0, 2, 4],
     at = [step < 2 && !keys ? 0 : any(ends)];
   while (at.length < beats.length) {
