@@ -27,6 +27,8 @@ export const SEL = {
   sceneNext: '#scene .next',
   career: '#card [data-door=career]', // the three signs of the first screen. This one has the day in it, and begins it
   roadDoor: '#card [data-door=road]', // at its end: the road
+  did: '#card .did span', // after the finale: what you can play
+  didGo: '#card [data-did]',
   way: '#way', // what plays between it and the page behind it
   daily: '#card [data-door=rehearsal]',
   bookings: '#card [data-door=bookings]',

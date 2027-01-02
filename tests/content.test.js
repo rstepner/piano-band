@@ -87,7 +87,7 @@ const {asked, struck, touchSays, touched} = await import('../js/play/touch.js');
 const {count, even, gigScore, needed, played, stars} = await import('../js/play/score.js');
 const {fixBars, how: playedHow, lineup, tempo, well} = await import('../js/play/modes.js');
 const {due, grow, levelOf, lifted, turn} = await import('../js/play/keys.js');
-const {levelledUp} = await import('../js/play/why.js');
+const {levelledUp, youCan} = await import('../js/play/why.js');
 const {CH, SC1, SCB, SCL} = await import('../js/content/scales.js');
 const all = () => (save.from = LESSONS.at(-1).id); // every lesson before the last one is behind you
 const dueKey = () => turn(due([...SC1, ...CH]) || SC1[0]).id;
@@ -538,7 +538,8 @@ test('every venue has room for a crowd and a gig of real tunes', () =>
   }));
 test('the name of a gig loses its capital inside a sentence, unless it is a proper name', () => {
   const inText = name => gigInText(VENUE.findIndex(v => v.name === name));
-  assert.equal(inText('New Orleans'), 'second line');
+  assert.equal(inText('New Orleans'), 'street parade');
+  assert.equal(inText('Concert hall'), 'last concert');
   assert.equal(inText('Vienna'), 'Schubertiade');
 });
 test('nothing is sold twice, and the first bookings ask for nothing from the shop', () => {
@@ -1974,6 +1975,27 @@ test('the sign of a day that is over names an open gig first, and else one tune 
   assert.equal(line(4), 'Tomorrow: your garage gig. You are ready for it. Ode to Joy is the warm-up.');
   assert.equal(line(4, {back: {}}), 'Tomorrow: your garage gig. You are ready for it.');
   assert.equal(line(4, {lacks: {0: 'time'}}), 'Tomorrow: your garage gig, once more. Ode to Joy is the warm-up.');
+  Object.keys(save).forEach(k => delete save[k]);
+  Object.assign(save, was);
+});
+test('after the finale the sign asks for no concert, and the page says only what the save shows', () => {
+  const was = {...save},
+    hall = {
+      ...{open: HALL + 1, from: undefined, low: undefined, day: undefined, passed: {}, through: {}, last: {}, lacks: {}},
+      pd: Object.fromEntries(LESSONS.map(l => [l.id, Object.fromEntries(l.parts.map((_, k) => [k, 1]))])),
+      mine: Object.fromEntries(LESSONS.map(l => [tuneOf(l).id, 1])),
+      ...{back: {}, song: {}, star: {['gig' + HALL]: 3}},
+    },
+    sign = fin => {
+      Object.assign(save, hall, {fin: {'own-hall': 1, ...fin}});
+      return daySays(() => []).line;
+    };
+  assert.equal(sign({}), 'Your last concert.', 'the finale is still to come');
+  assert.equal(sign({finale: 1}), 'Play what you like.');
+  Object.assign(save, {lines: {0: 1}});
+  assert.equal(youCan(8), 'You play both hands in 8 keys, read new music, play with a band, and wrote a song.');
+  Object.assign(save, {lines: undefined, song: undefined});
+  assert.equal(youCan(3), 'You play both hands and play with a band.');
   Object.keys(save).forEach(k => delete save[k]);
   Object.assign(save, was);
 });

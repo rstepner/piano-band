@@ -4653,7 +4653,7 @@ export const SCENARIOS = {
     },
   },
   // the end of the story: the hall is closed until the Schubertiade is passed. A concert under two stars leads back to it, a good one to the finale,
-  // where the four groups come in one by one with all five on the stage, and home ends up at the gold hall
+  // where the four groups come in one by one with all five on the stage. Then a page says what you can play, and home ends up at the gold hall
   finale: {
     store: J({
       ...FULL,
@@ -4694,6 +4694,27 @@ export const SCENARIOS = {
       await t.adv(8600, 'the end picture');
       must('paper falls', await shown(t, '#scene .bit'));
       await t.tap('sceneNext');
+      const did = await words(t, SEL.did);
+      must('a page says what you can play: ' + did, did.startsWith('You did it') && did.endsWith(', and wrote a song.'));
+      must('no line was read, so it does not say so', !did.includes('read new music'));
+      must('the hall is on it', await shown(t, '.did .hs .bit'));
+      for (const size of [
+        [390, 720],
+        [814, 337],
+        [932, 430],
+      ]) {
+        await t.resize(...size);
+        must(
+          'all of it is in sight at ' + size,
+          await t.evalIn(() =>
+            ['h2', 'p', '.go'].every(q => {
+              const r = document.querySelector('.did ' + q).getBoundingClientRect();
+              return r.top >= document.querySelector('.did .hs').getBoundingClientRect().bottom && r.bottom <= innerHeight;
+            }),
+          ),
+        );
+      }
+      await t.tap('didGo');
       must('home stands at the gold hall', (await bigNow(t)) === hall && (await shown(t, '.hs .bit')));
       must('still in the coat of the dream', await shown(t, '.hs [href*="you-gala-torso"]'));
       // from now on they are things like any other
@@ -4703,6 +4724,9 @@ export const SCENARIOS = {
       must('the piano can be put away', !(await saved(t)).look.piano);
       await t.tap(SEL.thing('dream'));
       must('and taken out again', (await saved(t)).look.piano === 'dream');
+      await t.evalIn(async () => (await import('/js/screens/front.js')).front());
+      const sign = await words(t, SEL.career);
+      must('the road asks for no concert: ' + sign, sign.includes('Play what you like') && !/concert/i.test(sign));
     },
   },
   // a phone that asks for no motion gets the last picture of a scene, and no hand moves

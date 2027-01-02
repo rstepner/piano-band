@@ -21,10 +21,10 @@ export const gigNow = () => gigInText(lastOpen());
 export const backUp = () => (careerAt() < lastOpen() ? `On your way back to ${nameInText(lastOpen())}.` : '');
 
 // What the whole road has taught you, for the page after the finale: only what the save shows. keys: how many you have begun, as your profile counts them
-const MANY = 4; // fewer keys than this are not worth a number
+const WORTH = 4; // fewer keys than this are not worth a number
 export function youCan(keys) {
   const can = [
-    `You play both hands${keys < MANY ? '' : ` in ${keys} keys`}`,
+    `You play both hands${keys < WORTH ? '' : ` in ${keys} keys`}`,
     ...(Object.keys(save.lines || {}).length ? ['read new music'] : []),
     'play with a band',
   ];

@@ -234,6 +234,8 @@ One entry for each thing you may want to change: where it is, and the rules that
   - Who goes on from the lower lesson has it in `save.low`. The lessons from there up to the newest place come first (`lowLeft()` in `js/play/progress.js`), and Career opens at the place of the first of them (`careerAt()`). `save.open` stays, so every place and gig stays open. When those lessons are done, the road goes on at the newest place by itself. Until then `backUp()` in `js/play/why.js` stands where the count of lessons before the gig would be.
 - **The road after the dream:** `js/scenes/placed.js`. The van drives from the place you were at to the one Career opens at now (`woke()` in `js/play/dream.js`). After a lower result it does not drive, as it only goes forward: `wakeUp()` in `js/scenes/scenes.js` gets no `road` then. The map is in `js/scenes/map.js`.
 - **The hall and the finale:** `HALL` in `js/content/venues.js` is the one place without lessons: the last concert, then `js/play/finale.js`.
+  - After the scene of the end, `js/screens/last.js` shows what the road has taught you, each time. `youCan()` in `js/play/why.js` has the line, and says nothing that the save does not show.
+  - From then on `ended()` in `js/play/progress.js` is true, and the first screen, the songbook and the pages of the rehearsal no longer ask for the concert.
 
 ## Bookings and the shop
 
