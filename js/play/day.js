@@ -75,7 +75,7 @@ const DONE = {
   turn: () => false, // see dayNow()
   beyond: n => (save.beyond || 0) > n,
   check: id => DONE.back(id),
-  riff: () => DONE.back('riff'),
+  riff: more => !more && DONE.back('riff'), // with two bars more it is another one
   // redo has none: its steps were done long before today
 };
 // The sitting as it stands: what each part is made of, which are done, and where it goes on. over: that was all for today. Nothing at all when today has not begun.

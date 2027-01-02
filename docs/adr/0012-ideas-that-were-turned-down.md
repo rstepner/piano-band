@@ -29,9 +29,11 @@ The fourth member was a singer. The owner did not like the sound, so a soloist o
 
 The hall of the dream is the goal, but it does not stay on the screen, as that "doesn't give sense of progress". It is the first thing you see and the last place of the road (ADR 0011).
 
-## A name for the band, and a button to back up the save
+## A button to back up the save
 
-Both were turned down by the owner. No reason is on record.
+Turned down by the owner. No reason is on record.
+
+A name for the band was turned down with it, also without a reason on record. It came back on 2 January 2027 with the review of that day: two reviewers asked for it on their own, and small personal touches raised interest and learning in a study of children who learned arithmetic (Cordova and Lepper 1996). `docs/changes.md` says where the name is.
 
 ## Made-up solos as a reward for a scale
 

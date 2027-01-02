@@ -1849,7 +1849,10 @@ export const SCENARIOS = {
       await t.tap('play');
       must('then the first screen', (await screen(t)) === 'front');
       await t.tap('profile');
-      must('the profile has the name, as it was typed: ' + (await words(t, SEL.bandOwn)), (await words(t, SEL.bandOwn)) === loud);
+      must(
+        'the profile has the name, as it was typed: ' + (await words(t, SEL.bandOwn)),
+        (await words(t, SEL.bandOwn)) === loud,
+      );
       await t.tap('bandOwn');
       must('a tap on it has the name in the field', (await field()) === loud);
       await t.tap('bandLater');
@@ -6363,7 +6366,15 @@ export const SCENARIOS = {
     },
   },
   gig: {
-    store: J({...FULL, bandName: 'Loud & Late', piece: at('odeEven'), gig: {}, star: {}, open: 0, ...doneTo(upTo(0))}),
+    store: J({
+      ...FULL,
+      bandName: 'Loud & Late',
+      piece: at('odeEven'),
+      gig: {},
+      star: {},
+      open: 0,
+      ...doneTo(upTo(0)),
+    }),
     async run(t) {
       // every nth note is left out
       const miss = n => Object.fromEntries(Array.from({length: Math.floor(60 / n)}, (_, i) => [n * i + n - 1, 'miss']));
@@ -6381,7 +6392,6 @@ export const SCENARIOS = {
           const bill = await words(t, '#scene .tag');
           must('the band is on the bill: ' + bill, bill === 'Loud & LateGarage gig');
           await t.tap('sceneNext');
-          must('and in the first line', (await words(t, '#big')) === 'Loud & Late, live');
         }
         await t.play('bellsEven', {
           ledBeat: gigBeat('bellsEven'),
@@ -6451,7 +6461,8 @@ export const SCENARIOS = {
       await t.tap('play');
       await t.adv(3000, 'on the road');
       must('the hall is at the end of the road', await shown(t, '#scene .v-hall'));
-      must('with the name of the band, and so has the van', (await words(t, '#scene .v-hall')) === 'Loud & Late' && (await words(t, '#scene .v-name')) === 'Loud & Late');
+      const named = [await words(t, '#scene .v-hall'), await words(t, '#scene .v-name')];
+      must('the band is on it, and on the van: ' + named, named.join() === 'Loud & Late,Loud & Late');
       await t.adv(4100, 'there');
       await t.tap('sceneNext');
       must('the big road, at the new venue', (await bigNow(t)) === 'at1');

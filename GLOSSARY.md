@@ -66,7 +66,7 @@ The song the player writes in the game. The gigs from the send-off on ask for it
 _Avoid_: Added song (that one comes from a file)
 
 **Riff**:
-Two bars of your own, written after the garage.
+Two bars of your own, written after the garage. After the open mic it gets two more and a left hand, and your own song can start with it.
 _Avoid_: your own song, solo
 
 **Level**:
@@ -100,6 +100,9 @@ _Avoid_: Points, score
 
 **Band**:
 The drummer, the bass player, the guitarist and the soloist, who join in that order. Each one is brought by a skill: a steady beat, chords, scales, reading. Their names are Remy, Dot, Cass and Juno. The game says a name when somebody joins and when they say something. Before that, they are called by what they play.
+
+**Name of the band**:
+What the player calls the band. The game asks for it once, when the drummer has joined, and it stands on the van, on the hall and on the card of each gig. Without one it is "the band".
 
 **Soloist**:
 The fourth member, who plays flute, violin, sax or cello.

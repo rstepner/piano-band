@@ -985,23 +985,28 @@ const MAKE = {
   },
   check: checkPart,
   redo: redoPart,
-  // your riff: a page with the pen until you have written it, and then the tune (content/own.js)
-  riff: () => ({
-    ...(save.riff
-      ? tune(byId('riff'), {what: 'Your two bars four times, and then C.', why: ''})
+  // your riff: a page with the pen until you have written it, and then the tune (content/own.js). more: you have two bars, and write two more
+  riff: more => ({
+    ...(riffDone(more)
+      ? tune(byId('riff'), {
+          what: isShort(save.riff) ? 'Your two bars four times, and then C.' : 'Your four bars twice, and then C.',
+          why: '',
+        })
       : {
           sign: 'pen',
           name: 'Your riff',
-          what: 'Two bars of your own, and the drummer plays along.',
+          what: more
+            ? 'Two more bars, and your left hand gets the chords.'
+            : 'Two bars of your own, and the drummer plays along.',
           why: '',
           go() {
             const from = cameIn(),
               back = wayBack();
             setNow(null);
-            openWriting(() => (save.riff ? sitting(from) : back()), {riff: true});
+            openWriting(() => (riffDone(more) ? sitting(from) : back()), {riff: true});
           },
         }),
-    as: ['riff'],
+    as: more ? ['riff', more] : ['riff'],
   }),
   turn: turnPart,
   styles: stylesPart,
@@ -1012,10 +1017,15 @@ function lessonAt() {
   const {as} = now.parts[now.k] || {};
   return now.lesson || (['step', 'bit', 'redo'].includes(as?.[0]) && lessonOf(as[1]));
 }
+// is it written, as far as its part of the day asks for it
+const riffDone = more => !!save.riff && !(more && isShort(save.riff));
 // Your riff is offered once (save.riffed, see signs()), from the day after the garage gig on. Not on the day that you played that gig. No lesson and no gig asks for it (ADR 0004).
+// Two more bars for it are offered once in the same way, from the day after the open mic gig on, if you have a riff.
 function riffNow() {
-  const justNow = setOf(0).every(id => lastDay(id) === today());
-  return gigPassed(0) && !save.riff && !save.riffed && !justNow ? [MAKE.riff()] : [];
+  const more = save.riff ? 'more' : undefined,
+    v = more ? 1 : 0,
+    justNow = setOf(v).every(id => lastDay(id) === today());
+  return gigPassed(v) && !riffDone(more) && !(save.riffed > v) && !justNow ? [MAKE.riff(more)] : [];
 }
 // All the parts of a new day. After a longer break it is lighter: the keys are left out, and no more of the road comes in their place.
 function newDay() {
@@ -1411,7 +1421,7 @@ function signs() {
   addEncore();
   saveDay();
   if (now.parts[now.k]?.as?.[0] === 'riff') {
-    save.riffed = 1; // its page is up, so no later day offers it again
+    save.riffed = Math.max(save.riffed || 0, now.parts[now.k].as[1] ? 2 : 1); // its page is up, so no later day offers it again
     store();
   }
   now.said = '';

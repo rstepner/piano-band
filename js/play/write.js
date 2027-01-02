@@ -1,12 +1,13 @@
 // Writing your own song, before the world tour. You pick two bars at a time from three cards, until there are eight. Then you can play another tune over the chords, and the game writes it down as sheet music.
 // The song is kept in save.song, and content/own.js makes a piece of it, in the style of each city. Only "Keep it" changes that one.
 // Until then what you write is in save.draft, stored at every step: {h, tune, n}, n as in w below. A draft opens no gig.
-// Your riff is written here too, after the garage: one pick, no recording, and the card you take is kept at once, in save.riff.
+// Your riff is written here too, after the garage: one pick, no recording, and the card you take is kept at once, in save.riff. After the open mic there is one pick more.
+// Your song begins with the bars of your riff, as long as there is no song and no draft. save.riff stays as it is.
 // While you play it looks like a run to the rest of the game: g is set, and g.copy takes the keys, as in copy.js.
 
 import {$, flow, g, save, setG, src, store} from '../state.js';
 import {bass, click, ctx, guitar, hat, kick, pno, root, rouse, snare, struckAt, vol} from '../sound.js';
-import {END, PICKS, cardPage, chordNotes, choices, draft, riffs, toPrint} from '../content/own.js';
+import {END, PICKS, cardPage, chordNotes, choices, draft, isShort, riffs, toPrint} from '../content/own.js';
 import {note} from '../music.js';
 import {ic} from '../draw/art.js';
 import {sheet} from '../draw/engrave.js';
@@ -38,14 +39,23 @@ export function openWriting(after, {riff = false} = {}) {
   menu(false);
   box.setAttribute('aria-label', riff ? 'Your riff' : 'Your song');
   if (riff) {
-    w = {h: [], tune: [], n: 0, k: 0, on: -1, step: 'pick', cards: riffs(), after, riff};
+    const {h, tune} = save.riff || {h: [], tune: []}, // one that is there gets two bars more
+      n = h.length / 2;
+    w = {h, tune, n, k: n, on: -1, step: 'pick', cards: riffs(save.riff), after, riff};
     box.hidden = false;
     return draw();
   }
-  const {h, tune, n = tune.length ? PICKS : 0} = save.draft || save.song || {h: [], tune: []};
+  const {h, tune, n = tune.length ? PICKS : 0} = save.draft || save.song || fromRiff() || {h: [], tune: []};
   w = {h, tune, n, after};
+  if (n && !save.draft && !save.song)
+    w.say = `Your riff is the start. Write the other ${n > 1 ? 'four' : 'six'} bars.`;
   box.hidden = false;
   pickAt(n);
+}
+// the bars of your riff, as the first picks of a song
+function fromRiff() {
+  const {h, tune} = save.riff || {};
+  return h && {h, tune, n: h.length / 2};
 }
 // To pick k: the first empty one, or one that is written, for a change. After the last one it is the finished song. Nothing that is written goes.
 function pickAt(k) {
@@ -78,6 +88,7 @@ const SAY = {
   edit: 'Three other ways to play these two bars. A tap plays them.',
   ask: 'Start over? All eight bars go.',
   riff: 'Pick two bars. They are yours.',
+  more: 'Pick two more bars. Your left hand gets the chords.',
 };
 const button = (id, label, icon, cls = '', word = '') =>
   `<button class="${cls}" data-wr="${id}" aria-label="${label}">${ic(icon)}${word ? `<span>${word}</span>` : ''}</button>`;
@@ -103,7 +114,7 @@ function draw() {
   const {step, h, k: now, n} = w,
     busy = ['rec', 'hear'].includes(step);
   box.dataset.step = step;
-  part('learn').textContent = w.say || SAY[w.riff ? 'riff' : w.edit ? 'edit' : step];
+  part('learn').textContent = w.say || SAY[w.riff ? (now ? 'more' : 'riff') : w.edit ? 'edit' : step];
   w.say = '';
   part('slots').innerHTML = Array.from({length: w.riff ? 0 : PICKS}, (_, k) => {
     const two = k < n ? h.slice(2 * (k % 2), 2 * (k % 2) + 2) : [];
@@ -118,7 +129,7 @@ function paper() {
   if (w.step === 'pick') {
     at.innerHTML = `<div class="cards">${w.cards
       .map((card, i) => {
-        const {svg} = sheet(cardPage(card, w.k, !w.riff), {width: 300, height: 130, names: false, line: true});
+        const {svg} = sheet(cardPage(card, w.k, !w.riff || w.k > 0), {width: 300, height: 130, names: false, line: true});
         return `<button data-card="${i}" aria-pressed="${i === w.on}" aria-label="Card ${i + 1}: ${card.h.join(', ')}"><svg viewBox="0 0 300 130" aria-hidden="true">${svg}</svg></button>`;
       })
       .join('')}</div>`;
@@ -281,6 +292,7 @@ box.onclick = async e => {
     if (w.riff) {
       const {h, tune} = withCard();
       save.riff = {h, tune};
+      delete save.mode.riff; // the speed and the slips were those of the bars before
       store();
       return leave();
     }
