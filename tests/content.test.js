@@ -1669,7 +1669,7 @@ test('after the tunes on touch and on loud and soft, one line says what was hear
 });
 
 test('the tape of a lesson tune has each note once, also when the band went back, and its first run is kept', async t => {
-  const {keepFirst, record, rewound, taped} = await import('../js/play/tape.js'),
+  const {keepFirst, record, rewound, taped} = await import('../js/play/recorder.js'),
     {firsts} = save,
     p = byId('mary'),
     g = {p, per: 0.5, t0: 10, from: 0, lead: true, n: 1, o: {lead: true, hand: 'b'}},
@@ -1721,7 +1721,7 @@ test('the tape of a lesson tune has each note once, also when the band went back
   save.firsts = firsts;
 });
 test('how long ago the first time was, in words', async t => {
-  const {ago} = await import('../js/play/tape.js');
+  const {ago} = await import('../js/play/recorder.js');
   t.mock.timers.enable({apis: ['Date'], now: Date.parse('2026-01-15T12:00')});
   for (const [day, words] of [
     ['2026-01-07', '1 week ago'],

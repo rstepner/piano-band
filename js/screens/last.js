@@ -5,8 +5,8 @@ import {HALL} from '../content/venues.js';
 import {confetti, ic, tableau} from '../draw/art.js';
 import {band} from '../draw/people.js';
 import {frame} from '../draw/places.js';
+import {keysBegun} from '../play/progress.js';
 import {youCan} from '../play/why.js';
-import {keysBegun} from './home.js';
 import {openPage} from './page.js';
 
 export function lastPage() {

@@ -1,72 +1,18 @@
-// The tape of a take in the studio, of a tune with a solo of your own, or of the tune of a lesson: every key you struck, and the band under it, so that you can hear yourself.
-// The microphone hears no lengths and may miss notes, so there it stays empty.
+// Plays the tape (recorder.js), with the band under it, so that you can hear yourself. Also a piece as it is written, before you play it.
 
-import {g, save, seq, src, today} from '../state.js';
+import {save} from '../state.js';
 import {ctx, pno, vol} from '../sound.js';
 import {mine, span, swung} from '../music.js';
 import {byId} from '../content/pieces.js';
-import {many} from '../util.js';
 import {friend, groove, silent} from './band.js';
-import {goalFor} from './progress.js';
+import {tape} from './recorder.js';
 
-let tape = null; // {p, per, n, take: it is one of the studio, notes: [{m, t, len, v}]}: t in seconds from beat 0
-// all of the tune of a lesson, with the band: its first run is kept (keepFirst())
-const isLessonTune = ({p, o}) =>
-  o.lead && !o.slip && !p.part && !p.loop && (o.hand === 'b' || !!p.duet) && !!goalFor(p.id);
-const wanted = () => (seq ? seq.takes : g && (g.p.jam || isLessonTune(g)));
-// key m went down at time t of the sound engine, so hard
-export function record(m, t, v) {
-  if (!wanted() || !g?.lead || src === 'mic') return;
-  if (tape?.run !== g) tape = {run: g, p: g.p, per: g.per, take: !!seq, notes: []};
-  tape.n = g.n;
-  // not what you try during a count-in, also when the tune goes on from the middle
-  if (t > g.t0 + g.from * g.per - 0.3) tape.notes.push({m, t: t - g.t0, len: 0.6, v});
-}
-export function lifted(m, t) {
-  if (tape?.run !== g || !g) return;
-  const n = tape.notes.findLast(n => n.m === m);
-  if (n) n.len = Math.max(0.1, t - g.t0 - n.t);
-}
-// The band counts in again and goes on from beat P: what was on the tape from there on is played anew, also a key for beat P that came a little early.
-// The band may be slower from now on. Then what stays on the tape gets that speed too, so that the drummer fits all of it.
-const EARLY = 0.1; // seconds
-export function rewound(P) {
-  if (tape?.run !== g || !g) return;
-  const from = swung(g.p, P) * tape.per - EARLY,
-    by = g.per / tape.per;
-  tape.notes = tape.notes.filter(n => n.t < from).map(n => ({...n, t: n.t * by, len: n.len * by}));
-  tape.per = g.per;
-}
-// run: is it the tape of this one? Without it: is it the last take in the studio?
-export const taped = run => !!tape?.notes.length && (run ? tape.run === run : tape.take);
-
-// ---------- the first time ----------
-// The first whole run of each lesson tune is kept in save.firsts, by id: {d: the day, r: the percent right first time, per: seconds a beat, n: how many of the band played, t: four whole numbers for each note, which are key, start and length in hundredths of a second, and loudness}.
-// It is never made better or changed, and the browser drops all of them when it is full (store() in state.js).
-const MOST = 400; // notes. A tune with more is not kept
-export function keepFirst(id, r) {
-  if (!taped(g) || tape.take || tape.notes.length > MOST) return;
-  (save.firsts ||= {})[id] = {
-    d: today(),
-    r,
-    per: +tape.per.toFixed(4), // so exact that the drummer is still with you at the end
-    n: tape.n,
-    t: tape.notes.flatMap(({m, t, len, v}) => [m, t * 100, Math.max(1, len * 100), v].map(Math.round)),
-  };
-}
 // Play it, or stop it. button, box: as in sound()
 export function playFirst(id, button, box) {
   const {per, n, t} = save.firsts[id],
     notes = [];
   for (let i = 0; i < t.length; i += 4) notes.push({m: t[i], t: t[i + 1] / 100, len: t[i + 2] / 100, v: t[i + 3]});
   sound(leadIn({p: byId(id), per, n, notes}), button, box);
-}
-// how long ago that day was, in words
-export function ago(day) {
-  const days = Math.round((Date.parse(today()) - Date.parse(day)) / 864e5);
-  if (days < 1) return 'today';
-  const [long, what] = days < 7 ? [1, 'day'] : days < 60 ? [7, 'week'] : days < 365 ? [30, 'month'] : [365, 'year'];
-  return `${many(Math.floor(days / long), what)} ago`;
 }
 
 let timer = 0,

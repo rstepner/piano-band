@@ -50,7 +50,7 @@ export const SAVED = 'band-game-3'; // 3: the lessons moved to the rehearsal, an
 // when: when you said you will play next: 'morning', 'work', 'bed' or 'none' (WHEN in js/play/day.js). None: not asked yet, or no answer.
 // asked: [the last day you were asked that, on how many days so far].
 // turn: which of the two the last sitting had, 'read' or 'ear' (turnNow() in js/play/rehearsal.js). None: the next one is by ear.
-// firsts: for each lesson tune, its first whole run, to be heard when it comes back and goes better (keepFirst() in js/play/tape.js). None for a tune you knew before they were kept.
+// firsts: for each lesson tune, its first whole run, to be heard when it comes back and goes better (keepFirst() in js/play/recorder.js). None for a tune you knew before they were kept.
 // list: which list of lessons its numbers go by (renumber.js).
 export let save = {piece: 'L1', best: {}, read: {}, star: {}, open: 0, list: LIST};
 let known = null; // the save as this page last read or stored it

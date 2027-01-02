@@ -46,7 +46,7 @@ import {length, players} from './ladder.js';
 import {how} from './modes.js';
 import {inStep} from './pedal.js';
 import {lastOpen} from './progress.js';
-import {rewound} from './tape.js';
+import {rewound} from './recorder.js';
 import {PAIRS, STEADY} from './score.js';
 import {APART, WOBBLE, newRound, strayKey} from './tale.js';
 import {inGap, inStay} from './jobs.js';

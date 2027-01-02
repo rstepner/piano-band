@@ -77,7 +77,7 @@ import {jobDone} from './jobs.js';
 import {nextTune} from './after.js';
 import {putUp, seqNext} from './sets.js';
 import {closeRound, gotAhead, newRound, review, someGone, tellHow, weakHand} from './tale.js';
-import {ago, keepFirst, taped} from './tape.js';
+import {ago, keepFirst, taped} from './recorder.js';
 import {keepTouch, touchSays, touched} from './touch.js';
 import {
   alsoThen,

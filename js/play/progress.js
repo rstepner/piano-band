@@ -3,7 +3,7 @@
 import {dreaming, save, src, store, today, tomorrow as nextDay} from '../state.js';
 import {LAYERS} from '../content/layers.js';
 import {plays} from '../content/fingers.js';
-import {byId, hasRoad, short} from '../content/pieces.js';
+import {CIRCLE, KEYTUNE, REL, byId, hasRoad, short} from '../content/pieces.js';
 import {LESSONS, allOf, stepsOf} from '../content/lessons.js';
 import {CH, SC, SC1} from '../content/scales.js';
 import {VENUE, venueOf} from '../content/venues.js';
@@ -338,6 +338,19 @@ export const locked = v => v === save.open && lockOf(v).includes(false);
 
 // Has the finale been played to the end? Then the road asks for nothing more.
 export const ended = () => !!save.fin.finale;
+
+// what is done in a key, in the order it is learned, each with the piece that does it
+export const keySteps = k => {
+  const t = KEYTUNE[k],
+    o = [
+      [save.best[k + '1'] || save.best[k], k + '1'],
+      [save.best['ch' + k] || (k === 'C' && save.best.L6a), 'ch' + k],
+    ];
+  if (t) o.push([t.some(id => save.fin[id] || save.best[id]), t[0]]);
+  return o;
+};
+// how many of the 24 keys have something done in them
+export const keysBegun = () => [...CIRCLE, ...REL].filter(k => keySteps(k).some(x => x[0])).length;
 
 // What brings the members of the band. The drummer and the bass player come after one run each, which finish.js looks at. The others come bit by bit:
 // the guitarist after a clean lap of a scale in so many keys, the soloist after a reading line read well in so many hand positions.

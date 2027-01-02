@@ -3,7 +3,7 @@
 import {$, calm, cur, flow, g, save, seq, setSeq, store, to} from '../state.js';
 import {LESSONS, lesson, nick} from '../content/lessons.js';
 import {MEMBERS} from '../content/members.js';
-import {CIRCLE, KEYTUNE, REL, byId, hasRoad, piece, roadSong, short} from '../content/pieces.js';
+import {byId, hasRoad, piece, roadSong, short} from '../content/pieces.js';
 import {stopsOf} from '../content/path.js';
 import {takeUp} from '../content/soloist.js';
 import {HALL, ROOM, VENUE, gigNameOf} from '../content/venues.js';
@@ -19,6 +19,8 @@ import {
   gigPassed,
   isOpen,
   isThrough,
+  keySteps,
+  keysBegun,
   kindOpen,
   lastOpen,
   layersAt,
@@ -58,18 +60,6 @@ import {turnWhen, whenYouPlay} from '../play/day.js';
 import {openPage, view} from './page.js';
 import {say} from '../draw/stage.js';
 
-// what is done in a key, in the order it is learned, each with the piece that does it
-const keySteps = k => {
-  const t = KEYTUNE[k],
-    o = [
-      [save.best[k + '1'] || save.best[k], k + '1'],
-      [save.best['ch' + k] || (k === 'C' && save.best.L6a), 'ch' + k],
-    ];
-  if (t) o.push([t.some(id => save.fin[id] || save.best[id]), t[0]]);
-  return o;
-};
-// how many of the 24 keys have something done in them
-export const keysBegun = () => [...CIRCLE, ...REL].filter(k => keySteps(k).some(x => x[0])).length;
 // Before the first scale your profile has the band here, and the keys come with the lesson on the C scale. Only the next member says what brings them.
 const crew = () => {
   const n = band(),

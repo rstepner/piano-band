@@ -7,7 +7,7 @@ import {ctx, struckAt} from '../sound.js';
 import {el, feet, holdBar} from '../draw/sheet.js';
 import {footTo} from '../piano/own.js';
 import {say} from '../draw/stage.js';
-import {lifted} from './tape.js';
+import {lifted} from './recorder.js';
 import {many} from '../util.js';
 
 let down = false;
