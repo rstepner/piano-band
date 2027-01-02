@@ -4190,6 +4190,7 @@ export const SCENARIOS = {
       // the tune of the last lesson comes second. When it goes well the next lesson follows, and when it does not that last lesson is the day
       const away3 = {
           ...{...NEW, ...doneTo(3), flag: {beat: 1}, slower: 0.8},
+          mine: {...doneTo(3).mine, lavender: 1}, // for the encore, as the first two parts take the other two tunes
           fin: {maryEven: 1, mary: 1, odeEven: 1},
           last: {maryEven: '2025-12-01', mary: '2025-12-02', odeEven: '2025-12-03'},
         },
@@ -4229,7 +4230,10 @@ export const SCENARIOS = {
         'the last lesson is the day: ' + J(lost.day[1]),
         lost.day[1][at2][0] === 'redo' && road(lost).every(x => x[0] === 'redo' && x[1] === l3),
       );
-      must('and the encore is still there: ' + J([was.day[1], lost.day[1]]), lost.day[1].at(-1)[0] === 'encore');
+      must(
+        'and the encore is still there: ' + J(lost.day[1].at(-1)),
+        was.day[1].at(-1)[0] === 'encore' && lost.day[1].at(-1).join() === was.day[1].at(-1).join(),
+      );
       must('what was learned stays', J([lost.pd, lost.mine]) === J([was.pd, was.mine]));
       await t.reload();
       says(await sign(), 'Go on with today', 'Lesson 3: Five keys');
