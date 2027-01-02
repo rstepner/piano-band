@@ -1,5 +1,6 @@
 // What lies at the end of the road: the sky, the sun, two clouds and the hills. They move a little against each other when the rider changes lanes.
 
+import {calm} from '../../state.js';
 import {PARTS} from './parts.js';
 import {stamp} from './sprites.js';
 import {placeName} from '../story.js';
@@ -7,7 +8,8 @@ import {c, CREAM, PLUM, view} from './view.js';
 
 const SKY = '#8fd0e6',
   MEADOW = '#79b76f'; // as in the lower edge of the hills
-export function far({x = 0}, d) {
+// secs, near: of a run with an end (../run.js)
+export function far({x = 0, secs, near = 0}, d) {
   const {W, H, HY} = view,
     k = Math.max((W * 1.08) / PARTS.hills[2], H / 900),
     side = much => W / 2 - x * much * k,
@@ -21,12 +23,13 @@ export function far({x = 0}, d) {
   c.fillRect(-30, HY, W + 60, 10);
   stamp('hills', side(6), HY + 1, k);
   stamp('woods', side(14), HY + 3, k);
-  sign(side(14));
+  sign(side(14), 1 + (calm ? +!!secs : near));
 }
 // Where the street ends: the name of the place you are on the way to, on a board with two posts.
-function sign(x) {
+// big: it grows to twice its size while you come near. Without motion it is large all the time
+function sign(x, big) {
   const {W, H, HY} = view,
-    high = Math.max(13, Math.min(H * 0.036, W * 0.05)),
+    high = big * Math.max(13, Math.min(H * 0.036, W * 0.05)),
     name = placeName();
   c.save();
   c.font = `800 ${high}px Figtree, system-ui, sans-serif`;

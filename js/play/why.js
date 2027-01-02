@@ -52,16 +52,18 @@ const tuneIn = p => kind(p) === 'Scale' && KEYTUNE[p.of]?.map(byId).find(t => sa
 const SOME = 3, // days from which the page says it
   MANY = 15; // and from which it does not count them any more
 function daysAgo(p) {
-  const last = [save.keys?.[p.of]?.day, ...(p.of ? ALL.filter(x => x.of === p.of) : [p]).map(x => lastDay(x.id))]
-    .filter(Boolean)
-    .sort()
-    .at(-1);
+  const alike = p.of ? ALL.filter(x => x.of === p.of) : [p],
+    last = [save.keys?.[p.of]?.day, ...alike.map(x => lastDay(x.id))]
+      .filter(Boolean)
+      .sort()
+      .at(-1);
   return last && Math.round((Date.parse(today()) - Date.parse(last)) / 864e5);
 }
 // Why p comes today, in one short line, or '' when there is nothing to say. The days are those of the piece, never those you missed (ADR 0003).
 // steady: on the second visit to a key, how many steady rounds it has had in this warm-up. The first visit has said the rest.
 export function reason(p, steady) {
-  if (steady !== undefined) return steady && canGrow(p) ? 'One steady round already. One more takes it up.' : '';
+  const grows = steady && canGrow(p);
+  if (steady !== undefined) return grows ? 'One steady round already. One more takes it up.' : '';
   const tune = tuneIn(p),
     days = daysAgo(p);
   if (tune) return `${short(tune)} is in it.`;
@@ -76,7 +78,7 @@ function what(p, laps, tune, picked) {
       {
         1: picked && !then ? '' : ` One round${then || ', then something else'}.`,
         3: ` Three rounds with the band${then}.`,
-      }[laps] || ` Round and round with the band${then}.`;
+      }[laps] ?? ` Round and round with the band${then}.`;
   switch (kind(p)) {
     case 'Scale':
       return `Up and down with ${handsOf(p)}.${rounds}`;

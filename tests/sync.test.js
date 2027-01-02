@@ -37,6 +37,10 @@ test('how long you take to find a note in the chase: the larger number counts, a
   assert.equal(both(look(1.7), look(2.4)).chase.look, 2.4);
   assert.equal(both({chase: {best: 5}}, look(1.7)).chase.look, 1.7);
 });
+test('the best free run of the chase: the larger number counts, and an old save has none', () => {
+  assert.deepEqual(both({chase: {ride: 900}}, {chase: {ride: 1200}}).chase, {ride: 1200});
+  assert.deepEqual(both({chase: {best: 5000}}, {chase: {ride: 900}}).chase, {best: 5000, ride: 900});
+});
 test('the sitting of today: the later day counts, and on the same day the one that is further on', () => {
   const day = (on, k) => ({day: [on, [['step', 'L1', 0]], [+!!k], k]});
   assert.deepEqual(both(day('2026-01-14', 1), day('2026-01-15', 0)), day('2026-01-15', 0));

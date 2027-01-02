@@ -2755,8 +2755,8 @@ test('the chase: what you play right loses its notes, and a miss brings them bac
   fire('hit', {run: ch, it});
   assert.ok(!it.sign.bars[0].blank && !ch.known.has('I0') && ch.known.has('V1'));
 });
-// Rides a whole run with a player who misses nothing, or what wrongAt(n) says, without sound. Returns what came: {id, placed, beat, keys} for each obstacle. placed: the beat it was put on, beat: the one you got there on.
-async function wholeRun(options, many, wrongAt = () => false) {
+// Rides a whole run with a player who misses nothing, or what wrongAt(n) says, without sound. offBeat: right, but never on the beat, so nothing is a boost. Returns how many seconds it took, and what came: {id, placed, beat, keys} for each obstacle. placed: the beat it was put on, beat: the one you got there on.
+async function wholeRun(options, many, wrongAt = () => false, offBeat = false) {
   const chase = await import('../js/chase/run.js'), // chase.run changes
     {begin, drop, key, step} = chase,
     {per} = await import('../js/chase/moves.js'),
@@ -2795,12 +2795,14 @@ async function wholeRun(options, many, wrongAt = () => false) {
           van: run.calm ? 'none' : run.gap,
         },
       });
-      const at = {
-        lanes: j => run.p + 0.3 + j * 0.3,
-        leap: j => it.beat - (n - 1 - j) * it.every,
-        wall: j => it.beat - (row ? (n - 1 - j) * 0.4 : 0),
-        tunnel: j => it.beat - 3 + j * 0.5,
-      }[id];
+      const off = offBeat ? 0.3 : 0,
+        half = Math.ceil(run.p) + 0.5,
+        at = {
+          lanes: j => (offBeat ? (j < n - 1 ? run.p : half) : run.p + 0.3 + j * 0.3),
+          leap: j => it.beat - (n - 1 - j) * it.every - off,
+          wall: j => it.beat - (row ? (n - 1 - j) * 0.4 : 0) - off,
+          tunnel: j => it.beat - 3 + j * 0.5,
+        }[id];
       plan = sign.notes.flatMap((x, j) => [{at: at(j), m: x.m}, ...(it.both ? [{at: at(j), m: x.m - 12}] : [])]);
       if (wrongAt(run.n)) plan = [];
     }
@@ -2810,7 +2812,7 @@ async function wholeRun(options, many, wrongAt = () => false) {
   }
   drop();
   setCtx(undefined);
-  return {came, facts};
+  return {came, facts, secs: now - 1};
 }
 test('the chase: whole runs can be played through, and one with a seed is the same twice', async () => {
   const was = structuredClone(save);
@@ -2883,6 +2885,30 @@ test('the chase: whole runs can be played through, and one with a seed is the sa
   lost(await ends('chords', n => n === 3), /^Chords in G major: (\d+) of (\d+) chords clean\.$/);
   assert.match(await ends('mix'), /^G major, right hand: (\d+) of \1 scale runs? clean, (\d+) of \2 chords clean\.$/);
   assert.match(await ends('reading'), /^Chords in G major|^$/);
+  Object.keys(save).forEach(k => delete save[k]);
+  Object.assign(save, was);
+});
+test('the chase: a free run ends in the next town, and the van closes in on the way', async () => {
+  const was = structuredClone(save),
+    free = {seed: 5, start: 80, focus: 'scales', key: 'C', secs: 90, goal: true};
+  save.open = 1;
+  setKeys(2, 0);
+  save.chase = {best: 9999};
+  const {came, facts, secs} = await wholeRun(free, 199, undefined, true);
+  assert.ok(facts.won && facts.why === 'time', facts.why);
+  assert.ok(secs >= 90 && secs < 110, `${secs} seconds`);
+  assert.equal(facts.passed, came.length, 'the last obstacle is passed too');
+  assert.equal(facts.boosts, 0);
+  // the van as it was once you were past the 5th and the 12th
+  assert.ok(came[12].van < came[5].van, `${came[5].van}, then ${came[12].van}`);
+  assert.equal(save.chase.ride, facts.metres, 'the first one is the best, whatever came before');
+  assert.equal(save.chase.best, 9999);
+  // who is caught has not won, and a run with a time but no goal is none of the free ones
+  assert.equal((await wholeRun(free, 199, () => true)).facts.won, false);
+  const {ride} = save.chase,
+    day = await wholeRun({...free, goal: false, secs: 120}, 199);
+  assert.ok(day.facts.why === 'time' && !day.facts.won && day.facts.metres > ride);
+  assert.equal(save.chase.ride, ride);
   Object.keys(save).forEach(k => delete save[k]);
   Object.assign(save, was);
 });

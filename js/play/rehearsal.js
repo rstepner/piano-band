@@ -27,7 +27,18 @@ import {fingered} from '../content/findfingers.js';
 import {growing, sections} from '../content/sections.js';
 import {goalOf, refreshers} from '../content/refresh.js';
 import {ROOM, VENUE, eventOf, gigNameOf, venueOf} from '../content/venues.js';
-import {OFCHASE, gigNow, levelledUp, ofNew, ofPiece, ofSecond, ofStep, titleOf, withBand} from './why.js';
+import {
+  OFCHASE,
+  gigNow,
+  levelledUp,
+  ofNew,
+  ofPiece,
+  ofSecond,
+  ofStep,
+  reason,
+  titleOf,
+  withBand,
+} from './why.js';
 import {KIC, esc, ic, starPic, tableau} from '../draw/art.js';
 import {sheet} from '../draw/engrave.js';
 import {fingering} from '../draw/fingering.js';
@@ -100,7 +111,7 @@ import {friendly} from './band.js';
 import {hush, playPiece, playTape} from './tape.js';
 import {ringOf} from './teach.js';
 import {openWriting} from './write.js';
-import {cameIn, choseIt, forGig, noTry, now, setNow, toShow, wayBack} from './part.js';
+import {cameIn, choseIt, forGig, noTry, now, setNow, steadyLaps, toShow, wayBack} from './part.js';
 import {end} from './clock.js';
 import {inWords} from './solo.js';
 import {card} from '../screens/page.js';
@@ -185,7 +196,8 @@ function keysInTurn() {
 // how: 'last' of the keys that take turns, or 'alone'
 const keyPart = (id, how) => {
   const p = byId(id);
-  if (how === 'alone') return {...own(KIC[kind(p)], titleOf(p), () => p, {laps: LAPS, picked: true}), as: ['key', id, how]};
+  if (how === 'alone')
+    return {...own(KIC[kind(p)], titleOf(p), () => p, {laps: LAPS, picked: true}), as: ['key', id, how]};
   const part = oneRound(p, how ? {again: true, tune: true} : {picked: true});
   if (!how) return {...part, as: ['key', id, how]};
   return {

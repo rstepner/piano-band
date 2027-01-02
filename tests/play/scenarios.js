@@ -334,6 +334,18 @@ const without = ({pd, mine}, piece, steps = {}) => {
   const l = LESSONS.find(l => l.id === at(piece));
   return {pd: {...pd, [l.id]: steps}, mine: {...mine, [tuneOf(l).id]: undefined}};
 };
+// n lessons learned and all their tunes played, the first ones longest ago. k: other days, and another tune that comes back
+const knowing = (n, k = 0) => {
+  const ids = LESSONS.slice(0, n).flatMap(l => l.parts.filter(p => p.ev && !p.kind && !p.loop).map(p => p.id)),
+    day = i => new Date(Date.UTC(2026, 0, 11 - ((ids.length - i + i * k * 5) % 90))).toISOString().slice(0, 10);
+  return {
+    ...doneTo(n),
+    open: VENUE.findIndex(v => v.ids.includes(LESSONS[n].id)),
+    fin: Object.fromEntries(ids.map(id => [id, 1])),
+    last: Object.fromEntries(ids.map((id, i) => [id, day(i)])),
+    back: k ? {[ids[(k * 3) % ids.length]]: ['2026-01-01', k % 2]} : {},
+  };
+};
 // the last layers of a big piece, all played
 const grown = id => ({layers: Object.fromEntries(LAYERS[id].last.map(p => [p.id, 1]))});
 // how often the page is changed while nothing happens for a second
@@ -3165,6 +3177,48 @@ export const SCENARIOS = {
       must('and no longer counted', !(await saved(t)).missed?.odeEven);
     },
   },
+  // the last tune of the warm-up is one from the lessons near yours, an old one stands beside it, and no name comes twice
+  'last-tune': {
+    size: {width: 932, height: 430},
+    front: true,
+    store: J({...FULL, ...knowing(upTo(2) - 2)}),
+    async run(t) {
+      const here = upTo(2) - 2;
+      const plans = await t.evalIn(
+        async saves => {
+          const [{plan}, {save}, {byId, short}, {taughtAt}] = await Promise.all([
+            import('/js/play/rehearsal.js'),
+            import('/js/state.js'),
+            import('/js/content/pieces.js'),
+            import('/js/content/asks.js'),
+          ]);
+          const was = {...save},
+            out = saves.map(s => {
+              Object.assign(save, s);
+              const tunes = plan().filter(x => x.id),
+                {id, or} = tunes.at(-1) || {};
+              return {names: tunes.map(x => short(byId(x.id))), at: id && taughtAt(id), or: or && taughtAt(or.id)};
+            });
+          Object.assign(save, was);
+          return out;
+        },
+        [knowing(here), ...Array.from({length: 50}, (_, k) => knowing(4 + ((k * 7) % (LESSONS.length - 4)), k))],
+      );
+      const [{at: place, or}] = plans;
+      must(`from the twelve lessons before number ${here}: ${place}`, place < here && place >= here - 12);
+      must('beside it an old one: ' + or, or < here - 12);
+      const twice = plans.filter(({names}) => new Set(names).size < names.length);
+      must('no name twice in a warm-up: ' + J(twice), !twice.length);
+      must(
+        'each of them ends with a tune',
+        plans.every(x => x.names.length),
+      );
+      await warmUp(t);
+      const page = () => words(t, '#warm .tell');
+      for (let i = 0; i < 9 && !(await shown(t, '[data-w=or]')); i++) await t.tap('warmSkip');
+      must('and it says why: ' + (await page()), /Not played for \d+ days\.|It has been a while\./.test(await page()));
+    },
+  },
   // the warm-up: what was new last time, two scales, a line to read. Then a lesson from the road: its steps, with the parts of the tune before it. One left in the middle goes on there. The last lesson of the set opens the gig.
   rehearsal: {
     size: {width: 932, height: 430}, // on a lower page the words are fewer, see fit() in js/play/rehearsal.js
@@ -3241,6 +3295,7 @@ export const SCENARIOS = {
       await t.play('drill', clean);
       await t.adv(9000);
       must('there is time to read', await shown(t, SEL.warm));
+      must('why this key comes today: ' + (await page()), (await page()).includes('right hand. Not played for 5 days.'));
       await t.adv(1500);
       must('and then it starts by itself', await running(t));
       must('it is still yours, so its bars do not come once more: ' + (await signs(t)), (await signs(t)) === 6);
@@ -5124,7 +5179,7 @@ export const SCENARIOS = {
             [, metres] = page.match(/^(\d+) metres\W+You turned off the road\./) || [];
           must('the arrow ends the run: ' + page, metres > 0 && !(await now()));
           must('and says what you practised', practised.test(page));
-          must('and it counts', (await saved(t)).chase.best >= +metres);
+          must('and it counts', (await saved(t)).chase.ride >= +metres);
         };
       await t.tap('daily');
       await t.adv(3000);
@@ -5151,7 +5206,7 @@ export const SCENARIOS = {
       must('the van gains, and you ride on', hit.gap < gap && hit.gap > 0);
       await until('it catches you in the end', r => !r);
       await t.adv(50, 'over');
-      const {best} = (await saved(t)).chase;
+      const {minute: best} = (await saved(t)).chase;
       must('how far you came: ' + (await said()), best > 200 && (await said()).startsWith(`${best} metres`));
       must('and what you practised', /C major, right hand: 1 of \d scale runs? clean, 4 of \d chords clean/.test(await said())); // prettier-ignore
       // now the runs are yours
@@ -5194,6 +5249,55 @@ export const SCENARIOS = {
       await turnOff(/Chords in C major: \d+ of \d+ chords clean/);
       await t.tap('chaseBack');
       must('back where you chose it', (await screen(t)) === 'pick' && !(await inert(t)));
+    },
+  },
+  // a free run has an end: who gets there was there first, and the next key rides on in another key, a little faster
+  'chase-won': {
+    store: J({
+      ...{...NEW, ...through('C1'), open: 2},
+      keys: {C: {level: 1, day: '2025-01-01'}, G: {level: 1, day: '2025-01-02'}},
+    }),
+    front: true,
+    async run(t) {
+      const now = () =>
+          t.evalIn(async () => {
+            const {run} = await import('/js/chase/run.js');
+            return run && {key: run.key.of, start: run.start, goal: run.goal};
+          }),
+        said = () => words(t, '#chase .said');
+      await t.tap('daily');
+      await t.adv(3000);
+      await t.tap('[data-chase]');
+      await t.tap('chaseGo'); // the route of the day is tried
+      await t.adv(100);
+      await t.tap('chaseBack');
+      await t.tap('[data-chase]');
+      await t.tap('chaseGo');
+      await t.adv(3000, 'a free run');
+      const first = await now();
+      must('it has a goal: ' + J(first), first.goal && first.key === 'C');
+      // its time is up, and it still waits for the obstacle ahead
+      await t.evalIn(async () => {
+        const {run} = await import('/js/chase/run.js');
+        run.t0 -= 90;
+      });
+      await t.adv(200);
+      must('not in the middle of a sign', await now());
+      await t.evalIn(async () => {
+        const {run} = await import('/js/chase/run.js');
+        for (const {m} of run.signs.list[run.it.free[0]].notes) robot.raw([0x90, m, 80]);
+      });
+      for (let i = 0; i < 40 && (await now()); i++) await t.adv(100);
+      await t.adv(50, 'won');
+      must('there first: ' + (await said()), /^\d+ metres\W+You were there first\./.test(await said()));
+      must('and on it goes', /Press any key to ride on to the next town\./.test(await said()));
+      must('the best free run', (await saved(t)).chase.ride > 0);
+      await t.adv(1600);
+      await t.press(60);
+      await t.adv(100);
+      const second = await now();
+      must('no page in between', second && !(await shown(t, '#chase .said')));
+      must('in another key, and faster: ' + J(second), second.key === 'G' && second.start === first.start + 6);
     },
   },
   // the warm-up opens with a minute of the chase, for who has learned a lesson: it starts and ends by itself, and the next part follows
