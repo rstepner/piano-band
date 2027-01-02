@@ -945,6 +945,29 @@ every('every lesson has a short bit to hear, copy and read', LESSONS, l => {
   for (const f of Object.values(hand?.keys || {})) if (![1, 2, 3, 4, 5].includes(f)) out.push(`finger ${f}`);
   return out;
 });
+// A sign is no use when it is explained and then not printed: the bit has the dots and arcs of its notes, and no others.
+every('the bit of a lesson has the dots and arcs that stand over its notes in the piece', LESSONS, l => {
+  const {p} = bit(l),
+    own = l.hear?.part === undefined ? l.parts.find(o => o.ev) : l.parts[l.hear.part],
+    keys = e => e?.n.map(n => n.m).join(),
+    from = l.hear?.from ?? own.ev.findIndex((_, i) => p.ev.every((e, j) => keys(own.ev[i + j]) === keys(e))),
+    list = own.ev.slice(from, from + p.ev.length),
+    within = (signs, ...ev) => !!signs?.some(([a, b]) => ev.every(e => e.p >= a - 0.01 && e.p <= b + 0.01)),
+    dots = (o, ev) => ev.map(e => o.short === true || within(o.short, e)).join(),
+    right = (o, ev) => ev.filter(e => e.n.some(n => !left(o, n))),
+    // is each note of the right hand under one arc with the next?
+    arcs = (o, ev) => right(o, ev).map((e, i, all) => !!all[i + 1] && within(o.phr, e, all[i + 1])).join(); // prettier-ignore
+  return [
+    dots(p, p.ev) !== dots(own, list) && `dots: ${dots(p, p.ev)}`,
+    arcs(p, p.ev) !== arcs(own, list) && `arcs: ${arcs(p, p.ev)}`,
+    p.phr?.some(([a, b]) => ![a, b].every(t => p.ev.some(e => Math.abs(e.p - t) < 0.01))) && 'an arc ends at no note',
+  ].filter(Boolean);
+});
+test('the lesson on touch has two notes with dots to read, and two under an arc', () => {
+  const {p} = bit(LESSONS.find(l => l.parts.some(o => o.id === 'touch')));
+  assert.deepEqual([p.ev.length, p.short, p.phr], [4, [[0, 0.5]], [[1, 1.5]]]); // prettier-ignore
+  assert.equal(sheet(p, {width: 362, height: 240, full: true}).svg.match(/class="short"/g)?.length, 2);
+});
 // A line or a drill has the whole screen: no more than two lines of music when it is 4 bars long, whatever the shape of the screen.
 for (const [width, height] of [
   [676, 336],

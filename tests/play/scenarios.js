@@ -596,6 +596,26 @@ export const SCENARIOS = {
       await t.tap('copyNext');
       must('a skip leads there too', (await stepNow(t)) === 'ear');
       await t.tap('copyHome');
+      // the keys that the hand shows on the way to the last one are no wrong keys. Its page has the arc, and the hand is there too
+      await playStep(t, at('touch'), 0);
+      await pastShow(t);
+      await notes(t, 60);
+      await t.adv(700);
+      const arc = await said();
+      must('the page and the hand: ' + arc, (await shown(t, '#copy .page svg')) && (await shown(t, '#copy .board svg')));
+      await notes(t, 64, 65);
+      await t.adv(700);
+      must('the keys on the way change nothing', (await said()) === arc && !(await words(t, '#copy .off')));
+      await notes(t, 62);
+      const way = await words(t, '#copy .off');
+      must('another key is still a wrong one: ' + way, /^Not D. Further right. You need G/.test(way));
+      await notes(t, 64, 65, 67);
+      await t.adv(700);
+      must('the last one ends the step', (await stepNow(t)) === 'ear');
+      await t.tap('copyNext');
+      const dots = await t.evalIn(() => document.querySelectorAll('#copy .page .short').length);
+      must(`the dots are there to read: ${dots}`, (await stepNow(t)) === 'page' && dots === 2);
+      await t.tap('copyHome');
       // a bit without a hand, after an intro that was left
       const arrow = () =>
         t.evalIn(s => document.querySelector(s).ariaLabel + document.querySelector(s).textContent, SEL.copyNext);

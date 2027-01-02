@@ -1420,7 +1420,7 @@ body:is(.run, :has(#copy:not([hidden]), #warm:not([hidden]), #chase:not([hidden]
   right: var(--side-r);
   display: grid;
   gap: 4px;
-  width: 290px;
+  width: min(380px, 100vw - 32px);
   max-height: calc(100dvh - 82px - var(--e-t));
   overflow: auto;
   padding: 10px;
@@ -1441,8 +1441,15 @@ body:is(.run, :has(#copy:not([hidden]), #warm:not([hidden]), #chase:not([hidden]
     height: 48px;
   }
 }
+/* two in a row: a sign, a word and, in the first row, a tick */
 #menu .sg button {
   flex: 1;
+  gap: 8px;
+  padding: 0 8px;
+  white-space: nowrap;
+}
+#menu :is(#bykeys, #bymic) {
+  flex: auto;
   justify-content: center;
 }
 #eart {
@@ -1463,6 +1470,9 @@ body:is(.run, :has(#copy:not([hidden]), #warm:not([hidden]), #chase:not([hidden]
 }
 #menu .ic {
   height: 30px;
+}
+#menu .sg i .ic {
+  height: 22px;
 }
 #menu i {
   display: none;
