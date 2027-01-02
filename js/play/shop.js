@@ -1,5 +1,5 @@
 // Your money, and what you bought with it. Every drawing of the band asks look() what it wears.
-// save.coins: the money. save.own: ids of what you bought. save.look: what is in use on each shelf: an id, or a list of them on the stage.
+// save.coins: the money. save.own: ids of what you bought. save.look: what is in use on each shelf: an id, or a list of them on a shelf with many.
 
 import {save, store} from '../state.js';
 import {SHELVES} from '../content/shop.js';
@@ -12,7 +12,7 @@ export function earnCoins(n) {
   const first = n > 0 && !money() && !save.own?.length;
   save.coins = money() + n;
   store();
-  return first ? 'Coins buy clothes, pianos and lights for the band.' : '';
+  return first ? 'Coins buy clothes, pianos, lights and new sounds for the band.' : '';
 }
 // What a booking or a gig pays goes by the notes that were right first time, in four steps: with a quarter of them right it pays a quarter of its fee, and all of it when nearly every note was right.
 const STEPS = [
@@ -37,8 +37,9 @@ export function serves(id, gear) {
 // you own gear, or something better from its shelf
 export const enough = gear => SHELVES.some(s => s.items.some(x => owns(x.id) && serves(x.id, gear)));
 
+const MANY = SHELVES.filter(s => s.many).map(s => s.id);
 let trying = null; // a shelf with something else on it, for one picture
-export const look = shelf => trying?.[shelf] ?? save.look?.[shelf] ?? (shelf === 'stage' ? [] : '');
+export const look = shelf => trying?.[shelf] ?? save.look?.[shelf] ?? (MANY.includes(shelf) ? [] : '');
 // what f() draws, with this look on one shelf
 export function wearing(shelf, own, f) {
   trying = {[shelf]: own};
@@ -57,7 +58,7 @@ export function swapped({id: shelf, many}, id) {
 export const inUse = (shelf, id) => [look(shelf.id)].flat().includes(id);
 // how much more a booking pays for all that is in use, in percent of its fee: so a harder tune always pays clearly more
 export const bonus = () =>
-  SHELVES.flatMap(s => s.items.filter(x => inUse(s, x.id))).reduce((sum, x) => sum + x.pays, 0);
+  SHELVES.flatMap(s => s.items.filter(x => inUse(s, x.id))).reduce((sum, x) => sum + (x.pays || 0), 0);
 export function use(shelf, id) {
   (save.look ||= {})[shelf.id] = swapped(shelf, id);
   store();

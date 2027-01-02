@@ -12,10 +12,30 @@ const SRC = 'Written for the game';
 // ---------- the four-chord loop ----------
 const four = (...chords) => chords.map(c => `${c} `.repeat(4)).join('');
 const LOOPC = four('E4+G4+C5', 'D4+G4+B4', 'E4+A4+C5', 'F4+A4+C5'),
-  LOOPG = four('D4+G4+B4', 'D4+F#4+A4', 'E4+G4+B4', 'E4+G4+C5'),
   LOWC = 'C3:4 G2:4 A2:4 F2:4 ',
   LOWG = 'G2:4 D3:4 E3:4 C3:4 ';
-const JAM = [8, 9, 10, 11, 12, 13, 14, 15]; // twice round with a chord on every beat, twice round for your solo, and a last chord
+const LOOP = 'E4+G4+C5 E4+G4+C5 D4+G4+B4 D4+G4+B4 E4+A4+C5 E4+A4+C5 F4+A4+C5 F4+A4+C5',
+  LOOP_HAND = {64: 1, 67: 2, 72: 5};
+// Once through the same four chords in three styles, right after L26a (stylesPart() in play/rehearsal.js). feel: the word that is said before each
+const inStyle = o =>
+  tune({
+    kind: 'Chords',
+    t: `Four chords, ${o.feel.toLowerCase()}`,
+    src: SRC,
+    sym: true,
+    bar: 4,
+    def: 2,
+    hand: {keys: LOOP_HAND, text: 'The four chords you just played.'},
+    h: 'C G Am F',
+    x: LOOP,
+    ...o,
+  });
+export const STYLES = [
+  inStyle({id: 'loopPop', feel: 'Pop', bpm: 80, groove: 'pop'}),
+  inStyle({id: 'loopShuffle', feel: 'Shuffle', bpm: 80, groove: 'shuffle', swing: true}),
+  inStyle({id: 'loopSlow', feel: 'Slow song', bpm: 60, groove: 'quiet'}),
+];
+const JAM = [8, 9, 10, 11, 12, 13, 14, 15]; // twice round with a chord on every beat or with a tune, twice round for your solo, and a last bar to land on
 
 // ---------- Pachelbel, Canon in D: first with its own low notes, then in pop style ----------
 const GROUND = 'D3 A2 B2 F#2 G2 D2 G2 A2 ',
@@ -203,7 +223,7 @@ export const POP = [
     t: 'The four-chord loop',
     learn: 'Four chords that fit many songs. The first one is C, with E at the bottom.',
     nick: 'Four-chord loop',
-    can: 'You can play the loop that many songs stand on, in C and in G.',
+    can: 'You can play the loop that many songs stand on, and a tune over it.',
     card: {
       big: 'Four chords, many songs',
       keys: {64: 1, 67: 2, 72: 5},
@@ -227,12 +247,13 @@ export const POP = [
         groove: 'pop',
         def: 2,
         loop: true,
+        styles: true,
         hand: {
-          keys: {64: 1, 67: 2, 72: 5},
+          keys: LOOP_HAND,
           text: 'Right hand. Thumb on E, finger 2 on G, little finger on C. Then move as little as you can.',
         },
         h: 'C G Am F',
-        x: 'E4+G4+C5 E4+G4+C5 D4+G4+B4 D4+G4+B4 E4+A4+C5 E4+A4+C5 F4+A4+C5 F4+A4+C5',
+        x: LOOP,
       }),
       rl(1),
       // the same verse and chorus as in the lesson on three chords, so only the names are new
@@ -288,11 +309,23 @@ export const POP = [
         left: LOWC.repeat(4) + 'C3:4',
         right: LOOPC.repeat(2) + 'r:4 '.repeat(8) + 'E4+G4+C5:4',
       }),
+      // eight bars of a tune over the loop, and then your solo. Its five notes are those of the solo, in one place of the hand
       tune({
         id: 'L26c',
-        t: 'Four-chord jam in G',
+        t: 'Umbrellas on Line Two',
         why: 'When a song is too high or too low to sing, you move its chords to another key.',
-        parts: [['The loop in G', 1, 4, 0, 'The same four steps, starting on G: G, D, E minor, C.']],
+        parts: [
+          [
+            'Left hand',
+            1,
+            4,
+            0,
+            'The loop starts on G now, with the little finger. The hand stays over these five keys.',
+            'l',
+          ],
+          ['The tune', 1, 4, 0, 'In bars 1 and 3 the left hand comes first. The right one answers on beat 2.'],
+          ['Its answer', 5, 8, 0, 'Now both hands begin each bar together. The right thumb stays on D.'],
+        ],
         src: SRC,
         jam: {bars: JAM, notes: 'G A B D E'},
         sym: true,
@@ -301,12 +334,13 @@ export const POP = [
         bpm: 88,
         groove: 'pop',
         hand: {
-          keys: {43: 5, 48: 3, 50: 2, 52: 1, 62: 1, 67: 3, 71: 5},
-          text: 'The same loop, starting on G. Left little finger on G, thumb on E.',
+          keys: {43: 5, 48: 3, 50: 2, 52: 1, 62: 1, 64: 2, 67: 3, 69: 4, 71: 5},
+          text: 'The loop starts on G now: left little finger on G, thumb on E. Right hand: thumb on D, little finger on B.',
         },
         h: 'G D Em C G D Em C G D Em C G D Em C G',
         left: LOWG.repeat(4) + 'G2:4',
-        right: LOOPG.repeat(2) + 'r:4 '.repeat(8) + 'D4+G4+B4:4',
+        right:
+          'r B4 A4 B4 D4:3 r r B4 A4 B4 E4:3 r G4:2 B4 A4 A4:3 r E4:2 G4 A4 G4:4 ' + 'r:4 '.repeat(8) + 'G4:4',
       }),
     ],
   },

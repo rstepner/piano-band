@@ -4,13 +4,14 @@ import {$, cur, dreaming, flow, g, paused, save, seq, setCur, setG, src, to} fro
 import {isLong, lacking, left, octaveOff, span, top} from '../music.js';
 import {plays} from '../content/fingers.js';
 import {list} from '../util.js';
-import {crash, ctx, stringsUp, struckAt, vol} from '../sound.js';
+import {crash, ctx, hornsUp, stringsUp, struckAt, vol} from '../sound.js';
 import {band, bandOf} from '../draw/people.js';
 import {bare, clearPage, downs, draw, el, evs, mark, onPage, oops, page, pg, strayed, uncover} from '../draw/sheet.js';
 import {WHO, dance, hideKeys, hold, listens, say, scene, setStage, show, showKeys, strike} from '../draw/stage.js';
 import {coach, posture, startHand, where} from '../draw/hands.js';
 import {aim, arrives, hearMic, level} from '../piano/mic.js';
 import {how, lineup, okey} from './modes.js';
+import {soundsIn} from './bought.js';
 import {
   allowed,
   clock,
@@ -335,6 +336,7 @@ function begin() {
   mark();
   setStage(p);
   if (p.strings) stringsUp();
+  if (soundsIn(p).includes('horns')) hornsUp();
   const visit = secondTime() ? secondVisit(p) : null; // a key for the second time: the next change, or its hard note first
   if (visit?.change) {
     g.plain = visit.r;

@@ -136,6 +136,13 @@ test('an almost empty browser takes the place and the song of the cloud', () => 
     song,
   });
 });
+test('a riff is taken whole, its chords with its tune', () => {
+  const mine = {h: ['C', 'F'], tune: [[0, 4, 64]]},
+    now = {h: ['C', 'G'], tune: [[0, 2, 67]]};
+  assert.deepEqual(both({riff: mine}, {riff: now, riffed: 1}), {riff: now, riffed: 1});
+  assert.deepEqual(both({riff: mine}, {}).riff, mine);
+  assert.deepEqual(carry({}, {riff: mine}, {riff: now}).riff, now);
+});
 test('the song you are writing is taken whole, its chords with its tune', () => {
   const was = {h: ['C', 'Am'], tune: [[0, 4, 64]], n: 1},
     mine = {h: ['C', 'G'], tune: [[0, 2, 67]], n: 1},

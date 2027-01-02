@@ -54,7 +54,14 @@ const SEASONED = {
     line: [],
   },
 };
-const FULL = {...SEASONED, flag: {beat: 1, chords: 1, scales: 1}, star: {gig0: 2}, open: VENUE.length - 1};
+// riffed: the riff after the garage was offered, so it is no part of a sitting
+const FULL = {
+  ...SEASONED,
+  flag: {beat: 1, chords: 1, scales: 1},
+  star: {gig0: 2},
+  open: VENUE.length - 1,
+  riffed: 1,
+};
 // a song of your own, written and rehearsed in every style
 const SONG = {
   song: {h: ['C', 'F', 'G', 'C'], tune: Array.from({length: 16}, (_, i) => [2 * i, 2, [64, 67, 65, 62][i % 4]])},
@@ -890,7 +897,7 @@ export const SCENARIOS = {
   },
   // the dream again, for who was put at lesson 19 and had a bad day: you choose where Career goes on, and every place and star stays
   'dream-again': {
-    store: J({...NEW, from: at('D1'), first: 'L8c', rp: 2, open: 2, star: {gig0: 2}}),
+    store: J({...NEW, from: at('D1'), first: 'L8c', rp: 2, open: 2, star: {gig0: 2}, riffed: 1}),
     async run(t) {
       const kept = ({from, piece, first, rp, open, star, low}) => J([from, piece, first, rp, open, star, low || '']),
         was = kept(await saved(t)),
@@ -4146,7 +4153,7 @@ export const SCENARIOS = {
     store: J({
       ...NEW,
       ...without(through('longAgo'), 'longAgo', {0: 1, 1: 1, 2: 1, 3: 1}), // played, and its tune not yours yet: that is next
-      ...{passed: {bunsRest: 1, lightlyRow: 2}, open: 1, star: {gig0: 2}, flag: {beat: 1}},
+      ...{passed: {bunsRest: 1, lightlyRow: 2}, open: 1, star: {gig0: 2}, riffed: 1, flag: {beat: 1}},
       fin: {susannaChords: 1},
     }),
     async run(t) {
@@ -4204,7 +4211,7 @@ export const SCENARIOS = {
     store: J({
       ...NEW,
       ...doneTo(14),
-      ...{open: 2, star: {gig0: 2, gig1: 2}, flag: {beat: 1, chords: 1, scales: 1}},
+      ...{open: 2, star: {gig0: 2, gig1: 2}, riffed: 1, flag: {beat: 1, chords: 1, scales: 1}},
     }),
     async run(t) {
       const page = () => words(t, SEL.warm),
@@ -4322,7 +4329,7 @@ export const SCENARIOS = {
       must('its first part comes right after the show: ' + strip, strip.includes('Up to the long notes'));
       must('it is picked', (await saved(t)).picked.mary === 'clair');
       // the lesson on two chords has its drill first
-      const mic = {...NEW, ...doneTo(8), open: 1, star: {gig0: 2}, flag: {beat: 1}};
+      const mic = {...NEW, ...doneTo(8), open: 1, star: {gig0: 2}, riffed: 1, flag: {beat: 1}};
       await t.evalIn(([k, s]) => (localStorage[k] = s), [KEY, J(mic)]);
       await t.reload();
       await lesson(t);
@@ -4352,7 +4359,7 @@ export const SCENARIOS = {
     store: J({
       ...NEW,
       ...doneTo(5),
-      ...{open: 1, star: {gig0: 2}, flag: {beat: 1}},
+      ...{open: 1, star: {gig0: 2}, riffed: 1, flag: {beat: 1}},
       fin: {maryLeft: 1},
       last: {maryLeft: '2026-01-14'},
       back: {maryLeft: ['2026-01-14', 0]}, // due today
@@ -5791,7 +5798,7 @@ export const SCENARIOS = {
   },
   // the soloist has the first half of the tune and you the second, over your chords all the way
   duet: {
-    store: J({...NEW, ...doneTo(upTo(1)), open: 1, star: {gig0: 2}, fin: {L6b: 1}, pace: {L6b: 0.7}}),
+    store: J({...NEW, ...doneTo(upTo(1)), open: 1, star: {gig0: 2}, riffed: 1, fin: {L6b: 1}, pace: {L6b: 0.7}}),
     async run(t) {
       const beat = {beat: 700, ledBeat: gigBeat('sg2'), until: '#warm:not([hidden])'};
       // before the gig, what it is about: the three chords, at your own pace and then in time
@@ -5853,6 +5860,74 @@ export const SCENARIOS = {
         await t.tap('music');
         await t.tap('leave');
       }
+    },
+  },
+  // your riff: the sitting after the garage gig offers it once. A card is heard and taken, the tune is played, and it is in the songbook
+  riff: {
+    front: true,
+    store: J({
+      ...NEW,
+      ...doneTo(upTo(0)),
+      ...{open: 1, star: {gig0: 2}, flag: {beat: 1}},
+      fin: {maryEven: 1, odeEven: 1, buns: 1},
+      last: {maryEven: '2026-01-13', odeEven: '2026-01-14', buns: '2026-01-14'}, // the gig was yesterday
+    }),
+    async run(t) {
+      const page = () => words(t, SEL.warm),
+        name = () => words(t, '#warm .tell h2'),
+        before = J(await saved(t)),
+        offered = async () => (await saved(t)).day[1].some(([what]) => what === 'riff'),
+        put = async save => {
+          await t.evalIn(([k, s]) => (localStorage[k] = s), [KEY, J(save)]);
+          await t.reload();
+          await t.evalIn(async () => (await import('/js/screens/front.js')).front());
+        };
+      await t.enter('career');
+      await passTurn(t);
+      must('the page with the pen: ' + (await page()), (await name()) === 'Your riff');
+      must('what it is', (await page()).includes('Two bars of your own, and the drummer plays along.'));
+      await t.tap('warmGo');
+      must('one pick', (await words(t, '#write .learn')) === 'Pick two bars. They are yours.');
+      must('of three cards, and no more', (await t.all('#write [data-card]', 'card')).length === 3);
+      must('no other bars, and nothing to record', !(await shown(t, '#write [data-slot], #write [data-wr=rec]')));
+      const sounds = await t.evalIn(() => robot.sounds());
+      await t.tap('#write [data-card="1"]');
+      await t.adv(1000, 'the card plays');
+      must('a card is heard', (await t.evalIn(() => robot.sounds())) > sounds);
+      await t.tap('#write [data-wr=take]');
+      const {riff, song, draft} = await saved(t);
+      must('it is kept at once: ' + J(riff), riff.h.join() === 'C,F' && riff.tune.length > 4);
+      must('and is no song', !song && !draft);
+      must('now the part is the tune: ' + (await page()), (await name()) === 'Your riff');
+      must('said in words', (await page()).includes('Your two bars four times, and then C.'));
+      await t.tap('warmGo');
+      const two = riff.tune.map(([, d]) => d);
+      await t.play('riff', {dur: [...two, ...two, ...two, ...two, 4], ledBeat: 60000 / 84, every: 1e9});
+      await t.adv(300);
+      const after = await saved(t);
+      must('it was played', after.fin.riff === 1 && after.last.riff === '2026-01-15');
+      must('and waits for no return', !after.back?.riff);
+      must('the day goes on: ' + (await page()), (await name()) !== 'Your riff');
+      await t.evalIn(async () => (await import('/js/screens/rehearse.js')).openSongbook());
+      const rows = await t.all('#card [data-practise]', 'practise');
+      must('it is in the songbook: ' + rows, rows.includes('riff'));
+      // passed over, it does not come again, and the songbook still has it
+      await put(JSON.parse(before));
+      await t.enter('career');
+      await passTurn(t);
+      must('offered anew', (await name()) === 'Your riff');
+      await t.tap('warmSkip');
+      must('the lesson comes next: ' + (await page()), (await name()) !== 'Your riff');
+      const skipped = await saved(t);
+      must('nothing was written', !skipped.riff && skipped.riffed === 1);
+      await put({...skipped, day: undefined});
+      await t.enter('career');
+      must('the next day has none: ' + J((await saved(t)).day[1]), !(await offered()));
+      // not on the day of the gig itself
+      const today = '2026-01-15';
+      await put({...JSON.parse(before), last: {odeEven: today, buns: today, bellsEven: today}});
+      await t.enter('career');
+      must('nor on the day of the gig', !(await offered()) && !(await saved(t)).riffed);
     },
   },
   // your own song: four picks of two bars, then a tune you play, and it stands on the page

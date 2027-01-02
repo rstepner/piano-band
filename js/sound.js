@@ -230,10 +230,10 @@ export const root = ch => {
 };
 // A part is over: its last chord, soft and rolled. It comes many times in a sitting, so it is quieter than your own playing.
 // It has died away within a second, before the microphone listens again.
-export const chime = p => {
+export const chime = (p, at = ctx.currentTime) => {
   const ch = p?.h?.at(-1) || 'C',
     r = 48 + ((pc(ch) + 12) % 12);
-  [r, r + 7, r + 12 + chordOf(ch).mid].forEach((m, k) => pno(m, ctx.currentTime + k * 0.07, 0.6, 0.13));
+  [r, r + 7, r + 12 + chordOf(ch).mid].forEach((m, k) => pno(m, at + k * 0.07, 0.6, 0.13));
 };
 
 // The orchestra of the dream, quiet under your piano. pad: a note that swells and dies. orch: what group k plays on beat b (strings, low strings, woodwind, brass with timpani).
@@ -256,6 +256,15 @@ function pad(type, m, t, len, v, cut) {
   o.start(t);
   o.stop(t + len + 0.03);
 }
+// The brass of it: the root, the fifth and the octave of a chord. The horns from the shop are the same. rich: with the recordings
+export function horns(ch, t, len, rich = real('orchestra')) {
+  const r = (pc(ch) + 12) % 12;
+  for (const m of [r + 48, r + 55, r + 60])
+    rich ? rec.brass(out, m, t, len) : pad('sawtooth', m, t, len, 0.045, 1000);
+}
+export const hornsUp = () => {
+  if (ctx && src !== 'mic') rec.load(ctx, 'orchestra');
+};
 export function orch(k, ch, t, per, b) {
   const r = (pc(ch) + 12) % 12,
     c = [r, r + (ch.endsWith('m') ? 3 : 4), r + 7],
@@ -275,7 +284,7 @@ export function orch(k, ch, t, per, b) {
       if (half) rec.strings(out, root(ch) + (b ? 19 : 12), t, len, 0.77);
     } else if (k === 2) rec.flute(out, c[[0, 1, 2, 1][b % 4]] + (r > 5 ? 60 : 72), t, Math.min(1.2, per * 0.95), 0.41);
     else {
-      if (b === 0) [r + 48, r + 55, r + 60].forEach(m => rec.brass(out, m, t, Math.min(1.4, per * 1.2)));
+      if (b === 0) horns(ch, t, Math.min(1.4, per * 1.2), true);
       if (half) rec.timpani(out, r + (r < 3 ? 48 : 36), t, b ? 0.3 : 0.52);
     }
     return;
@@ -287,7 +296,7 @@ export function orch(k, ch, t, per, b) {
   } else if (k === 2)
     pad('triangle', c[[0, 1, 2, 1][b % 4]] + (r > 5 ? 60 : 72), t, Math.min(1.2, per * 0.95), 0.06, 2600);
   else {
-    if (b === 0) [r + 48, r + 55, r + 60].forEach(m => pad('sawtooth', m, t, Math.min(1.4, per * 1.2), 0.045, 1000));
+    if (b === 0) horns(ch, t, Math.min(1.4, per * 1.2), false);
     if (half) tone('sine', hz(root(ch)) * 1.5, hz(root(ch)), t, 0.5, b ? 0.2 : 0.35);
   }
 }

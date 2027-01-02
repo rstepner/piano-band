@@ -65,6 +65,10 @@ One thin version of a big piece: plain chords first, then more detail each time.
 The song the player writes in the game. The gigs from the send-off on ask for it.
 _Avoid_: Added song (that one comes from a file)
 
+**Riff**:
+Two bars of your own, written after the garage.
+_Avoid_: your own song, solo
+
 **Level**:
 The first lesson the player is not through with yet. The profile shows it. A key has a level too: see **key level**.
 _Avoid_: Using it for a place or a lesson

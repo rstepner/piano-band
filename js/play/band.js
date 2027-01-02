@@ -10,6 +10,7 @@ import {
   ctx,
   guitar,
   hat,
+  horns,
   kick,
   orch,
   pluck,
@@ -23,7 +24,8 @@ import {barFrom, barLen, barNo, chordOf, inBar, mine, pc, song, span} from '../m
 import {band} from '../draw/people.js';
 import {inStay} from './jobs.js';
 import {heard} from './touch.js';
-import {earned, fill, more, rich} from './ladder.js';
+import {answers, backbeat, soundsIn} from './bought.js';
+import {bassNote, earned, fill, more, rich} from './ladder.js';
 import {turnIn} from './react.js';
 import {feel} from './change.js';
 import {GROOVES} from '../content/grooves.js';
@@ -69,7 +71,8 @@ function room(p, x) {
 // It is true as well for a song with strings: they are all of its band.
 // A tune that names its groove has the pattern of it (content/grooves.js), if there is one for this length of bar.
 // bare: no hi-hat. So the drummer alone plays less (react.js).
-export function groove(p, x, ch, T, per, n, more, bare) {
+// own: the sounds from the shop that are heard in it (bought.js).
+export function groove(p, x, ch, T, per, n, more, bare, own = soundsIn(p)) {
   if (p.strings) {
     if (n > 0) for (const [low, m, len, v] of bows(p, x)) bow(low, m, T, len * per, v);
     return true;
@@ -101,12 +104,27 @@ export function groove(p, x, ch, T, per, n, more, bare) {
   }
   if (n > 0) {
     if (strong) kick(T);
-    else if (beat) snare(T);
+    else if (beat) backbeat(own, T);
     if (!bare) hat(T, on ? 0.14 : 0.08);
+    if (!bare && own.includes('horns') && answers(p, x, b, len)) horns(ch, T, per * 0.45);
     if (more?.()) return true;
   }
-  if (n > 1 && (p.big ? beat : strong)) bass(root(ch), T, per * Math.min(p.big || len === 3 ? 2 : 1.6, room(p, x)));
+  // the walking bass counts in plain bars, and a chord with a low note of its own keeps that one
+  if (own.includes('walk') && !p.big && !p.meters && !ch.includes('/')) {
+    const m = n > 1 && bassNote(b, ch, p);
+    if (m) bass(m, T, per * Math.min(0.95, room(p, x)));
+  } else if (n > 1 && (p.big ? beat : strong))
+    bass(root(ch), T, per * Math.min(p.big || len === 3 ? 2 : 1.6, room(p, x)));
   if (n > 2 && on && b % (p.big || len) !== 0) guitar(ch, T);
+}
+// The big ending from the shop, after the last note of piece p: the last chord once more, with a crash, by the n who play. chime() in sound.js has it on the piano.
+const RING = 1.6; // seconds
+export function bigEnd(p, T, n) {
+  const ch = p.h.at(-1);
+  kick(T);
+  crash(T);
+  if (n > 1) bass(root(ch), T, RING);
+  if (n > 2) guitar(ch, T, RING);
 }
 // A friend from next door strums the chords under a tune of single notes, until the guitarist is in. The friend is no member: not on the stage, and not in band().
 // Not by microphone, which hears the room. joined: how many of your band have joined

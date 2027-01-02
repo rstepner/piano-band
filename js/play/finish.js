@@ -120,7 +120,8 @@ import {
 import {end, keepSlips} from './clock.js';
 import {buttons} from '../screens/page.js';
 import {stopTeaching} from './teach.js';
-import {upTo} from './band.js';
+import {bigEnd, upTo} from './band.js';
+import {soundsIn} from './bought.js';
 import {LESSONS, allOf, lesson, stepsOf} from '../content/lessons.js';
 import {joined} from '../scenes/scenes.js';
 import {ROOM} from '../content/venues.js';
@@ -238,11 +239,19 @@ function keepMissed() {
   missedNotes = new Set([...g.bad].map(pg));
   halfMissed = someGone(g.ev, g.bad, g.gone);
 }
+// The run is over: a last soft chord. After a whole tune, with the big ending from the shop, the band has it too. When you lead, the last note has only begun, so the band waits for its end.
+function lastChord() {
+  const {p, n, lead} = g,
+    now = ctx.currentTime;
+  chime(p);
+  if (!n || p.part || kind(p) !== 'Tune' || g.bars || g.hear || g.i < g.ev.length) return;
+  if (soundsIn(p).includes('ending')) bigEnd(p, lead ? now : now + Math.min(1.5, p.ev.at(-1).d * g.per), n);
+}
 // the run is over: a last soft chord, and the band stays on the stage as it was
 function curtain() {
   keepMissed();
   const n = g.n;
-  chime(g.p);
+  lastChord();
   end();
   show(n);
 }
@@ -403,7 +412,7 @@ function finishInSet(run) {
   seq.joined += provedBeat(run);
   seq.did = jobDone(seq.job, g, run);
   if (seq.booking) tellHow(run.said); // a booking says what a tune says
-  chime(g.p);
+  lastChord();
   seqNext(run, g.n);
 }
 

@@ -51,7 +51,7 @@ const {barFrom, barLen, barNo, chordName, chordOf, inBar, inHand, lacking, layou
 const {tune} = await import('../js/content/tune.js');
 const {SETS} = await import('../js/samples.js');
 const {sheet} = await import('../js/draw/engrave.js');
-const {END, PICKS, STYLE, choices, own} = await import('../js/content/own.js');
+const {END, PICKS, STYLE, choices, own, riffs} = await import('../js/content/own.js');
 const {readFile} = await import('../js/content/musicxml.js');
 const {addSong, addedSong, build, dropSong} = await import('../js/content/added.js');
 const {bows} = await import('../js/content/strings.js');
@@ -2727,7 +2727,7 @@ test('after the finale a tune, your own music, a solo and a key take turns, also
   Object.assign(save, hall);
   const first = kinds();
   turns(first);
-  assert.equal(first[0].id, newSongs().find(p => p.id !== 'own').id, 'the first of the new songs');
+  assert.equal(first[0].id, newSongs().find(p => !['own', 'riff'].includes(p.id)).id, 'the first of the new songs');
   assert.deepEqual([first[2].id, first[6].id, first[3].id], ['L23c', 'L25b', 'C1']);
   assert.equal(beyondSays(3), 'A new key: C major');
   save.keys = {C: {level: 1, day: '2026-01-01'}};
@@ -2885,6 +2885,49 @@ test('a long break is four days without the piano, a longer one two weeks, and w
   assert.equal(after({mary: ago(40)}, [ago(3), [], [], 0]), false, 'a sitting three days ago');
   assert.equal(after({mary: ago(40)}, [ago(0), [], [], 0]), true, 'the sitting of today');
   Object.assign(save, {last, day});
+});
+test('your riff has only what the garage taught, whichever card you take, and never comes back by itself', async () => {
+  const {asks, taughtAt} = await import('../js/content/asks.js'),
+    {isPiece} = await import('../js/content/pieces.js'),
+    garage = LESSONS.filter(l => VENUE[0].ids.includes(l.id)),
+    had = new Set(garage.flatMap(l => l.parts.filter(p => p.ev).flatMap(p => [...asks(p)]))),
+    was = {...save};
+  delete save.riff;
+  assert.ok(!isPiece('riff') && !byId('riff'), 'none before it is written');
+  for (let i = 0; i < 300; i++) {
+    const cards = riffs();
+    assert.equal(new Set(cards.map(c => JSON.stringify(c))).size, 3, 'three cards');
+    assert.deepEqual(cards.map(c => c.h.join(' ')).sort(), ['C F', 'C G', 'C G']);
+    for (const {h, tune} of cards) {
+      const what = `${h}: ${JSON.stringify(tune)}`;
+      let at = 0;
+      for (const [p, d, m] of tune) {
+        assert.equal(p, at, what);
+        at += d;
+        assert.ok([60, 62, 64, 65, 67].includes(m), what);
+        const {bass, mid} = chordOf(h[Math.floor(p / 4)]);
+        if (p % 2 === 0) assert.ok([0, mid, 7].includes((m - bass + 120) % 12), `${what} on beat ${p}`);
+      }
+      assert.equal(at, 8, what);
+      save.riff = {h, tune};
+      const p = byId('riff');
+      assert.ok(isPiece('riff') && p.t === 'Your riff', what);
+      assert.equal(p.ev.at(-1).p + p.ev.at(-1).d, 36, 'four times two bars, and one of C');
+      assert.equal(p.ev.length, 4 * tune.length + 1);
+      assert.equal(p.h.length, 9);
+      assert.deepEqual(
+        [...asks(p)].filter(x => !had.has(x)),
+        [],
+        what,
+      );
+    }
+  }
+  assert.equal(taughtAt('riff'), LESSONS.indexOf(garage.at(-1)));
+  Object.assign(save, {back: {}, fin: {}});
+  assert.equal(keepComing(byId('riff'), true, false), '');
+  assert.deepEqual(save.back, {});
+  Object.keys(save).forEach(k => delete save[k]);
+  Object.assign(save, was);
 });
 test('your own song fits together, whichever cards you take', () => {
   const one = list => list[Math.floor(Math.random() * list.length)];
@@ -4422,8 +4465,8 @@ test('the songbook: no new tune asks for a key, a time, a length of note, a hand
   const {SONGBOOK} = await import('../js/content/pieces.js'),
     {asks, taughtAt} = await import('../js/content/asks.js'),
     had = new Set();
-  // your own song has no notes yet
-  const tunes = SONGBOOK.filter(p => p.id !== 'own' && !p.added);
+  // your own song and your riff have no notes yet
+  const tunes = SONGBOOK.filter(p => !['own', 'riff'].includes(p.id) && !p.added);
   LESSONS.forEach((l, i) => {
     for (const p of l.parts) if (p.ev) asks(p).forEach(x => had.add(x));
     for (const {id, t} of tunes.filter(p => taughtAt(p.id) === i)) {

@@ -8,6 +8,7 @@ import {SOLOIST} from '../content/members.js';
 import {band, bandOf} from '../draw/people.js';
 import {pm, tempo} from './modes.js';
 import {rounds, tuneLast} from './part.js';
+import {backbeat, soundsIn} from './bought.js';
 import {canGrow, heldNow, heldOf} from './progress.js';
 import {goesWell} from './react.js';
 import {heard} from './touch.js';
@@ -82,10 +83,10 @@ export function rich(x, ch, T) {
   return true;
 }
 // The note of the bass on half beat x, if it has one: it walks along the chord, and when your left hand plays it plays those notes with you.
-const yours = x => /[lb]/.test(g.p.side || '') && g.ev.find(e => e.p === x)?.n[0].m;
-export const bassNote = (x, ch) => {
-  const b = x % g.p.bar;
-  if (yours(x)) return yours(x) - 12;
+const yours = (x, p = g.p) => /[lb]/.test(p.side || '') && g.ev.find(e => e.p === x)?.n[0].m;
+export const bassNote = (x, ch, p = g.p) => {
+  const b = x % p.bar;
+  if (yours(x, p)) return yours(x, p) - 12;
   return b % 1 === 0 && root(ch) + [0, chordOf(ch).mid, 0, 7][b % 4];
 };
 
@@ -97,8 +98,9 @@ export function more(x, ch, T) {
     bar = barNo(p, x);
   if (!goesWell(bar) || p.change || p.groove || p.big || p.meters) return false;
   if (bar % 4 === 3 && b >= barLen(p, bar) - 1) {
-    if (x % 1) snare(T);
-    if (!p.swing) snare(T + g.per / 4);
+    const own = soundsIn(p);
+    if (x % 1) backbeat(own, T);
+    if (!p.swing) backbeat(own, T + g.per / 4);
   }
   const m = bassNote(x, ch);
   if (m) bass(m, T, g.per * 0.95);
@@ -121,8 +123,9 @@ export function earned(x, ch, T) {
     v = well ? 1 : SOFTER;
   if (g.level < 2 && well) return false; // more() has the same roll
   if (bar % 4 === 3 && b >= barLen(p, bar) - 1) {
-    if (x % 1) snare(T, v);
-    snare(T + g.per / 4, v);
+    const own = soundsIn(p);
+    if (x % 1) backbeat(own, T, v);
+    backbeat(own, T + g.per / 4, v);
   }
   if (g.level < 2) return false;
   const m = bassNote(b, ch);

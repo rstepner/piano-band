@@ -1,9 +1,10 @@
 // The bookings: the list of gigs to choose from, and the shop their money goes to. Two pages in the place of home.
 
-import {$, calm, flow, g, to} from '../state.js';
+import {$, calm, flow, g, src, to} from '../state.js';
 import {ctx, pno, rouse} from '../sound.js';
 import {BOOKED, HALL, VENUE, gigInText} from '../content/venues.js';
 import {SHELVES} from '../content/shop.js';
+import {MEMBERS} from '../content/members.js';
 import {confetti, ic, tableau} from '../draw/art.js';
 import {allLooks, band, image, member, you} from '../draw/people.js';
 import {frame, scene} from '../draw/places.js';
@@ -12,7 +13,8 @@ import {fee, offers, opened, shut, tip, titleOf} from '../play/bookings.js';
 import {jobOf} from '../play/jobs.js';
 import {lastOpen} from '../play/progress.js';
 import {learnSong} from '../play/rehearsal.js';
-import {buy, inUse, money, owns, swapped, use, wearing} from '../play/shop.js';
+import {buy, inUse, look, money, owns, swapped, use, wearing} from '../play/shop.js';
+import {hush, playSound} from '../play/tape.js';
 import {win} from './edges.js';
 import {openPage, view} from './page.js';
 import {arrive} from './rehearse.js';
@@ -50,7 +52,8 @@ function closed() {
 
 // ---------- the shop ----------
 let on = 0, // the shelf you are at
-  tried = ''; // the thing you try on, not yours yet
+  tried = '', // the thing you try on, not yours yet
+  told = ''; // the sound you heard last: the line under the shelf is about it
 
 // id: the thing to show at once
 function openShop(id = '') {
@@ -58,7 +61,21 @@ function openShop(id = '') {
   allLooks();
   on = id ? SHELVES.findIndex(s => s.items.some(x => x.id === id)) : 0;
   tried = id;
+  told = '';
   shop();
+}
+// Two bars with sound id, as the band would play with it and with what is in use. They stop when the shop goes. Not by microphone, where the band plays without these sounds.
+// Who has to be in for it plays along here, also before they join.
+function sample(id) {
+  if (src === 'mic') return;
+  const now = look('sound'),
+    {who} = SHELVES[on].items.find(x => x.id === id);
+  rouse();
+  playSound(id, [...new Set([...now, id])], Math.max(band(), who + 1), {
+    get hidden() {
+      return !!g || view() !== 'shop';
+    },
+  });
 }
 // a picture of the thing by itself
 const PICTURE = {
@@ -69,14 +86,25 @@ const PICTURE = {
       : `<svg viewBox="-60 -172 120 178">${wearing('clothes', id, () => member(Math.max(0, band() - 1)))}</svg>`,
   stage: id =>
     `<svg viewBox="${{lights: '100 40 250 200', spots: '60 40 200 200', star: '340 30 208 214'}[id]}"><image href="art/stage-${id}.webp" width="844" height="450"/></svg>`,
+  sound: ic,
 };
-// What a thing is good for: more coins for each booking, and one that it opens. Of a prize, how you win it. With no thing chosen, what all of it is for.
-function perk(thing) {
-  if (!thing) return '<p class="perk">What is in use makes every booking pay more</p>';
-  const {id, pays, prize} = thing;
+// What a thing is good for: a booking that it opens, and in small letters the coins it adds to each of them. Of a sound, what you hear. Of a prize, how you win it. With no thing chosen, what all of the shelf is for.
+function perk(shelf, thing) {
+  if (!thing)
+    return `<p class="perk">${shelf.id === 'sound' ? 'Tap one to hear it in a tune of yours' : 'What is in use makes every booking pay more'}</p>`;
+  const {id, pays, prize, hear, who} = thing;
+  if (hear) {
+    const but =
+      src === 'mic'
+        ? 'By microphone the band plays without it.'
+        : band() > who
+          ? ''
+          : `For when your ${lower(MEMBERS[who].name)} is in.`;
+    return `<p class="perk">${hear}${but && ` <small>${but}</small>`}</p>`;
+  }
   if (prize) return `<p class="perk">Pass the ${lower(VENUE[HALL].name)} gig to win it</p>`;
   const p = opened(id);
-  return `<p class="perk">Every booking pays ${pays}% more${p ? `, opens ${titleOf(p.id)}` : ''}</p>`;
+  return `<p class="perk">${p ? `Opens ${titleOf(p.id)} ` : ''}<small>Every booking pays ${pays}% more</small></p>`;
 }
 // The one button: buy what you try on, or see the bookings that pay for it, or the road that leads to a prize. Once it is yours it leads back to them.
 function button(now, news) {
@@ -110,7 +138,7 @@ export function shop(news) {
           return `<button data-thing="${id}" aria-pressed="${id === tried || used}" aria-label="${name}, ${own ? (used ? 'in use' : 'yours') : prize ? `closed. ${VENUE[HALL].name}` : price + ' coins'}" class="${own ? 'own' : ''}${!own && price > money() ? ' dear' : ''}${id === tried ? ' try' : ''}">${PICTURE[shelf.id](id)}<span class="${own ? 'tick' + (used ? ' on' : '') : prize ? 'prize' : 'coins'}">${own ? ic('ok') : prize ? `${ic('lock')}${VENUE[HALL].name}` : coins(price)}</span></button>`;
         })
         .join('')}</div>` +
-      perk(now) +
+      perk(shelf, now || shelf.items.find(x => x.id === told)) +
       button(now, news) +
       `</div></div>`,
   );
@@ -123,6 +151,7 @@ $('card').addEventListener('click', e => {
     at = hit('[data-shelf]'),
     item = hit('[data-thing]'),
     want = hit('[data-want]');
+  if (view() === 'shop') hush(); // what you heard of a sound
   if (gig) return learnSong(offers()[gig.gig]);
   if (want) return openShop(want.want);
   if (hit('[data-shop]')) return openShop();
@@ -130,16 +159,22 @@ $('card').addEventListener('click', e => {
   if (hit('[data-road]')) return to.path();
   if (at) {
     on = +at.shelf;
-    tried = '';
+    tried = told = '';
     return shop();
   }
   if (item) {
-    if (owns(item.thing)) {
-      use(SHELVES[on], item.thing);
+    const shelf = SHELVES[on],
+      id = item.thing;
+    if (owns(id)) {
+      use(shelf, id);
       dressUp();
       tried = '';
-    } else tried = tried === item.thing ? '' : item.thing;
-    return shop();
+    } else tried = tried === id ? '' : id;
+    const plays = shelf.id === 'sound' && (tried === id || inUse(shelf, id)); // not when it is put away
+    told = plays ? id : '';
+    shop();
+    if (plays) sample(id);
+    return;
   }
   if (hit('[data-buy]')) {
     const shelf = SHELVES[on];

@@ -289,7 +289,9 @@ export function daySays(ahead, minutes = () => 0) {
     };
   }
   if (!old) return {name: 'Today', line: newLine(`${name}.`, time, untilGig())};
-  const both = ahead().some(as => !['back', 'key', 'encore', 'read', 'ear', 'riff'].includes(as[0]) && !isOf(old)(as));
+  const both = ahead().some(
+    as => !['back', 'key', 'encore', 'read', 'ear', 'riff'].includes(as[0]) && !isOf(old)(as),
+  );
   return {name: 'Today', line: newLine(both ? `${name}. First, ${lower(whyNow(old))}.` : `${whyNow(old)}.`, time)};
 }
 // Today stopped in the middle of lesson l, as it was too long for one day.

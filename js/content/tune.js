@@ -11,6 +11,7 @@
 // h            the band's chords, one per bar, or one per hb beats
 // swing        eighths are printed even and played long and short
 // groove       what the band plays: a name in grooves.js. None: the plain beat
+// feel         of the loop in one of its styles: the word said before it (STYLES in pop.js). styles: true on the piece that they follow
 // stop         true: the band is silent wherever no note of the page sounds, in either hand. Leave that silence clean, and a cymbal brings everybody back (slot() in play/band.js).
 // calls        [bar, ...] the band plays these bars and you listen. Bars count from 0. They are written as any other bar.
 // jam          {bars: [bar, ...], notes: 'C Eb F'} bars for your own solo, where these notes are right in any octave. Write the left hand only,

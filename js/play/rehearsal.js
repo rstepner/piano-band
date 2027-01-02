@@ -590,7 +590,9 @@ export function plan() {
     met = [next, back && byId(back.id)].filter(Boolean).map(short), // no tune twice, and no other version of one
     riffKnown = save.riff && save.fin.riff ? [byId('riff')] : [],
     here = LESSONS.indexOf(lessonNow()), // -1 when you are through with all
-    pool = lastTaught(here >= 0 ? (known.length >= KNOWN ? [...known, ...riffKnown] : []) : VENUE[lastOpen()].gig.map(byId)).filter(
+    pool = lastTaught(
+      here >= 0 ? (known.length >= KNOWN ? [...known, ...riffKnown] : []) : VENUE[lastOpen()].gig.map(byId),
+    ).filter(
       p => !met.includes(short(p)) && !needsTime(p), // those come one a day, with their own try
     ),
     close = pool.filter(p => taughtAt(p.id) < here && taughtAt(p.id) >= here - NEAR),
@@ -926,7 +928,7 @@ const MAKE = {
   // your riff: a page with the pen until you have written it, and then the tune (content/own.js)
   riff: () => ({
     ...(save.riff
-      ? tune(byId('riff'), {what: 'Your two bars four times, and then C. The drummer plays along.', why: ''})
+      ? tune(byId('riff'), {what: 'Your two bars four times, and then C.', why: ''})
       : {
           sign: 'pen',
           name: 'Your riff',
@@ -949,8 +951,10 @@ function lessonAt() {
   return now.lesson || (['step', 'bit', 'redo'].includes(as?.[0]) && lessonOf(as[1]));
 }
 // Your riff is offered once (save.riffed, see signs()), from the day after the garage gig on. Not on the day that you played that gig. No lesson and no gig asks for it (ADR 0004).
-const riffNow = () =>
-  gigPassed(0) && !save.riff && !save.riffed && !setOf(0).every(id => lastDay(id) === today()) ? [MAKE.riff()] : [];
+function riffNow() {
+  const justNow = setOf(0).every(id => lastDay(id) === today());
+  return gigPassed(0) && !save.riff && !save.riffed && !justNow ? [MAKE.riff()] : [];
+}
 // All the parts of a new day. After a longer break it is lighter: the keys are left out, and no more of the road comes in their place.
 function newDay() {
   const due = comeBack(),
@@ -1091,7 +1095,11 @@ function countsToday() {
     rest = day
       ? day.parts
           .map(([id, ...as], i) => ({...MAKE[id](...as), done: day.done[i]}))
-          .filter(p => p.done || ['back', 'key', 'fix', 'reunion', 'solo', 'encore', 'read', 'ear', 'riff'].includes(p.as[0]))
+          .filter(
+            p =>
+              p.done ||
+              ['back', 'key', 'fix', 'reunion', 'solo', 'encore', 'read', 'ear', 'riff'].includes(p.as[0]),
+          )
       : [...warm.filter(p => p && p.id !== tuneOf(l).id), ...alsoBack(warm, [l])],
     parts = [...rest.filter(p => p.done), ...all, ...rest.filter(p => !p.done)],
     k = parts.findIndex(p => !p.done);
