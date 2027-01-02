@@ -328,6 +328,29 @@ test('a tune that goes slower for one run is practice, whatever its speed', asyn
   assert.equal(at(slowest(p) + 1), 'near');
   md.bpm = was;
 });
+test('a speed that the band took from you is kept for the next run, and never a faster one', async () => {
+  const {save} = await import('../js/state.js'),
+    {keepSlow, pickUp, slowest} = await import('../js/play/modes.js'),
+    was = JSON.stringify([save.pace, save.mode, save.fin]),
+    lessonTune = byId('L3b'),
+    other = {id: 'noLesson', bpm: 100, q: 1, ev: []};
+  delete save.pace;
+  save.mode = {};
+  save.fin = {};
+  const first = tempo(lessonTune);
+  keepSlow(lessonTune, 0.8 * first);
+  assert.ok(Math.abs(tempo(lessonTune) - 0.8 * first) <= 1, 'a tune of a lesson keeps its share');
+  keepSlow(lessonTune, first);
+  assert.ok(tempo(lessonTune) < first, 'it does not go faster by this');
+  pickUp(lessonTune, tempo(lessonTune), true);
+  assert.equal(tempo(lessonTune), slowest(lessonTune), 'a good run brings it up again');
+  save.mode[lessonTune.id] = {bpm: 60};
+  keepSlow(lessonTune, 50.4);
+  assert.equal(tempo(lessonTune), 50, 'a speed you chose yourself changes');
+  keepSlow(other, 72.6);
+  assert.equal(save.mode.noLesson.bpm, 73, 'any other tune keeps its speed');
+  [save.pace, save.mode, save.fin] = JSON.parse(was).map(x => x ?? undefined);
+});
 test('a hand that did not play is named, with its note', async () => {
   const {newRound, review, tale} = await import('../js/play/tale.js'),
     p = byId('goodKing'),

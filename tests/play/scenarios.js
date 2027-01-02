@@ -2216,6 +2216,7 @@ export const SCENARIOS = {
       await t.tap('big');
       await passTurn(t);
       await t.tap('warmGo');
+      await t.adv(100);
       // the first note after a count-in is on the beat, and then each comes when this player is ready. The speaker is 30 ms late, and the message takes 6
       const {stops, led, per} = await t.evalIn(async beat => {
         const [state, sound] = await Promise.all([import('/js/state.js'), import('/js/sound.js')]),
