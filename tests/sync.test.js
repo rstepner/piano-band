@@ -64,6 +64,19 @@ test('how often a tune came back and held: the larger number counts, and an old 
   assert.deepEqual(both({held: {mary: 2, star: 1}}, {held: {mary: 1}}).held, {mary: 2, star: 1});
   assert.deepEqual(both({}, {held: {mary: 3}}).held, {mary: 3});
 });
+test('the name of the band: one that was skipped never takes a name away, and of two names the one in the cloud counts', () => {
+  const named = bandName => ({bandName});
+  for (const [mine, cloud, want] of [
+    ['Loose Strings', undefined, 'Loose Strings'],
+    [undefined, 'Loose Strings', 'Loose Strings'],
+    ['Loose Strings', '', 'Loose Strings'],
+    ['', 'Loose Strings', 'Loose Strings'],
+    ['Loose Strings', 'Three Chords', 'Three Chords'],
+    ['', undefined, ''],
+  ])
+    assert.equal(both(named(mine), named(cloud)).bandName, want);
+  assert.equal(carry({}, named('Loose Strings'), named('')).bandName, 'Loose Strings', 'two tabs');
+});
 test('the sitting of today: the later day counts, and on the same day the one that is further on', () => {
   const day = (on, k) => ({day: [on, [['step', 'L1', 0]], [+!!k], k]});
   assert.deepEqual(both(day('2026-01-14', 1), day('2026-01-15', 0)), day('2026-01-15', 0));

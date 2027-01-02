@@ -16,8 +16,6 @@ const NAMES = [
     'Left Hand Club',
     'The Late Pickup',
     'Three Chords',
-    'Porch Light',
-    'Eight to the Bar',
   ],
   SHOWN = 3,
   MOST = 20; // letters
@@ -42,7 +40,7 @@ const draw3 = () => {
 export const naming = () => !!$('bandname');
 // never asked before, and there is a band
 export const askName = () => save.bandName === undefined && band() > 0 && nameBand();
-// The page itself. then(): what comes after it. Later and an empty field change nothing, and it does not come by itself again.
+// The page itself. then(): what comes after it. Later, which is Back when there is a name already, and an empty field change nothing, and it does not come by itself again.
 export function nameBand(then) {
   if (naming()) return;
   const had = bandName();
@@ -50,7 +48,7 @@ export function nameBand(then) {
     'beforeend',
     `<dialog id="bandname" aria-labelledby="bandnameh"><div class="stand"></div><form><h2 id="bandnameh" tabindex="-1" autofocus>What is your band called?</h2><div class="ideas">${draw3()
       .map(x => `<button type="button" aria-pressed="false">${x}</button>`)
-      .join('')}</div><input aria-label="The name of your band" maxlength="${MOST}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Or type your own" value="${esc(had)}"><button class="main">Take this name</button><button type="button" class="later">Later</button></form></dialog>`,
+      .join('')}</div><input aria-label="The name of your band" maxlength="${MOST}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Or type your own" value="${esc(had)}"><button class="main">Take this name</button><button type="button" class="later">${had ? 'Back' : 'Later'}</button></form></dialog>`,
   );
   const box = $('bandname'),
     form = box.querySelector('form'),

@@ -33,7 +33,8 @@ const J = o => JSON.stringify(o),
 // the lesson that has a piece, and how many lessons there are up to the gig of venue v: their numbers move when one goes in between
 const at = piece => LESSONS.find(l => l.parts.some(p => p.id === piece)).id;
 const upTo = v => VENUE.slice(0, v + 1).flatMap(x => x.ids).length;
-const NEW = {ob: 1, piece: 'L1', best: {}, read: {}, slow: 1, list: LIST};
+// bandName: asked already, and skipped. Only the scenarios that are about the name leave it out
+const NEW = {ob: 1, piece: 'L1', best: {}, read: {}, slow: 1, list: LIST, bandName: ''};
 const SEASONED = {
   ...NEW,
   piece: at('L1a'),
@@ -692,6 +693,7 @@ export const SCENARIOS = {
       await t.play('drill', {ledBeat: 667, dur: lengths(byId('L8c')), every: 40});
       await t.adv(300, 'the drummer');
       await skipScene(t);
+      await t.tap('bandLater');
       await t.tap('warmBack');
       await t.tap('homeBtn');
       await lesson(t);
@@ -1769,9 +1771,9 @@ export const SCENARIOS = {
       must(`the switch: ${on} then ${off}`, on === 1 && off === 0 && (await saved(t)).mute === 1);
     },
   },
-  // every step of lesson 1, right: stars, the drummer joins, the lesson is done and leads to the first screen
+  // every step of lesson 1, right: stars, the drummer joins, the band gets its name, the lesson is done and leads to the first screen
   lesson: {
-    store: J({...NEW, pd: {L1: {0: 1}}}), // so that it is not shown first
+    store: J({...NEW, bandName: undefined, pd: {L1: {0: 1}}}), // so that it is not shown first
     async run(t) {
       await playStep(t, 'L1', 0);
       await t.play('cde', {dur: lengths(byId('cde')), beat: 1000});
@@ -1789,8 +1791,53 @@ export const SCENARIOS = {
         document.querySelector('#scene .tag').getBoundingClientRect().toJSON(),
       );
       must('the card is on the screen: ' + [left, right], left >= 0 && right <= (await t.evalIn(() => innerWidth)));
+      must('the name waits for the scene', !(await shown(t, '#bandname')));
       await skipScene(t);
+      // once, a page of its own asks what the band is called
+      const page = () =>
+        t.evalIn(() => {
+          const all = [...document.querySelectorAll('#bandname :is(h2, button, input)')].filter(e => e.checkVisibility()),
+            out = all.filter(e => {
+              const b = e.getBoundingClientRect();
+              return b.left < 0 || b.right > innerWidth || b.top < 0 || b.bottom > innerHeight;
+            });
+          return {
+            ideas: document.querySelectorAll('#bandname .ideas button').length,
+            out: out.map(e => e.textContent || e.tagName),
+            low: Math.max(...all.map(e => e.getBoundingClientRect().bottom)),
+            typing: document.activeElement.tagName === 'INPUT',
+          };
+        });
+      for (const size of [...LOW, [UP.width, UP.height]]) {
+        await t.resize(...size);
+        const {ideas, out, typing} = await page();
+        must(`three ideas, and all of it on the screen at ${size}: ${out}`, ideas === 3 && !out.length);
+        must('no keyboard of the phone before the field is tapped', !typing);
+      }
+      await t.resize(814, 337);
+      await t.press(60);
+      await t.press(96);
+      must('a key of the piano is no answer', await shown(t, SEL.bandTake));
+      await t.tap('#bandname .ideas button');
+      const field = () => t.evalIn(s => document.querySelector(s).value, SEL.bandField);
+      must('an idea goes into the field: ' + (await field()), (await field()).length > 3);
+      const loud = '<i>Loud & Late</i>';
+      await t.evalIn(
+        ([s, name]) => {
+          const el = document.querySelector(s);
+          el.focus();
+          el.value = `  ${name}  `;
+          el.dispatchEvent(new Event('input', {bubbles: true}));
+        },
+        [SEL.bandField, loud],
+      );
+      const {out, low} = await page();
+      must(`over the keyboard of the phone there is room for all you need: ${low} ${out}`, low <= 150 && !out.length);
+      await t.tap('bandTake');
+      await t.resize(808, 336);
+      must('the page is gone', !(await shown(t, '#bandname')));
       const s = await saved(t);
+      must('the name is kept, without the spaces: ' + s.bandName, s.bandName === loud);
       must('the drummer joined', s.flag.beat === 1);
       must(
         'three stars for each step',
@@ -1801,6 +1848,17 @@ export const SCENARIOS = {
       must('the ring round Next is full', (await ring()) === 2);
       await t.tap('play');
       must('then the first screen', (await screen(t)) === 'front');
+      await t.tap('profile');
+      must('the profile has the name, as it was typed: ' + (await words(t, SEL.bandOwn)), (await words(t, SEL.bandOwn)) === loud);
+      await t.tap('bandOwn');
+      must('a tap on it has the name in the field', (await field()) === loud);
+      await t.tap('bandLater');
+      must('and the way back leaves it', (await saved(t)).bandName === loud && (await shown(t, SEL.bandOwn)));
+      await t.tap('bandOwn');
+      await t.evalIn(s => (document.querySelector(s).value = 'Loud & Late'), SEL.bandField);
+      await t.tap('bandTake');
+      must('a new one is there at once', (await words(t, SEL.bandOwn)) === 'Loud & Late');
+      await t.tap('profile');
       // a part where you play only beat 1, with both hands: the rest is faint, and the band plays it
       const jingle = byId('bellsBoth'),
         led = 60000 / (0.7 * jingle.bpm);
@@ -3552,6 +3610,7 @@ export const SCENARIOS = {
     store: J({
       ...NEW,
       ...doneTo(2),
+      bandName: undefined, // a save from before a band had a name
       mine: {...doneTo(2).mine, lavender: 1, cuckoo: 1}, // two for the encore
       flag: {beat: 1},
       fin: {maryEven: 1, mary: 1, star: 1, lavender: 1, cuckoo: 1},
@@ -3709,6 +3768,9 @@ export const SCENARIOS = {
         'One more lesson',
         'When will you play next?',
       );
+      must('an old save is asked for a name at the end of the day', await shown(t, SEL.bandTake));
+      await t.tap('bandLater');
+      must('later is kept, and so it is asked once', (await saved(t)).bandName === '');
       const row = await t.evalIn(() => {
         const text = document.querySelector('#warm .tell > div'),
           tops = [...text.querySelectorAll('.when button')].map(b => b.getBoundingClientRect().top);
@@ -4578,7 +4640,12 @@ export const SCENARIOS = {
   // in the middle of a long tune comes one short thing you know, and then the tune goes on. You can leave in the middle of it. When the day is full it is the first to go
   'known-between': {
     front: true,
-    store: J({...NEW, ...doneTo(5), open: 1, star: {gig0: 2}, riffed: 1, flag: {beat: 1}, last: {cde: '2026-01-14'}}),
+    store: J({
+      ...NEW,
+      ...doneTo(5),
+      ...{open: 1, star: {gig0: 2}, riffed: 1, flag: {beat: 1}},
+      last: {cde: '2026-01-14'},
+    }),
     async run(t) {
       const id = at('bellsBoth'),
         page = () => words(t, SEL.warm),
@@ -4624,7 +4691,10 @@ export const SCENARIOS = {
       await t.reload();
       await t.enter('career');
       const what = await page();
-      must('the page says what it is: ' + what, what.includes('One round of something you know. Then the tune goes on.'));
+      must(
+        'the page says what it is: ' + what,
+        what.includes('One round of something you know. Then the tune goes on.'),
+      );
       await t.tap('warmGo');
       must('it is played', await running(t));
       await t.tap('pauseBtn');
@@ -4646,7 +4716,9 @@ export const SCENARIOS = {
           {dayAhead} = await import('/js/play/rehearsal.js'),
           turn = () => dayAhead().find(([what]) => what === 'turn')?.[1],
           drill = turn();
-        save.keys = Object.fromEntries(['C', 'G', 'D'].map((of, i) => [of, {level: 1, day: `2026-01-0${i + 1}`}]));
+        save.keys = Object.fromEntries(
+          ['C', 'G', 'D'].map((of, i) => [of, {level: 1, day: `2026-01-0${i + 1}`}]),
+        );
         save.slower = 0.8; // so that there is room
         const ahead = dayAhead(),
           keys = ahead.filter(([what]) => what === 'key').map(as => as[1]);
@@ -6291,7 +6363,7 @@ export const SCENARIOS = {
     },
   },
   gig: {
-    store: J({...FULL, piece: at('odeEven'), gig: {}, star: {}, open: 0, ...doneTo(upTo(0))}),
+    store: J({...FULL, bandName: 'Loud & Late', piece: at('odeEven'), gig: {}, star: {}, open: 0, ...doneTo(upTo(0))}),
     async run(t) {
       // every nth note is left out
       const miss = n => Object.fromEntries(Array.from({length: Math.floor(60 / n)}, (_, i) => [n * i + n - 1, 'miss']));
@@ -6305,7 +6377,12 @@ export const SCENARIOS = {
           'it waits for you the first time, and is short and goes on by itself after that',
           (await shown(t, SEL.scene)) !== again && (await running(t)) === again,
         );
-        if (!again) await t.tap('sceneNext');
+        if (!again) {
+          const bill = await words(t, '#scene .tag');
+          must('the band is on the bill: ' + bill, bill === 'Loud & LateGarage gig');
+          await t.tap('sceneNext');
+          must('and in the first line', (await words(t, '#big')) === 'Loud & Late, live');
+        }
         await t.play('bellsEven', {
           ledBeat: gigBeat('bellsEven'),
           slips: {...slips, ...(clipped && letGo('bellsEven'))},
@@ -6374,6 +6451,7 @@ export const SCENARIOS = {
       await t.tap('play');
       await t.adv(3000, 'on the road');
       must('the hall is at the end of the road', await shown(t, '#scene .v-hall'));
+      must('with the name of the band, and so has the van', (await words(t, '#scene .v-hall')) === 'Loud & Late' && (await words(t, '#scene .v-name')) === 'Loud & Late');
       await t.adv(4100, 'there');
       await t.tap('sceneNext');
       must('the big road, at the new venue', (await bigNow(t)) === 'at1');

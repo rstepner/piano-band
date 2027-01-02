@@ -5903,7 +5903,7 @@ html:not(.upright) .tell:has(.first:not([hidden]) ~ :is(.solo, .delay):not([hidd
     font-size: calc(24 * var(--u));
   }
   :root:not(.upright) #bandname.typing input {
-    flex: 1;
+    flex: 1 1 260px; /* a line of its own where the page is narrow */
     width: auto;
   }
 }

@@ -152,6 +152,10 @@ The tune you play after the first, in a lesson whose new thing is hard. The less
 The parts of a tune you have learned, joined and played in time, before the next part comes.
 _Avoid_: Review, recap
 
+**Turn of something known**:
+One round of a key, or the drill of an earlier lesson, between two parts of a long tune. Then the tune goes on.
+_Avoid_: Break, interlude
+
 **Round**:
 Once through a scale or the chords of a key. The code often says lap.
 _Avoid_: Lap, repetition
