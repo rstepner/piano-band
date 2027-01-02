@@ -244,6 +244,24 @@ test('an old save from the lessons of the C scale and F major: who played the tu
   Object.keys(state).forEach(k => delete state[k]);
   Object.assign(state, was);
 });
+test('an old save from the lessons of the left hand and the dot: the new step where you answer the band is asked of nobody who went past its place', () => {
+  const at = id => LESSONS.find(l => l.parts.some(p => p.id === id)),
+    [left, dot] = [at('maryLeft'), at('L1b')],
+    carried = (l, steps, star = {}) => {
+      const save = renumber({list: 4, pd: {[l.id]: steps}, star});
+      return [l.parts.filter((_, k) => save.pd[l.id][k]).map(p => p.id || p.kind), save.star];
+    };
+  assert.deepEqual(carried(left, {0: 1, 1: 1}), [['L3a', 'Read'], {}]);
+  assert.deepEqual(carried(left, {0: 1, 1: 1, 2: 1}, {[`${left.id}.2`]: 3}), [
+    ['L3a', 'Read', 'maryEcho', 'maryLeft'],
+    {[`${left.id}.3`]: 3},
+  ]);
+  assert.deepEqual(carried(dot, {0: 1}), [['dots'], {}]);
+  assert.deepEqual(carried(dot, {0: 1, 1: 1, 2: 1}, {[`${dot.id}.2`]: 2}), [
+    ['dots', 'dotEcho', 'Read', 'L1b'],
+    {[`${dot.id}.3`]: 2},
+  ]);
+});
 test('a save from before the first two changes goes through both of them', () => {
   for (const [id, steps] of Object.entries(OLD))
     steps.forEach((to, k) => {

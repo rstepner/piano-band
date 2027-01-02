@@ -393,6 +393,23 @@ export const LESSONS = [
       }),
       rl(0, true, 1),
       tune({
+        id: 'maryEcho',
+        t: 'The band asks and you answer',
+        src: 'Written for the game',
+        calls: [0, 2, 4, 6],
+        bar: 4,
+        bpm: 60,
+        pos: 21,
+        lh: true,
+        allF: true,
+        hand: {keys: CPOSL, text: 'Left hand. The band plays one bar. Play the same bar back.'},
+        h: 'C C C C G G C C',
+        x: ['C3 D3 E3:2 ', 'E3 D3 C3:2 ', 'D3 G3 G3:2 ', 'G3 E3 C3:2 ']
+          .map(b => b + b)
+          .join('')
+          .trim(),
+      }),
+      tune({
         id: 'maryLeft',
         t: 'Mary Had a Little Lamb, left hand',
         parts: [
@@ -543,12 +560,31 @@ export const LESSONS = [
         h: 'C C C C C C G C',
         x: 'C4:1.5 D4:.5 E4:2 E4:1.5 F4:.5 G4:2 G4:1.5 F4:.5 E4 D4 D4:1.5 C4:.5 C4:2',
       }),
+      tune({
+        id: 'dotEcho',
+        t: 'Even or dotted?',
+        src: 'The ends of the two lines of Ode to Joy, even and as printed',
+        calls: [0, 2, 4, 6],
+        bar: 4,
+        bpm: 60,
+        pos: 28,
+        allF: true,
+        hand: {
+          keys: CPOS,
+          text: 'Right hand. The band plays one bar, even or with a dot. Play back what you heard.',
+        },
+        h: 'C C C C G G C C',
+        x: ['E4 D4 D4:2 ', 'E4:1.5 D4:.5 D4:2 ', 'D4:1.5 C4:.5 C4:2 ', 'D4 C4 C4:2 ']
+          .map(b => b + b)
+          .join('')
+          .trim(),
+      }),
       rl(0, false, 4),
+      // Bars 1 and 2 have no part: they are those of odeEven
       tune({
         id: 'L1b',
         t: 'Ode to Joy',
         parts: [
-          ['Up and down', 1, 2, 0, 'You know this line: E up to G, then back down.'],
           ['Up from C', 3, 4, 0, 'This is new: the second E has a dot, and a quick D follows it.'],
           ['New ending', 7, 8, 0, 'The dot once more: a long D, a quick C, then home to C.'],
         ],

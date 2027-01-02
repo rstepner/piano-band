@@ -2024,18 +2024,29 @@ export const SCENARIOS = {
       must('the band is back after both', within(4, 5) > 0 && within(8, 8.3) > 0);
       await t.tap('music');
       await t.tap('leave');
-      const p = byId('L23b'),
-        ms = 60000 / p.bpm;
-      await choose(t, 'L23b');
-      await t.tap('play');
-      for (const max of [4, 5, 5, 6]) {
-        must('the band has its turn', await t.evalIn(() => robot.advance(8000, () => robot.has('#stage.call'))));
-        must('no note asks for a key', await t.evalIn(() => !robot.has('.ev.now')));
-        for (const m of [60, 61, 66]) await t.press(m);
-        await t.play('drill', {dur: lengths(p), ledBeat: ms, max});
+      // joined: how many are in the band. light: who has it while the band plays. answers: how many notes each of your bars has
+      for (const [id, joined, light, answers] of [
+        ['L23b', 3, 'p2', [4, 5, 5, 6]],
+        ['maryEcho', 1, 'p0', [3, 3, 3, 3]], // the drummer alone: the guitar sounds all the same
+      ]) {
+        const p = byId(id),
+          ms = 60000 / p.bpm;
+        await t.evalIn(async n => ((await import('/js/state.js')).save.band = n), joined);
+        await choose(t, id);
+        await t.tap('play');
+        for (const max of answers) {
+          must(
+            `${id}: the band has its turn`,
+            await t.evalIn(() => robot.advance(8000, () => robot.has('#stage.call'))),
+          );
+          must(`${id}: the light is on ${light}`, await t.evalIn(x => robot.has(`#${x}.solo`), light));
+          must(`${id}: no note asks for a key`, await t.evalIn(() => !robot.has('.ev.now')));
+          for (const m of [60, 61, 66]) await t.press(m);
+          await t.play('drill', {dur: lengths(p), ledBeat: ms, max});
+        }
+        await t.adv(300, 'after ' + id);
+        must(`${id}: no slips`, (await resultOf(t)).slips === 0);
       }
-      await t.adv(300, 'after');
-      must('no slips', (await resultOf(t)).slips === 0);
     },
   },
   // a solo of your own: the keys are lit, any of them will do, and then the tune ends
@@ -4418,6 +4429,11 @@ export const SCENARIOS = {
         /A gig needs 46\..*bars .* cost the most/.test(why) && /Notes star and/.test(why),
       );
       must('and offers them', await shown(t, '#missed'));
+      const failed = await saved(t), // for the day after, at the end
+        {id: worst, ...close} = failed.again[0],
+        [ok, n] = why.match(/(\d+) of (\d+) notes right/).slice(1).map(Number);
+      must('how close it was is kept: ' + J(failed.again), J(close) === J({ok, n, need: 46}));
+      must('with the tune that cost the most', failed.mode[worst].slips.length > 0);
       await t.tap('play');
       must('home stays at the gig', (await bigNow(t)) === 'gig0');
       await both(miss(6));
@@ -4429,6 +4445,7 @@ export const SCENARIOS = {
       short = true;
       await both(miss(7));
       must('two stars pass', (await resultOf(t)).stars === 2 && (await saved(t)).open === 1);
+      must('nothing is kept of the tries before', !(await saved(t)).again[0]);
       must('and then it does not ask for them', !/To pass|A gig needs/.test(await words(t, '#res')));
       await t.tap('play');
       await t.adv(3000, 'on the road');
@@ -4448,6 +4465,49 @@ export const SCENARIOS = {
       must('only the drummer plays: ' + (await inBand()), (await inBand()) === 1);
       await on(before(7) - before(5));
       must('and all are back: ' + (await inBand()), (await inBand()) === 3);
+      // the day after the first try, which was not enough. Neither tune comes back by itself on that day
+      await t.evalIn(([k, s]) => (localStorage[k] = s), [KEY, J({...failed, back: {}})]);
+      await t.reload();
+      await t.evalIn(() => {
+        const Now = Date;
+        window.Date = class extends Now {
+          constructor(...at) {
+            super(...(at.length ? at : [Now.now() + 864e5]));
+          }
+        };
+      });
+      await t.road();
+      await t.tap('homeBtn');
+      const sign = await words(t, SEL.career),
+        tune = short(byId(worst));
+      must(
+        'the sign says how close it was, and the bars: ' + sign,
+        sign.includes(`${ok} of ${n} notes right last time, and 46 is enough. First bar`) &&
+          sign.includes(`of ${tune}.`),
+      );
+      for (const size of [
+        [814, 337],
+        [UP.width, UP.height],
+      ]) {
+        await t.resize(...size);
+        const clear = await t.evalIn(() => {
+          const [a, b] = ['.career span', '.toroad'].map(s => document.querySelector(s).getBoundingClientRect());
+          return a.top >= 0 && (a.right <= b.left || a.bottom <= b.top || a.top >= b.bottom);
+        });
+        must(`its words are clear of the road button at ${size}`, clear);
+      }
+      await t.resize(WIDE.width, WIDE.height); // room for every line
+      await t.enter('career');
+      const day = (await saved(t)).day[1].map(as => as.join()),
+        mend = day.indexOf(`fix,${worst},gig`);
+      must('the bars come before the gig: ' + J(day), mend >= 0 && mend < day.findIndex(x => x.startsWith('gig')));
+      const comes = () => words(t, '#warm .tell h2');
+      for (let i = 0; i < mend && !(await comes()).includes('once more'); i++) await t.tap('warmSkip');
+      const page = await words(t, SEL.warm);
+      must(
+        'and the page says why: ' + page,
+        page.includes(`${tune}, once more`) && page.includes('These bars cost the most at your gig.'),
+      );
     },
   },
   // a gig that is passed pays coins, and says what they are for the first time. The same again pays nothing more

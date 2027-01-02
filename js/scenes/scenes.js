@@ -90,9 +90,10 @@ const crew = () => [...Array(band()).keys()];
 
 // ---------- when ----------
 // After the dream. It goes on from the picture of the hall, so its last beat alone would be a jump. level: {name, says}, the words on its card
-// Then the van drives to where you are on the road. road: {from, to, level, says}, as placed() takes it
+// Then the van drives to where you are on the road. road: {from, to, level, says}, as placed() takes it. Without it the van does not drive
 export function wakeUp(level, road) {
   put('', `${level.name}. ${level.says}`, () => wake({place: 0, band: crew(), level}));
+  if (!road) return;
   const drive = () => placed(road);
   put('', `${VENUE[road.to].name}. ${road.level}. ${road.says}`, drive);
   fetchArt(drive().html); // its pictures are there when you have woken up

@@ -29,6 +29,7 @@ import {goalOf, refreshers} from '../content/refresh.js';
 import {ROOM, VENUE, eventOf, gigNameOf, venueOf} from '../content/venues.js';
 import {
   OFCHASE,
+  backUp,
   gigNow,
   levelledUp,
   ofNew,
@@ -1067,13 +1068,15 @@ function overWords({lesson, song, stop, grew, big, place}) {
         : big && layersAt(place).every(x => x.done)
           ? `That was all of ${short(big)}`
           : 'Well played',
-    what: left
-      ? `${many(left, 'more lesson')} before your ${gigNow()}.`
-      : piece
-        ? `One more thing before your ${gigNow()}: ${short(piece)}.`
-        : songNow()
-          ? 'Your own song is next.'
-          : `You are ready for your ${gigNow()}.`,
+    what:
+      backUp() ||
+      (left
+        ? `${many(left, 'more lesson')} before your ${gigNow()}.`
+        : piece
+          ? `One more thing before your ${gigNow()}: ${short(piece)}.`
+          : songNow()
+            ? 'Your own song is next.'
+            : `You are ready for your ${gigNow()}.`),
     why: '',
   };
 }

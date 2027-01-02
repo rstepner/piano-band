@@ -559,17 +559,23 @@ test('nothing is sold twice, and the first bookings ask for nothing from the sho
   save.own = was;
 });
 test('every tune of a lesson is taught in parts, each with what it takes from before', () => {
-  const alone = ['L23b', 'L23c']; // the band plays each bar first, and your own solo
+  const alone = ['L23b', 'L23c', 'maryEcho', 'dotEcho']; // the band plays each bar first, and your own solo
   for (const p of LESSONS.flatMap(l => l.parts).filter(p => p.id && kind(p) === 'Tune'))
     assert.ok(alone.includes(p.id) || p.parts?.every(([name, , , , why]) => name && why && why.length < 110), p.id);
 });
 // The tunes of lessons with a bar that is first met in the whole tune. Cut a part for it and take the tune out here: the list only gets shorter.
 const UNCUT = ['L18b', 'L30b', 'L24b', 'L16b', 'L28b', 'L21b', 'L22b', 'L17b', 'L20b', 'L15c', 'L33b'];
+// Tunes with bars that an earlier one taught in its parts, so that they need none here
+const KNOWN = {L1b: 'odeEven'};
 test('no bar of a tune is new in the whole tune: each is in a part, or sounds the same as one that is', () => {
   const fresh = p => {
-    const known = p.parts.flatMap(([, first, last]) =>
-        Array.from({length: last - first + 1}, (_, i) => sounds(p, first + i)),
-      ),
+    const known = [p, byId(KNOWN[p.id])]
+        .filter(Boolean)
+        .flatMap(q =>
+          q.parts.flatMap(([, first, last]) =>
+            Array.from({length: last - first + 1}, (_, i) => sounds(q, first + i)),
+          ),
+        ),
       bars = barNo(p, p.ev.at(-1).p) + 1,
       yours = [...(p.jam?.bars || []), ...(p.calls || [])]; // you make these up, or the band plays them
     return Array.from({length: bars}, (_, i) => i + 1).filter(b => {
@@ -1889,6 +1895,34 @@ test('the sign of a day that is over names an open gig first, and else one tune 
   assert.equal(line(4), 'Tomorrow: your garage gig. You are ready for it. Ode to Joy is the warm-up.');
   assert.equal(line(4, {back: {}}), 'Tomorrow: your garage gig. You are ready for it.');
   assert.equal(line(4, {lacks: {0: 'time'}}), 'Tomorrow: your garage gig, once more. Ode to Joy is the warm-up.');
+  Object.keys(save).forEach(k => delete save[k]);
+  Object.assign(save, was);
+});
+test('the sign says how close a gig was that was not enough, and which bars come first', () => {
+  const was = {...save},
+    again = {0: {id: 'odeEven', ok: 61, n: 72, need: 62}},
+    // the lessons of the garage are learned, and its gig is next
+    line = more => {
+      Object.assign(save, {
+        ...{open: 0, from: undefined, day: undefined, passed: {}, through: {}, last: {}, star: {}, back: {}},
+        ...{lacks: {0: 'notes'}, again, mode: {odeEven: {slips: [3, 4]}}},
+        pd: Object.fromEntries(LESSONS.slice(0, 4).map(l => [l.id, Object.fromEntries(l.parts.map((_, k) => [k, 1]))])),
+        mine: Object.fromEntries(LESSONS.slice(0, 4).map(l => [tuneOf(l).id, 1])),
+        ...more,
+      });
+      return daySays(() => []).line;
+    },
+    close = 'Your garage gig. 61 of 72 notes right last time, and 62 is enough.';
+  assert.equal(line(), `${close} First bars 3 to 5 of Ode to Joy.`);
+  assert.equal(line({mode: {}}), close, 'no bars left to fix');
+  assert.equal(line({last: {odeEven: run.today()}}), close, 'played today');
+  assert.equal(line({back: {odeEven: ['2026-01-01', 0]}}), close, 'it comes back today by itself');
+  assert.equal(
+    line({lacks: {0: 'time'}, again: {0: {id: '', ok: 57, n: 72, need: 58}}}),
+    'Your garage gig. 57 of 72 notes in time last time, and 58 is enough.',
+  );
+  assert.equal(line({again: undefined}), 'Your garage gig. It still needs more right notes.', 'an old save');
+  assert.equal(line({lacks: {0: 'time'}, again: {0: {id: ''}}}), 'Your garage gig. It still needs steadier time.');
   Object.keys(save).forEach(k => delete save[k]);
   Object.assign(save, was);
 });

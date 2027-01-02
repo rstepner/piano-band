@@ -11,7 +11,7 @@ import {wakeUp} from '../scenes/scenes.js';
 import {claps} from '../scenes/sounds.js';
 import {hold, say} from '../draw/stage.js';
 import {PARTS, nextPart, placeOf, well, won} from './placing.js';
-import {lastOpen, lessonNow, levelNow, openTo} from './progress.js';
+import {careerAt, lastOpen, lessonNow, levelNow, openTo} from './progress.js';
 import {pick, seqShow} from './sets.js';
 import {BARS, playTheme} from './theme.js';
 import {canKeys, trouble, wantMic, wired} from '../piano/input.js';
@@ -123,46 +123,74 @@ export function onward() {
   return true;
 }
 
+// The dream found a lower lesson than the one you are at: you choose, over the hall. True: go on from the lower one. l: that lesson, was: the one you are at.
+let answer = null;
+const number = l => 'lesson ' + (LESSONS.indexOf(l) + 1);
+const ask = (l, was) =>
+  new Promise(go => {
+    answer = go;
+    $('ob').innerHTML =
+      `<div class="hall">${dreamHall()}</div><div class="quiz new"><p>This test says ${number(l)}. You are at ${number(was)}.</p><div><button class="main" data-ob="low">Go on from ${number(l)}</button><p>Every place and star stays yours.</p></div><div><button data-ob="stay">Stay at ${number(was)}</button></div></div>`;
+  });
+export function decide(low) {
+  answer?.(low);
+  answer = null;
+}
+
 // The dream is over. The start level and the reading position are set. However it went, the whole orchestra plays the end of the theme and the hall claps.
 // Then the scene of waking up plays and says your level, the van drives to your place on the road, and the first screen opens underneath.
+// With a lower level than before nothing is set until you chose (ask()), and the van does not drive.
 async function woke({res, mic}) {
   const begun = save.from || Object.keys(save.pd).length,
-    was = begun && lessonNow(),
-    from = lastOpen(); // the place you were at
+    was = begun && levelNow(),
+    from = careerAt(), // the place you were at
+    climbs = from < lastOpen(); // you went back once, and are on the way up again
   const {lesson, first} = placeOf(res, mic),
-    i = LESSONS.findIndex(l => l.parts.some(p => p.id === lesson)),
-    l = LESSONS[i];
-  save.rp = won(res, 3);
-  openTo(venueOf(l.id));
-  save.from = save.piece = l.id;
-  save.first = first;
-  store();
-  flow.part = 0;
-  pick();
-  say(`Lesson ${i + 1}`, nick(l));
+    l = LESSONS.find(l => l.parts.some(p => p.id === lesson)),
+    lower = !!was && LESSONS.indexOf(l) < LESSONS.indexOf(was);
+  const take = () => {
+      save.rp = won(res, 3);
+      openTo(venueOf(l.id));
+      save.from = save.piece = l.id;
+      save.first = first;
+      // on the way up it goes on from the new lesson, and not at the newest place at once
+      save.low = lower || (climbs && venueOf(l.id) < lastOpen()) ? l.id : '';
+      if (lower) delete save.day; // it was made for the other lesson
+      store();
+    },
+    put = l => {
+      flow.part = 0;
+      pick();
+      say(`Lesson ${LESSONS.indexOf(l) + 1}`, nick(l));
+    };
+  if (!lower) take();
+  put(lower ? was : l);
   fetchArt(tableau(0, [win.w, win.h], band())); // you wake up there
   flow.busy = true;
   await inHall({from: BARS / 2, groups: () => [0, 1, 2, 3], clap: true});
+  const back = lower && (await ask(l, was));
   flow.busy = false;
   obEnd();
+  if (back) {
+    take();
+    put(l);
+  }
   const place = l => `Lesson ${LESSONS.indexOf(l) + 1} of ${LESSONS.length}`,
-    says = begun ? changed(l, was) : 'Your lessons in Career start here.';
-  // The road shows the place that Career opens at, and the number of the lesson that comes next there. After a lower level in the dream that is not l.
-  wakeUp(
-    {name: `${place(l)}: ${nick(l)}`, says: says + (mic ? ' With the microphone this is a rough guess.' : '')},
-    {from, to: lastOpen(), level: place(lessonNow() || levelNow()), says},
-  );
+    card = (l, says) => ({name: `${place(l)}: ${nick(l)}`, says}),
+    rough = mic ? ' With the microphone this is a rough guess.' : '';
+  if (back) wakeUp(card(l, 'Your lessons in Career go on here.' + rough));
+  else if (lower) wakeUp(card(was, 'You go on where you were.'));
+  else {
+    const says = begun ? changed(l, was) : 'Your lessons in Career start here.';
+    // the road shows the place that Career opens at, and the number of the lesson that comes next there
+    wakeUp(card(l, says + rough), {from, to: careerAt(), level: place(lessonNow() || levelNow()), says});
+  }
   to.front();
 }
-// What the dream changed for who had begun already. l: the lesson it found, was: the one you were at.
-// The road never closes behind you, so after a lower level it can go on at a later lesson than l.
+// What the dream changed for who had begun already, when it found no lower lesson. l: the lesson it found, was: the one you were at.
 function changed(l, was) {
-  const now = lessonNow(),
-    number = l => 'lesson ' + (LESSONS.indexOf(l) + 1);
-  if (!now) return 'Your place in Career stays the same.';
-  if (now !== l) return `Your lessons in Career ${now === was ? 'stay' : 'go on'} at ${number(now)}.`;
-  if (was === l) return 'The same as before.';
-  return `${was ? `You were at ${number(was)}. ` : ''}Your lessons in Career go on here.`;
+  if (!lessonNow()) return 'Your place in Career stays the same.';
+  return was === l ? 'The same as before.' : `You were at ${number(was)}. Your lessons in Career go on here.`;
 }
 
 // ---------- the screen of the dream (screens/first-run.js) ----------

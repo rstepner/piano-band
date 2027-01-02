@@ -4,9 +4,9 @@ import {save, src, today} from '../state.js';
 import {left} from '../music.js';
 import {LESSONS, allOf} from '../content/lessons.js';
 import {ALL, KEYTUNE, byId, kind, short} from '../content/pieces.js';
-import {VENUE, gigInText} from '../content/venues.js';
+import {VENUE, gigInText, nameInText} from '../content/venues.js';
 import {LEVELS, canGrow, levelFor} from './keys.js';
-import {canPick, lastDay, lastOpen, tuneOf, tunesOf} from './progress.js';
+import {canPick, careerAt, lastDay, lastOpen, tuneOf, tunesOf} from './progress.js';
 import {list, lower} from '../util.js';
 
 // what a key brings when it grows to this level (play/keys.js): a scale in the hand that comes next and what the band plays with it, chords with a new thing to do
@@ -17,6 +17,8 @@ const BRINGS = {
 export const brings = (p, level) => BRINGS[p.of.startsWith('ch') ? 'chords' : 'scale'][level];
 
 export const gigNow = () => gigInText(lastOpen());
+// On the way back up after a lower result in the test: where to. There a count of lessons before the next gig would be wrong. '' for everybody else.
+export const backUp = () => (careerAt() < lastOpen() ? `On your way back to ${nameInText(lastOpen())}.` : '');
 
 // 'F major', for its scale and for its chords
 const keyName = p =>

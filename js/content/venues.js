@@ -113,6 +113,9 @@ export const HALL = VENUE.findIndex(v => !v.ids.length);
 export const gigNameOf = v => VENUE[v].gigName || `${VENUE[v].name} gig`;
 // the same inside a sentence
 export const gigInText = v => (VENUE[v].proper ? gigNameOf(v) : lower(gigNameOf(v)));
+// the name of a place inside a sentence: 'the studio', and a city as it is
+const TOUR = VENUE.findIndex(v => v.own === 'own-jazz'); // the first city
+export const nameInText = v => (v >= TOUR && v !== HALL ? VENUE[v].name : `the ${lower(VENUE[v].name)}`);
 export const venueOf = id =>
   Math.max(
     0,

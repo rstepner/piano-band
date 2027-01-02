@@ -130,6 +130,17 @@ const CHANGES = [
     start: {},
     leads: '1580:1689943919',
   },
+  // The left hand and the dot each have a step where the band plays a bar and you play it back
+  {
+    steps: {
+      L5: ['L5.0', 'L5.1', 'L5.3 L5.2'],
+      L7: ['L7.0', 'L7.2 L7.1', 'L7.3', 'L7.4'],
+    },
+    from: 59, // no lesson moved
+    by: 0,
+    start: {},
+    leads: '1601:141385123',
+  },
 ];
 export const LIST = CHANGES.length;
 export const LEADS = CHANGES.at(-1).leads;
@@ -142,6 +153,7 @@ function change(save, {steps, from, by, start, stay = {}, passed = {}, easier = 
   delete out.day; // the sitting of today names lessons by their old numbers, so it begins again
   if (save.piece) out.piece = lesson(save.piece); // the id of a piece stays as it is
   if (save.from) out.from = start[save.from] || lesson(save.from);
+  if (save.low) out.low = lesson(save.low);
   if (save.pd) {
     out.pd = {};
     for (const id in save.pd)

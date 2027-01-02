@@ -13,6 +13,7 @@ import {meet, nums} from '../play/finish.js';
 import {play} from '../play/run.js';
 import {learnStop, offRehearsal, putAway, refresh, rehearse, rehearseBig, rehearseSong} from '../play/rehearsal.js';
 import {
+  careerAt,
   gigPassed,
   isOpen,
   isThrough,
@@ -311,11 +312,11 @@ function arrive(v, played = -1) {
   meet();
   if (isOpen(v)) travel(v, played);
 }
-// The big road, at the newest place: Career opens here.
+// The big road, at the place you are at: the newest one, or the one you went back to after the test. Career opens here.
 function bigRoad(played) {
   arrive(lastOpen(), played);
   here = -1;
-  at = 'at' + lastOpen();
+  at = 'at' + careerAt();
   show();
 }
 // the small road of venue v, or of a song you added, by its id
@@ -330,7 +331,7 @@ export function path() {
   const gig = flow.pending === 'gig',
     played = gig ? flow.lastGig : -1; // pick() forgets it
   if (gig && played === lastOpen() - 1) bigRoad(played);
-  else openPlace(gig ? played : (seq?.v ?? lastOpen()), played);
+  else openPlace(gig ? played : (seq?.v ?? careerAt()), played);
 }
 
 $('card').onclick = e => {

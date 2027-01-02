@@ -40,6 +40,7 @@ export const SAVED = 'band-game-3'; // 3: the lessons moved to the rehearsal, an
 // lacks: for each gig that was not enough yet, 'notes' or 'time'. again: how close it was the last time, {id, ok, n, need}: ok of n were right or in time, and it takes need. id: the tune that cost the most, or ''. Without the numbers only id (gigEnd() in js/play/sets.js).
 // picked: in a lesson with a choice of tune, the one you picked, by the first of the two (content/lessons.js).
 // lag: how late your piano sounds, in seconds, for each kind of piano as src has it (js/play/lead.js). tapped: the same, as the check of the delay measured it (js/piano/delay.js). None: not measured.
+// low: the lesson you chose to go on from, when the test found a lower one than you were at (woke() in js/play/dream.js). Empty or none: Career goes on at the newest place.
 // touch: how hard you usually strike the keys (keepTouch() in touch.js). None: not known yet.
 // list: which list of lessons its numbers go by (renumber.js).
 export let save = {piece: 'L1', best: {}, read: {}, star: {}, open: 0, list: LIST};

@@ -8,6 +8,7 @@ import {barName} from '../music.js';
 import {lower, many} from '../util.js';
 import {
   behind,
+  careerAt,
   dueBack,
   duesBack,
   gigPassed,
@@ -27,7 +28,7 @@ import {
   yours,
 } from './progress.js';
 import {fixBars} from './modes.js';
-import {gigNow, titleOf} from './why.js';
+import {backUp, gigNow, titleOf} from './why.js';
 
 // save.day: [the day, its parts, which of them are done, the place of the one that comes next].
 // A part is kept as what it takes to make it again: the name of its maker in rehearsal.js, and what that asks for. Add new makers at the end of the list there.
@@ -66,14 +67,16 @@ export function dayNow() {
 // What is next on the road, for today. A tune that was missed comes first in the sitting, so its lesson has had its turn with that.
 export function nextToday() {
   const back = dueBack();
-  return nextUp(lastOpen(), back?.missed && back.id);
+  return nextUp(careerAt(), back?.missed && back.id);
 }
 
 // The tune that cost the most at the gig of venue v, when that was not enough: its bars come before the next try. Nothing when it has none left to fix, or when the tune was played today or comes back today by itself, as no tune comes twice in a day.
 export function toMend(v) {
   const {id} = save.again?.[v] || {},
     p = id && !gigPassed(v) && byId(id);
-  return p && fixBars(p, 'b').length && lastDay(id) !== today() && !duesBack().some(x => x.id === id) ? p : null;
+  return p && fixBars(p, 'b').length && lastDay(id) !== today() && !duesBack().some(x => x.id === id)
+    ? p
+    : null;
 }
 
 // ---------- in words ----------
@@ -106,6 +109,7 @@ function untilGig(bars = true) {
   const v = lastOpen(),
     left = setFor(v).filter(l => !ready(l)).length,
     {id} = nextToday();
+  if (backUp()) return backUp();
   if (left) return `${many(left, 'lesson')} left before your ${gigNow()}.`;
   if (id === 'gig' && !gigPassed(v) && save.lacks?.[v]) return lastTry(v, bars);
   return id === 'gig' ? (gigPassed(v) ? '' : 'You are ready for it.') : `One more thing before your ${gigNow()}.`;
@@ -182,7 +186,10 @@ export function daySays(ahead) {
   if (!old && what === 'back' && how === 'missed') {
     const more = left.some(([id]) => !WARM.includes(id)), // something of the road comes after it
       again = `${short(byId(id))} again`;
-    return {name: 'Today', line: `${more ? `First ${again}, then ${afterKnown()}` : again}. ${untilGig(false)}`.trim()};
+    return {
+      name: 'Today',
+      line: `${more ? `First ${again}, then ${afterKnown()}` : again}. ${untilGig(false)}`.trim(),
+    };
   }
   if (!old) return {name: 'Today', line: `${name}. ${untilGig()}`.trim()};
   const both = ahead().some(as => !['back', 'key'].includes(as[0]) && !isOf(old)(as));

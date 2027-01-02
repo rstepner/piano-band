@@ -202,19 +202,32 @@ export const markOf = l =>
         : '';
 // the lessons to rehearse for the gig of venue v
 export const setFor = v => LESSONS.filter((l, i) => VENUE[v].ids.includes(l.id) && i >= first());
+// After a lower result in a second test you may choose to go on from there (woke() in dream.js), and save.low is that lesson. The lessons from it up to the newest place that are still to do: they come first. None for everybody else.
+const lowLeft = () => {
+  const low = LESSONS.findIndex(l => l.id === save.low);
+  return low < 0 ? [] : LESSONS.filter((l, i) => i >= low && venueOf(l.id) < lastOpen() && !ready(l));
+};
+const lowAt = v => lowLeft().filter(l => venueOf(l.id) === v);
+// the place that Career opens at: the newest one, or the one you went back to
+export const careerAt = () => {
+  const [l] = lowLeft();
+  return l ? venueOf(l.id) : lastOpen();
+};
 // The lesson you are at, or none when you are through with all. One whose tune was missed today has had enough for today: the one after it comes first.
 // had: a missed tune that the day begins with. Then each played lesson whose tune is on its way back is passed over, as those come one a day by themselves, and the day also has something new. With only such lessons left it is another one than that of had, and one not tried today.
-export const lessonNow = had => {
-  const left = setFor(lastOpen()).filter(l => !ready(l)),
+export const lessonNow = (had, v = careerAt()) => {
+  const low = lowAt(v),
+    left = low.length ? low : setFor(v).filter(l => !ready(l)),
     tried = l => lastDay(tuneOf(l).id) === today(),
     waits = l => played(l) && (tried(l) || (!!had && !!save.back?.[tuneOf(l).id])),
     rest = left.filter(l => !tried(l));
   return left.find(l => !waits(l)) || rest.find(l => tuneOf(l).id !== had) || rest[0] || left[0];
 };
 // What comes next on the road at venue v, which is open: a lesson, the big piece, your song or the gig. The road and the sitting of the day (play/rehearsal.js) both ask here, so there is one answer. had: as in lessonNow()
-export function nextUp(v = lastOpen(), had) {
-  if (!locked(v)) return {id: 'gig', v};
-  const l = lessonNow(had);
+// On the way back up (save.low) the gigs are open already, so there it is always a lesson.
+export function nextUp(v = careerAt(), had) {
+  if (!lowAt(v).length && !locked(v)) return {id: 'gig', v};
+  const l = lessonNow(had, v);
   return l ? {id: 'lesson', l, v} : {id: needs(v).find(n => !n.done).id, v};
 }
 // A lesson that is new to you, though the road is past it: nothing of it was played before it came. The road and the sitting of today both say so.
@@ -223,14 +236,16 @@ export const newBehind = l => {
   return !played(l) && (mark === 1 || (mark === 3 && !stepsDone(l).includes(true)));
 };
 // The lesson behind you that the sitting of today brings before what is next, one each time: first one you left half done, then the new ones as the road has them. Not one that would only be easier than what you play (2, see js/renumber.js).
-// A tune you missed is none of them: that comes back by itself. Nor is a lesson you never opened though the road is past it, as after a dream that put you further back.
+// A tune you missed is none of them: that comes back by itself. Nor is a lesson you never opened though the road is past it, as after a dream that put you further back, nor one that is next anyway (lowLeft()).
 // The first three come one day after another. From then on, who plays every day gets one every other day, so that it does not feel like being sent back. After a day without the piano there is always one.
 const EASY = 3;
 export const behind = () => {
-  const left = LESSONS.filter(
+  const low = lowLeft(),
+    left = LESSONS.filter(
       (l, i) =>
         i >= first() &&
         !played(l) &&
+        !low.includes(l) &&
         (newBehind(l) ||
           (stepsDone(l).includes(true) && (isPassed(l) ? markOf(l) !== 'behind you' : venueOf(l.id) < lastOpen()))),
     ),
@@ -246,7 +261,7 @@ export const whyNow = l =>
 // Your level: the first lesson you are not through with. When all are, it is the last one, until the road opens further.
 export const levelNow = () => {
   const set = setFor(lastOpen());
-  return set.find(l => !ready(l)) || set.at(-1) || LESSONS.at(-1);
+  return lowLeft()[0] || set.find(l => !ready(l)) || set.at(-1) || LESSONS.at(-1);
 };
 // The letters under the notes of p go as your level goes up. 'on': they are printed beside the finger numbers, so you learn both at once, in the garage.
 // 'after': a letter comes once its note is played, in the open mic. 'off': none. Reading practice and the dream ask what you can read, so nothing is told before you play.

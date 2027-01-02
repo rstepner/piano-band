@@ -17,7 +17,7 @@ import {
   wire,
 } from '../piano/input.js';
 import {LESSONS} from '../content/lessons.js';
-import {DREAMING, dream, dreamHall, obEnd, onward} from '../play/dream.js';
+import {DREAMING, decide, dream, dreamHall, obEnd, onward} from '../play/dream.js';
 import {rehearse} from '../play/rehearsal.js';
 import {onTurn} from './edges.js';
 import '../chase/chase.js'; // its page has to be there, see covers
@@ -157,6 +157,7 @@ $('ob').onclick = async e => {
     return dream();
   }
   if (a === 'on') return onward();
+  if (a === 'low' || a === 'stay') return decide(a === 'low');
 };
 // A key of the piano before the test (onkey.js). On the page of the piano it says that it is heard, and goes on. In the hall it chooses.
 export function obKey(m) {
