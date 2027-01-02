@@ -131,7 +131,7 @@ One entry for each thing you may want to change: where it is, and the rules that
   - From `LONGER` days on, in the same file, the sitting has no round of keys (`longerBreak()`, asked by `newDay()` and `countsToday()` in `js/play/rehearsal.js`). The road gets no more parts for it, so the day is shorter.
   - `reunion()` in `js/play/rehearsal.js` has the words on the page of its first tune.
   - `knownFirst()` in `js/play/rehearsal.js` picks the tune that the sitting starts with: the one of yours that came back and held most often (`returned()`), and of those alike the one from the earliest lesson. The tune of your last lesson only when there is no other.
-  - How that tune goes is not counted: `light` in `js/play/part.js`. Its page has no number (`went()`), its bars do not come once more (`later()` in `js/play/rehearsal.js`), and it does not come back for a run that did not go well (`finishTune()` in `js/play/finish.js`).
+  - How that tune goes is not counted: `light` in `js/play/part.js`. Its page has no number (`went()`), its bars do not come once more (`later()` in `js/play/rehearsal.js`), and it does not come back for a run that did not go well, nor for a stretch of it that would not go (`finishTune()` and `leaveIt()` in `js/play/finish.js`).
   - `daySays()` in `js/play/day.js` has the words on the career sign.
 - **The big piece of a place:** `big` in `js/content/venues.js`. The studio has the first part of Bach's Prelude in C.
   - `js/content/layers.js` makes the layers from the notes of the piece, and `layerOf(id)` puts one in a lesson. In `LAYERS`, `taught` are steps of lessons and `last` come after the lessons, with the piece itself at the end.

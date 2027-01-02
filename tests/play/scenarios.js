@@ -3289,6 +3289,7 @@ export const SCENARIOS = {
       must('nothing to find by ear or to read before lesson 3: ' + J(made), !made.some(x => /^(read|ear)/.test(x)));
       await nextDay();
       await says('button', 'Today', 'Lesson 4: Eighth notes');
+      must('a new day does not say when: ' + (await button()), !(await button()).includes('as you said'));
       // from now on each day has one tune by ear or one line to read, by turns, before the lesson
       const asks = async () => {
         await t.enter('career');
@@ -3315,7 +3316,7 @@ export const SCENARIOS = {
         'two keys and no third round: ' + plan,
         plan.join().includes('key,key tune,ear') && plan.filter(x => x.startsWith('key')).length === 2,
       );
-      must('a new day does not say when: ' + (await button()), !(await button()).includes('as you said'));
+      await t.tap('warmBack');
       await t.tap('profile');
       must('the profile has it', (await words(t, SEL.youPlay)) === 'You play after work');
       await t.tap('youPlay');
@@ -3488,6 +3489,14 @@ export const SCENARIOS = {
       const now = await saved(t);
       must('no repair: ' + J(now.day[1]), (await signs(t)) === parts && !now.day[1].some(([id]) => id === 'fix'));
       must('it does not come back: ' + J(now.back), J(now.back) === J(back));
+      // nor when the band stops for a stretch of it that would not go at all
+      await begin({...far, last: Object.fromEntries(Object.keys(far.last).map(id => [id, '2025-11-16'])), back});
+      await t.enter('career');
+      await t.tap('warmGo');
+      await t.play('maryEven', {...easy, slips: Object.fromEntries([...Array(60).keys()].map(i => [i, 'wrong']))});
+      const lost = await saved(t);
+      must('a stretch was left: ' + J(lost.back), J(lost.back) === J(back) && !lost.mode?.maryEven?.hard);
+      must('and no count then: ' + (await words(t, '#warm .line')), (await words(t, '#warm .line')) === line);
       // one that held more often goes before one from an earlier lesson, and before the tune of the last lesson
       await begin({
         ...NEW,

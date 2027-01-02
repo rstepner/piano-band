@@ -17,7 +17,12 @@ const S={look2:look(2),look13:look(13),look40:look(40)};
 const play=(cfg,how,after)=>({front:true,...(cfg&&{cfg}),store:many(6),async run(t){await t.enter('career');console.log(J((await saved(t)).day[1]));await t.tap('warmGo');await how(t);
  console.log(cfg?'mic':'midi',J(await words(t,'#warm .tell > div')),J((await saved(t)).back),J((await saved(t)).day[1]));}});
 S.silent=play(null,async t=>{await t.adv(1000);for(let i=0;i<12;i++)await t.adv(8000);});
-S.mic=play({midi:false,mic:true},t=>t.play('maryEven',{beat:900,until:SEL.told}));
+const all=Object.fromEntries([...Array(60).keys()].map(i=>[i,'wrong3']));
+const ev={ledBeat:60000/byId('maryEven').bpm,until:SEL.told};
+S.none=play(null,async t=>{await t.play('maryEven',{...ev,slips:Object.fromEntries(Object.keys(all).map(i=>[i,'wrong']))}).catch(e=>console.log('E',e.message));await t.adv(5000);await t.adv(5000);});
+S.mic=play({midi:false,mic:true},async t=>{await t.adv(1600,'quiet');await t.play('maryEven',{beat:900,until:SEL.told})});
+S.micbad=play({midi:false,mic:true},async t=>{await t.adv(1600,'quiet');await t.play('maryEven',{beat:900,until:SEL.told,slips:Object.fromEntries([3,7,11,15,19,23].map(i=>[i,'miss']))})});
+
 Object.assign(SCENARIOS,S);
 const server=await serve();
 await eachJob(process.argv.slice(2).length?process.argv.slice(2):Object.keys(S),async(b,n)=>{const r=await record(b,n,{url:server.url});console.log('DONE',n,errorsOf(r))});
