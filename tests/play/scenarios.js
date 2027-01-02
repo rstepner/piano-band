@@ -3206,7 +3206,10 @@ export const SCENARIOS = {
         save.keys = keys;
         return dayAhead().map(([what, , how]) => (what === 'key' ? `key ${how || ''}`.trim() : what));
       }, TWOKEYS.keys);
-      must('two keys and no third round: ' + plan, plan.join().includes('key,key tune,ear') && plan.filter(x => /^key/.test(x)).length === 2);
+      must(
+        'two keys and no third round: ' + plan,
+        plan.join().includes('key,key tune,ear') && plan.filter(x => x.startsWith('key')).length === 2,
+      );
       must('a new day does not say when: ' + (await button()), !(await button()).includes('as you said'));
       await t.tap('profile');
       must('the profile has it', (await words(t, SEL.youPlay)) === 'You play after work');

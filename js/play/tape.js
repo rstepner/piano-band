@@ -1,34 +1,74 @@
-// The tape of a take in the studio, or of a tune with a solo of your own: every key you struck, and the band under it, so that you can hear yourself.
+// The tape of a take in the studio, of a tune with a solo of your own, or of the tune of a lesson: every key you struck, and the band under it, so that you can hear yourself.
 // The microphone hears no lengths and may miss notes, so there it stays empty.
 
-import {g, seq, src} from '../state.js';
+import {g, save, seq, src, today} from '../state.js';
 import {ctx, pno, vol} from '../sound.js';
 import {mine, span, swung} from '../music.js';
+import {byId} from '../content/pieces.js';
+import {many} from '../util.js';
 import {friend, groove, silent} from './band.js';
+import {goalFor} from './progress.js';
 
-let tape = null; // {p, per, n, notes: [{m, t, len, v}]}: t in seconds from beat 0
-const wanted = () => (seq ? seq.takes : g?.p.jam);
+let tape = null; // {p, per, n, take: it is one of the studio, notes: [{m, t, len, v}]}: t in seconds from beat 0
+// all of the tune of a lesson, with the band: its first run is kept (keepFirst())
+const isLessonTune = ({p, o}) =>
+  o.lead && !o.slip && !p.part && !p.loop && (o.hand === 'b' || !!p.duet) && !!goalFor(p.id);
+const wanted = () => (seq ? seq.takes : g && (g.p.jam || isLessonTune(g)));
 // key m went down at time t of the sound engine, so hard
 export function record(m, t, v) {
   if (!wanted() || !g?.lead || src === 'mic') return;
-  if (tape?.run !== g) tape = {run: g, p: g.p, per: g.per, notes: []};
+  if (tape?.run !== g) tape = {run: g, p: g.p, per: g.per, take: !!seq, notes: []};
   tape.n = g.n;
   // not what you try during a count-in, also when the tune goes on from the middle
-  if (t > g.t0 + Math.max(0, g.from) * g.per - 0.3) tape.notes.push({m, t: t - g.t0, len: 0.6, v});
+  if (t > g.t0 + g.from * g.per - 0.3) tape.notes.push({m, t: t - g.t0, len: 0.6, v});
 }
 export function lifted(m, t) {
   if (tape?.run !== g || !g) return;
   const n = tape.notes.findLast(n => n.m === m);
   if (n) n.len = Math.max(0.1, t - g.t0 - n.t);
 }
-// The band counts in again and goes on from beat P: what was on the tape from there on is played anew.
+// The band counts in again and goes on from beat P: what was on the tape from there on is played anew, also a key for beat P that came a little early.
+// The band may be slower from now on. Then what stays on the tape gets that speed too, so that the drummer fits all of it.
+const EARLY = 0.1; // seconds
 export function rewound(P) {
   if (tape?.run !== g || !g) return;
-  const from = swung(g.p, P) * tape.per - 0.01;
-  tape.notes = tape.notes.filter(n => n.t < from);
+  const from = swung(g.p, P) * tape.per - EARLY,
+    by = g.per / tape.per;
+  tape.notes = tape.notes.filter(n => n.t < from).map(n => ({...n, t: n.t * by, len: n.len * by}));
+  tape.per = g.per;
 }
-// run: is it the tape of this one?
-export const taped = run => !!tape?.notes.length && (!run || tape.run === run);
+// run: is it the tape of this one? Without it: is it the last take in the studio?
+export const taped = run => !!tape?.notes.length && (run ? tape.run === run : tape.take);
+
+// ---------- the first time ----------
+// The first whole run of each lesson tune is kept in save.firsts, by id: {d: the day, r: the percent right first time, per: seconds a beat, n: how many of the band played, t: four whole numbers for each note, which are key, start and length in hundredths of a second, and loudness}.
+// It is never made better or changed, and the browser drops all of them when it is full (store() in state.js).
+const MOST = 400; // notes. A tune with more is not kept
+export function keepFirst(id, r) {
+  if (!taped(g) || tape.take || tape.notes.length > MOST) return;
+  (save.firsts ||= {})[id] = {
+    d: today(),
+    r,
+    per: +tape.per.toFixed(4), // so exact that the drummer is still with you at the end
+    n: tape.n,
+    t: tape.notes.flatMap(({m, t, len, v}) => [m, t * 100, Math.max(1, len * 100), v].map(Math.round)),
+  };
+}
+// Play it, or stop it. button, box: as in sound()
+export function playFirst(id, button, box) {
+  const {per, n, t} = save.firsts[id],
+    notes = [];
+  for (let i = 0; i < t.length; i += 4)
+    notes.push({m: t[i], t: t[i + 1] / 100, len: t[i + 2] / 100, v: t[i + 3]});
+  sound(leadIn({p: byId(id), per, n, notes}), button, box);
+}
+// how long ago that day was, in words
+export function ago(day) {
+  const days = Math.round((Date.parse(today()) - Date.parse(day)) / 864e5),
+    [n, what] =
+      days < 7 ? [days, 'day'] : days < 60 ? [days / 7, 'week'] : days < 365 ? [days / 30, 'month'] : [days / 365, 'year'];
+  return days < 1 ? 'today' : `${many(Math.floor(n), what)} ago`;
+}
 
 let timer = 0,
   lit = null, // the button that is on while it sounds
@@ -42,8 +82,10 @@ export function hush() {
 }
 // Play it, or stop it. button, box: as in sound(). The sounds are given out a moment ahead, so that it can stop at once.
 export function playTape(button, box) {
-  if (taped()) sound(tape, button, box);
+  if (tape?.notes.length) sound(leadIn(tape), button, box);
 }
+// with notes that lead in, it starts before beat 0
+const leadIn = x => ({...x, from: x.notes.some(n => n.t < 0) ? Math.min(0, x.p.ev[0].p) : 0});
 // Piece p as it is written, before you play it, with n players of the band. button, box, then: as in sound(). to: the beat it stops at, if not at its end.
 export function playPiece(p, bpm, n, button, box, to, then) {
   const per = 60 / (bpm * p.q),

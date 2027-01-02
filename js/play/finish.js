@@ -18,6 +18,7 @@ import {
   canPick,
   comesAgain,
   dotsOf,
+  duesBack,
   earn,
   enough,
   keepComing,
@@ -76,7 +77,7 @@ import {jobDone} from './jobs.js';
 import {nextTune} from './after.js';
 import {putUp, seqNext} from './sets.js';
 import {closeRound, gotAhead, newRound, review, someGone, tellHow, weakHand} from './tale.js';
-import {taped} from './tape.js';
+import {ago, keepFirst, taped} from './tape.js';
 import {keepTouch, touchSays, touched} from './touch.js';
 import {
   alsoThen,
@@ -86,6 +87,7 @@ import {
   encored,
   encoring,
   facing,
+  firstTime,
   isLight,
   keepLap,
   keepRung,
@@ -478,6 +480,20 @@ function makeYours(run) {
   else if (stars(gigScore([run]))[0]) playThrough(run.p);
 }
 
+// The first whole run of a lesson tune is kept, if half of it was right. Call it before save.fin knows: one that was played before has no first run any more.
+// When the tune is yours, comes back after a week or a month, and goes better than that, you can hear it: {id, when: how long ago}. If not, nothing is said (ADR 0003). By microphone the percent is another one, so there they are not compared.
+function firstRun({p, N, bad}) {
+  const r = Math.round((100 * (N - bad)) / N),
+    first = save.firsts?.[p.id];
+  if (!first) {
+    if (!save.fin[p.id] && 2 * bad <= N) keepFirst(p.id, r);
+    return undefined;
+  }
+  const back = duesBack().find(x => x.id === p.id);
+  if (src === 'mic' || !back || back.missed || !['week', 'month'].includes(back.how) || r <= first.r) return undefined;
+  return {id: p.id, when: ago(first.d)};
+}
+
 // The encore of a sitting (ADR 0013). Nothing is counted and nothing is said of slips. The day it was played is kept, so that another tune comes the next time, and a steady beat still brings the drummer.
 function finishEncore() {
   const run = numbers(g),
@@ -525,6 +541,7 @@ function finishTune(run, old, best) {
   if (whole) {
     if (g.lead && pickUp(p, o.bpm, well(g.wrong + g.skips, g.ev) && won[1]))
       tip += ' Next time it goes a little faster.';
+    if (!light) run.said.first = firstRun(run); // before keepComing(), which moves its day
     makeYours(run);
     if (!light || wentWell(run)) back = keepComing(p, wentWell(run), open && yours(p)); // the tune of a reunion is not missed, and does not come back for it
     save.fin[p.id] = 1;
@@ -540,6 +557,7 @@ function finishTune(run, old, best) {
   }
   if (heard) note = [note, heard.words].filter(Boolean).join(' ');
   if (p.jam) soloed(run.said);
+  firstTime(run.said.first);
   const late = tellLag();
   if (late) {
     note = [note, late.words].filter(Boolean).join(' ');

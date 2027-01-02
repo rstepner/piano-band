@@ -5150,6 +5150,26 @@ html:not(.upright) .tell:has(.ease:not([hidden]) ~ :is(.solo, .delay):not([hidde
 html:not(.upright) .tell:has(.solo:not([hidden]) ~ .delay:not([hidden])) > div:first-child {
   margin-right: calc(214 * var(--u));
 }
+/* how you played it the first time, with the day in small letters under it. Beside it the solo and the delay have only their signs */
+.first span {
+  text-align: left;
+  line-height: 1.1;
+}
+.first small {
+  display: block;
+  color: inherit;
+  font-size: max(13px, calc(14 * var(--u)));
+  font-weight: 600;
+}
+.tell .first:not([hidden]) ~ .solo span {
+  display: none;
+}
+html:not(.upright) .tell:has(.first:not([hidden])) > div:first-child {
+  margin-right: calc(160 * var(--u));
+}
+html:not(.upright) .tell:has(.first:not([hidden]) ~ :is(.solo, .delay):not([hidden])) > div:first-child {
+  margin-right: calc(240 * var(--u));
+}
 /* the seconds until it starts by itself */
 .tell .go {
   position: relative;

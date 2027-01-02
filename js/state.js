@@ -50,6 +50,7 @@ export const SAVED = 'band-game-3'; // 3: the lessons moved to the rehearsal, an
 // when: when you said you will play next: 'morning', 'work', 'bed' or 'none' (WHEN in js/play/day.js). None: not asked yet, or no answer.
 // asked: [the last day you were asked that, on how many days so far].
 // turn: which of the two the last sitting had, 'read' or 'ear' (turnNow() in js/play/rehearsal.js). None: the next one is by ear.
+// firsts: for each lesson tune, its first whole run, to be heard when it comes back and goes better (keepFirst() in js/play/tape.js). None for a tune you knew before they were kept.
 // list: which list of lessons its numbers go by (renumber.js).
 export let save = {piece: 'L1', best: {}, read: {}, star: {}, open: 0, list: LIST};
 let known = null; // the save as this page last read or stored it
@@ -99,13 +100,18 @@ export const closeStore = () => {
 export const store = () => {
   if (closed) return;
   try {
-    const now = localStorage.getItem(SAVED),
-      mine = JSON.stringify(save);
+    const now = localStorage.getItem(SAVED);
     if (now === null && known !== null) return closeStore(); // signed out in another tab
     // Another tab stored too: only what changed here goes on top. This page keeps its own save until it loads anew, so a run never sees it change.
-    const all = now === known ? mine : JSON.stringify(to.carry(parsed(known), save, parsed(now)));
-    localStorage.setItem(SAVED, all);
-    known = mine;
+    const all = () => (now === known ? save : to.carry(parsed(known), save, parsed(now)));
+    try {
+      localStorage.setItem(SAVED, JSON.stringify(all()));
+    } catch (e) {
+      // the browser is full: the first runs are the largest thing in the save, and the only one that can be spared
+      delete save.firsts;
+      localStorage.setItem(SAVED, JSON.stringify({...all(), firsts: undefined}));
+    }
+    known = JSON.stringify(save);
   } catch (e) {}
   stored();
 };

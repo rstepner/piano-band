@@ -131,7 +131,7 @@ import {TAKES, drawScale, gig, pick, putUp, setOf} from './sets.js';
 import {said} from './tale.js';
 import {opening} from '../scenes/scenes.js';
 import {friendly} from './band.js';
-import {hush, playPiece, playTape} from './tape.js';
+import {hush, playFirst, playPiece, playTape} from './tape.js';
 import {ringOf} from './teach.js';
 import {openWriting} from './write.js';
 import {cameIn, choseIt, forGig, noTry, now, setNow, steadyLaps, toShow, wayBack} from './part.js';
@@ -149,7 +149,7 @@ const LAPS = 3, // of the scale or the chords: when all are steady, their key gr
 
 document.body.insertAdjacentHTML(
   'beforeend',
-  `<section id="warm" hidden><button class="round" data-w="back" aria-label="Back">${ic('back')}</button><div class="rp"></div><div class="today"></div><div class="tell"><div role="status"></div><div class="acts"><button class="go" data-w="go"></button><div><button class="round" data-w="again" aria-label="Play it again">${ic('again')}</button><button class="round" data-w="idea" aria-label="See the new thing of this lesson again">${ic('idea')}</button><button class="skip" data-w="skip">Skip</button><button class="skip pass" data-w="skip" hidden>Skip</button><span class="ease"><button data-w="slower">Slower</button><button data-w="hand">One hand</button></span><button class="round" data-w="hear" aria-label="Hear it first">${ic('hear')}</button><button class="solo" data-w="solo" aria-label="Hear your solo">${ic('hear')}<span>Hear your solo</span></button><button class="delay" data-w="delay" aria-label="Check the delay">${ic('drum')}<span>Check the delay</span></button></div></div><p class="foot"></p></div></section>`,
+  `<section id="warm" hidden><button class="round" data-w="back" aria-label="Back">${ic('back')}</button><div class="rp"></div><div class="today"></div><div class="tell"><div role="status"></div><div class="acts"><button class="go" data-w="go"></button><div><button class="round" data-w="again" aria-label="Play it again">${ic('again')}</button><button class="round" data-w="idea" aria-label="See the new thing of this lesson again">${ic('idea')}</button><button class="skip" data-w="skip">Skip</button><button class="skip pass" data-w="skip" hidden>Skip</button><span class="ease"><button data-w="slower">Slower</button><button data-w="hand">One hand</button></span><button class="round" data-w="hear" aria-label="Hear it first">${ic('hear')}</button><button class="solo first" data-w="first" hidden>${ic('hear')}<span>You, the first time<small></small></span></button><button class="solo" data-w="solo" aria-label="Hear your solo">${ic('hear')}<span>Hear your solo</span></button><button class="delay" data-w="delay" aria-label="Check the delay">${ic('drum')}<span>Check the delay</span></button></div></div><p class="foot"></p></div></section>`,
 );
 const box = $('warm');
 
@@ -1291,7 +1291,7 @@ function countDown() {
   hold();
   if (waits() || onceMore() || toFix(last()) || last()?.went?.mend) return;
   // while a new player comes in, the page under it has not been seen yet. And while you listen to what comes next, or check the delay, the seconds have not begun
-  if (!$('scene').hidden || checking() || box.querySelector(':is([data-w=hear], [data-w=solo]).on'))
+  if (!$('scene').hidden || checking() || box.querySelector(':is([data-w=hear], [data-w=first], [data-w=solo]).on'))
     return (timer = setTimeout(countDown, 300));
   const secs = onlyTick() ? GLANCE : READ;
   box.querySelector('.go').insertAdjacentHTML('beforeend', ringOf(`animation-duration:${secs}s`));
@@ -1630,13 +1630,17 @@ function drawSigns() {
   box.querySelector('.ease').hidden = !ease;
   box.querySelector('[data-w=slower]').hidden = src === 'mic'; // there you go at your own speed anyway
   box.querySelector('[data-w=hand]').hidden = !duo(cur);
-  box.querySelector('[data-w=hear]').hidden = more || all || ease || delay || !parts[k].hear || !!was?.went?.tape; // one ear at a time
+  box.querySelector('[data-w=hear]').hidden = more || all || ease || delay || !parts[k].hear || !!was?.went?.tape || !!was?.went?.first; // one ear at a time
+  const first = !more && was?.went?.first, // a tune that came back went better than that
+    then = box.querySelector('[data-w=first]');
+  then.hidden = !first;
+  then.querySelector('small').textContent = first ? first.when : '';
   box.querySelector('[data-w=solo]').hidden = !was?.went?.tape;
   box.querySelector('[data-w=delay]').hidden = !delay;
   // the animation its lesson started with, once more. While you choose how to put a tune right it stays out of the way
   const l = lessonAt();
   box.querySelector('[data-w=idea]').hidden =
-    more || all || faces || ease || delay || !l || unseen(l) || !showOf(l);
+    more || all || faces || ease || delay || !!first || !l || unseen(l) || !showOf(l);
   foot();
   fit(before && (() => write(true)), !music && !hands.length && !faces && picture);
   // where there was no room for it, the next page says it
@@ -1732,6 +1736,10 @@ box.onclick = e => {
   if (what === 'hear') {
     const {hear} = now.parts[now.k];
     playPiece(hear, now.job ? hear.bpm / hear.q : tempo(hear), bandOf(hear), e.target.closest('[data-w]'), box);
+    return countDown();
+  }
+  if (what === 'first') {
+    playFirst(last().went.first.id, e.target.closest('[data-w]'), box);
     return countDown();
   }
   if (what === 'solo') {

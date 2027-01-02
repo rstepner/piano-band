@@ -23,7 +23,7 @@ import {STARS, UNHEARD, apart, count} from '../play/score.js';
 import {TAKES, gig, pick} from '../play/sets.js';
 import {said, tellHow} from '../play/tale.js';
 import {opening} from '../scenes/scenes.js';
-import {hush, playTape, taped} from '../play/tape.js';
+import {hush, playFirst, playTape, taped} from '../play/tape.js';
 import {checkDelay} from '../piano/delay.js';
 import {useScreen} from '../piano/input.js';
 import {performAgain} from '../play/bookings.js';
@@ -177,7 +177,7 @@ to.result = function (won, crowd, v, signs, pay, takes, silent) {
   ui();
   meet();
 };
-// On the picture: a button to hear the solo you made up in a tune, and one to check the delay when your notes came late. Or what they thought of each part of an audition, or the takes of a recording, the best one marked, and a button to hear the last one.
+// On the picture: a button to hear the solo you made up in a tune, one to hear the first time you played a tune that came back and went better, and one to check the delay when your notes came late. Or what they thought of each part of an audition, or the takes of a recording, the best one marked, and a button to hear the last one.
 // After a gig that has not passed yet, also what it takes.
 // talk: when it went well, what to work on all the same.
 function chips({crowd, signs, takes, v, talk}, best) {
@@ -200,6 +200,9 @@ function chips({crowd, signs, takes, v, talk}, best) {
         : '';
   const all =
     said +
+    (!crowd && talk?.first
+      ? `<button class="first" data-first="${talk.first.id}">${ic('hear')}<span>You, the first time<small>${talk.first.when}</small></span></button>`
+      : '') +
     (!crowd && talk?.delay ? `<button data-delay>${ic('drum')}Check the delay</button>` : '') +
     (crowd && !gigPassed(v)
       ? `<span>To pass: the Notes star${src === 'mic' ? '' : ' and the Timing star'}</span>`
@@ -224,6 +227,8 @@ const gigTalk = ({need: [how, need], good, fix}) =>
 $('res').addEventListener('click', e => {
   const button = e.target.closest('[data-tape]');
   if (button) playTape(button, $('res'));
+  const first = e.target.closest('[data-first]');
+  if (first) playFirst(first.dataset.first, first, $('res'));
   if (!e.target.closest('[data-delay]')) return;
   hush();
   checkDelay();

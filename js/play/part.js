@@ -279,6 +279,11 @@ export function soloed({tape, empty}) {
   const went = now?.parts[now.k]?.went;
   if (went) Object.assign(went, {tape, empty});
 }
+// A tune that came back went better than the first time, and that run can be heard: {id, when}, see firstRun() in finish.js
+export function firstTime(x) {
+  const went = now?.parts[now.k]?.went;
+  if (went && x) went.first = x;
+}
 // The encore is over, or the left hand you picked: its name, and nothing of how it went. Returns what is said.
 export function encored(p) {
   const how = facing() ? ` with ${lower(p.face)}` : band() ? ', with your band' : '',
