@@ -28,6 +28,13 @@ export function beatAt(t) {
   return Math.min(e.p, straight(g.p, swung(g.p, from) + (t - g.last) / g.per));
 }
 
+// After a pause: the event to count in from, the one that waits for you. In a bar of your own with no printed note it is the last one before it, or the rest of your solo would be left out.
+export function resumeAt() {
+  const i = Math.min(g.i, g.ev.length - 1),
+    empty = g.turn !== '' && !g.ev.some(e => barAt(e.p) === g.turn);
+  return empty && i && barAt(g.ev[i].p) > g.turn ? i - 1 : i;
+}
+
 // Is key m, struck at time t, one that nobody judges? Any key is while the band has its turn, or while you make up your solo.
 // The printed notes are not: they count from half a beat before they are due. Your solo may start half a beat early too.
 export function loose(m, t) {
@@ -45,11 +52,13 @@ export function loose(m, t) {
 }
 const jamKeys = () => new Set(g.p.jam.notes.split(' ').map(n => (pc(n) + 12) % 12));
 
-// The mic would take the band's turn for yours.
+// The mic would take the band's turn for yours, and a note of your solo for the printed one after it, where that is not due yet.
 export function deaf() {
   if (src !== 'mic') return false;
-  const x = beatAt(ctx.currentTime);
-  return turnAt(x) === 'call';
+  const x = beatAt(ctx.currentTime),
+    turn = turnAt(x),
+    e = g.ev[g.i];
+  return turn === 'call' || (turn === 'jam' && !!e && !e.jam && e.p - x > 0.5);
 }
 
 // Once a frame. The light is on whoever has the solo, the keys for your solo are lit, and the page is at the bar of the turn.
@@ -69,11 +78,15 @@ export function turns() {
     if (was === 'jam') hideKeys();
     if (turn === 'jam') g.lit = false; // the last note of the tune took the keys away
     if (was === 'call' && !g.hear && !(g.lead && g.c < 0)) el(g.lead ? g.c : g.i).classList.add('now'); // before your first note the clock marks it
-    if (was === 'call' && src === 'mic') aim(g.i);
   }
+  // it listens again, and what still sounds from before is no note of yours
+  const shut = deaf();
+  if (g.shut && !shut) aim(g.i);
+  g.shut = shut;
   if (bar !== g.turn) {
     g.turn = bar;
-    move(turn ? g.p.ev.findIndex(e => barNo(g.p, e.p) === bar) : pg(g.lead ? Math.max(0, g.v) : g.i));
+    // a bar of your own may have no printed note: then the page is at the next one
+    move(turn ? g.p.ev.findIndex(e => barNo(g.p, e.p) >= bar) : pg(g.lead ? Math.max(0, g.v) : g.i));
     if (turn === 'jam' && g.lit) placeKeys(); // the solo may be on another line now
   }
   // while the band has its turn, no note asks you to play it
@@ -84,8 +97,9 @@ export function turns() {
   // the keys come up a beat before the solo, but not over the picture of where your hands start
   if (!g.lit && !g.hear && x > g.ev[0].p && [turn, turnAt(x + 1)].includes('jam')) {
     const keys = jamKeys(),
+      {low = 60, high = 83} = g.p.jam,
       lab = {};
-    for (let m = 60; m < 84; m++) if (keys.has(m % 12)) lab[m] = '•';
+    for (let m = low; m <= high; m++) if (keys.has(m % 12)) lab[m] = '•';
     g.lit = true; // first, as their place goes by it
     showKeys([], lab, 'R');
   } else if (!turn && turnAt(x + 1) !== 'jam') g.lit = false;

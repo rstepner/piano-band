@@ -1,6 +1,6 @@
-// The rehearsal: the warm-up is the large card, and under it are the signs of the songbook and the chase (js/chase/).
+// The rehearsal: the warm-up is the large card, and under it are the signs of the songbook, the chase (js/chase/) and the wheel of keys.
 // The songbook has the lines to read and the tunes by ear too, and there you can add songs from your own files (content/musicxml.js). A tap on a piece leads to the page that tells about it (play/rehearsal.js).
-// The wheel of keys, for one scale or its chords, opens from your profile (home.js).
+// The wheel of keys, for one scale or its chords, opens from its sign here and from your profile (home.js).
 // Only what your lessons have come to is here, and the rest comes as you reach it: kindOpen() and its neighbours in play/progress.js.
 
 import {$, flow, g, save, to} from '../state.js';
@@ -53,12 +53,27 @@ export const openSongbook = () => {
   on = 'pieces';
   arrive(list);
 };
-// a key of your profile: its scale or its chords, whichever you left longest
-export const openKey = k => {
-  on = kindOpen('chords') && CH.includes(due([byId(k + '1'), byId('ch' + k)])) ? 'chords' : 'scales';
+// A key of the wheel: its scale or its chords, whichever you left longest. Before the lesson with the scale there are only chords.
+// from: the page it was opened from, your profile or the rehearsal. The way back leads there.
+let wheelFrom = 'keys';
+export const fromProfile = () => wheelFrom === 'keys';
+export const openKey = (k, from = 'keys') => {
+  const chords = !kindOpen('scales') || CH.includes(due([byId(k + '1'), byId('ch' + k)]));
+  on = kindOpen('chords') && chords ? 'chords' : 'scales';
   key = k;
+  wheelFrom = from;
   arrive(list);
 };
+// the sign of the rehearsal: the key you left longest. When none has a level yet, the first one that is open, or C
+const canKeys = () => kindOpen('scales') || kindOpen('chords');
+function openKeys() {
+  const open = Object.keys(WHEELS)
+      .filter(kindOpen)
+      .flatMap(kind => WHEELS[kind])
+      .filter(keyOpen),
+    p = due(open) || open[0]; // none: the lesson had its chords as a piece of its own
+  openKey(p ? keyOf(p) : 'C', 'pick');
+}
 
 // ---------- the page of the rehearsal ----------
 // you at the piano, near, in a window so many times wider than high
@@ -71,7 +86,7 @@ export function pickPage() {
   openPage(
     'pick',
     `<div class="pick"><button class="next" data-warmup><em></em><span><b>Warm up</b><small>${warmupSays()}</small></span><i>${ic('play')}</i></button>` +
-      `<div class="kinds"><button data-list="pieces">${ic('book')}<b>Songbook</b></button>${canChase() ? `<button data-chase>${ic('chase')}<b>Chase</b></button>` : ''}${canChase() ? '' : '<p>More comes with your lessons.</p>'}</div></div>`,
+      `<div class="kinds"><button data-list="pieces">${ic('book')}<b>Songbook</b></button>${canChase() ? `<button data-chase>${ic('chase')}<b>Chase</b></button>` : ''}${canKeys() ? `<button data-keys>${ic('scales')}<b>Keys</b></button>` : ''}${canChase() ? '' : '<p>More comes with your lessons.</p>'}</div></div>`,
   );
   const em = $('ckeys').querySelector('em'),
     size = [em.clientWidth, em.clientHeight];
@@ -149,7 +164,7 @@ export function list(news) {
 }
 
 // ---------- the wheel of keys ----------
-// It fills in as your keys grow. One key is chosen, at first the one you tapped on your profile, and beside it stands what it brings next.
+// It fills in as your keys grow. One key is chosen, at first the one you tapped on your profile or the one you left longest, and beside it stands what it brings next.
 const WHEELS = {scales: SC1, chords: CH};
 let key = ''; // the chosen one, as 'Am'
 const keyOf = p => p.of.replace(/^ch/, '');
@@ -182,6 +197,7 @@ $('card').addEventListener('click', e => {
   const hit = q => e.target.closest(q)?.dataset;
   if (hit('[data-warmup]')) return warmup();
   if (hit('[data-chase]')) return openChase(fromSign);
+  if (hit('[data-keys]')) return openKeys();
   if (hit('[data-list]')) {
     on = hit('[data-list]').list;
     going = '';

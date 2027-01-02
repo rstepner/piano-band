@@ -1,4 +1,4 @@
-// The sitting of today, as it is kept: after a long break a tune you know, the tune that comes back, a round of keys, a line to read or a tune by ear, and what is next on the road, with one more tune that comes back in the middle of it. rehearsal.js makes it and plays it, the career sign of the first screen (screens/front.js) says what it holds and begins it.
+// The sitting of today, as it is kept: after a long break a tune you know and that of your last lesson, or else the tune that comes back, a round of keys, a line to read or a tune by ear, and what is next on the road, with one more tune that comes back in the middle of it. rehearsal.js makes it and plays it, the career sign of the first screen (screens/front.js) says what it holds and begins it.
 // It is there once a day. You can leave in the middle and go on where you stopped, also in a browser that was closed. When all is done, so is the day, until tomorrow.
 
 import {save, store, today, tomorrow} from '../state.js';
@@ -13,6 +13,7 @@ import {
   duesBack,
   ended,
   gigPassed,
+  goalFor,
   lastDay,
   lastOpen,
   layersAt,
@@ -72,6 +73,8 @@ const DONE = {
   read: () => false,
   ear: () => false,
   beyond: n => (save.beyond || 0) > n,
+  check: id => DONE.back(id),
+  // redo has none: its steps were done long before today
 };
 // The sitting as it stands: what each part is made of, which are done, and where it goes on. over: that was all for today. Nothing at all when today has not begun.
 export function dayNow() {
@@ -206,13 +209,18 @@ export function dayEnds() {
         : untilGig(),
   };
 }
-const WARM = ['back', 'key', 'fix', 'reunion', 'solo', 'encore', 'read', 'ear']; // the parts of a day that are not of the road
+const WARM = ['back', 'key', 'fix', 'reunion', 'solo', 'encore', 'read', 'ear', 'check']; // the parts of a day that are not of the road
+export const isRoad = as => !!as && !WARM.includes(as[0]);
 const isOf = l => as => ['step', 'bit'].includes(as[0]) && as[1] === l.id;
 const lessonSays = l => `Lesson ${LESSONS.indexOf(l) + 1}: ${nick(l)}`;
-// What is left of today: the lesson that comes first in it, or with the road behind you the tune that comes back, or a key, or a line to read, a tune by ear, the tune of a reunion, or the encore. '' for anything else of the road.
+// the tune of the last lesson in a reunion, in words. id: that tune
+const lookAt = id => `a look at lesson ${LESSONS.indexOf(goalFor(id)) + 1}`;
+// What is left of today: in a reunion the look at the last lesson, as the rest hangs on it. Else the lesson that comes first in it, or with the road behind you the tune that comes back, or a key, or a line to read, a tune by ear, the tune of a reunion, or the encore. '' for anything else of the road.
 function leftOf({parts, done, k}) {
   const left = parts.filter((_, i) => i >= k && !done[i]),
-    l = LESSONS.find(l => l.id === left.find(as => ['step', 'bit'].includes(as[0]))?.[1]);
+    look = left.find(([id]) => id === 'check'),
+    l = LESSONS.find(l => l.id === left.find(as => ['step', 'bit', 'redo'].includes(as[0]))?.[1]);
+  if (look) return upper(lookAt(look[1]));
   if (l) return lessonSays(l);
   const more = left.find(([id]) => id === 'beyond');
   if (more) return beyondSays(more[1], more[2]);
@@ -264,9 +272,11 @@ export function daySays(ahead, minutes = () => 0) {
     };
   const old = behind(),
     left = day ? day.parts.slice(day.k) : longBreak() || dueBack()?.missed ? ahead() : [], // a day that was begun, and nothing of it played yet, is as it was kept
-    known = left.find(([id]) => id === 'reunion')?.[1];
-  if (known)
-    return {name: 'Welcome back', line: newLine(`First ${short(byId(known))}, then ${afterKnown(old)}.`, time)};
+    known = left.find(([id]) => id === 'reunion')?.[1],
+    look = left.find(([id]) => id === 'check')?.[1], // how it will go nobody knows, so nothing is said of what follows
+    then = look ? lookAt(look) : known && afterKnown(old);
+  if (known) return {name: 'Welcome back', line: newLine(`First ${short(byId(known))}, then ${then}.`, time)};
+  if (look) return {name: 'Today', line: newLine(`First ${then}.`, time)}; // the tune before it was passed over
   const [what, id, how] = left[0] || [];
   if (!old && what === 'back' && how === 'missed') {
     const more = left.some(([id]) => !WARM.includes(id)), // something of the road comes after it

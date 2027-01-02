@@ -34,6 +34,12 @@ export function pickUp(p, bpm, good) {
   keepPace(p, Math.max(old, next));
   return next > old;
 }
+// The band slowed down to so many beats a minute for a player whose notes were right: the next run of the tune starts there. Call it in place of pickUp(), which brings the speed up again in later runs. A speed you chose yourself goes before the share, so then that one changes.
+export function keepSlow(p, bpm) {
+  if (bpm >= tempo(p)) return;
+  if (p.taught && !save.mode[wholeId(p)]?.bpm) keepPace(p, bpm / printed(p));
+  else chosen(p).bpm = Math.round(bpm);
+}
 function start(p) {
   const best = save.best[p.id],
     share = gigPace(p);

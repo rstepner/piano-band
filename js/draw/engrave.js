@@ -154,7 +154,7 @@ function read(p, full) {
   for (const bar of bars) {
     for (const staff of staves) {
       const own = bar.segs.filter(s => s.staff === staff).sort((a, b) => a.t - b.t);
-      if (!own.length && !staff && p.jam?.bars.includes(bar.b)) continue;
+      if (!own.length && grand && !staff && p.jam?.bars.includes(bar.b)) continue; // a solo over your left hand needs no rest
       // Two voices only where notes overlap: the hand of the staff has its stems up, the visitor down.
       const two = own.some((s, j) => own.some((o, k) => k > j && o.t < s.t + s.d - EPS));
       const rests = (two ? [0, 1] : [0]).map(voice => {

@@ -52,6 +52,7 @@ export const SEL = {
   told: '#warm:not([hidden]) .tell', // the page after a part: how it went, and what comes next
   taught: '#teach .words',
   taughtMore: '#teach [data-t=more]',
+  taughtHand: '#teach [data-t=hand]', // where the hand is away
   note: '#note',
   noteGo: '#note .main',
   music: '#lane',

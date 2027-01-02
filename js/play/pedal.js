@@ -103,7 +103,8 @@ function released() {
   const h = g.hold;
   g.hold = null;
   g.held = ctx.currentTime - h.t;
-  if ((!g.lead && h.k !== g.i - 1) || h.lap !== g.laps.length || g.r.length < 3) return;
+  if ((!g.lead && h.k !== g.i - 1) || h.lap !== g.laps.length) return;
+  if (g.r.length < 3 && !(g.lead && g.p.held)) return; // your speed is not known yet. A piece about long notes counts them from the first one on, once the band leads
   const e = g.ev[h.k];
   if (isLong(g.p, e) && ctx.currentTime - h.t < lasts(e) * g.per * 0.55) cut(h.k);
 }

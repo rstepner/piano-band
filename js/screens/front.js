@@ -2,7 +2,7 @@
 // Career is the large one, and yellow while the day has something left. It is the road with your lessons and gigs (home.js), and a tap begins what the road has for today:
 // the sitting that is made for you (sitting() in play/rehearsal.js), or goes on with it. One step back from there is this screen again. The sign says what the day holds, and when it is done it has a tick until tomorrow (play/day.js), and leads to the road.
 // The road has a round button of its own at the end of the sign, so it is one tap away on any day.
-// Under it, rehearsal has the warm-up, the songbook and the chase (rehearse.js), and bookings are the paid gigs (bookings.js). ways.js takes you there.
+// Under it, rehearsal has the warm-up, the songbook, the chase and the wheel of keys (rehearse.js), and bookings are the paid gigs (bookings.js). ways.js takes you there.
 // A sign is a name, and a small line that says what it is for. Your coins are there too, once the bookings are open. Only the bookings can be shut, until the first gig: they have a lock.
 
 import {$, flow, g, to} from '../state.js';

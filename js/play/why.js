@@ -99,6 +99,8 @@ function what(p, laps, tune, picked) {
       return 'The game plays a short tune. Sing it in your head, then find it on your piano.';
     case 'Fits':
       return 'The flute plays a bar. You try a chord, and hear the bar again over it.';
+    case 'Jam':
+      return p.hand?.text || 'The band plays, and you make up your own tune over it.';
   }
   return p.hand?.text || `The whole piece, with ${handsOf(p)}.`;
 }
@@ -108,6 +110,7 @@ const SKILL = {
   Drill: 'Small steps now make whole pieces easy later.',
   Read: 'It is new each time, so you learn to read and not to remember.',
   Ear: 'It teaches your ear which key a sound comes from.',
+  Jam: 'Who makes up a little now plays freely later.',
 };
 const skill = p => (drills(p) ? 'The ones you read slowly come up more often.' : SKILL[kind(p)]);
 const inGig = p => VENUE[lastOpen()].gig.includes(p.id) || VENUE[lastOpen()].own === p.id;

@@ -46,7 +46,7 @@ import {edge, onTurn, win} from './edges.js';
 import {ob} from './first-run.js';
 import {drawFront, front} from './front.js';
 import {lastPage} from './last.js';
-import {list, openKey, openRehearsal, openSongbook, pickPage} from './rehearse.js';
+import {fromProfile, list, openKey, openRehearsal, openSongbook, pickPage} from './rehearse.js';
 import {menu} from './menu.js';
 import {askGig} from './needs.js';
 import {chooseSet} from './setlist.js';
@@ -72,7 +72,7 @@ const crew = () => {
 function profile() {
   menu(false);
   const from = $('card').dataset.home; // also when it is closed by now
-  // back from the page of a key: the way out of the profile stays as it was
+  // back from the page of a key that was opened here: the way out of the profile stays as it was
   if (from && from !== 'keys' && !onKeyPage()) cameFrom = {shop: 'gigs', list: 'pick'}[from] || from;
   const text = `Each key fills in as you learn its scale, its three chords and its tune. Major keys are outside, their minor partners inside. A scale and its chords fill in ring by ring, one for each new day of steady rounds. ${keysBegun()} of 24 begun. Tap a key to work on it.`;
   const fields = k => keySteps(k).map((x, j) => (j > 1 ? !!x[0] : levelOf((j ? 'ch' : '') + k) || +!!x[0]));
@@ -140,7 +140,7 @@ const LOCK = `<span class="lock">${ic('lock')}</span>`,
   sign = v => `<svg viewBox="-46 -40 92 80" aria-hidden="true">${placePic(v)}</svg>`,
   won = n => (n ? `, ${n} of 3 stars` : '');
 
-// the sign in the hollow star of a tune that is played through: it still needs the timing, or the microphone could not hear that
+// the sign in the hollow star of a tune that is played through: it still needs the timing (or its long notes held), or the microphone could not hear that
 const throughSign = p => (needsTime(p) ? 'bpm' : 'mic');
 
 // The stops of a road: id, the name under it, label: more of it for a screen reader, pic: what stands there, ring and inside: the same when it is big, open: the road is coloured as far as here.
@@ -297,9 +297,9 @@ function show() {
   watch(row, () => go(true));
 }
 
-// Top left: from a small road to the big one, and from there, the list of gigs and the rehearsal to the first screen. From the page of a key to the profile, from there back to where it was opened, and from anything else to the road or the list.
+// Top left: from a small road to the big one, and from there, the list of gigs and the rehearsal to the first screen. From the page of a key to the profile or the rehearsal, wherever it was opened, from the profile back to where that was opened, and from anything else to the road or the list.
 let cameFrom = 'path';
-const onKeyPage = () => !!$('ckeys').querySelector('.keyring'); // is it up, or was it the last page?
+const onKeyPage = () => fromProfile() && !!$('ckeys').querySelector('.keyring'); // is a key of the profile up, or was it the last page?
 $('hm').onclick = () => {
   if (g || flow.busy) return;
   const page = view();

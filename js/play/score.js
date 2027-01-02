@@ -170,10 +170,13 @@ export function tellApart(tunes = []) {
 // Four notes in five in time is a beginner who goes with the band and slips now and then, not a machine. With three in four, every fourth note could be late. needed, neededInTime: how many that is of n.
 const RIGHT = 0.85;
 export const STEADY = 0.8;
+// and of the long notes so many held to their end, for the star, and for a tune that is about them (held in content/tune.js). neededHeld: how many that is of n.
+const HELD = 0.75;
 export const needed = n => Math.ceil(RIGHT * n - 1e-9);
 export const neededInTime = n => Math.ceil(STEADY * n - 1e-9);
+export const neededHeld = n => Math.ceil(HELD * n - 1e-9);
 // One star for each of the three, in the same order. A tune without long notes gives you that star, once half of the notes are right.
-export const stars = ({first, steady, held}) => [first >= RIGHT, steady >= STEADY, held >= 0.75 && first >= 0.5];
+export const stars = ({first, steady, held}) => [first >= RIGHT, steady >= STEADY, held >= HELD && first >= 0.5];
 export const count = won => won.filter(Boolean).length;
 
 // Each star has the sign and the word of what it is for, so one that is missing says what to work on.

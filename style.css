@@ -1084,7 +1084,7 @@ body.run:is(.bare, .slim) #keys {
   background: var(--mint);
 }
 #teach .pic {
-  grid-area: auto; /* not the place that .pic has at the start of a lesson */
+  grid-area: 1 / 2; /* not the place that .pic has at the start of a lesson */
   display: flex;
   flex-direction: row;
   align-items: stretch;
@@ -1115,6 +1115,21 @@ body.run:is(.bare, .slim) #keys {
 #teach .pic > svg {
   width: 100%;
   height: 100%;
+}
+/* the keys without the hand, and the button for it in its place, over the ends of the keys */
+#teach .alone .hand {
+  display: none;
+}
+#teach [data-t='hand'] {
+  position: relative;
+  grid-area: 1 / 2;
+  place-self: end center;
+  margin-bottom: 6px;
+  font-size: calc(14 * var(--u));
+  white-space: nowrap;
+}
+#teach [data-t='hand'][hidden] {
+  display: none;
 }
 #teach .acts {
   display: flex;
@@ -1157,8 +1172,10 @@ body.teach :is(#keys, #laps) {
 .upright #teach {
   grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) calc(118 * var(--u));
 }
-.upright #teach .pic {
+.upright #teach :is(.pic, [data-t='hand']) {
   grid-area: 2 / 1 / 3 / 3;
+}
+.upright #teach .pic {
   align-self: stretch;
   width: 100%;
   height: auto;
@@ -6290,7 +6307,7 @@ html:not(.upright) .tell:has(.first:not([hidden]) ~ :is(.solo, .delay):not([hidd
   border-radius: 50%;
 }
 
-/* ---------- the result of an audition or a recording ---------- */
+/* ---------- the result of a gig with marks, or of a recording ---------- */
 .chips {
   position: absolute;
   left: 50%;
@@ -6300,7 +6317,8 @@ html:not(.upright) .tell:has(.first:not([hidden]) ~ :is(.solo, .delay):not([hidd
   gap: calc(8 * var(--u));
   white-space: nowrap;
 }
-.chips > * {
+.chips > *,
+.marks > * {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -6326,6 +6344,25 @@ html:not(.upright) .tell:has(.first:not([hidden]) ~ :is(.solo, .delay):not([hidd
 .chips .on {
   background: var(--teal);
   color: var(--cream);
+}
+
+/* a mark for each part of the bar tour's set, side by side, and what was said of it under them. On a small screen they take two rows */
+.chips .marks {
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: calc(100% - 16px);
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.marks > * {
+  padding: 0 10px;
+}
+.chips:has(.marks) {
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
 }
 
 /* what was said of a gig that went well: a box of its own over the picture */

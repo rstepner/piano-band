@@ -13,7 +13,7 @@ To get better at the piano and to read real sheet music, in a way that is fun. T
 The first screen has three signs (ADR 0013):
 
 - **Career** is the large one, and holds the only plan for the day. A tap begins the sitting of today: the tune that comes back, one round of the keys you know, a line to read or a tune to find by ear, and what is next on the road. After a long break it starts with a tune you know. Once the day is done, the sign opens the road. The road has nine places, and each place has a small road with its lessons and its gig. Right notes in its lessons open the gig, and timing fills their stars.
-- **Rehearsal** is for the basics: a warm-up that the game picks, the songbook and the chase.
+- **Rehearsal** is for the basics: a warm-up that the game picks, the songbook, the chase and the wheel of keys.
 - **Bookings** are paid jobs, open from the first gig on. Their coins buy clothes, pianos and lights.
 
 ## Where things are written down

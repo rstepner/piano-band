@@ -90,7 +90,7 @@ export const drowse = () => {
 };
 // the bars that went wrong are kept for next time, from runs of the whole tune only, and not from an encore. at: the events to take them from, if not the wrong ones
 export function keepSlips(all, at) {
-  if (!g || !g.o.song || g.p.part || g.p.after || g.hear || g.o.slip || encoring() || !(all || g.bad.size)) return;
+  if (!g || !g.o.song || g.p.part || g.p.after || g.hear || g.o.slip || g.p.kind === 'Jam' || encoring() || !(all || g.bad.size)) return;
   pm(g.p).slips = [...new Set([...(at || g.bad)].map(i => barNo(g.p, g.ev[i].p)))].sort((a, b) => a - b);
   store();
 }

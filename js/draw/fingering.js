@@ -92,7 +92,11 @@ export function follow(host, {hand, steps, fingers, when}) {
   steps.forEach((s, i) => s.forEach((m, j) => (keys[m] ||= fingers ? fingers[i][j] : '')));
   const line = fingers ? timeline(steps, (i, m) => fingers[i][steps[i].indexOf(m)], side, when) : noHand(steps, when),
     art = draw(host, keys, side, line);
-  return {at: (t, quiet) => art({...line.at(t), ...(quiet && {down: [], lit: []})})};
+  // quiet: no key is down. away: none is marked either, as the hand is not there
+  return {
+    at: (t, quiet, away) =>
+      art({...line.at(t), ...((quiet || away) && {down: [], lit: []}), ...(away && {near: []})}),
+  };
 }
 export function together(host, hands, more) {
   const keys = {},

@@ -1,9 +1,9 @@
 // How a part went when something is to fix, in two lines: one thing that went well, and one to work on. Picked by rule from what was measured, the first that fits.
 // Nothing here is saved or drawn.
 
-import {LET, barName, barNo, duo, left, pedals, spell} from '../music.js';
+import {LET, barName, barNo, duo, lasts, left, pedals, spell} from '../music.js';
 import {plays} from '../content/fingers.js';
-import {list} from '../util.js';
+import {list, many} from '../util.js';
 import {fixBars} from './modes.js';
 import {STEADY, evenPairs} from './score.js';
 import {namesFix, namesSaid} from './chart.js';
@@ -50,6 +50,8 @@ const SHAKY = 0.5; // under half of the notes in time, with the right ones playe
 const UNEVEN = 'It was uneven. Count along, one beat like the other.';
 // said without a bar, as it is so all through the tune
 export const EVEN = 'Your pairs are even. Make the first one longer: loong-short.';
+// said when there is nothing to work on
+export const NOTHING = 'Nothing to fix.';
 // said of the pedal when it stayed down at so many of its marks
 const STUCK = 1 / 3; // a number to tune
 const MUDDY = 'Your foot stayed down when the chord changed. Lift it with the new low note.';
@@ -61,13 +63,24 @@ const UNTOUCHED = {
 };
 const pairsEven = g => !!g.p.swing && (g.lead ? g.even : evenPairs(g.r));
 
-// The count of what is short. lack: 'notes' or 'time', see lacks() in progress.js. Where you lead there is no beat to be in time with, so there it is how even you were.
-export const tally = ({N, bad, onTime, steady}, lack, mic) =>
-  lack !== 'time'
-    ? `${N - bad} of ${N} notes ${mic ? 'heard' : 'right'}`
-    : onTime === undefined
-      ? `${steady}% steady`
-      : `${onTime} of ${N} notes in time`;
+// The count of what is short. lack: 'notes', 'time' or 'length', see lacks() in progress.js. Where you lead there is no beat to be in time with, so there it is how even you were.
+export const tally = ({N, bad, onTime, steady, longs, cuts}, lack, mic) =>
+  lack === 'length'
+    ? `${Math.max(0, longs - cuts)} of ${many(longs, 'long note')} held`
+    : lack !== 'time'
+      ? `${N - bad} of ${N} notes ${mic ? 'heard' : 'right'}`
+      : onTime === undefined
+        ? `${steady}% steady`
+        : `${onTime} of ${N} notes in time`;
+// What to do about the long notes that were let go too soon (g.cut), in a lesson that is about them. The count is that of the shortest one.
+function holdOn({ev, cut}, {longs, cuts, bad}) {
+  const beats = Math.min(...[...cut].map(k => lasts(ev[+k.split(':')[1]]))),
+    count = Array.from({length: beats}, (_, k) => k + 1).join(', '),
+    [what, them] = longs > 1 ? [bad ? 'notes' : 'ones', 'them'] : [bad ? 'note' : 'one', 'it'];
+  return cuts < longs
+    ? `Count ${count} before you let go.`
+    : `The long ${what} stopped early: hold ${them} while you count ${count}.`;
+}
 
 // mic: played by microphone, which can't hear a wrong key: then a note was only heard, not right.
 // run: its numbers (score.js). lack: what it lacks to have gone well. Without that the page has a tick and its name, and nothing more is said. again: it was played once more already, so now it is good enough.
@@ -98,7 +111,7 @@ export function tale(g, run, {lack, again, comesBack, mic} = {}) {
 
   function good() {
     if (!ok) return ''; // nothing was right, so there is nothing to praise
-    const steady = run.steady >= 100 * STEADY && g.lead && !last.wobble,
+    const steady = run.steady >= 100 * STEADY && g.lead && !last.wobble && lack !== 'length', // then more than the time is asked for
       clean = bars.filter(b => !inBar(b, last.bad) && !inBar(b, last.off));
     if (!last.bad.size) return `Every note was ${right}${steady && !last.off.size ? ', and steady in time' : ''}.`;
     if (steady && clean.length)
@@ -114,6 +127,7 @@ export function tale(g, run, {lack, again, comesBack, mic} = {}) {
   // about the same thing as the count
   function fix() {
     if (lack === 'time') return late();
+    if (lack === 'length') return holdOn(g, run);
     const most = [...last.bad]
         .map(k => ({k, n: rounds.filter(r => r.bad.has(k)).length}))
         .sort((a, b) => b.n - a.n || a.k - b.k)[0],
@@ -239,10 +253,15 @@ function aNote(p, e, x, where, mic, hand, gone = []) {
   return `${from}${what} You played ${name === n.s ? 'it in another octave' : name}.`;
 }
 
-// A whole tune, alone or at a gig, by the same rules: good, what went well, and fix, what to work on, with its bar. The thing that keeps it from being yours comes first: the notes, then the time.
+// The band slowed down for you (slowDown() in lead.js). knows: the notes were right. whole: not with one hand, so that speed is kept for the next run.
+export const slowsDown = (knows, whole) =>
+  `${knows ? 'You know the notes. ' : ''}The band was too fast${whole ? ', so next time it starts slower' : ''}.`;
+
+// A whole tune, alone or at a gig, by the same rules: good, what went well, and fix, what to work on, with its bar. The thing that keeps it from being yours comes first: the notes, then the time, then the long notes.
 // run: its numbers. won: its stars. head: how it was in one number, when the time is what is missing. bars: the ones that cost the most, three at most. hand: the one that slipped more, 'l' or 'r'. cost: the share of it that went wrong.
-// solo: the line about a solo of your own (solo.js). empty: nothing was played in it. By microphone it cannot be told from the band, so there is neither.
-export function review(g, run, won, mic) {
+// solo: the line about a solo of your own (solo.js). empty: nothing was played in it, and this is the line then. By microphone it cannot be told from the band, so there is neither.
+// brief: the long notes are all it lacks, in a lesson that is about them.
+export function review(g, run, won, mic, brief) {
   const {p, ev, bad} = g,
     off = untimely(g),
     barAt = k => barName(barNo(p, ev[k].p)),
@@ -250,10 +269,11 @@ export function review(g, run, won, mic) {
     inBar = (b, set) => [...set.keys()].filter(k => barAt(k) === b).length,
     most = set => all.map(b => ({b, n: inBar(b, set)})).sort((a, b) => b.n - a.n || a.b - b.b),
     timing = won[0] && !won[1] && off.size,
+    cuts = new Map(brief ? [...g.cut].map(k => [+k.split(':')[1]]) : []),
     alone = handGone(p, ev, g.gone, g.stray), // the hand that did not play
     slow = fixBars(p, g.o.hand).map(barName), // of all that went wrong, the bars that Fix this bit plays
     those = set => most(set).filter(x => x.n && (!slow.length || slow.includes(x.b))),
-    worst = those(timing ? off : new Map([...bad].map(k => [k])))
+    worst = those(brief ? cuts : timing ? off : new Map([...bad].map(k => [k])))
       .slice(0, 3)
       .map(x => x.b),
     solo = p.jam && !mic ? aboutSolo(p, g.made) : '',
@@ -261,18 +281,18 @@ export function review(g, run, won, mic) {
     every = p.jam ? 'Every printed note' : 'Every note',
     along = `Count along with the ${g.n && !p.strings ? 'drums' : 'click'}.`; // strings have no drummer
   return {
-    head: timing && `${run.onTime} of ${run.N} notes in time`,
+    head: brief ? tally(run, 'length') : timing && `${run.onTime} of ${run.N} notes in time`,
     good: good(),
     fix: fix(),
     bars: worst.sort((a, b) => a - b),
     hand: handOf(g) || 'r',
     cost: (bad.size + off.size) / run.N,
     solo: empty ? '' : solo,
-    empty,
+    empty: empty && solo,
   };
 
   function good() {
-    const right = `${mic ? 'heard' : 'right'}${g.lead && !g.wobble ? ', and in time' : ''}`;
+    const right = `${mic ? 'heard' : 'right'}${g.lead && !g.wobble && !brief ? ', and in time' : ''}`;
     if (run.bad >= run.N) return '';
     if (!bad.size)
       return `${every} was ${off.size ? (mic ? 'heard' : 'right') : right}.${solo && !empty ? ` ${solo}` : ''}`;
@@ -280,7 +300,7 @@ export function review(g, run, won, mic) {
     let best = [],
       row = [];
     for (const b of all) {
-      row = inBar(b, bad) || inBar(b, off) ? [] : [...row, b];
+      row = inBar(b, bad) || inBar(b, off) || inBar(b, cuts) ? [] : [...row, b];
       if (row.length > best.length) best = row;
     }
     if (best.length > 1) return `Bars ${best[0]} to ${best.at(-1)} were ${right}.`;
@@ -291,6 +311,8 @@ export function review(g, run, won, mic) {
 
   function fix() {
     const lost = new Map([...bad].map(k => [k]));
+    if (g.fits) return slowsDown(won[0], g.o.hand === 'b' || !!p.duet);
+    if (brief) return holdOn(g, run);
     if (gotAhead(g)) return rushed(barAt(g.rush));
     if (alone) return `${missingHand(alone)} Try it alone first.`;
     if (won[0] && hands()) return hands();
@@ -316,7 +338,7 @@ export function review(g, run, won, mic) {
     if (g.foot?.stuck.size && g.foot.stuck.size >= STUCK * pedals(p).length) return MUDDY;
     const [sign] = touched(g).find(([, , ok]) => !ok) || [];
     if (UNTOUCHED[sign]) return UNTOUCHED[sign];
-    return (!mic && namesFix(g)) || (empty ? solo : 'Nothing to fix.');
+    return (!mic && namesFix(g)) || (empty ? solo : NOTHING);
   }
 
   // Do the two hands land together? Over a whole tune you can hear 70 milliseconds. The bar is the one where they were furthest apart.
@@ -333,8 +355,8 @@ export const tellHow = x => {
 };
 
 // The same for the tune of a lesson, or a whole song you added, while it is not yours yet. It has two tries in a sitting.
-// ok of n were right, and it takes need. what: 'right', or 'in time' when that is what is missing, or 'heard' by microphone. passed: it is yours now. was: how many in the try before, if that missed the same thing.
-// second: it was the last try for today. With the notes right and the timing short it is played through. from, to: the bars that are played slowly now, or nothing.
+// ok of n were right, and it takes need. what: 'right', or 'in time' or 'held' when that is what is missing, or 'heard' by microphone. Of 'held' n are the long notes. passed: it is yours now. was: how many in the try before, if that missed the same thing.
+// second: it was the last try for today. With the notes right, and only the timing or the long notes short, it is played through. from, to: the bars that are played slowly now, or nothing.
 // can: what you can do now that it is yours. added: it is a song you added. soon: it is the tune that tomorrow begins with. more: a lesson comes after it. good, fix, solo: from review(). how: the first line, read: the one under it, mend: that says what to work on, fix: only that, for where there is little room, then: the last.
 export function verdict({
   name,
@@ -368,20 +390,21 @@ export function verdict({
           fix: none ? '' : fix,
           mend: !none,
         };
-  const through = what === 'in time';
+  const through = what === 'in time' || what === 'held',
+    score = `${ok} of ${what === 'held' ? many(n, 'long note') : n} ${what}`;
   if (second)
     return {
-      how: `${ok} of ${n} ${what}. ${through ? 'Played through.' : `${ok > was ? 'Closer. ' : ''}That is enough for today.`}`,
+      how: `${score}. ${through ? 'Played through.' : `${ok > was ? 'Closer. ' : ''}That is enough for today.`}`,
       read: fix,
       then: added
         ? 'The whole song is here when you come back.'
         : through
-          ? `${name} comes back ${soon ? 'tomorrow' : 'another day'}, for the timing.`
+          ? `${name} comes back ${soon ? 'tomorrow' : 'another day'}, for the ${what === 'held' ? 'long notes' : 'timing'}.`
           : `${name} comes ${soon ? 'first next time' : 'back another day'}.${more ? ' The next lesson is open.' : ''}`,
     };
   const bars = from === undefined ? '' : from === to ? `bar ${from}` : `bars ${from} to ${to}`;
   return {
-    how: `${ok} of ${n} notes ${what}. ${what === 'heard' ? `It takes ${need}` : `${need} makes it yours`}.`,
+    how: `${what === 'held' ? score : `${ok} of ${n} notes ${what}`}. ${what === 'heard' ? `It takes ${need}` : `${need} makes it yours`}.`,
     read: [good, fix].filter(Boolean).join(' '),
     fix,
     then: `${bars ? `We play ${bars} slowly, then` : 'We play'} the tune once more.`,

@@ -18,6 +18,7 @@
 // needs: 'pedal': its tune is yours without the pedal too, but then the page after it says that none was heard (play/part.js).
 // why, on a step that is no tune: what it is good for (play/why.js).
 // or, on its last tune: the other tune of a lesson with a choice. Both use the new thing, and the words before the pick name both or none.
+// next, on the second tune of a hard lesson: it comes in the next sitting, not in the one with the first tune (play/rehearsal.js).
 // whole: 4: a new lesson plays its tune before you learn it (play/copy.js), and here only its first 4 bars. Without it all of the tune is heard, or as much as 30 seconds have room for.
 // hear.js picks the short bit that comes before its first step; hear: {part, from, n} picks another.
 // Progress is saved by that id, so a lesson put in between moves the ones after it.
@@ -160,8 +161,9 @@ export const LESSONS = [
       tune({
         id: 'beats',
         kind: 'Drill',
+        held: true,
         t: 'From one beat to four',
-        why: 'Mary Had a Little Lamb is made of these same long and short notes.',
+        why: 'Your tune is made of these same long and short notes.',
         src: 'Written for the game',
         bar: 4,
         bpm: 70,
@@ -174,6 +176,7 @@ export const LESSONS = [
       // Bar 4 goes up to G in print. It does so in the left hand (maryLeft), and here it stays on the three keys.
       tune({
         id: 'mary',
+        held: true,
         t: 'Mary Had a Little Lamb',
         parts: [
           ['Down and back', 1, 2, 0, 'Once the key is down, let your arm go loose. Keep holding.'],
@@ -188,6 +191,23 @@ export const LESSONS = [
         hand: CDE,
         h: 'C C G C C C G C',
         x: 'E4 D4 C4 D4 E4 E4 E4:2 D4 D4 D4:2 E4 E4 E4:2 E4 D4 C4 D4 E4 E4 E4 E4 D4 D4 E4 D4 C4:4',
+        // its second line is the first one again, so two parts have all of it
+        or: tune({
+          id: 'clair',
+          t: 'Au clair de la lune',
+          parts: [
+            ['Up to the long notes', 1, 2, 0, 'The thumb plays three times. Keep it on its key, and your wrist loose.'],
+            ['Ending', 3, 4, 0, 'Keep your hand still: finger 3 is over its key already. Then let the arm rest.'],
+          ],
+          src: 'A French folk tune. J. B. Weckerlin, "Chansons et rondes enfantines", Paris, 1885, page 32, read from a scan (archive.org, chansonsetronde00weck): the first half, which is the older one. Printed in G, moved to C. The last note of each line fills its bar, where print has a short one and rests',
+          bar: 4,
+          hb: 2,
+          bpm: 80,
+          pos: 28,
+          hand: CDE,
+          h: 'C C C G C G C C C C C G C G C C',
+          x: 'C4 C4 C4 D4 E4:2 D4:2 C4 E4 D4 D4 C4:4 '.repeat(2).trim(),
+        }),
       }),
     ],
   },
@@ -237,6 +257,24 @@ export const LESSONS = [
         x: 'C4 D4 E4 F4 G4 F4 E4 D4 C4 E4 G4 E4 F4 D4 C4:2',
       }),
       rl(0, false, 1),
+      // the first solo: three empty bars, and nobody judges what you play in them (finishJam() in play/finish.js)
+      tune({
+        id: 'jamFirst',
+        kind: 'Jam',
+        t: 'Your turn to make it up',
+        why: 'Three bars are yours. C, D, E and G are lit, and each of them fits.',
+        src: 'Written for the game',
+        bar: 4,
+        bpm: 80,
+        pos: 28,
+        hand: {
+          keys: CPOS,
+          text: 'Play two bars, then make up two. Use the lit keys, as few or as many as you like. End on C.',
+        },
+        h: 'C Am C Am C Am C C',
+        jam: {bars: [2, 3, 6], notes: 'C D E G', low: 60, high: 67},
+        right: 'E4 D4 C4 D4 E4 G4 E4:2 r:4 r:4 E4 D4 C4 D4 E4 G4 D4:2 r:4 C4:4',
+      }),
       tune({
         id: 'odeEven',
         t: 'Ode to Joy, first version',
@@ -498,6 +536,7 @@ export const LESSONS = [
       tune({
         id: 'lightlyRow',
         t: 'Lightly Row',
+        next: true,
         parts: [
           ['Two skips', 1, 2, 0, 'G down to E, then F down to D. The left hand plays C, then G.'],
           ['Up five keys', 3, 4, 0, 'From C up to G, one finger for each key. The left hand plays C in both bars.'],
@@ -732,7 +771,7 @@ export const LESSONS = [
         id: 'twoChords',
         kind: 'Chords',
         t: 'From C to G and back',
-        why: 'Mary Had a Little Lamb needs only these two chords.',
+        why: 'Your tune needs only these two chords.',
         src: 'Written for the game',
         bar: 4,
         hb: 2,
@@ -764,6 +803,31 @@ export const LESSONS = [
         h: 'C C G C C C G C',
         left: `${C}:4 ${C}:4 ${G}:4 ${C}:4 `.repeat(2),
         right: 'E4 D4 C4 D4 E4 E4 E4:2 D4 D4 D4:2 E4 E4 E4:2 E4 D4 C4 D4 E4 E4 E4 E4 D4 D4 E4 D4 C4:4',
+        // bars 9 to 14 are 1 to 6 again
+        or: tune({
+          id: 'canCan',
+          t: 'The Can-can, the chords',
+          parts: [
+            ['First line', 1, 4, 0, 'Let all three fingers land as one, and listen: is it one sound?'],
+            ['Second line', 5, 8, 0, 'Let your arm go loose while the chord rings.'],
+            ['Ending', 14, 16, 0, 'One bar has two chords. Stay close to the keys, so that the second one is in time.'],
+          ],
+          src: 'Jacques Offenbach, "Orphée aux enfers", the galop at the end. Vocal score, Bote & Bock, Berlin, about 1880, plate 10779, page 123, read from a scan (archive.org, imslp-aux-enfers-offenbach-jacques): the tune of the choir, with the ending of the second time. Printed in G in 2/4, moved to C with every note twice as long. Left hand written for the game, with the chords of the print',
+          duet: true,
+          duo: false,
+          sym: true,
+          bar: 4,
+          hb: 2,
+          bpm: 100,
+          hand: {
+            keys: CCH,
+            text: 'The flute has the tune. You play each chord with your left hand, nearly always on beat 1.',
+          },
+          h: 'C C G G C C C C G G G G C C G G C C G G C C C C G G G G C G C C',
+          left: `${C}:4 ${G}:4 ${C}:4 ${C}:4 ${G}:4 ${G}:4 ${C}:4 ${G}:4 ${C}:4 ${G}:4 ${C}:4 ${C}:4 ${G}:4 ${G}:4 ${C}:2 ${G}:2 ${C}:4`,
+          right: `C4:4 D4 F4 E4 D4 G4:2 G4:2 G4 A4 E4 F4 D4:2 D4:2 D4 F4 E4 D4 C4 C5 B4 A4 G4 F4 E4 D4
+            C4:4 D4 F4 E4 D4 G4:2 G4:2 G4 A4 E4 F4 D4:2 D4:2 D4 F4 E4 D4 C4 G4 D4 E4 C4:4`,
+        }),
       }),
     ],
   },
@@ -925,6 +989,7 @@ export const LESSONS = [
       tune({
         id: 'longAgo',
         t: 'Long Long Ago',
+        next: true,
         parts: [
           ['Up to A', 1, 2, 0, 'The second E has finger 2, so that finger 5 gets to A. The chord is C in both bars.'],
           ['Down twice', 3, 4, 0, 'Back to your five keys, with finger 5 on G. The last bar has two chords: G and C.'],

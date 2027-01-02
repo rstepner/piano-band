@@ -2,6 +2,7 @@
 //   watch  the hand plays the part, and you hear it
 //   turn   your first note starts it, or it starts by itself after a few seconds
 //   own    at your own pace: the hand shows the next finger, and waits for you
+// The hand steps back as you get further on the road (handFor() in progress.js): first it is gone at your own pace, and later in all three. It comes when you wait or miss, and with a tap.
 // Then the part goes by in time with the band (speedUp() in finish.js). There the strip is gone, and you read. How it went is on the page between two parts (rehearsal.js).
 // The first three are in the run: g.teach holds them. It has a clock of its own, so that a pause or a sleeping sound engine only stops it.
 
@@ -15,20 +16,25 @@ import {clearPage, draw, el, mark, redraw} from '../draw/sheet.js';
 import {say} from '../draw/stage.js';
 import {onTurn} from '../screens/edges.js';
 import {ownPace} from './lead.js';
+import {forBooking, wasWeak} from './part.js';
+import {handFor} from './progress.js';
 
 const WAIT = 5; // seconds until it goes on by itself
+const MISSES = 2, // on one note, and the hand comes
+  STUCK = 4; // or so many seconds after the note was due
 const LONG = 8, // seconds: watching a part of a booking takes about this long, but never faster than printed or slower than
   SLOWEST = 0.6, // of the printed speed
   READY = 1.2; // seconds to see where the hand is
 
 $('stage').insertAdjacentHTML(
   'beforeend',
-  `<div id="teach" hidden><div class="words" role="status"></div><div class="pic"></div><div class="acts"><button class="go" data-t="go"></button><button data-t="more"></button></div></div>`,
+  `<div id="teach" hidden><div class="words" role="status"></div><div class="pic"></div><div class="acts"><button class="go" data-t="go"></button><button data-t="more"></button></div><button data-t="hand" hidden></button></div>`,
 );
 const box = $('teach'),
   pic = box.querySelector('.pic'),
   go = box.querySelector('.go'),
-  more = box.querySelector('[data-t=more]');
+  more = box.querySelector('[data-t=more]'),
+  call = box.querySelector('[data-t=hand]');
 let acts = {}; // what the buttons do now
 
 // The page of the music is lower while the strip is there: draw() in sheet.js asks for the class.
@@ -74,7 +80,11 @@ export function teach(known) {
     beats = swung(p, ev.at(-1).p) + ev.at(-1).d - from,
     per = p.taught ? g.tp : Math.max(printed, Math.min(printed / SLOWEST, LONG / beats)), // in a lesson you hear it as you will play it
     when = ev.map(e => READY + (swung(p, e.p) - from) * per);
+  // help: how much of the hand there is. All of it where the hands join, for the song of a booking, and when the part was weak
+  // asked: you tapped for it. came: the round in which it came by itself. at, idle: the note you are on, and how long it has been due
+  const help = p.joins || p.one === '1' || forBooking() || wasWeak() ? 'all' : handFor();
   g.teach = {step: '', t: 0, seen: ctx.currentTime, when, per, k: -1};
+  Object.assign(g.teach, {help, asked: false, came: -1, at: -1, idle: 0});
   open('watch', '');
   draw(p);
   known ? turn() : watch();
@@ -104,7 +114,46 @@ function drawHands() {
     return [{...hand, when, known, end, at: steps.map(s => s.at), show: hand.at, t: 0}];
   });
 }
-const place = (h, t, quiet) => h.show((h.t = t), quiet);
+const place = (h, t, quiet) => h.show((h.t = t), (h.quiet = quiet), away());
+// Is the hand away now? Never by microphone, which can't hear a wrong key, nor where the fingers are not known: there the keys are the only help.
+function away() {
+  const {help, step, asked, came, hands} = g.teach;
+  if (help === 'all' || asked || src === 'mic' || !hands.every(h => h.known)) return false;
+  return step === 'own' ? came !== g.sec?.times : help === 'none';
+}
+// the strip with the hand or without it, as it is now
+function showHands() {
+  const {hands, step} = g.teach,
+    off = away();
+  pic.classList.toggle('alone', off);
+  call.hidden = !off;
+  call.textContent = `Show the hand${hands.length > 1 ? 's' : ''}`;
+  acts.hand = off && askHand;
+  if (step === 'own') box.querySelector('.words p').textContent = ownLine();
+  hands.forEach(h => place(h, h.t, h.quiet));
+}
+function askHand() {
+  g.teach.asked = true;
+  showHands();
+}
+function ownLine() {
+  const {hands} = g.teach,
+    two = hands.length > 1;
+  if (away()) return `Read the next note. The hand${two ? 's come' : ' comes'} when you wait.`;
+  if (!hands.every(h => h.known)) return 'The keys show the next note.';
+  return `The hand${two ? 's show' : ' shows'} the next finger.`;
+}
+// At your own pace: does the hand come now? It stays for this round, and the next one begins without it.
+function stuck(dt) {
+  const {teach} = g,
+    e = g.ev[g.i - 1]; // it has its full time first
+  if (away()) {
+    teach.idle = teach.at !== g.i || ctx.currentTime < Math.max(g.last, g.hush) ? 0 : teach.idle + dt;
+    teach.at = g.i;
+    if (g.miss >= MISSES || teach.idle > STUCK + (e ? e.sp * g.per : 0)) teach.came = g.sec.times;
+  }
+  if (away() === call.hidden) showHands();
+}
 
 function watch() {
   const {teach, p} = g;
@@ -115,6 +164,7 @@ function watch() {
   say(`Watch and listen: ${p.part}`);
   drawHands();
   teach.hands.forEach(h => place(h, 0));
+  showHands();
 }
 function turn() {
   const {teach, p} = g;
@@ -140,22 +190,22 @@ function turn() {
   say(`Your turn: ${p.part}`);
   drawHands();
   teach.hands.forEach(h => place(h, h.when[0] + 0.02, h.at[0] > 0));
+  showHands();
 }
 // struck: your first note did it
 function own(struck) {
-  const {teach} = g,
-    all = teach.hands.every(h => h.known);
-  teach.step = 'own';
+  g.teach.step = 'own';
   open(
     'own',
     heading(
       'read',
       'At your own pace',
-      all ? `The hand${teach.hands.length > 1 ? 's show' : ' shows'} the next finger.` : 'The keys show the next note.',
+      ownLine(),
       `<div class="rounds"><i class="now"></i><i></i>${g.p.taught ? '' : '<i></i>'}<p class="hint" aria-hidden="true"></p></div>`,
     ),
   );
   ownPace(struck);
+  showHands();
 }
 // Key m at your turn. True when it is the first note, and the part has begun.
 export function firstKey(m) {
@@ -176,6 +226,7 @@ export function teachTick() {
     go.querySelector('circle').style.strokeDashoffset = 1 - Math.min(1, t / WAIT);
     if (t > WAIT) own();
   } else if (teach.step === 'own') {
+    stuck(dt);
     for (const h of teach.hands) {
       const next = h.at.findIndex(i => i >= g.i),
         rests = next < 0 || h.at[next] !== g.i, // only the other hand plays now
@@ -211,4 +262,5 @@ onTurn(() => {
   const {hands} = g.teach;
   drawHands();
   g.teach.hands.forEach((h, i) => place(h, hands[i].t));
+  showHands();
 });

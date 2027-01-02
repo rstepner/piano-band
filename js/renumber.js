@@ -169,6 +169,14 @@ const CHANGES = [
     start: {},
     leads: '1621:-1060219327',
   },
+  // Lesson 3 has a step where you make up bars of your own, before its tune
+  {
+    steps: {L3: ['L3.0', 'L3.1', 'L3.3 L3.2']},
+    from: 59, // no lesson moved
+    by: 0,
+    start: {},
+    leads: '1632:230707257',
+  },
 ];
 export const LIST = CHANGES.length;
 export const LEADS = CHANGES.at(-1).leads;

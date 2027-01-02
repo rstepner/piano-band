@@ -104,12 +104,16 @@ export function wakeUp(level, road) {
 
 // member i is in. place: the stage of the tune that brought them
 // won: the soloist was there before, and takes up this instrument (content/soloist.js)
-export const joined = (i, place, won) =>
+export function joined(i, place, won) {
+  const {called, name} = MEMBERS[i];
   put(
     'join' + (won?.plays || i),
-    won ? `The soloist takes up the ${won.name.toLowerCase()}: ${won.why}` : `${MEMBERS[i].name} joins the band`,
+    won
+      ? `${called} takes up the ${won.name.toLowerCase()}: ${won.why}`
+      : `${called}, the ${name.toLowerCase()}, joins the band`,
     () => join({joins: i, place, won}),
   );
+}
 
 // the finale is played
 export const theEnd = () => put('end', VENUE[HALL].name, () => end({place: HALL, band: crew()}));

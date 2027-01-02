@@ -10,7 +10,7 @@ import {fixBars, slowest} from './modes.js';
 import {tale, tally, verdict} from './tale.js';
 import {LESSONS, lesson, stepsOf} from '../content/lessons.js';
 import {comesAgain, comesTomorrow, earn, goalFor, lacks, yours} from './progress.js';
-import {count, needed, neededInTime} from './score.js';
+import {count, needed, neededHeld, neededInTime} from './score.js';
 import {buttons} from '../screens/page.js';
 import {lower} from '../util.js';
 
@@ -22,7 +22,7 @@ import {lower} from '../util.js';
 // asks, said: on the last page of a day, if it asks when you will play next, and the answer that was tapped there (askWhen() in day.js).
 // brief: its short name, for how it went, when name is a longer one. held: a tune that came back was played and is still yours, so its bars do not come once more.
 // plays: its piece, when that is known before. picked: the game picked it for today, and its page says why (reason() in why.js). friend: its page said that a friend plays along.
-// hands: where the hands go at its start (content/fingers.js). went: how it went, {head: which part, how: in a few words, good: most of it was right, well: it went well, so the page has a tick and no count, read: more about it, fine: and that is nothing to fix, mend: it says what to work on, so the page waits until you have read it, fix: only that, for where there is little room, then: what comes of it, none: not one note was right}. story: the same for a part of a tune (tale.js). seen: it was shown and played already. as: what it is made from, to make it again tomorrow or after a reload (day.js). real: the gig itself, so it waits for you. listen: the band plays it, and you listen. tried: a try at a tune that was not yours yet, {ok: notes right, or in time, what: which of the two, again: it comes once more now, easy: that was practice, with one hand or slower}. taught: a part of a tune. leads: the first part of a tune, which the start of its lesson leads into. recap: the tune whose parts you can have first, when you come back to it. Those of a song in the songbook are on its road. or: the other tune you can have in its place. encore: the last part of a sitting, which is not judged. paper: music of your own, which the game does not hear, so the page waits until you say that you played it. faces: one tune with several left hands, of which you pick one. It is not judged either, and its page stays until you skip it. light: the tune of a reunion: how it went is not counted, and its bars do not come once more. choice: with the tune of a lesson, it is picked on this page, so the page waits.
+// hands: where the hands go at its start (content/fingers.js). went: how it went, {head: which part, how: in a few words, good: most of it was right, well: it went well, so the page has a tick and no count, read: more about it, fine: and that is nothing to fix, mend: it says what to work on, so the page waits until you have read it, fix: only that, for where there is little room, then: what comes of it, none: not one note was right}. story: the same for a part of a tune (tale.js). seen: it was shown and played already. as: what it is made from, to make it again tomorrow or after a reload (day.js). real: the gig itself, so it waits for you. listen: the band plays it, and you listen. tried: a try at a tune that was not yours yet, {ok: notes right, or in time, or long notes held, what: which of them, again: it comes once more now, easy: that was practice, with one hand or slower}. taught: a part of a tune. leads: the first part of a tune, which the start of its lesson leads into. recap: the tune whose parts you can have first, when you come back to it. Those of a song in the songbook are on its road. or: the other tune you can have in its place. encore: the last part of a sitting, which is not judged. paper: music of your own, which the game does not hear, so the page waits until you say that you played it. faces: one tune with several left hands, of which you pick one. It is not judged either, and its page stays until you skip it. light: the tune of a reunion: how it went is not counted, and its bars do not come once more. choice: with the tune of a lesson, it is picked on this page, so the page waits. check: the tune of your last lesson, in a reunion. lost: fewer of its notes were right than it takes, and then that lesson is the day. looked: it was played, as only its first try says so.
 export let now = null;
 export const setNow = x => {
   now = x;
@@ -52,6 +52,8 @@ export const cameIn = () => ({home: now?.home, place: now?.place});
 export const wayName = () =>
   now?.home ? 'Home' : now?.place === undefined ? 'Rehearsal' : typeof now.place === 'string' ? 'Song' : 'Career';
 export const seenIt = () => !!now?.parts[now.k]?.seen;
+// it was weak, so it comes once more (tale.js)
+export const wasWeak = () => !!now?.parts[now.k]?.story?.weak;
 // a run that is not judged: the encore, or the left hand you picked
 export const encoring = () => !!now?.parts[now.k]?.encore || facing();
 export const facing = () => !!now?.parts[now.k]?.faces;
@@ -111,6 +113,7 @@ export function went(ok, n, what = 'notes right', grown) {
   const part = now?.parts[now.k];
   if (!part) return;
   if (part.light) return void (part.went = lightly(part, ok, ok >= needed(n)));
+  if (part.check) part.lost = ok < needed(n);
   if (src === 'mic') what = what.replace(/right|clean/, 'heard'); // it can't hear wrong keys
   if (grown?.level > grown?.was) {
     (now.grew ||= []).push(grown.p);
@@ -137,7 +140,7 @@ const lightly = ({name}, ok, enough) =>
 // The same for a drill, a reading line, or the bars of a tune that came once more: a tick when it went well, and if not, the count of what is short. real: the tune that the line was, as the page before it promised its name.
 export function wentBy(run, won, real) {
   const part = now?.parts[now.k],
-    lack = lacks(won);
+    lack = lacks(won, run.p);
   if (!part) return;
   part.went = {
     head: part.name,
@@ -180,13 +183,18 @@ export function leftIt(once, again) {
   wentOn('We leave it there.', once);
   if (again) went.then = 'These bars come again another day.';
 }
-// it was too slow, or without the band. near: fast enough, but slower for this run only, which is practice
-export const noTry = (p, near) =>
+// it was too slow, or without the band. near: fast enough, but slower for this run only, which is practice. slowed: the band slowed down for you, and what is said about that stays (slowsDown() in tale.js)
+export function noTry(p, near, slowed) {
+  const went = now?.parts[now.k]?.went;
+  if (went?.slowed) return;
+  if (slowed && went) went.slowed = true;
   wentOn(
-    near
-      ? 'That was slow practice. To learn it, play it at its own speed.'
-      : `To learn it, play it with the band, at ${slowest(p)} beats a minute or faster.`,
+    slowed ||
+      (near
+        ? 'That was slow practice. To learn it, play it at its own speed.'
+        : `To learn it, play it with the band, at ${slowest(p)} beats a minute or faster.`),
   );
+}
 // It was practice for a tune that is not yours yet: with one hand, or slower for one run. It is no try, and the whole tune comes next. Returns what is said about it.
 export function eased(p, how) {
   const words =
@@ -217,25 +225,27 @@ const canNow = (p, l, touch) =>
 export function tried(run, counts, {good, fix, solo, touch}) {
   const part = now?.parts[now.k];
   if (!part) return;
-  const {p, N, bad, onTime} = run,
+  const {p, N, bad, onTime, longs, cuts} = run,
     mic = src === 'mic',
     before = part.tried?.what ? part.tried : null,
     passed = mic ? N - bad >= needed(N) : yours(p),
-    // the notes come first, and then the time
-    timing = !mic && !passed && N - bad >= needed(N),
-    what = mic ? 'heard' : timing ? 'in time' : 'right',
-    ok = timing ? onTime : N - bad,
+    // the notes come first, and then the time, and last the long notes, where the lesson is about them
+    right = !mic && !passed && N - bad >= needed(N),
+    brief = right && !!p.held && onTime >= neededInTime(N),
+    timing = right && !brief,
+    what = mic ? 'heard' : brief ? 'held' : timing ? 'in time' : 'right',
+    ok = brief ? Math.max(0, longs - cuts) : timing ? onTime : N - bad,
     l = goalFor(p.id);
   part.tried = counts ? {ok, what, again: !passed && !before} : null;
-  if (!counts) return noTry(p);
+  if (!counts) return noTry(p, false, g.fits && fix);
   const slow = passed ? [] : fixBars(p, 'b'); // these are played slowly now
   Object.assign(
     part.went,
     verdict({
       name: esc(short(p)),
       ok,
-      n: N,
-      need: timing ? neededInTime(N) : needed(N),
+      n: brief ? longs : N,
+      need: brief ? neededHeld(longs) : timing ? neededInTime(N) : needed(N),
       what,
       passed,
       second: !!before,
@@ -261,7 +271,7 @@ export function cameBack(run, held, {good, fix, touch}, won) {
   const {p, N, bad} = run,
     ok = N - bad;
   if (held === 'held') part.went.how = `${ok} of ${N}. Still yours.`;
-  else if (kind(p) !== 'Drill') part.went.how = fellShort(run, lacks(won)) || part.went.how; // a drill has its count from wentBy()
+  else if (kind(p) !== 'Drill') part.went.how = fellShort(run, lacks(won, p)) || part.went.how; // a drill has its count from wentBy()
   const none = fix.startsWith('Nothing');
   wentOn(
     [touch || good, !none && fix].filter(Boolean).join(' '),
@@ -271,9 +281,11 @@ export function cameBack(run, held, {good, fix, touch}, won) {
   part.went.fix = none ? '' : fix;
   if (held === 'again') part.went.then = comesAgain(p.id);
 }
-// The notes come first, and then the time. Nothing when it lacks neither, or when you led: there is no beat to be in time with.
-function fellShort({N, bad, onTime}, lack) {
-  const ok = N - bad;
+// The notes come first, then the time, and then the long notes. Nothing when it lacks none of them, or when you led: there is no beat to be in time with.
+function fellShort(run, lack) {
+  const {N, bad, onTime, longs} = run,
+    ok = N - bad;
+  if (lack === 'length') return `${tally(run, lack)}. ${neededHeld(longs)} is enough.`;
   if (lack === 'notes') return `${ok} of ${N} notes ${src === 'mic' ? 'heard' : 'right'}. ${needed(N)} is enough.`;
   if (lack !== 'time' || onTime === undefined) return '';
   const notes = bad ? `${ok} of ${N} notes right, and ${onTime}` : `All the notes, and ${onTime} of ${N}`;
@@ -283,6 +295,22 @@ function fellShort({N, bad, onTime}, lack) {
 export function soloed({tape, empty}) {
   const went = now?.parts[now.k]?.went;
   if (went) Object.assign(went, {tape, empty});
+}
+// Bars to make up (finishJam() in finish.js). solo: the line about them. Silence in them is no slip, so without a slip on the page it went well. none: nothing was played at all. By microphone there is no line.
+export function madeUp({solo, slip, tape, none}) {
+  const part = now?.parts[now.k];
+  if (part)
+    part.went = {
+      head: part.name,
+      how: '',
+      good: !none,
+      well: !slip && !none,
+      read: [solo, slip].filter(Boolean).join(' '),
+      fix: slip,
+      fine: !slip,
+      tape,
+      none,
+    };
 }
 // A tune that came back went better than the first time, and that run can be heard: {id, when}, see firstRun() in finish.js
 export function firstTime(x) {
@@ -309,7 +337,7 @@ export function told(run, numbers, won) {
     {quick} = run.p;
   if (part?.taught || (part && quick))
     part.story = tale(run, numbers, {
-      lack: lacks(won),
+      lack: lacks(won, run.p),
       again: part.seen || quick,
       comesBack: part.bit,
       mic: src === 'mic',
@@ -328,7 +356,7 @@ export function counted(won) {
   }
   for (const l of LESSONS) {
     const k = stepsOf(l).indexOf(cur); // not the tune you did not pick: the star stays as it is
-    if (k >= 0 && save.pd[l.id]?.[k]) earn(`${l.id}.${k}`, count(won));
+    if (won && k >= 0 && save.pd[l.id]?.[k]) earn(`${l.id}.${k}`, count(won));
   }
   if (choseIt()) {
     flow.pending = 'chosen'; // Next leads back to where you chose it
