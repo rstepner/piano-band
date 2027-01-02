@@ -3568,7 +3568,7 @@ export const SCENARIOS = {
       );
       must('then the octave, by heart: ' + signs[5], /, up: C4\b.* by heart/.test(signs[5]));
       await turnOff(/C major, right hand: (\d) of \1 scale runs? clean/);
-      await t.tap('chaseBack', 'a second tap leads back');
+      await t.tap('chaseBack'); // and a second tap leads back
       await t.tap('[data-chase]');
       await t.tap('[data-focus=chords]');
       must('chords: ' + (await said()), /^Chords in C major, left hand/.test(await said()));
