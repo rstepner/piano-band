@@ -455,6 +455,13 @@ test('each step of an intro waits for a key or for the pedal, and only the lesso
   );
 });
 
+test('only the step of lesson 1 that shows where middle C is asks for its octave', () => {
+  const steps = LESSONS.flatMap(l => l.intro || []).filter(s => s.spot);
+  assert.deepEqual(steps, [LESSONS[0].intro[1]]);
+  assert.equal(steps[0].press, 60);
+  assert.match(steps[0].say, /This one is middle C\. Press it\.$/);
+});
+
 test('a key grows once a day, and the one left longest is due', () => {
   all();
   save.best = {};

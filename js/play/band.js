@@ -5,6 +5,7 @@ import {dreaming, g, seq, src} from '../state.js';
 import {bass, bow, brush, crash, ctx, guitar, hat, kick, orch, pluck, pno, root, snare, soloist, under} from '../sound.js';
 import {barFrom, barLen, barNo, chordOf, inBar, mine, pc, song, span} from '../music.js';
 import {band} from '../draw/people.js';
+import {inStay} from './jobs.js';
 import {heard} from './touch.js';
 import {earned, fill, more, rich} from './ladder.js';
 import {turnIn} from './react.js';
@@ -110,8 +111,19 @@ export function friend(p, x, ch, T, per, joined) {
   if ((b === 0 || (b === 2 && barLen(p, bar) === 4)) && friendly(p, joined) && !p.calls?.includes(bar))
     guitar(ch, T, per * Math.min(1.8, room(p, x)), SOFT[joined]);
 }
+// The band stays on beat x for so many seconds, and only its chord sounds: the soloist, or the guitar of your band or of the friend, or the bass. more: it still does, and the note of the soloist is over, as it never lasts longer than LONG.
+export const LONG = 3;
+export function stayOn(x, T, secs, more) {
+  const ch = chordAt(g.p, x),
+    n = heard();
+  if (n > SOLOIST) under(ch, T, secs);
+  else if (more) return;
+  else if (n > 2 || friendly(g.p, band())) guitar(ch, T, secs);
+  else if (n > 1) bass(root(ch), T, secs);
+}
 // what the band plays at half beat x of the tune
 export function slot(x, T) {
+  if (inStay(g, x)) return; // stayOn() has its chord
   if (silent(x)) {
     g.broke ??= false;
     return;

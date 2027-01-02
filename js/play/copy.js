@@ -7,12 +7,12 @@
 // A lesson with an intro first says what it is about, in a few short steps: a line, its picture, and a key to press.
 // Some of these steps are felt before they are read: keys in time with the drummer, a key held while you count, a rhythm to play back.
 // Where some of these steps wait (after, in content/lessons.js), the first part of the tune comes right after the others. The rest of them, and the bit, come when that was played.
-// The ear round (ear.js) uses the same screen for its tunes, without the staff.
+// The ear round (ear.js) uses the same screen for its tunes, without the staff, and so does the one where you find the chord under a bar (fits.js).
 // It looks like a run to the rest of the game: g is set, and g.copy takes the keys. A lost piano or a closed microphone ends it like any other run.
 
 import {$, byKeys, calm, flow, footless, g, save, seq, setG, src, store, to} from '../state.js';
-import {LOUD, NN, barFrom, chordOf, lacking, layout, loudAt, octaveOff, span, swung} from '../music.js';
-import {chime, ctx, guitar, hat, kick, pluck, pno, ringOn, snare, struckAt, vol} from '../sound.js';
+import {LOUD, NN, barFrom, chordOf, lacking, layout, loudAt, octaveOff, span, swung, top} from '../music.js';
+import {chime, ctx, guitar, hat, kick, pluck, pno, ringOn, snare, soloist, struckAt, vol} from '../sound.js';
 import {bit} from '../content/hear.js';
 import {LESSONS, lesson, stepsOf} from '../content/lessons.js';
 import {short} from '../content/pieces.js';
@@ -129,7 +129,7 @@ export function rewatch(l, after) {
 // the screen, before there is anything on it
 export function open(use) {
   c = {...use, run: {o: {}, laps: [], bad: new Set()}};
-  c.run.copy = {key, up, foot, move, hearing: () => c?.step === 'ear' || listening()};
+  c.run.copy = {key, up, foot, move, hearing: () => c?.step === 'ear' || !!c?.sung || listening()};
   setG(c.run);
   vol.gain.setTargetAtTime(0.8, ctx.currentTime, 0.05);
   awake();
@@ -317,13 +317,25 @@ function tell(intro, k) {
   if (c.live?.hold) c.rings[0][2] = c.live.hold * c.live.per; // as long as you are to hold it
   else if (c.live) c.rings = []; // the drummer begins
 }
-function told() {
+const READ = 2.5; // seconds for a line after the right key. To tune by playing
+// line: what there is to say about the key, in place of the words of the step
+function told(line) {
   c.live = null;
   off.textContent = '';
+  if (line) {
+    box.querySelectorAll('.stray').forEach(k => k.classList.remove('stray'));
+    learn.textContent = line;
+  }
   chime(c.run.p);
   box.querySelector('.dots .now').className = 'ok';
-  later(0.6, further);
+  later(line ? READ : 0.6, further);
 }
+// Another C than the one asked for. A small keyboard may be set to another octave, so it is not called wrong.
+const elsewhere = (m, want) => {
+  const name = NN[pitch(want)],
+    far = Math.abs(m - want) > 12 ? `a few ${name}s` : `one ${name}`;
+  return `That is a ${name} too. On a full piano, middle ${name} is ${far} further ${m < want ? 'right' : 'left'}.`;
+};
 const further = () => {
   const k = c.intro.findIndex((s, j) => j > c.run.i && !leftOut(s));
   k < 0 ? c.hear() : tell(c.intro, k);
@@ -703,10 +715,10 @@ function listen(from = 0) {
   c.hand?.play();
 }
 // over the microphone the guitar only scratches, so there the piano plays the chord
-function chord(ch, t) {
-  if (src !== 'mic') return guitar(ch, t, 1.2);
+function chord(ch, t, len = 1.2) {
+  if (src !== 'mic') return guitar(ch, t, len);
   const {mid, bass} = chordOf(ch);
-  for (const x of [0, mid, 7]) pno(48 + bass + x, t, 1.2, LOUD.mf);
+  for (const x of [0, mid, 7]) pno(48 + bass + x, t, len, LOUD.mf);
 }
 function restart() {
   c.run.i = c.miss = 0;
@@ -723,6 +735,50 @@ function yours() {
   c.open = src === 'mic' ? dieAway(0.4) : 0;
 }
 
+// ---------- a bar and its chord ----------
+// The step of fits.js, which has the words and the picture and judges the keys: c.played(m, t) gets each one, and c.idle(now) comes once a frame while it is your turn. Its sign is the one for listening, or the one for playing.
+const chords = (sign, say) => {
+  show(sign);
+  c.step = 'chords';
+  line(say);
+};
+export const line = say => (learn.textContent = say);
+// The soloist plays bar p, over chord ch when there is one. Your keys are off until then(), which comes when it is over. dots: as in bring()
+export function sing(p, {ch, art, dots, say}, then) {
+  Object.assign(c, {p, ev: p.ev, ch, wait: 0, next: 0, t0: ctx.currentTime + 0.6, sung: then});
+  Object.assign(c.run, {p, ev: p.ev, i: 0});
+  box.classList.add('by-ear');
+  box.querySelector('.dots').innerHTML = dots.map(x => `<i class="${x}"></i>`).join('');
+  pic.innerHTML = art;
+  low.innerHTML = pills();
+  chords('ear', say);
+}
+// your turn. ev: the keys that the microphone listens for, one for each event
+export function askChord({ev, art, say}) {
+  Object.assign(c.run, {ev, i: 0});
+  pic.innerHTML = art;
+  clear();
+  chords('hand', say);
+  c.open = src === 'mic' ? dieAway(0.4) : 0;
+}
+function sings(now) {
+  const per = 60 / c.p.bpm,
+    all = c.p.bar * per;
+  for (; c.next < c.ev.length && now >= c.t0 + c.ev[c.next].p * per - 0.02; c.next++) {
+    const e = c.ev[c.next],
+      [{m}] = e.n;
+    if (!c.next && c.ch) chord(c.ch, now, all);
+    src === 'mic' ? pno(m, now, e.d * per, LOUD.mf) : soloist(m, now, e.d * per, 0.5); // the microphone is not open yet
+    pill(c.next - 1, 'on', false);
+    pill(c.next, 'on');
+  }
+  if (now < c.t0 + all + 0.3) return;
+  const then = c.sung;
+  c.sung = null;
+  c.rung = Math.max(c.rung || 0, now + 0.4);
+  then();
+}
+
 // has the page a dot at event e? It has none at a note of a beat or more
 const dotted = ({short}, e) =>
   e.d < 1 && !!short && (short === true || short.some(([a, b]) => e.p >= a - 0.01 && e.p <= b + 0.01));
@@ -734,6 +790,7 @@ function frame() {
   const now = ctx.currentTime;
   if (c.step === 'watch') roll(now);
   else if (c.wait && now > c.wait) c.then();
+  else if (c.sung) sings(now);
   else if (c.step === 'ear') {
     for (; c.next < c.ev.length && now >= c.t0 + c.times[c.next] - 0.02; c.next++) {
       const e = c.ev[c.next],
@@ -756,6 +813,7 @@ function frame() {
     while (c.step === 'show' && c.drums[0]?.t <= now - c.t0) c.drums.shift().low ? kick(now) : hat(now, 0.25);
     if (c.step === 'show' && c.live) feel(now);
     else if (src === 'mic' && !c.wait) mic(now);
+    else if (c.step === 'chords' && !c.wait) c.idle(now);
   }
   requestAnimationFrame(frame);
 }
@@ -773,10 +831,11 @@ function mic(now) {
     aim(c.run.i);
   }
   if (c.open) return;
-  hearMic(c.step === 'show' ? told : right);
+  if (c.step === 'chords') return hearMic(k => c.played(top(c.run.ev[k]).m, now));
+  hearMic(c.step === 'show' ? () => told() : right); // it does not know the octave for sure
   if (c && !c.wait && c.step !== 'show' && now - c.since > 7) wrong();
 }
-const later = (s, then) => {
+export const later = (s, then) => {
   c.wait = ctx.currentTime + s;
   c.then = () => {
     c.wait = 0;
@@ -788,10 +847,12 @@ const later = (s, then) => {
 function key(m, ts) {
   if (playing()) return c.over(); // any key ends it, and is not judged
   if (c.wait) return;
+  if (c.step === 'chords') return c.played(m, struckAt(ts));
   if (c.step === 'show') {
-    const {press: want, steps = [], foot} = c.intro[c.run.i];
+    const {press: want, steps = [], foot, spot} = c.intro[c.run.i];
     if (foot) return; // no key is wrong here
-    if ((m - want) % 12 === 0) return c.live ? press(m, struckAt(ts)) : told();
+    if ((m - want) % 12 === 0)
+      return c.live ? press(m, struckAt(ts)) : told(spot && m !== want && elsewhere(m, want));
     if (steps.slice(0, steps.indexOf(want)).some(x => (m - x) % 12 === 0)) return; // on the way there, as the hand shows it
     c.t0 = ctx.currentTime;
     c.rings = c.live && !c.live.hold ? [] : [[0.3, want]]; // how the right one sounds, but not across the drum
@@ -911,6 +972,7 @@ function again() {
   if (c.step === 'watch') return watch(c.over);
   if (c.step === 'whole') return whole(c.over);
   if (c.step === 'show') return tell(c.intro, 0);
+  if (c.step === 'chords') return c.again();
   box.classList.remove('no');
   if (c.late) dropHand();
   if (c.step === 'page') low.innerHTML = pills();
@@ -974,7 +1036,7 @@ onTurn(() => {
 document.addEventListener('visibilitychange', () => {
   if (!c) return;
   if (document.hidden) return c.step === 'whole' ? hush() : undefined; // no frame is needed for the tape
-  if (c.step === 'ear' || playing()) again();
+  if (c.step === 'ear' || c.sung || playing()) again();
   else if (c.step === 'show') tell(c.intro, c.run.i);
 });
 

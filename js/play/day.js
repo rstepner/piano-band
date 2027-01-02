@@ -5,7 +5,7 @@ import {save, store, today, tomorrow} from '../state.js';
 import {LESSONS, nick, stepsOf} from '../content/lessons.js';
 import {byId, short} from '../content/pieces.js';
 import {barName} from '../music.js';
-import {lower, many} from '../util.js';
+import {lower, many, upper} from '../util.js';
 import {
   behind,
   careerAt,
@@ -31,13 +31,18 @@ import {
 import {fixBars} from './modes.js';
 import {backUp, gigNow, titleOf} from './why.js';
 
-// save.day: [the day, its parts, which of them are done, the place of the one that comes next].
+// save.day: [the day, its parts, which of them are done, the place of the one that comes next, the seconds it has gone on]. A day from before there were any has no seconds.
 // A part is kept as what it takes to make it again: the name of its maker in rehearsal.js, and what that asks for. Add new makers at the end of the list there.
 const kept = () => (save.day?.[0] === today() ? save.day : null);
 export function keepDay(parts, k) {
   const all = parts.filter(p => p.as);
-  save.day = [today(), all.map(p => p.as), all.map(p => +!!p.done), parts.slice(0, k).filter(p => p.as).length];
+  save.day = [today(), all.map(p => p.as), all.map(p => +!!p.done), parts.slice(0, k).filter(p => p.as).length, timeToday()];
   store();
+}
+// how many seconds of today were played so far. They only say when to stop, and are never shown
+export const timeToday = () => kept()?.[4] || 0;
+export function addTime(secs) {
+  if (kept()) save.day[4] = Math.round(timeToday() + secs);
 }
 // Was this part done somewhere else meanwhile, as in the career? An encore never was: the same tune played elsewhere is none.
 const DONE = {
@@ -167,35 +172,47 @@ function afterKnown(old) {
   const {id, name} = upNext();
   return old ? lower(lessonSays(old)) : id === 'big' ? name : lower(name);
 }
-// What the first screen says of today, on its career sign. ahead(): what a new day would hold (rehearsal.js), as a lesson from behind you can take all of it.
-export function daySays(ahead) {
+// How long something takes, in whole minutes, and '' for 0
+export const aboutTime = n => n && (n > 1 ? `about ${many(n, 'minute')}` : 'about a minute');
+const ROOM = 96; // letters that the sign has in two lines on a low phone
+// The line of a new day: what it holds, how long it is, and how far the gig is. Where that is too long, the gig is left out. The numbers of a gig that was not enough stay, and the first page says the time.
+function newLine(what, time, gig) {
+  const tried = gig && nextToday().id === 'gig' && save.lacks?.[lastOpen()],
+    all = [what, !tried && time, gig].filter(Boolean).join(' ');
+  return tried || !time || `Today. ${all}`.length <= ROOM ? all : `${what} ${time}`;
+}
+// What the first screen says of today, on its career sign. ahead(): what a new day would hold (rehearsal.js), as a lesson from behind you can take all of it. minutes(): how long the rest of it is, or a new day, 0 when that is not known.
+export function daySays(ahead, minutes = () => 0) {
   const day = dayNow();
   if (day?.over) {
     const {what, why} = dayEnds();
     return {done: true, name: 'Done for today', line: `${what} ${why}`.trim()};
   }
-  const {name} = upNext();
+  const {name} = upNext(),
+    about = aboutTime(minutes()),
+    time = about && `${upper(about)}.`;
   if (day?.done.includes(true))
     return {
       name: 'Go on with today',
-      line: `${leftOf(day) || name}. ${many(day.done.slice(day.k).filter(x => !x).length, 'part')} to go.`,
+      line: [`${leftOf(day) || name}.`, about && `${upper(about)} to go.`].filter(Boolean).join(' '),
     };
   const old = behind(),
     left = day ? day.parts.slice(day.k) : longBreak() || dueBack()?.missed ? ahead() : [], // a day that was begun, and nothing of it played yet, is as it was kept
     known = left.find(([id]) => id === 'reunion')?.[1];
-  if (known) return {name: 'Welcome back', line: `First ${short(byId(known))}, then ${afterKnown(old)}.`};
+  if (known)
+    return {name: 'Welcome back', line: newLine(`First ${short(byId(known))}, then ${afterKnown(old)}.`, time)};
   const [what, id, how] = left[0] || [];
   if (!old && what === 'back' && how === 'missed') {
     const more = left.some(([id]) => !WARM.includes(id)), // something of the road comes after it
       again = `${short(byId(id))} again`;
     return {
       name: 'Today',
-      line: `${more ? `First ${again}, then ${afterKnown()}` : again}. ${untilGig(false)}`.trim(),
+      line: newLine(`${more ? `First ${again}, then ${afterKnown()}` : again}.`, time, untilGig(false)),
     };
   }
-  if (!old) return {name: 'Today', line: `${name}. ${untilGig()}`.trim()};
+  if (!old) return {name: 'Today', line: newLine(`${name}.`, time, untilGig())};
   const both = ahead().some(as => !['back', 'key', 'encore'].includes(as[0]) && !isOf(old)(as));
-  return {name: 'Today', line: both ? `${name}. First, ${lower(whyNow(old))}.` : `${whyNow(old)}.`};
+  return {name: 'Today', line: newLine(both ? `${name}. First, ${lower(whyNow(old))}.` : `${whyNow(old)}.`, time)};
 }
 // Today stopped in the middle of lesson l, as it was too long for one day.
 const stoppedIn = l =>

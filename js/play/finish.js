@@ -85,6 +85,7 @@ import {
   eased,
   encored,
   encoring,
+  isLight,
   keepLap,
   keepRung,
   lapsOver,
@@ -496,7 +497,8 @@ function finishTune(run, old, best) {
     slow = r.reduce((a, b) => (b.q > a.q ? b : a), {q: 0, p: 0}),
     held = Math.max(0, longs - cuts),
     won = stars(gigScore([run])),
-    signs = touched(g);
+    signs = touched(g),
+    light = isLight();
   let tip = longs ? ` Long notes held: ${held} of ${longs}. ` : ' ';
   if (slow.q > beat * 1.5 && !o.lead) tip += `Slowest spot: bar ${barName(barNo(p, slow.p))}. `;
   if (best) tip += old ? `New best speed, up from ${old}.` : 'That is your speed to beat.';
@@ -513,11 +515,12 @@ function finishTune(run, old, best) {
     if (g.lead && pickUp(p, o.bpm, well(g.wrong + g.skips, g.ev) && won[1]))
       tip += ' Next time it goes a little faster.';
     makeYours(run);
-    back = keepComing(p, wentWell(run), open && yours(p));
+    if (!light || wentWell(run)) back = keepComing(p, wentWell(run), open && yours(p)); // the tune of a reunion is not missed, and does not come back for it
     save.fin[p.id] = 1;
   }
   store();
   kind(p) === 'Drill' ? wentBy(run, won) : went(run.N - run.bad, run.N);
+  if (light) return finishLight(run, won, whole);
   if (easy) note = eased(p, easy);
   else if (whole && open) tried(run, counts(p, o), run.said);
   else {
@@ -542,6 +545,16 @@ function finishTune(run, old, best) {
   if (whole) done(won);
   else notDone();
   to.result(won, null, undefined, signs);
+}
+
+// The tune of a reunion (ADR 0013): only what its page says, and no number. A steady beat still brings the drummer.
+function finishLight(run, won, whole) {
+  const {head, how} = now.parts[now.k].went;
+  curtain();
+  say([head, how].filter(Boolean).join(': '), whole ? provedBeat(run).trim() : '');
+  if (whole) done(won);
+  else notDone();
+  to.result(won);
 }
 
 // Numbers with one entry a day each: reading speed on random notes, fastest steady scale, first-try reading. 1: more is better, -1: less is.

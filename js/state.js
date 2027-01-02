@@ -43,6 +43,7 @@ export const SAVED = 'band-game-3'; // 3: the lessons moved to the rehearsal, an
 // lag: how late your piano sounds, in seconds, for each kind of piano as src has it (js/play/lead.js). tapped: the same, as the check of the delay measured it (js/piano/delay.js). None: not measured.
 // low: the lesson you chose to go on from, when the test found a lower one than you were at (woke() in js/play/dream.js). Empty or none: Career goes on at the newest place.
 // touch: how hard you usually strike the keys (keepTouch() in touch.js). None: not known yet.
+// slower: how much longer a part of a sitting takes you than planned, 0.8 to 3 (clocked() in js/play/rehearsal.js). None: 1.
 // list: which list of lessons its numbers go by (renumber.js).
 export let save = {piece: 'L1', best: {}, read: {}, star: {}, open: 0, list: LIST};
 let known = null; // the save as this page last read or stored it

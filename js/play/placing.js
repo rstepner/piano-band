@@ -15,7 +15,7 @@ const [TUNE, CHORDS, SCALE, READ] = [0, 1, 2, 3],
 // From G1 on nothing is left out that you have not shown, or a harder thing in its place.
 // Below that, a tune that went well sets the lowest place, however the scales went. The first thing you then meet is one you did not show. No one starts at a gig.
 // first: your first play after waking, a steady tune from the lessons before that one. It can bring the drummer, so it has 20 notes or more.
-const PLACES = [
+export const PLACES = [
   {lesson: 'L9a', needs: [4, 3, 3], first: 'L18b'},
   {lesson: 'L18a', needs: [3, 2, 2], first: 'bellsRock'},
   {lesson: 'touch', needs: [2, 2, 3], first: 'L7b'},
@@ -55,6 +55,24 @@ export function won(res, sec) {
   if (sec === READ && won(res, TUNE) > 1) return Math.max(1, best);
   return best;
 }
+
+// What went well, in one sentence for the card after waking up: two things at most.
+// The Mozart opening speaks for the easiest chords in won(). Here chords count only when a part of them went well.
+export function heardWords(res) {
+  const tunes = won(res, TUNE),
+    good = [
+      tunes > 2 ? 'you played Mozart' : tunes > 1 ? 'you played with both hands' : tunes && 'you played a tune',
+      res.some(r => r.sec === CHORDS && r.ok) && 'your chords are steady',
+      won(res, SCALE) > 0 && 'your scales are even',
+    ].filter(Boolean),
+    said = good.slice(0, 2).join(', and ');
+  return said ? `${said[0].toUpperCase()}${said.slice(1)}.` : 'Everybody starts somewhere.';
+}
+// The places to begin at, from lesson 1 up to this one of PLACES, each lesson once.
+export const placesTo = place =>
+  PLACES.slice(PLACES.indexOf(place))
+    .filter((p, i, all) => all.findIndex(q => q.lesson === p.lesson) === i)
+    .reverse();
 
 // The easiest and the hardest part you get of a kind. Until both easy tunes went well, that is the first two of each.
 // After them the easiest are skipped, and the hard ones come where they can still change where you start.

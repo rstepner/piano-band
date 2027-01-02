@@ -20,7 +20,7 @@ import {buttons} from '../screens/page.js';
 // dots, crew: how many dots each member had when the day began, and how many were in the band.
 // brief: its short name, for how it went, when name is a longer one. held: a tune that came back was played and is still yours, so its bars do not come once more.
 // plays: its piece, when that is known before. picked: the game picked it for today, and its page says why (reason() in why.js). friend: its page said that a friend plays along.
-// hands: where the hands go at its start (content/fingers.js). went: how it went, {head: which part, how: in a few words, good: most of it was right, well: it went well, so the page has a tick and no count, read: more about it, fine: and that is nothing to fix, mend: it says what to work on, so the page waits until you have read it, fix: only that, for where there is little room, then: what comes of it, none: not one note was right}. story: the same for a part of a tune (tale.js). seen: it was shown and played already. as: what it is made from, to make it again tomorrow or after a reload (day.js). real: the gig itself, so it waits for you. listen: the band plays it, and you listen. tried: a try at a tune that was not yours yet, {ok: notes right, or in time, what: which of the two, again: it comes once more now, easy: that was practice, with one hand or slower}. taught: a part of a tune. leads: the first part of a tune, which the start of its lesson leads into. recap: the tune whose parts you can have first, when you come back to it. Those of a song in the songbook are on its road. or: the other tune you can have in its place. encore: the last part of a sitting, which is not judged. choice: with the tune of a lesson, it is picked on this page, so the page waits.
+// hands: where the hands go at its start (content/fingers.js). went: how it went, {head: which part, how: in a few words, good: most of it was right, well: it went well, so the page has a tick and no count, read: more about it, fine: and that is nothing to fix, mend: it says what to work on, so the page waits until you have read it, fix: only that, for where there is little room, then: what comes of it, none: not one note was right}. story: the same for a part of a tune (tale.js). seen: it was shown and played already. as: what it is made from, to make it again tomorrow or after a reload (day.js). real: the gig itself, so it waits for you. listen: the band plays it, and you listen. tried: a try at a tune that was not yours yet, {ok: notes right, or in time, what: which of the two, again: it comes once more now, easy: that was practice, with one hand or slower}. taught: a part of a tune. leads: the first part of a tune, which the start of its lesson leads into. recap: the tune whose parts you can have first, when you come back to it. Those of a song in the songbook are on its road. or: the other tune you can have in its place. encore: the last part of a sitting, which is not judged. light: the tune of a reunion: how it went is not counted, and its bars do not come once more. choice: with the tune of a lesson, it is picked on this page, so the page waits.
 export let now = null;
 export const setNow = x => {
   now = x;
@@ -51,6 +51,7 @@ export const wayName = () =>
   now?.home ? 'Home' : now?.place === undefined ? 'Rehearsal' : typeof now.place === 'string' ? 'Song' : 'Career';
 export const seenIt = () => !!now?.parts[now.k]?.seen;
 export const encoring = () => !!now?.parts[now.k]?.encore;
+export const isLight = () => !!now?.parts[now.k]?.light;
 export const listening = () => !!now?.parts[now.k]?.listen;
 export const freshPiece = () => now?.parts[now.k]?.fresh?.();
 // is this the piece for the next member of the band?
@@ -105,6 +106,7 @@ export const lapsLeft = done => (forMember() ? 3 : mostLaps()) - done;
 export function went(ok, n, what = 'notes right', grown) {
   const part = now?.parts[now.k];
   if (!part) return;
+  if (part.light) return void (part.went = lightly(part, ok, ok >= needed(n)));
   if (src === 'mic') what = what.replace(/right|clean/, 'heard'); // it can't hear wrong keys
   if (grown?.level > grown?.was) {
     (now.grew ||= []).push(grown.p);
@@ -118,6 +120,11 @@ export function went(ok, n, what = 'notes right', grown) {
     none: !ok && !part.mix, // nothing to praise
   };
 }
+// The same for the tune of a reunion, without a number. enough: of its notes were right. With none at all there is nothing to say.
+const lightly = ({name}, ok, enough) =>
+  ok
+    ? {head: name, how: enough ? 'you still know it.' : 'your fingers remember as you play.', good: enough, well: enough}
+    : {head: '', how: '', none: true};
 // The same for a drill, a reading line, or the bars of a tune that came once more: a tick when it went well, and if not, the count of what is short. real: the tune that the line was, as the page before it promised its name.
 export function wentBy(run, won, real) {
   const part = now?.parts[now.k],
@@ -135,13 +142,18 @@ export function wentBy(run, won, real) {
     none: run.bad >= run.N,
   };
 }
-// The same for a round by ear: first of its n tunes were right at the first try. none: all were left out.
-export function heardBy(first, n, none) {
+// The same for a round by ear: first of its n tunes were right at the first try. none: all were left out. how: in other words, when they were no tunes.
+export function heardBy(
+  first,
+  n,
+  none,
+  how = `${first} of ${n} tunes ${src === 'mic' ? 'heard' : 'right'} first time`,
+) {
   const part = now?.parts[now.k];
   if (!part) return;
   part.went = {
     head: part.name,
-    how: `${first} of ${n} tunes ${src === 'mic' ? 'heard' : 'right'} first time`,
+    how,
     good: first >= 0.75 * n,
     none,
   };
@@ -231,7 +243,7 @@ export function tried(run, counts, {good, fix, solo, touch}) {
 export function cameBack(run, held, {good, fix, touch}, won) {
   const part = now?.parts[now.k];
   if (part && held === 'held') part.held = true;
-  if (!part?.went || part.went.well) return;
+  if (!part?.went || part.went.well || part.light) return;
   const {p, N, bad} = run,
     ok = N - bad;
   if (held === 'held') part.went.how = `${ok} of ${N}. Still yours.`;

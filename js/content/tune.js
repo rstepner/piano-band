@@ -1,6 +1,6 @@
 // tune(): a piece written as text becomes the events the game plays.
 //
-// kind         what kind of step it is, when it is not a tune: Drill, Chords, Scale, Layer (layers.js) or Jam, a few bars to make up that are never yours and never come back
+// kind         what kind of step it is, when it is not a tune: Drill, Chords, Scale, Layer (layers.js), Fits, bars to find the chord of by ear (play/fits.js), or Jam, a few bars to make up that are never yours and never come back
 // x            both hands in one line, as parse() in music.js reads it
 // left, right  or each hand alone, when they move at different times. r is a rest.
 //              ^ before a left-hand chord: it is printed on the upper staff.

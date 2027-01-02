@@ -1,6 +1,6 @@
 // One run of a piece: it starts, your keys are judged, the band follows you, it ends.
 
-import {$, cur, dreaming, flow, g, paused, save, seq, setG, src, to} from '../state.js';
+import {$, cur, dreaming, flow, g, paused, save, seq, setCur, setG, src, to} from '../state.js';
 import {isLong, lacking, left, octaveOff, span, top} from '../music.js';
 import {plays} from '../content/fingers.js';
 import {list} from '../util.js';
@@ -35,7 +35,8 @@ import {finish, heard, lap, notDone, over, round, secEnd} from './finish.js';
 import {LEVELS, levelFor} from './keys.js';
 import {full, levelOfTune, players} from './ladder.js';
 import {ear} from './ear.js';
-import {gapOf, jobOf} from './jobs.js';
+import {fits} from './fits.js';
+import {gapOf, jobOf, stayIn} from './jobs.js';
 import {comesBack, wrongOne} from './react.js';
 import {heard as playing, struck} from './touch.js';
 import {cut, inStep, tellPedal} from './pedal.js';
@@ -205,6 +206,7 @@ function newRun(p, o) {
     weak: 0, // the weak ones in a row, or where you lead the wrong notes
     out: seq?.job?.id === 'alone', // the band is away, as the job of a booking has it, see jobs.js
     gap: seq?.job?.id === 'gap' ? gapOf(p) : null, // and the bar in which it goes
+    stay: seq?.job?.id === 'wait' ? stayIn(p) : null, // the long note on which the band stays, as another job has it
     grid: -99, // the last half beat the band played, so that none is played twice
 
     miss: 0, // wrong keys on this note
@@ -293,12 +295,20 @@ const PEDAL = 'Foot down. At each notch, lift and press again.',
 const first = p =>
   p.after
     ? ['read', p.after, NOW, p.t]
-    : seq?.job
+    : seq?.job && !seq.k // the second time at the party has its own words (bookings.js)
       ? [seq.job.sign, seq.job.asks, NOW]
       : tellPedal(p) && ['ped', PEDAL, TIP];
 function begin() {
   if (cur.kind === 'Ear') return ear(cur);
-  if (seq?.booking) seq.job = jobOf(seq.booking.place); // by now it is known what listens
+  if (cur.kind === 'Fits') return fits(cur);
+  if (seq?.booking) {
+    seq.job = jobOf(seq.booking.place); // by now it is known what listens
+    const {gen} = seq.items[seq.k];
+    if (gen && !!cur.holds !== (seq.job?.id === 'wait')) {
+      setCur(gen());
+      draw(cur);
+    }
+  }
   const p = cur,
     o = listening() ? {song: true, hand: 'b', bpm: p.bpm / p.q} : how(p);
   if (encoring() && src !== 'mic') o.encore = true; // all of the band plays to the end, and it never stops. By microphone it goes as always

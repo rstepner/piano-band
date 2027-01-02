@@ -9,6 +9,7 @@ import './piano/screen.js';
 import {ownSign, silence, tuneKeys, wakeKeys} from './piano/own.js';
 import {front} from './screens/front.js';
 import {ob} from './screens/first-run.js';
+import './screens/earlier.js';
 import './screens/onkey.js';
 import {pause, stop, wake} from './screens/pause.js';
 import {awake} from './play/clock.js';

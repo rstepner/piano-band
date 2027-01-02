@@ -9,8 +9,8 @@ const PLUM = '#35102e',
 
 // keyboard picture: where a note is after three wrong tries, and where the hand starts a scale
 // want: the keys to press now. lab: finger numbers to print on keys, by MIDI note. Teal is where you are: strong for the first, light for the others.
-// Middle C has its name on it, under its finger number.
-export function keysSvg(want, lab = {}) {
+// Middle C has its name on it, under its finger number. from, to: two white keys, when only the part between them is to be seen.
+export function keysSvg(want, lab = {}, [from, to] = []) {
   const all = [...want, ...Object.keys(lab).map(Number)],
     oct = m => Math.floor(m / 12) - 1,
     o0 = Math.min(3, oct(Math.min(...all))),
@@ -24,11 +24,15 @@ export function keysSvg(want, lab = {}) {
         : '';
   let white = '',
     black = '',
+    left = 0,
+    right,
     i = 0;
   for (let o = o0; o <= o1; o++)
     for (const k of [0, 2, 4, 5, 7, 9, 11]) {
       const m = 12 * (o + 1) + k,
         x = i++ * W;
+      if (m === from) left = x;
+      if (m === to) right = x + W;
       white +=
         `<rect data-m="${m}" x="${x}" width="${W}" height="${H}" fill="${lit(m) || '#fff6ea'}" stroke="#35102e"/>` +
         num(m, x + W / 2, H - 14, '#35102e');
@@ -39,7 +43,7 @@ export function keysSvg(want, lab = {}) {
           `<rect data-m="${m + 1}" x="${x + W - 4.5}" width="9" height="${H * 0.62}" rx="1.5" fill="${ON_BLACK[lit(m + 1)] || '#35102e'}" stroke="#35102e"/>` +
           num(m + 1, x + W, H * 0.62 - 5, '#35102e');
     }
-  return `<svg viewBox="-4 -4 ${i * W + 8} ${H + 8}">${white + black}</svg>`;
+  return `<svg viewBox="${left - 4} -4 ${(right ?? i * W) - left + 8} ${H + 8}">${white + black}</svg>`;
 }
 
 // How to sit, from the side: the bench is so high that the lower arm is level with the keys, the hand is round and the back straight.
@@ -150,6 +154,7 @@ export const KIC = {
   Chords: 'chords',
   Read: 'read',
   Ear: 'ear',
+  Fits: 'ear',
   Drill: 'lap',
   Tune: 'tune',
   Layer: 'tune',

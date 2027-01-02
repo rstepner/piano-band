@@ -72,8 +72,8 @@ export function layout(s) {
 }
 
 // how a tune is played: who leads, how fast, which hands, which bars
-// Only real tunes have these choices. Scales, drills and reading always wait for you.
-export const song = p => !!p.ev && !p.loop && !p.read && p.kind !== 'Drill';
+// Only real tunes have these choices. Scales, drills, reading and finding chords by ear always wait for you.
+export const song = p => !!p.ev && !p.loop && !p.read && !['Drill', 'Fits'].includes(p.kind);
 export const left = (p, n) =>
   n.l ?? n.lh ?? ((p.low ?? (p.low = p.ev.some(e => e.n.some(n => n.step < 25)))) && n.step < 28);
 export const duo = p =>
@@ -226,14 +226,15 @@ const bend = (x, from, to) => {
 };
 export const swung = (p, x) => held(p, p.swing ? bend(x, 1 / 2, 2 / 3) : x);
 export const straight = (p, x) => ((x = freed(p, x)), p.swing ? bend(x, 2 / 3, 1 / 2) : x);
-// holds: the soloist stays on a beat, so it sounds longer than it is printed, and all that comes after it is later (content/duets.js)
-const held = (p, x) => (p.holds || []).reduce((y, [b, more]) => y + more * Math.max(0, Math.min(1, x - b)), x);
+// holds: the soloist stays on a beat, so it sounds longer than it is printed, and all that comes after it is later (content/duets.js). over: the part of a beat it stays on, when that is less than one (play/jobs.js)
+const held = (p, x) =>
+  (p.holds || []).reduce((y, [b, more, over = 1]) => y + more * Math.max(0, Math.min(1, (x - b) / over)), x);
 function freed(p, y) {
   let late = 0;
-  for (const [b, more] of p.holds || []) {
+  for (const [b, more, over = 1] of p.holds || []) {
     const from = b + late;
     if (y <= from) break;
-    if (y < from + 1 + more) return b + (y - from) / (1 + more);
+    if (y < from + over + more) return b + ((y - from) * over) / (over + more);
     late += more;
   }
   return y - late;

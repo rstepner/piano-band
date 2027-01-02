@@ -4,7 +4,7 @@
 // learn: one or two short lines that say what its first bit shows (see hear.js), for the start of the lesson.
 // card: its new thing. big names it, keys has the finger of each key, shapes more ways to hold the hand.
 // can: what you can do once you have learned it, in one line.
-// intro: the short steps that explain it, each ending with a key: {say, press: the key, keys: {key: finger} for the hand to draw, left: it is the left one, look: the keys to light when no hand is drawn, steps: the keys the hand plays on the way to press, which are no wrong keys, page: music to print over the keyboard, or over the hand when there are keys too, as in tune(), sit: the picture of how to sit, after: it waits until the first part of the tune was played, foot: true in place of press: it waits for the right pedal, and is left out where none can be heard, without: what it says in place of say to who has no pedal, or where none can be heard}.
+// intro: the short steps that explain it, each ending with a key: {say, press: the key, keys: {key: finger} for the hand to draw, left: it is the left one, look: the keys to light when no hand is drawn, steps: the keys the hand plays on the way to press, which are no wrong keys, page: music to print over the keyboard, or over the hand when there are keys too, as in tune(), sit: the picture of how to sit, spot: here the octave is what is taught, so the same key in another one goes on with a line that says where the right one is, after: it waits until the first part of the tune was played, foot: true in place of press: it waits for the right pedal, and is left out where none can be heard, without: what it says in place of say to who has no pedal, or where none can be heard}.
 // foot has two more kinds, for the lesson on the pedal (play/copy.js):
 //   foot: 'hear'     two chords, once with the pedal held too long and once with a clean change. You say which was clean. It is there without a pedal too
 //   foot: 'beat'     the foot alone with the drummer: up on 1, down just after. It is left out where no pedal can be heard, and for who has none
@@ -74,6 +74,7 @@ export const LESSONS = [
         say: 'Black keys come in twos and threes. C is the white key just left of the two. This one is middle C. Press it.',
         press: 60,
         look: [61, 63, 66, 68, 70],
+        spot: true,
       },
       {
         say: 'Fingers have numbers, the same in both hands: the thumb is 1, the little finger is 5. Right thumb on C. Press it.',
@@ -813,6 +814,20 @@ export const LESSONS = [
         hand: {keys: CCH, text: 'Left hand: C is C E G, F is C F A, G is B D G. Then back to C.'},
         h: 'C F G C',
         x: 'C3+E3+G3:4 C3+F3+A3:4 B2+D3+G3:4 C3+E3+G3:4',
+      }),
+      // bars 9 to 12 of the tune
+      tune({
+        id: 'susannaFits',
+        kind: 'Fits',
+        t: 'Which chord fits',
+        why: 'So your ear learns to pick the chord. These three go under many songs.',
+        then: 'In the chorus of Oh! Susanna you play just these four.',
+        shapes: {C: CCH, F: FCH, G: GCH},
+        src: SUSANNA.src,
+        bar: 4,
+        bpm: 80,
+        h: 'F F C G',
+        right: 'F4:2 F4:2 A4 A4:2 A4 G4 G4 E4 C4 D4:4',
       }),
       tune({
         id: 'susannaChords',

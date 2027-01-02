@@ -508,6 +508,37 @@ export const SCENARIOS = {
       await t.tap('obPiano');
       await t.tap('[data-ob=skip]');
       must('lesson 1 is up', (await words(t, SEL.warm)).includes('Lesson 1. Find your keys'));
+      // its second step is about the place of middle C: another C goes on too, with a line
+      await t.tap('warmGo');
+      await pastShow(t);
+      const said = () => words(t, '#copy .learn'),
+        toMiddleC = async () => {
+          await notes(t, 72);
+          must('no line at the step before: ' + (await said()), !/That is a C too/.test(await said()));
+          await t.adv(700);
+          must('where middle C is: ' + (await said()), /This one is middle C/.test(await said()));
+        };
+      await toMiddleC();
+      for (const [m, way] of [
+        [72, 'one C further left'],
+        [48, 'one C further right'],
+        [84, 'a few Cs further left'],
+      ]) {
+        await notes(t, m);
+        await t.adv(900);
+        const line = await said();
+        must('which C that was: ' + line, line === `That is a C too. On a full piano, middle C is ${way}.`);
+        must('and no wrong key', !(await words(t, '#copy .off')) && !(await shown(t, '#copy .stray')));
+        await t.adv(1800);
+        must('then the next step: ' + (await said()), /^Fingers have numbers/.test(await said()));
+        await t.tap('copyEar');
+        await toMiddleC();
+      }
+      await notes(t, 60);
+      must('middle C itself has no line', /This one is middle C/.test(await said()));
+      await t.adv(700);
+      must('and goes on at once', /^Fingers have numbers/.test(await said()));
+      await t.tap('copyHome');
       // and who took the test and is lost in it gets there with the lowest key
       await t.evalIn(() => localStorage.clear());
       await t.reload();
@@ -3100,7 +3131,7 @@ export const SCENARIOS = {
       );
     },
   },
-  // after a long break the day starts with a tune you know, before the one that comes back, and the career sign says so. It is kept like any other part, and the next day is a day as always
+  // after a long break the day starts with a tune you know, before the one that comes back, and the career sign says so. How it goes is not counted. It is kept like any other part, and the next day is a day as always
   reunion: {
     front: true,
     store: J({
@@ -3117,11 +3148,11 @@ export const SCENARIOS = {
         says = (there, ...all) => all.forEach(x => must(`"${x}": ${there}`, there.includes(x)));
       says(await sign(), 'Welcome back. First Mary Had a Little Lamb, then lesson 4: Eighth notes.');
       await t.enter('career');
-      const why = 'It has been a while. Start with one you know.';
+      const why = '3 tunes are yours, and your band is here. Start with one you know.';
       says(await page(), 'Today', 'Mary Had a Little Lamb', why);
       const all = await signs(t),
         made = (await saved(t)).day[1].map(as => as.join());
-      must('each tune once: ' + J(made), made[0] === 'reunion,mary' && made[1] === 'back,odeEven,week');
+      must('each tune once: ' + J(made), made[0] === 'reunion,maryEven' && made[1] === 'back,odeEven,week');
       // left in the middle, before it was played
       await t.reload();
       says(await sign(), 'Welcome back');
@@ -3129,8 +3160,10 @@ export const SCENARIOS = {
       says(await page(), 'Mary Had a Little Lamb', why);
       must('the same parts', (await signs(t)) === all);
       await t.tap('warmGo');
-      await t.play('mary', {dur: lengths(byId('mary')), ledBeat: 60000 / byId('mary').bpm, until: SEL.told});
-      says(await page(), 'Mary Had a Little Lamb: 26 of 26', `Next, 2 of ${all}`, 'Ode to Joy');
+      const easy = {dur: lengths(byId('maryEven')), ledBeat: 60000 / byId('maryEven').bpm, until: SEL.told};
+      await t.play('maryEven', easy);
+      says(await page(), 'Mary Had a Little Lamb: you still know it.', `Next, 2 of ${all}`, 'Ode to Joy');
+      must('with a tick', await ticked(t));
       await t.reload();
       says(await sign(), 'Go on with today', 'Lesson 4: Eighth notes', `${all - 1} parts to go`);
       await t.enter('career');
@@ -3157,6 +3190,43 @@ export const SCENARIOS = {
       await t.enter('career');
       must('it starts with what comes back: ' + (await page()), (await page()).includes('You played it last time.'));
       must('and has no reunion', !(await saved(t)).day[1].some(([id]) => id === 'reunion'));
+      const begin = async s => {
+        await t.evalIn(([k, s]) => (localStorage[k] = s), [KEY, J(s)]);
+        await t.reload();
+      };
+      // 60 days away after 13 lessons, and the first tune goes badly: no count, no repair, and it does not come back for it
+      const far = {...NEW, ...knowing(13), flag: {beat: 1}},
+        back = {[tuneOf(LESSONS[12]).id]: ['2025-11-16', 0]};
+      await begin({...far, last: Object.fromEntries(Object.keys(far.last).map(id => [id, '2025-11-16'])), back});
+      says(await sign(), 'Welcome back. First Mary Had a Little Lamb, then ');
+      await t.enter('career');
+      says(await page(), '13 tunes are yours, and your band is here. Start with one you know.');
+      const parts = await signs(t);
+      must('from the first lesson', (await saved(t)).day[1][0].join() === 'reunion,maryEven');
+      await t.tap('warmGo');
+      await t.play('maryEven', {
+        ...easy,
+        slips: Object.fromEntries([3, 7, 11, 15, 19, 23, 27, 31].map(i => [i, 'wrong'])),
+      });
+      const line = await words(t, '#warm .line');
+      must('no count: ' + line, line === 'Mary Had a Little Lamb: your fingers remember as you play.');
+      must('and no sign', !(await shown(t, '#warm .line b')));
+      const now = await saved(t);
+      must('no repair: ' + J(now.day[1]), (await signs(t)) === parts && !now.day[1].some(([id]) => id === 'fix'));
+      must('it does not come back: ' + J(now.back), J(now.back) === J(back));
+      // one that held more often goes before one from an earlier lesson, and before the tune of the last lesson
+      await begin({
+        ...NEW,
+        ...doneTo(3),
+        flag: {beat: 1},
+        fin: {maryEven: 1, mary: 1, odeEven: 1},
+        last: {maryEven: '2025-12-28', mary: '2025-12-02', odeEven: '2025-12-28'},
+        back: {maryEven: ['2025-12-28', 2]},
+      });
+      says(await sign(), 'Welcome back');
+      await t.enter('career');
+      const [first] = (await saved(t)).day[1];
+      must('the one that held most often: ' + first, first.join() === 'reunion,mary');
     },
   },
   // One lesson and nothing else: a star that is not the next one, or a line of what the gig needs. When it is learned, it was the lesson of today all the same.

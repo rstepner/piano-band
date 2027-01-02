@@ -130,7 +130,7 @@ export const BOOKED = {
   lobby: 'Hotel lobby',
   mall: 'Mall',
 };
-// What some of them ask of your playing (play/jobs.js). sign: its picture. asks: said before the tune. did: what a guest says when it was done.
+// What they ask of your playing (play/jobs.js). sign: its picture. asks: said before the tune. did: what a guest says when it was done.
 export const JOBS = {
   lobby: {
     id: 'soft',
@@ -149,5 +149,17 @@ export const JOBS = {
     sign: 'drum',
     asks: 'The band drops out for two bars. Keep going!',
     did: 'Nobody noticed they were gone.',
+  },
+  wedding: {
+    id: 'wait',
+    sign: 'long',
+    asks: 'Hold the long note until the couple is there.',
+    did: 'They walked in right on your note.',
+  },
+  party: {
+    id: 'again',
+    sign: 'again',
+    asks: 'If it goes well, they want it again, faster!',
+    did: 'They danced to that.',
   },
 };

@@ -101,6 +101,8 @@ function what(p, laps, tune, picked) {
       return 'A few new bars that you have never seen. Read them as you play.';
     case 'Ear':
       return 'The game plays a short tune. Sing it in your head, then find it on your piano.';
+    case 'Fits':
+      return 'The flute plays a bar. You try a chord, and hear the bar again over it.';
   }
   return p.hand?.text || `The whole piece, with ${handsOf(p)}.`;
 }

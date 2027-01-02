@@ -14,7 +14,8 @@ const SHORT = 1500, // ms, the last beat alone
 //                           cue(sound, at): sound(t) is called with the time of the sound engine. all(selector): the elements.
 // short: the last beat alone. still: the end picture at once. alone: it goes on by itself after a moment on the end picture, and any tap goes on at once.
 // done: the next button was pressed, or it went on by itself.
-export function playScene(box, {html, length, last, act, ready}, {short, still, alone, done}) {
+// also: for a picture with another button, of the class also. It ends the scene as the next button does, and then calls this.
+export function playScene(box, {html, length, last, act, ready}, {short, still, alone, done, also}) {
   box.innerHTML = `${html}<button class="next main" aria-label="Next" hidden>${ic('next')}</button>`;
   const from = short ? last : 0,
     pace = short ? SHORT / (length - last) : 1,
@@ -46,6 +47,10 @@ export function playScene(box, {html, length, last, act, ready}, {short, still, 
     e.stopPropagation();
     if (alone || e.target.closest('.next')) player.next();
     else if (player.moving) player.skip();
+    else if (also && e.target.closest('.also')) {
+      player.next();
+      also();
+    }
   };
   ready?.(box);
   if (still) player.skip();

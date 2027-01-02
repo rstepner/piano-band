@@ -1,17 +1,18 @@
 // Bookings: short paid gigs, one tune each and one take. This deals them, pays them, and says what comes after.
 // save.book: offer, the gigs on the list, each {id, place}: a tune and where it is played, with paid and jobDone once it was: what it paid for the notes, and that the tip for its job is paid. played: the tunes since the last shuffle. known: all that were open the last time you looked.
 
-import {flow, save, setSeq, store, to} from '../state.js';
+import {flow, save, seq, setSeq, store, to} from '../state.js';
 import {BOOKINGS} from '../content/bookings.js';
 import {byId} from '../content/pieces.js';
 import {SHELVES} from '../content/shop.js';
 import {BOOKED} from '../content/venues.js';
 import {say} from '../draw/stage.js';
-import {jobOf} from './jobs.js';
+import {jobOf, staying} from './jobs.js';
 import {isOpen} from './progress.js';
-import {UNHEARD, count, gigScore, stars} from './score.js';
+import {UNHEARD, count, gigScore, stars, tellApart} from './score.js';
 import {seqShow} from './sets.js';
 import {bonus, earnCoins, enough, payFor, serves, tipOf} from './shop.js';
+import {tellHow} from './tale.js';
 import {buttons} from '../screens/page.js';
 import {any} from '../util.js';
 
@@ -81,32 +82,64 @@ export function perform(o) {
     k: 0,
     res: [],
     joined: '',
-    items: [{p, say: [titleOf(o.id), job ? `${BOOKED[o.place]}. ${job.asks}` : BOOKED[o.place]]}],
+    next(st) {
+      wantMore(this, st);
+    },
+    items: [
+      {
+        gen: () => (seq.job?.id === 'wait' ? staying(p) : p), // the long note of the wedding is drawn anew each time
+        say: [titleOf(o.id), job ? `${BOOKED[o.place]}. ${job.asks}` : BOOKED[o.place]],
+      },
+    ],
   });
   seqShow();
   to.play();
 }
 export const performAgain = () => perform(flow.booking);
 
-// The tune is over. Played again, it pays only what it is better than before. When it pays nothing at all, the booking stays on the list.
-function paid(s) {
+// The tune is over, and st are its numbers. At the party, with the notes star and the timing star, they want it again, faster. The first time is paid before that, so leaving then loses nothing.
+const FASTER = 1.12; // times the printed speed. A number to tune
+function wantMore(s, st) {
+  s.res.push(st);
+  if (s.k) return;
+  s.items.length = 1; // from the top: the second time has to be earned anew
+  s.pay = null;
+  const [right, inTime] = stars(gigScore([st]));
+  if (s.job?.id !== 'again' || !right || !inTime) return;
+  const {id} = s.booking;
+  s.items.push({p: byId(id), speed: FASTER, say: ['Once more, faster!', titleOf(id)]});
+  s.pay = payNotes(s);
+}
+// What the notes and the stars bring, by the first time through. Played again, it pays only what it is better than before. When it pays nothing at all, the booking stays on the list.
+function payNotes(s) {
   const o = s.booking,
     b = save.book,
-    {first, steady, held} = gigScore(s.res),
+    {first, steady, held} = gigScore(s.res.slice(0, 1)),
     won = stars({first, steady, held}),
-    [{silent}] = s.res,
     pay = payFor(fee(o.id), first, count(won)),
-    more = Math.max(0, pay - (o.paid || 0)),
-    did = pay && s.did ? s.job.did : '', // what a guest says
-    extra = did && !o.jobDone ? tip(o.id) : 0, // the tip for the job, once for each booking
-    sum = more + extra;
+    more = Math.max(0, pay - (o.paid || 0));
   if (pay) {
     if (!b.played.includes(o.id)) b.played.push(o.id);
     b.offer = b.offer.filter(x => x.id !== o.id);
   }
   o.paid = (o.paid || 0) + more;
+  return {won, pay, more, first: earnCoins(more)};
+}
+// All of it is over. The result is that of the first time.
+function paid(s) {
+  const o = s.booking,
+    {won, pay, more, first} = s.pay || payNotes(s),
+    [{silent, said}] = s.res,
+    did = pay && s.did ? s.job.did : '', // what a guest says
+    extra = did && !o.jobDone ? tip(o.id) : 0, // the tip for the job, once for each booking
+    sum = more + extra;
   if (did) o.jobDone = 1;
-  const words = earnCoins(sum);
+  const words = first || earnCoins(extra);
+  if (first && extra) earnCoins(extra);
+  if (s.res.length > 1) {
+    tellApart(s.res.slice(0, 1));
+    tellHow(said);
+  }
   if (silent) say(...UNHEARD);
   else say(`${sum} coins`, `${titleOf(o.id)}, ${BOOKED[o.place]}. ${did && did + ' '}${words}${s.joined}`);
   flow.pending = 'booking';

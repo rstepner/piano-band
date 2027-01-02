@@ -28,8 +28,9 @@ let on = null, // the scene that is up: {make, player, since}. since: when it be
 // key: its name in save.seen, '' for one that always plays in full. label: what it is, for a screen reader. make(): the scene
 // then(): what comes after it. It is given for a scene in the way of something you play, so once you know the scene it goes on by itself.
 // alone: it goes on by itself the first time too
-function put(key, label, make, then, alone) {
-  queue.push({key, label, make, then, alone});
+// also(): what the other button of the picture does, when the scene is over
+function put(key, label, make, then, alone, also) {
+  queue.push({key, label, make, then, alone, also});
   if (!on) go();
 }
 function go() {
@@ -46,12 +47,13 @@ function go() {
   draw({short: seen, still: calm});
 }
 function draw(how) {
-  const {then, alone} = on;
+  const {then, alone, also} = on;
   on.since = performance.now();
   on.player?.stop(); // it is drawn anew, for a turned phone
   on.player = playScene($('scene'), on.make(), {
     ...how,
     alone,
+    also,
     done() {
       go();
       then?.();
@@ -74,6 +76,7 @@ addEventListener(
   'keydown',
   e => {
     if (!on || !['Enter', ' ', 'Escape'].includes(e.key)) return;
+    if (e.key !== 'Escape' && e.target.closest?.('.also')) return; // it presses that button
     e.preventDefault();
     if (!e.repeat) step();
   },
@@ -90,12 +93,12 @@ const crew = () => [...Array(band()).keys()];
 
 // ---------- when ----------
 // After the dream. It goes on from the picture of the hall, so its last beat alone would be a jump. level: {name, says}, the words on its card
-// Then the van drives to where you are on the road. road: {from, to, level, says}, as placed() takes it. Without it the van does not drive
+// Then the van drives to where you are on the road. road: {from, to, level, says, also}, as placed() takes it. Without it the van does not drive
 export function wakeUp(level, road) {
   put('', `${level.name}. ${level.says}`, () => wake({place: 0, band: crew(), level}));
   if (!road) return;
   const drive = () => placed(road);
-  put('', `${VENUE[road.to].name}. ${road.level}. ${road.says}`, drive);
+  put('', `${VENUE[road.to].name}. ${road.level}. ${road.says}`, drive, undefined, false, road.also?.go);
   fetchArt(drive().html); // its pictures are there when you have woken up
 }
 

@@ -18,7 +18,7 @@ import {
   swung,
   top,
 } from '../music.js';
-import {click, ctx, struckAt} from '../sound.js';
+import {click, ctx, hat, struckAt} from '../sound.js';
 import {ic} from '../draw/art.js';
 import {
   ahead,
@@ -39,6 +39,7 @@ import {
 } from '../draw/sheet.js';
 import {dance, hideKeys, say, show, showHand} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
+import {sounds} from '../piano/own.js';
 import {loose} from './feel.js';
 import {length, players} from './ladder.js';
 import {how} from './modes.js';
@@ -47,11 +48,11 @@ import {lastOpen} from './progress.js';
 import {rewound} from './tape.js';
 import {PAIRS, STEADY} from './score.js';
 import {APART, WOBBLE, newRound, strayKey} from './tale.js';
-import {inGap} from './jobs.js';
+import {inGap, inStay} from './jobs.js';
 import {barOver, thinner} from './react.js';
 import {heard as playing, struck} from './touch.js';
 import {band} from '../draw/people.js';
-import {other, silent, slot, startOf, upTo} from './band.js';
+import {LONG, other, silent, slot, startOf, stayOn, upTo} from './band.js';
 
 // how many beats event i is further from g.t0 than printed: before the rest of the piece so far has begun, the notes after it are, and then those before it are so much nearer
 const rested = i => (!g.rest || i >= g.rest.k === g.rest.on ? 0 : g.rest.on ? -g.rest.n : g.rest.n);
@@ -258,6 +259,10 @@ export function countIn(k, msg = '', wait = 0.3) {
     c0 = countFrom(P);
   while (k && g.ev[k - 1].p > P - 1e-6) k--;
   if (g.rest) g.rest.on = k >= g.rest.k;
+  if (g.stay && P > g.stay.at) {
+    g.stay.past = true; // after a pause: the long note is behind you, and the count is even
+    g.p.holds = [];
+  }
   rewind(k);
   g.i0 = k;
   roll(P, c0, wait);
@@ -330,6 +335,7 @@ export function clock() {
     soon = straight(g.p, beat + SOUND / g.per);
   leadBeats(now, soon);
   leadNotes(now, soon);
+  if (g.stay && !g.stay.past) stays(now);
   dance(pos, playing());
   if (!g.hear) countAloud(pos);
   clockMark(pos);
@@ -378,8 +384,25 @@ function leadBeats(now, soon) {
     if (g.gap) g.out = inGap(g, barNo(g.p, x));
     if (T < now - 0.12 || (!counting && x > end + 1e-6)) continue;
     if (!counting) slot(last ? x + length() + (x < -g.wait ? g.wait : 0) : x, at);
-    if (stick && (counting || (!g.n && !g.out && !silent(x)))) click(at, strong(x, counting) === 0, counting ? 0.5 : 0.2);
+    if (stick && (counting || (!g.n && !g.out && !silent(x) && !inStay(g, x)))) click(at, strong(x, counting) === 0, counting ? 0.5 : 0.2);
   }
+}
+
+// The band stays on the long note of the wedding (jobs.js). One beat before it goes on there is a stroke on the hi-hat, or the sticks where no drummer is in yet: that is what you listen for.
+const CUE = 0.35, // how loud. A number to tune
+  EDGE = 0.15; // seconds: a key let go so shortly before is held
+function stays(now) {
+  const s = g.stay,
+    [from, on] = [s.at, s.to].map(x => g.t0 + swung(g.p, x) * g.per),
+    ring = from + LONG * s.rings,
+    cue = on - g.per;
+  if (now + SOUND < from) return Object.assign(s, {rings: 0, cued: false, held: false}); // also when it comes again after a pause
+  if (ring < on - 0.5 && now + SOUND >= ring) stayOn(s.at, Math.max(now, ring), on - ring, s.rings++ > 0);
+  if (!s.cued && now + SOUND >= cue) {
+    s.cued = true;
+    g.n ? hat(Math.max(now, cue), CUE) : click(Math.max(now, cue), false, CUE);
+  }
+  if (now > on - EDGE && now < on + Math.max(0, lat())) s.held ||= s.keys.some(m => sounds(m + (g.shift || 0)));
 }
 
 // the notes the band plays for you
@@ -517,6 +540,7 @@ export function key(m, ts) {
   if (match >= 0) return played(match, x, m, t);
   if (upper >= 0) return void g.have[upper].add(x);
   if (missed >= 0) return played(missed, x, m, t);
+  if (g.stay?.keys.includes(x) && inStay(g, straight(g.p, (heard - g.t0) / g.per))) return; // the long note, struck again while the band stays on it
   if (heard < g.t0 + g.from * g.per - 0.05) return; // still the count-in
   if (next >= 0) return early(next, x, t);
   if (known && !g.p.tap) return; // on one key, a tap too many is a wrong rhythm

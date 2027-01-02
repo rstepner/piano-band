@@ -71,7 +71,8 @@ export function how(p) {
   if (scale(p)) return {scale: true, lead: lead && (!!seq || !m.me), hand: 'b', bpm: tempo(p)};
   const own = p.one || (p.duet ? 'l' : 'b'); // the soloist has the tune, and you have the chords
   // at a gig the speed you have reached. A booking and the finale go at the printed one
-  const share = seq && !seq.booking ? gigPace(p) : 1;
+  // speed: of an item of the set, when it goes faster than that (bookings.js)
+  const share = (seq && !seq.booking ? gigPace(p) : 1) * (seq?.items?.[seq.k]?.speed || 1);
   // just you and the piano: the job of a booking (jobs.js)
   if (seq)
     return {

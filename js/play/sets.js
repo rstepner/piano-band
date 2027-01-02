@@ -19,7 +19,7 @@ import {clapped} from '../scenes/scenes.js';
 import {any, list, lower} from '../util.js';
 
 // A set is seq: items, each {p} or {gen}, the piece or how to make it, with what to say. k: the one it is at. res: the numbers of those that were played. over(seq): what comes after the last one.
-// next(numbers): in the dream, where what you played decides what comes.
+// next(numbers): in the dream and in a booking, where what you played decides what comes. speed: of an item that goes faster than its tune is printed (how() in modes.js).
 
 // Put a piece on the page, ready to play from the top as it is written. Nothing is left of the piece before it.
 export function putUp(p) {

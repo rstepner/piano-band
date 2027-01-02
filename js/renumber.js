@@ -141,6 +141,14 @@ const CHANGES = [
     start: {},
     leads: '1601:141385123',
   },
+  // Between the drill on three chords and its tune you find by ear which of them fits
+  {
+    steps: {L10: ['L10.0', 'L10.2 L10.1']},
+    from: 59, // no lesson moved
+    by: 0,
+    start: {},
+    leads: 'TODO',
+  },
 ];
 export const LIST = CHANGES.length;
 export const LEADS = CHANGES.at(-1).leads;
