@@ -69,12 +69,18 @@
         ><button id="pse" aria-expanded="false" data-ic="settings"><span>Settings</span></button
         ><button id="pst"></button>
       </div>
+      <div id="phelp" hidden>
+        <button id="pslow" data-ic="less"><span>Slower<small></small></span></button
+        ><button id="pone"></button
+        ><button id="phe" data-ic="hear"><span>Hear it</span></button>
+        <p id="ptop" hidden>Starts from the top</p>
+      </div>
       <div id="pm" hidden>
         <div class="set" id="ple">
-          <b>Leader</b>
-          <div class="sg">
-            <button id="pl1" aria-label="The band leads" data-ic="drum"></button
-            ><button id="pl0" aria-label="You lead" data-ic="you"></button>
+          <b>Who keeps time</b>
+          <div class="sg named">
+            <button id="pl1" data-ic="drum"><span>The band</span></button
+            ><button id="pl0" data-ic="you"><span>You (it waits for you)</span></button>
           </div>
         </div>
         <div class="set" id="psp">
@@ -101,14 +107,13 @@
           </div>
         </div>
         <div class="set" id="pwh">
-          <b>Play</b>
-          <div class="sg">
-            <button id="pw" aria-label="The whole tune" data-ic="whole"></button
-            ><button id="psl" aria-label="Only the bit to fix" data-ic="missed"></button>
+          <b>What to play</b>
+          <div class="sg named">
+            <button id="pw" data-ic="whole"><span>Whole tune</span></button
+            ><button id="psl" data-ic="missed"><span>Only the bars to fix</span></button>
           </div>
         </div>
-        <button id="phe" data-ic="hear"><span>Hear it</span></button
-        ><button id="psk" data-ic="skip"><span>Skip this note</span></button>
+        <button id="psk" data-ic="skip"><span>Skip this note</span></button>
         <p id="pin"></p>
       </div>
     </div>

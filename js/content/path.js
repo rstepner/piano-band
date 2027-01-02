@@ -234,7 +234,10 @@ export function stopsOf(p) {
   ].map(s => ({
     ...s,
     // the whole song: played, and for one you added also yours. The songbook asks for no more than to play it
-    done: s.id === 'whole' ? [!!save.fin[p.id], ...(p.road ? [] : [!!save.mine[p.id]])] : s.parts.map(x => had(p).includes(x)),
+    done:
+      s.id === 'whole'
+        ? [!!save.fin[p.id], ...(p.road ? [] : [!!save.mine[p.id]])]
+        : s.parts.map(x => had(p).includes(x)),
   }));
 }
 

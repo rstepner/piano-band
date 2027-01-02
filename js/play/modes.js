@@ -56,8 +56,9 @@ export function easier(p, hand) {
   if (hand) md.hand = hand;
   else md.bpm = Math.max(28, Math.round(0.8 * tempo(p)));
 }
-// is this run such practice? Then it can't make the tune yours: it has one of two hands, or it is slower than counts.
-export const practising = (p, o) => (duo(p) && o.hand !== 'b' ? 'hand' : md.bpm < slowest(p) ? 'slow' : '');
+// Is this run such practice? Then it can't make the tune yours: it has one of two hands, or it is slower for this run only. near: that speed would count, if it were the tune's own.
+export const practising = (p, o) =>
+  duo(p) && o.hand !== 'b' ? 'hand' : !md.bpm ? '' : md.bpm < slowest(p) ? 'slow' : 'near';
 // a scale, or chords that go on from the first step: the drummer leads, and the band has its ladder (ladder.js)
 export const scale = p => !!p.loop && (p.kind === 'Scale' || p.step > 0);
 export function how(p) {

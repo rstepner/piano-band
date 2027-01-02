@@ -37,6 +37,7 @@ import {end, goOn, keepSlips, signOff, stopped} from '../play/clock.js';
 import {countIn, roll} from '../play/lead.js';
 import {handSign, leave} from '../play/copy.js';
 import {finish, notDone, onward} from '../play/finish.js';
+import {handOf} from '../play/tale.js';
 import {DREAMING} from '../play/dream.js';
 import {offRehearsal, rehearse} from '../play/rehearsal.js';
 import {seqShow} from '../play/sets.js';
@@ -52,6 +53,7 @@ export function stop() {
     offRehearsal();
     return closeMic();
   } // laps already played still count
+  if (md.once) Object.assign(md, {hand: 'b', bpm: undefined, once: false}); // slower, or one hand, was for this run only
   const s = seq;
   setSeq(null);
   clearTimeout(flow.gapT);
@@ -164,12 +166,12 @@ function panel() {
     hands = !!p.side && p.id !== p.of && !lesson(), // of one octave, and not the step of a lesson
     hand = hands ? side : o.hand,
     most = o.scale ? LIMIT[1] : p.bpm / p.q + 16;
-  $('phe').hidden = $('pwh').hidden = !o.song;
+  help();
+  $('pwh').hidden = !o.song;
   $('psp').hidden = !on;
   $('ple').hidden = !on || !!o.slip;
   $('phd').hidden = !on || (!duo(p) && !hands);
   $('pfs').hidden = !canFade(p);
-  $('phe').disabled = shut;
   $('pse').hidden = !on && $('psk').hidden && src !== 'mic'; // nothing to set
   if (!on) return;
   set('pl1', o.lead, src === 'mic');
@@ -192,7 +194,38 @@ function panel() {
 const settings = open => {
   $('pm').hidden = !open;
   $('pse').setAttribute('aria-expanded', open);
+  help();
 };
+// What makes a tune easier, on the first page of the pause. It is for this run only, and each button stands there only where it does something. The settings need the room.
+const LESS = 0.15; // the share of the speed that a tap on Slower takes away, to tune
+const goesAt = o => (o.bpm === g.eased ? g.o.bpm : o.bpm); // the speed at which the music goes on, also where the band went slower by itself
+function help() {
+  const o = how(g.p),
+    one = duo(g.p) && o.hand !== 'b';
+  $('phelp').hidden = !!seq || !o.song || !$('pm').hidden;
+  if (seq || !o.song) return;
+  $('pslow').hidden = !o.lead;
+  $('pslow').disabled = goesAt(o) <= LIMIT[0];
+  $('pslow').querySelector('small').textContent = `${5 * Math.round((20 * goesAt(o)) / g.o.bpm)}% speed`; // to the nearest 5, as a speed is a whole number
+  $('pone').hidden = !duo(g.p);
+  $('pone').innerHTML =
+    `${ic(o.hand === 'l' ? 'left' : 'right')}<span>${one ? (o.hand === 'l' ? 'Left hand' : 'Right hand') : 'One hand'}</span>`;
+  $('pone').setAttribute('aria-pressed', one);
+  $('ptop').hidden = !duo(g.p) || o.hand === g.o.hand;
+}
+const ease = (id, f) =>
+  ($(id).onclick = () => {
+    if (!g || seq) return;
+    f(how(g.p));
+    md.once = true;
+    panel();
+  });
+ease('pslow', o => (md.bpm = Math.max(LIMIT[0], Math.round(goesAt(o) - LESS * g.o.bpm))));
+// the hand that slipped more, then the other one, then both
+ease('pone', o => {
+  const hands = handOf(g) === 'r' ? ['r', 'l', 'b'] : ['l', 'r', 'b'];
+  md.hand = hands[(hands.indexOf(o.hand) + 1) % 3];
+});
 $('pse').onclick = () => settings($('pm').hidden);
 const tap = (id, f) =>
   ($(id).onclick = () => {

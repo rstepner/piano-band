@@ -29,7 +29,7 @@ export const flow = {
 export const $ = i => document.getElementById(i);
 export const sleep = ms => new Promise(z => setTimeout(z, ms));
 
-// chosen in the pause panel, for this piece only; who leads and the speed are kept in save.mode. bpm: slower for the next run only, with once, from the buttons after a tune that is not yours yet (easier() in modes.js)
+// chosen in the pause panel, for this piece only; who leads and the speed are kept in save.mode. bpm: slower for the next run only, with once, from the buttons after a tune that is not yours yet (easier() in modes.js) and from Slower in the pause
 export let md = {hand: 'b', slip: false};
 export const setMd = x => {
   md = x;
@@ -66,7 +66,7 @@ save.flag = save.flag || {};
 save.gig = save.gig || {};
 save.mode = save.mode || {};
 save.hist = save.hist || {};
-save.chase = save.chase || {}; // ride: the metres of your best free run (js/chase/). focus: what your free runs are for: 'scales', 'chords' or 'reading'
+save.chase = save.chase || {}; // ride: the metres of your best free run (js/chase/). focus: what your free runs are for: 'scales', 'chords' or 'reading'. half: the way up of a scale that waits for its way down (js/chase/practice.js)
 // Once: scales and chords not played steadily yet lose the speed kept for them. It came from the days when they started fast, and now they start slowly.
 if (!save.slow) {
   for (const id in save.mode) if (/^(ch)?[A-G][#b]?m?\d?[lb]?$/.test(id) && !save.best[id]) delete save.mode[id].bpm;

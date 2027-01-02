@@ -1,5 +1,5 @@
 // The road is out in all three lanes, and a ramp leads over the hole. Each board is a note of the scale, played on its beat: then you fly over.
-// It is the scale of the run for the hand whose turn it is: five notes first, then the octave up, down, and both (ramp() in inkey.js). One you did not get over comes again.
+// It is the scale of the run for the hand whose turn it is: five notes first, then the octave up, down, and both (ramp() in inkey.js). After a run that ended on the way up it begins with the way down (practice.js). One you did not get over comes again.
 // On some ramps the band is away: it stops after your first note and is back on the beat where you land, and nothing else gives the beat either.
 // The small yellow ramp in a free lane is another thing (lanes.js).
 
@@ -78,7 +78,7 @@ export default {
     const {n, key, lane, rnd} = run,
       scale = task(run).of === 'scales',
       sign = scale
-        ? ramp(key, run.rung || 0)
+        ? ramp(key, run.rung || 0, run.rung === run.from)
         : {notes: five(key, Math.floor(n / 8), rnd), low: false, k: key.k, row: true},
       {notes, ids} = sign,
       every = levelOf(key.of) < FAST ? 1 : 0.5,

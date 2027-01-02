@@ -389,7 +389,7 @@ function finishPart(run) {
     share = (g.rate * g.o.bpm) / (g.p.bpm / g.p.q),
     isStep = kind(g.p) === 'Layer', // of its lesson, or one of the last, which counted() keeps
     good = well(g.wrong + g.skips, g.ev);
-  if (g.lead && !g.p.quick && !g.p.taught) keepPace(g.p, good || g.rate < 1 ? share : Math.max(0.6, share - 0.2)); // where its next lesson starts
+  if (g.lead && !g.p.quick && !g.p.taught && !md.bpm) keepPace(g.p, good || g.rate < 1 ? share : Math.max(0.6, share - 0.2)); // where its next lesson starts
   store();
   closeRound(g);
   told(g, run, won);
@@ -465,11 +465,11 @@ function finishDrill(run) {
 // Did the tune go as it has to for being yours? Right and in time, with the band at its speed. The microphone hears no more than the notes. No answer when the run could not tell.
 function wentWell(run) {
   const won = stars(gigScore([run]));
-  return !counts(g.p, g.o) ? undefined : enough(won);
+  return !counts(g.p, g.o) || practising(g.p, g.o) ? undefined : enough(won);
 }
 // Then it is yours, and its lesson learned. With the notes right and not in time it is played through, and by microphone that is all there is.
 function makeYours(run) {
-  if (!counts(g.p, g.o)) return;
+  if (!counts(g.p, g.o) || practising(g.p, g.o)) return;
   if (src !== 'mic' && wentWell(run)) learn(run.p);
   else if (stars(gigScore([run]))[0]) playThrough(run.p);
 }

@@ -46,11 +46,11 @@ export const HANDS = {r: 'right hand', l: 'left hand', b: 'both hands'};
 export const sideOf = key => turn(key).side;
 // a key in words: G major, A minor
 export const nameOf = key => key.t.split(',')[0].replace(' harmonic', '');
-// What a ramp asks for. rung: how many of the ladder are done. alone: it is without the band, as the third one is and every second one after it.
+// What a ramp asks for. rung: how many of the ladder are done. alone: it is without the band, as the third one is and every second one after it. first: no ramp of this run is done yet, so the band plays.
 const ALONE = 2; // so many ramps come before the first one without the band
-export function ramp(key, rung) {
+export function ramp(key, rung, first) {
   const [a, b, what] = LADDER[Math.min(rung, RUNGS - 1)],
-    alone = rung >= ALONE && (rung - ALONE) % 2 === 0;
+    alone = !first && rung >= ALONE && (rung - ALONE) % 2 === 0;
   return {
     ...stretch(key, a, b, faded(turn(key))),
     alone,

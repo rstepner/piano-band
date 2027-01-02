@@ -73,6 +73,8 @@ function join(a, b, path = '') {
     // [day, how much on it]
     if (path === '.chase.route' || path === '.chase.paid')
       return a[0] === b[0] ? [a[0], Math.max(a[1], b[1])] : a[0] > b[0] ? a : b;
+    // the way up that waits for its way down: on the same day the one that is used up, so that it never counts twice
+    if (path === '.chase.half') return a[0] === b[0] ? (a.length < b.length ? a : b) : a[0] > b[0] ? a : b;
     // the sitting of today: the later day, or the one that is further on
     if (path === '.day') return a[0] === b[0] ? (a[3] > b[3] ? a : b) : a[0] > b[0] ? a : b;
     if (path === '.rs' || path === '.ear') return a[0] > b[0] ? a : b; // the step and the run at it belong together

@@ -51,9 +51,11 @@ export const SEL = {
   music: '#lane',
   pauseBtn: '#pz',
   resume: '#pgo',
-  settings: '#pse', // of the pause: what stands from here to slips and hear is behind it
-  skip: '#psk',
+  slow: '#pslow', // on the first page of the pause, for this run only
+  oneHand: '#pone',
   hear: '#phe',
+  settings: '#pse', // of the pause: skip, slower, left, everyNumber and slips are behind it
+  skip: '#psk',
   leave: '#pst',
   slower: '#pb0',
   left: '#phl',

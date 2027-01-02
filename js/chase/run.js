@@ -25,7 +25,7 @@ const LATE = 0.18, // seconds: a key this much too late still counts
 // hat: the helmet is on. fell: seconds since the van caught you. jump, hurt, shake, boost go from 1 to 0, bits are the pieces in the air: only for the picture.
 // level: how far it has got faster, row: clean obstacles in a row that count for the next step (follow() in road.js). calm: the very first run, and the van is not there yet.
 // gap: how far ahead of the van you are, 0 when it has you (van.js). streak, players: clean passes in a row, and who of the band plays (band.js). key: key.js.
-// focus: what it is for (route.js). known: what you need not read any more (known.js). rung, sets: how many ramps and changes of the key are done (kinds/). tune: the last one on the walls (walltune.js).
+// focus: what it is for (route.js). known: what you need not read any more (known.js). rung, sets: how many ramps and changes of the key are done (kinds/). from: the rung it began at (practice.js). tune: the last one on the walls (walltune.js).
 // beat, at: the beat to give out next and when it sounds. seg: the beats given out, as each has its own speed. t0: when the run began.
 // secs: how long it lasts, if it has an end. goal: that end is the next town, and to get there is to win. near: from 0 to 1, how near the end is (picture/far.js). facts: put here what the page after the run should know.
 export let run = null;
@@ -41,7 +41,7 @@ export function begin(options = {}) {
     t = ctx.currentTime + 0.15;
   run = {
     ...{seed, rnd, secs, goal, near: 0, over, start: first, ownStart: start === undefined},
-    ...{focus, key, rung: 0, sets: 0},
+    ...{focus, key, rung: 0, from: 0, sets: 0},
     ...{level: 0, row: 0, calm: !save.chase.route && !save.chase.runs},
     ...{n: 0, passed: 0, it: null, gone: null, facts: {}},
     ...{lane: 1, x: 0, p: -4, hat: true, fell: undefined, jump: 0, hurt: 0, shake: 0, boost: 0, bits: []},

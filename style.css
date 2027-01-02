@@ -1286,6 +1286,49 @@ body.nap #nap {
   border-color: var(--cream);
   color: var(--cream);
 }
+/* what makes a tune easier, in a quieter row under it */
+#phelp {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 0 var(--side-r) 14px var(--side-l);
+  background: var(--plum);
+  color: var(--cream);
+}
+#phelp button {
+  flex: 1 1 0;
+  max-width: 280px;
+  height: 52px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--plum2);
+  color: var(--cream);
+  font-size: 17px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+#phelp button[aria-pressed='true'] {
+  background: var(--cream);
+  color: var(--plum);
+}
+#phelp .ic {
+  height: 26px;
+}
+#phelp small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+}
+#phelp p {
+  flex: 1 0 100%;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.1;
+}
+#pause:has(#phelp:not([hidden])) #ptag {
+  top: calc(216px + var(--e-t));
+}
 #pm {
   position: absolute;
   inset: calc(128px + var(--e-t)) 0 0;
@@ -1327,6 +1370,22 @@ body.nap #nap {
 }
 #pm .ic {
   height: 30px;
+}
+/* a word under each sign */
+.named {
+  flex: 1;
+  max-width: 240px;
+}
+#pm .named button {
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 2px;
+  height: 60px;
+  font-size: 13px;
+  line-height: 1.1;
+}
+#pm .named .ic {
+  height: 20px;
 }
 #pm #phb .ic {
   height: 28px;
@@ -1375,6 +1434,22 @@ body.nap #nap {
 .upright #pbox #pre {
   flex: 1 1 22%;
   height: 80px;
+}
+.upright #phelp button {
+  flex-direction: column;
+  gap: 2px;
+  height: 64px;
+  padding: 0;
+  font-size: 15px;
+}
+.upright #phelp .ic {
+  height: 22px;
+}
+.upright #phelp small {
+  font-size: 12px;
+}
+.upright #pause:has(#phelp:not([hidden])) #ptag {
+  top: calc(308px + var(--e-t));
 }
 .upright #pm {
   top: calc(208px + var(--e-t));

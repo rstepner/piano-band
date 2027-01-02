@@ -161,12 +161,12 @@ export function leftIt(once, again) {
 }
 // it was too slow, or without the band
 export const noTry = p => wentOn(`To learn it, play it with the band, at ${slowest(p)} beats a minute or faster.`);
-// It was practice for a tune that is not yours yet: with one hand, or slower than counts. It is no try, and the whole tune comes next. Returns what is said about it.
+// It was practice for a tune that is not yours yet: with one hand, or slower for one run. It is no try, and the whole tune comes next. Returns what is said about it.
 export function eased(p, how) {
   const words =
       how === 'hand'
         ? 'One hand is practice. To make it yours, play both.'
-        : `That was slow practice. To make it yours, play it at ${slowest(p)} or faster.`,
+        : `That was slow practice. To make it yours, play it at ${how === 'near' ? 'its own speed' : `${slowest(p)} or faster`}.`,
     part = now?.parts[now.k];
   if (part?.went) {
     part.tried = {...part.tried, again: true, easy: true};

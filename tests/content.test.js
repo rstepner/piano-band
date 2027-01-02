@@ -2397,6 +2397,33 @@ test('the road of a song: you hear it, each part goes right, left and both, its 
   assert.equal(scaleOf(minor).of, 'Bm');
   for (const {of, k} of SC1) assert.equal(scaleOf({...p, k, h: [of, of]}).of, of);
 });
+test('a song of the songbook that no lesson teaches has the same road, and starts at 0.7 of its speed there until it was played', async () => {
+  const {SONGBOOK, hasRoad, roadSong} = await import('../js/content/pieces.js'),
+    {gigPace} = await import('../js/play/modes.js'),
+    {fin, pace, mode, back, mine} = save,
+    ids = SONGBOOK.map(p => p.id).filter(hasRoad);
+  assert.deepEqual([...ids].sort(), ['minuet', 'star', ...BOOKINGS.map(p => p.id)].sort());
+  for (const id of ids) {
+    Object.assign(save, {fin: {}, pace: {}, mode: {}, back: {}, mine: {}});
+    const p = roadSong(id),
+      plain = byId(id),
+      printed = plain.bpm / plain.q,
+      stops = stopsOf(p),
+      at = x => stops.find(s => s.id === x);
+    assert.equal(roadSong(id), p, 'made once');
+    assert.deepEqual([stops[0].id, stops.filter(s => s.side).map(s => s.id)], ['hear', ['scale', 'chords']], id);
+    assert.ok(at('part0').parts.length && at('whole'), id);
+    assert.ok(p.ev.every(e => e.n.every(n => n.finger)), `${id}: a finger for every note`); // prettier-ignore
+    assert.ok(!plain.taught, 'the song itself stays as it is');
+    assert.deepEqual([tempo(p), tempo(plain), gigPace(plain)], [Math.round(0.7 * printed), printed, 1], id);
+    keepComing(p, true);
+    assert.deepEqual(save.back, {}, 'it takes no place of a lesson tune');
+    save.fin[id] = 1;
+    assert.equal(tempo(p), printed, 'who knows it is not slowed down');
+    assert.deepEqual(stopsOf(p).find(s => s.id === 'whole').done, [true]);
+  }
+  Object.assign(save, {fin, pace, mode, back, mine});
+});
 test('a song you added has strings for a band: they hold its chords where it is still, and bow every beat where it moves', async () => {
   // 8 bars of held chords, then 8 where the right hand runs
   const lows = b => back(48) + n(['A2+E3', 'D3+A3'][b % 2], 48, 2),
@@ -2830,6 +2857,7 @@ test('the chase: a ramp is the scale of the key for the hand whose turn it is, w
           });
         if (level > 1 && rung) assert.ok((right || left).filter(Boolean).length < ev.length / 2, 'only some of them');
       });
+      assert.ok(ramp(key, 2).alone && !ramp(key, 2, true).alone, 'the first ramp of a run has the band');
       assert.match(ramp(key, 9).head, /(right|left|both) hands?, up and down$/);
       for (const many of [3, 4, 5]) {
         const all = pieces(key, many);
@@ -3140,6 +3168,53 @@ test('the chase: a free run ends in the next town, and the van closes in on the 
     day = await wholeRun({...free, goal: false, secs: 120}, 199);
   assert.ok(day.facts.why === 'time' && !day.facts.won && day.facts.metres > ride);
   assert.equal(save.chase.ride, ride);
+  Object.keys(save).forEach(k => delete save[k]);
+  Object.assign(save, was);
+});
+test('the chase: a way up of the scale waits for the way down of the next free run, and the two are one round', async () => {
+  const {fire} = await import('../js/chase/bus.js'),
+    {today} = await import('../js/state.js'),
+    was = structuredClone(save),
+    // no other test counts rounds in this key, and those of a day add up
+    free = {seed: 5, start: 80, focus: 'scales', key: 'A', secs: 90, goal: true},
+    // the first ramp of a run that nobody finishes
+    first = async more => (await wholeRun({...free, ...more}, 3)).came[2].keys.split(' ').length;
+  save.open = 1;
+  setKeys(2, 0);
+  save.chase = {};
+  // five notes, the way up, and then nothing until the van is there
+  const one = (await wholeRun(free, 199, n => n > 5)).facts;
+  assert.equal(one.counted.words, 'The way up is done. The way down makes it a round.');
+  assert.deepEqual(save.chase.half, [today(), 'A', 'r']);
+  // not for another key, the route of the day, a run for something else, another hand or another day
+  assert.equal(await first({key: 'E'}), 5);
+  assert.equal(await first({goal: false}), 5);
+  assert.equal(await first({focus: 'mix'}), 5);
+  for (const half of [
+    ['2020-01-01', 'A', 'r'],
+    [today(), 'A', 'l'],
+  ]) {
+    save.chase.half = half;
+    assert.equal(await first(), 5);
+  }
+  save.chase.half = [today(), 'A', 'r'];
+  // missed, it still waits
+  await wholeRun(free, 199, () => true);
+  assert.deepEqual(save.chase.half, [today(), 'A', 'r']);
+  const {came, facts} = await wholeRun(free, 199, n => n > 2);
+  assert.match(came[2].keys, /^A\d G#\d F#\d E\d D\d C#\d B\d A\d$/);
+  assert.equal(facts.counted.words, '1 of 3 rounds for your A major scale today.');
+  assert.deepEqual(save.chase.half, [today()], 'it is used up');
+  assert.equal(await first(), 5);
+  // a way down alone is no half
+  const run = {key: 'E', n: 0, level: 0, start: 80, focus: 'scales', goal: true, facts: {metres: 0, best: 0}}, // prettier-ignore
+    zeros = Array(8).fill(0),
+    it = {kind: {id: 'leap'}, scale: true, notes: zeros, ids: [7, 8, 9, 10, 11, 12, 13, 14], offs: zeros, gaps: [], every: 1}; // prettier-ignore
+  fire('begin', {run});
+  fire('pass', {run, it: {...it, slips: 0, off: null}, clean: true});
+  fire('over', {run, facts: run.facts});
+  assert.match(run.facts.counted.words, /^The scale up and down, clean and even/);
+  assert.deepEqual(save.chase.half, [today()]);
   Object.keys(save).forEach(k => delete save[k]);
   Object.assign(save, was);
 });

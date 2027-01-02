@@ -2889,7 +2889,7 @@ export const SCENARIOS = {
         counts = s => J([s.mine, s.back, s.star, s.pace, s.best, s.coins, s.mode.cuckoo?.slips]);
       must(`it costs nothing: ${counts(was)}, ${counts(is)}`, counts(was) === counts(is));
       must('only its day is kept', is.last.cuckoo === '2026-01-15');
-      must('not a word of slips: ' + (await page()), !/slip|\d of \d|right/.test(await page()));
+      must('not a word of slips: ' + (await page()), !/slip|\d of \d|notes right/.test(await page()));
       await says(
         'page',
         'That was The Cuckoo, with your band.',
@@ -5008,6 +5008,65 @@ export const SCENARIOS = {
       must('its scale: ' + (await name()), !(await name()).endsWith('chords'));
     },
   },
+  // a song that no lesson teaches: until it was played it opens its own road, and it starts slower there
+  'songbook-road': {
+    store: J({...NEW, ...doneTo(LESSONS.length), open: VENUE.length - 1}),
+    async run(t) {
+      const id = 'bk2', // Good Night Ladies
+        stops = () => t.all('.road [data-stop]', 'stop'),
+        page = () => words(t, '#warm .tell'),
+        onRoad = async () => (await stops()).join() === 'hear,part0,whole,scale,chords',
+        inBook = async () => (await words(t, '#card .choose h2')) === 'Songbook',
+        open = async () => {
+          await t.evalIn(async () => (await import('/js/screens/rehearse.js')).openRehearsal());
+          await t.tap('[data-list=pieces]');
+          await t.tap(`[data-practise=${id}]`);
+        };
+      await open();
+      must('its road: ' + (await stops()), await onRoad());
+      must('you hear it first', (await bigNow(t)) === 'hear');
+      await t.tap('big');
+      await t.tap('warmGo');
+      await t.adv(4000, 'the band plays it');
+      must('the page goes along', (await t.evalIn(() => robot.at())) > 1);
+      await t.tap('music');
+      must('a tap ends it: ' + (await page()), (await page()).includes('Next: bars 1 to 16.'));
+      must('it was heard', (await saved(t)).parts[id].join() === 'hear');
+      await t.tap('warmGo');
+      must('and it leads to the road', await onRoad());
+      await t.tap('[data-stop=part0]');
+      must('its parts, by hands: ' + (await page()), (await page()).includes('Part 1 of 2, the right hand'));
+      await t.tap('warmBack');
+      must('back on the road', await onRoad());
+      // the whole song, at 0.7 of its speed
+      await t.tap('[data-stop=whole]');
+      must('you came from its parts', !(await shown(t, '#warm [data-w=recap]')));
+      await t.tap('warmGo');
+      await t.adv(1000);
+      const {bpm, notes} = await t.evalIn(async () => {
+          const {g} = await import('/js/state.js');
+          return {bpm: g.o.bpm, notes: g.ev.length};
+        }),
+        p = byId(id);
+      must(`all of it, slower: ${bpm}`, notes === p.ev.length && bpm === Math.round(0.7 * p.bpm));
+      await t.tap('pauseBtn');
+      await t.tap('leave');
+      must('left, it leads to the road', await onRoad());
+      await t.tap('homeBtn');
+      must('and from there to the songbook', await inBook());
+      // played once: its page comes straight away, and the road is behind a button
+      await t.evalIn(async id => ((await import('/js/state.js')).save.fin[id] = 1), id);
+      await open();
+      must('its parts first: ' + (await words(t, 'recap')), (await words(t, 'recap')) === 'Its parts first');
+      await t.tap('recap');
+      must('they are on the road', (await onRoad()) && !(await shown(t, SEL.warm)));
+      await open();
+      await t.tap('warmBack');
+      must('the arrow leads there too', await onRoad());
+      await t.tap('homeBtn');
+      must('and to the songbook', await inBook());
+    },
+  },
   // a song from a file of your own: it is in the songbook, its road is made of the song alone, and it can be taken out again
   'own-file': {
     store: J(NEW),
@@ -5593,6 +5652,14 @@ export const SCENARIOS = {
       );
       must('then the octave, by heart: ' + signs[5], /, up: C4\b.* by heart/.test(signs[5]));
       await turnOff(/C major, right hand: (\d) of \1 scale runs? clean/);
+      must('half a round: ' + (await said()), (await said()).includes('The way up is done. The way down makes it a round.')); // prettier-ignore
+      await t.tap('chaseGo');
+      await t.adv(100, 'the next run');
+      const downs = [];
+      while ((await now()).passed < 3) downs.push(await pass());
+      must('begins with the way down, and the band: ' + downs[2], /C major, right hand, down: C5\b/.test(downs[2]));
+      await turnOff(/C major, right hand: 1 of 1 scale run clean/);
+      must('and the two are a round: ' + (await said()), /C major scale (today|levelled up)/.test(await said()));
       await t.tap('chaseBack'); // and a second tap leads back
       await t.tap('[data-chase]');
       await t.tap('[data-focus=chords]');

@@ -118,8 +118,9 @@ export const SONGBOOK = BOOK.map(p => ({
   t: BOOK.filter(x => name(x) === name(p)).length > 1 ? p.t : name(p),
 }));
 // The songs of the songbook that no lesson teaches. Each has a small road like a song you added (path.js). Those taught in parts already have them in the rehearsal, and the parts of a duet are lessons.
+const INLESSONS = LESSONS.flatMap(allOf);
 const ROADS = new Set(
-  BOOK.filter(p => p.id !== 'own' && !p.taught && !TUNES.includes(p) && !DUETS.includes(p)).map(p => p.id),
+  BOOK.filter(p => p.id !== 'own' && !p.taught && !INLESSONS.includes(p) && !DUETS.includes(p)).map(p => p.id),
 );
 export const hasRoad = id => ROADS.has(id);
 // Such a song as its road has it: a finger for every note, its parts, and slower until you know it. A gig and a booking have the song itself, at its printed speed.

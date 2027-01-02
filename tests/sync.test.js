@@ -31,6 +31,21 @@ test('the route of the day and its coins: the later day counts, and on the same 
   assert.deepEqual(both(old, late), want);
   assert.deepEqual(both(late, old), want);
 });
+test('the way up that waits in the chase: the later day counts, and one that is used up does not come back', () => {
+  const half = (...x) => ({chase: {half: x}}),
+    old = half('2026-01-14', 'C', 'r'),
+    late = half('2026-01-15', 'G', 'l'),
+    used = half('2026-01-15');
+  for (const [a, b, want] of [
+    [old, late, late],
+    [late, used, used],
+    [old, used, used],
+    [{chase: {}}, late, late],
+  ]) {
+    assert.deepEqual(both(a, b), want);
+    assert.deepEqual(both(b, a), want);
+  }
+});
 test('how long you take to find a note in the chase: the larger number counts, and an old save has none', () => {
   const look = x => ({chase: {look: x}});
   assert.equal(both(look(2.4), look(1.7)).chase.look, 2.4);

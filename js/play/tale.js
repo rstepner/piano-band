@@ -174,6 +174,17 @@ function handGone(p, ev, gone, keys) {
     );
   return out.length === 1 ? (out[0] ? 'l' : 'r') : '';
 }
+// The hand that slipped more in run g, 'l' or 'r', by what went wrong and what was out of time. Nothing when both are alike.
+export function handOf(g) {
+  const {p, ev, bad} = g,
+    alone = handGone(p, ev, g.gone, g.stray); // the hand that did not play
+  if (alone) return alone;
+  const all = [...bad, ...untimely(g).keys()],
+    lefts = all.filter(k => (g.gone.get(k) ?? ev[k].n).every(n => left(p, n))).length;
+  return lefts * 2 === all.length ? '' : lefts * 2 > all.length ? 'l' : 'r';
+}
+// the events that were out of time with the band, early or late
+const untimely = g => new Map([...(g.lead ? g.timing : [])].map(([k, how]) => [+k.split(':')[1], how]));
 const missingHand = hand => `Your ${hand === 'l' ? 'left' : 'right'} hand was missing.`;
 
 // The note of event e that went wrong, its finger, and x, the key that was struck, if one was. where: the bar. hand: say the hand too, when the tune has two. gone: its notes that were missing. When you played the others, it is about the lowest of these, and always with its hand
@@ -196,13 +207,12 @@ function aNote(p, e, x, where, mic, hand, gone = []) {
 // solo: the line about a solo of your own (solo.js). empty: nothing was played in it. By microphone it cannot be told from the band, so there is neither.
 export function review(g, run, won, mic) {
   const {p, ev, bad} = g,
-    off = new Map([...(g.lead ? g.timing : [])].map(([k, how]) => [+k.split(':')[1], how])),
+    off = untimely(g),
     barAt = k => barName(barNo(p, ev[k].p)),
     all = [...new Set(ev.map((_, k) => barAt(k)))],
     inBar = (b, set) => [...set.keys()].filter(k => barAt(k) === b).length,
     most = set => all.map(b => ({b, n: inBar(b, set)})).sort((a, b) => b.n - a.n || a.b - b.b),
     timing = won[0] && !won[1] && off.size,
-    lefts = [...bad, ...off.keys()].filter(k => (g.gone.get(k) ?? ev[k].n).every(n => left(p, n))).length,
     alone = handGone(p, ev, g.gone, g.stray), // the hand that did not play
     slow = fixBars(p, g.o.hand).map(barName), // of all that went wrong, the bars that Fix this bit plays
     those = set => most(set).filter(x => x.n && (!slow.length || slow.includes(x.b))),
@@ -217,7 +227,7 @@ export function review(g, run, won, mic) {
     good: good(),
     fix: fix(),
     bars: worst.sort((a, b) => a - b),
-    hand: alone || (lefts * 2 > bad.size + off.size ? 'l' : 'r'),
+    hand: handOf(g) || 'r',
     cost: (bad.size + off.size) / run.N,
     solo: empty ? '' : solo,
     empty,
