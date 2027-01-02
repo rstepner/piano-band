@@ -736,6 +736,16 @@ export function inTime(k, e, first = '') {
   countIn(k, words, wait);
   turn(drums ? 'drum' : 'bpm', words, wait);
 }
+// The first round of a drill went at your own pace, and the drummer keeps time from the next one on (drum in content/tune.js). It does not stop for a slip.
+export function drumIn() {
+  const words = band() ? 'Now with the drummer' : 'Now in time',
+    wait = Math.max(TURN, breath(g.ev.at(-1)));
+  g.stops = STOPS;
+  clearPage();
+  g.bad.clear();
+  countIn(0, words, wait);
+  turn(band() ? 'drum' : 'bpm', words, wait);
+}
 
 // The same run goes on from event k, at the same speed, after the last note, which event e is. bad: the events that went wrong. why: see whyStop()
 function goBack(k, e, bad, why) {

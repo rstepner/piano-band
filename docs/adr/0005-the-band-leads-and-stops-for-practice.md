@@ -13,6 +13,6 @@ Being dropped into slow practice in the middle of a tune was "way too confusing"
 
 - Nobody is stuck: after five rounds the tune goes on anyway, and it comes back the next day.
 - What does not work gets smaller, and then slower. After two rounds with slips only the hardest bar of the stretch is practised. When it still would not go, the tune goes on at 80 percent of its speed, as the full speed would only bring the next stop.
-- A gig, the take of a booking and the dream never stop. They go on to the end.
+- A gig, the take of a booking, the dream and the encore of a sitting never stop. They go on to the end.
 - By microphone the player always leads, as it hears neither timing nor a wrong key well enough. A tune is then played through and never learned. That opens the road as well, so nobody is locked out for want of a keyboard.
 - Slips before the tune went back still count, as the notes star is for right notes first time (ADR 0006).

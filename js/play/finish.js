@@ -43,6 +43,7 @@ import {
   breath,
   countIn,
   drill,
+  drumIn,
   easeOff,
   fromTop,
   inTime,
@@ -56,7 +57,20 @@ import {
   tellLag,
   turn,
 } from './lead.js';
-import {STEADY, count, even, gigScore, hard, lapNumbers, numbers, stars, tellApart, usual} from './score.js';
+import {
+  STEADY,
+  count,
+  even,
+  gigScore,
+  hard,
+  inTime as onBeat,
+  lapNumbers,
+  neededInTime,
+  numbers,
+  stars,
+  tellApart,
+  usual,
+} from './score.js';
 import {jobDone} from './jobs.js';
 import {nextTune} from './after.js';
 import {putUp, seqNext} from './sets.js';
@@ -122,13 +136,16 @@ function proved(what) {
 
 // A scale or drill with a repeat sign goes round in laps. The band stays, and one more player joins after each clean lap.
 // In a scale a lap also has to be steady, and the band goes up and down its ladder.
+// A drill with drum (content/tune.js) has the drummer from its second lap on, and then a clean lap is one in time.
 export function lap() {
   const slips = g.wrong + g.skips - g.lapMiss,
     bpm = Math.round(60 / ((g.lead ? g.per : usual(g.r.slice(g.lapR))) * g.p.q)),
-    clean = well(slips, g.ev) && (!g.o.scale || even(g)),
+    led = !!g.p.drum && g.lead,
+    timed = led ? onBeat(g, g.laps.length) >= neededInTime(g.ev.length) : !g.o.scale || even(g),
+    clean = well(slips, g.ev) && timed,
     spot = weakSpot(clean);
   if (clean) learnt();
-  g.laps.push({clean, bpm});
+  g.laps.push({clean, bpm, ...(led && {st: g.st})});
   g.lapR = g.r.length;
   g.lapMiss = g.wrong + g.skips;
   const left = mostLaps() - g.laps.length,
@@ -143,12 +160,13 @@ export function lap() {
   light(tuneOver() ? SOLOIST - 1 : -1);
   const fresh = g.o.scale && change(then === 'change' || (clean && left === 1)); // the last round has one too
   if (spot >= 0) return drill(spot);
+  if (g.p.drum && !g.lead && src !== 'mic') return drumIn();
   // the short line first: it is all there is time to read between two rounds
   const how = clean
     ? `${g.o.scale ? 'steady' : 'clean'}, at ${bpm} beats a minute`
     : slips
       ? slipped(slips)
-      : 'not steady yet';
+      : `not ${led ? 'in time' : 'steady'} yet`;
   let news = '';
   if (then === 'slower') news += 'The band slows down a little.';
   news += clean ? lapJoin() : lapLeave();
@@ -238,7 +256,9 @@ function finishLaps(tune) {
   const steadily = g.o.scale ? 'steady' : 'clean';
   let tip = g.o.scale
     ? 'No steady round yet. Play each note with the drums.'
-    : 'No clean round yet. Slow down until every note is right.';
+    : g.p.drum && g.lead
+      ? 'No clean round yet. Play each note with the drums.'
+      : 'No clean round yet. Slow down until every note is right.';
   if (!N) tip = 'No full round yet.';
   else if (best) tip = `Best ${steadily} round: ${best} beats a minute.`;
   const was = levelFor(p);

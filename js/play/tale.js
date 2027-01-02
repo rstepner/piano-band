@@ -75,8 +75,8 @@ export function tale(g, run, {lack, again, comesBack, mic} = {}) {
     ok = run.N - run.bad,
     right = mic ? 'heard' : 'right',
     weak = !again && ok < WEAK * run.N,
-    // in a song you added, a part says the bars of the song, as its name does
-    bar = k => barName(barNo(p, ev[k].p)) + (p.added ? p.from : 0),
+    // in a song with a road of its own, a part says the bars of the song, as its name does
+    bar = k => barName(barNo(p, ev[k].p)) + (p.added || p.road ? p.from : 0),
     bars = [...new Set(ev.map((_, k) => bar(k)))],
     inBar = (b, set) => [...set.keys()].filter(k => bar(k) === b).length;
   return {

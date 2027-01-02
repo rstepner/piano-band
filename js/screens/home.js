@@ -3,7 +3,7 @@
 import {$, calm, cur, flow, g, save, seq, setSeq, store, to} from '../state.js';
 import {LESSONS, lesson, nick} from '../content/lessons.js';
 import {MEMBERS} from '../content/members.js';
-import {CIRCLE, KEYTUNE, REL, byId, piece, short} from '../content/pieces.js';
+import {CIRCLE, KEYTUNE, REL, byId, hasRoad, piece, roadSong, short} from '../content/pieces.js';
 import {stopsOf} from '../content/path.js';
 import {takeUp} from '../content/soloist.js';
 import {HALL, ROOM, VENUE, gigNameOf} from '../content/venues.js';
@@ -102,11 +102,11 @@ function profile() {
 // ---------- the road ----------
 // The big road has only places. Each one opens a small road: a star for each of its lessons, the big piece where the place has one, from the send-off on your own song, and its gig last.
 // One stop is big: on the big road the place you have come to, on a small one what comes next. Every other stop can be tapped too, and a tap always leads somewhere.
-// A song you added has a small road too (content/path.js): it opens from the songbook, in the garage.
+// A song you added has a small road too, and so has one of the songbook that no lesson teaches (content/path.js): it opens from the songbook, in the garage.
 // Lessons are never locked, not even far ahead. Those the dream skipped are white, like all you have not played, and no gig waits for them.
 
-let here = -1; // the place whose small road is up, or the id of a song you added, or -1 for the big road
-const song = () => typeof here === 'string' && byId(here);
+let here = -1; // the place whose small road is up, or the id of a song, or -1 for the big road
+const song = () => typeof here === 'string' && (hasRoad(here) ? roadSong(here) : byId(here));
 export let at = ''; // the big stop, by its id: 'at0' the first place, 'gig0' its gig, 'big3' the big piece of the fourth, 'song4' your song at the fifth, 'L1' a lesson. '' when there is none
 const placeOf = id => +id.replace(/^\D+/, ''); // the venue of a stop that is no lesson
 const lessonOf = id => LESSONS.find(l => l.id === id);
@@ -334,7 +334,7 @@ function bigRoad(played) {
   at = 'at' + careerAt();
   show();
 }
-// the small road of venue v, or of a song you added, by its id
+// the small road of venue v, or of a song, by its id
 function openPlace(v, played) {
   arrive(v, played);
   here = v;

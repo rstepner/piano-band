@@ -815,11 +815,41 @@ test('a step of an intro that you feel is one of three kinds, and a rhythm to pl
   for (const s of steps) {
     assert.equal([s.pulse, s.hold, s.echo].filter(Boolean).length, 1, s.say);
     assert.ok(s.press && !s.steps && !s.foot, s.say);
+    if (!s.echo) assert.ok(!s.swing, s.say);
     for (const bar of s.echo || []) {
       const all = bar.split(' ').reduce((a, d) => a + Number(d), 0);
       assert.equal(all, 4, `${s.say} ${bar}`);
     }
   }
+});
+test('off-beat rhythm and swing are tapped with the drummer before their sign, and he keeps time in their drills', () => {
+  for (const id of ['offBeat', 'L24a']) {
+    const l = LESSONS.find(l => l.parts.some(p => p.id === id));
+    assert.ok(l.intro[0].echo && l.intro[0].without, id);
+    assert.equal(l.intro.findIndex(s => s.page) !== 0, true, id);
+    assert.ok(l.parts[0].id === id && l.parts[0].drum && l.parts[0].loop, id);
+  }
+});
+test('the rounds of a drill with the drummer are judged by time, and the first one by how even it was', async () => {
+  const {lapNumbers} = await import('../js/play/score.js'),
+    ev = [0, 1, 2, 3].map(p => ({p, d: 1, n: [{m: 60}]})),
+    own = [1, 2, 3].map(p => ({p, q: 1})),
+    // steps with the drummer that were anything but even
+    led = [1, 2, 3].map(p => ({p, q: p % 2 ? 0.5 : 2, per: 1})),
+    run = (timing, st) => ({
+      p: {bar: 4, q: 1, ev},
+      o: {},
+      ev,
+      r: [...own, ...led],
+      lapR: 6,
+      laps: [{clean: true}, {clean: true, st}],
+      lapMiss: 0,
+      cut: new Set(),
+      timing: new Map(timing),
+    });
+  assert.equal(lapNumbers(run([], [1, 1, 1, 1])).onTime, 8);
+  assert.equal(lapNumbers(run([['1:2', 'late']], [1, 1, 1, 2])).onTime, 6, 'one late, and one that never came');
+  assert.equal(lapNumbers({...run([], []), laps: [{}, {}]}).onTime, undefined, 'without the drummer as before');
 });
 test('no intro names the big piece, and the rest with two hooks is explained in the first lesson that prints it', () => {
   const steps = l => (l.intro || []).map(s => s.say);
@@ -2025,6 +2055,24 @@ test('the sign says how close a gig was that was not enough, and which bars come
   );
   assert.equal(line({again: undefined}), 'Your garage gig. It still needs more right notes.', 'an old save');
   assert.equal(line({lacks: {0: 'time'}, again: {0: {id: ''}}}), 'Your garage gig. It still needs steadier time.');
+  Object.keys(save).forEach(k => delete save[k]);
+  Object.assign(save, was);
+});
+test('with only the encore left the sign of the day names it', () => {
+  const was = {...save},
+    [mary, , ode] = LESSONS.map(l => tuneOf(l).id),
+    day = run.today();
+  Object.assign(save, {
+    ...{open: 0, from: undefined, passed: {}, through: {}, last: {}, lacks: {}, star: {}, back: {}},
+    pd: Object.fromEntries(LESSONS.slice(0, 3).map(l => [l.id, Object.fromEntries(l.parts.map((_, k) => [k, 1]))])),
+    mine: Object.fromEntries(LESSONS.slice(0, 3).map(l => [tuneOf(l).id, 1])),
+    day: [day, [['back', mary, 'new'], ['encore', ode, null]], [1, 0], 1],
+  });
+  const now = daySays(() => []);
+  assert.equal(now.name, 'Go on with today');
+  assert.equal(now.line, 'Ode to Joy, your encore. 1 part to go.');
+  save.last = {[ode]: day};
+  assert.ok(!daySays(() => []).done, 'the same tune played elsewhere is no encore');
   Object.keys(save).forEach(k => delete save[k]);
   Object.assign(save, was);
 });

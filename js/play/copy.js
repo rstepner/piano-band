@@ -32,6 +32,8 @@ import {needed, notThat, pitch} from './hint.js';
 import {now as on, wayOut} from './part.js';
 import {footDown} from './pedal.js';
 import {canPick, lettersFor} from './progress.js';
+import {LONGER} from './score.js';
+import {EVEN} from './tale.js';
 import {hush, playPiece, ringing} from './tape.js';
 
 document.body.insertAdjacentHTML(
@@ -309,8 +311,10 @@ function tell(intro, k) {
   const times = steps.map((_, j) => c.hand?.times[j] ?? 0.6);
   // under an arc each one sounds until the next
   c.rings = steps.map((m, j) => [times[j], m, print?.phr && j + 1 < steps.length ? times[j + 1] - times[j] : 0.6]);
+  c.drums = src === 'mic' && intro[k].echo ? given(intro[k]) : [];
+  if (c.drums.length) c.rings[0][0] += BAR * beatOf(intro[k]); // the key comes after them
   c.open = src === 'mic' ? dieAway((c.rings.at(-1)?.[0] ?? 0) + 1.2) : 0; // when the last one has died away
-  if (c.live?.hold) c.rings[0][2] = c.live.hold * BEAT; // as long as you are to hold it
+  if (c.live?.hold) c.rings[0][2] = c.live.hold * c.live.per; // as long as you are to hold it
   else if (c.live) c.rings = []; // the drummer begins
 }
 function told() {
@@ -329,7 +333,7 @@ const leftOut = s => s.foot === 'beat' && (c.footless || footless());
 
 // ---------- a step that you feel ----------
 // pulse, hold and echo of a step (content/lessons.js). The microphone hears no key come up, and when one went down only roughly: there such a step ends like any other.
-const BEAT = 60 / 70, // seconds
+const BPM = 70, // where the step names no speed
   ON = 0.2, // of a beat: a press so near to the drum is with it
   ECHO = 0.25, // and one so near to the rhythm is right
   AHEAD = 0.05, // of a beat: the drum is asked for so long before it sounds
@@ -338,21 +342,49 @@ const BEAT = 60 / 70, // seconds
   TRIES = 3, // short ones, and then a held note goes on all the same
   BAR = 4;
 const felt = s => !!(s.pulse || s.hold || s.echo);
-// t0: when the first beat comes, or when the key went down that you hold (m). beat, next: the beat and the note of the rhythm that sound next. got: your presses. tries: how often it went wrong
+const beatOf = s => 60 / (s.bpm || BPM); // seconds
+// per: seconds a beat. t0: when the first beat comes, or when the key went down that you hold (m). beat, next: the beat and the note of the rhythm that sound next. got: your presses. tries: how often it went wrong
 const feels = s => {
   if (s.foot) return s.foot === true ? null : footwork(s.foot);
   return src !== 'mic' && felt(s)
-    ? {...s, k: 0, t0: ctx.currentTime + 0.6, beat: 0, next: 0, got: [], tries: 0, on: s.echo && starts(s.echo[0])}
+    ? {
+        ...s,
+        per: beatOf(s),
+        k: 0,
+        t0: ctx.currentTime + 0.6,
+        beat: 0,
+        next: 0,
+        got: [],
+        tries: 0,
+        on: s.echo && starts(s),
+      }
     : null;
 };
-const starts = bar => {
+// the beats on which the notes of bar k of an echo sound. In swing the note between two beats comes later than it is written
+const starts = ({echo, swing}, k = 0) => {
   let at = 0;
-  return bar.split(' ').map(d => (at += +d) - d);
+  return echo[k].split(' ').map(d => swung({swing}, (at += +d) - d));
 };
+// Your bar of a swung echo: is the first note of each pair so much longer than the second?
+function longShort({echo, k, got}) {
+  const printed = starts({echo}, k);
+  return printed.every((p, j) => {
+    if (p % 1 || printed[j + 1] !== p + 0.5) return true;
+    return got[j + 1] - got[j] >= LONGER * ((got[j + 2] ?? BAR) - got[j + 1]);
+  });
+}
+// By microphone the drums alone give a rhythm, before it opens: a bar that is not the plain first one. When each of them sounds, {t, low}, in seconds.
+function given(s) {
+  const per = beatOf(s),
+    at = low => x => ({t: 0.6 + x * per, low}),
+    bar = starts(s, Math.min(1, s.echo.length - 1));
+  return [...bar.map(at(true)), ...[0, 1, 2, 3].map(at(false))].sort((a, b) => a.t - b.t);
+}
 // under the picture: a dot for each press, as far apart as they sound, or a bar that fills. Over it the count, or whose turn it is.
 function row() {
-  const {pulse, hold, echo, foot, k} = c.live,
-    dots = pulse || foot ? Array(pulse || LIFTS).fill(1) : echo?.[k].split(' ');
+  const {pulse, hold, echo, foot, on} = c.live,
+    far = (x, j) => +((on[j + 1] ?? BAR) - x).toFixed(3),
+    dots = pulse || foot ? Array(pulse || LIFTS).fill(1) : echo && on.map(far);
   return `<div class="felt"><b></b><div${hold ? ' class="fill"' : ''}>${hold ? '<i></i>' : dots.map(d => `<i style="--d:${d}"></i>`).join('')}</div></div>`;
 }
 const dot = (k, cls) => low.querySelectorAll('.felt i')[k]?.classList.add(cls);
@@ -360,7 +392,7 @@ const over = text => {
   const b = low.querySelector('.felt b');
   if (b.textContent !== text) b.textContent = text;
 };
-const beatsIn = t => (t - c.live.t0) / BEAT;
+const beatsIn = t => (t - c.live.t0) / c.live.per;
 // the drummer plays a rhythm for you to play back
 const listening = () =>
   c?.step === 'show' &&
@@ -370,7 +402,7 @@ function feel(now) {
   if (c.live.foot) return c.live.foot === 'beat' ? drumFoot(now) : compare(now);
   const L = c.live,
     x = beatsIn(now),
-    at = beat => Math.max(now, L.t0 + beat * BEAT);
+    at = beat => Math.max(now, L.t0 + beat * L.per);
   if (L.hold) {
     if (L.m === undefined) return;
     filled(x);
@@ -385,7 +417,7 @@ function feel(now) {
   for (; x >= L.on[L.next] - AHEAD; L.next++) {
     const t = at(L.on[L.next]);
     kick(t);
-    pno(L.press, t, 0.4 * BEAT, LOUD.mf);
+    pno(L.press, t, 0.4 * L.per, LOUD.mf);
     dot(L.next, 'on');
   }
   if (listening()) return over(L.tries ? 'Once more. Listen.' : 'Listen.');
@@ -400,15 +432,19 @@ function filled(x) {
   if (!calm) low.querySelector('.fill i').style.width = `${100 * Math.max(0, Math.min(1, x / hold))}%`;
 }
 // Your bar is over. A wrong one comes once more, and then the next one. Where you played nothing it comes again for as long as you like.
+// In swing the pairs have to be long and short as well.
 function turnOver() {
   const L = c.live,
-    ok = L.got.length === L.on.length && L.got.every((x, j) => Math.abs(x - L.on[j]) <= ECHO);
+    all = L.got.length === L.on.length,
+    flat = all && !!L.swing && !longShort(L),
+    ok = all && !flat && L.got.every((x, j) => Math.abs(x - L.on[j]) <= ECHO);
+  if (L.swing) off.textContent = flat && !L.tries ? EVEN : '';
   if (ok || (L.got.length && L.tries)) {
     L.k++;
     L.tries = 0;
   } else if (L.got.length) L.tries++;
   if (!L.echo[L.k]) return told();
-  Object.assign(L, {t0: L.t0 + 2 * BAR * BEAT, beat: 0, next: 0, got: [], yours: false, on: starts(L.echo[L.k])});
+  Object.assign(L, {t0: L.t0 + 2 * BAR * L.per, beat: 0, next: 0, got: [], yours: false, on: starts(L, L.k)});
   low.innerHTML = row();
 }
 // the right key went down, at time t
@@ -717,6 +753,7 @@ function frame() {
       const [, m, len = 0.6] = c.rings.shift();
       pno(m, now, len, LOUD.mf);
     }
+    while (c.step === 'show' && c.drums[0]?.t <= now - c.t0) c.drums.shift().low ? kick(now) : hat(now, 0.25);
     if (c.step === 'show' && c.live) feel(now);
     else if (src === 'mic' && !c.wait) mic(now);
   }

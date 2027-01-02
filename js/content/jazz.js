@@ -51,6 +51,15 @@ export const JAZZ = [
     learn: 'Short, long, short. The long note comes between the beats: that is syncopation.',
     nick: 'Off the beat',
     card: {big: 'Between the beats', keys: {60: 1, 62: 2, 64: 3, 65: 4, 67: 5}},
+    intro: [
+      {
+        say: 'Keep your foot on the beat. The long note falls between two taps. Play it back on C.',
+        without: 'Listen to the drums. The long note falls between two taps of your foot. Press C.',
+        press: 60,
+        echo: ['1 1 2', '.5 1 .5 2', '.5 1 .5 1 1', '.5 1 .5 .5 1 .5'],
+        bpm: 88,
+      },
+    ],
     parts: [
       tune({
         id: 'offBeat',
@@ -65,6 +74,7 @@ export const JAZZ = [
         pos: 28,
         allF: true,
         loop: true,
+        drum: true,
         hand: {
           keys: {60: 1, 62: 2, 64: 3, 65: 4, 67: 5},
           text: 'Right hand in C position. Tap your foot on each beat: the long note comes between two taps.',
@@ -153,6 +163,14 @@ export const JAZZ = [
     },
     intro: [
       {
+        say: 'Say it with the drummer: loong-short, loong-short. Then play it back on C.',
+        without: 'Listen to the drums: loong-short, loong-short. Press C.',
+        press: 60,
+        echo: ['1 1 2', '.5 .5 1 2', '.5 .5 .5 .5 2', '1 .5 .5 1 1'],
+        bpm: 70,
+        swing: true,
+      },
+      {
         say: 'This sign means swing. In each pair the first note is longer: loong-short. Press middle C.',
         press: 60,
         page: {right: 'C4:.5 C4:.5 C4:.5 C4:.5 C4:2', swing: true},
@@ -171,6 +189,7 @@ export const JAZZ = [
         def: 0.5,
         lh: true,
         loop: true,
+        drum: true,
         hand: {
           keys: {48: 5, 55: 2, 57: 1},
           text: 'Left hand. Little finger stays on C. Finger 2 and the thumb take turns.',

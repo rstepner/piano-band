@@ -11,7 +11,7 @@ import {taughtAt} from '../content/asks.js';
 import {EARLINES} from '../content/ear.js';
 import {LESSONS} from '../content/lessons.js';
 import {readFile} from '../content/musicxml.js';
-import {byId, short} from '../content/pieces.js';
+import {byId, hasRoad, short} from '../content/pieces.js';
 import {ahead} from '../content/path.js';
 import {LINES, READ} from '../content/reading.js';
 import {CH, SC1} from '../content/scales.js';
@@ -199,7 +199,8 @@ $('card').addEventListener('click', e => {
   if (hit('[data-practise]')) {
     const id = hit('[data-practise]').practise;
     if (id === 'mix') return mixKeys(on === 'chords' ? CH : SC1);
-    isAdded(id) ? to.openPlace(id) : practise(id); // a song you added has a road of its own
+    // a song you added has a road of its own, and so has one that no lesson teaches, until you played it once
+    isAdded(id) || (hasRoad(id) && !save.fin[id]) ? to.openPlace(id) : practise(id);
   }
 });
 // Enter or Space on a key of a wheel, here and on your profile, is a tap on it

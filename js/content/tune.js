@@ -15,6 +15,7 @@
 // calls        [bar, ...] the band plays these bars and you listen. Bars count from 0. They are written as any other bar.
 // jam          {bars: [bar, ...], notes: 'C Eb F'} bars for your own solo, where these notes are right in any octave. Write the left hand only,
 //              with a rest over it, and end on a bar that is no solo, to land on. The first two notes are the ones to start with (play/solo.js).
+// drum         true, on a drill that goes round: the first round waits for you, and from the second one on the drummer keeps time and does not stop (drumIn() in play/lead.js). Not by microphone.
 // small        the id of a shorter solo, for who played nothing in this one
 // solo         solo('C5 D5', up): the soloist's tune, when both hands or the right one are yours. You hear it, and the page does not print it. duets.js has the other way.
 // wide         true: the left hand has octaves that a small hand can't reach. The low note alone is enough, and the upper one may come late (lacking() in music.js).

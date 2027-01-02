@@ -387,7 +387,7 @@ const buildUp = p =>
     taughtPart('tune', x, {what: x.why, joined: x.joined, ...(x.joined && {twice: () => how(x).lead})}),
   );
 const TITLE = 26; // letters of a song's name over the music: with more, a narrow phone has no room for the hand
-// One stop on the road of song p, which you added. What you had already is left out, until you had all of it.
+// One stop on the road of song p, which you added or which no lesson teaches. What you had already is left out, until you had all of it.
 export function learnStop(p, id) {
   if (id === 'whole') return practise(p.id);
   const {icon, from, to, parts, done} = stopsOf(p).find(s => s.id === id),
@@ -881,9 +881,14 @@ export function practise(id) {
   store();
   flow.part = 0;
   const p = piece(),
-    laps = p.of ? LAPS : 0;
-  const part = own(KIC[kind(p)] || 'read', titleOf(p), piece, {laps, ...(p.added && !yours(p) && {why: notYours(p)})});
-  starts({parts: [...(p.added || playsWell(p) ? [] : buildUp(p)), part], chosen: true, ...(p.added && {place: p.id})});
+    laps = p.of ? LAPS : 0,
+    road = p.added || p.road; // its parts are on its road
+  const part = own(KIC[kind(p)] || 'read', titleOf(p), piece, {
+    laps,
+    ...(p.added && !yours(p) && {why: notYours(p)}),
+    ...(p.road && save.fin[p.id] && {recap: true}), // a tap in the songbook led straight here
+  });
+  starts({parts: [...(road || playsWell(p) ? [] : buildUp(p)), part], chosen: true, ...(road && {place: p.id})});
 }
 // the last part of the lesson for booking o: the booking itself
 const fullSong = o => ({
@@ -1480,6 +1485,7 @@ box.onclick = e => {
   } else if (what === 'recap') {
     const part = now.parts[now.k],
       {as} = part;
+    if (!as) return to.openPlace(now.place); // a song of the songbook: they are on its road
     now.parts.splice(now.k, 0, ...bitsOf(lessonOf(as[1]), as[2]));
     part.recap = null; // once: after its parts comes the tune
     goOn();

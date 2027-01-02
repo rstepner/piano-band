@@ -2,10 +2,11 @@
 
 import {flow, save} from '../state.js';
 import {layout, pass, top} from '../music.js';
-import {addedSong} from './added.js';
+import {addedSong, cut} from './added.js';
 import {BOOKINGS} from './bookings.js';
 import {EARLINES} from './ear.js';
 import {addFingers} from './fingers.js';
+import {fingered} from './findfingers.js';
 import {FINALE} from './finale.js';
 import {ALL_LAYERS} from './layers.js';
 import {STYLE, own} from './own.js';
@@ -86,6 +87,7 @@ export const piece = () => {
   if (STYLE[save.piece]) return ownSong(save.piece);
   const added = addedSong(save.piece);
   if (added) return added;
+  if (hasRoad(save.piece)) return roadSong(save.piece);
   const r = reader();
   if (r) return drill(r);
   return turn(save.piece === '?' ? any(SC1) : ALL.find(s => s.id === save.piece) || ALL[0]);
@@ -115,6 +117,20 @@ export const SONGBOOK = BOOK.map(p => ({
   id: p.id,
   t: BOOK.filter(x => name(x) === name(p)).length > 1 ? p.t : name(p),
 }));
+// The songs of the songbook that no lesson teaches. Each has a small road like a song you added (path.js). Those taught in parts already have them in the rehearsal, and the parts of a duet are lessons.
+const ROADS = new Set(
+  BOOK.filter(p => p.id !== 'own' && !p.taught && !TUNES.includes(p) && !DUETS.includes(p)).map(p => p.id),
+);
+export const hasRoad = id => ROADS.has(id);
+// Such a song as its road has it: a finger for every note, its parts, and slower until you know it. A gig and a booking have the song itself, at its printed speed.
+const roadSongs = {};
+export function roadSong(id) {
+  if (!roadSongs[id]) {
+    const p = fingered(byId(id));
+    roadSongs[id] = {...p, road: true, taught: true, parts: p.parts || cut(p)};
+  }
+  return roadSongs[id];
+}
 // Its name on a page of its own: the longer one of the songbook where another tune has the same short name, as "Mary Had a Little Lamb, left hand".
 export const fullName = p =>
   (BOOK.some(x => x.id !== p.id && short(x) === short(p)) && SONGBOOK.find(x => x.id === p.id)?.t) || short(p);

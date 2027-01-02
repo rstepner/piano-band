@@ -8,11 +8,11 @@
 // foot has two more kinds, for the lesson on the pedal (play/copy.js):
 //   foot: 'hear'     two chords, once with the pedal held too long and once with a clean change. You say which was clean. It is there without a pedal too
 //   foot: 'beat'     the foot alone with the drummer: up on 1, down just after. It is left out where no pedal can be heard, and for who has none
-// Three more fields of a step are for what is felt before its sign is shown, at 70 beats a minute (play/copy.js). A step has one of them at most:
+// Three more fields of a step are for what is felt before its sign is shown, at 70 beats a minute or at its own bpm (play/copy.js). A step has one of them at most:
 //   pulse: 4     the drummer plays, and the step ends after so many presses in time with him
 //   hold: 2      the key has to stay down for so many beats, while a count runs
-//   echo: ['1 1 2', '1 .5 .5 2']     the drummer plays one bar of each rhythm, four beats long, and you play it back on the key
-// By microphone such a step ends at the first right note, and without is what it says there in place of say.
+//   echo: ['1 1 2', '1 .5 .5 2']     the drummer plays one bar of each rhythm, four beats long, and you play it back on the key. swing: true: its pairs sound long and short, and have to come back so
+// By microphone such a step ends at the first right note, after the drums gave one bar of an echo, and without is what it says there in place of say.
 // soon: false: the first part of its tune does not have the new thing yet, and the page before the lesson says so (play/why.js). Its words are for lesson 4.
 // With such a step in its intro, the first part of the first tune comes right after the other steps, before the bit and the first step of the lesson (play/rehearsal.js).
 // needs: 'pedal': its tune is yours without the pedal too, but then the page after it says that none was heard (play/part.js).

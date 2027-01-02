@@ -104,12 +104,16 @@ _Avoid_: Using it for a place
 ## Practice
 
 **Sitting**:
-All that the game has planned for today, behind the career sign: what comes back, a round of the keys you know, what is next on the road. It is the only plan for the day.
+All that the game has planned for today, behind the career sign: what comes back, a round of the keys you know, what is next on the road, and the encore. It is the only plan for the day.
 _Avoid_: Session, daily rehearsal, Today
 
 **Reunion**:
 The first sitting after a long break. It starts with a tune you know.
 _Avoid_: Comeback, streak
+
+**Encore**:
+The last part of a sitting: a tune that is yours, picked from two, with everyone who is in the band. It is not judged and never stops.
+_Avoid_: Using it for the end of a gig
 
 **Rehearsal**:
 The way in for the basics, and the second sign of the first screen: the warm-up, the songbook and the chase.

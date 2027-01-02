@@ -3,7 +3,7 @@
 import {dreaming, save, src, store, today, tomorrow as nextDay} from '../state.js';
 import {LAYERS} from '../content/layers.js';
 import {plays} from '../content/fingers.js';
-import {byId, short} from '../content/pieces.js';
+import {byId, hasRoad, short} from '../content/pieces.js';
 import {LESSONS, allOf, stepsOf} from '../content/lessons.js';
 import {CH, SC, SC1} from '../content/scales.js';
 import {VENUE, venueOf} from '../content/venues.js';
@@ -129,7 +129,7 @@ export function keepComing(p, ok, fresh) {
   if (fresh && !p.added) endOthers(p);
   if (daily || (fresh && !p.added)) tomorrow(p);
   else if (!back) {
-    if (p.taught && !p.added && !save.fin[p.id]) tomorrow(p);
+    if (p.taught && !p.added && !hasRoad(p.id) && !save.fin[p.id]) tomorrow(p); // a song with a road of its own takes no place of a lesson tune
   } else if (waited(back) >= 0 && ok !== undefined) {
     if (!ok) tomorrow(p);
     else if (back[1] < WAITS.length - 1) save.back[p.id] = [today(), back[1] + 1];

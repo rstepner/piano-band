@@ -40,7 +40,7 @@ export function evenPairs(r) {
   return pairs.length >= PAIRS && middle(pairs) < LONGER;
 }
 export const PAIRS = 4; // from so many on they say how you play
-const LONGER = 1.3; // the first of a pair is at least so many times as long as the second, or it is no swing
+export const LONGER = 1.3; // the first of a pair is at least so many times as long as the second, or it is no swing
 
 // Was the change in this lap of a scale played (change.js)? With wide limits, as a wireless piano is not exact.
 export const played = {
@@ -80,9 +80,10 @@ export function hard({r, lapR, ev, bad}) {
   return [...new Set([...bad, ...late.map(a => a.i)])];
 }
 
-// How many notes of a run came in time with the band: all but those with a red mark (lead.js), and those that never came.
-function inTime({ev, st, timing}) {
-  const off = new Set([...timing.keys()].map(k => +k.split(':')[1]));
+// How many notes of a run came in time with the band: all but those with a red mark (lead.js), and those that never came. lap: only in this round, and st is that of the round.
+export function inTime({ev, st, timing}, lap) {
+  const marks = [...timing.keys()].map(k => k.split(':').map(Number)),
+    off = new Set(marks.filter(([l]) => lap === undefined || l === lap).map(([, k]) => k));
   st.forEach((x, k) => x === 2 && off.add(k));
   return ev.length - off.size;
 }
@@ -117,6 +118,12 @@ export function numbers(run) {
   };
 }
 
+// The rounds of a drill that the drummer led (drum in content/tune.js) are judged by time, and the one before them by how even your own steps were. How many notes were in time, in all of them.
+function drummedTime(run, r) {
+  const led = run.laps.map((l, k) => l.st && inTime({...run, st: l.st}, k)).filter(n => n !== undefined),
+    own = steadiness({...run, r: r.filter(a => !a.per), i: run.ev.length}, true); // only a step with the drummer has his speed
+  return led.reduce((a, b) => a + b, 0) + ((run.laps.length - led.length) * run.ev.length * own) / 100;
+}
 // The same for a piece in laps: all its whole laps, as one long tune.
 export function lapNumbers(run) {
   const L = run.laps.length,
@@ -126,6 +133,7 @@ export function lapNumbers(run) {
     N: run.ev.length * L,
     bad: run.lapMiss,
     steady: steadiness({...run, r, i: run.ev.length}, true),
+    onTime: run.laps.some(l => l.st) ? drummedTime(run, r) : undefined,
     longs: longNotes(run.p, run.ev) * L,
     cuts: [...run.cut].filter(k => parseInt(k) < L).length,
     timing: [...run.timing].filter(([k]) => parseInt(k) < L).map(([, v]) => v),
