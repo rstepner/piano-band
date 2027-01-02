@@ -41,7 +41,7 @@ function closed() {
   if (!x) return '';
   const {id, place, thing, after} = x,
     gig = after !== undefined && gigInText(after),
-    why = thing ? `Needs ${thing.name.toLowerCase()}` : `After your ${gig}`,
+    why = thing ? `Needs ${thing.name.toLowerCase()} or better` : `After your ${gig}`,
     name = titleOf(id);
   return `<button class="offer closed" ${thing ? `data-want="${thing.id}"` : 'data-road'} aria-label="${name}, closed. ${why}"><em>${tableau(place, win.up ? [1, 1] : [258, 190], 0)}<i>${ic('lock')}</i></em><span><b>${name}</b><small>${why}</small></span></button>`;
 }

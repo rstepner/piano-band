@@ -28,6 +28,14 @@ export const tipOf = fee => Math.round(fee / 4);
 export const payFor = (fee, first, n) => share(first) && Math.round(fee * share(first)) + tipOf(fee) * n;
 const PRIZES = SHELVES.flatMap(s => s.items.filter(x => x.prize).map(x => [s.id, x.id])); // [shelf, thing]
 export const owns = id => (PRIZES.some(x => x[1] === id) ? gigPassed(HALL) : !!save.own?.includes(id));
+// Thing id does for a booking that asks for gear: it is on the same shelf, and pays as much or more.
+export function serves(id, gear) {
+  const on = SHELVES.find(s => s.items.some(x => x.id === gear)).items,
+    pays = id => on.find(x => x.id === id)?.pays;
+  return pays(id) >= pays(gear);
+}
+// you own gear, or something better from its shelf
+export const enough = gear => SHELVES.some(s => s.items.some(x => owns(x.id) && serves(x.id, gear)));
 
 let trying = null; // a shelf with something else on it, for one picture
 export const look = shelf => trying?.[shelf] ?? save.look?.[shelf] ?? (shelf === 'stage' ? [] : '');

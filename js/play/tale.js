@@ -1,11 +1,11 @@
 // How a part went when something is to fix, in two lines: one thing that went well, and one to work on. Picked by rule from what was measured, the first that fits.
 // Nothing here is saved or drawn.
 
-import {LET, barName, barNo, duo, left, spell} from '../music.js';
+import {LET, barName, barNo, duo, left, pedals, spell} from '../music.js';
 import {plays} from '../content/fingers.js';
 import {list} from '../util.js';
 import {fixBars} from './modes.js';
-import {STEADY} from './score.js';
+import {STEADY, evenPairs} from './score.js';
 
 // In seconds. How far apart two hands may usually land, how far your notes may usually lie from the beat, and how much you may slow down or speed up, before it is said.
 export const APART = 0.07,
@@ -13,8 +13,15 @@ export const APART = 0.07,
 const SAG = 0.08;
 
 // g.rounds: one for each time through the part: at your own pace, then in time. bad: the events that went wrong. keys: the wrong key struck at an event, the last one.
-// off: the events that came early or late. rush: the event where you got ahead of the band. drift, wobble: as in the run, see settle() in lead.js. slow: it was a slow one.
-export const newRound = (slow = false) => ({bad: new Set(), keys: new Map(), off: new Map(), rush: null, slow});
+// gone: the notes that were not struck at an event that was given up. off: the events that came early or late. rush: the event where you got ahead of the band. drift, wobble: as in the run, see settle() in lead.js. even: the pairs of a swing tune were even. slow: it was a slow one.
+export const newRound = (slow = false) => ({
+  bad: new Set(),
+  keys: new Map(),
+  gone: new Map(),
+  off: new Map(),
+  rush: null,
+  slow,
+});
 export const strayKey = (g, k, x) => {
   g.rounds?.at(-1).keys.set(k, x);
   if (!g.sec && !g.step) g.stray.set(k, x); // for the whole tune, see review()
@@ -24,16 +31,24 @@ export function closeRound(g) {
   const r = g.rounds.at(-1);
   if (g.lead || !g.o.lead) {
     r.bad = new Set(g.bad);
+    r.gone = new Map(g.gone);
     for (const [k, how] of g.timing) r.off.set(+k.split(':')[1], how);
     r.rush = g.rush;
     g.rush = null;
     r.drift = g.drift;
     r.wobble = g.wobble;
+    r.even = pairsEven(g);
   } else r.bad = new Set(r.keys.keys());
 }
 
 const WEAK = 0.75; // under three notes in four right
 const UNEVEN = 'It was uneven. Count along, one beat like the other.';
+// said without a bar, as it is so all through the tune
+export const EVEN = 'Your pairs are even. Make the first one longer: loong-short.';
+// said of the pedal when it stayed down at so many of its marks
+const STUCK = 1 / 3; // a number to tune
+const MUDDY = 'Your foot stayed down when the chord changed. Lift it with the new low note.';
+const pairsEven = g => !!g.p.swing && (g.lead ? g.even : evenPairs(g.r));
 
 // The count of what is short. lack: 'notes' or 'time', see lacks() in progress.js. Where you lead there is no beat to be in time with, so there it is how even you were.
 export const tally = ({N, bad, onTime, steady}, lack, mic) =>
@@ -63,6 +78,7 @@ export function tale(g, run, {lack, again, comesBack, mic} = {}) {
     weak,
     none: !ok, // not one note
     slips: [...last.bad].map(k => ev[k].k), // on the page
+    some: someGone(ev, last.bad, last.gone),
   };
 
   function good() {
@@ -87,6 +103,8 @@ export function tale(g, run, {lack, again, comesBack, mic} = {}) {
         .map(k => ({k, n: rounds.filter(r => r.bad.has(k)).length}))
         .sort((a, b) => b.n - a.n || a.k - b.k)[0],
       more = again && comesBack && ok < WEAK * run.N ? ' It comes back in the tune.' : '';
+    const hand = handGone(p, ev, last.gone, last.keys);
+    if (hand) return `${missingHand(hand)}${weak ? ' Once more, slowly, with the hand.' : more}`;
     if (weak) return `Bar ${worst(last.bad).b} slipped the most. Once more, slowly, with the hand.`;
     if (most.n > rounds.length / 2) return note(most.k) + more;
     const before = rounds.at(-2),
@@ -96,6 +114,7 @@ export function tale(g, run, {lack, again, comesBack, mic} = {}) {
     return note(most.k) + more;
   }
   function late() {
+    if (last.even && !mic) return EVEN;
     if (!last.off.size) return UNEVEN;
     if (last.rush !== null) return rushed(bar(last.rush));
     if (Math.abs(last.drift) >= SAG) return drifted(last.drift);
@@ -109,7 +128,8 @@ export function tale(g, run, {lack, again, comesBack, mic} = {}) {
   }
 
   function note(k) {
-    return aNote(p, ev[k], rounds.findLast(r => r.keys.has(k))?.keys.get(k), `Bar ${bar(k)}`, mic);
+    const r = rounds.findLast(r => r.keys.has(k) || r.gone.has(k));
+    return aNote(p, ev[k], r?.keys.get(k), `Bar ${bar(k)}`, mic, false, r?.gone.get(k));
   }
 }
 
@@ -119,13 +139,44 @@ const drifted = (by, where = '') =>
   by > 0 ? `You slowed down${where}. Keep with the band.` : `You sped up${where}. Wait for the band.`;
 const rushed = b => `Bar ${b}: you got ahead of the band. Wait for the beat.`;
 
-// The note of event e that went wrong, its finger, and x, the key that was struck, if one was. where: the bar. hand: say the hand too, when the tune has two
-function aNote(p, e, x, where, mic, hand) {
-  const n = x === undefined ? e.n.at(-1) : [...e.n].sort((a, b) => Math.abs(a.m - x) - Math.abs(b.m - x))[0],
+// A hand that did not play. gone: the notes that were missing, by event.
+// Of the events that went wrong, those of which only some notes were missing: their place on the page, and the keys of these notes.
+export const someGone = (ev, bad, gone) =>
+  new Map(
+    [...bad]
+      .filter(k => gone.has(k) && gone.get(k).length < ev[k].n.length)
+      .map(k => [ev[k].k, gone.get(k).map(n => n.m)]),
+  );
+const nearest = (e, x) => [...e.n].sort((a, b) => Math.abs(a.m - x) - Math.abs(b.m - x))[0]; // the note of e that key x was meant for
+// The hand, 'l' or 'r', that left out all it had in half or more of the events with notes for both. Nothing when both did. keys: the wrong keys struck, as a hand that struck one did play.
+function handGone(p, ev, gone, keys) {
+  if (!duo(p)) return '';
+  const of = (e, lh) => e.n.filter(n => left(p, n) === lh),
+    both = ev.map((e, k) => ({e, k})).filter(({e}) => !e.jam && of(e, true).length && of(e, false).length),
+    out = [true, false].filter(
+      lh =>
+        both.length &&
+        2 *
+          both.filter(
+            ({e, k}) =>
+              of(e, lh).every(n => gone.get(k)?.includes(n)) &&
+              !(keys.has(k) && left(p, nearest(e, keys.get(k))) === lh),
+          ).length >=
+          both.length,
+    );
+  return out.length === 1 ? (out[0] ? 'l' : 'r') : '';
+}
+const missingHand = hand => `Your ${hand === 'l' ? 'left' : 'right'} hand was missing.`;
+
+// The note of event e that went wrong, its finger, and x, the key that was struck, if one was. where: the bar. hand: say the hand too, when the tune has two. gone: its notes that were missing. When you played the others, it is about the lowest of these, and always with its hand
+function aNote(p, e, x, where, mic, hand, gone = []) {
+  const some = x === undefined && gone.length > 0 && gone.length < e.n.length,
+    n = some ? [...gone].sort((a, b) => a.m - b.m)[0] : x === undefined ? e.n.at(-1) : nearest(e, x),
     own = plays(p, left(p, n)).find(a => a.i === e.k),
     finger = own?.f?.[own.n.findIndex(a => a.m === n.m)],
-    from = `${where}${hand && duo(p) ? `, ${left(p, n) ? 'left' : 'right'} hand` : ''}: `,
+    from = `${where}${(hand || some) && duo(p) ? `, ${left(p, n) ? 'left' : 'right'} hand` : ''}: `,
     what = finger ? `the ${n.s} is finger ${finger}.` : `the note is ${n.s}.`;
+  if (some) return `${from}the ${n.s} was missing.${finger ? ` It is finger ${finger}.` : ''}`;
   if (x === undefined) return `${from}${what} ${mic ? 'It was not heard' : 'You missed it'}.`;
   const s = spell(x, p, p.k, e.k),
     name = LET[((s.step % 7) + 7) % 7] + s.acc;
@@ -142,7 +193,8 @@ export function review(g, run, won, mic) {
     inBar = (b, set) => [...set.keys()].filter(k => barAt(k) === b).length,
     most = set => all.map(b => ({b, n: inBar(b, set)})).sort((a, b) => b.n - a.n || a.b - b.b),
     timing = won[0] && !won[1] && off.size,
-    lefts = [...bad, ...off.keys()].filter(k => ev[k].n.every(n => left(p, n))).length,
+    lefts = [...bad, ...off.keys()].filter(k => (g.gone.get(k) ?? ev[k].n).every(n => left(p, n))).length,
+    alone = handGone(p, ev, g.gone, g.stray), // the hand that did not play
     slow = fixBars(p, g.o.hand).map(barName), // of all that went wrong, the bars that Fix this bit plays
     those = set => most(set).filter(x => x.n && (!slow.length || slow.includes(x.b))),
     worst = those(timing ? off : new Map([...bad].map(k => [k])))
@@ -153,7 +205,7 @@ export function review(g, run, won, mic) {
     good: good(),
     fix: fix(),
     bars: worst.sort((a, b) => a - b),
-    hand: lefts * 2 > bad.size + off.size ? 'l' : 'r',
+    hand: alone || (lefts * 2 > bad.size + off.size ? 'l' : 'r'),
     cost: (bad.size + off.size) / run.N,
   };
 
@@ -177,13 +229,15 @@ export function review(g, run, won, mic) {
   function fix() {
     const lost = new Map([...bad].map(k => [k]));
     if (gotAhead(g)) return rushed(barAt(g.rush));
+    if (alone) return `${missingHand(alone)} Try it alone first.`;
     if (won[0] && hands()) return hands();
+    if (won[0] && (!won[1] || off.size) && !mic && pairsEven(g)) return EVEN;
     if (p.kind === 'Drill' && won[0] && !won[1] && !mic) return UNEVEN; // its count is about that too
     if (g.lead && Math.abs(g.drift) >= SAG) return drifted(g.drift, ' through the tune');
     if (bad.size && !timing) {
       const [{b}] = [...those(lost), ...most(lost)],
         k = [...bad].filter(k => barAt(k) === b).sort((x, y) => x - y)[0];
-      return aNote(p, ev[k], g.stray.get(k), `Bar ${b}`, mic, true);
+      return aNote(p, ev[k], g.stray.get(k), `Bar ${b}`, mic, true, g.gone.get(k));
     }
     if (off.size) {
       const [{b}] = [...those(off), ...most(off)],
@@ -197,6 +251,7 @@ export function review(g, run, won, mic) {
     if (g.cut.size) return `Bar ${barAt(+[...g.cut][0].split(':')[1])}: hold the long note to its end.`;
     if (!g.lead && !mic && !won[1]) return UNEVEN;
     if (g.wobble) return 'It wobbled around the beat. Count along with the drums.';
+    if (g.foot?.stuck.size && g.foot.stuck.size >= STUCK * pedals(p).length) return MUDDY;
     return 'Nothing to fix.';
   }
 

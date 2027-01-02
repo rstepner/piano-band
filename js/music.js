@@ -159,6 +159,13 @@ export function namesOf(p, n, x) {
   return {chord, note: chord && hands.some(a => a.includes(high)) ? undefined : high?.s};
 }
 
+// The notes of event e that are still to play, when has(m) says which keys are down. In a tune that is wide (content/tune.js)
+// the upper note of an octave in the left hand is not asked for once the low one is there.
+export const lacking = (p, e, has) => {
+  const spare = n => p.wide && left(p, n) && has(n.m - 12) && e.n.some(low => low.m === n.m - 12 && left(p, low));
+  return e.n.filter(n => !has(n.m) && !spare(n));
+};
+
 // Hands stay on the piano: when the piece keeps to the middle of the keyboard, a key at the bottom (C2 or lower)
 // means "again" and a key at the top (C6 or higher) means "next".
 export const reach = p =>

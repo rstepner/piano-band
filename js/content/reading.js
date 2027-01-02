@@ -66,19 +66,28 @@ export function drill(r) {
 
 // The steps a reading line climbs. Each new rhythm comes on one key first, then with moving notes.
 // tap: one key. bars: the rhythms that are new at this step, one bar each, in beats. The ones of the steps before come back too.
+// name: what is new, as the result says it.
 // Then the notes get harder. pass: the other hand takes over halfway. move: the hand leaves its five keys halfway.
 // both: the left hand holds a note under each bar. long: eight bars.
 export const STEPS = [
-  {tap: true, bars: ['1 1 2', '2 1 1', '2 2', '1 2 1', '1 1 1 1']},
-  {bars: []},
-  {tap: true, bars: ['.5 .5 1 1 1', '1 .5 .5 1 1', '1 1 .5 .5 1', '.5 .5 1 2']},
-  {bars: []},
-  {tap: true, bars: ['1.5 .5 1 1', '1.5 .5 2', '1 1 1.5 .5', '2 1.5 .5', '3 1']},
-  {bars: []},
-  {bars: [], pass: true},
-  {bars: [], move: true},
-  {bars: [], both: true},
-  {bars: [], both: true, long: true},
+  {name: 'quarters and halves on one key', tap: true, bars: ['1 1 2', '2 1 1', '2 2', '1 2 1', '1 1 1 1']},
+  {name: 'quarters and halves that move', bars: []},
+  {
+    name: 'eighth notes on one key',
+    tap: true,
+    bars: ['.5 .5 1 1 1', '1 .5 .5 1 1', '1 1 .5 .5 1', '.5 .5 1 2'],
+  },
+  {name: 'eighth notes that move', bars: []},
+  {
+    name: 'dotted notes on one key',
+    tap: true,
+    bars: ['1.5 .5 1 1', '1.5 .5 2', '1 1 1.5 .5', '2 1.5 .5', '3 1'],
+  },
+  {name: 'dotted notes that move', bars: []},
+  {name: 'one hand, then the other', bars: [], pass: true},
+  {name: 'the hand moves', bars: [], move: true},
+  {name: 'a left hand under it', bars: [], both: true},
+  {name: 'eight bars, both hands', bars: [], both: true, long: true},
 ];
 const LEFT = STEPS.findIndex(s => s.pass); // from here on the left hand reads too
 // save.rs: [the step, good lines in a row, or poor ones when below 0]. It starts where the dream or earlier lines put your reading.

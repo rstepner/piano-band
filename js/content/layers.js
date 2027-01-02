@@ -76,7 +76,7 @@ const TAUGHT = [
     'Bars 1 to 4 as chords',
     [1, 2, 3, 4],
     chords,
-    TWO,
+    `The left hand reaches up to E, on the second short line over its staff. ${TWO}`,
     "Bach's Prelude has one chord in each bar. Here are the first four, before he breaks them.",
   ),
   layer(
@@ -84,7 +84,7 @@ const TAUGHT = [
     'All the chords, with a tune',
     [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
     chords,
-    'The flute has a tune by Gounod. You play the chords of the Prelude under it.',
+    'Finger 5 of the right hand goes up to A, on a short line over the staff. The flute has a tune by Gounod over your chords.',
     'You play the whole first part, in its simplest form. Later you break the same chords.',
     {solo: solo(GOUNOD)},
   ),

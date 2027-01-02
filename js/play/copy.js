@@ -7,8 +7,8 @@
 // The ear round (ear.js) uses the same screen for its tunes, without the staff.
 // It looks like a run to the rest of the game: g is set, and g.copy takes the keys. A lost piano or a closed microphone ends it like any other run.
 
-import {$, calm, flow, g, save, seq, setG, src, to} from '../state.js';
-import {LOUD, NN, chordOf, layout, loudAt, octaveOff, swung} from '../music.js';
+import {$, byKeys, calm, flow, g, save, seq, setG, src, store, to} from '../state.js';
+import {LOUD, NN, chordOf, lacking, layout, loudAt, octaveOff, swung} from '../music.js';
 import {chime, ctx, guitar, pluck, pno, vol} from '../sound.js';
 import {bit} from '../content/hear.js';
 import {lesson} from '../content/lessons.js';
@@ -30,7 +30,7 @@ document.body.insertAdjacentHTML(
   'beforeend',
   `<section id="copy" hidden role="dialog" aria-modal="true" aria-describedby="copysay" tabindex="-1"><button class="round" data-c="home" aria-label="Back">${ic('back')}</button>
   <div class="signs"><button data-c="ear" aria-label="Hear it again">${ic('ear')}</button><i data-c="hand">${ic('right')}</i><i data-c="page">${ic('page')}</i><div class="dots"></div></div>
-  <p class="learn" id="copysay" role="status"></p><div class="pic"></div><div class="low"></div><p class="off" role="status"></p><button class="round" data-c="watch" aria-label="See the new thing again">${ic('idea')}</button><button class="round" data-c="next" aria-label="Next">${ic('next')}</button></section>`,
+  <p class="learn" id="copysay" role="status"></p><div class="pic"></div><div class="low"></div><p class="off" role="status"></p><button data-c="footless" hidden>I have no pedal</button><button class="round" data-c="watch" aria-label="See the new thing again">${ic('idea')}</button><button class="round" data-c="next" aria-label="Next">${ic('next')}</button></section>`,
 );
 const box = $('copy'),
   pic = box.querySelector('.pic'),
@@ -71,7 +71,7 @@ export async function copy(l, lead) {
   }
   const {p, hand} = bit(l),
     all = unseen(l),
-    steps = (l.intro || []).filter(s => (lead ? !s.after : all || s.after));
+    steps = (l.intro || []).filter(s => (lead ? !s.after : all || s.after) && (!s.foot || byKeys())); // only a real keyboard sends its pedal
   open({
     label: l.card.big,
     learn: l.learn,
@@ -111,7 +111,7 @@ export function rewatch(l, after) {
 // the screen, before there is anything on it
 export function open(use) {
   c = {...use, run: {o: {}, laps: [], bad: new Set()}};
-  c.run.copy = {key, move, hearing: () => c?.step === 'ear'};
+  c.run.copy = {key, foot, move, hearing: () => c?.step === 'ear'};
   setG(c.run);
   vol.gain.setTargetAtTime(0.8, ctx.currentTime, 0.05);
   awake();
@@ -205,9 +205,9 @@ const dieAway = secs => Math.max(ctx.currentTime + secs, c.rung || 0);
 // ---------- what the lesson is about ----------
 // Step k of an intro (content/lessons.js). The key sounds once, or all that lead to it, and then it waits for you as long as you like.
 function tell(intro, k) {
-  const {press, look = [], keys, left, page: print, sit} = intro[k],
-    steps = (!calm && intro[k].steps) || [press], // a hand that stands still shows only the key you press
-    lit = `<div class="keys">${keysSvg([press], Object.fromEntries(look.map(m => [m, ' '])))}</div>`;
+  const {press, look = [], keys, left, page: print, sit, foot} = intro[k],
+    steps = foot ? [] : (!calm && intro[k].steps) || [press], // a hand that stands still shows only the key you press
+    lit = foot ? '' : `<div class="keys">${keysSvg([press], Object.fromEntries(look.map(m => [m, ' '])))}</div>`;
   dropHand();
   off.textContent = '';
   // only the steps up to this one, so that the microphone does not listen for the next
@@ -219,29 +219,42 @@ function tell(intro, k) {
   c.intro = intro;
   c.wait = 0;
   show('show');
-  low.innerHTML = print || sit ? lit : '';
+  const both = print && keys; // the page with the hand, side by side or one over the other, as in an animation
+  low.innerHTML = (print && !keys) || sit ? lit : '';
+  if (both)
+    pic.innerHTML =
+      '<div class="film"><div class="sheet-music"><div class="page"></div></div><div class="board"></div></div>';
+  else if (keys) pic.innerHTML = '<div class="hand"></div>';
   if (print) {
     c.p = tune({bar: 4, h: '', dyn: [], ...print});
     c.p.h = c.p.h.split(' ');
     layout(c.p);
     c.ev = c.p.ev;
     for (const n of c.ev.flatMap(e => e.n)) n.lh ??= n.m < 60; // below middle C it is the left hand, on its own staff
-    paper();
-  } else if (keys) {
-    pic.innerHTML = '<div class="hand"></div>';
-    c.hand = fingering(pic.firstChild, {keys, hand: left ? 'left' : 'right', steps: steps.map(m => [m]), loop: true});
+    both ? staff() : paper();
+  }
+  if (keys) {
+    c.hand = fingering(pic.querySelector('.hand, .board'), {
+      keys,
+      hand: left ? 'left' : 'right',
+      steps: steps.map(m => [m]),
+      loop: true,
+    });
     c.hand.play();
-  } else pic.innerHTML = sit ? `<div class="hand sit">${sitSvg()}</div>` : lit;
+  } else if (!print) pic.innerHTML = sit ? `<div class="hand sit">${sitSvg()}</div>` : lit;
   c.t0 = ctx.currentTime;
-  c.rings = steps.map((m, j) => [c.hand?.times[j] ?? 0.6, m]);
+  const times = steps.map((_, j) => c.hand?.times[j] ?? 0.6);
+  // under an arc each one sounds until the next
+  c.rings = steps.map((m, j) => [times[j], m, print?.phr && j + 1 < steps.length ? times[j + 1] - times[j] : 0.6]);
   c.open = src === 'mic' ? dieAway(c.rings.at(-1)[0] + 1.2) : 0; // when the last one has died away
 }
 function told() {
   off.textContent = '';
   chime(c.run.p);
   box.querySelector('.dots .now').className = 'ok';
-  later(0.6, () => (c.intro[c.run.i + 1] ? tell(c.intro, c.run.i + 1) : c.hear()));
+  later(0.6, further);
 }
+const further = () => (c.intro[c.run.i + 1] ? tell(c.intro, c.run.i + 1) : c.hear());
 
 // ---------- the picture ----------
 const button = (what, label, html) => {
@@ -259,6 +272,7 @@ const show = step => {
     for (const e of [pic, low]) e.ariaHidden = first; // the line says it all
   }
   c.step = step;
+  box.querySelector('[data-c=footless]').hidden = !waitsForFoot();
   off.textContent = '';
   box.dataset.step = step;
   words();
@@ -267,7 +281,10 @@ const show = step => {
 const TODO = {ear: 'Listen.', hand: 'Your turn.', page: 'Now read it.'};
 function words() {
   if (c.step === 'watch') return; // roll() has its words
-  if (c.step === 'show') return (learn.textContent = c.intro[c.run.i].say);
+  if (c.step === 'show') {
+    const {say, without} = c.intro[c.run.i];
+    return (learn.textContent = without && (c.footless || !byKeys()) ? without : say);
+  }
   const o = Math.abs(c.shift || 0) / 12,
     far =
       o && `You are ${o > 1 ? o + ' octaves' : 'one octave'} too ${c.shift > 0 ? 'high' : 'low'}. That is fine here.`;
@@ -291,7 +308,7 @@ function keyboard() {
     lab = {};
   for (const e of lost ? c.ev : [c.ev[0]])
     for (const n of e.n) if (lost || n === e.n.find(o => o.l === n.l)) lab[n.m] = e.fingers[n.m] || '•';
-  const want = lost ? ev.n.map(n => n.m).filter(m => !c.got.has(m)) : [],
+  const want = lost ? lacking(c.p, ev, m => c.got.has(m)).map(n => n.m) : [],
     art = `<div class="keys">${keysSvg(want, lab)}</div>`;
   if (c.step !== 'page') pic.innerHTML = art;
   else low.innerHTML = lost ? art : '';
@@ -303,12 +320,14 @@ function page() {
 }
 function paper() {
   pic.innerHTML = '<div class="page"></div>';
-  c.sheet = oneLine(pic.firstChild, c.p, lettersFor(c.p) === 'on');
+  staff();
 }
+const staff = () => (c.sheet = oneLine(pic.querySelector('.page'), c.p, lettersFor(c.p) === 'on'));
 const mark = (k, cls) => pic.querySelectorAll(`.ev[data-i="${k}"]`).forEach(e => e.setAttribute('class', 'ev ' + cls));
 
 // ---------- the game plays ----------
 // With the hand on the screen the notes come when its fingers go down, else at the speed of the piece.
+// A note with a dot sounds for half of its length, so that you hear what you will read.
 // from: the event it starts at. What was played before it stays.
 function listen(from = 0) {
   const per = 60 / c.p.bpm,
@@ -354,6 +373,9 @@ function yours() {
   c.open = src === 'mic' ? dieAway(0.4) : 0;
 }
 
+// has the page a dot at event e? It has none at a note of a beat or more
+const dotted = ({short}, e) =>
+  e.d < 1 && !!short && (short === true || short.some(([a, b]) => e.p >= a - 0.01 && e.p <= b + 0.01));
 function frame() {
   if (!c) return;
   if (g !== c.run) return shut(); // something else ended it: the piano is gone
@@ -363,16 +385,23 @@ function frame() {
   else if (c.wait && now > c.wait) c.then();
   else if (c.step === 'ear') {
     for (; c.next < c.ev.length && now >= c.t0 + c.times[c.next] - 0.02; c.next++) {
-      const e = c.ev[c.next];
+      const e = c.ev[c.next],
+        dot = dotted(c.p, e);
       for (const n of e.n)
         if (c.guitar) pluck(n.m, now, c.lens[c.next]);
-        else pno(n.m, now, Math.min(c.lens[c.next], (n.len / e.d) * c.lens[c.next]), loudAt(c.p, e.p));
+        else {
+          const len = Math.min(c.lens[c.next], (n.len / e.d) * c.lens[c.next]);
+          pno(n.m, now, dot ? len / 2 : len, loudAt(c.p, e.p), dot ? 0.15 : undefined);
+        }
       pill(c.next - 1, 'on', false);
       pill(c.next, 'on');
     }
     if (now > c.end) --c.plays > 0 ? listen() : yours();
   } else {
-    while (c.step === 'show' && c.rings[0]?.[0] <= now - c.t0) pno(c.rings.shift()[1], now, 0.6, LOUD.mf);
+    while (c.step === 'show' && c.rings[0]?.[0] <= now - c.t0) {
+      const [, m, len = 0.6] = c.rings.shift();
+      pno(m, now, len, LOUD.mf);
+    }
     if (src === 'mic' && !c.wait) mic(now);
   }
   requestAnimationFrame(frame);
@@ -405,8 +434,10 @@ function key(m) {
   if (c.step === 'watch') return c.over(); // any key ends it, and is not judged
   if (c.wait) return;
   if (c.step === 'show') {
-    const {press} = c.intro[c.run.i];
+    const {press, steps = [], foot} = c.intro[c.run.i];
+    if (foot) return; // no key is wrong here
     if ((m - press) % 12 === 0) return told();
+    if (steps.slice(0, steps.indexOf(press)).some(x => (m - x) % 12 === 0)) return; // on the way there, as the hand shows it
     c.t0 = ctx.currentTime;
     c.rings = [[0.3, press]]; // how the right one sounds
     astray(m, press);
@@ -426,8 +457,23 @@ function key(m) {
     words();
   }
   c.got.add(x);
-  if (e.n.every(n => c.got.has(n.m))) right(c.run.i);
+  if (!lacking(c.p, e, m => c.got.has(m)).length) right(c.run.i);
   else if (c.miss > 1) keyboard();
+}
+const waitsForFoot = () => c.step === 'show' && !!c.intro[c.run.i].foot;
+// the pedal went down (pedal.js)
+function foot() {
+  if (c.wait || !waitsForFoot()) return;
+  c.footless = false;
+  told();
+}
+// or there is none: on without it
+function noFoot() {
+  if (c.wait) return;
+  c.footless = true;
+  save.footless = 1;
+  store();
+  further();
 }
 // The key you pressed turns pink on the picture, when it is there, and a line says what it was and which way to go. In the words of the drills.
 function astray(m, press) {
@@ -533,6 +579,7 @@ box.onclick = e => {
     return to();
   }
   if (what === 'watch') return seeAgain();
+  if (what === 'footless') return noFoot();
   if (what === 'next' && c.step === 'watch') return c.over();
   if (what === 'next' && c.step === 'show') return c.hear();
   if (what === 'next') return c.step === 'page' ? c.after() : c.skip(c.p, c.tries);
@@ -541,7 +588,7 @@ box.onclick = e => {
 onTurn(() => {
   if (c?.step === 'watch') film();
   else if (c?.step === 'page') page();
-  else if (c?.step === 'show' && c.intro[c.run.i].page) paper();
+  else if (c?.step === 'show' && c.intro[c.run.i].page) staff();
 });
 // Away in another app no frame runs, and back again all the notes missed would sound at once.
 // An intro stays at its step, and says it anew.

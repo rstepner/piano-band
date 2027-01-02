@@ -7,7 +7,7 @@ import {ctx} from '../sound.js';
 import {SOLOIST} from '../content/members.js';
 import {band} from '../draw/people.js';
 import {el, move, pg} from '../draw/sheet.js';
-import {hideKeys, show, showKeys, spot} from '../draw/stage.js';
+import {hideKeys, placeKeys, show, showKeys, spot} from '../draw/stage.js';
 import {aim} from '../piano/mic.js';
 
 // ---------- swing ----------
@@ -65,12 +65,13 @@ export function turns() {
     spot(turn === 'call' ? Math.max(0, Math.min(band(), SOLOIST) - 1) : -1); // on the guitarist, or on who joined last
     if (was === 'jam') hideKeys();
     if (turn === 'jam') g.lit = false; // the last note of the tune took the keys away
-    if (was === 'call' && !g.hear) el(g.lead ? g.c : g.i).classList.add('now');
+    if (was === 'call' && !g.hear && !(g.lead && g.c < 0)) el(g.lead ? g.c : g.i).classList.add('now'); // before your first note the clock marks it
     if (was === 'call' && src === 'mic') aim(g.i);
   }
   if (bar !== g.turn) {
     g.turn = bar;
     move(turn ? g.p.ev.findIndex(e => barNo(g.p, e.p) === bar) : pg(g.lead ? Math.max(0, g.v) : g.i));
+    if (turn === 'jam' && g.lit) placeKeys(); // the solo may be on another line now
   }
   // while the band has its turn, no note asks you to play it
   if (turn === 'call' && !g.hear) {
@@ -82,7 +83,7 @@ export function turns() {
     const keys = jamKeys(),
       lab = {};
     for (let m = 60; m < 84; m++) if (keys.has(m % 12)) lab[m] = '•';
+    g.lit = true; // first, as their place goes by it
     showKeys([], lab, 'R');
-    g.lit = true;
   } else if (!turn && turnAt(x + 1) !== 'jam') g.lit = false;
 }

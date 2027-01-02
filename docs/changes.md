@@ -45,17 +45,19 @@ One entry for each thing you may want to change: where it is, and the rules that
   - The step before the tune practises the hardest thing in it.
   - After hands together, no more than two lessons in a row are for one hand.
 - **The show at the start of a lesson:** `SHOWS` in `js/content/shows.js`, one entry for a lesson, by the id of its first step. The top of the file says how to write one. `js/draw/show.js` draws it and `js/play/copy.js` plays it. The lamp shows it again. A lesson without an entry starts with its intro or its bit.
-- **What a lesson says before its first notes:** `intro` of the lesson, a few short steps, each with a line (`say`) and the key that ends it (`press`). The picture is the hand (`keys`, with `left`), music over the keyboard (`page`), the keyboard alone (`look`), or how to sit (`sit`, only in lesson 1). `tell()` in `js/play/copy.js` shows them. A wrong key counts for nothing: the hint has the words of the drills, from `js/play/hint.js`.
+- **What a lesson says before its first notes:** `intro` of the lesson, a few short steps, each with a line (`say`) and the key that ends it (`press`). The picture is the hand (`keys`, with `left`), music over the keyboard (`page`), the keyboard alone (`look`), or how to sit (`sit`, only in lesson 1). With `page` and `keys` both are there, as in the show. `tell()` in `js/play/copy.js` shows them. `steps` are the keys on the way to the last one: the hand plays them, and they are no wrong keys. A wrong key counts for nothing: the hint has the words of the drills, from `js/play/hint.js`.
+  - `foot: true` in place of `press`: the step waits for the right pedal, and has a button for a piano without one (`footless` in the save). By microphone and on the keyboard on the screen it is left out. `without` is what a step says there in place of `say`, and to who has no pedal.
   - What is new is explained here, with its picture and its key.
   - `after: true` on a step: it waits until the first part of the tune was played. At most three steps of a lesson in the garage come before that part. What its notes need is explained in them or in the show, and the rest waits.
 - **The first part of the tune before the drill** (ADR 0014): a lesson with `after` in its intro has it, and so far only the garage does. `leadOf()` in `js/play/rehearsal.js` finds that part, `stepsLeft()` puts it first, and `copy()` in `js/play/copy.js` leads into it without a page between.
   - Once the drill was played, all parts stand together before their tune.
   - A lesson without `after` has its whole intro, the bit and the drill first.
-- **The bit to hear, copy and read:** after the intro the game plays a short bit, you find it by ear, then you read the same notes (`js/play/copy.js`). `js/content/hear.js` picks the bit from the first piece. `hear: {part, from, n}` in the lesson picks another.
+- **The bit to hear, copy and read:** after the intro the game plays a short bit, you find it by ear, then you read the same notes (`js/play/copy.js`). `js/content/hear.js` picks the bit from the first piece. `hear: {part, from, n}` in the lesson picks another. The bit has the dots and arcs of its notes (`cut()`), and a note with a dot sounds half as long. An arc over only one note of the bit is left out.
 - **The parts before the tune:** `parts` of the tune (`js/content/sections.js`), as long as ADR 0014 says, each with one line over it. A test tells when a tune has none.
   - The line is one cue for the hand (ADR 0014), in under 110 letters. It is true for the notes and fingers of its part, and never lists the notes. It can name one note or finger.
   - Two parts in a row never have the same cue, and a cue does not repeat what the intro of its lesson said. For how you sit it has the words of `posture()` in `js/draw/hands.js`.
   - So far only the garage has cues. From the open mic on the lines are still the old ones, which say what a part takes from the steps before. Some of them are the only place that explains a sign or a word: such a line stays until a step of the intro explains it.
+  - A part ends where the notes that lead into the next part begin. A note that is held longer sounds on to the bar line, and is printed as long as in the whole tune (`ring` in `sections()`).
   - `buildUp()` in `js/play/rehearsal.js` makes them, and they stand in front of the tune. After a part, `growing()` puts in the piece so far, and `joint` of it is the beat where its newest part begins.
   - The last two entries of a part say which hand plays all of it, and for how many bars the other hand joins. `sections()` makes `joins` of it, the beat until which both hands are yours, and `mine()` in `js/music.js` goes by it. Right after such a part comes one over the same bars for both hands. In the open mic every tune for both hands has the two.
   - `together()` in `js/play/lead.js` starts the piece so far with a rest at that beat (`takeRest()`), and `speedUp()` in `js/play/finish.js` starts the round without it. By microphone, when you lead, and when it comes once more with the hand, there is no rest.
@@ -71,15 +73,19 @@ One entry for each thing you may want to change: where it is, and the rules that
 - **Finger numbers:** a tune names its own (`f`, `rf` or `pos`, see `js/content/tune.js`), from a printed source. For the others `js/content/fingers.js` works them out. The parts of a tune print them all, the whole tune only where the hand moves or skips a key.
 - **Letters under the notes:** `lettersFor()` in `js/play/progress.js`. Your level sets them, and there is no setting: beside the finger numbers in the garage, after the note is played in the open mic, none after that. Reading lines and the dream never show one before you play.
 - **How fast a new tune goes:** `PACE` in `js/play/modes.js`, shares of the printed speed. It goes up when no more than one note in ten went wrong (ADR 0007). The parts of a song have a slow round first (`speedUp()` in `js/play/finish.js`). `save.pace` keeps both.
+  - At a gig a tune goes at the same share (`gigPace()` there). A gig makes no tune faster. A tune of the open mic has the speed of the lesson tune it is made from (`like` in `js/content/duets.js`). Your own song, the scale of the audition, a booking, the dream and the finale go at the printed speed.
+- **The button for a faster speed** ("138 to 150"): `more` in `put()` in `js/screens/cards.js`. It shows after a tune with the band that went well with at most one slip in ten notes (`well()` in `js/play/modes.js`, ADR 0007), when the level of its key allows more than the speed you play at (`lifted()` in `js/play/keys.js`). It is never the yellow button: that stays Next, or Again when nothing comes next.
 - **When a lesson is learned** (ADR 0006): `learned()` in `js/play/progress.js`.
   - `RIGHT` and `STEADY` in `js/play/score.js` are the one place for the 85 and the 80 percent. The run must be with the band, and no slower than the first share of `PACE`.
   - `save.mine` keeps the ids of the tunes that are yours, and nothing takes one away.
   - The notes star alone makes a tune played through: `save.through` keeps that, as 1 by microphone and 2 on a keyboard, and `ready()` lets the road go on. `needsTime()` is true for the second, which still comes back for the timing.
   - The two tries in a sitting: `tried()` in `js/play/part.js` counts them, and `verdict()` in `js/play/tale.js` has the words. After the first, the worst bars go slowly and then all of it.
 - **When a new tune comes back** (ADR 0007): `WAITS` in `js/play/progress.js`: the day after, a week after that, and a month after that. The sitting and the warm-up open with it (`comeBack()` in `js/play/rehearsal.js`).
-  - When it does not go well, it comes once more the day after, and stays learned (`keepComing()`).
+  - When it does not go well, it comes once more the day after, and stays learned (`keepComing()`). The page says what fell short, the notes or the time, and how many are enough (`cameBack()` in `js/play/part.js`).
   - A tune that is not yours yet comes back every day, one each day: first those whose notes were not right, then those played through on a keyboard (`comesDaily()`). One with a stretch that would not go starts with that stretch, slowly.
+  - On such a day the lesson of each missed tune is passed over (`lessonNow()` in `js/play/progress.js`), so the day also has something new. With only such lessons left, another of their tunes comes after the first. The career sign names both, in the order they come (`daySays()` in `js/play/day.js`).
   - A song you added never comes back by itself.
+  - Nor does a scale, the chords of a key or a drill that goes round (`mayComeBack()`), also when a stretch of it would not go (`leaveIt()` in `js/play/finish.js`). Keys take turns by `dues()` in `js/play/keys.js`.
 - **A reunion after a long break** (ADR 0013): `LONG_BREAK` in `js/play/progress.js` is how many days without the piano make one, and `longBreak()` there looks for the last day you played.
   - `knownFirst()` in `js/play/rehearsal.js` picks the tune that the sitting starts with: the one of yours that you played last.
   - `daySays()` in `js/play/day.js` has the words on the career sign.
@@ -94,9 +100,12 @@ One entry for each thing you may want to change: where it is, and the rules that
 - **How to write a tune:** the top of `js/content/tune.js`. A new tune that no lesson teaches goes in `js/content/songs.js`.
 - **A tune with the soloist:** `solo` of the piece is the soloist's tune: you hear it, and it is not on the page. In the two lessons with the first chords the soloist plays the right hand and you the left (`duet`). The tunes of the open mic are in `js/content/duets.js`. `holds` are the beats where the soloist and the band wait (`js/play/feel.js`).
 - **Swing, bars where the band plays and you answer, solos:** `swing`, `calls` and `jam` of a tune. Their rules are in `js/play/feel.js`.
+  - Who plays the pairs of a swing tune even is told so (`EVEN` in `js/play/tale.js`), when it cost time. With the band, `settle()` in `js/play/lead.js` finds it: the notes between the beats came too soon next to those on the beats (`EARLIER`). When you lead, `evenPairs()` in `js/play/score.js` does.
 - **The three stars:** `stars()` in `js/play/score.js`. Loud and soft and the pedal are shown beside them, and never cost one.
 - **Loud and soft:** `js/play/touch.js` tells whether the tune was louder than the left hand, and loud and soft where `dyn` says so. While the left hand covers the tune, the last member who joined stops playing.
 - **The pedal:** `pedal` of a tune prints its marks: `true` for every bar, or a list of beats. `js/play/pedal.js` hears the right pedal. A piano without a pedal is never marked down.
+  - Who keeps the foot down through a third of the marks is told so, when nothing else is to fix (`MUDDY` in `js/play/tale.js`).
+  - `needs: 'pedal'` on the lesson: the page after its tune says when it was played without the pedal (`unheard()` in `js/play/part.js`). The tune is yours all the same.
 - **Clefs:** `lclef` and `rclef` of a tune, also with a small 8 under them (`treble8`, `bass8`).
 
 ## The sitting and the pages between parts
@@ -115,12 +124,21 @@ One entry for each thing you may want to change: where it is, and the rules that
   - A key at the top of the piano is the yellow button, and one at the bottom plays the last part again (`keyBetween()`).
   - Its words never run into the buttons: `fit()` makes them smaller, then fewer.
 - **What is said of a whole tune or a gig:** `review()` in `js/play/tale.js`: what went well and what to work on, with the bar and the hand.
+  - A chord that was given up keeps the notes that were missing (`g.gone`, set by `leftOut()` in `js/play/lead.js`). `aNote()` names the lowest of them with its hand. When half the chords for both hands or more miss all of one hand, `handGone()` says so first, and _One hand_ gives that hand. By microphone nothing of this is known.
+  - Only the heads of the missing notes are pink then (`redden()` in `js/draw/sheet.js`), here and on the page between two parts.
   - A gig that was not enough also says how many notes it takes and which tune cost the most (`howItWas()` in `js/play/sets.js`). `save.lacks` keeps what it still needs, for the first screen.
   - _Fix this bit_ plays the bars that were named (`fixGig()` and `fixSong()` in `js/play/rehearsal.js`).
   - _Slower_ and _One hand_ change the next run only (`easier()` in `js/play/modes.js`). Such a run is practice, and no try.
+- **What is said of a reading line, a note drill or a round by ear:** `heardSaid` in `js/play/finish.js`, `{head, lines}`, set with `tellHeard()` by `finishLine()`, `finishDrill()` and `finish()` in `js/play/ear.js`. The result has it over the stars (`put()` in `js/screens/cards.js`). On the page between two parts the count comes from `wentBy()` or `heardBy()`, and a new step or the slowest notes from `alsoThen()`. The microphone hears no wrong key, so by microphone the words say "heard" and never "right".
+- **What is said of the rounds of a key:** `keyWords()` in `js/screens/cards.js`, from `grown` in `finish.js`. When the key did not grow and a round was not steady, the count comes first, with one thing to do.
 - **Practice in the middle of a tune** (ADR 0005): `slip()` in `js/play/lead.js` stops the band, `STOPS` times in a run at most. The first times at a spot (`BACK`) the tune goes back a bar (`goBack()`), and the next time comes the stretch. `barsAround()` picks its bars, and `spotOf()` tells if the spot is an old one. A scale and the chords of a key have the practice at once, `LOOPS` times at most. `CLEAN` and `MOST` in `js/play/finish.js` say how often it goes round, and `stepUp()` in `lead.js` plays it at 80 percent of the speed. After a second round that went wrong there may be a word about how you sit, once in a run (`posture()` in `js/draw/hands.js`).
 - **Nothing played:** whatever the band leads stops when a bar of your notes went by and you struck no key (`untouched()` in `js/play/lead.js`). A gig, a booking and the dream go on without you. A part with not one note right gets no praise (`js/play/tale.js`, and `overWords()` in `js/play/rehearsal.js`).
-- **The words while you play** (ADR 0002): `say()` in `js/draw/stage.js` is always read out by a screen reader, and written on the screen only while the music waits for you. When you lead and stop to think, it says where the note sits, then its name, then it lights the key (`waitForYou()` in `js/play/run.js`). `scene()` there has the rule for when nothing is written.
+- **Who plays while you do** (ADR 0002): `js/play/react.js`. While the band leads, a member rests after two weak bars in a row (`WEAK`), in which at least half of your notes were slips, and is back after one clean bar. The last who joined rests first, and the drummer always keeps the beat. `barOver()` judges each bar one bar later, as its last notes may still come in late.
+  - After four clean bars in a row (`MORE`) the bass walks, and the snare has a fill in every fourth bar (`more()` in `js/play/ladder.js`).
+  - After the band stopped and the tune goes back, one of them still rests (`thinner()`).
+  - Where you lead a tune, three notes in a row with a wrong key (`LOST`) send one to rest, and four notes in time (`BACK`) bring them back.
+  - `reacts()` says where none of this is so: a stretch, a reading line, the rounds of a scale, the dream and the finale, among others. At a gig and a booking it is so. The tape of the studio keeps the whole band, and the stars do not change.
+- **The words while you play** (ADR 0002): `say()` in `js/draw/stage.js` is always read out by a screen reader, and written on the screen only while the music waits for you. When you lead and stop to think, it says where the note sits, then its name, then it lights the key (`waitForYou()` in `js/play/run.js`). When both hands miss a key, it names the keys of each hand, and every lit key you still need has its finger (`fingersOf()` there). `scene()` there has the rule for when nothing is written.
 
 ## How a run is judged
 
@@ -128,6 +146,7 @@ One entry for each thing you may want to change: where it is, and the rules that
 - **In time:** `js/play/lead.js` decides (`offBeat()`, `outOfTime()`, `early()`). In time is a fifth of a beat to each side of your usual place (`TIGHT`), never less than 90 milliseconds (`FLOOR`). The most it can be goes by the newest open place (`CEIL`): 150 milliseconds in the garage, 135 at the open mic, 120 on the local bar tour, and 105 from the studio on. A right note further off is still right, but out of time.
 - **A piano that is late:** your usual place is the middle of how late your notes came, up to 250 milliseconds (`WAY`), as a piano without wires is always late by the same bit. `save.lag` keeps it for each device, and `settle()` looks at every note once more with it at the end of a run. `tellLag()` says it once, from 80 milliseconds on.
 - **Slowing down or speeding up:** a run says something about the piano only when it is as late at its end as at its start (`DRIFT`). Otherwise the player is told (`drifted()` in `js/play/tale.js`). Three notes in a row, each well before its time, is getting ahead of the band (`follow()`), and the result names the bar.
+- **An octave that a small hand can't reach:** `wide: true` on a tune, so far the two of the Moonlight lesson. The low note of a left-hand octave is then enough, and the upper one may still come, or not. `lacking()` in `js/music.js` says which notes of a chord are still to play, for every place that judges one. All other chords need all their notes.
 - **Two hands:** the middle of the two counts. From 150 milliseconds apart (`TORN`) the note is out of time. Hands that are usually 70 or more apart, or notes usually 60 or more off (`WOBBLE`), are said on the result and cost no star.
 
 ## The rehearsal
@@ -138,7 +157,7 @@ One entry for each thing you may want to change: where it is, and the rules that
 - **What it says before a piece:** `js/play/why.js`, in two short lines: what you do and why.
 - **The songbook:** `songs()` in `js/screens/rehearse.js` puts every piece in a group. A piece is there once the lesson that teaches it is behind you (`taughtAt()` in `js/content/asks.js`), and once its key, its time, its note lengths, both hands and the pedal were in a lesson (`asks()`). One that no lesson has needs an entry in `AFTER` there. Tests tell when an entry is missing.
 - **The wheel of keys:** `keyPage()` in `js/screens/rehearse.js`, opened from the profile (`openKey()`).
-- **How hard the reading lines get:** `STEPS` in `js/content/reading.js`. The hand position goes up on its own, and waits for the lesson with the scale of the next one (`readOn()` in `js/play/progress.js`).
+- **How hard the reading lines get:** `STEPS` in `js/content/reading.js`. The `name` of a step is what the result calls it when it is new. The hand position goes up on its own, and waits for the lesson with the scale of the next one (`readOn()` in `js/play/progress.js`).
 - **Real tunes to read unseen:** `js/content/unseen.js`, each with its printed source and an `id` that stays with it.
 - **Tunes to play back by ear:** `EARS` in `js/content/ear.js`. `er(i)` in a lesson is a round of four in hand position `i`. The round is in `js/play/ear.js`.
 - **The rounds of a scale:** the ladder is `js/play/ladder.js`, and keys that grow over days are `js/play/keys.js`. A key has five levels (`LEVELS`): one steady round brings a new key to its first, and three on a new day (`NEED`) bring it one further. The hand changes with the level: right, left, right, left, then both. `FADE` there is the key level from which finger numbers stand only at the first note and where the thumb crosses.
@@ -152,12 +171,12 @@ One entry for each thing you may want to change: where it is, and the rules that
 - **What a place is about:** `topics` of the place, one or two things in a few words.
 - **The kind of a gig:** `kind` of the place, one of `EVENT`. `gig` is always three tunes to choose from (`js/screens/setlist.js`), and `set` of the kind says how many you play. From the open mic on, each of the three is for both hands and asks for what the place teaches, so that no choice goes round it. `ITEMS` in `js/play/sets.js` puts the evening together.
 - **What a gig waits for** (ADR 0004): `js/play/progress.js`. A tap on a gig that waits lists what is missing, with a way to each (`js/screens/needs.js`).
-- **The refresher before a gig:** `REFRESH` in `js/content/refresh.js`, one entry for each place. `refresh()` in `js/play/rehearsal.js` puts it before the gig. From the open mic on, a lesson that was never opened is taught first. You can skip it all.
+- **The refresher before a gig:** `REFRESH` in `js/content/refresh.js`, one entry for each place. `refresh()` in `js/play/rehearsal.js` puts it before the gig. From the open mic on, a lesson that was never opened is taught first. You can skip it all. Before the send-off, `hardest()` there picks the part of your tune with the most slips.
 - **The opening of a gig:** `js/scenes/openings.js`, one small function for each place, in the order of `VENUE`. For a new place add one at the end of `OPENINGS`. It plays in full the first time, and after that only its last beat.
 - **The recording:** `js/play/tape.js` keeps the last take while the game is open, and plays it back.
 - **Who is in the band:** `MEMBERS` in `js/content/members.js`. What brings each one is in `js/play/progress.js` (`dotsOf`) and `proved()` in `js/play/finish.js`. Their drawings are put together in `ART` in `js/draw/people.js`.
 - **The instruments of the soloist:** `WON` in `js/content/soloist.js`. The gigs from the send-off on bring the violin, the sax and the cello, and Vienna brings none. They are instruments and not more players, as the stage has four places. Nothing more is saved: it goes by the places that are open.
-- **Your own song:** `js/play/write.js` is where you write it, two bars at a time: four picks, each from three cards (`choices()` in `js/content/own.js`). `GOES` says which chords may follow which, and `STYLE` turns the song into a piece for each city. It is kept in `save.song`.
+- **Your own song:** `js/play/write.js` is where you write it, two bars at a time: four picks, each from three cards (`choices()` in `js/content/own.js`). `GOES` says which chords may follow which, and `STYLE` turns the song into a piece for each city. A tap on two bars that are written changes only those: `choices()` with `change` keeps their chords and fits the tune to the notes on both sides. What you write is in `save.draft` at every step, and only "Keep it" puts it in `save.song`, which is the one the gigs ask for.
 
 ## The story
 
@@ -170,7 +189,7 @@ One entry for each thing you may want to change: where it is, and the rules that
 
 - **A song of the bookings:** at the end of `js/content/bookings.js`, with its style, its level and the places it suits. `parts` cuts it into verse, chorus and so on for the lesson before it. `fingered()` in `js/content/findfingers.js` gives that lesson a finger for every note.
 - **How they are dealt:** `js/play/bookings.js`, with no tune twice until all were played. `FEE` says what each level pays.
-- **What opens one** (ADR 0004): `opens` of a tune is the place your career must have reached, and `gear` a thing from the shop. The last card of the list shows the next one that is closed.
+- **What opens one** (ADR 0004): `opens` of a tune is the place your career must have reached, and `gear` a thing from the shop. A better thing from the same shelf does too: `enough()` in `js/play/shop.js` goes by `pays`. The last card of the list shows the next one that is closed.
 - **What playing pays:** `payFor()` in `js/play/shop.js`, for bookings and for the gigs of your career.
   - The share of notes right first time says how much of the fee you get, in four steps (`STEPS`). Each star is a tip of a quarter of the fee. Under a quarter of the notes right pays nothing.
   - A gig pays when it is passed: `FEE` in `js/play/sets.js`. Played again, a gig or a booking pays only what it is better than before (`save.paid`).
@@ -182,7 +201,7 @@ One entry for each thing you may want to change: where it is, and the rules that
 
 ADR 0009 says why it is there. It is a game beside the others, with a page, a clock and rules of its own.
 
-- **A run:** opened by `openChase()` in `js/chase/chase.js`, with the options of `begin()` in `js/chase/run.js`. All chance of the route is `run.rnd()`. Times are kept in beats.
+- **A run:** opened by `openChase()` in `js/chase/chase.js`, with the options of `begin()` in `js/chase/run.js`. All chance of the route is `run.rnd()`. Times are kept in beats. The arrow out of a free run ends it (`endRun()`), so its metres, rounds and coins count, and a second tap leaves the chase.
 - **What a run practises:** `run.focus` is scales, chords, reading, or a mix of all three. `route.js` says what comes when, and `key.js` picks the one key of a run. The notes are made in `inkey.js` from `js/content/scales.js`.
 - **A new obstacle:** a file in `js/chase/kinds/` and a line in `list.js` there. It calls `rush(run, it)` in `moves.js` when there is nothing more to do for it.
   - The ramp is `kinds/leap.js`: the scale of the key, which a run for scales plays up to the whole octave. The third ramp for the scale and every second one after it are without the band (`ramp()` in `inkey.js` says which, and `away()` of the ramp when it is silent). Your place then goes by your own first note.
@@ -212,9 +231,11 @@ ADR 0009 says why it is there. It is a game beside the others, with a page, a cl
 ADR 0001 says why it stands still.
 
 - **How it is printed:** `js/draw/engrave.js` turns a tune into a page and knows nothing about the game. `js/draw/sheet.js` puts that page on the screen and marks it while you play. Reading lines and drills have no band, so there the music has the whole screen (`bare`).
+- **The count-in:** `countIn()` in `js/play/lead.js`. It starts on a bar line (`countFrom()`), and `countAloud()` shows the beat of the bar, so a pickup comes in where its beat would be counted. When the soloist starts before you, the count goes on up to your first note, and no note is marked until then (`clockMark()`).
 - **Where you are:** `here()` in `js/draw/sheet.js`, told once a frame by `inBar()` in `js/play/lead.js`.
+- **Half a chord:** while the music waits for the rest of it, the notes that are down already have the colour of a played note (`downs()` in `js/draw/sheet.js`).
 - **The next line:** `lineAt()` in `js/draw/sheet.js`. At least two lines show wherever they can be read. `twins()` are the copies for the next round of a scale.
-- **The keyboard with the keys to press:** `beside()` in `js/draw/stage.js`. It never lies on the next line, as you read ahead there.
+- **The keyboard with the keys to press:** `beside()` in `js/draw/stage.js`. It never lies on the next line, as you read ahead there. In a solo it lies over the empty upper staff.
 - **Too early, too late:** `offTime()` in `js/draw/sheet.js` draws the red mark, on the left of a note that came too early and on the right of one that came too late.
 - **The wrong key you struck:** `js/draw/ghost.js` puts it beside the note that was due, for a second and a half. `strayed()` in `js/draw/sheet.js` says when: not in a gig, the dream or the finale.
 
@@ -225,7 +246,8 @@ ADR 0001 says why it stands still.
 - **The roads and the profile:** `js/screens/home.js`.
 - **The music of the first screen:** `js/screens/lounge.js`. `BARS` has the notes and `SOFT` says how loud it is.
 - **The switches of all sounds:** the music (`save.still`), the sounds of the scenes (`save.quiet`), and your piano in the app (`save.mute`).
-- **Connecting a piano:** `js/screens/first-run.js` says the three ways to play: a keyboard by cable or Bluetooth, the microphone, or the screen.
+- **Connecting a piano:** `js/screens/first-run.js` says the three ways to play: a keyboard by cable or Bluetooth, the microphone, or the screen. When a try fails there, the page itself says what to check (`head()`), and `trouble` in `js/piano/input.js` says what went wrong. Everywhere else `tell()` in `js/draw/stage.js` says it over the game.
+- **A keyboard that drops out:** the run waits in the pause, and after a key it counts in from the same bar. `to.pianoLost`, `to.pianoBack` and `findKeys()` in `js/screens/pause.js`, called from `js/piano/input.js`. A gig, a booking, the dream and a part that is being shown stop as before, and so does a run by microphone.
 - **The keyboard on the screen:** `js/piano/screen.js`, only to try the game. Its keys go the same way as MIDI (`pressed()` in `js/piano/input.js`). The chase and the sprint want a real one.
 - **A new version on a phone that has the game open:** `js/screens/fresh.js` loads it on the first screen or on the road.
 

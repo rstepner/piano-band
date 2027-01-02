@@ -71,6 +71,17 @@ function handOf(l, p, ev) {
   return old ? null : {keys, hand, steps: ev.map(e => e.n.map(n => n.m))};
 }
 
+const EPS = 1e-6;
+// Dots or arcs of a piece, each [from, to] in beats, for the bit that begins at beat at: each from the first to the last of the events ev it covers.
+// It has to cover at least so many of them. None left: undefined, as the page keeps room for a sign.
+function cut(list, at, ev, least) {
+  const out = list
+    .map(([a, b]) => ev.filter(e => e.p >= a - at - EPS && e.p <= b - at + EPS))
+    .filter(on => on.length >= least)
+    .map(on => [on[0].p, on.at(-1).p]);
+  return out.length ? out : undefined;
+}
+
 // The bit as a small piece of its own, ready to be printed: its first event is on beat 0. Its events also know the finger of each key. hand: what js/draw/fingering.js draws, or null.
 export function bit(l) {
   const own = l.hear || {},
@@ -100,12 +111,23 @@ export function bit(l) {
       swing: p.swing,
       sym: p.sym,
       bpm: p.bpm,
+      wide: p.wide,
       pick: 0,
       bar: short ? end : barLen(p, barNo(p, at)),
       hb,
       h: Array.from({length: Math.ceil(end / hb)}, (_, j) => p.h[Math.floor((at + j * hb) / hb)]),
       // a sign that grows or fades needs the one it leads to
       dyn: dyn.filter((d, j) => d[0] >= 0 && (past < 0 || j < past || (j === past && '<>'.includes(dyn[j - 1]?.[1])))),
+      short: Array.isArray(p.short) ? cut(p.short, at, ev, 1) : p.short,
+      // an arc is over the right hand, and over one note alone it says nothing
+      phr:
+        p.phr &&
+        cut(
+          p.phr,
+          at,
+          ev.filter(e => e.n.some(n => !n.l)),
+          2,
+        ),
       lclef: p.lclef && {0: Object.entries(p.lclef).reduce((c, [b, v]) => (+b <= barNo(p, at) ? v : c), 'bass')},
       ev,
     },

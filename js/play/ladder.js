@@ -2,12 +2,14 @@
 // With few rounds to go, a steady lap brings more than one of them. A ragged lap takes one of them away again. Three steady laps, and the band is a little faster next time. Two ragged ones in a row, and it slows down at once.
 
 import {g, seq, src, store} from '../state.js';
-import {chordOf} from '../music.js';
+import {barLen, barNo, chordOf, inBar} from '../music.js';
 import {bass, crash, guitar, hat, pluck, root, snare} from '../sound.js';
 import {SOLOIST} from '../content/members.js';
 import {band, bandOf} from '../draw/people.js';
 import {pm, tempo} from './modes.js';
 import {rounds, tuneLast} from './part.js';
+import {goesWell} from './react.js';
+import {heard} from './touch.js';
 
 export const STEP = 4;
 export const LIMIT = [28, 176]; // beats a minute
@@ -69,9 +71,9 @@ export function rich(x, ch, T) {
     return true;
   }
   if ((g.level < 2 && !yours(x)) || src === 'mic') return false;
-  if (g.n > 1 && m) bass(m, T, g.per * (yours(x) ? 0.48 : 0.95));
+  if (heard() > 1 && m) bass(m, T, g.per * (yours(x) ? 0.48 : 0.95));
   if (g.level > 2) hat(T + g.per / 4, 0.05);
-  if (g.n > 2 && (g.level > 2 ? [1, 1.5, 2.5, 3] : [1, 2, 3]).includes(b)) guitar(ch, T);
+  if (heard() > 2 && (g.level > 2 ? [1, 1.5, 2.5, 3] : [1, 2, 3]).includes(b)) guitar(ch, T);
   return true;
 }
 // The note of the bass on half beat x, if it has one: it walks along the chord, and when your left hand plays it plays those notes with you.
@@ -81,6 +83,23 @@ export const bassNote = (x, ch) => {
   if (yours(x)) return yours(x) - 12;
   return b % 1 === 0 && root(ch) + [0, chordOf(ch).mid, 0, 7][b % 4];
 };
+
+// A tune goes well (react.js): the bass walks, and the snare has a fill at the end of every fourth bar. True when it took the place of the plain bass and guitar.
+// A tune whose beats go in groups or whose bars differ keeps the plain band, and so does one with a groove of its own.
+export function more(x, ch, T) {
+  const {p} = g,
+    b = inBar(p, x),
+    bar = barNo(p, x);
+  if (!goesWell(bar) || p.change || p.groove || p.big || p.meters) return false;
+  if (bar % 4 === 3 && b >= barLen(p, bar) - 1) {
+    if (x % 1) snare(T);
+    if (!p.swing) snare(T + g.per / 4);
+  }
+  const m = bassNote(x, ch);
+  if (m) bass(m, T, g.per * 0.95);
+  if (g.n > 2 && b && b % 1 === 0) guitar(ch, T);
+  return true;
+}
 
 // Your chords carry a tune: with everybody in, the guitarist plays one over them for as long as your laps are steady.
 export const tuneOver = () =>

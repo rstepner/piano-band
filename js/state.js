@@ -114,6 +114,9 @@ export const today = () => dayIn(0);
 export const tomorrow = () => dayIn(1);
 export const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
+// Who tapped "I have no pedal" in the lesson on it has footless in the save. A pedal that was heard, then or later, puts that right.
+export const footless = () => !!save.footless && !save.foot;
+
 // input: a keyboard first (Web MIDI, or Bluetooth MIDI where the browser has Web Bluetooth), then the microphone
 // src says what is listening: '' nothing, 'midi', 'ble', 'mic', or 'screen', the keyboard on the screen. Only the mic hears the room, so only 'mic' quiets the band.
 export let src = '';

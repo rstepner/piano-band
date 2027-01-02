@@ -11,7 +11,7 @@ import {draw} from '../draw/sheet.js';
 import {guest, say, seats, show} from '../draw/stage.js';
 import {PASS, earn, gigPassed, gigStars, openTo} from './progress.js';
 import {gigScore, needed, neededInTime, stars, tellApart} from './score.js';
-import {tellHow} from './tale.js';
+import {EVEN, tellHow} from './tale.js';
 import {end} from './clock.js';
 import {earnCoins, payFor} from './shop.js';
 import {buttons, card} from '../screens/page.js';
@@ -176,9 +176,9 @@ function howItWas({res}, won, passed) {
           ? ['It was uneven', 'A gig needs steady time.']
           : [`${onTime} of ${N} notes in time`, `A gig needs ${neededInTime(N)}.`],
     good: best.good && (all.length > 1 ? `${name(best)}${lower(best.good)}` : best.good),
-    // the bars once, by their numbers, and then the worst of it. They are the ones that Fix this bit plays
+    // the bars once, by their numbers, and then the worst of it. They are the ones that Fix this bit plays. Even pairs are so all through the tune, so no bars are named
     fix:
-      !passed && worst.bars.length > 1
+      !passed && worst.bars.length > 1 && worst.fix !== EVEN
         ? `${name(worst)}bars ${list(worst.bars)} cost the most. ${worst.fix}`
         : all.length > 1 && worst.fix.startsWith('Bar ')
           ? `${short(worst.p)}, ${lower(worst.fix)}`

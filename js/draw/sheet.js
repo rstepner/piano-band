@@ -98,6 +98,21 @@ export function pinks() {
   });
 }
 
+// The notes that went wrong, in pink on music that is only shown. slips: the events, by their place on the page. some: the events of which only some notes were missing, each with their keys: there only these heads are pink.
+export const redden = (place, slips, some) =>
+  place.querySelectorAll('.ev').forEach(e => {
+    const i = +e.dataset.i,
+      keys = some.get(i);
+    e.classList.toggle('slip', slips.has(i) && !keys);
+    e.querySelectorAll('[data-m]').forEach(h => h.classList.toggle('slip', !!keys?.includes(+h.dataset.m)));
+  });
+
+// The music waits for a chord: the notes of it that are down already look played.
+export const downs = () =>
+  el(g.i)?.els.forEach(e =>
+    e.querySelectorAll('[data-m]').forEach(h => h.classList.toggle('down', g.got.has(+h.dataset.m))),
+  );
+
 // the note heads of event i, the lowest first: [x, y, half its width, the group it is in]
 const heads = i =>
   (el(i)?.els || [])
@@ -263,6 +278,7 @@ export function redraw() {
   const was = evs().map(e => e.getAttribute('class'));
   draw(g?.p || cur);
   evs().forEach((e, i) => e.setAttribute('class', was[i]));
+  if (g?.got?.size) downs();
   feet();
   offTimes();
   move(g ? pg(g.lead ? Math.max(0, g.v) : g.i) : 0);

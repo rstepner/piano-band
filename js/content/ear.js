@@ -5,15 +5,25 @@ import {keyNote, layout} from '../music.js';
 import {POS, moved} from './reading.js';
 import {any} from '../util.js';
 
-// The steps they climb. bars: the rhythms in beats, most of them a note longer than at the step before. leap: the widest step from note to note. minor: some are in minor.
+// The steps they climb. name: how long the tunes are, in words. bars: the rhythms in beats, most of them a note longer than at the step before. leap: the widest step from note to note. minor: some are in minor.
 // Add at the end: the step you are on is saved by its place.
 export const EARS = [
-  {bars: ['1 1 2', '2 1 1'], leap: 1},
-  {bars: ['1 1 1 1', '1 .5 .5 2', '.5 .5 1 2'], leap: 2},
-  {bars: ['1 .5 .5 1 1', '.5 .5 1 1 1', '1 1 .5 .5 1'], leap: 2},
-  {bars: ['1 1 2 1 1 2', '1 1 1 1 2 2', '1.5 .5 2 1 1 2'], leap: 2, minor: true},
-  {bars: ['1 1 .5 .5 1 2 2', '1.5 .5 1 1 1 1 2', '1 1 2 .5 .5 1 2'], leap: 3, minor: true},
-  {bars: ['1 1 .5 .5 1 1 1 2', '1.5 .5 1 1 .5 .5 1 2', '.5 .5 1 1 1 .5 .5 3'], leap: 4, minor: true},
+  {name: 'three notes', bars: ['1 1 2', '2 1 1'], leap: 1},
+  {name: 'four notes', bars: ['1 1 1 1', '1 .5 .5 2', '.5 .5 1 2'], leap: 2},
+  {name: 'five notes', bars: ['1 .5 .5 1 1', '.5 .5 1 1 1', '1 1 .5 .5 1'], leap: 2},
+  {name: 'six notes', bars: ['1 1 2 1 1 2', '1 1 1 1 2 2', '1.5 .5 2 1 1 2'], leap: 2, minor: true},
+  {
+    name: 'seven notes',
+    bars: ['1 1 .5 .5 1 2 2', '1.5 .5 1 1 1 1 2', '1 1 2 .5 .5 1 2'],
+    leap: 3,
+    minor: true,
+  },
+  {
+    name: 'eight notes',
+    bars: ['1 1 .5 .5 1 1 1 2', '1.5 .5 1 1 .5 .5 1 2', '.5 .5 1 1 1 .5 .5 3'],
+    leap: 4,
+    minor: true,
+  },
 ];
 
 // save.ear: [the step, tunes in a row right at the first try, or below 0 the ones that were too hard]. It starts where your reading is, but not past the third step.

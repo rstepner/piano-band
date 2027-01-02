@@ -3,6 +3,7 @@
 
 import {g} from '../state.js';
 import {left, pedals, song, top} from '../music.js';
+import {SOLOIST} from '../content/members.js';
 
 const mean = list => list.reduce((a, b) => a + b, 0) / list.length;
 
@@ -30,8 +31,14 @@ function over(keys, pairs, all) {
   return mean(some.map(b => b[0])) / mean(some.map(b => b[1]));
 }
 
-// how many of the band are heard: while the left hand covers the tune, the last one who joined stops to listen
-export const heard = () => (g.covered && g.n > 1 ? g.n - 1 : g.n);
+// does the soloist of your band play the tune of this piece, or one of its own? Then the others rest first (react.js)
+export const soloLeads = () => g.n > SOLOIST && !!(g.p.duet || g.p.solo);
+// how many of the band are heard: while the left hand covers the tune, the last one who joined stops to listen. So do those who rest after weak bars, but not in a bar where somebody has a turn. The drummer stays.
+export function heard(turn = typeof g.turn === 'number') {
+  const rests = (!turn && g.rests) || 0,
+    away = (g.covered ? 1 : 0) + rests + (rests && soloLeads() ? 1 : 0);
+  return g.n > 1 ? Math.max(1, g.n - away) : g.n;
+}
 
 const LOUD = {pp: 0, p: 1, mp: 2, mf: 3, f: 4};
 // How loud the page asks for beat x, by its signs (dyn in draw/engrave.js). A sign that grows or fades goes to the next letter, or by one step when none stands at its end.

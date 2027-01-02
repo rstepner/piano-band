@@ -3,7 +3,18 @@
 import {$, byKeys, flow, save, src, to} from '../state.js';
 import {rouse, tuneUp} from '../sound.js';
 import {fetchArt, ic, pianoPic} from '../draw/art.js';
-import {canKeys, connect, keysApp, useKeys, useMic, useScreen, wantMic, wire} from '../piano/input.js';
+import {
+  canKeys,
+  connect,
+  keysApp,
+  micHelp,
+  trouble,
+  useKeys,
+  useMic,
+  useScreen,
+  wantMic,
+  wire,
+} from '../piano/input.js';
 import {LESSONS} from '../content/lessons.js';
 import {DREAMING, dream, dreamHall, obEnd, onward} from '../play/dream.js';
 import {rehearse} from '../play/rehearsal.js';
@@ -23,12 +34,22 @@ const PRESS = `<svg class="hit" viewBox="0 0 412 142" aria-hidden="true"><rect w
 )}${KEYS.map(i => (i === 13 || [2, 6].includes(i % 7) ? '' : `<rect x="${29 + i * 28}" y="6" width="18" height="78" rx="2" fill="#35102e"/>`)).join('')}</svg>`;
 
 // What to do, and the ways to play, each with a line that says who it is for. Where the browser can't use a keyboard, it says which one can.
-// failed: what was tried just now and not found, 'piano' or 'mic'. Then it says what to look at, and the other ways are there still.
+// failed: what was tried just now: 'piano' none was found, 'silent' it does not answer, 'mic' the microphone is off. Then it says what to look at, and the other ways are there still.
 const CHECK = [
   'Turn the keyboard on. If the browser asks about MIDI, allow it.',
   'By cable: from the square USB port of the keyboard to this device.',
   'By Bluetooth: close other music apps, as only one can use it.',
 ];
+const SILENT = ['Turn it off and on again.', CHECK[2], 'Then tap Try again and pick it once more.'];
+const checks = (h, list) => `<h2>${h}</h2><ul role="status">${list.map(t => `<li>${t}</li>`).join('')}</ul>`;
+const head = failed =>
+  failed === 'piano'
+    ? checks('No keyboard found', CHECK)
+    : failed === 'silent'
+      ? checks('The keyboard does not answer', SILENT)
+      : failed === 'mic'
+        ? `<h2>The microphone is off</h2><p role="status">${micHelp()}</p>`
+        : '<h2>Learn piano with a band</h2><p role="status">Play on your own piano. The game listens, shows you what to play, and a band joins in.<br>How do you want to play?</p>';
 function pianos(failed) {
   const mic = !canKeys || wantMic,
     way = (id, sign, name, line, main) =>
@@ -36,17 +57,22 @@ function pianos(failed) {
     keys = canKeys
       ? way(
           'piano',
-          ...(failed === 'piano' ? ['again', 'Try again'] : ['piano', 'Keyboard']),
+          ...(failed && failed !== 'mic' ? ['again', 'Try again'] : ['piano', 'Keyboard']),
           'By USB cable or Bluetooth',
           !mic,
         )
       : '',
     ways = [
       keys,
-      way('mic', 'mic', 'Microphone', 'For a piano without either', mic),
+      way(
+        'mic',
+        ...(failed === 'mic' ? ['again', 'Try again'] : ['mic', 'Microphone']),
+        'For a piano without either',
+        mic,
+      ),
       way('screen', 'right', 'No piano here', 'Try it on the screen'),
     ];
-  return `${failed === 'piano' ? `<h2>No keyboard found</h2><ul role="status">${CHECK.map(t => `<li>${t}</li>`).join('')}</ul>` : `<h2>Learn piano with a band</h2><p role="status">Play on your own piano. The game listens, shows you what to play, and a band joins in.<br>How do you want to play?</p>`}<div class="pianos">${(mic ? [ways[1], ways[0], ways[2]] : ways).join('')}</div>${canKeys ? '' : `<p>Piano with a USB cable or Bluetooth? This browser can't hear it. Open this page in ${keysApp()}.</p>`}<p class="kept">With the microphone, your reading results are not kept.</p>`;
+  return `${head(failed)}<div class="pianos">${(mic ? [ways[1], ways[0], ways[2]] : ways).join('')}</div>${canKeys ? '' : `<p>Piano with a USB cable or Bluetooth? This browser can't hear it. Open this page in ${keysApp()}.</p>`}<p class="kept">With the microphone, your reading results are not kept.</p>`;
 }
 // where it goes from the page of the piano: who plays already goes back to the first screen
 const beyond = () => (save.ob ? DREAMING + 1 : DREAMING);
@@ -60,8 +86,9 @@ export function ob(k, failed) {
   tuneUp(); // the orchestra plays as soon as the dream begins
   if (k === 0) {
     fetchArt(dreamHall()); // the hall comes next
-    const way = save.ob ? ['class="round back" ', 'Back', ic('back')] : ['', 'Skip', 'Skip'];
-    o.innerHTML = `<div class="find${failed === 'piano' ? ' none' : ''}">${pianoPic(failed === 'piano')}${pianos(failed)}</div><button ${way[0] || 'class="round" '}data-ob="skip" aria-label="${way[1]}">${way[2]}</button>`;
+    const off = failed === 'piano' || failed === 'silent',
+      way = save.ob ? ['class="round back" ', 'Back', ic('back')] : ['', 'Skip', 'Skip'];
+    o.innerHTML = `<div class="find${off ? ' none' : ''}">${failed === 'mic' ? '' : pianoPic(off)}${pianos(failed)}</div><button ${way[0] || 'class="round" '}data-ob="skip" aria-label="${way[1]}">${way[2]}</button>`;
   } else if (k === DREAMING) {
     // The hall. Who is new chooses: the first lesson, which is what any key of the piano does, or the test, which has the lowest one. Who comes back for the test only presses a key.
     o.innerHTML = save.ob
@@ -113,7 +140,7 @@ $('ob').onclick = async e => {
       } catch (e) {}
       if (flow.ob !== 0) return;
     }
-    return src && (mic || there()) ? ob(beyond()) : ob(0, a);
+    return src && (mic || there()) ? ob(beyond()) : ob(0, trouble || a);
   }
   if (a === 'aud') {
     rouse();

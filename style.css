@@ -755,8 +755,15 @@ body.hush #dots {
 .ev.skip {
   color: #b9a6b0;
 }
-.ev:is(.help, .slip) {
+.ev:is(.help, .slip),
+.ev ellipse.slip,
+.ev ellipse.slip + [data-g] {
   color: var(--pink);
+}
+/* of a chord the music waits for: a note that is down already. The sign after a head is the head itself, when it is an open one */
+.ev ellipse.down,
+.ev ellipse.down + [data-g] {
+  color: #735c6d;
 }
 .ev.out {
   opacity: 0.2;
@@ -937,8 +944,8 @@ body.run:is(.bare, .slim) #keys {
   right: auto;
   top: var(--y);
   bottom: auto;
-  width: min(340px, calc(100% - 16px));
-  height: 98px;
+  width: var(--w, min(340px, calc(100% - 16px)));
+  height: var(--h, 98px);
 }
 /* a part of a tune is taught: words, the hand on its keys and a button, over the music (play/teach.js) */
 #teach {
@@ -1002,6 +1009,7 @@ body.run:is(.bare, .slim) #keys {
   background: var(--mint);
 }
 #teach .pic {
+  grid-area: auto; /* not the place that .pic has at the start of a lesson */
   display: flex;
   flex-direction: row;
   align-items: stretch;
@@ -1215,9 +1223,11 @@ body.nap #nap {
   line-height: 1;
   font-weight: 800;
   color: var(--plum);
+  text-align: center;
   pointer-events: none;
 }
 #ptag small {
+  padding: 0 16px;
   font-size: calc(22 * var(--u));
   font-weight: 700;
 }
@@ -1410,7 +1420,7 @@ body:is(.run, :has(#copy:not([hidden]), #warm:not([hidden]), #chase:not([hidden]
   right: var(--side-r);
   display: grid;
   gap: 4px;
-  width: 290px;
+  width: min(380px, 100vw - 32px);
   max-height: calc(100dvh - 82px - var(--e-t));
   overflow: auto;
   padding: 10px;
@@ -1431,8 +1441,15 @@ body:is(.run, :has(#copy:not([hidden]), #warm:not([hidden]), #chase:not([hidden]
     height: 48px;
   }
 }
+/* two in a row: a sign, a word and, in the first row, a tick */
 #menu .sg button {
   flex: 1;
+  gap: 8px;
+  padding: 0 8px;
+  white-space: nowrap;
+}
+#menu :is(#bykeys, #bymic) {
+  flex: auto;
   justify-content: center;
 }
 #eart {
@@ -1453,6 +1470,9 @@ body:is(.run, :has(#copy:not([hidden]), #warm:not([hidden]), #chase:not([hidden]
 }
 #menu .ic {
   height: 30px;
+}
+#menu .sg i .ic {
+  height: 22px;
 }
 #menu i {
   display: none;
@@ -2661,6 +2681,18 @@ body[data-at='shop'] #hm {
 .review ~ .won:is(div) {
   translate: 0 calc(12 * var(--u));
 }
+/* how a reading line, a note drill or a round by ear went: with three lines or more the stars make room */
+.review.heard p {
+  font-size: calc(16 * var(--u));
+}
+.review.heard:has(p:nth-child(3)) ~ .won:is(div) {
+  --star: 56;
+  translate: 0 calc(42 * var(--u));
+}
+/* there the Again button begins sooner */
+[data-kind='again'] .review.heard {
+  width: calc(365 * var(--u));
+}
 /* slower, or one hand: one over the other at the end of the line. The next member of the band waits until the tune is yours */
 body[data-ease] {
   .nm {
@@ -2739,6 +2771,9 @@ body[data-ease] {
   .won:is(div):has(.touch) {
     --x: 140;
   }
+}
+/* a faster speed is on offer: the yellow button and Again stand where they always do */
+:is([data-kind='step'], [data-kind='faster']) {
   #again {
     --x: 696;
     --y: 294;
@@ -2755,6 +2790,8 @@ body[data-kind='step']:has(.nm) {
   .won:is(div) {
     --x: 59;
   }
+}
+body:is([data-kind='step'], [data-kind='faster']):has(.nm) {
   #again {
     --x: 640;
   }
@@ -2882,6 +2919,10 @@ body[data-kind='step'] {
   width: calc(56 * var(--u));
   height: calc(56 * var(--u));
 }
+/* rounds that were not steady: a line more */
+.grown.much p {
+  font-size: calc(16 * var(--u));
+}
 [data-kind='key'] {
   #again {
     --x: 714;
@@ -2922,7 +2963,7 @@ body[data-kind='step'] {
     --w: 60;
   }
 }
-:is([data-kind='again'], [data-kind='weak'], [data-kind='faster']) #play {
+:is([data-kind='again'], [data-kind='weak']) #play {
   .go {
     background: var(--cream);
   }
@@ -2937,29 +2978,27 @@ body[data-kind='step'] {
     --star: 76;
   }
   #faster {
-    --x: 320;
-    --y: 274;
-    --w: 240;
-    --h: 96;
-    gap: calc(10 * var(--u));
-    background: var(--yellow);
-    font-size: calc(28 * var(--u));
-    font-weight: 800;
+    --x: 386;
+    --y: 298;
+    --w: 146;
+    --h: 52;
+    gap: calc(6 * var(--u));
+    font-size: calc(19 * var(--u));
   }
-  #again {
-    --x: 580;
-    --y: 294;
-    --w: 60;
+  #faster .ic {
+    height: calc(24 * var(--u));
   }
-  #play {
-    --x: 656;
-    --y: 294;
-    --w: 60;
-  }
+}
+[data-kind='faster']:has(.nm) #faster {
+  --x: 334;
 }
 [data-kind='faster']:has(.touch) .won:is(div) {
   --star: 60;
   --y: 294;
+}
+[data-kind='faster']:has(.touch):where(:has(.nm)) .won:is(div) {
+  --star: 50;
+  --y: 299;
 }
 [data-kind='weak'] {
   .won:is(div) {
@@ -3088,9 +3127,6 @@ body[data-kind='step'] {
 [data-kind='weak'][data-at='res'] #again[hidden] ~ #play {
   display: none;
 }
-[data-kind='faster'] #again[hidden] ~ #play {
-  --x: 580;
-}
 /* the end of a level: the piece of the road you just went */
 .little {
   left: calc(-466 * var(--u));
@@ -3184,7 +3220,18 @@ body[data-kind='step'] {
 .upright .review ~ .won:is(div) {
   translate: -50% calc(76 * var(--u));
 }
-.upright .review ~ .nm {
+.upright .review.heard {
+  width: calc(390 * var(--u));
+}
+.upright .review.heard:has(p:nth-child(3)) ~ .won:is(div) {
+  --star: 60;
+  translate: -50% calc(104 * var(--u));
+}
+.upright .grown.much {
+  top: calc(12 * var(--u));
+  height: calc(150 * var(--u));
+}
+.upright :is(.review, .grown.much) ~ .nm {
   scale: 0.75;
   translate: 0 calc(60 * var(--u));
   transform-origin: 50% 0;
@@ -3267,22 +3314,11 @@ body[data-kind='step'] {
     --x: 206;
   }
 }
-.upright body[data-kind='faster'][data-at='res'] {
-  #faster {
-    --x: 95;
-    --y: 340;
-  }
-  #again {
-    --x: 135;
-    --y: 428;
-    --w: 60;
-    --h: 60;
-  }
-  #play {
-    --x: 235;
-    --y: 428;
-    --w: 60;
-  }
+/* over Again, beside the yellow button and clear of the next member of the band */
+.upright body[data-kind='faster'][data-at='res'] #faster {
+  --x: 272;
+  --y: 334;
+  --h: 40;
 }
 .upright body[data-kind='weak'][data-at='res'] {
   .won:is(div) {
@@ -3546,6 +3582,19 @@ body[data-kind='step'] {
     margin: 0 0 calc(10px + var(--e-b)) 20px;
   }
 }
+/* the way on for a piano without a pedal, under the picture */
+#copy > [data-c='footless'] {
+  position: static;
+  grid-area: 3 / 2;
+  place-self: center;
+  width: auto;
+  height: auto;
+  margin-bottom: var(--e-b);
+}
+.upright #copy > [data-c='footless'] {
+  grid-area: 4 / 1;
+  align-self: start;
+}
 /* the key you pressed in place of the one that is lit */
 :is(rect, g).stray,
 .stray rect {
@@ -3749,6 +3798,10 @@ body[data-kind='step'] {
   grid-area: 3 / 1;
   min-height: 3.4em;
   padding: 0 16px;
+}
+/* a step of an intro with a page and a hand needs as much room */
+.upright #copy .pic:has(> .film) {
+  height: 100%;
 }
 .film {
   container-type: size;
@@ -4695,6 +4748,12 @@ html:not(.upright)
 .find.none .pianopic {
   width: min(calc(260 * var(--u)), 50%);
 }
+/* on a low screen the checks and all three ways to play need its room */
+@media (max-height: 400px) {
+  .find.none .pianopic {
+    display: none;
+  }
+}
 .find h2 {
   font-size: calc(28 * var(--u));
 }
@@ -4711,6 +4770,15 @@ html:not(.upright)
 }
 .find > .kept {
   font-size: 15px;
+}
+/* one line for each check on a low screen, also in a wide font */
+@media (max-height: 400px) {
+  .find {
+    gap: calc(8 * var(--u));
+  }
+  .find ul {
+    max-width: none;
+  }
 }
 .pianos {
   display: flex;
@@ -5493,6 +5561,7 @@ html:not(.upright)
   max-width: calc(400 * var(--u));
 }
 #write .pads {
+  flex-wrap: wrap;
   min-height: calc(72 * var(--u));
 }
 #write .pads .main {
@@ -5507,8 +5576,18 @@ html:not(.upright)
 #write .rec .ic {
   color: var(--coral);
 }
-.upright #write .pads {
-  flex-wrap: wrap;
+#write .pads .small {
+  gap: 6px;
+  padding: 0 10px;
+  font-size: 14px;
+  line-height: 1.1;
+  text-align: left;
+}
+#write .pads .small span {
+  max-width: 7.5em;
+}
+#write .pads .small .ic {
+  height: 20px;
 }
 .upright #set .what {
   left: calc(var(--side-l) + 66px);

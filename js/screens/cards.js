@@ -9,14 +9,14 @@ import {brings, levelledUp} from '../play/why.js';
 import {esc, ic, placePic, ringPic, roadPic, roadY, starPic, tableau} from '../draw/art.js';
 import {MEMBERS} from '../content/members.js';
 import {band, member, shadow, you} from '../draw/people.js';
-import {onPage, page, veil} from '../draw/sheet.js';
+import {onPage, page, redden, veil} from '../draw/sheet.js';
 import {sharps} from '../draw/wheel.js';
 import {begin} from '../play/copy.js';
 import {LEVELS, grewToday, lifted} from '../play/keys.js';
-import {easier, fixBars, how, pm, slipBars, slowed, tempo} from '../play/modes.js';
+import {easier, fixBars, how, pm, slipBars, slowed, tempo, well as fewSlips} from '../play/modes.js';
 import {play} from '../play/run.js';
 import {between, fixGig, fixSong, goOn, partOver, playAgain, toChoice, warmup} from '../play/rehearsal.js';
-import {grown, meet, missedNotes} from '../play/finish.js';
+import {grown, halfMissed, heardSaid, meet, missedNotes, tellHeard} from '../play/finish.js';
 import {PASS, dotsOf, gigPassed, enough, gigStars, near} from '../play/progress.js';
 import {finale, finaleLeft} from '../play/finale.js';
 import {STARS, UNHEARD, apart, count} from '../play/score.js';
@@ -98,7 +98,7 @@ function missed(talk) {
     line.style.display = '';
     line.setAttribute('transform', `translate(0 ${high})`);
     line.querySelectorAll('.fence, .name').forEach(e => e.remove());
-    line.querySelectorAll('.ev').forEach(e => e.classList.toggle('slip', missedNotes.has(+e.dataset.i)));
+    redden(line, missedNotes, halfMissed);
     veil(line, h, from, b => bars.includes(b));
     line.querySelectorAll('.bar').forEach(e => e.remove());
     music += line.outerHTML;
@@ -147,6 +147,8 @@ let last = null; // what is up, to draw it again when the phone is turned
 // takes: the stars of each take of a recording so far
 // silent: a booking in which no note was heard
 to.result = function (won, crowd, v, signs, pay, takes, silent) {
+  const heard = heardSaid;
+  tellHeard(null); // also when the page between two parts comes in place of this one
   if (partOver()) return;
   const job = !!pay && !crowd; // a booking. A gig that was passed pays too, and is no job
   // what was said of this run (tale.js). A scale and a drill have their own words
@@ -167,6 +169,7 @@ to.result = function (won, crowd, v, signs, pay, takes, silent) {
     bars,
     fix,
     talk,
+    heard,
     hand: open && duo(cur) && (talk.hand || 'r'),
     open,
     pay,
@@ -220,12 +223,14 @@ const gigTalk = ({need: [how, need], good, fix}) =>
   `<div class="missed"><h2>${how}</h2>${block([need, good, fix], 'review')}</div>`;
 $('res').addEventListener('click', e => e.target.closest('[data-tape]') && playTape());
 // after the laps of a key: its ring, what it won or needs, and how the tune after it went
-function keyWords({p, was, level, steady, n, read}) {
+function keyWords({p, was, level, steady, n, read, late, slip, led}) {
   const name = short(p)
       .replace(' harmonic', '')
       .replace(/^Chords in (.*)/, '$1 chords'),
     grew = level > was,
     more = level < LEVELS,
+    ragged = !grew && steady < n,
+    count = `${steady} of ${many(n, 'round')} steady.`,
     words = grew
       ? more || steady
         ? `Next time: ${brings(p, level)}.`
@@ -234,14 +239,20 @@ function keyWords({p, was, level, steady, n, read}) {
         ? 'All five pieces are yours.'
         : grewToday(p)
           ? `On another day: ${brings(p, level + 1)}.`
-          : `${steady} of ${many(n, 'round')} steady. ${level ? 'Three take it up a level.' : 'One makes it yours.'}`;
-  return `<div class="grown"><span role="img" aria-label="${level} of ${LEVELS}">${ringPic(
+          : `${ragged ? '' : count + ' '}${level ? 'Three take it up a level.' : 'One makes it yours.'}`,
+    // one thing to do about the rounds that were not steady
+    fix = late
+      ? `The ${late} ${slip ? 'went wrong' : 'came late'}. Play the notes around it a few times.`
+      : led
+        ? 'Play each note with the drums.'
+        : 'Count along, one beat like the other.';
+  return `<div class="grown${ragged ? ' much' : ''}"><span role="img" aria-label="${level} of ${LEVELS}">${ringPic(
     Array.from({length: LEVELS}, (_, i) => i < level),
     grew ? level - 1 : -1,
-  )}<b>${sharps(p.of.replace(/^ch/, ''))}</b></span><div><h2>${grew ? levelledUp([p]) : name}</h2><p>${words}</p>${read ? `<p>${read}</p>` : ''}</div></div>`;
+  )}<b>${sharps(p.of.replace(/^ch/, ''))}</b></span><div><h2>${grew ? levelledUp([p]) : name}</h2>${ragged ? `<p>${count} ${fix}</p>` : ''}<p>${words}</p>${read ? `<p>${read}</p>` : ''}</div></div>`;
 }
 function put() {
-  const {key, won, crowd, v, bars, pay, next, takes, silent, talk, open, hand} = last,
+  const {key, won, crowd, v, bars, pay, next, takes, silent, talk, heard, open, hand} = last,
     signs = crowd ? [] : last.signs,
     res = $('res'),
     n = crowd ? gigStars(won) : count(won),
@@ -256,7 +267,16 @@ function put() {
     well = !job && !crowd && song(cur) ? enough(won) : n >= PASS,
     best = takes?.reduce((a, b) => (gigStars(b) > gigStars(a) ? b : a)),
     end = !!crowd && over(v, best || won),
-    more = !job && song(cur) && !crowd && well && how(cur).lead && !slowed(cur) && lifted(cur) > tempo(cur);
+    // faster only after at most one slip in ten notes (ADR 0007), which is fewer than the notes star lets through
+    more =
+      !job &&
+      song(cur) &&
+      !crowd &&
+      well &&
+      fewSlips(missedNotes.size, cur.ev) &&
+      how(cur).lead &&
+      !slowed(cur) &&
+      lifted(cur) > tempo(cur);
   // the buttons lie among them, where style.css puts them for this kind of result
   document.body.dataset.kind = key
     ? 'key'
@@ -280,7 +300,7 @@ function put() {
         ? keyWords(key)
         : silent
           ? `<div class="unheard"><h2>${UNHEARD[0]}</h2><p>${UNHEARD[1]}</p></div>`
-          : `${talk && !crowd && !bars ? block([talk.good, [talk.fix, talk.note].filter(Boolean).join(' ')], 'review') : ''}${crowd && talk?.need && !bars ? block([talk.need.join('. '), talk.good, talk.fix], 'review') : ''}<div class="won">${STARS.map(([icon, what, word], i) => starPic(icon, `${[what, ...under[i]].join(', ')}: ${won[i] ? 'star' : 'no star'}`, won[i], word, under[i])).join('')}${(
+          : `${heard && !crowd ? block([heard.head, ...heard.lines], 'review heard') : ''}${talk && !crowd && !bars ? block([talk.good, [talk.fix, talk.note].filter(Boolean).join(' ')], 'review') : ''}${crowd && talk?.need && !bars ? block([talk.need.join('. '), talk.good, talk.fix], 'review') : ''}<div class="won">${STARS.map(([icon, what, word], i) => starPic(icon, `${[what, ...under[i]].join(', ')}: ${won[i] ? 'star' : 'no star'}`, won[i], word, under[i])).join('')}${(
               signs || []
             )
               .map(

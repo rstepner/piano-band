@@ -13,6 +13,17 @@ let stream;
 export let wantMic = false;
 let bleDev = null;
 let bleNo = false;
+// What went wrong in the last try, for the first page: '' nothing of these, 'silent' a keyboard was picked and does not answer, 'mic' the microphone was refused.
+export let trouble = '';
+let onFirst = false; // this try began on the first page, which says it itself
+const tryNow = () => {
+  trouble = '';
+  onFirst = flow.ob === 0;
+};
+function failed(what, ...said) {
+  trouble = what;
+  if (!onFirst) tell(...said);
+}
 export const canKeys = !!(navigator.requestMIDIAccess || navigator.bluetooth);
 
 // What the piano page of the settings shows: which of the two listens, and its name.
@@ -65,9 +76,10 @@ function listen(to) {
   if (to) $('note').hidden = true; // whatever was missing is here now
 }
 function lost(what, next = 'Connect it again, then play on.') {
+  const keys = byKeys();
   listen('');
   chip('');
-  to.pianoLost(what, next);
+  to.pianoLost(what, next, keys);
   closeMic();
 }
 // the list of MIDI inputs, now and whenever it changes
@@ -84,6 +96,7 @@ function hook() {
   session('playback');
   const name = list.find(i => !/midiweb/i.test(i.name || ''))?.name;
   chip(name || 'Keyboard');
+  to.pianoBack();
 }
 
 // Back from another app: the browser may have new inputs for the same piano, and those are not heard yet. One that is gone for good says so itself.
@@ -146,7 +159,7 @@ async function bluetooth() {
     session('playback');
     chip(bleLabel());
   } catch (e) {
-    tell('The keyboard does not answer', 'Check that it is on, then try again.');
+    failed('silent', 'The keyboard does not answer', 'Check that it is on, then try again.');
     return false;
   }
 }
@@ -178,6 +191,7 @@ export async function greet() {
   if (may !== 'prompt' && may !== 'denied') ask();
 }
 export const connect = single(async () => {
+  tryNow();
   if (src === 'screen') return true; // it asks for nothing
   if (!wantMic) {
     await wire();
@@ -196,7 +210,7 @@ async function openMic() {
     });
   } catch (e) {
     session('playback');
-    tell('No piano found', noPianoHelp(), 'none');
+    failed('mic', 'No piano found', noPianoHelp(), 'none');
     return false;
   }
   // a keyboard turned up while the mic prompt was open
@@ -207,7 +221,7 @@ async function openMic() {
   }
   stream = s;
   stream.getAudioTracks()[0].onended = () => {
-    if (src === 'mic') lost('The microphone stopped', 'Press Play to turn it on again.');
+    if (src === 'mic') lost('The microphone stopped', 'Turn it on again, then play on.');
   };
   // iPhones can change the sample rate when the mic opens, so start a new sound engine after it.
   if (ctx) {
@@ -223,9 +237,14 @@ async function openMic() {
 // where a keyboard works, when this browser has no MIDI
 export const keysApp = () =>
   /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.maxTouchPoints > 1 ? 'the MIDIWeb Browser app' : 'Chrome';
+const framed = () => window.top !== window.self; // a page inside another page may not get the microphone
+export const micHelp = () =>
+  framed()
+    ? 'Open this page in Safari or Chrome and allow the microphone.'
+    : "Allow the microphone in your browser's site settings.";
 function noPianoHelp() {
-  if (window.top !== window.self) return 'Open this page in Safari or Chrome and allow the microphone.';
-  const mic = "Allow the microphone in your browser's site settings.";
+  const mic = micHelp();
+  if (framed()) return mic;
   return canKeys
     ? `Is your keyboard on, and its cable or Bluetooth connected? Without either: ${mic[0].toLowerCase()}${mic.slice(1)}`
     : `${mic} With a cable or Bluetooth, open this page in ${keysApp()}.`;
@@ -259,6 +278,7 @@ $('bymic').onclick = () => {
 };
 // Only a keyboard, without going on to the microphone. The one on the screen stays until there is one.
 export async function useKeys() {
+  tryNow();
   wantMic = bleNo = false;
   closeMic();
   if (bleDev?.gatt.connected) {

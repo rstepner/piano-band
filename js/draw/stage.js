@@ -1,7 +1,7 @@
 // The stage: the band, the lights, the crowd and the messages.
 
 import {$, calm, dreaming, g, seq} from '../state.js';
-import {inHand, left} from '../music.js';
+import {barNo, inHand, left} from '../music.js';
 import {ctx, warmUp} from '../sound.js';
 import {solo, takeUp} from '../content/soloist.js';
 import {HALL, ROOM, VENUE} from '../content/venues.js';
@@ -10,8 +10,8 @@ import {fingering} from './fingering.js';
 import {MEMBERS, SOLOIST} from '../content/members.js';
 import {band, dress, image, member, parts, pianist, put, turnBy, you} from './people.js';
 import {DREAM, NIGHT, beam, frame, matOf, matYou, room, spotOf, standing, things} from './places.js';
-import {bare, dots, draw, evs, fence, here, mark, page, pg, redraw} from './sheet.js';
-import {asked, heard} from '../play/touch.js';
+import {bare, dots, draw, evs, fence, here, mark, onPage, page, pg, redraw} from './sheet.js';
+import {asked, heard, soloLeads} from '../play/touch.js';
 import {edge, win} from '../screens/edges.js';
 import {tuneComes} from '../play/ladder.js';
 import {lapsLeft} from '../play/part.js';
@@ -19,9 +19,11 @@ import {lapsLeft} from '../play/part.js';
 export function showKeys(want, lab) {
   $('keys').innerHTML = keysSvg(want, lab);
   $('keys').hidden = false;
-  if (page?.full || page?.slim) beside();
+  placeKeys();
   placed = '';
 }
+// where the music leaves no room on the stage, the keyboard looks for its place. Again when your solo goes on to the next line
+export const placeKeys = () => (page?.full || page?.slim) && beside();
 // the drawn hand, or both, plays these notes over and over, until the keyboard goes
 let drawn = [];
 export function showHand(ev) {
@@ -45,7 +47,9 @@ export function showHand(ev) {
 }
 // The music has the whole screen, or all but a slim strip: the keyboard lies where no music is, right under your line if there is room, else between other lines or under the last one.
 // Where the lines are too close for that, on a line you have played, else at the far end of the last line, as you read ahead on yours and at the start of the next. With one line only, at the end of it away from your note.
+// Your solo has a place of its own, see overSolo().
 function beside() {
+  for (const k of ['--w', '--h']) $('keys').style.removeProperty(k);
   const {places, shown, top, lineOf} = page,
     i = pg(g.i),
     {offsetWidth: w, offsetHeight: h, style} = $('keys'),
@@ -76,6 +80,8 @@ function beside() {
   let left = (win.w - w) / 2,
     over;
   $('say').classList.remove('far');
+  const empty = overSolo(w, h);
+  if (empty) return Object.entries(empty).forEach(([k, v]) => style.setProperty('--' + k, v + 'px'));
   if (free !== undefined) over = lines[free].low + Math.min(gap(free) - h - 4, (gap(free) - h) / 2);
   else if (played) over = Math.max(played.end - h, words && up ? words.bottom + 4 : 0);
   else if (lines.length > 1 && lines.at(-1).L > lineOf[i]) {
@@ -92,6 +98,53 @@ function beside() {
   }
   style.setProperty('--x', left + 'px');
   style.setProperty('--y', over + 'px');
+}
+// The keyboard for your solo, or for the one that is about to start: over the upper staff of its bars, which is empty, as you read on in the lower one.
+// It is less high where a line you have not played yet is close above, and keeps off the names of the chords if it can. w, h: its size. Nothing when there is no solo, or its line is not on the page.
+const LEAST = {w: 240, h: 64};
+function overSolo(w, h) {
+  const {jam} = g.p,
+    {grand, shown, places, rows, lineOf, K, n} = page;
+  if (!jam || !g.lit || !grand) return null;
+  const i = pg(g.i),
+    at = g.turn === '' ? barNo(g.p, g.p.ev[i]?.p ?? 0) : g.turn,
+    next = [at, at + 1].find(b => jam.bars.includes(b));
+  if (next === undefined) return null;
+  const score = $('score').getBoundingClientRect(),
+    bars = [...$('score').querySelectorAll('.bar')],
+    barOn = b => bars[onPage(g.p, [b])[0]],
+    sys = barOn(next).parentNode,
+    L = [...$('score').querySelectorAll('.sys')].indexOf(sys),
+    k = shown.indexOf(L);
+  if (k < 0) return null;
+  // All is measured in the line itself, as it may still be sliding in. x0, y0: where it will be
+  const x0 = score.left,
+    y0 = score.top + places[k].y,
+    ends = b => [+b.getAttribute('x'), +b.getAttribute('x') + +b.getAttribute('width')],
+    across = bars.filter(b => b.parentNode === sys && jam.bars.some(j => barOn(j) === b)).flatMap(ends),
+    [from, to] = [Math.min(...across), Math.max(...across)],
+    notes = [...sys.querySelectorAll('.ev')].map(e => ({i: +e.dataset.i, box: e.getBBox()})),
+    due = notes.filter(e => e.i >= i || jam.bars.includes(barNo(g.p, g.p.ev[e.i].p))), // what you played before the solo may be covered
+    wide = Math.min(w, Math.max(LEAST.w, to - from)),
+    inside = (x, wide) => Math.max(edge.l + 4, Math.min(x0 + x, win.w - edge.r - wide - 4));
+  // the line above is one you still have to read, or it will be as soon as you are in the second bar of yours
+  const above = k ? [shown[k - 1], L + K - 1].filter(q => q !== L && q < n && q >= Math.min(L, lineOf[i])) : [],
+    roof = Math.max(edge.t + 4, ...above.map(q => score.top + places[k - 1].y + rows[q].foot + 4)),
+    names = [...sys.querySelectorAll(':scope > text:not([class])')].map(t => t.getBBox()),
+    clear = Math.max(roof, ...names.map(b => y0 + b.y + b.height + 2));
+  // in the middle of the solo, else from its first bar on, or up to its last
+  for (const start of [(from + to - wide) / 2, from, to - wide]) {
+    const x = inside(start, wide),
+      under = due.filter(({box}) => x0 + box.x < x + wide + 4 && x0 + box.x + box.width > x - 4),
+      foot = y0 + Math.min(rows[L].staves[1], ...under.map(e => e.box.y)) - 6,
+      high = Math.min(h, foot - (foot - clear >= LEAST.h ? clear : roof));
+    if (high >= LEAST.h) return {x, y: foot - high, w: wide, h: high};
+  }
+  // No room over the lower staff: at the end of the line, past the notes of your bar. In its last bars at the start, which you have played
+  const mine = notes.filter(e => barNo(g.p, g.p.ev[e.i].p) === at).map(({box}) => x0 + box.x + box.width),
+    own = bars.filter(b => b.parentNode === sys).flatMap(ends),
+    far = inside(Math.max(...own) - LEAST.w, LEAST.w);
+  return {x: far > Math.max(0, ...mine) + 4 ? far : inside(Math.min(...own), LEAST.w), y: roof, ...LEAST};
 }
 export const hideKeys = () => {
   drawn.splice(0).forEach(h => h.stop());
@@ -265,7 +318,7 @@ export function scene() {
     st.style.setProperty('--up', (calm ? 0 : 26 * Math.abs(Math.sin(Math.PI * pos))) + 'deg');
     dots(Math.ceil(g.from - g.c0 - 1e-6), Math.max(0, Math.floor(pos - g.c0) + 1));
   } else dots(0);
-  counted((count && !hush && g.count) || 0);
+  counted((g.lead && !g.hear && !hush && g.count) || 0); // it may go on after the sticks, see countAloud() in lead.js
   if (!dreaming()) row(g.p.loop && !seq && !g.hear ? rounds() : whose());
   if (!calm) hands();
   weather(pos);
@@ -413,19 +466,17 @@ export function guest(v = -1) {
   crew();
 }
 export function show(n) {
+  const stays = there || (!!g?.rests && soloLeads()); // the soloist, who has the tune
   $('stage').dataset.n = n;
-  MEMBERS.forEach((_, i) => $('p' + i).classList.toggle('on', i < n || (there && i === SOLOIST)));
+  MEMBERS.forEach((_, i) => $('p' + i).classList.toggle('on', i < n || (stays && i === SOLOIST)));
 }
 // Something is wrong, and you can put it right: it is said over everything, with one button to try again.
 // kind: 'none' no piano, with a picture of one, and the way to play without it. 'lost' it was there. 'sound' the phone keeps the sound asleep.
 export function tell(a, b = '', kind = 'lost') {
   say(a, b);
   const n = $('note'),
-    // with no piano the button has words: a sign of a keyboard did not say what it does
-    go =
-      kind === 'none'
-        ? `>${ic('again')}Try again`
-        : ` aria-label="${kind === 'sound' ? esc(b) : 'Try again'}">${ic(kind === 'sound' ? 'hear' : 'play')}`,
+    // the button has words: a sign alone did not say what it does
+    go = kind === 'sound' ? ` aria-label="${esc(b)}">${ic('hear')}` : `>${ic('again')}Try again`,
     other = kind === 'none' ? `<button data-n="screen">${ic('piano')}Try it on the screen</button>` : '';
   n.dataset.kind = kind;
   n.innerHTML = `<button class="round" data-n="home" aria-label="Back">${ic('back')}</button><div>${kind === 'none' ? pianoPic(true) : ''}${kind === 'sound' ? '' : `<h2>${esc(a)}</h2><p>${esc(b)}</p>`}<button class="main" data-n="go"${go}</button>${other}${kind === 'sound' ? `<h2 class="tag">${esc(b)}</h2>` : ''}</div>`;
@@ -438,7 +489,7 @@ export function say(a, b = '') {
   $('big').textContent = a;
   $('small').textContent = b;
   said = g && g.i;
-  hint([a, b].filter(Boolean).join('. '));
+  hint([a, b].filter(Boolean).join('. ').replace('.. ', '. '));
 }
 // the same on the strip, at your own pace (play/teach.js)
 function hint(text) {

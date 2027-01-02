@@ -1,6 +1,23 @@
 // The pause panel and the controls while you play.
 
-import {$, cur, dreaming, flow, g, md, paused, seq, setCur, setG, setPaused, setSeq, src, store, to} from '../state.js';
+import {
+  $,
+  byKeys,
+  cur,
+  dreaming,
+  flow,
+  g,
+  md,
+  paused,
+  seq,
+  setCur,
+  setG,
+  setPaused,
+  setSeq,
+  src,
+  store,
+  to,
+} from '../state.js';
 import {duo} from '../music.js';
 import {LESSONS, lesson} from '../content/lessons.js';
 import {chasing, leaveChase} from '../chase/chase.js';
@@ -9,7 +26,7 @@ import {piece, short} from '../content/pieces.js';
 import {ic} from '../draw/art.js';
 import {clearPage, draw, el, evs, feet, move, offTimes, pg} from '../draw/sheet.js';
 import {hideKeys, say, show, tell} from '../draw/stage.js';
-import {closeMic} from '../piano/input.js';
+import {closeMic, useKeys} from '../piano/input.js';
 import {micLevel} from '../piano/mic.js';
 import {LIMIT, STEP} from '../play/ladder.js';
 import {allNumbers, canFade, faded, forHand} from '../play/keys.js';
@@ -54,13 +71,35 @@ export function stop() {
 // A tap while playing pauses: the clock stops, keys are ignored, and the controls drop in from the top.
 // gone: the page went out of sight. Then a piano key goes on too; else you may want to try something on the piano first.
 export let away = false;
+let dropped = null; // the run whose keyboard was lost: it waits in the pause until there is one again
+const adrift = () => !!g && dropped === g;
+// what it says over the music. small: the line under it, if not the usual one
+function sign(small) {
+  if (adrift())
+    small ||= src ? 'It is back. Press any key to go on.' : 'Connect it again, then press any key to go on.';
+  else if (away) small = 'Press any piano key to go on';
+  $('ptag').innerHTML = `${adrift() ? 'Keyboard lost' : 'Paused'}${small ? `<small>${small}</small>` : ''}`;
+}
+// Go on without a keyboard: look for one first, and only for a keyboard. In the tap itself, as the browser lets a page look for Bluetooth only then.
+async function findKeys() {
+  if (flow.busy) return; // it is looking already
+  const run = g;
+  await useKeys();
+  if (g !== run || !paused) return;
+  if (byKeys()) return pause(false);
+  $('note').hidden = true; // one that does not answer says so there, and here it is said in the pause
+  settings(false);
+  sign('No keyboard found. Check the cable or Bluetooth.');
+}
 export function pause(on, gone = false) {
   if (on && !g && flow.gapT && !flow.busy) return play().then(() => pause(true)); // between two tunes of a set: go to the next one and stop there
   if (on === paused || (on && (!g || flow.busy))) return;
+  if (!on && adrift() && !src) return findKeys();
+  if (!on) dropped = null;
   setPaused(on);
-  away = on && gone;
+  away = on && (gone || adrift());
   $('pause').hidden = !on;
-  $('ptag').innerHTML = `Paused${away ? '<small>Press any piano key to go on</small>' : ''}`;
+  sign();
   if (on) {
     cancelAnimationFrame(flow.raf);
     signOff();
@@ -214,7 +253,7 @@ export function firstLesson() {
 $('offer').onclick = firstLesson;
 $('psk').onclick = () => {
   pause(false);
-  if (!g) return;
+  if (!g || paused) return; // paused: there is no keyboard to go on with
   el(g.i).setAttribute('class', 'ev skip');
   if (!g.miss) g.skips++; // it counts once, as a wrong note or as a skip
   wentWrong(g.i);
@@ -224,6 +263,7 @@ $('psk').onclick = () => {
 };
 // from the top: a set starts again at its first piece
 export function restart() {
+  if (g && flow.busy) return; // it is looking for the keyboard, see findKeys()
   const s = seq;
   end(!!s);
   clearPage();
@@ -239,14 +279,27 @@ function fromFirst(s, go) {
   s.joined = '';
   seqShow(go);
 }
-// The piano is gone. A gig waits at its first tune, so that Play starts the gig again and not some other piece.
-to.pianoLost = (what, next) => {
+// The piano is gone. keys: it was a keyboard. A tune waits in the pause until it is back, and goes on from the same bar.
+// A gig is one take. It waits at its first tune, so that Play starts the gig again and not some other piece.
+to.pianoLost = (what, next, keys) => {
   if (resting()) return; // nothing is being played: it is only switched off
+  if (keys && g && !seq && !g.copy && !g.hear && !g.teach) {
+    dropped = g;
+    g.hold = null; // no key is down any more
+    g.got.clear();
+    if (!paused) return pause(true, true);
+    away = true;
+    return sign();
+  }
   tell(what, next, 'lost'); // before stop(), which may show a result: a message after it would take that down
   if (!g && !flow.gapT) return;
   const s = seq;
   stop();
   if (s) fromFirst(s);
+};
+// There is a keyboard again. The music does not go on by itself: your hands may still be at the cable.
+to.pianoBack = () => {
+  if (paused && adrift()) sign();
 };
 $('pre').onclick = restart;
 
@@ -268,7 +321,7 @@ function hear() {
     p = g.p,
     o = how(p),
     q = 60 / (o.bpm * p.q);
-  if (!o.song || seq) return;
+  if (!o.song || seq || flow.busy) return;
   setPaused(false);
   $('pause').hidden = true;
   ctx.resume().catch(() => {});

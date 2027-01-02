@@ -88,7 +88,7 @@ export const ofNew = (l, first) => ({
 export function ofStep(l, p) {
   return {
     what: what(p, 3),
-    why: tunesOf(l).includes(p) ? `Here you use it in real music: ${l.nick}.` : p.why || SKILL[kind(p)],
+    why: p.why || (tunesOf(l).includes(p) ? `Here you use it in real music: ${l.nick}.` : SKILL[kind(p)]),
   };
 }
 // any other piece. afterwards: when keys take turns, the last one, which a tune follows

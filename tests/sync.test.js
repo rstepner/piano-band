@@ -100,6 +100,17 @@ test('an almost empty browser takes the place and the song of the cloud', () => 
     song,
   });
 });
+test('the song you are writing is taken whole, its chords with its tune', () => {
+  const was = {h: ['C', 'Am'], tune: [[0, 4, 64]], n: 1},
+    mine = {h: ['C', 'G'], tune: [[0, 2, 67]], n: 1},
+    now = {h: ['Am', 'F', 'C', 'G'], tune: [[0, 1, 69]], n: 2};
+  assert.deepEqual(both({draft: mine}, {draft: now}).draft, now);
+  assert.deepEqual(both({draft: mine}, {}).draft, mine);
+  assert.deepEqual(carry({draft: was}, {draft: mine}, {draft: now}).draft, now);
+  assert.deepEqual(carry({draft: was}, {draft: mine}, {draft: was, coins: 1}).draft, mine);
+  // kept, so the draft is gone, and it does not come back from the other tab
+  assert.equal(carry({draft: was}, {song: was}, {draft: was, coins: 1}).draft, undefined);
+});
 test('the reading and the ear level keep the higher step, with the run that belongs to it', () => {
   assert.deepEqual(both({rs: [5, 0], ear: [1, 2]}, {rs: [2, 1], ear: [3, -1]}), {rs: [5, 0], ear: [3, -1]});
 });

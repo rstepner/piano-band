@@ -145,41 +145,59 @@ const MOVES = [
 const PITCH = {C: [0, 4, 7], Dm: [2, 5, 9], Em: [4, 7, 11], F: [5, 9, 0], G: [7, 11, 2], Am: [9, 0, 4]},
   WHITE = [60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79, 81],
   HIGH = 76; // no higher than this, unless the tune is up there already: one you played may be
+const mixed = list =>
+  list
+    .map(x => [Math.random(), x])
+    .sort(([a], [b]) => a - b)
+    .map(([, x]) => x);
 // Two bars of tune over the chords two, from beat from on, coming from the note now: notes of the chord on the strong beats, steps between them.
 // The notes of a chord are never more than 5 half steps apart, so there is always one near enough.
-function twoBars(two, from, now, first) {
-  const out = [];
-  [first, from + 8 === END ? [4] : any(LANDS)].forEach((bar, b) => {
-    let at = from + b * 4;
-    for (const d of bar) {
-      const strong = at % 2 === 0;
-      now = any(
-        WHITE.filter(
-          m =>
-            m !== now &&
-            m <= Math.max(HIGH, now) &&
-            Math.abs(m - now) <= (strong ? 5 : 2) &&
-            (!strong || PITCH[two[b]].includes(m % 12)),
-        ),
-      );
-      out.push([at, d, now]);
-      at += d;
+// to: the note that comes after them, if there is one. They end at most 5 half steps from it, or as near as they can: a tune you played may leap further.
+function twoBars(two, from, now, first, to) {
+  let best,
+    least = Infinity;
+  // one note after the other, by chance. A way that ends too far off is gone back on.
+  const walk = (steps, out, now) => {
+    if (out.length === steps.length) {
+      const off = to === undefined ? 0 : Math.abs(now - to);
+      if (off < least) [least, best] = [off, out];
+      return off <= 5;
     }
+    const [at, d, ch] = steps[out.length],
+      strong = at % 2 === 0;
+    return mixed(
+      WHITE.filter(
+        m =>
+          m !== now &&
+          m <= Math.max(HIGH, now) &&
+          Math.abs(m - now) <= (strong ? 5 : 2) &&
+          (!strong || PITCH[ch].includes(m % 12)),
+      ),
+    ).some(m => walk(steps, [...out, [at, d, m]], m));
+  };
+  (from + 8 === END ? [[4]] : mixed(LANDS)).some(land => {
+    const steps = [first, land].flatMap((bar, b) => {
+      let at = from + b * 4;
+      return bar.map(d => [(at += d) - d, d, two[b]]);
+    });
+    return walk(steps, [], now);
   });
-  return out;
+  return best;
 }
 // the three cards of pick k, for the song as far as it is: {h: its two chords, tune: its notes}
-export function choices({h, tune: notes}, k) {
-  const last = notes.at(-1)?.[2] ?? any([64, 67, 72]),
+// change: the pick is written already. Its chords stay, as other bars have them too, and its tune fits what comes after.
+export function choices({h, tune: notes}, k, {change = false} = {}) {
+  const last = notes.filter(([p]) => p < 8 * k).at(-1)?.[2] ?? any([64, 67, 72]),
+    to = notes.find(([p]) => p >= 8 * k + 8)?.[2],
     pairs =
-      k === 0
+      k === 0 && !change
         ? Object.keys(GOES)
-        : k === 1
+        : k === 1 && !change
           ? GOES[h.join(' ')] || GOES['C Am'] // a song from before may begin with any two
-          : Array(3).fill(h.slice(2 * (k - 2), 2 * (k - 1)).join(' '));
+          : Array(3).fill(h.slice(2 * (k % 2), 2 * (k % 2) + 2).join(' '));
   return pairs.map((pair, i) => {
     const two = pair.split(' ');
-    return {h: two, tune: twoBars(two, 8 * k, last, MOVES[i])};
+    return {h: two, tune: twoBars(two, 8 * k, last, MOVES[i], to)};
   });
 }
 

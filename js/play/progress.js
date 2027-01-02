@@ -2,6 +2,7 @@
 
 import {dreaming, save, src, store, today} from '../state.js';
 import {LAYERS} from '../content/layers.js';
+import {byId} from '../content/pieces.js';
 import {LESSONS, stepsOf} from '../content/lessons.js';
 import {CH, SC, SC1} from '../content/scales.js';
 import {VENUE, venueOf} from '../content/venues.js';
@@ -63,7 +64,11 @@ const isAsked = (id, l = goalFor(id)) => !!l && tuneOf(l).id === id;
 const missed = id => isAsked(id) && !tunesOf(goalFor(id)).some(p => save.mine[p.id] || save.through?.[p.id]);
 const comesDaily = id => (missed(id) ? 2 : isAsked(id) && needsTime({id}) ? 1 : 0); // not yours yet: 2 for the notes, 1 for the timing
 // The big piece of a place (layers.js) never comes back by itself before it is yours, also not when you played it once: its layers teach it.
-export const mayComeBack = id => !LAYERS[id] || !!save.mine[id];
+// Nor does what goes round, as a scale: keys take turns by their own rule (dues() in keys.js). An old save may have one in save.back, or a piece that is gone, and neither is ever due.
+export const mayComeBack = id => {
+  const p = byId(id);
+  return !!p && !p.loop && (!LAYERS[id] || !!save.mine[id]);
+};
 // the tune that is due, the one that waited longest first. how: which wait is over, 'new', 'week' or 'month'. missed: it is not yours yet. on: the day, today if left out
 export function dueBack(on = today()) {
   const [id, back] =
@@ -155,10 +160,14 @@ export const markOf = l =>
         : '';
 // the lessons to rehearse for the gig of venue v
 export const setFor = v => LESSONS.filter((l, i) => VENUE[v].ids.includes(l.id) && i >= first());
-// The lesson you are at, or none when you are through with all. One whose tune was missed today has had enough for today: the one after it comes first. had: so has the one with this tune.
+// The lesson you are at, or none when you are through with all. One whose tune was missed today has had enough for today: the one after it comes first.
+// had: a missed tune that the day begins with. Then each played lesson whose tune is on its way back is passed over, as those come one a day by themselves, and the day also has something new. With only such lessons left it is another one than that of had, and one not tried today.
 export const lessonNow = had => {
-  const left = setFor(lastOpen()).filter(l => !ready(l));
-  return left.find(l => !(played(l) && (lastDay(tuneOf(l).id) === today() || tuneOf(l).id === had))) || left[0];
+  const left = setFor(lastOpen()).filter(l => !ready(l)),
+    tried = l => lastDay(tuneOf(l).id) === today(),
+    waits = l => played(l) && (tried(l) || (!!had && !!save.back?.[tuneOf(l).id])),
+    rest = left.filter(l => !tried(l));
+  return left.find(l => !waits(l)) || rest.find(l => tuneOf(l).id !== had) || rest[0] || left[0];
 };
 // What comes next on the road at venue v, which is open: a lesson, the big piece, your song or the gig. The road and the sitting of the day (play/rehearsal.js) both ask here, so there is one answer. had: as in lessonNow()
 export function nextUp(v = lastOpen(), had) {

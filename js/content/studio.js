@@ -63,7 +63,7 @@ export const STUDIO = [
     learn: 'A dot over or under a note means short. An arc over notes means smooth.',
     nick: 'Touch',
     card: {big: 'Short and smooth', keys: {60: 1, 62: 2, 64: 3, 65: 4, 67: 5}},
-    hear: {n: 4},
+    hear: {from: 6, n: 4}, // two notes with dots, then two under an arc
     intro: [
       {
         say: 'A dot over or under a note means staccato: play it short, and let go at once. Press C and let go.',
@@ -71,8 +71,10 @@ export const STUDIO = [
         page: {x: 'C4:.5 D4:.5 E4:.5 F4:.5', short: true},
       },
       {
-        say: 'An arc over different notes means legato: smooth. Each key goes down as the last one comes up. Press G.',
+        say: 'An arc means smooth. Press E, F, G, and let each key up only when the next goes down.',
         press: 67,
+        keys: {64: 3, 65: 4, 67: 5},
+        steps: [64, 65, 67],
         page: {right: 'E4:.5 F4:.5 G4', phr: [[0, 1]]},
       },
     ],
@@ -315,11 +317,6 @@ export const STUDIO = [
         left: true,
         steps: [48, 55, 52, 55],
       },
-      {
-        say: 'In the Prelude the left hand goes up to that E again, on the second short line over the staff. Press E.',
-        press: 64,
-        page: {left: 'C4:2 E4:2'},
-      },
     ],
     parts: [
       tune({
@@ -406,11 +403,6 @@ export const STUDIO = [
         keys: {48: 5, 52: 3, 57: 1},
         left: true,
       },
-      {
-        say: 'In the Prelude the right hand goes up to A, on a short line over the staff. Press that A.',
-        press: 81,
-        page: {x: 'G5:2 A5:2'},
-      },
     ],
     parts: [
       tune({
@@ -479,11 +471,6 @@ export const STUDIO = [
         say: 'Two beams make a sixteenth note, half as long as an eighth. Four of them share one beat. Press C.',
         press: 60,
         page: {x: 'C4:.25 D4:.25 E4:.25 F4:.25 G4'},
-      },
-      {
-        say: 'The rest with two hooks is as short: a quarter of a beat. Then three notes fill the beat. Press D.',
-        press: 62,
-        page: {right: 'r:.25 D4:.25 E4:.25 F4:.25 G4'},
       },
     ],
     parts: [
