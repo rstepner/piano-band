@@ -502,7 +502,7 @@ export const SCENARIOS = {
   },
   // a browser that does not have to ask: a key of the piano is enough to get past the first page, and the next one begins lesson 1
   'first-key': {
-    cfg: {mayMidi: 'granted'},
+    cfg: {mayMidi: 'granted', mic: true},
     async run(t) {
       for (const size of [...LOW, [UP.width, UP.height]]) await firstFits(t, size);
       await t.press(60);
@@ -521,15 +521,12 @@ export const SCENARIOS = {
       must('the next one begins lesson 1: ' + page, page.includes('Lesson 1. Find your keys'));
       must('what it is for: ' + page, page.includes('You will use it right away in Mary Had a Little Lamb.'));
       must('with Play as the only way on', !(await shown(t, SEL.warmSkip)));
-    },
-  },
-  // the microphone: what it can't hear is said where you choose
-  'first-mic': {
-    cfg: {mic: true},
-    async run(t) {
+      // by microphone: what it can't hear is said where you choose
+      await t.evalIn(() => localStorage.clear());
+      await t.reload();
       await t.tap('[data-ob=mic]');
-      const quiz = await words(t, '.quiz');
-      must('what it does not hear: ' + quiz, /cannot hear wrong keys, and in a chord only the top note/.test(quiz));
+      const mic = await words(t, '.quiz');
+      must('what it does not hear: ' + mic, /cannot hear wrong keys, and in a chord only the top note/.test(mic));
       for (const size of [...LOW, [UP.width, UP.height]]) await firstFits(t, size);
     },
   },
@@ -3704,10 +3701,12 @@ export const SCENARIOS = {
   // Later than a small delay explains, and it was never measured: that may be the player, so it is out of time, and the page says what to do. Once the check has found it, the same run is in time.
   'late-unmeasured': {
     front: true,
-    store: J({...NEW, lag: {midi: 0.25}, flag: {...NEW.flag, lag: 1}, pd: doneTo(3).pd, mine: doneTo(2).mine}), // an old save, in which the game had allowed it by itself
+    // an old save, in which the game had allowed it by itself
+    store: J({...NEW, lag: {midi: 0.25}, flag: {lag: 1}, pd: doneTo(3).pd, mine: doneTo(2).mine}),
     async run(t) {
       const page = () => words(t, '#warm .tell'),
-        always = Object.fromEntries(byId('odeEven').ev.map((_, i) => [i, 'late:310'])), // the speaker is 30 ms late, so these are 280
+        // the speaker is 30 ms late, so these are 280
+        always = Object.fromEntries(byId('odeEven').ev.map((_, i) => [i, 'late:310'])),
         slow = {ledBeat: 60000 / 56, until: '#warm:not([hidden])', slips: always};
       await t.road();
       await t.tap('big');
