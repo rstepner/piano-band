@@ -220,7 +220,7 @@ The first run of a day: one minute, on the same road for everybody.
 Every run after the route of the day, for what you choose. After about a minute and a half you come to the next **town**: get there and you were there first. The next run goes on to another town, in another key you know and a little faster. A town is no place of the road.
 
 **Sprint**:
-A scale against the clock, on the road of the chase, beside your **ghost**, which is your own best sprint.
+A scale against the clock, on the road of the chase, beside your **ghost**, which is your own best even sprint.
 
 ## The story
 

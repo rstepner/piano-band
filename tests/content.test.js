@@ -3897,6 +3897,42 @@ test('the chase: a way up of the scale waits for the way down of the next free r
   Object.keys(save).forEach(k => delete save[k]);
   Object.assign(save, was);
 });
+test('the sprint: an even race with one wrong key is a ghost that is read back, also a fast one, and a ragged or a wrong one is none', async () => {
+  const {ghostOf, key, result, sprint} = await import('../js/chase/sprint-rules.js'),
+    {SC1} = await import('../js/content/scales.js'),
+    was = structuredClone(save),
+    p = {...SC1[0], side: 'r'},
+    // step(i): milliseconds after note i. wrong: before these notes comes a wrong key
+    race = (step, wrong = []) => {
+      const s = sprint(p);
+      let t = 1000;
+      for (let i = 0; i < s.all; i++) {
+        const [{m}] = p.ev[i % p.ev.length].n;
+        if (wrong.includes(i)) {
+          key(s, m + 1, t);
+          t += 600;
+        }
+        key(s, m, t);
+        t += step(i);
+      }
+      return result(s);
+    };
+  // its times are rounded to tenths of a second, so some steps of a fast one are 0
+  for (const ms of [80, 130, 200, 400]) {
+    save.chase = {};
+    assert.ok(race(() => ms, [20]).kept, `${ms} milliseconds`);
+    assert.equal(ghostOf(p)?.length, 45, `${ms} milliseconds, read back`);
+  }
+  const before = structuredClone(save.chase.ghost),
+    ragged = race(i => (i % 3 === 2 ? 500 : 100)),
+    wrong = race(() => 300, [5, 20]);
+  assert.ok(ragged.by > 0 && !ragged.kept);
+  assert.ok(wrong.by > 0 && !wrong.kept && wrong.slips === 2);
+  assert.deepEqual(save.chase.ghost, before);
+  assert.ok(race(() => 300).kept);
+  Object.keys(save).forEach(k => delete save[k]);
+  Object.assign(save, was);
+});
 test('the chase: how long you take to find a note is kept, and one run moves it by a third', async () => {
   const {fire} = await import('../js/chase/bus.js'),
     was = structuredClone(save),
