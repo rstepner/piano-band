@@ -2453,7 +2453,16 @@ export const SCENARIOS = {
             if (mic) state.setSrc('mic');
             for (let x = 0; x < p.bar; x += 0.5) groove(p, x, p.h[Math.floor(x / (p.hb || p.bar))], from + x, 1, n);
             state.setSrc(was);
-            const WHO = {8000: 'kick', 2500: 'snare', 7500: 'hat', 3600: 'brush', 500: 'bass', 200: 'bass', 3000: 'guitar', 3200: 'guitar'};
+            const WHO = {
+              8000: 'kick',
+              2500: 'snare',
+              7500: 'hat',
+              3600: 'brush',
+              500: 'bass',
+              200: 'bass',
+              3000: 'guitar',
+              3200: 'guitar',
+            };
             for (const s of robot.made().slice(before))
               (heard[WHO[s.f]] ??= new Set()).add(Math.round((s.from - from) * 2) / 2);
             return Object.fromEntries(
