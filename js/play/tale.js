@@ -156,7 +156,7 @@ const missingHand = hand => `Your ${hand === 'l' ? 'left' : 'right'} hand was mi
 // The note of event e that went wrong, its finger, and x, the key that was struck, if one was. where: the bar. hand: say the hand too, when the tune has two. gone: its notes that were missing. When you played the others, it is about the lowest of these, and always with its hand
 function aNote(p, e, x, where, mic, hand, gone = []) {
   const some = x === undefined && gone.length > 0 && gone.length < e.n.length,
-    n = some ? gone[0] : x === undefined ? e.n.at(-1) : nearest(e, x),
+    n = some ? [...gone].sort((a, b) => a.m - b.m)[0] : x === undefined ? e.n.at(-1) : nearest(e, x),
     own = plays(p, left(p, n)).find(a => a.i === e.k),
     finger = own?.f?.[own.n.findIndex(a => a.m === n.m)],
     from = `${where}${(hand || some) && duo(p) ? `, ${left(p, n) ? 'left' : 'right'} hand` : ''}: `,

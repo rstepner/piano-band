@@ -2939,9 +2939,15 @@ export const SCENARIOS = {
           (await shown(t, SEL.scene)) !== again && (await running(t)) === again,
         );
         if (!again) await t.tap('sceneNext');
-        await t.play('bellsEven', {ledBeat: gigBeat('bellsEven'), slips: {...slips, ...(short && letGo('bellsEven'))}});
+        await t.play('bellsEven', {
+          ledBeat: gigBeat('bellsEven'),
+          slips: {...slips, ...(short && letGo('bellsEven'))},
+        });
         await t.adv(2000, 'second tune');
-        await t.play('odeEven', {ledBeat: gigBeat('odeEven'), slips: {...slips, ...(short && letGo('odeEven'))}});
+        await t.play('odeEven', {
+          ledBeat: gigBeat('odeEven'),
+          slips: {...slips, ...(short && letGo('odeEven'))},
+        });
         await t.adv(300, 'result');
       };
       await both(miss(3), 'bellsEven', 'odeEven'); // the last two count, in this order
